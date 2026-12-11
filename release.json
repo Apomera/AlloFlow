@@ -1,6 +1,6 @@
 {
-  "version": "1.35",
-  "canvas_url": "https://share.gemini.google/A95sGch6ryBX",
-  "released": "2026-12-08T11:44:16.926Z",
-  "notes": "Red-test repairs, export privacy hardening, Packets direct instruction rounds 4-6, Live Share and About/info panel updates"
+  "version": "1.36",
+  "canvas_url": "https://share.gemini.google/tw47kiJ7XnHc",
+  "released": "2026-12-11T00:04:06.527Z",
+  "notes": "Student safety checks, class analytics and Conflict Replay fixes, full-text reading library, Packets directions in more languages, and Bird Lab updates"
 }

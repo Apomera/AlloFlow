@@ -1,5 +1,12 @@
 [
   {
+    "id": "rel_20261211T000406Z_v1_36",
+    "version": "1.36",
+    "canvas_url": "https://share.gemini.google/tw47kiJ7XnHc",
+    "released": "2026-12-11T00:04:06.527Z",
+    "notes": "Student safety checks, class analytics and Conflict Replay fixes, full-text reading library, Packets directions in more languages, and Bird Lab updates"
+  },
+  {
     "id": "rel_20261208T114416Z_v1_35",
     "version": "1.35",
     "canvas_url": "https://share.gemini.google/A95sGch6ryBX",
