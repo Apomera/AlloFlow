@@ -7,7 +7,7 @@ const require = createRequire(import.meta.url);
 const React = require('../desktop/web-app/node_modules/react');
 const { createRoot } = require('../desktop/web-app/node_modules/react-dom/client');
 const { act } = React;
-const payload = JSON.parse(readFileSync('reports/connected-delivery-track13/delivery-locales.json','utf8'));
+const payload = JSON.parse(readFileSync('tests/fixtures/reports/connected-delivery-track13/delivery-locales.json','utf8'));
 let api, shared, live, root, host;
 beforeAll(() => {
   window.React=React; globalThis.IS_REACT_ACT_ENVIRONMENT=true;
@@ -62,7 +62,7 @@ describe('received reading view and scoped locales',()=>{
 describe('recipient integration artifact',()=>{
   it('applies the exact host wiring, rendering received resources and opting into revision receipts',()=>{
     const before=readFileSync('AlloFlowANTI.txt','utf8').replace(/\r\n/g,'\n');
-    const source=before.includes('function ReceivedReadingDeliveryStatus(props)') ? before : applyPatch(before,readFileSync('reports/connected-delivery-track13/recipient-integration.patch','utf8'));
+    const source=before.includes('function ReceivedReadingDeliveryStatus(props)') ? before : applyPatch(before,readFileSync('tests/fixtures/reports/connected-delivery-track13/recipient-integration.patch','utf8'));
     expect(source).toBeTruthy();
     expect(source).toContain('resources={receivedDeliveryResources}');
     expect(source).not.toContain('resources={history}\n          currentResourceId={generatedContent?.id}');

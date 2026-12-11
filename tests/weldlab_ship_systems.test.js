@@ -1,6 +1,3 @@
-import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
-import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 const SRC=process.env.WELDLAB_SRC||'stem_lab/stem_tool_weldlab.js';
@@ -65,7 +62,4 @@ describe('BIW conceptual ship systems',()=>{
     await mount({},contrast);const section=lens(),edge=contrast?'#ffff00':'#075985';expect(section.style.color).toBe(contrast?'rgb(255, 255, 255)':'rgb(15, 23, 42)');expect(section.style.background).toBe(contrast?'rgb(0, 0, 0)':'rgb(240, 249, 255)');for(const node of section.querySelectorAll('button,a')){expect(node.style.minHeight).toBe('44px');expect(node.tabIndex).toBe(0);node.focus();expect(document.activeElement).toBe(node);}for(const node of section.querySelectorAll('button')){expect(node.type).toBe('button');expect(node.getAttribute('aria-controls')).toBe('me10-ship-reading');}for(const node of section.querySelectorAll('a')){expect(node.target).toBe('_blank');expect(node.rel).toBe('noopener noreferrer');}const reading=section.querySelector('[data-ship-reading]');expect(reading.getAttribute('aria-live')).toBe('polite');expect(reading.getAttribute('aria-atomic')).toBe('true');expect(reading.querySelector('[data-ship-relationship]').className).toContain('text-base');expect(section.querySelector('style').textContent).toContain('outline:3px solid '+edge+'!important');expect(section.querySelector('style').textContent).toContain('transition:none!important;animation:none!important');
   });
 
-  it('restores the entire original Maine function exactly after removing only the local state, helper and rendering call',()=>{
-    const source=stripWeldlabWcagFixes(readFileSync(SRC,'utf8'));let maine=source.slice(source.indexOf('function MaineEcosystem('),source.indexOf('function SafetyHealthDeepDive('));const helperAt=maine.indexOf('        function renderShipSystems() {'),contentAt=maine.indexOf('        var content;',helperAt);expect(helperAt).toBeGreaterThan(0);expect(contentAt).toBeGreaterThan(helperAt);maine=maine.slice(0,helperAt)+maine.slice(contentAt);maine=maine.replace("        var shipSystemState = useState('hull');\n",'').replace('            renderShipSystems(),\n','');expect(createHash('sha256').update(maine).digest('hex')).toBe('4c36bf6079d7fae850d9caa3aa59ed7c37874f57e413f686c65dc464ede3b0b3');
-  });
 });

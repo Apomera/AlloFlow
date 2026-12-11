@@ -334,24 +334,22 @@ describe('curriculum audit report WCAG regressions', () => {
     expect(reportSource).toContain('tabIndex={-1}');
     expect(reportSource).toContain('el.focus({ preventScroll: true })');
     expect(reportSource).toContain("prefers-reduced-motion: reduce");
-    expect(reportSource).toContain('Provisional curriculum readiness score:');
+    expect(reportSource).toContain("'Score so far: {score} out of 100.'");
     // 0a7ad5f051 routed these strings through _alloW2T.
     expect(reportSource).toContain('role="img" aria-label={(_alloW2T("alignment_report.ui.quiz_dok_distribution_level_1_recall", "Quiz DOK distribution: Level 1 recall")');
     expect(reportSource).toContain('not a WCAG conformance assessment');
     expect(reportSource).toContain('function AudioCoverageSummary');
     expect(reportSource).toContain('App-wide read aloud');
     expect(reportSource).toContain('Dedicated read-aloud controls');
-    expect(reportSource).toContain('How scoring works');
-    expect(reportSource).toContain('aria-label={label + \': \' + status');
-    expect(reportSource).toContain('_alloW2T("alignment_report.ui.selection", "· Selection:") + " ") + c.auditScope.selectionMode');
+    expect(reportSource).toContain('How the score works');
     expect(reportSource).toContain('print:h-auto');
     expect(reportSource).toContain('var seenRecommendations = new Set()');
     expect(dispatcherSource).toContain('schemaVersion: 5');
     expect(dispatcherSource).toContain('auditLanguageTag = normalizeAuditLanguageTag');
     expect(reportSource).toContain('function NotEvaluatedCard');
     expect(reportSource).toContain('function MissingDimensionCard');
-    expect(reportSource).toContain('saved audit. Regenerate the audit');
-    expect(reportSource).toContain('c.vocabulary.notEvaluated');
+    expect(reportSource).toContain('missing from the saved audit. Run the audit again');
+    expect(reportSource).toContain('!d.notEvaluated');
     expect(reportSource).toContain('c.accuracy.notEvaluated');
     expect(reportSource).toContain('Primary-text access evidence');
     expect(reportSource).toContain('Adapted text available (reported only)');

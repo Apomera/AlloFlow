@@ -1,13 +1,6 @@
-import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { describe, it, expect } from 'vitest';
-const THREE = createRequire(import.meta.url)('../vendor/three-r128/three.min.js');
-function create(options = {}) {
-  const scope = {};
-  for (const file of ['avian_woodland_birds.js', 'birdlab_3d_wildlife.js'])
-    new Function('window', readFileSync('stem_lab/' + file, 'utf8'))(scope);
-  return scope.BirdLab3DWildlife.create(THREE, new THREE.Scene(), { quality: 'low', ...options });
-}
+import { THREE, createBirdLabBehaviorFixture as create } from './helpers/birdlab_behavior_fixture.js';
+
 function run(wildlife, seconds, fps = 30, observer) {
   for (let i = 0; i < Math.round(seconds * fps); i++) wildlife.update(i / fps, 1 / fps, observer);
 }
@@ -95,7 +88,7 @@ describe('Autonomous woodland residents', () => {
     } finally { wildlife.dispose(); }
   });
   it('finishes an active peck before reacting to the observer instead of snapping the head upright', () => {
-    const wildlife = create();
+    const wildlife = create({ animateBirdModels: true });
     try {
       wildlife.setMode('free'); run(wildlife, 1.05, 60);
       const grouse = wildlife.root.getObjectByName('woodland-grouse'), head = grouse.getObjectByName('woodland-head');
@@ -173,7 +166,7 @@ describe('Autonomous woodland residents', () => {
     } finally {wildlife.dispose();}
   });
   it('turns the head toward the observer with bounded transitions and freezes that attention while paused', () => {
-    const wildlife=create({isBlocked:()=>true}),observer={position:new THREE.Vector3(.2,1.65,-1.6),speed:0};
+    const wildlife=create({animateBirdModels:true,isBlocked:()=>true}),observer={position:new THREE.Vector3(.2,1.65,-1.6),speed:0};
     try {
       wildlife.setMode('free');run(wildlife,1.5,60,observer);
       const head=wildlife.root.getObjectByName('woodland-mourningDove').getObjectByName('woodland-head');
@@ -190,7 +183,7 @@ describe('Autonomous woodland residents', () => {
     } finally {wildlife.dispose();}
   });
   it('holds on zero elapsed time, retains geometry buffers, and restores exact guided seeks', () => {
-    const wildlife = create(), buffers = [];
+    const wildlife = create({ animateBirdModels: true }), buffers = [];
     wildlife.root.traverse(object => { if (object.isMesh) buffers.push([object.geometry, object.geometry.attributes.position.array]); });
     try {
       wildlife.update(15.9); const guided = wildlife.snapshot();

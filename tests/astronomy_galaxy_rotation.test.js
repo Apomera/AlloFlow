@@ -7,7 +7,7 @@ let model;
 beforeAll(()=>{resetStemLab();loadTool('stem_lab/stem_tool_astronomy.js','astronomy');model=window.__alloAstroPure.galaxyRotationModel;});
 const state=(galaxy='NGC3198',ml=.5,index=42)=>({rotationGalaxy:galaxy,rotationML:ml,rotationPoint:index});
 const doc=saved=>new window.DOMParser().parseFromString(renderTool('astronomy',{astronomy:{tab:'galaxies',observingList:[],...saved}}),'text/html');
-const dir='reports/sky-lab-rotation-curves-2026-10-01';
+const dir='tests/fixtures/reports/sky-lab-rotation-curves-2026-10-01';
 
 describe('SPARC measurement provenance',()=>{
  it('pins the downloaded table content across operating-system line endings',()=>{

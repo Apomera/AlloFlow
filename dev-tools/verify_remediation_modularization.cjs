@@ -669,11 +669,17 @@ function verifyPipelineIntegrityExports(rootDir, docAudit) {
   const missingInReassembled = [...origExports].filter((k) => !reassembledExports.has(k)).sort();
   const extraInReassembled = [...reassembledExports].filter((k) => !origExports.has(k)).sort();
 
-  // Cross-check UI _docPipeline.<name> calls (mirroring check_pipeline_integrity.js)
-  const uiFiles = [
-    path.join(rootDir, 'AlloFlowANTI.txt'),
-    path.join(rootDir, 'desktop', 'web-app', 'src', 'App.jsx'),
-  ];
+  // Cross-check UI _docPipeline.<name> calls (shared with check_pipeline_integrity.js)
+  const uiRelativeFiles = Array.isArray(checkPipelineIntegrity.UI_RELATIVE_FILES)
+    ? checkPipelineIntegrity.UI_RELATIVE_FILES
+    : [
+      'AlloFlowANTI.txt',
+      'desktop/web-app/src/App.jsx',
+      'view_pdf_audit_source.jsx',
+      'host_handlers_source.jsx',
+      'misc_handlers_source.jsx',
+    ];
+  const uiFiles = uiRelativeFiles.map((rel) => path.join(rootDir, rel));
   const uiCalls = new Set();
   for (const uf of uiFiles) {
     if (!fs.existsSync(uf)) continue;

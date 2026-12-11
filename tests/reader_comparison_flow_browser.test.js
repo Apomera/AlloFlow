@@ -29,7 +29,7 @@ beforeAll(async () => {
 }, 60000);
 afterAll(async () => { await browser?.close(); }, 60000);
 
-async function renderPage(width) {
+async function renderPage(width, scroll) {
   const page = await browser.newPage({ viewport: { width, height: 760 }, reducedMotion: 'reduce' });
   await page.route('**/*', route => route.request().url() === 'https://comparison-flow.test/'
     ? route.fulfill({ contentType: 'text/html', body: '<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"></head><body><main id="mount"></main></body></html>' })
@@ -44,6 +44,7 @@ async function renderPage(width) {
   }
   await page.addScriptTag({ content: reader });
   await page.addScriptTag({ content: fixture });
+  if (scroll) await page.evaluate(scroll => localStorage.setItem('alloflow_compare_scroll_together', scroll), scroll);
   await page.evaluate(() => renderFixture({ compare: true, teacher: false }));
   await page.locator('[data-compare-version="source"]').waitFor();
   return page;
@@ -82,8 +83,26 @@ describe('comparison reading flow', () => {
     } finally { await page.close(); }
   });
 
+  it.each([768, 1100])('runs both passages full length on the page scroll at %ipx until matched scrolling is chosen', async width => {
+    const page = await renderPage(width);
+    try {
+      const panes = await dimensions(page);
+      expect(Math.abs(panes[0].top - panes[1].top)).toBeLessThan(2);
+      for (const pane of panes) {
+        expect(pane.maxHeight).toBe('none');
+        expect(pane.overflow).toBe('visible');
+        expect(pane.scrollHeight).toBeLessThanOrEqual(pane.clientHeight + 1);
+      }
+      expect(await page.locator('[data-compare-scroll-setting]').isVisible()).toBe(false);
+      await page.locator('[data-compare-options-toggle]').click();
+      await page.locator('[data-compare-scroll-together]').check();
+      for (const pane of await dimensions(page)) { expect(pane.overflow).toBe('auto'); expect(pane.scrollHeight).toBeGreaterThan(pane.clientHeight); }
+    } finally { await page.close(); }
+  });
+
   it('keeps desktop panes synchronized and restores the scroll preference after resizing', async () => {
-    const page = await renderPage(1100);
+    const page = await renderPage(1100, 'on');
+    await page.locator('[data-compare-options-toggle]').click();
     try {
       for (const width of [1100, 768]) {
         await page.setViewportSize({ width, height: 760 });

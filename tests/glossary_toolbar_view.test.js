@@ -35,11 +35,11 @@ const name = (el) => el.getAttribute('data-help-key') || el.getAttribute('aria-l
 const visibleNames = (view) => new Set(controls(view.section).filter(shown).map(name));
 
 describe('compact glossary toolbar', () => {
-  it('puts search, vocabulary filter, sort and the Tools toggle in one row, in reading order', () => {
+  it('puts search, sort and the Tools toggle in one row, in reading order', () => {
     const view = mount();
     const row = view.section.querySelector('[data-glossary-compact-toolbar]');
     const items = [...row.children];
-    expect(items.map((el) => el.getAttribute('data-help-key') || el.getAttribute('role') || (el.hasAttribute('data-glossary-sort') ? 'sort' : el.hasAttribute('data-glossary-tools-toggle') ? 'tools' : el.hasAttribute('data-glossary-export-toggle') ? 'exports' : el.tagName))).toEqual(['glossary_search', 'group', 'sort', 'tools', 'exports']);
+    expect(items.map((el) => el.getAttribute('data-help-key') || el.getAttribute('role') || (el.hasAttribute('data-glossary-sort') ? 'sort' : el.hasAttribute('data-glossary-tools-toggle') ? 'tools' : el.hasAttribute('data-glossary-export-toggle') ? 'exports' : el.tagName))).toEqual(['glossary_search', 'sort', 'tools', 'exports']);
     for (const el of controls(row).filter(shown)) expect(el.className.includes('min-h-11'), name(el) + ' is 44 px tall').toBe(true);
   });
 
@@ -52,14 +52,60 @@ describe('compact glossary toolbar', () => {
     expect(view.container.querySelector('button, input, select, a[href], [tabindex="0"]').hasAttribute('data-glossary-skip')).toBe(true);
   });
 
-  it('keeps the vocabulary filter state, help keys and its explanation', () => {
-    const view = mount({ glossaryFilter: 'academic' });
-    const group = view.section.querySelector('[role="group"][aria-label="glossary.title"]');
-    expect([...group.querySelectorAll('button')].map((b) => [b.getAttribute('data-help-key'), b.getAttribute('aria-pressed')])).toEqual([
-      ['glossary_filter_all', 'false'], ['glossary_filter_tier2', 'true'], ['glossary_filter_tier3', 'false'],
-    ]);
-    const help = view.container.querySelector('[id="' + group.getAttribute('aria-describedby') + '"]');
+  it('gives the teacher a small vocabulary-type menu beside the word count', () => {
+    const handlers = { handleSetGlossaryFilterToAll: vi.fn(), handleSetGlossaryFilterToAcademic: vi.fn(), handleSetGlossaryFilterToDomain: vi.fn() };
+    const view = mount({ glossaryFilter: 'academic', ...handlers });
+    const select = view.section.querySelector('[data-glossary-search-feedback] [data-glossary-tier-filter] select');
+    expect(view.section.querySelector('[data-glossary-compact-toolbar] [data-help-key^="glossary_filter"]')).toBeNull();
+    expect([...select.options].map((o) => o.value)).toEqual(['all', 'academic', 'domain']);
+    expect(select.value).toBe('academic');
+    expect(select.className).toContain('min-h-11');
+    const choose = (value) => act(() => { Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype, 'value').set.call(select, value); select.dispatchEvent(new Event('change', { bubbles: true })); });
+    choose('domain');
+    expect(handlers.handleSetGlossaryFilterToDomain).toHaveBeenCalledTimes(1);
+    choose('all');
+    expect(handlers.handleSetGlossaryFilterToAll).toHaveBeenCalledTimes(1);
+    const help = view.container.querySelector('[id="' + select.getAttribute('aria-describedby') + '"]');
     expect(help.textContent).toBe('Academic vocabulary appears across subjects; subject vocabulary is specific to this topic.');
+  });
+
+  it('offers Core only when the host can filter it and the glossary has Core words', () => {
+    const core = [{ entryId: 'c', term: 'Run', def: 'Move fast.', tier: 'Core', _originalIdx: 0 }];
+    const props = { filteredGlossaryData: core, generatedContent: { id: 'g-core', type: 'glossary', language: 'English', data: core } };
+    const values = (view) => [...view.section.querySelectorAll('[data-glossary-tier-filter] option')].map((o) => o.value);
+    expect(values(mount({ ...props, handleSetGlossaryFilterToCore: vi.fn() }))).toEqual(['all', 'academic', 'domain', 'core']);
+    expect(values(mount(props))).toEqual(['all', 'academic', 'domain']);
+  });
+
+  it('shows the vocabulary type to teachers as a plain word in the details line, with no pill', () => {
+    const view = mount();
+    const label = view.container.querySelector('[data-glossary-word-list] [data-glossary-details] [data-glossary-tier-label]');
+    expect(label.textContent).toBe('Subject');
+    expect(label.getAttribute('class')).toBeNull();
+    expect(view.container.querySelector('[data-glossary-tier-badge]')).toBeNull();
+  });
+
+  it('still shows the type when a word has no other details', () => {
+    const data = [{ entryId: 'h', term: 'Hoja', def: 'Parte de la planta.', tier: 'Academic', _originalIdx: 0 }];
+    const view = mount({ filteredGlossaryData: data, generatedContent: { id: 'g-es', type: 'glossary', language: 'Spanish', data } });
+    expect(view.container.querySelector('[data-glossary-word-list] [data-glossary-details]').textContent).toBe('Academic');
+  });
+
+  it('hides the type, its filter, its sort and its explanation from students, and clears ones left on', () => {
+    const handleSetGlossaryFilterToAll = vi.fn();
+    const setGlossarySort = vi.fn();
+    const view = mount({ isTeacherMode: false, glossaryFilter: 'academic', glossarySort: 'tier', handleSetGlossaryFilterToAll, setGlossarySort });
+    for (const selector of ['[data-glossary-tier-label]', '[data-glossary-tier-filter]', '[id="glossary-tier-help"]', '[data-glossary-sort] option[value="tier"]']) expect(view.container.querySelector(selector), selector).toBeNull();
+    expect(handleSetGlossaryFilterToAll).toHaveBeenCalledTimes(1);
+    expect(setGlossarySort).toHaveBeenCalledWith('lesson');
+  });
+
+  it('leaves the filter and sort alone for teachers', () => {
+    const handleSetGlossaryFilterToAll = vi.fn();
+    const setGlossarySort = vi.fn();
+    mount({ glossaryFilter: 'academic', glossarySort: 'tier', handleSetGlossaryFilterToAll, setGlossarySort });
+    expect(handleSetGlossaryFilterToAll).not.toHaveBeenCalled();
+    expect(setGlossarySort).not.toHaveBeenCalled();
   });
 });
 
@@ -139,8 +185,8 @@ describe('Tools disclosure', () => {
     };
     const first = mount();
     const level0 = visibleNames(first);
-    for (const key of ['glossary.search_placeholder', 'glossary_filter_all', 'glossary_filter_tier2', 'glossary_filter_tier3', 'Tools']) expect(level0.has(key), key).toBe(true);
-    expect([...first.section.querySelectorAll('select')].filter(shown)).toHaveLength(1);
+    for (const key of ['glossary.search_placeholder', 'glossary_filter_all', 'Tools']) expect(level0.has(key), key).toBe(true);
+    expect([...first.section.querySelectorAll('select')].filter(shown)).toHaveLength(2);
     click(toolsToggle(first));
     const level1 = visibleNames(first);
     const games = visibleNames(openPanel('glossary-games-tools'));

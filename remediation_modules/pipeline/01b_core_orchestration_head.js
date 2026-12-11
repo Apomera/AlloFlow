@@ -58,7 +58,22 @@ var createDocPipeline = function(deps) {
   // ── Pipeline telemetry logger ──
   // Structured logging with timestamps, durations, and API call tracking.
   // All output prefixed with [DocPipe] for easy filtering in DevTools.
-  var _pipelineStats = { apiCalls: 0, visionCalls: 0, totalApiMs: 0, retries: 0, startTime: 0, stepTimes: {}, lastOpenStep: null, lastOpenStepLabel: '' };
+  var _pipelineStats = { apiCalls: 0, visionCalls: 0, totalApiMs: 0, retries: 0, startTime: 0, stepTimes: {}, lastOpenStep: null, lastOpenStepLabel: '', nonFatalCount: 0, nonFatalErrors: {} };
+  // Bounded, content-free non-fatal stage counter (never records document text or raw error strings).
+  var _recordPipelineNonFatal = function(stage, code, owner) {
+    try {
+      var stats = (owner && owner.stats) || _pipelineStats;
+      if (!stats) return;
+      stats.nonFatalCount = (stats.nonFatalCount || 0) + 1;
+      if (!stats.nonFatalErrors || typeof stats.nonFatalErrors !== 'object') stats.nonFatalErrors = {};
+      var safeStage = String(stage || 'pipeline').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 32) || 'pipeline';
+      var safeCode = String(code || 'unknown').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48) || 'unknown';
+      var key = safeStage + ':' + safeCode;
+      if (Object.prototype.hasOwnProperty.call(stats.nonFatalErrors, key) || Object.keys(stats.nonFatalErrors).length < 64) {
+        stats.nonFatalErrors[key] = (stats.nonFatalErrors[key] || 0) + 1;
+      }
+    } catch (_) {}
+  };
   // Reliability telemetry (2026-06-13): human labels for the 4 pipeline stages,
   // so a failure can be attributed ("Stage 2: generate accessible HTML") in the
   // run-history + the download toast instead of a bare error message.
@@ -378,6 +393,8 @@ var createDocPipeline = function(deps) {
         sourceMimeType: _pipelineStats.sourceMimeType || null,
         pageCount: _pipelineStats.pageCount || 0,
         base64KB: _pipelineStats.base64KB || 0,
+        nonFatalCount: _pipelineStats.nonFatalCount || 0,
+        nonFatalErrors: _pipelineStats.nonFatalErrors || {},
       }), '', 0),
       environment: _diagnosticRuntimeEnvironment(),
       throttle: {
@@ -3007,7 +3024,9 @@ var createDocPipeline = function(deps) {
       autoFixPasses: s.pdfAutoFixPasses,
       polishPasses: s.pdfPolishPasses,
       targetScore: s.pdfTargetScore || PIPELINE_DEFAULTS.targetScore,
-      outputLanguage: s.leveledTextLanguage,
+      // PDF accessibility audit findings are a teacher-facing report, so they
+      // follow the educator's App Language rather than student Output Language.
+      outputLanguage: s.currentUiLanguage || 'English',
       base64: s.pendingPdfBase64,
       file: s.pendingPdfFile,
       auditResult: s.pdfAuditResult,
@@ -3718,7 +3737,15 @@ var createDocPipeline = function(deps) {
     if (!fixed) return { accepted: false, reason: 'empty-output' };
     if (!original) return { accepted: false, reason: 'no-original' };
     const strictContent = !!(opts && opts.strictContent);
+    const _rawOrigCache = (opts && opts._origCache && typeof opts._origCache === 'object') ? opts._origCache : null;
+    const origCache = _rawOrigCache
+      ? (_rawOrigCache.original === original ? _rawOrigCache : Object.assign(_rawOrigCache, {
+        original, baseSize: null, origNonEmptyAlts: null, origText: null,
+        origImageRefs: null, origTemplateDoc: null, origFragmentWrapped: false,
+      }))
+      : null;
     let readingInput = original, readingOutput = fixed;
+    let readingPreParsed = null;
     const sizeFloor = (opts && opts.sizeFloor) || 0.95;
     const textFloor = (opts && opts.textFloor) || 0.97;
     // Upper-bound ceilings — symmetric to the floors above. Catches the
@@ -3738,12 +3765,16 @@ var createDocPipeline = function(deps) {
     // on actual tags qualify; oversized metadata still meets the normal ceiling.
     const withoutMetadata = markup => _noGeneratedCaptions(String(markup)).replace(/<[a-z][\w:-]*\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi, tag =>
       tag.replace(/\s(?:alt|aria-label|aria-labelledby|aria-describedby|scope|lang)\s*=\s*(?:"[^"]{0,2048}"|'[^']{0,2048}')/gi, ''));
-    const baseSize = withoutMetadata(original).length, newSize = withoutMetadata(fixed).length;
+    const baseSize = (origCache && origCache.baseSize !== null) ? origCache.baseSize : withoutMetadata(original).length;
+    if (origCache) origCache.baseSize = baseSize;
+    const newSize = withoutMetadata(fixed).length;
     // (2026-10-28) Shortening over-long alt text shrinks the markup, not the content: NIST SP 800-63 slice, five
     // 200-character alts cut to one line (IBM media_alt_brief) were refused twice as "size-shrink" (-20%). A
     // shrink made only in those attributes passes on to the text checks below, unless an alt was emptied.
     const _nonEmptyAlts = (h) => (String(h).match(/\salt\s*=\s*(?:"[^"]*[^\s"][^"]*"|'[^']*[^\s'][^']*')/gi) || []).length;
-    const metadataOnlyShrink = newSize / Math.max(1, baseSize) >= sizeFloor && _nonEmptyAlts(fixed) >= _nonEmptyAlts(original);
+    const origNonEmptyAlts = (origCache && origCache.origNonEmptyAlts !== null) ? origCache.origNonEmptyAlts : _nonEmptyAlts(original);
+    if (origCache) origCache.origNonEmptyAlts = origNonEmptyAlts;
+    const metadataOnlyShrink = newSize / Math.max(1, baseSize) >= sizeFloor && _nonEmptyAlts(fixed) >= origNonEmptyAlts;
     if (sizeRatio < sizeFloor && !metadataOnlyShrink) {
       return { accepted: false, reason: 'size-shrink', sizeRatio: sizeRatio, sizeLost: original.length - fixed.length };
     }
@@ -3753,7 +3784,8 @@ var createDocPipeline = function(deps) {
     if (sizeRatio > sizeCeiling && !metadataGrowthAllowed) {
       return { accepted: false, reason: 'size-growth-unexpected', sizeRatio: sizeRatio, sizeGained: fixed.length - original.length };
     }
-    const origText = textCharCount(_noGeneratedCaptions(original));
+    const origText = (origCache && origCache.origText !== null) ? origCache.origText : textCharCount(_noGeneratedCaptions(original));
+    if (origCache) origCache.origText = origText;
     const fixedText = textCharCount(_noGeneratedCaptions(fixed));
     if (origText > 0 && fixedText < origText * textFloor) {
       return { accepted: false, reason: 'text-shrink', textRatio: fixedText / origText, textLost: origText - fixedText };
@@ -3766,15 +3798,57 @@ var createDocPipeline = function(deps) {
     if (!(opts && opts.fragment) && !/<(?:!doctype\b|html\b|main\b|body\b)/i.test(fixed)) {
       return { accepted: false, reason: 'no-doc-markers' };
     }
+    // Single-parse DOM sharing: parse original and fixed at most once per call and reuse
+    // the read-only DOMs across image-reference, table-cell-drift, strict-content, and
+    // reading-order checks (and clone the cached template doc across salvage trials).
+    const _isTableFragment = markup => /<(?:tr|td|th)\b/i.test(markup) && !/<table\b/i.test(markup);
+    const _parseHtmlDoc = markup => {
+      const fragment = _isTableFragment(markup);
+      return new DOMParser().parseFromString(fragment ? '<table><tbody>' + markup + '</tbody></table>' : markup, 'text/html');
+    };
+    let _origDoc = null, _fixedDoc = null, _origFragmentWrapped = false, _fixedFragmentWrapped = false;
+    const _getOrigDoc = () => {
+      if (_origDoc) return _origDoc;
+      if (origCache && origCache.origTemplateDoc) {
+        _origDoc = origCache.origTemplateDoc;
+        _origFragmentWrapped = !!origCache.origFragmentWrapped;
+        return _origDoc;
+      }
+      _origFragmentWrapped = _isTableFragment(original);
+      _origDoc = _parseHtmlDoc(original);
+      if (origCache) {
+        origCache.origTemplateDoc = _origDoc;
+        origCache.origFragmentWrapped = _origFragmentWrapped;
+      }
+      return _origDoc;
+    };
+    const _getMutableOrigDoc = () => {
+      if (origCache) {
+        const tpl = _getOrigDoc();
+        if (tpl && typeof tpl.cloneNode === 'function') {
+          const cloned = tpl.cloneNode(true);
+          if (cloned && cloned.nodeType === 9 && cloned.body) return cloned;
+        }
+        return _parseHtmlDoc(original);
+      }
+      return _getOrigDoc();
+    };
+    const _getFixedDoc = () => {
+      if (!_fixedDoc) {
+        _fixedFragmentWrapped = _isTableFragment(fixed);
+        _fixedDoc = _parseHtmlDoc(fixed);
+      }
+      return _fixedDoc;
+    };
     // Asset identities belong to the source, not the model. An equal token COUNT
     // can hide image 2 being replaced by a second copy of image 1. Also protect
     // __IMG_DATA_N__ used after initial restoration and their actual image refs.
-    const imageReferences = (markup) => {
+    const imageReferences = (markup, getDoc) => {
       const clean = String(markup || '').replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
       const tokens = (clean.match(/__(?:ALLOFLOW_DATAURL_(?:FINAL_)?|IMG_DATA_)\d+__/g) || []).sort();
       const refs = [];
       if (typeof DOMParser !== 'undefined' && /<(?:img|image|source)\b/i.test(clean)) {
-        const doc = new DOMParser().parseFromString(clean, 'text/html');
+        const doc = getDoc ? getDoc() : new DOMParser().parseFromString(clean, 'text/html');
         for (const el of Array.from(doc.querySelectorAll('img, source, image'))) {
           refs.push([el.tagName.toLowerCase(), el.getAttribute('src') || '', el.getAttribute('srcset') || '', el.getAttribute('href') || el.getAttribute('xlink:href') || '']);
         }
@@ -3790,7 +3864,9 @@ var createDocPipeline = function(deps) {
       return JSON.stringify({ tokens, refs });
     };
     try {
-      if (imageReferences(original) !== imageReferences(fixed)) return { accepted: false, reason: 'image-reference-changed' };
+      const origImageRefs = (origCache && origCache.origImageRefs !== null) ? origCache.origImageRefs : imageReferences(original, _getOrigDoc);
+      if (origCache) origCache.origImageRefs = origImageRefs;
+      if (origImageRefs !== imageReferences(fixed, _getFixedDoc)) return { accepted: false, reason: 'image-reference-changed' };
     } catch (_) {
       // A parser failure must not leave source images unprotected.
       if (/<(?:img|image|source)\b|__(?:ALLOFLOW_DATAURL_|IMG_DATA_)/i.test(original)) return { accepted: false, reason: 'image-reference-uncheckable' };
@@ -3803,7 +3879,12 @@ var createDocPipeline = function(deps) {
     if (/<table\b/i.test(original) && /<table\b/i.test(fixed)) {
       // A check that errors must not pass the candidate (2026-11-29): refuse, like the image gate above.
       var _cellDrift = null;
-      try { _cellDrift = _alloTableCellDrift(original, fixed); } catch (_) { _cellDrift = { uncheckable: true }; }
+      try {
+        const _driftDocs = (typeof DOMParser !== 'undefined')
+          ? { beforeDoc: _getOrigDoc(), afterDoc: _getFixedDoc() }
+          : null;
+        _cellDrift = _alloTableCellDrift(original, fixed, _driftDocs);
+      } catch (_) { _cellDrift = { uncheckable: true }; }
       if (_cellDrift && _cellDrift.uncheckable) return { accepted: false, reason: 'source-contract-uncheckable' };
       if (_cellDrift && _cellDrift.moved && _cellDrift.moved.length > 0) {
         return { accepted: false, reason: 'table-cell-transposition', cellDrift: _cellDrift };
@@ -3814,11 +3895,7 @@ var createDocPipeline = function(deps) {
       // recovery/rewriting. Retargeting supplied missing passages stays opt-out.
       if (typeof DOMParser === 'undefined') return { accepted: false, reason: 'source-contract-uncheckable' };
       try {
-        const parse = markup => {
-          const fragment = /<(?:tr|td|th)\b/i.test(markup) && !/<table\b/i.test(markup);
-          return new DOMParser().parseFromString(fragment ? '<table><tbody>' + markup + '</tbody></table>' : markup, 'text/html');
-        };
-        const before = parse(original), after = parse(fixed);
+        const before = _getMutableOrigDoc(), after = _getFixedDoc();
         const norm = s => String(s || '').normalize('NFKC').replace(/\s+/g, ' ').trim();
         // Locations describe this comparison's source, never an unchecked current-DOM target.
         const rejectAt = (reason, sourceLocation) => ({ accepted: false, reason, sourceLocation });
@@ -4480,9 +4557,14 @@ var createDocPipeline = function(deps) {
           el.before(domValue(el, 'ownerDocument').createTextNode(' ' + markerPrefix + 'inline' + index + 'start '));
           el.after(domValue(el, 'ownerDocument').createTextNode(' ' + markerPrefix + 'inline' + index + 'end '));
         });
+        if (before.body && typeof before.body.normalize === 'function') before.body.normalize();
+        if (after.body && typeof after.body.normalize === 'function') after.body.normalize();
         readingInput = before.body.innerHTML;
         readingOutput = after.body.innerHTML;
+        readingPreParsed = { beforeDoc: before, afterDoc: after };
       } catch (_) { return { accepted: false, reason: 'source-contract-uncheckable' }; }
+    } else if (_origDoc && _fixedDoc && !_origFragmentWrapped && !_fixedFragmentWrapped) {
+      readingPreParsed = { beforeDoc: _origDoc, afterDoc: _fixedDoc };
     }
     // Reading-order WARN (H-4, audit 2026-06-23): the size/text magnitude checks above CANNOT see a block
     // REORDER — they pass as long as char/word totals hold. Attach a non-blocking `readingOrderWarn` (mirrors
@@ -4491,7 +4573,12 @@ var createDocPipeline = function(deps) {
     // legitimate remediation pass can lightly reflow; making it BLOCKING is a follow-up after Canvas
     // calibration on real multi-section docs. (checkReadingOrderPreserved is top-level in this module.)
     let _roWarn = null;
-    try { var _ro = checkReadingOrderPreserved(readingInput, readingOutput); if (_ro && _ro.ok === false) { _roWarn = { droppedToken: _ro.droppedToken, beforeCount: _ro.beforeCount, afterCount: _ro.afterCount }; if (_ro.uncheckable) _roWarn.uncheckable = true; } } catch (_) { _roWarn = { droppedToken: null, beforeCount: 0, afterCount: 0, uncheckable: true }; }
+    try {
+      var _ro = readingPreParsed
+        ? checkReadingOrderPreserved(readingInput, readingOutput, readingPreParsed)
+        : checkReadingOrderPreserved(readingInput, readingOutput);
+      if (_ro && _ro.ok === false) { _roWarn = { droppedToken: _ro.droppedToken, beforeCount: _ro.beforeCount, afterCount: _ro.afterCount }; if (_ro.uncheckable) _roWarn.uncheckable = true; }
+    } catch (_) { _roWarn = { droppedToken: null, beforeCount: 0, afterCount: 0, uncheckable: true }; }
     // (2026-11-29) An order check that errors refuses under the source contract instead of passing.
     if (strictContent && _roWarn) return { accepted: false, reason: _roWarn.uncheckable ? 'source-contract-uncheckable' : 'source-reading-order-changed' };
     // Content-fabrication (hallucination) signal — WARN-ONLY, faithful path only. Attaches
@@ -5279,7 +5366,8 @@ var createDocPipeline = function(deps) {
     // A refused candidate keeps the edits that pass the same gate on their own (_alloSalvageFixCandidate).
     const _salvage = (candidate, input, chunkId, fragment = true) => {
       let s = null;
-      try { s = _alloSalvageFixCandidate(candidate, input, (h) => acceptFixedHtmlDetailed(h, input, { fragment, mode: 'faithful', strictContent: true })); } catch (_) { s = null; }
+      const _salvageOrigCache = {};
+      try { s = _alloSalvageFixCandidate(candidate, input, (h) => acceptFixedHtmlDetailed(h, input, { fragment, mode: 'faithful', strictContent: true, _origCache: _salvageOrigCache })); } catch (_) { s = null; }
       if (s) warnLog('[aiFixChunked:' + label + '] chunk ' + chunkId + ': kept ' + s.kept + ' of ' + s.total + ' edit(s) from the refused candidate (each kept state passes the content gate)');
       return s;
     };

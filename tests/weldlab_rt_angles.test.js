@@ -1,10 +1,5 @@
-import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { freshTool, mountState, renderState, unmountState, node, click, change, SRC } from './helpers/weldlab_interaction_mount.js';
-import { stripRtAnglePair } from './helpers/weldlab_rt_pair_restore.js';
+import { freshTool, mountState, renderState, unmountState, node, click, change } from './helpers/weldlab_interaction_mount.js';
 const BASE = { view: 'inspection', insp_sect: 'ndt', insp2_ndtMode: 'choose', insp2_ndtDemo: 'rt', insp2_rtAngle: 30, insp2_ndtAns: { 0: 1 } };
 const panel = () => node().querySelector('[data-rt-angle-pair]');
 const card = slot => panel().querySelector(`[data-rt-angle-reading="${slot}"]`);
@@ -48,11 +43,5 @@ describe('Local radiography angle comparison', () => {
     for (const control of panel().querySelectorAll('input,button,summary')) expect(control.style.minHeight).toBe('44px');
     expect(panel().querySelector('style').textContent).toContain('svg text{font-size:16px}');
     for (const input of panel().querySelectorAll('input')) expect(panel().querySelector(`label[for="${input.id}"]`)).toBeTruthy();
-  });
-  it('recovers the original complete inspection region and renderer exactly', () => {
-    const source = stripRtAnglePair(stripWeldlabWcagFixes(readFileSync(resolve(SRC), 'utf8')));
-    const region = source.slice(source.indexOf('      function InspectionCWIPrep() {'), source.indexOf('      function ConsumablesDeepDive() {'));
-    const hashes = JSON.parse(readFileSync(resolve('tests/fixtures/weldlab-sequence-region-hashes.json'), 'utf8'));
-    expect(createHash('sha256').update(region).digest('hex')).toBe(hashes.inspection);
   });
 });

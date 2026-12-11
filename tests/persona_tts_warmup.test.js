@@ -106,7 +106,8 @@ describe('Persona auto-read TTS warming', () => {
         ],
         chatHistory: [{ role: 'model', speakerName: '  CHARLES BABBAGE ', text: 'A panel response.' }],
       },
-      currentUiLanguage: 'French',
+      currentUiLanguage: 'English',
+      leveledTextLanguage: 'French',
       voiceSpeed: 1.4,
     });
     PhaseKHelpers.prewarmPersonaMessageAudio('A panel response.', 0, { shouldContinue: () => true, deps });
@@ -166,7 +167,7 @@ describe('Persona auto-read TTS warming', () => {
     expect(appSource).toContain('const personaTtsVoiceSignature = JSON.stringify({');
     expect(appSource).toContain('personaAutoReadEpoch, personaTtsVoiceSignature');
     expect(appSource).toContain('voiceSpeed: Number.isFinite(Number(voiceSpeed))');
-    expect(appSource).toContain("language: String(currentUiLanguage || leveledTextLanguage || 'English')");
+    expect(appSource).toContain("language: String((leveledTextLanguage && leveledTextLanguage !== 'All Selected Languages' ? leveledTextLanguage : '') || currentUiLanguage || 'English')");
     expect(hostHandlersSource).toContain('event?.detail?.playbackSessionId === expectedPlaybackSessionId');
     expect(appSource).toContain('const createPersonaTtsMessageKey =');
     expect(appSource).toContain('const personaTtsHistoryKeysRef = useRef([])');

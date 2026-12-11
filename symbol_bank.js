@@ -197,14 +197,163 @@
     return shardPromises[key];
   }
 
+  // Shared User-Imported Offline Symbol Packs (used by both Symbol Studio and Packets)
+  var customPacksById = Object.create(null);
+  var customPackWordMap = Object.create(null);
+
+  function rebuildCustomPackIndex() {
+    customPackWordMap = Object.create(null);
+    Object.keys(customPacksById).forEach(function (packId) {
+      var entry = customPacksById[packId];
+      if (!entry || !entry.symbols) return;
+      var meta = entry.meta || {};
+      var packName = String(meta.name || 'Custom Pack');
+      var license = String(meta.license || 'Custom');
+      var nonCommercial = Boolean(meta.nonCommercial || /\bby-nc\b/i.test(license));
+      var attribution = String(meta.attribution || (packName + ' (' + license + ')'));
+      var credit = {
+        set: packName,
+        author: attribution,
+        license: license,
+        url: String(meta.url || ''),
+        nonCommercial: nonCommercial,
+        notice: nonCommercial ? ('Not for sale: contains ' + packName + ' pictures licensed for non-commercial use (' + license + ')') : attribution,
+      };
+      Object.keys(entry.symbols).forEach(function (rawW) {
+        var w = normalizeWord(rawW);
+        if (!w || customPackWordMap[w]) return;
+        var val = entry.symbols[rawW];
+        var uri = '';
+        if (typeof val === 'string') {
+          if (/^data:image\//i.test(val)) uri = val;
+          else if (isSafeSvg(val)) uri = toDataUri(val);
+        }
+        if (!uri) return;
+        customPackWordMap[w] = {
+          word: w,
+          label: w,
+          id: 'custom:' + packId + ':' + w,
+          file: 'custom/' + packId + '/' + w,
+          set: 'custom:' + packId,
+          source: 'custom-pack',
+          nonCommercial: nonCommercial,
+          dataUri: uri,
+          credit: credit,
+        };
+      });
+    });
+  }
+
+  function registerCustomPack(meta, symbols) {
+    if (!meta || !meta.id || !symbols || typeof symbols !== 'object') return false;
+    customPacksById[String(meta.id)] = { meta: meta, symbols: symbols };
+    rebuildCustomPackIndex();
+    return true;
+  }
+
+  function unregisterCustomPack(packId) {
+    if (packId && customPacksById[packId]) {
+      delete customPacksById[packId];
+      rebuildCustomPackIndex();
+      return true;
+    }
+    return false;
+  }
+
+  function clearCustomPacks() {
+    customPacksById = Object.create(null);
+    customPackWordMap = Object.create(null);
+  }
+
+  function listCustomPacks() {
+    return Object.keys(customPacksById).map(function (id) { return customPacksById[id].meta; });
+  }
+
+  function hydrateCustomPacksFromIndexedDB() {
+    if (typeof localStorage === 'undefined' || typeof indexedDB === 'undefined') return Promise.resolve(0);
+    var metas = [];
+    try { metas = JSON.parse(localStorage.getItem('alloSymbolCustomPacksMeta') || '[]'); } catch (_) { metas = []; }
+    if (!Array.isArray(metas) || !metas.length) return Promise.resolve(0);
+    return new Promise(function (resolve) {
+      try {
+        var req = indexedDB.open('alloSymbolStudioMedia', 1);
+        req.onupgradeneeded = function () {
+          var db = req.result;
+          if (!db.objectStoreNames.contains('media')) db.createObjectStore('media');
+        };
+        req.onerror = function () { resolve(0); };
+        req.onsuccess = function () {
+          var db = req.result;
+          if (!db.objectStoreNames.contains('media')) { db.close(); resolve(0); return; }
+          var loadedCount = 0;
+          var pending = metas.length;
+          metas.forEach(function (meta) {
+            if (!meta || !meta.id) { if (--pending === 0) { db.close(); resolve(loadedCount); } return; }
+            try {
+              var tx = db.transaction('media', 'readonly');
+              var g = tx.objectStore('media').get('pack::' + meta.id);
+              g.onsuccess = function () {
+                try {
+                  var raw = g.result;
+                  var map = typeof raw === 'string' ? JSON.parse(raw) : raw;
+                  if (map && typeof map === 'object') { registerCustomPack(meta, map); loadedCount += 1; }
+                } catch (_) {}
+                if (--pending === 0) { db.close(); resolve(loadedCount); }
+              };
+              g.onerror = function () { if (--pending === 0) { db.close(); resolve(loadedCount); } };
+            } catch (_) {
+              if (--pending === 0) { db.close(); resolve(loadedCount); }
+            }
+          });
+        };
+      } catch (_) { resolve(0); }
+    });
+  }
+
+  function checkCustomPack(word) {
+    var forms = candidateForms(word);
+    for (var i = 0; i < forms.length; i++) {
+      if (customPackWordMap[forms[i]]) return customPackWordMap[forms[i]];
+    }
+    return null;
+  }
+
   function findShardForWord(bank, word) {
     if (!bank || !bank.has || !bank.has(word)) return null;
+    if (typeof bank.shardOf === 'function') {
+      var exact = bank.shardOf(word);
+      if (exact) return exact;
+    }
     var shards = bank.shards || [];
     if (!shards.length) return null;
-    // Try set-based narrowing first if bank has only 1 shard of that set.
     var set = typeof bank.set === 'function' ? bank.set(word) : '';
     var matchingSet = set ? shards.filter(function (s) { return s.set === set; }) : shards;
     return matchingSet.length === 1 ? matchingSet[0] : null;
+  }
+
+  function loadWords(words, opts) {
+    var list = Array.isArray(words) ? words : [words];
+    var expanded = [];
+    list.forEach(function (w) {
+      candidateForms(w).forEach(function (f) { if (expanded.indexOf(f) < 0) expanded.push(f); });
+    });
+    var base = getBaseBank();
+    var ext = getExtBank();
+    var jobs = [];
+    if (base) {
+      var needBase = expanded.some(function (w) { return base.has && base.has(w) && !base.get(w); });
+      if (needBase) jobs.push(loadBankShards(base, opts));
+    }
+    if (ext) {
+      if (typeof ext.shardsFor === 'function') {
+        var needed = ext.shardsFor(expanded);
+        needed.forEach(function (sh) { jobs.push(fetchShardInto(ext, sh, opts)); });
+      } else {
+        var needExt = expanded.some(function (w) { return ext.has && ext.has(w) && !ext.get(w); });
+        if (needExt) jobs.push(loadBankShards(ext, opts));
+      }
+    }
+    return Promise.all(jobs).then(function () { return true; });
   }
 
   function loadBankShards(bank, opts) {
@@ -292,6 +441,8 @@
   function pictureForWord(word, opts) {
     var prepared = checkPrepared(word, opts);
     if (prepared) return prepared;
+    var custom = checkCustomPack(word);
+    if (custom) return custom;
     var base = getBaseBank();
     var ext = getExtBank();
     var forms = candidateForms(word);
@@ -476,6 +627,14 @@
       var key = String(set).toLowerCase();
       if (!key || key === 'teacher' || seen[key]) return;
       seen[key] = true;
+      if (item && typeof item === 'object' && item.source === 'custom-pack' && item.credit) {
+        var cc = item.credit;
+        var cline = cc.nonCommercial
+          ? (cc.notice || ('Not for sale: ' + cc.set + ' (' + cc.license + ')'))
+          : (cc.set + ' (' + (cc.license || 'Custom') + ')');
+        out.push({ set: cc.set, license: cc.license || 'Custom', url: cc.url || '', nonCommercial: !!cc.nonCommercial, line: cline, credit: cc });
+        return;
+      }
       var c = creditForSet(key === 'mulberry symbols' ? 'mulberry' : key === 'arasaac pictograms' ? 'arasaac' : key);
       var line = c.set === 'ARASAAC Pictograms'
         ? c.notice + ' (' + c.license + ', ' + c.url + ').'
@@ -523,6 +682,12 @@
     getById: getById,
     creditsFor: creditsFor,
     load: load,
+    loadWords: loadWords,
+    registerCustomPack: registerCustomPack,
+    unregisterCustomPack: unregisterCustomPack,
+    clearCustomPacks: clearCustomPacks,
+    listCustomPacks: listCustomPacks,
+    hydrateCustomPacksFromIndexedDB: hydrateCustomPacksFromIndexedDB,
     ready: ready,
     stats: stats,
   });

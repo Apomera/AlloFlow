@@ -107,7 +107,7 @@ function checkMode() {
   return 0;
 }
 
-function buildMode({ noMirror = false } = {}) {
+function buildMode({ noMirror = false, stemOnly = false } = {}) {
   const uiStrings = JSON.parse(fs.readFileSync(path.join(ROOT, 'ui_strings.js'), 'utf8'));
   const sharedStemSpec = getSharedStemSpec(ROOT);
   const shardIndex = computeShardIndex(uiStrings);
@@ -128,18 +128,23 @@ function buildMode({ noMirror = false } = {}) {
     if (!isDeepStrictEqual(reconstructed, full)) {
       throw new Error(`Lossless round-trip check FAILED for ${slug}`);
     }
-    const coreText = JSON.stringify(core, null, 2) + '\n';
-    const coreBytes = Buffer.byteLength(coreText);
-    if (coreBytes >= HARD_BYTES) throw new Error(`Core pack ${slug} exceeds 25 MiB (${(coreBytes / 1048576).toFixed(2)} MiB)`);
-    totalCoreBytes += coreBytes;
-    if (coreBytes > maxCore.bytes) maxCore = { slug, bytes: coreBytes };
-
     const coreRel = `lang/${slug}.js`;
-    atomicWriteText(path.join(ROOT, coreRel), coreText);
-    relToMirror.push(coreRel);
+    if (stemOnly) {
+      const coreBytes = fs.statSync(path.join(ROOT, coreRel)).size;
+      totalCoreBytes += coreBytes;
+      if (coreBytes > maxCore.bytes) maxCore = { slug, bytes: coreBytes };
+    } else {
+      const coreText = JSON.stringify(core, null, 2) + '\n';
+      const coreBytes = Buffer.byteLength(coreText);
+      if (coreBytes >= HARD_BYTES) throw new Error(`Core pack ${slug} exceeds 25 MiB (${(coreBytes / 1048576).toFixed(2)} MiB)`);
+      totalCoreBytes += coreBytes;
+      if (coreBytes > maxCore.bytes) maxCore = { slug, bytes: coreBytes };
+      atomicWriteText(path.join(ROOT, coreRel), coreText);
+      relToMirror.push(coreRel);
+    }
 
     for (const [shardName, shardObj] of Object.entries(shards)) {
-      const shardText = JSON.stringify(shardObj, null, 2) + '\n';
+      const shardText = JSON.stringify(shardObj) + '\n';
       const shardBytes = Buffer.byteLength(shardText);
       if (shardBytes >= HARD_BYTES) throw new Error(`Stem shard ${slug}.${shardName} exceeds 25 MiB`);
       if (shardBytes >= WARN_BYTES) console.warn(`  ⚠ lang/stem/${slug}.${shardName}.js is ${(shardBytes / 1048576).toFixed(2)} MiB`);
@@ -172,7 +177,7 @@ function buildMode({ noMirror = false } = {}) {
 if (require.main === module) {
   const args = process.argv.slice(2);
   if (args.includes('--check')) process.exitCode = checkMode();
-  else process.exitCode = buildMode({ noMirror: args.includes('--no-mirror') });
+  else process.exitCode = buildMode({ noMirror: args.includes('--no-mirror'), stemOnly: args.includes('--stem-only') });
 }
 
 module.exports = { checkMode, buildMode };

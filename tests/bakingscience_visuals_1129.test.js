@@ -165,9 +165,9 @@ describe('pure scenes: the picture equals the model', () => {
     }
   });
 
-  it('gluten: strands, links and tears come from the model; the stretch test tears at the score', () => {
+  it.each(Array.from({ length: 17 }, (_, index) => 7 + index / 2))('gluten: the scene and stretch test match the model at %s percent protein', (protein) => {
     const S = V.STRETCH;
-    for (let protein = 7; protein <= 15; protein += 0.5) for (const hyd of [30, 45, 65, 75, 110]) for (let knead = 0; knead <= 20; knead++) {
+    for (const hyd of [30, 45, 65, 75, 110]) for (let knead = 0; knead <= 20; knead++) {
       const m = E.computeGlutenNetwork(protein, hyd, knead);
       const sc = V.glutenScene(m);
       const tag = protein + '/' + hyd + '/' + knead;
@@ -177,11 +177,9 @@ describe('pure scenes: the picture equals the model', () => {
       expect(sc.tornCount > 0, tag).toBe(knead > 15);
       expect(sc.strands.filter((s) => s.torn).length, tag).toBe(sc.tornCount);
       expect(sc.drops.length, tag).toBe(Math.round(hyd / 10));
-      for (const st of sc.strands) for (const pt of st.pts) {
-        expect(pt[0], tag).toBeGreaterThanOrEqual(0);
-        expect(pt[0], tag).toBeLessThanOrEqual(V.GLU.W);
-        expect(pt[1], tag).toBeGreaterThanOrEqual(V.GLU.top - 2);
-        expect(pt[1], tag).toBeLessThanOrEqual(V.GLU.bottom + 2);
+      for (const strand of sc.strands) {
+        const invalidPoint = strand.pts.find(([x, y]) => !(x >= 0 && x <= V.GLU.W && y >= V.GLU.top - 2 && y <= V.GLU.bottom + 2));
+        expect(invalidPoint, `point outside the gluten scene for ${tag}`).toBeUndefined();
       }
       const end = V.stretchScene(m.strength, 1);
       expect(end.score).toBe(m.strength);

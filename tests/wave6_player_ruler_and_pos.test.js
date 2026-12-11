@@ -74,7 +74,7 @@ describe('Wave 6 Player Enhancements: Reading Ruler, Extra-Wide Spacing, default
     const { dom, w, d } = await openPacket(html);
     try {
       const shown = [...d.querySelectorAll('[data-tool-group]')].filter((g) => !g.hidden).map((g) => g.getAttribute('data-tool-group'));
-      expect(shown).toEqual(['size', 'colors', 'spacing', 'font', 'focus', 'lens', 'speed', 'bold', 'motion']);
+      expect([...shown].sort()).toEqual(['size', 'colors', 'spacing', 'font', 'focus', 'lens', 'speed', 'bold', 'motion', 'scan'].sort());
 
       d.querySelector('[data-tools-open]').click();
       const focusGroup = d.querySelector('[data-tool-group="focus"]');
@@ -141,7 +141,8 @@ describe('Wave 6 Player Enhancements: Reading Ruler, Extra-Wide Spacing, default
       expect(d.documentElement.getAttribute('data-lt-spacing')).toBe('2');
       expect(extraBtn.getAttribute('aria-pressed')).toBe('true');
       const css = d.querySelector('style').textContent;
-      expect(css).toContain('[data-lt-spacing="2"] main *{line-height:2.05!important');
+      expect(css).toContain('[data-lt-spacing="2"] main *,');
+      expect(css).toContain('line-height:2.05!important');
       expect(css).toContain('max-width:54ch!important');
     } finally {
       dom.window.close();
@@ -291,22 +292,24 @@ describe('Wave 6 Player Enhancements: Reading Ruler, Extra-Wide Spacing, default
       expect(fb.textContent).toBe('Nice work!');
       expect(fb.getAttribute('data-ok')).toBe('1');
 
-      // Open reflection textarea + local-only note
+      // Open reflection textarea. This page keeps no results, so it must not promise to save the answer.
       const q2 = checks.querySelector('[data-check-q="q2"]');
       const ta = q2.querySelector('textarea[data-check-open="q2"]');
       expect(ta).not.toBeNull();
-      expect(q2.textContent).toContain('Stays on this device only.');
+      expect(q2.querySelector('[data-check-note]')).toBeNull();
+      expect(q2.textContent).not.toMatch(/saved|Stays on this device/);
     } finally {
       dom.window.close();
     }
   }, 60000);
 
-  it('keeps standard Read-Along HTML comfortably below the 260,000-byte ceiling', () => {
+  it('keeps standard Read-Along HTML comfortably below the 400,000-byte ceiling', () => {
     const sentences = RA.splitPassage('The kite sailed over the trees.');
     const built = RA.buildReadAlongPacket({
       made: RA.lessonFromReadAlong({ loader, sentences, clips: sentences.map(() => SILENT_CLIP) }),
       loader,
     });
-    expect(built.html.length).toBeLessThan(260000);
+    // Raised 2026-12-10 from 260000 at the owner's request: the standard file is ~367 KB.
+    expect(built.html.length).toBeLessThan(400000);
   });
 });

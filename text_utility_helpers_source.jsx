@@ -260,7 +260,7 @@ const GlossaryTermSpan = ({ item, artifact, leveledTextLanguage, isDarkBg, isLin
       // span always rendered indigo-600 — 2.71:1 on the dark theme, 3.34:1 on
       // high contrast, 2.98:1 on dim. Rather than thread the flag through six
       // call sites, the themes restyle it via --allo-rt-link.
-      className={`allo-glossary-term cursor-help border-b border-dotted rounded px-0.5 transition-colors motion-reduce:transition-none inline-block focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ${isDarkBg ? darkStyle : lightStyle}`}
+      className={`allo-glossary-term cursor-help border-b border-dotted rounded-sm box-decoration-clone transition-colors motion-reduce:transition-none inline focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ${isDarkBg ? darkStyle : lightStyle}`}
     >
       {children}
       {tip && canPortal && ReactDOM.createPortal(

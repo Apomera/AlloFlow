@@ -37,8 +37,8 @@ describe('Electron remediation folder image intake', () => {
     const readHandler = source.slice(source.indexOf("handleTrustedIpc('remediation:read-file-base64'"));
 
     expect(folderHandler).toContain('mimeType: REMEDIATION_MIME_BY_EXT[ext]');
-    expect(readHandler).toContain('!REMEDIATION_EXTS.has(path.extname(filePath).toLowerCase())');
-    expect(readHandler).toContain('const mimeType = REMEDIATION_MIME_BY_EXT[path.extname(filePath).toLowerCase()];');
+    expect(readHandler).toContain('!REMEDIATION_EXTS.has(path.extname(realTarget).toLowerCase())');
+    expect(readHandler).toContain('const mimeType = REMEDIATION_MIME_BY_EXT[path.extname(realTarget).toLowerCase()];');
     expect(readHandler).toContain("return { base64: buf.toString('base64'), sizeBytes: buf.length, mimeType };");
   });
 });

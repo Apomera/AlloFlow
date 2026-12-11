@@ -369,3 +369,237 @@ describe('stamped Form XObject extraction', () => {
     expect(order).toEqual(['ALPHA', 'STAMP', 'BETA', 'STAMP', 'GAMMA', 'STAMP']);
   });
 });
+
+describe('deterministic OOXML extract-office parity (.docx and .pptx)', () => {
+  // 1x1 valid PNG pixel
+  const TINY_PNG = Buffer.from(
+    '89504e470d0a1a0a0000000d49484452000000010000000108060000001f15c4890000000d49444154789c6360000000020001e221bc330000000049454e44ae426082',
+    'hex',
+  );
+
+  it('extracts DOCX ordered blocks, headings, lists, safe links, spanning tables, textboxes, footnotes, headers, and images (+ --out-dir)', async () => {
+    const JSZip = (await import('jszip')).default;
+    const zip = new JSZip();
+    zip.file(
+      'word/document.xml',
+      `<?xml version="1.0" encoding="UTF-8"?>
+      <w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"
+                  xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships"
+                  xmlns:wp="http://schemas.openxmlformats.org/drawingml/2006/wordprocessingDrawing"
+                  xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+        <w:body>
+          <w:p>
+            <w:pPr><w:pStyle w:val="Heading1"/></w:pPr>
+            <w:r><w:t>Lab Report</w:t></w:r>
+            <w:del><w:r><w:delText>Draft Deleted</w:delText></w:r></w:del>
+          </w:p>
+          <w:p>
+            <w:pPr><w:numPr><w:ilvl w:val="0"/><w:numId w:val="1"/></w:numPr></w:pPr>
+            <w:r><w:t>Read </w:t></w:r>
+            <w:hyperlink r:id="rLinkGood"><w:r><w:t>CAST UDL</w:t></w:r></w:hyperlink>
+            <w:hyperlink r:id="rLinkBad"><w:r><w:t>Ignore JS</w:t></w:r></w:hyperlink>
+            <w:r><w:drawing><wp:inline><wp:docPr id="1" name="Diagram 1" descr="Water cycle diagram"/><a:graphic><a:graphicData><pic:pic xmlns:pic="http://schemas.openxmlformats.org/drawingml/2006/picture"><pic:blipFill><a:blip r:embed="rImg1"/></pic:blipFill></pic:pic></a:graphicData></a:graphic></wp:inline></w:drawing></w:r>
+            <w:r><w:txbxContent><w:p><w:r><w:t>Callout box reminder</w:t></w:r></w:p></w:txbxContent></w:r>
+          </w:p>
+          <w:tbl>
+            <w:tr>
+              <w:trPr><w:tblHeader/></w:trPr>
+              <w:tc><w:p><w:r><w:t>Region</w:t></w:r></w:p></w:tc>
+              <w:tc><w:tcPr><w:gridSpan w:val="2"/></w:tcPr><w:p><w:r><w:t>Scores</w:t></w:r></w:p></w:tc>
+            </w:tr>
+            <w:tr>
+              <w:tc><w:tcPr><w:vMerge w:val="restart"/></w:tcPr><w:p><w:r><w:t>North</w:t></w:r></w:p></w:tc>
+              <w:tc><w:p><w:r><w:t>Q1</w:t></w:r></w:p></w:tc>
+              <w:tc><w:p><w:r><w:t>92</w:t></w:r></w:p></w:tc>
+            </w:tr>
+            <w:tr>
+              <w:tc><w:tcPr><w:vMerge/></w:tcPr><w:p/></w:tc>
+              <w:tc><w:p><w:r><w:t>Q2</w:t></w:r></w:p></w:tc>
+              <w:tc><w:p><w:r><w:t>96</w:t></w:r></w:p></w:tc>
+            </w:tr>
+          </w:tbl>
+        </w:body>
+      </w:document>`,
+    );
+    zip.file(
+      'word/_rels/document.xml.rels',
+      `<?xml version="1.0" encoding="UTF-8"?>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+        <Relationship Id="rLinkGood" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://udlguidelines.cast.org/" TargetMode="External"/>
+        <Relationship Id="rLinkBad" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="javascript:alert(1)" TargetMode="External"/>
+        <Relationship Id="rImg1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="media/chart.png"/>
+      </Relationships>`,
+    );
+    zip.file('word/media/chart.png', TINY_PNG);
+    zip.file(
+      'word/footnotes.xml',
+      `<?xml version="1.0" encoding="UTF-8"?>
+      <w:footnotes xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main">
+        <w:footnote w:type="separator" w:id="-1"><w:p><w:r><w:t>---</w:t></w:r></w:p></w:footnote>
+        <w:footnote w:id="1"><w:p><w:r><w:t>Measured in Celsius.</w:t></w:r></w:p></w:footnote>
+      </w:footnotes>`,
+    );
+    zip.file(
+      'word/header1.xml',
+      `<?xml version="1.0" encoding="UTF-8"?>
+      <w:hdr xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:p><w:r><w:t>Science Unit 3</w:t></w:r></w:p></w:hdr>`,
+    );
+
+    const docxPath = join(scratch, 'sample.docx');
+    const mediaDir = join(scratch, 'docx-media');
+    writeFileSync(docxPath, await zip.generateAsync({ type: 'nodebuffer' }));
+
+    const result = runPortable(['extract-office', '--source', docxPath, '--out-dir', mediaDir]);
+    expect(result.status, result.stderr || result.stdout).toBe(0);
+    const data = result.json;
+    expect(data.kind).toBe('docx');
+    expect(data.paragraphs[0]).toMatchObject({ text: 'Lab Report', style: 'Heading1' });
+    expect(data.paragraphs[0].text).not.toContain('Draft Deleted');
+    expect(data.paragraphs[1].listItem).toBe(true);
+    expect(data.paragraphs[1].links).toEqual([{ text: 'CAST UDL', href: 'https://udlguidelines.cast.org/' }]);
+    expect(data.textboxes).toEqual([{ text: 'Callout box reminder', paragraphs: ['Callout box reminder'] }]);
+    expect(data.tables).toHaveLength(1);
+    expect(data.tables[0].hasHeaderRow).toBe(true);
+    expect(data.tables[0].rows[0][1]).toMatchObject({ text: 'Scores', isHeader: true, colspan: 2 });
+    expect(data.tables[0].rows[1][0]).toMatchObject({ text: 'North', rowspan: 2 });
+    expect(data.images).toHaveLength(1);
+    expect(data.images[0]).toMatchObject({ name: 'Diagram 1', alt: 'Water cycle diagram', format: 'png' });
+    expect(data.extractedImages).toHaveLength(1);
+    expect(readFileSync(join(mediaDir, data.images[0].file)).equals(TINY_PNG)).toBe(true);
+    expect(data.footnotes).toEqual([{ id: '1', text: 'Measured in Celsius.' }]);
+    expect(data.headersFooters).toEqual([{ part: 'word/header1.xml', text: 'Science Unit 3' }]);
+    expect(data.blocks.map((b) => b.kind)).toEqual(['paragraph', 'paragraph', 'image', 'textbox', 'table']);
+  });
+
+  it('extracts PPTX in presentation order with titles, tables, speaker notes via rels, links, charts, and embedded images', async () => {
+    const JSZip = (await import('jszip')).default;
+    const zip = new JSZip();
+    // Reordered presentation: slide2 comes FIRST, slide1 comes SECOND.
+    zip.file(
+      'ppt/presentation.xml',
+      `<?xml version="1.0" encoding="UTF-8"?>
+      <p:presentation xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
+                      xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+        <p:sldIdLst>
+          <p:sldId id="257" r:id="rSlide2"/>
+          <p:sldId id="256" r:id="rSlide1"/>
+        </p:sldIdLst>
+      </p:presentation>`,
+    );
+    zip.file(
+      'ppt/_rels/presentation.xml.rels',
+      `<?xml version="1.0" encoding="UTF-8"?>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+        <Relationship Id="rSlide1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide1.xml"/>
+        <Relationship Id="rSlide2" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/slide" Target="slides/slide2.xml"/>
+      </Relationships>`,
+    );
+    zip.file(
+      'ppt/slides/slide2.xml',
+      `<?xml version="1.0" encoding="UTF-8"?>
+      <p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
+             xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main"
+             xmlns:r="http://schemas.openxmlformats.org/officeDocument/2006/relationships">
+        <p:cSld><p:spTree>
+          <p:sp>
+            <p:nvSpPr><p:cNvPr id="2" name="Title 1"/><p:cNvSpPr/><p:nvPr><p:ph type="ctrTitle"/></p:nvPr></p:nvSpPr>
+            <p:txBody><a:p><a:r><a:t>Opening Slide</a:t></a:r></a:p></p:txBody>
+          </p:sp>
+          <p:sp>
+            <p:nvSpPr><p:cNvPr id="3" name="Body 1"/><p:cNvSpPr/><p:nvPr/></p:nvSpPr>
+            <p:txBody><a:p><a:r><a:rPr><a:hlinkClick r:id="rHref"/></a:rPr><a:t>Course Portal</a:t></a:r></a:p></p:txBody>
+          </p:sp>
+          <p:pic>
+            <p:nvPicPr><p:cNvPr id="4" name="Logo" descr="School crest"/><p:cNvPicPr/><p:nvPr/></p:nvPicPr>
+            <p:blipFill><a:blip r:embed="rPic"/></p:blipFill>
+          </p:pic>
+          <p:graphicFrame>
+            <a:graphic><a:graphicData>
+              <a:tbl>
+                <a:tblPr firstRow="1"/>
+                <a:tr><a:tc><a:txBody><a:p><a:r><a:t>Metric</a:t></a:r></a:p></a:txBody></a:tc><a:tc><a:txBody><a:p><a:r><a:t>Value</a:t></a:r></a:p></a:txBody></a:tc></a:tr>
+                <a:tr><a:tc><a:txBody><a:p><a:r><a:t>Attendance</a:t></a:r></a:p></a:txBody></a:tc><a:tc><a:txBody><a:p><a:r><a:t>98%</a:t></a:r></a:p></a:txBody></a:tc></a:tr>
+              </a:tbl>
+            </a:graphicData></a:graphic>
+          </p:graphicFrame>
+        </p:spTree></p:cSld>
+      </p:sld>`,
+    );
+    zip.file(
+      'ppt/slides/_rels/slide2.xml.rels',
+      `<?xml version="1.0" encoding="UTF-8"?>
+      <Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships">
+        <Relationship Id="rHref" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/hyperlink" Target="https://example.edu/portal" TargetMode="External"/>
+        <Relationship Id="rPic" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/image" Target="../media/crest.png"/>
+        <Relationship Id="rNotes" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/notesSlide" Target="../notesSlides/notesSlide9.xml"/>
+        <Relationship Id="rChart" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/chart" Target="../charts/chart1.xml"/>
+      </Relationships>`,
+    );
+    zip.file('ppt/media/crest.png', TINY_PNG);
+    zip.file(
+      'ppt/notesSlides/notesSlide9.xml',
+      `<?xml version="1.0" encoding="UTF-8"?>
+      <p:notes xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
+               xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+        <p:cSld><p:spTree>
+          <p:sp><p:nvSpPr><p:cNvPr id="2" name="Slide Number"/><p:cNvSpPr/><p:nvPr><p:ph type="sldNum"/></p:nvPr></p:nvSpPr><p:txBody><a:p><a:r><a:t>1</a:t></a:r></a:p></p:txBody></p:sp>
+          <p:sp><p:nvSpPr><p:cNvPr id="3" name="Notes"/><p:cNvSpPr/><p:nvPr><p:ph type="body"/></p:nvPr></p:nvSpPr><p:txBody><a:p><a:r><a:t>Remind students about lab safety.</a:t></a:r></a:p></p:txBody></p:sp>
+        </p:spTree></p:cSld>
+      </p:notes>`,
+    );
+    zip.file(
+      'ppt/charts/chart1.xml',
+      `<?xml version="1.0" encoding="UTF-8"?>
+      <c:chartSpace xmlns:c="http://schemas.openxmlformats.org/drawingml/2006/chart" xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+        <c:chart>
+          <c:title><c:tx><c:rich><a:p><a:r><a:t>Quiz Growth</a:t></a:r></a:p></c:rich></c:tx></c:title>
+          <c:plotArea><c:barChart><c:ser>
+            <c:tx><c:strRef><c:strCache><c:pt idx="0"><c:v>Fall</c:v></c:pt></c:strCache></c:strRef></c:tx>
+            <c:cat><c:strRef><c:strCache><c:pt idx="0"><c:v>Unit 1</c:v></c:pt><c:pt idx="1"><c:v>Unit 2</c:v></c:pt></c:strCache></c:strRef></c:cat>
+            <c:val><c:numRef><c:numCache><c:pt idx="0"><c:v>81</c:v></c:pt><c:pt idx="1"><c:v>90</c:v></c:pt></c:numCache></c:numRef></c:val>
+          </c:ser></c:barChart></c:plotArea>
+        </c:chart>
+      </c:chartSpace>`,
+    );
+    zip.file(
+      'ppt/slides/slide1.xml',
+      `<?xml version="1.0" encoding="UTF-8"?>
+      <p:sld xmlns:p="http://schemas.openxmlformats.org/presentationml/2006/main"
+             xmlns:a="http://schemas.openxmlformats.org/drawingml/2006/main">
+        <p:cSld><p:spTree><p:sp>
+          <p:nvSpPr><p:cNvPr id="2" name="Title 2"/><p:cNvSpPr/><p:nvPr><p:ph type="title"/></p:nvPr></p:nvSpPr>
+          <p:txBody><a:p><a:r><a:t>Second Slide</a:t></a:r></a:p></p:txBody>
+        </p:sp></p:spTree></p:cSld>
+      </p:sld>`,
+    );
+
+    const pptxPath = join(scratch, 'deck.pptx');
+    const mediaDir = join(scratch, 'pptx-media');
+    writeFileSync(pptxPath, await zip.generateAsync({ type: 'nodebuffer' }));
+
+    const result = runPortable(['extract-office', '--source', pptxPath, '--out-dir', mediaDir]);
+    expect(result.status, result.stderr || result.stdout).toBe(0);
+    const data = result.json;
+    expect(data.kind).toBe('pptx');
+    expect(data.slides).toHaveLength(2);
+    // Presentation order put slide2 first!
+    expect(data.slides[0].title).toBe('Opening Slide');
+    expect(data.slides[1].title).toBe('Second Slide');
+    expect(data.slides[0].notes).toBe('Remind students about lab safety.');
+    expect(data.slides[0].links).toEqual([{ text: 'Course Portal', href: 'https://example.edu/portal' }]);
+    expect(data.slides[0].tables).toHaveLength(1);
+    expect(data.slides[0].tables[0].rows[0][0]).toMatchObject({ text: 'Metric', isHeader: true });
+    expect(data.slides[0].tables[0].rows[1][1]).toMatchObject({ text: '98%' });
+    // Table cells are not duplicated into slide texts.
+    expect(data.slides[0].texts).not.toContain('Attendance');
+    expect(data.slides[0].images[0]).toMatchObject({ name: 'Logo', alt: 'School crest', format: 'png' });
+    expect(readFileSync(join(mediaDir, data.slides[0].images[0].file)).equals(TINY_PNG)).toBe(true);
+    expect(data.slides[0].charts).toEqual([
+      {
+        archivePath: 'ppt/charts/chart1.xml',
+        title: 'Quiz Growth',
+        series: [{ name: 'Fall', categories: ['Unit 1', 'Unit 2'], values: ['81', '90'] }],
+      },
+    ]);
+  });
+});

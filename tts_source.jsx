@@ -1032,17 +1032,30 @@ let piperLoadPromise = null;
         }
         return _PIPER_SUPPORTED_NON_EN.has(base);
     };
-    // Opt-in preference: use local Piper WASM first for non-English languages
-    // so users who want offline/zero-cloud multilingual speech don't send text
-    // to Gemini first. English stays strictly Gemini/Kokoro (PIPER_HANDLES_ENGLISH = false).
-    const _preferOfflineNonEnglishPiper = (langCode) => {
+    const _piperSupportsLanguage = (langCode) => {
+        const base = String(langCode || '').trim().split(/[-_]/)[0].toLowerCase();
+        if (!base) return false;
+        if (window._piperTTS && typeof window._piperTTS.supportsLanguage === 'function') {
+            return !!window._piperTTS.supportsLanguage(base);
+        }
+        return base === 'en' || _PIPER_SUPPORTED_NON_EN.has(base);
+    };
+    // Opt-in preference: use local Piper WASM first when explicitly selected for
+    // a language (including opt-in low-latency English via piperOutputLanguages.en),
+    // or for non-English languages when preferOfflineNonEnglishVoice is enabled.
+    // Unrequested automatic English fallback stays off (PIPER_HANDLES_ENGLISH = false).
+    const _preferOfflineNonEnglishPiper = (langCode, requestedVoice) => {
         try {
-            if (!langCode || !_piperSupportsNonEn(langCode)) return false;
+            const code = String(langCode || '').trim().split(/[-_]/)[0].toLowerCase();
+            if (!code || !_piperSupportsLanguage(code)) return false;
+            const voiceStr = String(requestedVoice || '').trim().toLowerCase();
+            if (voiceStr === 'piper:' + code) return true;
             let stored = {};
             try { stored = JSON.parse(window.localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; }) || {}; } catch (_) {}
             const config = getAiUserConfig() || {};
-            const code = String(langCode).toLowerCase().split(/[-_]/)[0];
             const selected = (stored.piperOutputLanguages ?? config.piperOutputLanguages)?.[code];
+            if (code === 'en') return selected === true;
+            if (!_piperSupportsNonEn(code)) return false;
             return typeof selected === 'boolean' ? selected : (stored.preferOfflineNonEnglishVoice ?? config.preferOfflineNonEnglishVoice) === true;
         } catch (_) { return false; }
     };
@@ -1067,6 +1080,23 @@ let piperLoadPromise = null;
             const localText = cleanTextForLocalTTS(text);
             if (!localText.trim()) return null;
             if (lang === 'en') {
+                if (_preferOfflineNonEnglishPiper('en', voice)) {
+                    let enPiper = window._piperTTS;
+                    if (!enPiper && typeof window.__loadPiperTTS === 'function') {
+                        enPiper = await ensurePiperTts();
+                    }
+                    if (enPiper && typeof enPiper.isLanguageReady === 'function') {
+                        const enPiperReady = enPiper.isLanguageReady('en')
+                            || (typeof enPiper.isLanguageStored === 'function' && await enPiper.isLanguageStored('en'));
+                        if (enPiperReady) {
+                            const enPiperUrl = await enPiper.speak(localText, 'en', speed, { signal });
+                            if (enPiperUrl) {
+                                note('student-on-device-piper');
+                                return enPiperUrl;
+                            }
+                        }
+                    }
+                }
                 if ((word === true || allowWordShard === true) && (speed == null || Number(speed) === 1) && (!KOKORO_VOICE_PREFIX.test(voice) || voice.toLowerCase() === 'af_heart')) {
                     const shardUrl = await _tryWordShardAudio(localText, profile, 'af_heart', signal);
                     if (shardUrl) {
@@ -1211,7 +1241,7 @@ let piperLoadPromise = null;
         // "speak this with speechSynthesis", and unlike a plain null it does not
         // depend on the browser-fallback checkbox. The trade Aaron is buying
         // here is deliberate: a plainer voice that starts instantly.
-        if (String(voiceName || '').toLowerCase() === 'browser' && !_preferOfflineNonEnglishPiper(languageToTTSCode(_language))) {
+        if (String(voiceName || '').toLowerCase() === 'browser' && !_preferOfflineNonEnglishPiper(languageToTTSCode(_language), _requestedVoice)) {
             _ttsTrace('calltts:browser-voice-selected', { chars: String(text || '').length });
             const browserVoiceRequest = new Error('The device voice is selected for narration.');
             browserVoiceRequest.code = 'BROWSER_TTS_REQUIRED';
@@ -1276,9 +1306,10 @@ let piperLoadPromise = null;
             if (_isKokoroVoice) {
                 console.log('[Canvas TTS] Kokoro voice selected (' + voiceName + ') — skipping Gemini, using Kokoro directly');
             }
-            const _canvasPreferPiper = !_isEnglish && _preferOfflineNonEnglishPiper(languageToTTSCode(_language));
+            const _canvasPreferPiper = _preferOfflineNonEnglishPiper(languageToTTSCode(_language), _requestedVoice);
             if (_canvasPreferPiper) {
-                console.log('[Canvas TTS] Offline non-English preference active (' + _language + ') — skipping Gemini, using Piper directly');
+                if (_isKokoroVoice) _isKokoroVoice = false;
+                console.log('[Canvas TTS] Offline Piper preference active (' + _language + ') — skipping Gemini, using Piper directly');
             }
             if (!_isKokoroVoice && !_canvasPreferPiper) voiceName = _resolveGeminiVoice(voiceName);
             // Match the non-Canvas cache key exactly, including language. The
@@ -1463,10 +1494,30 @@ let piperLoadPromise = null;
             }
             const localTtsText = cleanTextForLocalTTS(text);
             const ttsLang = languageToTTSCode(_language);
-            if (!window._piperTTS && ttsLang !== 'en') {
+            if (!window._piperTTS && (ttsLang !== 'en' || _canvasPreferPiper)) {
                 await ensurePiperTts();
             }
             if (ttsLang === 'en') {
+                if (_canvasPreferPiper) {
+                    try {
+                        if (window._piperTTS && window._piperTTS.supportsLanguage?.('en')) {
+                            const url = await window._piperTTS.speak(localTtsText, 'en', speed, { signal: _signal, force: _forceRefresh });
+                            if (url) {
+                                _ttsTrace('calltts:piper-en-selected-ok', null);
+                                return _emitResolvedProfile(
+                                    url,
+                                    _resolutionProfile('local', 'piper-browser', null, _resolvedPiperVoice('en'), 1, {
+                                        languageCode: 'en'
+                                    })
+                                );
+                            }
+                        }
+                    } catch (e) {
+                        if (_isAbortError(e)) throw e;
+                        console.warn('[Canvas TTS] Piper en opt-in failed:', _ttsDiagnosticCode(e));
+                        _ttsTrace('calltts:piper-en-selected-fail', { error: _ttsDiagnosticCode(e) });
+                    }
+                }
                 try {
                     // Wake an already-downloaded engine rather than skipping
                     // straight to the browser voice. Piper has had this lazy
@@ -1642,6 +1693,28 @@ let piperLoadPromise = null;
         // the browser fallback. The in-browser engine is now the FIRST leg of
         // that cascade; the provider servers stay second for setups that run them.
         var _providerHandlesTts = _provTtsEarly === 'browser' || _provTtsEarly === 'off' || (_provTtsEarly === 'auto' && _provIsLocalAI);
+        var _explicitPiperPreferred = _preferOfflineNonEnglishPiper(languageToTTSCode(_language), _requestedVoice);
+        if (_explicitPiperPreferred && !_providerHandlesTts) {
+            try {
+                const piper = window._piperTTS || await ensurePiperTts();
+                const piperLanguage = languageToTTSCode(_language);
+                if (piper?.supportsLanguage?.(piperLanguage)) {
+                    const piperUrl = await piper.speak(cleanTextForLocalTTS(text), piperLanguage, speed, { signal: _signal, force: _forceRefresh });
+                    if (piperUrl) {
+                        _routeNote('piper', 'local Piper voice selected: ' + piperLanguage);
+                        return _emitResolvedProfile(
+                            piperUrl,
+                            _resolutionProfile('local', 'piper-browser', null, _resolvedPiperVoice(piperLanguage), 1, {
+                                languageCode: piperLanguage
+                            })
+                        );
+                    }
+                }
+            } catch (error) {
+                if (_isAbortError(error)) throw error;
+                _routeNote('piper-failed', _ttsDiagnosticCode(error));
+            }
+        }
         var _kokoroPreferred = typeof voiceName === 'string' && KOKORO_VOICE_PREFIX.test(voiceName);
         var _localTtsChosen = (_provTtsEarly === 'local' || (_provTtsEarly === 'auto' && _provIsLocalAI)) && typeof voiceName === 'string' && voiceName !== 'browser';
         var _kokoroKeyless = !_isCanvasEnv && !_cloudKeyUsable() && !_providerHandlesTts && typeof voiceName === 'string' && voiceName !== 'browser';
@@ -1972,10 +2045,10 @@ let piperLoadPromise = null;
             _directOpts.mathSpeech || null
         );
         voiceName = _resolveRequestedVoice(voiceName);
-        if (String(voiceName).toLowerCase() === 'browser' && !_preferOfflineNonEnglishPiper(languageToTTSCode(_directLanguage))) return null;
+        if (String(voiceName).toLowerCase() === 'browser' && !_preferOfflineNonEnglishPiper(languageToTTSCode(_directLanguage), voiceName)) return null;
         if (!_isCanvasEnv || _directTtsProvider === 'local') {
             const piperLanguage = languageToTTSCode(_directLanguage);
-            if (_preferOfflineNonEnglishPiper(piperLanguage)) {
+            if (_preferOfflineNonEnglishPiper(piperLanguage, voiceName)) {
                 try {
                     const piper = window._piperTTS || await ensurePiperTts();
                     const url = await piper?.speak?.(cleanTextForLocalTTS(text), piperLanguage, speed, { signal: _directSignal });
@@ -1989,8 +2062,8 @@ let piperLoadPromise = null;
         // ─── Canvas: Gemini TTS first → Kokoro/Piper fallback (same cascade as callTTS) ─────
         if (_isCanvasEnv && _directTtsProvider !== 'local') {
             const _directLangCode = languageToTTSCode(_directLanguage);
-            const selectedKokoroVoice = KOKORO_VOICE_PREFIX.test(voiceName) && _directLangCode === 'en';
-            const _directPreferPiper = _directLangCode !== 'en' && _preferOfflineNonEnglishPiper(_directLangCode);
+            const _directPreferPiper = _preferOfflineNonEnglishPiper(_directLangCode, voiceName);
+            const selectedKokoroVoice = !_directPreferPiper && KOKORO_VOICE_PREFIX.test(voiceName) && _directLangCode === 'en';
             if (selectedKokoroVoice) {
                 _ttsTrace('callttsdirect:kokoro-selected', { voice: voiceName });
             } else if (_directPreferPiper) {
@@ -2059,11 +2132,19 @@ let piperLoadPromise = null;
                 }
             }
             const ttsLang = languageToTTSCode(_directLanguage);
-            if (!window._piperTTS && ttsLang !== 'en') {
+            if (!window._piperTTS && (ttsLang !== 'en' || _directPreferPiper)) {
                 await ensurePiperTts();
             }
             const cleanedText = cleanTextForLocalTTS(text);
             if (ttsLang === 'en') {
+                if (_directPreferPiper) {
+                    try {
+                        if (window._piperTTS && window._piperTTS.supportsLanguage?.('en')) {
+                            const url = await window._piperTTS.speak(cleanedText, 'en', speed, { signal: _directSignal });
+                            if (url) return url;
+                        }
+                    } catch (e) { if (_isDirectAbortError(e)) throw e; console.warn('[callTTSDirect] Piper en opt-in failed:', _ttsDiagnosticCode(e)); }
+                }
                 try {
                     // Same lazy wake as callTTS: an on-device model should serve
                     // bot lines too instead of losing them to the browser voice.

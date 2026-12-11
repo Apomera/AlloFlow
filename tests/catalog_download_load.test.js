@@ -9,7 +9,16 @@ it.each([{id:'',type:'quiz',title:'Quiz',data:{}},{id:'a',type:'quiz',title:'Qui
 it('rejects duplicate IDs',()=>{expect(()=>parseLesson({...pack,history:[pack.history[0],pack.history[0]]},entry)).toThrow('duplicate');});
 it('unwraps approved submissions while preserving valid raw legacy lessons',()=>{const lesson={title:'World',world:{name:'Test'}};expect(parseLesson({lesson_payload:lesson},{path:'catalog/approved/test.json'})).toBe(lesson);expect(parseLesson(lesson,{path:'catalog/approved/test.json'})).toBe(lesson);expect(()=>parseLesson({lesson_payload:null},{path:'catalog/approved/test.json'})).toThrow();});
 it('passes abort signals to fetch',async()=>{const controller=new AbortController();controller.abort();const fetcher=vi.fn(async(url,options)=>{expect(options.signal).toBe(controller.signal);throw new DOMException('Aborted','AbortError');});await expect(fetchLesson(entry,fetcher,controller.signal)).rejects.toThrow('Aborted');});
-it('accepts every current pack without rewriting resource or artwork fields',()=>{for(const dir of ['allopacks','allopacks/illustrated'])for(const f of fs.readdirSync(dir).filter(f=>f.endsWith('.allopack.json'))){const p=JSON.parse(fs.readFileSync(dir+'/'+f,'utf8').replace(/^\uFEFF/,''));expect(parseLesson(p,{path:dir+'/'+f})).toBe(p);}});
+it('accepts every current pack without rewriting resource or artwork fields', () => {
+  const dir = 'allopacks/current';
+  const files = fs.readdirSync(dir).filter(file => file.endsWith('.allopack.json'));
+  expect(files.length).toBeGreaterThan(0);
+  for (const file of files) {
+    const packPath = `${dir}/${file}`;
+    const pack = JSON.parse(fs.readFileSync(packPath, 'utf8').replace(/^\uFEFF/, ''));
+    expect(parseLesson(pack, { path: packPath }), packPath).toBe(pack);
+  }
+});
 
 const parseManifest=win.AlloModules.CommunityCatalog._parseCatalogManifest;
 it.each([null,{}, {entries:[null]}, {entries:[{slug:'a',path:'a.json',tags:'invalid'}]}, {entries:[{slug:'a',path:'a.json',title:{}}]}])('rejects malformed manifest entries before rendering: %j',bad=>{expect(()=>parseManifest(bad)).toThrow();});

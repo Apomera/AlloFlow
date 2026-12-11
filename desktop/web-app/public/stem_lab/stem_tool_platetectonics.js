@@ -11550,6 +11550,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
               step: ctrl.step,
               value: ctrl.val,
               'aria-label': ctrl.label,
+              'aria-valuetext': ctrl.val + ctrl.unit,
               style: { width: '100%' },
               onChange: function (e) {
                 var num = Number(e.target.value);
@@ -11811,6 +11812,7 @@ function ptSpeakButton(h, speak, text, what, __alloT, isDark) {
               step: 1,
               value: st.lags[idx],
               'aria-label': __alloT('stem.platetectonics.bench_b_lag_aria', 'S-P lag for station {name} in seconds').replace('{name}', row.name),
+              'aria-valuetext': row.spLagSec + ' s',
               style: { width: '100%' },
               onChange: function (e) {
                 var val = Number(e.target.value);

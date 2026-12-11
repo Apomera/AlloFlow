@@ -201,6 +201,8 @@ async function runPlaywrightAxeEpubAudit({ epubPath, resolveChromium, signal, lo
       return route.abort('blockedbyclient');
     });
     const axeSrc = fs.readFileSync(axePath, 'utf8');
+    // The same four page-level rules DAISY Ace turns off for EPUB (ace-core ace-axe.js).
+    const ACE_OFF_RULES = ['bypass', 'landmark-complementary-is-top-level', 'page-has-heading-one', 'region'];
     let failures = 0, reviewFindings = 0, assertions = 0;
     const perDoc = [];
     for (const docPath of xhtmlFiles.slice(0, 60)) {
@@ -210,7 +212,10 @@ async function runPlaywrightAxeEpubAudit({ epubPath, resolveChromium, signal, lo
       try {
         await page.setContent(html, { waitUntil: 'domcontentloaded', timeout: Math.min(30000, timeoutMs) });
         await page.addScriptTag({ content: axeSrc });
-        const axeRes = await page.evaluate(() => window.axe.run(document, { runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] } }));
+        const axeRes = await page.evaluate((off) => window.axe.run(document, {
+          runOnly: { type: 'tag', values: ['wcag2a', 'wcag2aa', 'wcag21a', 'wcag21aa', 'wcag22aa', 'best-practice'] },
+          rules: Object.fromEntries(off.map((id) => [id, { enabled: false }])),
+        }), ACE_OFF_RULES);
         const vCount = Array.isArray(axeRes.violations) ? axeRes.violations.length : 0;
         const incCount = Array.isArray(axeRes.incomplete) ? axeRes.incomplete.length : 0;
         const passCount = Array.isArray(axeRes.passes) ? axeRes.passes.length : 0;

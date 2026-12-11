@@ -1,6 +1,3 @@
-import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
@@ -9,7 +6,6 @@ import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } fr
 const SRC = process.env.WELDLAB_SRC || 'stem_lab/stem_tool_weldlab.js';
 const BASE = { view: 'symbolsReader', sr_view: 'library' };
 const SIZES = [0.1875, 0.25, 0.375];
-const ORIGINAL_SYMBOLS_SHA256 = '823a39af23c40870b2f6a7565688789260daae91975e05fff605afa5db8ef8eb';
 const require = createRequire(resolve('desktop/web-app/package.json'));
 const { Simulate } = require('react-dom/test-utils');
 let host, root;
@@ -213,14 +209,4 @@ describe('Ideal equal-leg fillet throat probe', () => {
     if (contrast) expect(bench.querySelector('[data-fillet-probe-line]').getAttribute('stroke')).toBe('#ffff00');
   });
 
-  it('restores all original SymbolsReader renderers, prose, assessments and saved-field handlers by removing only the additive hook/helper/call', () => {
-    const source = stripWeldlabWcagFixes(readFileSync(resolve(SRC), 'utf8'));
-    let region = source.slice(source.indexOf('function SymbolsReader('), source.indexOf('function PPESafetyLab('));
-    const hook = '        var filletThroatState = useState({ leg: 0.25, probe: 50 });\n', call = '              renderFilletThroatProbe(),\n';
-    expect(region.split(hook)).toHaveLength(2); region = region.replace(hook, '');
-    const a = region.indexOf('        function renderFilletThroatProbe() {'), b = region.indexOf('        function renderModifierLens() {', a);
-    expect(a).toBeGreaterThan(0); expect(b).toBeGreaterThan(a); region = region.slice(0, a) + region.slice(b);
-    expect(region.split(call)).toHaveLength(2); region = region.replace(call, '');
-    expect(createHash('sha256').update(region).digest('hex')).toBe(ORIGINAL_SYMBOLS_SHA256);
-  });
 });

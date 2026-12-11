@@ -655,13 +655,21 @@ const _alloGenerateCheckpoints = async () => {
       const aiAllowed = !__d._isQrStudentAiDisabled()
           && !(window.__alloQrStudentMode && window.__alloQrStudentMode.studentAi === 'off');
       let questions = [];
+      const _cpConcrete = (val) => {
+          const s = typeof val === 'string' ? val.trim() : '';
+          return s && s.toLowerCase() !== 'all selected languages' ? s : '';
+      };
+      const checkpointLanguage = _cpConcrete(__d.generatedContent?.config?.language || __d.generatedContent?.language || __d.generatedContent?.instructionalText?.complexity?.language)
+          || _cpConcrete(__d.leveledTextLanguage)
+          || _cpConcrete(__d.currentUiLanguage)
+          || 'English';
       if (aiAllowed) {
           try {
               // Arity 3, artifact text only. The firewall is the SIGNATURE:
               // there is no parameter through which the ledger could reach a
               // question, so a question can never be aimed at a doubted span.
               const raw = await __d.callGemini(
-                  P.buildCheckpointPrompt(text, __d.studentProjectSettings?.readingLevel || 'grade 5', __d.currentUiLanguage),
+                  P.buildCheckpointPrompt(text, __d.studentProjectSettings?.readingLevel || 'grade 5', checkpointLanguage),
                   true
               );
               questions = P.sanitizeCheckpointQuestions(JSON.parse(__d.cleanJson(String(raw || '[]')), _HH_SAFE_JSON_REVIVER), text, { providedTexts });
@@ -678,6 +686,7 @@ const _alloGenerateCheckpoints = async () => {
           index: 0,
           artifact: text,
           providedTexts,
+          checkpointLanguage,
           generatorSource: aiAllowed && questions.length ? 'ai' : 'template'
       });
   };
@@ -691,7 +700,7 @@ const _alloRecordCheckpoint = async (outcome, answerText, responseMode) => {
           outcome,
           responseMode: responseMode || 'text',
           aiState,
-          answerLanguage: __d.currentUiLanguage,
+          answerLanguage: st.checkpointLanguage || __d.currentUiLanguage,
           generatorSource: st.generatorSource
       }));
       // The LEDGER gets metadata only — never the answer. A salted hash means
@@ -6726,7 +6735,16 @@ const handleGenerateReflectionPrompt = async () => {
           // Only the secure builder reaches the model. It serializes all
           // persona/source/transcript fields as bounded, tag-escaped JSON, so
           // content inside them cannot alter the task or output contract.
-          const prompt = __d.buildSecurePersonaReflectionPrompt(__d.personaState, __d.targetStandards, __d.dokLevel, __d.currentUiLanguage);
+          const _personaConcrete = (val) => {
+              const s = typeof val === 'string' ? val.trim() : '';
+              return s && s.toLowerCase() !== 'all selected languages' ? s : '';
+          };
+          const personaPromptLanguage = (__d.generatedContent?.type === 'persona' && _personaConcrete(__d.generatedContent?.config?.language || __d.generatedContent?.language))
+              || _personaConcrete(__d.leveledTextLanguage)
+              || (Array.isArray(__d.selectedLanguages) ? __d.selectedLanguages.map(_personaConcrete).find(Boolean) : '')
+              || _personaConcrete(__d.currentUiLanguage)
+              || 'English';
+          const prompt = __d.buildSecurePersonaReflectionPrompt(__d.personaState, __d.targetStandards, __d.dokLevel, personaPromptLanguage);
           const timeoutPromise = new Promise((_, reject) => {
               const rejectCancelled = () => {
                   const error = new Error('Persona reflection prompt cancelled');
@@ -7000,6 +7018,9 @@ const handleOutlineChange = (branchIndex, field, value, itemIndex = null, isEn =
             const currentBranches = Array.isArray(newData.branches) ? [...newData.branches] : [];
             currentBranches.push({ title: (typeof value === 'string' && value.trim()) ? value.trim() : 'New Section', items: [''] });
             newData.branches = currentBranches;
+        } else if (field === 'deliverySettings') {
+            const prevSettings = newData.deliverySettings && typeof newData.deliverySettings === 'object' ? newData.deliverySettings : {};
+            newData.deliverySettings = value && typeof value === 'object' ? { ...prevSettings, ...value } : {};
         }
     } else {
         const newBranches = Array.isArray(newData.branches) ? [...newData.branches] : [];
@@ -7652,7 +7673,7 @@ const reconcileAutoGradeScores = (data, opts = {}) => {
 const handleAutoGrade = async () => {
       if (!__d.studentWorkInput.trim() || !__d.generatedContent?.data?.rubric) return;
       if (_hhAutoGradeIsNonEffort(__d.studentWorkInput)) {
-          if (typeof __d.addToast === 'function') __d.addToast('Please paste a real student response before running Auto-Grader.', "error");
+          if (typeof __d.addToast === 'function') __d.addToast('Please paste a real student response first.', "error");
           return;
       }
       const validation = typeof __d.validateDraftQuality === 'function' ? __d.validateDraftQuality(__d.studentWorkInput) : { isValid: true };
@@ -11626,6 +11647,15 @@ const handleTimelineChange = (index, field, value, isEn = false) => {
         __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
         return;
     }
+    if (index === null && field === 'deliverySettings') {
+        const prevSettings = !isArrayShape && data?.deliverySettings && typeof data.deliverySettings === 'object' ? data.deliverySettings : {};
+        const nextSettings = value && typeof value === 'object' ? { ...prevSettings, ...value } : {};
+        const newData = isArrayShape ? { items: data, deliverySettings: nextSettings } : { ...data, deliverySettings: nextSettings };
+        const updatedContent = { ...__d.generatedContent, data: newData };
+        __d.setGeneratedContent(updatedContent);
+        __d.setHistory(prev => prev.map(item => item.id === __d.generatedContent.id ? updatedContent : item));
+        return;
+    }
     const currentItems = isArrayShape ? data : (data?.items || []);
     const newItems = [...currentItems];
     const updatedItem = { ...newItems[index] };
@@ -13826,9 +13856,14 @@ const clearAllStudentRecords = () => {
     __d.setInterventionLogs(() => { try { localStorage.setItem('alloflow_intervention_logs', '{}'); } catch {} return {}; });
     __d.setRtiGoals(() => { try { localStorage.setItem('alloflow_rti_goals', '{}'); } catch {} return {}; });
     if (typeof __d.setExternalCBMScores === 'function') __d.setExternalCBMScores(() => { try { localStorage.setItem('alloflow_external_cbm', '{}'); } catch {} return {}; });
-    if (typeof __d.setSurveyResponses === 'function') __d.setSurveyResponses(() => { try { localStorage.setItem('alloflow_survey_responses', '[]'); } catch {} return []; });
+    if (typeof __d.setSurveyResponses === 'function') __d.setSurveyResponses(() => { try { localStorage.setItem('alloflow_survey_responses', '{}'); } catch {} return {}; });
     if (typeof __d.setFidelityLog === 'function') __d.setFidelityLog(() => { try { localStorage.setItem('alloflow_fidelity_log', '[]'); } catch {} return []; });
     if (typeof __d.setSessionCounter === 'function') __d.setSessionCounter(() => { try { localStorage.setItem('alloflow_session_counter', '0'); } catch {} return 0; });
+    try {
+      if (typeof window !== 'undefined' && typeof window.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+        window.dispatchEvent(new CustomEvent('alloflow:study-bundle-imported', { detail: { source: 'clear-all-student-records' } }));
+      }
+    } catch {}
   };
 const chooseLaunchRole = async (key, opts = {}) => {
       const roles = { teacher: 'teacher', teacher_full: 'teacher', family: 'parent', adult: 'independent', specialist: 'specialist', student_explore: 'student', student_code: 'student' };

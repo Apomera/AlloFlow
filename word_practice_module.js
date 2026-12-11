@@ -8644,7 +8644,7 @@ const getCore = () => root.AlloWordPracticeCore;
           if (item.example) passage(card, item.example, fieldLanguage(item, 'example'), 'awp-detail awp-example', 'p');
           if (item.origin) labeledPassage(make('p', null, 'awp-detail awp-origin', card), 'word_origin', 'Word origin: {origin}', 'origin', item.origin, fieldLanguage(item, 'origin'));
           translations.forEach(translation => appendTranslation(make('p', null, 'awp-detail', card), translation));
-          if (!((options.includePictures && item.picture)) && !item.definition && !item.example && !item.origin && !translations.length) make('p', L('no_meaning', 'No meaning or example has been prepared for this word.'), 'awp-note awp-gap', card);
+          if (!((options.includePictures && item.picture)) && !item.definition && !item.example && !item.origin && !item.translations.length) make('p', L('no_meaning', 'No meaning or example has been prepared for this word.'), 'awp-note awp-gap', card);
         }
       }
       reveal.hidden = options.mode === 'popup' || (options.mode === 'blend' && !item.phonemes.length);
@@ -9380,7 +9380,7 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
               if (translation.language) { const label = core.languageLabel(translation.language, uiLanguageName); setLanguage(make('span', label.text + ': ', row, 'awp-preview-language-name'), label.language); }
               setLanguage(make('span', translation.text, row, 'awp-preview-translation'), translation.language);
             });
-            if (!(opts.includePictures && item.picture) && !item.definition && !item.example && !item.origin && !previewTranslations.length) label('no_meaning', 'No meaning or example has been prepared for this word.', 'awp-note awp-gap');
+            if (!(opts.includePictures && item.picture) && !item.definition && !item.example && !item.origin && !item.translations.length) label('no_meaning', 'No meaning or example has been prepared for this word.', 'awp-note awp-gap');
           }
         }
         preview.scrollTop = 0; preview.scrollLeft = 0;
@@ -9500,7 +9500,7 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
         const missing = selected.filter(item => !item.phonemes.length).length;
         if (missing) notice = tx('word_practice.plan_sounds_missing', 'Words without a prepared sound sequence: {count}. They will appear as whole words.', { count: missing });
       } else if (opts.mode === 'vocabulary') {
-        const missing = selected.filter(item => !(opts.includePictures && item.picture) && !item.definition && !item.example && !item.origin && !core.visibleTranslations(item, opts).length).length;
+        const missing = selected.filter(item => !(opts.includePictures && item.picture) && !item.definition && !item.example && !item.origin && !item.translations.length).length;
         if (missing) notice = tx('word_practice.plan_meanings_missing', 'Words without a meaning, example or translation: {count}. Add that content in the source glossary or choose another activity.', { count: missing });
       } else if (opts.mode === 'spelling') {
         const missing = selected.filter(item => !opts.includeAudio || !item.wordAudio).length;
@@ -9512,7 +9512,7 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
       const groups = [];
       const addGroup = (key, fallback, items) => { if (items.length) groups.push({ key, title: tx(key, fallback), items }); };
       if (opts.mode === 'sentence') addGroup('word_practice.review_missing_sentences', 'No prepared sentence activity', current.items.filter(item => !item.sentenceActivity));
-      if (opts.mode === 'vocabulary') addGroup('word_practice.review_missing_meanings', 'No meaning, example or translation', selected.filter(item => !(opts.includePictures && item.picture) && !item.definition && !item.example && !item.origin && !core.visibleTranslations(item, opts).length));
+      if (opts.mode === 'vocabulary') addGroup('word_practice.review_missing_meanings', 'No meaning, example or translation', selected.filter(item => !(opts.includePictures && item.picture) && !item.definition && !item.example && !item.origin && !item.translations.length));
       if (opts.mode === 'blend') addGroup('word_practice.review_missing_sounds', 'No prepared sound sequence', selected.filter(item => !item.phonemes.length));
       if (opts.includeAudio) {
         addGroup('word_practice.review_missing_audio', 'No word recording', selected.filter(item => !item.wordAudio));

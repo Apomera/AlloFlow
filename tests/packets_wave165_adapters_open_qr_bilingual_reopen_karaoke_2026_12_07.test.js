@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -978,7 +979,7 @@ describe('Wave 165 — Workstream C: Life Skills Reopen, Playlist Print & Build/
       'packets_zip.js',
       'packets-playlist.js',
     ];
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     for (const file of deliverables) {
       const rootHash = sha256File(path.join(ROOT, file));
       for (const m of mirrors) {

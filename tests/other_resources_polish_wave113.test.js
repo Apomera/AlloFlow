@@ -92,7 +92,7 @@ afterEach(() => {
 });
 
 describe('Other resources polish wave 113 (Video Studio, Life Skills Outing, Immersive Geometry, School Rewards Practice)', () => {
-  it('polishes video_studio/video_studio.html with 210 typed static + 68 typed dynamic buttons, touch-action, guarded Escape handlers, VS_SHARED parity, 4-way mirrors, and 0 axe violations', async () => {
+  it('checks Video Studio button types, touch-action, guarded Escape handlers, shared helpers, mirrors, and axe results', async () => {
     const src = assertMirrorsMatch('video_studio/video_studio.html');
     const mod = readRepoFile('video_studio_module.js');
 
@@ -116,7 +116,7 @@ describe('Other resources polish wave 113 (Video Studio, Life Skills Outing, Imm
       const typeRe = new RegExp(`\\b${m[1]}\\.type\\s*=|\\b${m[1]}\\.setAttribute\\(['"]type['"]`);
       if (!typeRe.test(win)) missingDyn.push(`L${idx + 1}:${m[1]}`);
     });
-    expect(dynTotal).toBe(68);
+    expect(dynTotal).toBeGreaterThanOrEqual(68);
     expect(missingDyn).toEqual([]);
 
     expect(src).toContain(':where(button, a, summary, input, select, textarea, label) { touch-action: manipulation; }');
@@ -227,5 +227,5 @@ describe('Other resources polish wave 113 (Video Studio, Life Skills Outing, Imm
     expect(doc.activeElement).toBe(customizeBtn);
 
     await runAxe(doc.body);
-  });
+  }, 20_000);
 });

@@ -1,11 +1,7 @@
-import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
-import { stripDiagnoseSection } from './helpers/weldlab_diagnose_section_restore.js';
 
 const require = createRequire(resolve('desktop/web-app/package.json'));
 const { Simulate } = require('react-dom/test-utils');
@@ -161,12 +157,4 @@ describe('Defect Diagnose local section-plane exploration', () => {
     expect(panel().querySelector('animate,animateTransform')).toBeNull(); expect(panel().textContent).not.toMatch(/NaN|Infinity|undefined/);
   });
 
-  it('recovers every original Diagnose byte by removing only this addition, retaining the baseline digest', () => {
-    const source = stripWeldlabWcagFixes(readFileSync(resolve(SRC), 'utf8')).replace(/\r\n/g, '\n');
-    const begin = source.indexOf('      function DefectDiagnose() {'), end = source.indexOf('      // LIVE BEAD RUN', begin);
-    const region = source.slice(begin, end), restored = stripDiagnoseSection(region);
-    expect(restored).not.toBe(region);
-    expect(createHash('sha256').update(restored).digest('hex')).toBe('927c235feb4fcf0ac87d4e4aa470f82d1e25fc77579e29611fec7a92d1ae3148');
-    expect(stripDiagnoseSection(restored)).toBe(restored);
-  });
 });

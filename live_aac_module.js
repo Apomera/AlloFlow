@@ -1004,11 +1004,52 @@ const _alloSerializeResourceForStudentPack = (item, deps = {}) => {
       }
     };
   };
+  // Resources with "Hide translations from students" ship without companion *_en fields.
+  // Mirrors withholdHiddenTranslations in firestore_sync_module.js.
+  const translationLockTypes = ['quiz', 'sentence-frames', 'outline', 'timeline', 'faq'];
+  const stripCompanionTranslations = (value, seen = new WeakMap()) => {
+    if (!value || typeof value !== 'object' || value instanceof Date) return value;
+    if (seen.has(value)) return seen.get(value);
+    if (Array.isArray(value)) {
+      const arr = [];
+      seen.set(value, arr);
+      for (let i = 0; i < value.length; i++) arr.push(stripCompanionTranslations(value[i], seen));
+      return arr;
+    }
+    const out = {};
+    seen.set(value, out);
+    Object.entries(value).forEach(([k, v]) => {
+      if (/_en$/.test(k)) return;
+      out[k] = stripCompanionTranslations(v, seen);
+    });
+    return out;
+  };
+  const withholdHiddenTranslations = resource => {
+    if (!resource || typeof resource !== 'object') return resource;
+    const rType = typeof resource.type === 'string' ? resource.type.trim().toLowerCase() : '';
+    if (translationLockTypes.indexOf(rType) < 0 || !Object.prototype.hasOwnProperty.call(resource, 'data')) return resource;
+    let rawData = resource.data;
+    const wasString = typeof rawData === 'string';
+    if (wasString) {
+      try {
+        const parsed = JSON.parse(rawData);
+        if (parsed && typeof parsed === 'object') rawData = parsed;
+      } catch (_) {}
+    }
+    const dataHidden = !Array.isArray(rawData) && rawData && typeof rawData === 'object' && rawData.deliverySettings && rawData.deliverySettings.hideTranslations === true;
+    const cfgHidden = rType === 'faq' && (resource.config && resource.config.deliverySettings && resource.config.deliverySettings.hideTranslations === true || resource.deliverySettings && resource.deliverySettings.hideTranslations === true);
+    if (!dataHidden && !cfgHidden) return resource;
+    const strippedData = rawData && typeof rawData === 'object' ? stripCompanionTranslations(rawData) : rawData;
+    return {
+      ...resource,
+      data: wasString && strippedData && typeof strippedData === 'object' ? JSON.stringify(strippedData) : strippedData
+    };
+  };
   const {
     karaokeStudentAudio,
     ...safe
   } = cleaned || {};
-  const packedResource = stripUndefined(withholdGradedQuizKeys(stripTeacherOnlyFields(safe)));
+  const packedResource = stripUndefined(withholdHiddenTranslations(withholdGradedQuizKeys(stripTeacherOnlyFields(safe))));
   // Runs on the final pack: stripUndefined drops "__proto__"/"constructor" keys, so a word with that name would lose its audio.
   const restorePrototypeNamedWordAudio = packed => {
     if (item.type !== 'word-sounds' || !packed) return packed;

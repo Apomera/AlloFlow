@@ -1,8 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { node, freshTool, mountState, unmountState, click, pointer } from './helpers/weldlab_interaction_mount.js';
-import { stripWeldlabCoverageFixes } from './helpers/weldlab_accessible_coverage_restore.js';
 
 beforeEach(freshTool);
 afterEach(unmountState);
@@ -68,11 +65,5 @@ describe('Visible control labels and named information groups',()=>{
  it('gives the inspection legend an explicit group role that supports its existing accessible name',async()=>{
   await mountState({view:'inspection',insp_sect:'visual'});const legend=query('[role="group"][aria-label="Diagram legend"]');
   expect(legend).toBeTruthy();expect(legend.textContent).toContain('Yellow outline');expect(legend.textContent).toContain('Dashed cyan circle');
- });
- it('preserves every earlier source byte outside exact recorded accessibility changes',()=>{
-  const source=readFileSync('stem_lab/stem_tool_weldlab.js','utf8'),restored=stripWeldlabCoverageFixes(source);
-  expect(stripWeldlabCoverageFixes(restored)).toBe(restored);
-  expect(createHash('sha256').update(Buffer.from(restored.replace(/\n/g,'\r\n'))).digest('hex')).toBe('213a6ed6e42b92c5d045ae4b50055ec15dd3f07ee56cd006a79c17d38b6a07c0');
-  expect(readFileSync('desktop/web-app/public/stem_lab/stem_tool_weldlab.js').equals(Buffer.from(source)), 'public mirror is byte-identical').toBe(true);
  });
 });

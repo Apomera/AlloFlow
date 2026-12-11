@@ -582,6 +582,236 @@
             .bl-root [class*="text-\\[8px\\]"] { font-size: 9px !important; }
             /* Screen reader only utility */
             .bl-sr-only { position:absolute;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);border:0; }
+            /* ── AlloFlow Dark Mode, High Contrast & 7 Reading Themes ── */
+            html.theme-dark .bl-root {
+                background-color: #0f172a !important;
+                color: #f1f5f9 !important;
+            }
+            html.theme-dark .bl-root .bg-white,
+            html.theme-dark .bl-root .bg-white\\/80,
+            html.theme-dark .bl-root .bg-white\\/90,
+            html.theme-dark .bl-root .bg-white\\/95 {
+                background-color: #1e293b !important;
+                color: #f1f5f9;
+            }
+            html.theme-dark .bl-root .bg-slate-50,
+            html.theme-dark .bl-root .bg-slate-50\\/30,
+            html.theme-dark .bl-root .bg-slate-50\\/90,
+            html.theme-dark .bl-root .bg-slate-100,
+            html.theme-dark .bl-root .bg-slate-200 {
+                background-color: #0f172a !important;
+                color: #e2e8f0;
+            }
+            html.theme-dark .bl-root .bg-indigo-50,
+            html.theme-dark .bl-root .bg-indigo-50\\/40,
+            html.theme-dark .bl-root .bg-indigo-50\\/50,
+            html.theme-dark .bl-root .bg-indigo-50\\/60,
+            html.theme-dark .bl-root .bg-indigo-50\\/70,
+            html.theme-dark .bl-root .bg-indigo-100 {
+                background-color: #1e1b4b !important;
+                color: #e0e7ff !important;
+            }
+            html.theme-dark .bl-root .bg-emerald-50,
+            html.theme-dark .bl-root .bg-emerald-50\\/50,
+            html.theme-dark .bl-root .bg-emerald-100,
+            html.theme-dark .bl-root .bg-green-50,
+            html.theme-dark .bl-root .bg-green-100,
+            html.theme-dark .bl-root .bg-teal-50,
+            html.theme-dark .bl-root .bg-teal-100 {
+                background-color: #064e3b !important;
+                color: #d1fae5 !important;
+            }
+            html.theme-dark .bl-root .bg-amber-50,
+            html.theme-dark .bl-root .bg-amber-100,
+            html.theme-dark .bl-root .bg-orange-50,
+            html.theme-dark .bl-root .bg-orange-100 {
+                background-color: #451a03 !important;
+                color: #fde68a !important;
+            }
+            html.theme-dark .bl-root .bg-rose-50,
+            html.theme-dark .bl-root .bg-rose-100,
+            html.theme-dark .bl-root .bg-red-50,
+            html.theme-dark .bl-root .bg-red-100 {
+                background-color: #4c0519 !important;
+                color: #ffe4e6 !important;
+            }
+            html.theme-dark .bl-root .bg-purple-50,
+            html.theme-dark .bl-root .bg-purple-50\\/30,
+            html.theme-dark .bl-root .bg-purple-100,
+            html.theme-dark .bl-root .bg-violet-50,
+            html.theme-dark .bl-root .bg-violet-100 {
+                background-color: #2e1065 !important;
+                color: #ede9fe !important;
+            }
+            html.theme-dark .bl-root .bg-sky-50,
+            html.theme-dark .bl-root .bg-blue-50,
+            html.theme-dark .bl-root .bg-blue-100 {
+                background-color: #0c4a6e !important;
+                color: #e0f2fe !important;
+            }
+            html.theme-dark .bl-root .text-slate-900,
+            html.theme-dark .bl-root .text-slate-800 { color: #f8fafc !important; }
+            html.theme-dark .bl-root .text-slate-700 { color: #e2e8f0 !important; }
+            html.theme-dark .bl-root :where(.text-slate-600, .text-slate-500) { color: #cbd5e1 !important; }
+            html.theme-dark .bl-root .text-indigo-950,
+            html.theme-dark .bl-root .text-indigo-900,
+            html.theme-dark .bl-root .text-indigo-800,
+            html.theme-dark .bl-root .text-indigo-700,
+            html.theme-dark .bl-root .text-indigo-600 { color: #c7d2fe !important; }
+            html.theme-dark .bl-root .text-emerald-950,
+            html.theme-dark .bl-root .text-emerald-900,
+            html.theme-dark .bl-root .text-emerald-800,
+            html.theme-dark .bl-root .text-emerald-700,
+            html.theme-dark .bl-root .text-green-900,
+            html.theme-dark .bl-root .text-green-800,
+            html.theme-dark .bl-root .text-green-700,
+            html.theme-dark .bl-root .text-green-600 { color: #6ee7b7 !important; }
+            html.theme-dark .bl-root .text-amber-950,
+            html.theme-dark .bl-root .text-amber-900,
+            html.theme-dark .bl-root .text-amber-800,
+            html.theme-dark .bl-root .text-amber-700,
+            html.theme-dark .bl-root .text-orange-900,
+            html.theme-dark .bl-root .text-orange-800,
+            html.theme-dark .bl-root .text-orange-700 { color: #fcd34d !important; }
+            html.theme-dark .bl-root .text-rose-900,
+            html.theme-dark .bl-root .text-rose-800,
+            html.theme-dark .bl-root .text-rose-700,
+            html.theme-dark .bl-root .text-red-950,
+            html.theme-dark .bl-root .text-red-900,
+            html.theme-dark .bl-root .text-red-800,
+            html.theme-dark .bl-root .text-red-700,
+            html.theme-dark .bl-root .text-red-600 { color: #fda4af !important; }
+            html.theme-dark .bl-root .text-purple-900,
+            html.theme-dark .bl-root .text-purple-800,
+            html.theme-dark .bl-root .text-purple-700,
+            html.theme-dark .bl-root .text-violet-950,
+            html.theme-dark .bl-root .text-violet-900,
+            html.theme-dark .bl-root .text-violet-800,
+            html.theme-dark .bl-root .text-violet-700 { color: #ddd6fe !important; }
+            html.theme-dark .bl-root .text-blue-900,
+            html.theme-dark .bl-root .text-blue-800,
+            html.theme-dark .bl-root .text-blue-700 { color: #93c5fd !important; }
+            html.theme-dark .bl-root .border-slate-100,
+            html.theme-dark .bl-root .border-slate-200,
+            html.theme-dark .bl-root .border-slate-300,
+            html.theme-dark .bl-root .border-slate-400 { border-color: #334155 !important; }
+            html.theme-dark .bl-root .border-indigo-200,
+            html.theme-dark .bl-root .border-indigo-300 { border-color: #4338ca !important; }
+            html.theme-dark .bl-root .border-emerald-200,
+            html.theme-dark .bl-root .border-emerald-300 { border-color: #059669 !important; }
+            html.theme-dark .bl-root .border-amber-200,
+            html.theme-dark .bl-root .border-amber-300 { border-color: #d97706 !important; }
+            html.theme-dark .bl-root .border-red-200,
+            html.theme-dark .bl-root .border-red-300 { border-color: #e11d48 !important; }
+            html.theme-dark .bl-root kbd {
+                background-color: #0f172a !important;
+                color: #cbd5e1 !important;
+                border-color: #475569 !important;
+            }
+            html.theme-dark .bl-root .bl-chart-svg text { fill: #e2e8f0 !important; }
+            html.theme-dark .bl-root .bl-chart-svg .bl-chart-grid { stroke: #334155 !important; }
+            html.theme-dark .bl-root .bl-chart-svg .bl-chart-line { stroke: #818cf8 !important; }
+            html.theme-dark .bl-root .bl-chart-svg .bl-chart-dot { fill: #818cf8 !important; stroke: #0f172a !important; }
+            html.theme-dark .bl-root input,
+            html.theme-dark .bl-root select,
+            html.theme-dark .bl-root textarea {
+                background-color: #0f172a !important;
+                color: #f8fafc !important;
+                border-color: #475569 !important;
+            }
+            html.theme-dark .bl-root button:focus-visible,
+            html.theme-dark .bl-root input:focus-visible,
+            html.theme-dark .bl-root select:focus-visible,
+            html.theme-dark .bl-root textarea:focus-visible {
+                outline-color: #818cf8 !important;
+                box-shadow: 0 0 0 2px #0f172a !important;
+            }
+            html.high-contrast .bl-root,
+            html.high-contrast .bl-root .bg-white,
+            html.high-contrast .bl-root .bg-white\\/80,
+            html.high-contrast .bl-root .bg-slate-50,
+            html.high-contrast .bl-root .bg-slate-50\\/90,
+            html.high-contrast .bl-root .bg-slate-100,
+            html.high-contrast .bl-root .bg-slate-200,
+            html.high-contrast .bl-root .bg-indigo-50,
+            html.high-contrast .bl-root .bg-indigo-50\\/40,
+            html.high-contrast .bl-root .bg-indigo-50\\/50,
+            html.high-contrast .bl-root .bg-indigo-50\\/60,
+            html.high-contrast .bl-root .bg-indigo-50\\/70,
+            html.high-contrast .bl-root .bg-emerald-50,
+            html.high-contrast .bl-root .bg-emerald-50\\/50,
+            html.high-contrast .bl-root .bg-amber-50,
+            html.high-contrast .bl-root .bg-red-50,
+            html.high-contrast .bl-root .bg-violet-50,
+            html.high-contrast .bl-root .bg-orange-50 {
+                background-color: #000000 !important;
+                color: #ffffff !important;
+                border-color: #ffffff !important;
+            }
+            html.high-contrast .bl-root :where(.text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600, .text-indigo-950, .text-indigo-900, .text-indigo-800, .text-emerald-900, .text-amber-900, .text-red-900) { color: #ffffff !important; }
+            html.high-contrast .bl-root .bl-chart-svg text { fill: #ffffff !important; }
+            html.high-contrast .bl-root .bl-chart-svg .bl-chart-grid { stroke: #ffffff !important; }
+            html.high-contrast .bl-root .bl-chart-svg .bl-chart-line { stroke: #fde047 !important; }
+            html.high-contrast .bl-root .bl-chart-svg .bl-chart-dot { fill: #fde047 !important; stroke: #000000 !important; }
+            html.high-contrast .bl-root input,
+            html.high-contrast .bl-root select,
+            html.high-contrast .bl-root textarea {
+                background-color: #000000 !important;
+                color: #ffffff !important;
+                border: 2px solid #ffffff !important;
+            }
+            html.high-contrast .bl-root button:focus-visible {
+                outline: 3px solid #fde047 !important;
+                box-shadow: 0 0 0 2px #000000 !important;
+            }
+            /* AlloFlow Reading Themes */
+            [data-reading-theme="warm"] .bl-root { background-color: #fbf7ef !important; }
+            [data-reading-theme="warm"] .bl-root .bg-white { background-color: #fffdf8 !important; }
+            [data-reading-theme="sepia"] .bl-root { background-color: #f4ebd9 !important; color: #3b2f1e !important; }
+            [data-reading-theme="sepia"] .bl-root .bg-white { background-color: #faf4e8 !important; }
+            [data-reading-theme="blue"] .bl-root { background-color: #eef5fc !important; }
+            [data-reading-theme="blue"] .bl-root .bg-white { background-color: #f7fbff !important; }
+            [data-reading-theme="green"] .bl-root { background-color: #eef7f1 !important; }
+            [data-reading-theme="green"] .bl-root .bg-white { background-color: #f7fcf9 !important; }
+            [data-reading-theme="rose"] .bl-root { background-color: #fdf1f3 !important; }
+            [data-reading-theme="rose"] .bl-root .bg-white { background-color: #fff9fa !important; }
+            [data-reading-theme="dyslexia"] .bl-root { background-color: #fdf8e7 !important; letter-spacing: 0.02em; word-spacing: 0.08em; }
+            [data-reading-theme="dyslexia"] .bl-root .bg-white { background-color: #fffdf5 !important; }
+            [data-reading-theme="dim"] .bl-root { background-color: #1c1e24 !important; color: #e6e8ee !important; }
+            [data-reading-theme="dim"] .bl-root .bg-white,
+            [data-reading-theme="dim"] .bl-root .bg-white\\/80 { background-color: #252830 !important; color: #e6e8ee !important; }
+            [data-reading-theme="dim"] .bl-root .bg-slate-50,
+            [data-reading-theme="dim"] .bl-root .bg-slate-50\\/90,
+            [data-reading-theme="dim"] .bl-root .bg-slate-100,
+            [data-reading-theme="dim"] .bl-root .bg-slate-200 { background-color: #1f2229 !important; color: #d5d9e2 !important; }
+            [data-reading-theme="dim"] .bl-root .bg-indigo-50,
+            [data-reading-theme="dim"] .bl-root .bg-indigo-50\\/40,
+            [data-reading-theme="dim"] .bl-root .bg-indigo-50\\/50,
+            [data-reading-theme="dim"] .bl-root .bg-indigo-50\\/60,
+            [data-reading-theme="dim"] .bl-root .bg-indigo-50\\/70,
+            [data-reading-theme="dim"] .bl-root .bg-indigo-100 { background-color: #23263d !important; color: #e0e7ff !important; }
+            [data-reading-theme="dim"] .bl-root .bg-emerald-50,
+            [data-reading-theme="dim"] .bl-root .bg-emerald-50\\/50,
+            [data-reading-theme="dim"] .bl-root .bg-emerald-100,
+            [data-reading-theme="dim"] .bl-root .bg-green-50 { background-color: #163029 !important; color: #d1fae5 !important; }
+            [data-reading-theme="dim"] .bl-root .bg-amber-50,
+            [data-reading-theme="dim"] .bl-root .bg-amber-100,
+            [data-reading-theme="dim"] .bl-root .bg-orange-50 { background-color: #382615 !important; color: #fde68a !important; }
+            [data-reading-theme="dim"] .bl-root .bg-red-50,
+            [data-reading-theme="dim"] .bl-root .bg-rose-50 { background-color: #3a1922 !important; color: #ffe4e6 !important; }
+            [data-reading-theme="dim"] .bl-root :where(.text-slate-900, .text-slate-800, .text-slate-700, .text-slate-600) { color: #e6e8ee !important; }
+            [data-reading-theme="dim"] .bl-root :where(.text-indigo-950, .text-indigo-900, .text-indigo-800, .text-indigo-700) { color: #c7d2fe !important; }
+            [data-reading-theme="dim"] .bl-root :where(.text-emerald-900, .text-emerald-800, .text-emerald-700) { color: #6ee7b7 !important; }
+            [data-reading-theme="dim"] .bl-root :where(.text-amber-950, .text-amber-900, .text-amber-800, .text-amber-700) { color: #fcd34d !important; }
+            [data-reading-theme="dim"] .bl-root .bl-chart-svg text { fill: #e6e8ee !important; }
+            [data-reading-theme="dim"] .bl-root .bl-chart-svg .bl-chart-grid { stroke: #3a3f4b !important; }
+            [data-reading-theme="dim"] .bl-root .bl-chart-svg .bl-chart-line { stroke: #818cf8 !important; }
+            [data-reading-theme="dim"] .bl-root .border-slate-200,
+            [data-reading-theme="dim"] .bl-root .border-slate-300,
+            [data-reading-theme="dim"] .bl-root .border-slate-400 { border-color: #3a3f4b !important; }
+            [data-reading-theme="dim"] .bl-root input,
+            [data-reading-theme="dim"] .bl-root select,
+            [data-reading-theme="dim"] .bl-root textarea { background-color: #1c1e24 !important; color: #e6e8ee !important; border-color: #4b5263 !important; }
         `;
         document.head.appendChild(a11yStyle);
     }
@@ -2621,14 +2851,58 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                     }, 'Clear')
                 )
             ),
-            // Quick summary chips
-            entries.length > 0 && h('div', { className: 'flex gap-2 flex-wrap' },
-                behaviorSummary.slice(0, 4).map(([beh, count]) =>
-                    h('div', {
-                        key: beh,
-                        className: 'text-xs px-3 py-1.5 rounded-lg bg-slate-50 border border-slate-400 text-slate-600 font-medium'
-                    }, `${beh}: `, h('span', { className: 'font-black text-indigo-600' }, count))
-                )
+            // Quick summary chips (clickable 1-tap behavior filters) + Offline Pattern Summary Strip
+            entries.length > 0 && h('div', { className: 'space-y-2' },
+                h('div', { className: 'flex gap-2 flex-wrap items-center', role: 'group', 'aria-label': 'Filter by top logged behaviors' },
+                    behaviorSummary.slice(0, 5).map(([beh, count]) => {
+                        const isActive = filterBehavior.trim().toLowerCase() === beh.trim().toLowerCase();
+                        return h('button', {
+                            key: beh,
+                            type: 'button',
+                            'aria-pressed': isActive ? 'true' : 'false',
+                            onClick: () => { setFilterBehavior(isActive ? '' : beh); setPageIndex(0); },
+                            className: `text-xs px-3 py-1.5 rounded-lg border font-medium transition-colors ${isActive
+                                ? 'bg-indigo-700 text-white border-indigo-700 shadow-sm'
+                                : 'bg-slate-50 border-slate-400 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50'}`
+                        }, `${beh}: `, h('span', { className: isActive ? 'font-black text-white' : 'font-black text-indigo-700' }, count));
+                    })
+                ),
+                sorted.length > 0 && (() => {
+                    const rt = getBehaviorLensWorkspaceRuntime();
+                    const intStats = rt && typeof rt.summarizeIntensity === 'function' ? rt.summarizeIntensity(sorted) : { mean: null, n: 0 };
+                    const pairCounts = {};
+                    const hourCounts = {};
+                    sorted.forEach(item => {
+                        if (!item) return;
+                        const ant = String(item.antecedent || '').trim();
+                        const con = String(item.consequence || '').trim();
+                        if (ant && con) {
+                            const key = `${ant} → ${con}`;
+                            pairCounts[key] = (pairCounts[key] || 0) + 1;
+                        }
+                        const dt = new Date(item.occurredAt || item.timestamp || 0);
+                        if (Number.isFinite(dt.getTime())) {
+                            const hr = dt.getHours();
+                            hourCounts[hr] = (hourCounts[hr] || 0) + 1;
+                        }
+                    });
+                    const topPair = Object.entries(pairCounts).sort((a, b) => b[1] - a[1])[0] || null;
+                    const topHourEntry = Object.entries(hourCounts).sort((a, b) => b[1] - a[1])[0] || null;
+                    const formatHourWindow = (hrNum) => {
+                        const h12 = (n) => `${((n + 11) % 12) + 1}${n < 12 ? 'am' : 'pm'}`;
+                        return `${h12(hrNum)}–${h12((hrNum + 1) % 24)}`;
+                    };
+                    return h('div', {
+                        'data-bl-abc-pattern-strip': true,
+                        className: 'flex flex-wrap items-center gap-x-4 gap-y-1.5 rounded-xl border border-indigo-200 bg-indigo-50/50 px-3.5 py-2 text-xs text-slate-800'
+                    },
+                        h('span', { className: 'font-black text-indigo-900 uppercase tracking-wide text-[11px]' }, '⚡ Pattern Snapshot'),
+                        h('span', null, h('strong', null, `${sorted.length}`), ` ${sorted.length === 1 ? 'record' : 'records'}`),
+                        intStats.n > 0 && h('span', null, 'Avg intensity: ', h('strong', null, `${Number(intStats.mean).toFixed(1)}/5`), ` (n=${intStats.n})`),
+                        topHourEntry && h('span', null, 'Peak hour: ', h('strong', null, formatHourWindow(Number(topHourEntry[0]))), ` (${topHourEntry[1]})`),
+                        topPair && h('span', { className: 'truncate max-w-md', title: topPair[0] }, 'Top A→C: ', h('strong', null, topPair[0]), ` (${topPair[1]}×)`)
+                    );
+                })()
             ),
             // Bulk actions bar
             selectedIds.size > 0 && h('div', { className: 'flex items-center gap-3 bg-red-50 border border-red-200 rounded-xl px-4 py-2.5' },
@@ -3213,15 +3487,50 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
         };
 
         const completenessItems = [
-            { key: 'hypothesis', label: tt('behavior_lens.bipdoc.chk_hypothesis', 'Hypothesis'), done: Boolean(draft.hypothesis.functionLabel || draft.hypothesis.antecedent) },
-            { key: 'replacement', label: tt('behavior_lens.bipdoc.chk_replacement', 'Replacement skill'), done: Boolean(draft.replacementBehavior.skill) },
-            { key: 'antecedents', label: tt('behavior_lens.bipdoc.chk_antecedents', 'Antecedent supports'), done: (draft.antecedentStrategies || []).length > 0 },
-            { key: 'reinforcement', label: tt('behavior_lens.bipdoc.chk_reinforcement', 'Reinforcement'), done: Boolean(draft.reinforcementPlan.reinforcers || draft.reinforcementPlan.schedule) },
-            { key: 'crisis', label: tt('behavior_lens.bipdoc.chk_crisis', 'Crisis / safety'), done: (draft.crisisSteps || []).length > 0 },
-            { key: 'goals', label: tt('behavior_lens.bipdoc.chk_goals', 'Goals'), done: (draft.goals || []).length > 0 },
-            { key: 'review', label: tt('behavior_lens.bipdoc.chk_review', 'Review date'), done: Boolean(draft.reviewDate) }
+            { key: 'hypothesis', fieldId: 'bl-bip-fn', label: tt('behavior_lens.bipdoc.chk_hypothesis', 'Hypothesis'), done: Boolean(draft.hypothesis.functionLabel || draft.hypothesis.antecedent) },
+            { key: 'replacement', fieldId: 'bl-bip-rep-skill', label: tt('behavior_lens.bipdoc.chk_replacement', 'Replacement skill'), done: Boolean(draft.replacementBehavior.skill) },
+            { key: 'antecedents', fieldId: 'bl-bip-ant-list', label: tt('behavior_lens.bipdoc.chk_antecedents', 'Antecedent supports'), done: (draft.antecedentStrategies || []).length > 0 },
+            { key: 'reinforcement', fieldId: 'bl-bip-reinf', label: tt('behavior_lens.bipdoc.chk_reinforcement', 'Reinforcement'), done: Boolean(draft.reinforcementPlan.reinforcers || draft.reinforcementPlan.schedule) },
+            { key: 'crisis', fieldId: 'bl-bip-crisis', label: tt('behavior_lens.bipdoc.chk_crisis', 'Crisis / safety'), done: (draft.crisisSteps || []).length > 0 },
+            { key: 'goals', fieldId: 'bl-bip-goals', label: tt('behavior_lens.bipdoc.chk_goals', 'Goals'), done: (draft.goals || []).length > 0 },
+            { key: 'review', fieldId: 'bl-bip-review', label: tt('behavior_lens.bipdoc.chk_review', 'Review date'), done: Boolean(draft.reviewDate) }
         ];
         const completedCount = completenessItems.filter(i => i.done).length;
+        const pctComplete = Math.round((completedCount / completenessItems.length) * 100);
+        const hasUnsavedChanges = useMemo(() => {
+            try {
+                const stripMeta = (obj) => {
+                    if (!obj || typeof obj !== 'object') return '';
+                    const { updatedAt, sources, ...rest } = obj;
+                    return JSON.stringify(rest);
+                };
+                return stripMeta(draft) !== stripMeta(canonical);
+            } catch (_) {
+                return false;
+            }
+        }, [draft, canonical]);
+        const jumpToBipField = (fieldId) => {
+            if (typeof document === 'undefined' || !fieldId) return;
+            const el = document.getElementById(fieldId);
+            if (el) {
+                try { el.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (_) {}
+                try { el.focus(); } catch (_) {}
+            }
+        };
+        const formatClassroomQuickCard = () => {
+            const lines = [
+                'CLASSROOM QUICK SUPPORT CARD (1-PAGE CHEAT SHEET)',
+                'Student: ' + (studentName || 'Active student') + (draft.reviewDate ? ' | Review: ' + draft.reviewDate : ''),
+                '',
+                'WATCH FOR (Triggers): ' + (draft.hypothesis.antecedent || draft.hypothesis.settingEvents || 'Not set'),
+                'PREVENT (Before): ' + ((draft.antecedentStrategies || []).length ? draft.antecedentStrategies.join('; ') : 'Not set'),
+                'TEACH & PROMPT (Replacement): ' + (draft.replacementBehavior.skill || 'Not set'),
+                'REINFORCE: ' + ([draft.reinforcementPlan.reinforcers, draft.reinforcementPlan.schedule].filter(Boolean).join(' — ') || 'Not set'),
+                'CALM RESPONSE: ' + (draft.responseProtocol || 'Not set'),
+                'SAFETY / CRISIS: ' + ((draft.crisisSteps || []).length ? draft.crisisSteps.join(' → ') : 'Follow standard school safety protocol')
+            ];
+            return lines.join('\n');
+        };
 
         const formatPlainTextBip = () => {
             const lines = [
@@ -3277,20 +3586,30 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                 ),
                 h('div', { className: 'flex flex-wrap gap-2' },
                     h('button', { type: 'button', onClick: pullFromTools, className: 'min-h-11 rounded-lg border border-indigo-400 bg-indigo-50 px-3 py-2 text-xs font-bold text-indigo-900 hover:bg-indigo-100' }, tt('behavior_lens.bipdoc.pull_btn', 'Pull from planning tools')),
+                    h('button', { type: 'button', onClick: () => blWriteClipboard(formatClassroomQuickCard(), addToast).then(ok => { if (ok && addToast) addToast(tt('behavior_lens.bipdoc.quickcard_copied', 'Copied 1-page Classroom Quick Card'), 'success'); }), className: 'min-h-11 rounded-lg border border-emerald-400 bg-emerald-50 px-3 py-2 text-xs font-bold text-emerald-900 hover:bg-emerald-100', 'data-bl-bip-quickcard-btn': true }, tt('behavior_lens.bipdoc.quickcard_btn', '📇 Quick Card')),
                     h('button', { type: 'button', onClick: () => blWriteClipboard(formatPlainTextBip(), addToast).then(ok => { if (ok && addToast) addToast(tt('behavior_lens.bipdoc.copied', 'Copied BIP to clipboard'), 'success'); }), className: 'min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50' }, tt('behavior_lens.bipdoc.copy_btn', 'Copy BIP')),
                     h('button', { type: 'button', onClick: (e) => blPrintPanel(e.currentTarget), className: 'min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 text-xs font-bold text-slate-800 hover:bg-slate-50' }, tt('behavior_lens.bipdoc.print_btn', 'Print BIP'))
                 )
             ),
-            // Completeness overview
-            h('div', { className: 'rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 space-y-2' },
-                h('div', { className: 'flex items-center justify-between text-xs font-bold text-indigo-950' },
+            // Completeness overview (clickable section jump pills + progress bar)
+            h('div', { className: 'rounded-xl border border-indigo-200 bg-indigo-50/60 p-4 space-y-2.5' },
+                h('div', { className: 'flex items-center justify-between gap-2 text-xs font-bold text-indigo-950' },
                     h('span', null, tt('behavior_lens.bipdoc.completeness', 'Plan completeness: {done} of {total} core sections', { done: completedCount, total: completenessItems.length })),
-                    h('span', null, Math.round((completedCount / completenessItems.length) * 100) + '%')
+                    h('div', { className: 'flex items-center gap-2' },
+                        hasUnsavedChanges && h('span', { role: 'status', 'data-bl-bip-unsaved': true, className: 'px-2 py-0.5 rounded-full bg-amber-100 border border-amber-300 text-amber-900 text-[11px] font-bold' }, tt('behavior_lens.bipdoc.unsaved', 'Unsaved edits')),
+                        h('span', null, pctComplete + '%')
+                    )
                 ),
-                h('div', { className: 'flex flex-wrap gap-1.5' },
-                    completenessItems.map(item => h('span', {
+                h('div', { className: 'w-full h-2 rounded-full bg-slate-200 overflow-hidden', 'aria-hidden': 'true' },
+                    h('div', { className: 'h-full rounded-full bg-emerald-600 transition-all duration-300', style: { width: pctComplete + '%' } })
+                ),
+                h('div', { className: 'flex flex-wrap gap-1.5', role: 'group', 'aria-label': 'Jump to BIP sections' },
+                    completenessItems.map(item => h('button', {
                         key: item.key,
-                        className: `px-2.5 py-0.5 rounded-full text-xs font-bold border ${item.done ? 'bg-emerald-100 border-emerald-300 text-emerald-900' : 'bg-white border-slate-300 text-slate-600'}`
+                        type: 'button',
+                        onClick: () => jumpToBipField(item.fieldId),
+                        title: `Jump to ${item.label}`,
+                        className: `px-2.5 py-1 rounded-full text-xs font-bold border transition-colors ${item.done ? 'bg-emerald-100 border-emerald-300 text-emerald-900 hover:bg-emerald-200' : 'bg-white border-slate-300 text-slate-700 hover:border-indigo-400 hover:bg-indigo-50'}`
                     }, (item.done ? '✓ ' : '○ ') + item.label))
                 )
             ),
@@ -3432,6 +3751,7 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
         const [phase, setPhase] = useState('Intervention');
         const [rating, setRating] = useState(5);
         const [notes, setNotes] = useState('');
+        const [goalLine, setGoalLine] = useDurableToolState('dbrGoalLine', '');
         const [statusMsg, setStatusMsg] = useState('');
 
         const ratings = useMemo(() => (
@@ -3447,6 +3767,25 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                 ? runtime.summarizeDbrSeries(ratings, filterKey)
                 : { points: ratings, count: ratings.length, mean: null, min: null, max: null, latest: null, trend: 'none' }
         ), [runtime, ratings, filterKey]);
+
+        const phaseMeans = useMemo(() => {
+            const byPhase = {};
+            (series.points || []).forEach(p => {
+                const ph = String(p.phase || 'Intervention').trim() || 'Intervention';
+                if (!byPhase[ph]) byPhase[ph] = [];
+                byPhase[ph].push(Number(p.rating));
+            });
+            const entries = Object.entries(byPhase).map(([ph, vals]) => ({
+                phase: ph,
+                count: vals.length,
+                mean: Math.round((vals.reduce((a, b) => a + b, 0) / vals.length) * 10) / 10
+            }));
+            return entries;
+        }, [series.points]);
+
+        const parsedGoal = goalLine !== '' && goalLine != null && Number.isFinite(Number(goalLine))
+            ? Math.max(0, Math.min(10, Number(goalLine)))
+            : null;
 
         const saveRating = () => {
             const label = activeTargetObj ? activeTargetObj.label : (customTarget.trim() || tt('behavior_lens.dbr.default_target', 'Daily target behavior'));
@@ -3475,6 +3814,13 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
             setRawRatings(prev => (Array.isArray(prev) ? prev.slice(0, -1) : []));
             setStatusMsg(tt('behavior_lens.dbr.undone_msg', 'Removed last rating ({r}/10 for {period}).', { r: last?.rating ?? '-', period: last?.periodLabel || 'Class period' }));
             if (addToast) addToast(tt('behavior_lens.dbr.undone_toast', 'Last daily rating removed'), 'info');
+        };
+
+        const deleteRatingById = (entryId, metaLabel) => {
+            if (!entryId) return;
+            setRawRatings(prev => (Array.isArray(prev) ? prev.filter(r => r && r.id !== entryId) : []));
+            setStatusMsg(tt('behavior_lens.dbr.deleted_row_msg', 'Removed rating ({meta}).', { meta: metaLabel || 'entry' }));
+            if (addToast) addToast(tt('behavior_lens.dbr.deleted_row_toast', 'Rating removed'), 'info');
         };
 
         const downloadDbrCsv = () => {
@@ -3535,19 +3881,44 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                 ),
                 h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
                     h('div', null,
-                        h('span', { className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.dbr.period_label', 'Class period or routine')),
-                        h('div', { className: 'flex flex-wrap gap-1.5' },
+                        h('label', { htmlFor: 'bl-dbr-period-custom', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.dbr.period_label', 'Class period or routine')),
+                        h('div', { className: 'flex flex-wrap gap-1.5 mb-1.5' },
                             periods.map(p => h('button', {
                                 key: p, type: 'button', 'aria-pressed': periodLabel === p ? 'true' : 'false',
                                 onClick: () => setPeriodLabel(p),
                                 className: `px-2.5 py-1.5 rounded-lg text-xs font-bold border ${periodLabel === p ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-700 border-slate-300 hover:bg-slate-50'}`
                             }, p))
-                        )
+                        ),
+                        h('input', {
+                            id: 'bl-dbr-period-custom',
+                            type: 'text',
+                            value: periodLabel,
+                            onChange: e => setPeriodLabel(e.target.value),
+                            placeholder: tt('behavior_lens.dbr.period_custom_ph', 'Or type any period (e.g., Science, Period 4)...'),
+                            'aria-label': tt('behavior_lens.dbr.period_custom_aria', 'Custom class period or routine'),
+                            className: fieldClass
+                        })
                     ),
-                    h('div', null,
-                        h('label', { htmlFor: 'bl-dbr-phase', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.dbr.phase_label', 'Phase')),
-                        h('select', { id: 'bl-dbr-phase', value: phase, onChange: e => setPhase(e.target.value), className: fieldClass },
-                            ['Baseline', 'Intervention', 'Fading'].map(ph => h('option', { key: ph, value: ph }, ph))
+                    h('div', { className: 'space-y-3' },
+                        h('div', null,
+                            h('label', { htmlFor: 'bl-dbr-phase', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.dbr.phase_label', 'Phase')),
+                            h('select', { id: 'bl-dbr-phase', value: phase, onChange: e => setPhase(e.target.value), className: fieldClass },
+                                ['Baseline', 'Intervention', 'Fading'].map(ph => h('option', { key: ph, value: ph }, ph))
+                            )
+                        ),
+                        h('div', null,
+                            h('label', { htmlFor: 'bl-dbr-goal', className: 'block text-xs font-bold text-slate-700 mb-1' }, tt('behavior_lens.dbr.goal_label', 'Goal / aim line (0–10, optional)')),
+                            h('input', {
+                                id: 'bl-dbr-goal',
+                                type: 'number',
+                                min: 0,
+                                max: 10,
+                                step: 1,
+                                value: goalLine,
+                                onChange: e => setGoalLine(e.target.value),
+                                placeholder: tt('behavior_lens.dbr.goal_ph', 'e.g., 2 or 8'),
+                                className: fieldClass
+                            })
                         )
                     )
                 ),
@@ -3564,6 +3935,7 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                         max: 10,
                         step: 1,
                         value: rating,
+                        'aria-valuetext': `${rating} / 10`,
                         onChange: e => setRating(Number(e.target.value)),
                         className: 'w-full accent-indigo-700 cursor-pointer'
                     }),
@@ -3578,7 +3950,15 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                     )
                 ),
                 h('div', { className: 'flex flex-col sm:flex-row gap-2' },
-                    h('input', { type: 'text', 'aria-label': tt('behavior_lens.dbr.notes_aria', 'Optional short note for this rating'), value: notes, onChange: e => setNotes(e.target.value), placeholder: tt('behavior_lens.dbr.notes_ph', 'Optional quick note (e.g., used break card once)'), className: fieldClass + ' flex-1' }),
+                    h('input', {
+                        type: 'text',
+                        'aria-label': tt('behavior_lens.dbr.notes_aria', 'Optional short note for this rating'),
+                        value: notes,
+                        onChange: e => setNotes(e.target.value),
+                        onKeyDown: e => { if (e && !e.isComposing && e.key === 'Enter') { e.preventDefault(); saveRating(); } },
+                        placeholder: tt('behavior_lens.dbr.notes_ph', 'Optional quick note (e.g., used break card once) — press Enter to save'),
+                        className: fieldClass + ' flex-1'
+                    }),
                     h('button', { type: 'button', onClick: saveRating, className: 'min-h-11 rounded-lg bg-indigo-700 px-5 py-2 text-sm font-bold text-white hover:bg-indigo-800 shrink-0' }, tt('behavior_lens.dbr.save_btn', 'Save rating'))
                 ),
                 statusMsg && h('p', { role: 'status', className: 'text-xs font-bold text-emerald-800' }, statusMsg)
@@ -3595,6 +3975,9 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                         h('button', { type: 'button', onClick: downloadDbrCsv, className: 'min-h-11 px-2.5 py-1 rounded-lg border border-indigo-300 bg-indigo-50 text-xs font-bold text-indigo-900 hover:bg-indigo-100' }, tt('behavior_lens.dbr.csv_btn', 'Export CSV'))
                     )
                 ),
+                phaseMeans.length > 1 && h('div', { className: 'flex flex-wrap gap-2 text-xs', 'data-bl-dbr-phase-summary': true },
+                    phaseMeans.map(pm => h('span', { key: pm.phase, className: 'px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 font-bold text-slate-800' }, `${pm.phase}: ${pm.mean}/10 (n=${pm.count})`))
+                ),
                 pts.length === 0
                     ? h('p', { className: 'text-sm text-slate-600' }, tt('behavior_lens.dbr.empty', 'Save your first 0–10 rating above to start your automatic progress graph.'))
                     : h('div', { className: 'space-y-4' },
@@ -3606,16 +3989,22 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                                 count: pts.length,
                                 latest: pts.length ? pts[pts.length - 1].rating : 0
                             }),
-                            className: 'w-full h-auto border border-slate-200 rounded-lg bg-slate-50'
+                            className: 'bl-chart-svg w-full h-auto border border-slate-200 rounded-lg bg-slate-50'
                         },
                             [0, 2, 5, 8, 10].map(tick => h('g', { key: tick },
-                                h('line', { x1: padL, x2: W - padR, y1: yFor(tick), y2: yFor(tick), stroke: '#cbd5e1', strokeDasharray: tick === 5 ? '4 4' : undefined }),
+                                h('line', { className: 'bl-chart-grid', x1: padL, x2: W - padR, y1: yFor(tick), y2: yFor(tick), stroke: '#cbd5e1', strokeDasharray: tick === 5 ? '4 4' : undefined }),
                                 h('text', { x: padL - 8, y: yFor(tick) + 4, textAnchor: 'end', fontSize: 11, fill: '#1e293b', fontWeight: 'bold' }, String(tick))
                             )),
-                            pts.length > 1 && h('polyline', { fill: 'none', stroke: '#4338ca', strokeWidth: 2.5, points: polyline }),
+                            parsedGoal != null && h('g', { 'data-bl-dbr-goal-line': true },
+                                h('line', { x1: padL, x2: W - padR, y1: yFor(parsedGoal), y2: yFor(parsedGoal), stroke: '#059669', strokeWidth: 1.75, strokeDasharray: '6 4' }),
+                                h('text', { x: W - padR - 2, y: Math.max(padT + 10, yFor(parsedGoal) - 4), textAnchor: 'end', fontSize: 10, fill: '#059669', fontWeight: 'bold' }, `Goal: ${parsedGoal}/10`)
+                            ),
+                            pts.length > 1 && h('polyline', { className: 'bl-chart-line', fill: 'none', stroke: '#4338ca', strokeWidth: 2.5, points: polyline }),
                             pts.map((p, idx) => h('g', { key: p.id },
                                 idx > 0 && pts[idx - 1].phase !== p.phase && h('line', { x1: (xFor(idx - 1) + xFor(idx)) / 2, x2: (xFor(idx - 1) + xFor(idx)) / 2, y1: padT, y2: H - padB, stroke: '#dc2626', strokeWidth: 1.5, strokeDasharray: '4 3' }),
-                                h('circle', { cx: xFor(idx), cy: yFor(p.rating), r: 5, fill: '#4338ca', stroke: '#ffffff', strokeWidth: 2 }),
+                                h('circle', { className: 'bl-chart-dot', cx: xFor(idx), cy: yFor(p.rating), r: 5, fill: '#4338ca', stroke: '#ffffff', strokeWidth: 2 },
+                                    h('title', null, `${p.localDate} · ${p.periodLabel} (${p.phase}): ${p.rating}/10${p.notes ? ' — ' + p.notes : ''}`)
+                                ),
                                 h('text', { x: xFor(idx), y: H - 10, textAnchor: 'middle', fontSize: 10, fill: '#334155' }, p.localDate.slice(5))
                             ))
                         ),
@@ -3628,7 +4017,8 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                                         h('th', { scope: 'col', className: 'py-2 pr-3' }, tt('behavior_lens.dbr.col_period', 'Period')),
                                         h('th', { scope: 'col', className: 'py-2 pr-3' }, tt('behavior_lens.dbr.col_phase', 'Phase')),
                                         h('th', { scope: 'col', className: 'py-2 pr-3' }, tt('behavior_lens.dbr.col_rating', 'Rating')),
-                                        h('th', { scope: 'col', className: 'py-2' }, tt('behavior_lens.dbr.col_notes', 'Notes'))
+                                        h('th', { scope: 'col', className: 'py-2 pr-2' }, tt('behavior_lens.dbr.col_notes', 'Notes')),
+                                        h('th', { scope: 'col', className: 'py-2 text-right' }, h('span', { className: 'sr-only' }, 'Remove'))
                                     )
                                 ),
                                 h('tbody', null,
@@ -3637,7 +4027,15 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
                                         h('td', { className: 'py-1.5 pr-3 text-slate-700' }, p.periodLabel),
                                         h('td', { className: 'py-1.5 pr-3 text-slate-700' }, p.phase),
                                         h('td', { className: 'py-1.5 pr-3 font-black text-indigo-800' }, `${p.rating}/10`),
-                                        h('td', { className: 'py-1.5 text-slate-600' }, p.notes || '-')
+                                        h('td', { className: 'py-1.5 pr-2 text-slate-600' }, p.notes || '-'),
+                                        h('td', { className: 'py-1.5 text-right' },
+                                            h('button', {
+                                                type: 'button',
+                                                onClick: () => deleteRatingById(p.id, `${p.localDate} ${p.periodLabel} ${p.rating}/10`),
+                                                'aria-label': `Remove rating from ${p.localDate} ${p.periodLabel}`,
+                                                className: 'px-2 py-1 rounded text-xs font-bold text-slate-600 hover:bg-red-50 hover:text-red-700'
+                                            }, '✕')
+                                        )
                                     ))
                                 )
                             )
@@ -5538,12 +5936,114 @@ Leave intensity exactly as it is unless the instruction changes it. Never invent
         try { localStorage.setItem('allo_school_rewards_recognition_log_v1', JSON.stringify(log)); } catch (_) { return 'failed'; }
         return 'added';
     };
+    // ─── Offline SymbolBank helper for AAC-friendly visual supports ─────
+    const blGetSymbolBank = () => (typeof window !== 'undefined' && (window.AlloModules?.SymbolBank || window.AlloSymbolBank)) || null;
+    const blResolveSymbolUri = (visual) => {
+        if (!visual || typeof visual !== 'object') return null;
+        const bank = blGetSymbolBank();
+        if (!bank) return null;
+        try {
+            if (visual.symbolId && typeof bank.getById === 'function') {
+                const hit = bank.getById(visual.symbolId);
+                if (hit && hit.dataUri) return hit.dataUri;
+            }
+            if (visual.symbolWord && typeof bank.pictureForWord === 'function') {
+                const hit = bank.pictureForWord(visual.symbolWord);
+                if (hit && hit.dataUri) return hit.dataUri;
+            }
+        } catch (_) {}
+        return null;
+    };
+    const BlSymbolPicker = ({ label, currentEmoji, currentSymbol, onSelectEmoji, onSelectSymbol, onClearSymbol, presets }) => {
+        const [query, setQuery] = useState('');
+        const [results, setResults] = useState([]);
+        const [loading, setLoading] = useState(false);
+        const emojiChoices = presets || ['⭐', '🌟', '🏆', '🎮', '🎨', '🎵', '📚', '🧘', '🙋', '🍎', '⚽', '💎'];
+        useEffect(() => {
+            const q = query.trim();
+            if (q.length < 2) { setResults([]); setLoading(false); return; }
+            let cancelled = false;
+            const run = async () => {
+                let bank = blGetSymbolBank();
+                if (!bank && typeof window !== 'undefined' && typeof window.__alloEnsureSymbolBank === 'function') {
+                    setLoading(true);
+                    try { await window.__alloEnsureSymbolBank(); } catch (_) {}
+                    bank = blGetSymbolBank();
+                }
+                if (cancelled) return;
+                if (!bank) { setResults([]); setLoading(false); return; }
+                try {
+                    const hits = typeof bank.searchAsync === 'function'
+                        ? await bank.searchAsync(q, { limit: 8 })
+                        : (typeof bank.search === 'function' ? bank.search(q, { limit: 8 }) : []);
+                    if (!cancelled) setResults(Array.isArray(hits) ? hits.filter(item => item && item.dataUri).slice(0, 8) : []);
+                } catch (_) {
+                    if (!cancelled) setResults([]);
+                } finally {
+                    if (!cancelled) setLoading(false);
+                }
+            };
+            run();
+            return () => { cancelled = true; };
+        }, [query]);
+        const activeUri = blResolveSymbolUri(currentSymbol);
+        return h('div', { className: 'mt-2 p-2.5 rounded-xl border border-slate-200 bg-slate-50 space-y-2', 'data-bl-symbol-picker': true },
+            h('div', { className: 'flex items-center justify-between gap-2' },
+                h('span', { className: 'text-xs font-bold text-slate-700' }, label || 'Visual symbol'),
+                (activeUri || currentSymbol?.symbolWord) && onClearSymbol && h('button', {
+                    type: 'button',
+                    onClick: onClearSymbol,
+                    className: 'text-xs font-bold text-slate-600 hover:text-rose-700 underline'
+                }, 'Use emoji instead')
+            ),
+            h('div', { className: 'flex flex-wrap gap-1' },
+                emojiChoices.map(em => h('button', {
+                    key: em,
+                    type: 'button',
+                    'aria-label': `Choose ${em}`,
+                    'aria-pressed': !activeUri && currentEmoji === em ? 'true' : 'false',
+                    onClick: () => { if (onClearSymbol) onClearSymbol(); if (onSelectEmoji) onSelectEmoji(em); },
+                    className: `w-8 h-8 rounded-lg border text-base flex items-center justify-center transition-colors ${!activeUri && currentEmoji === em ? 'border-indigo-500 bg-indigo-50' : 'border-slate-200 bg-white hover:border-slate-400'}`
+                }, em))
+            ),
+            h('input', {
+                type: 'search',
+                value: query,
+                onChange: (e) => setQuery(e.target.value),
+                placeholder: 'Search offline AAC symbols (e.g., break, music, book, snack)...',
+                'aria-label': `Search offline symbols for ${label || 'visual'}`,
+                className: 'w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-indigo-400 outline-none'
+            }),
+            loading && h('p', { className: 'text-xs text-slate-600' }, 'Searching symbol bank...'),
+            results.length > 0 && h('div', { className: 'grid grid-cols-4 gap-1.5' },
+                results.map((hit, idx) => h('button', {
+                    key: hit.id || hit.word || idx,
+                    type: 'button',
+                    onClick: () => {
+                        if (onSelectSymbol) onSelectSymbol({ symbolWord: hit.word || query.trim(), symbolId: hit.id || null, symbolLabel: hit.label || hit.word || query.trim() });
+                        setQuery('');
+                        setResults([]);
+                    },
+                    'aria-label': `Select symbol ${hit.label || hit.word || ''}`,
+                    className: 'flex flex-col items-center gap-1 p-1.5 rounded-lg border border-slate-200 bg-white hover:border-indigo-400 hover:bg-indigo-50 transition-colors'
+                },
+                    h('img', { src: hit.dataUri, alt: hit.label || hit.word || '', className: 'w-8 h-8 object-contain' }),
+                    h('span', { className: 'text-[10px] font-bold text-slate-700 truncate w-full text-center' }, hit.label || hit.word)
+                ))
+            )
+        );
+    };
+
     const TokenBoard = ({ onClose, studentName, studentKey, t, addToast, callGemini }) => {
         const [slots, setSlots] = useState(5);
         // Kept with the student's workspace: closing the board mid-lesson emptied it.
         const [tokens, setTokens] = useDurableToolState('tokenBoardTokens', []);
         const [targetBehavior, setTargetBehavior] = useDurableToolState('tokenBoardTarget', '');
         const [reward, setReward] = useDurableToolState('tokenBoardReward', '');
+        const [customTokenEmoji, setCustomTokenEmoji] = useDurableToolState('tokenBoardEmoji', '');
+        const [tokenSymbol, setTokenSymbol] = useDurableToolState('tokenBoardSymbol', null);
+        const [rewardSymbol, setRewardSymbol] = useDurableToolState('tokenBoardRewardSymbol', null);
+        const [showVisualPicker, setShowVisualPicker] = useState(false);
         const [storeSentAt, setStoreSentAt] = useDurableToolState('tokenBoardStoreSentAt', 0);
         const [showConfetti, setShowConfetti] = useState(false);
         const tokenEmojis = ['⭐', '🌟', '🏆', '🎯', '💎', '🔥', '🌈', '🦄', '🎵', '💫'];
@@ -5891,17 +6391,45 @@ Return ONLY valid JSON:
                         })
                     )
                 ),
-                h('div', null,
-                    h('label', { className: 'text-xs font-bold text-slate-600 uppercase block mb-1' }, '🔢 ' + (tt('behavior_lens.token.count', 'Number of Tokens'))),
-                    h('div', { className: 'flex gap-2' },
-                        [3, 4, 5, 6, 8, 10].map(n =>
-                            h('button', { type: 'button', 'aria-label': `${n} tokens`, 'aria-pressed': slots === n ? 'true' : 'false',
-                                key: n,
-                                onClick: () => { setSlots(n); setTokens([]); },
-                                className: `px-3 py-1.5 rounded-lg text-sm font-bold transition-all ${slots === n ? 'bg-rose-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`
-                            }, n)
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                    h('div', null,
+                        h('label', { className: 'text-xs font-bold text-slate-600 uppercase block mb-1' }, '🔢 ' + (tt('behavior_lens.token.count', 'Number of Tokens'))),
+                        h('div', { className: 'flex gap-2' },
+                            [3, 4, 5, 6, 8, 10].map(n =>
+                                h('button', { type: 'button', 'aria-label': `${n} tokens`, 'aria-pressed': slots === n ? 'true' : 'false',
+                                    key: n,
+                                    onClick: () => { setSlots(n); setTokens([]); },
+                                    className: `px-3 py-1.5 rounded-lg text-sm font-bold transition-all ${slots === n ? 'bg-rose-700 text-white' : 'bg-slate-100 text-slate-600 hover:bg-slate-200'}`
+                                }, n)
+                            )
                         )
-                    )
+                    ),
+                    h('button', {
+                        type: 'button',
+                        'aria-expanded': showVisualPicker ? 'true' : 'false',
+                        onClick: () => setShowVisualPicker(v => !v),
+                        className: 'px-3 py-1.5 rounded-lg border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-slate-100'
+                    }, showVisualPicker ? '▾ Hide token & reward visuals' : '🖼️ Customize token & reward visuals')
+                ),
+                showVisualPicker && h('div', { className: 'grid grid-cols-1 md:grid-cols-2 gap-3 pt-2 border-t border-slate-200' },
+                    h(BlSymbolPicker, {
+                        label: 'Token icon',
+                        currentEmoji: customTokenEmoji || '⭐',
+                        currentSymbol: tokenSymbol,
+                        presets: tokenEmojis,
+                        onSelectEmoji: (em) => setCustomTokenEmoji(em),
+                        onSelectSymbol: (sym) => setTokenSymbol(sym),
+                        onClearSymbol: () => setTokenSymbol(null)
+                    }),
+                    h(BlSymbolPicker, {
+                        label: 'Reward picture',
+                        currentEmoji: '🎁',
+                        currentSymbol: rewardSymbol,
+                        presets: ['🎮', '🎨', '🎵', '📚', '⚽', '🧘', '🍎', '🧩', '🎬', '🛝'],
+                        onSelectEmoji: (em) => setRewardSymbol({ emoji: em }),
+                        onSelectSymbol: (sym) => setRewardSymbol(sym),
+                        onClearSymbol: () => setRewardSymbol(null)
+                    })
                 )
             ),
             // AI Suggest Setup button
@@ -5939,46 +6467,62 @@ Return ONLY valid JSON:
                 }, '✋ Record Behavior')
             ),
             // Token Board Display
-            h('div', { className: `bg-gradient-to-b from-rose-50 to-amber-50 rounded-2xl border-2 border-rose-200 p-8 shadow-lg relative overflow-hidden ${showConfetti ? 'animate-pulse motion-reduce:animate-none' : ''}` },
-                h('div', { className: 'text-center mb-6' },
-                    h('div', { className: 'text-xs font-bold text-rose-700 uppercase mb-1' }, studentName || ''),
-                    targetBehavior && h('div', { className: 'text-lg font-black text-slate-800' }, targetBehavior),
-                    reward && h('div', { className: 'text-sm text-amber-800 font-medium mt-1' }, `🎁 ${reward}`),
-                    scheduleType !== 'token' && h('div', { className: 'mt-1 inline-block px-2 py-0.5 bg-rose-100 text-rose-800 rounded-full text-xs font-bold' },
-                        `${scheduleType}-${scheduleParam}`)
-                ),
-                h('div', { className: 'flex flex-wrap justify-center gap-4 mb-6' },
-                    Array.from({ length: slots }, (_, i) => {
-                        const earned = tokens[i];
-                        const emoji = tokenEmojis[i % tokenEmojis.length];
-                        // border-3 is not a class, so an empty slot had no border, and its "○" was 40% opacity.
-                        return h('button', { type: 'button', key: i, 'aria-label': 'Token ' + (i + 1) + ' of ' + slots + ': ' + (earned ? 'earned' : 'not yet earned'),
-                            onClick: () => scheduleType === 'token' ? toggleToken(i) : null,
-                            className: `w-16 h-16 md:w-20 md:h-20 rounded-2xl border-4 flex items-center justify-center text-3xl md:text-4xl transition-all transform ${earned
-                                ? 'bg-amber-100 border-amber-600 shadow-lg shadow-amber-200/50 scale-110'
-                                : 'bg-white border-slate-500 text-slate-600 hover:border-rose-600 hover:shadow-md'
-                                }`
-                        }, earned ? emoji : '○');
-                    })
-                ),
-                h('div', { className: 'flex items-center gap-3' },
-                    h('div', { className: 'flex-1 bg-white rounded-full h-4 overflow-hidden border border-rose-200' },
-                        h('div', { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100',
-                            'aria-valuenow': Math.round((earnedCount / slots) * 100),
-                            className: 'h-full rounded-full transition-all bg-gradient-to-r from-rose-400 to-amber-400',
-                            style: { width: `${(earnedCount / slots) * 100}%` }
+            (() => {
+                const resolvedTokenUri = blResolveSymbolUri(tokenSymbol);
+                const resolvedRewardUri = blResolveSymbolUri(rewardSymbol);
+                const rewardBadgeEmoji = (rewardSymbol && rewardSymbol.emoji) || '🎁';
+                return h('div', { className: `bg-gradient-to-b from-rose-50 to-amber-50 rounded-2xl border-2 border-rose-200 p-8 shadow-lg relative overflow-hidden ${showConfetti ? 'animate-pulse motion-reduce:animate-none' : ''}` },
+                    h('div', { className: 'text-center mb-6' },
+                        h('div', { className: 'text-xs font-bold text-rose-700 uppercase mb-1' }, studentName || ''),
+                        targetBehavior && h('div', { className: 'text-lg font-black text-slate-800' }, targetBehavior),
+                        (reward || resolvedRewardUri) && h('div', { className: 'mt-2 inline-flex items-center justify-center gap-2 px-3 py-1 rounded-xl bg-white/80 border border-amber-200' },
+                            resolvedRewardUri
+                                ? h('img', { src: resolvedRewardUri, alt: reward || rewardSymbol?.symbolLabel || 'Reward', className: 'w-8 h-8 object-contain' })
+                                : h('span', { 'aria-hidden': 'true', className: 'text-lg' }, rewardBadgeEmoji),
+                            reward && h('span', { className: 'text-sm text-amber-800 font-bold' }, reward)
+                        ),
+                        scheduleType !== 'token' && h('div', { className: 'mt-1 inline-block px-2 py-0.5 bg-rose-100 text-rose-800 rounded-full text-xs font-bold' },
+                            `${scheduleType}-${scheduleParam}`)
+                    ),
+                    h('div', { className: 'flex flex-wrap justify-center gap-4 mb-6' },
+                        Array.from({ length: slots }, (_, i) => {
+                            const earned = tokens[i];
+                            const emoji = customTokenEmoji || tokenEmojis[i % tokenEmojis.length];
+                            // border-3 is not a class, so an empty slot had no border, and its "○" was 40% opacity.
+                            return h('button', { type: 'button', key: i, 'aria-label': 'Token ' + (i + 1) + ' of ' + slots + ': ' + (earned ? 'earned' : 'not yet earned'),
+                                onClick: () => scheduleType === 'token' ? toggleToken(i) : null,
+                                className: `w-16 h-16 md:w-20 md:h-20 rounded-2xl border-4 flex items-center justify-center text-3xl md:text-4xl transition-all transform ${earned
+                                    ? 'bg-amber-100 border-amber-600 shadow-lg shadow-amber-200/50 scale-110'
+                                    : 'bg-white border-slate-500 text-slate-600 hover:border-rose-600 hover:shadow-md'
+                                    }`
+                            }, earned
+                                ? (resolvedTokenUri
+                                    ? h('img', { src: resolvedTokenUri, alt: tokenSymbol?.symbolLabel || 'Earned token', className: 'w-11 h-11 md:w-14 md:h-14 object-contain' })
+                                    : emoji)
+                                : '○');
                         })
                     ),
-                    h('span', { className: 'text-sm font-black text-rose-700' }, `${earnedCount}/${slots}`)
-                ),
-                showConfetti && h('div', { className: 'absolute inset-0 flex items-center justify-center bg-white/60 rounded-2xl' },
-                    h('div', { className: 'text-center' },
-                        h('div', { className: 'text-6xl mb-2 animate-bounce motion-reduce:animate-none' }, '🎉'),
-                        h('div', { className: 'text-2xl font-black text-rose-600' }, tt('behavior_lens.token.success', 'Great Job!')),
-                        reward && h('div', { className: 'text-lg text-amber-600 font-bold mt-1' }, `🎁 ${reward}`)
+                    h('div', { className: 'flex items-center gap-3' },
+                        h('div', { className: 'flex-1 bg-white rounded-full h-4 overflow-hidden border border-rose-200' },
+                            h('div', { role: 'progressbar', 'aria-valuemin': '0', 'aria-valuemax': '100',
+                                'aria-valuenow': Math.round((earnedCount / slots) * 100),
+                                className: 'h-full rounded-full transition-all bg-gradient-to-r from-rose-400 to-amber-400',
+                                style: { width: `${(earnedCount / slots) * 100}%` }
+                            })
+                        ),
+                        h('span', { className: 'text-sm font-black text-rose-700' }, `${earnedCount}/${slots}`)
+                    ),
+                    showConfetti && h('div', { className: 'absolute inset-0 flex items-center justify-center bg-white/80 rounded-2xl' },
+                        h('div', { className: 'text-center' },
+                            resolvedRewardUri
+                                ? h('img', { src: resolvedRewardUri, alt: reward || 'Reward earned', className: 'w-20 h-20 object-contain mx-auto mb-2' })
+                                : h('div', { className: 'text-6xl mb-2 animate-bounce motion-reduce:animate-none' }, '🎉'),
+                            h('div', { className: 'text-2xl font-black text-rose-600' }, tt('behavior_lens.token.success', 'Great Job!')),
+                            reward && h('div', { className: 'text-lg text-amber-600 font-bold mt-1' }, `${rewardBadgeEmoji} ${reward}`)
+                        )
                     )
-                )
-            ),
+                );
+            })(),
             // Action buttons
             h('div', { className: 'flex gap-2 justify-center flex-wrap' },
                 h('button', { type: 'button',
@@ -7953,21 +8497,35 @@ Recommend reinforcers and return ONLY valid JSON:
     const ChoiceBoard = ({ onClose, studentName, t, addToast, callGemini }) => {
         const dialogRef = useRef(null);
         useBehaviorLensModal(dialogRef, onClose);
-        const [choices, setChoices] = useState([
+        const defaultChoices = [
             { label: (tt('behavior_lens.raw.take_a_break', 'Take a break')), emoji: '🧘' },
             { label: (tt('behavior_lens.raw.ask_for_help', 'Ask for help')), emoji: '🙋' },
             { label: (tt('behavior_lens.raw.use_a_tool', 'Use a tool')), emoji: '🔧' },
             { label: (tt('behavior_lens.raw.keep_working', 'Keep working')), emoji: '💪' },
-        ]);
+        ];
+        const defaultFirstItem = { label: (tt('behavior_lens.raw.finish_math_worksheet', 'Finish math worksheet')), emoji: '📝' };
+        const defaultThenItem = { label: (tt('behavior_lens.raw.free_time_on_ipad', 'Free time on iPad')), emoji: '🎮' };
+        const [choices, setChoices] = useDurableToolState('choiceBoardItems', defaultChoices);
         const [editing, setEditing] = useState(false);
         const [selected, setSelected] = useState(null);
         const [selectionAnnouncement, setSelectionAnnouncement] = useState('');
-        const [log, setLog] = useState([]);
-        const [mode, setMode] = useState('choice'); // 'choice' or 'firstThen'
-        const [firstItem, setFirstItem] = useState({ label: (tt('behavior_lens.raw.finish_math_worksheet', 'Finish math worksheet')), emoji: '📝' });
-        const [thenItem, setThenItem] = useState({ label: (tt('behavior_lens.raw.free_time_on_ipad', 'Free time on iPad')), emoji: '🎮' });
+        const [log, setLog] = useDurableToolState('choiceBoardLog', []);
+        const [showLog, setShowLog] = useState(false);
+        const [symbolPickerTarget, setSymbolPickerTarget] = useState(null);
+        const [mode, setMode] = useDurableToolState('choiceBoardMode', 'choice'); // 'choice' or 'firstThen'
+        const [firstItem, setFirstItem] = useDurableToolState('choiceBoardFirstItem', defaultFirstItem);
+        const [thenItem, setThenItem] = useDurableToolState('choiceBoardThenItem', defaultThenItem);
         const [firstDone, setFirstDone] = useState(false);
         const [aiChoiceLoading, setAiChoiceLoading] = useState(false);
+        const renderItemVisual = (item, large) => {
+            const uri = blResolveSymbolUri(item);
+            if (uri) {
+                return h('div', { className: `${large ? 'w-24 h-24 md:w-32 md:h-32' : 'w-20 h-20 md:w-24 md:h-24'} mb-4 rounded-2xl bg-white p-2.5 shadow-lg flex items-center justify-center` },
+                    h('img', { src: uri, alt: item.symbolLabel || item.label || '', className: 'w-full h-full object-contain' })
+                );
+            }
+            return h('span', { className: `${large ? 'text-6xl md:text-8xl' : 'text-4xl md:text-6xl'} mb-4 drop-shadow-lg` }, item.emoji);
+        };
 
         useEffect(() => {
             if (typeof document === 'undefined') return undefined;
@@ -8055,15 +8613,46 @@ Generate 4 calming/coping choice items. Return ONLY valid JSON:
         if (editing) {
             return h('div', { ref: dialogRef, tabIndex: -1, role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Edit choice board', className: 'fixed inset-0 z-[300] bg-slate-900 flex flex-col items-center justify-center p-8' },
                 h('div', { className: 'bg-white rounded-2xl p-6 w-full max-w-md space-y-4 max-h-[85vh] overflow-y-auto' },
-                    h('h3', { className: 'text-sm font-black text-slate-800' }, '✏️ Edit Choices'),
+                    h('div', { className: 'flex items-center justify-between gap-2' },
+                        h('h3', { className: 'text-sm font-black text-slate-800' }, '✏️ Edit Choices'),
+                        h('button', {
+                            type: 'button',
+                            onClick: () => {
+                                setChoices(defaultChoices);
+                                setFirstItem(defaultFirstItem);
+                                setThenItem(defaultThenItem);
+                                setSymbolPickerTarget(null);
+                                if (addToast) addToast('Choice board reset to defaults', 'info');
+                            },
+                            className: 'text-xs font-bold text-slate-600 hover:text-indigo-700 underline'
+                        }, '↺ Reset defaults')
+                    ),
                     choices.map((c, i) =>
-                        h('div', { key: i, className: 'flex gap-2 items-center' },
-                            h('input', { value: c.emoji, onChange: (e) => updateChoice(i, 'emoji', e.target.value), 'aria-label': 'Choice ' + (i + 1) + ' emoji', className: 'w-12 text-center text-xl border rounded-lg', maxLength: 2 }),
-                            h('input', { value: c.label, onChange: (e) => updateChoice(i, 'label', e.target.value), 'aria-label': 'Choice ' + (i + 1) + ' label', className: 'flex-1 border rounded-lg px-3 py-2 text-sm' }),
-                            choices.length > 2 && h('button', { type: 'button', "aria-label": `Remove choice ${i + 1}: ${c.label}`,
-                                onClick: () => setChoices(prev => prev.filter((_, j) => j !== i)),
-                                className: 'min-w-11 min-h-11 p-2 rounded-lg hover:bg-red-100 text-slate-500 hover:text-red-800 transition-colors inline-flex items-center justify-center'
-                            }, h(X, { size: 14 }))
+                        h('div', { key: i, className: 'space-y-1' },
+                            h('div', { className: 'flex gap-2 items-center' },
+                                h('input', { value: c.emoji, onChange: (e) => updateChoice(i, 'emoji', e.target.value), 'aria-label': 'Choice ' + (i + 1) + ' emoji', className: 'w-12 text-center text-xl border rounded-lg', maxLength: 2 }),
+                                h('input', { value: c.label, onChange: (e) => updateChoice(i, 'label', e.target.value), 'aria-label': 'Choice ' + (i + 1) + ' label', className: 'flex-1 border rounded-lg px-3 py-2 text-sm' }),
+                                h('button', {
+                                    type: 'button',
+                                    'aria-label': `Pick visual symbol for choice ${i + 1}`,
+                                    'aria-pressed': symbolPickerTarget === `choice:${i}` ? 'true' : 'false',
+                                    onClick: () => setSymbolPickerTarget(prev => prev === `choice:${i}` ? null : `choice:${i}`),
+                                    className: `min-w-10 min-h-10 px-2 rounded-lg border text-xs font-bold transition-colors ${c.symbolWord ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100'}`,
+                                    title: 'Pick offline AAC symbol'
+                                }, '🖼️'),
+                                choices.length > 2 && h('button', { type: 'button', "aria-label": `Remove choice ${i + 1}: ${c.label}`,
+                                    onClick: () => setChoices(prev => prev.filter((_, j) => j !== i)),
+                                    className: 'min-w-11 min-h-11 p-2 rounded-lg hover:bg-red-100 text-slate-500 hover:text-red-800 transition-colors inline-flex items-center justify-center'
+                                }, h(X, { size: 14 }))
+                            ),
+                            symbolPickerTarget === `choice:${i}` && h(BlSymbolPicker, {
+                                label: `Choice ${i + 1} visual`,
+                                currentEmoji: c.emoji,
+                                currentSymbol: c,
+                                onSelectEmoji: (em) => setChoices(prev => prev.map((item, j) => j === i ? { ...item, emoji: em, symbolWord: undefined, symbolId: undefined, symbolLabel: undefined } : item)),
+                                onSelectSymbol: (sym) => setChoices(prev => prev.map((item, j) => j === i ? { ...item, ...sym } : item)),
+                                onClearSymbol: () => setChoices(prev => prev.map((item, j) => j === i ? { ...item, symbolWord: undefined, symbolId: undefined, symbolLabel: undefined } : item))
+                            })
                         )
                     ),
                     h('div', { className: 'flex gap-2 flex-wrap' },
@@ -8080,17 +8669,51 @@ Generate 4 calming/coping choice items. Return ONLY valid JSON:
                     h('div', { className: 'border-t border-slate-200 pt-4 mt-2' },
                         h('h4', { className: 'text-xs font-bold text-slate-700 uppercase mb-2' }, '⬅️ First-Then Board'),
                         h('div', { className: 'space-y-2' },
-                            h('div', { className: 'flex gap-2' },
-                                h('input', { value: firstItem.emoji, onChange: (e) => setFirstItem(p => ({ ...p, emoji: e.target.value })), 'aria-label': 'FIRST task emoji', className: 'w-12 text-center text-xl border rounded-lg', maxLength: 2 }),
-                                h('input', { value: firstItem.label, onChange: (e) => setFirstItem(p => ({ ...p, label: e.target.value })), className: 'flex-1 border rounded-lg px-3 py-2 text-sm', 'aria-label': 'FIRST task', placeholder: tt('behavior_lens.ph.first_task', 'FIRST (task)...') })
+                            h('div', { className: 'space-y-1' },
+                                h('div', { className: 'flex gap-2' },
+                                    h('input', { value: firstItem.emoji, onChange: (e) => setFirstItem(p => ({ ...p, emoji: e.target.value })), 'aria-label': 'FIRST task emoji', className: 'w-12 text-center text-xl border rounded-lg', maxLength: 2 }),
+                                    h('input', { value: firstItem.label, onChange: (e) => setFirstItem(p => ({ ...p, label: e.target.value })), className: 'flex-1 border rounded-lg px-3 py-2 text-sm', 'aria-label': 'FIRST task', placeholder: tt('behavior_lens.ph.first_task', 'FIRST (task)...') }),
+                                    h('button', {
+                                        type: 'button',
+                                        'aria-label': 'Pick visual symbol for FIRST task',
+                                        'aria-pressed': symbolPickerTarget === 'first' ? 'true' : 'false',
+                                        onClick: () => setSymbolPickerTarget(prev => prev === 'first' ? null : 'first'),
+                                        className: `min-w-10 min-h-10 px-2 rounded-lg border text-xs font-bold ${firstItem.symbolWord ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100'}`
+                                    }, '🖼️')
+                                ),
+                                symbolPickerTarget === 'first' && h(BlSymbolPicker, {
+                                    label: 'FIRST task visual',
+                                    currentEmoji: firstItem.emoji,
+                                    currentSymbol: firstItem,
+                                    onSelectEmoji: (em) => setFirstItem(p => ({ ...p, emoji: em, symbolWord: undefined, symbolId: undefined, symbolLabel: undefined })),
+                                    onSelectSymbol: (sym) => setFirstItem(p => ({ ...p, ...sym })),
+                                    onClearSymbol: () => setFirstItem(p => ({ ...p, symbolWord: undefined, symbolId: undefined, symbolLabel: undefined }))
+                                })
                             ),
-                            h('div', { className: 'flex gap-2' },
-                                h('input', { value: thenItem.emoji, onChange: (e) => setThenItem(p => ({ ...p, emoji: e.target.value })), 'aria-label': 'THEN reward emoji', className: 'w-12 text-center text-xl border rounded-lg', maxLength: 2 }),
-                                h('input', { value: thenItem.label, onChange: (e) => setThenItem(p => ({ ...p, label: e.target.value })), className: 'flex-1 border rounded-lg px-3 py-2 text-sm', 'aria-label': 'THEN reward', placeholder: tt('behavior_lens.ph.then_reward', 'THEN (reward)...') })
+                            h('div', { className: 'space-y-1' },
+                                h('div', { className: 'flex gap-2' },
+                                    h('input', { value: thenItem.emoji, onChange: (e) => setThenItem(p => ({ ...p, emoji: e.target.value })), 'aria-label': 'THEN reward emoji', className: 'w-12 text-center text-xl border rounded-lg', maxLength: 2 }),
+                                    h('input', { value: thenItem.label, onChange: (e) => setThenItem(p => ({ ...p, label: e.target.value })), className: 'flex-1 border rounded-lg px-3 py-2 text-sm', 'aria-label': 'THEN reward', placeholder: tt('behavior_lens.ph.then_reward', 'THEN (reward)...') }),
+                                    h('button', {
+                                        type: 'button',
+                                        'aria-label': 'Pick visual symbol for THEN reward',
+                                        'aria-pressed': symbolPickerTarget === 'then' ? 'true' : 'false',
+                                        onClick: () => setSymbolPickerTarget(prev => prev === 'then' ? null : 'then'),
+                                        className: `min-w-10 min-h-10 px-2 rounded-lg border text-xs font-bold ${thenItem.symbolWord ? 'border-indigo-500 bg-indigo-50 text-indigo-700' : 'border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100'}`
+                                    }, '🖼️')
+                                ),
+                                symbolPickerTarget === 'then' && h(BlSymbolPicker, {
+                                    label: 'THEN reward visual',
+                                    currentEmoji: thenItem.emoji,
+                                    currentSymbol: thenItem,
+                                    onSelectEmoji: (em) => setThenItem(p => ({ ...p, emoji: em, symbolWord: undefined, symbolId: undefined, symbolLabel: undefined })),
+                                    onSelectSymbol: (sym) => setThenItem(p => ({ ...p, ...sym })),
+                                    onClearSymbol: () => setThenItem(p => ({ ...p, symbolWord: undefined, symbolId: undefined, symbolLabel: undefined }))
+                                })
                             )
                         )
                     ),
-                    h('button', { type: 'button', "aria-label": "Done editing choice board", onClick: () => setEditing(false), className: 'w-full py-2 bg-indigo-600 text-white rounded-lg font-bold' }, tt('behavior_lens.ui.done', 'Done'))
+                    h('button', { type: 'button', "aria-label": "Done editing choice board", onClick: () => { setSymbolPickerTarget(null); setEditing(false); }, className: 'w-full py-2 bg-indigo-600 text-white rounded-lg font-bold' }, tt('behavior_lens.ui.done', 'Done'))
                 )
             );
         }
@@ -8115,7 +8738,7 @@ Generate 4 calming/coping choice items. Return ONLY valid JSON:
                             } `
                     },
                         h('div', { className: 'text-xs font-black text-white uppercase tracking-widest mb-2' }, tt('behavior_lens.first_label', 'FIRST')),
-                        h('span', { className: 'text-6xl md:text-8xl mb-4 drop-shadow-lg' }, firstItem.emoji),
+                        renderItemVisual(firstItem, true),
                         h('span', { className: 'text-xl md:text-2xl font-black text-white drop-shadow-md text-center px-4' }, firstItem.label),
                         firstDone && h('div', { className: 'mt-4 text-white text-4xl animate-bounce motion-reduce:animate-none' }, '✅')
                     ),
@@ -8127,7 +8750,7 @@ Generate 4 calming/coping choice items. Return ONLY valid JSON:
                             } `
                     },
                         h('div', { className: 'text-xs font-black text-white uppercase tracking-widest mb-2' }, tt('behavior_lens.then_label', 'THEN')),
-                        h('span', { className: 'text-6xl md:text-8xl mb-4 drop-shadow-lg' }, thenItem.emoji),
+                        renderItemVisual(thenItem, true),
                         h('span', { className: 'text-xl md:text-2xl font-black text-white drop-shadow-md text-center px-4' }, thenItem.label),
                         !firstDone && h('div', { className: 'mt-4 text-white text-sm font-bold' }, '🔒 Complete "First" to unlock')
                     )
@@ -8145,12 +8768,20 @@ Generate 4 calming/coping choice items. Return ONLY valid JSON:
         return h('div', { ref: dialogRef, tabIndex: -1, role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Choice board', className: 'fixed inset-0 z-[300] bg-slate-900 flex flex-col' },
             // Toolbar
             h('div', { className: 'flex flex-wrap items-center gap-2 p-4 shrink-0' },
-                h('div', { className: 'flex gap-2' },
+                h('div', { className: 'flex gap-2 flex-wrap' },
                     h('button', { type: 'button', "aria-label": 'Show first-then board', onClick: () => setMode('firstThen'), className: 'px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, '➡️ First/Then'),
-                    h('button', { type: 'button', "aria-label": 'Edit choice board', onClick: () => setEditing(true), className: 'px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, '✏️ Edit')
+                    h('button', { type: 'button', "aria-label": 'Edit choice board', onClick: () => setEditing(true), className: 'px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, '✏️ Edit'),
+                    log.length > 0 && h('button', { type: 'button', 'aria-expanded': showLog ? 'true' : 'false', onClick: () => setShowLog(v => !v), className: 'px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, `📋 ${log.length} chosen`)
                 ),
                 h('span', { className: 'text-white/60 text-xs font-bold text-center flex-[1_1_100%] order-3 sm:order-none sm:flex-1 sm:basis-auto truncate' }, studentName ? `For: ${studentName} ` : 'Choice Board'),
                 h('button', { type: 'button', "aria-label": "Close choice board", onClick: onClose, className: 'order-2 sm:order-none px-3 py-1.5 bg-white/10 text-white rounded-lg text-xs font-bold hover:bg-white/20' }, tt('behavior_lens.close', '✕ Close'))
+            ),
+            showLog && log.length > 0 && h('div', { className: 'mx-6 mb-2 rounded-xl bg-slate-800 border border-slate-700 p-3 text-xs text-slate-200 flex flex-wrap items-center justify-between gap-2' },
+                h('div', { className: 'flex flex-wrap gap-1.5 items-center' },
+                    h('span', { className: 'font-bold text-slate-300 me-1' }, 'Recent choices:'),
+                    log.slice(-6).reverse().map((entry, idx) => h('span', { key: `${entry.time}-${idx}`, className: 'px-2 py-0.5 rounded-full bg-slate-700 text-white font-semibold' }, entry.choice))
+                ),
+                h('button', { type: 'button', onClick: () => { setLog([]); setShowLog(false); }, className: 'text-rose-300 hover:text-rose-200 font-bold underline' }, 'Clear log')
             ),
             // Choices grid
             h('div', { className: `flex-1 grid gap-4 p-6 overflow-y-auto ${choices.length <= 2 ? 'grid-cols-1' : choices.length <= 4 ? 'grid-cols-2' : 'grid-cols-3'} ` },
@@ -8161,7 +8792,7 @@ Generate 4 calming/coping choice items. Return ONLY valid JSON:
                         onClick: () => handleSelect(i),
                         className: `rounded-3xl min-h-[10rem] bg-gradient-to-br ${gradients[i % gradients.length]} flex flex-col items-center justify-center shadow-2xl transition-all duration-300 ${selected === i ? 'scale-95 ring-4 ring-white/80' : 'hover:scale-[1.02] active:scale-95'} `
                     },
-                        h('span', { className: `${choices.length <= 4 ? 'text-6xl md:text-8xl' : 'text-4xl md:text-6xl'} mb-4 drop-shadow-lg` }, c.emoji),
+                        renderItemVisual(c, choices.length <= 4),
                         h('span', { className: `${choices.length <= 4 ? 'text-xl md:text-3xl' : 'text-lg md:text-xl'} font-black text-white drop-shadow-md` }, c.label),
                         selected === i && h('div', { className: 'mt-3 text-white/80 text-lg font-bold animate-bounce motion-reduce:animate-none' }, '✓ Selected!')
                     )
@@ -28436,7 +29067,7 @@ IMPORTANT rules for expert keys:
         // deliberately NOT behind the AI-analysis consent gate), chunked so the
         // ~1.6k labels don't go out in one oversized prompt.
         const llLangCtx = React.useContext(LANG_CTX);
-        const uiLang = (llLangCtx && llLangCtx.currentUiLanguage) || (typeof window !== 'undefined' && window.__alloTextLanguage) || 'English';
+        const uiLang = (llLangCtx && llLangCtx.currentUiLanguage) || (typeof window !== 'undefined' && (window.__alloAppLanguage || window.__alloTextLanguage)) || 'English';
         const llCacheRef = useRef(llLoad());
         const llAttemptedRef = useRef({});
         const [, setLlTick] = useState(0);
@@ -28807,7 +29438,24 @@ IMPORTANT rules for expert keys:
             return () => window.clearTimeout(timer);
         }, [activePanel]);
         const handleBehaviorLensDialogKeyDown = useCallback((event) => {
-            if (!event || event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+            if (!event || event.isComposing || (event.nativeEvent && event.nativeEvent.isComposing) || event.keyCode === 229) return;
+            if ((event.ctrlKey || event.metaKey) && !event.altKey && String(event.key || '').toLowerCase() === 'k') {
+                event.preventDefault();
+                event.stopPropagation();
+                setShowQuickJump(prev => {
+                    const next = !prev;
+                    if (next) { setQuickJumpQuery(''); setQuickJumpIndex(0); }
+                    return next;
+                });
+                return;
+            }
+            if ((event.ctrlKey || event.metaKey) && event.shiftKey && !event.altKey && String(event.key || '').toLowerCase() === 'l') {
+                event.preventDefault();
+                event.stopPropagation();
+                if (!familyOnly) setShowGlobalQuickAbc(prev => !prev);
+                return;
+            }
+            if (event.ctrlKey || event.metaKey || event.altKey) return;
             const dialog = behaviorLensDialogRef.current;
             if (!dialog) return;
             const closestDialog = event.target && typeof event.target.closest === 'function'
@@ -29000,6 +29648,22 @@ IMPORTANT rules for expert keys:
         const [activeCat, setActiveCat] = useState(null);
         const [offlineOnlyFilter, setOfflineOnlyFilter] = useState(false);
         const [showWorkspaceStatus, setShowWorkspaceStatus] = useState(false);
+        const [showQuickJump, setShowQuickJump] = useState(false);
+        const [quickJumpQuery, setQuickJumpQuery] = useState('');
+        const [quickJumpIndex, setQuickJumpIndex] = useState(0);
+        const quickJumpInputRef = useRef(null);
+        const [recentToolIds, setRecentToolIds] = useState([]);
+        const [quickAbcOpen, setQuickAbcOpen] = useState(false);
+        const [showGlobalQuickAbc, setShowGlobalQuickAbc] = useState(false);
+        const preservePanelOnSwitchRef = useRef(false);
+        const [quickAbcDraft, setQuickAbcDraft] = useState({ behavior: '', antecedent: '', consequence: '', setting: '', fn: '', intensity: 3, notes: '' });
+        const [lastQuickAbcEntry, setLastQuickAbcEntry] = useState(null);
+        useEffect(() => {
+            if (showQuickJump) {
+                const timer = window.setTimeout(() => { quickJumpInputRef.current?.focus(); }, 0);
+                return () => window.clearTimeout(timer);
+            }
+        }, [showQuickJump]);
         const fileInputRef = useRef(null);
         const compareFileInputRef = useRef(null);
         const [comparisonWorkspaces, setComparisonWorkspaces] = useState([]);
@@ -29025,7 +29689,7 @@ IMPORTANT rules for expert keys:
         });
         const [showRosterDropdown, setShowRosterDropdown] = useState(false);
             const emptyStudentProfile = getBehaviorLensWorkspaceRuntime().emptyStudentProfile;
-        const resetStudentScopedState = useCallback(() => {
+        const resetStudentScopedState = useCallback((options) => {
             setAbcEntries([]);
             setObservationSessions([]);
             setAiAnalysis(null);
@@ -29055,11 +29719,13 @@ IMPORTANT rules for expert keys:
             setVisitedPanels(new Set());
             setLastSavedAt(null);
             setDataChangedSinceSave(false);
+            setLastQuickAbcEntry(null);
+            setShowGlobalQuickAbc(false);
             setShowLiveObs(false);
             setShowFreqCounter(false);
             setShowIntervalGrid(false);
             setShowChoiceBoard(false);
-            setActivePanel('hub');
+            if (!(options && options.keepPanel)) setActivePanel('hub');
         }, []);
         const applyStudentWorkspace = useCallback((data) => {
             const workspace = getBehaviorLensWorkspaceRuntime().normalizeWorkspace(data);
@@ -29300,10 +29966,11 @@ IMPORTANT rules for expert keys:
             dismissedAlerts, visitedPanels, buildWorkspaceSummary]);
 
         // Switch to a different student from the comparison workspaces
-        const switchToStudent = useCallback((studentName) => {
+        const switchToStudent = useCallback((studentName, options) => {
             // Already open: "switching" reset or reverted the whole workspace and then saved
             // that, locally and to the cloud (the name did not change, so nothing reloaded).
             if (studentName === selectedStudent) { setShowRosterDropdown(false); return; }
+            preservePanelOnSwitchRef.current = Boolean(options && options.keepPanel);
             // 1. Save current student first
             saveCurrentToRoster();
             // 2. Find the target workspace
@@ -29311,7 +29978,7 @@ IMPORTANT rules for expert keys:
             if (!target) {
                 // Student is in roster but has no loaded workspace — just switch the name
                 setSelectedStudent(studentName);
-                resetStudentScopedState();
+                resetStudentScopedState(options);
                 if (addToast) addToast(t('behavior_lens.toast.switched_to_n_no_data_loaded', { name: studentName }) || `Switched to ${studentName} (no data loaded)`, 'info');
                 return;
             }
@@ -30278,7 +30945,9 @@ Use professional language. Refer to "the student" (not the codename).`;
             abcHydratedRef.current = false;
             const isCurrent = () => hydrationRef.current.isCurrent(hydrationToken);
             if (hydrationToken.changed) {
-                resetStudentScopedState();
+                const keepPanel = preservePanelOnSwitchRef.current;
+                preservePanelOnSwitchRef.current = false;
+                resetStudentScopedState(keepPanel ? { keepPanel: true } : undefined);
                 localTabConflictRef.current = null;
                 setLocalTabConflict(null);
                 latestLocalSnapshotRef.current = null;
@@ -31071,6 +31740,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                         // Remember the launching control so Escape/close can
                         // return focus to it (WCAG 2.4.3).
                         if (['observation', 'frequency', 'interval', 'choice'].includes(toolId)) alloSaveFocus();
+                        setRecentToolIds(prev => [toolId, ...prev.filter(id => id !== toolId)].slice(0, 6));
                         if (toolId === 'observation') setShowLiveObs(true);
                         else if (toolId === 'analysis') handleAiAnalyze();
                         else if (toolId === 'frequency') setShowFreqCounter(true);
@@ -31161,14 +31831,7 @@ Use professional language. Refer to "the student" (not the codename).`;
             setMeasurementLaunch({ target: { id: target.id, label: target.label, operationalDefinition: target.operationalDefinition }, method });
         };
 
-        const renderHub = () => {
-            // Accessibility: skip navigation link for keyboard users
-            const skipLink = h('a', {
-                href: '#bl-main-content',
-                className: 'sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-2 focus:left-2 focus:bg-indigo-600 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-bold',
-                'aria-label': 'Skip to main content'
-            }, 'Skip to main content');
-            const tools = [
+        const allBehaviorTools = [
                 {
                     id: 'abc',
                     icon: '📋',
@@ -31968,6 +32631,276 @@ Use professional language. Refer to "the student" (not the codename).`;
                 },
             ].filter(tool => !isParentMode || parentTools.includes(tool.id));
 
+        const AI_ONLY_TOOLS = new Set([
+            'analysis', 'nlabc', 'voiceabc', 'alloBotChat', 'mipractice', 'obscoach',
+            'predict', 'counseling', 'record', 'progress', 'progressreport',
+            'iepgoals', 'iepprep', 'reframe', 'casestudy', 'qualitycheck'
+        ]);
+        const AI_OPTIONAL_TOOLS = new Set([
+            'opdef', 'hypothesis', 'goals', 'contract', 'reinforcer', 'audit',
+            'triangulation', 'crisis', 'homenote', 'fidelity', 'feasibility',
+            'gas', 'pocket', 'hotspot', 'familyvoice', 'restitution', 'antecedentmod',
+            'riskscreen', 'caseload', 'compare', 'mtss', 'printreport',
+            'competingpathways', 'cantdowontdo', 'bipgen', 'fcttemplate',
+            'replacebehavior', 'bcbahandoff', 'practicum', 'sandbox', 'fbaworkflow',
+            'biascheck', 'ioacalc', 'taskanalysis', 'prefassess', 'socialvalidity',
+            'scdmanager', 'token', 'traffic', 'cycle', 'selfcheck', 'selfregulation',
+            'datasheet', 'homelog', 'snapshot', 'consent', 'behaviormomentum'
+        ]);
+        const TOOL_PLAIN_LANGUAGE = {
+            abc: { plain: tt('behavior_lens.plain.abc', 'Log what happened before, during, and after'), synonyms: 'record incident triggers consequences log write observation behavior form' },
+            observation: { plain: tt('behavior_lens.plain.observation', 'Live timer for count, duration, intervals, or latency'), synonyms: 'timed observation live stopwatch tally count duration timer' },
+            analysis: { plain: tt('behavior_lens.plain.analysis', 'AI summary of triggers and possible reasons'), synonyms: 'why does behavior happen function pattern summary insights' },
+            overview: { plain: tt('behavior_lens.plain.overview', 'Charts, trends, and summary of all saved records'), synonyms: 'dashboard charts graphs summary overview patterns' },
+            frequency: { plain: tt('behavior_lens.plain.frequency', 'Tap to count how many times it happens'), synonyms: 'tally counter how many times count clicker' },
+            interval: { plain: tt('behavior_lens.plain.interval', 'Check at set time intervals (partial, whole, momentary)'), synonyms: 'time sampling timer grid intervals partial whole momentary' },
+            condprob: { plain: tt('behavior_lens.plain.condprob', 'How often it happens and when'), synonyms: 'how often it happens and when triggers probability contingency antecedents consequences' },
+            ioacalc: { plain: tt('behavior_lens.plain.ioacalc', 'Check if two observers agree'), synonyms: 'check two observers agree reliability interobserver agreement kappa' },
+            opdef: { plain: tt('behavior_lens.plain.opdef', 'Describe the target behavior clearly so anyone agrees'), synonyms: 'define target behavior observable measurable examples non-examples' },
+            scatterplot: { plain: tt('behavior_lens.plain.scatterplot', 'See what time of day behavior happens most'), synonyms: 'time of day when does behavior happen schedule grid periods' },
+            latency: { plain: tt('behavior_lens.plain.latency', 'Time how long it takes to start after a direction'), synonyms: 'how long to start delay compliance wait time timer' },
+            dtt: { plain: tt('behavior_lens.plain.dtt', 'Track structured practice trials and prompts'), synonyms: 'discrete trial training trials prompts mastery percentage' },
+            taskanalysis: { plain: tt('behavior_lens.plain.taskanalysis', 'Break a routine into small teachable steps'), synonyms: 'chaining steps routine checklist forward backward' },
+            prefassess: { plain: tt('behavior_lens.plain.prefassess', 'Find what motivates the student'), synonyms: 'rewards motivators likes reinforcers mswo paired choice preference' },
+            reinforcer: { plain: tt('behavior_lens.plain.reinforcer', 'Identify motivating rewards and incentives'), synonyms: 'rewards motivators praise breaks items' },
+            fcttemplate: { plain: tt('behavior_lens.plain.fcttemplate', 'Teach a safer way to ask (like a break card)'), synonyms: 'break card help card communication replacement functional communication training' },
+            replacebehavior: { plain: tt('behavior_lens.plain.replacebehavior', 'Choose a safer skill that meets the same need'), synonyms: 'replacement skill alternative behavior teach instead' },
+            replacementbehavior: { plain: tt('behavior_lens.plain.replacementbehavior', 'Track practice trials for the new skill'), synonyms: 'replacement tracking skill practice mastery' },
+            bipgen: { plain: tt('behavior_lens.plain.bipgen', 'Draft a complete behavior support plan'), synonyms: 'behavior intervention plan bip support plan document' },
+            intervention: { plain: tt('behavior_lens.plain.intervention', 'Track support strategies, owners, and review dates'), synonyms: 'behavior plan strategies supports follow through' },
+            pocket: { plain: tt('behavior_lens.plain.pocket', 'One-page quick reference plan for classroom staff'), synonyms: 'one page bip cheat sheet sub plan quick reference' },
+            hypothesis: { plain: tt('behavior_lens.plain.hypothesis', 'Map why the behavior happens (escape, attention, sensory, tangible)'), synonyms: 'why function hypothesis diagram pathway' },
+            competingpathways: { plain: tt('behavior_lens.plain.competingpathways', 'Compare problem behavior against a replacement path'), synonyms: 'competing behavior pathway fba diagram replacement' },
+            cantdowontdo: { plain: tt('behavior_lens.plain.cantdowontdo', 'Check whether it is a skill gap or motivation gap'), synonyms: 'skill deficit performance deficit motivation gap cant do wont do' },
+            abagraph: { plain: tt('behavior_lens.plain.abagraph', 'Line graph with baseline and intervention phases'), synonyms: 'graph chart line plot phase change baseline progress' },
+            scdmanager: { plain: tt('behavior_lens.plain.scdmanager', 'Compare before and after a support plan'), synonyms: 'single case design baseline intervention phases abab' },
+            effectsize: { plain: tt('behavior_lens.plain.effectsize', 'Measure how much the support plan helped'), synonyms: 'did it work effectiveness tau-u pnd nap improvement' },
+            cumrecord: { plain: tt('behavior_lens.plain.cumrecord', 'Running total graph over time'), synonyms: 'cumulative frequency graph rate running total' },
+            gas: { plain: tt('behavior_lens.plain.gas', 'Rate progress toward a goal on a 5-point scale'), synonyms: 'goal attainment scaling rubric progress scale' },
+            drstrategy: { plain: tt('behavior_lens.plain.drstrategy', 'Reinforce positive alternatives (DRA, DRI, DRO, DRL)'), synonyms: 'differential reinforcement positive reinforcement alternatives' },
+            treatintegrity: { plain: tt('behavior_lens.plain.treatintegrity', 'Check if the plan is followed consistently'), synonyms: 'fidelity implementation check adherence' },
+            fidelity: { plain: tt('behavior_lens.plain.fidelity', 'Daily checklist to verify plan steps happen'), synonyms: 'implementation check consistency checklist' },
+            socialvalidity: { plain: tt('behavior_lens.plain.socialvalidity', 'Check if the plan feels workable for staff and family'), synonyms: 'acceptability practical feasible survey feedback' },
+            consent: { plain: tt('behavior_lens.plain.consent', 'Track parent permission and FERPA consent'), synonyms: 'permission form parent signature consent fba ferpa' },
+            familyvoice: { plain: tt('behavior_lens.plain.familyvoice', 'Gather parent and family input on strengths and triggers'), synonyms: 'parent interview family input home strengths triggers' },
+            record: { plain: tt('behavior_lens.plain.record', 'Summarize existing IEP or evaluation notes'), synonyms: 'record review iep history indirect assessment file' },
+            fbaworkflow: { plain: tt('behavior_lens.plain.fbaworkflow', 'Step-by-step checklist from FBA to BIP and graphing'), synonyms: 'step by step guide workflow checklist fba bip' },
+            crisis: { plain: tt('behavior_lens.plain.crisis', 'Safety steps for severe or unsafe moments'), synonyms: 'safety plan emergency meltdown aggression danger' },
+            deescalate: { plain: tt('behavior_lens.plain.deescalate', 'Calm-down scripts and steps during escalation'), synonyms: 'calm down meltdown angry upset de-escalation' },
+            cycle: { plain: tt('behavior_lens.plain.cycle', 'Spot early warning signs before a meltdown'), synonyms: 'escalation cycle calm trigger agitation peak recovery' },
+            hotspot: { plain: tt('behavior_lens.plain.hotspot', 'Find which class periods or transitions are hardest'), synonyms: 'transitions schedule math recess lunch hotspots' },
+            heatmap: { plain: tt('behavior_lens.plain.heatmap', '4-week calendar view of daily behavior incidents'), synonyms: 'calendar days weeks patterns frequency' },
+            token: { plain: tt('behavior_lens.plain.token', 'Visual star or token chart for a student'), synonyms: 'star chart sticker chart reward board tokens' },
+            choice: { plain: tt('behavior_lens.plain.choice', 'Visual choices a student can tap or point to'), synonyms: 'break options calming choices visual choice board first then' },
+            traffic: { plain: tt('behavior_lens.plain.traffic', 'Green, yellow, red visual zone poster'), synonyms: 'zones regulation visual poster green yellow red' },
+            homenote: { plain: tt('behavior_lens.plain.homenote', 'Write a supportive daily or weekly note home'), synonyms: 'parent email message home positive update family' },
+            homelog: { plain: tt('behavior_lens.plain.homelog', 'Simple log for parents to share home observations'), synonyms: 'parent log home behavior family tracker' },
+            export: { plain: tt('behavior_lens.plain.export', 'Download reports, CSV spreadsheets, or printable packets'), synonyms: 'download pdf csv report backup print' },
+            progressmonitor: { plain: tt('behavior_lens.plain.progressmonitor', 'Track daily counts against a goal line'), synonyms: 'aim line goal line progress monitoring chart' },
+            trends: { plain: tt('behavior_lens.plain.trends', 'See whether behavior is improving or increasing'), synonyms: 'trend line chart graph over time' },
+            batchimport: { plain: tt('behavior_lens.plain.batchimport', 'Upload past behavior data from a CSV file'), synonyms: 'upload spreadsheet csv excel import records' },
+            bipdoc: { plain: tt('behavior_lens.plain.bipdoc', 'One single behavior plan combining every tool'), synonyms: 'unified bip single behavior plan document review share strategies goals crisis' },
+            dbr: { plain: tt('behavior_lens.plain.dbr', 'Quick 0 to 10 rating at the end of a class period'), synonyms: 'direct behavior rating dbr 0 to 10 slider daily check progress monitor feasible' },
+            fbainterview: { plain: tt('behavior_lens.plain.fbainterview', 'Short interview for teacher, family, and student'), synonyms: 'indirect assessment interview facts ask teacher parent student voice setting events triggers' },
+        };
+
+        const saveQuickAbcEntry = () => {
+            if (!selectedStudent) return;
+            const behaviorText = String(quickAbcDraft.behavior || '').trim();
+            if (!behaviorText) {
+                if (addToast) addToast('Choose or type a behavior first', 'info');
+                return;
+            }
+            const now = new Date();
+            const settingVal = String(quickAbcDraft.setting || '').trim();
+            const fnVal = String(quickAbcDraft.fn || '').trim();
+            const entry = {
+                id: 'qabc-' + uid(),
+                student: selectedStudent,
+                timestamp: now.toISOString(),
+                occurredAt: now.toISOString(),
+                timezoneOffset: now.getTimezoneOffset(),
+                antecedent: String(quickAbcDraft.antecedent || '').trim() || 'Classroom routine',
+                behavior: behaviorText,
+                consequence: String(quickAbcDraft.consequence || '').trim() || 'Staff redirection',
+                intensity: Number(quickAbcDraft.intensity) || 3,
+                notes: String(quickAbcDraft.notes || '').trim(),
+                source: 'quick_abc',
+                ...(settingVal ? { setting: settingVal } : {}),
+                ...(fnVal ? { function: fnVal } : {})
+            };
+            setAbcEntries(prev => [...prev, entry]);
+            setLastQuickAbcEntry(entry);
+            setQuickAbcDraft({ behavior: '', antecedent: '', consequence: '', setting: '', fn: '', intensity: 3, notes: '' });
+            blAnnounceToSR(`Quick ABC observation saved for ${selectedStudent}: ${behaviorText}.`);
+            if (addToast) addToast(`Quick ABC saved: ${behaviorText}`, 'success');
+        };
+        const undoQuickAbcEntry = () => {
+            if (!lastQuickAbcEntry) return;
+            const removeId = lastQuickAbcEntry.id;
+            setAbcEntries(prev => prev.filter(item => item && item.id !== removeId));
+            setLastQuickAbcEntry(null);
+            blAnnounceToSR('Removed last quick ABC observation.');
+            if (addToast) addToast('Quick ABC entry undone', 'info');
+        };
+        const renderQuickAbcComposer = (opts = {}) => {
+            const topFieldValues = (field, limit) => {
+                const counts = {};
+                (abcEntries || []).forEach(e => {
+                    const val = String((e && e[field]) || '').trim();
+                    if (val) counts[val] = (counts[val] || 0) + 1;
+                });
+                return Object.entries(counts).sort((a, b) => b[1] - a[1]).map(([k]) => k).slice(0, limit);
+            };
+            const targetChips = (targetBehaviors || []).filter(tb => tb && tb.active !== false && tb.label).map(tb => tb.label);
+            const behaviorChips = Array.from(new Set([...targetChips, ...topFieldValues('behavior', 4), 'Task Refusal', 'Elopement', 'Disruption', 'Verbal Protest', 'Off-Task', 'Requested Break'])).slice(0, 8);
+            const antecedentChips = Array.from(new Set([...topFieldValues('antecedent', 3), 'Transition', 'Academic Demand', 'Peer Interaction', 'Denied Access', 'Unstructured Time', 'Change in Routine'])).slice(0, 7);
+            const consequenceChips = Array.from(new Set([...topFieldValues('consequence', 3), 'Verbal Prompt', 'Break Given', 'Peer Attention', 'Planned Ignoring', 'Visual Support', 'Task Modified'])).slice(0, 7);
+            const settingChips = ['Math', 'Reading', 'Independent Work', 'Transitions', 'Small Group', 'Hallway'];
+            const functionChips = ['Escape', 'Attention', 'Tangible', 'Sensory'];
+            const submitOnEnter = (e) => {
+                if (e && !e.isComposing && e.key === 'Enter' && String(quickAbcDraft.behavior || '').trim()) {
+                    e.preventDefault();
+                    saveQuickAbcEntry();
+                    if (opts.closeOnSave && typeof opts.onClose === 'function') opts.onClose();
+                }
+            };
+            return h('div', { className: opts.modal ? 'space-y-3' : 'mt-4 rounded-xl border-2 border-indigo-200 bg-indigo-50/40 p-4 space-y-3', 'data-bl-quick-abc': true },
+                h('div', { className: 'flex items-center justify-between gap-2' },
+                    h('h4', { className: 'text-sm font-black text-indigo-950' }, '⚡ Quick Classroom ABC Capture' + (opts.modal && selectedStudent ? ` · ${selectedStudent}` : '')),
+                    h('span', { className: 'text-xs text-slate-600' }, 'Tap chips or type → Enter to save')
+                ),
+                h('div', { className: 'space-y-1.5' },
+                    h('span', { className: 'text-xs font-bold text-slate-700 uppercase block' }, 'B · Behavior'),
+                    h('div', { className: 'flex flex-wrap gap-1.5' },
+                        behaviorChips.map(b => h('button', {
+                            key: b,
+                            type: 'button',
+                            'aria-pressed': quickAbcDraft.behavior === b ? 'true' : 'false',
+                            onClick: () => setQuickAbcDraft(prev => ({ ...prev, behavior: prev.behavior === b ? '' : b })),
+                            className: `px-2.5 py-1.5 rounded-full text-xs font-bold border transition-colors ${quickAbcDraft.behavior === b ? 'bg-indigo-700 text-white border-indigo-700' : 'bg-white text-slate-800 border-slate-300 hover:border-indigo-400'}`
+                        }, b))
+                    ),
+                    h('input', {
+                        type: 'text',
+                        value: quickAbcDraft.behavior,
+                        onChange: (e) => setQuickAbcDraft(prev => ({ ...prev, behavior: e.target.value })),
+                        onKeyDown: submitOnEnter,
+                        placeholder: 'Or type observed behavior...',
+                        'aria-label': 'Quick ABC behavior',
+                        className: 'w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-sm'
+                    })
+                ),
+                h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
+                    h('div', { className: 'space-y-1.5' },
+                        h('span', { className: 'text-xs font-bold text-slate-700 uppercase block' }, 'A · Antecedent (Before)'),
+                        h('div', { className: 'flex flex-wrap gap-1' },
+                            antecedentChips.map(a => h('button', {
+                                key: a,
+                                type: 'button',
+                                'aria-pressed': quickAbcDraft.antecedent === a ? 'true' : 'false',
+                                onClick: () => setQuickAbcDraft(prev => ({ ...prev, antecedent: prev.antecedent === a ? '' : a })),
+                                className: `px-2 py-1 rounded-full text-xs font-bold border ${quickAbcDraft.antecedent === a ? 'bg-amber-700 text-white border-amber-700' : 'bg-white text-slate-700 border-slate-300 hover:border-amber-400'}`
+                            }, a))
+                        ),
+                        h('input', {
+                            type: 'text',
+                            value: quickAbcDraft.antecedent,
+                            onChange: (e) => setQuickAbcDraft(prev => ({ ...prev, antecedent: e.target.value })),
+                            onKeyDown: submitOnEnter,
+                            placeholder: 'Or type trigger / before...',
+                            'aria-label': 'Quick ABC antecedent',
+                            className: 'w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs'
+                        })
+                    ),
+                    h('div', { className: 'space-y-1.5' },
+                        h('span', { className: 'text-xs font-bold text-slate-700 uppercase block' }, 'C · Consequence (After)'),
+                        h('div', { className: 'flex flex-wrap gap-1' },
+                            consequenceChips.map(c => h('button', {
+                                key: c,
+                                type: 'button',
+                                'aria-pressed': quickAbcDraft.consequence === c ? 'true' : 'false',
+                                onClick: () => setQuickAbcDraft(prev => ({ ...prev, consequence: prev.consequence === c ? '' : c })),
+                                className: `px-2 py-1 rounded-full text-xs font-bold border ${quickAbcDraft.consequence === c ? 'bg-emerald-700 text-white border-emerald-700' : 'bg-white text-slate-700 border-slate-300 hover:border-emerald-400'}`
+                            }, c))
+                        ),
+                        h('input', {
+                            type: 'text',
+                            value: quickAbcDraft.consequence,
+                            onChange: (e) => setQuickAbcDraft(prev => ({ ...prev, consequence: e.target.value })),
+                            onKeyDown: submitOnEnter,
+                            placeholder: 'Or type what happened after...',
+                            'aria-label': 'Quick ABC consequence',
+                            className: 'w-full rounded-lg border border-slate-300 bg-white px-2.5 py-1.5 text-xs'
+                        })
+                    )
+                ),
+                h('div', { className: 'grid grid-cols-1 sm:grid-cols-2 gap-3' },
+                    h('div', { className: 'space-y-1' },
+                        h('span', { className: 'text-xs font-bold text-slate-700 uppercase block' }, 'Setting (Optional)'),
+                        h('div', { className: 'flex flex-wrap gap-1' },
+                            settingChips.map(st => h('button', {
+                                key: st,
+                                type: 'button',
+                                'aria-pressed': quickAbcDraft.setting === st ? 'true' : 'false',
+                                onClick: () => setQuickAbcDraft(prev => ({ ...prev, setting: prev.setting === st ? '' : st })),
+                                className: `px-2 py-1 rounded-full text-xs font-bold border ${quickAbcDraft.setting === st ? 'bg-slate-800 text-white border-slate-800' : 'bg-white text-slate-700 border-slate-300 hover:border-slate-500'}`
+                            }, st))
+                        )
+                    ),
+                    h('div', { className: 'space-y-1' },
+                        h('span', { className: 'text-xs font-bold text-slate-700 uppercase block' }, 'Suspected Function (Optional)'),
+                        h('div', { className: 'flex flex-wrap gap-1' },
+                            functionChips.map(fn => h('button', {
+                                key: fn,
+                                type: 'button',
+                                'aria-pressed': quickAbcDraft.fn === fn ? 'true' : 'false',
+                                onClick: () => setQuickAbcDraft(prev => ({ ...prev, fn: prev.fn === fn ? '' : fn })),
+                                className: `px-2 py-1 rounded-full text-xs font-bold border ${quickAbcDraft.fn === fn ? 'bg-purple-700 text-white border-purple-700' : 'bg-white text-slate-700 border-slate-300 hover:border-purple-400'}`
+                            }, fn))
+                        )
+                    )
+                ),
+                h('input', {
+                    type: 'text',
+                    value: quickAbcDraft.notes,
+                    onChange: (e) => setQuickAbcDraft(prev => ({ ...prev, notes: e.target.value })),
+                    onKeyDown: submitOnEnter,
+                    placeholder: 'Optional short context note (e.g., after substitute announced)...',
+                    'aria-label': 'Quick ABC note',
+                    className: 'w-full rounded-lg border border-slate-300 bg-white px-3 py-1.5 text-xs'
+                }),
+                h('div', { className: 'flex flex-wrap items-center justify-between gap-2 pt-1' },
+                    h('div', { className: 'flex items-center gap-1.5' },
+                        h('span', { className: 'text-xs font-bold text-slate-700' }, 'Intensity:'),
+                        [1, 2, 3, 4, 5].map(lvl => h('button', {
+                            key: lvl,
+                            type: 'button',
+                            'aria-label': `Intensity ${lvl} of 5`,
+                            'aria-pressed': quickAbcDraft.intensity === lvl ? 'true' : 'false',
+                            onClick: () => setQuickAbcDraft(prev => ({ ...prev, intensity: lvl })),
+                            className: `w-8 h-8 rounded-lg text-xs font-black border ${quickAbcDraft.intensity === lvl ? 'bg-rose-700 text-white border-rose-700' : 'bg-white text-slate-700 border-slate-300 hover:border-rose-400'}`
+                        }, lvl))
+                    ),
+                    h('button', {
+                        type: 'button',
+                        onClick: () => { saveQuickAbcEntry(); if (opts.closeOnSave && typeof opts.onClose === 'function') opts.onClose(); },
+                        disabled: !String(quickAbcDraft.behavior || '').trim(),
+                        className: 'min-h-11 rounded-lg bg-indigo-700 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-800 disabled:opacity-40'
+                    }, 'Save Quick ABC')
+                )
+            );
+        };
+
+        const renderHub = () => {
+            // Accessibility: skip navigation link for keyboard users
+            const skipLink = h('a', {
+                href: '#bl-main-content',
+                className: 'sr-only focus:not-sr-only focus:absolute focus:z-50 focus:top-2 focus:left-2 focus:bg-indigo-600 focus:text-white focus:px-4 focus:py-2 focus:rounded-lg focus:text-sm focus:font-bold',
+                'aria-label': 'Skip to main content'
+            }, 'Skip to main content');
+            const tools = allBehaviorTools;
+
             const colorClasses = {
                 indigo: { bg: 'bg-indigo-50', border: 'border-indigo-200', icon: 'bg-indigo-100 text-indigo-600', hover: 'hover:border-indigo-400 hover:shadow-indigo-100' },
                 emerald: { bg: 'bg-emerald-50', border: 'border-emerald-200', icon: 'bg-emerald-100 text-emerald-600', hover: 'hover:border-emerald-400 hover:shadow-emerald-100' },
@@ -32241,6 +33174,165 @@ Use professional language. Refer to "the student" (not the codename).`;
                             h('button', { type: 'button', 'aria-expanded': showStudentSetup, 'aria-controls': 'bl-today-setup', onClick: () => setShowStudentSetup(value => !value), className: actionClass }, familyOnly ? 'Student settings' : 'Student and role settings'))
                     ) : h('h2', { className: 'text-xl font-bold text-slate-900' }, 'Choose a student to start'),
                     (!selectedStudent || showStudentSetup) && h('div', { id: 'bl-today-setup' }, studentSetup),
+                    selectedStudent && !isParentMode && (abcEntries.length > 0 || supports.length > 0) && (() => {
+                        const nowMs = Date.now();
+                        const dayMs = 86400000;
+                        let recent7 = 0;
+                        let prior7 = 0;
+                        const antCounts = {};
+                        const behCounts = {};
+                        const fnCounts = {};
+                        abcEntries.forEach(entry => {
+                            if (!entry) return;
+                            const ts = new Date(entry.occurredAt || entry.timestamp || 0).getTime();
+                            if (Number.isFinite(ts) && ts > 0) {
+                                const age = nowMs - ts;
+                                if (age >= 0 && age < 7 * dayMs) recent7 += 1;
+                                else if (age >= 7 * dayMs && age < 14 * dayMs) prior7 += 1;
+                            }
+                            if (entry.antecedent) antCounts[entry.antecedent] = (antCounts[entry.antecedent] || 0) + 1;
+                            if (entry.behavior) behCounts[entry.behavior] = (behCounts[entry.behavior] || 0) + 1;
+                            if (entry.function) fnCounts[entry.function] = (fnCounts[entry.function] || 0) + 1;
+                        });
+                        const topOf = (map) => Object.entries(map).sort((a, b) => b[1] - a[1])[0] || null;
+                        const topAnt = topOf(antCounts);
+                        const topBeh = topOf(behCounts);
+                        const topFn = topOf(fnCounts);
+                        const trendText = prior7 > 0
+                            ? (recent7 < prior7
+                                ? `↓ Down ${Math.round(((prior7 - recent7) / prior7) * 100)}% vs prior 7d`
+                                : recent7 > prior7
+                                    ? `↑ Up ${Math.round(((recent7 - prior7) / prior7) * 100)}% vs prior 7d`
+                                    : '→ Steady vs prior 7d')
+                            : `${recent7} in last 7 days`;
+                        const trendTone = prior7 > 0 && recent7 < prior7
+                            ? 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                            : prior7 > 0 && recent7 > prior7
+                                ? 'bg-amber-50 border-amber-300 text-amber-900'
+                                : 'bg-slate-50 border-slate-300 text-slate-800';
+                        const activeSupport = supports[0];
+                        const rt = getBehaviorLensWorkspaceRuntime();
+                        const localDayFn = (d) => (rt && typeof rt.localDayKey === 'function') ? rt.localDayKey(d) : blLocalDateKey(d);
+                        const dayBuckets = Array.from({ length: 7 }, (_, i) => {
+                            const d = new Date(nowMs - (6 - i) * dayMs);
+                            const key = localDayFn(d);
+                            const shortDay = ['Su', 'Mo', 'Tu', 'We', 'Th', 'Fr', 'Sa'][d.getDay()];
+                            return { key, shortDay, count: 0 };
+                        });
+                        const bucketByKey = Object.fromEntries(dayBuckets.map(b => [b.key, b]));
+                        abcEntries.forEach(entry => {
+                            if (!entry) return;
+                            const raw = entry.localDate || entry.occurredAt || entry.timestamp;
+                            if (!raw) return;
+                            const key = typeof raw === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(raw) ? raw : localDayFn(new Date(raw));
+                            if (bucketByKey[key]) bucketByKey[key].count += 1;
+                        });
+                        const maxDayCount = Math.max(1, ...dayBuckets.map(b => b.count));
+                        const canonicalBip = rt && typeof rt.buildCanonicalBipDocument === 'function'
+                            ? rt.buildCanonicalBipDocument(toolState, targetBehaviors, currentAnalysis)
+                            : null;
+                        const bipDone = canonicalBip ? [
+                            Boolean(canonicalBip.hypothesis?.functionLabel || canonicalBip.hypothesis?.antecedent),
+                            Boolean(canonicalBip.replacementBehavior?.skill),
+                            (canonicalBip.antecedentStrategies || []).length > 0,
+                            Boolean(canonicalBip.reinforcementPlan?.reinforcers || canonicalBip.reinforcementPlan?.schedule),
+                            (canonicalBip.crisisSteps || []).length > 0,
+                            (canonicalBip.goals || []).length > 0,
+                            Boolean(canonicalBip.reviewDate)
+                        ].filter(Boolean).length : 0;
+                        const dbrCount = Array.isArray(toolState.dbrRatings) ? toolState.dbrRatings.length : 0;
+                        const activeTargetCount = (targetBehaviors || []).filter(tb => tb && tb.active !== false).length;
+                        const hasHypothesis = Boolean(canonicalBip?.hypothesis?.functionLabel || topFn || currentAnalysis);
+                        const cycleStages = [
+                            { id: 'record', label: '1. Record', status: `${abcEntries.length} ABC`, ready: abcEntries.length >= 3 },
+                            { id: 'review', label: '2. Review', status: hasHypothesis ? 'Pattern found' : 'Needs review', ready: hasHypothesis },
+                            { id: 'plan', label: '3. Plan', status: `BIP ${bipDone}/7`, ready: bipDone >= 4 },
+                            { id: 'monitor', label: '4. Monitor', status: dbrCount > 0 ? `${dbrCount} DBR` : `${observationSessions.length} timed`, ready: dbrCount > 0 || observationSessions.length > 0 },
+                            { id: 'share', label: '5. Share', status: bipDone >= 4 ? 'Ready' : 'Draft', ready: bipDone >= 4 }
+                        ];
+                        const nextStep = activeTargetCount === 0
+                            ? { label: 'Define a target behavior', onClick: () => launchHubTool('opdef') }
+                            : abcEntries.length < 3
+                                ? { label: `Log ${3 - abcEntries.length} more ABC note${3 - abcEntries.length === 1 ? '' : 's'}`, onClick: () => setQuickAbcOpen(true) }
+                                : !hasHypothesis
+                                    ? { label: 'Review patterns & form hypothesis', onClick: () => launchHubTool('hypothesis') }
+                                    : bipDone < 5
+                                        ? { label: `Complete Unified BIP (${bipDone}/7)`, onClick: () => launchHubTool('bipdoc') }
+                                        : dbrCount === 0
+                                            ? { label: 'Log today’s 0–10 daily rating', onClick: () => launchHubTool('dbr') }
+                                            : { label: 'Prepare team progress review', onClick: () => launchHubTool('export') };
+                        return h('section', {
+                            className: 'rounded-xl border border-indigo-200 bg-white p-4 shadow-sm space-y-3',
+                            'aria-label': 'Student clinical snapshot',
+                            'data-bl-clinical-glance': true
+                        },
+                            h('div', { className: 'flex flex-wrap items-center justify-between gap-2' },
+                                h('h3', { className: 'text-sm font-black text-slate-900 uppercase tracking-wide' }, 'At a glance · Offline summary'),
+                                h('div', { className: 'flex flex-wrap gap-1.5' },
+                                    h('button', { type: 'button', onClick: nextStep.onClick, 'data-bl-next-step-btn': true, className: 'px-2.5 py-1 rounded-lg bg-indigo-700 text-xs font-bold text-white hover:bg-indigo-800 transition-colors' }, `→ Next: ${nextStep.label}`),
+                                    h('button', { type: 'button', onClick: () => launchHubTool('overview'), className: 'px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-800' }, '📊 Overview'),
+                                    h('button', { type: 'button', onClick: () => launchHubTool('trends'), className: 'px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-800' }, '📈 Trends'),
+                                    h('button', { type: 'button', onClick: () => launchHubTool('pocket'), className: 'px-2.5 py-1 rounded-lg border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:text-indigo-800' }, '📇 Pocket BIP')
+                                )
+                            ),
+                            h('div', { className: 'grid grid-cols-1 sm:grid-cols-3 gap-2.5 text-xs' },
+                                h('div', { className: `rounded-lg border p-2.5 ${trendTone}` },
+                                    h('div', { className: 'flex items-start justify-between gap-2' },
+                                        h('div', null,
+                                            h('div', { className: 'font-bold uppercase tracking-wide opacity-80' }, '7-Day Activity'),
+                                            h('div', { className: 'text-sm font-black mt-0.5' }, trendText),
+                                            h('div', { className: 'mt-0.5 opacity-80' }, `${abcEntries.length} total ABC · ${observationSessions.length} timed`)
+                                        ),
+                                        h('svg', {
+                                            viewBox: '0 0 84 36',
+                                            width: 84,
+                                            height: 36,
+                                            role: 'img',
+                                            'data-bl-7d-sparkline': true,
+                                            'aria-label': '7-day daily ABC counts: ' + dayBuckets.map(b => `${b.shortDay} ${b.count}`).join(', '),
+                                            className: 'bl-chart-svg shrink-0 overflow-visible'
+                                        },
+                                            dayBuckets.map((b, i) => {
+                                                const barH = b.count > 0 ? Math.max(4, Math.round((b.count / maxDayCount) * 22)) : 2;
+                                                const x = i * 12 + 1;
+                                                const y = 24 - barH;
+                                                return h('g', { key: b.key },
+                                                    h('rect', {
+                                                        x, y, width: 9, height: barH, rx: 2,
+                                                        fill: b.count > 0 ? '#4f46e5' : '#cbd5e1',
+                                                        opacity: b.count > 0 ? 0.9 : 0.45
+                                                    }, h('title', null, `${b.key}: ${b.count} ABC`)),
+                                                    h('text', { x: x + 4.5, y: 34, textAnchor: 'middle', fontSize: 7, fill: '#475569', fontWeight: 'bold' }, b.shortDay[0])
+                                                );
+                                            })
+                                        )
+                                    )
+                                ),
+                                h('div', { className: 'rounded-lg border border-slate-200 bg-slate-50 p-2.5 text-slate-800' },
+                                    h('div', { className: 'font-bold uppercase tracking-wide text-slate-600' }, 'Top Trigger & Behavior'),
+                                    h('div', { className: 'text-sm font-black mt-0.5 truncate', title: topAnt ? topAnt[0] : '' }, topAnt ? `${topAnt[0]} (${topAnt[1]})` : 'No trigger logged yet'),
+                                    h('div', { className: 'mt-0.5 text-slate-600 truncate', title: topBeh ? topBeh[0] : '' }, topBeh ? `Most logged: ${topBeh[0]}` : 'Add ABC records to spot patterns')
+                                ),
+                                h('div', { className: 'rounded-lg border border-indigo-200 bg-indigo-50/50 p-2.5 text-indigo-950' },
+                                    h('div', { className: 'font-bold uppercase tracking-wide text-indigo-700' }, activeSupport ? 'Active Support Cue' : 'Suspected Function'),
+                                    h('div', { className: 'text-sm font-black mt-0.5 truncate', title: activeSupport ? activeSupport.strategy : (topFn ? topFn[0] : '') },
+                                        activeSupport ? activeSupport.strategy : (topFn ? `${topFn[0]} (${topFn[1]} tagged)` : 'Review patterns in Hypothesis')),
+                                    h('div', { className: 'mt-0.5 text-indigo-800 truncate' }, activeSupport ? (activeSupport.owner || 'Team support') : 'Confirmed offline from ABC data')
+                                )
+                            ),
+                            h('div', { className: 'grid grid-cols-2 sm:grid-cols-5 gap-1.5 pt-1', 'data-bl-cycle-progress': true, role: 'group', 'aria-label': '5-step behavior support progress' },
+                                cycleStages.map(st => h('button', {
+                                    key: st.id,
+                                    type: 'button',
+                                    onClick: () => setHubView(st.id),
+                                    className: `rounded-lg border px-2.5 py-1.5 text-start transition-colors ${st.ready ? 'border-emerald-300 bg-emerald-50 text-emerald-900 hover:bg-emerald-100' : 'border-slate-200 bg-slate-50 text-slate-700 hover:border-indigo-300 hover:bg-indigo-50'}`
+                                },
+                                    h('div', { className: 'text-[11px] font-black leading-tight' }, (st.ready ? '✓ ' : '○ ') + st.label),
+                                    h('div', { className: 'text-[11px] opacity-80 truncate' }, st.status)
+                                ))
+                            )
+                        );
+                    })(),
                     isPracticeMode && h('div', { className: 'rounded-lg border border-amber-400 bg-amber-50 p-3 flex flex-wrap items-center justify-between gap-2' },
                         h('p', { className: 'text-sm text-amber-900' }, 'Practice workspace: ' + practiceScenarioName + '. All observations are simulated.'),
                         h('button', { type: 'button', 'aria-label': 'Clear Practice Data', onClick: handleClearPractice, className: actionClass }, 'Leave practice')),
@@ -32259,7 +33351,23 @@ Use professional language. Refer to "the student" (not the codename).`;
                         h('p', { className: 'mt-2 text-sm text-slate-700' }, 'Capture what you saw and heard. You can review patterns and possible explanations later.'),
                         h('div', { className: 'mt-4 flex flex-wrap gap-2' },
                             h('button', { type: 'button', onClick: () => isParentMode ? launchHubTool('homelog') : startAbcObservation(), className: 'min-h-11 rounded-lg bg-indigo-700 px-4 py-2 text-sm font-bold text-white hover:bg-indigo-800' }, isParentMode ? 'Add home observation' : toolState.abcObservationDraft ? 'Resume observation' : 'Add observation'),
+                            !isParentMode && h('button', {
+                                type: 'button',
+                                'aria-expanded': quickAbcOpen ? 'true' : 'false',
+                                'data-bl-quick-abc-toggle': true,
+                                onClick: () => setQuickAbcOpen(v => !v),
+                                className: `min-h-11 rounded-lg border px-4 py-2 text-sm font-bold transition-colors ${quickAbcOpen ? 'border-indigo-600 bg-indigo-50 text-indigo-900' : 'border-slate-400 bg-white text-slate-800 hover:bg-slate-50'}`
+                            }, quickAbcOpen ? '▾ Hide Quick ABC' : '⚡ Quick ABC (5-sec)'),
                             h('button', { type: 'button', onClick: () => launchHubTool(isParentMode ? 'choice' : 'observation'), className: actionClass }, isParentMode ? 'Offer a coping choice' : 'Start or resume timed observation')),
+                        !isParentMode && lastQuickAbcEntry && h('div', {
+                            role: 'status',
+                            'data-bl-quick-abc-undo': true,
+                            className: 'mt-3 flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs text-emerald-900'
+                        },
+                            h('span', { className: 'font-bold' }, `✓ Logged "${lastQuickAbcEntry.behavior}" (${lastQuickAbcEntry.antecedent} → ${lastQuickAbcEntry.consequence}, Intensity ${lastQuickAbcEntry.intensity}/5)`),
+                            h('button', { type: 'button', onClick: undoQuickAbcEntry, className: 'rounded-md border border-emerald-400 bg-white px-2.5 py-1 font-bold text-emerald-900 hover:bg-emerald-100' }, 'Undo')
+                        ),
+                        !isParentMode && quickAbcOpen && renderQuickAbcComposer(),
                         !isParentMode && recorderDrafts.length > 0 && h('div', { className: 'mt-4 space-y-2', 'data-bl-resume-recordings': true },
                             h('h4', { className: 'text-sm font-bold text-slate-900' }, 'Unfinished recordings'),
                             recorderDrafts.map(item => h('button', { key: item.kind, type: 'button', onClick: () => launchHubTool(item.tool), className: actionClass + ' w-full text-start', 'aria-label': 'Resume ' + item.label.toLowerCase() },
@@ -32629,78 +33737,7 @@ Use professional language. Refer to "the student" (not the codename).`;
                         { key: 'utilities', label: '🔧 Utilities', icon: '🔧' },
                     ];
 
-                    const AI_ONLY_TOOLS = new Set([
-                        'analysis', 'nlabc', 'voiceabc', 'alloBotChat', 'mipractice', 'obscoach',
-                        'predict', 'counseling', 'record', 'progress', 'progressreport',
-                        'iepgoals', 'iepprep', 'reframe', 'casestudy', 'qualitycheck'
-                    ]);
-                    const AI_OPTIONAL_TOOLS = new Set([
-                        'opdef', 'hypothesis', 'goals', 'contract', 'reinforcer', 'audit',
-                        'triangulation', 'crisis', 'homenote', 'fidelity', 'feasibility',
-                        'gas', 'pocket', 'hotspot', 'familyvoice', 'restitution', 'antecedentmod',
-                        'riskscreen', 'caseload', 'compare', 'mtss', 'printreport',
-                        'competingpathways', 'cantdowontdo', 'bipgen', 'fcttemplate',
-                        'replacebehavior', 'bcbahandoff', 'practicum', 'sandbox', 'fbaworkflow',
-                        'biascheck', 'ioacalc', 'taskanalysis', 'prefassess', 'socialvalidity',
-                        'scdmanager', 'token', 'traffic', 'cycle', 'selfcheck', 'selfregulation',
-                        'datasheet', 'homelog', 'snapshot', 'consent', 'behaviormomentum'
-                    ]);
-                    const TOOL_PLAIN_LANGUAGE = {
-                        abc: { plain: tt('behavior_lens.plain.abc', 'Log what happened before, during, and after'), synonyms: 'record incident triggers consequences notes log meltdown hitting crying elopement' },
-                        observation: { plain: tt('behavior_lens.plain.observation', 'Live timer for count, duration, intervals, or latency'), synonyms: 'timed observation stopwatch measure count duration timer live' },
-                        analysis: { plain: tt('behavior_lens.plain.analysis', 'AI summary of triggers and possible reasons'), synonyms: 'why does behavior happen function patterns ai analysis' },
-                        overview: { plain: tt('behavior_lens.plain.overview', 'Charts, trends, and summary of all saved records'), synonyms: 'dashboard charts graphs summary patterns review offline' },
-                        frequency: { plain: tt('behavior_lens.plain.frequency', 'Tap to count how many times it happens'), synonyms: 'tally counter how many times count clicks' },
-                        interval: { plain: tt('behavior_lens.plain.interval', 'Check at set time intervals (partial, whole, momentary)'), synonyms: 'time sampling timer intervals on task off task' },
-                        condprob: { plain: tt('behavior_lens.plain.condprob', 'How often it happens and when'), synonyms: 'how often it happens and when triggers probability pattern conditional' },
-                        ioacalc: { plain: tt('behavior_lens.plain.ioacalc', 'Check if two observers agree'), synonyms: 'check two observers agree reliability interobserver agreement ioa' },
-                        opdef: { plain: tt('behavior_lens.plain.opdef', 'Describe the target behavior clearly so anyone agrees'), synonyms: 'define target behavior observable measurable dead man test' },
-                        scatterplot: { plain: tt('behavior_lens.plain.scatterplot', 'See what time of day behavior happens most'), synonyms: 'time of day when does behavior happen schedule period blocks' },
-                        latency: { plain: tt('behavior_lens.plain.latency', 'Time how long it takes to start after a direction'), synonyms: 'how long to start delay response time compliance timer' },
-                        dtt: { plain: tt('behavior_lens.plain.dtt', 'Track structured practice trials and prompts'), synonyms: 'discrete trial training trials prompts teaching skill' },
-                        taskanalysis: { plain: tt('behavior_lens.plain.taskanalysis', 'Break a routine into small teachable steps'), synonyms: 'chaining steps routine checklist independent living' },
-                        prefassess: { plain: tt('behavior_lens.plain.prefassess', 'Find what motivates the student'), synonyms: 'rewards motivators likes reinforcers mswo paired choice' },
-                        reinforcer: { plain: tt('behavior_lens.plain.reinforcer', 'Identify motivating rewards and incentives'), synonyms: 'rewards motivators praise incentives preference' },
-                        fcttemplate: { plain: tt('behavior_lens.plain.fcttemplate', 'Teach a safer way to ask (like a break card)'), synonyms: 'break card help card ask for break communication replacement skill fct' },
-                        replacebehavior: { plain: tt('behavior_lens.plain.replacebehavior', 'Choose a safer skill that meets the same need'), synonyms: 'replacement skill alternative behavior break card what to teach instead' },
-                        replacementbehavior: { plain: tt('behavior_lens.plain.replacementbehavior', 'Track practice trials for the new skill'), synonyms: 'replacement skill progress trials independent prompting' },
-                        bipgen: { plain: tt('behavior_lens.plain.bipgen', 'Draft a complete behavior support plan'), synonyms: 'behavior intervention plan bip support plan accommodations strategies' },
-                        intervention: { plain: tt('behavior_lens.plain.intervention', 'Track support strategies, owners, and review dates'), synonyms: 'behavior plan support strategies accommodations bip follow through' },
-                        pocket: { plain: tt('behavior_lens.plain.pocket', 'One-page quick reference plan for classroom staff'), synonyms: 'one page bip cheat sheet sub plan quick reference' },
-                        hypothesis: { plain: tt('behavior_lens.plain.hypothesis', 'Map why the behavior happens (escape, attention, sensory, tangible)'), synonyms: 'why does it happen function escape attention tangible sensory pathway' },
-                        competingpathways: { plain: tt('behavior_lens.plain.competingpathways', 'Compare problem behavior against a replacement path'), synonyms: 'competing behavior pathway fba bip function replacement' },
-                        cantdowontdo: { plain: tt('behavior_lens.plain.cantdowontdo', 'Check whether it is a skill gap or motivation gap'), synonyms: 'skill deficit performance deficit motivation cannot will not' },
-                        abagraph: { plain: tt('behavior_lens.plain.abagraph', 'Line graph with baseline and intervention phases'), synonyms: 'graph chart line plot phase change jaba baseline progress' },
-                        scdmanager: { plain: tt('behavior_lens.plain.scdmanager', 'Compare before and after a support plan'), synonyms: 'single case design baseline reversal multiple baseline before after' },
-                        effectsize: { plain: tt('behavior_lens.plain.effectsize', 'Measure how much the support plan helped'), synonyms: 'did it work effectiveness tau-u nap pnd stats' },
-                        cumrecord: { plain: tt('behavior_lens.plain.cumrecord', 'Running total graph over time'), synonyms: 'cumulative frequency graph rate running total' },
-                        gas: { plain: tt('behavior_lens.plain.gas', 'Rate progress toward a goal on a 5-point scale'), synonyms: 'goal attainment scaling rubric progress scale' },
-                        drstrategy: { plain: tt('behavior_lens.plain.drstrategy', 'Reinforce positive alternatives (DRA, DRI, DRO, DRL)'), synonyms: 'differential reinforcement praise alternative incompatible behavior' },
-                        treatintegrity: { plain: tt('behavior_lens.plain.treatintegrity', 'Check if the plan is followed consistently'), synonyms: 'fidelity implementation checklist following the plan' },
-                        fidelity: { plain: tt('behavior_lens.plain.fidelity', 'Daily checklist to verify plan steps happen'), synonyms: 'implementation check consistency treatment integrity' },
-                        socialvalidity: { plain: tt('behavior_lens.plain.socialvalidity', 'Check if the plan feels workable for staff and family'), synonyms: 'acceptability teacher buy in family feedback tarf irp' },
-                        consent: { plain: tt('behavior_lens.plain.consent', 'Track parent permission and FERPA consent'), synonyms: 'permission form parent signature ferpa privacy release' },
-                        familyvoice: { plain: tt('behavior_lens.plain.familyvoice', 'Gather parent and family input on strengths and triggers'), synonyms: 'parent interview family input home context indirect assessment' },
-                        record: { plain: tt('behavior_lens.plain.record', 'Summarize existing IEP or evaluation notes'), synonyms: 'record review iep history indirect assessment background' },
-                        fbaworkflow: { plain: tt('behavior_lens.plain.fbaworkflow', 'Step-by-step checklist from FBA to BIP and graphing'), synonyms: 'step by step guide start fba bip rti workflow checklist' },
-                        crisis: { plain: tt('behavior_lens.plain.crisis', 'Safety steps for severe or unsafe moments'), synonyms: 'safety plan emergency meltdown aggressive elopement deescalation' },
-                        deescalate: { plain: tt('behavior_lens.plain.deescalate', 'Calm-down scripts and steps during escalation'), synonyms: 'calm down meltdown angry upset deescalation scripts' },
-                        cycle: { plain: tt('behavior_lens.plain.cycle', 'Spot early warning signs before a meltdown'), synonyms: 'escalation cycle calm trigger agitation peak recovery' },
-                        hotspot: { plain: tt('behavior_lens.plain.hotspot', 'Find which class periods or transitions are hardest'), synonyms: 'transitions schedule math reading recess lunch hardest times' },
-                        heatmap: { plain: tt('behavior_lens.plain.heatmap', '4-week calendar view of daily behavior incidents'), synonyms: 'calendar days weeks pattern heatmap' },
-                        token: { plain: tt('behavior_lens.plain.token', 'Visual star or token chart for a student'), synonyms: 'star chart sticker chart reward board student visual' },
-                        choice: { plain: tt('behavior_lens.plain.choice', 'Visual choices a student can tap or point to'), synonyms: 'break options calming choices visual board student' },
-                        traffic: { plain: tt('behavior_lens.plain.traffic', 'Green, yellow, red visual zone poster'), synonyms: 'zones regulation visual poster green yellow red' },
-                        homenote: { plain: tt('behavior_lens.plain.homenote', 'Write a supportive daily or weekly note home'), synonyms: 'parent email message home positive note family update' },
-                        homelog: { plain: tt('behavior_lens.plain.homelog', 'Simple log for parents to share home observations'), synonyms: 'parent log home behavior sleep medication routines' },
-                        export: { plain: tt('behavior_lens.plain.export', 'Download reports, CSV spreadsheets, or printable packets'), synonyms: 'download pdf csv report print share backup' },
-                        progressmonitor: { plain: tt('behavior_lens.plain.progressmonitor', 'Track daily counts against a goal line'), synonyms: 'aim line goal line daily graph trend progress' },
-                        trends: { plain: tt('behavior_lens.plain.trends', 'See whether behavior is improving or increasing'), synonyms: 'trend line chart graph over time' },
-                        batchimport: { plain: tt('behavior_lens.plain.batchimport', 'Upload past behavior data from a CSV file'), synonyms: 'upload spreadsheet csv excel import records' },
-                        bipdoc: { plain: tt('behavior_lens.plain.bipdoc', 'One single behavior plan combining every tool'), synonyms: 'unified bip single behavior plan document review share strategies goals crisis' },
-                        dbr: { plain: tt('behavior_lens.plain.dbr', 'Quick 0 to 10 rating at the end of a class period'), synonyms: 'direct behavior rating dbr 0 to 10 slider daily check progress monitor feasible' },
-                        fbainterview: { plain: tt('behavior_lens.plain.fbainterview', 'Short interview for teacher, family, and student'), synonyms: 'indirect assessment interview facts ask teacher parent student voice setting events triggers' },
-                    };
+                    // AI_ONLY_TOOLS, AI_OPTIONAL_TOOLS, and TOOL_PLAIN_LANGUAGE are hoisted to BehaviorLensApp scope for shared Hub + Quick Jump search.
 
                     const handleToolOpen = launchHubTool;
 
@@ -33165,12 +34202,20 @@ Use professional language. Refer to "the student" (not the codename).`;
                                     bipdoc: tt('behavior_lens.bipdoc.title', 'Unified Behavior Plan (BIP)'),
                                     dbr: tt('behavior_lens.dbr.title', 'Direct Behavior Rating (0–10)'),
                                     fbainterview: tt('behavior_lens.interview.title', 'Structured FBA Interview'),
-                                })[activePanel] || ''
+                                })[activePanel] || (allBehaviorTools.find(item => item.id === activePanel)?.title || '')
                             )
                         )
                     ),
+                    h('button', {
+                        type: 'button',
+                        'aria-label': tt('behavior_lens.quick_jump.open_aria', 'Jump to any BehaviorLens tool'),
+                        'data-bl-quick-jump-trigger': true,
+                        onClick: () => { setQuickJumpQuery(''); setQuickJumpIndex(0); setShowQuickJump(true); },
+                        className: 'shrink-0 ms-auto min-h-10 px-3 py-1.5 rounded-full border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-indigo-50 hover:border-indigo-300 hover:text-indigo-800 transition-colors flex items-center gap-1.5',
+                        title: tt('behavior_lens.quick_jump.title_hint', 'Jump to any tool (Ctrl+K)')
+                    }, '🔍 ', h('span', { className: 'hidden sm:inline' }, tt('behavior_lens.quick_jump.button', 'Jump')), h('kbd', { className: 'hidden md:inline-block px-1.5 py-0.5 rounded bg-white border border-slate-300 text-[10px] font-mono text-slate-600' }, 'Ctrl+K')),
                     h('button', { type: 'button', ref: behaviorLensCloseRef, 'aria-label': 'Close BehaviorLens', onClick: onClose,
-                        className: 'shrink-0 ms-auto min-w-11 min-h-11 p-2 rounded-full text-slate-600 hover:bg-slate-100 transition-colors' }, h(X, { size: 24, 'aria-hidden': 'true' })),
+                        className: 'shrink-0 min-w-11 min-h-11 p-2 rounded-full text-slate-600 hover:bg-slate-100 transition-colors' }, h(X, { size: 24, 'aria-hidden': 'true' })),
                     h('div', { className: 'w-full flex flex-wrap items-center gap-2' },
                         // Data Quality Badge (shown only when a student has logged ABC data)
                         selectedStudent && abcEntries.length > 0 && h(DataQualityBadge, { abcEntries, t }),
@@ -33329,8 +34374,243 @@ Use professional language. Refer to "the student" (not the codename).`;
                             )
                         )
                     )
+                ),
+                // In-panel Active Student Context + Quick ABC + Recent Tools Quick-Switch Bar
+                activePanel !== 'hub' && (() => {
+                    const quickIds = Array.from(new Set([...recentToolIds, ...favorites])).filter(id => id !== activePanel);
+                    const quickTools = quickIds.map(id => allBehaviorTools.find(item => item.id === id)).filter(Boolean).slice(0, 5);
+                    const switchableNames = Array.from(new Set([selectedStudent, ...studentOptions, ...studentRoster.map(item => item.name)].filter(Boolean)));
+                    const activePrivateLabel = !isParentMode && String(toolState.privateStudentLabel || '').trim();
+                    if (!selectedStudent && !quickTools.length) return null;
+                    return h('div', {
+                        className: 'px-3 sm:px-6 py-1.5 border-t border-slate-200 bg-slate-50/90 flex flex-wrap items-center justify-between gap-2',
+                        'data-bl-active-student-bar': true
+                    },
+                        selectedStudent && h('div', { className: 'flex flex-wrap items-center gap-2 min-w-0' },
+                            !isParentMode && switchableNames.length > 1
+                                ? h('div', { className: 'flex items-center gap-1.5' },
+                                    h('label', { htmlFor: 'bl-inpanel-student-switch', className: 'text-[11px] font-bold uppercase tracking-wide text-slate-600 shrink-0' }, 'Student:'),
+                                    h('select', {
+                                        id: 'bl-inpanel-student-switch',
+                                        'aria-label': 'Switch active student',
+                                        value: selectedStudent,
+                                        onChange: (e) => switchToStudent(e.target.value, { keepPanel: true }),
+                                        className: 'min-h-8 max-w-[180px] rounded-lg border border-slate-300 bg-white px-2 py-0.5 text-xs font-bold text-slate-900'
+                                    }, switchableNames.map(name => h('option', { key: name, value: name }, name)))
+                                )
+                                : h('span', { className: 'inline-flex items-center gap-1 rounded-full border border-indigo-200 bg-indigo-50 px-2.5 py-0.5 text-xs font-bold text-indigo-900' }, '👤 ', selectedStudent),
+                            activePrivateLabel && h('span', { className: 'rounded-full border border-indigo-200 bg-white px-2 py-0.5 text-[11px] font-bold text-indigo-800' }, activePrivateLabel),
+                            h('span', { className: 'text-[11px] font-semibold text-slate-600 hidden md:inline' }, `${abcEntries.length} ABC · ${observationSessions.length} timed`),
+                            !isParentMode && h('button', {
+                                type: 'button',
+                                'data-bl-global-quick-abc-trigger': true,
+                                onClick: () => setShowGlobalQuickAbc(true),
+                                title: 'Quick ABC capture from any tool (Ctrl+Shift+L)',
+                                className: 'px-2.5 py-1 rounded-full border border-indigo-300 bg-indigo-50 text-xs font-bold text-indigo-900 hover:bg-indigo-100 transition-colors flex items-center gap-1'
+                            }, '⚡ Quick ABC')
+                        ),
+                        quickTools.length > 0 && h('div', {
+                            className: 'flex items-center gap-1.5 overflow-x-auto',
+                            'data-bl-recent-bar': true,
+                            'aria-label': 'Recent and favorite BehaviorLens tools'
+                        },
+                            h('span', { className: 'text-[11px] font-bold text-slate-600 uppercase tracking-wide shrink-0 me-1' }, 'Switch:'),
+                            quickTools.map(tool => h('button', {
+                                key: tool.id,
+                                type: 'button',
+                                onClick: () => launchHubTool(tool.id),
+                                className: 'shrink-0 px-2.5 py-1 rounded-full border border-slate-300 bg-white text-xs font-bold text-slate-700 hover:border-indigo-400 hover:text-indigo-800 transition-colors flex items-center gap-1'
+                            }, tool.icon, ' ', tool.title))
+                        )
+                    );
+                })()
+            ),
+            // Global Quick ABC Capture Modal (Ctrl+Shift+L or ⚡ Quick ABC from any tool)
+            showGlobalQuickAbc && !isParentMode && selectedStudent && h('div', {
+                role: 'presentation',
+                className: 'fixed inset-0 z-[315] bg-slate-900/50 backdrop-blur-xs flex items-start justify-center pt-12 sm:pt-20 p-3 overflow-y-auto',
+                onClick: (event) => { if (event.target === event.currentTarget) setShowGlobalQuickAbc(false); }
+            },
+                h('div', {
+                    role: 'dialog',
+                    'aria-modal': 'true',
+                    'aria-label': 'Quick Classroom ABC Capture',
+                    'data-bl-global-quick-abc-modal': true,
+                    className: 'w-full max-w-2xl rounded-2xl border border-indigo-300 bg-white p-4 sm:p-5 shadow-2xl space-y-3',
+                    onKeyDown: (event) => {
+                        if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setShowGlobalQuickAbc(false); }
+                    }
+                },
+                    h('div', { className: 'flex items-center justify-between gap-2 border-b border-slate-200 pb-2' },
+                        h('span', { className: 'text-xs font-bold uppercase tracking-wide text-indigo-800' }, 'Instant Capture · Shortcut Ctrl+Shift+L'),
+                        h('button', {
+                            type: 'button',
+                            'aria-label': 'Close Quick ABC capture',
+                            onClick: () => setShowGlobalQuickAbc(false),
+                            className: 'px-2.5 py-1 rounded-lg border border-slate-300 text-xs font-bold text-slate-700 hover:bg-slate-100'
+                        }, 'Esc ✕')
+                    ),
+                    renderQuickAbcComposer({ modal: true, closeOnSave: true, onClose: () => setShowGlobalQuickAbc(false) })
                 )
             ),
+            // Quick Jump Command Palette (Ctrl+K / Cmd+K) — Tools + Quick Actions + Student Switcher
+            showQuickJump && (() => {
+                const q = quickJumpQuery.trim().toLowerCase();
+                const tokens = q ? q.split(/\s+/).filter(Boolean) : [];
+                const stageLookup = {
+                    opdef: 'Record', fbainterview: 'Record', abc: 'Record', consent: 'Record', observation: 'Record', frequency: 'Record', interval: 'Record', latency: 'Record', dtt: 'Record', taskanalysis: 'Record', ioacalc: 'Record', prefassess: 'Record', nlabc: 'Record', voiceabc: 'Record', batchimport: 'Record', datasheet: 'Record', sessionnotes: 'Record', record: 'Record',
+                    overview: 'Review', condprob: 'Review', scatterplot: 'Review', hypothesis: 'Review', analysis: 'Review', trends: 'Review', heatmap: 'Review', hotspot: 'Review', triangulation: 'Review', competingpathways: 'Review', cantdowontdo: 'Review', impact: 'Review', cultural: 'Review', biascheck: 'Review', reframe: 'Review', audit: 'Review', qualitycheck: 'Review', predict: 'Review', caseload: 'Review', compare: 'Review',
+                    bipdoc: 'Plan', intervention: 'Plan', replacebehavior: 'Plan', antecedentmod: 'Plan', crisis: 'Plan', goals: 'Plan', bipgen: 'Plan', pocket: 'Plan', fcttemplate: 'Plan', contract: 'Plan', reinforcer: 'Plan', reinforcement: 'Plan', drstrategy: 'Plan', behaviormomentum: 'Plan', token: 'Plan', choice: 'Plan', traffic: 'Plan', cycle: 'Plan', deescalate: 'Plan', selfcheck: 'Plan', selfregulation: 'Plan', restorative: 'Plan', restitution: 'Plan', relmap: 'Plan', feasibility: 'Plan', mtss: 'Plan', riskscreen: 'Plan', iepgoals: 'Plan',
+                    dbr: 'Monitor', abagraph: 'Monitor', progressmonitor: 'Monitor', fidelity: 'Monitor', effectsize: 'Monitor', sessiontracker: 'Monitor', replacementbehavior: 'Monitor', treatintegrity: 'Monitor', scdmanager: 'Monitor', cumrecord: 'Monitor', gas: 'Monitor', socialvalidity: 'Monitor', maintenance: 'Monitor', gamify: 'Monitor',
+                    export: 'Share', printreport: 'Share', homenote: 'Share', teamnotes: 'Share', iepprep: 'Share', progressreport: 'Share', progress: 'Share', bcbahandoff: 'Share', sharing: 'Share', snapshot: 'Share', commlog: 'Share', familyvoice: 'Share', homelog: 'Share',
+                    fbaworkflow: 'Learn', sandbox: 'Learn', abaguide: 'Learn', glossary: 'Learn', pdpath: 'Learn', skilltracker: 'Learn', abaquix: 'Learn', abaquz: 'Learn', abaquiz: 'Learn', functionquiz: 'Learn', casestudy: 'Learn', practicum: 'Learn', mipractice: 'Learn', wizard: 'Learn'
+                };
+                const quickActionItems = !isParentMode ? [
+                    ...(selectedStudent ? [{
+                        kind: 'action',
+                        id: '__action_quick_abc',
+                        icon: '⚡',
+                        title: 'Log Quick ABC (5-sec)',
+                        desc: 'Instant behavior capture without leaving your current view (Ctrl+Shift+L)',
+                        stage: 'Action',
+                        synonyms: 'quick abc log record capture incident fast note',
+                        aiMode: 'offline',
+                        run: () => setShowGlobalQuickAbc(true)
+                    }] : []),
+                    {
+                        kind: 'action',
+                        id: '__action_download_backup',
+                        icon: '💾',
+                        title: 'Download Workspace Backup',
+                        desc: 'Save a full local JSON backup of this student workspace',
+                        stage: 'Action',
+                        synonyms: 'backup export save download json file',
+                        aiMode: 'offline',
+                        run: () => handleSaveWorkspace()
+                    }
+                ] : [];
+                const switchableNames = !isParentMode
+                    ? Array.from(new Set([...studentOptions, ...studentRoster.map(item => item.name)].filter(n => n && n !== selectedStudent)))
+                    : [];
+                const studentItems = switchableNames.map(name => ({
+                    kind: 'student',
+                    id: '__student_' + name,
+                    icon: '👤',
+                    title: `Switch student → ${name}`,
+                    desc: 'Load this student workspace immediately',
+                    stage: 'Student',
+                    synonyms: `student switch roster caseload ${name}`,
+                    aiMode: 'offline',
+                    run: () => switchToStudent(name)
+                }));
+                const enrichedTools = allBehaviorTools.map(tool => {
+                    const plainMeta = TOOL_PLAIN_LANGUAGE[tool.id] || {};
+                    const aiMode = AI_ONLY_TOOLS.has(tool.id) ? 'ai-only' : AI_OPTIONAL_TOOLS.has(tool.id) ? 'ai-optional' : 'offline';
+                    return { ...tool, kind: 'tool', plain: plainMeta.plain || '', synonyms: plainMeta.synonyms || '', aiMode, stage: stageLookup[tool.id] || '' };
+                });
+                const allPaletteItems = [...quickActionItems, ...studentItems, ...enrichedTools];
+                const ranked = q
+                    ? allPaletteItems.filter(item => {
+                        const hay = `${item.title} ${item.desc || ''} ${item.plain || ''} ${item.synonyms || ''} ${item.stage || ''} ${item.id}`.toLowerCase();
+                        return hay.includes(q) || tokens.every(tok => hay.includes(tok));
+                    }).slice(0, 14)
+                    : [
+                        ...quickActionItems.slice(0, 1),
+                        ...recentToolIds.map(id => enrichedTools.find(item => item.id === id)).filter(Boolean),
+                        ...favorites.filter(id => !recentToolIds.includes(id)).map(id => enrichedTools.find(item => item.id === id)).filter(Boolean),
+                        ...enrichedTools.filter(item => ['abc', 'overview', 'bipdoc', 'dbr', 'abagraph', 'condprob', 'token', 'choice'].includes(item.id) && !recentToolIds.includes(item.id) && !favorites.includes(item.id)),
+                        ...studentItems.slice(0, 2)
+                    ].slice(0, 12);
+                const safeIdx = ranked.length > 0 ? Math.min(quickJumpIndex, ranked.length - 1) : 0;
+                const activeOptionId = ranked[safeIdx] ? `bl-qj-opt-${safeIdx}` : undefined;
+                const selectItem = (item) => {
+                    if (!item) return;
+                    setShowQuickJump(false);
+                    setQuickJumpQuery('');
+                    if (typeof item.run === 'function') { item.run(); return; }
+                    launchHubTool(item.id);
+                };
+                return h('div', {
+                    role: 'presentation',
+                    className: 'fixed inset-0 z-[310] bg-slate-900/50 backdrop-blur-xs flex items-start justify-center pt-16 sm:pt-24 p-3',
+                    onClick: (event) => { if (event.target === event.currentTarget) setShowQuickJump(false); }
+                },
+                    h('div', {
+                        role: 'dialog',
+                        'aria-modal': 'true',
+                        'aria-label': tt('behavior_lens.quick_jump.dialog_aria', 'Jump to BehaviorLens tool'),
+                        'data-bl-quick-jump-modal': true,
+                        className: 'w-full max-w-xl rounded-2xl border border-slate-300 bg-white shadow-2xl overflow-hidden',
+                        onKeyDown: (event) => {
+                            if (event.key === 'Escape') { event.preventDefault(); event.stopPropagation(); setShowQuickJump(false); return; }
+                            if (event.key === 'ArrowDown') { event.preventDefault(); setQuickJumpIndex(prev => ranked.length ? (prev + 1) % ranked.length : 0); return; }
+                            if (event.key === 'ArrowUp') { event.preventDefault(); setQuickJumpIndex(prev => ranked.length ? (prev - 1 + ranked.length) % ranked.length : 0); return; }
+                            if (event.key === 'Enter' && ranked[safeIdx]) { event.preventDefault(); selectItem(ranked[safeIdx]); }
+                        }
+                    },
+                        h('div', { className: 'flex items-center gap-2 border-b border-slate-200 px-4 py-3' },
+                            h('span', { 'aria-hidden': 'true', className: 'text-base' }, '🔍'),
+                            h('input', {
+                                ref: quickJumpInputRef,
+                                type: 'search',
+                                value: quickJumpQuery,
+                                onChange: (e) => { setQuickJumpQuery(e.target.value); setQuickJumpIndex(0); },
+                                placeholder: tt('behavior_lens.quick_jump.placeholder', 'Jump to any tool, action, or student (e.g., quick abc, star chart, graph, BIP)...'),
+                                'aria-label': tt('behavior_lens.quick_jump.input_aria', 'Search tools to jump to'),
+                                'aria-activedescendant': activeOptionId,
+                                className: 'flex-1 bg-transparent text-sm text-slate-900 outline-none placeholder:text-slate-500'
+                            }),
+                            h('button', {
+                                type: 'button',
+                                'aria-label': 'Close tool jumper',
+                                onClick: () => setShowQuickJump(false),
+                                className: 'px-2 py-1 rounded-md border border-slate-300 text-xs font-bold text-slate-600 hover:bg-slate-100'
+                            }, 'Esc')
+                        ),
+                        h('div', { className: 'max-h-[55vh] overflow-y-auto p-2 space-y-1', role: 'listbox', 'aria-label': 'Matching BehaviorLens tools' },
+                            !q && h('div', { className: 'px-2.5 py-1 text-[11px] font-bold uppercase tracking-wide text-slate-500' },
+                                recentToolIds.length > 0 ? 'Quick Actions, Recent & Students' : 'Quick Actions & Launch'
+                            ),
+                            ranked.length === 0
+                                ? h('p', { className: 'px-3 py-6 text-center text-sm text-slate-600' }, `No BehaviorLens tool matched "${quickJumpQuery}".`)
+                                : ranked.map((item, idx) => {
+                                    const prereq = item.kind === 'tool' ? behaviorLensToolPrerequisite(item.id, selectedStudent, abcEntries.length) : '';
+                                    const isHighlighted = idx === safeIdx;
+                                    const isFav = item.kind === 'tool' && favorites.includes(item.id);
+                                    return h('button', {
+                                        key: item.id,
+                                        id: `bl-qj-opt-${idx}`,
+                                        type: 'button',
+                                        role: 'option',
+                                        'aria-selected': isHighlighted ? 'true' : 'false',
+                                        onMouseEnter: () => setQuickJumpIndex(idx),
+                                        onClick: () => selectItem(item),
+                                        className: `w-full text-start px-3 py-2.5 rounded-xl flex items-center justify-between gap-3 transition-colors ${isHighlighted ? 'bg-indigo-50 border border-indigo-300 text-indigo-950' : 'border border-transparent hover:bg-slate-50 text-slate-800'}`
+                                    },
+                                        h('div', { className: 'flex items-center gap-2.5 min-w-0 flex-1' },
+                                            h('span', { className: 'text-lg shrink-0', 'aria-hidden': 'true' }, item.icon),
+                                            h('div', { className: 'min-w-0' },
+                                                h('div', { className: 'text-sm font-bold truncate' }, item.title, isFav && h('span', { className: 'ms-1.5 text-amber-600', 'aria-label': 'Favorite' }, '★')),
+                                                (item.plain || item.desc) && h('div', { className: 'text-xs text-slate-600 truncate' }, item.plain || item.desc),
+                                                prereq && h('div', { className: 'text-[11px] font-bold text-amber-800 truncate' }, prereq)
+                                            )
+                                        ),
+                                        h('div', { className: 'flex items-center gap-1.5 shrink-0' },
+                                            item.stage && h('span', { className: 'px-2 py-0.5 rounded-full text-[10px] font-bold bg-slate-100 text-slate-700 border border-slate-200' }, item.stage),
+                                            item.kind === 'tool' && h('span', {
+                                                className: `px-2 py-0.5 rounded-full text-[10px] font-bold ${item.aiMode === 'ai-only' ? 'bg-purple-100 text-purple-800' : 'bg-emerald-100 text-emerald-800'}`
+                                            }, item.aiMode === 'ai-only' ? 'AI' : 'Offline')
+                                        )
+                                    );
+                                })
+                        ),
+                        h('div', { className: 'flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 bg-slate-50 px-4 py-2 text-[11px] text-slate-600' },
+                            h('span', null, '↑↓ Move · Enter Open · Esc Close'),
+                            !isParentMode && h('span', null, 'Tip: ', h('kbd', { className: 'px-1 py-0.5 rounded border border-slate-300 bg-white font-mono text-[10px]' }, 'Ctrl+Shift+L'), ' opens Quick ABC anywhere')
+                        )
+                    )
+                );
+            })(),
             localTabConflict && h('div', { role: 'alert', 'aria-live': 'assertive', className: 'mx-6 mt-3 rounded-xl border border-violet-300 bg-violet-50 p-4 text-sm text-violet-950 shadow-sm' },
                 h('p', { className: 'font-bold' }, localTabConflict.recovered ? 'Recovered an unresolved workspace draft.' : 'Another tab changed this workspace.'),
                 h('p', { className: 'mt-1' }, "This tab's work is preserved in a separate browser draft. Automatic shared and cloud writes are paused until you choose a copy."),
@@ -33371,6 +34651,17 @@ Use professional language. Refer to "the student" (not the codename).`;
             ),
             // Content area
             h('div', { 'data-bl-panel-content': true, tabIndex: -1, className: 'flex-1 min-h-0 overflow-y-auto p-3 sm:p-6' },
+                activePanel !== 'hub' && !isParentMode && lastQuickAbcEntry && h('div', {
+                    role: 'status',
+                    'data-bl-quick-abc-undo': true,
+                    className: 'mb-4 max-w-4xl mx-auto flex flex-wrap items-center justify-between gap-2 rounded-lg border border-emerald-300 bg-emerald-50 px-3 py-2 text-xs text-emerald-900'
+                },
+                    h('span', { className: 'font-bold' }, `✓ Quick ABC saved for ${lastQuickAbcEntry.student || selectedStudent}: "${lastQuickAbcEntry.behavior}" (${lastQuickAbcEntry.antecedent} → ${lastQuickAbcEntry.consequence}, Intensity ${lastQuickAbcEntry.intensity}/5)`),
+                    h('div', { className: 'flex items-center gap-1.5' },
+                        h('button', { type: 'button', onClick: undoQuickAbcEntry, className: 'rounded-md border border-emerald-400 bg-white px-2.5 py-1 font-bold text-emerald-900 hover:bg-emerald-100' }, 'Undo'),
+                        h('button', { type: 'button', 'aria-label': 'Dismiss Quick ABC notice', onClick: () => setLastQuickAbcEntry(null), className: 'rounded-md px-1.5 py-1 font-bold text-emerald-900 hover:bg-emerald-100' }, '✕')
+                    )
+                ),
                 (() => {
                     const recentAbcText = (abcEntries || []).slice(0, 25).map(e => [e && e.antecedent, e && e.behavior, e && e.consequence, e && e.notes].filter(Boolean).join(' ')).join('\n');
                     const recentNotesText = (sessionNotes || []).slice(0, 15).map(n => n && n.text).filter(Boolean).join('\n');

@@ -87,6 +87,8 @@ function appendTree(parent, node) {
   parent.appendChild(element);
 }
 
+const checkRows = (tree) => findAll(tree, (node) => node.type === 'details' && node.props['data-audit-check']);
+
 const dimensionKeys = [
   'standards',
   'vocabulary',
@@ -211,21 +213,21 @@ describe('rendered curriculum audit report', () => {
     expect(findById(tree, 'curriculum-audit-report-heading')?.type).toBe('h1');
     expect(findById(tree, 'audit-findings-heading')?.type).toBe('h2');
 
-    const dimensionNav = findAll(tree, (node) => node.type === 'nav' && node.props['aria-label'] === 'Audit dimension results')[0];
-    expect(dimensionNav).toBeTruthy();
-    const dimensionLinks = findAll(dimensionNav, (node) => node.type === 'a');
-    expect(dimensionLinks).toHaveLength(9);
-    dimensionLinks.forEach((link) => {
-      expect(link.props['aria-label']).toMatch(/: (Aligned|Partially Aligned|Not Aligned|Not evaluated|Not applicable|Compute failed)/);
-      expect(findById(tree, link.props.href.slice(1))).toBeTruthy();
+    const rows = checkRows(tree);
+    expect(rows).toHaveLength(9);
+    rows.forEach((row) => {
+      expect(textContent(row.children[0])).toMatch(/(Good|Could be better|Fix before teaching|Doesn’t apply|Not checked)$/);
+      expect(findById(row, 'audit-' + row.props['data-audit-check'])).toBeTruthy();
     });
+    expect(rows[0].props['data-audit-check']).toBe('accessibility'); // what needs work comes first
 
     expect(findAll(tree, (node) => node.type === 'time' && node.props.dateTime === '2026-07-13T22:00:00.000Z')).toHaveLength(1);
-    expect(textContent(tree)).toContain('Selection: explicit artifact IDs');
+    expect(textContent(tree)).toContain('What was checked: 2 resources');
+    expect(textContent(tree)).toContain('Lesson Plan · Exit Quiz');
     expect(textContent(tree)).toContain('2 of 2 readable resources (100%)');
     expect(textContent(tree)).toContain('1 of 2 readable resources (50%)');
     expect(textContent(tree)).toContain('4 of 8 readable sentences (50%)');
-    expect(textContent(tree)).toContain('How scoring works');
+    expect(textContent(tree)).toContain('How the score works');
     expect(textContent(tree)).toContain('1 readable resource relies on on-demand speech');
     expect(textContent(tree)).toContain('1 audio-bearing artifact was excluded');
 
@@ -276,7 +278,7 @@ describe('rendered curriculum audit report', () => {
     expect(textContent(panel)).toContain('Explicit finding attribution (1)');
     expect(textContent(panel)).toContain('Finding source: Exit Quiz');
     expect(textContent(panel)).toContain('Attribution source: Teacher');
-    expect(textContent(panel)).toContain('Grounding: AlloFlow curriculum audit');
+    expect(textContent(panel)).toContain('Grounding: AlloFlow lesson audit');
     expect(textContent(panel)).toContain('Audited artifact scope (2)');
     expect(textContent(panel)).toContain('Lesson Plan');
     expect(textContent(panel)).toContain('Exit Quiz');
@@ -424,19 +426,16 @@ describe('rendered curriculum audit report', () => {
     }
   });
 
-  it('keeps all dimension navigation available for older audits without dimensionScores', () => {
+  it('keeps all nine checks for older audits without dimensionScores', () => {
     const fixture = auditFixture();
     delete fixture.data.comprehensive.overall.dimensionScores;
     const tree = renderAuditTree(fixture);
-    const dimensionNav = findAll(tree, (node) => node.type === 'nav' && node.props['aria-label'] === 'Audit dimension results')[0];
-    const dimensionLinks = findAll(dimensionNav, (node) => node.type === 'a');
-
-    expect(dimensionLinks).toHaveLength(9);
-    expect(dimensionLinks.find((link) => link.props.href === '#audit-accessibility')?.props['aria-label']).toBe('Access: Not Aligned, 0%');
-    dimensionLinks.forEach((link) => expect(findById(tree, link.props.href.slice(1))).toBeTruthy());
+    const rows = checkRows(tree);
+    expect(rows).toHaveLength(9);
+    expect(textContent(rows.find((row) => row.props['data-audit-check'] === 'accessibility').children[0])).toContain('Fix before teaching');
   });
 
-  it('keeps all dimension navigation available when no dimensions were evaluated', () => {
+  it('keeps all nine checks when none could be scored', () => {
     const fixture = auditFixture();
     fixture.data.comprehensive.overall.score = null;
     fixture.data.comprehensive.overall.provisionalScore = null;
@@ -445,15 +444,10 @@ describe('rendered curriculum audit report', () => {
     fixture.data.comprehensive.overall.perDimensionPercent = {};
     fixture.data.comprehensive.overall.blockingIssues = [];
     const tree = renderAuditTree(fixture);
-    const dimensionNav = findAll(tree, (node) => node.type === 'nav' && node.props['aria-label'] === 'Audit dimension results')[0];
-    const dimensionLinks = findAll(dimensionNav, (node) => node.type === 'a');
 
-    expect(textContent(tree)).toContain('Not enough artifacts to compute');
-    expect(dimensionLinks).toHaveLength(9);
-    dimensionLinks.forEach((link) => {
-      expect(link.props['aria-label']).toMatch(/: Not evaluated$/);
-      expect(findById(tree, link.props.href.slice(1))).toBeTruthy();
-    });
+    expect(textContent(tree)).toContain('Not enough to check yet');
+    expect(checkRows(tree)).toHaveLength(9);
+    expect(textContent(findById(tree, 'audit-standards'))).toContain('Run the audit again');
   });
 
   it('renders a visible recovery message when comprehensive audit data is missing', () => {
@@ -467,7 +461,7 @@ describe('rendered curriculum audit report', () => {
     expect(findById(tree, 'curriculum-audit-report-heading')?.type).toBe('h1');
     expect(findAll(tree, (node) => node.props && node.props.role === 'status')).toHaveLength(1);
     expect(textContent(tree)).toContain('Audit details are unavailable');
-    expect(textContent(tree)).toContain('Regenerate the curriculum audit');
+    expect(textContent(tree)).toContain('Regenerate the lesson audit');
   });
 
   it('tags the report with the language its prose was written in, not the student-content language', () => {
@@ -504,14 +498,11 @@ describe('rendered curriculum audit report', () => {
     comprehensive.differentiation.audioCoverage.expectedSentences = 8;
     comprehensive.differentiation.audioCoverage.preparedSentenceCoveragePct = 999;
     const tree = renderAuditTree(fixture);
-    const dimensionNav = findAll(tree, (node) => node.type === 'nav' && node.props['aria-label'] === 'Audit dimension results')[0];
-    const accessLink = findAll(dimensionNav, (node) => node.type === 'a' && node.props.href === '#audit-accessibility')[0];
     const renderedText = textContent(tree);
 
-    expect(renderedText).toContain('Curriculum readiness score: 100 out of 100.');
-    expect(renderedText).toContain('8 of 8 applicable comprehensive dimensions evaluated');
+    expect(renderedText).toContain('Score: 100 out of 100.');
+    expect(renderedText).toContain('8 of 8 checks done');
     expect(renderedText).toContain('8 of 8 readable sentences (100%)');
-    expect(accessLink.props['aria-label']).toBe('Access: Not Aligned, 100%');
     expect(renderedText).not.toMatch(/(?:130|150|999|NaN|Infinity)/);
   });
 

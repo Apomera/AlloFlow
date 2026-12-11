@@ -17,7 +17,16 @@ describe('word-help card theme', () => {
     expect(css.slice(surface, surface + 300)).toMatch(/background-color: var\(--adapted-surface\) !important;\s*color: var\(--adapted-ink\) !important;/);
     expect(css).toContain(RULE + ' :where(div, span, p, section)[class*="bg-"]');
     // The global white-dialog rule is less specific (0,3,0 vs 0,5,0), so the reader rule wins.
-    expect(css).toContain('[data-reading-theme] [role="dialog"].bg-white,');
+    expect(css).toContain('[data-reading-theme] [role="dialog"].bg-white:where(:not(:is(.theme-dark, .theme-contrast) *)),');
+  });
+
+  // Dialogs in the resource area (a glossary picture, for one) have light text in these app themes.
+  it.each(['app_styles_source.jsx', 'app_styles_module.js', 'desktop/web-app/public/app_styles_module.js'])('%s never forces a dialog white under the dark or high-contrast app theme', file => {
+    const css = readFileSync(file, 'utf8');
+    const end = css.indexOf('background-color: #ffffff !important;', css.indexOf('[data-reading-theme] [role="dialog"].bg-white'));
+    const selectors = css.slice(css.lastIndexOf('}', end), end).split('[data-reading-theme]').slice(1);
+    expect(selectors).toHaveLength(2);
+    for (const selector of selectors) expect(selector).toContain(':where(:not(:is(.theme-dark, .theme-contrast) *))');
   });
 
   it('the card carries the attribute those rules select, inside the reader', () => {

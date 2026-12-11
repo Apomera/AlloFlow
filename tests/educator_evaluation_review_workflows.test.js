@@ -16,7 +16,7 @@ const { act } = require2(resolve(MODULES_DIR, 'react-dom/test-utils'));
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
 const STORAGE_KEY = 'allo_educator_evaluation_workspace_v1';
-const DRAFT_KEY = 'alloflow_ae_walkthrough_draft_v1';
+const DRAFT_KEY = 'allo_educator_evaluation_walkthrough_draft_v1';
 const mounted = [];
 let EducatorEvaluationPanel;
 

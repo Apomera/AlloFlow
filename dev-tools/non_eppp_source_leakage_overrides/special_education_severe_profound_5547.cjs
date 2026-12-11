@@ -219,3 +219,101 @@ module.exports = {
     answer: 'Eligible students receive special education and related services at public expense under an appropriate IEP.',
   },
 };
+
+// 2026-12-09 content fixes (clearer lead-ins and keys) made in the shipped pack. Recorded here
+// so a rebuild from the question bank keeps them.
+const CONTENT_FIXES_2026_12_09 = {
+  'sp5547-b1-001': {
+    prompt: "When interpreting early development, context, and variability, a kindergarten teacher notices that one child reaches several language milestones later than classmates. What is the most appropriate first interpretation?",
+  },
+  'sp5547-b1-023': {
+    prompt: "When drafting annual IEP goals for functional routines, which goal best addresses adaptive behavior?",
+  },
+  'sp5547-b1-025': {
+    prompt: "When reviewing how placement decisions are made, a school places every student with a particular disability in the same separate classroom. What is the central problem?",
+  },
+  'sp5547-b1-027': {
+    prompt: "When drafting a student's IEP, which present-level statement best supports individualized planning?",
+  },
+  'sp5547-b1-028': {
+    prompt: "When revising a student's IEP, which draft annual reading goal is written in measurable terms?",
+  },
+  'sp5547-b1-036': {
+    prompt: "During person-centered IEP and transition planning, which statement is an appropriately written measurable postsecondary goal?",
+  },
+  'sp5547-b1-059': {
+    prompt: "When reviewing the quality of classroom assessment evidence, a vocabulary test is used to decide whether a student can solve multistep equations. What is the primary concern?",
+  },
+  'sp5547-b1-060': {
+    prompt: "When reviewing the quality of classroom assessment evidence, a progress measure gives very different scores on consecutive days even though instruction and performance appear stable. What quality is in question?",
+  },
+  'sp5547-b1-061': {
+    prompt: "During a comprehensive, multidisciplinary evaluation, why should an eligibility team use multiple assessment tools and strategies?",
+  },
+  'sp5547-b1-062': {
+    prompt: "When selecting and administering an accessible assessment, a newly arrived multilingual learner is assessed only in rapid academic English. What should the evaluation team do?",
+  },
+  'sp5547-b1-071': {
+    prompt: "During a comprehensive, multidisciplinary evaluation, how should test scores be used in determining special education eligibility?",
+  },
+  'sp5547-b1-079': {
+    answer: "Explicitly teach the specific problem-structure decision step shown by error analysis and monitor it.",
+  },
+  'sp5547-b1-081': {
+    prompt: "When reviewing a student's graphed progress data, which progress-monitoring decision rule is most defensible for guiding instructional changes?",
+  },
+  'sp5547-b1-083': {
+    answer: "Child Find requires locating, identifying, and evaluating children who may need special education, even when advancing in grade.",
+  },
+  'sp5547-b1-089': {
+    prompt: "During person-centered collaboration among the learner, family, and school team, what is the special educator’s role in a co-taught class?",
+  },
+  'sp5547-b2-019': {
+    answer: "Provide an equivalent accessible format—such as a verbal description, tactile graphic, or braille data table.",
+  },
+  'sp5547-b2-023': {
+    prompt: "When drafting an IEP goal for an authentic daily routine, a team wants to measure growth in practical daily functioning. Which target is most appropriate?",
+  },
+  'sp5547-b2-027': {
+    prompt: "During IEP development, a team needs a useful present-level statement for written expression. Which example is strongest?",
+  },
+  'sp5547-b2-028': {
+    prompt: "During an annual IEP review, a team is revising a vague reading goal. Which replacement is most measurable?",
+  },
+  'sp5547-b2-029': {
+    prompt: "During an IEP meeting, a family asks how the team will know whether an annual math goal is being achieved. What must the IEP specify?",
+  },
+  'sp5547-b2-055': {
+    prompt: "When a team uses functional evidence to plan positive intensive support, a learner engages more consistently when allowed to choose the order of two required tasks. Which support should the teacher build on?",
+  },
+  'sp5547-b2-059': {
+    prompt: "When a team reviews the quality of its assessment evidence, a spelling inventory is used as the sole measure of reading comprehension. Which assessment concept is weakest?",
+  },
+  'sp5547-b2-060': {
+    prompt: "When a team reviews the quality of its assessment evidence, two trained examiners score the same performance very differently under the same rubric. Which property needs attention?",
+  },
+  'sp5547-b2-061': {
+    prompt: "During an initial eligibility evaluation, a team has one low standardized score and must decide whether a student has a disability and needs special education. Which principle applies?",
+  },
+  'sp5547-b2-063': {
+    prompt: "When planning classroom assessment, a teacher wants immediate evidence about which step in a strategy students misunderstand. What should be used?",
+  },
+  'sp5547-b2-065': {
+    prompt: "When a team interprets classroom assessment results, a teacher reports that a student correctly performs seven of eight defined skill steps. What kind of interpretation is this?",
+  },
+  'sp5547-b2-066': {
+    prompt: "When planning direct behavior observation, a team wants different observers to record the same target consistently. Which definition is strongest?",
+  },
+  'sp5547-b2-067': {
+    prompt: "When an evaluation team integrates multiple accessible sources and rules out alternative explanations, a student struggles with written expression. Which prereferral intervention step is strongest?",
+  },
+  'sp5547-b2-079': {
+    answer: "Explicitly teach the specific reference-tracking comprehension step shown by error analysis and monitor it.",
+  },
+  'sp5547-b2-083': {
+    answer: "Child Find requires locating, identifying, and evaluating children who may need special education, even when advancing in grade.",
+  },
+};
+for (const [id, fix] of Object.entries(CONTENT_FIXES_2026_12_09)) {
+  module.exports[id] = { ...module.exports[id], ...fix };
+}

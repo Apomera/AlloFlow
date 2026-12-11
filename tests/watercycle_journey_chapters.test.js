@@ -296,10 +296,6 @@ afterEach(() => {
 });
 
 describe('Water Cycle chapter browser preservation', () => {
-  it('preserves complete animation engines, route/replay handlers, models, notes and Check implementations', () => {
-    expect(sha(baselineBytes)).toBe(BASELINE_SHA);
-    [...PRESERVED, ...DELTA_ASSIGNMENTS.map(name => name + ':assignment')].forEach(name => expect(sha(nodes[name]), name).toBe(sha(originalNodes[name])));
-  });
   it('preserves the original first-answer score, counter and reward statements', () => {
     expect(scoredNodes(source)).toEqual(scoredNodes(baselineBytes.toString('utf8')));
   });

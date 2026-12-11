@@ -8,7 +8,7 @@ test.use({ video: 'off', trace: 'off', screenshot: 'off' });
 test.describe.configure({ retries: 0, mode: 'serial' });
 test('measure baseline and current Epidemic document overflow at 320px', async ({ page }, info) => {
   const records: any[] = [];
-  const baseline = resolve('reports/stem-refinement-team-2026-10-01/source-before/stem_tool_epidemic.js');
+  const baseline = resolve('tests/fixtures/reports/stem-refinement-team-2026-10-01/source-before/stem_tool_epidemic.js');
   const log = Array.from({ length: 8 }, (_, n) => ({ c: n, i: 30, t: 2.5, rE: n / 100, reg: 'declining' }));
   for (const variant of ['baseline', 'current']) {
     if (variant === 'baseline') process.env.STEM_GL_SUBSTITUTE = 'stem_lab/stem_tool_epidemic.js=' + baseline;

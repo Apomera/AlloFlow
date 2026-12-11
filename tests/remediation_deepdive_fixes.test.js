@@ -336,6 +336,28 @@ describe('FERPA: raw document values never reach the diagnostics log', () => {
     expect(view).toContain("warnLog('[Fix Remaining] fidelity: ' + _logSafe(n.msg))");
   });
 
+  it('exposes logSafeFidelityMsg on the pipeline instance (used by Fix Remaining in view_pdf_audit)', () => {
+    const pipeline = window.AlloModules.createDocPipeline({
+      callGemini: async () => '',
+      callGeminiVision: async () => '',
+      callImagen: async () => null,
+      addToast: () => {},
+      t: (k) => k,
+      isRtlLang: () => false,
+      updateExportPreview: () => {},
+      getDefaultTitle: () => 'Document',
+      state: {},
+    });
+    expect(typeof pipeline.logSafeFidelityMsg).toBe('function');
+    expect(pipeline.logSafeFidelityMsg).toBe(redact);
+    const out = pipeline.logSafeFidelityMsg('Page number(s) 194, 195 from the scanned pages appear inline in the output text.');
+    expect(out).not.toContain('194');
+    expect(out).toContain('FERPA');
+    const snap = pipeline.getDiagnosticSnapshot();
+    expect(snap.run.nonFatalCount).toBe(0);
+    expect(snap.run.nonFatalErrors).toEqual({});
+  });
+
   it('the teacher-facing note is NOT redacted — the values are what make it actionable', () => {
     // The toast, the fidelity panel and the exported statement all keep the values; only warnLog
     // is redacted. Pin the toast so a future "consistent" change does not blind the teacher.

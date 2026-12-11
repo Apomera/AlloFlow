@@ -102,7 +102,7 @@ describe('Calendar rendering links science and controls',()=>{
   expect(root.querySelector('#astronomy-cc-panel a').href).toBe('https://www.nature.com/articles/nature22335');
  });
  it('keeps new English labels identical across both registries',()=>{
-  const delta=JSON.parse(readFileSync('reports/sky-lab-cosmic-calendar-2026-10-01/english-labels.json','utf8'));
+  const delta=JSON.parse(readFileSync('tests/fixtures/reports/sky-lab-cosmic-calendar-2026-10-01/english-labels.json','utf8'));
   for(const p of['ui_strings.js','desktop/web-app/public/ui_strings.js']){
    const a=JSON.parse(readFileSync(p,'utf8')).stem.astronomy;
    for(const[k,v]of Object.entries(delta))expect(a[k],p+' '+k).toBe(v);

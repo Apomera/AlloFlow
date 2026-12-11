@@ -26,8 +26,13 @@ function setWidth(width) {
   };
 }
 const mounted = [];
+async function unmountLast() {
+  const { root, host } = mounted.pop();
+  await React.act(async () => root.unmount());
+  host.remove();
+}
 afterEach(async () => {
-  while (mounted.length) { const t = mounted.pop(); await React.act(async () => t.root.unmount()); t.host.remove(); }
+  while (mounted.length) await unmountLast();
   delete window.matchMedia;
 });
 async function mount(seed = {}) {
@@ -257,17 +262,18 @@ describe('no length or place cue across every goal card', () => {
         expect(at, section + ' ' + q.id).toBeGreaterThanOrEqual(0);
         rows.push({ id: section + ':' + q.id, longest: answer.length > Math.max(...others), shortest: answer.length < Math.min(...others), first: at === 0, last: at === shown.length - 1 });
       }
+      // The dive field-mark options are one form and close in length.
+      if (sec === 'dive') {
+        const lens = opts(host.querySelector('[data-pd19-q=marks]')).map((b) => b.textContent.length);
+        expect(Math.max(...lens) - Math.min(...lens)).toBeLessThanOrEqual(5);
+      }
+      await unmountLast();
     }
     expect(rows.length).toBe(13);
     const n = (k) => rows.filter((r) => r[k]).length;
     // Never always, and never most of the time.
     for (const k of ['longest', 'shortest', 'first', 'last']) expect(n(k), k + ' ' + JSON.stringify(rows.filter((r) => r[k]).map((r) => r.id))).toBeLessThanOrEqual(Math.floor(rows.length * 0.6));
-    // The dive field-mark options are one form and close in length.
-    const { host } = await mount(DIVE);
-    await click(host.querySelector('[data-pd19-open=check]'));
-    const lens = opts(host.querySelector('[data-pd19-q=marks]')).map((b) => b.textContent.length);
-    expect(Math.max(...lens) - Math.min(...lens)).toBeLessThanOrEqual(5);
-  });
+  }, 20_000);
 });
 
 describe('the Species guide still works with the card', () => {

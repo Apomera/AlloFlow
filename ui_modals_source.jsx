@@ -1023,7 +1023,8 @@ const StudentQuizOverlay = React.memo(({ sessionData, generatedContent, user, ac
   const studentGroupId = safeUserUid && _uimHasOwn(sessionData?.roster, safeUserUid) ? sessionData.roster[safeUserUid]?.groupId : null;
   const studentGroup = studentGroupId && _uimHasOwn(sessionData?.groups, studentGroupId) ? sessionData.groups[studentGroupId] : null;
   const groupLanguage = studentGroup?.language;
-  const showTranslated = groupLanguage && groupLanguage !== 'English';
+  // "Hide translations from students" (Assess) wins over the group's language.
+  const showTranslated = groupLanguage && groupLanguage !== 'English' && generatedContent?.data?.deliverySettings?.hideTranslations !== true;
   const [hasAnswered, setHasAnswered] = useState(false);
   const [selectedOptionIndex, setSelectedOptionIndex] = useState(null);
   const [submittedResponse, setSubmittedResponse] = useState(null);

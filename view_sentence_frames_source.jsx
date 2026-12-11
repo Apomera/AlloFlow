@@ -431,6 +431,11 @@ function _scaffoldTranslationAttributes(artifact) {
   const lang = helpers?.getSpeechLangCode?.(target) || (typeof window !== 'undefined' ? window.AlloFlowLang?.bcp47Full?.(target) : null) || (/^[a-z]{2,3}(?:-[a-z0-9]+)*$/i.test(target) ? target : target === 'English' ? 'en' : 'und');
   return { lang, dir: helpers?.getContentDirection?.(target) || 'auto', style: { textAlign: 'start' } };
 }
+function _scaffoldHasTranslations(data) {
+  if (!data || typeof data !== 'object') return false;
+  if (typeof data.text_en === 'string' && data.text_en.trim()) return true;
+  return Array.isArray(data.items) && data.items.some(item => item && typeof item.text_en === 'string' && item.text_en.trim());
+}
 
 function SentenceFramesView(props) {
   ensureSentenceFramesPolishCss();
@@ -485,6 +490,8 @@ function SentenceFramesView(props) {
   const speakingDraftRef = React.useRef(false);
   const restoreFocusRafRef = React.useRef(null);
   const [draftCrisisNotice, setDraftCrisisNotice] = React.useState('');
+  // Ephemeral view choice for "Hide translations"; never persisted, resets when the resource or lock setting changes.
+  const [translationChoice, setTranslationChoice] = React.useState(null);
   const safeGetRows = (val) => (typeof getRows === 'function' ? getRows(val) : Math.max(2, String(val || '').split('\n').length));
   const safeRenderFormatted = (val) => (typeof renderFormattedText === 'function' ? renderFormattedText(val) : String(val || ''));
   const isScaffoldGlobalMuted = () => {
@@ -556,6 +563,7 @@ function SentenceFramesView(props) {
   };
   const [activeTierFilter, setActiveTierFilter] = React.useState('all');
   const [speakingDraft, setSpeakingDraft] = React.useState(false);
+  const [speakingTranslationKey, setSpeakingTranslationKey] = React.useState(null);
   const draftSpeechListenerRef = React.useRef(null);
   const bionicOn = (typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function') ? window.__alloUseBionic() : false;
   const stopDraftSpeechListener = () => {
@@ -573,6 +581,10 @@ function SentenceFramesView(props) {
         if (player && typeof player.stop === 'function') player.stop();
         else if (typeof window !== 'undefined' && window.speechSynthesis) window.speechSynthesis.cancel();
       } catch (_) {}
+    }
+    if (scaffoldMountedRef.current) {
+      setSpeakingDraft(false);
+      setSpeakingTranslationKey(null);
     }
   };
   React.useEffect(() => {
@@ -645,6 +657,23 @@ function SentenceFramesView(props) {
   const wordBankHeadingId = `scaffold-word-bank-${generatedContent?.id}`;
   const isDiscussionPrompts = scaffoldData.frameType === 'Discussion Prompts' || /^Discussion Prompts\b/.test(String(generatedContent?.meta || ''));
   const canMutateScaffolds = Boolean(effectiveEditingScaffolds && typeof handleScaffoldTextChange === 'function');
+  const hasScaffoldTranslations = _scaffoldHasTranslations(scaffoldData);
+  const hideTranslationsForStudents = scaffoldData?.deliverySettings?.hideTranslations === true;
+  const translationsLocked = hideTranslationsForStudents && !(isTeacherMode || isParentMode);
+  const scaffoldResourceId = String(generatedContent?.id || '');
+  const translationsHidden = !effectiveEditingScaffolds && (
+    translationsLocked || (
+      translationChoice && translationChoice.id === scaffoldResourceId && translationChoice.setting === hideTranslationsForStudents
+        ? translationChoice.hidden
+        : hideTranslationsForStudents
+    )
+  );
+  const canToggleTranslations = !effectiveEditingScaffolds && !translationsLocked && hasScaffoldTranslations;
+  const handleToggleHideTranslationsForStudents = (checked) => {
+    if (!canMutateScaffolds) return;
+    const prevSettings = scaffoldData?.deliverySettings && typeof scaffoldData.deliverySettings === 'object' ? scaffoldData.deliverySettings : {};
+    handleScaffoldTextChange('deliverySettings', Object.assign({}, prevSettings, { hideTranslations: Boolean(checked) }));
+  };
   const handleAddScaffoldItem = () => {
     if (!canMutateScaffolds) return;
     const blank = (leveledTextLanguage && leveledTextLanguage !== 'English') ? { text: '', text_en: '' } : { text: '' };
@@ -823,6 +852,52 @@ function SentenceFramesView(props) {
       (function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(u);
     }
   };
+  const handleListenTranslation = (key, rawText) => {
+    const player = typeof window !== 'undefined' ? window.AlloSpeechPlayer : null;
+    const finished = () => {
+      stopDraftSpeechListener();
+      speakingDraftRef.current = false;
+      if (scaffoldMountedRef.current) setSpeakingTranslationKey(null);
+    };
+    const wasSame = speakingTranslationKey === key;
+    stopActiveDraftSpeech();
+    if (sfAudio && sfAudio.isPlaying) { try { sfAudio.stop(); } catch (_) {} }
+    if (wasSame) return;
+    if (isScaffoldGlobalMuted()) return;
+    const spoken = String(rawText || '').replace(/\[([^\]]+)\]/g, ' $1 ').replace(/_{2,}/g, ' blank ').replace(/\s+/g, ' ').trim();
+    if (!spoken) return;
+    const targetLang = _scaffoldTranslationTarget(generatedContent);
+    if (player && typeof player.speak === 'function') {
+      let ourId = null;
+      const onState = (e) => {
+        const d = e.detail || {};
+        if (ourId === null) { if (d.isPlaying) ourId = d.currentId; return; }
+        if (!d.isPlaying || d.currentId !== ourId) finished();
+      };
+      draftSpeechListenerRef.current = onState;
+      window.addEventListener('allo-speech-state', onState);
+      speakingDraftRef.current = true;
+      setSpeakingTranslationKey(key);
+      Promise.resolve(player.speak(spoken, { language: targetLang })).then(res => { if (res === null && ourId === null) finished(); }, finished);
+    } else if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+      speakingDraftRef.current = true;
+      setSpeakingTranslationKey(key);
+      window.speechSynthesis.cancel();
+      const u = new window.SpeechSynthesisUtterance(spoken);
+      if (targetLang && typeof window.languageToTTSCode === 'function') {
+        try { u.lang = window.languageToTTSCode(targetLang); } catch (_) {}
+      }
+      if (typeof window.__alloVoiceVolume === 'number' && isFinite(window.__alloVoiceVolume)) {
+        u.volume = Math.max(0, Math.min(1, window.__alloVoiceVolume));
+      }
+      if (typeof window.__alloPlaybackRate === 'number' && isFinite(window.__alloPlaybackRate) && window.__alloPlaybackRate > 0) {
+        u.rate = Math.max(0.5, Math.min(2, window.__alloPlaybackRate));
+      }
+      u.onend = finished;
+      u.onerror = finished;
+      window.speechSynthesis.speak(u);
+    }
+  };
   const assembledDraftText = !isTeacherMode ? assembleStudentDraft() : '';
   const hasAssembledDraft = !isTeacherMode && Boolean(assembledDraftText);
   const currentRespMap = safeRespBucket(generatedContent?.id);
@@ -963,6 +1038,22 @@ function SentenceFramesView(props) {
                             {KR && sfAudio && sfAudio.totalCount > 0 && (
                                 <KR.KaraokeAudioControls audio={sfAudio} isTeacherMode={!!isTeacherMode} t={t} />
                             )}
+                            {isTeacherMode && !effectiveEditingScaffolds && hideTranslationsForStudents && (
+                                <span data-scaffolds-translations-locked="true" className="inline-flex items-center gap-1 rounded-full border border-violet-300 bg-violet-50 px-2.5 py-1 text-xs font-bold text-violet-900">
+                                    {label('quiz.ui.translations_hidden_from_students', 'Translations hidden from students')}
+                                </span>
+                            )}
+                            {canToggleTranslations && (
+                                <button
+                                    type="button"
+                                    data-scaffolds-translation-toggle={translationsHidden ? 'hidden' : 'shown'}
+                                    onClick={() => setTranslationChoice({ id: scaffoldResourceId, setting: hideTranslationsForStudents, hidden: !translationsHidden })}
+                                    className="no-print min-h-11 flex items-center gap-1.5 rounded-full border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-50 transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                                >
+                                    <Languages size={14} aria-hidden="true" />
+                                    {translationsHidden ? label('quiz.show_translations', 'Show translations') : label('quiz.hide_translations', 'Hide translations')}
+                                </button>
+                            )}
                             {['saving', 'saved', 'error'].includes(studentWorkStatus) && (
                                 <div role="status" aria-live="polite" aria-atomic="true" className={`flex flex-wrap items-center gap-1.5 text-xs font-bold ${studentWorkStatus === 'error' ? 'text-red-700' : studentWorkStatus === 'saving' ? 'text-rose-700' : 'text-green-700'}`}>
                                     {studentWorkStatus === 'saving' ? <><RefreshCw size={12} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> {t('status.saving')}</>
@@ -1102,6 +1193,23 @@ function SentenceFramesView(props) {
                             <span className="font-bold">✓ {scaffoldDraftAudit.answeredCount}/{scaffoldDraftAudit.totalCount} {label('scaffolds.completed_short', 'completed')} ({scaffoldDraftAudit.wordCount} {label('scaffolds.words_short', 'words')})</span>
                             {scaffoldDraftAudit.hasReasoningOrEvidence && <span className="rounded-full bg-emerald-100 border border-emerald-300 px-2 py-0.5 font-bold text-emerald-900">✓ {label('scaffolds.reasoning_detected', 'Evidence / reasoning included')}</span>}
                             <span className="text-slate-600">{label('scaffolds.udl_conventions_note', 'UDL: ideas & reasoning only (0% spelling penalty)')}</span>
+                        </div>
+                    )}
+                    {canMutateScaffolds && (hasScaffoldTranslations || hideTranslationsForStudents) && (
+                        <div data-scaffolds-delivery-settings className="bg-violet-50 border border-violet-200 rounded-xl p-3 space-y-1">
+                            <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                                <input
+                                    type="checkbox"
+                                    data-scaffolds-hide-translations-toggle
+                                    aria-describedby="scaffolds-hide-translations-help"
+                                    checked={hideTranslationsForStudents}
+                                    onChange={(e) => handleToggleHideTranslationsForStudents(e.target.checked)}
+                                />
+                                {label('quiz.ui.hide_translations_from_students', 'Hide translations from students')}
+                            </label>
+                            <p id="scaffolds-hide-translations-help" className="text-xs text-slate-700">
+                                {label('scaffolds.hide_translations_from_students_help', 'Students cannot turn translations on, including in student copies you print or download. Leave this off if a student relies on translations. If you have already shared this resource, share it again.')}
+                            </p>
                         </div>
                     )}
                     {canMutateScaffolds && (
@@ -1282,7 +1390,20 @@ function SentenceFramesView(props) {
                                                     <div className="flex flex-wrap items-start justify-between gap-2 mb-1">
                                                         <div className="min-w-0 flex-1">
                                                             <p id={`scaffold-prompt-${generatedContent.id}-${idx}`} lang={leveledTextLanguage && leveledTextLanguage !== 'English' && typeof window !== 'undefined' && typeof window.languageToTTSCode === 'function' ? window.languageToTTSCode(leveledTextLanguage) : undefined} dir="auto" className="text-lg break-words font-medium text-slate-800 font-serif px-2 py-1">{bt(item.text)}</p>
-                                                            {item.text_en && <p {..._scaffoldTranslationAttributes(generatedContent)} className="text-sm text-slate-600 italic px-2">{bt(item.text_en)}</p>}
+                                                            {!translationsHidden && item.text_en && (
+                                                                <div className="flex items-start gap-1.5 px-2">
+                                                                    <p {..._scaffoldTranslationAttributes(generatedContent)} className="text-sm text-slate-600 italic flex-1 min-w-0">{bt(item.text_en)}</p>
+                                                                    <button
+                                                                        type="button"
+                                                                        data-scaffolds-listen-translation={idx}
+                                                                        aria-pressed={speakingTranslationKey === ('item:' + idx)}
+                                                                        onClick={() => handleListenTranslation('item:' + idx, item.text_en)}
+                                                                        aria-label={(speakingTranslationKey === ('item:' + idx) ? label('common.stop', 'Stop') : label('common.listen', 'Listen')) + ' ' + _scaffoldTranslationTarget(generatedContent) + ' ' + visibleItemNumbers[idx]}
+                                                                        title={speakingTranslationKey === ('item:' + idx) ? label('common.stop', 'Stop') : (label('common.listen', 'Listen') + ' (' + _scaffoldTranslationTarget(generatedContent) + ')')}
+                                                                        className={`no-print min-w-9 min-h-9 shrink-0 inline-flex items-center justify-center rounded-md border px-2 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${speakingTranslationKey === ('item:' + idx) ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'}`}
+                                                                    ><span aria-hidden="true">{speakingTranslationKey === ('item:' + idx) ? '⏹' : '🔊'}</span></button>
+                                                                </div>
+                                                            )}
                                                         </div>
                                                         <div className="shrink-0 flex items-center gap-1.5">
                                                             {sfAudio && frameStartIdx !== undefined && (
@@ -1363,7 +1484,7 @@ function SentenceFramesView(props) {
                                     ))}
                                 </div>
                             )}
-                            {((effectiveEditingScaffolds && (Boolean(leveledTextLanguage && leveledTextLanguage !== 'English') || generatedContent?.data?.text_en !== undefined)) || generatedContent?.data?.text_en) && (
+                            {((effectiveEditingScaffolds && (Boolean(leveledTextLanguage && leveledTextLanguage !== 'English') || generatedContent?.data?.text_en !== undefined)) || (!translationsHidden && generatedContent?.data?.text_en)) && (
                                 <div className="mt-8 pt-6 border-t border-slate-100">
                                     <h4 className="text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">{/^english$/i.test(_scaffoldTranslationTarget(generatedContent)) ? t('common.english_translation') : label('translate.companion_label', 'Companion translation') + ' (' + _scaffoldTranslationTarget(generatedContent) + ')'}</h4>
                                     {effectiveEditingScaffolds ? (
@@ -1377,7 +1498,20 @@ function SentenceFramesView(props) {
                                             placeholder={t('common.placeholder_translation')}
                                         />
                                     ) : (
-                                        generatedContent?.data?.text_en && <p {..._scaffoldTranslationAttributes(generatedContent)} className="text-slate-600 italic leading-relaxed px-2 py-1">{bt(generatedContent?.data?.text_en)}</p>
+                                        !translationsHidden && generatedContent?.data?.text_en && (
+                                            <div className="flex items-start justify-between gap-2">
+                                                <p {..._scaffoldTranslationAttributes(generatedContent)} className="text-slate-600 italic leading-relaxed px-2 py-1 flex-1 min-w-0">{bt(generatedContent?.data?.text_en)}</p>
+                                                <button
+                                                    type="button"
+                                                    data-scaffolds-listen-translation="paragraph"
+                                                    aria-pressed={speakingTranslationKey === 'paragraph'}
+                                                    onClick={() => handleListenTranslation('paragraph', generatedContent?.data?.text_en)}
+                                                    aria-label={(speakingTranslationKey === 'paragraph' ? label('common.stop', 'Stop') : label('common.listen', 'Listen')) + ' ' + _scaffoldTranslationTarget(generatedContent)}
+                                                    title={speakingTranslationKey === 'paragraph' ? label('common.stop', 'Stop') : (label('common.listen', 'Listen') + ' (' + _scaffoldTranslationTarget(generatedContent) + ')')}
+                                                    className={`no-print min-w-9 min-h-9 shrink-0 inline-flex items-center justify-center rounded-md border px-2 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${speakingTranslationKey === 'paragraph' ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700'}`}
+                                                ><span aria-hidden="true">{speakingTranslationKey === 'paragraph' ? '⏹' : '🔊'}</span></button>
+                                            </div>
+                                        )
                                     )}
                                 </div>
                             )}
@@ -1479,9 +1613,10 @@ function SentenceFramesView(props) {
                         )}
                         {isTeacherMode && generatedContent?.data?.rubric && (
                             <div data-scaffolds-grader="true" className="mt-6 bg-indigo-50 border border-indigo-200 rounded-xl p-4 shadow-sm">
-                                <h4 className="font-bold text-indigo-900 mb-3 flex items-center gap-2">
-                                    <CheckCircle2 size={18} aria-hidden="true" className="text-indigo-600"/> {t('scaffolds.auto_grader') || 'AI Auto-Grader'}
+                                <h4 className="font-bold text-indigo-900 mb-1 flex items-center gap-2">
+                                    <CheckCircle2 size={18} aria-hidden="true" className="text-indigo-600"/> {t('scaffolds.auto_grader') || 'AI Rubric Check'}
                                 </h4>
+                                <p id="scaffolds-rubric-check-note" data-scaffolds-rubric-note="true" className="text-sm text-slate-700 mb-3">{label('scaffolds.rubric_check_note', 'A quick first look at how this writing compares with the rubric. The AI can be wrong, so read the work yourself before you decide on a grade.')}</p>
                                 {!gradingResult ? (
                                     <div className="space-y-3">
                                         <textarea
@@ -1497,10 +1632,11 @@ function SentenceFramesView(props) {
                                             disabled={!studentWorkInput.trim() || isGrading || !textAiUsable}
                                             title={!textAiUsable ? ((textAiDoor && textAiDoor.title) || label('sidebar.needs_ai_setup', 'Needs AI setup')) : undefined}
                                             aria-busy={!!isGrading}
+                                            aria-describedby="scaffolds-rubric-check-note"
                                             className="min-h-11 w-full bg-indigo-600 text-white font-bold py-2 px-4 rounded-lg hover:bg-indigo-700 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2"
                                         >
                                             {isGrading ? <RefreshCw size={16} aria-hidden="true" className="animate-spin motion-reduce:animate-none"/> : <Sparkles size={16} aria-hidden="true" className="text-amber-200 fill-current"/>}
-                                            {isGrading ? (t('dashboard.grading.grade_work_loading') || 'Grading...') : (t('dashboard.grading.grade_work_btn') || 'Grade Student Work')}
+                                            {isGrading ? (t('dashboard.grading.grade_work_loading') || 'Checking...') : (t('dashboard.grading.grade_work_btn') || 'Check Against Rubric')}
                                         </button>
                                     </div>
                                 ) : (
@@ -1543,7 +1679,7 @@ function SentenceFramesView(props) {
                                             onClick={handleSetGradingResultToNull}
                                             className="min-h-11 text-xs font-semibold text-indigo-700 hover:text-indigo-900 underline w-full text-center rounded focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                         >
-                                            {t('dashboard.grading.grade_another') || 'Grade Another Draft'}
+                                            {t('dashboard.grading.grade_another') || 'Check Another Response'}
                                         </button>
                                     </div>
                                 )}

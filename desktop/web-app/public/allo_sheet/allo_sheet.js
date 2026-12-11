@@ -2261,6 +2261,7 @@
     text(byId('analysisExportStatus'), 'Run an analysis before downloading its grouped result.');
     clear(byId('analysisVisual'));
     byId('analysisVisual').hidden = true;
+    removeChartDownload();
     clear(byId('analysisHead'));
     clear(byId('analysisBody'));
     text(byId('analysisCaption'), 'No local analysis has been run.');
@@ -2570,6 +2571,13 @@
     container.appendChild(svg);
   }
 
+  // The chart is aria-hidden (the table below carries the same results), so its
+  // download button lives after it, where a screen reader can reach it.
+  function removeChartDownload() {
+    var old = byId('downloadAnalysisChartButton');
+    if (old && old.parentNode) old.parentNode.removeChild(old);
+  }
+
   function renderAnalysis(model) {
     state.analysisModel = model;
     state.analysisBinding = currentDataBinding();
@@ -2579,6 +2587,7 @@
     renderAnalysisTable(model);
     var visual = byId('analysisVisual');
     clear(visual);
+    removeChartDownload();
     visual.hidden = false;
     if (!model.visualAllowed) {
       visual.appendChild(make(
@@ -2595,6 +2604,7 @@
     var svgNode = visual.querySelector && visual.querySelector('svg');
     if (svgNode) {
       var dlSvgBtn = make('button', 'Download chart (.svg)', 'secondary');
+      dlSvgBtn.id = 'downloadAnalysisChartButton';
       dlSvgBtn.type = 'button';
       dlSvgBtn.style.marginTop = '0.5rem';
       dlSvgBtn.addEventListener('click', function () {
@@ -2617,7 +2627,7 @@
           announce('Chart SVG downloaded.');
         } catch (_) {}
       });
-      visual.appendChild(dlSvgBtn);
+      if (visual.parentNode) visual.parentNode.insertBefore(dlSvgBtn, visual.nextSibling);
     }
   }
 

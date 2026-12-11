@@ -233,7 +233,7 @@ describe('Wave C: DBQ progress clarity & dictation parity', () => {
 });
 
 describe('Wave C: Curriculum Audit clarity', () => {
-  it('replaces colliding Representation chip with Cultural fit and deduplicates jump chips when All is active', () => {
+  it('names each check once, and a fix links to the check it came from', () => {
     const comp = {
       overall: {
         score: 82,
@@ -270,21 +270,15 @@ describe('Wave C: Curriculum Audit clarity', () => {
       generatedContent: { id: 'audit-wc', type: 'alignment-report', data: { reports: [], comprehensive: comp } },
     }));
 
-    const readinessNav = el.querySelector('nav[aria-label="Audit dimension results"]');
-    expect(readinessNav.textContent).toContain('Cultural fit');
-    expect(readinessNav.textContent).not.toContain('Representation');
+    const names = [...el.querySelectorAll('[data-audit-check] > summary h3')].map((h) => h.textContent);
+    expect(names).toHaveLength(9);
+    expect(new Set(names).size).toBe(9);
+    expect(names).toContain('Representation');
 
-    // When filter is All and ReadinessScoreCard is present, no duplicate 9-chip jump strip in data-audit-dimension-nav
-    expect(el.querySelectorAll('[data-audit-dim-jump]').length).toBe(0);
-
-    // Switching to Needs attention shows only matching jump chips and clicking an Aligned chip in ReadinessDimensionNav restores All
-    act(() => el.querySelector('[data-audit-dim-filter="attention"]').click());
-    expect(el.querySelectorAll('[data-audit-dim-jump]').length).toBe(2);
-    expect(el.querySelector('#audit-standards')).toBeNull();
-
-    const standardsLink = readinessNav.querySelector('a[href="#audit-standards"]');
-    act(() => standardsLink.click());
-    expect(el.querySelector('#audit-standards')).toBeTruthy();
+    const row = el.querySelector('[data-audit-check="vocabulary"]');
+    expect(row.open).toBe(false);
+    act(() => el.querySelector('[data-audit-fix-first] a[href="#audit-vocabulary"]').click());
+    expect(row.open).toBe(true);
   });
 });
 

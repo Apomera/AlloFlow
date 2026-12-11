@@ -152,7 +152,8 @@ async function buildBornDigitalPdf(lines, opts = {}) {
   return new Uint8Array(await doc.save());
 }
 
-describe('Wave 11A — Orphaned synthetic heading leaves in original_layout tagging', () => {
+// The PDF is a local corpus file (git-ignored), so this runs on a machine that has the corpus.
+describe.skipIf(!fs.existsSync(ED_PDF_PATH))('Wave 11A — Orphaned synthetic heading leaves in original_layout tagging', () => {
   let runtime;
   let edPdfBytes;
   let edBaseHtml;

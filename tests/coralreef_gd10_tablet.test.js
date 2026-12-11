@@ -41,13 +41,12 @@ async function mount(seed = {}) {
 const hasGrid = (host) => !!host.querySelector('.crds-guide[data-gd10-grid=true]');
 
 describe('species guide picture grid on tablets', () => {
-  it('opens as the grid up to 900 px and as full cards from 901 px', async () => {
-    const seen = {};
-    for (const width of [390, 640, 641, 768, 900, 901, 1280]) {
-      setWidth(width);
-      seen[width] = hasGrid(await mount());
-    }
-    expect(seen).toEqual({ 390: true, 640: true, 641: true, 768: true, 900: true, 901: false, 1280: false });
+  it.each([
+    [390, true], [640, true], [641, true], [768, true], [900, true],
+    [901, false], [1280, false],
+  ])('at %i px the guide uses grid layout: %s', async (width, grid) => {
+    setWidth(width);
+    expect(hasGrid(await mount())).toBe(grid);
   });
   it('a saved full-card choice still wins on a tablet', async () => {
     setWidth(768);

@@ -986,7 +986,7 @@ var ALLO_INTERACTIVE_OBJECT_PROFILES = {
   math: { label: 'STEAM Lab', status: 'partial', html: 'snapshot', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'static-launch-summary', notes: 'Main export can include the generated math/STEM summary; full simulations need a dedicated adapter.' },
   'lesson-plan': { label: 'Lesson Plan', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'teacher-plan', notes: 'Exports as a teacher-facing plan.' },
   'gemini-bridge': { label: 'Generated Interactive Artifact', status: 'partial', html: 'snapshot', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'code-snapshot', notes: 'Exports the generated artifact/code text. Running apps need packaged assets and sandboxing.' },
-  'alignment-report': { label: 'Alignment Report', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'audit-report', notes: 'Exports as a standards-alignment report.' },
+  'alignment-report': { label: 'Lesson Audit', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'audit-report', notes: 'Exports as a standards-alignment report.' },
   'udl-advice': { label: 'UDL Strategies', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'strategy-list', notes: 'Exports as teacher/student strategy guidance depending on toggles.' },
   'fluency-record': { label: 'Fluency Record', status: 'ready', html: 'interactive', canExportHtml: true, canExportIms: true, interactiveHtml: true, tracking: 'none', fallback: 'metrics-report', notes: 'Exports fluency metrics and optional offline audio playback when the recording is present.' },
   adventure: { label: 'Adventure', status: 'partial', html: 'snapshot', canExportHtml: true, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'portfolio-snapshot', notes: 'HTML exports a static portfolio of the story and recorded decisions; the adventure itself is not playable offline. An adventure with nothing recorded is left out.' },
@@ -5426,12 +5426,14 @@ function buildPaletteCss(palette, opts) {
 // caller reverts. For STRUCTURE transforms (not content rewrites — wording changes will read as a drop, by
 // design). Pure + deterministic → testable. Returns { ok, reason, droppedToken, beforeCount, afterCount }.
 function checkReadingOrderPreserved(beforeHtml, afterHtml) {
-  if (typeof DOMParser === 'undefined') { var _skip = { ok: true, reason: 'no-domparser-skip', droppedToken: null, beforeCount: 0, afterCount: 0 }; return _skip; }
+  var preParsed = arguments.length > 2 ? arguments[2] : null;
+  var _hasPreParsed = !!(preParsed && preParsed.beforeDoc && preParsed.afterDoc);
+  if (typeof DOMParser === 'undefined' && !_hasPreParsed) { var _skip = { ok: true, reason: 'no-domparser-skip', droppedToken: null, beforeCount: 0, afterCount: 0 }; return _skip; }
   var _failed = false;
-  var _tokens = function (html) {
+  var _tokens = function (html, cachedDoc) {
     var out = [];
     try {
-      var doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+      var doc = cachedDoc || new DOMParser().parseFromString(String(html || ''), 'text/html');
       var root = doc.body || doc.documentElement;
       if (!root || !doc.createTreeWalker) return out;
       var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, HEAD: 1, TEMPLATE: 1 };
@@ -5457,7 +5459,8 @@ function checkReadingOrderPreserved(beforeHtml, afterHtml) {
     } catch (_) { _failed = true; }
     return out;
   };
-  var before = _tokens(beforeHtml), after = _tokens(afterHtml);
+  var before = _tokens(beforeHtml, _hasPreParsed ? preParsed.beforeDoc : null);
+  var after = _tokens(afterHtml, _hasPreParsed ? preParsed.afterDoc : null);
   // A tokenizer error leaves a partial list, and an empty "before" would pass vacuously: report not preserved.
   if (_failed) { var _unc = { ok: false, reason: 'uncheckable', uncheckable: true, droppedToken: null, beforeCount: before.length, afterCount: after.length }; return _unc; }
   // before must be a SUBSEQUENCE of after (order preserved, nothing dropped; additions allowed).
@@ -10557,10 +10560,12 @@ function _tableContentPreserved(beforeHtml, afterHtml, index, op) {
 // { checked, moved: [{table, value, from:[r,c], to:[r,c]}] } or null (uncheckable).
 function _alloTableCellDrift(beforeHtml, afterHtml) {
   try {
-    if (typeof DOMParser === 'undefined') return null;
+    var preParsed = arguments.length > 2 ? arguments[2] : null;
+    var _hasPreParsed = !!(preParsed && preParsed.beforeDoc && preParsed.afterDoc);
+    if (typeof DOMParser === 'undefined' && !_hasPreParsed) return null;
     var norm = function (s) { return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); };
-    var tablesOf = function (html) {
-      var doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+    var tablesOf = function (html, cachedDoc) {
+      var doc = cachedDoc || new DOMParser().parseFromString(String(html || ''), 'text/html');
       return Array.prototype.slice.call(doc.querySelectorAll('table'));
     };
     var gridOf = function (tableEl) {
@@ -10582,8 +10587,8 @@ function _alloTableCellDrift(beforeHtml, afterHtml) {
       return grid;
     };
     var flat = function (grid) { return [].concat.apply([], grid).filter(Boolean); };
-    var beforeTables = tablesOf(beforeHtml);
-    var afterTables = tablesOf(afterHtml);
+    var beforeTables = tablesOf(beforeHtml, _hasPreParsed ? preParsed.beforeDoc : null);
+    var afterTables = tablesOf(afterHtml, _hasPreParsed ? preParsed.afterDoc : null);
     if (!beforeTables.length || beforeTables.length !== afterTables.length) {
       var _skip = { checked: 0, moved: [] };
       return _skip;
@@ -10842,6 +10847,8 @@ var _ALLO_RUN_CONTEXT_DEFAULTS = Object.freeze({
   __alloSourceLinkCount: 'zero',
   __alloSourceLinks: 'null',
   __alloSourceFormFields: 'null',
+  __alloExtractedFormFieldSummary: 'null',
+  __alloProofreadCorrections: 'array',
   __alloSourceTables: 'null',
   __alloSourceTableGrids: 'null',
   __alloDetectedFolios: 'array',
@@ -10876,6 +10883,8 @@ var _ALLO_RUN_CONTEXT_REDACTED_KEYS = Object.freeze({
   __alloStrippedEdgeLines: 1,
   __alloSourceLinks: 1,
   __alloSourceFormFields: 1,
+  __alloExtractedFormFieldSummary: 1,
+  __alloProofreadCorrections: 1,
   __alloSourceTables: 1,
   __alloSourceTableGrids: 1,
   __lastVisionStripTrail: 1,

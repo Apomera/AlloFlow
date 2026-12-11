@@ -988,7 +988,7 @@ var ALLO_INTERACTIVE_OBJECT_PROFILES = {
   math: { label: 'STEAM Lab', status: 'partial', html: 'snapshot', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'static-launch-summary', notes: 'Main export can include the generated math/STEM summary; full simulations need a dedicated adapter.' },
   'lesson-plan': { label: 'Lesson Plan', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'teacher-plan', notes: 'Exports as a teacher-facing plan.' },
   'gemini-bridge': { label: 'Generated Interactive Artifact', status: 'partial', html: 'snapshot', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'code-snapshot', notes: 'Exports the generated artifact/code text. Running apps need packaged assets and sandboxing.' },
-  'alignment-report': { label: 'Alignment Report', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'audit-report', notes: 'Exports as a standards-alignment report.' },
+  'alignment-report': { label: 'Lesson Audit', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'audit-report', notes: 'Exports as a standards-alignment report.' },
   'udl-advice': { label: 'UDL Strategies', status: 'ready', html: 'static', canExportHtml: true, canExportIms: true, interactiveHtml: false, tracking: 'none', fallback: 'strategy-list', notes: 'Exports as teacher/student strategy guidance depending on toggles.' },
   'fluency-record': { label: 'Fluency Record', status: 'ready', html: 'interactive', canExportHtml: true, canExportIms: true, interactiveHtml: true, tracking: 'none', fallback: 'metrics-report', notes: 'Exports fluency metrics and optional offline audio playback when the recording is present.' },
   adventure: { label: 'Adventure', status: 'partial', html: 'snapshot', canExportHtml: true, canExportIms: false, interactiveHtml: false, tracking: 'none', fallback: 'portfolio-snapshot', notes: 'HTML exports a static portfolio of the story and recorded decisions; the adventure itself is not playable offline. An adventure with nothing recorded is left out.' },
@@ -5428,12 +5428,14 @@ function buildPaletteCss(palette, opts) {
 // caller reverts. For STRUCTURE transforms (not content rewrites — wording changes will read as a drop, by
 // design). Pure + deterministic → testable. Returns { ok, reason, droppedToken, beforeCount, afterCount }.
 function checkReadingOrderPreserved(beforeHtml, afterHtml) {
-  if (typeof DOMParser === 'undefined') { var _skip = { ok: true, reason: 'no-domparser-skip', droppedToken: null, beforeCount: 0, afterCount: 0 }; return _skip; }
+  var preParsed = arguments.length > 2 ? arguments[2] : null;
+  var _hasPreParsed = !!(preParsed && preParsed.beforeDoc && preParsed.afterDoc);
+  if (typeof DOMParser === 'undefined' && !_hasPreParsed) { var _skip = { ok: true, reason: 'no-domparser-skip', droppedToken: null, beforeCount: 0, afterCount: 0 }; return _skip; }
   var _failed = false;
-  var _tokens = function (html) {
+  var _tokens = function (html, cachedDoc) {
     var out = [];
     try {
-      var doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+      var doc = cachedDoc || new DOMParser().parseFromString(String(html || ''), 'text/html');
       var root = doc.body || doc.documentElement;
       if (!root || !doc.createTreeWalker) return out;
       var SKIP = { SCRIPT: 1, STYLE: 1, NOSCRIPT: 1, HEAD: 1, TEMPLATE: 1 };
@@ -5459,7 +5461,8 @@ function checkReadingOrderPreserved(beforeHtml, afterHtml) {
     } catch (_) { _failed = true; }
     return out;
   };
-  var before = _tokens(beforeHtml), after = _tokens(afterHtml);
+  var before = _tokens(beforeHtml, _hasPreParsed ? preParsed.beforeDoc : null);
+  var after = _tokens(afterHtml, _hasPreParsed ? preParsed.afterDoc : null);
   // A tokenizer error leaves a partial list, and an empty "before" would pass vacuously: report not preserved.
   if (_failed) { var _unc = { ok: false, reason: 'uncheckable', uncheckable: true, droppedToken: null, beforeCount: before.length, afterCount: after.length }; return _unc; }
   // before must be a SUBSEQUENCE of after (order preserved, nothing dropped; additions allowed).
@@ -10559,10 +10562,12 @@ function _tableContentPreserved(beforeHtml, afterHtml, index, op) {
 // { checked, moved: [{table, value, from:[r,c], to:[r,c]}] } or null (uncheckable).
 function _alloTableCellDrift(beforeHtml, afterHtml) {
   try {
-    if (typeof DOMParser === 'undefined') return null;
+    var preParsed = arguments.length > 2 ? arguments[2] : null;
+    var _hasPreParsed = !!(preParsed && preParsed.beforeDoc && preParsed.afterDoc);
+    if (typeof DOMParser === 'undefined' && !_hasPreParsed) return null;
     var norm = function (s) { return String(s || '').replace(/\s+/g, ' ').trim().toLowerCase(); };
-    var tablesOf = function (html) {
-      var doc = new DOMParser().parseFromString(String(html || ''), 'text/html');
+    var tablesOf = function (html, cachedDoc) {
+      var doc = cachedDoc || new DOMParser().parseFromString(String(html || ''), 'text/html');
       return Array.prototype.slice.call(doc.querySelectorAll('table'));
     };
     var gridOf = function (tableEl) {
@@ -10584,8 +10589,8 @@ function _alloTableCellDrift(beforeHtml, afterHtml) {
       return grid;
     };
     var flat = function (grid) { return [].concat.apply([], grid).filter(Boolean); };
-    var beforeTables = tablesOf(beforeHtml);
-    var afterTables = tablesOf(afterHtml);
+    var beforeTables = tablesOf(beforeHtml, _hasPreParsed ? preParsed.beforeDoc : null);
+    var afterTables = tablesOf(afterHtml, _hasPreParsed ? preParsed.afterDoc : null);
     if (!beforeTables.length || beforeTables.length !== afterTables.length) {
       var _skip = { checked: 0, moved: [] };
       return _skip;
@@ -10844,6 +10849,8 @@ var _ALLO_RUN_CONTEXT_DEFAULTS = Object.freeze({
   __alloSourceLinkCount: 'zero',
   __alloSourceLinks: 'null',
   __alloSourceFormFields: 'null',
+  __alloExtractedFormFieldSummary: 'null',
+  __alloProofreadCorrections: 'array',
   __alloSourceTables: 'null',
   __alloSourceTableGrids: 'null',
   __alloDetectedFolios: 'array',
@@ -10878,6 +10885,8 @@ var _ALLO_RUN_CONTEXT_REDACTED_KEYS = Object.freeze({
   __alloStrippedEdgeLines: 1,
   __alloSourceLinks: 1,
   __alloSourceFormFields: 1,
+  __alloExtractedFormFieldSummary: 1,
+  __alloProofreadCorrections: 1,
   __alloSourceTables: 1,
   __alloSourceTableGrids: 1,
   __lastVisionStripTrail: 1,
@@ -11284,7 +11293,22 @@ var createDocPipeline = function(deps) {
   // ── Pipeline telemetry logger ──
   // Structured logging with timestamps, durations, and API call tracking.
   // All output prefixed with [DocPipe] for easy filtering in DevTools.
-  var _pipelineStats = { apiCalls: 0, visionCalls: 0, totalApiMs: 0, retries: 0, startTime: 0, stepTimes: {}, lastOpenStep: null, lastOpenStepLabel: '' };
+  var _pipelineStats = { apiCalls: 0, visionCalls: 0, totalApiMs: 0, retries: 0, startTime: 0, stepTimes: {}, lastOpenStep: null, lastOpenStepLabel: '', nonFatalCount: 0, nonFatalErrors: {} };
+  // Bounded, content-free non-fatal stage counter (never records document text or raw error strings).
+  var _recordPipelineNonFatal = function(stage, code, owner) {
+    try {
+      var stats = (owner && owner.stats) || _pipelineStats;
+      if (!stats) return;
+      stats.nonFatalCount = (stats.nonFatalCount || 0) + 1;
+      if (!stats.nonFatalErrors || typeof stats.nonFatalErrors !== 'object') stats.nonFatalErrors = {};
+      var safeStage = String(stage || 'pipeline').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 32) || 'pipeline';
+      var safeCode = String(code || 'unknown').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 48) || 'unknown';
+      var key = safeStage + ':' + safeCode;
+      if (Object.prototype.hasOwnProperty.call(stats.nonFatalErrors, key) || Object.keys(stats.nonFatalErrors).length < 64) {
+        stats.nonFatalErrors[key] = (stats.nonFatalErrors[key] || 0) + 1;
+      }
+    } catch (_) {}
+  };
   // Reliability telemetry (2026-06-13): human labels for the 4 pipeline stages,
   // so a failure can be attributed ("Stage 2: generate accessible HTML") in the
   // run-history + the download toast instead of a bare error message.
@@ -11604,6 +11628,8 @@ var createDocPipeline = function(deps) {
         sourceMimeType: _pipelineStats.sourceMimeType || null,
         pageCount: _pipelineStats.pageCount || 0,
         base64KB: _pipelineStats.base64KB || 0,
+        nonFatalCount: _pipelineStats.nonFatalCount || 0,
+        nonFatalErrors: _pipelineStats.nonFatalErrors || {},
       }), '', 0),
       environment: _diagnosticRuntimeEnvironment(),
       throttle: {
@@ -14233,7 +14259,9 @@ var createDocPipeline = function(deps) {
       autoFixPasses: s.pdfAutoFixPasses,
       polishPasses: s.pdfPolishPasses,
       targetScore: s.pdfTargetScore || PIPELINE_DEFAULTS.targetScore,
-      outputLanguage: s.leveledTextLanguage,
+      // PDF accessibility audit findings are a teacher-facing report, so they
+      // follow the educator's App Language rather than student Output Language.
+      outputLanguage: s.currentUiLanguage || 'English',
       base64: s.pendingPdfBase64,
       file: s.pendingPdfFile,
       auditResult: s.pdfAuditResult,
@@ -14944,7 +14972,15 @@ var createDocPipeline = function(deps) {
     if (!fixed) return { accepted: false, reason: 'empty-output' };
     if (!original) return { accepted: false, reason: 'no-original' };
     const strictContent = !!(opts && opts.strictContent);
+    const _rawOrigCache = (opts && opts._origCache && typeof opts._origCache === 'object') ? opts._origCache : null;
+    const origCache = _rawOrigCache
+      ? (_rawOrigCache.original === original ? _rawOrigCache : Object.assign(_rawOrigCache, {
+        original, baseSize: null, origNonEmptyAlts: null, origText: null,
+        origImageRefs: null, origTemplateDoc: null, origFragmentWrapped: false,
+      }))
+      : null;
     let readingInput = original, readingOutput = fixed;
+    let readingPreParsed = null;
     const sizeFloor = (opts && opts.sizeFloor) || 0.95;
     const textFloor = (opts && opts.textFloor) || 0.97;
     // Upper-bound ceilings — symmetric to the floors above. Catches the
@@ -14964,12 +15000,16 @@ var createDocPipeline = function(deps) {
     // on actual tags qualify; oversized metadata still meets the normal ceiling.
     const withoutMetadata = markup => _noGeneratedCaptions(String(markup)).replace(/<[a-z][\w:-]*\b(?:[^>"']|"[^"]*"|'[^']*')*>/gi, tag =>
       tag.replace(/\s(?:alt|aria-label|aria-labelledby|aria-describedby|scope|lang)\s*=\s*(?:"[^"]{0,2048}"|'[^']{0,2048}')/gi, ''));
-    const baseSize = withoutMetadata(original).length, newSize = withoutMetadata(fixed).length;
+    const baseSize = (origCache && origCache.baseSize !== null) ? origCache.baseSize : withoutMetadata(original).length;
+    if (origCache) origCache.baseSize = baseSize;
+    const newSize = withoutMetadata(fixed).length;
     // (2026-10-28) Shortening over-long alt text shrinks the markup, not the content: NIST SP 800-63 slice, five
     // 200-character alts cut to one line (IBM media_alt_brief) were refused twice as "size-shrink" (-20%). A
     // shrink made only in those attributes passes on to the text checks below, unless an alt was emptied.
     const _nonEmptyAlts = (h) => (String(h).match(/\salt\s*=\s*(?:"[^"]*[^\s"][^"]*"|'[^']*[^\s'][^']*')/gi) || []).length;
-    const metadataOnlyShrink = newSize / Math.max(1, baseSize) >= sizeFloor && _nonEmptyAlts(fixed) >= _nonEmptyAlts(original);
+    const origNonEmptyAlts = (origCache && origCache.origNonEmptyAlts !== null) ? origCache.origNonEmptyAlts : _nonEmptyAlts(original);
+    if (origCache) origCache.origNonEmptyAlts = origNonEmptyAlts;
+    const metadataOnlyShrink = newSize / Math.max(1, baseSize) >= sizeFloor && _nonEmptyAlts(fixed) >= origNonEmptyAlts;
     if (sizeRatio < sizeFloor && !metadataOnlyShrink) {
       return { accepted: false, reason: 'size-shrink', sizeRatio: sizeRatio, sizeLost: original.length - fixed.length };
     }
@@ -14979,7 +15019,8 @@ var createDocPipeline = function(deps) {
     if (sizeRatio > sizeCeiling && !metadataGrowthAllowed) {
       return { accepted: false, reason: 'size-growth-unexpected', sizeRatio: sizeRatio, sizeGained: fixed.length - original.length };
     }
-    const origText = textCharCount(_noGeneratedCaptions(original));
+    const origText = (origCache && origCache.origText !== null) ? origCache.origText : textCharCount(_noGeneratedCaptions(original));
+    if (origCache) origCache.origText = origText;
     const fixedText = textCharCount(_noGeneratedCaptions(fixed));
     if (origText > 0 && fixedText < origText * textFloor) {
       return { accepted: false, reason: 'text-shrink', textRatio: fixedText / origText, textLost: origText - fixedText };
@@ -14992,15 +15033,57 @@ var createDocPipeline = function(deps) {
     if (!(opts && opts.fragment) && !/<(?:!doctype\b|html\b|main\b|body\b)/i.test(fixed)) {
       return { accepted: false, reason: 'no-doc-markers' };
     }
+    // Single-parse DOM sharing: parse original and fixed at most once per call and reuse
+    // the read-only DOMs across image-reference, table-cell-drift, strict-content, and
+    // reading-order checks (and clone the cached template doc across salvage trials).
+    const _isTableFragment = markup => /<(?:tr|td|th)\b/i.test(markup) && !/<table\b/i.test(markup);
+    const _parseHtmlDoc = markup => {
+      const fragment = _isTableFragment(markup);
+      return new DOMParser().parseFromString(fragment ? '<table><tbody>' + markup + '</tbody></table>' : markup, 'text/html');
+    };
+    let _origDoc = null, _fixedDoc = null, _origFragmentWrapped = false, _fixedFragmentWrapped = false;
+    const _getOrigDoc = () => {
+      if (_origDoc) return _origDoc;
+      if (origCache && origCache.origTemplateDoc) {
+        _origDoc = origCache.origTemplateDoc;
+        _origFragmentWrapped = !!origCache.origFragmentWrapped;
+        return _origDoc;
+      }
+      _origFragmentWrapped = _isTableFragment(original);
+      _origDoc = _parseHtmlDoc(original);
+      if (origCache) {
+        origCache.origTemplateDoc = _origDoc;
+        origCache.origFragmentWrapped = _origFragmentWrapped;
+      }
+      return _origDoc;
+    };
+    const _getMutableOrigDoc = () => {
+      if (origCache) {
+        const tpl = _getOrigDoc();
+        if (tpl && typeof tpl.cloneNode === 'function') {
+          const cloned = tpl.cloneNode(true);
+          if (cloned && cloned.nodeType === 9 && cloned.body) return cloned;
+        }
+        return _parseHtmlDoc(original);
+      }
+      return _getOrigDoc();
+    };
+    const _getFixedDoc = () => {
+      if (!_fixedDoc) {
+        _fixedFragmentWrapped = _isTableFragment(fixed);
+        _fixedDoc = _parseHtmlDoc(fixed);
+      }
+      return _fixedDoc;
+    };
     // Asset identities belong to the source, not the model. An equal token COUNT
     // can hide image 2 being replaced by a second copy of image 1. Also protect
     // __IMG_DATA_N__ used after initial restoration and their actual image refs.
-    const imageReferences = (markup) => {
+    const imageReferences = (markup, getDoc) => {
       const clean = String(markup || '').replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
       const tokens = (clean.match(/__(?:ALLOFLOW_DATAURL_(?:FINAL_)?|IMG_DATA_)\d+__/g) || []).sort();
       const refs = [];
       if (typeof DOMParser !== 'undefined' && /<(?:img|image|source)\b/i.test(clean)) {
-        const doc = new DOMParser().parseFromString(clean, 'text/html');
+        const doc = getDoc ? getDoc() : new DOMParser().parseFromString(clean, 'text/html');
         for (const el of Array.from(doc.querySelectorAll('img, source, image'))) {
           refs.push([el.tagName.toLowerCase(), el.getAttribute('src') || '', el.getAttribute('srcset') || '', el.getAttribute('href') || el.getAttribute('xlink:href') || '']);
         }
@@ -15016,7 +15099,9 @@ var createDocPipeline = function(deps) {
       return JSON.stringify({ tokens, refs });
     };
     try {
-      if (imageReferences(original) !== imageReferences(fixed)) return { accepted: false, reason: 'image-reference-changed' };
+      const origImageRefs = (origCache && origCache.origImageRefs !== null) ? origCache.origImageRefs : imageReferences(original, _getOrigDoc);
+      if (origCache) origCache.origImageRefs = origImageRefs;
+      if (origImageRefs !== imageReferences(fixed, _getFixedDoc)) return { accepted: false, reason: 'image-reference-changed' };
     } catch (_) {
       // A parser failure must not leave source images unprotected.
       if (/<(?:img|image|source)\b|__(?:ALLOFLOW_DATAURL_|IMG_DATA_)/i.test(original)) return { accepted: false, reason: 'image-reference-uncheckable' };
@@ -15029,7 +15114,12 @@ var createDocPipeline = function(deps) {
     if (/<table\b/i.test(original) && /<table\b/i.test(fixed)) {
       // A check that errors must not pass the candidate (2026-11-29): refuse, like the image gate above.
       var _cellDrift = null;
-      try { _cellDrift = _alloTableCellDrift(original, fixed); } catch (_) { _cellDrift = { uncheckable: true }; }
+      try {
+        const _driftDocs = (typeof DOMParser !== 'undefined')
+          ? { beforeDoc: _getOrigDoc(), afterDoc: _getFixedDoc() }
+          : null;
+        _cellDrift = _alloTableCellDrift(original, fixed, _driftDocs);
+      } catch (_) { _cellDrift = { uncheckable: true }; }
       if (_cellDrift && _cellDrift.uncheckable) return { accepted: false, reason: 'source-contract-uncheckable' };
       if (_cellDrift && _cellDrift.moved && _cellDrift.moved.length > 0) {
         return { accepted: false, reason: 'table-cell-transposition', cellDrift: _cellDrift };
@@ -15040,11 +15130,7 @@ var createDocPipeline = function(deps) {
       // recovery/rewriting. Retargeting supplied missing passages stays opt-out.
       if (typeof DOMParser === 'undefined') return { accepted: false, reason: 'source-contract-uncheckable' };
       try {
-        const parse = markup => {
-          const fragment = /<(?:tr|td|th)\b/i.test(markup) && !/<table\b/i.test(markup);
-          return new DOMParser().parseFromString(fragment ? '<table><tbody>' + markup + '</tbody></table>' : markup, 'text/html');
-        };
-        const before = parse(original), after = parse(fixed);
+        const before = _getMutableOrigDoc(), after = _getFixedDoc();
         const norm = s => String(s || '').normalize('NFKC').replace(/\s+/g, ' ').trim();
         // Locations describe this comparison's source, never an unchecked current-DOM target.
         const rejectAt = (reason, sourceLocation) => ({ accepted: false, reason, sourceLocation });
@@ -15706,9 +15792,14 @@ var createDocPipeline = function(deps) {
           el.before(domValue(el, 'ownerDocument').createTextNode(' ' + markerPrefix + 'inline' + index + 'start '));
           el.after(domValue(el, 'ownerDocument').createTextNode(' ' + markerPrefix + 'inline' + index + 'end '));
         });
+        if (before.body && typeof before.body.normalize === 'function') before.body.normalize();
+        if (after.body && typeof after.body.normalize === 'function') after.body.normalize();
         readingInput = before.body.innerHTML;
         readingOutput = after.body.innerHTML;
+        readingPreParsed = { beforeDoc: before, afterDoc: after };
       } catch (_) { return { accepted: false, reason: 'source-contract-uncheckable' }; }
+    } else if (_origDoc && _fixedDoc && !_origFragmentWrapped && !_fixedFragmentWrapped) {
+      readingPreParsed = { beforeDoc: _origDoc, afterDoc: _fixedDoc };
     }
     // Reading-order WARN (H-4, audit 2026-06-23): the size/text magnitude checks above CANNOT see a block
     // REORDER — they pass as long as char/word totals hold. Attach a non-blocking `readingOrderWarn` (mirrors
@@ -15717,7 +15808,12 @@ var createDocPipeline = function(deps) {
     // legitimate remediation pass can lightly reflow; making it BLOCKING is a follow-up after Canvas
     // calibration on real multi-section docs. (checkReadingOrderPreserved is top-level in this module.)
     let _roWarn = null;
-    try { var _ro = checkReadingOrderPreserved(readingInput, readingOutput); if (_ro && _ro.ok === false) { _roWarn = { droppedToken: _ro.droppedToken, beforeCount: _ro.beforeCount, afterCount: _ro.afterCount }; if (_ro.uncheckable) _roWarn.uncheckable = true; } } catch (_) { _roWarn = { droppedToken: null, beforeCount: 0, afterCount: 0, uncheckable: true }; }
+    try {
+      var _ro = readingPreParsed
+        ? checkReadingOrderPreserved(readingInput, readingOutput, readingPreParsed)
+        : checkReadingOrderPreserved(readingInput, readingOutput);
+      if (_ro && _ro.ok === false) { _roWarn = { droppedToken: _ro.droppedToken, beforeCount: _ro.beforeCount, afterCount: _ro.afterCount }; if (_ro.uncheckable) _roWarn.uncheckable = true; }
+    } catch (_) { _roWarn = { droppedToken: null, beforeCount: 0, afterCount: 0, uncheckable: true }; }
     // (2026-11-29) An order check that errors refuses under the source contract instead of passing.
     if (strictContent && _roWarn) return { accepted: false, reason: _roWarn.uncheckable ? 'source-contract-uncheckable' : 'source-reading-order-changed' };
     // Content-fabrication (hallucination) signal — WARN-ONLY, faithful path only. Attaches
@@ -16505,7 +16601,8 @@ var createDocPipeline = function(deps) {
     // A refused candidate keeps the edits that pass the same gate on their own (_alloSalvageFixCandidate).
     const _salvage = (candidate, input, chunkId, fragment = true) => {
       let s = null;
-      try { s = _alloSalvageFixCandidate(candidate, input, (h) => acceptFixedHtmlDetailed(h, input, { fragment, mode: 'faithful', strictContent: true })); } catch (_) { s = null; }
+      const _salvageOrigCache = {};
+      try { s = _alloSalvageFixCandidate(candidate, input, (h) => acceptFixedHtmlDetailed(h, input, { fragment, mode: 'faithful', strictContent: true, _origCache: _salvageOrigCache })); } catch (_) { s = null; }
       if (s) warnLog('[aiFixChunked:' + label + '] chunk ' + chunkId + ': kept ' + s.kept + ' of ' + s.total + ' edit(s) from the refused candidate (each kept state passes the content gate)');
       return s;
     };
@@ -20219,8 +20316,9 @@ var createDocPipeline = function(deps) {
       let _srcFieldWidgets = 0;
       let _srcFieldsNamed = 0;
       for (let p = 1; p <= pdf.numPages; p++) {
+        let page = null;
         try {
-          const page = await _patient(pdf.getPage(p), 30000, 'getPage (text layer) p' + p);
+          page = await _patient(pdf.getPage(p), 30000, 'getPage (text layer) p' + p);
           const _pageLinkAnnots = [];
           let _pageWidgets = 0;
           let _pageMarkedItems = null;
@@ -20474,6 +20572,8 @@ var createDocPipeline = function(deps) {
           pages.push({ pageNum: p, text: '', error: _pmsg });
           pageErrors.push({ pageNum: p, error: _pmsg });
           try { warnLog('[PDF Det] page ' + p + ' failed (' + (pdf.numPages - 1) + ' other pages still attempted): ' + _pmsg); } catch (_) {}
+        } finally {
+          if (page && typeof page.cleanup === 'function') { try { page.cleanup(); } catch (_) {} }
         }
       }
       // M12: park the real source-link count for the structural fidelity net. Same idiom as H14 —
@@ -20874,7 +20974,9 @@ var createDocPipeline = function(deps) {
       };
 
       for (let p = 1; p <= pdf.numPages; p++) {
-        const page = await _withTimeout(pdf.getPage(p), 30000, 'getPage (structTree) p' + p);
+        let page = null;
+        try {
+        page = await _withTimeout(pdf.getPage(p), 30000, 'getPage (structTree) p' + p);
         let structTree = null;
         try { structTree = await _withTimeout(page.getStructTree(), 30000, 'getStructTree p' + p); } catch (_) { continue; }
         if (!structTree) continue;
@@ -20937,6 +21039,9 @@ var createDocPipeline = function(deps) {
           }
         };
         _walk(structTree);
+        } finally {
+          if (page && typeof page.cleanup === 'function') { try { page.cleanup(); } catch (_) {} }
+        }
       }
 
       return {
@@ -21628,8 +21733,9 @@ var createDocPipeline = function(deps) {
     } catch (_) { return false; }
   };
   const _stage4_extractPdfjsItems = async (pdfjsDoc, pageIdx) => {
+    let page = null;
     try {
-      const page = await _withTimeout(pdfjsDoc.getPage(pageIdx + 1), 30000, 'getPage (tagging) p' + (pageIdx + 1));
+      page = await _withTimeout(pdfjsDoc.getPage(pageIdx + 1), 30000, 'getPage (tagging) p' + (pageIdx + 1));
       const tc = await _withTimeout(page.getTextContent(), 30000, 'getTextContent (tagging) p' + (pageIdx + 1));
       // Symbol-font runs are decorative marks, not text (2026-06-12,
       // approved): Wingdings/Symbol/Dingbats bullets decode as glyph soup
@@ -21661,6 +21767,7 @@ var createDocPipeline = function(deps) {
       _symbolRunsExcludedTotal += _symbolRuns;
       return out;
     } catch (_) { return []; }
+    finally { if (page && typeof page.cleanup === 'function') { try { page.cleanup(); } catch (_) {} } }
   };
 
   // _stage4_matchSegmentsToItems — pair BT segments with pdf.js text items.
@@ -22010,7 +22117,10 @@ var createDocPipeline = function(deps) {
       return _withTimeout(_docWork, _STAGE4_PROBE_MORE_MS, 'pdf.js getDocument (segment probe, second wait)');
     });
     const result = new Map();
-    const readPage = (pi) => pdfjsProbe.getPage(pi + 1).then((pg) => pg.getTextContent({ includeMarkedContent: true }));
+    const readPage = (pi) => pdfjsProbe.getPage(pi + 1).then((pg) =>
+      pg.getTextContent({ includeMarkedContent: true }).finally(() => {
+        if (pg && typeof pg.cleanup === 'function') { try { pg.cleanup(); } catch (_) {} }
+      }));
     const placeItems = (pi, n, tc) => {
       const styles = tc.styles || {};
       const groups = Array.from({ length: n }, () => []);
@@ -22501,14 +22611,16 @@ var createDocPipeline = function(deps) {
         // operators one to one; else nothing changes.
         let _cropPaints = null, _bmpIdx = 0;
         if (s4opts && s4opts.crops && s4opts.crops.length && pdfjsDoc && window.pdfjsLib) {
+          let _pg = null;
           try {
-            const _pg = await pdfjsDoc.getPage(pi + 1);
+            _pg = await pdfjsDoc.getPage(pi + 1);
             const _ol = await _pg.getOperatorList({ annotationMode: window.pdfjsLib.AnnotationMode ? window.pdfjsLib.AnnotationMode.DISABLE : 0 });
             const _plan = _alloCropDrawPlan(_ol.fnArray, _ol.argsArray, window.pdfjsLib.OPS, _pg.getViewport({ scale: 1 }), s4opts.crops);
             let _bmpDo = 0;
             s0.replace(re, (m, name) => { if (name && imgRefs.has(name)) _bmpDo++; return m; });
             if (_plan && _plan.paints.length === _bmpDo) _cropPaints = _plan.paints;
           } catch (_) { _cropPaints = null; }
+          finally { if (_pg && typeof _pg.cleanup === 'function') { try { _pg.cleanup(); } catch (_) {} } }
         }
         let imgMcid = contentMcid, furnitureWrapped = 0;
         const s1 = s0.replace(re, (m, name, srcK, at) => {
@@ -22559,8 +22671,9 @@ var createDocPipeline = function(deps) {
     } catch (imgErr) { imageBlockInfo.length = 0; /* image marking is additive — never fail the page over it */ }
     let _vecRegions = null, _cropRects = [];
     if (s4opts && s4opts.crops && s4opts.crops.length && pdfjsDoc && window.pdfjsLib) {
+      let _pg = null;
       try {
-        const _pg = await pdfjsDoc.getPage(pi + 1);
+        _pg = await pdfjsDoc.getPage(pi + 1);
         const _vp = _pg.getViewport({ scale: 1 });
         _cropRects = s4opts.crops.map((c) => {
           const a = _vp.convertToPdfPoint(c.x0 * _vp.width, c.y0 * _vp.height), b = _vp.convertToPdfPoint(c.x1 * _vp.width, c.y1 * _vp.height);
@@ -22570,6 +22683,7 @@ var createDocPipeline = function(deps) {
         const _plan = _alloCropDrawPlan(_ol.fnArray, _ol.argsArray, window.pdfjsLib.OPS, _vp, []);
         if (_plan) _vecRegions = _alloVectorCropRegions(s4opts.crops, _plan.paints, _vp);
       } catch (_) { _vecRegions = null; }
+      finally { if (_pg && typeof _pg.cleanup === 'function') { try { _pg.cleanup(); } catch (_) {} } }
     }
     const _vecOut = [];
     try {
@@ -23202,9 +23316,10 @@ var createDocPipeline = function(deps) {
           if (typeof onProgress === 'function') onProgress({ page: p, total: _ocrLastPage, phase: 'vision-fallback' });
           continue;
         }
+        let page = null;
         try {
           if (typeof onProgress === 'function') onProgress({ page: p, total: _ocrLastPage, phase: 'render' });
-          const page = await _withTimeout(pdf.getPage(p), 30000, 'pdf.getPage (OCR p' + p + ')'); // bound getPage too — pdf.js worker can stall
+          page = await _withTimeout(pdf.getPage(p), 30000, 'pdf.getPage (OCR p' + p + ')'); // bound getPage too — pdf.js worker can stall
           // Render at 2x for OCR accuracy, bounded so a hung/slow render can't stall the pipeline.
           // #4 fix (2026-06-17): the 45s timeout here used to SILENTLY BLANK a slow/large page (no
           // text layer → "OCR arbitrarily skips that page"). Now a longer first budget AND, on
@@ -23288,6 +23403,7 @@ var createDocPipeline = function(deps) {
           // Free the canvas on BOTH success and failure — a mid-page render/recognize throw used to
           // leak the 2x canvas (cleanup was success-path only). null if getPage failed pre-creation.
           if (canvas) { try { canvas.width = 0; canvas.height = 0; } catch (_) {} }
+          if (page && typeof page.cleanup === 'function') { try { page.cleanup(); } catch (_) {} }
         }
       }
       const fullText = pages.map(p => p.text).filter(Boolean).join('\n\n');
@@ -23334,8 +23450,9 @@ var createDocPipeline = function(deps) {
         const p = pageNums[i];
         if (p < 1 || p > pdf.numPages) continue;
         let canvas = null; // hoisted so the finally frees it on failure too (was success-path only → leak)
+        let page = null;
         try {
-          const page = await _withTimeout(pdf.getPage(p), 30000, 'pdf.getPage (mixed-page OCR p' + p + ')'); // bound getPage — pdf.js worker can stall
+          page = await _withTimeout(pdf.getPage(p), 30000, 'pdf.getPage (mixed-page OCR p' + p + ')'); // bound getPage — pdf.js worker can stall
           const viewport = page.getViewport({ scale: 2.0 });
           canvas = document.createElement('canvas'); if (typeof canvas.setAttribute === 'function') canvas.setAttribute('aria-hidden', 'true');
           canvas.width = viewport.width; canvas.height = viewport.height;
@@ -23354,8 +23471,11 @@ var createDocPipeline = function(deps) {
             out[p] = txt;
             if (confOut && result && result.data && typeof result.data.confidence === 'number') confOut[p] = Math.round(result.data.confidence);
           }
-        } catch (_pageErr) { try { warnLog('[Mixed-page OCR] page ' + p + ' failed: ' + (_pageErr && _pageErr.message)); } catch (_) {} }
-        finally { if (canvas) { try { canvas.width = 0; canvas.height = 0; } catch (_) {} } }
+        }        catch (_pageErr) { try { warnLog('[Mixed-page OCR] page ' + p + ' failed: ' + (_pageErr && _pageErr.message)); } catch (_) {} }
+        finally {
+          if (canvas) { try { canvas.width = 0; canvas.height = 0; } catch (_) {} }
+          if (page && typeof page.cleanup === 'function') { try { page.cleanup(); } catch (_) {} }
+        }
       }
     } catch (_e) { try { warnLog('[Mixed-page OCR] setup failed (keeping text-layer): ' + (_e && _e.message)); } catch (_) {} }
     finally {
@@ -26379,11 +26499,11 @@ var createDocPipeline = function(deps) {
             return `\n\n═══ PRE-EXTRACTED TAG STRUCTURE ═══\nThis PDF ships a logical structure tree (it is already tagged). Roles found: ${summary}.${altLine}${outline ? `\nHeading outline (${_shownHeadings.length} of ${_allHeadings.length}):\n${outline}` : ''}\nWhen scoring, GIVE CREDIT for headings/landmarks/tables/figures that the tag tree already encodes. Only penalize if the visible content contradicts the tagging (e.g., a tagged H1 whose text is non-meaningful, a Figure tag missing alt text). Do NOT deduct points for missing heading hierarchy if H1/H2/H3 tags are already present.\n═══════════════════════════════════\n`;
           })()
         : '';
-      // ── Output-language directive (Tier 3 i18n) ──
-      // When the user's UI / leveledTextLanguage is non-English, ask the auditors
-      // to write all human-readable findings in that language. JSON keys and WCAG
-      // codes stay English/numeric. documentLanguage stays a BCP-47 code about
-      // the SOURCE PDF (different concept from output language).
+      // ── Report-language directive (Tier 3 i18n) ──
+      // Audit findings are a teacher-facing report and follow App Language
+      // (unless a caller supplies an explicit options.outputLanguage override).
+      // JSON keys and WCAG codes stay English/numeric. documentLanguage stays a
+      // BCP-47 code about the SOURCE PDF (different concept from report language).
       const _auditOutLang = (typeof _outputLanguage === 'string' && _outputLanguage && _outputLanguage !== 'English') ? _outputLanguage : null;
       const _outLangDirective = _auditOutLang
         ? `\n\n═══ OUTPUT LANGUAGE ═══\nWrite ALL human-readable field values ("issue", "summary", "passes") in ${_auditOutLang}. Use the locale's standard accessibility / WCAG terminology. JSON keys, WCAG codes (e.g. "1.3.1"), and the "documentLanguage" BCP-47 code stay English/numeric — only translate VALUES that a human will read. The documentLanguage field describes the SOURCE PDF's primary language (not your output language).\n═══════════════════════\n`
@@ -27909,13 +28029,30 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
   // Every "Download All" click used to re-run createTaggedPdf — and for scanned files, full
   // OCR — for EVERY file in the batch. Keyed per batch item on a stamp of the remediated
   // HTML, so a re-remediation/edit regenerates and an unchanged file reuses its bytes.
-  const _batchTaggedCache = new Map(); // f.id -> { stamp, bytes, note, entryName }
+  const _batchTaggedCache = new Map(); // f.id -> { stamp, bytes, note, entryName, byteLength }
   const _BATCH_TAGGED_CACHE_MAX = 40;
+  const _BATCH_TAGGED_CACHE_MAX_BYTES = 64 * 1024 * 1024;
+  let _batchTaggedCacheBytes = 0;
+  const _batchTaggedEntryBytes = (entry) => {
+    const b = entry && entry.bytes;
+    return (b && typeof b.byteLength === 'number') ? b.byteLength : (b && typeof b.length === 'number' ? b.length : 0);
+  };
   const _batchTaggedCachePut = (id, entry) => {
-    if (_batchTaggedCache.size >= _BATCH_TAGGED_CACHE_MAX && !_batchTaggedCache.has(id)) {
-      const k0 = _batchTaggedCache.keys().next().value; _batchTaggedCache.delete(k0);
+    const prev = _batchTaggedCache.get(id);
+    if (prev) {
+      _batchTaggedCacheBytes = Math.max(0, _batchTaggedCacheBytes - (prev.byteLength || _batchTaggedEntryBytes(prev)));
+      _batchTaggedCache.delete(id);
     }
-    _batchTaggedCache.set(id, entry);
+    const nextBytes = _batchTaggedEntryBytes(entry);
+    if (nextBytes > _BATCH_TAGGED_CACHE_MAX_BYTES) return;
+    while (_batchTaggedCache.size > 0 && (_batchTaggedCache.size >= _BATCH_TAGGED_CACHE_MAX || (_batchTaggedCacheBytes + nextBytes) > _BATCH_TAGGED_CACHE_MAX_BYTES)) {
+      const k0 = _batchTaggedCache.keys().next().value;
+      const ev = _batchTaggedCache.get(k0);
+      _batchTaggedCacheBytes = Math.max(0, _batchTaggedCacheBytes - (ev ? (ev.byteLength || _batchTaggedEntryBytes(ev)) : 0));
+      _batchTaggedCache.delete(k0);
+    }
+    _batchTaggedCache.set(id, Object.assign({}, entry, { byteLength: nextBytes }));
+    _batchTaggedCacheBytes += nextBytes;
   };
   // #13 (ChatGPT review 2026-07-10): export ownership lock — a double-click used to start a SECOND
   // full ZIP build (duplicate per-file OCR/tagging work + a second download) on top of the first.
@@ -29162,27 +29299,37 @@ HTML section ${chunkNum}/${chunks.length}:
       }
       if (_axeSourcePromise) { try { await _axeSourcePromise; } catch(e) {} }
 
-      // Create hidden iframe with the HTML content
-      const iframe = document.createElement('iframe');
-      iframe.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:1024px;height:768px;opacity:0;pointer-events:none';
-      iframe.setAttribute('aria-hidden', 'true');
-      iframe.title = 'Accessibility audit frame';
-      document.body.appendChild(iframe);
+      // Create hidden iframe with the HTML content (or reuse a shared neutralized frame
+      // mounted by _withSharedAuditFrame for paired axe + Equal Access consensus runs).
+      const _sharedFrame = (typeof _activeSharedAuditFrame !== 'undefined' && _activeSharedAuditFrame && _activeSharedAuditFrame.html === htmlContent && _activeSharedAuditFrame.iframe && _activeSharedAuditFrame.doc)
+        ? _activeSharedAuditFrame
+        : null;
+      let iframe = _sharedFrame ? _sharedFrame.iframe : null;
+      if (!iframe) {
+        iframe = document.createElement('iframe');
+        iframe.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:1024px;height:768px;opacity:0;pointer-events:none';
+        iframe.setAttribute('aria-hidden', 'true');
+        iframe.title = 'Accessibility audit frame';
+        document.body.appendChild(iframe);
+      }
 
       let results;
       let wcag22LayoutChecks = null;
+      let _injectedAxeScript = null;
       try {
-      const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
-      // #16 (ChatGPT review 2026-07-10): full neutralization before writing — the old strip only
-      // removed PAIRED <script> blocks, leaving handlers/unclosed scripts/nested frames live in a
-      // frame that is same-origin BY DESIGN (axe is injected into it). See _neutralizeForAuditFrame.
-      const _safeHtml = _neutralizeForAuditFrame(htmlContent);
-      iframeDoc.open();
-      iframeDoc.write(_safeHtml);
-      iframeDoc.close();
+      const iframeDoc = _sharedFrame ? _sharedFrame.doc : (iframe.contentDocument || iframe.contentWindow.document);
+      if (!_sharedFrame) {
+        // #16 (ChatGPT review 2026-07-10): full neutralization before writing — the old strip only
+        // removed PAIRED <script> blocks, leaving handlers/unclosed scripts/nested frames live in a
+        // frame that is same-origin BY DESIGN (axe is injected into it). See _neutralizeForAuditFrame.
+        const _safeHtml = _neutralizeForAuditFrame(htmlContent);
+        iframeDoc.open();
+        iframeDoc.write(_safeHtml);
+        iframeDoc.close();
 
-      // Wait for iframe content to render (bounded RAF + fonts.ready instead of 800ms raw sleep)
-      await _waitAuditFrameReady(iframe, 120);
+        // Wait for iframe content to render (bounded RAF + fonts.ready instead of 800ms raw sleep)
+        await _waitAuditFrameReady(iframe, 120);
+      }
 
       // Inject axe-core into the iframe — prefer the cached source text (no network),
       // fall back to CDN script tag if the cache wasn't populated (e.g., fetch blocked).
@@ -29190,6 +29337,7 @@ HTML section ${chunkNum}/${chunks.length}:
         const axeScript = iframeDoc.createElement('script');
         if (_axeSourceCache) {
           axeScript.textContent = _axeSourceCache;
+          _injectedAxeScript = axeScript;
           iframeDoc.head.appendChild(axeScript);
           resolve(); // inline scripts execute synchronously on append
         } else {
@@ -29203,6 +29351,7 @@ HTML section ${chunkNum}/${chunks.length}:
             catch (_) { Promise.resolve().then(() => tryAt(i + 1)); return; }
             s.onload = () => { clearTimeout(_injectDeadline); resolve(); };
             s.onerror = () => tryAt(i + 1);
+            _injectedAxeScript = s;
             iframeDoc.head.appendChild(s);
           };
           tryAt(0);
@@ -29224,8 +29373,13 @@ HTML section ${chunkNum}/${chunks.length}:
       );
       wcag22LayoutChecks = _runWcag22LayoutChecks(iframe, iframeDoc);
       } finally {
-        // Always clean up iframe — prevents memory leak on error
-        try { document.body.removeChild(iframe); } catch(e) { /* iframe may not be attached */ }
+        if (_sharedFrame) {
+          // Restore pristine neutralized DOM before Equal Access runs on the shared iframe.
+          try { if (_injectedAxeScript && _injectedAxeScript.parentNode) _injectedAxeScript.parentNode.removeChild(_injectedAxeScript); } catch (_) {}
+        } else {
+          // Always clean up iframe — prevents memory leak on error
+          try { document.body.removeChild(iframe); } catch(e) { /* iframe may not be attached */ }
+        }
       }
 
       // Process results
@@ -30280,17 +30434,26 @@ HTML section ${chunkNum}/${chunks.length}:
     return _acePromise;
   };
   const runEqualAccessAudit = async (htmlContent) => {
-    let iframe = null;
+    const _sharedFrame = (typeof _activeSharedAuditFrame !== 'undefined' && _activeSharedAuditFrame && _activeSharedAuditFrame.html === htmlContent && _activeSharedAuditFrame.iframe && _activeSharedAuditFrame.doc)
+      ? _activeSharedAuditFrame
+      : null;
+    let iframe = _sharedFrame ? _sharedFrame.iframe : null;
     try {
       await _withTimeout(_ensureAce(), 15000, 'IBM Equal Access load');
-      iframe = document.createElement('iframe');
-      iframe.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:1024px;height:768px;opacity:0;pointer-events:none;';
-      iframe.setAttribute('aria-hidden', 'true');
-      iframe.title = 'Accessibility audit frame';
-      document.body.appendChild(iframe);
-      const doc = iframe.contentDocument || iframe.contentWindow.document;
-      doc.open(); doc.write(_neutralizeForAuditFrame(htmlContent)); doc.close(); // #16: same neutralization as the axe frame
-      await _waitAuditFrameReady(iframe, 100);
+      const _safeHtml = _sharedFrame ? _sharedFrame.safeHtml : _neutralizeForAuditFrame(htmlContent);
+      let doc;
+      if (_sharedFrame) {
+        doc = _sharedFrame.doc;
+      } else {
+        iframe = document.createElement('iframe');
+        iframe.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:1024px;height:768px;opacity:0;pointer-events:none;';
+        iframe.setAttribute('aria-hidden', 'true');
+        iframe.title = 'Accessibility audit frame';
+        document.body.appendChild(iframe);
+        doc = iframe.contentDocument || iframe.contentWindow.document;
+        doc.open(); doc.write(_safeHtml); doc.close(); // #16: same neutralization as the axe frame
+        await _waitAuditFrameReady(iframe, 100);
+      }
       const checker = new window.ace.Checker();
       // ── WCAG identity for Equal Access findings (2026-08-23) ──────────────────────────────
       // EA results carry a ruleId and nothing else about WCAG, so the Success Criteria report was
@@ -30377,7 +30540,7 @@ HTML section ${chunkNum}/${chunks.length}:
       let _linksPlain = false;
       try { _linksPlain = _alloDownloadLinksArePlain(htmlContent, potentials.concat(manuals)); } catch (_) { _linksPlain = false; }
       let _ownFooter = {};
-      try { _ownFooter = _alloRemindersOnOwnFooter(_neutralizeForAuditFrame(htmlContent), potentials.concat(manuals)); } catch (_) { _ownFooter = {}; }
+      try { _ownFooter = _alloRemindersOnOwnFooter(_safeHtml, potentials.concat(manuals)); } catch (_) { _ownFooter = {}; }
       try {
         if (_alloStylesheetSignoffs.size) {
           _sheetDigest = await _alloStylesheetDigest(htmlContent);
@@ -30413,7 +30576,44 @@ HTML section ${chunkNum}/${chunks.length}:
       warnLog('[IBM Equal Access] Audit failed (fail-soft — axe-only path continues):', err && err.message);
       return null;
     } finally {
-      try { if (iframe) document.body.removeChild(iframe); } catch (_) {}
+      if (!_sharedFrame) {
+        try { if (iframe) document.body.removeChild(iframe); } catch (_) {}
+      }
+    }
+  };
+
+  // Share one neutralized hidden iframe across paired deterministic audits (axe-core +
+  // IBM Equal Access) on the same HTML string, avoiding duplicate neutralization,
+  // DOM write, layout settle, and iframe teardown.
+  var _activeSharedAuditFrame = null;
+  const _withSharedAuditFrame = async (htmlContent, fn) => {
+    if (typeof document === 'undefined' || !document.body || typeof document.createElement !== 'function') {
+      return await fn();
+    }
+    let iframe = null;
+    const prevShared = _activeSharedAuditFrame;
+    try {
+      const safeHtml = _neutralizeForAuditFrame(htmlContent);
+      iframe = document.createElement('iframe');
+      iframe.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:1024px;height:768px;opacity:0;pointer-events:none';
+      iframe.setAttribute('aria-hidden', 'true');
+      iframe.title = 'Accessibility audit frame';
+      document.body.appendChild(iframe);
+      const doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+      if (!doc) return await fn();
+      doc.open();
+      doc.write(safeHtml);
+      doc.close();
+      await _waitAuditFrameReady(iframe, 120);
+      _activeSharedAuditFrame = { html: htmlContent, safeHtml, iframe, doc };
+      return await fn();
+    } catch (_) {
+      // Fail-soft: if shared frame mount itself fails, let fn run standalone audit frames.
+      if (!_activeSharedAuditFrame || _activeSharedAuditFrame === prevShared) return await fn();
+      throw _;
+    } finally {
+      _activeSharedAuditFrame = prevShared;
+      try { if (iframe && iframe.parentNode) iframe.parentNode.removeChild(iframe); } catch (_) {}
     }
   };
 
@@ -35181,11 +35381,12 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
               for (const [pageNum, imgs] of Object.entries(pageGroups)) {
                 _throwIfImageCancelled();
                 let canvas = null;
+                let page = null;
                 try {
                   const pg = parseInt(pageNum);
                   if (pg < 1 || pg > pdfDoc.numPages) continue;
                   updateProgress(1, `Extracting images from page ${pg}...`);
-                  const page = await _awaitImageWork(pdfDoc.getPage(pg));
+                  page = await _awaitImageWork(pdfDoc.getPage(pg));
                   const opList = await _awaitImageWork(_withTimeout(page.getOperatorList(), 30000, 'getOperatorList p' + pg));
                   const OPS = window.pdfjsLib.OPS;
 
@@ -35426,8 +35627,9 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
                   if ((pgErr && (pgErr.name === 'AbortError' || pgErr.isAbort)) || _imageCancelled()) throw pgErr;
                   _imageFailureCount++; warnLog(`[PDF Fix] Page ${pageNum} extraction failed:`, pgErr);
                 } finally {
-                  // Free the per-page render canvas even on per-page failure/abort.
+                  // Free the per-page render canvas and pdf.js page buffers even on per-page failure/abort.
                   if (canvas) { try { canvas.width = 0; canvas.height = 0; } catch (_) {} }
+                  if (page && typeof page.cleanup === 'function') { try { page.cleanup(); } catch (_) {} }
                 }
               }
             } catch(pdfJsErr) {
@@ -36085,6 +36287,8 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
       sourceMimeType: _mimeType || null,
       pageCount: Number(_auditResult && _auditResult.pageCount) || 0,
       base64KB: _base64 ? Math.round(_base64.length * 0.75 / 1024) : 0,
+      nonFatalCount: 0,
+      nonFatalErrors: {},
       // Adopt the opening audit's payload rather than starting a fresh map — otherwise the ledger
       // reports the fix phases only and misses what the audit uploaded, which on a short document
       // is the larger half. Consumed here so a second Fix on the same audit starts clean.
@@ -39990,14 +40194,16 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
       accessibleHtml = _repairLeakedImagePlaceholders(accessibleHtml);
       const _scoreHtml = _stripChromeForAudit(accessibleHtml);
       let _cleanAxe = null;
-      try { _cleanAxe = await runAxeAudit(_scoreHtml); } catch (_) { _cleanAxe = null; }
-      _throwIfRunCancelled();
-      // This is the authoritative audit of the export-equivalent HTML. A failed
-      // fresh run invalidates prior axe evidence instead of silently reusing it.
-      const _cleanAxeOk = _alloUsableAxeAudit(_cleanAxe);
-      axeResults = _cleanAxeOk ? _cleanAxe : null;
       eaResults = null;
-      try { eaResults = await runEqualAccessAudit(_scoreHtml); } catch (_) { eaResults = null; }
+      await _withSharedAuditFrame(_scoreHtml, async () => {
+        try { _cleanAxe = await runAxeAudit(_scoreHtml); } catch (_) { _cleanAxe = null; }
+        _throwIfRunCancelled();
+        // This is the authoritative audit of the export-equivalent HTML. A failed
+        // fresh run invalidates prior axe evidence instead of silently reusing it.
+        const _cleanAxeOk = _alloUsableAxeAudit(_cleanAxe);
+        axeResults = _cleanAxeOk ? _cleanAxe : null;
+        try { eaResults = await runEqualAccessAudit(_scoreHtml); } catch (_) { eaResults = null; }
+      });
       eaResults = _alloApplyReminderTriage(eaResults, _reviewTriage);
       _throwIfRunCancelled();
       // Detect a GENUINE deterministic regression (now that preview chrome is excluded): if the clean
@@ -40963,14 +41169,18 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
             }
           }
           const _reScoreHtml = _stripChromeForAudit(_repairLeakedImagePlaceholders(accessibleHtml)); // apples-to-apples: exclude preview-only chrome
-          const _reAxe = await runAxeAudit(_reScoreHtml);
-          _throwIfRunCancelled();
-          const _reAxeOk = _alloUsableAxeAudit(_reAxe);
-          // Fresh evidence is authoritative. A null/invalid audit clears the
-          // pre-recovery result so canonical coverage cannot consume stale axe data.
-          axeResults = _reAxeOk ? _reAxe : null;
+          let _reAxe = null;
+          let _reAxeOk = false;
           let _reEa = null;
-          try { _reEa = await runEqualAccessAudit(_reScoreHtml); } catch (_) { _reEa = null; }
+          await _withSharedAuditFrame(_reScoreHtml, async () => {
+            _reAxe = await runAxeAudit(_reScoreHtml);
+            _throwIfRunCancelled();
+            _reAxeOk = _alloUsableAxeAudit(_reAxe);
+            // Fresh evidence is authoritative. A null/invalid audit clears the
+            // pre-recovery result so canonical coverage cannot consume stale axe data.
+            axeResults = _reAxeOk ? _reAxe : null;
+            try { _reEa = await runEqualAccessAudit(_reScoreHtml); } catch (_) { _reEa = null; }
+          });
           _reEa = _alloApplyReminderTriage(_reEa, _reviewTriage);
           _throwIfRunCancelled();
           const _reEaOk = !!(_reEa && typeof _reEa.score === 'number' && Number.isFinite(_reEa.score));
@@ -42731,6 +42941,29 @@ tr { page-break-inside: avoid; }
   // the subsetter (the Stage 7 SUBSETTING block below, with a fontsSubset>=1
   // canary so a silent full-font fallback can't masquerade as success).
   const _stage7FontByteCache = {};
+  const _stage7FontByteOrder = [];
+  const _STAGE7_FONT_CACHE_MAX_BYTES = 32 * 1024 * 1024;
+  let _stage7FontByteTotal = 0;
+  const _stage7FontCacheEntryBytes = (v) => (v && typeof v.byteLength === 'number') ? v.byteLength : 0;
+  const _stage7FontCachePut = (key, val) => {
+    if (Object.prototype.hasOwnProperty.call(_stage7FontByteCache, key)) {
+      _stage7FontByteTotal = Math.max(0, _stage7FontByteTotal - _stage7FontCacheEntryBytes(_stage7FontByteCache[key]));
+      const oldIdx = _stage7FontByteOrder.indexOf(key);
+      if (oldIdx !== -1) _stage7FontByteOrder.splice(oldIdx, 1);
+      delete _stage7FontByteCache[key];
+    }
+    const nextBytes = _stage7FontCacheEntryBytes(val);
+    if (nextBytes > _STAGE7_FONT_CACHE_MAX_BYTES) return val;
+    while (_stage7FontByteOrder.length > 0 && (_stage7FontByteTotal + nextBytes) > _STAGE7_FONT_CACHE_MAX_BYTES) {
+      const k0 = _stage7FontByteOrder.shift();
+      _stage7FontByteTotal = Math.max(0, _stage7FontByteTotal - _stage7FontCacheEntryBytes(_stage7FontByteCache[k0]));
+      delete _stage7FontByteCache[k0];
+    }
+    _stage7FontByteCache[key] = val;
+    _stage7FontByteOrder.push(key);
+    _stage7FontByteTotal += nextBytes;
+    return val;
+  };
   // ── Stage 7 font SUBSETTING (2026-06-12) ──
   // Full substitute TTFs cost ~150–700 KB per style, but only the WinAnsi
   // range is addressable through a simple /TrueType + /WinAnsiEncoding dict.
@@ -42981,7 +43214,7 @@ tr { page-break-inside: avoid; }
     const doc = await PDFDocument.load(originalPdfBytes, { updateMetadata: false });
     const context = doc.context;
     const catalog = doc.catalog;
-    try { _alloInlineContentsArrays(doc, PDFName); } catch (_) {}
+    try { _alloInlineContentsArrays(doc, PDFName); } catch (_) { _recordPipelineNonFatal('createTaggedPdf', 'inline_contents_arrays'); }
     // ── Document-level metadata (uses pdf-lib's high-level API) ──
     // These also write corresponding XMP metadata entries.
     if (meta.title) { try { doc.setTitle(meta.title); } catch(_) {} }
@@ -42996,7 +43229,7 @@ tr { page-break-inside: avoid; }
     // "Evidence-based PDF/UA-1 declaration" block just before the self-check.
     let _uaDeclared = false;
     try { doc.setProducer('AlloFlow Accessibility Pipeline'); _producerStamped = true; }
-    catch(prodErr) { try { warnLog('[createTaggedPdf] WARNING: could not stamp Producer metadata — output keeps the source Producer and is not marked as AlloFlow-processed: ' + (prodErr && prodErr.message)); } catch(_) {} }
+    catch(prodErr) { _recordPipelineNonFatal('createTaggedPdf', 'producer_metadata'); try { warnLog('[createTaggedPdf] WARNING: could not stamp Producer metadata — output keeps the source Producer and is not marked as AlloFlow-processed: ' + (prodErr && prodErr.message)); } catch(_) {} }
     try { doc.setModificationDate(_modDate); } catch(_) {}
     // ── Document language (Catalog/Lang) ──
     // Required by PDF/UA-1 §7.2. pdf-lib doesn't expose a high-level setter
@@ -43221,6 +43454,7 @@ tr { page-break-inside: avoid; }
               classification = JSON.parse(cleaned.substring(jsonS, jsonE + 1), _dpSafeJsonReviver);
             }
           } catch(geminiErr) {
+            _recordPipelineNonFatal('createTaggedPdf', 'stage5b_gemini_classify');
             try { warnLog('[createTaggedPdf] Stage 5b full Gemini classification failed (non-fatal): ' + (geminiErr && geminiErr.message)); } catch(_) {}
             classification = null;
           }
@@ -43296,6 +43530,7 @@ tr { page-break-inside: avoid; }
         tableIndex++;
       }
     } catch(tableErr) {
+      _recordPipelineNonFatal('createTaggedPdf', 'stage5_table_prepass');
       try { warnLog('[createTaggedPdf] Stage 5 table pre-pass failed (non-fatal): ' + (tableErr && tableErr.message)); } catch(_) {}
     }
     const HEADING_LEVEL = { h1: 1, h2: 2, h3: 3, h4: 4, h5: 5, h6: 6 };
@@ -44688,11 +44923,13 @@ tr { page-break-inside: avoid; }
           let _ocrViewportTransform = (ocrEntry && Array.isArray(ocrEntry.viewportTransform) && ocrEntry.viewportTransform.length === 6)
             ? ocrEntry.viewportTransform : null;
           if (!_ocrViewportTransform && _ocrWords && pdfjsDocForTagging) {
+            let _pjsPage = null;
             try {
-              const _pjsPage = await _withTimeout(pdfjsDocForTagging.getPage(pi + 1), 15000, 'pdf.js getPage (OCR geometry p' + (pi + 1) + ')');
+              _pjsPage = await _withTimeout(pdfjsDocForTagging.getPage(pi + 1), 15000, 'pdf.js getPage (OCR geometry p' + (pi + 1) + ')');
               const _vp1 = _pjsPage && _pjsPage.getViewport ? _pjsPage.getViewport({ scale: 1 }) : null;
               if (_vp1 && Array.isArray(_vp1.transform) && _vp1.transform.length === 6) _ocrViewportTransform = _vp1.transform.slice();
             } catch (_geoErr) { try { warnLog('[createTaggedPdf] OCR geometry transform unavailable p' + (pi + 1) + ': ' + (_geoErr && _geoErr.message)); } catch (_) {} }
+            finally { if (_pjsPage && typeof _pjsPage.cleanup === 'function') { try { _pjsPage.cleanup(); } catch (_) {} } }
           }
           const _frameForOcrWords = (() => {
             const _num = (v) => typeof v === 'number' && isFinite(v);
@@ -47301,10 +47538,12 @@ tr { page-break-inside: avoid; }
           if (!pdfjsDocForTagging || !rect || rect.length !== 4 || rect.some((n) => !Number.isFinite(n))) return '';
           if (!_lnkItems.has(pi)) {
             let items = [];
+            let pg = null;
             try {
-              const pg = await _withTimeout(pdfjsDocForTagging.getPage(pi + 1), 15000, 'getPage (link text) p' + (pi + 1));
+              pg = await _withTimeout(pdfjsDocForTagging.getPage(pi + 1), 15000, 'getPage (link text) p' + (pi + 1));
               items = (await _withTimeout(pg.getTextContent(), 15000, 'getTextContent (link text) p' + (pi + 1))).items || [];
             } catch (_) {}
+            finally { if (pg && typeof pg.cleanup === 'function') { try { pg.cleanup(); } catch (_) {} } }
             _lnkItems.set(pi, items);
           }
           const L = Math.min(rect[0], rect[2]), R = Math.max(rect[0], rect[2]), B = Math.min(rect[1], rect[3]), T = Math.max(rect[1], rect[3]);
@@ -47490,7 +47729,7 @@ tr { page-break-inside: avoid; }
           _acroFormForSave.updateFieldAppearances(_fieldFont); _fieldAppearancesDrawn = true;
           if (_redrawn) { try { warnLog('[createTaggedPdf] redrew ' + _redrawn + ' form field appearance(s) that used a font with no embedded program, in the embedded font (PDF/UA 7.21.4.1)'); } catch (_) {} }
         }
-      } catch (fieldErr) { try { warnLog('[createTaggedPdf] field appearances with an embedded font failed (non-fatal): ' + (fieldErr && fieldErr.message)); } catch (_) {} }
+      } catch (fieldErr) { _recordPipelineNonFatal('createTaggedPdf', 'stage6_field_appearances'); try { warnLog('[createTaggedPdf] field appearances with an embedded font failed (non-fatal): ' + (fieldErr && fieldErr.message)); } catch (_) {} }
     }
     // ── Stage 6c: incomplete /CIDSet (2026-10-27) ── A Word-made subset CID font (complaint form: MS-Gothic,
     // SegoeUISymbol) carries a /CIDSet that misses glyphs in its program: veraPDF 7.21.4.2 held the tagged PDF.
@@ -47510,7 +47749,7 @@ tr { page-break-inside: avoid; }
         _cidSetsDropped++;
       }
       if (_cidSetsDropped) { try { warnLog('[Stage6c-CIDSet] removed ' + _cidSetsDropped + ' optional /CIDSet entr' + (_cidSetsDropped === 1 ? 'y' : 'ies') + ' from embedded CID fonts (PDF/UA 7.21.4.2 checks them only when present)'); } catch (_) {} }
-    } catch (cidErr) { try { warnLog('[Stage6c-CIDSet] non-fatal: ' + (cidErr && cidErr.message)); } catch (_) {} }
+    } catch (cidErr) { _recordPipelineNonFatal('createTaggedPdf', 'stage6c_cidset'); try { warnLog('[Stage6c-CIDSet] non-fatal: ' + (cidErr && cidErr.message)); } catch (_) {} }
     // ── Stage 6d: implicit /CIDToGIDMap (2026-11-07) ── An embedded CIDFontType2 with no /CIDToGIDMap (Persian UDHR's
     // Verdana-Bold) fails veraPDF 7.21.3.2, which wants it present. Absent means /Identity (ISO 32000-1 Table 117), so
     // writing /Identity draws exactly what was drawn. Only embedded fonts; a stream map is never touched.
@@ -47526,7 +47765,7 @@ tr { page-break-inside: avoid; }
         _cidToGidSet++;
       }
       if (_cidToGidSet) { try { warnLog('[Stage6d-CIDToGIDMap] wrote the implicit /Identity map on ' + _cidToGidSet + ' embedded TrueType CID font(s) (PDF/UA 7.21.3.2; no glyph changes)'); } catch (_) {} }
-    } catch (c2gErr) { try { warnLog('[Stage6d-CIDToGIDMap] non-fatal: ' + (c2gErr && c2gErr.message)); } catch (_) {} }
+    } catch (c2gErr) { _recordPipelineNonFatal('createTaggedPdf', 'stage6d_cidtogidmap'); try { warnLog('[Stage6d-CIDToGIDMap] non-fatal: ' + (c2gErr && c2gErr.message)); } catch (_) {} }
     // ── Stage 7: font-embedding repair (ISO 14289-1 §7.21.4.1) ──
     // veraPDF ground truth (2026-06-09) showed non-embedded source fonts as
     // the ONLY inherited failure class on otherwise-clean output. PDF/UA
@@ -47758,8 +47997,7 @@ tr { page-break-inside: avoid; }
           const italic = /italic|oblique/i.test(lower);
           const style = bold && italic ? 'bolditalic' : bold ? 'bold' : italic ? 'italic' : 'reg';
           const cacheKey = family + ':' + style;
-          if (!(cacheKey in _byteCache)) _byteCache[cacheKey] = await _fetchFontBytes(family, style);
-          const ttf = _byteCache[cacheKey];
+          const ttf = (cacheKey in _byteCache) ? _byteCache[cacheKey] : _stage7FontCachePut(cacheKey, await _fetchFontBytes(family, style));
           if (!ttf) { _fontsUnrepairable.push(baseName + ' (substitute fetch failed)'); continue; }
           if (!(await _ensureFontkit()) || !window.fontkit) { _fontsUnrepairable.push(baseName + ' (fontkit unavailable)'); continue; }
           const fkFont = window.fontkit.create(ttf);
@@ -47778,8 +48016,7 @@ tr { page-break-inside: avoid; }
           // Subset to the WinAnsi glyphs (cached per family:style across
           // calls); null → embed the FULL font, exactly yesterday's behavior.
           const _subsetKey = cacheKey + ':subset';
-          if (!(_subsetKey in _byteCache)) _byteCache[_subsetKey] = _subsetTtfForWinAnsi(fkFont, ttf, _wantedUnis);
-          const _subsetTtf = _byteCache[_subsetKey];
+          const _subsetTtf = (_subsetKey in _byteCache) ? _byteCache[_subsetKey] : _stage7FontCachePut(_subsetKey, _subsetTtfForWinAnsi(fkFont, ttf, _wantedUnis));
           const _embedTtf = _subsetTtf || ttf;
           // Font program stream (FlateDecode when pako is available).
           const _hasPako = typeof window !== 'undefined' && window.pako && typeof window.pako.deflate === 'function';
@@ -50217,6 +50454,9 @@ ${_pdfuaXmlLines}
     const targetScore = options.targetScore || PIPELINE_DEFAULTS.targetScore;
     const onProgress = options.onProgress || function() {};
     const onActivity = options.onActivity || function() {};
+    const _agentSignal = options.signal || null;
+    const _agentAborted = () => !!(_agentSignal && _agentSignal.aborted);
+    let _wasAborted = false;
 
     let currentHtml = htmlContent;
     let passCount = 0;
@@ -50261,6 +50501,11 @@ ${_pdfuaXmlLines}
     logActivity('\uD83E\uDD16 Autonomous remediation agent started. Target: ' + targetScore + '/100, max ' + maxPasses + ' passes.', 'start');
 
     while (passCount < maxPasses) {
+      if (_agentAborted()) {
+        _wasAborted = true;
+        logActivity('\u23F9\uFE0F Autonomous remediation cancelled.', 'cancelled');
+        break;
+      }
       passCount++;
       onProgress('Agent pass ' + passCount + '/' + maxPasses + ': auditing...');
       logActivity('\uD83D\uDD0D Pass ' + passCount + ': Running WCAG audit...', 'audit');
@@ -50269,6 +50514,11 @@ ${_pdfuaXmlLines}
       var axeResult;
       try { axeResult = await runAxeAudit(currentHtml); }
       catch (e) { logActivity('\u274C Audit failed: ' + (e.message || e), 'error'); break; }
+      if (_agentAborted()) {
+        _wasAborted = true;
+        logActivity('\u23F9\uFE0F Autonomous remediation cancelled.', 'cancelled');
+        break;
+      }
       if (!axeResult) { logActivity('\u274C Audit returned no results.', 'error'); break; }
 
       var currentScore = _axeOnlyScore(axeResult);
@@ -50341,7 +50591,7 @@ ${_pdfuaXmlLines}
           logActivity('Local model plan was malformed; falling back to direct chunk remediation for this pass.', 'info');
           try {
             _emitLocalRemediationProgress(0, 1, 'Running local fallback remediation', 'agent-fallback');
-            var fallbackHtml = await aiFixChunked(currentHtml, violationSummary.slice(0, 10).join('\n'), 'local-agent-fallback', undefined, { onPassEvidence: collectPassEvidence });
+            var fallbackHtml = await aiFixChunked(currentHtml, violationSummary.slice(0, 10).join('\n'), 'local-agent-fallback', undefined, { onPassEvidence: collectPassEvidence, signal: _agentSignal });
             _emitLocalRemediationProgress(1, 1, 'Local fallback remediation complete', 'agent-fallback');
             if (fallbackHtml && fallbackHtml !== currentHtml) {
               currentHtml = fallbackHtml;
@@ -50366,15 +50616,46 @@ ${_pdfuaXmlLines}
       logActivity('\uD83D\uDCCB Plan: ' + plan.analysis, 'plan');
       logActivity('\uD83D\uDD27 Executing ' + plan.actions.length + ' tool calls...', 'fix');
 
+      if (_agentAborted()) {
+        _wasAborted = true;
+        logActivity('\u23F9\uFE0F Autonomous remediation cancelled.', 'cancelled');
+        break;
+      }
       // FIX — execute planned tool calls against the live registry.
       var fixedCount = 0;
       for (var ai = 0; ai < plan.actions.length; ai++) {
+        if (_agentAborted()) {
+          _wasAborted = true;
+          logActivity('\u23F9\uFE0F Autonomous remediation cancelled.', 'cancelled');
+          break;
+        }
         var action = plan.actions[ai];
         var toolFn = surgicalTools[action.tool];
         if (toolFn && action.params) {
           try {
             var newHtml = toolFn(currentHtml, action.params);
             if (newHtml && newHtml !== currentHtml) {
+              var _toolGate = (typeof acceptFixedHtmlDetailed === 'function')
+                ? acceptFixedHtmlDetailed(newHtml, currentHtml, {
+                  fragment: !/<(?:!doctype|html|body|main)\b/i.test(currentHtml),
+                  mode: 'faithful',
+                  strictContent: true,
+                })
+                : { accepted: true };
+              if (_toolGate && _toolGate.accepted === false) {
+                var _toolReason = _toolGate.reason || 'content-not-preserved';
+                collectPassEvidence({
+                  candidateRejectionCount: 1,
+                  candidateRejections: [{
+                    chunkId: String(action.tool || 'agent-tool'),
+                    phase: 'agent-tool',
+                    reason: _toolReason,
+                    ...(_toolGate.sourceLocation ? { sourceLocation: _toolGate.sourceLocation } : {}),
+                  }],
+                });
+                logActivity('  \u26D4 ' + action.tool + ' refused by content-preservation gate (' + _toolReason + '); keeping original HTML.', 'skip');
+                continue;
+              }
               currentHtml = newHtml;
               changedByAgent = true;
               fixedCount++;
@@ -50389,6 +50670,7 @@ ${_pdfuaXmlLines}
           logActivity('  \u26A0\uFE0F Unknown tool: ' + action.tool, 'error');
         }
       }
+      if (_wasAborted) break;
 
       logActivity('\uD83D\uDD27 Applied ' + fixedCount + '/' + plan.actions.length + ' fixes.', 'result');
 
@@ -50400,6 +50682,12 @@ ${_pdfuaXmlLines}
         logActivity('\uD83D\uDFE2 Agent determined no further improvement possible.', 'complete');
         break;
       }
+    }
+
+    if (_wasAborted) {
+      var _abortedHtml = bestHtml !== null ? bestHtml : currentHtml;
+      var _abortedScore = bestScore >= 0 ? bestScore : prevScore;
+      return { html: _abortedHtml, score: _abortedScore, passes: passCount, log: activityLog, axe: null, aborted: true, candidateRejectionCount, candidateRejections };
     }
 
     // Deterministic WCAG safety net BEFORE the final audit. The autonomous loop scores only off axe
@@ -50438,6 +50726,7 @@ ${_pdfuaXmlLines}
       if (_autoHo.missingH1) finalScore = Math.max(0, Math.min(finalScore, 90));
       logActivity('\u26A0\uFE0F Heading outline issue remains (' + (_autoHo.skip ? 'levels skip' : '') + (_autoHo.skip && _autoHo.missingH1 ? '; ' : '') + (_autoHo.missingH1 ? 'no <h1>' : '') + ') \u2014 not WCAG-scored by axe' + (_autoHo.missingH1 ? '; score held below 100.' : ' (review the outline).'), 'plateau');
     }
+    if (finalAxe && typeof _miniAuditLastAxe !== 'undefined') _miniAuditLastAxe = { html: currentHtml, axe: finalAxe };
     logActivity('\uD83C\uDFC1 Agent complete. Final score: ' + finalScore + '/100 after ' + passCount + ' passes.', 'complete');
 
     return { html: currentHtml, score: finalScore, passes: passCount, log: activityLog, axe: finalAxe, headingOutline: _autoHo, candidateRejectionCount, candidateRejections };
@@ -50455,14 +50744,26 @@ ${_pdfuaXmlLines}
   // about its blind spot: axe verifies STRUCTURE, not MEANING, so a 'no-change' verdict says the
   // change may be semantic (which axe can't confirm), not that nothing happened. Fail-safe: any axe
   // failure → returns { ran:false } and the caller still applies the fix (just unverified).
+  // 1-entry cache of the most recent Workbench axe result so sequential commands
+  // reuse beforeHtml's already-computed audit instead of mounting two simultaneous iframes.
+  var _miniAuditLastAxe = null;
   const _miniAuditFix = async (beforeHtml, afterHtml, onActivity, ts) => {
     if (!afterHtml || afterHtml === beforeHtml) return null; // nothing applied → nothing to verify
     try { onActivity({ text: '🔍 Mini-audit: re-checking the change for fixes + regressions...', type: 'audit', time: ts() }); } catch (_) {}
     var beforeAxe = null, afterAxe = null;
+    var _cachedBefore = (typeof _miniAuditLastAxe !== 'undefined' && _miniAuditLastAxe && _miniAuditLastAxe.html === beforeHtml && _miniAuditLastAxe.axe)
+      ? _miniAuditLastAxe.axe
+      : null;
     try {
-      var _pair = await Promise.all([runAxeAudit(beforeHtml), runAxeAudit(afterHtml)]);
-      beforeAxe = _pair[0]; afterAxe = _pair[1];
+      if (_cachedBefore) {
+        beforeAxe = _cachedBefore;
+        afterAxe = await runAxeAudit(afterHtml);
+      } else {
+        var _pair = await Promise.all([runAxeAudit(beforeHtml), runAxeAudit(afterHtml)]);
+        beforeAxe = _pair[0]; afterAxe = _pair[1];
+      }
     } catch (_) { beforeAxe = null; afterAxe = null; }
+    if (afterAxe && typeof _miniAuditLastAxe !== 'undefined') _miniAuditLastAxe = { html: afterHtml, axe: afterAxe };
     if (!beforeAxe || !afterAxe) {
       try { onActivity({ text: 'ℹ️ Mini-audit unavailable (axe-core couldn’t run) — change applied but unverified.', type: 'info', time: ts() }); } catch (_) {}
       var _na = { ran: false }; return _na;
@@ -50560,7 +50861,13 @@ ${_pdfuaXmlLines}
       table.replaceWith(nt);
       var dm = String(html).match(/^\s*<!DOCTYPE[^>]*>/i);
       var outHtml = (dm ? dm[0] + '\n' : '') + doc.documentElement.outerHTML;
-      return { rejected: false, html: outHtml, readback: _tableSemanticReadback(outHtml, tableIndex || 0), content: content };
+      var _cellDrift = null;
+      try {
+        if (typeof _alloTableCellDrift === 'function') {
+          _cellDrift = _alloTableCellDrift('<!DOCTYPE html><html><body>' + originalTableHtml + '</body></html>', '<!DOCTYPE html><html><body>' + newTableHtml + '</body></html>');
+        }
+      } catch (_) { _cellDrift = null; }
+      return { rejected: false, html: outHtml, readback: _tableSemanticReadback(outHtml, tableIndex || 0), content: content, cellDrift: _cellDrift };
     } catch (e) { return { rejected: true, reason: 'apply-failed', html: html }; }
   };
 
@@ -50575,6 +50882,7 @@ ${_pdfuaXmlLines}
     if (cmd === 'audit' || cmd === 'check') {
       onActivity({ text: '\uD83D\uDD0D Running WCAG audit...', type: 'audit', time: ts() });
       var axe = await runAxeAudit(currentHtml);
+      if (axe && typeof _miniAuditLastAxe !== 'undefined') _miniAuditLastAxe = { html: currentHtml, axe: axe };
       var sc = _alloAxeWeightedScore(axe); // S6: shared severity weights
       onActivity({ text: '\uD83D\uDCCA Score: ' + sc + '/100 — ' + (axe ? axe.totalViolations : '?') + ' violations', type: 'score', time: ts() });
       return { type: 'audit', html: currentHtml, score: sc, axe: axe };
@@ -50584,18 +50892,23 @@ ${_pdfuaXmlLines}
         onProgress: options.onProgress || function() {},
         onActivity: function(entry) { onActivity(entry); },
         onPassEvidence: options.onPassEvidence,
+        signal: options.signal || null,
       });
-      return { type: 'agent', html: result.html, score: result.score, log: result.log, candidateRejectionCount: result.candidateRejectionCount || 0, candidateRejections: result.candidateRejections || [] };
+      return { type: 'agent', html: result.html, score: result.score, log: result.log, ...(result.aborted ? { aborted: true } : {}), candidateRejectionCount: result.candidateRejectionCount || 0, candidateRejections: result.candidateRejections || [] };
     }
     if (cmd === 'score') {
       var ax = await runAxeAudit(currentHtml);
+      if (ax && typeof _miniAuditLastAxe !== 'undefined') _miniAuditLastAxe = { html: currentHtml, axe: ax };
       var s = _alloAxeWeightedScore(ax); // S6: shared severity weights
       onActivity({ text: '\uD83D\uDCCA Current score: ' + s + '/100', type: 'score', time: ts() });
       return { type: 'score', html: currentHtml, score: s };
     }
     if (cmd === 'contrast' || cmd === 'fix contrast') {
       onActivity({ text: '\uD83C\uDFA8 Fixing color contrast violations...', type: 'fix', time: ts() });
-      var fixed = typeof fixContrastViolations === 'function' ? fixContrastViolations(currentHtml) : currentHtml;
+      var _contrastRes = typeof fixContrastViolations === 'function' ? fixContrastViolations(currentHtml) : currentHtml;
+      var fixed = (typeof _contrastRes === 'string')
+        ? _contrastRes
+        : (_contrastRes && typeof _contrastRes.html === 'string' ? _contrastRes.html : currentHtml);
       var contrastAudit = await _miniAuditFix(currentHtml, fixed, onActivity, ts);
       return { type: 'fix', html: fixed, miniAudit: contrastAudit };
     }
@@ -50618,14 +50931,20 @@ ${_pdfuaXmlLines}
       }
       if (_rb.readback) {
         _rb.readback.content = _rb.content;
+        var _movedCount = (_rb.cellDrift && Array.isArray(_rb.cellDrift.moved)) ? _rb.cellDrift.moved.length : 0;
+        if (_movedCount > 0) _rb.readback.cellDrift = _rb.cellDrift;
         // Honesty (adversarial review): the word-gate proves no cell text was dropped or invented, but
         // it is REORDER-BLIND — the AI could move values to the wrong cells. Flag placement explicitly
         // so the "✓ preserved" line can't be read as "the table is correct".
-        _rb.readback.text = _rb.readback.text + ' (The AI restructured this — confirm the values landed in the RIGHT cells in the preview before keeping.)';
+        _rb.readback.text = _rb.readback.text + (_movedCount > 0
+          ? (' (WARNING: ' + _movedCount + ' unique cell value(s) changed row/column position — confirm the values landed in the RIGHT cells before keeping.)')
+          : ' (The AI restructured this — confirm the values landed in the RIGHT cells in the preview before keeping.)');
         onActivity({ text: '📊 ' + _rb.readback.text, type: 'confirm', time: ts() });
-        onActivity({ text: '✓ No cell text dropped or invented — but cell PLACEMENT isn’t auto-verified; check the preview.', type: 'score', time: ts() });
+        onActivity({ text: _movedCount > 0
+          ? ('⚠️ ' + _movedCount + ' cell value(s) moved to different grid coordinates — inspect the preview carefully before keeping.')
+          : '✓ No cell text dropped or invented — but cell PLACEMENT isn’t auto-verified; check the preview.', type: _movedCount > 0 ? 'error' : 'score', time: ts() });
       }
-      return { type: 'command', html: _rb.html, interpretation: 'AI table rebuild', tableReadback: _rb.readback };
+      return { type: 'command', html: _rb.html, interpretation: 'AI table rebuild', tableReadback: _rb.readback, ...(_rb.cellDrift ? { cellDrift: _rb.cellDrift } : {}) };
     }
 
     // AI-interpreted commands — free-form expert instructions.
@@ -50659,7 +50978,9 @@ ${_pdfuaXmlLines}
       '{"interpretation":"what the expert wants","actions":[{"tool":"fix_alt_text","params":{"index":0,"alt":"text"},"reason":"why"}],"confirmation":"I will..."}';
 
     try {
+      if (options.signal && options.signal.aborted) return { type: 'command', html: currentHtml, aborted: true };
       var aiResult = await callGemini(interpretPrompt, true);
+      if (options.signal && options.signal.aborted) return { type: 'command', html: currentHtml, aborted: true };
       var aiStr = (typeof aiResult === 'string' ? aiResult : (aiResult && aiResult.text ? aiResult.text : '{}'));
       aiStr = aiStr.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
       var jS = aiStr.indexOf('{'), jE = aiStr.lastIndexOf('}');
@@ -53878,8 +54199,16 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               </div>
           `;
       } else if (item.type === 'outline') {
-          const { main, main_en, structureType } = item.data;
-          const branches = _kwlExportBranches(item.data, isTeacher, t);
+          // "Hide translations from students" (Visual Organizer): student exports omit companion translations; teacher exports keep them.
+          const hideOutlineTranslations = !isTeacher && item.data?.deliverySettings?.hideTranslations === true;
+          const _stripOutlineEn = (value) => {
+              if (Array.isArray(value)) return value.map(_stripOutlineEn);
+              if (!value || typeof value !== 'object') return value;
+              return Object.fromEntries(Object.entries(value).filter(([k]) => !/_en$/.test(k)).map(([k, v]) => [k, _stripOutlineEn(v)]));
+          };
+          const outlineData = hideOutlineTranslations ? _stripOutlineEn(item.data) : item.data;
+          const { main, main_en, structureType } = outlineData;
+          const branches = _kwlExportBranches(outlineData, isTeacher, t);
           const type = structureType || 'Structured Outline';
           // Project the palace the way MemoryPalace.buildPalace does, so the
           // handout matches the walk the student actually learned: an image THEY
@@ -53941,7 +54270,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           ];
           const _pairColor = (i) => _PAIR_PALETTE[i % _PAIR_PALETTE.length];
           const _resolveVennConfig = () => {
-               const _vData = item.data || {};
+               const _vData = outlineData || {};
                const _normVennBranch = (val, fallbackTitle) => {
                    if (!val) return { title: fallbackTitle, items: [] };
                    if (Array.isArray(val)) return { title: fallbackTitle, items: val };
@@ -55741,7 +56070,10 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           }).join('');
         };
         const _plainQuiz = (value) => (_quizMd ? _quizMd.plain(value) : value);
-          const quizQuestions = Array.isArray(item.data?.questions) ? item.data.questions : [];
+          // "Hide translations from students" (Assess): student copies leave the companion-language text out; teacher copies keep it.
+          const hideQuizTranslations = !isTeacher && item.data?.deliverySettings?.hideTranslations === true;
+          const quizQuestions = (Array.isArray(item.data?.questions) ? item.data.questions : []).map(q => hideQuizTranslations && q && typeof q === 'object'
+              ? Object.fromEntries(Object.entries(q).filter(([field]) => !/_en$/.test(field))) : q);
           const quizId = String(item.id || 'quiz');
           // Graded or teacher-release quiz: the student copy carries no key and no self-check
           // (a file has no release step); answers still save and submit.
@@ -55771,7 +56103,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               ? item.data.reflections.map((r, reflectionIndex) => {
                   const text = typeof r === 'string' ? r : (r && (r.text || r.prompt || r.question || r.q || r.label || r.title) || '');
                   if (!String(text).trim()) return '';
-                  const textEn = r && typeof r === 'object' && r.text_en ? r.text_en : null;
+                  const textEn = !hideQuizTranslations && r && typeof r === 'object' && r.text_en ? r.text_en : null;
                   return `
                       <div class="reflection-block">
                           <p><strong>${_escQuiz(text)}</strong>${textEn ? `<br><span${quizTranslationAttrs} style="font-weight:normal; font-style:italic; color:#666">(${_escQuiz(textEn)})</span>` : ''}</p>
@@ -56405,6 +56737,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           // Worksheet mode falls back to flat expanded list — students need to
           // see all the text for paper-based reading.
           const _faqList = (Array.isArray(item.data) ? item.data : []).filter(faq => faq && faq.isSelected !== false && faq.selected !== false);
+          const hideFaqTranslations = !isTeacher && (item.config?.deliverySettings?.hideTranslations === true || item.deliverySettings?.hideTranslations === true);
           const _faqEvidenceHtml = (faq, indentStyle) => {
               const ev = String(faq.evidence || faq.quote || faq.sourceRef || '').trim();
               return ev ? `<blockquote class="alloflow-faq-evidence" style="${indentStyle}margin-top:6px;padding:6px 10px;background:#ecfeff;border-left:3px solid #0891b2;border-radius:4px;font-size:0.88em;color:#155e75;"><strong>${_uiL('faq.evidence_label', 'Source evidence')}:</strong> ${_escTxt(ev)}</blockquote>` : '';
@@ -56421,9 +56754,9 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                                       <span aria-hidden="true" style="background:#0891b2;color:white;font-weight:800;font-size:12px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${i+1}</span>
                                       <h3 style="font-weight:700;color:#0e7490;margin:0;font-size:1em;">${_escTxt(faq.question)}</h3>
                                   </div>
-                                  ${faq.question_en ? `<p lang="en" dir="ltr" style="font-size: 0.9em; color: #64748b; margin: 0 0 8px 34px; font-style: italic;">(${_escTxt(faq.question_en)})</p>` : ''}
+                                  ${!hideFaqTranslations && faq.question_en ? `<p lang="en" dir="ltr" style="font-size: 0.9em; color: #64748b; margin: 0 0 8px 34px; font-style: italic;">(${_escTxt(faq.question_en)})</p>` : ''}
                                   <p style="margin:0 0 0 34px;color:#334155;line-height:1.7;">${_escTxt(faq.answer)}</p>
-                                  ${faq.answer_en ? `<p lang="en" dir="ltr" style="font-size: 0.9em; color: #64748b; margin: 4px 0 0 34px; font-style: italic;">(${_escTxt(faq.answer_en)})</p>` : ''}
+                                  ${!hideFaqTranslations && faq.answer_en ? `<p lang="en" dir="ltr" style="font-size: 0.9em; color: #64748b; margin: 4px 0 0 34px; font-style: italic;">(${_escTxt(faq.answer_en)})</p>` : ''}
                                   ${_faqEvidenceHtml(faq, 'margin-left:34px;')}
                               </div>
                           `).join('')}
@@ -56449,10 +56782,10 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                                   <h3 style="font-weight:700;color:#0e7490;margin:0;font-size:1em;flex:1;">${_escTxt(faq.question)}</h3>
                                   <span class="alloflow-faq-caret" aria-hidden="true" style="color:#64748b;font-size:12px;flex-shrink:0;transition:transform 0.2s;">▼</span>
                               </summary>
-                              ${faq.question_en ? `<p lang="en" dir="ltr" style="font-size: 0.9em; color: #64748b; margin: 0 16px 8px 50px; font-style: italic;">(${_escTxt(faq.question_en)})</p>` : ''}
+                              ${!hideFaqTranslations && faq.question_en ? `<p lang="en" dir="ltr" style="font-size: 0.9em; color: #64748b; margin: 0 16px 8px 50px; font-style: italic;">(${_escTxt(faq.question_en)})</p>` : ''}
                               <div class="alloflow-faq-answer" style="padding:0 16px 14px 50px;color:#334155;line-height:1.7;">
                                   <p style="margin:0;">${_escTxt(faq.answer)}</p>
-                                  ${faq.answer_en ? `<p lang="en" dir="ltr" style="font-size: 0.9em; color: #64748b; margin: 4px 0 0 0; font-style: italic;">(${_escTxt(faq.answer_en)})</p>` : ''}
+                                  ${!hideFaqTranslations && faq.answer_en ? `<p lang="en" dir="ltr" style="font-size: 0.9em; color: #64748b; margin: 4px 0 0 0; font-style: italic;">(${_escTxt(faq.answer_en)})</p>` : ''}
                                   ${_faqEvidenceHtml(faq, 'margin-left:0;')}
                               </div>
                           </details>
@@ -56777,6 +57110,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
       } else if (item.type === 'sentence-frames') {
           const sfData = item.data && typeof item.data === 'object' ? item.data : {};
           const { mode, items, text, text_en, wordBank, rubric } = sfData;
+          // "Hide translations from students" (Writing Scaffolds): student copies omit companion translations; teacher copies keep them.
+          const hideScaffoldTranslations = !isTeacher && sfData?.deliverySettings?.hideTranslations === true;
           const sfWordBank = (Array.isArray(wordBank) ? wordBank : []).filter((w) => typeof w === 'string' && w.trim()).slice(0, 40);
           const wordBankHtml = sfWordBank.length ? `<div class="alloflow-sf-wordbank" style="margin-bottom:16px;padding:12px 16px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;"><div style="font-size:0.8em;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:#92400e;margin-bottom:8px;">${_uiL('scaffolds.word_bank', 'Word bank')}</div><div style="display:flex;flex-wrap:wrap;gap:8px;">${sfWordBank.map((w) => (!isWorksheet && !isTeacher)
               ? `<button type="button" class="alloflow-sf-chip" data-sf-word="${_escTxt(w.trim())}" style="display:inline-block;padding:4px 12px;border-radius:9999px;background:#ffffff;border:1.5px solid #fcd34d;color:#78350f;font-size:0.9em;font-weight:600;cursor:pointer;">+ ${_escTxt(w.trim())}</button>`
@@ -56792,7 +57127,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               const safeItems = (Array.isArray(items) ? items : []).filter((it) => it && (typeof it === 'string' || (it.isSelected !== false && it.selected !== false)));
               contentHtml = `<ul style="list-style:none;padding:0;">${safeItems.map((i, idx) => {
                   const frameText = i && typeof i === 'object' ? (i.text || '') : String(i || '');
-                  const frameEn = i && typeof i === 'object' ? i.text_en : '';
+                  const frameEn = !hideScaffoldTranslations && i && typeof i === 'object' ? i.text_en : '';
                   const savedVal = responses[item.id]?.[idx] || '';
                   const rKey = String(item.id || 'sf') + ':' + idx + ':sentence-frame';
                   const inputHtml = isWorksheet
@@ -56832,7 +57167,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   <div style="line-height: 2.5; border: 1px solid #ddd; padding: 20px; border-radius: 8px; background: #fafafa;">
                       ${filledText}
                   </div>
-                  ${text_en ? `<div lang="en" dir="ltr" style="margin-top:20px; color:#666; font-style:italic;"><strong>Translation:</strong><br>${_escTxt(text_en)}</div>` : ''}
+                  ${!hideScaffoldTranslations && text_en ? `<div lang="en" dir="ltr" style="margin-top:20px; color:#666; font-style:italic;"><strong>Translation:</strong><br>${_escTxt(text_en)}</div>` : ''}
               `;
           }
           const _sfPolicyMap = {
@@ -57092,7 +57427,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                               ${te.image ? `<img src="${_escTxt(te.image)}" alt="${_escTxt(te.decorative ? '' : (te.alt || te.event || ''))}"${te.decorative ? ' role="presentation"' : ''} style="width:${_tlImgPx}px;height:${_tlImgPx}px;object-fit:contain;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;flex-shrink:0;" />` : ''}
                               <div class="alloflow-tl-event-body" style="flex:1;font-size:1em;line-height:1.5;color:#1e293b;">
                                   ${_escTxt(te.event)}
-                                  ${te.event_en ? `<div style="color:#64748b;font-size:0.85em;margin-top:4px;font-style:italic;">${_escTxt(te.event_en)}</div>` : ''}
+                                  ${(!isTeacher && !Array.isArray(item.data) && item.data?.deliverySettings?.hideTranslations === true) ? '' : (te.event_en ? `<div style="color:#64748b;font-size:0.85em;margin-top:4px;font-style:italic;">${_escTxt(te.event_en)}</div>` : '')}
                               </div>
                               <div class="alloflow-tl-date-box" style="border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;font-size:max(12px, 0.75em);color:#64748b;text-align:center;min-width:80px;background:#f8fafc;">${_uiL('export.tl_date_label', 'date:')}<br/>${_tlInteractive
                                   ? `<input type="text" class="interactive-blank alloflow-response-input alloflow-tl-date-input" data-allo-response-key="${_escTxt((item.id || 'timeline') + ':timeline-date:' + responseId + ':free-response')}" data-allo-response-type="free-response" data-allo-part-label="${_uiL('export.tl_date_part', 'Date')}" data-allo-question="${_escTxt(String(te.event || '').slice(0, 180))}" aria-label="${_uiL('export.tl_date_aria', 'Date for: {event}', { event: String(te.event || '') })}" placeholder="___" style="width:92px;max-width:100%;margin-top:3px;padding:3px 6px;border:1px solid #cbd5e1;border-radius:4px;font:inherit;color:#0f172a;text-align:center;background:#ffffff;" />`
@@ -57187,12 +57522,12 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                                               ? (isWorksheet
                                                   ? `<span class="alloflow-tl-date-badge" style="display:inline-block;background:#eef2ff;color:#4338ca;border:1px dashed #818cf8;padding:2px 10px;border-radius:999px;font-size:0.8em;font-weight:700;">${_uiL('export.tl_date_label', 'Date')}: __________</span>`
                                                   : `<label class="alloflow-tl-date-badge" style="display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#4338ca;border:1px solid #818cf8;padding:2px 10px;border-radius:999px;font-size:0.8em;font-weight:700;">${_uiL('export.tl_date_label', 'Date')}: <input type="text" class="interactive-blank alloflow-response-input" data-allo-response-key="${_escTxt(_tlDateKey)}" data-allo-response-type="free-response" data-allo-part-label="${_uiL('export.tl_date_label', 'Date')}" data-allo-question="${_escTxt(String(t.event || '').slice(0, 200))}" aria-label="${_escTxt(_uiL('export.tl_date_label', 'Date') + ': ' + String(t.event || '').slice(0, 120))}" placeholder="___" style="width:9em;padding:2px 6px;border:1px solid #818cf8;border-radius:4px;background:#ffffff;color:#0f172a;font:inherit;" /></label>`)
-                                              : `<span class="alloflow-tl-date-badge" style="display:inline-block;background:#4338ca;color:white;padding:2px 10px;border-radius:999px;font-size:0.8em;font-weight:700;">${_escTxt(t.date)}</span>${t.date_en ? `<span style="opacity:0.6; font-weight:normal; font-size:0.85em; margin-left:6px;">(${_escTxt(t.date_en)})</span>` : ''}`}
+                                              : `<span class="alloflow-tl-date-badge" style="display:inline-block;background:#4338ca;color:white;padding:2px 10px;border-radius:999px;font-size:0.8em;font-weight:700;">${_escTxt(t.date)}</span>${(!isTeacher && !Array.isArray(item.data) && item.data?.deliverySettings?.hideTranslations === true) ? '' : (t.date_en ? `<span style="opacity:0.6; font-weight:normal; font-size:0.85em; margin-left:6px;">(${_escTxt(t.date_en)})</span>` : '')}`}
                                       </div>
                                       <div style="color: #334155;">
                                           ${_escTxt(t.event)}
                                       </div>
-                                      ${t.event_en ? `<div style="color: #64748b; font-size: 0.9em; margin-top: 4px; font-style: italic;">${_escTxt(t.event_en)}</div>` : ''}
+                                      ${(!isTeacher && !Array.isArray(item.data) && item.data?.deliverySettings?.hideTranslations === true) ? '' : (t.event_en ? `<div style="color: #64748b; font-size: 0.9em; margin-top: 4px; font-style: italic;">${_escTxt(t.event_en)}</div>` : '')}
                                   </div>
                               </div>
                           </li>
@@ -57679,20 +58014,17 @@ function projectStudentGuideData(data, mode) {
           };
           const lessonTextDirection = language => { if (!language) return 'auto'; try { return isRtlLang(language) ? 'rtl' : 'ltr'; } catch (_) { return 'auto'; } };
           const lessonFieldText = value => typeof value === 'string' || typeof value === 'number' ? String(value) : Array.isArray(value) ? value.map(lessonFieldText).filter(Boolean).join('\n') : value && typeof value === 'object' ? lessonFieldText(value.en ?? value.text ?? value.description ?? value.title ?? value.label ?? value.name ?? value.studentTask ?? value.activity ?? value.steps) : '';
-          const renderBilingualField = (textInput, translationTarget = lessonTranslationTarget, sourceLanguage = lessonSourceLanguage) => {
-              if (!textInput) return '';
-              const text = typeof textInput === 'object' ? lessonFieldText(textInput) : String(textInput);
-              if (text.includes('--- ENGLISH TRANSLATION ---')) {
-                  const parts = text.split('--- ENGLISH TRANSLATION ---');
-                  const targetLangText = parts[0].trim();
-                  const translatedText = parts.slice(1).join('--- ENGLISH TRANSLATION ---').trim();
-                  return `
-                      <div>
-                          <!-- Target Language Content -->
-                          <div class="lesson-plan-source" dir="${lessonTextDirection(sourceLanguage)}" style="margin-bottom: 16px; text-align: start;">
-                              ${parseMarkdownToHTML(targetLangText, { minHeadingLevel: 4 })}
-                          </div>
-                          <!-- Recorded translation, or a neutral label for older saved plans. -->
+          const LESSON_TRANSLATION_MARK = '--- ENGLISH TRANSLATION ---';
+          // Nothing before the marker: keep the text whole instead of printing an empty line.
+          const splitBilingual = textInput => {
+              const text = textInput == null ? '' : typeof textInput === 'object' ? lessonFieldText(textInput) : String(textInput);
+              const at = text.indexOf(LESSON_TRANSLATION_MARK);
+              const source = at < 0 ? '' : text.slice(0, at).trim();
+              return source ? { source, translation: text.slice(at + LESSON_TRANSLATION_MARK.length).trim() } : { source: text, translation: '' };
+          };
+          const lessonHtml = text => text ? parseMarkdownToHTML(text, { minHeadingLevel: 4 }) : '';
+          // Recorded translation, or a neutral label for older saved plans.
+          const translationBox = (html, translationTarget = lessonTranslationTarget) => `
                           <div class="lesson-plan-translation" dir="${lessonTextDirection(translationTarget)}" style="
                               text-align: start;
                               margin-top: 16px;
@@ -57720,13 +58052,30 @@ function projectStudentGuideData(data, mode) {
                                   font-size: 0.95em;
                                   line-height: 1.6;
                               ">
-                                  ${parseMarkdownToHTML(translatedText, { minHeadingLevel: 4 })}
+                                  ${html}
                               </div>
-                          </div>
-                      </div>
-                  `;
-              }
-              return parseMarkdownToHTML(text, { minHeadingLevel: 4 });
+                          </div>`;
+          const sourceBox = (html, sourceLanguage = lessonSourceLanguage) => `<div class="lesson-plan-source" dir="${lessonTextDirection(sourceLanguage)}" style="margin-bottom: 16px; text-align: start;">${html}</div>`;
+          const renderBilingualField = (textInput, translationTarget = lessonTranslationTarget, sourceLanguage = lessonSourceLanguage) => {
+              if (!textInput) return '';
+              const { source, translation } = splitBilingual(textInput);
+              return translation ? `<div>${sourceBox(lessonHtml(source), sourceLanguage)}${translationBox(lessonHtml(translation), translationTarget)}</div>` : lessonHtml(source);
+          };
+          // A list prints its own language first and then one translation block, so the label and box
+          // are not repeated under every line.
+          const renderBilingualList = (values, listStyle) => {
+              const parts = values.map(splitBilingual).filter(part => part.source.trim());
+              const list = texts => `<ul style="${listStyle}">${texts.map(text => `<li>${lessonHtml(text)}</li>`).join('')}</ul>`;
+              const translated = parts.map(part => part.translation).filter(Boolean);
+              const sources = parts.length ? list(parts.map(part => part.source)) : '';
+              return translated.length ? sourceBox(sources) + translationBox(translated.length === 1 ? lessonHtml(translated[0]) : list(translated)) : sources;
+          };
+          // A titled idea: its title and text, then one translation block for both.
+          const renderBilingualIdea = (title, description, wrapTitle, wrapDescription) => {
+              const head = splitBilingual(title), body = splitBilingual(description);
+              const text = wrapTitle(lessonHtml(head.source)) + (body.source.trim() ? wrapDescription(lessonHtml(body.source)) : '');
+              const translated = (head.translation ? `<strong>${lessonHtml(head.translation)}</strong>` : '') + (body.translation ? `<div>${lessonHtml(body.translation)}</div>` : '');
+              return translated ? sourceBox(text) + translationBox(translated) : text;
           };
           // Preserve older plans that store their sequence as activities and assessmentIdeas.
           const legacyText = value => typeof value === 'string' || typeof value === 'number' ? String(value) : Array.isArray(value) ? value.map(legacyText).filter(Boolean).join('\n') : value && typeof value === 'object' ? legacyText(value.en || value.text || value.description || value.title || value.label || value.name) : '';
@@ -57737,15 +58086,15 @@ function projectStudentGuideData(data, mode) {
               const description = typeof activity === 'object' ? legacyText(activity.description || activity.text || activity.en || activity.studentTask || activity.activity || activity.steps) : '';
               const duration = typeof activity === 'object' ? legacyText(activity.duration) : '';
               if (!title && !description && !duration) return '';
-              return `<li style="margin-bottom:14px;break-inside:avoid;"><h4 style="margin:0 0 6px;font-size:1em;">${renderBilingualField(title || legacyLabel('lesson_plan.activities_header', 'Activity'))}</h4>${description ? `<div>${renderBilingualField(description)}</div>` : ''}${duration ? `<div style="margin-top:6px;font-size:0.9em;">${renderBilingualField(duration)}</div>` : ''}</li>`;
+              return `<li style="margin-bottom:14px;break-inside:avoid;">${renderBilingualIdea(title || legacyLabel('lesson_plan.activities_header', 'Activity'), description, html => `<h4 style="margin:0 0 6px;font-size:1em;">${html}</h4>`, html => `<div>${html}</div>`)}${duration ? `<div style="margin-top:6px;font-size:0.9em;">${renderBilingualField(duration)}</div>` : ''}</li>`;
           }).filter(Boolean).join('');
-          const legacyAssessmentRows = legacyList(assessmentIdeas).map(legacyText).filter(Boolean).map(idea => `<li>${renderBilingualField(idea)}</li>`).join('');
+          const legacyAssessmentRows = renderBilingualList(legacyList(assessmentIdeas).map(legacyText), 'margin:0;padding-left:24px;');
           const legacySectionsHtml = (legacyActivityRows ? `<section class="alloflow-plan-activities" style="margin-top:20px;padding:20px;border:1px solid #e2e8f0;border-radius:8px;"><h3 style="margin:0 0 12px;">${renderBilingualField(legacyLabel('lesson_plan.activities_header', 'Activities'))}</h3><ol style="margin:0;padding-left:24px;">${legacyActivityRows}</ol></section>` : '')
-              + (legacyAssessmentRows ? `<section class="alloflow-plan-assessment"${guideTeacherOnly} style="margin-top:20px;padding:20px;border:1px solid #e2e8f0;border-radius:8px;"><h3 style="margin:0 0 12px;">${renderBilingualField(legacyLabel('lesson_plan.assessment_header', 'Assessment'))}</h3><ul style="margin:0;padding-left:24px;">${legacyAssessmentRows}</ul></section>` : '');
+              + (legacyAssessmentRows ? `<section class="alloflow-plan-assessment"${guideTeacherOnly} style="margin-top:20px;padding:20px;border:1px solid #e2e8f0;border-radius:8px;"><h3 style="margin:0 0 12px;">${renderBilingualField(legacyLabel('lesson_plan.assessment_header', 'Assessment'))}</h3>${legacyAssessmentRows}</section>` : '');
           // Success criteria and recommended STEAM tools are shown in the plan view, so print/PDF/HTML carry them too.
           const exportEsc = value => String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-          const criteriaRows = legacyList(item.data.successCriteria).map(entry => legacyText(entry && typeof entry === 'object' && !Array.isArray(entry) && 'statement' in entry ? entry.statement : entry)).filter(text => text.trim()).map(text => `<li>${renderBilingualField(text)}</li>`).join('');
-          const successCriteriaHtml = criteriaRows ? `<div style="margin-bottom: 20px;" data-export-success-criteria="true"><h3 style="margin: 0 0 5px 0; color: #4338ca; font-size: 0.9em; text-transform: uppercase;"><span aria-hidden="true" style="margin-right:6px;">&#127937;</span>${exportEsc(legacyLabel('lesson_headers.success_criteria', 'Success criteria'))}</h3><ul style="margin: 0; padding-left: 20px;">${criteriaRows}</ul></div>` : '';
+          const criteriaRows = renderBilingualList(legacyList(item.data.successCriteria).map(entry => legacyText(entry && typeof entry === 'object' && !Array.isArray(entry) && 'statement' in entry ? entry.statement : entry)), 'margin: 0; padding-left: 20px;');
+          const successCriteriaHtml = criteriaRows ? `<div style="margin-bottom: 20px;" data-export-success-criteria="true"><h3 style="margin: 0 0 5px 0; color: #4338ca; font-size: 0.9em; text-transform: uppercase;"><span aria-hidden="true" style="margin-right:6px;">&#127937;</span>${exportEsc(legacyLabel('lesson_headers.success_criteria', 'Success criteria'))}</h3>${criteriaRows}</div>` : '';
           const stemRegistry = typeof window !== 'undefined' && Array.isArray(window.STEM_TOOL_REGISTRY) ? window.STEM_TOOL_REGISTRY : [];
           const stemToolRows = (Array.isArray(item.data.recommendedStemTools) ? item.data.recommendedStemTools : []).filter(tool => tool && typeof tool === 'object' && typeof tool.id === 'string').map(tool => {
               const meta = stemRegistry.find(entry => entry && typeof entry.id === 'string' && entry.id.toLowerCase() === tool.id.toLowerCase());
@@ -57776,12 +58125,9 @@ function projectStudentGuideData(data, mode) {
               if (Array.isArray(extensions)) {
                   extensionsHtml = extensions.map(ext => `
                     <div style="background: #f8fafc; padding: 15px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 15px;">
-                        <div role="heading" aria-level="4" style="margin: 0 0 10px 0; color: #312e81; font-size: 1em; font-weight: 700;">
-                            ${renderBilingualField(typeof ext === 'string' ? "Extension Idea" : ext.title)}
-                        </div>
-                        <div style="font-size: 0.9em; color: #334155;">
-                            ${renderBilingualField(typeof ext === 'string' ? ext : ext.description)}
-                        </div>
+                        ${renderBilingualIdea(typeof ext === 'string' ? "Extension Idea" : ext.title, typeof ext === 'string' ? ext : ext.description,
+                            html => `<div role="heading" aria-level="4" style="margin: 0 0 10px 0; color: #312e81; font-size: 1em; font-weight: 700;">${html}</div>`,
+                            html => `<div style="font-size: 0.9em; color: #334155;">${html}</div>`)}
                         ${ext.guide ? `
                             <div${guideTeacherOnly} style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e2e8f0;">
                                 <h6 style="margin: 0 0 5px 0; text-transform: uppercase; font-size: max(12px, 0.75em); color: #475569;">${t('lesson_plan.teacher_guide')}</h6>
@@ -57812,9 +58158,7 @@ function projectStudentGuideData(data, mode) {
                           <h3 style="margin: 0 0 10px 0; color: #047857; font-size: 0.9em; text-transform: uppercase; font-weight: 800;">
                               <span aria-hidden="true" style="margin-right:6px;">&#128230;</span>${t('lesson_plan.materials_header')}
                           </h3>
-                          <ul style="margin: 0; padding-left: 20px;">
-                              ${materialsNeeded.map(m => `<li>${renderBilingualField(m)}</li>`).join('')}
-                          </ul>
+                          ${renderBilingualList(legacyList(materialsNeeded), 'margin: 0; padding-left: 20px;')}
                       </div>
                       ` : ''}
                       <div style="margin-bottom: 20px;">
@@ -57829,9 +58173,7 @@ function projectStudentGuideData(data, mode) {
                           <h3 style="margin: 0 0 5px 0; color: #4f46e5; font-size: 0.9em; text-transform: uppercase;">
                               ${renderHeader('objectives')}
                           </h3>
-                          <ul style="margin: 0; padding-left: 20px;">
-                              ${legacyList(objectives).map(o => `<li>${renderBilingualField(o)}</li>`).join('')}
-                          </ul>
+                          ${renderBilingualList(legacyList(objectives), 'margin: 0; padding-left: 20px;')}
                       </div>
                       ${planHas(hook) ? `<div style="margin-bottom: 20px;">
                           <h3 style="margin: 0 0 5px 0; color: #b45309; font-size: 0.9em; text-transform: uppercase;">
@@ -58142,7 +58484,7 @@ function projectStudentGuideData(data, mode) {
                   </div>` : '';
               return `
                   <div style="margin-top:24px; padding-top:16px; border-top:3px solid #6366f1;">
-                      <h3 style="margin:0 0 4px 0; font-size:1.15em; color:#1e293b;">Comprehensive Curriculum Audit</h3>
+                      <h3 style="margin:0 0 4px 0; font-size:1.15em; color:#1e293b;">Comprehensive Lesson Audit</h3>
                       <p style="margin:0 0 12px 0; font-size:0.85em; color:#64748b;">Multi-dimensional analysis beyond standards alignment. Hybrid: deterministic computation + AI review.</p>
                       ${banner}
                       ${standardsSummaryHTML}
@@ -59619,7 +59961,7 @@ function projectStudentGuideData(data, mode) {
         'memory-aid': { icon: '🧠', color: '#7e22ce', bg: '#faf5ff', label: 'Memory Aid' },
         'applied-challenge': { icon: '🛠️', color: '#0f766e', bg: '#f0fdfa', label: 'Applied Challenge' },
         'directions': { icon: '🧭', color: '#0369a1', bg: '#f0f9ff', label: 'Directions' },
-        'alignment-report': { icon: '🧭', color: '#0f766e', bg: '#f0fdfa', label: 'Alignment Report' },
+        'alignment-report': { icon: '🧭', color: '#0f766e', bg: '#f0fdfa', label: 'Lesson Audit' },
         'word-sounds': { icon: '🔤', color: '#0284c7', bg: '#f0f9ff', label: 'Word Sounds' },
         'word_sounds': { icon: '🔤', color: '#0284c7', bg: '#f0f9ff', label: 'Word Sounds' },
       };
@@ -67456,6 +67798,7 @@ function projectStudentGuideData(data, mode) {
     // C1: re-fix lanes MUST merge through this instead of assigning their fresh notes over the
     // whole array — durable extraction-time disclosures are not theirs to drop.
     mergeFidelityNotes: _mergeFidelityNotes,
+    logSafeFidelityMsg: _alloLogSafeFidelityMsg,
     refixRecomputedFidelityKinds: _REFIX_RECOMPUTED_FIDELITY_KINDS,
     refixLaneRecomputedFidelityKinds: _REFIX_LANE_RECOMPUTED_FIDELITY_KINDS, // deep dive 2026-07-27: the view lane's SMALLER set — it has no placement scan
     sourceTableBaseline: () => { try { return (typeof window !== 'undefined' && window.__alloSourceTables) || null; } catch (_) { return null; } },

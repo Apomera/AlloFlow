@@ -1140,7 +1140,7 @@
     g.title = title;
     g.meta = {
       alignmentAudit: {
-        provider: auditText(opts.provider || (standardsContext && standardsContext.provider) || (provenance && provenance.provider)) || 'AlloFlow curriculum audit',
+        provider: auditText(opts.provider || (standardsContext && standardsContext.provider) || (provenance && provenance.provider)) || 'AlloFlow lesson audit',
         datasetVersion: auditText(opts.datasetVersion || (standardsContext && standardsContext.datasetVersion) || (provenance && provenance.datasetVersion)) || null,
         snapshotId: auditText(opts.snapshotId || (standardsContext && standardsContext.snapshotId) || (provenance && provenance.snapshotId)) || null,
         generatedAt: auditText(opts.generatedAt || (root.auditMetadata && root.auditMetadata.generatedAt)) || null,

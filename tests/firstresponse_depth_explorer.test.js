@@ -985,17 +985,17 @@ describe('3D compression explorer — controls and fallback', () => {
   });
   it('keeps both copies and the new English strings aligned', () => {
     expect(readFileSync('desktop/web-app/public/stem_lab/stem_tool_firstresponse.js', 'utf8')).toBe(source);
-    const delta = { ...JSON.parse(readFileSync('reports/firstresponse-3d-explorer/ui-strings.delta.json', 'utf8')),
-      ...JSON.parse(readFileSync('reports/firstresponse-cycle-inspector/ui-strings.delta.json', 'utf8')),
-      ...JSON.parse(readFileSync('reports/firstresponse-depth-comparison/ui-strings.delta.json', 'utf8')),
-      ...JSON.parse(readFileSync('reports/firstresponse-prediction-activity/ui-strings.delta.json', 'utf8')),
-      ...JSON.parse(readFileSync('reports/firstresponse-chest-inspection/ui-strings.delta.json', 'utf8')),
-      ...JSON.parse(readFileSync('reports/firstresponse-child-hands/ui-strings.delta.json', 'utf8')),
-      ...JSON.parse(readFileSync('reports/firstresponse-visual-markers/ui-strings.delta.json', 'utf8')),
-      ...JSON.parse(readFileSync('reports/firstresponse-manikin-realism/ui-strings.delta.json', 'utf8')),
-      ...JSON.parse(readFileSync('reports/firstresponse-recovery-review/ui-strings.delta.json', 'utf8')),
-      ...JSON.parse(readFileSync('reports/firstresponse-arm-posture/ui-strings.delta.json', 'utf8')),
-      ...JSON.parse(readFileSync('reports/firstresponse-arm-guides/ui-strings.delta.json', 'utf8')) };
+    const delta = { ...JSON.parse(readFileSync('tests/fixtures/reports/firstresponse-3d-explorer/ui-strings.delta.json', 'utf8')),
+      ...JSON.parse(readFileSync('tests/fixtures/reports/firstresponse-cycle-inspector/ui-strings.delta.json', 'utf8')),
+      ...JSON.parse(readFileSync('tests/fixtures/reports/firstresponse-depth-comparison/ui-strings.delta.json', 'utf8')),
+      ...JSON.parse(readFileSync('tests/fixtures/reports/firstresponse-prediction-activity/ui-strings.delta.json', 'utf8')),
+      ...JSON.parse(readFileSync('tests/fixtures/reports/firstresponse-chest-inspection/ui-strings.delta.json', 'utf8')),
+      ...JSON.parse(readFileSync('tests/fixtures/reports/firstresponse-child-hands/ui-strings.delta.json', 'utf8')),
+      ...JSON.parse(readFileSync('tests/fixtures/reports/firstresponse-visual-markers/ui-strings.delta.json', 'utf8')),
+      ...JSON.parse(readFileSync('tests/fixtures/reports/firstresponse-manikin-realism/ui-strings.delta.json', 'utf8')),
+      ...JSON.parse(readFileSync('tests/fixtures/reports/firstresponse-recovery-review/ui-strings.delta.json', 'utf8')),
+      ...JSON.parse(readFileSync('tests/fixtures/reports/firstresponse-arm-posture/ui-strings.delta.json', 'utf8')),
+      ...JSON.parse(readFileSync('tests/fixtures/reports/firstresponse-arm-guides/ui-strings.delta.json', 'utf8')) };
     for (const file of ['ui_strings.js', 'desktop/web-app/public/ui_strings.js']) {
       const catalog = JSON.parse(readFileSync(file, 'utf8')).stem.firstresponse;
       for (const [key, value] of Object.entries(delta)) expect(catalog[key], key).toBe(value);

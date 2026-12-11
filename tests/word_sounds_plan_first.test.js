@@ -606,7 +606,11 @@ describe('setup: the plan is the lesson', () => {
   });
 
   it('new text goes through the translation helper with an English fallback', () => {
-    const keys = JSON.parse(readFileSync('C:/tmp/ws_screen_1109/keys_planfirst.json', 'utf8'));
+    const registered = JSON.parse(readFileSync('ui_strings.js', 'utf8')).word_sounds;
+    const keys = Object.fromEntries(Object.entries(registered)
+      .filter(([name]) => /^(plan_|starting_point|lesson_length)/.test(name))
+      .map(([name, text]) => ['word_sounds.' + name, text]));
+    expect(Object.keys(keys).length).toBeGreaterThan(20);
     const sources = setupSource + moduleSource + coreSource;
     for (const [key, text] of Object.entries(keys)) {
       const built = ["'word_sounds.starting_point_' + ", "'word_sounds.lesson_length_' + "].some((prefix) => sources.includes(prefix) && key.startsWith(prefix.slice(1, -4)));

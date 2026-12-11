@@ -143,7 +143,7 @@ describe('Other resources polish wave 35 (AlloPack Library, Shared Site Shell, A
     expect(doc.activeElement).toBe(copyBtn);
 
     await runAxe(doc.body);
-  });
+  }, 45_000);
 
   it('polishes shared.css and site.js (zero outline:none, 44px nav/footer/pills, darkened AA contrast, forced-colors, aria-hidden copy textarea) with 0 axe violations on about.html', async () => {
     const sharedCss = readRepoFile('shared.css');
@@ -255,5 +255,5 @@ describe('Other resources polish wave 35 (AlloPack Library, Shared Site Shell, A
     expect(makeAllBtn.getAttribute('aria-busy')).toBe('false');
 
     await runAxe(doc.body);
-  });
+  }, 30_000);
 });

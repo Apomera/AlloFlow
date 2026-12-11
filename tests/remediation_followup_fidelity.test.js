@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 const harnessText=fs.readFileSync('tests/aifix_chunk_gates.test.js','utf8');
 const make=new Function('fs','path',harnessText.slice(harnessText.indexOf('const SRC ='),harnessText.indexOf('const DOC ='))+'\nreturn harness;')(fs,path);
-const probe=fs.readFileSync('reports/document-remediation-followup-review-2026-09-09/probe.cjs','utf8');
+const probe=fs.readFileSync('tests/fixtures/reports/document-remediation-followup-review-2026-09-09/probe.cjs','utf8');
 const {cases,wrap}=new Function(probe.slice(probe.indexOf('const pad ='),probe.indexOf('async function main'))+'\nreturn {cases,wrap};')();
 describe('follow-up source preservation regressions',()=>{
  for(const [name,expected,body,change] of cases)it(name,async()=>{

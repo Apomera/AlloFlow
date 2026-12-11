@@ -279,7 +279,8 @@ describe('Snow map: readable labels and a key, with the same generated markers',
     view.done();
   });
 
-  it('draws exactly the same generated markers as before the re-lettering, at every checkpoint', () => {
+  // Needs the saved pre-round-2 copy, which only exists on the machine that made it.
+  it.skipIf(!fs.existsSync(START_R2))('draws exactly the same generated markers as before the re-lettering, at every checkpoint', () => {
     const now = render(snowFrom(SOURCE)), before = render(snowFrom(START_R2));
     for (let c = 0; c < 7; c++) {
       checkpoint(now.container, c); checkpoint(before.container, c);

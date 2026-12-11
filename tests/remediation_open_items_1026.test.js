@@ -156,7 +156,7 @@ describe('the source heading outline agrees with the single-h1 rule', () => {
   it('both directives (whole-document and per-chunk) use the shifted level and the note', () => {
     expect((PIPE.match(/H\$\{_outlineLevel\(h\)\}/g) || []).length).toBe(2);
     expect(PIPE.includes('do not re-infer from font):\\n${_outlineNote}${outline}\\n`;')).toBe(true);
-    expect(PIPE.includes('the document loses structure that the source explicitly encoded.\\n${_outlineNote}\\n${outline}')).toBe(true);
+    expect(PIPE.includes('missing from your output loses structure the source explicitly encoded.\\n${_outlineNote}\\n${outline}')).toBe(true);
   });
 });
 

@@ -216,7 +216,8 @@ describe('popup names, focus loops and persistent statuses', () => {
     expect($('[data-reader-popup-status]')).toBe(status);
     expect(status.textContent).toBe('Ready');
     const dialog = $('[role="dialog"][aria-modal="true"]');
-    const buttons = [...dialog.querySelectorAll('button')];
+    // Word help you select to hear is in the loop too.
+    const buttons = [...dialog.querySelectorAll('button, [data-spoken-text]')];
     act(() => buttons[buttons.length - 1].focus());
     key(document.activeElement, 'Tab');
     expect(document.activeElement).toBe(buttons[0]);

@@ -29,5 +29,5 @@ describe('language packs hold no question-mark garble', () => {
       walk(JSON.parse(readFileSync(DIR + '/' + f, 'utf8')), '');
     }
     expect(found.length, found.slice(0, 20).join('\n')).toBe(0);
-  });
+  }, 60000); // reads every pack (~250 files), which takes over 5 s on a busy machine
 });

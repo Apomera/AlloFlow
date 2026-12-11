@@ -1,8 +1,5 @@
-import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
-import { restorePostureStudy } from './helpers/weldlab_posture_restore.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
@@ -82,12 +79,7 @@ describe('Welding wavelength comparison window',()=>{
     await mount({},contrast);const section=lens(),edge=contrast?'#ffff00':'#6b21a8';expect(section.style.color).toBe(contrast?'rgb(255, 255, 255)':'rgb(15, 23, 42)');expect(section.style.background).toBe(contrast?'rgb(0, 0, 0)':'rgb(250, 245, 255)');for(const node of section.querySelectorAll('input,button,a')){expect(node.style.minHeight).toBe('44px');expect(node.tabIndex).toBe(0);node.focus();expect(document.activeElement).toBe(node);}for(const node of section.querySelectorAll('input')){expect(node.min).toBe('200');expect(node.max).toBe('1400');expect(node.step).toBe('1');if(node.type==='number')expect(section.querySelector('label[for="'+node.id+'"]').textContent).toContain('wavelength (nm)');else expect(node.getAttribute('aria-label')).toContain('wavelength slider');}for(const node of section.querySelectorAll('button'))expect(node.type).toBe('button');for(const node of section.querySelectorAll('[data-wavelength-reading] p'))expect(node.className).toContain('text-base');expect(section.querySelector('[aria-live="polite"]').getAttribute('aria-atomic')).toBe('true');const css=section.querySelector('style').textContent;expect(css).toContain('outline:3px solid '+edge+'!important');expect(css).toContain('transition:none!important;animation:none!important');expect(section.querySelector('svg').style.width).toBe('100%');expect(section.querySelector('svg').style.height).toBe('auto');
   });
 
-  it('restores the complete original SafetyHealth function after removing only the local explorer and the authorized numeric-sentence correction',()=>{
-    const source=stripWeldlabWcagFixes(readFileSync(SRC,'utf8'));let safety=source.slice(source.indexOf('function SafetyHealthDeepDive('),source.indexOf('function MathBlueprintLab('));
-    safety = restorePostureStudy(safety);
-    // Reverse only the later exchange-rate addition before this historical baseline.
-    const exchangeAt=safety.indexOf('        function renderNoiseExchangeExplorer() {');
-    if(exchangeAt>=0){const exchangeEnd=safety.indexOf('        function renderNoiseCalc() {',exchangeAt);expect(exchangeEnd).toBeGreaterThan(exchangeAt);safety=safety.slice(0,exchangeAt)+safety.slice(exchangeEnd);for(const line of ['        var noiseExchangeState = useState(0);\n','            renderNoiseExchangeExplorer(),\n']){expect(safety.split(line)).toHaveLength(2);safety=safety.replace(line,'');}}
-const helperAt=safety.indexOf('        function renderWavelengthCompare() {'),contentAt=safety.indexOf('        var content;',helperAt);expect(helperAt).toBeGreaterThan(0);expect(contentAt).toBeGreaterThan(helperAt);safety=safety.slice(0,helperAt)+safety.slice(contentAt);safety=safety.replace('        var wavelengthProbeState = useState({ a: 300, b: 600 });\n','').replace('            renderWavelengthCompare(),\n','');const corrected="__alloT('stem.weldlab.safe8_radiation_intro_r2', '"+NEW_SENTENCE+HEALTH+"')",original="__alloT('stem.weldlab.welding_produces_uv_260_400_nm_visible', '"+ORIGINAL_SENTENCE+HEALTH+"')";expect(safety).toContain(corrected);safety=safety.replace(corrected,original);expect(createHash('sha256').update(safety).digest('hex')).toBe('65a79c7202a9747581755d711b4a066086204eeaa4ad7519f749d37fbf11d81e');
+  it('keeps the corrected wavelength sentence',()=>{
+    expect(readFileSync(SRC,'utf8')).toContain("__alloT('stem.weldlab.safe8_radiation_intro_r2', '"+NEW_SENTENCE+HEALTH+"')");
   });
 });

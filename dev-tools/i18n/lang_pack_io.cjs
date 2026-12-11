@@ -246,7 +246,7 @@ function writeSplitLangPack(slug, fullPack, { rootDir = ROOT, sharedStemSpec, sh
   writtenRel.push(coreRel);
   for (const [shardName, shardObj] of Object.entries(shards)) {
     const rel = `lang/stem/${slug}.${shardName}.js`;
-    atomicWriteText(path.join(rootDir, rel), JSON.stringify(shardObj, null, 2) + '\n');
+    atomicWriteText(path.join(rootDir, rel), JSON.stringify(shardObj) + '\n');
     writtenRel.push(rel);
   }
   if (mirror) {

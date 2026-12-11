@@ -882,7 +882,7 @@ describe('the host: automatic use and version stamps', () => {
   it('stamps resources made after the first render with the version in use', () => {
     const ref = { current: null };
     let history = [{ id: 'restored', type: 'quiz' }];
-    const setHistory = vi.fn((next) => { history = next; });
+    const setHistory = vi.fn((next) => { history = typeof next === 'function' ? next(history) : next; });
     const run = (record) => new Function('useEffect', 'history', 'sourceRecord', 'sourceStampSeenRef', 'setHistory', stampEffect)((fn) => fn(), history, record, ref, setHistory);
     const record = api.SourceRecord.use(null, PASTED);
     run(record);
@@ -891,6 +891,23 @@ describe('the host: automatic use and version stamps', () => {
     run(record);
     expect(history[0].sourceVersion).toBeUndefined();
     expect(history[1].sourceVersion).toBe(1);
+  });
+
+  // The effect's `history` is from an earlier render. Another setHistory may already
+  // be queued by then, so the stamp must be applied to the list as it is now.
+  it('keeps a resource added, removed or edited while the stamp was waiting', () => {
+    const ref = { current: new Set(['gone', 'old']) };
+    const atRender = [{ id: 'gone', type: 'quiz' }, { id: 'old', type: 'quiz' }, { id: 'made', type: 'glossary' }];
+    let live = [{ id: 'old', type: 'quiz', title: 'Renamed' }, { id: 'made', type: 'glossary', title: 'Edited' }, { id: 'audit', type: 'alignment-report' }];
+    const run = (history) => new Function('useEffect', 'history', 'sourceRecord', 'sourceStampSeenRef', 'setHistory', stampEffect)((fn) => fn(), history, api.SourceRecord.use(null, PASTED), ref,
+      (next) => { live = typeof next === 'function' ? next(live) : next; });
+    run(atRender);
+    expect(live).toEqual([{ id: 'old', type: 'quiz', title: 'Renamed' }, { id: 'made', type: 'glossary', title: 'Edited', sourceVersion: 1 }, { id: 'audit', type: 'alignment-report' }]);
+    run(live);
+    expect(live[2].sourceVersion).toBe(1);
+    const settled = live;
+    run(live);
+    expect(live).toBe(settled);
   });
 
   it('offers to remake a resource made from an older version', () => {

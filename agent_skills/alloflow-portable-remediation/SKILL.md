@@ -52,9 +52,12 @@ conversation working directory is the Skill directory.
      PDF so figures can be reused in the plan (copy the wanted files next to
      the plan and reference them via image `path`). Skipped images are listed
      with reasons; treat every skipped meaningful figure as a review note.
-   - `extract-office --source X` — paragraph/slide text from `.docx`/`.pptx`
-     so a plan can be authored without vision. Tables, images, and text boxes
-     are NOT extracted; read the document for them.
+   - `extract-office --source X [--out-dir D]` — structured `.docx`/`.pptx`
+     extraction: ordered paragraphs/headings/lists, tables (with header rows
+     and spans), text boxes, hyperlinks, footnotes/endnotes, presentation-order
+     slides, speaker notes, chart data, and embedded image alt text (plus raster
+     image extraction into `D` when `--out-dir` is given). Inspect complex
+     visual layout or SmartArt directly when present.
    - `extract-text --source X --ordered --include-text` — best-effort
      READING-ORDER text (lines grouped by position, top-down per page). The
      default (unordered) channel reports object order and stays the recall

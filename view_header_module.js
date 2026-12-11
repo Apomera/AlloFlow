@@ -74,6 +74,7 @@ const _hdrPiperLanguageCodes = /* @__PURE__ */ new Set([
   "da",
   "de",
   "el",
+  "en",
   "es",
   "fi",
   "fr",
@@ -998,7 +999,8 @@ function HeaderBar(props) {
       live = false;
     };
   }, [showVoiceSettings, selectedVoice]);
-  const piperLanguages = React.useMemo(() => studentDeviceVoiceOnly ? [] : voiceLanguages.filter(({ code }) => _hdrPiperLanguageCodes.has(code)), [studentDeviceVoiceOnly, voiceLanguages]);
+  const allPiperLanguages = React.useMemo(() => voiceLanguages.filter(({ code }) => _hdrPiperLanguageCodes.has(code)), [voiceLanguages]);
+  const piperLanguages = React.useMemo(() => studentDeviceVoiceOnly ? [] : allPiperLanguages, [studentDeviceVoiceOnly, allPiperLanguages]);
   const piperLoaderRef = React.useRef(null);
   const loadPiper = React.useCallback(() => {
     if (window._piperTTS) return Promise.resolve(window._piperTTS);
@@ -1044,6 +1046,10 @@ function HeaderBar(props) {
       const next = { ...config.piperOutputLanguages, [code]: enabled };
       localStorage.setItem("alloflow_ai_config", JSON.stringify({ ...config, piperOutputLanguages: next }));
       setPiperOutputLanguages(next);
+      try {
+        win?.dispatchEvent?.(new win.CustomEvent("alloflow:tts-config-updated", { detail: { piperOutputLanguages: next } }));
+      } catch (_) {
+      }
       return true;
     } catch (_) {
       addToast(voiceText("audio_setting_save_failed", "Could not save this audio setting."), "error");
@@ -1051,13 +1057,13 @@ function HeaderBar(props) {
     }
   };
   React.useEffect(() => {
-    if (!showVoiceSettings || !kokoroCapability.ok || !piperLanguages.length) return void 0;
+    if (!showVoiceSettings || !kokoroCapability.ok || !allPiperLanguages.length) return void 0;
     let live = true;
     const checkStored = async () => {
       try {
         const piper = await loadPiper();
         if (!live || !piper) return;
-        await Promise.all(piperLanguages.map(async ({ code }) => {
+        await Promise.all(allPiperLanguages.map(async ({ code }) => {
           const saved = piper.isLanguageReady?.(code) || await piper.isLanguageStored?.(code);
           if (live) setPiperSavedByLang((prev) => ({ ...prev, [code]: !!saved }));
         }));
@@ -1068,9 +1074,9 @@ function HeaderBar(props) {
     return () => {
       live = false;
     };
-  }, [showVoiceSettings, kokoroCapability.ok, piperLanguages, loadPiper]);
+  }, [showVoiceSettings, kokoroCapability.ok, allPiperLanguages, loadPiper]);
   const startPiperLangDownload = async (langCode, langLabel) => {
-    if (!langCode || langCode === "en" || piperDownloadingLang || !kokoroCapability.ok) return;
+    if (!langCode || piperDownloadingLang || !kokoroCapability.ok) return;
     setPiperDownloadingLang(langCode);
     setPiperDownloadPct(5);
     addToast(t("header.piper_downloading_toast", { lang: langLabel || langCode }) || `Downloading offline ${langLabel || langCode} voice (~30\u201360 MB, one time). You can keep working.`, "info");
@@ -1095,7 +1101,7 @@ function HeaderBar(props) {
     return false;
   };
   const removePiperLangDownload = async (langCode, langLabel) => {
-    if (!langCode || langCode === "en" || piperRemovingLang) return;
+    if (!langCode || piperRemovingLang) return;
     setPiperRemovingLang(langCode);
     try {
       const piper = await loadPiper();
@@ -1244,8 +1250,18 @@ function HeaderBar(props) {
       fail();
     }
   };
+  const piperIsSaved = (code) => !!(window._piperTTS?.isLanguageReady?.(code) || piperSavedByLang[code]);
   const studentOnDeviceKokoro = studentDeviceVoiceOnly && kokoroCapability.ok && (!!window._kokoroTTS?.ready || kokoroSavedOnDevice === true);
-  const studentVoiceValue = studentOnDeviceKokoro && KOKORO_VOICES.some((v) => v.id === selectedVoice) ? selectedVoice : "browser";
+  const piperVoiceOptions = kokoroCapability.ok && (window._piperTTS || window.__loadPiperTTS) ? studentDeviceVoiceOnly ? allPiperLanguages.filter(({ code }) => piperIsSaved(code) && (!window._piperTTS?.supportsLanguage || window._piperTTS.supportsLanguage(code))) : piperLanguages.filter(({ code }) => !window._piperTTS?.supportsLanguage || window._piperTTS.supportsLanguage(code)) : [];
+  const piperVoiceLabel = ({ code, label }) => {
+    const model = window._piperTTS?.voiceMap?.[code]?.name?.match(/\(([^)]+)\)$/)?.[1];
+    const base = model ? label + " \xB7 " + model : label;
+    return code === "en" ? base + " (" + voiceText("voice_piper_fast_hint", "fast, lower latency") + ")" : base;
+  };
+  const activePiperCode = piperPicker?.forLanguage === spokenPreviewLanguage.code ? piperPicker.code : spokenPreviewLanguage.code;
+  const activePiper = piperVoiceOptions.find(({ code }) => code === activePiperCode && (piperOutputLanguages[code] ?? (code !== "en" && preferOfflineNonEnglish && piperIsSaved(code))));
+  const readingPiperLabel = piperVoiceOptions.find(({ code }) => code === spokenPreviewLanguage.code && speechProvider !== "off" && speechProvider !== "browser" && (piperOutputLanguages[code] ?? (code !== "en" && preferOfflineNonEnglish && piperIsSaved(code))))?.label;
+  const studentVoiceValue = activePiper ? "piper:" + activePiper.code : studentOnDeviceKokoro && KOKORO_VOICES.some((v) => v.id === selectedVoice) ? selectedVoice : "browser";
   const renderStudentOnDeviceGroup = () => /* @__PURE__ */ React.createElement("optgroup", { label: "\u{1F3A4} " + (window._kokoroTTS?.ready ? t("header.voice_kokoro_ready_group") || "On-device voice (Kokoro): ready, works offline" : t("header.voice_kokoro_group") || "On-device voice (Kokoro)") }, KOKORO_VOICES.map((v) => /* @__PURE__ */ React.createElement("option", { key: v.id, value: v.id }, v.label)));
   const renderKokoroVoiceGroup = () => {
     if (!hasEnglishVoiceLanguage && !window._kokoroTTS?.ready && !kokoroSavedOnDevice && !KOKORO_VOICES.some((v) => v.id === selectedVoice)) return null;
@@ -1257,15 +1273,6 @@ function HeaderBar(props) {
     return /* @__PURE__ */ React.createElement("optgroup", { label: "\u{1F3A4} " + label }, KOKORO_VOICES.map((v) => /* @__PURE__ */ React.createElement("option", { key: v.id, value: v.id }, v.label, !ready && hasEnglishVoiceLanguage ? " \u2B07" : "")));
   };
   const renderDeviceVoiceGroup = () => /* @__PURE__ */ React.createElement("optgroup", { label: "\u26A1 " + (t("header.voice_device_group") || "Device voice: starts instantly") }, /* @__PURE__ */ React.createElement("option", { value: "browser" }, t("header.voice_device_option") || "Device voice (instant, plainer sound)"));
-  const piperVoiceOptions = kokoroCapability.ok && (window._piperTTS || window.__loadPiperTTS) ? piperLanguages.filter(({ code }) => !window._piperTTS?.supportsLanguage || window._piperTTS.supportsLanguage(code)) : [];
-  const piperVoiceLabel = ({ code, label }) => {
-    const model = window._piperTTS?.voiceMap?.[code]?.name?.match(/\(([^)]+)\)$/)?.[1];
-    return model ? label + " \xB7 " + model : label;
-  };
-  const piperIsSaved = (code) => !!(window._piperTTS?.isLanguageReady?.(code) || piperSavedByLang[code]);
-  const activePiperCode = piperPicker?.forLanguage === spokenPreviewLanguage.code ? piperPicker.code : spokenPreviewLanguage.code;
-  const activePiper = piperVoiceOptions.find(({ code }) => code === activePiperCode && (piperOutputLanguages[code] ?? (preferOfflineNonEnglish && piperIsSaved(code))));
-  const readingPiperLabel = piperVoiceOptions.find(({ code }) => code === spokenPreviewLanguage.code && speechProvider !== "off" && speechProvider !== "browser" && (piperOutputLanguages[code] ?? (preferOfflineNonEnglish && piperIsSaved(code))))?.label;
   const outputVoice = studentDeviceVoiceOnly ? studentVoiceValue : activePiper ? "piper:" + activePiper.code : selectedVoice;
   const chooseOutputVoice = async (voice) => {
     if (voice === "__kokoro_unavailable") return;
@@ -1276,6 +1283,7 @@ function HeaderBar(props) {
       if (!api || piperSelectionRef.current !== request) return;
       const saved = piperIsSaved(piper.code) || api.isLanguageReady?.(piper.code) || await api.isLanguageStored?.(piper.code);
       if (piperSelectionRef.current !== request) return;
+      if (studentDeviceVoiceOnly && !saved) return;
       if ((saved || await startPiperLangDownload(piper.code, piper.label)) && piperSelectionRef.current === request && setPiperOutput(piper.code, true)) {
         setPiperSavedByLang((prev) => ({ ...prev, [piper.code]: true }));
         setPiperPicker({ code: piper.code, forLanguage: spokenPreviewLanguage.code });
@@ -1285,7 +1293,7 @@ function HeaderBar(props) {
     if (activePiper) setPiperOutput(activePiper.code, false);
     setPiperPicker(null);
     setSelectedVoice(voice);
-    if (KOKORO_VOICES.some((v) => v.id === voice)) startKokoroVoiceDownload();
+    if (!studentDeviceVoiceOnly && KOKORO_VOICES.some((v) => v.id === voice)) startKokoroVoiceDownload();
   };
   const kokoroChoice = KOKORO_VOICES.find((voice) => voice.id === outputVoice);
   const geminiChoice = GEMINI_VOICES.find((voice) => voice.id === outputVoice);
@@ -3219,7 +3227,7 @@ function HeaderBar(props) {
            phone loads. This branch used to be cloud voices only. */
         /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("optgroup", { label: "\u2728 " + (t("header.voice_cloud_group") || "Cloud voice (Gemini): most natural, needs the internet") }, GEMINI_VOICES.map((v) => /* @__PURE__ */ React.createElement("option", { key: v.id, value: v.id }, v.label))), renderKokoroVoiceGroup(), renderDeviceVoiceGroup())
       ),
-      piperVoiceOptions.length > 0 && /* @__PURE__ */ React.createElement("optgroup", { label: voiceText("voice_piper_group", "Piper \xB7 offline voices") }, piperVoiceOptions.map((language) => /* @__PURE__ */ React.createElement(
+      piperVoiceOptions.length > 0 && /* @__PURE__ */ React.createElement("optgroup", { label: studentDeviceVoiceOnly ? voiceText("voice_piper_ready_group", "Piper \xB7 saved on this device") : voiceText("voice_piper_group", "Piper \xB7 offline voices") }, piperVoiceOptions.map((language) => /* @__PURE__ */ React.createElement(
         "option",
         {
           key: language.code,
@@ -3318,6 +3326,10 @@ function HeaderBar(props) {
           try {
             const cur = _hdrSafeJsonObject(localStorage.getItem("alloflow_ai_config"));
             localStorage.setItem("alloflow_ai_config", JSON.stringify({ ...cur, preferOfflineNonEnglishVoice: checked }));
+            try {
+              win?.dispatchEvent?.(new win.CustomEvent("alloflow:tts-config-updated", { detail: { preferOfflineNonEnglishVoice: checked } }));
+            } catch (_) {
+            }
           } catch (_) {
             setPreferOfflineNonEnglish(!checked);
             addToast(voiceText("audio_setting_save_failed", "Could not save this audio setting."), "error");

@@ -93,6 +93,8 @@ describe('Wave 10A — RemediationRunContext encapsulation', () => {
       '__alloSourceLinkCount',
       '__alloSourceLinks',
       '__alloSourceFormFields',
+      '__alloExtractedFormFieldSummary',
+      '__alloProofreadCorrections',
       '__alloSourceTables',
       '__alloSourceTableGrids',
       '__lastGroundTruthCharCount',
@@ -150,6 +152,8 @@ describe('Wave 10A — RemediationRunContext encapsulation', () => {
       __alloSourceLinkCount: 14,
       __alloSourceLinks: [{ url: 'https://example.edu' }],
       __alloSourceFormFields: { count: 3 },
+      __alloExtractedFormFieldSummary: { count: 3, hasSignatures: true },
+      __alloProofreadCorrections: [{ wrong: 'Jane', right: 'June' }],
       __alloFontFallbackNotes: [{ kind: 'fontkitUnavailable' }],
       __lastOcrTesseractText: 'Student Name Jane Doe SSN 123-45-6789',
       __lastOcrVisionText: 'Private vision text',
@@ -182,6 +186,8 @@ describe('Wave 10A — RemediationRunContext encapsulation', () => {
     expect(fakeWin.__alloSourceLinkCount).toBe(0);
     expect(fakeWin.__alloSourceLinks).toBeNull();
     expect(fakeWin.__alloSourceFormFields).toBeNull();
+    expect(fakeWin.__alloExtractedFormFieldSummary).toBeNull();
+    expect(fakeWin.__alloProofreadCorrections).toEqual([]);
     expect(fakeWin.__alloFontFallbackNotes).toEqual([]);
     expect(fakeWin.__lastOcrTesseractText).toBe('');
     expect(fakeWin.__lastOcrVisionText).toBe('');
@@ -232,6 +238,8 @@ describe('Wave 10A — RemediationRunContext encapsulation', () => {
     ctx.set('__lastGroundTruthPageMap', [{ pageNum: 1, text: `Private text ${secretEmail}` }]);
     ctx.set('__pdfPageCanvases', { 1: 'data:image/jpeg;base64,' + 'A'.repeat(2000) });
     ctx.set('__alloFigureText', [{ page: 1, text: 'Figure secret label' }]);
+    ctx.set('__alloExtractedFormFieldSummary', { count: 4, hasSignatures: true, note: secretEmail });
+    ctx.set('__alloProofreadCorrections', [{ wrong: secretEmail, right: 'redacted' }]);
     ctx.set('__alloAuditStage', hugeHtml);
     ctx.set('customEmailField', `Contact ${secretEmail}`);
     ctx.set('__alloFontFallbackNotes', [

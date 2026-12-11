@@ -951,7 +951,10 @@ function OutlineView(props) {
     size: 24,
     className: "text-yellow-300 fill-current",
     "aria-hidden": "true"
-  }), isProcessing ? t('concept_map.setup.organizing') || 'Organizing...' : t('concept_map.setup.create_diagram') || 'Create Interactive Diagram')) : typeof renderInteractiveMap === 'function' ? renderInteractiveMap() : null : typeof renderOutlineContent === 'function' ? renderOutlineContent() : null);
+  }), isProcessing ? t('concept_map.setup.organizing') || 'Organizing...' : t('concept_map.setup.create_diagram') || 'Create Interactive Diagram')) : typeof renderInteractiveMap === 'function' ? renderInteractiveMap() : null : typeof renderOutlineContent === 'function' ? renderOutlineContent({
+    outlineAudio: useOutlineKaraoke ? outlineAudio : null,
+    outlineAudioData: useOutlineKaraoke ? outlineAudioData : null
+  }) : null);
 }
 OutlineView.helpers = {
   outlineAuditStructure: outlineAuditStructure,

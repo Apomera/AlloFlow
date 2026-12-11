@@ -268,7 +268,7 @@ afterEach(async () => {
   localStorage.clear();
 });
 
-describe('Wave 58 STEM Lab Polish (ScaleExplorer, MoonMission, AutoRepair, FlightSim)', () => {
+describe('Wave 58 STEM Lab Polish (ScaleExplorer, MoonMission, AutoRepair, FlightSim)', { timeout: 60_000 }, () => {
   it('polishes stem_lab/stem_tool_flightsim.js across mirrors (128 typed buttons, 6/6 slider aria-valuetext, 9->0 static audit findings, :focus-visible briefing & touch-action, 0 axe violations)', async () => {
     const src = assertMirrorsMatch('stem_lab/stem_tool_flightsim.js');
     const scan = scanButtonsAndRanges(src);

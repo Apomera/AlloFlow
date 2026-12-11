@@ -57,9 +57,9 @@ describe('B2: headings, notices and buttons use the host translations', () => {
     const t = vi.fn(key => key.startsWith('audit_report.') ? 'T[' + key.slice('audit_report.'.length) + ']' : undefined);
     render({ generatedContent: report(), t, onRerunAudit: () => {} });
     const text = host.textContent;
-    for (const key of ['out_of_date', 'rerun', 'findings_heading', 'accessibility_scope_label', 'dim_standards', 'dim_culturalResponsiveness', 'badge_not_evaluated', 'readiness_score', 'report_title']) expect(text).toContain('T[' + key + ']');
+    for (const key of ['out_of_date', 'rerun', 'findings_heading', 'accessibility_scope_body', 'dim_standards', 'dim_culturalResponsiveness', 'result_none', 'not_enough_artifacts', 'report_title']) expect(text).toContain('T[' + key + ']');
     expect(text).not.toContain('This audit may be out of date.');
-    expect(text).not.toContain('Per-Dimension Findings');
+    expect(text).not.toContain('All 9 checks');
   });
   it('falls back to English when a key is missing', () => {
     render({ generatedContent: report(), t: key => key, onRerunAudit: () => {} });

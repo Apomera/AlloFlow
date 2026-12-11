@@ -280,33 +280,44 @@
     });
   }
   var loadingPictureExtras = null;
-  function pictureExtras() {
-    if (loadingPictureExtras) return loadingPictureExtras;
+  function pictureExtras(words) {
+    var hasFilter = Array.isArray(words) && words.length > 0;
+    if (loadingPictureExtras && !hasFilter) return loadingPictureExtras;
     var needExt = !(root.AlloReadingSymbolsExt || (root.AlloModules && root.AlloModules.ReadingSymbolsExt));
     var needSem = !(root.AlloWordPictureSemantic || (root.AlloModules && root.AlloModules.WordPictureSemantic));
-    loadingPictureExtras = Promise.all([
+    var run = Promise.all([
       needExt ? loadLocalScript('reading_symbols_ext_en.js') : Promise.resolve(true),
       needSem ? loadLocalScript('word_picture_semantic_en.js') : Promise.resolve(true),
     ]).then(function (loaded) {
-      if (!loaded[0] || !loaded[1]) { loadingPictureExtras = null; return false; }
+      if (!loaded[0] || !loaded[1]) { if (!hasFilter) loadingPictureExtras = null; return false; }
       var ext = root.AlloReadingSymbolsExt || (root.AlloModules && root.AlloModules.ReadingSymbolsExt) || null;
       if (ext && Array.isArray(ext.shards) && !(typeof ext.ready === 'function' && ext.ready()) && typeof root.fetch === 'function') {
-        return Promise.all(ext.shards.map(function (shard) {
+        var shardsToFetch = (hasFilter && typeof ext.shardsFor === 'function') ? ext.shardsFor(words) : ext.shards;
+        return Promise.all(shardsToFetch.map(function (shard) {
           return getJson(shard.url).then(function (data) { ext.add(data); }, function () {});
         })).then(function () {
-          var ok = typeof ext.ready === 'function' ? !!ext.ready() : true;
-          if (!ok) loadingPictureExtras = null;
+          var ok = hasFilter ? true : (typeof ext.ready === 'function' ? !!ext.ready() : true);
+          if (!ok && !hasFilter) loadingPictureExtras = null;
           return ok;
         });
       }
       return true;
-    }, function () { loadingPictureExtras = null; return false; });
-    return loadingPictureExtras;
+    }, function () { if (!hasFilter) loadingPictureExtras = null; return false; });
+    if (!hasFilter) loadingPictureExtras = run;
+    return run;
   }
   var loadingExtPictures = null;
-  function extPictures(ext) {
+  function extPictures(ext, words) {
     if (!ext || typeof ext.ready !== 'function' || !Array.isArray(ext.shards)) return Promise.resolve(false);
     if (ext.ready()) return Promise.resolve(true);
+    var hasFilter = Array.isArray(words) && words.length > 0 && typeof ext.shardsFor === 'function';
+    if (hasFilter) {
+      var needed = ext.shardsFor(words);
+      if (!needed.length) return Promise.resolve(true);
+      return Promise.all(needed.map(function (shard) {
+        return getJson(shard.url).then(function (data) { ext.add(data); }, function () {});
+      })).then(function () { return true; }, function () { return false; });
+    }
     if (!loadingExtPictures) {
       loadingExtPictures = Promise.all(ext.shards.map(function (shard) {
         return getJson(shard.url).then(function (data) { ext.add(data); }, function () {});

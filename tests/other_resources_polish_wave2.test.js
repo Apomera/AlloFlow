@@ -227,8 +227,8 @@ describe('Math Workbench polish: spoken LaTeX read-aloud and practice progress s
   });
 });
 
-describe('Curriculum Audit polish: dimension filter and quick-jump strip', () => {
-  it('filters between All, Needs attention, and Aligned dimensions with quick-jump chips', () => {
+describe('Lesson Audit: the checks that need work come first', () => {
+  it('lists all nine, worst first, each folded with its result', () => {
     const comp = {
       overall: { score: 78, dimensionsEvaluated: 9, dimensionsApplicable: 9, totalDimensions: 9, perDimensionPercent: {} },
       standards: { status: 'Aligned', perStandard: [] },
@@ -248,19 +248,10 @@ describe('Curriculum Audit polish: dimension filter and quick-jump strip', () =>
       generatedContent: { id: 'audit-polish-1', type: 'alignment-report', data: { reports: [], comprehensive: comp } },
     }));
 
-    const nav = el.querySelector('[data-audit-dimension-nav]');
-    expect(nav).not.toBeNull();
-    expect(el.querySelector('[data-audit-dim-filter="attention"]').textContent).toContain('(2)');
-    expect(el.querySelector('[data-audit-dim-filter="aligned"]').textContent).toContain('(6)');
-
-    act(() => el.querySelector('[data-audit-dim-filter="attention"]').click());
-    expect(el.querySelector('#audit-vocabulary')).not.toBeNull();
-    expect(el.querySelector('#audit-accessibility')).not.toBeNull();
-    expect(el.querySelector('#audit-standards')).toBeNull();
-
-    act(() => el.querySelector('[data-audit-dim-filter="aligned"]').click());
-    expect(el.querySelector('#audit-standards')).not.toBeNull();
-    expect(el.querySelector('#audit-accessibility')).toBeNull();
+    const rows = [...el.querySelectorAll('[data-audit-check]')];
+    expect(rows.map((row) => row.dataset.auditResult)).toEqual(['fix', 'better', 'good', 'good', 'good', 'good', 'good', 'good', 'na']);
+    expect(rows.slice(0, 2).map((row) => row.dataset.auditCheck)).toEqual(['accessibility', 'vocabulary']);
+    expect(rows.every((row) => !row.open)).toBe(true);
   });
 });
 

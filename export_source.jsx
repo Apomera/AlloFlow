@@ -263,6 +263,32 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         const root = typeof document !== 'undefined' ? document.documentElement : null;
         return root && String(root.dir).toLowerCase() === 'rtl' ? 'rtl' : 'ltr';
     };
+    const _exportContentLanguageInfo = (artifact, fallbackLang) => {
+        const concrete = (val) => {
+            const s = typeof val === 'string' ? val.trim() : '';
+            return s && s.toLowerCase() !== 'all selected languages' ? s : '';
+        };
+        let raw = '';
+        if (artifact && typeof artifact === 'object') {
+            try {
+                const helper = typeof window !== 'undefined' && window.AlloModules?.TextPipelineHelpers?.getArtifactPrimaryLanguage;
+                if (typeof helper === 'function') raw = concrete(helper(artifact, ''));
+            } catch (_) {}
+            if (!raw) {
+                raw = concrete(artifact.config?.language || artifact.language || artifact.instructionalText?.complexity?.language || artifact.data?.language);
+            }
+        }
+        if (!raw) raw = concrete(fallbackLang);
+        if (raw) {
+            try {
+                const info = _glossaryLanguageInfo(raw);
+                if (info && info.tag) return { tag: info.tag, dir: info.dir && info.dir !== 'auto' ? info.dir : 'ltr' };
+            } catch (_) {}
+        }
+        return { tag: _exportLanguage(), dir: _exportDirection() };
+    };
+    const _exportContentLanguage = (artifact, fallbackLang) => _exportContentLanguageInfo(artifact, fallbackLang).tag;
+    const _exportContentDirection = (artifact, fallbackLang) => _exportContentLanguageInfo(artifact, fallbackLang).dir;
     const _escapeExportText = (value) => escapeXml(Array.from(String(value == null ? '' : value)).filter((char) => {
         const cp = char.codePointAt(0);
         return cp === 0x9 || cp === 0xA || cp === 0xD || (cp >= 0x20 && cp <= 0xD7FF) || (cp >= 0xE000 && cp <= 0xFFFD) || (cp >= 0x10000 && cp <= 0x10FFFF);
@@ -1665,7 +1691,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         const manifestId = `MANIFEST-${generateUUID()}`;
         const resourceId = `RES-${generateUUID()}`;
         const assessmentId = `QU-${generateUUID()}`;
-        const exportLang = _exportLanguage();
+        const exportLang = _exportContentLanguage(generatedContent, live.leveledTextLanguage);
         const title = _escapeExportText(generatedContent.title || t('export.qti_default_title'));
         const description = _escapeExportText(sourceTopic || t('export.qti_default_desc'));
         const manifestXml = `<?xml version="1.0" encoding="UTF-8"?>
@@ -1829,7 +1855,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
 
         const plain = (value) => (type === 'quiz' ? _exportQuizPlain(value) : String(value == null ? '' : value)).trim();
         const richText = (value) => `<p>${_escapeExportText(plain(value))}</p>`;
-        const language = String(_exportLanguage() || 'und').toLowerCase().split(/[-_]/)[0];
+        const language = String(_exportContentLanguage(generatedContent, live.leveledTextLanguage) || 'und').toLowerCase().split(/[-_]/)[0];
         const h5pLanguage = /^[a-z]{2,3}$/.test(language) ? language : 'und';
         const rawTitle = plain(generatedContent.title || sourceTopic || 'AlloFlow activity');
         const title = rawTitle || 'AlloFlow activity';
@@ -2838,8 +2864,9 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
         const manifestId = `MANIFEST-${Date.now()}`;
         const orgId = `ORG-${Date.now()}`;
         const defaultTitle = t('export.ims_resource_pack');
-        const exportLang = _exportLanguage();
-        const exportDir = _exportDirection();
+        const _imsLangArtifact = sourceHistory.find(item => item && (item.config?.language || item.language)) || null;
+        const exportLang = _exportContentLanguage(_imsLangArtifact, options.language || liveRef.current?.leveledTextLanguage);
+        const exportDir = _exportContentDirection(_imsLangArtifact, options.language || liveRef.current?.leveledTextLanguage);
         const packagedEntries = [];
         const skippedEntries = [];
         const safeManifestItem = (item, extra) => {
@@ -4240,6 +4267,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                     const sf = item.data;
                     const bank = Array.isArray(sf.wordBank) ? sf.wordBank.map((w) => clip(w && typeof w === 'object' ? (w.word || w.term || w.text || '') : w, 80)).filter(Boolean) : [];
                     const rubric = showSlideAnswerKey ? clip(sf.rubric, 450) : '';
+                    const hideScaffoldTranslations = !showSlideAnswerKey && sf.deliverySettings?.hideTranslations === true;
                     const tierStyles = {
                         emerging: { fill: 'DCFCE7', border: '86EFAC', text: '166534' },
                         expanding: { fill: 'FEF3C7', border: 'FCD34D', text: '92400E' },
@@ -4275,7 +4303,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                             const isLast = pIdx === paraChunks.length - 1;
                             const bodyH = rubric && isLast ? 4.25 - yStart : 5.05 - yStart;
                             const runs = [{ text: chunk, options: { fontSize: 15, color: darkText, breakLine: true } }];
-                            if (pIdx === 0 && sf.text_en) {
+                            if (pIdx === 0 && !hideScaffoldTranslations && sf.text_en) {
                                 runs.push({ text: clip(sf.text_en, 500), options: { fontSize: 12.5, italic: true, color: "475569", breakLine: true, paraSpaceBefore: 6 } });
                             }
                             slide.addShape(pptx.ShapeType.rect, { x: 0.5, y: yStart, w: 9.0, h: bodyH, fill: { color: "FFFFFF" }, line: { color: "CBD5E1", width: 0.75 } });
@@ -4300,7 +4328,7 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                                 const tierKey = tierRaw.toLowerCase();
                                 const tc = tierStyles[tierKey] || { fill: "E0E7FF", border: "A5B4FC", text: "3730A3" };
                                 const frameTxt = typeof entry === 'string' ? clip(entry, 360) : clip(entry && (entry.text || entry.frame || entry.starter || entry.sentence || ''), 360);
-                                const glossTxt = typeof entry === 'object' && entry && entry.text_en ? clip(entry.text_en, 240) : '';
+                                const glossTxt = !hideScaffoldTranslations && typeof entry === 'object' && entry && (entry.text_en || entry.frame_en) ? clip(entry.text_en || entry.frame_en, 240) : '';
                                 slide.addShape(pptx.ShapeType.rect, { x: 0.5, y: rowY, w: 9.0, h: rowH - 0.08, fill: { color: "F8FAFC" }, line: { color: "E2E8F0", width: 0.75 } });
                                 if (tierRaw) {
                                     slide.addShape(pptx.ShapeType.rect, { x: 0.62, y: rowY + 0.14, w: 1.38, h: 0.34, fill: { color: tc.fill }, line: { color: tc.border, width: 0.75 } });
@@ -6223,9 +6251,11 @@ function flashcardExportImageAlt(item) {
             const creditLabel = uiLabel('glossary.dictionary_credit', 'Some definitions are adapted from {sources}.');
             htmlBody += '<section class="picture-credits" data-dictionary-credits><p' + creditLabel.attrs + '>' + _escapeExportText(_gxCreditLine(dictionaryCredits)) + '</p></section>';
         }
+        const _fcContentLang = _exportContentLanguage(generatedContent, liveRef.current?.leveledTextLanguage);
+        const _fcContentDir = _exportContentDirection(generatedContent, liveRef.current?.leveledTextLanguage);
         const fullHtml = `
             <!DOCTYPE html>
-            <html lang="${_escapeExportText(_exportLanguage())}" dir="${_exportDirection()}">
+            <html lang="${_escapeExportText(_fcContentLang)}" dir="${_fcContentDir}">
             <head>
                 <meta charset="UTF-8">
                 <meta name="viewport" content="width=device-width, initial-scale=1.0">

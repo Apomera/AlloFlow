@@ -1055,9 +1055,75 @@
     return out;
   }
 
+  // Resources where the teacher enabled "Hide translations from students" ship
+  // without companion *_en fields in student payloads so learners cannot inspect
+  // them in DevTools or offline packs. Mirrors withholdHiddenTranslations in live_aac_source.jsx.
+  const TRANSLATION_LOCK_RESOURCE_TYPES = ['quiz', 'sentence-frames', 'outline', 'timeline', 'faq'];
+  function _stripCompanionTranslationFields(value, seen) {
+    if (!value || typeof value !== 'object' || value instanceof Date) return value;
+    const visited = (seen instanceof WeakMap) ? seen : new WeakMap();
+    if (visited.has(value)) return visited.get(value);
+    if (Array.isArray(value)) {
+      const arr = [];
+      visited.set(value, arr);
+      for (let i = 0; i < value.length; i++) arr.push(_stripCompanionTranslationFields(value[i], visited));
+      return arr;
+    }
+    const out = {};
+    visited.set(value, out);
+    Object.entries(value).forEach(([k, v]) => {
+      if (_isUnsafeProtoKey(k) || /_en$/.test(k)) return;
+      out[k] = _stripCompanionTranslationFields(v, visited);
+    });
+    return out;
+  }
+
+  function withholdHiddenTranslations(resource, seen) {
+    if (!resource || typeof resource !== 'object' || resource instanceof Date) return resource;
+    const visited = (seen instanceof WeakMap) ? seen : new WeakMap();
+    if (visited.has(resource)) return visited.get(resource);
+    if (Array.isArray(resource)) {
+      const arr = [];
+      visited.set(resource, arr);
+      for (let i = 0; i < resource.length; i++) arr.push(withholdHiddenTranslations(resource[i], visited));
+      return arr;
+    }
+    const rType = typeof resource.type === 'string' ? resource.type.trim().toLowerCase() : '';
+    if (TRANSLATION_LOCK_RESOURCE_TYPES.indexOf(rType) >= 0 && Object.prototype.hasOwnProperty.call(resource, 'data')) {
+      let rawData = resource.data;
+      const wasString = typeof rawData === 'string';
+      if (wasString) {
+        try {
+          const parsed = JSON.parse(rawData, _fsSafeJsonReviver);
+          if (parsed && typeof parsed === 'object') rawData = parsed;
+        } catch (_) {}
+      }
+      const dataHidden = !Array.isArray(rawData) && rawData && typeof rawData === 'object' && rawData.deliverySettings && rawData.deliverySettings.hideTranslations === true;
+      const cfgHidden = rType === 'faq' && ((resource.config && resource.config.deliverySettings && resource.config.deliverySettings.hideTranslations === true) || (resource.deliverySettings && resource.deliverySettings.hideTranslations === true));
+      if (dataHidden || cfgHidden) {
+        const strippedData = rawData && typeof rawData === 'object' ? _stripCompanionTranslationFields(rawData) : rawData;
+        const safeResource = Object.fromEntries(Object.entries(resource).filter(([k]) => !_isUnsafeProtoKey(k)));
+        const out = { ...safeResource, data: wasString && strippedData && typeof strippedData === 'object' ? JSON.stringify(strippedData) : strippedData };
+        visited.set(resource, out);
+        return out;
+      }
+      return resource;
+    }
+    let changed = false;
+    const walked = {};
+    visited.set(resource, walked);
+    Object.entries(resource).forEach(([k, v]) => {
+      if (_isUnsafeProtoKey(k)) return;
+      const nextV = withholdHiddenTranslations(v, visited);
+      if (nextV !== v) changed = true;
+      walked[k] = nextV;
+    });
+    return changed ? walked : resource;
+  }
+
   function prepareSessionResourcesForWrite(resources, options) {
     const maxBytes = _fsSafeMaxBytes(options && options.maxBytes, SESSION_RESOURCE_SYNC_MAX_BYTES);
-    const source = (Array.isArray(resources) ? resources : []).filter(item => !isUnfilledBlankDraft(item) && !_isStudentArtifactForLiveSession(item)).map(item => withStudentWordHelpOnly(item)).map(item => withholdGradedQuizKeys(item));
+    const source = (Array.isArray(resources) ? resources : []).filter(item => !isUnfilledBlankDraft(item) && !_isStudentArtifactForLiveSession(item)).map(item => withStudentWordHelpOnly(item)).map(item => withholdHiddenTranslations(withholdGradedQuizKeys(item)));
     const cleaned = stripUndefined(sanitizeHistoryForCloud(source).map(item => sanitizeStudentResearchResource(stripTeacherOnlyResourceFields(sanitizeSessionValue(stripMemoryAidTeacherWorkingData(item), 'resource')))));
     const kept = [];
     let droppedCount = 0;
@@ -1172,6 +1238,7 @@
     _win.stripTeacherOnlyResourceFields = stripTeacherOnlyResourceFields;
     _win.sanitizeStudentResearchResource = sanitizeStudentResearchResource;
     _win.withholdGradedQuizKeys = withholdGradedQuizKeys;
+    _win.withholdHiddenTranslations = withholdHiddenTranslations;
     _win.normalizePersistedInstructionalText = normalizePersistedInstructionalText;
     _win.normalizeReadingPreservation = normalizeReadingPreservation;
     _win.normalizeReadingRoleMetadata = normalizeReadingRoleMetadata;

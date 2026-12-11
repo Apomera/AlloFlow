@@ -16,7 +16,7 @@ beforeAll(() => {
   const start = '        var updateCyclists = function(dt) {';
   const end = '        // ── Bus stop-arm compliance';
   makeUpdater = updater(source, start, end, 'updateCyclists');
-  makeBeforeUpdater = updater(readFileSync('tmp/roadready-rider-crossings-20261101/before.js', 'utf8'), start, end, 'updateCyclists');
+  makeBeforeUpdater = updater(readFileSync('tests/fixtures/roadready-2026-10-29-updaters.js', 'utf8'), start, end, 'updateCyclists');
   makePedestrianUpdater = updater(source, '        var updatePeds = function(dt) {',
     '        // scanSpatialHazards:', 'updatePeds');
 });

@@ -923,7 +923,7 @@ describe('SEL hub reviewed learning flow in Chromium', () => {
     expect(await page.evaluate(() => window.__alloflowSelStations)).toEqual([station]);
     await adapt().click();
     await builder.getByRole('textbox', { name: 'Station name', exact: true }).fill('Adapted routine');
-    await builder.getByRole('textbox', { name: 'Teacher note', exact: true }).fill('Model, then invite a chosen response.');
+    await builder.getByRole('textbox', { name: 'Instructions learners will see (optional)', exact: true }).fill('Model, then invite a chosen response.');
     const moveActivity = builder.getByRole('button', { name: 'Move activity Feelings Journal later', exact: true });
     await moveActivity.focus(); await page.keyboard.press('Enter');
     expect(await builder.locator('[data-builder-tool-id]').evaluateAll(nodes => nodes.map(n => n.dataset.builderToolId))).toEqual(['zones', 'journal']);
@@ -1130,7 +1130,7 @@ describe('SEL hub reviewed learning flow in Chromium', () => {
     const saving = page.getByRole('region', { name: 'SEL saving and sharing', exact: true });
     await saving.locator('summary').click();
     expect(await saving.innerText()).toContain('A live session is connected');
-    expect(await saving.innerText()).toContain('may send progress or safety signals');
+    expect(await saving.innerText()).toContain('does not alert your teacher if something worrying comes up');
     const research = page.locator('details[aria-label="About research labels"]');
     await research.locator('summary').click();
     expect(await research.innerText()).toContain('does not establish that this digital activity has the same effects');

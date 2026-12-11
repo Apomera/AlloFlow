@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import {beforeEach,afterEach,describe,it,expect,vi} from 'vitest';
 import {loadTool,makeCtx,renderTool,resetStemLab} from './helpers/stem_widgets_smoke_harness.js';
-const bank=JSON.parse(fs.readFileSync('reports/anatomy-facts-refinements-2026-09-12/content.json','utf8'));
+const bank=JSON.parse(fs.readFileSync('tests/fixtures/reports/anatomy-facts-refinements-2026-09-12/content.json','utf8'));
 function find(n,p){if(!n||typeof n!=='object')return null;if(Array.isArray(n)){for(const c of n){const r=find(c,p);if(r)return r;}return null;}return p(n)?n:find(n.props?.children,p);}
 function session(file,extra={},ctx={}){resetStemLab();const tool=loadTool(file,'anatomy');let data={anatomy:{system:'skeletal',view:'anterior',complexity:3,_activeTab:'explore',...extra}};const render=()=>tool.render(makeCtx({toolData:data,gradeLevel:'9',...ctx,setToolData:u=>data=typeof u==='function'?u(data):u}));return {data:()=>data.anatomy,patch:p=>data={anatomy:{...data.anatomy,...p}},node:p=>{const n=find(render(),p);expect(n).not.toBeNull();return n;},html:()=>{const root=document.createElement('div');root.innerHTML=renderTool('anatomy',data,{gradeLevel:'9',...ctx});return root;}};}
 const control=(s,key)=>s.node(n=>n.props?.['data-anatomy-fact-'+key]===true);

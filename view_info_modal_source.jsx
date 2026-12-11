@@ -763,7 +763,7 @@ const ATLAS_HUBS = [
         "tools": [
           "Assessment Center",
           "Teacher Grading Dashboard",
-          "Curriculum Audit",
+          "Lesson Audit",
           "Live Sessions",
           "Homework Links & QR",
           "Packets"
@@ -5364,7 +5364,7 @@ const FEATURE_GUIDE = [
     "icon": "ShieldCheck",
     "color": "slate",
     "audience": "teacher",
-    "title": "Curriculum Audit",
+    "title": "Lesson Audit",
     "desc": "Check your lesson resources against your target standards and the UDL Guidelines, with depth-of-knowledge levels, gaps and suggestions.",
     "find": "",
     "aliases": [

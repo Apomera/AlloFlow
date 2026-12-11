@@ -859,7 +859,7 @@ function _useSeatingFocusTrap(rootRef, active, onEscape) {
 function SeatingChartPanel({ isOpen, onClose, rosterKey, setRosterKey, t, addToast, live }) {
   // ── UI localization state (drives tr() above) ──
   var _llCtx = React.useContext(LANG_CTX);
-  var uiLang = (_llCtx && _llCtx.currentUiLanguage) || (typeof window !== 'undefined' && window.__alloTextLanguage) || 'English';
+  var uiLang = (_llCtx && _llCtx.currentUiLanguage) || (typeof window !== 'undefined' && (window.__alloAppLanguage || window.__alloTextLanguage)) || 'English';
   var _llCacheRef = React.useRef(null);
   // Read and parse the persisted cache only when this panel mounts.
   if (_llCacheRef.current === null) _llCacheRef.current = llLoad();

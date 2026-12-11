@@ -398,8 +398,10 @@ var Trash2 = _lazyIcon('Trash2');
 var ArrowUp = _lazyIcon('ArrowUp');
 var ArrowDown = _lazyIcon('ArrowDown');
 var Undo2 = _lazyIcon('Undo2');
+var Languages = _lazyIcon('Languages');
 function FaqView(props) {
   props = props || {};
+  var [translationChoice, setTranslationChoice] = React.useState(null);
   var faqMountedRef = React.useRef(true);
   var copyTimerRef = React.useRef(null);
   var crisisNotice_state = React.useState('');
@@ -736,6 +738,19 @@ function FaqView(props) {
     synthesisRate: audioSpeed,
     voiceResolverVersion: 2
   };
+  (function () {
+    try {
+      var bcp = typeof window !== 'undefined' && typeof window.languageToTTSCode === 'function' ? window.languageToTTSCode(effectiveLanguage) : /^english$/i.test(String(effectiveLanguage || '')) ? 'en' : '';
+      var code = String(bcp || '').trim().split(/[-_]/)[0].toLowerCase();
+      if (code && typeof localStorage !== 'undefined') {
+        var cfg = JSON.parse(localStorage.getItem('alloflow_ai_config') || '{}') || {};
+        var explicit = cfg.piperOutputLanguages ? cfg.piperOutputLanguages[code] : undefined;
+        if (typeof explicit === 'boolean' ? explicit : code !== 'en' && cfg.preferOfflineNonEnglishVoice === true) {
+          audioProfile.voice = 'piper:' + code;
+        }
+      }
+    } catch (_) {}
+  })();
   var audioContext = JSON.stringify([audioResourceId, generatedContent?.data, audioProfile, typeof window !== 'undefined' ? window.__alloReadAloudProfileRevision : 0]);
   var audioEditingRef = React.useRef(false);
   audioEditingRef.current = !!isTeacherMode && !!isEditingFaq;
@@ -786,7 +801,7 @@ function FaqView(props) {
         return n + 1;
       });
     };
-    var events = ['alloflow:karaoke-audio-updated', 'alloflow:read-aloud-reconciled', 'alloflow:module-registry-changed'];
+    var events = ['alloflow:karaoke-audio-updated', 'alloflow:read-aloud-reconciled', 'alloflow:module-registry-changed', 'alloflow:tts-config-updated'];
     events.forEach(function (name) {
       window.addEventListener(name, onAudioUpdate);
     });
@@ -1060,9 +1075,27 @@ function FaqView(props) {
   });
   var faqSignature = JSON.stringify(faqItems);
   var canMutateFaqList = typeof handleFaqChange === 'function' && !!handleFaqChange.supportsList;
+  var faqRootRef = React.useRef(null);
   React.useEffect(function () {
     if (lastRemovedFaq && lastRemovedFaq.after !== faqSignature) setLastRemovedFaq(null);
   }, [faqSignature, lastRemovedFaq]);
+  React.useEffect(function () {
+    if (!isPlaying || playingContentId !== 'faq-active') return;
+    var idx = playbackState && typeof playbackState.currentIdx === 'number' ? playbackState.currentIdx : -1;
+    if (!Number.isInteger(idx) || idx < 0) return;
+    var root = faqRootRef.current;
+    if (!root || typeof document === 'undefined') return;
+    var focused = document.activeElement;
+    if (!focused || !root.contains(focused) || focused.getAttribute('data-faq-sentence') !== 'true') return;
+    var activeEl = root.querySelector('#sentence-' + idx);
+    if (activeEl && activeEl !== focused && typeof activeEl.focus === 'function') {
+      try {
+        activeEl.focus({
+          preventScroll: true
+        });
+      } catch (_) {}
+    }
+  }, [isPlaying, playingContentId, playbackState?.currentIdx]);
   var replaceFaqList = function (nextList, removedMeta) {
     if (!canMutateFaqList) return;
     handleFaqChange('__list__', null, nextList);
@@ -1215,7 +1248,16 @@ function FaqView(props) {
     handleSpeak(firstSentences[0], 'faq-active', rangeStart[firstEntry.idx] || 0);
   };
   _ensureFaqViewA11yCss();
+  var hasFaqTranslations = faqItems.some(function (item) {
+    return item && (typeof item.question_en === 'string' && item.question_en.trim() || typeof item.answer_en === 'string' && item.answer_en.trim());
+  });
+  var hideFaqTranslationsForStudents = generatedContent?.config?.deliverySettings?.hideTranslations === true || generatedContent?.deliverySettings?.hideTranslations === true;
+  var faqTranslationsLocked = hideFaqTranslationsForStudents && !isTeacherMode;
+  var faqResourceId = String(generatedContent?.id || '');
+  var effectiveHideFaqTranslations = !isEditingFaq && (faqTranslationsLocked || (translationChoice && translationChoice.id === faqResourceId && translationChoice.setting === hideFaqTranslationsForStudents ? translationChoice.hidden : hideFaqTranslationsForStudents));
+  var canToggleFaqTranslations = !isEditingFaq && !faqTranslationsLocked && hasFaqTranslations;
   return /*#__PURE__*/React.createElement("div", {
+    ref: faqRootRef,
     "data-faq-view": true,
     className: "space-y-6"
   }, /*#__PURE__*/React.createElement("span", {
@@ -1392,7 +1434,24 @@ function FaqView(props) {
     className: `min-h-11 px-3 py-1 text-xs font-bold rounded-full border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 ${studyMode ? 'bg-indigo-700 text-white border-indigo-700 hover:bg-indigo-800' : 'bg-white text-indigo-800 border-indigo-300 hover:bg-indigo-50'}`
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, studyMode ? '✓ ' : '🧠 '), studyMode ? label('faq.study_mode_on', 'Self-Check On') : label('faq.study_mode', 'Self-Check Mode')), /*#__PURE__*/React.createElement("button", {
+  }, studyMode ? '✓ ' : '🧠 '), studyMode ? label('faq.study_mode_on', 'Self-Check On') : label('faq.study_mode', 'Self-Check Mode')), isTeacherMode && !isEditingFaq && hideFaqTranslationsForStudents && /*#__PURE__*/React.createElement("span", {
+    "data-faq-translations-locked": "true",
+    className: "inline-flex items-center gap-1 rounded-full border border-violet-300 bg-violet-50 px-2.5 py-1 text-xs font-bold text-violet-900"
+  }, label('quiz.ui.translations_hidden_from_students', 'Translations hidden from students')), canToggleFaqTranslations && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-faq-translation-toggle": effectiveHideFaqTranslations ? 'hidden' : 'shown',
+    onClick: function () {
+      setTranslationChoice({
+        id: faqResourceId,
+        setting: hideFaqTranslationsForStudents,
+        hidden: !effectiveHideFaqTranslations
+      });
+    },
+    className: "no-print min-h-11 inline-flex items-center gap-1.5 px-3 py-1 text-xs font-bold rounded-full border border-indigo-300 bg-white text-indigo-800 hover:bg-indigo-50 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600"
+  }, /*#__PURE__*/React.createElement(Languages, {
+    size: 14,
+    "aria-hidden": "true"
+  }), effectiveHideFaqTranslations ? label('quiz.show_translations', 'Show translations') : label('quiz.hide_translations', 'Hide translations')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-faq-download-study": "true",
     disabled: typeof document === 'undefined' || typeof document.createElement !== 'function' || typeof Blob !== 'function' || typeof URL === 'undefined' || typeof URL.createObjectURL !== 'function',
@@ -1537,7 +1596,25 @@ function FaqView(props) {
       setStudyFilter('all');
     },
     className: "min-h-11 px-4 py-1.5 rounded-full text-xs font-bold bg-white text-cyan-800 border border-cyan-300 hover:bg-cyan-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600"
-  }, label('faq.clear_filters', 'Show all questions'))), /*#__PURE__*/React.createElement("div", {
+  }, label('faq.clear_filters', 'Show all questions'))), isTeacherMode && isEditingFaq && typeof handleFaqChange === 'function' && (hasFaqTranslations || hideFaqTranslationsForStudents) && /*#__PURE__*/React.createElement("div", {
+    "data-faq-delivery-settings": true,
+    className: "bg-violet-50 border border-violet-200 rounded-xl p-3 space-y-1"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    "data-faq-hide-translations-toggle": true,
+    "aria-describedby": "faq-hide-translations-help",
+    checked: hideFaqTranslationsForStudents,
+    onChange: function (e) {
+      handleFaqChange('__deliverySettings__', {
+        hideTranslations: e.target.checked
+      });
+    }
+  }), label('quiz.ui.hide_translations_from_students', 'Hide translations from students')), /*#__PURE__*/React.createElement("p", {
+    id: "faq-hide-translations-help",
+    className: "text-xs text-slate-700"
+  }, label('scaffolds.hide_translations_from_students_help', 'Students cannot turn translations on, including in student copies you print or download. Leave this off if a student relies on translations. If you have already shared this resource, share it again.'))), /*#__PURE__*/React.createElement("div", {
     className: "space-y-4"
   }, (() => {
     // PASS 2: actual render. Sentence indices come from rangeStart[idx] so
@@ -1632,6 +1709,7 @@ function FaqView(props) {
           "aria-label": label('faq.read_sentence', 'Read sentence: {sentence}').replace('{sentence}', s),
           onClick: e => {
             e.stopPropagation();
+            if (e.detail > 0 && typeof e.currentTarget?.blur === 'function') e.currentTarget.blur();
             if (typeof handleSpeak === 'function') handleSpeak(s, 'faq-active', currentGlobalIdx);
           },
           className: `bg-transparent border-0 font-inherit text-inherit text-start transition-colors motion-reduce:transition-none duration-300 rounded px-1 py-0.5 box-decoration-clone cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 ${isActive ? 'bg-yellow-400 text-black shadow-lg' : 'hover:bg-cyan-100'}`
@@ -1662,7 +1740,7 @@ function FaqView(props) {
         },
         placeholder: label('faq.try_placeholder', 'Jot a quick thought before clicking Show answer...'),
         className: "w-full min-h-11 rounded-md border border-indigo-200 bg-white px-2.5 py-1.5 text-xs text-slate-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-      })), isExpanded && faq.question_en && /*#__PURE__*/React.createElement("p", _extends({}, _faqTranslationAttributes(generatedContent), {
+      })), isExpanded && !effectiveHideFaqTranslations && faq.question_en && /*#__PURE__*/React.createElement("p", _extends({}, _faqTranslationAttributes(generatedContent), {
         className: "text-sm text-slate-600 italic mb-2"
       }), "(", bt(faq.question_en), ")"), /*#__PURE__*/React.createElement("div", {
         id: `faq-answer-${idx}`,
@@ -1688,6 +1766,7 @@ function FaqView(props) {
             className: `bg-transparent border-0 font-inherit text-inherit text-start transition-colors motion-reduce:transition-none duration-300 rounded px-1 py-0.5 box-decoration-clone cursor-pointer ${isActive ? 'bg-yellow-400 text-black shadow-lg font-medium' : 'hover:bg-cyan-100'}`,
             onClick: e => {
               e.stopPropagation();
+              if (e.detail > 0 && typeof e.currentTarget?.blur === 'function') e.currentTarget.blur();
               if (typeof handleSpeak === 'function') handleSpeak(s, 'faq-active', currentGlobalIdx);
             }
           }, renderFaqSentence(s), " ");
@@ -1695,7 +1774,7 @@ function FaqView(props) {
       })(), isExpanded && (faq.evidence || faq.quote || faq.sourceRef) && /*#__PURE__*/React.createElement("p", {
         "data-faq-evidence": idx,
         className: "mt-2 pt-2 border-t border-cyan-200 text-xs text-cyan-900 bg-cyan-50/70 rounded px-2.5 py-1.5"
-      }, /*#__PURE__*/React.createElement("strong", null, label('faq.source_evidence', 'Source evidence'), ":"), " ", bt(String(faq.evidence || faq.quote || faq.sourceRef))), isExpanded && faq.answer_en && /*#__PURE__*/React.createElement("p", _extends({}, _faqTranslationAttributes(generatedContent), {
+      }, /*#__PURE__*/React.createElement("strong", null, label('faq.source_evidence', 'Source evidence'), ":"), " ", bt(String(faq.evidence || faq.quote || faq.sourceRef))), isExpanded && !effectiveHideFaqTranslations && faq.answer_en && /*#__PURE__*/React.createElement("p", _extends({}, _faqTranslationAttributes(generatedContent), {
         className: "text-xs text-slate-600 mt-2 pt-2 border-t border-slate-200 italic"
       }), "(", bt(faq.answer_en), ")"), isExpanded && /*#__PURE__*/React.createElement("div", {
         className: "mt-2 flex flex-wrap items-center justify-between gap-2"

@@ -23,10 +23,9 @@ describe('Glossary focused UI and UX contract', () => {
   });
 
   it('exposes filter state and a recoverable filtered-empty state', () => {
-    expect(source).toContain("role=\"group\" aria-label={t('glossary.title')}");
-    expect(source).toContain("aria-pressed={glossaryFilter === 'all'}");
-    expect(source).toContain("aria-pressed={glossaryFilter === 'academic'}");
-    expect(source).toContain("aria-pressed={glossaryFilter === 'domain'}");
+    // The vocabulary-type filter is a teacher-only menu since 2026-12-10.
+    expect(source).toContain('{isTeacherMode && <label data-glossary-tier-filter');
+    expect(source).toContain('<select value={glossaryTierFilterValue}');
     expect(source).toContain('filteredGlossaryData.length === 0');
     // The single catch-all "No terms match this search or vocabulary filter."
     // was replaced (fleet L1/G6): it claimed a search even when none had been

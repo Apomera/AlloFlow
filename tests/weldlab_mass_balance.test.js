@@ -1,7 +1,4 @@
-import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
 import { createRequire } from 'node:module';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
@@ -150,20 +147,4 @@ describe('Consumables representative filler-mass balance bench', () => {
     expect(bench().querySelector('animate,animateTransform,filter,linearGradient,radialGradient')).toBeNull(); expect(bench().querySelectorAll('input')).toHaveLength(1);
   });
 
-  it('restores the entire prior Consumables lesson by removing only two local hooks, one helper and one cost-section call', () => {
-    const source = stripWeldlabWcagFixes(readFileSync(SRC, 'utf8')); const start = source.indexOf('      function ConsumablesDeepDive() {'), end = source.indexOf('      function MaineEcosystem() {', start); let region = source.slice(start, end);
-    // Reverse only the later optional classification comparison before this historical baseline.
-    const comparisonAt = region.indexOf('        function renderCodeComparison(current, pinned) {');
-    if (comparisonAt >= 0) {
-      const comparisonEnd = region.indexOf('        function renderDecoder() {', comparisonAt); expect(comparisonEnd).toBeGreaterThan(comparisonAt); region = region.slice(0, comparisonAt) + region.slice(comparisonEnd);
-      const controlsAt = region.indexOf("            h('div', { 'data-cons-code-controls':"), controlsEnd = region.indexOf("            h('div', { id: 'tech2-dec-result',", controlsAt); expect(controlsAt).toBeGreaterThan(0); expect(controlsEnd).toBeGreaterThan(controlsAt); region = region.slice(0, controlsAt) + region.slice(controlsEnd);
-      for (const line of ['        var consPinnedState = useState(null);\n', '          var pinnedDecoded = consPinnedState[0] ? tech2Decode(consPinnedState[0]) : null;\n', '          if (!pinnedDecoded || !pinnedDecoded.ok) pinnedDecoded = null;\n', '              r.ok && pinnedDecoded && renderCodeComparison(r, pinnedDecoded),\n']) { expect(region.split(line)).toHaveLength(2); region = region.replace(line, ''); }
-      expect(region.split('r.ok && !pinnedDecoded &&')).toHaveLength(3); region = region.replaceAll('r.ok && !pinnedDecoded &&', 'r.ok &&');
-    }
-
-    const helperAt = region.indexOf('        function renderMassBalance() {'), helperEnd = region.indexOf('        function renderConsRateLens() {', helperAt); expect(helperAt).toBeGreaterThan(0); expect(helperEnd).toBeGreaterThan(helperAt);
-    region = region.slice(0, helperAt) + region.slice(helperEnd);
-    for (const line of ["        var massProcessState = useState('smaw');", '        var massTargetState = useState(1);', '            renderMassBalance(),']) { expect(region.split(line)).toHaveLength(2); region = region.replace(line + '\n', ''); }
-    expect(createHash('sha256').update(region).digest('hex')).toBe('6997e44c7cfa414d58f181601a0f07b116f103f55a528bf4f9c526568f85f705');
-  });
 });

@@ -2,10 +2,10 @@
 
 exports[`Throughline render goldens > Generate-Unit button is disabled in a live class session (hard block) 1`] = `
 {
-  "buttons": 11,
+  "buttons": 16,
   "inputs": 1,
-  "lengthBucket": 27,
-  "sha": "b9c51669aac9fb0a",
+  "lengthBucket": 34,
+  "sha": "e9e8ff249898e350",
   "svgs": 1,
   "textareas": 0,
 }
@@ -13,10 +13,10 @@ exports[`Throughline render goldens > Generate-Unit button is disabled in a live
 
 exports[`Throughline render goldens > Generate-Unit capability wired → toolbar shows the ✨ button 1`] = `
 {
-  "buttons": 11,
+  "buttons": 16,
   "inputs": 1,
-  "lengthBucket": 27,
-  "sha": "2823e2a643bba0be",
+  "lengthBucket": 34,
+  "sha": "5d6fd2f96db68942",
   "svgs": 1,
   "textareas": 0,
 }
@@ -24,10 +24,10 @@ exports[`Throughline render goldens > Generate-Unit capability wired → toolbar
 
 exports[`Throughline render goldens > host-wired empty (history + currentLesson + onOpenLesson) 1`] = `
 {
-  "buttons": 10,
+  "buttons": 14,
   "inputs": 1,
-  "lengthBucket": 25,
-  "sha": "e920b7610eb211db",
+  "lengthBucket": 32,
+  "sha": "f6c35449a232acfe",
   "svgs": 1,
   "textareas": 0,
 }
@@ -35,10 +35,10 @@ exports[`Throughline render goldens > host-wired empty (history + currentLesson 
 
 exports[`Throughline render goldens > manual mode (5 props, empty) — empty state + manual-import hint 1`] = `
 {
-  "buttons": 9,
+  "buttons": 12,
   "inputs": 1,
-  "lengthBucket": 24,
-  "sha": "ed0209a493376d91",
+  "lengthBucket": 29,
+  "sha": "22511570d640d3f9",
   "svgs": 1,
   "textareas": 0,
 }
@@ -46,10 +46,10 @@ exports[`Throughline render goldens > manual mode (5 props, empty) — empty sta
 
 exports[`Throughline render goldens > populated unit (seeded localStorage + matching history) — cards + edges 1`] = `
 {
-  "buttons": 15,
+  "buttons": 22,
   "inputs": 1,
-  "lengthBucket": 38,
-  "sha": "d5d83e5c472e6f0a",
+  "lengthBucket": 44,
+  "sha": "be7a6a462c75a44e",
   "svgs": 1,
   "textareas": 0,
 }
@@ -57,10 +57,10 @@ exports[`Throughline render goldens > populated unit (seeded localStorage + matc
 
 exports[`Throughline render goldens > populated unit tolerates a dangling lessonId without crashing (normalize guard) 1`] = `
 {
-  "buttons": 17,
+  "buttons": 28,
   "inputs": 1,
-  "lengthBucket": 45,
-  "sha": "8f91556c107009e6",
+  "lengthBucket": 49,
+  "sha": "305bf428562c1c4a",
   "svgs": 1,
   "textareas": 0,
 }
@@ -68,10 +68,10 @@ exports[`Throughline render goldens > populated unit tolerates a dangling lesson
 
 exports[`Throughline render goldens > units-aware empty (history with unitId + units prop) 1`] = `
 {
-  "buttons": 10,
+  "buttons": 16,
   "inputs": 1,
-  "lengthBucket": 25,
-  "sha": "e920b7610eb211db",
+  "lengthBucket": 39,
+  "sha": "3a5aad58a4b1f49f",
   "svgs": 1,
   "textareas": 0,
 }

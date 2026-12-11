@@ -13,7 +13,7 @@ const HELPERS = sliceBetween(ANTI, 'function _translationAbortError(', 'function
 const PARSER = sliceBetween(ANTI, '// __ALLO_UNTRUSTED_PARSE_BEGIN__', '// __ALLO_UNTRUSTED_PARSE_END__', { file: 'AlloFlowANTI.txt' });
 // eslint-disable-next-line no-new-func
 const runtime = new Function(
-  PARSER + '\n' + HELPERS + '\nreturn { shardUrls: _alloLanguageStemShardUrls, fetchShards: _alloFetchLanguageStemShards, shardCount: ALLO_LANG_STEM_SHARD_COUNT };'
+  PARSER + '\n' + HELPERS + '\nreturn { shardUrls: _alloLanguageStemShardUrls, shardIndexUrls: _alloLanguageStemShardIndexUrls, resolveShardIndices: _alloResolveStemShardIndices, loadShardIndex: _alloLoadLanguageStemShardIndex, fetchShards: _alloFetchLanguageStemShards, shardCount: ALLO_LANG_STEM_SHARD_COUNT };'
 )();
 
 describe('language pack sharding (core + 3 lazy stem shards)', () => {
@@ -133,8 +133,41 @@ describe('runtime lazy stem shard loader', () => {
     expect(res.stem.anatomy.title).toBe('التشريح');
   });
 
+  it('resolves tool IDs and module paths to only the required shard(s) and falls back cleanly', () => {
+    const index = io.readShardIndex();
+    expect(runtime.resolveShardIndices('anatomy', index)).toEqual([index.tools.anatomy]);
+    expect(runtime.resolveShardIndices('stem_lab/stem_tool_anatomy.js', index)).toEqual([index.tools.anatomy]);
+    expect(runtime.resolveShardIndices('nuclearLab', index)).toEqual(
+      [...new Set([index.tools.nuclearLab, index.tools.nuclearlab])].sort((a, b) => a - b)
+    );
+    expect(runtime.resolveShardIndices('nonexistent_tool_xyz', index)).toBeNull();
+    expect(runtime.resolveShardIndices('', index)).toBeNull();
+  });
+
+  it('fetches only requested shardIndices when loading a single STEM tool on demand', async () => {
+    const fetched = [];
+    const res = await runtime.fetchShards({
+      slug: 'spanish_latin_america',
+      shardIndices: [2],
+      signal: new AbortController().signal,
+      fetchPack: async (url) => {
+        fetched.push(url);
+        return { ok: true, status: 200, text: async () => JSON.stringify({ stem: { titration: { title: 'Titulacion' } } }) };
+      },
+    });
+    expect(fetched).toHaveLength(1);
+    expect(fetched[0]).toMatch(/\/lang\/stem\/spanish_latin_america\.p2\.js$/);
+    expect(res.loadedCount).toBe(1);
+    expect(res.expectedCount).toBe(1);
+    expect(res.loadedShards).toEqual([2]);
+    expect(res.stem.titration.title).toBe('Titulacion');
+  });
+
   it('wires __alloEnsureLangStemPack into _alloEnsureStemStrings and useTranslation', () => {
     expect(ANTI).toContain('window.__alloEnsureLangStemPack()');
+    expect(ANTI).toContain('window.__alloEnsureLangStemPack(toolOrModule)');
+    expect(ANTI).toContain('window.__alloEnsureStemStrings(toolOrModule)');
+    expect(ANTI).toContain('window.__alloEnsureStemStrings(null)');
     expect(ANTI).toContain('if (_alloStemStringsRequested) ensureLangStemPack(');
     expect(ANTI).toContain('window.__alloEnsureLangStemPack = boundEnsureLangStemPack');
   });

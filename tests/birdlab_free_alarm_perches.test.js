@@ -2,15 +2,9 @@
 // (the closest flush with it), calm birds fly up to perches on logs and dead
 // limbs and later fly back down, and each visit can be a different day.
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { describe, it, expect, vi } from 'vitest';
-const THREE = createRequire(import.meta.url)('../vendor/three-r128/three.min.js');
-function create(options = {}) {
-  const scope = {};
-  for (const file of ['avian_woodland_birds.js', 'birdlab_3d_wildlife.js'])
-    new Function('window', readFileSync('stem_lab/' + file, 'utf8'))(scope);
-  return scope.BirdLab3DWildlife.create(THREE, new THREE.Scene(), { quality: 'low', ...options });
-}
+import { THREE, createBirdLabBehaviorFixture as create } from './helpers/birdlab_behavior_fixture.js';
+
 // Two low logs and one high dead limb, on flat ground.
 const PERCHES = [{ x: -3.6, y: .26, z: -3.5 }, { x: -3.1, y: .24, z: -3.7 }, { x: -4.1, y: .27, z: -3.4 }, { x: -2.2, y: 3.0, z: -.7 }, { x: 2.6, y: .3, z: 2.2 }];
 const GROUND_ONLY_HIGH = ['grouse', 'darkEyedJunco', 'whiteThroatedSparrow', 'chippingSparrow', 'americanTreeSparrow'];
@@ -185,10 +179,10 @@ describe('BirdLab song perches in the breeding season', () => {
     } finally { wildlife.dispose(); }
     return sits.reduce((sum, value) => sum + value, 0) / sits.length;
   }
-  it('holds a perch longer in spring and summer than in autumn', () => {
+  it('holds a perch longer in summer than in autumn', () => {
     const summer = perchSits('summer'), autumn = perchSits('autumn');
     expect(summer).toBeGreaterThan(autumn * 1.2);
-  });
+  }, 20_000);
   it('has a perched bird sing about twice as often in spring and summer', () => {
     const tool = readFileSync('stem_lab/stem_tool_birdlab.js', 'utf8');
     expect(tool).toContain("if (row.perched && (current.season === 'spring' || current.season === 'summer')) every *= .5;");

@@ -126,14 +126,14 @@ describe('side by side', () => {
     expect(review.querySelector('summary').textContent).toMatch(/Word counts: \d+ → \d+What to check before sharing/);
     expect(review.querySelector('p').textContent).toContain('Word changes alone do not establish accuracy.');
   });
-  it('offers Source version only when there is another version to choose', () => {
+  it('offers Compare with only when there is another version to choose', () => {
     const { adapted } = pair();
     teacher({ isCompareMode: true, history: [adapted] });
-    expect(host.textContent).not.toContain('Source version');
+    expect(host.textContent).not.toContain('Original used for this version');
     act(() => root.unmount()); host.remove();
     const other = { ...pair().adapted, id: 'other', data: 'Plants grow. They need light.' };
     teacher({ isCompareMode: true, history: [other, adapted] });
-    expect(host.textContent).toContain('Source version');
+    expect(host.textContent).toContain('Original used for this version');
   });
 });
 

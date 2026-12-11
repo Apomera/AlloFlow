@@ -208,7 +208,7 @@ describe('Wave 1: Glossary parity in Standalone Flashcards, CSV/Anki, Study Shee
     const html = glossaryBuildStudySheetHtml({
       title: 'Plant Science',
       items: [richEntry],
-      selfCheck: false,
+      selfCheck: false, options: { roots: true },
       language: 'Arabic',
       dictionaryCredit: 'Some definitions are adapted from Wiktionary.',
     });

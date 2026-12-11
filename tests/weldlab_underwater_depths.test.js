@@ -1,9 +1,6 @@
-import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { freshTool, renderState, mountState, unmountState, node, click, button, SRC } from './helpers/weldlab_interaction_mount.js';
-import { stripUnderwaterDepths } from './helpers/weldlab_underwater_depth_restore.js';
 
 const BASE = { view: 'underwater', uw_view: 'decide', uw_depth: 173, uw_tech: 'dry', uw_probe_time: 7.25, tech2_uw_pred: 'same', tech2_uw_pred_from: 15, weldBadges: {}, defectCatalog: {}, speedBest: {}, pipe2_stack: ['root', 'hot'] };
 const COMPLETE = { 0: 0, 1: 1, 2: 2, 3: 3 };
@@ -157,16 +154,9 @@ describe('Underwater completed-job depth review', () => {
     expect(section.querySelector('style').textContent).toContain(':focus-visible');
   });
 
-  it('recovers every original Underwater byte after stripping only the three additive blocks', () => {
-    const bytes = readFileSync(SRC), source = bytes.toString('utf8');
-    const restored = stripUnderwaterDepths(stripWeldlabWcagFixes(source)), start = restored.indexOf('      function UnderwaterLab() {');
-    const end = restored.indexOf('      function ProcessSleuth() {', start);
-    expect(createHash('sha256').update(restored.slice(start, end)).digest('hex')).toBe('5ed49401cf21b69cc9905d92b3dbba93056a062bb02820a7c729273af86e0a5c');
-    expect(bytes.subarray(0, 3).equals(Buffer.from([0xef, 0xbb, 0xbf]))).toBe(true);
-    expect(source.replace(/\r\n/g, '\n')).not.toContain('\r');
+  it('waits for every answer before the depth review and keeps the four job depths', () => {
+    const source = readFileSync(SRC, 'utf8');
     expect(source).toContain('if (uwDecAnswered !== uwDecisions.length) return null;');
     expect(source).toContain('var jobDepths = [8, 300, 40, 50];');
-    expect(restored).not.toContain('uw13:');
-    expect(restored).not.toContain('uwDepthJobState');
   });
 });

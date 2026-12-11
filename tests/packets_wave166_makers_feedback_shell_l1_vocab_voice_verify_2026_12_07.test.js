@@ -5,6 +5,7 @@ import crypto from 'node:crypto';
 import vm from 'node:vm';
 import { execFileSync } from 'node:child_process';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
 const read = (rel) => fs.readFileSync(path.join(ROOT, rel), 'utf8');
@@ -298,7 +299,7 @@ describe('Wave 166 — Batch B: Maker UIs Check Integrity, Reopen Safety, Async 
       'packet_sound_check_builder.js',
       'packets-try.js',
     ];
-    const mirrors = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']);
     let verified = 0;
     for (const file of deliverables) {
       const rootHash = sha256File(path.join(ROOT, file));
@@ -309,6 +310,7 @@ describe('Wave 166 — Batch B: Maker UIs Check Integrity, Reopen Safety, Async 
         verified++;
       }
     }
-    expect(verified).toBe(69);
+    expect(deliverables).toHaveLength(23);
+    expect(verified).toBe(deliverables.length * mirrors.length);
   });
 });

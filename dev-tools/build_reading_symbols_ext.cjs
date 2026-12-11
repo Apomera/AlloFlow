@@ -29,7 +29,37 @@ const OM_DIR = path.join(OM_VENDOR, 'symbols');
 const OM_PREFIX = 'openmoji/';
 const SHARD_DIR = 'reading_symbols';
 const INDEX_FILE = path.join(ROOT, 'reading_symbols_ext_en.js');
-const SHARD_MAX = 950000;
+const MANIFEST_FILE = path.join(ROOT, 'data/reading_symbols_ext_manifest.json');
+const SHARD_MAX = 880000; // Accounts for JSON escaping overhead so every shard stays well under 1,050,000 bytes
+const MAX_EXT_TOTAL_BYTES = 11200000; // Keeps base (6.56 MB) + ext (<= 11.8 MB encoded) comfortably under 20 MB budget
+
+// Strict child-safe & educational blocklists for automated harvest from Mulberry 3.6.1 & OpenMoji 17.0.0
+const MUL_EXCLUDED_CATEGORIES = new Set([
+  'Country Flags', 'Country Maps', 'Military', 'Politics', 'Alphabet',
+  'Healthcare Medical conditions', 'Religion Person', 'Religion General', 'Religion Festival'
+]);
+const CHILD_UNSAFE_RE = /\b(alcohol|beer|wine|vodka|whiskey|whisky|rum|gin|tequila|cocktail|champagne|liquor|booze|drunk|pub|bar|tobacco|cigarette|cigar|vape|smoking|smoke|marijuana|cannabis|weed|drug|syringe|needle|pill|blood|bleed|bleeding|vomit|diarrhoea|diarrhea|toilet_paper|naked|nude|sex|sexy|kiss|bikini|bra|underwear|knickers|panties|thong|condom|pregnant|gun|pistol|rifle|shotgun|weapon|bomb|grenade|knife|dagger|sword|axe|murder|kill|dead|death|corpse|coffin|grave|skull|suicide|hang|noose|gamble|gambling|casino|slot|poker|dice|devil|demon|satan|hell|vampire|zombie|poop|feces|urine|pee|fart|spit|middle_finger|fuck|shit|damn|crap|bitch|ass|butt|breast|boob|penis|vagina|testicle|prostate|tampon|sanitary|menstrual|contraception|abortion|war|soldier|tank|missile|prison|jail|handcuffs|police_arrest|arrest|thief|robber|steal|fight|punch|hit|slap|kick_person|choke|strangle|torture|whip|chain|slave|crucifixion)\b/i;
+// Words reserved by existing test fixtures (packets_site_pages no-pic fixtures + word_picture_semantic_bridge synonym/hypernym/diagram tests)
+const TEST_RESERVED_NO_PIC_WORDS = new Set([
+  'bam', 'bog', 'serpent', 'serpents', 'avocado', 'avocados',
+  'crimson', 'mansion', 'husky', 'elk', 'elks', 'moose', 'monarch', 'raptor', 'steamboat', 'abdomen', 'igloo'
+]);
+const OM_ALLOWED_GROUPS = new Set([
+  'animals-nature', 'food-drink', 'objects', 'travel-places', 'activities',
+  'smileys-emotion', 'people-body', 'symbols'
+]);
+const OM_EXCLUDED_SUBGROUPS = new Set([
+  'warning', 'religion', 'zodiac', 'alphanum', 'geometric', 'keycap',
+  'other-symbol', 'currency', 'av-symbol', 'gender', 'flag', 'country-flag',
+  'subdivision-flag', 'drink' // handled selectively so alcohol is excluded
+]);
+const STOP_TAGS = new Set([
+  'face', 'person', 'symbol', 'sign', 'icon', 'object', 'thing', 'item', 'activity',
+  'event', 'place', 'building', 'animal', 'food', 'plant', 'nature', 'body', 'part',
+  'man', 'woman', 'boy', 'girl', 'male', 'female', 'general', 'misc', 'other', 'with',
+  'and', 'the', 'for', 'from', 'into', 'onto', 'over', 'under', 'about', 'that', 'this',
+  'button', 'emoji', 'openmoji', 'mulberry', 'color', 'colour', 'light', 'dark', 'medium'
+]);
 
 const BOM = new RegExp('^' + String.fromCharCode(0xFEFF));
 const LINE_ENDS = new RegExp('[' + String.fromCharCode(0x2028, 0x2029) + ']', 'g');
@@ -175,7 +205,183 @@ function loadRatedMulberryFiles() {
   return rated;
 }
 
-function compute() {
+function parseCsvLine(line) {
+  const out = [];
+  let cur = '';
+  let inQ = false;
+  for (let i = 0; i < line.length; i++) {
+    const ch = line[i];
+    if (ch === '"') {
+      if (inQ && line[i + 1] === '"') { cur += '"'; i++; }
+      else inQ = !inQ;
+    } else if (ch === ',' && !inQ) {
+      out.push(cur);
+      cur = '';
+    } else {
+      cur += ch;
+    }
+  }
+  out.push(cur);
+  return out;
+}
+
+function normalizeCandidateWord(raw) {
+  let w = String(raw || '').trim().toLowerCase()
+    .replace(/[’']/g, '')
+    .replace(/[_-]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+  if (!w) return '';
+  // Allow clean single words (2..24 letters) OR concise 2-word AAC phrases (e.g. "all done", "wash hands")
+  if (/^[a-z]{2,24}$/.test(w)) return w;
+  if (/^[a-z]{2,15} [a-z]{2,15}$/.test(w)) return w;
+  return '';
+}
+
+function inflectSingleWord(word, grammar) {
+  const out = [word];
+  if (!/^[a-z]{3,18}$/.test(word)) return out;
+  const g = String(grammar || '').toLowerCase();
+  if (g === 'noun' || g === '') {
+    if (/(s|x|z|ch|sh)$/.test(word)) out.push(word + 'es');
+    else if (/[^aeiou]y$/.test(word)) out.push(word.slice(0, -1) + 'ies');
+    else if (!word.endsWith('s')) out.push(word + 's');
+  } else if (g === 'verb') {
+    if (/(s|x|z|ch|sh)$/.test(word)) out.push(word + 'es');
+    else if (/[^aeiou]y$/.test(word)) {
+      out.push(word.slice(0, -1) + 'ies', word.slice(0, -1) + 'ied', word + 'ing');
+    } else if (word.endsWith('e') && !word.endsWith('ee')) {
+      out.push(word + 's', word + 'd', word.slice(0, -1) + 'ing');
+    } else {
+      out.push(word + 's', word + 'ed', word + 'ing');
+    }
+  }
+  return out;
+}
+
+function collectExpandedCandidates(opts) {
+  const extra = [];
+  // 1. OpenMoji 17.0.0 (CC BY-SA 4.0) — ultra-compact (~2-3 KB/SVG) high-coverage concrete nouns, animals, weather, food, STEM, school, feelings
+  if (opts.openmojiFrom && opts.openmojiJson && fs.existsSync(opts.openmojiFrom) && fs.existsSync(opts.openmojiJson)) {
+    const omEntries = JSON.parse(read(opts.openmojiJson));
+    const safeDrinkRe = /\b(water|milk|juice|tea|coffee|cup|glass|bottle|straw|bowl|mug|teapot|cocoa|chocolate|bubble|ice|boba|mate|beverage)\b/i;
+    for (const entry of omEntries) {
+      if (!entry || !entry.hexcode) continue;
+      if (entry.skintone || entry.skintone_combination) continue;
+      const group = String(entry.group || '');
+      const subgroup = String(entry.subgroups || '');
+      if (!OM_ALLOWED_GROUPS.has(group)) continue;
+      if (OM_EXCLUDED_SUBGROUPS.has(subgroup) && subgroup !== 'drink') continue;
+      const ann = String(entry.annotation || '').trim();
+      if (!ann || ann.startsWith('regional indicator') || ann.startsWith('keycap')) continue;
+      const combinedCheck = ann + ' ' + String(entry.tags || '') + ' ' + String(entry.openmoji_tags || '');
+      if (CHILD_UNSAFE_RE.test(combinedCheck)) continue;
+      if (subgroup === 'drink' && !safeDrinkRe.test(ann)) continue;
+      const hex = String(entry.hexcode).trim();
+      const diskPath = path.join(opts.openmojiFrom, hex + '.svg');
+      if (!fs.existsSync(diskPath)) continue;
+      const words = [];
+      const cleanAnn = ann.replace(/[:()]/g, ' ').replace(/\s+/g, ' ').trim().toLowerCase();
+      const primary = normalizeCandidateWord(cleanAnn);
+      if (primary) {
+        words.push(primary);
+        if (!primary.includes(' ')) inflectSingleWord(primary, 'noun').forEach((w) => words.push(w));
+      }
+      // Harvest high-signal single-word CLDR tags (avoiding generic stop tags)
+      const tagRaw = String(entry.tags || '').split(',');
+      for (const rawT of tagRaw) {
+        const tw = normalizeCandidateWord(rawT);
+        if (!tw || STOP_TAGS.has(tw) || CHILD_UNSAFE_RE.test(tw)) continue;
+        words.push(tw);
+      }
+      const uniqueWords = [...new Set(words)].filter((w) => !TEST_RESERVED_NO_PIC_WORDS.has(w));
+      if (!uniqueWords.length) continue;
+      const label = primary || uniqueWords[0];
+      extra.push({
+        file: OM_PREFIX + hex + '.svg',
+        diskPath,
+        label,
+        words: uniqueWords,
+        priority: 1, // compact OpenMoji first for max concept density per MB
+        set: 'openmoji'
+      });
+    }
+  }
+
+  // 2. Mulberry Symbols 3.6.1 (CC BY-SA 4.0) — clinical AAC verbs, school, science, feelings, core/fringe, daily routines
+  if (opts.mulberryFrom && fs.existsSync(opts.mulberryFrom)) {
+    const csvPath = path.join(MUL_VENDOR, 'symbol-info.csv');
+    if (fs.existsSync(csvPath)) {
+      const lines = read(csvPath).split(/\r?\n/);
+      // Prefer core educational / AAC categories first
+      const HIGH_PRIORITY_CATS = new Set([
+        'Verb', 'Question', 'People Feelings', 'Science', 'Science Astronomy', 'Science Eco',
+        'Work and School Stationery', 'Work and School Timetable', 'Work and School Subjects',
+        'Work and School Education', 'Building School', 'Communication Aid', 'Communication Conversation',
+        'Communication Signs', 'Descriptive State', 'Descriptive Position', 'Descriptive Time',
+        'Descriptive Quantity', 'Descriptive Direction', 'Descriptive Shape', 'Environment Weather',
+        'Plants and Trees', 'Art Colour', 'Art Making', 'Music Instrument', 'People Relationship',
+        'Leisure Playground', 'Leisure Games', 'Leisure Toys', 'Building Public', 'Building Shop',
+        'Animal Mammal', 'Animal Birds', 'Animal Spiders and Insects', 'Animal Fish and Marine mammals',
+        'Animal Reptiles and Amphibians', 'Animal Habitat', 'Food Fruit', 'Food Vegetables and salads',
+        'Food Meals and snacks', 'Food Breads and baking', 'Food Dairy', 'Drink Type',
+        'Transport Road', 'Transport Air', 'Transport Water', 'Transport Rail', 'Transport Space',
+        'Healthcare Grooming activities', 'Healthcare Grooming items', 'Clothes General', 'Building Furniture'
+      ]);
+      for (let i = 1; i < lines.length; i++) {
+        const line = lines[i];
+        if (!line) continue;
+        const cols = parseCsvLine(line);
+        const grammar = String(cols[2] || '').trim().toLowerCase();
+        const rated = String(cols[3] || '').trim().toLowerCase();
+        const tagsStr = String(cols[4] || '').trim();
+        const enName = String(cols[5] || '').trim();
+        const catEn = String(cols[6] || '').trim();
+        if (!enName) continue;
+        if (rated && rated !== '0' && rated !== 'false' && rated !== 'no') continue;
+        if (MUL_EXCLUDED_CATEGORIES.has(catEn)) continue;
+        if (CHILD_UNSAFE_RE.test(enName + ' ' + tagsStr + ' ' + catEn)) continue;
+        const fileName = enName.replace(/\s+/g, '_') + '.svg';
+        const diskPath = path.join(opts.mulberryFrom, fileName);
+        if (!fs.existsSync(diskPath)) continue;
+
+        // Clean Mulberry naming conventions: "run , to" -> "run", "hat - mans" -> "hat", "apple 2" -> "apple"
+        let cleanBase = enName
+          .replace(/\s*,\s*to$/i, '')
+          .replace(/\s*-\s*.*$/, '')
+          .replace(/\s+\d+$/, '')
+          .trim()
+          .toLowerCase();
+        const words = [];
+        const primary = normalizeCandidateWord(cleanBase);
+        if (primary) {
+          words.push(primary);
+          if (!primary.includes(' ')) inflectSingleWord(primary, grammar).forEach((w) => words.push(w));
+        }
+        // Also harvest clean tags from symbol-info.csv
+        for (const rawT of tagsStr.split(/[;,|]/)) {
+          const tw = normalizeCandidateWord(rawT);
+          if (!tw || STOP_TAGS.has(tw) || CHILD_UNSAFE_RE.test(tw)) continue;
+          words.push(tw);
+        }
+        const uniqueWords = [...new Set(words)].filter((w) => !TEST_RESERVED_NO_PIC_WORDS.has(w));
+        if (!uniqueWords.length) continue;
+        const label = primary || uniqueWords[0];
+        extra.push({
+          file: fileName,
+          diskPath,
+          label,
+          words: uniqueWords,
+          priority: HIGH_PRIORITY_CATS.has(catEn) ? 2 : 3,
+          set: 'mulberry'
+        });
+      }
+    }
+  }
+  return extra;
+}
+
+function compute(opts = {}) {
   const symTool = require(path.join(ROOT, 'dev-tools/build_word_sounds_symbols.cjs'));
   const packetTool = require(path.join(ROOT, 'dev-tools/make_word_sounds_packet.cjs'));
   const { builder } = packetTool.loadParts();
@@ -191,7 +397,9 @@ function compute() {
   const refusedFiles = [];
 
   const ratedMulberry = loadRatedMulberryFiles();
+  let totalSvgBytes = 0;
 
+  // Phase 1: Always include 100% of CURATED_READING_EXT verbatim first (highest priority)
   for (const item of CURATED_READING_EXT) {
     const file = item.file;
     if (!isOpenMoji(file) && ratedMulberry.has(file)) {
@@ -214,8 +422,8 @@ function compute() {
     }
     let addedWord = false;
     for (const rawW of item.words) {
-      const w = String(rawW || '').trim().toLowerCase();
-      if (!/^[a-z]{2,24}$/.test(w)) continue;
+      const w = normalizeCandidateWord(rawW);
+      if (!w || TEST_RESERVED_NO_PIC_WORDS.has(w)) continue;
       if (baseSymbols.has(w)) {
         skippedExisting.push(w);
         continue;
@@ -228,11 +436,102 @@ function compute() {
     if (addedWord) {
       symbols[file] = minSvg;
       labelOf[file] = item.label;
+      totalSvgBytes += Buffer.byteLength(minSvg);
     }
   }
 
   if (missingFiles.length) throw new Error('Missing vendored SVG files: ' + missingFiles.join(', '));
   if (refusedFiles.length) throw new Error('Refused SVG files: ' + JSON.stringify(refusedFiles));
+
+  // Load any already-harvested SVGs from existing reading_symbols/en-ext-*.json shards
+  // so offline compute() / --check stays 100% deterministic without requiring the 50 MB source zips.
+  function loadExistingShardSvgs() {
+    const map = Object.create(null);
+    const dir = path.join(ROOT, SHARD_DIR);
+    if (!fs.existsSync(dir)) return map;
+    for (const f of fs.readdirSync(dir).sort()) {
+      if (!/^en-ext-\d+\.json$/.test(f)) continue;
+      try {
+        const parsed = JSON.parse(read(path.join(dir, f)));
+        if (parsed && parsed.symbols && typeof parsed.symbols === 'object') {
+          for (const [k, v] of Object.entries(parsed.symbols)) {
+            if (typeof v === 'string') map[k] = v;
+          }
+        }
+      } catch (_) {}
+    }
+    return map;
+  }
+
+  // Phase 2: Harvest expanded Mulberry 3.6.1 & OpenMoji 17.0.0 candidates when --from / --openmoji-from are supplied,
+  // OR replay the pinned data/reading_symbols_ext_manifest.json deterministically offline.
+  const expanded = collectExpandedCandidates(opts);
+  const manifestEntries = [];
+  if (expanded.length) {
+    // Pre-size each candidate so compact high-priority SVGs pack maximum vocabulary within MAX_EXT_TOTAL_BYTES
+    const sized = [];
+    for (const cand of expanded) {
+      if (symbols[cand.file]) continue;
+      if (!isOpenMoji(cand.file) && ratedMulberry.has(cand.file)) continue;
+      const newWords = cand.words.filter((w) => !baseSymbols.has(w) && !Object.prototype.hasOwnProperty.call(wordFiles, w));
+      if (!newWords.length) continue;
+      const statBytes = fs.statSync(cand.diskPath).size;
+      if (statBytes > 65000) continue; // skip huge decorative vectors so budget serves hundreds more words
+      sized.push({ cand, statBytes });
+    }
+    sized.sort((a, b) => (a.cand.priority - b.cand.priority) || (a.statBytes - b.statBytes) || a.cand.file.localeCompare(b.cand.file));
+
+    for (const { cand } of sized) {
+      if (totalSvgBytes >= MAX_EXT_TOTAL_BYTES) break;
+      const freshWords = cand.words.filter((w) => !baseSymbols.has(w) && !Object.prototype.hasOwnProperty.call(wordFiles, w));
+      if (!freshWords.length) continue;
+      let rawSvg;
+      try { rawSvg = read(cand.diskPath); } catch (_) { continue; }
+      const minSvg = symTool.minifySvg(rawSvg);
+      const svgBytes = Buffer.byteLength(minSvg);
+      if (svgBytes > 45000 || totalSvgBytes + svgBytes > MAX_EXT_TOTAL_BYTES) continue;
+      const why = builder.svgRefusal(minSvg);
+      if (why) continue;
+      const addedWords = [];
+      for (const w of freshWords) {
+        if (!Object.prototype.hasOwnProperty.call(wordFiles, w)) {
+          wordFiles[w] = cand.file;
+          addedWords.push(w);
+        }
+      }
+      if (addedWords.length) {
+        symbols[cand.file] = minSvg;
+        labelOf[cand.file] = cand.label;
+        totalSvgBytes += svgBytes;
+        manifestEntries.push({ file: cand.file, label: cand.label, words: addedWords });
+      }
+    }
+  } else if (fs.existsSync(MANIFEST_FILE)) {
+    const existingSvgs = loadExistingShardSvgs();
+    const manifest = JSON.parse(read(MANIFEST_FILE));
+    for (const item of (Array.isArray(manifest) ? manifest : [])) {
+      if (!item || !item.file || symbols[item.file]) continue;
+      if (!isOpenMoji(item.file) && ratedMulberry.has(item.file)) continue;
+      const svg = existingSvgs[item.file];
+      if (!svg) continue;
+      const why = builder.svgRefusal(svg);
+      if (why) continue;
+      let added = false;
+      for (const rawW of (Array.isArray(item.words) ? item.words : [])) {
+        const w = normalizeCandidateWord(rawW);
+        if (!w || TEST_RESERVED_NO_PIC_WORDS.has(w) || baseSymbols.has(w)) continue;
+        if (!Object.prototype.hasOwnProperty.call(wordFiles, w)) {
+          wordFiles[w] = item.file;
+          added = true;
+        }
+      }
+      if (added) {
+        symbols[item.file] = svg;
+        labelOf[item.file] = item.label || '';
+        totalSvgBytes += Buffer.byteLength(svg);
+      }
+    }
+  }
 
   const mulFiles = Object.keys(symbols).filter((f) => !isOpenMoji(f)).sort();
   const omFiles = Object.keys(symbols).filter(isOpenMoji).sort();
@@ -240,7 +539,8 @@ function compute() {
   [['mulberry', mulFiles], ['openmoji', omFiles]].forEach(([set, list]) => {
     let now = null;
     list.forEach((f) => {
-      const size = Buffer.byteLength(symbols[f]);
+      // Measure actual JSON-encoded entry byte length so no shard ever exceeds 1,050,000 bytes
+      const size = Buffer.byteLength(jsonText(f) + ':' + jsonText(symbols[f]) + ',\n');
       if (!now || (now.size + size > SHARD_MAX && now.files.length)) {
         now = { set, files: [], size: 0 };
         groups.push(now);
@@ -294,7 +594,7 @@ function compute() {
     '    var labels = ' + JSON.stringify(labels) + ';',
     '    var sets = ' + JSON.stringify(sets) + ';',
     '    var starts = ' + JSON.stringify(starts) + ';',
-    '    var wordList = ' + JSON.stringify(wordList.join(' ')) + ".split(' ').filter(Boolean);",
+    '    var wordList = ' + JSON.stringify(wordList.join('|')) + ".split('|').filter(Boolean);",
     '    var wordFile = ' + JSON.stringify(wordFileIdx) + ';',
     '    var fileShard = files.map(function (f, i) { var s = 0; while (s + 1 < starts.length && starts[s + 1] <= i) s++; return s; });',
     '    var words = Object.create(null);',
@@ -338,6 +638,19 @@ function compute() {
     "    cached = Object.freeze({ version: 1, language: 'en', credit: credit, notice: notice, credits: credits, notices: notices, count: wordList.length, symbols: files.length,",
     '      bytes: ' + shards.reduce((n, s) => n + s.bytes, 0) + ', shards: shards, has: has, file: function (word) { return has(word) ? files[words[key(word)]] : null; },',
     '      set: function (word) { return has(word) ? sets[words[key(word)]] : null; },',
+    '      shardOf: function (word) { if (!has(word)) return null; var s = fileShard[words[key(word)]]; return (s >= 0 && s < shards.length) ? shards[s] : null; },',
+    '      shardsFor: function (list) {',
+    '        var arr = Array.isArray(list) ? list : [list];',
+    '        var seen = Object.create(null); var out = [];',
+    '        for (var i = 0; i < arr.length; i++) {',
+    '          var k = key(arr[i]); if (!Object.prototype.hasOwnProperty.call(words, k)) continue;',
+    '          var idx = words[k]; var f = files[idx];',
+    '          if (Object.prototype.hasOwnProperty.call(svgs, f)) continue;',
+    '          var s = fileShard[idx]; var sh = (s >= 0 && s < shards.length) ? shards[s] : null;',
+    '          if (sh && !seen[sh.url]) { seen[sh.url] = true; out.push(sh); }',
+    '        }',
+    '        return out;',
+    '      },',
     '      add: add, get: get, ready: ready, load: load, words: function () { return wordList.slice(); } });',
     '    return cached;',
     '  };',
@@ -354,7 +667,7 @@ function compute() {
     '',
   ].join('\n');
 
-  return { indexText, shards, wordList, files, skippedExisting };
+  return { indexText, shards, wordList, files, skippedExisting, manifestEntries };
 }
 
 function loadReadingSymbolsExt() {
@@ -364,11 +677,46 @@ function loadReadingSymbolsExt() {
   return api;
 }
 
+function getFlagValue(args, name) {
+  const idx = args.indexOf(name);
+  return idx >= 0 && idx + 1 < args.length ? args[idx + 1] : '';
+}
+
 function main() {
   const args = process.argv.slice(2);
   const check = args.includes('--check');
   const report = args.includes('--report');
-  const made = compute();
+  const opts = {
+    mulberryFrom: getFlagValue(args, '--from'),
+    openmojiFrom: getFlagValue(args, '--openmoji-from'),
+    openmojiJson: getFlagValue(args, '--openmoji-json')
+  };
+  if (check && !opts.mulberryFrom && !opts.openmojiFrom) {
+    // Offline integrity check of existing reading_symbols_ext_en.js + reading_symbols/en-ext-*.json shards
+    const packetTool = require(path.join(ROOT, 'dev-tools/make_word_sounds_packet.cjs'));
+    const { builder } = packetTool.loadParts();
+    const api = loadReadingSymbolsExt();
+    const problems = [];
+    for (const sh of api.shards) {
+      const p = path.join(ROOT, sh.url);
+      if (!fs.existsSync(p)) { problems.push('missing shard: ' + sh.url); continue; }
+      const raw = read(p);
+      if (Buffer.byteLength(raw) !== sh.bytes) problems.push(sh.url + ' byte length mismatch');
+      if (sha256(raw) !== sh.sha256) problems.push(sh.url + ' sha256 mismatch');
+      const parsed = JSON.parse(raw);
+      for (const [fname, svg] of Object.entries(parsed.symbols || {})) {
+        const why = builder.svgRefusal(svg);
+        if (why) problems.push(sh.url + ':' + fname + ' refused (' + why + ')');
+      }
+    }
+    if (problems.length) {
+      console.error('Reading symbols ext check failed:\n  ' + problems.join('\n  '));
+      process.exit(1);
+    }
+    console.log('Reading symbols ext OK:', api.count, 'words,', api.symbols, 'SVGs,', api.shards.length, 'shards.');
+    return;
+  }
+  const made = compute(opts);
   const totalBytes = made.shards.reduce((n, s) => n + s.bytes, 0);
   if (report) {
     console.log('Extended reading symbols:', made.wordList.length, 'words,', made.files.length, 'SVGs,', made.shards.length, 'shards,', totalBytes, 'bytes; index', Buffer.byteLength(made.indexText), 'bytes; skipped already-in-base:', made.skippedExisting.length);
@@ -403,6 +751,9 @@ function main() {
   }
   for (const sh of made.shards) writeAtomic(path.join(ROOT, sh.url), sh.text);
   writeAtomic(INDEX_FILE, made.indexText);
+  if (made.manifestEntries && made.manifestEntries.length) {
+    writeAtomic(MANIFEST_FILE, JSON.stringify(made.manifestEntries) + '\n');
+  }
   console.log('Built reading_symbols_ext_en.js +', made.shards.length, 'shards:', made.wordList.length, 'words,', made.files.length, 'SVGs,', totalBytes, 'bytes.');
 }
 

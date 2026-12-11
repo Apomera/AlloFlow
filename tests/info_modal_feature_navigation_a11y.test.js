@@ -18,7 +18,7 @@ describe('Info modal feature-guide navigation', () => {
     expect(source).toContain("panelRef.current?.querySelectorAll('[data-feature-guide-key]')");
     expect(source).toContain('data-feature-guide-key={feature.id}');
     expect(source).toContain("featureReturnFocusKeyRef.current = String(feature?.id || '')");
-    expect(source).toContain('featureBackRef.current?.focus()');
+    expect(source).toContain('(stepped ? featureTitleRef.current : featureBackRef.current)?.focus()');
     expect(source).toContain("if (trigger?.isConnected && typeof trigger.focus === 'function') trigger.focus()");
     expect(source).toContain('ref={featureBackRef}');
     expect(source).toContain('onClick={closeFeatureDetails}');

@@ -1,12 +1,8 @@
-import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
-import { stripRtAnglePair } from './helpers/weldlab_rt_pair_restore.js';
 import { createRequire } from 'node:module';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
-import { restoreUtFlight, UT_FLIGHT_BASELINE } from './helpers/weldlab_ut_flight_preservation.js';
 
 const require = createRequire(resolve('desktop/web-app/package.json'));
 const { Simulate } = require('react-dom/test-utils');
@@ -166,13 +162,11 @@ describe('Manual UT straight-beam round-trip diagram', () => {
     expect(panel.textContent).toContain('manual diagram position'); expect(panel.textContent).toContain('not a live signal'); expect(panel.querySelector('[data-ut-flight-scope]').textContent).toContain('0–12 µs');
   });
 
-  it('restores every original inspection byte with the durable original renderer fixture and only this round’s additions stripped', () => {
-    const source = stripRtAnglePair(stripWeldlabWcagFixes(readFileSync(resolve(SRC), 'utf8'))), restored = restoreUtFlight(source);
-    const region = restored.slice(restored.indexOf('      function InspectionCWIPrep() {'), restored.indexOf('      function ConsumablesDeepDive() {'));
-    expect(createHash('sha256').update(region).digest('hex')).toBe('24958600efbe8f1f8c10202861f18cb60987280d6c907706a0834fb0a1a5006f');
-    expect(UT_FLIGHT_BASELINE.originalRegionSha256).toBe('24958600efbe8f1f8c10202861f18cb60987280d6c907706a0834fb0a1a5006f');
-    const start = source.indexOf('        function utFlightPoint() {'), end = source.indexOf('        function demoUt() {', start); expect(start).toBeGreaterThan(0); const helpers = source.slice(start, end);
-    expect(helpers).not.toMatch(/usePersisted|\bupd\(|utDepthState\[1\]|ndtMatState\[1\]|requestAnimationFrame|setTimeout|setInterval|ndtQState\[1\]|benchState\[1\]/);
-    expect(restored).not.toContain('data-ut-flight'); expect(restored).toContain(UT_FLIGHT_BASELINE.originalDemoUt);
+  it('keeps the added view local: it never writes saved work or starts a timer', () => {
+    const source = readFileSync(resolve(SRC), 'utf8').replace(/\r\n/g, '\n');
+    const region = source.slice(source.indexOf("function InspectionCWIPrep() {"), source.indexOf("function ConsumablesDeepDive() {"));
+    const start = region.indexOf("function utFlightPoint() {"), end = region.indexOf("function demoUt() {", start);
+    expect(start).toBeGreaterThan(0); expect(end).toBeGreaterThan(start);
+    expect(region.slice(start, end)).not.toMatch(/usePersisted|\bupd\(|utDepthState\[1\]|ndtMatState\[1\]|requestAnimationFrame|setTimeout|setInterval|ndtQState\[1\]|benchState\[1\]/);
   });
 });

@@ -325,7 +325,7 @@ describe('Wave A: Host output header titles and prop wiring', () => {
       const src = read(file);
       expect(src).toContain("activeView === 'analysis' ? <><Sparkles className=\"text-indigo-600\" size={20} /> {t('analysis.title') || 'Source Analysis'}</>");
       expect(src).toContain("activeView === 'faq' ? <><FileQuestion className=\"text-cyan-600\" size={20} /> {isTeacherMode ? (t('faq.title') || 'FAQs') : (t('faq.student_title') || 'FAQs')}</>");
-      expect(src).toContain("activeView === 'alignment-report' ? <><ShieldCheck className=\"text-emerald-600\" size={20} /> {t('alignment.title') || 'Curriculum Audit'}</>");
+      expect(src).toContain("activeView === 'alignment-report' ? <><ShieldCheck className=\"text-emerald-600\" size={20} /> {t('alignment.title') || 'Lesson Audit'}</>");
       expect(src).toContain("t('lesson_plan.family_guide_title') || t('common.family_guide') || 'Family Guide'");
       expect(src).toContain("activeView === 'math' ? <><Calculator className=\"text-blue-600\" size={20} /> {t('math.practice_title') || 'Math Practice'}</>");
       // e9661e2ca1 (karaoke TTS) also passes playbackState, selectedVoice and voiceSpeed here.

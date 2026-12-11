@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { createRequire } from 'node:module';
 import { describe, expect, it, vi } from 'vitest';
 const require = createRequire(import.meta.url);
-const transforms = require('../reports/own-source-research-improvements-2026-09-26/research-settings-transform.cjs');
+const transforms = require('./fixtures/reports/own-source-research-improvements-2026-09-26/research-settings-transform.cjs');
 const normalize = transforms.normalizeResearchSettings;
 const read = file => fs.readFileSync(file, 'utf8');
 

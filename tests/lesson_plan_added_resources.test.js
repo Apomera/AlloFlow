@@ -22,6 +22,7 @@ beforeAll(() => {
 afterEach(() => {
   if (root) act(() => root.unmount());
   root = null; host?.remove(); host = null;
+  vi.restoreAllMocks();
 });
 
 const inventory = ids => ids.map(id => ({ id, title: id, type: 'resource', fingerprint: null }));
@@ -155,6 +156,67 @@ describe('showing them in the plan', () => {
   });
 });
 
+describe('"Keep as-is"', () => {
+  const keepButton = () => host.querySelector('[data-plan-added-dismiss]');
+  const line = () => host.querySelector('[data-plan-added-kept]');
+  const phases = () => [...host.querySelectorAll('[data-plan-added-phase]')];
+  // Each test uses its own plan: the choice is remembered for the whole session.
+  const own = id => ({ ...plan(), id });
+
+  it('hides the notice and every box in the plan at once, leaving one line to bring them back', () => {
+    const p = own('keep-1'), before = JSON.stringify(p);
+    mount(p);
+    expect(phases()).toHaveLength(5);
+    expect(line()).toBeNull();
+    act(() => keepButton().click());
+    expect(host.querySelector('[data-plan-added-resources]')).toBeNull();
+    expect(phases()).toHaveLength(0);
+    expect(line().textContent).toContain('6 resources added after this plan');
+    expect(line().classList.contains('no-print')).toBe(true);
+    expect(document.activeElement).toBe(line().querySelector('button'));
+    act(() => line().querySelector('button').click());
+    expect(phases()).toHaveLength(5);
+    expect(line()).toBeNull();
+    expect(host.querySelector('[data-plan-update]')).not.toBeNull();
+    expect(document.activeElement).toBe(keepButton());
+    act(() => keepButton().click());
+    expect(phases()).toHaveLength(0);
+    expect(JSON.stringify(p)).toBe(before);
+  });
+
+  it('shows only what was made since, not the ones already kept out', () => {
+    const p = own('keep-2');
+    const { rerender } = mount(p);
+    act(() => keepButton().click());
+    rerender({ history: [...history(p), item('late-quiz', 'quiz')] });
+    expect(host.querySelector('[data-plan-added-resources]').textContent).toContain('One resource was made after this plan:');
+    expect(phases().map(node => node.getAttribute('data-plan-added-phase'))).toEqual(['closure']);
+    expect(phase('closure').textContent).toContain('late quiz');
+    expect(phase('closure').textContent).not.toContain('new quiz');
+    expect(line().textContent).toContain('6 resources');
+  });
+
+  it('remembers the choice for that plan only', () => {
+    const p = own('keep-3'), q = own('keep-4');
+    const { rerender } = mount(p);
+    act(() => keepButton().click());
+    rerender({ generatedContent: q, history: history(q) });
+    expect(phases()).toHaveLength(5);
+    act(() => root.unmount()); root = null; host.remove();
+    mount(p);
+    expect(phases()).toHaveLength(0);
+    expect(JSON.parse(localStorage.getItem('alloflow_plan_added_kept')).find(row => row[0] === 'keep-3')[1]).toContain('new-quiz');
+  });
+
+  it('still hides them when the browser blocks storage', () => {
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => { throw new Error('blocked'); });
+    mount(own('keep-5'));
+    act(() => keepButton().click());
+    expect(phases()).toHaveLength(0);
+    expect(line()).not.toBeNull();
+  });
+});
+
 describe('host wiring', () => {
   const shell = readFileSync('AlloFlowANTI.txt', 'utf8');
   const mountAt = shell.indexOf("activeView === 'lesson-plan' && generatedContent?.data && window.AlloModules && window.AlloModules.LessonPlanView");
@@ -167,10 +229,10 @@ describe('host wiring', () => {
   it('registers every new string in both copies of ui_strings', () => {
     const view = readFileSync('view_lesson_plan_source.jsx', 'utf8');
     const keys = [...new Set([...view.matchAll(/tl\('lesson_plan\.((?:added|update_plan)[a-z_]*)'/g)].map(m => m[1]))];
-    expect(keys.length).toBe(10);
+    expect(keys.length).toBe(14);
     for (const file of ['ui_strings.js', 'desktop/web-app/public/ui_strings.js']) {
       const strings = readFileSync(file, 'utf8');
-      for (const key of keys) expect(strings, file + ' ' + key).toContain(`"${key}": "`);
+      for (const key of [...keys, 'keep_as_is', 'keep_as_is_label']) expect(strings, file + ' ' + key).toContain(`"${key}": "`);
     }
   });
 });

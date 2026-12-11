@@ -1877,6 +1877,15 @@ function HistoryPanel(props) {
         const isOpening = item === pendingHistoryResource;
         const openLabel = t("common.open") || "Open";
         const currentLabel = t("launch_pad.current_language") || "Current";
+        const openResource = (e) => {
+          e.stopPropagation();
+          if (isCurrent || isOpening) return;
+          if (isSyncMode) {
+            addToast && addToast(t("session.teacher_control_warning"), "info");
+            return;
+          }
+          handleRestoreView(item);
+        };
         return /* @__PURE__ */ React.createElement(
           "div",
           {
@@ -1945,16 +1954,8 @@ function HistoryPanel(props) {
             "button",
             {
               type: "button",
-              onClick: (e) => {
-                e.stopPropagation();
-                if (isCurrent || isOpening) return;
-                if (isSyncMode) {
-                  addToast && addToast(t("session.teacher_control_warning"), "info");
-                  return;
-                }
-                handleRestoreView(item);
-              },
-              style: { flexBasis: "10rem" },
+              onClick: openResource,
+              style: { flexBasis: "10rem", flexGrow: 999 },
               className: `min-h-11 min-w-0 flex-grow rounded-lg px-2 py-1.5 text-start flex flex-col items-start gap-2 transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 focus-visible:ring-offset-white ${isCurrent ? "cursor-default bg-indigo-50/80 text-slate-900" : "hover:bg-slate-100 text-slate-800 aria-disabled:opacity-60"}`,
               "aria-label": [
                 isOpening ? t("common.loading") : "",
@@ -1984,17 +1985,8 @@ function HistoryPanel(props) {
               /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F52C}"),
               " DA",
               itemDaItemIndex !== null ? ` \xB7 #${itemDaItemIndex + 1}` : ""
-            ), itemFromDA && itemMeta && " ", itemMeta && /* @__PURE__ */ React.createElement("span", null, isTeacherMode && !isIndependentMode ? itemMeta : safeSanitize(itemMeta))), " ", itemType === "word-sounds" && itemConfigSummary && /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex min-w-0 flex-wrap items-center gap-1 text-xs text-slate-500", title: itemConfigSummary }, /* @__PURE__ */ React.createElement("span", { className: "max-w-full break-words rounded border border-violet-200 bg-violet-50 px-1.5 py-0.5 text-violet-700" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4CB}"), " ", itemConfigSummary))),
-            " ",
-            /* @__PURE__ */ React.createElement(
-              "span",
-              {
-                "aria-hidden": "true",
-                className: `shrink-0 rounded-md px-2 py-1 text-xs font-bold ${isCurrent ? "bg-emerald-100 text-emerald-800" : "border border-slate-200 bg-white text-indigo-700"}`
-              },
-              isCurrent ? currentLabel : openLabel
-            )
-          ), isTeacherMode && /* @__PURE__ */ React.createElement(
+            ), itemFromDA && itemMeta && " ", itemMeta && /* @__PURE__ */ React.createElement("span", null, isTeacherMode && !isIndependentMode ? itemMeta : safeSanitize(itemMeta))), " ", itemType === "word-sounds" && itemConfigSummary && /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex min-w-0 flex-wrap items-center gap-1 text-xs text-slate-500", title: itemConfigSummary }, /* @__PURE__ */ React.createElement("span", { className: "max-w-full break-words rounded border border-violet-200 bg-violet-50 px-1.5 py-0.5 text-violet-700" }, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F4CB}"), " ", itemConfigSummary)))
+          ), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap content-between items-center justify-end gap-x-1", style: { flex: "1 0 5.5rem" } }, isTeacherMode && /* @__PURE__ */ React.createElement(
             "button",
             {
               type: "button",
@@ -2009,12 +2001,23 @@ function HistoryPanel(props) {
                 } else setResourceActionsId(resourceActionsId === itemInstanceId ? null : itemInstanceId);
                 closeMoveMenu(false);
               },
-              className: "min-h-11 self-start rounded-lg px-2 text-xs font-bold text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+              className: "min-h-11 rounded-lg px-2 text-xs font-bold text-slate-600 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
             },
             resourceUiText("history.resource_actions", "Actions"),
             " ",
             /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, resourceActionsId === itemInstanceId || isOrganizing ? "\u25B4" : "\u25BE")
-          ))),
+          ), /* @__PURE__ */ React.createElement(
+            "span",
+            {
+              "aria-hidden": "true",
+              "data-history-resource-status": isCurrent ? "current" : "open",
+              onClick: openResource,
+              className: `inline-flex items-center gap-1 whitespace-nowrap rounded-full px-2 py-1 text-xs font-bold ${isCurrent ? "bg-emerald-100 text-emerald-800" : `text-indigo-700 ${isSyncMode || isOpening ? "" : "cursor-pointer hover:underline"}`}`
+            },
+            isCurrent && /* @__PURE__ */ React.createElement("span", null, "\u2713"),
+            isCurrent ? currentLabel : openLabel,
+            !isCurrent && /* @__PURE__ */ React.createElement("span", null, "\u203A")
+          )))),
           isTeacherMode && (isOrganizing || resourceActionsId === itemInstanceId) && /* @__PURE__ */ React.createElement(
             "div",
             {

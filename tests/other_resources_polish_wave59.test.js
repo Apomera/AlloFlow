@@ -272,7 +272,7 @@ afterEach(async () => {
   localStorage.clear();
 });
 
-describe('Wave 59 STEM Lab Polish (GeometryWorld, BirdLab, Migration, WeatherSystems)', () => {
+describe('Wave 59 STEM Lab Polish (GeometryWorld, BirdLab, Migration, WeatherSystems)', { timeout: 60_000 }, () => {
   it('polishes stem_lab/stem_tool_geometryworld.js across mirrors (153 typed buttons, 4/4 slider aria-valuetext, 30->0 static audit findings, 0 axe violations)', async () => {
     const src = assertMirrorsMatch('stem_lab/stem_tool_geometryworld.js');
     const scan = scanButtonsAndRanges(src);

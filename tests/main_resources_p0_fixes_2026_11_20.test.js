@@ -364,7 +364,7 @@ describe('AlloFlow Main Resources P0 Bug Fixes (2026-11-20)', () => {
 
   it('#11 Alignment Report renders human dimLabel for failedDims and static Tailwind classes for CognitiveLoad', () => {
     const mod = readMod('view_alignment_report_module.js');
-    expect(mod).toContain('return dimLabel(d);');
+    expect(mod).toContain('failedDims.map(dimLabel)');
     expect(mod).not.toContain('return c[d] && c[d].notes ? d : d;');
     expect(mod).not.toContain("'bg-' + ratioColor + '-50");
     expect(mod).toContain('var ratioToneStyles =');

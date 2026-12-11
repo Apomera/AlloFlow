@@ -94,6 +94,7 @@
     "tests/e2e/remediation_polish_preservation_golden.spec.ts"
   ],
   "identityInputs": [
+    "remediation_modules",
     "doc_pipeline_source.jsx",
     "doc_pipeline_module.js",
     "desktop/web-app/public/doc_pipeline_module.js",

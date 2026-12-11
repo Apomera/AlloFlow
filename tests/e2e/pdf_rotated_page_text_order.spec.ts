@@ -48,10 +48,10 @@ async function boot(page) {
 
 test.describe.configure({ timeout: 180_000 });
 
-test('a /Rotate 90 page: each line end keeps its space before the next line (no "begrade")', async ({ page }) => {
+test('a /Rotate 90 page preserves line breaks and reading order', async ({ page }) => {
   await boot(page);
   const rotated = await extract(page, true, false);
-  expect(rotated).toBe(COL1.join(' '));
+  expect(rotated).toBe(COL1.join('\n'));
 });
 
 test('turned text on an upright page (a sidebar label) keeps a space between its lines', async ({ page }) => {

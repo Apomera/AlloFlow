@@ -506,7 +506,7 @@ The usage meter is worth knowing about before you run a full pack, because a pac
 
 Changing it may offer to regenerate the content you already have so it matches, and it warns you first, because unsaved changes to the current text can be lost in that regeneration. Say no if you have unsaved work you care about, then change it again once you have saved.
 
-Remember the pairing: **App Language** for the language you read the interface in, **Universal Settings** for the language students receive. Setting one does not set the other.
+Remember the pairing: **App Language** controls the interface you read (and teacher diagnostic reports like Source Check, PDF Accessibility Audit, and Standards Alignment Audit), while **Output language** in **Universal Settings** controls the language students receive. Output language starts on **Use app language** so new resources match your interface by default; choose a named language in Universal Settings whenever you want student resources pinned to a different language.
 
 #### Voice and device setup
 
@@ -659,7 +659,8 @@ If you ever see a message that a plan could not be archived because storage may 
 Voice features download their models once and then keep them on the device, so speech works without sending audio anywhere.
 
 - **Speech recognition (Whisper)** understands what you say.
-- **Natural voice (Kokoro)** reads text aloud in a natural voice.
+- **Natural English voice (Kokoro)** reads English text aloud in a natural voice (~88 MB one-time download).
+- **Offline multilingual & fast English voices (Piper)** download per language (~30–60 MB each) from Voice Settings for offline multilingual read-aloud, plus an optional lower-latency English voice (`English · Lessac`) for Chromebooks and slower CPUs. Once saved on a device, cached Kokoro and Piper voices stay available even in Student AI-Off mode without triggering new downloads.
 
 The panel shows each model's download size, whether it is already on this device, and the total model cache. These are the largest single thing AlloFlow stores, so if you need space back and you do not use voice features, this is the first place to look.
 

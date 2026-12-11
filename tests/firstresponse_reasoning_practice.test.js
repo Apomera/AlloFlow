@@ -138,7 +138,7 @@ describe('First Action clue-and-action practice', () => {
   });
   it('keeps deployment copies and every new literal string aligned', () => {
     expect(readFileSync('desktop/web-app/public/stem_lab/stem_tool_firstresponse.js', 'utf8')).toBe(source);
-    const delta = JSON.parse(readFileSync('reports/firstresponse-reasoning-practice/ui-strings.delta.json', 'utf8'));
+    const delta = JSON.parse(readFileSync('tests/fixtures/reports/firstresponse-reasoning-practice/ui-strings.delta.json', 'utf8'));
     const keys = [...source.matchAll(/__alloT\('stem\.firstresponse\.(reason_[^']+)'/g)].map(m => m[1]);
     for (const file of ['ui_strings.js', 'desktop/web-app/public/ui_strings.js']) {
       const catalog = JSON.parse(readFileSync(file, 'utf8')).stem.firstresponse;

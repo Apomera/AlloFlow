@@ -654,7 +654,10 @@ function OutlineView(props) {
                             typeof renderInteractiveMap === 'function' ? renderInteractiveMap() : null
                         )
                     ) : (
-                        typeof renderOutlineContent === 'function' ? renderOutlineContent() : null
+                        typeof renderOutlineContent === 'function' ? renderOutlineContent({
+                            outlineAudio: useOutlineKaraoke ? outlineAudio : null,
+                            outlineAudioData: useOutlineKaraoke ? outlineAudioData : null,
+                        }) : null
                     )}
                   </div>
   );

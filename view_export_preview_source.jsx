@@ -4612,7 +4612,7 @@ function _builderResourceOptions(history, t) {
     ['includeDirections', translate('help_mode.tool_directions_title') || 'Lesson Directions', 'directions'],
     ['includeGeminiBridge', translate('sidebar.tool_bridge') || 'Gemini Bridge', 'gemini-bridge'],
     ['includeFluencyRecord', translate('export.type_fluency_record') || '🎙️ Fluency Record', 'fluency-record'],
-    ['includeAlignmentReport', translate('export.type_alignment_report') || '🧭 Alignment Report', 'alignment-report'],
+    ['includeAlignmentReport', translate('export.type_alignment_report') || '🧭 Lesson Audit', 'alignment-report'],
     ['includeWordSounds', translate('export.type_word_sounds') || '🔤 Word Sounds', 'word-sounds'],
   ];
   const _normBuilderType = (item) => (_builderIsOriginalReading(item) ? 'same-text-supported' : (item.type === 'word_sounds' ? 'word-sounds' : (item.type === 'guided-notes' ? 'note-taking' : item.type)));

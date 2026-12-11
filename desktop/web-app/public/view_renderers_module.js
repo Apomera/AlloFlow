@@ -545,8 +545,10 @@ const _downloadOrganizerBlob = (blob, filename) => {
   document.body.removeChild(link);
   window.setTimeout(() => URL.revokeObjectURL(url), 1e3);
 };
-const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange, leveledTextLanguage, topicTitle }) => {
+const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange, leveledTextLanguage, topicTitle, resolveOutlineText, resolveOutlineSub, isOutlineKaraokeActive, speakOutlineGroup }) => {
   if (typeof t === "function") _alloW2PropT = t;
+  const _resolveFlowText = typeof resolveOutlineText === "function" ? resolveOutlineText : ((primary) => primary);
+  const _resolveFlowSub = typeof resolveOutlineSub === "function" ? resolveOutlineSub : ((translated) => typeof translated === "string" && translated.trim() ? translated : "");
   const viewportRef = React.useRef(null);
   const boardRef = React.useRef(null);
   const nodeRefs = React.useRef({});
@@ -969,10 +971,28 @@ const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange,
           onChange: (event) => handleOutlineChange(branchIndex, "title", event.target.value, null, true),
           className: "w-full rounded-lg border border-slate-300 px-3 py-1.5 text-xs text-slate-700 focus:ring-2 focus:ring-indigo-200"
         }
-      )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h4", { className: "text-lg font-black text-indigo-950" }, branch.title), branch.title_en && /* @__PURE__ */ React.createElement("p", { className: "text-xs italic text-slate-600" }, "(", branch.title_en, ")"))),
+      )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "data-karaoke-active": typeof isOutlineKaraokeActive === "function" && isOutlineKaraokeActive("branch:" + branchIndex) ? "true" : void 0, className: `flex items-start justify-between gap-2 rounded-lg transition-colors motion-reduce:transition-none ${typeof isOutlineKaraokeActive === "function" && isOutlineKaraokeActive("branch:" + branchIndex) ? "bg-amber-100/80 ring-2 ring-amber-400 px-2 py-1 -mx-2" : ""}` }, /* @__PURE__ */ React.createElement("h4", { className: "text-lg font-black text-indigo-950" }, _resolveFlowText(branch.title, branch.title_en)), /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-outline-branch-listen": branchIndex,
+          onClick: () => {
+            const spoken = [_resolveFlowText(branch.title, branch.title_en), ...Array.isArray(branch.items) ? branch.items.map((it, idx) => _resolveFlowText(typeof it === "object" ? it?.text || "" : String(it || ""), typeof it === "object" && it?.text_en || (Array.isArray(branch.items_en) ? branch.items_en[idx] : ""))) : []].filter(Boolean).join(". ").replace(/\s+/g, " ").trim();
+            if (typeof speakOutlineGroup === "function") speakOutlineGroup("branch:" + branchIndex, spoken);
+            else _vrSpeakBranch(spoken);
+          },
+          "aria-label": (t("common.listen") || "Listen") + (_resolveFlowText(branch.title, branch.title_en) ? ": " + _resolveFlowText(branch.title, branch.title_en) : ""),
+          title: t("a11y.read_aloud") || "Listen",
+          className: "no-print shrink-0 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+        },
+        /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F50A}"),
+        /* @__PURE__ */ React.createElement("span", null, t("common.listen") || "Listen")
+      )), _resolveFlowSub(branch.title_en) && /* @__PURE__ */ React.createElement("p", { className: "text-xs italic text-slate-600" }, "(", _resolveFlowSub(branch.title_en), ")"))),
       /* @__PURE__ */ React.createElement("ul", { className: (isCollapsed ? "hidden " : "") + "mt-3 space-y-2" }, (branch.items || []).map((item, itemIndex) => {
         const itemText = typeof item === "object" ? item?.text || "" : String(item || "");
-        return /* @__PURE__ */ React.createElement("li", { key: itemIndex, className: "flex items-start gap-2 text-sm text-slate-700" }, /* @__PURE__ */ React.createElement("span", { className: "mt-1.5 h-2 w-2 shrink-0 rounded-full bg-indigo-400", "aria-hidden": "true" }), isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-1 min-w-0 items-center gap-1" }, /* @__PURE__ */ React.createElement(
+        const itemTrans = typeof item === "object" && item?.text_en || (Array.isArray(branch.items_en) ? branch.items_en[itemIndex] : "");
+        const itemActive = typeof isOutlineKaraokeActive === "function" && isOutlineKaraokeActive("branch:" + branchIndex + ":item:" + itemIndex);
+        return /* @__PURE__ */ React.createElement("li", { key: itemIndex, "data-karaoke-active": itemActive ? "true" : void 0, className: `flex items-start gap-2 text-sm text-slate-700 rounded-md transition-colors motion-reduce:transition-none ${itemActive ? "bg-amber-100/80 ring-2 ring-amber-400 px-2 py-1 -mx-2" : ""}` }, /* @__PURE__ */ React.createElement("span", { className: "mt-1.5 h-2 w-2 shrink-0 rounded-full bg-indigo-400", "aria-hidden": "true" }), isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-1 min-w-0 items-center gap-1" }, /* @__PURE__ */ React.createElement(
           "input",
           {
             "aria-label": (t("common.enter_item") || "Enter item") + " " + (itemIndex + 1),
@@ -991,7 +1011,7 @@ const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange,
             className: "shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-slate-600 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
           },
           /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\xD7")
-        )) : /* @__PURE__ */ React.createElement("span", null, itemText));
+        )) : /* @__PURE__ */ React.createElement("div", { className: "min-w-0" }, /* @__PURE__ */ React.createElement("span", null, _resolveFlowText(itemText, itemTrans)), _resolveFlowSub(itemTrans) && /* @__PURE__ */ React.createElement("div", { className: "text-xs italic text-slate-600" }, "(", _resolveFlowSub(itemTrans), ")")));
       })),
       isEditingOutline && !isCollapsed && /* @__PURE__ */ React.createElement(
         "button",
@@ -1484,7 +1504,7 @@ const organizerDataWithLearnerWork = (data, work) => {
 const renderOutlineContentCore = (deps) => {
   if (deps && typeof deps.t === "function") _alloW2PropT = deps.t;
   const _bt = (s) => typeof s === "string" && typeof window !== "undefined" && typeof window.__alloIsBionicOn === "function" && window.__alloIsBionicOn() && typeof window.__alloBionicReact === "function" ? window.__alloBionicReact(s) : s;
-  const { ErrorBoundary, KeyConceptMapView, VennGame, generatedContent, isInteractiveVenn, isProcessing, isTeacherMode, isVennPlaying, leveledTextLanguage, outlineTranslationMode, vennGameData, vennInputs, isEditingOutline, isMapLocked, setOutlineTranslationMode, setVennInputs, closeVenn, handleAddVennItem, handleGameCompletion, handleGameScoreUpdate, handleGenerateOutcome, handleInitializeVenn, handleOutlineChange, handleRemoveVennItem, handleSetIsVennPlayingToTrue, playSound, t, isCESortPlaying, ceGameData, closeCESort, setIsCESortPlaying, setCeGameData, isPipelinePlaying, setIsPipelinePlaying, closePipeline, isTChartPlaying, setIsTChartPlaying, closeTChart, isConceptMapSortPlaying, setIsConceptMapSortPlaying, closeConceptMapSort, isOutlineSortPlaying, setIsOutlineSortPlaying, closeOutlineSort, isFishboneSortPlaying, setIsFishboneSortPlaying, closeFishboneSort, isProblemSolutionSortPlaying, setIsProblemSolutionSortPlaying, closeProblemSolutionSort, isFrayerSortPlaying, setIsFrayerSortPlaying, closeFrayerSort, isSeeThinkWonderSortPlaying, setIsSeeThinkWonderSortPlaying, closeSeeThinkWonderSort, isStoryMapSortPlaying, setIsStoryMapSortPlaying, closeStoryMapSort, isInteractiveTChart, setIsInteractiveTChart, isInteractiveCESort, setIsInteractiveCESort, isInteractivePipeline, setIsInteractivePipeline, isInteractiveConceptMapSort, setIsInteractiveConceptMapSort, isInteractiveOutlineSort, setIsInteractiveOutlineSort, isInteractiveFishboneSort, setIsInteractiveFishboneSort, isInteractiveProblemSolutionSort, setIsInteractiveProblemSolutionSort, isInteractiveFrayerSort, setIsInteractiveFrayerSort, isInteractiveSeeThinkWonderSort, setIsInteractiveSeeThinkWonderSort, isInteractiveStoryMapSort, setIsInteractiveStoryMapSort, isInteractiveStrandChallenge, setIsInteractiveStrandChallenge, isInteractiveConceptRecall3d, setIsInteractiveConceptRecall3d, isInteractivePalaceRecall, setIsInteractivePalaceRecall, broadcastInteractiveOrganizer, interactiveOrganizerSync } = deps;
+  const { ErrorBoundary, KeyConceptMapView, VennGame, generatedContent, isInteractiveVenn, isProcessing, isTeacherMode, isVennPlaying, leveledTextLanguage, outlineTranslationMode, vennGameData, vennInputs, isEditingOutline, isMapLocked, setOutlineTranslationMode, setVennInputs, closeVenn, handleAddVennItem, handleUpdateVennItem, handleGameCompletion, handleGameScoreUpdate, handleGenerateOutcome, handleInitializeVenn, handleOutlineChange, handleRemoveVennItem, handleSetIsVennPlayingToTrue, playSound, t, isCESortPlaying, ceGameData, closeCESort, setIsCESortPlaying, setCeGameData, isPipelinePlaying, setIsPipelinePlaying, closePipeline, isTChartPlaying, setIsTChartPlaying, closeTChart, isConceptMapSortPlaying, setIsConceptMapSortPlaying, closeConceptMapSort, isOutlineSortPlaying, setIsOutlineSortPlaying, closeOutlineSort, isFishboneSortPlaying, setIsFishboneSortPlaying, closeFishboneSort, isProblemSolutionSortPlaying, setIsProblemSolutionSortPlaying, closeProblemSolutionSort, isFrayerSortPlaying, setIsFrayerSortPlaying, closeFrayerSort, isSeeThinkWonderSortPlaying, setIsSeeThinkWonderSortPlaying, closeSeeThinkWonderSort, isStoryMapSortPlaying, setIsStoryMapSortPlaying, closeStoryMapSort, isInteractiveTChart, setIsInteractiveTChart, isInteractiveCESort, setIsInteractiveCESort, isInteractivePipeline, setIsInteractivePipeline, isInteractiveConceptMapSort, setIsInteractiveConceptMapSort, isInteractiveOutlineSort, setIsInteractiveOutlineSort, isInteractiveFishboneSort, setIsInteractiveFishboneSort, isInteractiveProblemSolutionSort, setIsInteractiveProblemSolutionSort, isInteractiveFrayerSort, setIsInteractiveFrayerSort, isInteractiveSeeThinkWonderSort, setIsInteractiveSeeThinkWonderSort, isInteractiveStoryMapSort, setIsInteractiveStoryMapSort, isInteractiveStrandChallenge, setIsInteractiveStrandChallenge, isInteractiveConceptRecall3d, setIsInteractiveConceptRecall3d, isInteractivePalaceRecall, setIsInteractivePalaceRecall, broadcastInteractiveOrganizer, interactiveOrganizerSync } = deps;
   const _broadcastInteractiveOrganizer = broadcastInteractiveOrganizer || (() => {
   });
   const _liveReadinessFor = (type2, resourceOverride) => typeof deps.getLiveOrganizerReadiness === "function" ? deps.getLiveOrganizerReadiness(type2, resourceOverride || generatedContent) : { ok: true };
@@ -1573,36 +1593,102 @@ const renderOutlineContentCore = (deps) => {
     storymap: setIsStoryMapSortPlaying
   }[organizerActivityType];
   const renderGameButtonHint = () => /* @__PURE__ */ React.createElement(React.Fragment, null, isTeacherMode && deps.activeSessionCode && localPractice && /* @__PURE__ */ React.createElement("button", { type: "button", disabled: !organizerLaunchReadiness.ok, onClick: () => localPractice(true), className: "mr-2 min-h-11 rounded-full border border-indigo-500 bg-white px-4 text-sm font-bold text-indigo-800 disabled:opacity-50" }, _alloW2T("renderers.ui.practice_activity", "Practice activity")), /* @__PURE__ */ React.createElement("p", { id: "game-btn-hint", className: "sr-only" }, t("games.button_hint") || "Practice what you just learned with a quick drag-and-drop sorting game. Keyboard friendly: press Enter to select an item, then choose a destination."), !organizerLaunchReadiness.ok && /* @__PURE__ */ React.createElement("p", { id: "game-btn-readiness", role: "status", className: "max-w-sm rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-bold text-amber-900" }, organizerLaunchReadiness.message));
-  const renderMainTitle = () => /* @__PURE__ */ React.createElement("div", { className: "text-center mb-8" }, isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-2 max-w-md mx-auto" }, /* @__PURE__ */ React.createElement(
-    "input",
-    {
-      "aria-label": t("common.enter_main"),
-      value: main,
-      onChange: (e) => handleOutlineChange(null, "main", e.target.value),
-      placeholder: t("outline.placeholder_main_title") || "Topic or organizer title...",
-      className: "text-2xl font-black text-center text-slate-800 bg-white border border-indigo-200 rounded p-1 focus:ring-2 focus:ring-indigo-400 w-full"
+  const _outlineHasText = (val) => typeof val === "string" && val.trim().length > 0;
+  const hasOrganizerTranslations = Boolean(
+    _outlineHasText(main_en) || Array.isArray(branches) && branches.some(
+      (b) => b && (_outlineHasText(b.title_en) || Array.isArray(b.items_en) && b.items_en.some(_outlineHasText) || Array.isArray(b.items) && b.items.some((it) => it && typeof it === "object" && _outlineHasText(it.text_en)))
+    )
+  );
+  const primaryLangLabel = leveledTextLanguage || t("languages.english") || "English";
+  const translationLangLabel = generatedContent?.outline && typeof generatedContent.outline.translationLanguage === "string" && generatedContent.outline.translationLanguage.trim() || typeof generatedContent?.translationLanguage === "string" && generatedContent.translationLanguage.trim() || t("languages.english") || "English";
+  const outlineAudio = deps.outlineAudio || null;
+  const outlineAudioData = deps.outlineAudioData || null;
+  const _isOutlineKaraokeActive = (groupKey) => Boolean(outlineAudio && outlineAudio.isPlaying && outlineAudio.activeGroupKey === groupKey);
+  const _speakOutlineGroup = (groupKey, fallbackSpoken) => {
+    if (outlineAudio && outlineAudioData && outlineAudioData.firstIndexByGroup && outlineAudioData.firstIndexByGroup[groupKey] !== void 0 && typeof outlineAudio.playFromGroup === "function") {
+      outlineAudio.playFromGroup(groupKey);
+      return;
     }
-  ), (main_en || leveledTextLanguage !== "English") && /* @__PURE__ */ React.createElement(
-    "input",
-    {
-      "aria-label": t("common.common_placeholder_translation"),
-      value: main_en || "",
-      onChange: (e) => handleOutlineChange(null, "main", e.target.value, null, true),
-      className: "text-sm text-center text-slate-600 bg-white border border-slate-400 rounded p-1 focus:ring-2 focus:ring-indigo-400 w-full",
-      placeholder: t("common.placeholder_translation")
-    }
-  ), /* @__PURE__ */ React.createElement("div", { className: "flex justify-center pt-1" }, /* @__PURE__ */ React.createElement(
-    "button",
-    {
-      type: "button",
-      "data-outline-add-branch": "true",
-      onClick: () => handleOutlineChange(null, "add-branch", ""),
-      className: "inline-flex min-h-11 items-center gap-1 rounded-full border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
-    },
-    /* @__PURE__ */ React.createElement(Plus, { size: 13, "aria-hidden": "true" }),
-    " ",
-    t("outline.add_section") || "Add section"
-  ))) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("h3", { className: "text-2xl font-black text-slate-800" }, main), main_en && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 italic" }, "(", main_en, ")")));
+    _vrSpeakBranch(fallbackSpoken);
+  };
+  const hideOutlineTranslationsForStudents = generatedContent?.data?.deliverySettings?.hideTranslations === true;
+  const outlineTranslationsLocked = hideOutlineTranslationsForStudents && !isTeacherMode;
+  const _stripOutlineTranslations = (value) => {
+    if (Array.isArray(value)) return value.map(_stripOutlineTranslations);
+    if (!value || typeof value !== "object") return value;
+    return Object.fromEntries(
+      Object.entries(value).filter(([k]) => !/_en$/.test(k) && k !== "trans" && k !== "titleEn").map(([k, v]) => [k, _stripOutlineTranslations(v)])
+    );
+  };
+  const rawOutlineLangMode = outlineTranslationMode === "english" ? "translation" : outlineTranslationMode || "bilingual";
+  const effectiveOutlineLangMode = outlineTranslationsLocked ? "target" : rawOutlineLangMode === "translation" && !hasOrganizerTranslations ? "bilingual" : rawOutlineLangMode;
+  const outlineShowTranslationOnly = !isEditingOutline && !outlineTranslationsLocked && hasOrganizerTranslations && effectiveOutlineLangMode === "translation";
+  const outlineShowSubTranslation = !isEditingOutline && !outlineTranslationsLocked && hasOrganizerTranslations && effectiveOutlineLangMode === "bilingual";
+  const resolveOutlineText = (primary, translated) => outlineShowTranslationOnly && _outlineHasText(translated) ? translated : primary;
+  const resolveOutlineSub = (translated) => outlineShowSubTranslation && _outlineHasText(translated) ? translated : "";
+  const showOutlineLangSelect = Boolean(
+    !outlineTranslationsLocked && typeof setOutlineTranslationMode === "function" && (hasOrganizerTranslations || leveledTextLanguage && leveledTextLanguage !== "English")
+  );
+  const renderOutlineLockedBadge = () => isTeacherMode && !isEditingOutline && hideOutlineTranslationsForStudents ? /* @__PURE__ */ React.createElement("span", { "data-outline-translations-locked": "true", className: "inline-flex items-center gap-1 rounded-full border border-violet-300 bg-violet-50 px-2.5 py-1 text-xs font-bold text-violet-900" }, _vrCopy(t, "quiz.ui.translations_hidden_from_students", "Translations hidden from students")) : null;
+  const renderOutlineLangSelect = () => {
+    if (!showOutlineLangSelect) return null;
+    return /* @__PURE__ */ React.createElement(
+      "select",
+      {
+        "aria-label": t("common.selection") || "Language display",
+        "data-outline-translation-mode": "true",
+        value: effectiveOutlineLangMode,
+        onChange: (e) => setOutlineTranslationMode(e.target.value),
+        className: "min-h-11 text-xs border border-indigo-200 rounded-full px-3 py-2 bg-white text-indigo-700 font-bold focus:ring-2 focus:ring-indigo-200 shadow-sm cursor-pointer"
+      },
+      /* @__PURE__ */ React.createElement("option", { value: "bilingual" }, primaryLangLabel, " + ", translationLangLabel),
+      /* @__PURE__ */ React.createElement("option", { value: "target" }, primaryLangLabel, " ", _alloW2T("renderers.ui.only", "Only")),
+      hasOrganizerTranslations && /* @__PURE__ */ React.createElement("option", { value: "translation" }, translationLangLabel, " ", _alloW2T("renderers.ui.only", "Only"))
+    );
+  };
+  const renderMainTitle = ({ hideLangSelect = false } = {}) => {
+    const displayMain = resolveOutlineText(main, main_en);
+    const subMain = resolveOutlineSub(main_en);
+    return /* @__PURE__ */ React.createElement("div", { className: "text-center mb-8" }, !hideLangSelect && (showOutlineLangSelect || isTeacherMode && hideOutlineTranslationsForStudents) && !isEditingOutline && /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-center gap-2 mb-3 no-print" }, renderOutlineLockedBadge(), renderOutlineLangSelect()), isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-2 max-w-md mx-auto" }, isTeacherMode && typeof handleOutlineChange === "function" && (hasOrganizerTranslations || hideOutlineTranslationsForStudents) && /* @__PURE__ */ React.createElement("div", { "data-outline-delivery-settings": true, className: "bg-violet-50 border border-violet-200 rounded-xl p-3 text-left space-y-1" }, /* @__PURE__ */ React.createElement("label", { className: "inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer" }, /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        type: "checkbox",
+        "data-outline-hide-translations-toggle": true,
+        "aria-describedby": "outline-hide-translations-help",
+        checked: hideOutlineTranslationsForStudents,
+        onChange: (e) => handleOutlineChange(null, "deliverySettings", { hideTranslations: e.target.checked })
+      }
+    ), _vrCopy(t, "quiz.ui.hide_translations_from_students", "Hide translations from students")), /* @__PURE__ */ React.createElement("p", { id: "outline-hide-translations-help", className: "text-xs text-slate-700" }, _vrCopy(t, "scaffolds.hide_translations_from_students_help", "Students cannot turn translations on, including in student copies you print or download. Leave this off if a student relies on translations. If you have already shared this resource, share it again."))), /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        "aria-label": t("common.enter_main"),
+        value: main,
+        onChange: (e) => handleOutlineChange(null, "main", e.target.value),
+        placeholder: t("outline.placeholder_main_title") || "Topic or organizer title...",
+        className: "text-2xl font-black text-center text-slate-800 bg-white border border-indigo-200 rounded p-1 focus:ring-2 focus:ring-indigo-400 w-full"
+      }
+    ), (main_en || leveledTextLanguage !== "English") && /* @__PURE__ */ React.createElement(
+      "input",
+      {
+        "aria-label": t("common.common_placeholder_translation"),
+        value: main_en || "",
+        onChange: (e) => handleOutlineChange(null, "main", e.target.value, null, true),
+        className: "text-sm text-center text-slate-600 bg-white border border-slate-400 rounded p-1 focus:ring-2 focus:ring-indigo-400 w-full",
+        placeholder: t("common.placeholder_translation")
+      }
+    ), /* @__PURE__ */ React.createElement("div", { className: "flex justify-center pt-1" }, /* @__PURE__ */ React.createElement(
+      "button",
+      {
+        type: "button",
+        "data-outline-add-branch": "true",
+        onClick: () => handleOutlineChange(null, "add-branch", ""),
+        className: "inline-flex min-h-11 items-center gap-1 rounded-full border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+      },
+      /* @__PURE__ */ React.createElement(Plus, { size: 13, "aria-hidden": "true" }),
+      " ",
+      t("outline.add_section") || "Add section"
+    ))) : /* @__PURE__ */ React.createElement("div", { "data-karaoke-active": _isOutlineKaraokeActive("main") ? "true" : void 0, className: `inline-block rounded-xl transition-colors motion-reduce:transition-none ${_isOutlineKaraokeActive("main") ? "bg-amber-100/80 ring-2 ring-amber-400 px-3 py-1" : ""}` }, /* @__PURE__ */ React.createElement("h3", { className: "text-2xl font-black text-slate-800" }, displayMain), subMain && /* @__PURE__ */ React.createElement("p", { className: "text-sm text-slate-600 italic" }, "(", subMain, ")")));
+  };
   const renderOrganizerFallback = (title, description, detail = "") => /* @__PURE__ */ React.createElement("div", { className: "max-w-2xl mx-auto px-4 py-8" }, renderMainTitle(), /* @__PURE__ */ React.createElement("div", { role: "status", className: "bg-amber-50 border-2 border-amber-200 rounded-2xl p-6 text-center" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-black text-amber-900 mb-2" }, title), /* @__PURE__ */ React.createElement("p", { className: "text-sm text-amber-800" }, description), detail && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-amber-700 mt-3" }, detail)));
   const renderBranchItem = ({ branch, bIdx, minimal = false, colorClass = "bg-white", key } = {}) => /* @__PURE__ */ React.createElement("div", { key: key !== void 0 ? key : bIdx, className: `${colorClass} p-5 rounded-2xl border-2 shadow-sm transition-all h-full ${bIdx % 2 === 0 ? "border-indigo-100" : "border-teal-100"} ${minimal ? "p-3" : ""} hover:shadow-md relative z-10` }, /* @__PURE__ */ React.createElement("div", { className: "mb-3 pb-2 border-b border-black/5" }, isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
     "input",
@@ -1632,22 +1718,24 @@ const renderOutlineContentCore = (deps) => {
       className: "text-xs text-slate-600 w-full bg-transparent border-b border-dashed border-slate-200 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 rounded px-1",
       placeholder: t("common.placeholder_title_trans")
     }
-  )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between gap-2" }, /* @__PURE__ */ React.createElement("h4", { className: "font-bold text-lg text-indigo-900" }, _bt(branch.title)), /* @__PURE__ */ React.createElement(
+  )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("div", { "data-karaoke-active": _isOutlineKaraokeActive("branch:" + bIdx) ? "true" : void 0, className: `flex items-start justify-between gap-2 rounded-lg transition-colors motion-reduce:transition-none ${_isOutlineKaraokeActive("branch:" + bIdx) ? "bg-amber-100/80 ring-2 ring-amber-400 px-2 py-1 -mx-2" : ""}` }, /* @__PURE__ */ React.createElement("h4", { className: "font-bold text-lg text-indigo-900" }, _bt(resolveOutlineText(branch.title, branch.title_en))), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
       "data-outline-branch-listen": bIdx,
       onClick: () => {
-        const spoken = [branch.title, ...Array.isArray(branch.items) ? branch.items : []].filter(Boolean).join(". ").replace(/\s+/g, " ").trim();
-        _vrSpeakBranch(spoken);
+        const spokenTitle = resolveOutlineText(branch.title, branch.title_en);
+        const spokenItems = Array.isArray(branch.items) ? branch.items.map((it, idx) => resolveOutlineText(it, branch.items_en?.[idx])) : [];
+        const spoken = [spokenTitle, ...spokenItems].filter(Boolean).join(". ").replace(/\s+/g, " ").trim();
+        _speakOutlineGroup("branch:" + bIdx, spoken);
       },
-      "aria-label": (t("common.listen") || "Listen") + (branch.title ? ": " + branch.title : ""),
+      "aria-label": (t("common.listen") || "Listen") + (resolveOutlineText(branch.title, branch.title_en) ? ": " + resolveOutlineText(branch.title, branch.title_en) : ""),
       title: t("a11y.read_aloud") || "Listen",
       className: "no-print shrink-0 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
     },
     /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F50A}"),
     /* @__PURE__ */ React.createElement("span", null, t("common.listen") || "Listen")
-  )), branch.title_en && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 italic" }, "(", _bt(branch.title_en), ")"))), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2" }, branch.items && branch.items.map((item, iIdx) => /* @__PURE__ */ React.createElement("li", { key: iIdx, className: "flex items-start gap-2 text-sm text-slate-700" }, /* @__PURE__ */ React.createElement("div", { className: `w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${bIdx % 2 === 0 ? "bg-indigo-400" : "bg-teal-400"}` }), /* @__PURE__ */ React.createElement("div", { className: "w-full" }, isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
+  )), resolveOutlineSub(branch.title_en) && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 italic" }, "(", _bt(resolveOutlineSub(branch.title_en)), ")"))), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2" }, branch.items && branch.items.map((item, iIdx) => /* @__PURE__ */ React.createElement("li", { key: iIdx, "data-karaoke-active": _isOutlineKaraokeActive("branch:" + bIdx + ":item:" + iIdx) ? "true" : void 0, className: `flex items-start gap-2 text-sm text-slate-700 rounded-md transition-colors motion-reduce:transition-none ${_isOutlineKaraokeActive("branch:" + bIdx + ":item:" + iIdx) ? "bg-amber-100/80 ring-2 ring-amber-400 px-2 py-1 -mx-2" : ""}` }, /* @__PURE__ */ React.createElement("div", { className: `w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${bIdx % 2 === 0 ? "bg-indigo-400" : "bg-teal-400"}` }), /* @__PURE__ */ React.createElement("div", { className: "w-full" }, isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
     "input",
     {
       "aria-label": t("common.enter_item"),
@@ -1675,7 +1763,7 @@ const renderOutlineContentCore = (deps) => {
       className: "w-full bg-white/50 rounded px-2 py-0.5 text-xs text-slate-600 italic focus:ring-2 focus:ring-indigo-300",
       placeholder: t("common.placeholder_item_trans")
     }
-  )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, _bt(item)), branch.items_en?.[iIdx] && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 italic" }, "(", _bt(branch.items_en[iIdx]), ")")))))), isEditingOutline && /* @__PURE__ */ React.createElement(
+  )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, _bt(resolveOutlineText(item, branch.items_en?.[iIdx]))), resolveOutlineSub(branch.items_en?.[iIdx]) && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 italic" }, "(", _bt(resolveOutlineSub(branch.items_en?.[iIdx])), ")")))))), isEditingOutline && /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
@@ -1725,7 +1813,11 @@ const renderOutlineContentCore = (deps) => {
       isEditingOutline,
       handleOutlineChange,
       leveledTextLanguage,
-      topicTitle: main
+      topicTitle: main,
+      resolveOutlineText,
+      resolveOutlineSub,
+      isOutlineKaraokeActive: _isOutlineKaraokeActive,
+      speakOutlineGroup: _speakOutlineGroup
     }));
   }
   if (type === "Venn Diagram") {
@@ -1740,8 +1832,8 @@ const renderOutlineContentCore = (deps) => {
     const shared = branches[2] || { title: _alloW2T("renderers.ui.shared_overlap", "Shared / Overlap"), items: [] };
     const vennItemCount = vennGameData.setA.length + vennGameData.setB.length + vennGameData.shared.length;
     const isVennGameReady = vennGameData.setA.length > 0 && vennGameData.setB.length > 0 && vennGameData.shared.length > 0 && vennItemCount >= 4;
-    const isNonEnglish = leveledTextLanguage !== "English";
-    const showEnglish = !isNonEnglish || outlineTranslationMode === "bilingual";
+    const isNonEnglish = leveledTextLanguage !== "English" || hasOrganizerTranslations;
+    const showEnglish = !isNonEnglish || effectiveOutlineLangMode !== "target";
     const renderVennItems = (items, items_en, branchIndex) => {
       return (isEditingOutline ? items : items.slice(0, 5)).map((it, i) => /* @__PURE__ */ React.createElement("li", { key: i }, isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-1 mb-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
         "input",
@@ -1776,7 +1868,7 @@ const renderOutlineContentCore = (deps) => {
           className: "w-full bg-white/50 rounded px-2 py-0.5 text-[0.8em] opacity-80 font-normal focus:ring-2 focus:ring-indigo-300 border border-transparent focus:border-indigo-200",
           placeholder: t("common.placeholder_item_trans")
         }
-      )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2022"), " ", it, showEnglish && isNonEnglish && items_en?.[i] && /* @__PURE__ */ React.createElement("div", { className: "text-[0.8em] opacity-80 font-normal mt-0.5" }, "(", items_en[i], ")"))));
+      )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2022"), " ", resolveOutlineText(it, items_en?.[i]), resolveOutlineSub(items_en?.[i]) && /* @__PURE__ */ React.createElement("div", { className: "text-[0.8em] opacity-80 font-normal mt-0.5" }, "(", resolveOutlineSub(items_en?.[i]), ")"))));
     };
     const renderVennTitle = (title, title_en, branchIndex) => /* @__PURE__ */ React.createElement(React.Fragment, null, isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-1 min-w-[120px]", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement(
       "input",
@@ -1795,13 +1887,15 @@ const renderOutlineContentCore = (deps) => {
         className: "text-[0.6em] text-center opacity-80 font-normal uppercase tracking-normal bg-transparent border-b border-dashed border-slate-200 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 rounded px-1 w-full",
         placeholder: t("common.placeholder_title_trans")
       }
-    )) : /* @__PURE__ */ React.createElement(React.Fragment, null, title, showEnglish && isNonEnglish && title_en && /* @__PURE__ */ React.createElement("div", { className: "text-[0.6em] opacity-80 font-normal mt-1 uppercase tracking-normal" }, "(", title_en, ")")));
+    )) : /* @__PURE__ */ React.createElement(React.Fragment, null, resolveOutlineText(title, title_en), resolveOutlineSub(title_en) && /* @__PURE__ */ React.createElement("div", { className: "text-[0.6em] opacity-80 font-normal mt-1 uppercase tracking-normal" }, "(", resolveOutlineSub(title_en), ")")));
     if (isVennPlaying || isInteractiveVenn && !isTeacherMode) {
-      const vennTitles = { setA: { text: setA.title, trans: setA.title_en }, setB: { text: setB.title, trans: setB.title_en } };
+      const rawVennTitles = { setA: { text: setA.title, trans: setA.title_en }, setB: { text: setB.title, trans: setB.title_en } };
+      const vennTitles = outlineTranslationsLocked ? _stripOutlineTranslations(rawVennTitles) : rawVennTitles;
+      const safeVennGameData = outlineTranslationsLocked ? _stripOutlineTranslations(vennGameData) : vennGameData;
       return /* @__PURE__ */ React.createElement(ErrorBoundary, { fallbackMessage: "Venn Game encountered an error." }, /* @__PURE__ */ React.createElement(
         VennGame,
         {
-          data: vennGameData,
+          data: safeVennGameData,
           onClose: closeVenn,
           playSound,
           titles: vennTitles,
@@ -1812,40 +1906,102 @@ const renderOutlineContentCore = (deps) => {
       ));
     }
     if (isInteractiveVenn) {
-      return /* @__PURE__ */ React.createElement("div", { className: "max-w-4xl mx-auto animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-center mb-8" }, /* @__PURE__ */ React.createElement("h3", { className: "text-2xl font-black text-indigo-900 flex items-center justify-center gap-2" }, /* @__PURE__ */ React.createElement(Layout, { size: 24, className: "text-purple-500" }), " ", t("concept_map.venn.setup_title")), /* @__PURE__ */ React.createElement("p", { className: "text-slate-600 text-sm" }, t("concept_map.venn.setup_desc"))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-6 mb-8" }, /* @__PURE__ */ React.createElement("div", { className: "bg-rose-50 rounded-xl border-2 border-rose-200 p-4 flex flex-col" }, /* @__PURE__ */ React.createElement("h4", { className: "font-bold text-rose-800 mb-3 text-center uppercase tracking-wider" }, setA.title), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 mb-3" }, /* @__PURE__ */ React.createElement(
-        "input",
+      const showVennSetupTrans = hasOrganizerTranslations || leveledTextLanguage && leveledTextLanguage !== "English";
+      const vennSetupCols = [
         {
-          "aria-label": t("common.enter_venn_inputs"),
-          type: "text",
-          value: vennInputs.setA,
-          onChange: (e) => setVennInputs({ ...vennInputs, setA: e.target.value }),
-          onKeyDown: (e) => e.key === "Enter" && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && handleAddVennItem("setA"),
-          placeholder: t("concept_map.venn.add_item_placeholder"),
-          className: "flex-grow text-xs p-2 rounded border border-rose-200 focus:ring-2 focus:ring-rose-400"
-        }
-      ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleAddVennItem("setA"), className: "min-h-11 min-w-11 bg-rose-200 hover:bg-rose-300 text-rose-800 p-2 rounded transition-colors focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2", "aria-label": `${t("common.add")}: ${setA.title}` }, /* @__PURE__ */ React.createElement(Plus, { size: 14 }))), /* @__PURE__ */ React.createElement("div", { className: "space-y-2 flex-grow overflow-y-auto max-h-60 custom-scrollbar pr-1" }, vennGameData.setA.map((item, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "bg-white p-2 rounded shadow-sm border border-rose-100 text-xs flex justify-between items-center group" }, /* @__PURE__ */ React.createElement("span", null, typeof item === "object" ? item.text : item), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleRemoveVennItem("setA", i), className: "min-h-11 min-w-11 text-rose-700 hover:text-rose-500 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity rounded focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2", "aria-label": `${t("common.remove")}: ${typeof item === "object" ? item.text : item}` }, /* @__PURE__ */ React.createElement(X, { size: 12 })))), vennGameData.setA.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-rose-700 italic text-center" }, t("concept_sort.no_items")))), /* @__PURE__ */ React.createElement("div", { className: "bg-purple-50 rounded-xl border-2 border-purple-200 p-4 flex flex-col" }, /* @__PURE__ */ React.createElement("h4", { className: "font-bold text-purple-800 mb-3 text-center uppercase tracking-wider" }, shared.title || _alloW2T("renderers.ui.shared", "Shared")), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 mb-3" }, /* @__PURE__ */ React.createElement(
-        "input",
+          key: "setA",
+          title: setA.title,
+          titleEn: setA.title_en,
+          boxCls: "bg-rose-50 border-rose-200",
+          headCls: "text-rose-800",
+          inputCls: "border-rose-200 focus:ring-rose-400",
+          addBtnCls: "bg-rose-200 hover:bg-rose-300 text-rose-800 focus-visible:ring-rose-600",
+          cardCls: "border-rose-100",
+          rmBtnCls: "text-rose-700 hover:text-rose-500 focus-visible:ring-rose-600",
+          emptyCls: "text-rose-700"
+        },
         {
-          "aria-label": t("common.enter_venn_inputs"),
-          type: "text",
-          value: vennInputs.shared,
-          onChange: (e) => setVennInputs({ ...vennInputs, shared: e.target.value }),
-          onKeyDown: (e) => e.key === "Enter" && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && handleAddVennItem("shared"),
-          placeholder: t("concept_map.venn.add_item_placeholder"),
-          className: "flex-grow text-xs p-2 rounded border border-purple-200 focus:ring-2 focus:ring-purple-400"
-        }
-      ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleAddVennItem("shared"), className: "min-h-11 min-w-11 bg-purple-200 hover:bg-purple-300 text-purple-800 p-2 rounded transition-colors focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2", "aria-label": `${t("common.add")}: ${shared.title || "Shared"}` }, /* @__PURE__ */ React.createElement(Plus, { size: 14 }))), /* @__PURE__ */ React.createElement("div", { className: "space-y-2 flex-grow overflow-y-auto max-h-60 custom-scrollbar pr-1" }, vennGameData.shared.map((item, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "bg-white p-2 rounded shadow-sm border border-purple-100 text-xs flex justify-between items-center group" }, /* @__PURE__ */ React.createElement("span", null, typeof item === "object" ? item.text : item), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleRemoveVennItem("shared", i), className: "min-h-11 min-w-11 text-purple-700 hover:text-purple-500 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity rounded focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2", "aria-label": `${t("common.remove")}: ${typeof item === "object" ? item.text : item}` }, /* @__PURE__ */ React.createElement(X, { size: 12 })))), vennGameData.shared.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-purple-700 italic text-center" }, t("concept_sort.no_items")))), /* @__PURE__ */ React.createElement("div", { className: "bg-blue-50 rounded-xl border-2 border-blue-200 p-4 flex flex-col" }, /* @__PURE__ */ React.createElement("h4", { className: "font-bold text-blue-800 mb-3 text-center uppercase tracking-wider" }, setB.title), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 mb-3" }, /* @__PURE__ */ React.createElement(
-        "input",
+          key: "shared",
+          title: shared.title || _alloW2T("renderers.ui.shared", "Shared"),
+          titleEn: shared.title_en,
+          boxCls: "bg-purple-50 border-purple-200",
+          headCls: "text-purple-800",
+          inputCls: "border-purple-200 focus:ring-purple-400",
+          addBtnCls: "bg-purple-200 hover:bg-purple-300 text-purple-800 focus-visible:ring-purple-600",
+          cardCls: "border-purple-100",
+          rmBtnCls: "text-purple-700 hover:text-purple-500 focus-visible:ring-purple-600",
+          emptyCls: "text-purple-700"
+        },
         {
-          "aria-label": t("common.enter_venn_inputs"),
-          type: "text",
-          value: vennInputs.setB,
-          onChange: (e) => setVennInputs({ ...vennInputs, setB: e.target.value }),
-          onKeyDown: (e) => e.key === "Enter" && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && handleAddVennItem("setB"),
-          placeholder: t("concept_map.venn.add_item_placeholder"),
-          className: "flex-grow text-xs p-2 rounded border border-blue-200 focus:ring-2 focus:ring-blue-400"
+          key: "setB",
+          title: setB.title,
+          titleEn: setB.title_en,
+          boxCls: "bg-blue-50 border-blue-200",
+          headCls: "text-blue-800",
+          inputCls: "border-blue-200 focus:ring-blue-400",
+          addBtnCls: "bg-blue-200 hover:bg-blue-300 text-blue-800 focus-visible:ring-blue-600",
+          cardCls: "border-blue-100",
+          rmBtnCls: "text-blue-700 hover:text-blue-500 focus-visible:ring-blue-600",
+          emptyCls: "text-blue-700"
         }
-      ), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleAddVennItem("setB"), className: "min-h-11 min-w-11 bg-blue-200 hover:bg-blue-300 text-blue-800 p-2 rounded transition-colors focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2", "aria-label": `${t("common.add")}: ${setB.title}` }, /* @__PURE__ */ React.createElement(Plus, { size: 14 }))), /* @__PURE__ */ React.createElement("div", { className: "space-y-2 flex-grow overflow-y-auto max-h-60 custom-scrollbar pr-1" }, vennGameData.setB.map((item, i) => /* @__PURE__ */ React.createElement("div", { key: i, className: "bg-white p-2 rounded shadow-sm border border-blue-100 text-xs flex justify-between items-center group" }, /* @__PURE__ */ React.createElement("span", null, typeof item === "object" ? item.text : item), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleRemoveVennItem("setB", i), className: "min-h-11 min-w-11 text-blue-700 hover:text-blue-500 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity rounded focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2", "aria-label": `${t("common.remove")}: ${typeof item === "object" ? item.text : item}` }, /* @__PURE__ */ React.createElement(X, { size: 12 })))), vennGameData.setB.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-blue-700 italic text-center" }, t("concept_sort.no_items"))))), /* @__PURE__ */ React.createElement("div", { className: "mb-4 flex justify-center" }, renderLiveOrganizerStatus("venn")), /* @__PURE__ */ React.createElement(
+      ];
+      return /* @__PURE__ */ React.createElement("div", { className: "max-w-4xl mx-auto animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-4" }, /* @__PURE__ */ React.createElement("div", { className: "text-center mb-8" }, /* @__PURE__ */ React.createElement("h3", { className: "text-2xl font-black text-indigo-900 flex items-center justify-center gap-2" }, /* @__PURE__ */ React.createElement(Layout, { size: 24, className: "text-purple-500" }), " ", t("concept_map.venn.setup_title")), /* @__PURE__ */ React.createElement("p", { className: "text-slate-600 text-sm" }, t("concept_map.venn.setup_desc"))), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-1 md:grid-cols-3 gap-6 mb-8" }, vennSetupCols.map((col) => {
+        const colItems = Array.isArray(vennGameData[col.key]) ? vennGameData[col.key] : [];
+        const transKey = `${col.key}_en`;
+        const onAddEnter = (e) => {
+          if (e.key === "Enter" && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+            handleAddVennItem(col.key);
+          }
+        };
+        return /* @__PURE__ */ React.createElement("div", { key: col.key, className: `${col.boxCls} rounded-xl border-2 p-4 flex flex-col` }, /* @__PURE__ */ React.createElement("h4", { className: `font-bold ${col.headCls} mb-3 text-center uppercase tracking-wider` }, col.title, showVennSetupTrans && col.titleEn && /* @__PURE__ */ React.createElement("div", { className: "text-[11px] font-normal italic normal-case tracking-normal opacity-80" }, "(", col.titleEn, ")")), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 mb-3 items-start" }, /* @__PURE__ */ React.createElement("div", { className: "flex-grow flex flex-col gap-1.5 min-w-0" }, /* @__PURE__ */ React.createElement(
+          "input",
+          {
+            "aria-label": t("common.enter_venn_inputs"),
+            type: "text",
+            value: vennInputs[col.key] || "",
+            onChange: (e) => setVennInputs({ ...vennInputs, [col.key]: e.target.value }),
+            onKeyDown: onAddEnter,
+            placeholder: t("concept_map.venn.add_item_placeholder"),
+            className: `w-full text-xs p-2 rounded border bg-white ${col.inputCls} focus:ring-2`
+          }
+        ), showVennSetupTrans && /* @__PURE__ */ React.createElement(
+          "input",
+          {
+            "aria-label": `${t("common.placeholder_translation") || "Translation"} (${translationLangLabel})`,
+            type: "text",
+            value: vennInputs[transKey] || "",
+            onChange: (e) => setVennInputs({ ...vennInputs, [transKey]: e.target.value }),
+            onKeyDown: onAddEnter,
+            placeholder: `${translationLangLabel} (${t("common.optional") || "optional"})`,
+            className: `w-full text-[11px] italic px-2 py-1.5 rounded border bg-white/90 text-slate-600 ${col.inputCls} focus:ring-2`
+          }
+        )), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleAddVennItem(col.key), className: `min-h-11 min-w-11 shrink-0 ${col.addBtnCls} p-2 rounded transition-colors focus-visible:ring-2 focus-visible:ring-offset-2`, "aria-label": `${t("common.add")}: ${col.title}` }, /* @__PURE__ */ React.createElement(Plus, { size: 14 }))), /* @__PURE__ */ React.createElement("div", { className: "space-y-2 flex-grow overflow-y-auto max-h-72 custom-scrollbar pr-1" }, colItems.map((item, i) => {
+          const itemTextVal = typeof item === "object" ? item?.text || "" : String(item || "");
+          const itemTransVal = typeof item === "object" ? item?.translation || "" : "";
+          return /* @__PURE__ */ React.createElement("div", { key: i, className: `bg-white p-2 rounded shadow-sm border ${col.cardCls} text-xs flex justify-between items-start gap-1.5 group` }, typeof handleUpdateVennItem === "function" ? /* @__PURE__ */ React.createElement("div", { className: "flex-1 min-w-0 flex flex-col gap-1" }, /* @__PURE__ */ React.createElement(
+            "input",
+            {
+              type: "text",
+              "data-venn-setup-item": `${col.key}-${i}`,
+              "aria-label": `${col.title} ${t("common.enter_item") || "item"} ${i + 1}`,
+              value: itemTextVal,
+              onChange: (e) => handleUpdateVennItem(col.key, i, "text", e.target.value),
+              className: "w-full text-xs font-medium text-slate-800 bg-transparent border-b border-transparent hover:border-slate-200 focus:border-indigo-400 focus:bg-slate-50 rounded px-1 py-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+            }
+          ), showVennSetupTrans && /* @__PURE__ */ React.createElement(
+            "input",
+            {
+              type: "text",
+              "data-venn-setup-item-en": `${col.key}-${i}`,
+              "aria-label": `${col.title} ${translationLangLabel} ${i + 1}`,
+              value: itemTransVal,
+              onChange: (e) => handleUpdateVennItem(col.key, i, "translation", e.target.value),
+              placeholder: `${translationLangLabel} (${t("common.optional") || "optional"})`,
+              className: "w-full text-[11px] italic text-slate-600 bg-transparent border-b border-dashed border-slate-200 focus:border-indigo-400 focus:bg-slate-50 rounded px-1 py-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+            }
+          )) : /* @__PURE__ */ React.createElement("span", null, itemTextVal), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => handleRemoveVennItem(col.key, i), className: `min-h-11 min-w-11 shrink-0 ${col.rmBtnCls} opacity-70 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity rounded focus-visible:ring-2 focus-visible:ring-offset-2`, "aria-label": `${t("common.remove")}: ${itemTextVal}` }, /* @__PURE__ */ React.createElement(X, { size: 12 })));
+        }), colItems.length === 0 && /* @__PURE__ */ React.createElement("p", { className: `text-xs ${col.emptyCls} italic text-center` }, t("concept_sort.no_items"))));
+      })), /* @__PURE__ */ React.createElement("div", { className: "mb-4 flex justify-center" }, renderLiveOrganizerStatus("venn")), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
@@ -1874,17 +2030,7 @@ const renderOutlineContentCore = (deps) => {
       /* @__PURE__ */ React.createElement(Gamepad2, { size: 16 }),
       " ",
       t("concept_map.venn.interactive_mode")
-    ), isNonEnglish && /* @__PURE__ */ React.createElement(
-      "select",
-      {
-        "aria-label": t("common.selection"),
-        value: outlineTranslationMode,
-        onChange: (e) => setOutlineTranslationMode(e.target.value),
-        className: "text-xs border border-indigo-200 rounded-full px-3 py-2 bg-white text-indigo-700 font-bold focus:ring-2 focus:ring-indigo-200 shadow-sm cursor-pointer"
-      },
-      /* @__PURE__ */ React.createElement("option", { value: "bilingual" }, leveledTextLanguage, " + ", t("languages.english")),
-      /* @__PURE__ */ React.createElement("option", { value: "target" }, leveledTextLanguage, " ", _alloW2T("renderers.ui.only", "Only"))
-    )), renderMainTitle(), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center space-y-[-40px]" }, /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-lg z-10" }, /* @__PURE__ */ React.createElement("div", { className: "bg-blue-50 border-4 border-blue-200 rounded-[50px] p-10 pb-16 text-center shadow-sm relative" }, /* @__PURE__ */ React.createElement("h4", { className: "font-black text-blue-800 text-xl uppercase tracking-wider mb-3 bg-white/50 inline-block px-6 py-2 rounded-full" }, renderVennTitle(setB.title, setB.title_en, 1)), /* @__PURE__ */ React.createElement("ul", { className: "text-sm font-bold text-blue-900 space-y-2" }, renderVennItems(setB.items, setB.items_en, 1)), isEditingOutline && /* @__PURE__ */ React.createElement(
+    ), renderOutlineLockedBadge(), renderOutlineLangSelect()), renderMainTitle({ hideLangSelect: true }), /* @__PURE__ */ React.createElement("div", { className: "flex flex-col items-center space-y-[-40px]" }, /* @__PURE__ */ React.createElement("div", { className: "w-full max-w-lg z-10" }, /* @__PURE__ */ React.createElement("div", { className: "bg-blue-50 border-4 border-blue-200 rounded-[50px] p-10 pb-16 text-center shadow-sm relative" }, /* @__PURE__ */ React.createElement("h4", { className: "font-black text-blue-800 text-xl uppercase tracking-wider mb-3 bg-white/50 inline-block px-6 py-2 rounded-full" }, renderVennTitle(setB.title, setB.title_en, 1)), /* @__PURE__ */ React.createElement("ul", { className: "text-sm font-bold text-blue-900 space-y-2" }, renderVennItems(setB.items, setB.items_en, 1)), isEditingOutline && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -1975,7 +2121,7 @@ const renderOutlineContentCore = (deps) => {
           className: "w-full text-xs italic text-center px-2 py-1 rounded border border-slate-300 focus:ring-2 focus:ring-slate-200 bg-white text-slate-600",
           placeholder: t("common.placeholder_translation") || "Translation (optional)"
         }
-      )) : /* @__PURE__ */ React.createElement("h4", { className: `font-black text-lg uppercase tracking-wider mb-3 text-center rounded-lg py-2 border ${colorClasses.header}` }, branch.title || fallbackTitle, branch.title_en && /* @__PURE__ */ React.createElement("div", { className: "text-xs italic font-normal opacity-80 normal-case tracking-normal" }, "(", branch.title_en, ")")), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2" }, items.map((it, k) => {
+      )) : /* @__PURE__ */ React.createElement("h4", { className: `font-black text-lg uppercase tracking-wider mb-3 text-center rounded-lg py-2 border ${colorClasses.header}` }, resolveOutlineText(branch.title || fallbackTitle, branch.title_en), resolveOutlineSub(branch.title_en) && /* @__PURE__ */ React.createElement("div", { className: "text-xs italic font-normal opacity-80 normal-case tracking-normal" }, "(", resolveOutlineSub(branch.title_en), ")")), /* @__PURE__ */ React.createElement("ul", { className: "space-y-2" }, items.map((it, k) => {
         const text = itemText(it);
         const trans = typeof it === "object" && it?.text_en || (Array.isArray(branch.items_en) ? branch.items_en[k] : null);
         return /* @__PURE__ */ React.createElement("li", { key: `tc-${branchIdx}-${k}`, className: `flex items-start gap-2 text-sm bg-white px-3 py-2 rounded-lg border-l-4 shadow-sm ${colorClasses.chip}` }, /* @__PURE__ */ React.createElement("span", { className: `mt-0.5 ${colorClasses.dot}`, "aria-hidden": "true" }, "\u25CF"), /* @__PURE__ */ React.createElement("div", { className: "flex-1" }, isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, /* @__PURE__ */ React.createElement(
@@ -1995,7 +2141,7 @@ const renderOutlineContentCore = (deps) => {
             className: "w-full text-xs italic text-slate-600 bg-transparent border-b border-dashed border-slate-200 focus:border-slate-400",
             placeholder: t("common.placeholder_translation") || "Translation"
           }
-        )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, _bt(text)), trans && /* @__PURE__ */ React.createElement("div", { className: "text-xs italic opacity-75 mt-0.5" }, "(", _bt(trans), ")"))));
+        )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, _bt(resolveOutlineText(text, trans))), resolveOutlineSub(trans) && /* @__PURE__ */ React.createElement("div", { className: "text-xs italic opacity-75 mt-0.5" }, "(", _bt(resolveOutlineSub(trans)), ")"))));
       }), items.length === 0 && /* @__PURE__ */ React.createElement("li", { className: "text-xs italic text-slate-600 text-center py-4" }, t("outline.no_items") || "No items")), isEditingOutline && /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -2109,7 +2255,7 @@ const renderOutlineContentCore = (deps) => {
           className: "w-full text-xs italic text-violet-700 bg-white px-2 py-0.5 rounded border border-violet-200 focus:ring-2 focus:ring-violet-200",
           placeholder: t("common.placeholder_translation") || "Translation (optional)"
         }
-      )) : /* @__PURE__ */ React.createElement("h4", { className: "font-black text-violet-900 text-sm uppercase tracking-wider" }, branch.title || _alloW2T("renderers.ui.category", "Category {v1}", { v1: branchIdx + 1 }), branch.title_en && /* @__PURE__ */ React.createElement("div", { className: "text-xs italic font-normal opacity-80 normal-case tracking-normal" }, "(", branch.title_en, ")"))), /* @__PURE__ */ React.createElement("ul", { className: "p-3 space-y-2" }, items.map((it, k) => {
+      )) : /* @__PURE__ */ React.createElement("h4", { className: "font-black text-violet-900 text-sm uppercase tracking-wider" }, resolveOutlineText(branch.title || _alloW2T("renderers.ui.category", "Category {v1}", { v1: branchIdx + 1 }), branch.title_en), resolveOutlineSub(branch.title_en) && /* @__PURE__ */ React.createElement("div", { className: "text-xs italic font-normal opacity-80 normal-case tracking-normal" }, "(", resolveOutlineSub(branch.title_en), ")"))), /* @__PURE__ */ React.createElement("ul", { className: "p-3 space-y-2" }, items.map((it, k) => {
         const text = itemText(it);
         const trans = typeof it === "object" && it?.text_en || (Array.isArray(branch.items_en) ? branch.items_en[k] : null);
         return /* @__PURE__ */ React.createElement("li", { key: `fb-${branchIdx}-${k}`, className: "flex items-start gap-2 text-sm text-violet-900 bg-violet-50/50 px-2 py-1.5 rounded border-l-3 border-violet-300" }, /* @__PURE__ */ React.createElement("span", { className: "mt-0.5 text-violet-500", "aria-hidden": "true" }, "\u25B8"), /* @__PURE__ */ React.createElement("div", { className: "flex-1" }, isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "space-y-1" }, /* @__PURE__ */ React.createElement(
@@ -2129,7 +2275,7 @@ const renderOutlineContentCore = (deps) => {
             className: "w-full text-xs italic text-slate-600 bg-transparent border-b border-dashed border-slate-200 focus:border-slate-400",
             placeholder: t("common.placeholder_translation") || "Translation"
           }
-        )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, _bt(text)), trans && /* @__PURE__ */ React.createElement("div", { className: "text-xs italic opacity-75 mt-0.5" }, "(", _bt(trans), ")"))));
+        )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", null, _bt(resolveOutlineText(text, trans))), resolveOutlineSub(trans) && /* @__PURE__ */ React.createElement("div", { className: "text-xs italic opacity-75 mt-0.5" }, "(", _bt(resolveOutlineSub(trans)), ")"))));
       }), items.length === 0 && /* @__PURE__ */ React.createElement("li", { className: "text-xs italic text-slate-600 text-center py-2" }, t("outline.no_items") || "No causes in this category")));
     })));
   }
@@ -2713,22 +2859,22 @@ const renderOutlineContentCore = (deps) => {
         className: "text-xs text-slate-600 w-full bg-transparent focus:ring-2 focus:ring-indigo-400 border-b border-dashed border-slate-200",
         placeholder: t("common.placeholder_translation")
       }
-    )) : /* @__PURE__ */ React.createElement("div", { className: "border-b border-slate-50 pb-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-start justify-between gap-2" }, /* @__PURE__ */ React.createElement("h4", { className: "font-bold text-lg text-indigo-900" }, _bt(branch.title)), /* @__PURE__ */ React.createElement(
+    )) : /* @__PURE__ */ React.createElement("div", { className: "border-b border-slate-50 pb-2" }, /* @__PURE__ */ React.createElement("div", { "data-karaoke-active": _isOutlineKaraokeActive("branch:" + i) ? "true" : void 0, className: `flex items-start justify-between gap-2 rounded-lg transition-colors motion-reduce:transition-none ${_isOutlineKaraokeActive("branch:" + i) ? "bg-amber-100/80 ring-2 ring-amber-400 px-2 py-1 -mx-2" : ""}` }, /* @__PURE__ */ React.createElement("h4", { className: "font-bold text-lg text-indigo-900" }, _bt(resolveOutlineText(branch.title, branch.title_en))), /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
         "data-outline-branch-listen": i,
         onClick: () => {
-          const spoken = [branch.title, ...Array.isArray(branch.items) ? branch.items : []].filter(Boolean).join(". ").replace(/\s+/g, " ").trim();
-          _vrSpeakBranch(spoken);
+          const spoken = [resolveOutlineText(branch.title, branch.title_en), ...Array.isArray(branch.items) ? branch.items.map((it, idx) => resolveOutlineText(it, branch.items_en?.[idx])) : []].filter(Boolean).join(". ").replace(/\s+/g, " ").trim();
+          _speakOutlineGroup("branch:" + i, spoken);
         },
-        "aria-label": (t("common.listen") || "Listen") + (branch.title ? ": " + branch.title : ""),
+        "aria-label": (t("common.listen") || "Listen") + (resolveOutlineText(branch.title, branch.title_en) ? ": " + resolveOutlineText(branch.title, branch.title_en) : ""),
         title: t("a11y.read_aloud") || "Listen",
         className: "no-print shrink-0 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
       },
       /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F50A}"),
       /* @__PURE__ */ React.createElement("span", null, t("common.listen") || "Listen")
-    )), branch.title_en && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 italic" }, "(", _bt(branch.title_en), ")")))), /* @__PURE__ */ React.createElement("ul", { className: "space-y-0 text-sm text-slate-700 bg-slate-50/50 rounded-lg overflow-hidden border border-slate-100" }, branch.items && branch.items.map((item, k) => /* @__PURE__ */ React.createElement("li", { key: k, className: "group/item relative flex items-start gap-3 p-3 border-b border-slate-100 last:border-0 hover:bg-indigo-50/30 transition-colors" }, /* @__PURE__ */ React.createElement("span", { className: "font-mono text-indigo-600 font-bold text-xs mt-0.5 select-none" }, String.fromCharCode(65 + k), "."), /* @__PURE__ */ React.createElement("div", { className: "w-full" }, isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
+    )), resolveOutlineSub(branch.title_en) && /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 italic" }, "(", _bt(resolveOutlineSub(branch.title_en)), ")")))), /* @__PURE__ */ React.createElement("ul", { className: "space-y-0 text-sm text-slate-700 bg-slate-50/50 rounded-lg overflow-hidden border border-slate-100" }, branch.items && branch.items.map((item, k) => /* @__PURE__ */ React.createElement("li", { key: k, "data-karaoke-active": _isOutlineKaraokeActive("branch:" + i + ":item:" + k) ? "true" : void 0, className: `group/item relative flex items-start gap-3 p-3 border-b border-slate-100 last:border-0 transition-colors motion-reduce:transition-none ${_isOutlineKaraokeActive("branch:" + i + ":item:" + k) ? "bg-amber-100/80 ring-2 ring-inset ring-amber-400" : "hover:bg-indigo-50/30"}` }, /* @__PURE__ */ React.createElement("span", { className: "font-mono text-indigo-600 font-bold text-xs mt-0.5 select-none" }, String.fromCharCode(65 + k), "."), /* @__PURE__ */ React.createElement("div", { className: "w-full" }, isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-1" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
       "input",
       {
         "aria-label": t("common.enter_item"),
@@ -2756,7 +2902,7 @@ const renderOutlineContentCore = (deps) => {
         className: "w-full bg-white rounded px-2 py-0.5 text-xs text-slate-600 italic focus:ring-2 focus:ring-indigo-400 border border-slate-100",
         placeholder: t("common.placeholder_translation")
       }
-    )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "leading-relaxed" }, _bt(item)), branch.items_en?.[k] && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 italic mt-0.5" }, "(", _bt(branch.items_en[k]), ")")))))), isEditingOutline && /* @__PURE__ */ React.createElement(
+    )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { className: "leading-relaxed" }, _bt(resolveOutlineText(item, branch.items_en?.[k]))), resolveOutlineSub(branch.items_en?.[k]) && /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 italic mt-0.5" }, "(", _bt(resolveOutlineSub(branch.items_en?.[k])), ")")))))), isEditingOutline && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",

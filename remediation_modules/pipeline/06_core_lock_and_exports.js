@@ -179,6 +179,7 @@
     // C1: re-fix lanes MUST merge through this instead of assigning their fresh notes over the
     // whole array — durable extraction-time disclosures are not theirs to drop.
     mergeFidelityNotes: _mergeFidelityNotes,
+    logSafeFidelityMsg: _alloLogSafeFidelityMsg,
     refixRecomputedFidelityKinds: _REFIX_RECOMPUTED_FIDELITY_KINDS,
     refixLaneRecomputedFidelityKinds: _REFIX_LANE_RECOMPUTED_FIDELITY_KINDS, // deep dive 2026-07-27: the view lane's SMALLER set — it has no placement scan
     sourceTableBaseline: () => { try { return (typeof window !== 'undefined' && window.__alloSourceTables) || null; } catch (_) { return null; } },

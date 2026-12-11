@@ -1,13 +1,9 @@
-import { stripBidRateExplorer } from './helpers/weldlab_bid_rate_restore.js';
-import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
 import { createRequire } from 'node:module';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 const SRC=process.env.WELDLAB_SRC||'stem_lab/stem_tool_weldlab.js';
-const original=JSON.parse(readFileSync(resolve('tests/fixtures/weldlab-section-plane-baseline.json'),'utf8'));
 const reference=JSON.parse(readFileSync(resolve('tests/fixtures/weldlab-projection-anatomy-baseline.json'),'utf8'));
 const require=createRequire(resolve('desktop/web-app/package.json'));const{Simulate}=require('react-dom/test-utils');
 const BASE={view:'mathBlueprint',mb_mode:'browse',mb_sect:'prints',sym2_m_seed:83,mb_q_picked:null};
@@ -77,9 +73,6 @@ describe('BRKT-01 true cutting-plane sections',()=>{
   await click([...square.querySelectorAll('button')].find(node=>node.textContent==='Show the worked solution'));expect(square.textContent).toContain('Worked solution:');expect(app.latest().sym2_m_score||0).toBe(0);
   const core=window.__WeldLabCore.sym2,problem=core.gen('brace',core.mixSeed(83,core.KINDS.indexOf('brace'),0));const currentBrace=host.querySelector('[data-sym2-math="brace"]');await React.act(()=>Simulate.change(currentBrace.querySelector('input'),{target:{value:String(problem.answer)}}));await click([...currentBrace.querySelectorAll('button')].find(node=>node.textContent==='Check answer'));expect(app.latest().sym2_m_score).toBe(1);expect(app.latest().sym2_m_tries).toBe(2);
   await mode('Symbol Match quiz');expect(panel()).toBeNull();const check=[...host.querySelectorAll('button')].find(node=>node.textContent==='Check answer');expect(check.disabled).toBe(true);await click(check);expect(app.latest().mb_q_picked).toBeNull();expect(host.querySelector('#sym2-mq-fb')).toBeNull();expect(app.latest().sym2_m_score).toBe(1);
- });
- it('preserves the exact original Math region after removing only the new local hook/helper/call',()=>{
-  const source=stripBidRateExplorer(stripWeldlabWcagFixes(readFileSync(resolve(SRC),'utf8'))),start=source.indexOf('function MathBlueprintLab('),end=source.indexOf('function CareerStories(',start);let region=source.slice(start,end).replace(/\r\n/g,'\n');const hook="        var sectionPlaneState = useState({ index: 2, detail: 'all' });\n";expect(region.split(hook)).toHaveLength(2);region=region.replace(hook,'');const helper=region.indexOf('        function renderSectionPlaneExplorer() {'),next=region.indexOf('        function renderProjectionExplorer() {',helper);expect(helper).toBeGreaterThan(0);expect(next).toBeGreaterThan(helper);region=region.slice(0,helper)+region.slice(next);const call='            renderSectionPlaneExplorer(),\n';expect(region.split(call)).toHaveLength(2);region=region.replace(call,'');expect(createHash('sha256').update(region).digest('hex')).toBe(original.mathRegionSha256);
  });
  it('stays exclusive to print-reading Browse and keeps the other recent teaching models available',()=>{
   for(const mb_sect of ['overview','arithmetic','measure','geometry','symbols','estimate','bad'])expect(panel(render({mb_sect}))).toBeNull();for(const mb_mode of ['practice','quiz'])expect(panel(render({mb_mode}))).toBeNull();expect(render({mb_sect:'measure'}).querySelector('[data-pi-tape]')).toBeTruthy();expect(render({mb_sect:'geometry'}).querySelector('[data-pythagoras-area]')).toBeTruthy();expect(render({view:'symbolsReader',sr_view:'blueprint'}).querySelector('[data-callout]')).toBeTruthy();

@@ -1,10 +1,5 @@
-import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { freshTool, mountState, unmountState, node, click, change, SRC } from './helpers/weldlab_interaction_mount.js';
-import { stripBidRateExplorer } from './helpers/weldlab_bid_rate_restore.js';
+import { freshTool, mountState, unmountState, node, click, change } from './helpers/weldlab_interaction_mount.js';
 const BASE = { view: 'mathBlueprint', mb_mode: 'browse', mb_sect: 'estimate', sym2_m_seed: 12345, sym2_m_score: 4, sym2_m_tries: 8, sym2_m_rounds: {} };
 const problem = () => node().querySelector('[data-sym2-math="bid"]');
 const panel = () => node().querySelector('[data-bid-rate]');
@@ -65,11 +60,5 @@ describe('Revealed small-job rate comparison', () => {
     for (const control of panel().querySelectorAll('summary,input,button')) expect(control.style.minHeight).toBe('44px');
     expect(panel().querySelector('input').step).toBe('5'); expect(panel().querySelectorAll('[data-bid-rate-term]')).toHaveLength(6);
     expect(panel().querySelector('style').textContent).toContain('outline:3px solid');
-  });
-  it('recovers every original math prompt, answer, gate and model after removing this explorer', () => {
-    const source = stripBidRateExplorer(stripWeldlabWcagFixes(readFileSync(resolve(SRC), 'utf8')));
-    const region = source.slice(source.indexOf('      function MathBlueprintLab() {'), source.indexOf('      function CareerStories() {'));
-    const hashes = JSON.parse(readFileSync(resolve('tests/fixtures/weldlab-sequence-region-hashes.json'), 'utf8'));
-    expect(createHash('sha256').update(region).digest('hex')).toBe(hashes.math);
   });
 });

@@ -4599,7 +4599,7 @@ function _buildMoNavXhtml(title, lang, isRtl, headings) {
     }
     return parts.join("");
   })();
-  return '<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="' + _expXmlEsc(L) + '" xml:lang="' + _expXmlEsc(L) + '"' + rtlAttr + '><head><title lang="' + langAttr + '" dir="' + dirAttr + '">' + _expXmlEsc(labels.nav) + '</title></head><body><nav epub:type="toc" role="doc-toc"><h1 lang="' + langAttr + '" dir="' + dirAttr + '">' + _expXmlEsc(labels.toc) + "</h1>" + tocOl + '</nav><nav epub:type="landmarks" role="navigation" aria-labelledby="landmarks-heading"><h2 id="landmarks-heading" lang="' + langAttr + '" dir="' + dirAttr + '">' + _expXmlEsc(labels.landmarks) + '</h2><ol><li><a epub:type="bodymatter" href="content.xhtml">' + _expXmlEsc(labels.bodymatter) + "</a></li></ol></nav></body></html>";
+  return '<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="' + _expXmlEsc(L) + '" xml:lang="' + _expXmlEsc(L) + '"' + rtlAttr + '><head><title lang="' + langAttr + '" dir="' + dirAttr + '">' + _expXmlEsc(labels.nav) + '</title><style type="text/css">nav li{margin:0.5em 0}nav a{display:inline-block;min-width:24px;min-height:24px}</style></head><body><main><nav epub:type="toc" role="doc-toc"><h1 lang="' + langAttr + '" dir="' + dirAttr + '">' + _expXmlEsc(labels.toc) + "</h1>" + tocOl + '</nav><nav epub:type="landmarks" role="navigation" aria-labelledby="landmarks-heading"><h2 id="landmarks-heading" lang="' + langAttr + '" dir="' + dirAttr + '">' + _expXmlEsc(labels.landmarks) + '</h2><ol><li><a epub:type="bodymatter" href="content.xhtml">' + _expXmlEsc(labels.bodymatter) + "</a></li></ol></nav></main></body></html>";
 }
 function _buildMoOpf(title, lang, segments, totalSec, modifiedIso, ext, mime, hasAudio, contentProperties, opts) {
   const _ext = ext || "mp3";
@@ -4966,7 +4966,7 @@ function _buildEpubPackageFiles(html, opts) {
         chapterEntries = chapMatches.map((cm, idx) => {
           const id = "chapter-" + (idx + 1);
           const href = id + ".xhtml";
-          const doc = headPrefix + "<body" + bodyM[1] + ">" + cm[0] + "</body>\n</html>";
+          const doc = headPrefix + "<body" + bodyM[1] + ">" + (/<main/i.test(cm[0]) ? cm[0] : "<main>" + cm[0] + "</main>") + "</body>\n</html>";
           const cProps = [];
           if (/<svg\b/i.test(doc)) cProps.push("svg");
           if (/<math\b/i.test(doc)) cProps.push("mathml");
@@ -5033,7 +5033,7 @@ function _buildEpubPackageFiles(html, opts) {
     "META-INF/container.xml": '<?xml version="1.0"?><container version="1.0" xmlns="urn:oasis:names:tc:opendocument:xmlns:container"><rootfiles><rootfile full-path="OEBPS/content.opf" media-type="application/oebps-package+xml"/></rootfiles></container>',
     "OEBPS/content.opf": opf,
     ...chapterEntries ? Object.fromEntries(chapterEntries.map((ch) => ["OEBPS/" + ch.href, ch.doc])) : { "OEBPS/content.xhtml": contentXhtml },
-    "OEBPS/nav.xhtml": '<?xml version="1.0" encoding="UTF-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="' + _expXmlEsc(lang) + '" xml:lang="' + _expXmlEsc(lang) + '"' + (isRtl ? ' dir="rtl"' : "") + '>\n<head><title lang="' + _navLangAttr + '" dir="' + _navDirAttr + '">' + _expXmlEsc(_navLabels.nav) + '</title></head>\n<body><nav epub:type="toc" role="doc-toc"><h1 lang="' + _navLangAttr + '" dir="' + _navDirAttr + '">' + _expXmlEsc(_navLabels.toc) + "</h1>" + navOl + "</nav>" + landmarksNav + "</body>\n</html>"
+    "OEBPS/nav.xhtml": '<?xml version="1.0" encoding="UTF-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="' + _expXmlEsc(lang) + '" xml:lang="' + _expXmlEsc(lang) + '"' + (isRtl ? ' dir="rtl"' : "") + '>\n<head><title lang="' + _navLangAttr + '" dir="' + _navDirAttr + '">' + _expXmlEsc(_navLabels.nav) + '</title><style type="text/css">nav li{margin:0.5em 0}nav a{display:inline-block;min-width:24px;min-height:24px}</style></head>\n<body><main><nav epub:type="toc" role="doc-toc"><h1 lang="' + _navLangAttr + '" dir="' + _navDirAttr + '">' + _expXmlEsc(_navLabels.toc) + "</h1>" + navOl + "</nav>" + landmarksNav + "</main></body>\n</html>"
   };
   const binaryFiles = {};
   for (const asset of imageAssets) {
@@ -10706,7 +10706,7 @@ function PdfAuditView(props) {
       if (/<math\b/i.test(bodyHtml)) _moContentProperties.push("mathml");
       if (/<(?:img|audio|video|source|object|iframe)\b[^>]*(?:src|data)\s*=\s*["']?(?:https?:)?\/\//i.test(bodyHtml)) _moContentProperties.push("remote-resources");
       const _opfXml = _buildMoOpf(title, epubLang, segments, totalSec, null, ext, mime, _hasAudio, _moContentProperties, { rtl });
-      const _navXhtml = typeof _buildMoNavXhtml === "function" ? _buildMoNavXhtml(title, epubLang, rtl, headings) : '<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="' + _expXmlEsc(epubLang) + '" xml:lang="' + _expXmlEsc(epubLang) + '"' + _rtlAttr + '><head><title lang="en" dir="ltr">Navigation</title></head><body><nav epub:type="toc" role="doc-toc"><h1 lang="en" dir="ltr">Contents</h1><ol><li><a href="content.xhtml">' + _expXmlEsc(title) + "</a></li></ol></nav></body></html>";
+      const _navXhtml = typeof _buildMoNavXhtml === "function" ? _buildMoNavXhtml(title, epubLang, rtl, headings) : '<?xml version="1.0" encoding="utf-8"?>\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="' + _expXmlEsc(epubLang) + '" xml:lang="' + _expXmlEsc(epubLang) + '"' + _rtlAttr + '><head><title lang="en" dir="ltr">Navigation</title><style type="text/css">nav li{margin:0.5em 0}nav a{display:inline-block;min-width:24px;min-height:24px}</style></head><body><main><nav epub:type="toc" role="doc-toc"><h1 lang="en" dir="ltr">Contents</h1><ol><li><a href="content.xhtml">' + _expXmlEsc(title) + "</a></li></ol></nav></main></body></html>";
       zip.file("mimetype", "application/epub+zip", { compression: "STORE" });
       zip.file("META-INF/container.xml", _containerXml);
       zip.file("OEBPS/content.xhtml", xhtml);

@@ -501,6 +501,7 @@ var CheckCircle2 = _lazyIcon('CheckCircle2');
 var Gamepad2 = _lazyIcon('Gamepad2');
 var GripVertical = _lazyIcon('GripVertical');
 var ImageIcon = _lazyIcon('ImageIcon');
+var Languages = _lazyIcon('Languages');
 var ListOrdered = _lazyIcon('ListOrdered');
 var Loader2 = _lazyIcon('Loader2');
 var Pencil = _lazyIcon('Pencil');
@@ -516,6 +517,7 @@ function TimelineView(props) {
   // multi-field write per change: handleTimelineChange accepts an object.
   const [altBusyIdx, setAltBusyIdx] = React.useState(null);
   const [altStatus, setAltStatus] = React.useState(null);
+  const [translationChoice, setTranslationChoice] = React.useState(null);
   const [studyMaskMode, setStudyMaskMode] = React.useState('none'); // 'none' | 'labels' | 'events'
   const [revealedSteps, setRevealedSteps] = React.useState(() => new Set());
   const [speakingSequence, setSpeakingSequence] = React.useState(false);
@@ -1153,6 +1155,12 @@ function TimelineView(props) {
     return [item && item.date, item && item.event].filter(Boolean).join('. ').replace(/\s+/g, ' ').trim();
   };
   _ensureTimelineViewA11yCss();
+  const hasTimelineTranslations = timelineItems.some(item => item && (typeof item.date_en === 'string' && item.date_en.trim() || typeof item.event_en === 'string' && item.event_en.trim())) || Boolean(!Array.isArray(generatedContent?.data) && typeof generatedContent?.data?.progressionLabel_en === 'string' && generatedContent.data.progressionLabel_en.trim());
+  const hideTimelineTranslationsForStudents = Boolean(!Array.isArray(generatedContent?.data) && generatedContent?.data?.deliverySettings?.hideTranslations === true);
+  const timelineTranslationsLocked = hideTimelineTranslationsForStudents && !isTeacherMode;
+  const timelineResourceId = String(generatedContent?.id || '');
+  const effectiveHideTimelineTranslations = !isEditingTimeline && (timelineTranslationsLocked || (translationChoice && translationChoice.id === timelineResourceId && translationChoice.setting === hideTimelineTranslationsForStudents ? translationChoice.hidden : hideTimelineTranslationsForStudents));
+  const canToggleTimelineTranslations = !isEditingTimeline && !timelineTranslationsLocked && hasTimelineTranslations;
   return /*#__PURE__*/React.createElement("div", {
     ref: timelineEditorRef,
     "data-timeline-view": "true",
@@ -1169,7 +1177,7 @@ function TimelineView(props) {
   }, isTeacherMode && /*#__PURE__*/React.createElement("div", {
     className: "text-sm text-indigo-800"
   }, /*#__PURE__*/React.createElement("strong", null, String(t('simplified.udl_goal') || 'UDL Goal').split(':')[0], ":"), " ", t('timeline.udl_goal_desc')), /*#__PURE__*/React.createElement("div", {
-    className: "flex flex-wrap gap-2 min-w-0"
+    className: "flex flex-wrap items-center gap-2 min-w-0"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     onClick: handleSetIsTimelineGameToTrue,
@@ -1177,7 +1185,22 @@ function TimelineView(props) {
   }, /*#__PURE__*/React.createElement(Gamepad2, {
     size: 14,
     "aria-hidden": "true"
-  }), " ", isTeacherMode ? t('timeline.preview_game') || 'Preview Activity' : t('timeline.launch_sequencer') || 'Launch Sequencer'), isTeacherMode && /*#__PURE__*/React.createElement("button", {
+  }), " ", isTeacherMode ? t('timeline.preview_game') || 'Preview Activity' : t('timeline.launch_sequencer') || 'Launch Sequencer'), isTeacherMode && !isEditingTimeline && hideTimelineTranslationsForStudents && /*#__PURE__*/React.createElement("span", {
+    "data-timeline-translations-locked": "true",
+    className: "inline-flex items-center gap-1 rounded-full border border-violet-300 bg-violet-50 px-2.5 py-1 text-xs font-bold text-violet-900"
+  }, _timelineReviewLabel(t, 'quiz.ui.translations_hidden_from_students', 'Translations hidden from students')), canToggleTimelineTranslations && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-timeline-translation-toggle": effectiveHideTimelineTranslations ? 'hidden' : 'shown',
+    onClick: () => setTranslationChoice({
+      id: timelineResourceId,
+      setting: hideTimelineTranslationsForStudents,
+      hidden: !effectiveHideTimelineTranslations
+    }),
+    className: "no-print min-h-11 flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-bold bg-white text-indigo-800 border border-indigo-300 hover:bg-indigo-50 transition-colors motion-reduce:transition-none shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+  }, /*#__PURE__*/React.createElement(Languages, {
+    size: 14,
+    "aria-hidden": "true"
+  }), effectiveHideTimelineTranslations ? _timelineReviewLabel(t, 'quiz.show_translations', 'Show translations') : _timelineReviewLabel(t, 'quiz.hide_translations', 'Hide translations')), isTeacherMode && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "aria-pressed": !!isEditingTimeline,
     onClick: handleToggleIsEditingTimeline,
@@ -1434,7 +1457,23 @@ function TimelineView(props) {
     className: "absolute bottom-[-10px] w-0 h-0 border-l-[6px] border-l-transparent border-r-[6px] border-r-transparent border-t-[12px] border-t-indigo-200"
   }), isEditingTimeline ? /*#__PURE__*/React.createElement("div", {
     className: "space-y-4"
-  }, !Array.isArray(generatedContent?.data) && /*#__PURE__*/React.createElement("label", {
+  }, isTeacherMode && typeof handleTimelineChange === 'function' && (hasTimelineTranslations || hideTimelineTranslationsForStudents) && /*#__PURE__*/React.createElement("div", {
+    "data-timeline-delivery-settings": true,
+    className: "bg-violet-50 border border-violet-200 rounded-xl p-3 space-y-1"
+  }, /*#__PURE__*/React.createElement("label", {
+    className: "inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer"
+  }, /*#__PURE__*/React.createElement("input", {
+    type: "checkbox",
+    "data-timeline-hide-translations-toggle": true,
+    "aria-describedby": "timeline-hide-translations-help",
+    checked: hideTimelineTranslationsForStudents,
+    onChange: e => handleTimelineChange(null, 'deliverySettings', {
+      hideTranslations: e.target.checked
+    })
+  }), _timelineReviewLabel(t, 'quiz.ui.hide_translations_from_students', 'Hide translations from students')), /*#__PURE__*/React.createElement("p", {
+    id: "timeline-hide-translations-help",
+    className: "text-xs text-slate-700"
+  }, _timelineReviewLabel(t, 'scaffolds.hide_translations_from_students_help', 'Students cannot turn translations on, including in student copies you print or download. Leave this off if a student relies on translations. If you have already shared this resource, share it again.'))), !Array.isArray(generatedContent?.data) && /*#__PURE__*/React.createElement("label", {
     className: "block text-xs font-bold text-indigo-900 bg-indigo-50/70 border border-indigo-200 rounded-xl p-3"
   }, t('timeline.order_by') || 'Progression / axis label', /*#__PURE__*/React.createElement("input", {
     "data-timeline-progression-input": true,
@@ -1776,7 +1815,7 @@ function TimelineView(props) {
       "aria-hidden": "true"
     }, "👁"), " ", _timelineReviewLabel(t, 'timeline.reveal_label', 'Reveal label')) : /*#__PURE__*/React.createElement("span", {
       className: "inline-block max-w-full break-words bg-indigo-100 text-indigo-800 text-xs font-bold px-2 py-0.5 rounded border border-indigo-200"
-    }, bt(item.date), item.date_en && /*#__PURE__*/React.createElement("span", _extends({}, _timelineTranslationAttributes(generatedContent), {
+    }, bt(item.date), !effectiveHideTimelineTranslations && item.date_en && /*#__PURE__*/React.createElement("span", _extends({}, _timelineTranslationAttributes(generatedContent), {
       className: "font-normal ml-1"
     }), "(", bt(item.date_en), ")")), /*#__PURE__*/React.createElement("button", {
       type: "button",
@@ -1807,7 +1846,7 @@ function TimelineView(props) {
         if (useTlKaraoke && stepStart !== undefined && !(typeof window !== 'undefined' && window.getSelection && String(window.getSelection()).trim())) tlAudio.playFrom(stepStart);
       },
       className: `text-sm font-medium text-slate-800 leading-relaxed${useTlKaraoke && tlAudioData.firstIndexByGroup['step:' + idx] !== undefined ? ' cursor-pointer hover:text-indigo-900' : ''}`
-    }, bt(item.event)), item.event_en && /*#__PURE__*/React.createElement("p", _extends({}, _timelineTranslationAttributes(generatedContent), {
+    }, bt(item.event)), !effectiveHideTimelineTranslations && item.event_en && /*#__PURE__*/React.createElement("p", _extends({}, _timelineTranslationAttributes(generatedContent), {
       className: "text-xs text-slate-600 italic mt-1"
     }), bt(item.event_en))), (() => {
       const _vKey = idx + ':' + (item.event || '');
@@ -1979,7 +2018,8 @@ function TimelineView(props) {
     onScoreUpdate: handleGameScoreUpdate,
     onGameComplete: handleGameCompletion,
     onExplainIncorrect: handleExplainTimelineItem,
-    initialImageSize: timelineImageSize
+    initialImageSize: timelineImageSize,
+    hideTranslations: effectiveHideTimelineTranslations
   })) : /*#__PURE__*/React.createElement(TimelineGame, {
     data: generatedContent?.data,
     onClose: closeTimeline,
@@ -1987,7 +2027,8 @@ function TimelineView(props) {
     onScoreUpdate: handleGameScoreUpdate,
     onGameComplete: handleGameCompletion,
     onExplainIncorrect: handleExplainTimelineItem,
-    initialImageSize: timelineImageSize
+    initialImageSize: timelineImageSize,
+    hideTranslations: effectiveHideTimelineTranslations
   })));
 }
 TimelineView.helpers = {

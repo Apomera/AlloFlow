@@ -3,6 +3,7 @@
 import { describe, it, expect, beforeEach, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const read = (file) => readFileSync(resolve(process.cwd(), file), 'utf8');
 const dispatcher = read('generate_dispatcher_source.jsx');
@@ -175,7 +176,9 @@ describe('finding the audit again', () => {
 
   it.each(['generate_dispatcher_module.js', 'audit_remediator_module.js', 'view_history_panel_module.js', 'view_alignment_report_module.js'])('%s matches in every copy', (file) => {
     const root = read(file);
-    for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) expect(read(`${dir}/${file}`) === root, dir).toBe(true);
+    for (const dir of presentCopies(['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'])) {
+      expect(read(`${dir}/${file}`) === root, dir).toBe(true);
+    }
   });
 });
 

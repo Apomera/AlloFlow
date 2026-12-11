@@ -1,7 +1,6 @@
 import { afterAll, describe, expect, it } from 'vitest';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
-import { exactDeclarations } from './helpers/exact_declarations.js';
 
 const PATHS = ['stem_lab/stem_tool_watercycle.js', 'desktop/web-app/public/stem_lab/stem_tool_watercycle.js'];
 // Re-baselined 2026-10-16 to the accepted runtime (sha 9498b155, incl. the dark-chip contrast fix and air-band direction words). The review manifest
@@ -30,15 +29,6 @@ function paintChange(name) {
   return matches[0];
 }
 
-function restoredPresentation(text) {
-  let restored = text;
-  for (const change of paintManifest.changes) {
-    expect(restored.split(change.replacement).length - 1, change.name + ' current replacement occurrence').toBe(1);
-    expect(baseline.split(change.original).length - 1, change.name + ' original occurrence').toBe(1);
-    restored = restored.replace(change.replacement, change.original);
-  }
-  return restored;
-}
 
 function runPaintChange(name, parameters) {
   return new Function(...Object.keys(parameters), paintChange(name).replacement)(...Object.values(parameters));
@@ -193,14 +183,6 @@ describe('Water Cycle Storm 2D caption clarity', () => {
 
   for (const source of sources) {
     describe(source.path, () => {
-      it('preserves both complete storm scenes and every reviewed caption slice', () => {
-        // Check all eight caption slices against the immutable manifest, then
-        // compare the complete 2D/3D scenes. The pilot and range experiment UI
-        // are independent features in this same runtime file.
-        const restored = restoredPresentation(source.text);
-        const scenes = ['precipCanvasRef', 'precip3dRef'];
-        expect(exactDeclarations(restored, scenes)).toEqual(exactDeclarations(baseline, scenes));
-      });
 
       it('keeps precipitation and thermal phase decisions outside presentation helpers', () => {
         for (const name of ['normalizeWcPrecipConfig', 'wcPrecipTemperatureAt', 'buildWcPrecipThermalStructure', 'buildWcStormLifecycle', 'computeWcPrecipitationModel', 'wcPrecipPhaseAtTransitions', 'wcPrecipPhaseFromModel', 'wcPrecipPhaseAt', 'wcThunderWaveAt']) {

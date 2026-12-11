@@ -52,6 +52,10 @@ const STATE_WRITERS = new Set(['upd', 'updMulti', 'update', 'updateMulti', 'setT
 // Identifiers that name a DOM node rather than a state record.
 const DOM_NAME_RE = /^(canvas|cv|cvs|cvEl|el|elem|element|node|dom|container|mount|ref|host|wrap|wrapper|svg|c)$/i;
 
+// Reviewed: configs for climateExplorer's renderEvidenceCheck(). They are rebuilt on every
+// render and never stored; only { pick, right, mode, at } reaches tool state (read 2026-12-10).
+const REVIEWED_VIEW_CONFIG_IDS = new Set(['ce-carbon-scale-check', 'ce-renewables-check', 'ce-justice-check']);
+
 function isNode(v) { return v && typeof v === 'object' && typeof v.type === 'string'; }
 
 function walk(node, visit, ancestors) {
@@ -184,6 +188,8 @@ function scanFile(file) {
         && STATE_WRITERS.has(parent.callee.type === 'Identifier' ? parent.callee.name
           : (parent.callee.property && parent.callee.property.name) || '');
       if (!returned && !intoState) return;
+      if (returned && node.properties.some((p) => p.type === 'Property' && p.key && p.key.name === 'id'
+          && p.value && REVIEWED_VIEW_CONFIG_IDS.has(p.value.value))) return;
       const fnProps = [], dataKeys = [];
       for (const p of node.properties) {
         if (p.type !== 'Property' || p.computed) continue;

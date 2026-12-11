@@ -3,13 +3,14 @@ import fs from 'node:fs';
 import path from 'node:path';
 import vm from 'node:vm';
 import crypto from 'node:crypto';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const ROOT = process.cwd();
-const MIRROR_DIRS = [
+const MIRROR_DIRS = presentCopies([
   'desktop/web-app/public',
   'desktop/web-app/build',
   'desktop/app-build',
-];
+]);
 
 const WAVE40_JS_FILES = [
   'agent_core_managed_asset_store_module.js',
@@ -89,13 +90,13 @@ describe('Wave 40 — 15 Root Runtime Modules Hardening & Parity', () => {
     }
   });
 
-  it('maintains 4-way SHA-256 mirror parity for all 15 Wave 40 files', () => {
+  it('maintains SHA-256 parity for all 15 Wave 40 files in each available mirror', () => {
     for (const rel of WAVE40_ALL_FILES) {
       const rootHash = sha256(path.join(ROOT, rel));
       for (const dir of MIRROR_DIRS) {
         const mirrorPath = path.join(ROOT, dir, rel);
-        expect(fs.existsSync(mirrorPath)).toBe(true);
-        expect(sha256(mirrorPath)).toBe(rootHash);
+        expect(fs.existsSync(mirrorPath), `${dir}/${rel}`).toBe(true);
+        expect(sha256(mirrorPath), `${dir}/${rel}`).toBe(rootHash);
       }
     }
   });

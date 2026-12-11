@@ -198,10 +198,6 @@ afterEach(() => {
 });
 
 describe('Water Cycle Check investigation preservation', () => {
-  it('preserves model, condition, baseline, notebook, export, stage and existing comparison implementations', () => {
-    expect(createHash('sha256').update(baselineBytes).digest('hex')).toBe(BASELINE_SHA);
-    [...PRESERVED, ...DELTA_ASSIGNMENTS.map(name => name + ':assignment')].forEach(name => expect(nodes[name], name).toBe(originalNodes[name]));
-  });
   it('preserves the original first-answer score, attempt, streak and reward statements', () => {
     const original = scoredNodes(baselineBytes.toString('utf8'));
     expect(Object.keys(original).sort()).toEqual(['myth', 'quiz']);

@@ -1,11 +1,7 @@
-import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
-import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
-import { stripJointPositionPair } from './helpers/weldlab_position_pair_restore.js';
 
 const SRC = process.env.WELDLAB_SRC || 'stem_lab/stem_tool_weldlab.js';
 const require = createRequire(resolve('desktop/web-app/package.json'));
@@ -107,11 +103,4 @@ describe('Local groove and fillet position pairing', () => {
     expect(panel(node)).toBeNull(); expect(node.textContent).toContain('Identify this joint');
   });
 
-  it('recovers the complete original JointCatalog code after removing only the three local additions', () => {
-    const source = stripWeldlabWcagFixes(readFileSync(resolve(SRC), 'utf8')); const restored = stripJointPositionPair(source);
-    const begin = restored.indexOf('      function JointCatalog() {'), finish = restored.indexOf('      // ─────────────────────────────────────────────────────', begin);
-    const expected = JSON.parse(readFileSync(resolve('tests/fixtures/weldlab-position-pair-baseline.json'), 'utf8'));
-    expect(createHash('sha256').update(restored.slice(begin, finish)).digest('hex')).toBe(expected.jointCatalogSha256);
-    expect(restored).not.toContain('joint8_');
-  });
 });

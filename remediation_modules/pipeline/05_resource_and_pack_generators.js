@@ -2192,8 +2192,16 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               </div>
           `;
       } else if (item.type === 'outline') {
-          const { main, main_en, structureType } = item.data;
-          const branches = _kwlExportBranches(item.data, isTeacher, t);
+          // "Hide translations from students" (Visual Organizer): student exports omit companion translations; teacher exports keep them.
+          const hideOutlineTranslations = !isTeacher && item.data?.deliverySettings?.hideTranslations === true;
+          const _stripOutlineEn = (value) => {
+              if (Array.isArray(value)) return value.map(_stripOutlineEn);
+              if (!value || typeof value !== 'object') return value;
+              return Object.fromEntries(Object.entries(value).filter(([k]) => !/_en$/.test(k)).map(([k, v]) => [k, _stripOutlineEn(v)]));
+          };
+          const outlineData = hideOutlineTranslations ? _stripOutlineEn(item.data) : item.data;
+          const { main, main_en, structureType } = outlineData;
+          const branches = _kwlExportBranches(outlineData, isTeacher, t);
           const type = structureType || 'Structured Outline';
           // Project the palace the way MemoryPalace.buildPalace does, so the
           // handout matches the walk the student actually learned: an image THEY
@@ -2255,7 +2263,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           ];
           const _pairColor = (i) => _PAIR_PALETTE[i % _PAIR_PALETTE.length];
           const _resolveVennConfig = () => {
-               const _vData = item.data || {};
+               const _vData = outlineData || {};
                const _normVennBranch = (val, fallbackTitle) => {
                    if (!val) return { title: fallbackTitle, items: [] };
                    if (Array.isArray(val)) return { title: fallbackTitle, items: val };
@@ -4055,7 +4063,10 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           }).join('');
         };
         const _plainQuiz = (value) => (_quizMd ? _quizMd.plain(value) : value);
-          const quizQuestions = Array.isArray(item.data?.questions) ? item.data.questions : [];
+          // "Hide translations from students" (Assess): student copies leave the companion-language text out; teacher copies keep it.
+          const hideQuizTranslations = !isTeacher && item.data?.deliverySettings?.hideTranslations === true;
+          const quizQuestions = (Array.isArray(item.data?.questions) ? item.data.questions : []).map(q => hideQuizTranslations && q && typeof q === 'object'
+              ? Object.fromEntries(Object.entries(q).filter(([field]) => !/_en$/.test(field))) : q);
           const quizId = String(item.id || 'quiz');
           // Graded or teacher-release quiz: the student copy carries no key and no self-check
           // (a file has no release step); answers still save and submit.
@@ -4085,7 +4096,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               ? item.data.reflections.map((r, reflectionIndex) => {
                   const text = typeof r === 'string' ? r : (r && (r.text || r.prompt || r.question || r.q || r.label || r.title) || '');
                   if (!String(text).trim()) return '';
-                  const textEn = r && typeof r === 'object' && r.text_en ? r.text_en : null;
+                  const textEn = !hideQuizTranslations && r && typeof r === 'object' && r.text_en ? r.text_en : null;
                   return `
                       <div class="reflection-block">
                           <p><strong>${_escQuiz(text)}</strong>${textEn ? `<br><span${quizTranslationAttrs} style="font-weight:normal; font-style:italic; color:#666">(${_escQuiz(textEn)})</span>` : ''}</p>
@@ -4719,6 +4730,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           // Worksheet mode falls back to flat expanded list — students need to
           // see all the text for paper-based reading.
           const _faqList = (Array.isArray(item.data) ? item.data : []).filter(faq => faq && faq.isSelected !== false && faq.selected !== false);
+          const hideFaqTranslations = !isTeacher && (item.config?.deliverySettings?.hideTranslations === true || item.deliverySettings?.hideTranslations === true);
           const _faqEvidenceHtml = (faq, indentStyle) => {
               const ev = String(faq.evidence || faq.quote || faq.sourceRef || '').trim();
               return ev ? `<blockquote class="alloflow-faq-evidence" style="${indentStyle}margin-top:6px;padding:6px 10px;background:#ecfeff;border-left:3px solid #0891b2;border-radius:4px;font-size:0.88em;color:#155e75;"><strong>${_uiL('faq.evidence_label', 'Source evidence')}:</strong> ${_escTxt(ev)}</blockquote>` : '';
@@ -4735,9 +4747,9 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                                       <span aria-hidden="true" style="background:#0891b2;color:white;font-weight:800;font-size:12px;width:24px;height:24px;border-radius:50%;display:flex;align-items:center;justify-content:center;flex-shrink:0;">${i+1}</span>
                                       <h3 style="font-weight:700;color:#0e7490;margin:0;font-size:1em;">${_escTxt(faq.question)}</h3>
                                   </div>
-                                  ${faq.question_en ? `<p lang="en" dir="ltr" style="font-size: 0.9em; color: #64748b; margin: 0 0 8px 34px; font-style: italic;">(${_escTxt(faq.question_en)})</p>` : ''}
+                                  ${!hideFaqTranslations && faq.question_en ? `<p lang="en" dir="ltr" style="font-size: 0.9em; color: #64748b; margin: 0 0 8px 34px; font-style: italic;">(${_escTxt(faq.question_en)})</p>` : ''}
                                   <p style="margin:0 0 0 34px;color:#334155;line-height:1.7;">${_escTxt(faq.answer)}</p>
-                                  ${faq.answer_en ? `<p lang="en" dir="ltr" style="font-size: 0.9em; color: #64748b; margin: 4px 0 0 34px; font-style: italic;">(${_escTxt(faq.answer_en)})</p>` : ''}
+                                  ${!hideFaqTranslations && faq.answer_en ? `<p lang="en" dir="ltr" style="font-size: 0.9em; color: #64748b; margin: 4px 0 0 34px; font-style: italic;">(${_escTxt(faq.answer_en)})</p>` : ''}
                                   ${_faqEvidenceHtml(faq, 'margin-left:34px;')}
                               </div>
                           `).join('')}
@@ -4763,10 +4775,10 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                                   <h3 style="font-weight:700;color:#0e7490;margin:0;font-size:1em;flex:1;">${_escTxt(faq.question)}</h3>
                                   <span class="alloflow-faq-caret" aria-hidden="true" style="color:#64748b;font-size:12px;flex-shrink:0;transition:transform 0.2s;">▼</span>
                               </summary>
-                              ${faq.question_en ? `<p lang="en" dir="ltr" style="font-size: 0.9em; color: #64748b; margin: 0 16px 8px 50px; font-style: italic;">(${_escTxt(faq.question_en)})</p>` : ''}
+                              ${!hideFaqTranslations && faq.question_en ? `<p lang="en" dir="ltr" style="font-size: 0.9em; color: #64748b; margin: 0 16px 8px 50px; font-style: italic;">(${_escTxt(faq.question_en)})</p>` : ''}
                               <div class="alloflow-faq-answer" style="padding:0 16px 14px 50px;color:#334155;line-height:1.7;">
                                   <p style="margin:0;">${_escTxt(faq.answer)}</p>
-                                  ${faq.answer_en ? `<p lang="en" dir="ltr" style="font-size: 0.9em; color: #64748b; margin: 4px 0 0 0; font-style: italic;">(${_escTxt(faq.answer_en)})</p>` : ''}
+                                  ${!hideFaqTranslations && faq.answer_en ? `<p lang="en" dir="ltr" style="font-size: 0.9em; color: #64748b; margin: 4px 0 0 0; font-style: italic;">(${_escTxt(faq.answer_en)})</p>` : ''}
                                   ${_faqEvidenceHtml(faq, 'margin-left:0;')}
                               </div>
                           </details>
@@ -5091,6 +5103,8 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
       } else if (item.type === 'sentence-frames') {
           const sfData = item.data && typeof item.data === 'object' ? item.data : {};
           const { mode, items, text, text_en, wordBank, rubric } = sfData;
+          // "Hide translations from students" (Writing Scaffolds): student copies omit companion translations; teacher copies keep them.
+          const hideScaffoldTranslations = !isTeacher && sfData?.deliverySettings?.hideTranslations === true;
           const sfWordBank = (Array.isArray(wordBank) ? wordBank : []).filter((w) => typeof w === 'string' && w.trim()).slice(0, 40);
           const wordBankHtml = sfWordBank.length ? `<div class="alloflow-sf-wordbank" style="margin-bottom:16px;padding:12px 16px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;"><div style="font-size:0.8em;font-weight:800;text-transform:uppercase;letter-spacing:0.04em;color:#92400e;margin-bottom:8px;">${_uiL('scaffolds.word_bank', 'Word bank')}</div><div style="display:flex;flex-wrap:wrap;gap:8px;">${sfWordBank.map((w) => (!isWorksheet && !isTeacher)
               ? `<button type="button" class="alloflow-sf-chip" data-sf-word="${_escTxt(w.trim())}" style="display:inline-block;padding:4px 12px;border-radius:9999px;background:#ffffff;border:1.5px solid #fcd34d;color:#78350f;font-size:0.9em;font-weight:600;cursor:pointer;">+ ${_escTxt(w.trim())}</button>`
@@ -5106,7 +5120,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
               const safeItems = (Array.isArray(items) ? items : []).filter((it) => it && (typeof it === 'string' || (it.isSelected !== false && it.selected !== false)));
               contentHtml = `<ul style="list-style:none;padding:0;">${safeItems.map((i, idx) => {
                   const frameText = i && typeof i === 'object' ? (i.text || '') : String(i || '');
-                  const frameEn = i && typeof i === 'object' ? i.text_en : '';
+                  const frameEn = !hideScaffoldTranslations && i && typeof i === 'object' ? i.text_en : '';
                   const savedVal = responses[item.id]?.[idx] || '';
                   const rKey = String(item.id || 'sf') + ':' + idx + ':sentence-frame';
                   const inputHtml = isWorksheet
@@ -5146,7 +5160,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                   <div style="line-height: 2.5; border: 1px solid #ddd; padding: 20px; border-radius: 8px; background: #fafafa;">
                       ${filledText}
                   </div>
-                  ${text_en ? `<div lang="en" dir="ltr" style="margin-top:20px; color:#666; font-style:italic;"><strong>Translation:</strong><br>${_escTxt(text_en)}</div>` : ''}
+                  ${!hideScaffoldTranslations && text_en ? `<div lang="en" dir="ltr" style="margin-top:20px; color:#666; font-style:italic;"><strong>Translation:</strong><br>${_escTxt(text_en)}</div>` : ''}
               `;
           }
           const _sfPolicyMap = {
@@ -5406,7 +5420,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                               ${te.image ? `<img src="${_escTxt(te.image)}" alt="${_escTxt(te.decorative ? '' : (te.alt || te.event || ''))}"${te.decorative ? ' role="presentation"' : ''} style="width:${_tlImgPx}px;height:${_tlImgPx}px;object-fit:contain;border:1px solid #e2e8f0;border-radius:6px;background:#f8fafc;flex-shrink:0;" />` : ''}
                               <div class="alloflow-tl-event-body" style="flex:1;font-size:1em;line-height:1.5;color:#1e293b;">
                                   ${_escTxt(te.event)}
-                                  ${te.event_en ? `<div style="color:#64748b;font-size:0.85em;margin-top:4px;font-style:italic;">${_escTxt(te.event_en)}</div>` : ''}
+                                  ${(!isTeacher && !Array.isArray(item.data) && item.data?.deliverySettings?.hideTranslations === true) ? '' : (te.event_en ? `<div style="color:#64748b;font-size:0.85em;margin-top:4px;font-style:italic;">${_escTxt(te.event_en)}</div>` : '')}
                               </div>
                               <div class="alloflow-tl-date-box" style="border:1px solid #cbd5e1;border-radius:6px;padding:6px 10px;font-size:max(12px, 0.75em);color:#64748b;text-align:center;min-width:80px;background:#f8fafc;">${_uiL('export.tl_date_label', 'date:')}<br/>${_tlInteractive
                                   ? `<input type="text" class="interactive-blank alloflow-response-input alloflow-tl-date-input" data-allo-response-key="${_escTxt((item.id || 'timeline') + ':timeline-date:' + responseId + ':free-response')}" data-allo-response-type="free-response" data-allo-part-label="${_uiL('export.tl_date_part', 'Date')}" data-allo-question="${_escTxt(String(te.event || '').slice(0, 180))}" aria-label="${_uiL('export.tl_date_aria', 'Date for: {event}', { event: String(te.event || '') })}" placeholder="___" style="width:92px;max-width:100%;margin-top:3px;padding:3px 6px;border:1px solid #cbd5e1;border-radius:4px;font:inherit;color:#0f172a;text-align:center;background:#ffffff;" />`
@@ -5501,12 +5515,12 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
                                               ? (isWorksheet
                                                   ? `<span class="alloflow-tl-date-badge" style="display:inline-block;background:#eef2ff;color:#4338ca;border:1px dashed #818cf8;padding:2px 10px;border-radius:999px;font-size:0.8em;font-weight:700;">${_uiL('export.tl_date_label', 'Date')}: __________</span>`
                                                   : `<label class="alloflow-tl-date-badge" style="display:inline-flex;align-items:center;gap:6px;background:#eef2ff;color:#4338ca;border:1px solid #818cf8;padding:2px 10px;border-radius:999px;font-size:0.8em;font-weight:700;">${_uiL('export.tl_date_label', 'Date')}: <input type="text" class="interactive-blank alloflow-response-input" data-allo-response-key="${_escTxt(_tlDateKey)}" data-allo-response-type="free-response" data-allo-part-label="${_uiL('export.tl_date_label', 'Date')}" data-allo-question="${_escTxt(String(t.event || '').slice(0, 200))}" aria-label="${_escTxt(_uiL('export.tl_date_label', 'Date') + ': ' + String(t.event || '').slice(0, 120))}" placeholder="___" style="width:9em;padding:2px 6px;border:1px solid #818cf8;border-radius:4px;background:#ffffff;color:#0f172a;font:inherit;" /></label>`)
-                                              : `<span class="alloflow-tl-date-badge" style="display:inline-block;background:#4338ca;color:white;padding:2px 10px;border-radius:999px;font-size:0.8em;font-weight:700;">${_escTxt(t.date)}</span>${t.date_en ? `<span style="opacity:0.6; font-weight:normal; font-size:0.85em; margin-left:6px;">(${_escTxt(t.date_en)})</span>` : ''}`}
+                                              : `<span class="alloflow-tl-date-badge" style="display:inline-block;background:#4338ca;color:white;padding:2px 10px;border-radius:999px;font-size:0.8em;font-weight:700;">${_escTxt(t.date)}</span>${(!isTeacher && !Array.isArray(item.data) && item.data?.deliverySettings?.hideTranslations === true) ? '' : (t.date_en ? `<span style="opacity:0.6; font-weight:normal; font-size:0.85em; margin-left:6px;">(${_escTxt(t.date_en)})</span>` : '')}`}
                                       </div>
                                       <div style="color: #334155;">
                                           ${_escTxt(t.event)}
                                       </div>
-                                      ${t.event_en ? `<div style="color: #64748b; font-size: 0.9em; margin-top: 4px; font-style: italic;">${_escTxt(t.event_en)}</div>` : ''}
+                                      ${(!isTeacher && !Array.isArray(item.data) && item.data?.deliverySettings?.hideTranslations === true) ? '' : (t.event_en ? `<div style="color: #64748b; font-size: 0.9em; margin-top: 4px; font-style: italic;">${_escTxt(t.event_en)}</div>` : '')}
                                   </div>
                               </div>
                           </li>
@@ -5993,20 +6007,17 @@ function projectStudentGuideData(data, mode) {
           };
           const lessonTextDirection = language => { if (!language) return 'auto'; try { return isRtlLang(language) ? 'rtl' : 'ltr'; } catch (_) { return 'auto'; } };
           const lessonFieldText = value => typeof value === 'string' || typeof value === 'number' ? String(value) : Array.isArray(value) ? value.map(lessonFieldText).filter(Boolean).join('\n') : value && typeof value === 'object' ? lessonFieldText(value.en ?? value.text ?? value.description ?? value.title ?? value.label ?? value.name ?? value.studentTask ?? value.activity ?? value.steps) : '';
-          const renderBilingualField = (textInput, translationTarget = lessonTranslationTarget, sourceLanguage = lessonSourceLanguage) => {
-              if (!textInput) return '';
-              const text = typeof textInput === 'object' ? lessonFieldText(textInput) : String(textInput);
-              if (text.includes('--- ENGLISH TRANSLATION ---')) {
-                  const parts = text.split('--- ENGLISH TRANSLATION ---');
-                  const targetLangText = parts[0].trim();
-                  const translatedText = parts.slice(1).join('--- ENGLISH TRANSLATION ---').trim();
-                  return `
-                      <div>
-                          <!-- Target Language Content -->
-                          <div class="lesson-plan-source" dir="${lessonTextDirection(sourceLanguage)}" style="margin-bottom: 16px; text-align: start;">
-                              ${parseMarkdownToHTML(targetLangText, { minHeadingLevel: 4 })}
-                          </div>
-                          <!-- Recorded translation, or a neutral label for older saved plans. -->
+          const LESSON_TRANSLATION_MARK = '--- ENGLISH TRANSLATION ---';
+          // Nothing before the marker: keep the text whole instead of printing an empty line.
+          const splitBilingual = textInput => {
+              const text = textInput == null ? '' : typeof textInput === 'object' ? lessonFieldText(textInput) : String(textInput);
+              const at = text.indexOf(LESSON_TRANSLATION_MARK);
+              const source = at < 0 ? '' : text.slice(0, at).trim();
+              return source ? { source, translation: text.slice(at + LESSON_TRANSLATION_MARK.length).trim() } : { source: text, translation: '' };
+          };
+          const lessonHtml = text => text ? parseMarkdownToHTML(text, { minHeadingLevel: 4 }) : '';
+          // Recorded translation, or a neutral label for older saved plans.
+          const translationBox = (html, translationTarget = lessonTranslationTarget) => `
                           <div class="lesson-plan-translation" dir="${lessonTextDirection(translationTarget)}" style="
                               text-align: start;
                               margin-top: 16px;
@@ -6034,13 +6045,30 @@ function projectStudentGuideData(data, mode) {
                                   font-size: 0.95em;
                                   line-height: 1.6;
                               ">
-                                  ${parseMarkdownToHTML(translatedText, { minHeadingLevel: 4 })}
+                                  ${html}
                               </div>
-                          </div>
-                      </div>
-                  `;
-              }
-              return parseMarkdownToHTML(text, { minHeadingLevel: 4 });
+                          </div>`;
+          const sourceBox = (html, sourceLanguage = lessonSourceLanguage) => `<div class="lesson-plan-source" dir="${lessonTextDirection(sourceLanguage)}" style="margin-bottom: 16px; text-align: start;">${html}</div>`;
+          const renderBilingualField = (textInput, translationTarget = lessonTranslationTarget, sourceLanguage = lessonSourceLanguage) => {
+              if (!textInput) return '';
+              const { source, translation } = splitBilingual(textInput);
+              return translation ? `<div>${sourceBox(lessonHtml(source), sourceLanguage)}${translationBox(lessonHtml(translation), translationTarget)}</div>` : lessonHtml(source);
+          };
+          // A list prints its own language first and then one translation block, so the label and box
+          // are not repeated under every line.
+          const renderBilingualList = (values, listStyle) => {
+              const parts = values.map(splitBilingual).filter(part => part.source.trim());
+              const list = texts => `<ul style="${listStyle}">${texts.map(text => `<li>${lessonHtml(text)}</li>`).join('')}</ul>`;
+              const translated = parts.map(part => part.translation).filter(Boolean);
+              const sources = parts.length ? list(parts.map(part => part.source)) : '';
+              return translated.length ? sourceBox(sources) + translationBox(translated.length === 1 ? lessonHtml(translated[0]) : list(translated)) : sources;
+          };
+          // A titled idea: its title and text, then one translation block for both.
+          const renderBilingualIdea = (title, description, wrapTitle, wrapDescription) => {
+              const head = splitBilingual(title), body = splitBilingual(description);
+              const text = wrapTitle(lessonHtml(head.source)) + (body.source.trim() ? wrapDescription(lessonHtml(body.source)) : '');
+              const translated = (head.translation ? `<strong>${lessonHtml(head.translation)}</strong>` : '') + (body.translation ? `<div>${lessonHtml(body.translation)}</div>` : '');
+              return translated ? sourceBox(text) + translationBox(translated) : text;
           };
           // Preserve older plans that store their sequence as activities and assessmentIdeas.
           const legacyText = value => typeof value === 'string' || typeof value === 'number' ? String(value) : Array.isArray(value) ? value.map(legacyText).filter(Boolean).join('\n') : value && typeof value === 'object' ? legacyText(value.en || value.text || value.description || value.title || value.label || value.name) : '';
@@ -6051,15 +6079,15 @@ function projectStudentGuideData(data, mode) {
               const description = typeof activity === 'object' ? legacyText(activity.description || activity.text || activity.en || activity.studentTask || activity.activity || activity.steps) : '';
               const duration = typeof activity === 'object' ? legacyText(activity.duration) : '';
               if (!title && !description && !duration) return '';
-              return `<li style="margin-bottom:14px;break-inside:avoid;"><h4 style="margin:0 0 6px;font-size:1em;">${renderBilingualField(title || legacyLabel('lesson_plan.activities_header', 'Activity'))}</h4>${description ? `<div>${renderBilingualField(description)}</div>` : ''}${duration ? `<div style="margin-top:6px;font-size:0.9em;">${renderBilingualField(duration)}</div>` : ''}</li>`;
+              return `<li style="margin-bottom:14px;break-inside:avoid;">${renderBilingualIdea(title || legacyLabel('lesson_plan.activities_header', 'Activity'), description, html => `<h4 style="margin:0 0 6px;font-size:1em;">${html}</h4>`, html => `<div>${html}</div>`)}${duration ? `<div style="margin-top:6px;font-size:0.9em;">${renderBilingualField(duration)}</div>` : ''}</li>`;
           }).filter(Boolean).join('');
-          const legacyAssessmentRows = legacyList(assessmentIdeas).map(legacyText).filter(Boolean).map(idea => `<li>${renderBilingualField(idea)}</li>`).join('');
+          const legacyAssessmentRows = renderBilingualList(legacyList(assessmentIdeas).map(legacyText), 'margin:0;padding-left:24px;');
           const legacySectionsHtml = (legacyActivityRows ? `<section class="alloflow-plan-activities" style="margin-top:20px;padding:20px;border:1px solid #e2e8f0;border-radius:8px;"><h3 style="margin:0 0 12px;">${renderBilingualField(legacyLabel('lesson_plan.activities_header', 'Activities'))}</h3><ol style="margin:0;padding-left:24px;">${legacyActivityRows}</ol></section>` : '')
-              + (legacyAssessmentRows ? `<section class="alloflow-plan-assessment"${guideTeacherOnly} style="margin-top:20px;padding:20px;border:1px solid #e2e8f0;border-radius:8px;"><h3 style="margin:0 0 12px;">${renderBilingualField(legacyLabel('lesson_plan.assessment_header', 'Assessment'))}</h3><ul style="margin:0;padding-left:24px;">${legacyAssessmentRows}</ul></section>` : '');
+              + (legacyAssessmentRows ? `<section class="alloflow-plan-assessment"${guideTeacherOnly} style="margin-top:20px;padding:20px;border:1px solid #e2e8f0;border-radius:8px;"><h3 style="margin:0 0 12px;">${renderBilingualField(legacyLabel('lesson_plan.assessment_header', 'Assessment'))}</h3>${legacyAssessmentRows}</section>` : '');
           // Success criteria and recommended STEAM tools are shown in the plan view, so print/PDF/HTML carry them too.
           const exportEsc = value => String(value == null ? '' : value).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-          const criteriaRows = legacyList(item.data.successCriteria).map(entry => legacyText(entry && typeof entry === 'object' && !Array.isArray(entry) && 'statement' in entry ? entry.statement : entry)).filter(text => text.trim()).map(text => `<li>${renderBilingualField(text)}</li>`).join('');
-          const successCriteriaHtml = criteriaRows ? `<div style="margin-bottom: 20px;" data-export-success-criteria="true"><h3 style="margin: 0 0 5px 0; color: #4338ca; font-size: 0.9em; text-transform: uppercase;"><span aria-hidden="true" style="margin-right:6px;">&#127937;</span>${exportEsc(legacyLabel('lesson_headers.success_criteria', 'Success criteria'))}</h3><ul style="margin: 0; padding-left: 20px;">${criteriaRows}</ul></div>` : '';
+          const criteriaRows = renderBilingualList(legacyList(item.data.successCriteria).map(entry => legacyText(entry && typeof entry === 'object' && !Array.isArray(entry) && 'statement' in entry ? entry.statement : entry)), 'margin: 0; padding-left: 20px;');
+          const successCriteriaHtml = criteriaRows ? `<div style="margin-bottom: 20px;" data-export-success-criteria="true"><h3 style="margin: 0 0 5px 0; color: #4338ca; font-size: 0.9em; text-transform: uppercase;"><span aria-hidden="true" style="margin-right:6px;">&#127937;</span>${exportEsc(legacyLabel('lesson_headers.success_criteria', 'Success criteria'))}</h3>${criteriaRows}</div>` : '';
           const stemRegistry = typeof window !== 'undefined' && Array.isArray(window.STEM_TOOL_REGISTRY) ? window.STEM_TOOL_REGISTRY : [];
           const stemToolRows = (Array.isArray(item.data.recommendedStemTools) ? item.data.recommendedStemTools : []).filter(tool => tool && typeof tool === 'object' && typeof tool.id === 'string').map(tool => {
               const meta = stemRegistry.find(entry => entry && typeof entry.id === 'string' && entry.id.toLowerCase() === tool.id.toLowerCase());
@@ -6090,12 +6118,9 @@ function projectStudentGuideData(data, mode) {
               if (Array.isArray(extensions)) {
                   extensionsHtml = extensions.map(ext => `
                     <div style="background: #f8fafc; padding: 15px; border: 1px solid #e2e8f0; border-radius: 8px; margin-bottom: 15px;">
-                        <div role="heading" aria-level="4" style="margin: 0 0 10px 0; color: #312e81; font-size: 1em; font-weight: 700;">
-                            ${renderBilingualField(typeof ext === 'string' ? "Extension Idea" : ext.title)}
-                        </div>
-                        <div style="font-size: 0.9em; color: #334155;">
-                            ${renderBilingualField(typeof ext === 'string' ? ext : ext.description)}
-                        </div>
+                        ${renderBilingualIdea(typeof ext === 'string' ? "Extension Idea" : ext.title, typeof ext === 'string' ? ext : ext.description,
+                            html => `<div role="heading" aria-level="4" style="margin: 0 0 10px 0; color: #312e81; font-size: 1em; font-weight: 700;">${html}</div>`,
+                            html => `<div style="font-size: 0.9em; color: #334155;">${html}</div>`)}
                         ${ext.guide ? `
                             <div${guideTeacherOnly} style="margin-top: 15px; padding-top: 15px; border-top: 1px solid #e2e8f0;">
                                 <h6 style="margin: 0 0 5px 0; text-transform: uppercase; font-size: max(12px, 0.75em); color: #475569;">${t('lesson_plan.teacher_guide')}</h6>
@@ -6126,9 +6151,7 @@ function projectStudentGuideData(data, mode) {
                           <h3 style="margin: 0 0 10px 0; color: #047857; font-size: 0.9em; text-transform: uppercase; font-weight: 800;">
                               <span aria-hidden="true" style="margin-right:6px;">&#128230;</span>${t('lesson_plan.materials_header')}
                           </h3>
-                          <ul style="margin: 0; padding-left: 20px;">
-                              ${materialsNeeded.map(m => `<li>${renderBilingualField(m)}</li>`).join('')}
-                          </ul>
+                          ${renderBilingualList(legacyList(materialsNeeded), 'margin: 0; padding-left: 20px;')}
                       </div>
                       ` : ''}
                       <div style="margin-bottom: 20px;">
@@ -6143,9 +6166,7 @@ function projectStudentGuideData(data, mode) {
                           <h3 style="margin: 0 0 5px 0; color: #4f46e5; font-size: 0.9em; text-transform: uppercase;">
                               ${renderHeader('objectives')}
                           </h3>
-                          <ul style="margin: 0; padding-left: 20px;">
-                              ${legacyList(objectives).map(o => `<li>${renderBilingualField(o)}</li>`).join('')}
-                          </ul>
+                          ${renderBilingualList(legacyList(objectives), 'margin: 0; padding-left: 20px;')}
                       </div>
                       ${planHas(hook) ? `<div style="margin-bottom: 20px;">
                           <h3 style="margin: 0 0 5px 0; color: #b45309; font-size: 0.9em; text-transform: uppercase;">
@@ -6456,7 +6477,7 @@ function projectStudentGuideData(data, mode) {
                   </div>` : '';
               return `
                   <div style="margin-top:24px; padding-top:16px; border-top:3px solid #6366f1;">
-                      <h3 style="margin:0 0 4px 0; font-size:1.15em; color:#1e293b;">Comprehensive Curriculum Audit</h3>
+                      <h3 style="margin:0 0 4px 0; font-size:1.15em; color:#1e293b;">Comprehensive Lesson Audit</h3>
                       <p style="margin:0 0 12px 0; font-size:0.85em; color:#64748b;">Multi-dimensional analysis beyond standards alignment. Hybrid: deterministic computation + AI review.</p>
                       ${banner}
                       ${standardsSummaryHTML}
@@ -7933,7 +7954,7 @@ function projectStudentGuideData(data, mode) {
         'memory-aid': { icon: '🧠', color: '#7e22ce', bg: '#faf5ff', label: 'Memory Aid' },
         'applied-challenge': { icon: '🛠️', color: '#0f766e', bg: '#f0fdfa', label: 'Applied Challenge' },
         'directions': { icon: '🧭', color: '#0369a1', bg: '#f0f9ff', label: 'Directions' },
-        'alignment-report': { icon: '🧭', color: '#0f766e', bg: '#f0fdfa', label: 'Alignment Report' },
+        'alignment-report': { icon: '🧭', color: '#0f766e', bg: '#f0fdfa', label: 'Lesson Audit' },
         'word-sounds': { icon: '🔤', color: '#0284c7', bg: '#f0f9ff', label: 'Word Sounds' },
         'word_sounds': { icon: '🔤', color: '#0284c7', bg: '#f0f9ff', label: 'Word Sounds' },
       };

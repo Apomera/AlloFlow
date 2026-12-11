@@ -65,7 +65,7 @@ describe('Fast Wins Batch (Fixes 1-6)', () => {
 
     const lpSrc = fs.readFileSync(path.join(ROOT, 'view_lesson_plan_source.jsx'), 'utf8');
     expect(lpSrc).toContain('data-plan-added-dismiss');
-    expect(lpSrc).toContain('alloflow_dismissed_plan_notice:');
+    expect(lpSrc).toContain('alloflow_plan_added_kept');
     expect(lpSrc).toContain("tl('lesson_plan.keep_as_is', 'Keep as-is')");
   });
 

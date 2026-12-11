@@ -1,5 +1,6 @@
 import { beforeAll, afterEach, describe, it, expect, vi } from 'vitest';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import { loadAlloModule } from './setup.js';
 const require = createRequire(import.meta.url);
 const React = require('../desktop/web-app/node_modules/react');
@@ -37,5 +38,51 @@ describe.each(cases)('%s setup loading',(_name,moduleKey,componentKey,loaderKey,
  it('ends an unavailable loader wait with a recoverable message',async()=>{
   vi.useFakeTimers();await open(openSelector);await act(async()=>vi.advanceTimersByTime(30000));
   expect(el.querySelector('[role="alert"]').textContent).toContain('could not load');expect(el.querySelector('['+retrySelector+']')).toBeTruthy();
+ });
+});
+describe('Puzzle Challenge clicked before its module has loaded',()=>{
+ const base={...props}, engine='createEscapeRoomEngine', openSettings=vi.fn(), launchLive=vi.fn();
+ const click=async selector=>act(async()=>el.querySelector(selector).click());
+ const panel=()=>el.querySelector('[data-puzzle-challenge-loading]');
+ const start=async(extra={})=>{vi.useFakeTimers();openSettings.mockClear();launchLive.mockClear();delete window.AlloModules[engine];window.__alloPromoteModule=vi.fn();Object.assign(props,{openEscapeRoomSettings:openSettings,launchCollaborativeEscapeRoom:launchLive},extra);await open('data-open-puzzle-challenge');};
+ const arrive=async()=>{window.AlloModules[engine]=()=>({});await act(async()=>vi.advanceTimersByTime(300));};
+ afterEach(()=>{Object.keys(props).forEach(key=>delete props[key]);Object.assign(props,base);delete window.AlloModules[engine];delete window.__alloPromoteModule;delete window.__alloModuleRegistry;});
+ it('says it is loading, asks for the module, then opens by itself once',async()=>{
+  await start();
+  expect(openSettings).not.toHaveBeenCalled();expect(panel().textContent).toContain('Loading Puzzle Challenge');
+  expect(window.__alloPromoteModule).toHaveBeenCalledWith('EscapeRoomModule');
+  await arrive();await act(async()=>vi.advanceTimersByTime(2000));
+  expect(openSettings).toHaveBeenCalledTimes(1);expect(panel()).toBeNull();
+ });
+ it('launches the live version when a class session is running',async()=>{
+  await start({activeSessionCode:'LIVE1'});await arrive();
+  expect(launchLive).toHaveBeenCalledTimes(1);expect(openSettings).not.toHaveBeenCalled();
+ });
+ it('does not open after Cancel',async()=>{
+  await start();await act(async()=>panel().querySelector('button').click());expect(panel()).toBeNull();
+  await arrive();expect(openSettings).not.toHaveBeenCalled();
+ });
+ it('does not interrupt another game opened while it was loading',async()=>{
+  await start();await click('[data-quiz-games-toggle]');await click('[data-open-lesson-board]');
+  await arrive();expect(openSettings).not.toHaveBeenCalled();
+ });
+ it('offers a retry when the module fails',async()=>{
+  await start();window.__alloModuleRegistry={EscapeRoomModule:{status:'failed'}};await act(async()=>vi.advanceTimersByTime(300));
+  expect(panel().querySelector('[role="alert"]').textContent).toContain('could not load');
+  window.__alloModuleRegistry.EscapeRoomModule.status='loading';await click('[data-retry-puzzle-challenge]');
+  expect(window.__alloPromoteModule).toHaveBeenCalledTimes(2);await arrive();expect(openSettings).toHaveBeenCalledTimes(1);
+ });
+ it('opens straight away when the module is already there',async()=>{
+  await start();await act(async()=>panel().querySelector('button').click());window.AlloModules[engine]=()=>({});
+  await click('[data-quiz-games-toggle]');await click('[data-open-puzzle-challenge]');
+  expect(openSettings).toHaveBeenCalledTimes(1);expect(panel()).toBeNull();
+ });
+});
+describe('Lesson Map rail during Assess games',()=>{
+ it('scrolls away instead of covering the three in-page games',()=>{
+  const rail=readFileSync('view_lesson_map_module.js','utf8'),quiz=readFileSync('view_quiz_module.js','utf8'),quest=readFileSync('concept_quest_solo_module.js','utf8');
+  expect(rail).toContain('body:has([data-assess-game],[data-concept-quest-solo="true"]) [data-lesson-map-rail="true"]{position:static}');
+  expect(quiz).toContain('"data-assess-game": "review"');expect(quiz).toContain('"data-assess-game": "puzzle"');
+  expect(quest).toContain('"data-concept-quest-solo": "true"');
  });
 });

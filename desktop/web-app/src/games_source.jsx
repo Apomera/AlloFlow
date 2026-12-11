@@ -2140,7 +2140,7 @@ const _gamesCheckCrisisText = (rawText) => {
     || /\b((?:my\s+(?:dad|mom|father|mother|stepdad|stepmom|uncle|aunt|brother|sister|parent|coach|teacher|babysitter|neighbor)\s+(?:hits?|beats?|hurts?|abuses?|touches?|molests?)\s+me)|(?:being\s+(?:abused|beaten|molested|hurt)\s+at\s+home)|(?:hits?\s+me\s+(?:at\s+home|every\s+day|all\s+the\s+time))|(?:touched\s+me\s+(?:inappropriately|badly|where))|(?:afraid\s+to\s+go\s+home)|(?:sexually\s+abused?))\b/i.test(s)
     || /\b(shoot\s+up\s+(?:the\s+)?school|bring\s+a\s+gun\s+to\s+school|kill\s+(?:my\s+)?(?:classmates|teacher|everyone|them)|bomb\s+(?:the\s+)?school|hurt\s+(?:my\s+)?(?:classmates|teacher|everyone)|stab\s+(?:someone|my\s+classmate|him|her|them))\b/i.test(s);
 };
-const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, onExplainIncorrect, initialImageSize }) => {
+const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameComplete, onExplainIncorrect, initialImageSize, hideTranslations }) => {
   const { t } = useContext(LanguageContext);
   const reducedMotion = useReducedMotion();
   const [items, setItems] = useState([]);
@@ -2460,7 +2460,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                <div className="flex items-center gap-2">
                                    <span className="text-indigo-100">{t('timeline.order_by')}</span> {progressionLabel}
                                </div>
-                               {progressionLabelEn && progressionLabelEn !== progressionLabel && (
+                               {!hideTranslations && progressionLabelEn && progressionLabelEn !== progressionLabel && (
                                    <div className="text-xs font-normal italic text-indigo-100">{progressionLabelEn}</div>
                                )}
                            </div>
@@ -2567,7 +2567,7 @@ const TimelineGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGa
                                                    </>
                                                )}
                                            </div>
-                                           {item.event_en && (
+                                           {!hideTranslations && item.event_en && (
                                                <div className={`text-xs italic mt-1 ${isWon ? 'text-green-800' : 'text-slate-700'}`}>
                                                    {item.event_en}
                                                </div>
@@ -3621,6 +3621,35 @@ const useDiagramSortHints = (t, gameKey) => {
   return { isOpen: level > 0, text: getDiagramSortHint(t, gameKey, level), clear, reset, showMistake, toggle };
 };
 
+const DiagramSortTipButton = ({ hints, onToggle, t, tipId, variant = 'header' }) => { if (typeof t === 'function') _alloW2DTFn = t;
+  const cls = variant === 'surface'
+    ? (hints.isOpen
+        ? 'min-h-11 px-3 py-1.5 rounded-full border border-amber-500 bg-amber-100 text-amber-950 font-bold text-xs flex items-center gap-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2'
+        : 'min-h-11 px-3 py-1.5 rounded-full border border-amber-300 bg-amber-50 hover:bg-amber-100 text-amber-900 font-bold text-xs flex items-center gap-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-amber-600 focus-visible:ring-offset-2')
+    : (hints.isOpen
+        ? 'min-h-11 px-3 py-1.5 rounded-full border border-amber-300 bg-amber-100 text-amber-950 font-bold text-xs flex items-center gap-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-white'
+        : 'min-h-11 px-3 py-1.5 rounded-full border border-white/40 bg-slate-950/30 hover:bg-slate-950/45 text-amber-100 font-bold text-xs flex items-center gap-1.5 transition-colors focus-visible:ring-2 focus-visible:ring-white');
+  return (
+    <button type="button" data-diagram-sort-tip="" onClick={onToggle}
+      aria-expanded={hints.isOpen} aria-controls={hints.isOpen ? tipId : undefined}
+      className={cls}>
+      <HelpCircle className="shrink-0" size={15} aria-hidden="true" />
+      <span>{hints.isOpen ? gameMessage(t, 'games.sort_support.hide_tip', 'Hide tip') : gameMessage(t, 'games.sort_support.show_tip', 'Sorting tip')}</span>
+    </button>
+  );
+};
+
+const DiagramSortTipBanner = ({ hints, tipId }) => {
+  if (!hints || !hints.isOpen) return null;
+  return (
+    <div data-diagram-sort-help="" style={{ width: 'calc(100% - 2rem)', maxWidth: '38rem', flexShrink: 0, alignSelf: 'center', margin: '0.5rem auto 0.25rem' }}>
+      <div id={tipId} data-diagram-sort-hint="" className="bg-amber-100 border-2 border-amber-400 text-amber-900 px-4 py-2.5 rounded-xl font-bold text-sm shadow-sm" style={{ overflowWrap: 'anywhere' }}>
+        {hints.text}
+      </div>
+    </div>
+  );
+};
+
 const DiagramSortTip = ({ hints, onToggle, t }) => { if (typeof t === 'function') _alloW2DTFn = t;
   const tipId = React.useId();
   return (
@@ -3858,6 +3887,7 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
                   <Layout size={24} aria-hidden="true"/> {t('common.venn_sort_title')}
               </h3>
               <div className="flex flex-wrap items-center justify-end gap-2">
+                  {!isWon && !keyboardSelectedItemId && <DiagramSortTipButton hints={sortHints} onToggle={() => setAnnouncement(sortHints.toggle())} t={t} tipId="venn-sort-tip-panel" />}
                   {hasTranslations && (
                       <select aria-label={t('common.selection')}
                           value={gameLang}
@@ -3883,7 +3913,7 @@ const VennGame = React.memo(({ data, onClose, playSound, onScoreUpdate, onGameCo
                   </button>
               </div>
           </div>
-      {!isWon && !keyboardSelectedItemId && <DiagramSortTip hints={sortHints} onToggle={() => setAnnouncement(sortHints.toggle())} t={t} />}
+      {!isWon && !keyboardSelectedItemId && <DiagramSortTipBanner hints={sortHints} tipId="venn-sort-tip-panel" />}
           <div data-org-canvas="true" className="flex-grow relative bg-slate-100 overflow-auto flex flex-col items-center justify-start md:justify-center">
               <div data-org-dots="true" className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-40 pointer-events-none"></div>
               {isWon && (
@@ -4354,6 +4384,7 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                   {topicTitle && <p className="text-xs text-white/95 mt-0.5">{topicTitle}</p>}
               </div>
               <div className="flex flex-wrap items-center justify-end gap-2">
+                  {!isWon && !keyboardSelectedItemId && <DiagramSortTipButton hints={sortHints} onToggle={() => setAnnouncement(sortHints.toggle())} t={t} tipId="ce-sort-tip-panel" />}
                   <div data-org-score="true" className="min-h-11 flex items-center bg-slate-950/35 px-4 py-1 rounded-full font-bold text-yellow-100 border border-white/40">
                       {t('common.score') || 'Score'}: {score}
                   </div>
@@ -4368,7 +4399,7 @@ const CauseEffectSortGame = React.memo(({ data, onClose, playSound, onScoreUpdat
                   </button>
               </div>
           </div>
-      {!isWon && !keyboardSelectedItemId && <DiagramSortTip hints={sortHints} onToggle={() => setAnnouncement(sortHints.toggle())} t={t} />}
+      {!isWon && !keyboardSelectedItemId && <DiagramSortTipBanner hints={sortHints} tipId="ce-sort-tip-panel" />}
           <div data-org-canvas="true" className="flex-grow relative overflow-auto flex flex-col lg:flex-row items-stretch">
               <div data-org-dots="true" className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-40 pointer-events-none"></div>
               {isWon && (
@@ -4790,6 +4821,7 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
           {topicTitle && <p className="text-xs text-white/95 mt-0.5">{topicTitle}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-3">
+          {!isWon && !keyboardSelectedItemId && <DiagramSortTipButton hints={sortHints} onToggle={() => setAnnouncement(sortHints.toggle())} t={t} tipId="tchart-sort-tip-panel" />}
           <div data-org-score="true" className="min-h-11 flex items-center bg-slate-950/35 px-4 py-1 rounded-full font-bold text-yellow-100 border border-white/40">
             {t('common.score') || 'Score'}: {score}
           </div>
@@ -4804,7 +4836,7 @@ const TChartSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate, on
           </button>
         </div>
       </div>
-      {!isWon && !keyboardSelectedItemId && <DiagramSortTip hints={sortHints} onToggle={() => setAnnouncement(sortHints.toggle())} t={t} />}
+      {!isWon && !keyboardSelectedItemId && <DiagramSortTipBanner hints={sortHints} tipId="tchart-sort-tip-panel" />}
       <div data-org-canvas="true" className="flex-grow relative overflow-auto flex flex-col lg:flex-row items-stretch">
         <div data-org-dots="true" className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-40 pointer-events-none"></div>
         {isWon && (
@@ -5122,6 +5154,7 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
           {topicTitle && <p className="text-xs text-white/95 mt-0.5">{topicTitle}</p>}
         </div>
         <div className="flex flex-wrap items-center gap-3">
+          {!isWon && !keyboardSelectedItemId && <DiagramSortTipButton hints={sortHints} onToggle={() => setAnnouncement(sortHints.toggle())} t={t} tipId="multi-bucket-sort-tip-panel" />}
           <div data-org-score="true" className="min-h-11 flex items-center bg-slate-950/35 px-4 py-1 rounded-full font-bold text-yellow-100 border border-white/40">{t('common.score') || 'Score'}: {score}</div>
           <GameThemeToggle />
           <button ref={multiBucketCloseRef} type="button" onClick={onClose} className="min-h-11 flex items-center gap-1 text-xs font-bold bg-slate-950/30 hover:bg-slate-950/45 px-3 py-1.5 rounded-full transition-colors border border-white/40 focus:ring-2 focus:ring-white">
@@ -5129,7 +5162,7 @@ const _MultiBucketSortGame = React.memo(({ data, theme, onClose, playSound, onSc
           </button>
         </div>
       </div>
-      {!isWon && !keyboardSelectedItemId && <DiagramSortTip hints={sortHints} onToggle={() => setAnnouncement(sortHints.toggle())} t={t} />}
+      {!isWon && !keyboardSelectedItemId && <DiagramSortTipBanner hints={sortHints} tipId="multi-bucket-sort-tip-panel" />}
       <div data-org-canvas="true" className="flex-grow relative overflow-y-auto">
         <div data-org-dots="true" className="absolute inset-0 bg-[radial-gradient(#cbd5e1_1px,transparent_1px)] [background-size:20px_20px] opacity-40 pointer-events-none"></div>
         {isWon && (
@@ -9047,6 +9080,7 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
             {captionText ? <p className="text-xs text-slate-600 italic mt-1">{captionText}</p> : null}
           </div>
           <div className="flex flex-wrap items-center gap-2">
+            {!isWon && !keyboardSelectedItemId && <DiagramSortTipButton hints={sortHints} onToggle={() => setAnnouncement(sortHints.toggle())} t={t} tipId="multi-zone-sort-tip-panel" variant="surface" />}
             <div data-org-score="true" className="min-h-11 flex items-center bg-slate-100 px-3 py-1.5 rounded-full text-sm font-bold text-slate-800 border border-slate-300">{_alloW2DT("games.ui.score", "Score:")} <span className="text-indigo-700 ms-1">{score}</span></div>
             <GameThemeToggle variant="surface" />
             <button type="button" onClick={reset} className="min-h-11 px-3 py-1.5 text-xs font-bold bg-amber-50 text-amber-800 border border-amber-300 rounded-md hover:bg-amber-100 focus:ring-2 focus:ring-amber-600 focus:ring-offset-2">{_alloW2DT("games.memory.reset", "Reset")}</button>
@@ -9054,7 +9088,7 @@ const MultiZoneSortGame = React.memo(({ data, onClose, playSound, onScoreUpdate,
           </div>
         </div>
         <div className="sr-only" role="status" aria-live="polite">{announcement}</div>
-        {!isWon && !keyboardSelectedItemId && <DiagramSortTip hints={sortHints} onToggle={() => setAnnouncement(sortHints.toggle())} t={t} />}
+        {!isWon && !keyboardSelectedItemId && <DiagramSortTipBanner hints={sortHints} tipId="multi-zone-sort-tip-panel" />}
         {/* Bank */}
         <div
           role="group"

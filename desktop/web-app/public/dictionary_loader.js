@@ -57,6 +57,32 @@
     if (typeof value !== 'string') return '';
     return value.replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F]/g, '').trim().slice(0, 2000);
   }
+  // Some Wiktionary entries carry raw TeX ("(x_1, \ldots, x_m)\in\R^{m+1}"). A reader
+  // (or the voice reading it) needs plain symbols, so it is turned into them here.
+  var TEX_SYMBOLS = Object.assign(Object.create(null), { ldots: '\u2026', dots: '\u2026', cdots: '\u2026', 'in': '\u2208', notin: '\u2209', R: '\u211D', N: '\u2115', Z: '\u2124', Q: '\u211A', C: '\u2102',
+    times: '\u00D7', cdot: '\u00B7', div: '\u00F7', pm: '\u00B1', le: '\u2264', leq: '\u2264', ge: '\u2265', geq: '\u2265', ne: '\u2260', neq: '\u2260', approx: '\u2248', equiv: '\u2261',
+    to: '\u2192', rightarrow: '\u2192', infty: '\u221E', sum: '\u2211', sqrt: '\u221A', degree: '\u00B0', circ: '\u00B0', subset: '\u2282', subseteq: '\u2286', cup: '\u222A', cap: '\u2229', forall: '\u2200', exists: '\u2203',
+    alpha: '\u03B1', beta: '\u03B2', gamma: '\u03B3', delta: '\u03B4', Delta: '\u0394', epsilon: '\u03B5', theta: '\u03B8', lambda: '\u03BB', mu: '\u03BC', pi: '\u03C0', rho: '\u03C1', sigma: '\u03C3', Sigma: '\u03A3', phi: '\u03C6', omega: '\u03C9', Omega: '\u03A9',
+    quad: ' ', qquad: ' ', left: '', right: '', displaystyle: '', textstyle: '' });
+  var SUPERSCRIPTS = { '0': '\u2070', '1': '\u00B9', '2': '\u00B2', '3': '\u00B3', '4': '\u2074', '5': '\u2075', '6': '\u2076', '7': '\u2077', '8': '\u2078', '9': '\u2079', '+': '\u207A', '-': '\u207B', n: '\u207F', m: '\u1D50', i: '\u2071', x: '\u02E3', k: '\u1D4F' };
+  var SUBSCRIPTS = { '0': '\u2080', '1': '\u2081', '2': '\u2082', '3': '\u2083', '4': '\u2084', '5': '\u2085', '6': '\u2086', '7': '\u2087', '8': '\u2088', '9': '\u2089', '+': '\u208A', '-': '\u208B', n: '\u2099', m: '\u2098', i: '\u1D62', x: '\u2093', k: '\u2096' };
+  function texScript(body, map, mark) {
+    var chars = body.trim().split('');
+    return chars.length && chars.every(c => Object.prototype.hasOwnProperty.call(map, c)) ? chars.map(c => map[c]).join('') : mark + (body.length > 1 ? '(' + body + ')' : body);
+  }
+  function dictionaryProse(value) {
+    var text = dictionaryText(value);
+    // Only text that really holds TeX: a backslash command, or a braced sub/superscript.
+    if (!/\\[A-Za-z]/.test(text) && !/[_^]\{/.test(text)) return text;
+    return text
+      .replace(/\\(?:mathrm|mathbf|mathbb|mathit|text|operatorname)\s*\{([^{}]*)\}/g, '$1')
+      .replace(/\\d?frac\s*\{([^{}]*)\}\s*\{([^{}]*)\}/g, '($1)/($2)')
+      .replace(/\\([A-Za-z]+)/g, (whole, name) => name in TEX_SYMBOLS ? TEX_SYMBOLS[name] : name)
+      .replace(/\\[,;:! ]/g, ' ').replace(/\\/g, '')
+      .replace(/\^(?:\{([^{}]*)\}|([A-Za-z0-9]))/g, (whole, group, one) => texScript(group != null ? group : one, SUPERSCRIPTS, '^'))
+      .replace(/_(?:\{([^{}]*)\}|([A-Za-z0-9]))(?![A-Za-z])/g, (whole, group, one) => texScript(group != null ? group : one, SUBSCRIPTS, '_'))
+      .replace(/[{}$]/g, '').replace(/\s*([\u2208\u2209])\s*/g, ' $1 ').replace(/[ \t]{2,}/g, ' ').trim();
+  }
   function dictionaryRecord(value) { return !!value && typeof value === 'object' && !Array.isArray(value); }
   function dictionaryList(value) { return Array.isArray(value) ? value : []; }
   function dictionarySourceUrl(value) {
@@ -98,7 +124,7 @@
     if (value.word != null && (typeof value.word !== 'string' || normalizeWord(value.word) !== word)) return undefined;
     var meanings = dictionaryList(value.meanings).filter(dictionaryRecord).map(function (meaning) {
       var definitions = dictionaryList(meaning.definitions).filter(dictionaryRecord).map(function (definition) {
-        return { definition: dictionaryText(definition.definition), example: dictionaryText(definition.example) };
+        return { definition: dictionaryProse(definition.definition), example: dictionaryProse(definition.example) };
       }).filter(d => d.definition).slice(0, 3);
       return { partOfSpeech: dictionaryText(meaning.partOfSpeech), definitions: definitions, pronunciations: dictionaryPronunciations(meaning.pronunciations) };
     }).filter(m => m.definitions.length).slice(0, 4);

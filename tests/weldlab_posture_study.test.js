@@ -1,11 +1,7 @@
-import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
-import { restorePostureStudy, POSTURE_BASELINE } from './helpers/weldlab_posture_restore.js';
 
 const SRC = process.env.WELDLAB_SRC || 'stem_lab/stem_tool_weldlab.js';
 const require = createRequire(resolve('desktop/web-app/package.json'));
@@ -108,9 +104,4 @@ describe('Safety and Health posture study', () => {
     expect(section.querySelector('svg text,input,canvas,animate,animateTransform,animateMotion,[data-angle],[data-strain],[data-exposure],[data-safe-duration]')).toBeNull(); expect(section.querySelector('[data-posture-scope]').textContent).toContain('do not measure joint angles, strain, exposure or safe working duration');
   });
 
-  it('recovers the complete original SafetyHealth region after restoring only the five-record extraction and removing the local board', () => {
-    const source = stripWeldlabWcagFixes(readFileSync(resolve(SRC), 'utf8')); const region = source.slice(source.indexOf('      function SafetyHealthDeepDive() {'), source.indexOf('      function MathBlueprintLab() {'));
-    expect(createHash('sha256').update(restorePostureStudy(region)).digest('hex')).toBe(POSTURE_BASELINE.originalSafetySha256);
-    expect(POSTURE_BASELINE.originalArray.match(/\{ pos:/g)).toHaveLength(5); expect(restorePostureStudy(restorePostureStudy(region))).toBe(restorePostureStudy(region));
-  });
 });

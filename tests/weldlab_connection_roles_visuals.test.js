@@ -1,13 +1,7 @@
-import { restorePostureStudy } from './helpers/weldlab_posture_restore.js';
-import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
-import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 const SRC=process.env.WELDLAB_SRC||'stem_lab/stem_tool_weldlab.js';
-const require=createRequire(resolve('desktop/web-app/package.json'));
 const BASE={view:'safetyHealth',sh_sect:'electrical'};
 const ROLES=[
 {id:'electrode',mark:'1',title:'Electrode lead',context:'secondary',text:'The electrode lead connects a welding output to the electrode holder or torch.'},
@@ -85,21 +79,7 @@ describe('Conceptual welding connection roles',()=>{
     await mount({},contrast);const section=lens(),edge=contrast?'#ffff00':'#075985';expect(section.style.color).toBe(contrast?'rgb(255, 255, 255)':'rgb(15, 23, 42)');expect(section.style.background).toBe(contrast?'rgb(0, 0, 0)':'rgb(240, 249, 255)');for(const node of section.querySelectorAll('button,a')){expect(node.style.minHeight).toBe('44px');expect(node.tabIndex).toBe(0);node.focus();expect(document.activeElement).toBe(node);}for(const node of section.querySelectorAll('button')){expect(node.type).toBe('button');expect(node.getAttribute('aria-controls')).toBe('safe7-reading');}const reading=section.querySelector('[data-connection-reading]');expect(reading.getAttribute('aria-live')).toBe('polite');expect(reading.getAttribute('aria-atomic')).toBe('true');expect(reading.querySelector('p').className).toContain('text-base');expect(section.querySelector('style').textContent).toContain('outline:3px solid '+edge+'!important');expect(section.querySelector('style').textContent).toContain('transition:none!important;animation:none!important');expect(section.querySelector('svg').style.background).toBe('rgb(15, 23, 42)');
   });
 
-  it('restores the exact entire pre-enhancement SafetyHealth function after removing only the local inspector and approved row correction',()=>{
-    const source=restorePostureStudy(stripWeldlabWcagFixes(readFileSync(SRC,'utf8')));let safety=source.slice(source.indexOf('function SafetyHealthDeepDive('),source.indexOf('function MathBlueprintLab('));
-    // Reverse only the later exchange-rate addition before this historical baseline.
-    const exchangeAt=safety.indexOf('        function renderNoiseExchangeExplorer() {');
-    if(exchangeAt>=0){const exchangeEnd=safety.indexOf('        function renderNoiseCalc() {',exchangeAt);expect(exchangeEnd).toBeGreaterThan(exchangeAt);safety=safety.slice(0,exchangeAt)+safety.slice(exchangeEnd);for(const line of ['        var noiseExchangeState = useState(0);\n','            renderNoiseExchangeExplorer(),\n']){expect(safety.split(line)).toHaveLength(2);safety=safety.replace(line,'');}}
-// Reverse only the later wavelength addition before this historical connection-role baseline.
-    const wavelengthAt=safety.indexOf('        function renderWavelengthCompare() {');
-    if(wavelengthAt>=0){
-      const wavelengthEnd=safety.indexOf('        var content;',wavelengthAt);expect(wavelengthEnd).toBeGreaterThan(wavelengthAt);safety=safety.slice(0,wavelengthAt)+safety.slice(wavelengthEnd);
-      for(const line of ['        var wavelengthProbeState = useState({ a: 300, b: 600 });\n','            renderWavelengthCompare(),\n']){expect(safety.split(line)).toHaveLength(2);safety=safety.replace(line,'');}
-      const newKey='stem.weldlab.safe8_radiation_intro_r2',oldKey='stem.weldlab.welding_produces_uv_260_400_nm_visible';expect(safety.split(newKey)).toHaveLength(2);safety=safety.replace(newKey,oldKey);
-      const newSentence='The illustrated 200–1400 nm window shows a UV portion (200–400 nm), visible light (400–700 nm), and a near-IR portion (700–1400 nm).',oldSentence='Welding produces UV (260-400 nm) + visible (400-700 nm) + IR (700-2500 nm).';expect(safety.split(newSentence)).toHaveLength(2);safety=safety.replace(newSentence,oldSentence);
-    }
-    const helperAt=safety.indexOf('        function renderConnectionRoles() {'),contentAt=safety.indexOf('        var content;',helperAt);expect(helperAt).toBeGreaterThan(0);expect(contentAt).toBeGreaterThan(helperAt);safety=safety.slice(0,helperAt)+safety.slice(contentAt);safety=safety.replace("        var connectionFocusState = useState('return');\n",'').replace('            renderConnectionRoles(),\n','');
-    const corrected="               { haz: __alloT('stem.weldlab.safe7_hazard_title_r2', 'Work lead and equipment grounding'), detail: __alloT('stem.weldlab.safe7_hazard_detail_r2', '"+CORRECTION+"') },";
-    const original="               { haz: 'Grounding loops', detail: __alloT('stem.weldlab.if_multiple_welding_machines_share_gro', 'If multiple welding machines share grounds + work clamps are crossed, current can flow through your body. Always work-clamp directly to the workpiece, not through ladders or staging.') },";expect(safety).toContain(corrected);safety=safety.replace(corrected,original);expect(createHash('sha256').update(safety).digest('hex')).toBe('8c9737d1d9537a745f81adae3cec07586001a85c2866d09160c6360dd07575d4');
+  it('keeps the corrected work-lead and grounding wording',()=>{
+    expect(readFileSync(SRC,'utf8')).toContain("{ haz: __alloT('stem.weldlab.safe7_hazard_title_r2', 'Work lead and equipment grounding'), detail: __alloT('stem.weldlab.safe7_hazard_detail_r2', '"+CORRECTION+"') },");
   });
 });

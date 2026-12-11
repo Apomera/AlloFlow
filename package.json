@@ -223,7 +223,9 @@
     "verify:alloflow-demo": "node dev-tools/build_print_review_css.cjs && vitest run tests/school_store_unified_demo_seed.test.js tests/school_store_unified_demo_server.test.js tests/school_store_unified_demo_ui.test.js tests/school_store_demo_mail.test.js tests/school_store_demo_mail_ui.test.js tests/school_rewards_class_links_portal.test.js --maxWorkers=1 --testTimeout=30000 && node dev-tools/check_school_store_unified_demo.mjs",
     "demo:school-store": "node dev-tools/build_print_review_css.cjs && node dev-tools/school_rewards_admin_demo.mjs",
     "verify:school-rewards": "vitest run tests/school_rewards tests/admin_hub_rewards_card.test.js tests/allohaven_classroom_reward_bridge.test.js tests/print_lab_tool.test.js tests/geometry_world_printlab_bridge.test.js --maxWorkers=1 --testTimeout=60000",
-    "build:directions": "node dev-tools/build_directions.cjs"
+    "build:directions": "node dev-tools/build_directions.cjs",
+    "sync:changed": "node dev-tools/sync_changed.cjs",
+    "sync:changed:dry": "node dev-tools/sync_changed.cjs --dry-run"
   },
   "dependencies": {
     "@duckdb/duckdb-wasm": "^1.32.0",

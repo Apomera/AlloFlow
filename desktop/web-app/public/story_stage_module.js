@@ -505,7 +505,7 @@
 
     // ── UI localization (student's interface language, runtime-translated) ──
     var langCtx = React.useContext(LANG_CTX);
-    var uiLang = (langCtx && langCtx.currentUiLanguage) || (typeof window !== 'undefined' && window.__alloTextLanguage) || 'English';
+    var uiLang = (langCtx && langCtx.currentUiLanguage) || (typeof window !== 'undefined' && (window.__alloAppLanguage || window.__alloTextLanguage)) || 'English';
     var llCacheRef = useRef(load(LL_I18N_KEY, {}));
     var llReqRef = useRef(0);
     var llAttemptedRef = useRef({});

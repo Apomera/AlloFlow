@@ -116,6 +116,7 @@
     boss_bonus: 'The class broke the Mastery Barrier for 2 bonus damage.',
     boss_limited: 'The Mastery Barrier limited damage; regroup around the strongest evidence.',
     boss_assessment_remaining: 'The final barrier stays open for review: {count} supported assessment item(s) remain.',
+    encounter_questions_remaining: 'This opponent guards {count} more question(s), so the hit landed only in part.',
     round_log: '{correct}/{total} concept checks succeeded; the party dealt {damage} damage.',
     round_combo_log: 'A three-ability concept combo added 3 damage!',
     round_synergy_log: '{count} party role synergies activated.',
@@ -481,6 +482,27 @@
     return cleanText(label, fallback, 72);
   }
 
+  // Larger assessments are shared out between the rooms every route passes
+  // through and the final boss, so the boss is not left holding most of them.
+  var REQUIRED_ROOM_IDS = ['room-2', 'room-5', 'room-6', 'room-7'];
+  function plannedQuestions(roomId, total) {
+    var position = REQUIRED_ROOM_IDS.indexOf(roomId);
+    if (position < 0) return 0;
+    var shared = Math.max(0, total - Math.max(2, Math.round(total / (REQUIRED_ROOM_IDS.length + 1))));
+    return Math.floor(shared / REQUIRED_ROOM_IDS.length) + (position < shared % REQUIRED_ROOM_IDS.length ? 1 : 0);
+  }
+
+  // The most one hit can do while an encounter still owes `owed` questions. The
+  // health bar drops on every hit instead of waiting at 1 for the last question.
+  function pacedHit(hp, owed) {
+    if (!(owed > 0)) return hp;
+    return Math.max(0, Math.min(Math.ceil(hp / (owed + 1)), hp - 1));
+  }
+
+  // Class hits are shared: past this many answers, the share of correct answers
+  // decides the round instead of the number of students.
+  var FULL_STRENGTH_PARTY = 3;
+
   function createSession(options) {
     options = options || {};
     var strings = createLocalizedStrings(options.translate);
@@ -490,12 +512,15 @@
     if (!sourceQuestions.length) throw new Error(textFromStrings(strings, 'source_questions_required'));
     var assessmentItems = sourceEntries.map(function(entry) { return Object.assign({}, normalizeQuestion(entry.question, entry.sourceIndex, strings, true), { sourceIndex: entry.sourceIndex }); });
     var title = cleanText(options.title, textFromStrings(strings, 'session_default_title'), 100);
+    // A longer assessment means more rounds, so the party starts with more health.
+    var partyHealth = Math.max(14, sourceQuestions.length + 4);
     var usedNames = Object.create(null);
     var roomFlavor = ['', 'Trail', 'Lock', 'Vault', 'Chamber', 'Bridge', 'Sanctum', ''];
     var rooms = ROOM_LAYOUT.map(function(position, index) {
       var source = sourceQuestions[index % sourceQuestions.length];
       var kind = ROOM_KINDS[index];
-      var hp = kind === 'boss' ? 18 : (kind === 'battle' ? 9 : 6);
+      var planned = kind === 'boss' ? 0 : plannedQuestions('room-' + (index + 1), sourceQuestions.length);
+      var hp = Math.max(kind === 'boss' ? 18 : (kind === 'battle' ? 9 : 6), planned * 2);
       var neighbors = [];
       if (index > 0) neighbors.push('room-' + index);
       if (index < ROOM_LAYOUT.length - 1) neighbors.push('room-' + (index + 2));
@@ -530,7 +555,8 @@
           emoji: kind === 'boss' ? '\uD83D\uDC09' : (kind === 'puzzle' ? '\uD83D\uDC7B' : '\uD83D\uDC7E'),
           hp: hp,
           maxHp: hp,
-          attack: kind === 'boss' ? 3 : 2
+          attack: kind === 'boss' ? 3 : 2,
+          questions: planned > 1 ? planned : 0
         },
         reward: kind === 'treasure' ? {
           id: 'item-insight-lens', name: textFromStrings(strings, 'item_insight_lens'), emoji: '\uD83D\uDD0D',
@@ -553,7 +579,7 @@
       currentRoomId: 'room-1',
       rooms: rooms,
       visited: ['room-1'],
-      party: { hp: 14, maxHp: 14, shield: 0, xp: 0 },
+      party: { hp: partyHealth, maxHp: partyHealth, shield: 0, xp: 0 },
       inventory: [],
       sigils: [],
       sigilsRequired: Math.min(3, new Set(rooms.filter(function(room) { return room.enemy && room.kind !== 'boss'; }).map(function(room) { return room.concept; })).size),
@@ -604,7 +630,9 @@
       var bank = classAssessmentBank(quest);
       if (room.id !== destinationId) return bank && Number.isInteger(room.challenge && room.challenge.sourceIndex) ? Object.assign({}, room, { challenge: sourceChallengePreview(room.challenge) }) : room;
       var scheduled = bank && room.enemy && room.enemy.hp > 0 && Number.isInteger(room.challenge && room.challenge.sourceIndex) ? bank.items[bank.cursor] : null;
-      return Object.assign({}, room, room.reward ? { reward: null } : {}, scheduled ? { challenge: scheduled } : {});
+      // The boss brings enough health that each remaining question can wear it down.
+      var owed = bank && room.kind === 'boss' && room.enemy && room.enemy.hp > 0 && room.enemy.hp === room.enemy.maxHp ? coverage(quest).remaining * 2 : 0;
+      return Object.assign({}, room, room.reward ? { reward: null } : {}, scheduled ? { challenge: scheduled } : {}, owed > (room.enemy && room.enemy.hp) ? { enemy: Object.assign({}, room.enemy, { hp: owed, maxHp: owed }) } : {});
     });
     var inventory = (quest.inventory || []).slice();
     if (destination.reward && !inventory.some(function(item) { return item && item.id === destination.reward.id; })) inventory.push(destination.reward);
@@ -624,7 +652,9 @@
     }) };
   }
 
-  function resolveBattle(quest, actions, roles) {
+  // `pace.owed` lets the solo engine, which keeps its own question bank, say how
+  // many questions this encounter still owes after the current answer.
+  function resolveBattle(quest, actions, roles, pace) {
     if (!quest || typeof quest !== 'object' || !quest.party) return questError(quest, 'encounter_none');
     var room = getRoom(quest, quest.currentRoomId);
     if (!room || !room.enemy || room.enemy.hp <= 0 || quest.party.hp <= 0 || quest.phase !== 'battle') return questError(quest, 'encounter_none');
@@ -685,10 +715,15 @@
         assistCounts.encourage += 1;
       }
     });
-    var combo = Array.from(new Set(correctAbilityIds)).length >= 3;
-    if (combo) damage += 3;
     heal += supportHeal;
     shield += supportShield;
+    if (total > FULL_STRENGTH_PARTY) {
+      damage = Math.round(damage * FULL_STRENGTH_PARTY / total);
+      heal = Math.floor(heal * FULL_STRENGTH_PARTY / total);
+      shield = Math.floor(shield * FULL_STRENGTH_PARTY / total);
+    }
+    var combo = Array.from(new Set(correctAbilityIds)).length >= 3;
+    if (combo) damage += 3;
     var accuracy = total ? correct / total : 0;
     var encounterRule = '';
     if (room.kind === 'puzzle') {
@@ -722,14 +757,20 @@
       bank.cursor = nextAssessmentIndex(bank, sourceIndex + 1);
     }
     var remaining = bank ? bank.items.filter(function(item) { return !bank.attempts || !_hasOwn(bank.attempts, String(item.sourceIndex)) || !bank.attempts[item.sourceIndex]; }).length : 0;
+    var guarded = Number.isInteger(room.enemy.questions) ? Math.max(0, room.enemy.questions - (sourceIndex >= 0 ? 1 : 0)) : 0;
+    var owed = pace ? Math.max(0, Number(pace.owed) || 0) : bank ? (room.kind === 'boss' ? remaining : Math.min(guarded, remaining)) : 0;
+    // A teacher who softens an ordinary encounter can still end it early.
+    if (room.kind !== 'boss') owed = Math.min(owed, room.enemy.hp - 1);
+    var hitLimit = pacedHit(room.enemy.hp, owed);
+    var held = owed > 0 && damage > hitLimit;
+    if (held) damage = hitLimit;
+    var barrierHeld = !!(bank && room.kind === 'boss' && held);
+    if (barrierHeld) encounterRule += (encounterRule ? ' ' : '') + questText(quest, 'boss_assessment_remaining', { count: remaining });
+    else if (held && room.kind !== 'boss') encounterRule += (encounterRule ? ' ' : '') + questText(quest, 'encounter_questions_remaining', { count: owed });
     var enemyHp = Math.max(0, room.enemy.hp - damage);
-    var barrierHeld = !!(bank && room.kind === 'boss' && remaining > 0 && enemyHp === 0);
-    if (barrierHeld) {
-      enemyHp = 1;
-      encounterRule += (encounterRule ? ' ' : '') + questText(quest, 'boss_assessment_remaining', { count: remaining });
-    }
     var enemyDefeated = enemyHp === 0;
-    var incoming = enemyDefeated || barrierHeld ? 0 : room.enemy.attack;
+    // Enemies strike back in proportion to the answers that missed.
+    var incoming = enemyDefeated ? 0 : Math.ceil(room.enemy.attack * (total - correct) / total);
     var totalShield = clamp((quest.party.shield || 0) + shield, 0, 8);
     var absorbed = Math.min(incoming, totalShield);
     var partyHp = clamp(quest.party.hp + heal - Math.max(0, incoming - absorbed), 0, quest.party.maxHp);
@@ -739,7 +780,7 @@
       var nextChallengeIndex = Array.isArray(entry.challenges) && entry.challenges.length
         ? ((entry.challengeIndex || 0) + 1) % entry.challenges.length : 0;
       return Object.assign({}, entry, {
-        enemy: Object.assign({}, entry.enemy, { hp: enemyHp }),
+        enemy: Object.assign({}, entry.enemy, { hp: enemyHp }, Number.isInteger(entry.enemy.questions) && !pace ? { questions: guarded } : {}),
         challengeIndex: nextChallengeIndex,
         challenge: bank && (sourceIndex >= 0 || barrierHeld) ? bank.items[bank.cursor] : Array.isArray(entry.challenges) && entry.challenges.length ? entry.challenges[nextChallengeIndex] : entry.challenge
       });
@@ -808,7 +849,7 @@
       },
       roundHistory: (quest.roundHistory || []).concat([roundRecord]).slice(-24),
       log: (quest.log || []).concat([{ id: 'log-' + Date.now() + '-' + (++logSequence), turn: quest.turn + 1, text: text + (enemyDefeated && room.kind !== 'boss' ? ' ' + questText(quest, 'round_sigil_log') : '') }]).slice(-30)
-    }), summary: { correct: correct, total: total, damage: damage, incoming: Math.max(0, incoming - absorbed), enemyDefeated: enemyDefeated, combo: combo, synergyCount: synergyCount, assistedCount: assistedCount, assists: assistCounts, optionCounts: optionCounts, encounterRule: encounterRule } };
+    }), summary: { correct: correct, total: total, damage: damage, incoming: Math.max(0, incoming - absorbed), enemyDefeated: enemyDefeated, held: held, combo: combo, synergyCount: synergyCount, assistedCount: assistedCount, assists: assistCounts, optionCounts: optionCounts, encounterRule: encounterRule } };
   }
 
   function gmSnapshot(quest) {
@@ -1071,6 +1112,7 @@
     isAnswerKeyDisputed: isAnswerKeyDisputed,
     getRoom: getRoom,
     tallyVotes: tallyVotes,
+    pacedHit: pacedHit,
     resolveTravel: function() { return sealResult(resolveTravel.apply(null, arguments)); },
     resolveBattle: function() { return sealResult(resolveBattle.apply(null, arguments)); },
     useItem: function() { return sealResult(useItem.apply(null, arguments)); },
@@ -1499,6 +1541,7 @@
       return room.id === quest.currentRoomId ? Object.assign({}, room, { challenge: item, challenges: [item], challengeIndex: 0 }) : room;
     }) }));
   }
+  function soloHealth(room) { return room.kind === 'boss' ? 12 : Math.max(6, 2 * (room.enemy.questions || 0)); }
   function createSession(base, content, tr) {
     if (!base || typeof base.createSession !== 'function') throw new Error('Concept Quest is still loading. Try again in a moment.');
     var bank = normalizeItems(content);
@@ -1511,11 +1554,12 @@
     quest.rooms = quest.rooms.map(function(room, index) {
       var item = bank[index % bank.length];
       return Object.assign({}, room, { challenge: item, challenges: [item], challengeIndex: 0,
-        enemy: room.enemy ? Object.assign({}, room.enemy, { hp: room.kind === 'boss' ? 12 : 6, maxHp: room.kind === 'boss' ? 12 : 6, attack: 1 }) : null,
+        enemy: room.enemy ? Object.assign({}, room.enemy, { hp: soloHealth(room), maxHp: soloHealth(room), attack: 1 }) : null,
         reward: room.reward ? Object.assign({}, room.reward, { description: 'Use during an encounter to reveal a lesson clue.' }) : null
       });
     });
     quest.localizedStrings = Object.assign({}, quest.localizedStrings, { puzzle_bonus: 'Your correct answer opened the reasoning lock for 4 bonus damage.', puzzle_locked: 'Review the evidence behind the reasoning lock.', boss_bonus: 'Your correct answer broke the Mastery Barrier for 2 bonus damage.', boss_limited: 'The Mastery Barrier limited damage. Review the answer guide.' });
+    quest.party = Object.assign({}, quest.party, { hp: 14, maxHp: 14 });
     quest.excludedQuestions = (Array.isArray(data.questions) ? data.questions.length : bank.length) - bank.length;
     quest.solo = { version: 1, bank: bank, cursor: 0, currentIndex: 0, repeatCursor: 0, attempts: {}, history: [] };
     return schedule(base, quest);
@@ -1525,7 +1569,14 @@
     if (!base || typeof base.resolveTravel !== 'function' || !quest || !quest.solo) return error(quest, 'Start a solo adventure first.');
     var outcome = base.resolveTravel(quest, {}, roomId);
     if (outcome.error) return outcome;
-    return Object.assign({}, outcome, { quest: schedule(base, outcome.quest) });
+    var next = outcome.quest;
+    // The boss brings enough health that each remaining question can wear it down.
+    var owedHealth = 2 * Math.max(0, quest.solo.bank.length - quest.solo.cursor);
+    next = Object.assign({}, next, { rooms: next.rooms.map(function(room) {
+      return room.id === roomId && room.kind === 'boss' && room.enemy && room.enemy.hp > 0 && room.enemy.hp === room.enemy.maxHp && owedHealth > room.enemy.hp
+        ? Object.assign({}, room, { enemy: Object.assign({}, room.enemy, { hp: owedHealth, maxHp: owedHealth }) }) : room;
+    }) });
+    return Object.assign({}, outcome, { quest: schedule(base, next) });
   }
   function resolveTurn(base, quest, action) {
     if (!base || typeof base.resolveBattle !== 'function' || typeof base.getRoom !== 'function' || !quest || !quest.solo || !Array.isArray(quest.solo.bank) || !quest.solo.bank.length || quest.phase !== 'battle') return error(quest, 'There is no active solo encounter.');
@@ -1548,11 +1599,13 @@
     // answer is treated as evidence: only grade() decides correctness or XP.
     var projection = Object.assign({}, item, { options: ['Checked', 'Review'], correctIndex: 0 });
     var projected = Object.assign({}, quest, { rooms: quest.rooms.map(function(entry) { return entry.id === room.id ? Object.assign({}, entry, { challenge: projection }) : entry; }) });
-    var outcome = base.resolveBattle(projected, { solo: { roleId: action.roleId, abilityId: action.abilityId, answerIndex: evaluated.correct === true ? 0 : 1, turnKey: base.getTurnKey(projected) } }, { solo: action.roleId });
+    var guarded = Number.isInteger(room.enemy && room.enemy.questions) ? Math.max(0, room.enemy.questions - 1) : 0;
+    var owed = room.kind === 'boss' ? remaining : Math.min(guarded, remaining);
+    var outcome = base.resolveBattle(projected, { solo: { roleId: action.roleId, abilityId: action.abilityId, answerIndex: evaluated.correct === true ? 0 : 1, turnKey: base.getTurnKey(projected) } }, { solo: action.roleId }, { owed: owed });
     if (outcome.error) return outcome;
     var next = outcome.quest;
     var updatedRoom = base.getRoom(next, room.id);
-    var enemy = Object.assign({}, updatedRoom.enemy);
+    var enemy = Object.assign({}, updatedRoom.enemy, guarded || updatedRoom.enemy.questions ? { questions: guarded } : {});
     var party = Object.assign({}, next.party);
     var sigils = Array.isArray(next.sigils) ? next.sigils.slice() : [];
     var damage = outcome.summary.damage;
@@ -1562,14 +1615,14 @@
     if (!evaluated.gradable) {
       party = Object.assign({}, quest.party);
       damage = 0; incoming = 0;
-      enemy.hp = room.kind !== 'boss' || remaining === 0 ? 0 : Math.max(1, room.enemy.hp);
+      enemy.hp = room.enemy.hp - base.pacedHit(room.enemy.hp, room.kind === 'boss' ? owed : Math.min(owed, room.enemy.hp - 1));
       encounterRule = 'Self-review recorded. This advances the encounter without an automatic correctness score or XP.';
       if (enemy.hp === 0 && room.kind !== 'boss' && sigils.indexOf(room.concept) < 0) sigils.push(room.concept);
     }
     // A fast route or high-damage ability cannot finish the adventure with an
     // unseen portion of the assessment. The final barrier holds the next item.
-    if (room.kind === 'boss' && remaining > 0 && enemy.hp === 0) {
-      enemy.hp = 1;
+    if (room.kind === 'boss' && remaining > 0 && (enemy.hp === 0 || evaluated.gradable && outcome.summary.held)) {
+      enemy.hp = Math.max(1, enemy.hp);
       encounterRule += (encounterRule ? ' ' : '') + 'The final barrier stays open for review: ' + remaining + ' lesson item' + (remaining === 1 ? '' : 's') + ' remain.';
     }
     if (party.hp <= 0 && remaining > 0) {

@@ -21,7 +21,8 @@ function extractFunction(source, name) {
 function production() {
   const html=fs.readFileSync(path.join(root,'it_coach/it_coach.html'),'utf8');
   const inline=html.slice(html.indexOf('<script>')+8,html.lastIndexOf('</script>'));
-  const promptSource=extractFunction(inline,'buildPrompt'), parserSource=extractFunction(inline,'parseReply');
+  const promptSource=['_icFence', 'buildPrompt'].map(name => extractFunction(inline, name)).join('\n');
+  const parserSource=extractFunction(inline,'parseReply');
   const {JSDOM}=require('jsdom');
   const dom=new JSDOM('',{runScripts:'outside-only',url:'https://benchmark.invalid/'});
   const moduleSource=fs.readFileSync(path.join(root,'video_studio_module.js'),'utf8');

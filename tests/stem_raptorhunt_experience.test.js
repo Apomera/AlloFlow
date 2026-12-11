@@ -3598,7 +3598,7 @@ describe('Raptor Hunt configurable controls and key guide', () => {
   it('reads the preset from the canvas dataset so a fresh sim starts on the saved preset', () => {
     expect(text).toContain("'data-raptor-control-scheme': controlScheme,");
     expect(text).toContain("var id = canvasEl.dataset ? canvasEl.dataset.raptorControlScheme : '';");
-    expect(text).toContain('return raptorCustomScheme(JSON.parse(canvasEl.dataset.raptorControlKeys));');
+    expect(text).toMatch(/return raptorCustomScheme\(JSON\.parse\(canvasEl\.dataset\.raptorControlKeys[,)]/);
   });
   it('renders a contextual key guide that refreshes on target, pause, and landing changes', () => {
     expect(text).toContain("keyGuide.className = 'rh-flight-key-guide';");

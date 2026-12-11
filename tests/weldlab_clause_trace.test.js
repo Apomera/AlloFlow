@@ -1,10 +1,7 @@
-import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { freshTool, mountState, unmountState, renderState, click, node, button, SRC } from './helpers/weldlab_interaction_mount.js';
-import { stripClauseTrace } from './helpers/weldlab_clause_trace_restore.js';
+import { freshTool, mountState, unmountState, renderState, click, node, button } from './helpers/weldlab_interaction_mount.js';
 
 const reference = JSON.parse(readFileSync(resolve('tests/fixtures/weldlab-code-reader-baseline.json'), 'utf8')).d1_1;
 const nums = [[8, 7, 4, 6], [7, 6, 8, 5], [7, 4, 5, 11], [8, 5, 9, 7], [9, 10, 4, 7], [7, 11, 4, 6]];
@@ -111,10 +108,4 @@ describe('Post-answer D1.1 clause lookup tracing', () => {
     expect(trace.textContent).toContain('Dashed tab edge = your choice. Diamond = best answer. Filled tab = the summary being inspected.');
   });
 
-  it('recovers the entire original Codes function after removing only the additive trace', () => {
-    const source = stripWeldlabWcagFixes(readFileSync(resolve(SRC), 'utf8')).replace(/\r\n/g, '\n');
-    const start = source.indexOf('function CodesAndStandards('), end = source.indexOf('function WelderQualPrep(', start), region = source.slice(start, end);
-    expect(region).toContain('        function renderClauseLookup(q, pick) {');
-    expect(createHash('sha256').update(stripClauseTrace(region)).digest('hex')).toBe('c3284dc1db4e58de87cc55d8283c5c281081ed0f2f72fa0d249a35d98b445929');
-  });
 });

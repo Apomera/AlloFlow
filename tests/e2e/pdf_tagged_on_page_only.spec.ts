@@ -187,9 +187,9 @@ test('a letter with no printed heading: the AI title is left out and the documen
   expect(r.summary).toMatchObject({ offPageLeavesDropped: 1, provenanceFooterDropped: 1 });
 });
 
-test('without a document title the AI heading is kept, and the validator still asks for a heading', async ({ page }) => {
+test('without a document or HTML title the AI heading is kept for review', async ({ page }) => {
   await boot(page);
-  const r = await tag(page, LETTER_LINES, LETTER_HTML, null, null);
+  const r = await tag(page, LETTER_LINES, LETTER_HTML.replace('<title>Doc</title>', ''), null, null);
   const h1 = r.leaves.find((l: any) => l.S === '/H1');
   expect(h1 && h1.text).toBe('A letter to families about the first day');
   expect(h1.linked).toBe(false); // not on the page: the document still goes to review

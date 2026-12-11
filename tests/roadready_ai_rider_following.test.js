@@ -17,7 +17,7 @@ beforeAll(() => {
   const trafficEnd = '        var updateWildlife = function(dt)';
   makeTraffic = extract(source, trafficStart, trafficEnd, 'updateTraffic');
   makeRiders = extract(source, '        var updateCyclists = function(dt) {', '        // ── Bus stop-arm compliance', 'updateCyclists');
-  makeBeforeTraffic = extract(readFileSync('tmp/roadready-ai-rider-following-20261102/before.js', 'utf8'), trafficStart, trafficEnd, 'updateTraffic');
+  makeBeforeTraffic = extract(readFileSync('tests/fixtures/roadready-2026-10-29-updaters.js', 'utf8'), trafficStart, trafficEnd, 'updateTraffic');
 });
 
 function encounter({ type = 'car', riderType = 'motorcycle', finite = true,

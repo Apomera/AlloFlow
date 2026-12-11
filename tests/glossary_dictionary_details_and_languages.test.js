@@ -79,10 +79,12 @@ function type(el, value) {
   act(() => { setter.call(el, value); el.dispatchEvent(new Event('input', { bubbles: true })); });
 }
 
+// Teachers also get the vocabulary type at the end of this line (tests/glossary_toolbar_view.test.js).
+const STUDENT = { isTeacherMode: false };
 describe('dictionary details line', () => {
   it('table: syllables with the stressed syllable in bold, then the entry\'s part of speech', () => {
     const data = [{ entryId: 'a', term: 'Analyze', def: 'To study something closely.', tier: 'Academic', pos: 'verb' }];
-    const { container } = mount(view(tableProps(data)));
+    const { container } = mount(view(tableProps(data, STUDENT)));
     const line = detailsOf(rowOf(container, 'a').querySelector('td[data-glossary-term]'));
     expect(line, 'the details line under the term').toBeTruthy();
     expect(line.textContent.replace(/\s+/g, ' ').trim()).toBe('An·a·lyze · verb');
@@ -97,7 +99,7 @@ describe('dictionary details line', () => {
   it('two pronunciations (record): syllables without a stress guess; two parts of speech: no part of speech', () => {
     installBank();
     const data = [{ entryId: 'r', term: 'record', def: 'A written account.', tier: 'Academic' }];
-    const line = detailsOf(rowOf(mount(view(tableProps(data))).container, 'r'));
+    const line = detailsOf(rowOf(mount(view(tableProps(data, STUDENT))).container, 'r'));
     expect(line.textContent.trim()).toBe('rec·ord');
     expect(line.querySelector('span.font-bold')).toBeNull();
     expect(line.querySelector('[data-glossary-pos]'), 'never guesses between noun and verb').toBeNull();
@@ -106,7 +108,7 @@ describe('dictionary details line', () => {
   it('old glossary without pos: the dictionary\'s only part of speech is shown', () => {
     installBank();
     const data = [{ entryId: 'h', term: 'habitat', def: 'Where an animal lives.', tier: 'Domain-Specific' }];
-    const line = detailsOf(rowOf(mount(view(tableProps(data))).container, 'h'));
+    const line = detailsOf(rowOf(mount(view(tableProps(data, STUDENT))).container, 'h'));
     expect(line.textContent.replace(/\s+/g, ' ').trim()).toBe('hab·i·tat · noun');
   });
 
@@ -116,7 +118,7 @@ describe('dictionary details line', () => {
       { entryId: 'z', term: 'Zzqxv', def: 'Not a word.', tier: 'Academic' },
       { entryId: 'l', term: 'leaf', def: 'A plant part.', tier: 'Academic' },
     ];
-    const { container } = mount(view(tableProps(data)));
+    const { container } = mount(view(tableProps(data, STUDENT)));
     const food = detailsOf(rowOf(container, 'f'));
     expect(food.querySelector('[data-glossary-syllables]')).toBeNull();
     expect(food.textContent.trim()).toBe('noun');
@@ -131,8 +133,8 @@ describe('dictionary details line', () => {
     window.__alloLoadPlugin = load;
     cleanups.push(() => { delete window.__alloLoadPlugin; window.AlloModules.SyllableTableEn = table; });
     const data = [{ entryId: 'a', term: 'Analyze', def: 'To study something closely.', tier: 'Academic', pos: 'verb' }];
-    const spanish = mount(view(tableProps(data, {}, { baseLanguage: 'Spanish' })));
-    const { container } = mount(view(tableProps(data)));
+    const spanish = mount(view(tableProps(data, STUDENT, { baseLanguage: 'Spanish' })));
+    const { container } = mount(view(tableProps(data, STUDENT)));
     expect(detailsOf(container).textContent.trim(), 'first paint: what is known now').toBe('verb');
     expect(load, 'nothing loads during render').not.toHaveBeenCalled();
     await act(async () => { await new Promise((r) => setTimeout(r, 5)); });
@@ -152,7 +154,7 @@ describe('dictionary details line', () => {
     window.__alloLoadPlugin = load;
     cleanups.push(() => { delete window.__alloLoadPlugin; window.AlloModules.WordSoundsPronunciations = pron; });
     const data = [{ entryId: 'a', term: 'Analyze', def: 'To study something closely.', tier: 'Academic', pos: 'verb' }];
-    const { container } = mount(view(tableProps(data)));
+    const { container } = mount(view(tableProps(data, STUDENT)));
     await act(async () => { await new Promise((r) => setTimeout(r, 5)); });
     expect(load.mock.calls.map((c) => c[0]), 'syllable table present: only the small stress add-on; pronunciations never fetched').toEqual(['syllable_stress_en.js']);
     const line = detailsOf(container);
@@ -171,7 +173,7 @@ describe('dictionary details line', () => {
     window.__alloLoadPlugin = load;
     cleanups.push(() => { script.remove(); delete window.__alloSyllablePronunciationLoad; delete window.__alloLoadPlugin; window.AlloModules.WordSoundsPronunciations = pron; window.AlloModules.SyllableTableEn = table; });
     const data = [{ entryId: 'a', term: 'Analyze', def: 'To study something closely.', tier: 'Academic', pos: 'verb' }];
-    const { container } = mount(view(tableProps(data)));
+    const { container } = mount(view(tableProps(data, STUDENT)));
     await act(async () => { await new Promise((r) => setTimeout(r, 5)); });
     expect(load.mock.calls.map((c) => c[0]), 'no second copy of either file (only the stress add-on, which nothing else loads)').toEqual(['syllable_stress_en.js']);
     window.AlloModules.SyllableTableEn = table;
@@ -181,7 +183,7 @@ describe('dictionary details line', () => {
 
   it('non-English glossary: no details line even with pos and syllable data', () => {
     const data = [{ entryId: 'a', term: 'Analyze', def: 'Estudiar algo.', tier: 'Academic', pos: 'verb' }];
-    const { container } = mount(view(tableProps(data, {}, { baseLanguage: 'Spanish' })));
+    const { container } = mount(view(tableProps(data, STUDENT, { baseLanguage: 'Spanish' })));
     expect(detailsOf(container)).toBeNull();
   });
 

@@ -105,4 +105,111 @@ describe('anti-drift: the mini-audit is wired into the manual paths + UI', () =>
     expect(view).toContain("pdfFixResult._lastMiniAudit.verdict === 'regressed'");
     expect(view).toContain('accessibleHtml: p._preCmdHtml, _preCmdHtml: null');
   });
+
+  it('shares one neutralized iframe across paired axe + Equal Access runs via _withSharedAuditFrame', async () => {
+    const startAxe = src.indexOf('  const runAxeAudit = async (htmlContent) => {');
+    const endAxe = src.indexOf('  // ── Export-time HTML sanitization', startAxe);
+    const startEa = src.indexOf('  const runEqualAccessAudit = async (htmlContent) => {');
+    const endEa = src.indexOf('  // ── Deterministic color-contrast fixer', startEa);
+    expect(startAxe).toBeGreaterThan(0);
+    expect(endAxe).toBeGreaterThan(startAxe);
+    expect(startEa).toBeGreaterThan(0);
+    expect(endEa).toBeGreaterThan(startEa);
+
+    let neutralizeCalls = 0;
+    let iframesCreated = 0;
+    let iframesRemoved = 0;
+    let eaSawAxeScript = false;
+    const sampleHtml = '<!DOCTYPE html><html lang="en"><body><main><h1>Title</h1><p>Content</p></main></body></html>';
+
+    const fakeDoc = {
+      body: {
+        appendChild(el) { el.parentNode = fakeDoc.body; },
+        removeChild(el) { iframesRemoved++; el.parentNode = null; },
+      },
+      head: { appendChild() {} },
+      querySelector() { return null; },
+      createElement(tag) {
+        if (tag === 'iframe') {
+          iframesCreated++;
+          const headChildren = [];
+          const iDoc = {
+            head: {
+              appendChild(node) { node.parentNode = iDoc.head; headChildren.push(node); },
+              removeChild(node) { const idx = headChildren.indexOf(node); if (idx >= 0) headChildren.splice(idx, 1); node.parentNode = null; },
+              children: headChildren,
+            },
+            open() {}, write() {}, close() {},
+            createElement(t) { return { tagName: t.toUpperCase(), textContent: '', parentNode: null }; },
+          };
+          return {
+            style: {}, setAttribute() {},
+            contentDocument: iDoc,
+            contentWindow: {
+              document: iDoc,
+              axe: { run: async () => ({ violations: [], passes: [{ id: 'html-has-lang' }], incomplete: [] }) },
+            },
+          };
+        }
+        return { setAttribute() {}, remove() {} };
+      },
+    };
+    const fakeWin = {
+      axe: {},
+      ace: {
+        version: '3.1.83',
+        Checker: class {
+          constructor() { this.guidelines = []; }
+          async check(doc) {
+            eaSawAxeScript = doc.head.children.length > 0;
+            return { results: [{ ruleId: 'page_title_exists', value: ['VIOLATION', 'PASS'] }] };
+          }
+        },
+      },
+    };
+
+    const runner = new Function(
+      'document', 'window', '_neutralizeForAuditFrame', '_waitAuditFrameReady', '_withTimeout',
+      '_runWcag22LayoutChecks', '_ensureAce', '_alloHighContrastCssCheck', '_alloColourReminderOnOwnStyles',
+      '_alloDownloadLinksArePlain', '_alloRemindersOnOwnFooter', '_alloStylesheetSignoffs',
+      '_alloApplyStylesheetReview', '_alloAxeWeightedScore', 'warnLog',
+      `
+      let _axeSourceCache = '/* axe */';
+      let _axeSourcePromise = null;
+      const _AXE_CDN_URLS = [];
+      const _AXE_CDN_URL = '';
+      ${src.slice(startAxe, endAxe)}
+      ${src.slice(startEa, endEa)}
+      return { runAxeAudit, runEqualAccessAudit, _withSharedAuditFrame };
+      `,
+    )(
+      fakeDoc, fakeWin,
+      (h) => { neutralizeCalls++; return h; },
+      async () => {},
+      async (p) => p,
+      () => null,
+      async () => {},
+      () => null,
+      () => false,
+      () => false,
+      () => ({}),
+      new Map(),
+      (res) => res,
+      () => 100,
+      () => {},
+    );
+
+    const out = await runner._withSharedAuditFrame(sampleHtml, async () => {
+      const axeRes = await runner.runAxeAudit(sampleHtml);
+      const eaRes = await runner.runEqualAccessAudit(sampleHtml);
+      return { axeRes, eaRes };
+    });
+
+    expect(out.axeRes.score).toBe(100);
+    expect(out.eaRes.score).toBe(100);
+    expect(iframesCreated).toBe(1);
+    expect(iframesRemoved).toBe(1);
+    expect(neutralizeCalls).toBe(1);
+    expect(eaSawAxeScript).toBe(false);
+  });
 });

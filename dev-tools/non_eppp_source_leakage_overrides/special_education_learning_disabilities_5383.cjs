@@ -177,3 +177,62 @@ module.exports = {
     prompt: 'When an educator advocates within professional scope and current requirements, an educator learns of a possible abuse or neglect concern. Which response is professionally appropriate?',
   },
 };
+
+// 2026-12-09 content fixes (clearer lead-ins and keys) made in the shipped pack. Recorded here
+// so a rebuild from the question bank keeps them.
+const CONTENT_FIXES_2026_12_09 = {
+  'ld5383-b1-028': {
+    prompt: "When comparing IDEA planning documents, what distinguishes an IFSP emphasis from a school-age IEP emphasis at a high level?",
+  },
+  'ld5383-b1-040': {
+    answer: "Address communication mode, direct interaction opportunities, interpreting, assistive technology, and speaker visibility.",
+  },
+  'ld5383-b1-057': {
+    prompt: "During explicit literacy instruction for a student with a learning disability, how should a teacher support digital-text reading?",
+  },
+  'ld5383-b1-058': {
+    prompt: "During explicit literacy instruction for a student with a learning disability, why use coherent text sets?",
+  },
+  'ld5383-b1-075': {
+    prompt: "When evaluating possible learning disabilities, a newly arrived multilingual learner is assessed only in rapid academic English. What should the evaluation team do?",
+  },
+  'ld5383-b1-076': {
+    prompt: "When teaching students with learning disabilities, which assessment is most useful for adjusting tomorrow’s instruction?",
+  },
+  'ld5383-b1-085': {
+    answer: "Child Find requires locating, identifying, and evaluating children who may need special education, even when advancing in grade.",
+  },
+  'ld5383-b1-091': {
+    prompt: "During collaborative planning for a student with a learning disability, what is the special educator’s role in a co-taught class?",
+  },
+  'ld5383-b2-039': {
+    answer: "Provide an equivalent accessible format—such as a verbal description, tactile graphic, or braille data table.",
+  },
+  'ld5383-b2-041': {
+    prompt: "A learner with a learning disability and limited motor control cannot safely reach equipment at a standard lab workstation. Which response is best?",
+  },
+  'ld5383-b2-056': {
+    prompt: "When planning literacy instruction for a student with a learning disability, why might reading a laboratory report require different supports from reading a historical argument?",
+  },
+  'ld5383-b2-057': {
+    prompt: "When teaching digital literacy to a student with a learning disability, students click links rapidly but do not evaluate or integrate information. What instruction is needed?",
+  },
+  'ld5383-b2-058': {
+    prompt: "When planning reading instruction for a student with a learning disability, a grade team selects several texts around one science concept. What is the strongest rationale?",
+  },
+  'ld5383-b2-072': {
+    prompt: "When an eligibility team interprets multiple sources and rules out alternative explanations, a spelling inventory is used as the sole measure of reading comprehension. Which assessment quality is most in doubt?",
+  },
+  'ld5383-b2-076': {
+    prompt: "During daily instruction for students with learning disabilities, a teacher wants immediate evidence about which step in a strategy students misunderstand. What should be used?",
+  },
+  'ld5383-b2-077': {
+    prompt: "When planning a classroom test for a student with a learning disability, a student understands science content but cannot manipulate the standard answer sheet. How should the assessment be administered?",
+  },
+  'ld5383-b2-085': {
+    answer: "Child Find requires locating, identifying, and evaluating children who may need special education, even when advancing in grade.",
+  },
+};
+for (const [id, fix] of Object.entries(CONTENT_FIXES_2026_12_09)) {
+  module.exports[id] = { ...module.exports[id], ...fix };
+}

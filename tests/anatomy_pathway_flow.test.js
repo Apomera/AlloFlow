@@ -3,7 +3,7 @@ import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
 import {loadTool,makeCtx,renderTool,resetStemLab} from './helpers/stem_widgets_smoke_harness.js';
 
 const files=['stem_lab/stem_tool_anatomy.js','desktop/web-app/public/stem_lab/stem_tool_anatomy.js'];
-const bank=JSON.parse(fs.readFileSync('reports/anatomy-pathway-refinements-2026-09-12/checks.json','utf8'));
+const bank=JSON.parse(fs.readFileSync('tests/fixtures/reports/anatomy-pathway-refinements-2026-09-12/checks.json','utf8'));
 const clone=value=>JSON.parse(JSON.stringify(value));
 function find(node,predicate){if(!node||typeof node!=='object')return null;if(Array.isArray(node)){for(const child of node){const hit=find(child,predicate);if(hit)return hit;}return null;}return predicate(node)?node:find(node.props?.children,predicate);}
 function text(node){return node==null||typeof node==='boolean'?'':typeof node!=='object'?String(node):Array.isArray(node)?node.map(text).join(' '):text(node.props?.children);}

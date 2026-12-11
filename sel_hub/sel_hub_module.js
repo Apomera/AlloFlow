@@ -2415,7 +2415,11 @@
               pendingDraft[toolId] = token;
               set({ tsBusy: true, tsNotice: tx('sel.conflicttheater.teacher.ai_busy', 'Drafting the scene…') });
               Promise.resolve().then(function () {
-                return AO.generate({ callGemini: callGemini, topic: o.aiTopic || 'a realistic everyday situation a student practises handling', gradeLevel: ctx.gradeLevel || '', language: 'English',
+                var _rawLang = String((ctx && (ctx.outputLanguage || ctx.language)) || (typeof window !== 'undefined' && (window.__alloOutputLanguage || window.__alloAppLanguage)) || 'English').trim();
+                var _draftLang = (_rawLang && _rawLang.toLowerCase() !== 'all selected languages')
+                  ? _rawLang
+                  : (String((typeof window !== 'undefined' && window.__alloAppLanguage) || 'English').trim() || 'English');
+                return AO.generate({ callGemini: callGemini, topic: o.aiTopic || 'a realistic everyday situation a student practises handling', gradeLevel: ctx.gradeLevel || '', language: _draftLang,
                   customInstructions: CONTENT_STANDARD + (o.aiExtra ? ' ' + o.aiExtra : ''), sourceText: (o.ideaPrefix || "Teacher's idea for the scene: ") + idea.slice(0, 1500), continueLabel: 'Continue' });
               }).then(function (result) {
                 if (pendingDraft[toolId] !== token) { set({ tsBusy: false }); return; }
@@ -7376,6 +7380,7 @@
           // ── Grade / complexity ──
           gradeLevel: toolGradeLevel,
           gradeBand: gradeBand(toolGradeLevel), // 'elementary', 'middle', or 'high'
+          outputLanguage: (props && props.leveledTextLanguage) || (typeof window !== 'undefined' && (window.__alloOutputLanguage || window.__alloAppLanguage)) || 'English',
 
           // ── Snapshots ──
           toolSnapshots: selSnapshots,

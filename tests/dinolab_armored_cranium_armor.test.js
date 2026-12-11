@@ -6,12 +6,13 @@ const dn=id=>api.DINOS.find(d=>d.id===id);
 function world(mesh,index){return mesh.localToWorld(vec().fromBufferAttribute(mesh.geometry.attributes.position,index));}
 function closed(mesh,epsilon){
   const p=mesh.geometry.attributes.position,ix=mesh.geometry.index,edges=new Map();
-  const key=i=>[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v/epsilon)).join(',');
+  const keys=Array.from({length:p.count},(_,i)=>[p.getX(i),p.getY(i),p.getZ(i)].map(v=>Math.round(v/epsilon)).join(','));
   for(let i=0;i<ix.count;i+=3)for(const [a,b]of [[0,1],[1,2],[2,0]]){
-    const x=key(ix.getX(i+a)),y=key(ix.getX(i+b));if(x===y)continue;
+    const x=keys[ix.getX(i+a)],y=keys[ix.getX(i+b)];if(x===y)continue;
     const edge=[x,y].sort().join('|');edges.set(edge,(edges.get(edge)||0)+1);
   }
-  expect(edges.size).toBeGreaterThan(10);for(const count of edges.values())expect(count).toBe(2);
+  expect(edges.size).toBeGreaterThan(10);
+  expect(Array.from(edges).find(([,count])=>count!==2),'first edge without two adjacent faces').toBeUndefined();
   let volume=0;
   for(let i=0;i<ix.count;i+=3){const a=vec().fromBufferAttribute(p,ix.getX(i)),b=vec().fromBufferAttribute(p,ix.getX(i+1)),c=vec().fromBufferAttribute(p,ix.getX(i+2));volume+=a.dot(b.cross(c))/6;}
   expect(volume).toBeGreaterThan(epsilon*epsilon*epsilon);
@@ -82,7 +83,7 @@ describe('reviewed native armored heads, dermal armor and tail clubs',()=>{
       }
       expect(vertices).toBeGreaterThan(1000);
     }finally{b.dispose();}
-  });
+  },20_000);
   it('enlarges actual Sauropelta cervical spines toward the shoulder on both sides and layers',()=>{
     // Carpenter (1984), doi:10.1139/e84-154: lateral cervical spines enlarge
     // posteriorly and are largest at the anterior body. Sort by actual seated

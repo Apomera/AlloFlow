@@ -474,7 +474,9 @@ describe('WCAG 2.2 AA Nov 15, 2026 audit remediations (Wave 2: held-file closure
   it('puts whitespace between inline history-row parts so axe 2.5.3 sees "Title Type Phase ... Open" (history rows) and Plan Full Pack names its visible subtitle', () => {
     const history = readFileSync('view_history_panel_source.jsx', 'utf8');
     expect(history).toMatch(/\{itemTitle\}\s*<\/div>\s*\{' '\}\s*<div className="mt-1 flex min-w-0 flex-wrap items-center gap-1.5/);
-    expect(history).toMatch(/<\/div>\s*\{' '\}\s*<span\s+aria-hidden="true"\s+className=\{`shrink-0 rounded-md/);
+    // Since 2026-12-10 Open / Current sits outside the card button (tests/history_resource_corner_status.test.js),
+    // so it is no longer part of the text the button's name has to contain.
+    expect(history).toMatch(/<span\s+aria-hidden="true"\s+data-history-resource-status=/);
     const fullPack = readFileSync('view_full_pack_run_source.jsx', 'utf8');
     expect(fullPack).toContain("[t('fullpack.action_plan') || 'Plan full pack', t('fullpack.plan_first_help') || 'Start with a resource list you can review and edit before generation.'].join(' ')");
     expect(fullPack).toMatch(/<\/span>\s*\{' '\}\s*<span className="text-xs leading-relaxed text-slate-600 block mt-0\.5">/);

@@ -161,12 +161,22 @@ function contactHosts(src) {
   return [...hosts].sort();
 }
 
+const SAFE_GET_RE = new RegExp('[sS]afeOwnGet\\(\\s*([\\w$.]+)\\s*,\\s*[\'"](' + ALL_FNS.concat(HINT_FNS).join('|') + ')[\'"][^()]*\\)', 'g');
+
+function guardedRe(names) {
+  // A call made through a guard: SafeCall(name, [args])   InvokeAsync(name, [args], ...)
+  return new RegExp('(?:[iI]nvoke|[sS]afeCall)[\\w$]*\\(\\s*(?:' + names.join('|') + ')\\s*,\\s*\\[', 'g');
+}
+
 /* Mechanical scan of one source text. */
 function scanSource(rawSrc) {
-  const src = stripComments(rawSrc);
+  // Hardened tools read host functions through a guard, SafeOwnGet(ctx, 'callGemini', null):
+  // read that as ctx.callGemini so the alias rules below still see it.
+  const src = stripComments(rawSrc).replace(SAFE_GET_RE, '$1.$2');
   const count = function (names) {
-    let n = countRe(src, invocationRe(names));
+    let n = countRe(src, invocationRe(names)) + countRe(src, guardedRe(names));
     const aliases = findAliases(src, names);
+    if (aliases.length) n += countRe(src, guardedRe(aliases.map(function (a) { return a.replace(/\$/g, '\\$'); })));
     if (aliases.length) n += countRe(src, invocationRe(aliases.map(function (a) { return a.replace(/\$/g, '\\$'); })));
     return { n: n, aliases: aliases };
   };
@@ -225,7 +235,8 @@ function registerIds(src) {
   const ids = [];
   // Statement position only: Tool Forge carries a plugin TEMPLATE in a string literal
   // ("  window.StemLab.registerTool('myTool', {"), which registers nothing.
-  const re = /^\s*(?:if\s*\([^)]*\)\s*)?window\.(?:StemLab|SelHub)\.registerTool\(\s*['"]([A-Za-z0-9_]+)['"]/;
+  // Some plugins hold window in a local first (_mbWin.StemLab.registerTool), so any receiver counts.
+  const re = /^\s*(?:if\s*\([^)]*\)\s*)?[A-Za-z_$][\w$]*\.(?:StemLab|SelHub)\.registerTool\(\s*['"]([A-Za-z0-9_]+)['"]/;
   for (const line of stripComments(src).split('\n')) {
     const m = re.exec(line);
     if (m && ids.indexOf(m[1]) === -1) ids.push(m[1]);

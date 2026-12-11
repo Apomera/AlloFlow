@@ -15,7 +15,7 @@ const api=vm.runInNewContext(source.slice(start,end)+'\n({VIRGO_CATALOG,VIRGO_RE
 const rows=Array.from(api.VIRGO_CATALOG,r=>Array.from(r)),referenceMpc=9.461e23/3.085677581491367e22;
 const point=r=>api.virgoPoint(r[4],r[5],api.virgoDistance(r[2]));
 const closeVector=(a,b,digits=11)=>a.forEach((v,i)=>expect(v).toBeCloseTo(b[i],digits));
-const rawTsv=fs.readFileSync('reports/scale-explorer-virgo/cf4-nearby.tsv');
+const rawTsv=fs.readFileSync('tests/fixtures/reports/scale-explorer-virgo/cf4-nearby.tsv');
 const sourceLines=rawTsv.toString('utf8').split(/\r?\n/),sourceHeader=sourceLines.findIndex(l=>l.startsWith('PGC\t'));
 const sourceRows=sourceLines.slice(sourceHeader+3).filter(l=>/^\s*\d+\t/.test(l)).map(l=>l.split('\t').map(Number));
 // Calculate the crop in native supergalactic Cartesian coordinates, independently

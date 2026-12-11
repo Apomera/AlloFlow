@@ -3,7 +3,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 const require = createRequire(import.meta.url);
-const evaluation = require('../reports/novak-gloss-enhancements/evaluate.cjs');
+const evaluation = require('./fixtures/reports/novak-gloss-enhancements/evaluate.cjs');
 const contract = require('../instructional_context_module.js');
 const generate = evaluation.loadProductionGenerator();
 const hash = text => createHash('sha256').update(text, 'utf8').digest('hex');

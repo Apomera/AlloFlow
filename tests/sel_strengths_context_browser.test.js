@@ -82,7 +82,7 @@ describe('Strengths in context practice', () => {
   },120000);
 
   it('reads only the selected fictional scene aloud and never sends reflection notes to the coach',async()=>{
-    await mount();await select().selectOption('harm');await open('Consider my own response (optional)');await map().getByLabel(labels[0]+' (optional)',{exact:true}).fill('PRIVATE_NOTE');await map().getByRole('button',{name:'Read this strengths scenario aloud',exact:true}).click();expect(await page.evaluate(()=>window.speechCalls)).toEqual([cases.find(c=>c.id==='harm').setup.middle]);expect(await page.evaluate(()=>window.depthCoachCalls)).toEqual([]);expect(errors).toEqual([]);
+    await mount();await select().selectOption('harm');await open('Consider my own response (optional)');await map().getByLabel(labels[0]+' (optional)',{exact:true}).fill('PRIVATE_NOTE');await map().getByRole('button',{name:'Read scenario aloud — strengths context',exact:true}).click();expect(await page.evaluate(()=>window.speechCalls)).toEqual([cases.find(c=>c.id==='harm').setup.middle]);expect(await page.evaluate(()=>window.depthCoachCalls)).toEqual([]);expect(errors).toEqual([]);
   },120000);
 
   it.each(['light','dark','contrast'])('keeps context comparisons and notes readable at 320px in %s',async theme=>{

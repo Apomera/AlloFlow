@@ -126,11 +126,15 @@ describe('BehaviorLens Batch 3: Unified BIP, Direct Behavior Rating (0-10), and 
     await click(findButton(b => b.textContent.includes('Quick daily rating')));
     const panel = host.querySelector('[data-bl-dbr-panel]');
     expect(panel).toBeTruthy();
+    const slider = panel.querySelector('#bl-dbr-slider');
+    expect(slider.getAttribute('aria-valuetext')).toBe(`${slider.value} / 10`);
 
     // Tap rating 3 and save
     const tap3 = [...panel.querySelectorAll('[aria-label="Choose a rating from 0 to 10"] button')].find(b => b.textContent.trim() === '3');
     await click(tap3);
     expect(panel.querySelector('[data-bl-dbr-value]').textContent).toContain('3 / 10');
+    expect(slider.value).toBe('3');
+    expect(slider.getAttribute('aria-valuetext')).toBe('3 / 10');
     await click(findButton(b => b.textContent.trim() === 'Save rating'));
     expect(panel.textContent).toContain('Saved rating 3/10');
     expect(panel.querySelector('[data-bl-dbr-chart] svg')).toBeTruthy();

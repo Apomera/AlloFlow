@@ -30,10 +30,14 @@ const traverse = traverseModule.default || traverseModule;
 
 // ROOT = repo root (parent of dev-tools/)
 const ROOT = path.resolve(__dirname, '..');
-const UI_FILES = [
-  path.join(ROOT, 'AlloFlowANTI.txt'),
-  path.join(ROOT, 'desktop/web-app', 'src', 'App.jsx'),
+const UI_RELATIVE_FILES = [
+  'AlloFlowANTI.txt',
+  'desktop/web-app/src/App.jsx',
+  'view_pdf_audit_source.jsx',
+  'host_handlers_source.jsx',
+  'misc_handlers_source.jsx',
 ];
+const UI_FILES = UI_RELATIVE_FILES.map(rel => path.join(ROOT, rel));
 const PIPELINE_FILES = [
   path.join(ROOT, 'doc_pipeline_source.jsx'),
   path.join(ROOT, 'doc_pipeline_module.js'),
@@ -408,6 +412,8 @@ if (require.main === module) {
 }
 
 module.exports = {
+  UI_RELATIVE_FILES,
+  uiCalls,
   exportsIn,
   runtimeUrlIssues,
   runIntegrityCheck,

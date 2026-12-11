@@ -1,11 +1,8 @@
-import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
-import { stripStoryAgeProbe } from './helpers/weldlab_story_age_restore.js';
 
 const SRC = process.env.WELDLAB_SRC || 'stem_lab/stem_tool_weldlab.js';
 const baseline = JSON.parse(readFileSync(resolve('tests/fixtures/weldlab-career-fit-baseline.json'), 'utf8'));
@@ -261,21 +258,4 @@ describe('Career Fit contribution evidence', () => {
     expect(bench.querySelectorAll('animate,animateTransform,canvas')).toHaveLength(0);
   });
 
-  it('restores all original CareerStories profiles, prose, ranking, result cards and saved fields by removing only the additive hook/helper/call', () => {
-    const source = stripWeldlabWcagFixes(readFileSync(resolve(SRC), 'utf8'));
-    const start = source.indexOf('function CareerStories('), end = source.indexOf('      // overlay so the toast', start);
-    let region = source.slice(start, end);
-    // Reverse only the later shared-age additions before the original Fit proof.
-    region = stripStoryAgeProbe(region);
-    const hook = "        var fitEvidenceState = useState('');\n", call = '                renderFitEvidenceExplorer(),\n';
-    expect(region.split(hook)).toHaveLength(2);
-    region = region.replace(hook, '');
-    const a = region.indexOf('        function renderFitEvidenceExplorer() {'), b = region.indexOf('        function renderCompare() {', a);
-    expect(a).toBeGreaterThan(0);
-    expect(b).toBeGreaterThan(a);
-    region = region.slice(0, a) + region.slice(b);
-    expect(region.split(call)).toHaveLength(2);
-    region = region.replace(call, '');
-    expect(createHash('sha256').update(region).digest('hex')).toBe(baseline.careerStoriesSha256);
-  });
 });

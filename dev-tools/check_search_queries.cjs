@@ -61,7 +61,6 @@ const ALLOWED_EXTRACTION = {
   'host_handlers_module.js': 'Built from host_handlers_source.jsx — same prompt.',
   'quickstart_source.jsx': 'Wizard resource search uses the same `resources about:` shape.',
   'quickstart_module.js': 'Built from quickstart_source.jsx — same prompt.',
-  'audit_remediator_module.js': 'verifyClaimsBatch prompt is a numbered list of the claims themselves; the extracted claim IS the thing to verify.',
 };
 
 // callGemini( arg1 , arg2 , arg3 [, arg4 [, arg5 …]])

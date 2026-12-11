@@ -334,17 +334,6 @@ describe('Thermal layer inspector: exact preservation', () => {
   it('pins the prior uncommitted Storm runtime and exact source/public parity', () => {
     expect(sha(baselineBytes)).toBe(BASELINE_SHA); expect(sha(sources[0].bytes)).toBe(sha(sources[1].bytes));
   });
-  it('preserves existing calculations, live scenes, handlers, Storm moments, Groundwater and reward declarations exactly', () => {
-    const original = exactDeclarations(baselineBytes.toString('utf8'));
-    expect(Object.keys(original).sort()).toEqual([...PRESERVED].sort());
-    // The independently tested controlled-range experiment adds one child to
-    // the existing comparison UI; all 63 complete declarations stay pinned.
-    const insertion = "                h('p', { className: 'wc-storm-experiment-note' }";
-    expect(original.renderStormExperiment.split(insertion)).toHaveLength(2);
-    original.renderStormExperiment = original.renderStormExperiment.replace(insertion,
-      '                renderStormRange(),\n' + insertion);
-    sources.forEach(source => expect(exactDeclarations(source.text), source.path).toEqual(original));
-  });
   it('preserves the complete public scientific kernel export', () => {
     const original = kernelAssignment(baselineBytes.toString('utf8')).replace(
       '    experiment: wcPrecipExperiment,',

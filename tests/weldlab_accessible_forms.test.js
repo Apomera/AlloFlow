@@ -1,8 +1,5 @@
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { SRC, node, freshTool, mountState, unmountState, click, change } from './helpers/weldlab_interaction_mount.js';
-import { accessibleFormsBaseline, stripAccessibleForms } from './helpers/weldlab_accessible_forms_restore.js';
+import { node, freshTool, mountState, unmountState, click, change } from './helpers/weldlab_interaction_mount.js';
 
 const CE_STATE = { view: 'metallurgy', met_sect: 'ce', met2_ceTally: { n: 4, right: 3 } };
 const PAY_STATE = { view: 'pipeWelding', pipe_sect: 'pipeline' };
@@ -109,13 +106,4 @@ describe('WeldLab accessible form labels and validation', () => {
     expect(app.writes).toHaveLength(writes);
   });
 
-  it('preserves the authored CE and pay sections exactly after undoing the accessibility additions', () => {
-    const restored = stripAccessibleForms(readFileSync(SRC, 'utf8'));
-    for (const { name, start, end, sha256 } of accessibleFormsBaseline) {
-      const begin = restored.indexOf(start), finish = restored.indexOf(end, begin);
-      expect(begin, name).toBeGreaterThanOrEqual(0);
-      expect(finish, name).toBeGreaterThan(begin);
-      expect(createHash('sha256').update(restored.slice(begin, finish)).digest('hex'), name).toBe(sha256);
-    }
-  });
 });

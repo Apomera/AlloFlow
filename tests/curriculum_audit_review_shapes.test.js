@@ -50,7 +50,7 @@ describe('dispatcher: auditReviewList coerces reviewer entries to sentences', ()
     for (const field of ['studentImpacts', 'fixes', 'corrections', 'missedTier2', 'recommendations', 'formatGaps', 'claimsToVerify', 'priorityAdditions', 'qualityFlags', 'specificAdjustments', 'strengths', 'gaps', 'additions']) {
       expect(dispatcher, field).toMatch(new RegExp(field + ': auditReviewList\\(review\\.' + field + ', \\d+\\)'));
     }
-    expect(dispatcher).toContain('"studentImpacts": array of 1-3 specific student-experience callouts. Each entry is ONE STRING (a full sentence, not an object)');
+    expect(dispatcher).toContain('"studentImpacts": array of 0-3 specific student-experience callouts, only for barriers this content really has. Return [] when it has none. Each entry is ONE STRING (a full sentence, not an object)');
     expect(dispatcher).toContain('every array holds plain strings.');
   });
 });
@@ -137,15 +137,15 @@ describe('view: the Content accessibility section survives object entries under 
     // this test needs. If it ever gains a guard, repoint this at another one
     // rather than deleting the case: the boundary still has to be proven.
     const poisoned = report({ status: 'Not Aligned', narrative: 'Most figures lack descriptions.', studentImpacts: [], fixes: [] });
-    // 4486e116ec guarded `notes` with auditText(), so (as asked above) the case is repointed at
-    // `status`, which ComprehensiveSection still renders raw as {p.status || 'N/A'}.
-    poisoned.data.comprehensive.accessibility.status = { text: 'not a string' };
+    // 4486e116ec guarded `notes`, and the 2026-12-10 layout guards `status`, so (as asked above)
+    // the case is repointed at a list saved as something that is not a list.
+    poisoned.data.comprehensive.accessibility.colorOnlyExamples = { length: 1 };
     poisoned.data.comprehensive.vocabulary = { status: 'Not evaluated', notEvaluated: true, recommendations: ['No vocabulary evidence was available.'] };
     expect(() => mount(React.createElement(View, { generatedContent: poisoned, t: appLikeT }))).not.toThrow();
     const failed = host.querySelector('#audit-accessibility[data-audit-section-failed="true"]');
     expect(failed).toBeTruthy();
-    expect(failed.textContent).toContain('Content accessibility could not be displayed');
-    expect(failed.textContent).toContain('Objects are not valid as a React child');
+    expect(failed.textContent).toContain('Accessibility could not be displayed');
+    expect(failed.textContent).toContain('is not a function');
     // the rest of the report is still there
     expect(host.querySelector('#audit-findings-heading')).toBeTruthy();
     expect(host.querySelector('#audit-vocabulary')).toBeTruthy();

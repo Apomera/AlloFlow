@@ -632,11 +632,11 @@ function _buildMoNavXhtml(title, lang, isRtl, headings) {
   })();
   return '<?xml version="1.0" encoding="utf-8"?>\n' +
     '<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="' + _expXmlEsc(L) + '" xml:lang="' + _expXmlEsc(L) + '"' + rtlAttr + '>' +
-    '<head><title lang="' + langAttr + '" dir="' + dirAttr + '">' + _expXmlEsc(labels.nav) + '</title></head>' +
-    '<body>' +
+    '<head><title lang="' + langAttr + '" dir="' + dirAttr + '">' + _expXmlEsc(labels.nav) + '</title><style type="text/css">nav li{margin:0.5em 0}nav a{display:inline-block;min-width:24px;min-height:24px}</style></head>' +
+    '<body><main>' +
     '<nav epub:type="toc" role="doc-toc"><h1 lang="' + langAttr + '" dir="' + dirAttr + '">' + _expXmlEsc(labels.toc) + '</h1>' + tocOl + '</nav>' +
     '<nav epub:type="landmarks" role="navigation" aria-labelledby="landmarks-heading"><h2 id="landmarks-heading" lang="' + langAttr + '" dir="' + dirAttr + '">' + _expXmlEsc(labels.landmarks) + '</h2><ol><li><a epub:type="bodymatter" href="content.xhtml">' + _expXmlEsc(labels.bodymatter) + '</a></li></ol></nav>' +
-    '</body></html>';
+    '</main></body></html>';
 }
 
 // OPF for the media-overlay ePub: content references its overlay; manifest lists
@@ -1039,7 +1039,7 @@ function _buildEpubPackageFiles(html, opts) {
         chapterEntries = chapMatches.map((cm, idx) => {
           const id = 'chapter-' + (idx + 1);
           const href = id + '.xhtml';
-          const doc = headPrefix + '<body' + bodyM[1] + '>' + cm[0] + '</body>\n</html>';
+          const doc = headPrefix + '<body' + bodyM[1] + '>' + (/<main/i.test(cm[0]) ? cm[0] : '<main>' + cm[0] + '</main>') + '</body>\n</html>';
           const cProps = [];
           if (/<svg\b/i.test(doc)) cProps.push('svg');
           if (/<math\b/i.test(doc)) cProps.push('mathml');
@@ -1152,8 +1152,8 @@ function _buildEpubPackageFiles(html, opts) {
       : { 'OEBPS/content.xhtml': contentXhtml }),
     'OEBPS/nav.xhtml': '<?xml version="1.0" encoding="UTF-8"?>\n' +
       '<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="' + _expXmlEsc(lang) + '" xml:lang="' + _expXmlEsc(lang) + '"' + (isRtl ? ' dir="rtl"' : '') + '>\n' +
-      '<head><title lang="' + _navLangAttr + '" dir="' + _navDirAttr + '">' + _expXmlEsc(_navLabels.nav) + '</title></head>\n' +
-      '<body><nav epub:type="toc" role="doc-toc"><h1 lang="' + _navLangAttr + '" dir="' + _navDirAttr + '">' + _expXmlEsc(_navLabels.toc) + '</h1>' + navOl + '</nav>' + landmarksNav + '</body>\n' +
+      '<head><title lang="' + _navLangAttr + '" dir="' + _navDirAttr + '">' + _expXmlEsc(_navLabels.nav) + '</title><style type="text/css">nav li{margin:0.5em 0}nav a{display:inline-block;min-width:24px;min-height:24px}</style></head>\n' +
+      '<body><main><nav epub:type="toc" role="doc-toc"><h1 lang="' + _navLangAttr + '" dir="' + _navDirAttr + '">' + _expXmlEsc(_navLabels.toc) + '</h1>' + navOl + '</nav>' + landmarksNav + '</main></body>\n' +
       '</html>',
   };
   const binaryFiles = {};

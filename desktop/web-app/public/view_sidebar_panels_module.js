@@ -1730,9 +1730,10 @@ function UniversalSettingsPanel(props) {
       context
     });
   };
+  const outputSummary = translationPolicy.enabled && translationPolicy.target && !allOutputLanguages ? `${leveledTextLanguage} (+${translationPolicy.target})` : leveledTextLanguage;
   const summaryBits = [
     gradeLevel,
-    leveledTextLanguage,
+    outputSummary,
     targetStandards.length > 0 ? targetStandards.length + " " + (t("universal.summary_standards") || "standards") : null,
     studentInterests.length > 0 ? studentInterests.length + " " + (t("universal.summary_interests") || "interests") : null,
     dokLevel ? dokLevel.split(":")[0] : null

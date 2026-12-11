@@ -3,7 +3,7 @@ import fs from 'node:fs';
 import vm from 'node:vm';
 
 const prefix = 'alloflow.research-evidence.v1.';
-const candidate = 'reports/own-source-citation-durability-2026-09-26/cache-fragment.js';
+const candidate = 'tests/fixtures/reports/own-source-citation-durability-2026-09-26/cache-fragment.js';
 const sourcePath = process.env.CITATION_CACHE_SOURCE || 'own_sources_module.js';
 const source = fs.readFileSync(sourcePath, 'utf8');
 const quota = () => Object.assign(new Error('full'), { name: 'QuotaExceededError' });

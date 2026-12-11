@@ -55,7 +55,7 @@ function scan() {
   const hits = [];
   for (const f of files) {
     const src = fs.readFileSync(path.join(DIR, f), 'utf8');
-    const re = /(\w+)\.fillStyle\s*=\s*isDark \? '(#[0-9a-fA-F]{6})' : '(#[0-9a-fA-F]{6})'\s*;/g;
+    const re = /(\w+)\.fillStyle\s*=\s*(?:isDark|dark) \? '(#[0-9a-fA-F]{6})' : '(#[0-9a-fA-F]{6})'\s*;/g;
     let m;
     while ((m = re.exec(src))) {
       const rest = src.slice(m.index + m[0].length, m.index + m[0].length + 900);
@@ -88,9 +88,10 @@ describe('canvas text contrast across the STEM library', () => {
     const files = fs.readdirSync(DIR).filter((f) => /^stem_tool_.*\.js$/.test(f) && !f.endsWith('.bak'));
     const withCanvasText = files.filter((f) => {
       const s = fs.readFileSync(path.join(DIR, f), 'utf8');
-      return /\.fillStyle\s*=\s*isDark \?/.test(s) && /\.fillText\(/.test(s);
+      return /\.fillStyle\s*=\s*(?:isDark|dark) \?/.test(s) && /\.fillText\(/.test(s);
     });
-    // Ten tools currently do. The floor is set below that rather than at it:
+    // Nine tools currently do (seven name the flag isDark, two name it dark).
+    // The floor is set below that rather than at it:
     // the point is to catch the detector silently matching nothing after a
     // refactor, not to freeze the exact count.
     expect(withCanvasText.length, 'no tool appears to draw themed text on a canvas').toBeGreaterThanOrEqual(8);

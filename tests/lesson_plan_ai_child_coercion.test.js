@@ -44,7 +44,7 @@ describe('the overview list coerces at the point of render', () => {
       .split(/\r?\n/)
       .find((line) => line.includes('sections.map(([title, items])'));
     expect(overview, 'the overview list render should exist').toBeTruthy();
-    expect(overview).toContain('<li key={index}><BilingualFieldRenderer text={_lessonPlanText(item)} /></li>');
+    expect(overview).toContain('<li key={index}><BilingualFieldRenderer text={_lessonPlanSplitTranslation(item).source} /></li>');
     expect(overview).not.toContain('<li key={index}>{item}</li>');
   });
 
@@ -96,7 +96,8 @@ describe('the built module carries the fix', () => {
     const mapAt = built.indexOf('sections.map');
     expect(mapAt, 'the built overview render should exist').toBeGreaterThan(-1);
     const builtOverview = built.slice(mapAt, mapAt + 900);
-    expect(builtOverview).toContain('_lessonPlanText(item)');
+    // _lessonPlanSplitTranslation coerces through _lessonPlanBilingualText -> _lessonPlanText.
+    expect(builtOverview).toContain('_lessonPlanSplitTranslation(item).source');
 
     const deployed = path.join(ROOT, 'desktop/web-app/public/view_lesson_plan_module.js');
     if (fs.existsSync(deployed)) {

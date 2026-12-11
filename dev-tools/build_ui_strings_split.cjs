@@ -86,7 +86,7 @@ function derive(sourceText, files = readerFiles()) {
   }
   return {
     core: JSON.stringify(core, null, 2) + '\n',
-    stem: JSON.stringify({ stem: strings.stem }, null, 2) + '\n',
+    stem: JSON.stringify({ stem: strings.stem }) + '\n',
     sharedKeys: exact.size,
     sharedPrefixes: prefixes.size,
   };

@@ -317,6 +317,9 @@ jobs:
       - run: npm ci --ignore-scripts --no-audit --no-fund
       - name: Install React 18 for golden-master harnesses
         run: npm ci --ignore-scripts --no-audit --no-fund --prefix desktop/web-app
+      # The workflow-file tests parse YAML with dev-tools/security/node_modules/yaml.
+      - name: Install the security tool dependencies (YAML parser)
+        run: npm ci --prefix dev-tools/security --ignore-scripts --no-audit --no-fund
       # About 65 Vitest files drive a real Chromium through Playwright (*_browser, *_wcag_browser,
       # the SEL/STEM a11y sweeps). Without browsers each failed at browserType.launch
       # ("Executable doesn't exist"), so none of them had ever run here. The cache is keyed on the

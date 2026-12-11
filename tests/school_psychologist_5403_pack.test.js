@@ -210,8 +210,8 @@ describe('Praxis School Psychologist 5403 diagnostic bank', () => {
       assistantAuthoredIndependentItems: 100,
       independentPracticeItems: 300,
       guidedReasoningItems: 200,
-      // 3886848bbf regenerated QA after remediation: 201 distinct independent kernels, so 299 still needed.
-      newIndependentItemsNeeded: 299,
+      // 3886848bbf regenerated QA after remediation; the 2026-12-10 release leaves 203 distinct kernels, so 297 still needed.
+      newIndependentItemsNeeded: 297,
       findings: 0,
       status: 'pass',
     });

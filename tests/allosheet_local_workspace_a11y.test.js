@@ -898,8 +898,9 @@ describe('AlloSheet browser-local workspace accessibility and lifecycle', () => 
       firstTable: expect.stringContaining('marked modified since the recorded source snapshot'),
     });
 
-    page.once('dialog', (dialog) => dialog.accept());
     await page.click('#acceptArtifactButton');
+    // The replace warning is AlloSheet's own dialog (a browser confirm is blocked in Canvas).
+    await page.getByRole('button', { name: 'Replace work', exact: true }).click();
     await page.waitForFunction(() =>
       document.querySelector('#artifactReview')?.hidden
       && document.querySelector('[aria-label="Minutes, record summary-1"]')?.value === '22'

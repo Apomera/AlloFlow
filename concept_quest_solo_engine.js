@@ -409,6 +409,7 @@
       return room.id === quest.currentRoomId ? Object.assign({}, room, { challenge: item, challenges: [item], challengeIndex: 0 }) : room;
     }) }));
   }
+  function soloHealth(room) { return room.kind === 'boss' ? 12 : Math.max(6, 2 * (room.enemy.questions || 0)); }
   function createSession(base, content, tr) {
     if (!base || typeof base.createSession !== 'function') throw new Error('Concept Quest is still loading. Try again in a moment.');
     var bank = normalizeItems(content);
@@ -421,11 +422,12 @@
     quest.rooms = quest.rooms.map(function(room, index) {
       var item = bank[index % bank.length];
       return Object.assign({}, room, { challenge: item, challenges: [item], challengeIndex: 0,
-        enemy: room.enemy ? Object.assign({}, room.enemy, { hp: room.kind === 'boss' ? 12 : 6, maxHp: room.kind === 'boss' ? 12 : 6, attack: 1 }) : null,
+        enemy: room.enemy ? Object.assign({}, room.enemy, { hp: soloHealth(room), maxHp: soloHealth(room), attack: 1 }) : null,
         reward: room.reward ? Object.assign({}, room.reward, { description: 'Use during an encounter to reveal a lesson clue.' }) : null
       });
     });
     quest.localizedStrings = Object.assign({}, quest.localizedStrings, { puzzle_bonus: 'Your correct answer opened the reasoning lock for 4 bonus damage.', puzzle_locked: 'Review the evidence behind the reasoning lock.', boss_bonus: 'Your correct answer broke the Mastery Barrier for 2 bonus damage.', boss_limited: 'The Mastery Barrier limited damage. Review the answer guide.' });
+    quest.party = Object.assign({}, quest.party, { hp: 14, maxHp: 14 });
     quest.excludedQuestions = (Array.isArray(data.questions) ? data.questions.length : bank.length) - bank.length;
     quest.solo = { version: 1, bank: bank, cursor: 0, currentIndex: 0, repeatCursor: 0, attempts: {}, history: [] };
     return schedule(base, quest);
@@ -435,7 +437,14 @@
     if (!base || typeof base.resolveTravel !== 'function' || !quest || !quest.solo) return error(quest, 'Start a solo adventure first.');
     var outcome = base.resolveTravel(quest, {}, roomId);
     if (outcome.error) return outcome;
-    return Object.assign({}, outcome, { quest: schedule(base, outcome.quest) });
+    var next = outcome.quest;
+    // The boss brings enough health that each remaining question can wear it down.
+    var owedHealth = 2 * Math.max(0, quest.solo.bank.length - quest.solo.cursor);
+    next = Object.assign({}, next, { rooms: next.rooms.map(function(room) {
+      return room.id === roomId && room.kind === 'boss' && room.enemy && room.enemy.hp > 0 && room.enemy.hp === room.enemy.maxHp && owedHealth > room.enemy.hp
+        ? Object.assign({}, room, { enemy: Object.assign({}, room.enemy, { hp: owedHealth, maxHp: owedHealth }) }) : room;
+    }) });
+    return Object.assign({}, outcome, { quest: schedule(base, next) });
   }
   function resolveTurn(base, quest, action) {
     if (!base || typeof base.resolveBattle !== 'function' || typeof base.getRoom !== 'function' || !quest || !quest.solo || !Array.isArray(quest.solo.bank) || !quest.solo.bank.length || quest.phase !== 'battle') return error(quest, 'There is no active solo encounter.');
@@ -458,11 +467,13 @@
     // answer is treated as evidence: only grade() decides correctness or XP.
     var projection = Object.assign({}, item, { options: ['Checked', 'Review'], correctIndex: 0 });
     var projected = Object.assign({}, quest, { rooms: quest.rooms.map(function(entry) { return entry.id === room.id ? Object.assign({}, entry, { challenge: projection }) : entry; }) });
-    var outcome = base.resolveBattle(projected, { solo: { roleId: action.roleId, abilityId: action.abilityId, answerIndex: evaluated.correct === true ? 0 : 1, turnKey: base.getTurnKey(projected) } }, { solo: action.roleId });
+    var guarded = Number.isInteger(room.enemy && room.enemy.questions) ? Math.max(0, room.enemy.questions - 1) : 0;
+    var owed = room.kind === 'boss' ? remaining : Math.min(guarded, remaining);
+    var outcome = base.resolveBattle(projected, { solo: { roleId: action.roleId, abilityId: action.abilityId, answerIndex: evaluated.correct === true ? 0 : 1, turnKey: base.getTurnKey(projected) } }, { solo: action.roleId }, { owed: owed });
     if (outcome.error) return outcome;
     var next = outcome.quest;
     var updatedRoom = base.getRoom(next, room.id);
-    var enemy = Object.assign({}, updatedRoom.enemy);
+    var enemy = Object.assign({}, updatedRoom.enemy, guarded || updatedRoom.enemy.questions ? { questions: guarded } : {});
     var party = Object.assign({}, next.party);
     var sigils = Array.isArray(next.sigils) ? next.sigils.slice() : [];
     var damage = outcome.summary.damage;
@@ -472,14 +483,14 @@
     if (!evaluated.gradable) {
       party = Object.assign({}, quest.party);
       damage = 0; incoming = 0;
-      enemy.hp = room.kind !== 'boss' || remaining === 0 ? 0 : Math.max(1, room.enemy.hp);
+      enemy.hp = room.enemy.hp - base.pacedHit(room.enemy.hp, room.kind === 'boss' ? owed : Math.min(owed, room.enemy.hp - 1));
       encounterRule = 'Self-review recorded. This advances the encounter without an automatic correctness score or XP.';
       if (enemy.hp === 0 && room.kind !== 'boss' && sigils.indexOf(room.concept) < 0) sigils.push(room.concept);
     }
     // A fast route or high-damage ability cannot finish the adventure with an
     // unseen portion of the assessment. The final barrier holds the next item.
-    if (room.kind === 'boss' && remaining > 0 && enemy.hp === 0) {
-      enemy.hp = 1;
+    if (room.kind === 'boss' && remaining > 0 && (enemy.hp === 0 || evaluated.gradable && outcome.summary.held)) {
+      enemy.hp = Math.max(1, enemy.hp);
       encounterRule += (encounterRule ? ' ' : '') + 'The final barrier stays open for review: ' + remaining + ' lesson item' + (remaining === 1 ? '' : 's') + ' remain.';
     }
     if (party.hp <= 0 && remaining > 0) {

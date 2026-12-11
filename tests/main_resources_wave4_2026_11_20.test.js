@@ -212,7 +212,7 @@ describe('Wave 4: Standards Alignment Report Summary Export & Clickable Artifact
     },
   };
 
-  it('provides Copy admin summary, CSP Print summary, min-h-11 dimension chips, and clickable audited artifacts', async () => {
+  it('provides Copy admin summary, CSP Print summary, a row per check, and clickable audited artifacts', async () => {
     const writeText = vi.fn(() => Promise.resolve());
     Object.defineProperty(navigator, 'clipboard', { value: { writeText }, configurable: true });
     let printedHtml = '';
@@ -234,22 +234,21 @@ describe('Wave 4: Standards Alignment Report Summary Export & Clickable Artifact
     expect(copyBtn).not.toBeNull();
     await act(async () => { copyBtn.click(); });
     expect(writeText).toHaveBeenCalledTimes(1);
-    expect(writeText.mock.calls[0][0]).toContain('Readiness Score: 84/100');
+    expect(writeText.mock.calls[0][0]).toContain('Score: 84/100');
     expect(writeText.mock.calls[0][0]).toContain('Add Tier 2 word: tributary');
 
     const printBtn = host.querySelector('[data-alignment-print-report="true"]');
     expect(printBtn).not.toBeNull();
     act(() => printBtn.click());
     expect(printedHtml).toContain('Content-Security-Policy');
-    expect(printedHtml).toContain('Readiness Score: 84/100');
+    expect(printedHtml).toContain('Score: 84/100');
 
     const openArtBtn = host.querySelector('[data-alignment-open-artifact="art-1"]');
     expect(openArtBtn).not.toBeNull();
     act(() => openArtBtn.click());
     expect(onOpenArtifact).toHaveBeenCalledWith(expect.objectContaining({ id: 'art-1', title: 'River Reading' }));
 
-    const navChip = host.querySelector('a[href="#audit-standards"]');
-    expect(navChip.className).toContain('min-h-11');
+    expect(host.querySelector('[data-audit-check="standards"] > summary.allo-audit-row')).not.toBeNull();
   });
 });
 

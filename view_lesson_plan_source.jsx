@@ -299,20 +299,34 @@ function _lessonPlanAiDoor(t) {
   } catch (_) {}
   return { disabled: false };
 }
+// Which added resources the teacher chose to leave out of view. Kept on this device, not in the
+// plan: a change to the plan would mark its script and audit as out of date. Storage can be
+// blocked, so the same list also lives in memory.
+const _LESSON_PLAN_KEPT_STORE = 'alloflow_plan_added_kept';
+let _lessonPlanKeptMemory = null;
+function _lessonPlanKeptAll() {
+  if (_lessonPlanKeptMemory) return _lessonPlanKeptMemory;
+  let rows = [];
+  try { rows = JSON.parse(localStorage.getItem(_LESSON_PLAN_KEPT_STORE) || '[]'); } catch (_) {}
+  _lessonPlanKeptMemory = (Array.isArray(rows) ? rows : []).filter(row => Array.isArray(row) && typeof row[0] === 'string' && Array.isArray(row[1]));
+  return _lessonPlanKeptMemory;
+}
+function _lessonPlanKeptIds(planId) {
+  const row = _lessonPlanKeptAll().find(entry => entry[0] === planId);
+  return row ? row[1].map(String) : [];
+}
+function _lessonPlanKeep(planId, ids) {
+  _lessonPlanKeptMemory = _lessonPlanKeptAll().filter(entry => entry[0] !== planId).concat([[planId, ids]]).slice(-60);
+  try { localStorage.setItem(_LESSON_PLAN_KEPT_STORE, JSON.stringify(_lessonPlanKeptMemory)); } catch (_) {}
+}
+function LessonPlanKeptLine({ count, onShow, showRef, tl }) {
+  return <p data-plan-added-kept className="mb-4 flex flex-wrap items-center gap-x-2 text-sm text-slate-700 no-print">
+    <span>{count === 1 ? tl('lesson_plan.added_kept_one', '1 resource added after this plan') : tl('lesson_plan.added_kept_many', '{count} resources added after this plan').replace('{count}', count)}</span>
+    <button type="button" ref={showRef} onClick={onShow} aria-label={tl('lesson_plan.added_show_label', 'Show resources added after this plan')} className="min-h-11 rounded-lg px-2 text-sm font-bold text-indigo-700 underline hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{tl('lesson_plan.added_show', 'Show')}</button>
+  </p>;
+}
 function LessonPlanAddedNotice(props) {
   const { items, tl } = props;
-  const noticeSig = (props.planId || '') + '|' + items.map(item => String(item.id || item.title || '')).join(',');
-  const [dismissedSig, setDismissedSig] = React.useState(() => {
-    try { return sessionStorage.getItem('alloflow_dismissed_plan_notice:' + (props.planId || 'active')) || ''; } catch (_) { return ''; }
-  });
-  React.useEffect(() => {
-    try { setDismissedSig(sessionStorage.getItem('alloflow_dismissed_plan_notice:' + (props.planId || 'active')) || ''); } catch (_) { setDismissedSig(''); }
-  }, [props.planId]);
-  if (dismissedSig === noticeSig) return null;
-  const dismissNotice = () => {
-    setDismissedSig(noticeSig);
-    try { sessionStorage.setItem('alloflow_dismissed_plan_notice:' + (props.planId || 'active'), noticeSig); } catch (_) {}
-  };
   const aiDoor = props.aiDoor || _lessonPlanAiDoor(props.t);
   const aiOff = !!(aiDoor && (aiDoor.disabled || aiDoor.available === false));
   const aiTitle = aiOff ? (aiDoor.title || (typeof props.t === 'function' && props.t('ai.setup_required')) || 'Set up AI to use this feature') : undefined;
@@ -321,7 +335,7 @@ function LessonPlanAddedNotice(props) {
   return <section data-plan-added-resources aria-label={tl('lesson_plan.added_heading', 'Added after this plan')} className="mb-4 rounded-xl border border-amber-400 bg-amber-50 p-3 text-sm text-amber-950 no-print">
     <div className="flex items-start justify-between gap-2">
       <p className="font-bold min-w-0">{items.length === 1 ? tl('lesson_plan.added_one', 'One resource was made after this plan:') : tl('lesson_plan.added_many', '{count} resources were made after this plan:').replace('{count}', items.length)} <span className="font-normal">{titles}</span></p>
-      <button type="button" data-plan-added-dismiss onClick={dismissNotice} aria-label={tl('lesson_plan.dismiss_added_notice', 'Keep this plan as-is (dismiss notice)')} title={tl('lesson_plan.dismiss_added_notice', 'Keep this plan as-is (dismiss notice)')} className="shrink-0 min-h-11 rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+      <button type="button" data-plan-added-dismiss ref={props.keepRef} onClick={props.onKeep} aria-label={tl('lesson_plan.keep_as_is_label', 'Keep as-is: hide resources added after this plan')} title={tl('lesson_plan.keep_as_is_label', 'Keep as-is: hide resources added after this plan')} className="shrink-0 min-h-11 rounded-lg border border-amber-300 bg-white px-2.5 py-1.5 text-xs font-bold text-amber-950 hover:bg-amber-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
         {tl('lesson_plan.keep_as_is', 'Keep as-is')}
       </button>
     </div>
@@ -417,6 +431,28 @@ function _lessonPlanBilingualText(value) {
     }
   }
   return _lessonPlanText(value);
+}
+// A list prints its own language first and then one translation block, so the label and box
+// are not repeated under every line.
+const _LESSON_PLAN_TRANSLATION_MARK = '--- ENGLISH TRANSLATION ---';
+function _lessonPlanSplitTranslation(value) {
+  const text = _lessonPlanBilingualText(value);
+  const at = text.indexOf(_LESSON_PLAN_TRANSLATION_MARK);
+  const source = at < 0 ? '' : text.slice(0, at).trim();
+  // Nothing before the marker: keep the text whole instead of showing an empty line.
+  return source ? { source, translation: text.slice(at + _LESSON_PLAN_TRANSLATION_MARK.length).trim() } : { source: text, translation: '' };
+}
+function _lessonPlanBoldTranslation(value) {
+  const part = _lessonPlanSplitTranslation(value);
+  return { source: part.source, translation: part.translation ? '**' + part.translation.replace(/\*\*/g, '') + '**' : '' };
+}
+function LessonPlanTranslations({ parts, heading, BilingualFieldRenderer }) {
+  const rows = parts.map(part => part ? part.translation : '').filter(Boolean);
+  if (!rows.length) return null;
+  const body = heading ? rows.join('\n\n')
+    : rows.length === 1 ? rows[0]
+    : rows.map(row => /^(?:[-*•]|\d+\.)\s/.test(row) ? row : '- ' + row).join('\n');
+  return <div data-lesson-translations><BilingualFieldRenderer text={'\n\n' + _LESSON_PLAN_TRANSLATION_MARK + '\n\n' + body} /></div>;
 }
 function _lessonPlanPlain(value) {
   return _lessonPlanBilingualText(value).replace(/\[([^\]]+)\]\([^)]*\)/g, '$1').replace(/\*\*|__/g, '').replace(/^#+\s*/gm, '').trim();
@@ -630,7 +666,7 @@ function LessonPlanOverview({ plan, t, BilingualFieldRenderer, normalizeMaterial
   return <details className="mb-4 rounded-xl border border-indigo-200 bg-white text-slate-900" data-lesson-overview>
     <summary className="min-h-11 cursor-pointer rounded-xl px-4 py-3 font-bold focus-visible:ring-2 focus-visible:ring-indigo-600">{tr('overview', 'Lesson at a glance')}</summary>
     <div className="grid gap-4 p-4 pt-0 sm:grid-cols-2">
-      {sections.map(([title, items]) => <section key={title} className="min-w-0 break-words"><h3 className="mb-2 font-bold">{title}</h3>{items.length ? <ul className="list-disc space-y-1 pl-5 text-sm">{items.map((item,index) => <li key={index}><BilingualFieldRenderer text={_lessonPlanText(item)} /></li>)}</ul> : <p className="text-sm text-slate-700">{tr('overview_not_recorded', 'Not recorded in this plan.')}</p>}</section>)}
+      {sections.map(([title, items]) => <section key={title} className="min-w-0 break-words"><h3 className="mb-2 font-bold">{title}</h3>{items.length ? <><ul className="list-disc space-y-1 pl-5 text-sm">{items.map((item,index) => <li key={index}><BilingualFieldRenderer text={_lessonPlanSplitTranslation(item).source} /></li>)}</ul><LessonPlanTranslations parts={items.map(_lessonPlanSplitTranslation)} BilingualFieldRenderer={BilingualFieldRenderer} /></> : <p className="text-sm text-slate-700">{tr('overview_not_recorded', 'Not recorded in this plan.')}</p>}</section>)}
       <section className="min-w-0 break-words"><h3 className="mb-2 font-bold">{tr('overview_timing', 'Phase timing')}</h3>{timed ? <><p className="mb-2 text-sm text-slate-700">{tr('overview_timing_source', 'From the latest whole-lesson script; review against the current plan.')} {_lessonPlanText(timed.title)}</p><ol className="space-y-1 text-sm">{timed.steps.map((step,index) => <li key={index}>{_lessonPlanText(step.title)} · {step.minutes} {tr('overview_minutes', 'minutes')}</li>)}</ol><p className="mt-2 text-sm font-bold">{tr('overview_total', 'Total:')} {timed.steps.reduce((sum,step) => sum + step.minutes,0)} {tr('overview_minutes', 'minutes')}</p></> : planned.length ? <><p className="mb-2 text-sm text-slate-700">{tr('overview_timing_planned', 'Planned timing from this guide; adjust for your group.')}</p><ol className="space-y-1 text-sm" data-lesson-planned-timing>{planned.map((step,index) => <li key={index}>{_lessonPlanText(step.label)} · {step.minutes} {tr('overview_minutes', 'minutes')}</li>)}</ol><p className="mt-2 text-sm font-bold">{tr('overview_total', 'Total:')} {planned.reduce((sum,step) => sum + step.minutes,0)} {tr('overview_minutes', 'minutes')}</p></> : <p className={'text-sm ' + (latestWhole ? 'text-amber-900' : 'text-slate-700')}>{latestWhole ? tr('overview_invalid_timing', 'The latest whole-lesson script has incomplete or inconsistent timing. Review its step times before teaching.') : tr('overview_no_timing', 'No whole-lesson script timing is recorded. Segment scripts cover only part of the lesson.')}</p>}</section>
     </div>
   </details>;
@@ -798,8 +834,28 @@ function LessonPlanView(props) {
   var openAdded = typeof props.onOpenPlanningResource === 'function' ? props.onOpenPlanningResource : null;
   var planUnit = _lessonPlanUnit(generatedContent.unitId != null ? generatedContent.unitId : generatedContent.config && generatedContent.config.unitId);
   var sameUnit = planUnit === _lessonPlanUnit(props.activeUnitId);
+  // "Keep as-is" hides what the teacher has already seen; anything made later still shows up.
+  var keptPlanId = String(generatedContent.id == null ? 'active' : generatedContent.id);
+  var _keptTick = React.useState(0);
+  var _shownKept = React.useState('');
+  var _keptFocus = React.useRef('');
+  var keepRef = React.useRef(null), showKeptRef = React.useRef(null);
+  var keptIds = added && added.length ? _lessonPlanKeptIds(keptPlanId) : [];
+  var freshAdded = (added || []).filter(item => !keptIds.includes(item.id));
+  var shownAdded = _shownKept[0] === keptPlanId ? (added || []) : freshAdded;
+  var hiddenAdded = (added || []).length - shownAdded.length;
+  var keepAdded = function () {
+    _lessonPlanKeep(keptPlanId, (added || []).map(item => item.id));
+    _keptFocus.current = 'show'; _shownKept[1](''); _keptTick[1](value => value + 1);
+  };
+  var showKept = function () { _keptFocus.current = 'keep'; _shownKept[1](keptPlanId); };
+  React.useEffect(function () {
+    var target = _keptFocus.current === 'show' ? showKeptRef.current : _keptFocus.current === 'keep' ? keepRef.current : null;
+    _keptFocus.current = '';
+    if (target) target.focus();
+  }, [_keptTick[0], _shownKept[0]]);
   var addedFor = phase => {
-    const items = !isEditingLessonPlan && added ? added.filter(item => item.phase === phase) : [];
+    const items = !isEditingLessonPlan ? shownAdded.filter(item => item.phase === phase) : [];
     return items.length ? <LessonPlanAddedPhase phase={phase} items={items} onOpen={openAdded} tl={tl} /> : null;
   };
   var BilingualFieldRenderer = fieldProps =>props.BilingualFieldRenderer ? React.createElement(props.BilingualFieldRenderer, { ...fieldProps, artifact: generatedContent, text: _lessonPlanBilingualText(fieldProps.text) }) : <div className={fieldProps.className}>{_lessonPlanBilingualText(fieldProps.text)}</div>;
@@ -1082,7 +1138,8 @@ function LessonPlanView(props) {
                                      </nav>
                                  );
                              })()}
-                             {!audienceView && added && added.length > 0 && <LessonPlanAddedNotice planId={generatedContent?.id || ''} items={added} onOpen={openAdded} tl={tl}
+                             {!audienceView && hiddenAdded > 0 && <LessonPlanKeptLine count={hiddenAdded} onShow={showKept} showRef={showKeptRef} tl={tl} />}
+                             {!audienceView && shownAdded.length > 0 && <LessonPlanAddedNotice items={shownAdded} onKeep={keepAdded} keepRef={keepRef} onOpen={openAdded} tl={tl}
                                  canUpdate={sameUnit && typeof props.onUpdateLessonPlan === 'function'} otherUnit={!sameUnit}
                                  onUpdate={props.onUpdateLessonPlan} isProcessing={props.isProcessing} aiDoor={lessonPlanAiDoor} t={t} />}
                              {woven && !isEditingLessonPlan && (
@@ -1126,7 +1183,7 @@ function LessonPlanView(props) {
                                                  );
                                              })()}
                                          </div>
-                                         {isEditingLessonPlan ? <LessonPlanListEditor key={String(generatedContent.id) + ":materials"} field="materialsNeeded" value={generatedContent.data.materialsNeeded} onChange={handleLessonPlanChange} t={t} /> : (<ul className="list-none text-sm text-slate-700 space-y-1.5">
+                                         {isEditingLessonPlan ? <LessonPlanListEditor key={String(generatedContent.id) + ":materials"} field="materialsNeeded" value={generatedContent.data.materialsNeeded} onChange={handleLessonPlanChange} t={t} /> : (<><ul className="list-none text-sm text-slate-700 space-y-1.5">
                                              {materialsNeeded.map((mat, i) => mat == null ? null : (
                                                  <li key={i} className="flex items-start gap-2.5">
                                                      <input
@@ -1138,11 +1195,11 @@ function LessonPlanView(props) {
                                                          className="no-print mt-1 h-4 w-4 shrink-0 rounded border-slate-400 text-indigo-600 accent-indigo-600 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 cursor-pointer"
                                                      />
                                                      <div className={`w-full ${checkedMaterials[i] ? 'line-through text-slate-600' : ''}`}>
-                                                         <BilingualFieldRenderer text={normalizeMaterialItem(mat)} />
+                                                         <BilingualFieldRenderer text={_lessonPlanSplitTranslation(normalizeMaterialItem(mat)).source} />
                                                      </div>
                                                  </li>
                                              ))}
-                                         </ul>)}
+                                         </ul><LessonPlanTranslations parts={materialsNeeded.map(mat => mat == null ? null : _lessonPlanSplitTranslation(normalizeMaterialItem(mat)))} BilingualFieldRenderer={BilingualFieldRenderer} /></>)}
                                      </div>
                                  )}
                                  <div data-karaoke-group="eq" data-karaoke-active={lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'eq' ? 'true' : undefined} onClick={(e) => lpClickPlayGroup('eq', e)} className={`bg-white p-4 rounded-lg border border-indigo-100${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.eq !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('eq')}`}>
@@ -1166,15 +1223,15 @@ function LessonPlanView(props) {
                                  <div id="lp-section-objectives" className="grid grid-cols-1 md:grid-cols-2 gap-4 scroll-mt-4">
                                      <div className="bg-white p-4 rounded-lg border border-indigo-100">
                                          <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><Flag size={14}/> {t(`lesson_headers.${headerMode}.objectives`)}</h3>
-                                         {isEditingLessonPlan ? <LessonPlanListEditor key={String(generatedContent.id) + ":objectives"} field="objectives" value={generatedContent.data.objectives} onChange={handleLessonPlanChange} t={t} /> : (<ul className="list-disc list-inside text-sm text-slate-700 space-y-2">
+                                         {isEditingLessonPlan ? <LessonPlanListEditor key={String(generatedContent.id) + ":objectives"} field="objectives" value={generatedContent.data.objectives} onChange={handleLessonPlanChange} t={t} /> : (<><ul className="list-disc list-inside text-sm text-slate-700 space-y-2">
                                              {objectives.map((obj, i) => obj == null ? null : (
                                                  <li key={i} className="flex items-start gap-2">
                                                      <div className="w-full">
-                                                         <BilingualFieldRenderer text={obj} />
+                                                         <BilingualFieldRenderer text={_lessonPlanSplitTranslation(obj).source} />
                                                      </div>
                                                  </li>
                                              ))}
-                                         </ul>)}
+                                         </ul><LessonPlanTranslations parts={objectives.map(obj => obj == null ? null : _lessonPlanSplitTranslation(obj))} BilingualFieldRenderer={BilingualFieldRenderer} /></>)}
                                      </div>
                                      <div data-karaoke-group="hook" data-karaoke-active={lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === 'hook' ? 'true' : undefined} onClick={(e) => lpClickPlayGroup('hook', e)} className={`bg-white p-4 rounded-lg border border-indigo-100${!isEditingLessonPlan && lpAudioData.firstIndexByGroup.hook !== undefined ? ' cursor-pointer' : ''}${lpGroupRing('hook')}`}>
                                          <h3 className="text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"><Sparkles size={14}/> {t(`lesson_headers.${headerMode}.hook`)}</h3>
@@ -1229,7 +1286,7 @@ function LessonPlanView(props) {
                                                             rows={Math.max(3, Math.ceil(statement.length / 40))}
                                                          />
                                                      ) : (
-                                                         <span className="min-w-0 flex-1 basis-48 break-words"><BilingualFieldRenderer text={statement} /></span>
+                                                         <span className="min-w-0 flex-1 basis-48 break-words"><BilingualFieldRenderer text={_lessonPlanSplitTranslation(statement).source} /></span>
                                                      )}
                                                      {criterionId && !audienceView && <span className="max-w-full break-all text-xs font-mono px-1.5 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-100" title={c.source === 'quiz' ? tl('lesson_plan.criteria_chip_quiz', 'Rolls up from the quiz questions carrying this concept label') : tl('lesson_plan.criteria_chip_objective', 'Derived from an objective')}>{criterionId}</span>}
                                                      {pct !== null && (
@@ -1246,6 +1303,7 @@ function LessonPlanView(props) {
                                                  </li>;
                                              })}
                                          </ul>
+                                         {!isEditingLessonPlan && <LessonPlanTranslations parts={criteria.map(c => c == null ? null : _lessonPlanSplitTranslation(_lessonPlanCriterionText(c)))} BilingualFieldRenderer={BilingualFieldRenderer} />}
                                          {!audienceView && <p className="mt-2 text-xs text-slate-600" data-criteria-source={rollup.status}>{footer}</p>}
                                      </div>;
                                  })()}
@@ -1343,7 +1401,7 @@ function LessonPlanView(props) {
                                                                     className="w-full bg-white border border-indigo-600 rounded px-2 py-1 text-sm font-bold text-indigo-900 focus:outline-none focus:ring-2 focus:ring-indigo-500"
                                                                 />
                                                              ) : (
-                                                                <BilingualFieldRenderer text={typeof ext === 'string' ? t('lesson_headers.extension_idea_fallback') : ext.title} />
+                                                                <BilingualFieldRenderer text={typeof ext === 'string' ? t('lesson_headers.extension_idea_fallback') : _lessonPlanSplitTranslation(ext.title).source} />
                                                              )}
                                                          </h4>
                                                          <div className="text-sm text-slate-700 leading-relaxed mb-4">
@@ -1360,7 +1418,8 @@ function LessonPlanView(props) {
                                                                     rows={4}
                                                                 />
                                                              ) : (
-                                                                <BilingualFieldRenderer text={typeof ext === 'string' ? ext : ext.description} />
+                                                                <><BilingualFieldRenderer text={_lessonPlanSplitTranslation(typeof ext === 'string' ? ext : ext.description).source} />
+                                                                <LessonPlanTranslations heading parts={typeof ext === 'string' ? [_lessonPlanSplitTranslation(ext)] : [_lessonPlanBoldTranslation(ext.title), _lessonPlanSplitTranslation(ext.description)]} BilingualFieldRenderer={BilingualFieldRenderer} /></>
                                                              )}
                                                          </div>
                                                          {typeof ext !== 'string' && !audienceView && (

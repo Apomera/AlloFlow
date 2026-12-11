@@ -145,7 +145,6 @@ describe('glossary structured dictionary card layout and typography', () => {
     expect(css).toContain('@media print{[data-glossary-word-list] tbody>tr{break-inside:avoid;page-break-inside:avoid;}');
     expect(css).toContain('[data-glossary-word-list] thead{display:table-header-group !important;}');
     expect(css).toContain('var(--allo-rt-surface-hover)');
-    expect(css).toContain('[data-glossary-tier-badge]');
     expect(css).toContain('button[data-glossary-image-zoom]');
   });
 
@@ -468,10 +467,10 @@ describe('glossary structured dictionary card layout and typography', () => {
     // 674ad195a5: the policy also allows data: images (and closes object-src).
     expect(studyHtml).toContain("default-src 'none'; style-src 'unsafe-inline'; img-src data:; base-uri 'none'; form-action 'none'; object-src 'none';");
     expect(studyHtml).toContain('tr{break-inside:avoid;page-break-inside:avoid}');
-    expect(studyHtml).toContain('<strong>process:</strong>');
-    expect(studyHtml).toContain('dir="rtl"');
-    expect(studyHtml).toContain('<strong>عملية:</strong>');
-    expect(studyHtml).not.toContain('<strong>https:</strong>');
+    // 2026-12-10: the translated word sits under the English word, marked in its own language and direction.
+    expect(studyHtml).toMatch(/<strong[^>]* dir="ltr">process<\/strong>/);
+    expect(studyHtml).toMatch(/<strong lang="ar" dir="rtl">عملية<\/strong>/);
+    expect(studyHtml).not.toMatch(/<strong[^>]*>https:?<\/strong>/);
 
     const quizHtml = window.AlloModules.GlossaryView.helpers.glossaryBuildStudySheetHtml({
       title: 'Bilingual Self-Quiz',

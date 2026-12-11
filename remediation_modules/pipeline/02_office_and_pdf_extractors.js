@@ -639,8 +639,9 @@
       let _srcFieldWidgets = 0;
       let _srcFieldsNamed = 0;
       for (let p = 1; p <= pdf.numPages; p++) {
+        let page = null;
         try {
-          const page = await _patient(pdf.getPage(p), 30000, 'getPage (text layer) p' + p);
+          page = await _patient(pdf.getPage(p), 30000, 'getPage (text layer) p' + p);
           const _pageLinkAnnots = [];
           let _pageWidgets = 0;
           let _pageMarkedItems = null;
@@ -894,6 +895,8 @@
           pages.push({ pageNum: p, text: '', error: _pmsg });
           pageErrors.push({ pageNum: p, error: _pmsg });
           try { warnLog('[PDF Det] page ' + p + ' failed (' + (pdf.numPages - 1) + ' other pages still attempted): ' + _pmsg); } catch (_) {}
+        } finally {
+          if (page && typeof page.cleanup === 'function') { try { page.cleanup(); } catch (_) {} }
         }
       }
       // M12: park the real source-link count for the structural fidelity net. Same idiom as H14 —
@@ -1294,7 +1297,9 @@
       };
 
       for (let p = 1; p <= pdf.numPages; p++) {
-        const page = await _withTimeout(pdf.getPage(p), 30000, 'getPage (structTree) p' + p);
+        let page = null;
+        try {
+        page = await _withTimeout(pdf.getPage(p), 30000, 'getPage (structTree) p' + p);
         let structTree = null;
         try { structTree = await _withTimeout(page.getStructTree(), 30000, 'getStructTree p' + p); } catch (_) { continue; }
         if (!structTree) continue;
@@ -1357,6 +1362,9 @@
           }
         };
         _walk(structTree);
+        } finally {
+          if (page && typeof page.cleanup === 'function') { try { page.cleanup(); } catch (_) {} }
+        }
       }
 
       return {
@@ -2048,8 +2056,9 @@
     } catch (_) { return false; }
   };
   const _stage4_extractPdfjsItems = async (pdfjsDoc, pageIdx) => {
+    let page = null;
     try {
-      const page = await _withTimeout(pdfjsDoc.getPage(pageIdx + 1), 30000, 'getPage (tagging) p' + (pageIdx + 1));
+      page = await _withTimeout(pdfjsDoc.getPage(pageIdx + 1), 30000, 'getPage (tagging) p' + (pageIdx + 1));
       const tc = await _withTimeout(page.getTextContent(), 30000, 'getTextContent (tagging) p' + (pageIdx + 1));
       // Symbol-font runs are decorative marks, not text (2026-06-12,
       // approved): Wingdings/Symbol/Dingbats bullets decode as glyph soup
@@ -2081,6 +2090,7 @@
       _symbolRunsExcludedTotal += _symbolRuns;
       return out;
     } catch (_) { return []; }
+    finally { if (page && typeof page.cleanup === 'function') { try { page.cleanup(); } catch (_) {} } }
   };
 
   // _stage4_matchSegmentsToItems — pair BT segments with pdf.js text items.
@@ -2430,7 +2440,10 @@
       return _withTimeout(_docWork, _STAGE4_PROBE_MORE_MS, 'pdf.js getDocument (segment probe, second wait)');
     });
     const result = new Map();
-    const readPage = (pi) => pdfjsProbe.getPage(pi + 1).then((pg) => pg.getTextContent({ includeMarkedContent: true }));
+    const readPage = (pi) => pdfjsProbe.getPage(pi + 1).then((pg) =>
+      pg.getTextContent({ includeMarkedContent: true }).finally(() => {
+        if (pg && typeof pg.cleanup === 'function') { try { pg.cleanup(); } catch (_) {} }
+      }));
     const placeItems = (pi, n, tc) => {
       const styles = tc.styles || {};
       const groups = Array.from({ length: n }, () => []);
@@ -2921,14 +2934,16 @@
         // operators one to one; else nothing changes.
         let _cropPaints = null, _bmpIdx = 0;
         if (s4opts && s4opts.crops && s4opts.crops.length && pdfjsDoc && window.pdfjsLib) {
+          let _pg = null;
           try {
-            const _pg = await pdfjsDoc.getPage(pi + 1);
+            _pg = await pdfjsDoc.getPage(pi + 1);
             const _ol = await _pg.getOperatorList({ annotationMode: window.pdfjsLib.AnnotationMode ? window.pdfjsLib.AnnotationMode.DISABLE : 0 });
             const _plan = _alloCropDrawPlan(_ol.fnArray, _ol.argsArray, window.pdfjsLib.OPS, _pg.getViewport({ scale: 1 }), s4opts.crops);
             let _bmpDo = 0;
             s0.replace(re, (m, name) => { if (name && imgRefs.has(name)) _bmpDo++; return m; });
             if (_plan && _plan.paints.length === _bmpDo) _cropPaints = _plan.paints;
           } catch (_) { _cropPaints = null; }
+          finally { if (_pg && typeof _pg.cleanup === 'function') { try { _pg.cleanup(); } catch (_) {} } }
         }
         let imgMcid = contentMcid, furnitureWrapped = 0;
         const s1 = s0.replace(re, (m, name, srcK, at) => {
@@ -2979,8 +2994,9 @@
     } catch (imgErr) { imageBlockInfo.length = 0; /* image marking is additive — never fail the page over it */ }
     let _vecRegions = null, _cropRects = [];
     if (s4opts && s4opts.crops && s4opts.crops.length && pdfjsDoc && window.pdfjsLib) {
+      let _pg = null;
       try {
-        const _pg = await pdfjsDoc.getPage(pi + 1);
+        _pg = await pdfjsDoc.getPage(pi + 1);
         const _vp = _pg.getViewport({ scale: 1 });
         _cropRects = s4opts.crops.map((c) => {
           const a = _vp.convertToPdfPoint(c.x0 * _vp.width, c.y0 * _vp.height), b = _vp.convertToPdfPoint(c.x1 * _vp.width, c.y1 * _vp.height);
@@ -2990,6 +3006,7 @@
         const _plan = _alloCropDrawPlan(_ol.fnArray, _ol.argsArray, window.pdfjsLib.OPS, _vp, []);
         if (_plan) _vecRegions = _alloVectorCropRegions(s4opts.crops, _plan.paints, _vp);
       } catch (_) { _vecRegions = null; }
+      finally { if (_pg && typeof _pg.cleanup === 'function') { try { _pg.cleanup(); } catch (_) {} } }
     }
     const _vecOut = [];
     try {
@@ -3622,9 +3639,10 @@
           if (typeof onProgress === 'function') onProgress({ page: p, total: _ocrLastPage, phase: 'vision-fallback' });
           continue;
         }
+        let page = null;
         try {
           if (typeof onProgress === 'function') onProgress({ page: p, total: _ocrLastPage, phase: 'render' });
-          const page = await _withTimeout(pdf.getPage(p), 30000, 'pdf.getPage (OCR p' + p + ')'); // bound getPage too — pdf.js worker can stall
+          page = await _withTimeout(pdf.getPage(p), 30000, 'pdf.getPage (OCR p' + p + ')'); // bound getPage too — pdf.js worker can stall
           // Render at 2x for OCR accuracy, bounded so a hung/slow render can't stall the pipeline.
           // #4 fix (2026-06-17): the 45s timeout here used to SILENTLY BLANK a slow/large page (no
           // text layer → "OCR arbitrarily skips that page"). Now a longer first budget AND, on
@@ -3708,6 +3726,7 @@
           // Free the canvas on BOTH success and failure — a mid-page render/recognize throw used to
           // leak the 2x canvas (cleanup was success-path only). null if getPage failed pre-creation.
           if (canvas) { try { canvas.width = 0; canvas.height = 0; } catch (_) {} }
+          if (page && typeof page.cleanup === 'function') { try { page.cleanup(); } catch (_) {} }
         }
       }
       const fullText = pages.map(p => p.text).filter(Boolean).join('\n\n');
@@ -3754,8 +3773,9 @@
         const p = pageNums[i];
         if (p < 1 || p > pdf.numPages) continue;
         let canvas = null; // hoisted so the finally frees it on failure too (was success-path only → leak)
+        let page = null;
         try {
-          const page = await _withTimeout(pdf.getPage(p), 30000, 'pdf.getPage (mixed-page OCR p' + p + ')'); // bound getPage — pdf.js worker can stall
+          page = await _withTimeout(pdf.getPage(p), 30000, 'pdf.getPage (mixed-page OCR p' + p + ')'); // bound getPage — pdf.js worker can stall
           const viewport = page.getViewport({ scale: 2.0 });
           canvas = document.createElement('canvas'); if (typeof canvas.setAttribute === 'function') canvas.setAttribute('aria-hidden', 'true');
           canvas.width = viewport.width; canvas.height = viewport.height;
@@ -3774,8 +3794,11 @@
             out[p] = txt;
             if (confOut && result && result.data && typeof result.data.confidence === 'number') confOut[p] = Math.round(result.data.confidence);
           }
-        } catch (_pageErr) { try { warnLog('[Mixed-page OCR] page ' + p + ' failed: ' + (_pageErr && _pageErr.message)); } catch (_) {} }
-        finally { if (canvas) { try { canvas.width = 0; canvas.height = 0; } catch (_) {} } }
+        }        catch (_pageErr) { try { warnLog('[Mixed-page OCR] page ' + p + ' failed: ' + (_pageErr && _pageErr.message)); } catch (_) {} }
+        finally {
+          if (canvas) { try { canvas.width = 0; canvas.height = 0; } catch (_) {} }
+          if (page && typeof page.cleanup === 'function') { try { page.cleanup(); } catch (_) {} }
+        }
       }
     } catch (_e) { try { warnLog('[Mixed-page OCR] setup failed (keeping text-layer): ' + (_e && _e.message)); } catch (_) {} }
     finally {

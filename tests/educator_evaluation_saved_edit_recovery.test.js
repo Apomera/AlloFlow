@@ -14,7 +14,7 @@ beforeAll(() => {
 });
 afterEach(() => { if (mounted) { act(() => mounted.root.unmount()); mounted.container.remove(); mounted = null; } });
 
-const NEW_DRAFT = 'alloflow_ae_walkthrough_draft_v1';
+const NEW_DRAFT = 'allo_educator_evaluation_walkthrough_draft_v1';
 const teacher = { id: 't1', name: 'Jordan', code: 'J1', active: true };
 const visit = { id: 'w1', teacherId: 't1', date: '2026-09-04', durationMin: '8', evidence: 'Saved evidence', interpretation: '', subject: '', componentTags: [], announced: 'unannounced', lessonPhase: 'middle', privacyChecked: false, createdAt: '2026-09-04T12:00:00.000Z', startedAt: '2026-09-04T12:00:00.000Z', publishedAt: null, version: 1 };
 afterEach(() => sessionStorage.clear());

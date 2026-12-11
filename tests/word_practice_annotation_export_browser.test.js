@@ -95,7 +95,7 @@ describe('Present & Export full annotation suite',()=>{
       expect(before.at(-1).annotations.find(a => a.kind === 'note').content).toBe('Keep with the glossary.');
       await page.getByRole('button',{name:'Back to setup',exact:true}).click();
       const other = { title:'Independent pack', words:[{id:'river',word:'Another river'}], options:{repetitions:1,shuffle:false} };
-      await page.locator('.awp-dialog input[type=file]').setInputFiles({name:'other.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(other))});
+      await page.locator('.awp-dialog input[type=file][accept*=json]').setInputFiles({name:'other.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(other))});
       await page.getByText('Word set opened.', {exact:true}).waitFor();
       await page.getByRole('button',{name:'Present',exact:true}).click();
       await addNote(page, 'Only in the imported set.');
@@ -139,7 +139,7 @@ describe('Present & Export full annotation suite',()=>{
       const saved=await saveSet(page);
       expect(saved.items[0].annotations.map(a=>a.kind).sort()).toEqual(['draw','highlight','note','sticker']);
       expect(saved.items[0].annotations.find(a=>a.kind==='note').content).toBe('Check the river bank.');
-      await page.locator('.awp-dialog input[type=file]').setInputFiles({name:'words.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(saved))});
+      await page.locator('.awp-dialog input[type=file][accept*=json]').setInputFiles({name:'words.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(saved))});
       await page.waitForFunction(()=>document.querySelector('.awp-status')?.textContent.includes('Word set opened'));
       await page.getByRole('button',{name:'Present',exact:true}).click();
       expect(await page.getByRole('button',{name:/Sticky note from/}).count()).toBe(1);

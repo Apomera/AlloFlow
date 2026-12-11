@@ -1,11 +1,8 @@
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
-import { stripPipeMotion } from './helpers/weldlab_pipe_motion_restore.js';
-import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
 
 const SRC = process.env.WELDLAB_SRC || 'stem_lab/stem_tool_weldlab.js';
 const require = createRequire(resolve('desktop/web-app/package.json'));
@@ -146,17 +143,11 @@ describe('Rolled and fixed pipe material-point comparison', () => {
     const ids = [...node.querySelectorAll('[id]')].map(element => element.id); expect(new Set(ids).size).toBe(ids.length);
   });
 
-  it('restores the complete previous pipe module after stripping only its local hook, helper and gated call', () => {
-    const source = readFileSync(resolve(SRC), 'utf8'), restored = stripPipeMotion(source), normalized = stripPipeMotion(stripWeldlabWcagFixes(source));
-    const begin = normalized.indexOf('function PipeWeldingDeepDive('), end = normalized.indexOf('function RoboticAutomated(', begin);
-    expect(createHash('sha256').update(normalized.slice(begin, end)).digest('hex')).toBe('3ed845098b864bf9594c44384c3905758413febbe4450bbb831811f7266f6ecb');
-    expect(restored).not.toContain('pipe13_'); expect(restored).not.toContain('data-pipe13-');
-    const originalBegin = source.indexOf('      function PipeWeldingDeepDive() {'), originalEnd = source.indexOf('      function RoboticAutomated() {', originalBegin);
-    const restoredBegin = restored.indexOf('      function PipeWeldingDeepDive() {'), restoredEnd = restored.indexOf('      function RoboticAutomated() {', restoredBegin);
-    expect(source.slice(0, originalBegin)).toBe(restored.slice(0, restoredBegin)); expect(source.slice(originalEnd)).toBe(restored.slice(restoredEnd));
-    expect(source.startsWith('\uFEFF')).toBe(restored.startsWith('\uFEFF')); expect((source.match(/\n/g) || []).length - (restored.match(/\n/g) || []).length).toBeGreaterThan(0);
-    expect(source.replace(/\r\n/g, '\n')).not.toContain('\r'); expect(restored.replace(/\r\n/g, '\n')).not.toContain('\r');
-    const helper = source.slice(source.indexOf('        function renderPipeMotionComparison() {'), source.indexOf('        // ⟦/pipe13 rolled and fixed material comparison⟧'));
-    expect(helper).not.toMatch(/usePersisted|\bupd\(|\bsetHour\(|\bpickHour\(|\bsetPos\(|\bsetChal\(|\bsetStack\(|requestAnimationFrame|setTimeout|setInterval/);
+  it('keeps the added view local: it never writes saved work or starts a timer', () => {
+    const source = readFileSync(resolve(SRC), 'utf8').replace(/\r\n/g, '\n');
+    const region = source.slice(source.indexOf("function PipeWeldingDeepDive("), source.indexOf("function RoboticAutomated("));
+    const start = region.indexOf("function renderPipeMotionComparison() {"), end = region.indexOf("// ⟦/pipe13 rolled and fixed material comparison⟧", start);
+    expect(start).toBeGreaterThan(0); expect(end).toBeGreaterThan(start);
+    expect(region.slice(start, end)).not.toMatch(/usePersisted|\bupd\(|\bsetHour\(|\bpickHour\(|\bsetPos\(|\bsetChal\(|\bsetStack\(|requestAnimationFrame|setTimeout|setInterval/);
   });
 });

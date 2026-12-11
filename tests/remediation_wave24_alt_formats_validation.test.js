@@ -64,7 +64,7 @@ describe('Wave 24: Multi-format EPUB 3.3, Read-Along Media Overlay, DOCX, ODT & 
         format: 'epub',
         title: 'Multi-Chapter STEM Textbook',
         lang: 'en',
-        splitChapters: true,
+        builderOptions: { splitChapters: true },
       });
       const epubPath = path.join(tmpDir, 'split_chapters.epub');
       fs.writeFileSync(epubPath, Buffer.from(res.b64, 'base64'));

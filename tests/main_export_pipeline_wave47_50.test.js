@@ -8,11 +8,12 @@
 // - Wave 50: Word Sounds & Student Analytics CSV formula-injection hardening & 4-mirror SHA-256 parity
 
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
-import { readFileSync, existsSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { loadAlloModule } from './setup.js';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = process.cwd();
@@ -514,15 +515,13 @@ describe('Wave 50 — Word Sounds & Student Analytics CSV formula hardening and 
     expect(built.text).toContain('"\'  =IMPORTXML()"');
   });
 
-  it('keeps export_module.js, view_export_preview_module.js, word_sounds_module.js, and student_analytics_module.js byte-identical across all 4 mirrors', () => {
-    const mirrors = ['', 'desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'];
+  it('keeps the four export modules byte-identical across available mirrors', () => {
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']);
     const files = ['export_module.js', 'view_export_preview_module.js', 'word_sounds_module.js', 'student_analytics_module.js'];
     for (const file of files) {
       const rootHash = sha256(resolve(ROOT, file));
       for (const mirror of mirrors) {
-        const dir = mirror ? resolve(ROOT, mirror) : ROOT;
-        expect(existsSync(dir)).toBe(true);
-        expect(sha256(resolve(dir, file))).toBe(rootHash);
+        expect(sha256(resolve(ROOT, mirror, file)), `${mirror}/${file}`).toBe(rootHash);
       }
     }
   });

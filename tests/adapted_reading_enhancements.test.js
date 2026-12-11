@@ -120,7 +120,7 @@ describe('Teacher comparison', () => {
     expect(host.querySelector('[data-compare-version="source"]').textContent).toBe('Agua.\n\nMás agua.');
   });
   it('preserves complete long text without allocating an unbounded comparison matrix', () => {
-    const text = ('Water flows.\n\n').repeat(1200);
+    const text = ('Water flows.\n\n').repeat(1800);
     mount({ isTeacherMode: true, isCompareMode: true, inputText: 'Different current input', history: [{ id: 'long-source', type: 'analysis', data: { originalText: text } }], generatedContent: { ...content(text + 'FINAL_SENTINEL'), instructionalText: { sourceArtifactId: 'long-source' } } });
     expect(host.textContent).toContain('without word change highlighting'); expect(host.querySelector('[data-compare-version="adapted"]').textContent).toBe(text + 'FINAL_SENTINEL');
   });
@@ -426,6 +426,42 @@ describe('Paired reader playback and supported original continuity', () => {
   });
 });
 
+describe('Show changes on an ordinary-length passage (2026-12-10)', () => {
+  const words = (count, name) => Array.from({ length: count }, (_, i) => (i % 3 ? 'shared' + i : name + i) + (i % 12 === 11 ? '.' : '')).join(' ');
+  const adaptedFrom = (text, data, extra = {}) => ({ ...content(data), sourceSnapshot: window.AlloModules.InstructionalContext.createSourceSnapshot(text, { language: 'English' }), config: { language: 'English' }, instructionalText: { form: 'adapted', role: 'supplemental' }, ...extra });
+  it('can be turned on for 633 original words and 789 adapted words, and keeps both texts whole', () => {
+    const original = words(633, 'old'), data = words(789, 'new');
+    mount({ isTeacherMode: true, isCompareMode: true, generatedContent: adaptedFrom(original, data) });
+    const box = host.querySelector('input[aria-label="Show changes"]');
+    expect(box.disabled).toBe(false);
+    const started = performance.now();
+    if (!box.checked) act(() => box.click());
+    expect(performance.now() - started).toBeLessThan(5000);
+    expect(host.querySelectorAll('del').length).toBeGreaterThan(0);
+    expect(host.querySelectorAll('ins').length).toBeGreaterThan(0);
+    const bare = value => value.replace(/\s+/g, '');
+    const removed = [...host.querySelectorAll('del')].map(node => node.textContent).join(' ');
+    expect(removed).not.toContain('shared');
+    expect(bare(host.querySelector('[data-compare-version="source"]').textContent)).toBe(bare(original));
+    expect(bare(host.querySelector('[data-compare-version="adapted"]').textContent)).toBe(bare(data));
+  });
+  it('still declines a pair that is too long to compare', () => {
+    mount({ isTeacherMode: true, isCompareMode: true, generatedContent: adaptedFrom(words(3200, 'old'), words(3200, 'new')) });
+    expect(host.querySelector('input[aria-label="Show changes"]').disabled).toBe(true);
+  });
+  it('lists a saved source only when it reads differently from the linked original', () => {
+    const original = 'Upon the heath.\n\nAnon!';
+    const options = data => {
+      mount({ isTeacherMode: true, isCompareMode: true, generatedContent: adaptedFrom(original, 'Upon the open land.'), history: [{ id: 'a1', type: 'analysis', title: 'Analyzed source', data: { originalText: data } }] });
+      const found = [...host.querySelectorAll('select option')].map(node => node.value);
+      act(() => root.unmount()); host.remove(); root = null;
+      return found;
+    };
+    expect(options('Upon the heath. Anon!')).not.toContain('a1');
+    expect(options('Upon the moor. Anon!')).toContain('a1');
+  });
+});
+
 it('disables change highlighting across languages and retains RTL source direction', () => {
   const api = window.AlloModules.InstructionalContext;
   const sourceSnapshot = api.createSourceSnapshot('على التل.\nقريبا!', { language: 'Arabic' });
@@ -497,8 +533,8 @@ describe('Comparison Markdown and karaoke regression', () => {
     return { original, adapted };
   }
   it('formats long original/adapted readings without changing the stored source', () => {
-    const originalText = '**The Process of Dreaming**\r\n\r\n' + 'Dreams can be vivid.\r\n\r\n'.repeat(180) + 'ORIGINAL_END';
-    const { original, adapted } = fixture(originalText, '## Dreams\n\n' + 'Dreams happen during sleep.\n\n'.repeat(180) + 'ADAPTED_END');
+    const originalText = '**The Process of Dreaming**\r\n\r\n' + 'Dreams can be vivid.\r\n\r\n'.repeat(800) + 'ORIGINAL_END';
+    const { original, adapted } = fixture(originalText, '## Dreams\n\n' + 'Dreams happen during sleep.\n\n'.repeat(800) + 'ADAPTED_END');
     const saved = JSON.stringify(original);
     mount({ isCompareMode: true, generatedContent: adapted, history: [original] });
     const source = host.querySelector('[data-compare-version="source"]'), target = host.querySelector('[data-compare-version="adapted"]');

@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import {afterEach,beforeEach,describe,expect,it,vi} from 'vitest';
 import {loadTool,makeCtx,renderTool,resetStemLab} from './helpers/stem_widgets_smoke_harness.js';
 const files=['stem_lab/stem_tool_anatomy.js','desktop/web-app/public/stem_lab/stem_tool_anatomy.js'];
-const bank=JSON.parse(fs.readFileSync('reports/anatomy-pathway-refinements-2026-09-12/checks.json','utf8'));
+const bank=JSON.parse(fs.readFileSync('tests/fixtures/reports/anatomy-pathway-refinements-2026-09-12/checks.json','utf8'));
 function find(n,p){if(!n||typeof n!=='object')return null;if(Array.isArray(n)){for(const c of n){const r=find(c,p);if(r)return r;}return null;}return p(n)?n:find(n.props?.children,p);}
 function text(n){return n==null||typeof n==='boolean'?'':typeof n!=='object'?String(n):Array.isArray(n)?n.map(text).join(' '):text(n.props?.children);}
 function session(file,extra={}){resetStemLab();const tool=loadTool(file,'anatomy');let data={anatomy:{system:'circulatory',view:'anterior',complexity:3,_activeTab:'pathways',_activePathway:'path_blood',_pathwayStep:0,selectedStructure:'heart',...extra}};

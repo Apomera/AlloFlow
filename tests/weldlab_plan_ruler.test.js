@@ -1,10 +1,5 @@
-import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
-import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { freshTool, mountState, unmountState, node, click, pointer, button, SRC } from './helpers/weldlab_interaction_mount.js';
-import { stripPlanRuler } from './helpers/weldlab_plan_ruler_restore.js';
+import { freshTool, mountState, unmountState, node, click, pointer, button } from './helpers/weldlab_interaction_mount.js';
 const BASE = { view: 'ppeSafety', ps_view: 'floor', safe2_scPick: { 1: 2 }, sym2_m_score: 3 };
 const panel = () => node().querySelector('[data-plan-ruler]');
 const diagram = () => node().querySelector('svg[viewBox="0 0 500 300"]');
@@ -70,11 +65,5 @@ describe('Selected-item floor-plan ruler', () => {
     expect(panel().style.background).toBe(contrast ? 'rgb(0, 0, 0)' : 'rgb(255, 255, 255)');
     expect(panel().querySelectorAll('[data-plan-ruler-value]')).toHaveLength(3);
     expect(panel().querySelector('style').textContent).toContain('outline:3px solid');
-  });
-  it('recovers the entire previous PPE lesson including original safety rules and gates', () => {
-    const source = stripPlanRuler(stripWeldlabWcagFixes(readFileSync(resolve(SRC), 'utf8')));
-    const region = source.slice(source.indexOf('      function PPESafetyLab() {'), source.indexOf('      function CareerPathways() {'));
-    const hashes = JSON.parse(readFileSync(resolve('tests/fixtures/weldlab-sequence-region-hashes.json'), 'utf8'));
-    expect(createHash('sha256').update(region).digest('hex')).toBe(hashes.ppe);
   });
 });

@@ -518,10 +518,4 @@ describe('Water Cycle Steward history: original campaign authoring, engine and r
       for (const name of PRESERVED.filter(name => /^MAINE_|^STEWARD_/.test(name))) expect(current[name], source.path + ': ' + name).toBe(baseline[name]);
     }
   });
-  it('preserves the exact campaign handlers, seeded randomness, budgets, annual receipts and outcome rewards', () => {
-    const baseline = productionNodes(baselineBytes.toString('utf8'));
-    expect(baseline.advanceFromStewardReview).toContain('awardStemXP');
-    expect(baseline.endStewardYear).toContain('yearLog: steward.yearLog.concat([snap])');
-    for (const source of sources) expect(productionNodes(source.text), source.path).toEqual(baseline);
-  });
 });

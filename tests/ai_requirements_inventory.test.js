@@ -49,7 +49,10 @@ describe('call-site scanner', () => {
     ["var cg = (typeof ctx.callGemini === 'function') ? ctx.callGemini : null; cg(p); cg(q);", 2],
     ["ctx.getHint('multtable', q, wrong, right, 2, show);", 1],
     ["ctx.aiChat(prompt, function (r) {}); ctx.generateText(p, {});", 2],
-    ["callGemini?.(p);", 1]
+    ["callGemini?.(p);", 1],
+    ["var live = _tlSafeOwnGet(ctx, 'callGemini', null); live(prompt);", 1],
+    ["_wbInvokeAsync(callGemini, [prompt, true], done); _rrSafeCall(callImagen, [p]);", 2],
+    ["_wbInvokeAsync(loadImage, [url], done);", 0]
   ])('counts %s', (src, n) => {
     expect(scanSource(src).ai).toBe(n);
   });
@@ -80,6 +83,7 @@ describe('call-site scanner', () => {
   it('reads registered ids from statements, not from a template held in a string', () => {
     expect(registerIds("  window.StemLab.registerTool('forge', {});\n  \"  window.StemLab.registerTool('myTool', {\",\n  // window.StemLab.registerTool('old', {});"))
       .toEqual(['forge']);
+    expect(registerIds("  _mbWin.StemLab.registerTool('microbiology', {});")).toEqual(['microbiology']);
   });
 });
 

@@ -1068,6 +1068,29 @@ tr { page-break-inside: avoid; }
   // the subsetter (the Stage 7 SUBSETTING block below, with a fontsSubset>=1
   // canary so a silent full-font fallback can't masquerade as success).
   const _stage7FontByteCache = {};
+  const _stage7FontByteOrder = [];
+  const _STAGE7_FONT_CACHE_MAX_BYTES = 32 * 1024 * 1024;
+  let _stage7FontByteTotal = 0;
+  const _stage7FontCacheEntryBytes = (v) => (v && typeof v.byteLength === 'number') ? v.byteLength : 0;
+  const _stage7FontCachePut = (key, val) => {
+    if (Object.prototype.hasOwnProperty.call(_stage7FontByteCache, key)) {
+      _stage7FontByteTotal = Math.max(0, _stage7FontByteTotal - _stage7FontCacheEntryBytes(_stage7FontByteCache[key]));
+      const oldIdx = _stage7FontByteOrder.indexOf(key);
+      if (oldIdx !== -1) _stage7FontByteOrder.splice(oldIdx, 1);
+      delete _stage7FontByteCache[key];
+    }
+    const nextBytes = _stage7FontCacheEntryBytes(val);
+    if (nextBytes > _STAGE7_FONT_CACHE_MAX_BYTES) return val;
+    while (_stage7FontByteOrder.length > 0 && (_stage7FontByteTotal + nextBytes) > _STAGE7_FONT_CACHE_MAX_BYTES) {
+      const k0 = _stage7FontByteOrder.shift();
+      _stage7FontByteTotal = Math.max(0, _stage7FontByteTotal - _stage7FontCacheEntryBytes(_stage7FontByteCache[k0]));
+      delete _stage7FontByteCache[k0];
+    }
+    _stage7FontByteCache[key] = val;
+    _stage7FontByteOrder.push(key);
+    _stage7FontByteTotal += nextBytes;
+    return val;
+  };
   // ── Stage 7 font SUBSETTING (2026-06-12) ──
   // Full substitute TTFs cost ~150–700 KB per style, but only the WinAnsi
   // range is addressable through a simple /TrueType + /WinAnsiEncoding dict.
@@ -1318,7 +1341,7 @@ tr { page-break-inside: avoid; }
     const doc = await PDFDocument.load(originalPdfBytes, { updateMetadata: false });
     const context = doc.context;
     const catalog = doc.catalog;
-    try { _alloInlineContentsArrays(doc, PDFName); } catch (_) {}
+    try { _alloInlineContentsArrays(doc, PDFName); } catch (_) { _recordPipelineNonFatal('createTaggedPdf', 'inline_contents_arrays'); }
     // ── Document-level metadata (uses pdf-lib's high-level API) ──
     // These also write corresponding XMP metadata entries.
     if (meta.title) { try { doc.setTitle(meta.title); } catch(_) {} }
@@ -1333,7 +1356,7 @@ tr { page-break-inside: avoid; }
     // "Evidence-based PDF/UA-1 declaration" block just before the self-check.
     let _uaDeclared = false;
     try { doc.setProducer('AlloFlow Accessibility Pipeline'); _producerStamped = true; }
-    catch(prodErr) { try { warnLog('[createTaggedPdf] WARNING: could not stamp Producer metadata — output keeps the source Producer and is not marked as AlloFlow-processed: ' + (prodErr && prodErr.message)); } catch(_) {} }
+    catch(prodErr) { _recordPipelineNonFatal('createTaggedPdf', 'producer_metadata'); try { warnLog('[createTaggedPdf] WARNING: could not stamp Producer metadata — output keeps the source Producer and is not marked as AlloFlow-processed: ' + (prodErr && prodErr.message)); } catch(_) {} }
     try { doc.setModificationDate(_modDate); } catch(_) {}
     // ── Document language (Catalog/Lang) ──
     // Required by PDF/UA-1 §7.2. pdf-lib doesn't expose a high-level setter
@@ -1558,6 +1581,7 @@ tr { page-break-inside: avoid; }
               classification = JSON.parse(cleaned.substring(jsonS, jsonE + 1), _dpSafeJsonReviver);
             }
           } catch(geminiErr) {
+            _recordPipelineNonFatal('createTaggedPdf', 'stage5b_gemini_classify');
             try { warnLog('[createTaggedPdf] Stage 5b full Gemini classification failed (non-fatal): ' + (geminiErr && geminiErr.message)); } catch(_) {}
             classification = null;
           }
@@ -1633,6 +1657,7 @@ tr { page-break-inside: avoid; }
         tableIndex++;
       }
     } catch(tableErr) {
+      _recordPipelineNonFatal('createTaggedPdf', 'stage5_table_prepass');
       try { warnLog('[createTaggedPdf] Stage 5 table pre-pass failed (non-fatal): ' + (tableErr && tableErr.message)); } catch(_) {}
     }
     const HEADING_LEVEL = { h1: 1, h2: 2, h3: 3, h4: 4, h5: 5, h6: 6 };
@@ -3025,11 +3050,13 @@ tr { page-break-inside: avoid; }
           let _ocrViewportTransform = (ocrEntry && Array.isArray(ocrEntry.viewportTransform) && ocrEntry.viewportTransform.length === 6)
             ? ocrEntry.viewportTransform : null;
           if (!_ocrViewportTransform && _ocrWords && pdfjsDocForTagging) {
+            let _pjsPage = null;
             try {
-              const _pjsPage = await _withTimeout(pdfjsDocForTagging.getPage(pi + 1), 15000, 'pdf.js getPage (OCR geometry p' + (pi + 1) + ')');
+              _pjsPage = await _withTimeout(pdfjsDocForTagging.getPage(pi + 1), 15000, 'pdf.js getPage (OCR geometry p' + (pi + 1) + ')');
               const _vp1 = _pjsPage && _pjsPage.getViewport ? _pjsPage.getViewport({ scale: 1 }) : null;
               if (_vp1 && Array.isArray(_vp1.transform) && _vp1.transform.length === 6) _ocrViewportTransform = _vp1.transform.slice();
             } catch (_geoErr) { try { warnLog('[createTaggedPdf] OCR geometry transform unavailable p' + (pi + 1) + ': ' + (_geoErr && _geoErr.message)); } catch (_) {} }
+            finally { if (_pjsPage && typeof _pjsPage.cleanup === 'function') { try { _pjsPage.cleanup(); } catch (_) {} } }
           }
           const _frameForOcrWords = (() => {
             const _num = (v) => typeof v === 'number' && isFinite(v);
@@ -5638,10 +5665,12 @@ tr { page-break-inside: avoid; }
           if (!pdfjsDocForTagging || !rect || rect.length !== 4 || rect.some((n) => !Number.isFinite(n))) return '';
           if (!_lnkItems.has(pi)) {
             let items = [];
+            let pg = null;
             try {
-              const pg = await _withTimeout(pdfjsDocForTagging.getPage(pi + 1), 15000, 'getPage (link text) p' + (pi + 1));
+              pg = await _withTimeout(pdfjsDocForTagging.getPage(pi + 1), 15000, 'getPage (link text) p' + (pi + 1));
               items = (await _withTimeout(pg.getTextContent(), 15000, 'getTextContent (link text) p' + (pi + 1))).items || [];
             } catch (_) {}
+            finally { if (pg && typeof pg.cleanup === 'function') { try { pg.cleanup(); } catch (_) {} } }
             _lnkItems.set(pi, items);
           }
           const L = Math.min(rect[0], rect[2]), R = Math.max(rect[0], rect[2]), B = Math.min(rect[1], rect[3]), T = Math.max(rect[1], rect[3]);
@@ -5827,7 +5856,7 @@ tr { page-break-inside: avoid; }
           _acroFormForSave.updateFieldAppearances(_fieldFont); _fieldAppearancesDrawn = true;
           if (_redrawn) { try { warnLog('[createTaggedPdf] redrew ' + _redrawn + ' form field appearance(s) that used a font with no embedded program, in the embedded font (PDF/UA 7.21.4.1)'); } catch (_) {} }
         }
-      } catch (fieldErr) { try { warnLog('[createTaggedPdf] field appearances with an embedded font failed (non-fatal): ' + (fieldErr && fieldErr.message)); } catch (_) {} }
+      } catch (fieldErr) { _recordPipelineNonFatal('createTaggedPdf', 'stage6_field_appearances'); try { warnLog('[createTaggedPdf] field appearances with an embedded font failed (non-fatal): ' + (fieldErr && fieldErr.message)); } catch (_) {} }
     }
     // ── Stage 6c: incomplete /CIDSet (2026-10-27) ── A Word-made subset CID font (complaint form: MS-Gothic,
     // SegoeUISymbol) carries a /CIDSet that misses glyphs in its program: veraPDF 7.21.4.2 held the tagged PDF.
@@ -5847,7 +5876,7 @@ tr { page-break-inside: avoid; }
         _cidSetsDropped++;
       }
       if (_cidSetsDropped) { try { warnLog('[Stage6c-CIDSet] removed ' + _cidSetsDropped + ' optional /CIDSet entr' + (_cidSetsDropped === 1 ? 'y' : 'ies') + ' from embedded CID fonts (PDF/UA 7.21.4.2 checks them only when present)'); } catch (_) {} }
-    } catch (cidErr) { try { warnLog('[Stage6c-CIDSet] non-fatal: ' + (cidErr && cidErr.message)); } catch (_) {} }
+    } catch (cidErr) { _recordPipelineNonFatal('createTaggedPdf', 'stage6c_cidset'); try { warnLog('[Stage6c-CIDSet] non-fatal: ' + (cidErr && cidErr.message)); } catch (_) {} }
     // ── Stage 6d: implicit /CIDToGIDMap (2026-11-07) ── An embedded CIDFontType2 with no /CIDToGIDMap (Persian UDHR's
     // Verdana-Bold) fails veraPDF 7.21.3.2, which wants it present. Absent means /Identity (ISO 32000-1 Table 117), so
     // writing /Identity draws exactly what was drawn. Only embedded fonts; a stream map is never touched.
@@ -5863,7 +5892,7 @@ tr { page-break-inside: avoid; }
         _cidToGidSet++;
       }
       if (_cidToGidSet) { try { warnLog('[Stage6d-CIDToGIDMap] wrote the implicit /Identity map on ' + _cidToGidSet + ' embedded TrueType CID font(s) (PDF/UA 7.21.3.2; no glyph changes)'); } catch (_) {} }
-    } catch (c2gErr) { try { warnLog('[Stage6d-CIDToGIDMap] non-fatal: ' + (c2gErr && c2gErr.message)); } catch (_) {} }
+    } catch (c2gErr) { _recordPipelineNonFatal('createTaggedPdf', 'stage6d_cidtogidmap'); try { warnLog('[Stage6d-CIDToGIDMap] non-fatal: ' + (c2gErr && c2gErr.message)); } catch (_) {} }
     // ── Stage 7: font-embedding repair (ISO 14289-1 §7.21.4.1) ──
     // veraPDF ground truth (2026-06-09) showed non-embedded source fonts as
     // the ONLY inherited failure class on otherwise-clean output. PDF/UA
@@ -6095,8 +6124,7 @@ tr { page-break-inside: avoid; }
           const italic = /italic|oblique/i.test(lower);
           const style = bold && italic ? 'bolditalic' : bold ? 'bold' : italic ? 'italic' : 'reg';
           const cacheKey = family + ':' + style;
-          if (!(cacheKey in _byteCache)) _byteCache[cacheKey] = await _fetchFontBytes(family, style);
-          const ttf = _byteCache[cacheKey];
+          const ttf = (cacheKey in _byteCache) ? _byteCache[cacheKey] : _stage7FontCachePut(cacheKey, await _fetchFontBytes(family, style));
           if (!ttf) { _fontsUnrepairable.push(baseName + ' (substitute fetch failed)'); continue; }
           if (!(await _ensureFontkit()) || !window.fontkit) { _fontsUnrepairable.push(baseName + ' (fontkit unavailable)'); continue; }
           const fkFont = window.fontkit.create(ttf);
@@ -6115,8 +6143,7 @@ tr { page-break-inside: avoid; }
           // Subset to the WinAnsi glyphs (cached per family:style across
           // calls); null → embed the FULL font, exactly yesterday's behavior.
           const _subsetKey = cacheKey + ':subset';
-          if (!(_subsetKey in _byteCache)) _byteCache[_subsetKey] = _subsetTtfForWinAnsi(fkFont, ttf, _wantedUnis);
-          const _subsetTtf = _byteCache[_subsetKey];
+          const _subsetTtf = (_subsetKey in _byteCache) ? _byteCache[_subsetKey] : _stage7FontCachePut(_subsetKey, _subsetTtfForWinAnsi(fkFont, ttf, _wantedUnis));
           const _embedTtf = _subsetTtf || ttf;
           // Font program stream (FlateDecode when pako is available).
           const _hasPako = typeof window !== 'undefined' && window.pako && typeof window.pako.deflate === 'function';
@@ -8554,6 +8581,9 @@ ${_pdfuaXmlLines}
     const targetScore = options.targetScore || PIPELINE_DEFAULTS.targetScore;
     const onProgress = options.onProgress || function() {};
     const onActivity = options.onActivity || function() {};
+    const _agentSignal = options.signal || null;
+    const _agentAborted = () => !!(_agentSignal && _agentSignal.aborted);
+    let _wasAborted = false;
 
     let currentHtml = htmlContent;
     let passCount = 0;
@@ -8598,6 +8628,11 @@ ${_pdfuaXmlLines}
     logActivity('\uD83E\uDD16 Autonomous remediation agent started. Target: ' + targetScore + '/100, max ' + maxPasses + ' passes.', 'start');
 
     while (passCount < maxPasses) {
+      if (_agentAborted()) {
+        _wasAborted = true;
+        logActivity('\u23F9\uFE0F Autonomous remediation cancelled.', 'cancelled');
+        break;
+      }
       passCount++;
       onProgress('Agent pass ' + passCount + '/' + maxPasses + ': auditing...');
       logActivity('\uD83D\uDD0D Pass ' + passCount + ': Running WCAG audit...', 'audit');
@@ -8606,6 +8641,11 @@ ${_pdfuaXmlLines}
       var axeResult;
       try { axeResult = await runAxeAudit(currentHtml); }
       catch (e) { logActivity('\u274C Audit failed: ' + (e.message || e), 'error'); break; }
+      if (_agentAborted()) {
+        _wasAborted = true;
+        logActivity('\u23F9\uFE0F Autonomous remediation cancelled.', 'cancelled');
+        break;
+      }
       if (!axeResult) { logActivity('\u274C Audit returned no results.', 'error'); break; }
 
       var currentScore = _axeOnlyScore(axeResult);
@@ -8678,7 +8718,7 @@ ${_pdfuaXmlLines}
           logActivity('Local model plan was malformed; falling back to direct chunk remediation for this pass.', 'info');
           try {
             _emitLocalRemediationProgress(0, 1, 'Running local fallback remediation', 'agent-fallback');
-            var fallbackHtml = await aiFixChunked(currentHtml, violationSummary.slice(0, 10).join('\n'), 'local-agent-fallback', undefined, { onPassEvidence: collectPassEvidence });
+            var fallbackHtml = await aiFixChunked(currentHtml, violationSummary.slice(0, 10).join('\n'), 'local-agent-fallback', undefined, { onPassEvidence: collectPassEvidence, signal: _agentSignal });
             _emitLocalRemediationProgress(1, 1, 'Local fallback remediation complete', 'agent-fallback');
             if (fallbackHtml && fallbackHtml !== currentHtml) {
               currentHtml = fallbackHtml;
@@ -8703,15 +8743,46 @@ ${_pdfuaXmlLines}
       logActivity('\uD83D\uDCCB Plan: ' + plan.analysis, 'plan');
       logActivity('\uD83D\uDD27 Executing ' + plan.actions.length + ' tool calls...', 'fix');
 
+      if (_agentAborted()) {
+        _wasAborted = true;
+        logActivity('\u23F9\uFE0F Autonomous remediation cancelled.', 'cancelled');
+        break;
+      }
       // FIX — execute planned tool calls against the live registry.
       var fixedCount = 0;
       for (var ai = 0; ai < plan.actions.length; ai++) {
+        if (_agentAborted()) {
+          _wasAborted = true;
+          logActivity('\u23F9\uFE0F Autonomous remediation cancelled.', 'cancelled');
+          break;
+        }
         var action = plan.actions[ai];
         var toolFn = surgicalTools[action.tool];
         if (toolFn && action.params) {
           try {
             var newHtml = toolFn(currentHtml, action.params);
             if (newHtml && newHtml !== currentHtml) {
+              var _toolGate = (typeof acceptFixedHtmlDetailed === 'function')
+                ? acceptFixedHtmlDetailed(newHtml, currentHtml, {
+                  fragment: !/<(?:!doctype|html|body|main)\b/i.test(currentHtml),
+                  mode: 'faithful',
+                  strictContent: true,
+                })
+                : { accepted: true };
+              if (_toolGate && _toolGate.accepted === false) {
+                var _toolReason = _toolGate.reason || 'content-not-preserved';
+                collectPassEvidence({
+                  candidateRejectionCount: 1,
+                  candidateRejections: [{
+                    chunkId: String(action.tool || 'agent-tool'),
+                    phase: 'agent-tool',
+                    reason: _toolReason,
+                    ...(_toolGate.sourceLocation ? { sourceLocation: _toolGate.sourceLocation } : {}),
+                  }],
+                });
+                logActivity('  \u26D4 ' + action.tool + ' refused by content-preservation gate (' + _toolReason + '); keeping original HTML.', 'skip');
+                continue;
+              }
               currentHtml = newHtml;
               changedByAgent = true;
               fixedCount++;
@@ -8726,6 +8797,7 @@ ${_pdfuaXmlLines}
           logActivity('  \u26A0\uFE0F Unknown tool: ' + action.tool, 'error');
         }
       }
+      if (_wasAborted) break;
 
       logActivity('\uD83D\uDD27 Applied ' + fixedCount + '/' + plan.actions.length + ' fixes.', 'result');
 
@@ -8737,6 +8809,12 @@ ${_pdfuaXmlLines}
         logActivity('\uD83D\uDFE2 Agent determined no further improvement possible.', 'complete');
         break;
       }
+    }
+
+    if (_wasAborted) {
+      var _abortedHtml = bestHtml !== null ? bestHtml : currentHtml;
+      var _abortedScore = bestScore >= 0 ? bestScore : prevScore;
+      return { html: _abortedHtml, score: _abortedScore, passes: passCount, log: activityLog, axe: null, aborted: true, candidateRejectionCount, candidateRejections };
     }
 
     // Deterministic WCAG safety net BEFORE the final audit. The autonomous loop scores only off axe
@@ -8775,6 +8853,7 @@ ${_pdfuaXmlLines}
       if (_autoHo.missingH1) finalScore = Math.max(0, Math.min(finalScore, 90));
       logActivity('\u26A0\uFE0F Heading outline issue remains (' + (_autoHo.skip ? 'levels skip' : '') + (_autoHo.skip && _autoHo.missingH1 ? '; ' : '') + (_autoHo.missingH1 ? 'no <h1>' : '') + ') \u2014 not WCAG-scored by axe' + (_autoHo.missingH1 ? '; score held below 100.' : ' (review the outline).'), 'plateau');
     }
+    if (finalAxe && typeof _miniAuditLastAxe !== 'undefined') _miniAuditLastAxe = { html: currentHtml, axe: finalAxe };
     logActivity('\uD83C\uDFC1 Agent complete. Final score: ' + finalScore + '/100 after ' + passCount + ' passes.', 'complete');
 
     return { html: currentHtml, score: finalScore, passes: passCount, log: activityLog, axe: finalAxe, headingOutline: _autoHo, candidateRejectionCount, candidateRejections };
@@ -8792,14 +8871,26 @@ ${_pdfuaXmlLines}
   // about its blind spot: axe verifies STRUCTURE, not MEANING, so a 'no-change' verdict says the
   // change may be semantic (which axe can't confirm), not that nothing happened. Fail-safe: any axe
   // failure → returns { ran:false } and the caller still applies the fix (just unverified).
+  // 1-entry cache of the most recent Workbench axe result so sequential commands
+  // reuse beforeHtml's already-computed audit instead of mounting two simultaneous iframes.
+  var _miniAuditLastAxe = null;
   const _miniAuditFix = async (beforeHtml, afterHtml, onActivity, ts) => {
     if (!afterHtml || afterHtml === beforeHtml) return null; // nothing applied → nothing to verify
     try { onActivity({ text: '🔍 Mini-audit: re-checking the change for fixes + regressions...', type: 'audit', time: ts() }); } catch (_) {}
     var beforeAxe = null, afterAxe = null;
+    var _cachedBefore = (typeof _miniAuditLastAxe !== 'undefined' && _miniAuditLastAxe && _miniAuditLastAxe.html === beforeHtml && _miniAuditLastAxe.axe)
+      ? _miniAuditLastAxe.axe
+      : null;
     try {
-      var _pair = await Promise.all([runAxeAudit(beforeHtml), runAxeAudit(afterHtml)]);
-      beforeAxe = _pair[0]; afterAxe = _pair[1];
+      if (_cachedBefore) {
+        beforeAxe = _cachedBefore;
+        afterAxe = await runAxeAudit(afterHtml);
+      } else {
+        var _pair = await Promise.all([runAxeAudit(beforeHtml), runAxeAudit(afterHtml)]);
+        beforeAxe = _pair[0]; afterAxe = _pair[1];
+      }
     } catch (_) { beforeAxe = null; afterAxe = null; }
+    if (afterAxe && typeof _miniAuditLastAxe !== 'undefined') _miniAuditLastAxe = { html: afterHtml, axe: afterAxe };
     if (!beforeAxe || !afterAxe) {
       try { onActivity({ text: 'ℹ️ Mini-audit unavailable (axe-core couldn’t run) — change applied but unverified.', type: 'info', time: ts() }); } catch (_) {}
       var _na = { ran: false }; return _na;
@@ -8897,7 +8988,13 @@ ${_pdfuaXmlLines}
       table.replaceWith(nt);
       var dm = String(html).match(/^\s*<!DOCTYPE[^>]*>/i);
       var outHtml = (dm ? dm[0] + '\n' : '') + doc.documentElement.outerHTML;
-      return { rejected: false, html: outHtml, readback: _tableSemanticReadback(outHtml, tableIndex || 0), content: content };
+      var _cellDrift = null;
+      try {
+        if (typeof _alloTableCellDrift === 'function') {
+          _cellDrift = _alloTableCellDrift('<!DOCTYPE html><html><body>' + originalTableHtml + '</body></html>', '<!DOCTYPE html><html><body>' + newTableHtml + '</body></html>');
+        }
+      } catch (_) { _cellDrift = null; }
+      return { rejected: false, html: outHtml, readback: _tableSemanticReadback(outHtml, tableIndex || 0), content: content, cellDrift: _cellDrift };
     } catch (e) { return { rejected: true, reason: 'apply-failed', html: html }; }
   };
 
@@ -8912,6 +9009,7 @@ ${_pdfuaXmlLines}
     if (cmd === 'audit' || cmd === 'check') {
       onActivity({ text: '\uD83D\uDD0D Running WCAG audit...', type: 'audit', time: ts() });
       var axe = await runAxeAudit(currentHtml);
+      if (axe && typeof _miniAuditLastAxe !== 'undefined') _miniAuditLastAxe = { html: currentHtml, axe: axe };
       var sc = _alloAxeWeightedScore(axe); // S6: shared severity weights
       onActivity({ text: '\uD83D\uDCCA Score: ' + sc + '/100 — ' + (axe ? axe.totalViolations : '?') + ' violations', type: 'score', time: ts() });
       return { type: 'audit', html: currentHtml, score: sc, axe: axe };
@@ -8921,18 +9019,23 @@ ${_pdfuaXmlLines}
         onProgress: options.onProgress || function() {},
         onActivity: function(entry) { onActivity(entry); },
         onPassEvidence: options.onPassEvidence,
+        signal: options.signal || null,
       });
-      return { type: 'agent', html: result.html, score: result.score, log: result.log, candidateRejectionCount: result.candidateRejectionCount || 0, candidateRejections: result.candidateRejections || [] };
+      return { type: 'agent', html: result.html, score: result.score, log: result.log, ...(result.aborted ? { aborted: true } : {}), candidateRejectionCount: result.candidateRejectionCount || 0, candidateRejections: result.candidateRejections || [] };
     }
     if (cmd === 'score') {
       var ax = await runAxeAudit(currentHtml);
+      if (ax && typeof _miniAuditLastAxe !== 'undefined') _miniAuditLastAxe = { html: currentHtml, axe: ax };
       var s = _alloAxeWeightedScore(ax); // S6: shared severity weights
       onActivity({ text: '\uD83D\uDCCA Current score: ' + s + '/100', type: 'score', time: ts() });
       return { type: 'score', html: currentHtml, score: s };
     }
     if (cmd === 'contrast' || cmd === 'fix contrast') {
       onActivity({ text: '\uD83C\uDFA8 Fixing color contrast violations...', type: 'fix', time: ts() });
-      var fixed = typeof fixContrastViolations === 'function' ? fixContrastViolations(currentHtml) : currentHtml;
+      var _contrastRes = typeof fixContrastViolations === 'function' ? fixContrastViolations(currentHtml) : currentHtml;
+      var fixed = (typeof _contrastRes === 'string')
+        ? _contrastRes
+        : (_contrastRes && typeof _contrastRes.html === 'string' ? _contrastRes.html : currentHtml);
       var contrastAudit = await _miniAuditFix(currentHtml, fixed, onActivity, ts);
       return { type: 'fix', html: fixed, miniAudit: contrastAudit };
     }
@@ -8955,14 +9058,20 @@ ${_pdfuaXmlLines}
       }
       if (_rb.readback) {
         _rb.readback.content = _rb.content;
+        var _movedCount = (_rb.cellDrift && Array.isArray(_rb.cellDrift.moved)) ? _rb.cellDrift.moved.length : 0;
+        if (_movedCount > 0) _rb.readback.cellDrift = _rb.cellDrift;
         // Honesty (adversarial review): the word-gate proves no cell text was dropped or invented, but
         // it is REORDER-BLIND — the AI could move values to the wrong cells. Flag placement explicitly
         // so the "✓ preserved" line can't be read as "the table is correct".
-        _rb.readback.text = _rb.readback.text + ' (The AI restructured this — confirm the values landed in the RIGHT cells in the preview before keeping.)';
+        _rb.readback.text = _rb.readback.text + (_movedCount > 0
+          ? (' (WARNING: ' + _movedCount + ' unique cell value(s) changed row/column position — confirm the values landed in the RIGHT cells before keeping.)')
+          : ' (The AI restructured this — confirm the values landed in the RIGHT cells in the preview before keeping.)');
         onActivity({ text: '📊 ' + _rb.readback.text, type: 'confirm', time: ts() });
-        onActivity({ text: '✓ No cell text dropped or invented — but cell PLACEMENT isn’t auto-verified; check the preview.', type: 'score', time: ts() });
+        onActivity({ text: _movedCount > 0
+          ? ('⚠️ ' + _movedCount + ' cell value(s) moved to different grid coordinates — inspect the preview carefully before keeping.')
+          : '✓ No cell text dropped or invented — but cell PLACEMENT isn’t auto-verified; check the preview.', type: _movedCount > 0 ? 'error' : 'score', time: ts() });
       }
-      return { type: 'command', html: _rb.html, interpretation: 'AI table rebuild', tableReadback: _rb.readback };
+      return { type: 'command', html: _rb.html, interpretation: 'AI table rebuild', tableReadback: _rb.readback, ...(_rb.cellDrift ? { cellDrift: _rb.cellDrift } : {}) };
     }
 
     // AI-interpreted commands — free-form expert instructions.
@@ -8996,7 +9105,9 @@ ${_pdfuaXmlLines}
       '{"interpretation":"what the expert wants","actions":[{"tool":"fix_alt_text","params":{"index":0,"alt":"text"},"reason":"why"}],"confirmation":"I will..."}';
 
     try {
+      if (options.signal && options.signal.aborted) return { type: 'command', html: currentHtml, aborted: true };
       var aiResult = await callGemini(interpretPrompt, true);
+      if (options.signal && options.signal.aborted) return { type: 'command', html: currentHtml, aborted: true };
       var aiStr = (typeof aiResult === 'string' ? aiResult : (aiResult && aiResult.text ? aiResult.text : '{}'));
       aiStr = aiStr.replace(/```json\s*/gi, '').replace(/```\s*/g, '').trim();
       var jS = aiStr.indexOf('{'), jE = aiStr.lastIndexOf('}');

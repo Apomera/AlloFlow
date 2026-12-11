@@ -108,6 +108,35 @@ describe('a refused fix candidate keeps the edits that pass the gate on their ow
     expect(h.salvage(candidate, input, () => ({ accepted: false }))).toBe(null);
     expect(h.salvage(input, input, () => ({ accepted: true }))).toBe(null);
   });
+
+  it('parses each document at most once per strict-content check and reuses original parse across salvage trials', async () => {
+    const OrigDOMParser = globalThis.DOMParser;
+    let parseCalls = 0;
+    globalThis.DOMParser = class CountingDOMParser extends OrigDOMParser {
+      parseFromString(...args) {
+        parseCalls++;
+        return super.parseFromString(...args);
+      }
+    };
+    try {
+      const h = harness(fixAll);
+      const rich = FORM.replace('</main>', '<img src="__IMG_DATA_1__" alt="Chart"></main>');
+      parseCalls = 0;
+      const single = h.acceptFixedHtmlDetailed(rich.replace('lang="en"', 'lang="en-US"'), rich, { fragment: false, mode: 'faithful', strictContent: true });
+      expect(single.accepted).toBe(true);
+      expect(parseCalls).toBeLessThanOrEqual(2);
+
+      parseCalls = 0;
+      const out = await h.run(rich);
+      expect(out).toContain('<title>Form 1040: U.S. Individual Income Tax Return 2025</title>');
+      expect(out).toContain('<th scope="row">(1) First name</th>');
+      // 1 initial rejected check (2 parses) + 4 salvage trials reusing cached original (1 parse each)
+      // + 1 final assembled check — well under the old 8 parses/trial (~40+ parses).
+      expect(parseCalls).toBeLessThanOrEqual(12);
+    } finally {
+      globalThis.DOMParser = OrigDOMParser;
+    }
+  });
 });
 
 describe('the next fix pass is told which edits were refused', () => {

@@ -650,7 +650,7 @@ const InteractiveBlueprintCard = React.memo(({
       label: t('sidebar.tool_bridge') || 'Interactive App'
     }, {
       value: 'alignment-report',
-      label: t('sidebar.tool_alignment') || 'Alignment Report'
+      label: t('sidebar.tool_alignment') || 'Lesson Audit'
     }];
   }, [t]);
   const getToolLabel = type => {

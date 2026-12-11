@@ -7,7 +7,7 @@ let model;
 beforeAll(()=>{resetStemLab();loadTool('stem_lab/stem_tool_astronomy.js','astronomy');model=window.__alloAstroPure.magnitudeModel;});
 const custom=(mv=4.81,pc=10,av=0)=>({magnitudeReference:'custom',magnitudeMv:mv,magnitudeDistancePc:pc,magnitudeAv:av});
 const doc=saved=>new window.DOMParser().parseFromString(renderTool('astronomy',{astronomy:{tab:'stars',observingList:[],...saved}}),'text/html');
-const dir='reports/sky-lab-brightness-2026-10-01';
+const dir='tests/fixtures/reports/sky-lab-brightness-2026-10-01';
 
 describe('Published Johnson V inputs',()=>{
  it('pins the retrieved catalogue payload and column definitions',()=>{

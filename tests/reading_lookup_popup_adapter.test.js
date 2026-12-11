@@ -314,6 +314,44 @@ describe('lookup popup adapter integrated with the real engine', () => {
     await click(host.querySelector('[data-word-help-audio="definition-meaning-0-1"]'));
     expect(f.callTTS).toHaveBeenCalledWith('The land beside a river.', 'Kore', 1, 2, 'English');
   });
+  // 2026-12-10: a meaning is read by selecting its text, not with a button under each one.
+  const openMeanings = async (definitions, extra) => {
+    const f = mount({ generatedContent: { ...bilingual, data: 'El banco.\n\n--- ENGLISH TRANSLATION ---\n\nThe bank is there.' }, ...extra });
+    await click(word('English'));
+    await act(async () => { f.dictionary.resolve({ ...dictionaryEntry, meanings: [{ partOfSpeech: 'noun', definitions: definitions.map(definition => ({ definition })) }] }); f.requests[0].reject(new Error('Offline')); });
+    return f;
+  };
+  it('shows three meanings first and keeps the rest one step away', async () => {
+    await openMeanings(['Zeta one.', 'Zeta two.', 'Zeta three.', 'Zeta four.', 'Zeta five.']);
+    const more = host.querySelector('[data-dictionary-more]');
+    expect(more.open).toBe(false);
+    expect(more.querySelector('summary').textContent).toBe('More meanings');
+    expect([...more.querySelectorAll('[data-dictionary-sense]')].map(node => node.textContent)).toEqual(['nounZeta four.', 'nounZeta five.']);
+    expect(host.querySelectorAll('[data-dictionary-sense]')).toHaveLength(5);
+    expect(host.querySelector('[data-dictionary-panel]').textContent).not.toContain('Listen to this meaning');
+    expect(host.querySelector('[data-lookup-hear-hint]')).not.toBeNull();
+  });
+  it('underlines the sentence being read, carries on to the next, and stops when selected again', async () => {
+    const players = [];
+    vi.stubGlobal('Audio', function () { this.play = vi.fn().mockResolvedValue(); this.pause = vi.fn(); players.push(this); });
+    const f = await openMeanings(['A place for money. People save there.', 'The land beside a river.']);
+    const say = key => host.querySelector('[data-word-help-audio="' + key + '"]');
+    const spoken = () => f.callTTS.mock.calls.map(call => call[0]);
+    const before = host.querySelector('[data-dictionary-sense="0-0"]').textContent;
+    await act(async () => say('definition-meaning-0-0').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })));
+    expect(say('definition-meaning-0-0').getAttribute('aria-current')).toBe('true');
+    expect(say('definition-meaning-0-0').style.textDecoration).toContain('underline');
+    await act(async () => { players.at(-1).onended(); });
+    expect(say('definition-meaning-0-0').hasAttribute('aria-current')).toBe(false);
+    expect(say('definition-meaning-0-0~1').getAttribute('aria-current')).toBe('true');
+    expect(spoken()).toEqual(['A place for money.', 'People save there.']);
+    const playing = players.at(-1);
+    await click(say('definition-meaning-0-0~1'));
+    expect(playing.pause).toHaveBeenCalled();
+    expect(host.querySelector('[data-spoken-text][aria-current]')).toBeNull();
+    expect(spoken()).toHaveLength(2);
+    expect(host.querySelector('[data-dictionary-sense="0-0"]').textContent).toBe(before);
+  });
   it('renders paired pronunciation variants and plays the recording selected by the reader', async () => {
     const players = []; vi.stubGlobal('Audio', function (url) { this.src = url; this.play = vi.fn().mockResolvedValue(); this.pause = vi.fn(); players.push(this); });
     const f = mount({ interactionMode: 'phonics' }); await click(word('English'));

@@ -356,7 +356,10 @@ function scanCssPayload(file, src) {
       // Layout variables (height, safe-area offsets, etc.) cannot change a
       // foreground/background pair. Inspect only colour-bearing declarations.
       const colours = decl.split(';').filter(value => /^\s*(?:color|background(?:-color|-image)?|border(?:-(?:top|right|bottom|left))?(?:-color)?|outline(?:-color)?|(?:box|text)-shadow|fill|stroke)\s*:/i.test(value)).join(';');
-      if (EXTREME_COLOR.test(colours) && /var\(\s*--/.test(colours)) {
+      // A literal that is only a var() fallback, var(--x, #fff), follows the theme like the variable does.
+      let fixed = colours, prev;
+      do { prev = fixed; fixed = fixed.replace(/\bvar\([^()]*\)/g, ''); } while (fixed !== prev);
+      if (EXTREME_COLOR.test(fixed) && /var\(\s*--/.test(colours)) {
         add(file, line, 'CSS-LITERAL-VS-VAR', sel.slice(0, 60),
           `\`${sel.slice(0, 60)}\` mixes a hard-coded #fff/#000 with a var(--...) colour in one rule`);
       }

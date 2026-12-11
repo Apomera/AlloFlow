@@ -6231,7 +6231,7 @@
     "math_text": "Công cụ Giải bài STEM toàn diện vượt xa các bài toán có lời văn thông thường. Bao quát 10 lĩnh vực môn học với 8 chế độ giải, hỗ trợ phương trình LaTeX và hình minh họa tự động.\n### Tùy chọn bảng điều khiển\n• **Lĩnh vực Môn học**: Chọn từ 10 bộ môn:\n  - Toán Tổng quát, Đại số, Hình học, Giải tích\n  - Hóa học, Vật lý, Sinh học, Khoa học Trái Đất\n  - Khoa học Máy tính, Kinh tế học\n• **Chế độ Giải**: Chọn phương pháp sư phạm phù hợp:\n  - **Trình tạo Bộ bài tập**: Tạo nhiều bài tập luyện kèm đáp án\n  - **Từng bước**: Lời giải chi tiết kèm giải thích rõ ràng\n  - **Khái niệm**: Tập trung hiểu \"tại sao\" trước khi học \"như thế nào\"\n  - **Ứng dụng Thực tiễn**: Bối cảnh và tình huống thực tế\n  - **Ôn tập Xoắn ốc**: Kết hợp nhiều kỹ năng đan xen\n  - **Thang Độ khó**: Từ dễ đến khó\n  - **Bài kiểm tra Thành thạo** và **Mê cung Thành thạo**: Luyện độ thành thạo\n• **Số lượng Bài tập**: Chọn số bài cần tạo từ 1 đến 10 (cho Bộ bài tập, Ôn tập Xoắn ốc và Thang Độ khó)\n### Tính năng kết quả\n• **Bài toán Gắn ngữ cảnh**: Bài toán lời văn dùng nhân vật/chủ đề từ chính văn bản nguồn của bạn\n• **Lời giải Chi tiết**: Giải thích đầy đủ từng bước với lập luận mạch lạc\n• **Phương trình LaTeX**: Ký hiệu toán học sắc nét hiển thị trực tiếp trong dòng\n• **Hình ảnh Minh họa**: Tự động tạo đồ thị và sơ đồ SVG cho các bài toán phù hợp\n### Còn có trong bảng này\n• **Khám phá** mở các công cụ tương tác và mô phỏng của STEAM Lab.\n• **Math Studio** xây dựng bộ bài tập và bài đánh giá Toán.\n• **Kèm Hình ảnh Dữ liệu**, **Đính kèm học cụ trực quan** và **Tùy biến theo Nguồn** định hình nội dung được tạo.\n### Mẹo hay\nHãy dùng chế độ \"Ứng dụng Thực tiễn\" trong môn Kinh tế học hoặc Khoa học Trái Đất để tạo các thử thách STEM liên môn!\n### Kết nối UDL\n• **Thể hiện**: Xây dựng độ thành thạo với các mức hỗ trợ giảm dần (Guideline 5.3) thông qua nhiều chế độ giải từ khái niệm đến quy trình.",
     "adventure_title": "Chế độ Phiêu lưu",
     "adventure_text": "Chế độ Phiêu lưu biến nội dung bài học thành những trải nghiệm tương tác sống động. Chọn từ nhiều chế độ mô phỏng kết hợp yếu tố trò chơi hóa sâu sắc để việc học trở nên thật sự cuốn hút.\n### Chế độ nhập liệu\n• **Trắc nghiệm nhiều lựa chọn**: Chọn từ 2 đến 6 phương án do AI tạo mỗi lượt, được thiết lập qua mục Số lựa chọn cho mỗi quyết định (mặc định là 6).\n• **Chế độ Tranh biện**: Thuyết phục nhân vật bằng lập luận — đà thắng thế thay đổi dựa trên tính logic.\n• **Mô phỏng Hệ thống**: Quản lý các phe phái, tài nguyên và những quyết định chính sách ở tầm vĩ mô.\n### Các loại mô phỏng\n• **Phiêu lưu Tiêu chuẩn**: Truyện phân nhánh cổ điển kiểu tự chọn hành trình của riêng bạn.\n• **Câu chuyện Xã hội (SEL)**: Các tình huống có thử thách cảm xúc – xã hội — tình bạn, làm việc nhóm, quản lý sự bực bội.\n• **Chế độ Hòa bình**: Tập trung cuộc phiêu lưu vào việc khám phá và giải đố.\n### Tính năng trò chơi hóa\n• **Hệ thống XP & Năng lượng**: Nhận Adventure XP khi bạn tiến triển; năng lượng sẽ giảm khi đưa ra những lựa chọn mạo hiểm.\n• **Chế độ Xúc xắc May rủi D20**: Các hành động mạo hiểm sẽ kích hoạt lượt tung xúc xắc — rèn luyện xác suất và đánh giá rủi ro.\n• **Mức độ khó**: Cốt truyện, Bình thường, Khó và Siêu khó, nằm trong mục Năng lượng & phần thưởng.\n• **Thăng cấp**: Lên cấp khi bạn tích lũy Adventure XP.\n### Hệ thống Phe phái & Tài nguyên\n• **Theo dõi Tài nguyên**: Vàng, Sức khỏe, Tinh thần hoặc các biến tùy chỉnh có hệ quả thực sự.\n• **Chế độ AI hoặc Thủ công**: Để AI quản lý tài nguyên hoặc tự xác định giá trị khởi đầu của riêng bạn.\n• **Hệ quả**: Mọi hành động đều làm hao hụt hoặc bổ sung tài nguyên — đòi hỏi tư duy chiến lược!\n### Chế độ Dân chủ (Cả lớp)\n• **Bình chọn Cả lớp**: Trong phiên trực tiếp, học sinh bình chọn ngay trên thiết bị của mình để quyết định hướng đi tiếp theo.\n• **Quyền tự chủ Tập thể**: Bạn nhìn thấy số phiếu của từng phương án rồi tiếp tục câu chuyện — rèn luyện kỹ năng ra quyết định dân chủ.\n### Tính năng tương tác\n• **Phản hồi Tự do**: Tự do nhập bất kỳ hành động nào — AI thích ứng linh hoạt với các ý tưởng sáng tạo.\n• **Chế độ Đắm chìm**: Trải nghiệm toàn màn hình sống động như điện ảnh để tập trung tối đa.\n• **Tự động đọc TTS**: Tự động đọc to lời dẫn truyện.\n• **Xuất Sách truyện**: Xuất các chuyến phiêu lưu có minh họa sang định dạng HTML kèm hình ảnh bối cảnh do AI tạo.\n### Mẹo hay\nHãy dùng chế độ Mô phỏng Hệ thống để dạy kinh tế học, giáo dục công dân hoặc sinh thái học thông qua các quyết định quản lý tài nguyên thực hành.\n### Kết nối UDL\n• **Gắn kết**: Thúc đẩy hợp tác và cộng đồng (Guideline 8) thông qua các tình huống xã hội và chiến lược mô phỏng.",
-    "alignment_title": "Báo cáo liên kết",
+    "alignment_title": "Kiểm định bài học",
     "alignment_text": "Đảm bảo bài học của bạn đi đúng mục tiêu. Báo cáo này tự động đối chiếu các tài nguyên bạn đã tạo với chuẩn đầu ra mục tiêu và các Nguyên tắc UDL, chỉ rõ điểm mạnh và khoảng trống.\n### Công cụ Tìm Chuẩn AI (trong Tạo Nguồn và Trợ lý AI)\n• **Tìm kiếm Thông minh**: Nhập chủ đề hoặc kỹ năng và AI sẽ gợi ý các chuẩn CCSS, NGSS hoặc TEKS phù hợp.\n• **Tư vấn AI**: Nhận lời khuyên chiến lược về cách nội dung của bạn đáp ứng từng chuẩn cụ thể.\n• **Đa khung chuẩn**: Hỗ trợ Common Core ELA/Toán, NGSS và các khung chuẩn riêng của từng bang.\n### Kiểm tra mức độ tương thích\n• **CAST UDL Guidelines**: Kiểm tra các yếu tố Gắn kết, Biểu đạt kiến thức và Hành động/Thể hiện.\n• **Xác minh Chuẩn đầu ra**: Đối chiếu chéo với các chuẩn mục tiêu của bạn.\n• **Phân tích Khoảng trống**: Xác định các yếu tố còn thiếu hoặc điểm yếu trong tài nguyên bài học.\n• **Gợi ý**: Lời khuyên thiết thực để cải thiện mức độ phù hợp.\n### Mẹo hay\n• Sử dụng Phân tích Khoảng trống để làm cơ sở đề xuất tài nguyên hoặc thời gian đồng soạn bài với ban giám hiệu.\n### Kết nối UDL\n• **Hành động & Thể hiện**: Nâng cao năng lực theo dõi tiến bộ (Guideline 6.4) bằng cách thiết lập mục tiêu và tiêu chí thành công rõ ràng.",
     "lesson_plan_title": "Giáo án",
     "lesson_plan_text": "Tạo một Giáo án hoàn chỉnh, có cấu trúc chặt chẽ giúp kết nối mọi hoạt động lại với nhau. Công cụ cung cấp lộ trình giảng dạy, bao gồm lời dẫn cụ thể cho các giai đoạn 'Tôi làm, Chúng ta cùng làm, Em tự làm'.\n### Đặt tên thích ứng theo chế độ\n• **Chế độ Giáo viên**: Giáo án đầy đủ kèm lời dẫn giảng dạy.\n• **Chế độ Học sinh**: Chuyển thành Hướng dẫn Tự học có cấu trúc.\n• **Chế độ Phụ huynh**: Chuyển thành Cẩm nang Gia đình để hỗ trợ tại nhà.\n### Tùy chọn bảng điều khiển\n• **Yêu cầu Bổ sung**: Chỉ định các yêu cầu đặc biệt (VD: \"tích hợp công nghệ\" hoặc \"tập trung vào người học thiên về thị giác\").\n### Các phần của Giáo án\n• **Mục tiêu Học tập**: Các mục tiêu SMART rút ra từ nội dung bài học.\n• **Danh mục Học liệu**: Danh sách kiểm tra đầy đủ các tài nguyên cần thiết.\n• **Giảng dạy Trực tiếp**: Phần 'Tôi làm' có kịch bản lời dẫn.\n• **Thực hành Có hướng dẫn**: Các hoạt động hợp tác 'Chúng ta cùng làm'.\n• **Thực hành Độc lập**: Các bài tập 'Em tự làm'.\n• **Tổng kết & Mở rộng**: Kiểm tra cuối bài, tiêu chí thành công dạng \"Em có thể\" và các ý tưởng mở rộng.\n### Mẹo hay\nHãy xem các hỗ trợ được tạo ra như những gợi ý lập kế hoạch. Luôn đối chiếu mọi điều chỉnh hỗ trợ hoặc điều chỉnh chương trình riêng cho học sinh với hồ sơ chính thức, điều kiện kiểm tra đánh giá và quy định địa phương trước khi áp dụng.\n### Mục tiêu rõ ràng và sự gắn kết\n• **Gắn kết**: Nâng cao tính nổi bật của mục tiêu học tập bằng cách cấu trúc rõ ràng lộ trình học.",
@@ -7006,7 +7006,7 @@
         "output_4": "Các trường theo lượt (XP, năng lượng, vàng, cảnh tiếp theo) xuất hiện ở các lượt sau"
       },
       "alignment": {
-        "example": "KIỂM ĐỊNH CHƯƠNG TRÌNH — Điểm 78 / 100  ·  Đạt kèm lưu ý\nĐã đánh giá 8 trên 9 khía cạnh (Phù hợp văn hóa: Không áp dụng)\n\nCác chỉnh sửa ưu tiên hàng đầu:\n  [Gắn kết ↓] DOK thiên về ghi nhớ (80% L1); nên thêm 2 câu vận dụng.\n  [Trợ năng ↓] Sơ đồ chiếc lá chưa có văn bản thay thế — người dùng trình đọc màn hình sẽ bỏ lỡ nhãn diệp lục/khí khổng.\n  [Từ vựng ↓] Thêm từ Bậc 2 \"chuyển hóa\" để nối ý \"kết hợp ... để tạo glucose.\"\n\nĐỐI CHIẾU CHUẨN (NGSS MS-LS1-6) — Chỉnh sửa\n  Văn bản · Phù hợp: văn bản đơn giản hóa nêu rõ diệp lục thu năng lượng mặt trời và cây kết hợp CO₂ cùng nước tạo glucose.\n  Hoạt động · Phù hợp một phần: Phân loại Khái niệm luyện đầu vào – đầu ra nhưng chưa yêu cầu giải thích VÌ SAO năng lượng được dự trữ.\n  Đánh giá · Phù hợp một phần: phiếu ra về chỉ kiểm tra ghi nhớ; chưa có câu yêu cầu học sinh giải thích dòng năng lượng.\n  Khuyến nghị: thêm một câu tự luận ngắn — \"Giải thích cách cây biến ánh sáng mặt trời thành chất dự trữ, sử dụng các từ diệp lục, glucose và oxy.\"\n\nNGUYÊN TẮC UDL (CAST v3.0)\n  Biểu đạt · Phù hợp một phần — thêm sơ đồ có nhãn và chức năng đọc to.\n  Gắn kết · Phù hợp một phần — cung cấp lựa chọn nhiệm vụ.\n  Hành động & Diễn đạt · Chưa phù hợp — chỉ có trắc nghiệm ghi nhớ; hãy để học sinh vẽ sơ đồ hoặc ghi âm lời giải thích.\n\nTRỢ NĂNG · Phù hợp một phần\n  1 hình ảnh, 0 có văn bản thay thế; 1 tham chiếu chỉ dùng màu sắc (\"sắc tố xanh\"); đoạn văn liền dài nhất 96 từ.\n\nPHÙ HỢP VĂN HÓA · Không áp dụng (bài khoa học thuần quá trình; không tính vào điểm).",
+        "example": "KIỂM ĐỊNH BÀI HỌC — Điểm 78 / 100  ·  Đạt kèm lưu ý\nĐã đánh giá 8 trên 9 khía cạnh (Phù hợp văn hóa: Không áp dụng)\n\nCác chỉnh sửa ưu tiên hàng đầu:\n  [Gắn kết ↓] DOK thiên về ghi nhớ (80% L1); nên thêm 2 câu vận dụng.\n  [Trợ năng ↓] Sơ đồ chiếc lá chưa có văn bản thay thế — người dùng trình đọc màn hình sẽ bỏ lỡ nhãn diệp lục/khí khổng.\n  [Từ vựng ↓] Thêm từ Bậc 2 \"chuyển hóa\" để nối ý \"kết hợp ... để tạo glucose.\"\n\nĐỐI CHIẾU CHUẨN (NGSS MS-LS1-6) — Chỉnh sửa\n  Văn bản · Phù hợp: văn bản đơn giản hóa nêu rõ diệp lục thu năng lượng mặt trời và cây kết hợp CO₂ cùng nước tạo glucose.\n  Hoạt động · Phù hợp một phần: Phân loại Khái niệm luyện đầu vào – đầu ra nhưng chưa yêu cầu giải thích VÌ SAO năng lượng được dự trữ.\n  Đánh giá · Phù hợp một phần: phiếu ra về chỉ kiểm tra ghi nhớ; chưa có câu yêu cầu học sinh giải thích dòng năng lượng.\n  Khuyến nghị: thêm một câu tự luận ngắn — \"Giải thích cách cây biến ánh sáng mặt trời thành chất dự trữ, sử dụng các từ diệp lục, glucose và oxy.\"\n\nNGUYÊN TẮC UDL (CAST v3.0)\n  Biểu đạt · Phù hợp một phần — thêm sơ đồ có nhãn và chức năng đọc to.\n  Gắn kết · Phù hợp một phần — cung cấp lựa chọn nhiệm vụ.\n  Hành động & Diễn đạt · Chưa phù hợp — chỉ có trắc nghiệm ghi nhớ; hãy để học sinh vẽ sơ đồ hoặc ghi âm lời giải thích.\n\nTRỢ NĂNG · Phù hợp một phần\n  1 hình ảnh, 0 có văn bản thay thế; 1 tham chiếu chỉ dùng màu sắc (\"sắc tố xanh\"); đoạn văn liền dài nhất 96 từ.\n\nPHÙ HỢP VĂN HÓA · Không áp dụng (bài khoa học thuần quá trình; không tính vào điểm).",
         "headline": "Kiểm định toàn bộ bài học theo chuẩn và UDL",
         "how": "Bước này kiểm định các học liệu đã tạo thay vì đọc lại đoạn văn gốc. Có thể gọi Gemini theo từng chuẩn mục tiêu, sau đó chạy tính toán xác định kết hợp đánh giá chuyên sâu song song trên chín khía cạnh rồi tổng hợp thành điểm sẵn sàng 0–100 ngang trọng số, trong đó bất kỳ khía cạnh nào 'Chưa phù hợp' sẽ chặn mức Đạt.",
         "input_1": "Tất cả học liệu trước đó trong lịch sử (không dùng đoạn văn thô)",
@@ -11774,7 +11774,8 @@
     "auto_captured_snapshots": "📸 Đã tự động chụp {count} ảnh học cụ trực quan",
     "create_adapted_copy_first": "Hãy tạo bản sao điều chỉnh trước khi thay đổi câu chữ của bản gốc.",
     "citation_safe_retained": "Thao tác điều chỉnh đã làm thay đổi trích dẫn nguồn, nên bản gốc an toàn về trích dẫn đã được giữ lại.",
-    "project_file_too_large_64mb": "Tệp dự án này vượt quá giới hạn an toàn 64 MB."
+    "project_file_too_large_64mb": "Tệp dự án này vượt quá giới hạn an toàn 64 MB.",
+    "original_reading_restored": "Bài đọc gốc của bạn đã trở lại. Bản viết lại giờ là một bài đọc riêng."
   },
   "large_file": {
     "modal_title": "Nhập tệp âm thanh lớn",
@@ -12160,7 +12161,7 @@
     "tool_adventure": "Chế độ Phiêu lưu",
     "tool_quiz": "Đánh giá",
     "tool_fullpack": "Tạo trọn bộ tài nguyên",
-    "tool_alignment": "Kiểm toán Chương trình",
+    "tool_alignment": "Kiểm định bài học",
     "tool_alignment_parent": "Con đang học gì",
     "tool_lesson": "Giáo án",
     "tool_bridge": "Gemini Bridge",
@@ -14665,7 +14666,28 @@
     "example_label": "Ví dụ",
     "edit_tier_core": "Từ vựng cơ bản (hằng ngày)",
     "label_tier1": "Cơ bản",
-    "tier_badge_core": "Từ vựng hằng ngày"
+    "tier_badge_core": "Từ vựng hằng ngày",
+    "study_sheet_pictures": "Hình ảnh",
+    "study_sheet_translations": "Bản dịch",
+    "study_sheet_sentence": "Câu ví dụ",
+    "study_sheet_pronunciation": "Phát âm",
+    "study_sheet_roots": "Gốc từ",
+    "study_sheet_writing": "Chỗ để viết hoặc vẽ",
+    "study_sheet_fold": "Đường gấp để che nghĩa",
+    "study_sheet_large": "Chữ in lớn",
+    "study_sheet_col_picture": "Hình ảnh",
+    "study_sheet_col_word": "Từ",
+    "study_sheet_col_meaning": "Nghĩa",
+    "study_sheet_name": "Tên",
+    "study_sheet_date": "Ngày",
+    "study_sheet_example": "Ví dụ:",
+    "study_sheet_in_text": "Trong văn bản:",
+    "study_sheet_roots_label": "Gốc từ:",
+    "study_sheet_write_prompt": "Dùng từ này trong một câu, hoặc vẽ:",
+    "study_sheet_fold_note": "Gấp trang ra phía sau theo đường nét đứt để che nghĩa. Nói từng nghĩa, rồi kiểm tra lại.",
+    "study_sheet_customize_label": "Tùy chỉnh phiếu học tập",
+    "study_sheet_customize": "Tùy chỉnh",
+    "study_sheet_options": "Hiển thị trên phiếu học tập"
   },
   "text_tools": {
     "click_to_add": "Nhấp để thêm vào từ vựng",
@@ -22830,8 +22852,8 @@
     "success_criteria": "Tiêu chí thành công"
   },
   "alignment": {
-    "title": "Kiểm toán Chương trình",
-    "generate": "Tạo Kiểm toán Chương trình",
+    "title": "Kiểm định bài học",
+    "generate": "Tạo Kiểm định bài học",
     "warning": "Vui lòng thêm ít nhất một tiêu chuẩn mục tiêu trong cài đặt.",
     "audit_report": "Báo cáo Kiểm toán",
     "cognitive_demand": "Yêu cầu Nhận thức (DOK)",
@@ -23289,7 +23311,7 @@
     "tl_perfect": "Xuất sắc! Toàn bộ {total} sự kiện đã đúng trình tự thời gian.",
     "tl_score": "{correct} trên {total} sự kiện đúng vị trí",
     "tl_student_order_aria": "Thứ tự của học sinh cho {title}",
-    "type_alignment_report": "🧭 Báo cáo Đối chiếu",
+    "type_alignment_report": "🧭 Kiểm định bài học",
     "ui": {
       "assessment_item_s_retain_their_selected": "mục đánh giá giữ nguyên chính sách đã chọn ở dạng câu trả lời không chấm tự động, cần giáo viên xem xét. Xem alloflow-assessment-compatibility.json.",
       "downloaded_the_storybook_as_html_and": "Đã tải Sách truyện dưới dạng tệp HTML và JSON kèm lời kể nhúng sẵn. Hãy kiểm tra số lượng phương tiện đi kèm trước khi chia sẻ.",
@@ -27841,7 +27863,7 @@
         "tip": "Hãy coi mức (tier) được gợi ý là điểm khởi đầu cho thảo luận của nhóm, và đối chiếu với các dữ liệu khác bạn có."
       },
       "curriculum_audit": {
-        "title": "Kiểm định chương trình học",
+        "title": "Kiểm định bài học",
         "desc": "Đối chiếu tài nguyên bài học với các chuẩn mục tiêu và Hướng dẫn UDL, kèm mức độ chiều sâu kiến thức, khoảng trống và gợi ý.",
         "inputs_1": "Tài nguyên bài học của bạn",
         "inputs_2": "Ít nhất một chuẩn mục tiêu",
@@ -34387,7 +34409,7 @@
     "tool_quiz": "Tạo một bộ câu hỏi từ bài của bạn. Bạn có thể dùng trắc nghiệm, điền vào chỗ trống, trả lời ngắn, sắp thứ tự, tìm cặp sai, và câu hỏi suy ngẫm. Chọn một chế độ: Phiếu Ra Về để kiểm tra ở cuối giờ, Khảo Sát Đầu Vào trước khi dạy, Kiểm Tra Quá Trình ở giữa, hoặc Ôn Tập Giãn Cách để xem học sinh còn nhớ gì. AlloFlow chấm các câu trả lời mở và bạn có thể sửa bất kỳ điểm nào. Nó cũng đánh dấu những phương án sai quá yếu và đề nghị viết lại. Trong lớp trực tiếp, bạn xem được bản đồ nhiệt của từng câu, sổ điểm theo từng học sinh, và gửi một lời giải thích ngắn cho cả lớp. Bạn có thể xuất sổ điểm CSV, tệp QTI cho Canvas hoặc Moodle, tệp PDF, hoặc một trang web.",
     "tool_lesson_plan": "Viết một giáo án đầy đủ xây dựng trên nền tảng UDL. Bạn nhận được mục tiêu, chuẩn đầu ra, hoạt động mở đầu thu hút, ghi chú giảng dạy, thực hành có hướng dẫn và độc lập, cách điều chỉnh cho từng nhóm học sinh, kiểm tra nhanh, tổng kết, học liệu và phân bổ thời gian. Công cụ dùng lớp và chuẩn từ Cài đặt Chung. Thêm yêu cầu khác (như thời lượng tiết học) vào ô yêu cầu bổ sung. Bạn có thể chỉnh sửa, in hoặc chia sẻ liên kết.",
     "tool_fullpack": "Tạo trọn bộ tài nguyên chỉ trong một lượt. Trước tiên công cụ lên danh sách đề xuất cho văn bản của bạn (ví dụ văn bản điều chỉnh, bảng thuật ngữ, bài kiểm tra, giáo án, dàn ý, hỗ trợ viết hoặc dòng thời gian nếu văn bản nói về trình tự sự kiện), bạn kiểm tra danh sách rồi hệ thống tạo tất cả. Bạn có thể sửa từng phần sau đó, rồi mở trong Document Builder, xuất thành trang web tương tác hay phiếu bài tập in được, hoặc chia sẻ mã QR bài tập về nhà. Nhanh hơn rất nhiều so với tạo từng mục một.",
-    "tool_alignment": "Chạy Kiểm định Chương trình học cho các tài nguyên bạn đã tạo so với các chuẩn mục tiêu trong Cài đặt Chung. Với từng chuẩn, báo cáo đánh giá mức độ khớp của văn bản, hoạt động và bài đánh giá, dẫn chứng các tài nguyên đáp ứng, liệt kê khoảng trống và đưa ra kết luận Đạt hoặc Cần sửa kèm bước tiếp theo. Khi chưa đặt chuẩn nào, báo cáo vẫn đánh giá tổng quát bài học. Hãy thêm chuẩn trước để có báo cáo hữu ích nhất.",
+    "tool_alignment": "Chạy Kiểm định bài học cho các tài nguyên bạn đã tạo so với các chuẩn mục tiêu trong Cài đặt Chung. Với từng chuẩn, báo cáo đánh giá mức độ khớp của văn bản, hoạt động và bài đánh giá, dẫn chứng các tài nguyên đáp ứng, liệt kê khoảng trống và đưa ra kết luận Đạt hoặc Cần sửa kèm bước tiếp theo. Khi chưa đặt chuẩn nào, báo cáo vẫn đánh giá tổng quát bài học. Hãy thêm chuẩn trước để có báo cáo hữu ích nhất.",
     "tool_analysis": "Đọc văn bản của bạn và cho biết trong đó có gì. Bạn nhận được ý chính, từ khóa kèm nghĩa, trình độ đọc, cách văn bản được dựng, những chỗ có thể một chiều, và các dữ kiện đáng kiểm chứng. Mất khoảng nửa phút. Hãy dùng trước khi tạo bất cứ thứ gì khác, để biết mình đang làm việc với cái gì.",
     "tool_glossary": "Xây dựng danh sách từ vựng có hình ảnh từ văn bản của bạn. AlloFlow chọn những từ học sinh có thể chưa biết. Mỗi từ có định nghĩa phù hợp trình độ, hình minh họa, âm thanh nghe phát âm, câu chứa từ trong văn bản và gốc từ tùy chọn. Định nghĩa theo Ngôn ngữ Đầu ra của bạn; các cột dịch theo cài đặt Bản dịch. Danh sách từ sau đó cung cấp cho thẻ ghi nhớ, trò chơi trí nhớ, tìm từ, ô chữ, Bingo và nhiều trò khác. Hãy tạo bảng thuật ngữ trước tiên.",
     "tool_wordsounds": "Mở Xưởng Âm Từ để luyện âm và chữ cái. Tạo bảng từ theo nhóm âm, theo số nhịp của từ, theo họ từ như -at hay -an, hoặc tự gõ vào. Học sinh có thể tách từ thành các âm, tìm từ có vần, và tô chữ. Mỗi từ đều có hình và âm thanh. Được làm cho giai đoạn tập đọc, hỗ trợ nhóm nhỏ, và học sinh học ngôn ngữ. Công cụ theo các ý tưởng của Orton-Gillingham và Khoa học Đọc.",
@@ -35678,7 +35700,7 @@
     "adventure_setting_execution_mode": "Chấm điểm hai bước (Khuyên dùng) chạy riêng Trình đánh giá Tiêu chí & Bằng chứng ở temperature 0 trước khi kể tiếp kết quả để học sinh có thể chỉnh sửa bản nháp yếu; Nhanh một bước gộp chấm điểm và kể chuyện trong một lượt gọi cho đường truyền chậm hơn.",
     "adventure_setting_rigor_mode": "Hồ sơ độ nghiêm ngặt cho bài viết Tự do. Xưởng bám sát chuẩn (mặc định) giao nhiệm vụ dựa trên bằng chứng có giới hạn kèm tùy chọn chỉnh sửa; Kiểm tra tinh thông yêu cầu chỉnh sửa một lần đối với bản nháp yếu; Chơi sáng tạo thoải mái / khám phá cho phép viết tự do sáng tạo mà không áp rào cản tiêu chí.",
     "adventure_setting_rubric_preset": "Chọn thang điểm phân tích 1–4 để đánh giá bài viết của học sinh: Tự động (chuẩn viết và bằng chứng CCSS theo cấp lớp), CER, RACE, Lập luận & Phản biện, Bản ghi nhớ đánh đổi hệ thống, hoặc Tiêu chí riêng của giáo viên.",
-    "alignment_report_panel": "Báo cáo Kiểm toán Chương trình đánh giá mức độ tương thích của bài học theo các chuẩn và tiêu chí chất lượng, kèm điểm sẵn sàng, phân tích bằng chứng và công cụ khắc phục nhanh.",
+    "alignment_report_panel": "Báo cáo Kiểm định bài học đánh giá mức độ tương thích của bài học theo các chuẩn và tiêu chí chất lượng, kèm điểm sẵn sàng, phân tích bằng chứng và công cụ khắc phục nhanh.",
     "analysis_complexity": "Cấp lớp đọc ước tính, phân tích độ dễ đọc Flesch-Kincaid (số từ, số câu, số âm tiết), khái niệm cốt lõi và từ vựng trọng tâm trích xuất từ văn bản nguồn.",
     "analysis_panel": "Báo cáo Phân tích nguồn dành cho nhà giáo dục. Xem xét độ dễ đọc của văn bản, khái niệm cốt lõi, từ vựng trọng tâm, kiểm chứng sự thật và ghi chú ngữ pháp, đồng thời cho phép chỉnh sửa nguồn hoặc mở tài nguyên tiếp nối. Học sinh chỉ thấy bài đọc kèm hỗ trợ đọc.",
     "analysis_verification": "Tóm tắt kiểm chứng sự thật so sánh các nhận định trong văn bản nguồn của bạn với tài liệu tham khảo đã kiểm tra. Xem các điểm sai lệch được đánh dấu, chọn mục cần xử lý và xem trước thay đổi trước khi áp dụng.",
@@ -42223,7 +42245,7 @@
     "stat_hidden": "Đã ẩn",
     "stat_responses": "Phản hồi",
     "status_closed": "Bài tập đã đóng; trạng thái không còn được làm mới.",
-    "status_error": "Status unavailable. Reconnect the Class Mailbox and refresh.",
+    "status_error": "Status unavailable. Reconnect Class Mailbox and refresh.",
     "status_loading": "Đang tải trạng thái hoạt động ẩn danh…",
     "status_refresh": "Làm mới để kiểm tra trạng thái hoạt động.",
     "status_summary_aria": "Tóm tắt trạng thái bài tập",
@@ -43538,7 +43560,7 @@
     "review_the_concurrent_edit_comparison_before_making_anothe_kq52fe": "Rà soát bảng so sánh chỉnh sửa đồng thời trước khi thực hiện thay đổi khác.",
     "review_the_controls_then_preview_1rqirrn": " Hãy rà soát các tùy chọn điều khiển rồi xem trước.",
     "review_the_packet_before_sending_it_through_a_district_aut_1kjysq9": "Rà soát gói phản hồi trước khi gửi qua kênh được học khu ủy quyền.",
-    "review_this_attachment_and_use_only_a_district_authorized__q8bcbp": " Hãy rà soát tệp đính kèm này và chỉ sử dụng kênh được học khu ủy quyền.</p>",
+    "review_this_attachment_and_use_only_a_district_authorized__q8bcbp": "Hãy rà soát tệp đính kèm này và chỉ sử dụng kênh được học khu ủy quyền.",
     "review_tnr3lt": "Rà soát",
     "review_workspace_details_20260822": "Rà soát chi tiết không gian làm việc",
     "reviewed_educator_response_imported_from_packet_gojzm0": "Đã nhập phản hồi nhà giáo đã rà soát từ gói ",
@@ -53469,7 +53491,7 @@
     "confirm_source": "Xác nhận nguồn",
     "could_not_compute": "{label}: không thể tính toán",
     "could_not_display": "Không thể hiển thị {label}",
-    "curriculum_audit": "Kiểm định chương trình học",
+    "curriculum_audit": "Kiểm định bài học",
     "dim_accessibility": "Khả năng tiếp cận nội dung",
     "dim_accuracy": "Độ chính xác nội dung",
     "dim_cognitiveLoad": "Tải nhận thức / nhịp độ",
@@ -53521,7 +53543,7 @@
     "precheck_from_gaps": "Tạo bài tiền kiểm tra từ lỗ hổng",
     "precheck_tip": "Tạo Bài kiểm tra tiền kiến thức để thăm dò các kiến thức nền tảng mà kiểm định chỉ ra là còn hổng. Học sinh làm trước bài học; khái niệm bị hổng sẽ có phần giải thích AI kịp thời.",
     "readiness_score": "Điểm mức độ sẵn sàng của chương trình",
-    "report_title": "Báo cáo kiểm định chương trình học",
+    "report_title": "Báo cáo Kiểm định bài học",
     "rerun": "Chạy lại kiểm định",
     "rerun_scope_curriculum": "Chạy lại sẽ kiểm định đúng chương trình học mà bản kiểm định này đã chọn.",
     "rerun_scope_ids": "Chạy lại sẽ kiểm định đúng {n} tài nguyên mà bản kiểm định này đã chọn.",
@@ -53532,7 +53554,7 @@
     "teacher_confirmed": "Giáo viên đã xác nhận",
     "top_fix_one": "1 chỉnh sửa gợi ý hàng đầu",
     "top_fixes": "{n} chỉnh sửa gợi ý hàng đầu",
-    "unavailable_body": "Tài nguyên đã lưu này không chứa dữ liệu kiểm định toàn diện cần để hiển thị báo cáo. Hãy tạo lại kiểm định chương trình học để khôi phục đầy đủ chín tiêu chí bằng chứng.",
+    "unavailable_body": "Tài nguyên đã lưu này không chứa dữ liệu kiểm định toàn diện cần để hiển thị báo cáo. Hãy tạo lại Kiểm định bài học để khôi phục đầy đủ chín tiêu chí bằng chứng.",
     "unavailable_title": "Chi tiết kiểm định không khả dụng",
     "unverified_note": "Các phiên bản nội dung không được lưu kèm báo cáo này.",
     "verify_older": "Xác minh bản kiểm định cũ hơn này."
@@ -55178,7 +55200,7 @@
       "activity_alignment": "Mức phù hợp hoạt động",
       "ai_context_was_truncated": "· Ngữ cảnh AI đã bị cắt bớt",
       "all_four_covered": "đã bao phủ cả bốn",
-      "alloflow_curriculum_audit": "Kiểm định chương trình học AlloFlow",
+      "alloflow_curriculum_audit": "Kiểm định bài học AlloFlow",
       "alt_text_coverage": "Độ bao phủ văn bản thay thế",
       "an_analyzed_source_is_available_but": "Có nguồn đã phân tích, nhưng vai trò giảng dạy của nguồn chưa được xác nhận.",
       "analyses_run": "Các phân tích đã chạy",
@@ -59518,5 +59540,6 @@
     "waiting_students": "Đang chờ học sinh quét mã QR hoặc mở liên kết…",
     "welcome_back": "Chào mừng trở lại",
     "yes_end_class": "Có, kết thúc lớp học"
-  }
+  },
+  "readinglib_link_only_card_notice": "Thẻ này là phần giới thiệu ngắn viết cho AlloFlow, kèm liên kết đến bản gốc. Dùng “Mở bản gốc” ở trên để đọc toàn văn tại nguồn. Các công cụ AI đang tắt với thẻ này cho đến khi quyền sử dụng tác phẩm được kiểm tra."
 }

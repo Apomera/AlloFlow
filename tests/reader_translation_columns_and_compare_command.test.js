@@ -66,7 +66,7 @@ function commandContext() {
 describe('Bilingual reading: translation beside the text', () => {
   it('has an on-screen switch that puts the translation beside the text and back', () => {
     mount();
-    expect(columnsSwitch().textContent).toBe('Side-by-Side');
+    expect(columnsSwitch().textContent).toBe('Spanish + English side by side');
     expect(columnsSwitch().getAttribute('title')).toBe('Toggle Side-by-Side Translation View');
     expect(columnsSwitch().getAttribute('aria-pressed')).toBe('false');
     expect(layout()).toEqual({ cards: 0, heading: true });
@@ -81,6 +81,18 @@ describe('Bilingual reading: translation beside the text', () => {
     act(() => columnsSwitch().click());
     expect(columnsSwitch().getAttribute('aria-pressed')).toBe('false');
     expect(layout()).toEqual({ cards: 0, heading: true });
+  });
+
+  it('marks off the translation with a labelled section below the text', () => {
+    mount();
+    const sections = find('[data-reading-passage]').querySelectorAll('[data-reading-translation-section]');
+    expect(sections).toHaveLength(1);
+    expect(sections[0].getAttribute('data-reading-language')).toBe('English');
+    expect(sections[0].querySelector('h2[data-reading-translation-heading]').textContent).toBe('English Translation');
+    expect(sections[0].textContent).toContain('Plants need light to grow.');
+    expect(sections[0].textContent).not.toContain('Las plantas');
+    act(() => columnsSwitch().click());
+    expect(find('[data-reading-translation-section]')).toBeNull();
   });
 
   it('is not offered for a one-language reading', () => {

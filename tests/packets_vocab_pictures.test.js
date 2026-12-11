@@ -308,7 +308,7 @@ describe('the maker page', () => {
 
   it('step 3: picture questions are off and closed with fewer than 4 pictured words, and say why; with 4 they can be chosen and checked', async () => {
     const p = await maker();
-    await p.type('habitat, predator, prey, cell, bat, nest');
+    await p.type('osmosis, symbiosis, mitosis, photosynthesis, bat, nest');
     p.$('next-1').click();
     p.$('next-2').click();
     await wait(60);

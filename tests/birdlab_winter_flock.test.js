@@ -2,18 +2,13 @@
 // round the clearing; the titmouse, junco, tree sparrow and goldfinch follow
 // its flights. Summer, guided study and the feeding study are unchanged.
 import { readFileSync } from 'node:fs';
-import { createRequire } from 'node:module';
 import { describe, it, expect } from 'vitest';
-const THREE = createRequire(import.meta.url)('../vendor/three-r128/three.min.js');
+import { createBirdLabBehaviorFixture } from './helpers/birdlab_behavior_fixture.js';
+
 const FOLLOWERS = ['tuftedTitmouse', 'darkEyedJunco', 'americanTreeSparrow', 'americanGoldfinch'];
-function create(seed) {
-  const scope = {};
-  for (const file of ['avian_woodland_birds.js', 'birdlab_3d_wildlife.js'])
-    new Function('window', readFileSync('stem_lab/' + file, 'utf8'))(scope);
-  return scope.BirdLab3DWildlife.create(THREE, new THREE.Scene(), { quality: 'low', seed });
-}
 function watch(season, seed, seconds = 180) {
-  const wildlife = create(seed), result = { spread: [], labels: new Map(), steps: 0, leader: [] };
+  const wildlife = createBirdLabBehaviorFixture({ seed });
+  const result = { spread: [], labels: new Map(), steps: 0, leader: [] };
   try {
     wildlife.setMode('free'); wildlife.setSeason(season);
     let previous = null;
@@ -38,13 +33,11 @@ function watch(season, seed, seconds = 180) {
 }
 
 describe('BirdLab winter mixed flock', () => {
-  it('keeps the followers close to the chickadee in winter, unlike the scattered summer clearing', () => {
-    for (const seed of [17391, 57]) {
-      const winter = watch('winter', seed), summer = watch('summer', seed);
-      expect(winter.mean).toBeLessThan(2.6);
-      expect(summer.mean).toBeGreaterThan(winter.mean * 1.6);
-    }
-  });
+  it.each([17391, 57])('keeps followers closer to the chickadee in winter than in summer (seed %i)', (seed) => {
+    const winter = watch('winter', seed), summer = watch('summer', seed);
+    expect(winter.mean).toBeLessThan(2.6);
+    expect(summer.mean).toBeGreaterThan(winter.mean * 1.6);
+  }, 10_000);
   it('has every follower fly after the leader, labelled as flocking, without jumps', () => {
     const winter = watch('winter', 901);
     for (const id of FOLLOWERS) expect(winter.labels.get(id) || 0).toBeGreaterThan(0);

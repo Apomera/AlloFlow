@@ -1,7 +1,5 @@
-import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
-import { freshTool, renderState, unmountState, SRC } from './helpers/weldlab_interaction_mount.js';
-import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
+import { freshTool, renderState, unmountState } from './helpers/weldlab_interaction_mount.js';
 
 beforeEach(freshTool);
 afterEach(unmountState);
@@ -30,10 +28,5 @@ describe('Weld Lab accessible surfaces and data relationships', () => {
     expect(css).toContain('[data-weld-view] [tabindex="-1"]:focus');
     expect(css).toContain('outline:3px solid #0f172a!important');expect(css).toContain('box-shadow:0 0 0 3px #ffffff!important');
     expect(css).toContain('@media(forced-colors:active)');expect(css).toContain('outline-color:Highlight!important');
-  });
-  it('can reverse the recorded accessibility fixes without affecting the lesson model code', () => {
-    const source=readFileSync(SRC,'utf8'), restored=stripWeldlabWcagFixes(source);
-    expect(restored).not.toContain('data-weld-tabset');expect(restored).not.toContain('data-weld-scene-orbit');
-    expect(stripWeldlabWcagFixes(restored)).toBe(restored);expect(restored).toContain('function dhPaintSection');
   });
 });

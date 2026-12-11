@@ -1584,6 +1584,99 @@ function selectCurriculumArtifacts(history, config) {
 }
 
 
+// ─── One audit per lesson ─────────────────────────────────────────────
+// Two audits are of the same lesson when they share a resource and cover the same unit(s).
+// Audits saved without a list of resources are never matched, so they are never replaced.
+const AUDIT_TRAIL_MAX = 3;
+function _auditResourceIds(audit) {
+  const scope = audit && audit.type === 'alignment-report' && audit.data && audit.data.comprehensive && audit.data.comprehensive.auditScope;
+  return scope && Array.isArray(scope.includedArtifactIds) ? scope.includedArtifactIds.map(String) : [];
+}
+function _auditUnitsKey(ids, history) {
+  const wanted = new Set(ids);
+  return Array.from(new Set(history.filter(item => item && wanted.has(String(item.id)))
+    .map(item => String(_realUnitId(item.unitId || item.config?.unitId) || '')))).sort().join('|');
+}
+function isSameLessonAudit(audit, ids, history) {
+  const theirs = _auditResourceIds(audit), ours = new Set((ids || []).map(String));
+  return theirs.some(id => ours.has(id)) && _auditUnitsKey(theirs, history) === _auditUnitsKey(ids, history);
+}
+// A finished audit takes the place of the lesson's earlier one, which stays inside it (with the
+// teacher's evidence-map edits and the record of any fixes) so it can be brought back.
+function replaceLessonAudit(history, audit) {
+  const list = Array.isArray(history) ? history : [];
+  const ids = _auditResourceIds(audit);
+  const old = list.filter(item => item && item.id !== audit.id && isSameLessonAudit(item, ids, list));
+  if (!old.length) return [...list, audit];
+  const trail = [];
+  old.slice().reverse().forEach(item => {
+    const { auditTrail, ...own } = item;
+    [own].concat(Array.isArray(auditTrail) ? auditTrail : []).forEach(entry => {
+      if (entry && !trail.some(kept => kept.id === entry.id)) trail.push(entry);
+    });
+  });
+  return [...list.filter(item => !old.includes(item)), { ...audit, auditTrail: trail.slice(0, AUDIT_TRAIL_MAX) }];
+}
+
+// Share a length budget between texts by weight; room a short text does not need goes to the others.
+function shareAuditBudget(lengths, weights, max) {
+  const shares = lengths.map(() => 0);
+  let open = lengths.map((_, i) => i), left = max;
+  while (open.length) {
+    const total = open.reduce((sum, i) => sum + weights[i], 0), budget = left;
+    const fits = open.filter(i => lengths[i] <= Math.floor(budget * weights[i] / total));
+    if (!fits.length) {
+      open.forEach(i => { shares[i] = Math.floor(budget * weights[i] / total); });
+      break;
+    }
+    fits.forEach(i => { shares[i] = lengths[i]; left -= lengths[i]; });
+    open = open.filter(i => !fits.includes(i));
+  }
+  return shares;
+}
+
+// What the lesson's last audit said, so the same lesson gets the same rating twice.
+function buildAuditPriorNotes(previousAudit, gradeLevel, fingerprintsNow, titlesNow) {
+  const none = () => '';
+  const before = previousAudit && previousAudit.data && previousAudit.data.comprehensive;
+  if (!before || typeof before !== 'object') return none;
+  const grade = before.auditMetadata && before.auditMetadata.gradeLevel;
+  if (grade && gradeLevel && String(grade) !== String(gradeLevel)) return none;
+  const scope = before.auditScope || {};
+  const old = scope.artifactFingerprints || {}, now = fingerprintsNow || {};
+  const oldTitles = {};
+  (Array.isArray(scope.includedArtifacts) ? scope.includedArtifacts : []).forEach(item => { if (item && item.id) oldTitles[item.id] = item.title; });
+  const list = (ids, titles) => ids.slice(0, 12).map(id => '"' + String(titles[id] || 'a resource').slice(0, 60) + '"').join(', ') + (ids.length > 12 ? ' and others' : '');
+  const added = Object.keys(now).filter(id => !old[id]), removed = Object.keys(old).filter(id => !now[id]);
+  const changed = Object.keys(now).filter(id => old[id] && old[id] !== now[id]);
+  const news = [];
+  if (changed.length) news.push('changed: ' + list(changed, titlesNow || {}));
+  if (added.length) news.push('added: ' + list(added, titlesNow || {}));
+  if (removed.length) news.push('taken out: ' + list(removed, oldTitles));
+  const since = !Object.keys(old).length || !Object.keys(now).length ? 'What has changed since then is not known.'
+    : news.length ? 'Since then, these resources were ' + news.join('; ') + '. Everything else is the same.' : 'No resource has changed since then.';
+  const rules = '\n' + since + '\nKeep the earlier rating unless the lesson itself gives a reason to change it: something added or changed since then fixed the problem or caused a new one, or the earlier reason is wrong about what is in the lesson. If you do change the rating, say why in your explanation. Otherwise do not mention the earlier check.';
+  const quote = text => String(text || '').replace(/["\s]+/g, ' ').trim().slice(0, 600);
+  const rated = area => area && !area.computeFailed && !area.notEvaluated && !area.reviewFailed;
+  return (dimension) => {
+    const area = before[dimension];
+    if (!rated(area)) return '';
+    if (dimension === 'standards') {
+      const rows = (Array.isArray(area.perStandard) ? area.perStandard : []).filter(row => row && row.analysis && !row.notEvaluated).map(row => {
+        const part = key => (row.analysis[key] && row.analysis[key].status) || 'not rated';
+        return '- ' + quote(row.standard).slice(0, 120) + ': text ' + part('textAlignment') + ', activities ' + part('activityAlignment') + ', assessment ' + part('assessmentAlignment')
+          + (Array.isArray(row.gaps) && row.gaps.length ? '. Gaps: ' + quote(row.gaps.join('; ')) : '');
+      });
+      return rows.length ? '\n\nLAST AUDIT OF THIS SAME LESSON:\n' + rows.slice(0, 20).join('\n') + rules : '';
+    }
+    const status = normalizeAuditStatus(area.reviewedStatus || (area.llmReview && area.llmReview.status) || area.status, null);
+    if (AUDIT_STATUS_RANK[status] === undefined) return '';
+    const reason = quote((area.llmReview && area.llmReview.narrative) || area.overallNarrative || area.narrative);
+    const pillars = dimension === 'udl' ? ['representation', 'engagement', 'actionExpression'].filter(key => area[key] && area[key].status).map(key => key + ': ' + area[key].status).join('; ') : '';
+    return '\n\nLAST AUDIT OF THIS SAME LESSON: it was rated "' + status + '" for this.' + (pillars ? ' By pillar: ' + pillars + '.' : '') + (reason ? ' The reason given was: "' + reason + '"' : '') + rules;
+  };
+}
+
 // ─── Plan O: In-session LLM-review cache ─────────────────────────────
 // Keyed by (dimension, artifact-fingerprint, gradeLevel). On audit re-run,
 // dimensions whose inputs haven't changed reuse cached LLM reviews instead
@@ -2723,11 +2816,27 @@ function normalizeStandardsDimension(rawReports, configuredStandards, options) {
       },
     };
   }
-  const incoming = Array.isArray(rawReports) ? rawReports : [];
+  // The AI may answer out of order, or skip one: match each report to the standard it names.
+  const incoming = Array.isArray(rawReports) ? rawReports.map(function (report) { return report && typeof report === 'object' ? report : null; }) : [];
+  const standardName = function (value) { return String(value || '').toLowerCase().replace(/\s+/g, ' ').trim(); };
+  const startsWithName = function (long, short) { return short.length > 2 && long.startsWith(short) && !/[a-z0-9.]/.test(long.charAt(short.length)); };
+  const taken = new Set();
+  const matched = expected.map(function () { return null; });
+  const claim = function (test) {
+    expected.forEach(function (standard, index) {
+      if (matched[index]) return;
+      const name = standardName(standard);
+      const found = incoming.findIndex(function (report, at) { return report && !taken.has(at) && test(name, standardName(report.standard), at, index); });
+      if (found >= 0) { taken.add(found); matched[index] = incoming[found]; }
+    });
+  };
+  claim(function (want, got) { return want === got; });
+  claim(function (want, got) { return startsWithName(want, got) || startsWithName(got, want); });
+  claim(function (want, got, at, index) { return at === index; });
   let passCount = 0, reviseCount = 0, missingCount = 0;
   const recommendations = [];
   const reports = expected.map(function (standard, index) {
-    const raw = incoming[index] && typeof incoming[index] === 'object' ? incoming[index] : null;
+    const raw = matched[index];
     if (!raw) {
       missingCount++;
       return {
@@ -8679,42 +8788,58 @@ ${_itemsBlock}`;
                  return `[${item.type} content could not be serialized for audit]`;
              }
          };
-         let comprehensiveContext = "";
-         const MAX_TOTAL_CONTEXT = 30000;
-         let contextOverflowed = false;
-         artifactsToAudit.forEach((item, index) => {
-             if (contextOverflowed) return;
+         // Every reviewer sees part of every resource. A long one is cut, and says so, rather than
+         // pushing later resources out of view.
+         const auditBodies = artifactsToAudit.map((item) => String(safeGetAuditText(item) || '').trim());
+         const auditWeights = artifactsToAudit.map((item) => item.type === 'lesson-plan' ? 3 : ['analysis', 'simplified', 'quiz'].includes(item.type) ? 2 : 1);
+         const AUDIT_CUT = ' [The rest of this resource is not shown here.]';
+         const auditCuts = (max, texts) => {
+             const shares = shareAuditBudget(texts.map((text) => text.length), auditWeights, max);
+             return texts.map((text, index) => text.length > shares[index] ? text.slice(0, shares[index]) + AUDIT_CUT : text);
+         };
+         const auditStandardsBodies = auditCuts(usesLocalTextBackend ? 24000 : 60000, auditBodies);
+         const contextOverflowed = auditStandardsBodies.some((text, index) => text !== auditBodies[index]);
+         const comprehensiveContext = artifactsToAudit.map((item, index) => {
              const label = item.title || getDefaultTitle(item.type);
              const textProfile = _auditInstructionalText(item);
-             let contentStr = safeGetAuditText(item);
-             if (contentStr.length > 2500) contentStr = contentStr.substring(0, 2500) + "... [truncated]";
              const roleLine = `TEXT ROLE: ${textProfile.role}; FORM: ${textProfile.form}; REQUESTED GRADE: ${textProfile.complexity.requestedGrade || 'not recorded'}; MEASURED GRADE: ${textProfile.complexity.measuredGrade == null ? 'not recorded' : textProfile.complexity.measuredGrade}; MEASUREMENT STATUS: ${textProfile.complexity.status || 'not recorded'}`;
-             const chunk = `\n--- ARTIFACT ${index + 1}: ${label.toUpperCase()} (${item.type}) ---\n${roleLine}\n${contentStr}\n`;
-             if (comprehensiveContext.length + chunk.length > MAX_TOTAL_CONTEXT) {
-                 comprehensiveContext += `\n--- [Additional ${artifactsToAudit.length - index} artifact(s) omitted to fit audit window] ---\n`;
-                 contextOverflowed = true;
-                 return;
+             return `\n--- ARTIFACT ${index + 1}: ${label.toUpperCase()} (${item.type}) ---\n${roleLine}\n${auditStandardsBodies[index]}\n`;
+         }).join('');
+         const auditFlatBodies = auditBodies.map((text) => text.replace(/\s+/g, ' '));
+         const auditExcerpts = auditCuts(usesLocalTextBackend ? 8000 : 40000, auditFlatBodies)
+             .map((text, index) => '[' + (artifactsToAudit[index].title || getDefaultTitle(artifactsToAudit[index].type)) + ' (' + artifactsToAudit[index].type + ')] ' + text).join('\n')
+             + (auditFlatBodies.join('').length > (usesLocalTextBackend ? 8000 : 40000) ? '\n(Some resources are cut short. Never report something as missing from a part you were not shown.)' : '');
+         const previousAudit = (Array.isArray(generationHistory) ? generationHistory : []).filter((item) => isSameLessonAudit(item, artifactsToAudit.map((art) => String(art.id)), generationHistory)).pop() || null;
+         const auditPriorNote = buildAuditPriorNotes(previousAudit, String(effectiveGrade || gradeLevel || ''), auditScopeSelection.metadata.artifactFingerprints,
+             Object.fromEntries(artifactsToAudit.map((item) => [item.id, item.title || getDefaultTitle(item.type)])));
+         // A reviewer's answer. One that cannot be read is asked for once more.
+         const readAuditReview = async (result, ask) => {
+             const read = (text) => {
+                 const value = JSON.parse(cleanJson(text), _GD_SAFE_JSON_REVIVER);
+                 if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('The review was not a JSON object.');
+                 return value;
+             };
+             try { return read(result); } catch (readErr) {
+                 warnLog('[Alignment] A review could not be read; asking again:', readErr);
+                 return read(await callGemini(ask + '\n\nCRITICAL: Your previous response could not be parsed. Return ONLY a single valid JSON object. No prose, no markdown fences, no trailing commas.', true));
              }
-             comprehensiveContext += chunk;
-         });
-         // Part of every resource, not just the first few: a fix made in the lesson plan must be
-         // visible to the reviewer who asked for it.
-         const auditExcerpt = (max) => {
-             if (comprehensiveContext.length <= max) return comprehensiveContext;
-             const weight = (item) => item.type === 'lesson-plan' ? 3 : (item.type === 'analysis' || item.type === 'simplified') ? 2 : 1;
-             const total = artifactsToAudit.reduce((sum, item) => sum + weight(item), 0) || 1;
-             return artifactsToAudit.map((item) => {
-                 const text = String(safeGetAuditText(item) || '').replace(/\s+/g, ' ').trim();
-                 return '[' + (item.title || getDefaultTitle(item.type)) + ' (' + item.type + ')] ' + text.slice(0, Math.floor(max * weight(item) / total));
-             }).join('\n');
+         };
+         // Without its review an area keeps the rating from the app's own checks, and the report says so.
+         const auditReviewFailed = (dimension, label, err) => {
+             warnLog('[Alignment] ' + label + ' LLM review failed:', err);
+             if (content.comprehensive[dimension]) content.comprehensive[dimension].reviewFailed = true;
          };
          if (failedTypes.length > 0) {
              const uniq = Array.from(new Set(failedTypes));
              warnLog(`[Alignment] ${failedTypes.length} artifact(s) could not be serialized. Types: ${uniq.join(', ')}`);
          }
+         const _alignmentReportLang = (_nativeAppLanguage && _nativeAppLanguage !== 'English') ? _nativeAppLanguage : '';
+         const _alignmentLangDirective = _alignmentReportLang
+             ? `\n            REPORT LANGUAGE: Write all human-readable prose values ("cognitiveDemand", "contentFocus", "evidence", "notes", "gaps", "adminRecommendation") in ${_alignmentReportLang}. Keep JSON keys, artifactIds, attributionSource, status values ("Aligned" | "Partially Aligned" | "Not Aligned"), and overallDetermination ("Pass" | "Revise") in exact English.\n`
+             : '';
          const prompt = `
             Act as a careful curriculum reviewer conducting a **Holistic Lesson Plan Audit**.
-            Your goal is to evaluate the evidence in the collection against the Target Standards. Do not claim legal compliance, IEP authorization, district approval, or certification.
+            Your goal is to evaluate the evidence in the collection against the Target Standards. Do not claim legal compliance, IEP authorization, district approval, or certification.${_alignmentLangDirective}
             TARGET STANDARDS: "${standardsPromptString}"
             TARGET GRADE LEVEL: ${effectiveGrade}
             --- EXACT ARTIFACT ID ROSTER (use these IDs only) ---
@@ -8733,6 +8858,7 @@ ${_itemsBlock}`;
                - **Assessment Alignment:** Does the Quiz or Adventure outcome verify mastery of the standard?
             3. TEXT ACCESS: Treat only a designated primary text (or an analyzed source explicitly identified as a legacy fallback) as primary-text evidence. A supplemental adapted text can provide access support, but must not substitute for primary grade-level-text evidence unless replacementAuthorizedByEducator is true. Never infer authorization from a lower measured grade, resource type, title, or student need.
             4. GAP ANALYSIS: If a standard requires "Analysis," but the resources only provide "Recall" (Glossary/Basic Quiz), mark it as Partially Aligned.
+            5. NOTHING TO FIX: When the lesson meets a standard, return [] for gaps and "" for adminRecommendation. Do not invent a gap or a next step.${auditPriorNote('standards')}
             Return ONLY JSON with this structure:
             {
               "reports": [
@@ -8763,9 +8889,9 @@ ${_itemsBlock}`;
                         }
                     },
                     "overallDetermination": "Pass" | "Revise",
-                    "gaps": ["List of specific missing elements or rigor gaps..."],
+                    "gaps": ["List of specific missing elements or rigor gaps, or [] when there are none"],
                     "findingAttributions": [{ "text": "Exact gap text from gaps", "artifactIds": ["exact artifact ID from roster"], "attributionSource": "audit-model" }],
-                    "adminRecommendation": "Formal paragraph recommending next steps...",
+                    "adminRecommendation": "One or two plain sentences on what to do next, or an empty string when nothing is needed",
                 }
               ]
             }
@@ -8905,6 +9031,12 @@ ${_itemsBlock}`;
          // Each task is self-contained: build prompt → call → parse → apply.
          // Tasks return null on any failure; failures are logged but don't
          // block other dimensions or the overall audit.
+         // Reviewers that suggest additions need to know what the lesson already has.
+         const auditRosterNote = '\n\nThe lesson already has: ' + (artifactsToAudit.map(function (item) {
+             const title = String(item.title || getDefaultTitle(item.type) || '').replace(/\s+/g, ' ').trim().slice(0, 60);
+             return title && title !== item.type ? title + ' [' + item.type + ']' : item.type;
+         }).slice(0, 40).join('; ') || '(nothing)') + '. Do not suggest adding any of these. The excerpt runs the two languages of a bilingual resource together; the app shows them as separate, labeled versions, and can read any text aloud, so do not suggest those either.';
+
          const vocabTask = (vocabFit && !vocabFit.notEvaluated && !vocabFit.notApplicable) ? (async () => {
              const fp = 'vocab:' + _auditFingerprint(artifactsToAudit, effectiveGrade);
              const cached = _auditLLMCache.get(fp);
@@ -8915,8 +9047,8 @@ ${_itemsBlock}`;
                  const glossaryNow = Array.from(new Set(vocabText.glossaryTerms)).slice(0, 60);
                  const room = Math.max(0, vocabFit.expected.maxWords - vocabFit.wordsToLearn);
                  const prompt = `You are a literacy coach reviewing the vocabulary of a lesson for grade band ${vocabFit.expected.gradeBand}.\n\nWords the lesson teaches (its glossary, ${vocabFit.glossaryTermsCount} words): ${glossaryNow.join(', ') || '(none)'}\n\nA simple word-length check also sorted the words in the materials. It makes mistakes, and its counts are not targets:\n- Tier 2 (academic, used across subjects). Examples flagged: ${(vocabFit.tier2Examples || []).join(', ') || '(none)'}\n- Tier 3 (specific to the subject). Examples flagged: ${(vocabFit.tier3Examples || []).join(', ') || '(none)'}\n\nMORE VOCABULARY IS NOT BETTER. Students learn a short list well. Never lower the status, or suggest words, because the lesson has too few academic or subject words. Lower it only if the list of words to learn is too long for this grade, the reading has many hard words that are never explained, or students cannot follow the lesson without a key word that is never taught.\n\nSource text excerpt (first 4000 chars):\n"""\n${contextSnippet}\n"""\n\nProvide:\n1. "corrections": array of words from the Tier 2 examples that the check got WRONG (i.e., they're really Tier 1 everyday words), such as "tomorrow", "remember", "different", "without", "morning".\n2. "missedTier2": array of 0-4 Tier 2 academic words that ARE in the source text but the check likely missed (e.g., shorter words like "claim", "reveal", "trace", "frame" that appear academically).\n3. "recommendations": array of 0-${Math.min(2, room)} words to add to the glossary. Only include a word that students need to follow this lesson and that the glossary does not already teach; prefer words already in the source text. An empty array is the usual answer. Each must be one to three words.\n4. "narrative": ONE paragraph (2-3 sentences) on whether the words students are asked to learn suit the grade band, and the most important next move, if any.\n\nReturn ONLY a single valid JSON object with exactly these four fields. No prose outside the JSON, no markdown fences.`;
-                 const result = await callGemini(prompt + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned". Base it on whether students can handle and understand the vocabulary.' + AUDIT_STATUS_RUBRIC, true);
-                 const review = JSON.parse(cleanJson(result), _GD_SAFE_JSON_REVIVER);
+                 const ask = prompt + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned". Base it on whether students can handle and understand the vocabulary.' + AUDIT_STATUS_RUBRIC + auditPriorNote('vocabulary');
+                 const review = await readAuditReview(await callGemini(ask, true), ask);
                  const reviewShape = {
                      status: normalizeAuditStatus(review.status, vocabFit.status),
                      corrections: auditReviewList(review.corrections, 12),
@@ -8927,7 +9059,7 @@ ${_itemsBlock}`;
                  content.comprehensive.vocabulary.llmReview = reviewShape;
                  applyAuditReviewStatus(content.comprehensive.vocabulary, reviewShape);
                  _auditLLMCache.set(fp, reviewShape);
-             } catch (e) { warnLog('[Alignment] Vocab LLM review failed:', e); }
+             } catch (e) { auditReviewFailed('vocabulary', 'Vocabulary', e); }
          })() : Promise.resolve();
 
          const engagementTask = engagement ? (async () => {
@@ -8952,9 +9084,9 @@ ${_itemsBlock}`;
                      try { label = typeof getDefaultTitle === 'function' ? String(getDefaultTitle(tp) || '') : ''; } catch (_) { label = ''; }
                      return label && label !== tp ? label + ' [' + tp + ']' : tp;
                  }).join(', ') || '(none)';
-                 const prompt = `You are an expert in UDL (Universal Design for Learning) and Webb's Depth of Knowledge framework. Review the engagement-variety profile of this curriculum.\n\nDeterministic stats:\n- Formats ALREADY PRESENT in this curriculum: ${engagement.distinctTypeCount} (${engagementFormatLabels})\n- Total artifacts: ${engagement.totalArtifacts}\n- Diversity score: ${engagement.diversityScore} (0=single type, 1=balanced)\n- DOK distribution (% of quiz items, ${engagement.dokTotal} total): L1=${engagement.dokDistribution.L1 || 0}%, L2=${engagement.dokDistribution.L2 || 0}%, L3=${engagement.dokDistribution.L3 || 0}%, L4=${engagement.dokDistribution.L4 || 0}%, unknown=${engagement.dokDistribution.unknown || 0}%\n- Scaffolds: ${engagement.scaffoldCounts.sentenceFrames} sentence-frames sets, ${engagement.scaffoldCounts.simplifiedTexts} simplified texts, ${engagement.scaffoldCounts.leveledGlossary} leveled glossaries\n- Modalities present: ${engagement.multimodalCoverage.present.join(', ') || '(none)'}\n- Modalities missing: ${engagement.multimodalCoverage.missing.join(', ') || '(none)'}\n- Grade band: ${dimGradeBand}${dokFallbackBlock}\n\nProvide:\n1. "narrative": ONE paragraph (2-3 sentences) on whether engagement variety is appropriate for the grade band and what is most needed.\n2. "formatGaps": array of 0-3 specific format additions that would most improve engagement. Only name formats that are NOT already present in the list above (an "outline" is the Visual Organizer; "simplified" is the Adapted/Leveled Text; "image" is the Lesson Images set). Each entry should be a sentence naming the format and the learner need it serves. Return an empty array if the present formats already cover the need.\n${dokInstruction}\n\nReturn ONLY a single valid JSON object with exactly these fields.`;
-                 const result = await callGemini(prompt + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned".' + AUDIT_STATUS_RUBRIC, true);
-                 const review = JSON.parse(cleanJson(result), _GD_SAFE_JSON_REVIVER);
+                 const prompt = `You are an expert in UDL (Universal Design for Learning) and Webb's Depth of Knowledge framework. Review the engagement-variety profile of this curriculum.\n\nDeterministic stats:\n- Formats ALREADY PRESENT in this curriculum: ${engagement.distinctTypeCount} (${engagementFormatLabels})\n- Total artifacts: ${engagement.totalArtifacts}\n- Diversity score: ${engagement.diversityScore} (0=single type, 1=balanced)\n- DOK distribution (% of quiz items, ${engagement.dokTotal} total): L1=${engagement.dokDistribution.L1 || 0}%, L2=${engagement.dokDistribution.L2 || 0}%, L3=${engagement.dokDistribution.L3 || 0}%, L4=${engagement.dokDistribution.L4 || 0}%, unknown=${engagement.dokDistribution.unknown || 0}%\n- Scaffolds: ${engagement.scaffoldCounts.sentenceFrames} sentence-frames sets, ${engagement.scaffoldCounts.simplifiedTexts} simplified texts, ${engagement.scaffoldCounts.leveledGlossary} leveled glossaries\n- Modalities present: ${engagement.multimodalCoverage.present.join(', ') || '(none)'}\n- Modalities missing: ${engagement.multimodalCoverage.missing.join(', ') || '(none)'}\n- Grade band: ${dimGradeBand}${dokFallbackBlock}\n\nProvide:\n1. "narrative": ONE paragraph (2-3 sentences) on whether engagement variety is appropriate for the grade band and what is most needed, if anything.\n2. "formatGaps": array of 0-3 specific format additions that would most improve engagement. Only name formats that are NOT already present in the list above (an "outline" is the Visual Organizer; "simplified" is the Adapted/Leveled Text; "image" is the Lesson Images set). Each entry should be a sentence naming the format and the learner need it serves. Return an empty array if the present formats already cover the need.\n${dokInstruction}\n\nReturn ONLY a single valid JSON object with exactly these fields.`;
+                 const ask = prompt + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned".' + AUDIT_STATUS_RUBRIC + auditPriorNote('engagement');
+                 const review = await readAuditReview(await callGemini(ask, true), ask);
                  const reviewShape = {
                      status: normalizeAuditStatus(review.status, engagement.status),
                      narrative: typeof review.narrative === 'string' ? review.narrative : '',
@@ -8978,7 +9110,7 @@ ${_itemsBlock}`;
                  applyAuditReviewStatus(content.comprehensive.engagement, reviewShape);
                  applyAuditDokEstimate(content.comprehensive.engagement, reviewShape.dokEstimate);
                  _auditLLMCache.set(fp, reviewShape);
-             } catch (e) { warnLog('[Alignment] Engagement LLM review failed:', e); }
+             } catch (e) { auditReviewFailed('engagement', 'Engagement', e); }
          })() : Promise.resolve();
 
          const accessTask = accessibility ? (async () => {
@@ -8990,9 +9122,9 @@ ${_itemsBlock}`;
                  const auditCitationNote = citationSummary.markers > 0
                      ? '\n- Inline source citations: ' + citationSummary.markers + ' superscript citation link(s) across ' + citationSummary.artifactsWithMarkers + ' artifact(s); ' + citationSummary.artifactsWithReferences + ' of those already end with a Source Text References section. These citations are an INTENTIONAL, educator-enabled feature (Keep Citations) that models evidence-based writing. They have been removed from the excerpt and from passage-length counts. Do NOT recommend removing, relocating, or simplifying them, and do not describe them as clutter or as a screen-reader burden.'
                      : '';
-                 const prompt = `You are a school accessibility specialist (school psychologist with assistive-technology expertise). Review the content-level accessibility of this curriculum.\n\nDeterministic findings:\n- Total images: ${accessibility.totalImages} (${accessibility.imagesWithAlt} with alt text${accessibility.altCoveragePct !== null ? ', ' + accessibility.altCoveragePct + '% coverage' : ''})\n- Color-only language hits: ${accessibility.colorOnlyCount}${accessibility.colorOnlyExamples.length > 0 ? ' (examples: ' + accessibility.colorOnlyExamples.slice(0, 3).join(' | ') + ')' : ''}\n- Implicit image references: ${accessibility.implicitImageCount}${accessibility.implicitImageExamples.length > 0 ? ' (examples: ' + accessibility.implicitImageExamples.slice(0, 3).join(' | ') + ')' : ''}\n- Longest unbroken passage: ${accessibility.longestUnbrokenPassage} words (measured per paragraph or structured field; inline citation markers excluded)\n- Grade band: ${dimGradeBand}${auditCitationNote}\n\nSource text excerpt (first 3000 chars; citation markers and reference lists removed):\n"""\n${(comprehensiveContext || '').slice(0, 3000)}\n"""\n\nProvide:\n1. "narrative": ONE paragraph (2-3 sentences) on overall content accessibility for this grade band. Focus on student impact (what would a student with X experience here?), not WCAG terminology.\n2. "studentImpacts": array of 1-3 specific student-experience callouts. Each entry is ONE STRING (a full sentence, not an object) that names a student profile and what they would encounter, e.g., "A student using a screen reader would hear 'image' with no description for 3 of the 4 figures, missing the visual evidence for the photosynthesis diagram." Be specific and concrete.\n3. "fixes": array of 2-4 actionable fix suggestions a teacher could apply to THIS content. Each fix is ONE STRING: a sentence, concrete, and tied to the specific findings.\n\nReturn ONLY a single valid JSON object with exactly these three fields; every array holds plain strings.`;
-                 const result = await callGemini(prompt + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned". Do not call this a WCAG conformance assessment.' + AUDIT_STATUS_RUBRIC, true);
-                 const review = JSON.parse(cleanJson(result), _GD_SAFE_JSON_REVIVER);
+                 const prompt = `You are a school accessibility specialist (school psychologist with assistive-technology expertise). Review the content-level accessibility of this curriculum.\n\nDeterministic findings:\n- Total images: ${accessibility.totalImages} (${accessibility.imagesWithAlt} with alt text${accessibility.altCoveragePct !== null ? ', ' + accessibility.altCoveragePct + '% coverage' : ''})\n- Color-only language hits: ${accessibility.colorOnlyCount}${accessibility.colorOnlyExamples.length > 0 ? ' (examples: ' + accessibility.colorOnlyExamples.slice(0, 3).join(' | ') + ')' : ''}\n- Implicit image references: ${accessibility.implicitImageCount}${accessibility.implicitImageExamples.length > 0 ? ' (examples: ' + accessibility.implicitImageExamples.slice(0, 3).join(' | ') + ')' : ''}\n- Longest unbroken passage: ${accessibility.longestUnbrokenPassage} words (measured per paragraph or structured field; inline citation markers excluded)\n- Grade band: ${dimGradeBand}${auditCitationNote}\n\nExcerpts from each resource (citation markers and reference lists removed):\n"""\n${auditExcerpts}\n"""\n\nProvide:\n1. "narrative": ONE paragraph (2-3 sentences) on overall content accessibility for this grade band. Focus on student impact (what would a student with X experience here?), not WCAG terminology.\n2. "studentImpacts": array of 0-3 specific student-experience callouts, only for barriers this content really has. Return [] when it has none. Each entry is ONE STRING (a full sentence, not an object) that names a student profile and what they would encounter, e.g., "A student using a screen reader would hear 'image' with no description for 3 of the 4 figures, missing the visual evidence for the photosynthesis diagram." Be specific and concrete.\n3. "fixes": array of 0-4 actionable fix suggestions a teacher could apply to THIS content. Return [] when nothing needs fixing. Each fix is ONE STRING: a sentence, concrete, and tied to the specific findings.\n\nReturn ONLY a single valid JSON object with exactly these three fields; every array holds plain strings.`;
+                 const ask = prompt + auditRosterNote + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned". Do not call this a WCAG conformance assessment.' + AUDIT_STATUS_RUBRIC + auditPriorNote('accessibility');
+                 const review = await readAuditReview(await callGemini(ask, true), ask);
                  const reviewShape = {
                      status: normalizeAuditStatus(review.status, accessibility.status),
                      narrative: typeof review.narrative === 'string' ? review.narrative : '',
@@ -9002,7 +9134,7 @@ ${_itemsBlock}`;
                  content.comprehensive.accessibility.llmReview = reviewShape;
                  applyAuditReviewStatus(content.comprehensive.accessibility, reviewShape);
                  _auditLLMCache.set(fp, reviewShape);
-             } catch (e) { warnLog('[Alignment] Accessibility LLM review failed:', e); }
+             } catch (e) { auditReviewFailed('accessibility', 'Accessibility', e); }
          })() : Promise.resolve();
 
          // UDL is pure-LLM (no deterministic stats; uses harvest priors)
@@ -9014,7 +9146,7 @@ ${_itemsBlock}`;
                  const modPresent = auditHarvest.multimodal || {};
                  const scaffoldCounts = auditHarvest.scaffoldCounts || {};
                  const distinctTypes = Array.from(auditHarvest.distinctTypes || []);
-                 const prompt = `You are a CAST-trained UDL specialist evaluating a curriculum against the three Universal Design for Learning principles (CAST UDL Guidelines v3.0). Each principle has its own pillar. Rate each pillar individually, not the curriculum as a whole.\n\nCurriculum profile (deterministic):\n- Distinct artifact types: ${distinctTypes.join(', ') || '(none)'}\n- Modalities: text=${!!modPresent.text}, image=${!!modPresent.image}, audio=${!!modPresent.audio}, interactive=${!!modPresent.interactive}\n- Scaffolds: ${scaffoldCounts.sentenceFrames || 0} sentence-frame sets, ${scaffoldCounts.simplifiedTexts || 0} simplified texts, ${scaffoldCounts.leveledGlossary || 0} leveled glossaries\n- Reading levels: ${(auditHarvest.readingLevels || []).map(r => r.range).join('; ') || '(none)'}\n- Grade band: ${dimGradeBand}\n\nExcerpts from each resource:\n"""\n${auditExcerpt(8000)}\n"""\n\nFor EACH UDL pillar, evaluate using these prompts:\n\n1. REPRESENTATION (how is content presented?). Multiple ways to access the same content? Visual + auditory + text + interactive? Customizable display? Vocabulary support? Activate background knowledge? Highlight patterns?\n\n2. ENGAGEMENT (why do learners invest effort?). Choices/autonomy? Authenticity, relevance, cultural responsiveness? Optimal challenge with scaffolds? Sustained-effort supports (goal-setting, feedback, self-reflection)?\n\n3. ACTION & EXPRESSION (how do learners demonstrate what they know?). Multiple ways to respond (writing, speaking, drawing, building, performing)? Tools and assistive-tech support? Goal-setting and progress-monitoring scaffolds?\n\nReturn ONLY a single valid JSON object:\n{\n  "representation": { "status": "Aligned"|"Partially Aligned"|"Not Aligned", "evidence": "...", "gaps": "...", "recommendation": "ONE sentence" },\n  "engagement":     { "status": "...", "evidence": "...", "gaps": "...", "recommendation": "..." },\n  "actionExpression":{ "status": "...", "evidence": "...", "gaps": "...", "recommendation": "..." },\n  "overallNarrative": "ONE paragraph (2-3 sentences) summarizing UDL alignment and naming the most pressing pillar to strengthen",\n  "overallStatus": "Aligned"|"Partially Aligned"|"Not Aligned"\n}\n\nNo prose outside the JSON. No markdown fences. No trailing commas.${AUDIT_STATUS_RUBRIC}`;
+                 const prompt = `You are a CAST-trained UDL specialist evaluating a curriculum against the three Universal Design for Learning principles (CAST UDL Guidelines v3.0). Each principle has its own pillar. Rate each pillar individually, not the curriculum as a whole.\n\nCurriculum profile (deterministic):\n- Distinct artifact types: ${distinctTypes.join(', ') || '(none)'}\n- Modalities: text=${!!modPresent.text}, image=${!!modPresent.image}, audio=${!!modPresent.audio}, interactive=${!!modPresent.interactive}\n- Scaffolds: ${scaffoldCounts.sentenceFrames || 0} sentence-frame sets, ${scaffoldCounts.simplifiedTexts || 0} simplified texts, ${scaffoldCounts.leveledGlossary || 0} leveled glossaries\n- Reading levels: ${(auditHarvest.readingLevels || []).map(r => r.range).join('; ') || '(none)'}\n- Grade band: ${dimGradeBand}\n\nExcerpts from each resource:\n"""\n${auditExcerpts}\n"""\n\nFor EACH UDL pillar, evaluate using these prompts:\n\n1. REPRESENTATION (how is content presented?). Multiple ways to access the same content? Visual + auditory + text + interactive? Customizable display? Vocabulary support? Activate background knowledge? Highlight patterns?\n\n2. ENGAGEMENT (why do learners invest effort?). Choices/autonomy? Authenticity, relevance, cultural responsiveness? Optimal challenge with scaffolds? Sustained-effort supports (goal-setting, feedback, self-reflection)?\n\n3. ACTION & EXPRESSION (how do learners demonstrate what they know?). Multiple ways to respond (writing, speaking, drawing, building, performing)? Tools and assistive-tech support? Goal-setting and progress-monitoring scaffolds?\n\nReturn ONLY a single valid JSON object:\n{\n  "representation": { "status": "Aligned"|"Partially Aligned"|"Not Aligned", "evidence": "...", "gaps": "... or an empty string when there are none", "recommendation": "ONE sentence, or an empty string when nothing is needed" },\n  "engagement":     { "status": "...", "evidence": "...", "gaps": "...", "recommendation": "..." },\n  "actionExpression":{ "status": "...", "evidence": "...", "gaps": "...", "recommendation": "..." },\n  "overallNarrative": "ONE paragraph (2-3 sentences) summarizing UDL alignment and naming the pillar to strengthen, if one needs it",\n  "overallStatus": "Aligned"|"Partially Aligned"|"Not Aligned"\n}\n\nNo prose outside the JSON. No markdown fences. No trailing commas.${AUDIT_STATUS_RUBRIC}${auditRosterNote}${auditPriorNote('udl')}`;
                  const result = await callGemini(prompt, true);
                  let udl;
                  try {
@@ -9070,9 +9202,9 @@ ${_itemsBlock}`;
              const cached = _auditLLMCache.get(fp);
              if (cached) { content.comprehensive.accuracy.llmReview = cached; applyAuditReviewStatus(content.comprehensive.accuracy, cached); return; }
              try {
-                 const prompt = `You are a fact-checking editor reviewing a curriculum's content accuracy. The lesson's source text was previously analyzed and AI-graded for accuracy.\n\nDeterministic harvest from analysis items:\n- Total analyses run: ${accuracy.totalAnalyses}\n- Accuracy ratings: ${accuracy.accuracyRatingCounts.high} High, ${accuracy.accuracyRatingCounts.medium} Medium, ${accuracy.accuracyRatingCounts.low} Low, ${accuracy.accuracyRatingCounts.unchecked || 0} not checked on the web (missing evidence, not an error)\n- Total verified facts: ${accuracy.totalVerifiedFacts}\n- Total discrepancies flagged: ${accuracy.totalDiscrepancies}\n- Grade band: ${dimGradeBand}\n\nSample analysis verifications (first 3):\n${accuracy.sampleVerifications.slice(0, 3).map((s, i) => `  ${i+1}. Rating: ${s.rating}, ${s.verifiedFactCount} verified, ${s.discrepancyCount} discrepancies. Reason: "${(s.reason || '').slice(0, 200)}"`).join('\n') || '(no analyses available)'}\n\nFull source excerpt (first 3000 chars):\n"""\n${(comprehensiveContext || '').slice(0, 3000)}\n"""\n\nProvide:\n1. "narrative": ONE paragraph (2-3 sentences) on overall content accuracy. If no analyses have been run, explicitly suggest running "Analyze Source Text" before deploying this curriculum.\n2. "claimsToVerify": array of 1-4 specific factual claims in NON-analysis artifacts (quiz questions, glossary definitions, lesson-plan facts) that a teacher should double-check. Each entry should be the actual claim quoted or paraphrased. Focus on claims with measurable risk (specific dates, numbers, named people/places, scientific assertions).\n3. "fixes": array of 1-3 actionable suggestions for improving accuracy ("add citations to the quiz answers", "verify the dates in the timeline against a primary source", etc.).\n\nReturn ONLY a single valid JSON object with exactly these three fields. No prose outside the JSON.`;
-                 const result = await callGemini(prompt + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned".', true);
-                 const review = JSON.parse(cleanJson(result), _GD_SAFE_JSON_REVIVER);
+                 const prompt = `You are a fact-checking editor reviewing a curriculum's content accuracy. The lesson's source text was previously analyzed and AI-graded for accuracy.\n\nDeterministic harvest from analysis items:\n- Total analyses run: ${accuracy.totalAnalyses}\n- Accuracy ratings: ${accuracy.accuracyRatingCounts.high} High, ${accuracy.accuracyRatingCounts.medium} Medium, ${accuracy.accuracyRatingCounts.low} Low, ${accuracy.accuracyRatingCounts.unchecked || 0} not checked on the web (missing evidence, not an error)\n- Total verified facts: ${accuracy.totalVerifiedFacts}\n- Total discrepancies flagged: ${accuracy.totalDiscrepancies}\n- Grade band: ${dimGradeBand}\n\nSample analysis verifications (first 3):\n${accuracy.sampleVerifications.slice(0, 3).map((s, i) => `  ${i+1}. Rating: ${s.rating}, ${s.verifiedFactCount} verified, ${s.discrepancyCount} discrepancies. Reason: "${(s.reason || '').slice(0, 200)}"`).join('\n') || '(no analyses available)'}\n\nExcerpts from each resource:\n"""\n${auditExcerpts}\n"""\n\nProvide:\n1. "narrative": ONE paragraph (2-3 sentences) on overall content accuracy. If no analyses have been run, explicitly suggest running "Analyze Source Text" before deploying this curriculum.\n2. "claimsToVerify": array of 0-4 specific factual claims in NON-analysis artifacts (quiz questions, quiz answer keys, glossary definitions, lesson-plan facts) that look wrong or doubtful and that a teacher should double-check. Return [] when nothing looks doubtful; do not list well-known facts. Each entry should be the actual claim quoted or paraphrased. Focus on claims with measurable risk (specific dates, numbers, named people/places, scientific assertions).\n3. "fixes": array of 0-3 actionable suggestions for improving accuracy. Return [] when nothing needs fixing. For example ("add citations to the quiz answers", "verify the dates in the timeline against a primary source", etc.).\n\nReturn ONLY a single valid JSON object with exactly these three fields. No prose outside the JSON.`;
+                 const ask = prompt + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned".' + auditPriorNote('accuracy');
+                 const review = await readAuditReview(await callGemini(ask, true), ask);
                  const reviewShape = {
                      status: normalizeAuditStatus(review.status, accuracy.status),
                      narrative: typeof review.narrative === 'string' ? review.narrative : '',
@@ -9082,7 +9214,7 @@ ${_itemsBlock}`;
                  content.comprehensive.accuracy.llmReview = reviewShape;
                  applyAuditReviewStatus(content.comprehensive.accuracy, reviewShape);
                  _auditLLMCache.set(fp, reviewShape);
-             } catch (e) { warnLog('[Alignment] Accuracy LLM review failed:', e); }
+             } catch (e) { auditReviewFailed('accuracy', 'Accuracy', e); }
          })() : Promise.resolve();
 
          // ---- Plan R+ Differentiation review (LLM grades the scaffold mix) ---
@@ -9095,9 +9227,9 @@ ${_itemsBlock}`;
                  const scoredFlagNames = ['primaryTextAvailable', 'sameTextSupport', 'glossarySupport', 'sentenceFrames', 'visualOrganizer', 'quizScaffold', 'interactiveOrAdventure', 'visualOrImage', 'audioPath'];
                  const present = scoredFlagNames.filter(function (k) { return flags[k]; });
                  const missing = differentiation.missing || [];
-                 const prompt = 'You are a UDL specialist reviewing how a curriculum supports learner variability.\n\nDeterministic access-path inventory (' + differentiation.coverage + '% coverage):\n- Present: ' + (present.join(', ') || '(none)') + '\n- Missing: ' + (missing.join(', ') || '(none)') + '\n\nGrade band: ' + dimGradeBand + '\n\nExcerpts from each resource:\n"""\n' + auditExcerpt(8000) + '\n"""\n\nApply these constraints: verify primary-text access first; prefer same-text supports such as annotation, chunking, glossary, audio, and guided questions. A supplemental adapted text can be useful, but its presence or the presence of multiple lowered versions is not by itself evidence of grade-level access. Never infer IEP or educator authorization.\n\nProvide:\n1. "narrative": ONE paragraph (2-3 sentences) on whether the access-path mix realistically serves the range of learners typical at this grade band. Name the most impactful missing scaffold for THIS content.\n2. "priorityAdditions": array of 1-3 specific scaffold-add suggestions ranked by impact for the grade band and topic. Each entry one short sentence.\n3. "qualityFlags": array of 0-2 sentences flagging any present-but-likely-thin scaffolds.\n\nReturn ONLY a single valid JSON object with exactly these three fields.';
-                 const result = await callGemini(prompt + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned".' + AUDIT_STATUS_RUBRIC, true);
-                 const review = JSON.parse(cleanJson(result), _GD_SAFE_JSON_REVIVER);
+                 const prompt = 'You are a UDL specialist reviewing how a curriculum supports learner variability.\n\nDeterministic access-path inventory (' + differentiation.coverage + '% coverage):\n- Present: ' + (present.join(', ') || '(none)') + '\n- Missing: ' + (missing.join(', ') || '(none)') + '\n\nGrade band: ' + dimGradeBand + '\n\nExcerpts from each resource:\n"""\n' + auditExcerpts + '\n"""\n\nApply these constraints: verify primary-text access first; prefer same-text supports such as annotation, chunking, glossary, audio, and guided questions. A supplemental adapted text can be useful, but its presence or the presence of multiple lowered versions is not by itself evidence of grade-level access. Never infer IEP or educator authorization.\n\nProvide:\n1. "narrative": ONE paragraph (2-3 sentences) on whether the access-path mix realistically serves the range of learners typical at this grade band. If a missing scaffold would really help with THIS content, name the most important one.\n2. "priorityAdditions": array of 0-3 specific scaffold-add suggestions ranked by impact for the grade band and topic. Return [] when the present supports are enough. Each entry one short sentence.\n3. "qualityFlags": array of 0-2 sentences flagging any present-but-likely-thin scaffolds.\n\nReturn ONLY a single valid JSON object with exactly these three fields.';
+                 const ask = prompt + auditRosterNote + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned".' + AUDIT_STATUS_RUBRIC + auditPriorNote('differentiation');
+                 const review = await readAuditReview(await callGemini(ask, true), ask);
                  const reviewShape = {
                      status: normalizeAuditStatus(review.status, differentiation.status),
                      narrative: typeof review.narrative === 'string' ? review.narrative : '',
@@ -9107,7 +9239,7 @@ ${_itemsBlock}`;
                  content.comprehensive.differentiation.llmReview = reviewShape;
                  applyAuditReviewStatus(content.comprehensive.differentiation, reviewShape);
                  _auditLLMCache.set(fp, reviewShape);
-             } catch (e) { warnLog('[Alignment] Differentiation LLM review failed:', e); }
+             } catch (e) { auditReviewFailed('differentiation', 'Differentiation', e); }
          })() : Promise.resolve();
 
          // ---- Plan R+ Cognitive load review (LLM judges pacing realism) ------
@@ -9118,8 +9250,8 @@ ${_itemsBlock}`;
              try {
                  const segs = (cognitiveLoad.perSegment || []).map(function (s) { return s.label + ': ' + (s.claimedMinutes !== null ? s.claimedMinutes + ' min' : '(no time given)'); }).join('\n - ');
                  const prompt = 'You are an experienced classroom teacher reviewing a lesson plan for realistic pacing.\n\nClaimed segment durations:\n - ' + (segs || '(none)') + '\nClaimed total: ' + cognitiveLoad.claimedTotalMinutes + ' min\n\nRule-of-thumb estimate of the time needed (a guide, not a measurement): ' + cognitiveLoad.estimatedTotalMinutes + ' min\n  - Teacher-led parts: ' + cognitiveLoad.breakdown.teaching + ' min\n  - Reading: ' + cognitiveLoad.breakdown.reading + ' min (assumes ' + cognitiveLoad.breakdown.wpmAssumption + ' wpm at this grade)\n  - Quiz: ' + cognitiveLoad.breakdown.quiz + ' min\n  - Activities: ' + cognitiveLoad.breakdown.activities + ' min\n\nEstimated-to-claimed ratio: ' + (cognitiveLoad.ratio || 'n/a') + ' (0.5 to 1.4 is a normal match). The estimate leaves out transitions and discussion, so a plan somewhat longer than the estimate is normal. A plan of one class period (about 40-60 minutes) is a reasonable length.\nGrade band: ' + dimGradeBand + '\n\nProvide:\n1. "narrative": ONE paragraph (2-3 sentences) on whether the pacing is realistic and what the most likely failure mode is (running out of time vs. dead time). Be specific about which segment is most likely the squeeze point.\n2. "specificAdjustments": array of 0-3 concrete adjustments ("trim source text to 800 words", "drop one quiz question", "split into 2 days"). Each entry one short sentence. Return [] when the pacing is fine.\n\nReturn ONLY a single valid JSON object with exactly these two fields.';
-                 const result = await callGemini(prompt + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned".' + AUDIT_STATUS_RUBRIC, true);
-                 const review = JSON.parse(cleanJson(result), _GD_SAFE_JSON_REVIVER);
+                 const ask = prompt + '\n\nAlso return a top-level "status" field: "Aligned", "Partially Aligned", or "Not Aligned".' + AUDIT_STATUS_RUBRIC + auditPriorNote('cognitiveLoad');
+                 const review = await readAuditReview(await callGemini(ask, true), ask);
                  const reviewShape = {
                      status: normalizeAuditStatus(review.status, cognitiveLoad.status),
                      narrative: typeof review.narrative === 'string' ? review.narrative : '',
@@ -9128,7 +9260,7 @@ ${_itemsBlock}`;
                  content.comprehensive.cognitiveLoad.llmReview = reviewShape;
                  applyAuditPacingReview(content.comprehensive.cognitiveLoad, reviewShape);
                  _auditLLMCache.set(fp, reviewShape);
-             } catch (e) { warnLog('[Alignment] Cognitive load LLM review failed:', e); }
+             } catch (e) { auditReviewFailed('cognitiveLoad', 'Cognitive load', e); }
          })() : Promise.resolve();
 
          // ---- Plan R+ Cultural responsiveness (LLM-detected N/A) ---------------
@@ -9140,9 +9272,9 @@ ${_itemsBlock}`;
              const cached = _auditLLMCache.get(fp);
              if (cached) { content.comprehensive.culturalResponsiveness = cached; return; }
              try {
-                 const prompt = 'You are an experienced equity-and-inclusion educator reviewing a curriculum for cultural responsiveness.\n\nFIRST decide whether this content has human contexts, examples, perspectives, or named people that representation considerations apply to. Pure mechanics (math equations, phonics drills, titration steps) often do NOT — for those, return { "notApplicable": true, "reason": "Brief explanation of why representation considerations do not apply." }\n\nIf the content DOES have human surface area, evaluate:\n- Diversity of names, examples, settings, and perspectives represented\n- Avoidance of stereotypes or single-story framing\n- Inclusion of underrepresented or non-dominant perspectives where relevant\n- Asset-based (not deficit-based) framing of communities discussed\n\nGrade band: ' + dimGradeBand + '\n\nExcerpts from each resource:\n"""\n' + auditExcerpt(8000) + '\n"""\n\nReturn ONLY a single valid JSON object. EITHER:\n  { "notApplicable": true, "reason": "..." }\nOR (when applicable):\n  {\n    "notApplicable": false,\n    "status": "Aligned" | "Partially Aligned" | "Not Aligned",\n    "narrative": "ONE paragraph (2-3 sentences) honestly assessing the representation. Avoid both inflation and over-criticism — name what is present, what is missing, and what one specific addition would most strengthen the lesson.",\n    "strengths": array of 0-3 specific things this content does well (named, concrete),\n    "gaps": array of 0-3 specific gaps (named, concrete, not generic),\n    "additions": array of 1-3 concrete suggestions for adding underrepresented perspectives, examples, or framings\n  }\n\nNo prose outside the JSON. No markdown fences. Be honest, not performative.' + AUDIT_STATUS_RUBRIC;
-                 const result = await callGemini(prompt, true);
-                 const review = JSON.parse(cleanJson(result), _GD_SAFE_JSON_REVIVER);
+                 const prompt = 'You are an experienced equity-and-inclusion educator reviewing a curriculum for cultural responsiveness.\n\nFIRST decide whether this content has human contexts, examples, perspectives, or named people that representation considerations apply to. Pure mechanics (math equations, phonics drills, titration steps) often do NOT — for those, return { "notApplicable": true, "reason": "Brief explanation of why representation considerations do not apply." }\n\nIf the content DOES have human surface area, evaluate:\n- Diversity of names, examples, settings, and perspectives represented\n- Avoidance of stereotypes or single-story framing\n- Inclusion of underrepresented or non-dominant perspectives where relevant\n- Asset-based (not deficit-based) framing of communities discussed\n\nGrade band: ' + dimGradeBand + '\n\nExcerpts from each resource:\n"""\n' + auditExcerpts + '\n"""\n\nReturn ONLY a single valid JSON object. EITHER:\n  { "notApplicable": true, "reason": "..." }\nOR (when applicable):\n  {\n    "notApplicable": false,\n    "status": "Aligned" | "Partially Aligned" | "Not Aligned",\n    "narrative": "ONE paragraph (2-3 sentences) honestly assessing the representation. Avoid both inflation and over-criticism — name what is present, what is missing if anything, and the one addition that would help most if one is needed.",\n    "strengths": array of 0-3 specific things this content does well (named, concrete),\n    "gaps": array of 0-3 specific gaps (named, concrete, not generic),\n    "additions": array of 0-3 concrete suggestions for adding underrepresented perspectives, examples, or framings. Return [] when the lesson needs none\n  }\n\nNo prose outside the JSON. No markdown fences. Be honest, not performative.' + AUDIT_STATUS_RUBRIC;
+                 const ask = prompt + auditPriorNote('culturalResponsiveness');
+                 const review = await readAuditReview(await callGemini(ask, true), ask);
                  if (review && review.notApplicable === true) {
                      content.comprehensive.culturalResponsiveness = {
                          status: 'Not applicable',
@@ -11631,12 +11763,15 @@ Return ONLY JSON:
       // The report editor commits this result to its existing resource, and
       // only if the checked wording is still current when the request ends.
       if (type === 'analysis' && deps.returnAnalysisDraft === true) return newItem;
-      if (!memoryProgress) setHistory(prev => isGenerationCurrent() && !generationSignal?.aborted ? [...prev, newItem] : prev);
+      if (!memoryProgress) setHistory(prev => !isGenerationCurrent() || generationSignal?.aborted ? prev : type === 'alignment-report' ? replaceLessonAudit(prev, newItem) : [...prev, newItem]);
       // The source check runs from the Source view and must leave it on screen.
       if (!memoryProgress && (switchView || (!generatedContent && configOverride.stayOnView !== true))) {
           setGeneratedContent(newItem);
           setActiveView(type);
           setStickers([]);
+      } else if (type === 'alignment-report') {
+          // If the audit on screen is the one this run replaced, show the new one.
+          setGeneratedContent(prev => prev && prev.type === type && isSameLessonAudit(prev, _auditResourceIds(newItem), generationHistory) ? newItem : prev);
       }
       const toastTitle = type === 'simplified' ? "Adapted Text" : getDefaultTitle(type);
       if (type === 'analysis' && content.analysisIncomplete) {

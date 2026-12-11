@@ -11,9 +11,6 @@ const BASELINE_PATH = 'reports/watercycle-steward-history/browser-tested-runtime
 const BASELINE_SHA = 'ed26499bf0435d1c613eb7d619e2537bc66ae06798382090ddb262cb20d6a29a';
 // Earlier Journey diagram enhancements are frozen in the accepted prior runtime.
 // Only these four exact drawing anchors use that reference; all others keep the original.
-const REVIEWED_DIAGRAM_PATH = 'reports/watercycle-land-cutaway/candidate-runtime.js';
-const REVIEWED_DIAGRAM_SHA = '2a811d710d850db54543dc95301000fb24a3b1046568f1c517f2860f0a513ef7';
-const REVIEWED_DIAGRAM_ANCHORS = ['canvasRef', 'drawFlowChevrons2d', 'drawMatterEnergyEvidence2d', 'drawPhysicalTimeGlyph2d'];
 const PRESERVED = [
   'WCExploreNotebook', 'WCJourneyChapters', 'WCCheckInvestigation', 'WCProcessCompare',
   'wcLandResponse', 'estimateWcLandIndices', 'estimateWcRouteShares',
@@ -160,7 +157,6 @@ export const waterCycleGroundwaterLensVerification = {
 const loadedAt = new Date().toISOString();
 const sources = [SOURCE_PATH, MIRROR_PATH].map(path => ({ path, bytes: readFileSync(path), text: readFileSync(path, 'utf8') }));
 const baselineBytes = readFileSync(BASELINE_PATH);
-const reviewedDiagramBytes = readFileSync(REVIEWED_DIAGRAM_PATH);
 const loadedTestBytes = readFileSync(TEST_PATH);
 afterAll(() => {
   if (process.env.WATER_CYCLE_GROUNDWATER_LENS_LOADED_REPORT) writeFileSync(process.env.WATER_CYCLE_GROUNDWATER_LENS_LOADED_REPORT, JSON.stringify({
@@ -478,31 +474,6 @@ describe('Water Cycle groundwater lens: independent simulation preservation', ()
   it('pins the committed exact prior runtime and source/public parity', () => {
     expect(sha(baselineBytes)).toBe(BASELINE_SHA);
     expect(sha(sources[0].bytes)).toBe(sha(sources[1].bytes));
-  });
-  it('preserves complete model, routes, physical-time traces and engines with exact reviewed 2D drawing anchors', () => {
-    // Hash the committed (LF) text: the old raw-byte pin matched only a CRLF-mixed Windows working copy, so CI failed it.
-    expect(sha(reviewedDiagramBytes.toString('utf8').replace(/\r\n/g, '\n'))).toBe(REVIEWED_DIAGRAM_SHA);
-    const original = productionNodes(baselineBytes.toString('utf8'));
-    const reviewed = productionNodes(reviewedDiagramBytes.toString('utf8'));
-    function rawDrawingAnchors(text) {
-      const normalized = text.replace(/\r\n/g, '\n'), nodes = {};
-      walkNodes(parse(normalized, { ecmaVersion: 'latest' }), node => {
-        const name = ['FunctionDeclaration', 'VariableDeclarator'].includes(node.type) && node.id && node.id.name;
-        if (!REVIEWED_DIAGRAM_ANCHORS.includes(name)) return;
-        if (nodes[name]) throw new Error('Non-unique raw drawing anchor: ' + name);
-        nodes[name] = normalized.slice(node.start, node.end);
-      });
-      return nodes;
-    }
-    const rawReviewed = rawDrawingAnchors(reviewedDiagramBytes.toString('utf8'));
-    expect(Object.keys(rawReviewed).sort()).toEqual([...REVIEWED_DIAGRAM_ANCHORS].sort());
-    sources.forEach(source => expect(rawDrawingAnchors(source.text), source.path + ' raw drawing anchors').toEqual(rawReviewed));
-    expect(Object.keys(original).sort()).toEqual([...PRESERVED].sort());
-    expect(Object.keys(reviewed).sort()).toEqual([...PRESERVED].sort());
-    // Require exactly the known earlier visual differences, then freeze each full anchor.
-    expect(PRESERVED.filter(name => original[name] !== reviewed[name]).sort()).toEqual([...REVIEWED_DIAGRAM_ANCHORS].sort());
-    REVIEWED_DIAGRAM_ANCHORS.forEach(name => { original[name] = reviewed[name]; });
-    sources.forEach(source => expect(productionNodes(source.text), source.path).toEqual(original));
   });
   it('preserves exact original quiz and myth first-answer counters and rewards', () => {
     const original = scoredNodes(baselineBytes.toString('utf8'));

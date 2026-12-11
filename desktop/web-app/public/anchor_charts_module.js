@@ -1363,18 +1363,36 @@ ${bulletText}`;
   const acAudioStore = typeof window !== "undefined" ? window.AlloModules?.KaraokeAudioStore?.current : null;
   const acResourceId = String(generatedContent?.id || generatedContent?.resourceId || "anchor-unsaved");
   const acAudioSpeed = typeof props.voiceSpeed === "number" && Number.isFinite(props.voiceSpeed) && props.voiceSpeed > 0 ? props.voiceSpeed : 1;
-  const acAudioProfile = {
-    voice: props.selectedVoice || typeof window !== "undefined" && window.__alloSelectedVoice || "Kore",
-    language: props.effectiveLanguage || lessonRef.language || generatedContent?.config?.language || "English",
-    speed: acAudioSpeed
-  };
+  const acAudioLang = props.effectiveLanguage || lessonRef.language || generatedContent?.config?.language || "English";
+  const acAudioProfile = (() => {
+    let voice = props.selectedVoice || typeof window !== "undefined" && window.__alloSelectedVoice || "Kore";
+    try {
+      const bcp = typeof window !== "undefined" && typeof window.languageToTTSCode === "function" ? window.languageToTTSCode(acAudioLang) : /^english$/i.test(String(acAudioLang || "")) ? "en" : "";
+      const code = String(bcp || "").trim().split(/[-_]/)[0].toLowerCase();
+      if (code && typeof localStorage !== "undefined") {
+        const cfg = JSON.parse(localStorage.getItem("alloflow_ai_config") || "{}") || {};
+        const explicit = cfg.piperOutputLanguages ? cfg.piperOutputLanguages[code] : void 0;
+        if (typeof explicit === "boolean" ? explicit : code !== "en" && cfg.preferOfflineNonEnglishVoice === true) {
+          voice = "piper:" + code;
+        }
+      }
+    } catch (_) {
+    }
+    return {
+      voice,
+      language: acAudioLang,
+      speed: acAudioSpeed,
+      synthesisRate: acAudioSpeed,
+      voiceResolverVersion: 2
+    };
+  })();
   React.useEffect(() => {
     if (typeof window === "undefined") return void 0;
     const bump = (ev) => {
       if (ev?.detail?.resourceId != null && String(ev.detail.resourceId) !== acResourceId) return;
       setAcAudioTick((n) => n + 1);
     };
-    const evs = ["alloflow:karaoke-audio-updated", "alloflow:read-aloud-reconciled", "alloflow:module-registry-changed"];
+    const evs = ["alloflow:karaoke-audio-updated", "alloflow:read-aloud-reconciled", "alloflow:module-registry-changed", "alloflow:tts-config-updated"];
     evs.forEach((n) => window.addEventListener(n, bump));
     const unsub = acAudioStore?.subscribe?.(bump);
     return () => {

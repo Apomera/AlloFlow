@@ -38,7 +38,13 @@ describe('Start here: a learning path per grade band', () => {
     expect(m.latest.quizType).toBe('boxPlot');
     const q = m.latest.dpQuiz;
     expect(q.type).toBe('boxPlot');
-    expect($('[data-dataplot-box-quiz]').getAttribute('aria-label')).toMatch(/minimum .*Q1 .*median .*Q3 .*maximum/);
+    const { title, sum: { min, q1, med, q3, max } } = q.chart;
+    const description = q.key.startsWith('box:median:')
+      ? `the left whisker starts at ${min}, the box runs from ${q1} to ${q3} with a line inside it at ${med}, and the right whisker ends at ${max}.`
+      : `minimum ${min}, Q1 ${q1}, median ${med}, Q3 ${q3}, maximum ${max}.`;
+    const chart = $('[data-dataplot-box-quiz]');
+    expect(chart.getAttribute('role')).toBe('img');
+    expect(chart.getAttribute('aria-label')).toBe(`Box plot of ${title}: ${description}`);
     await click($('[data-dataplot-choice="' + q.answer + '"]'));
     expect(m.latest.skillsDone['quiz:boxPlot']).toBe(true);
     expect($('[data-dataplot-path-step="box"]').getAttribute('data-dataplot-path-done')).toBe('true');

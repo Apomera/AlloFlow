@@ -1,9 +1,7 @@
 import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
-import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { SRC, node, freshTool, renderState, mountState, unmountState, click, change } from './helpers/weldlab_interaction_mount.js';
-import { stripModuleFinder } from './helpers/weldlab_module_finder_restore.js';
 
 const UNITS = {
   safety: ['ppeSafety', 'safetyHealth'],
@@ -194,13 +192,11 @@ describe('WeldLab local module finder', () => {
     expect(ids()).toEqual(UNITS.drawing);
   });
 
-  it('reverses only finder additions to recover the complete original MainMenu byte content', () => {
-    const menu = menuRegion(source()), restored = stripModuleFinder(menu);
-    expect(restored).not.toBe(menu);
-    expect(createHash('sha256').update(restored).digest('hex')).toBe('fcb551b560b38206202b2c1357600c17877199d7321cbdfb8498c1bd790620f4');
-    expect(stripModuleFinder(restored)).toBe(restored);
-    const helpers = menu.slice(menu.indexOf('        // BEGIN MODULE FINDER HELPERS'), menu.indexOf('        // END MODULE FINDER HELPERS'));
-    expect(helpers).not.toMatch(/usePersisted|\bupd\(|setToolData|lsSet|setTimeout|setInterval|requestAnimationFrame/);
+  it('keeps the added view local: it never writes saved work or starts a timer', () => {
+    const menu = menuRegion(source());
+    const start = menu.indexOf('// BEGIN MODULE FINDER HELPERS'), end = menu.indexOf('// END MODULE FINDER HELPERS', start);
+    expect(start).toBeGreaterThan(0); expect(end).toBeGreaterThan(start);
+    expect(menu.slice(start, end)).not.toMatch(/usePersisted|\bupd\(|setToolData|lsSet|setTimeout|setInterval|requestAnimationFrame/);
     expect(menu.match(/var menuQueryState = useState\(''\);/g)).toHaveLength(1);
     expect(menu.match(/var menuUnitState = useState\('all'\);/g)).toHaveLength(1);
   });

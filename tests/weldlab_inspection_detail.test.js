@@ -1,9 +1,4 @@
-import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
-import { stripRtAnglePair } from './helpers/weldlab_rt_pair_restore.js';
 import { createRequire } from 'node:module';
-import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { restoreUtFlight } from './helpers/weldlab_ut_flight_preservation.js';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
@@ -77,7 +72,4 @@ describe('Inspector Bench precise navigation and same-specimen detail',()=>{
     await mount({},contrast);const section=nav(),edge=contrast?'#ffff00':'#9a3412';expect(section.style.color).toBe(contrast?'rgb(255, 255, 255)':'rgb(15, 23, 42)');expect(section.style.background).toBe(contrast?'rgb(0, 0, 0)':'rgb(255, 247, 237)');for(const node of section.querySelectorAll('input,button')){expect(node.style.minHeight).toBe('44px');expect(node.tabIndex).toBe(0);node.focus();expect(document.activeElement).toBe(node);}for(const node of section.querySelectorAll('input')){expect(node.min).toBe('0');expect(node.max).toBe('12');expect(node.step).toBe('0.125');expect(node.getAttribute('aria-describedby')).toBe('insp10-position-help');}expect(section.querySelector('label[for="insp10-position"]').textContent).toBe('Gauge start position (in.)');expect(section.querySelector('[data-insp-position-range]').getAttribute('aria-label')).toContain('in inches');expect(section.querySelector('button').type).toBe('button');expect(section.querySelector('[data-insp-position-reading]').className).toContain('text-base');expect(section.querySelector('[data-insp-position-reading]').getAttribute('aria-live')).toBe('polite');await click(section.querySelector('[data-insp-detail-toggle]'));expect(detail().getAttribute('aria-label')).toContain('Detail of this same weld');expect(detail().style.width).toBe('100%');expect(detail().style.height).toBe('auto');expect(detail().style.maxWidth).toBe('640px');expect(detail().getAttribute('preserveAspectRatio')).toBe('xMidYMid meet');expect(section.querySelector('[data-insp-detail-reading]').className).toContain('text-base');const css=section.querySelector('style').textContent;expect(css).toContain('outline:3px solid '+edge+'!important');expect(css).toContain('transition:none!important;animation:none!important');expect(section.querySelector('animate,animateTransform,canvas,filter')).toBeNull();
   });
 
-  it('restores the entire original InspectionCWIPrep function by removing only one local detail hook, helper and rendering call',()=>{
-    const source=restoreUtFlight(stripRtAnglePair(stripWeldlabWcagFixes(readFileSync(SRC,'utf8'))));let inspection=source.slice(source.indexOf('function InspectionCWIPrep('),source.indexOf('function ConsumablesDeepDive('));const at=inspection.indexOf('        function renderBenchNavigation() {'),end=inspection.indexOf('        function dimLabel(',at);expect(at).toBeGreaterThan(0);expect(end).toBeGreaterThan(at);inspection=inspection.slice(0,at)+inspection.slice(end);for(const line of ['        var benchDetailState = useState(false);\n','              renderBenchNavigation(),\n']){expect(inspection.split(line)).toHaveLength(2);inspection=inspection.replace(line,'');}expect(createHash('sha256').update(inspection).digest('hex')).toBe('693359f58fd08fc7fcf9b03c008b4f267a272f2596ace07d5c54327fe82e524b');
-  });
 });

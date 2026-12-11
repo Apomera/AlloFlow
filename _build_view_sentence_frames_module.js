@@ -50,6 +50,7 @@ const moduleSrc = `/**
   var Minimize = _lazyIcon('Minimize');
   var Copy = _lazyIcon('Copy');
   var ArrowUpRight = _lazyIcon('ArrowUpRight');
+  var Languages = _lazyIcon('Languages');
 
   ` + result.code + `
 

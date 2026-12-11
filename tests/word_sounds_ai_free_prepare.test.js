@@ -50,7 +50,7 @@ const runner = legacy => new Function('env', `
 const runNow = runner(false), runBefore = runner(true);
 // The full analysis the text model used to be asked for, for whatever word the prompt names.
 const fullAnalysis = prompt => {
-  const word = (String(prompt).match(/word "([^"]+)"/) || [])[1];
+  const word = (String(prompt).match(/<UNTRUSTED_TARGET_WORD>([^<]+)<\/UNTRUSTED/) || [])[1];
   return JSON.stringify({ word, phonemes: word.split(''), graphemes: word.split(''), rhymeWord: '', sentence: `I can see the ${word}.`,
     story: [`Look at the ${word}.`, `The ${word} is here.`, `We like the ${word}.`], definition: 'x', imagePrompt: 'Icon of ' + word });
 };
@@ -156,7 +156,7 @@ describe('with no AI at all the full derive path runs', () => {
 describe('the AI is asked only for what nothing else can write', () => {
   it('a plan with Finish the Sentence asks for the sentence fields only', async () => {
     const callGemini = vi.fn(async prompt => {
-      const word = prompt.match(/word "([^"]+)"/)[1];
+      const word = prompt.match(/<UNTRUSTED_TARGET_WORD>([^<]+)<\/UNTRUSTED/)[1];
       return JSON.stringify({ word, phonemes: ['z', 'z'], graphemes: ['zz'], rhymeWord: 'zzz', sentence: `I can see the ${word}.`, sentenceDistractors: ['hat', 'mat', 'bat'], definition: 'A thing.' });
     });
     const env = setup({ words: ['cat', 'dog'], activities: ['blending', 'read_sentence'], callGemini });
@@ -236,7 +236,7 @@ describe('where sounds come from, in order', () => {
     const env = setup({ words: ['blorf', 'cat'], activities: CVC_PLAN });
     const items = await runNow(env);
     expect(env.callGemini).toHaveBeenCalledTimes(1);
-    expect(env.callGemini.mock.calls[0][0]).toContain('"blorf"');
+    expect(env.callGemini.mock.calls[0][0]).toContain('<UNTRUSTED_TARGET_WORD>blorf</UNTRUSTED_TARGET_WORD>');
     expect(items[0]).toMatchObject({ word: 'blorf', phonemeSource: 'ai', _phonemeSource: 'gemini', _soundsGlance: ['not_dictionary'] });
     expect(items[1]).toMatchObject({ word: 'cat', phonemeSource: 'dictionary' });
   });

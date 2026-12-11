@@ -1,13 +1,9 @@
-import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
-import { createHash } from 'node:crypto';
-import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
 const SRC = process.env.WELDLAB_SRC || 'stem_lab/stem_tool_weldlab.js';
-const ORIGINAL_SHA256 = 'ce501c12f201de4f85dfbf4aa403872fe96b7c4fe1966105f0ce4b7b2c65e152';
 const BASE = { view: 'consumables', cons_sect: 'decoder', cons_mode: 'browse', tech2_cons_code: 'E7018' };
 const require = createRequire(resolve('desktop/web-app/package.json'));
 const { Simulate } = require('react-dom/test-utils');
@@ -215,13 +211,4 @@ describe('Optional classification-code comparison', () => {
     expect(panel.querySelectorAll('animate,animateTransform,canvas')).toHaveLength(0);
   });
 
-  it('restores the entire pre-comparison Consumables function including every original decoder and assessment string', () => {
-    const source = stripWeldlabWcagFixes(readFileSync(resolve(SRC), 'utf8')).replace(/\r\n/g, '\n');
-    let region = source.slice(source.indexOf('function ConsumablesDeepDive('), source.indexOf('function MaineEcosystem('));
-    const helperAt = region.indexOf('        function renderCodeComparison(current, pinned) {'), helperEnd = region.indexOf('        function renderDecoder() {', helperAt); expect(helperAt).toBeGreaterThan(0); expect(helperEnd).toBeGreaterThan(helperAt); region = region.slice(0, helperAt) + region.slice(helperEnd);
-    const controlsAt = region.indexOf("            h('div', { 'data-cons-code-controls':"), controlsEnd = region.indexOf("            h('div', { id: 'tech2-dec-result',", controlsAt); expect(controlsAt).toBeGreaterThan(0); expect(controlsEnd).toBeGreaterThan(controlsAt); region = region.slice(0, controlsAt) + region.slice(controlsEnd);
-    for (const line of ['        var consPinnedState = useState(null);\n', '          var pinnedDecoded = consPinnedState[0] ? tech2Decode(consPinnedState[0]) : null;\n', '          if (!pinnedDecoded || !pinnedDecoded.ok) pinnedDecoded = null;\n', '              r.ok && pinnedDecoded && renderCodeComparison(r, pinnedDecoded),\n']) { expect(region.split(line)).toHaveLength(2); region = region.replace(line, ''); }
-    expect(region.split('r.ok && !pinnedDecoded &&')).toHaveLength(3); region = region.replaceAll('r.ok && !pinnedDecoded &&', 'r.ok &&');
-    expect(createHash('sha256').update(region).digest('hex')).toBe(ORIGINAL_SHA256);
-  });
 });

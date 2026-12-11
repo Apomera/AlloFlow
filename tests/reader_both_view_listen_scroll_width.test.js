@@ -82,15 +82,36 @@ describe('Both view read-aloud in place', () => {
 });
 
 describe('Both view scroll together', () => {
-  it('is on by default and remembers being switched off', () => {
+  // 2026-12-10: the texts run full length on the page's own scroll; matched boxes are the reader's choice.
+  it('is off by default, with full-length texts, and remembers being switched on and off', () => {
     mount();
-    const box = find('[data-compare-scroll-together]');
-    expect(box.checked).toBe(true);
-    act(() => box.click());
-    expect(box.checked).toBe(false);
+    const again = () => { act(() => root.unmount()); host.remove(); root = null; mount(); };
+    const box = () => find('[data-compare-scroll-together]');
+    const scrolling = () => find('[data-reading-comparison]').getAttribute('data-compare-scroll');
+    expect(box().checked).toBe(false);
+    expect(scrolling()).toBe('page');
+    act(() => box().click());
+    expect(box().checked).toBe(true);
+    expect(scrolling()).toBe('boxes');
+    expect(localStorage.getItem('alloflow_compare_scroll_together')).toBe('on');
+    again();
+    expect(box().checked).toBe(true);
+    act(() => box().click());
     expect(localStorage.getItem('alloflow_compare_scroll_together')).toBe('off');
-    act(() => root.unmount()); host.remove(); root = null; mount();
-    expect(find('[data-compare-scroll-together]').checked).toBe(false);
+    again();
+    expect(box().checked).toBe(false);
+  });
+  it('keeps the less-used choices behind More options', () => {
+    mount();
+    const toggle = find('[data-compare-options-toggle]'), panel = find('[data-compare-options]');
+    expect(toggle.getAttribute('aria-controls')).toBe(panel.id);
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    expect(panel.hidden).toBe(true);
+    expect(panel.contains(find('[data-compare-scroll-together]'))).toBe(true);
+    expect(panel.contains(find('input[aria-label="Show changes"]'))).toBe(false);
+    act(() => toggle.click());
+    expect(toggle.getAttribute('aria-expanded')).toBe('true');
+    expect(panel.hidden).toBe(false);
   });
 
   // Layout-free panes: rect tops are fixed; scroll offsets move the anchors.

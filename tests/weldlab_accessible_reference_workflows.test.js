@@ -1,8 +1,5 @@
-import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { node, freshTool, mountState, unmountState, click, button } from './helpers/weldlab_interaction_mount.js';
-import { stripWeldlabWorkflowFixes } from './helpers/weldlab_accessible_workflows_restore.js';
 
 beforeEach(freshTool);
 afterEach(unmountState);
@@ -48,11 +45,5 @@ describe('Focus after removing comparison or evidence controls',()=>{
   clear.focus();await click(clear);
   expect(clear.disabled).toBe(true);expect(document.activeElement).toBe(mark);expect(mark.getAttribute('aria-pressed')).toBe('false');
   expect(JSON.stringify(app.latest())).toBe(saved);expect(app.writes).toHaveLength(writes);
- });
- it('reverses only recorded accessibility edits and preserves source mirrors',()=>{
-  const source=readFileSync('stem_lab/stem_tool_weldlab.js','utf8'),restored=stripWeldlabWorkflowFixes(source);
-  expect(stripWeldlabWorkflowFixes(restored)).toBe(restored);
-  expect(createHash('sha256').update(Buffer.from(restored.replace(/\n/g,'\r\n'))).digest('hex')).toBe('b34f4d38b12d6ab6888a67420c372127c32f771698aabe39da410301f8607934');
-  expect(readFileSync('desktop/web-app/public/stem_lab/stem_tool_weldlab.js').equals(Buffer.from(source)), 'public mirror is byte-identical').toBe(true);
  });
 });

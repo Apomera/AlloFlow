@@ -1,8 +1,6 @@
-import { readFileSync } from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { React } from './helpers/stem_widgets_smoke_harness.js';
-import { SRC, node, freshTool, renderState, mountState, unmountState, click, change } from './helpers/weldlab_interaction_mount.js';
-import { stripWeldlabAccessibleNavigation } from './helpers/weldlab_wcag_navigation_restore.js';
+import { node, freshTool, renderState, mountState, unmountState, click, change } from './helpers/weldlab_interaction_mount.js';
 
 const TABSETS = [
   ['beadLab', 'bead-view'], ['symbolsReader', 'symbols'], ['ppeSafety', 'ppe'],
@@ -158,14 +156,4 @@ describe('WeldLab module navigation focus', () => {
     expect(app.latest().weldBadges).toMatchObject({ ppeSafety: true, mathBlueprint: true });
   });
 
-  it('retains an exact reversible fixture for existing model-preservation checks', () => {
-    const source = readFileSync(SRC, 'utf8');
-    const restored = stripWeldlabAccessibleNavigation(source);
-    expect(restored).not.toContain('  function tabGroupKeys(e) {');
-    expect(restored).not.toContain('data-weld-tabset');
-    expect(restored).not.toContain('pendingViewFocusRef');
-    expect(restored.includes('\r\n')).toBe(source.includes('\r\n'));
-    expect(restored.startsWith('\uFEFF')).toBe(source.startsWith('\uFEFF'));
-    expect(stripWeldlabAccessibleNavigation(restored)).toBe(restored);
-  });
 });

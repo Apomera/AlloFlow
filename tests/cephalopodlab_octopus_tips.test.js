@@ -62,16 +62,29 @@ function capGeometry(arm,scale){
 afterEach(()=>{for(const a of owned.splice(0)){const resources=new Set();a.root.traverse(o=>{if(o.geometry)resources.add(o.geometry);if(o.material)resources.add(o.material);});resources.forEach(o=>o.dispose());}});
 
 describe('Rounded reef-octopus arm tips',()=>{
-  it('recovers the accepted source and preserves complete swimming species',()=>{
+  it('recovers the accepted source',()=>{
     assert.equal(hash(prior),'17d91f44661bc82557a33ca15310a9de1957fdcafef5eb2f717414bff41f3981');
-    for(const id of ['humboldtSquid','cuttlefish','bobtailSquid','vampireSquid','dumboOcto','nautilus']){
-      const a=rig(id),b=rig(id,true);
-      for(const state of [pose(),pose({moving:true,jet:true}),pose({strike:1,strikeAim:new T.Vector3(.6,-.2,1.4)}),pose({reducedMotion:true})]){a.update(2,.05,state);b.update(2,.05,state);assert.equal(snapshot(a),snapshot(b),id);}
+  });
+  it.each(['humboldtSquid','cuttlefish','bobtailSquid','vampireSquid','dumboOcto','nautilus'])('preserves the complete swimming model for %s',id=>{
+    const a = rig(id), b = rig(id, true);
+    for (const state of [pose(), pose({ moving: true, jet: true }), pose({ strike: 1, strikeAim: new T.Vector3(.6, -.2, 1.4) }), pose({ reducedMotion: true })]) {
+      a.update(2, .05, state);
+      b.update(2, .05, state);
+      assert.equal(snapshot(a), snapshot(b), id);
     }
   });
-  it('preserves every original tube vertex, face, centerline, cup and other body part through movement and directed grasps',()=>{
+  it.each(ids)('preserves every original tube vertex, face, centerline, cup and other body part through movement and directed grasps for %s',id=>{
     const states=[pose(),pose({moving:true}),pose({moving:true,jet:true}),pose({strike:1,strikeAim:new T.Vector3(.5,-.37,1.3),strikeRadius:.3}),pose({strike:.7,strikeAim:new T.Vector3(.2,-.2,-1),strikeRadius:.3}),pose({strike:.6,strikeAim:new T.Vector3(0,1,1),strikeRadius:.3}),pose({strike:.85,strikeAim:new T.Vector3(0,-.3,.35),strikeRadius:.2}),pose({reducedMotion:true})];
-    for(const id of ids){const a=rig(id),b=rig(id,true);for(let i=0;i<states.length;i++){const compression=i===5?.42:1;a.arms.forEach(arm=>arm.compressCurrent=compression);b.arms.forEach(arm=>arm.compressCurrent=compression);a.update(i*.2,.05,states[i]);b.update(i*.2,.05,states[i]);assertUnchanged(a,b);for(const arm of a.arms)capGeometry(arm,a.scale);}}
+    const a = rig(id), b = rig(id, true);
+    for (const [index, state] of states.entries()) {
+      const compression = index === 5 ? .42 : 1;
+      a.arms.forEach(arm => arm.compressCurrent = compression);
+      b.arms.forEach(arm => arm.compressCurrent = compression);
+      a.update(index * .2, .05, state);
+      b.update(index * .2, .05, state);
+      assertUnchanged(a, b);
+      for (const arm of a.arms) capGeometry(arm, a.scale);
+    }
   });
   it('closes the original visible end hole to exterior rays on all eight arms',()=>{
     for(const id of ids){const a=rig(id),b=rig(id,true);a.update(2,.05,pose());b.update(2,.05,pose());

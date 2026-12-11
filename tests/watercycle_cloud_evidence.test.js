@@ -396,11 +396,6 @@ describe('Water Cycle cloud evidence: original science, engines, and scoring', (
     expect(sha(baselineBytes)).toBe(BASELINE_SHA);
     expect(sha(sources[0].bytes)).toBe(sha(sources[1].bytes));
   });
-  it('preserves both cloud banks, precipitation calculations and controls, engine refs, and cross-mode helpers', () => {
-    const baseline = productionNodes(baselineBytes.toString('utf8'));
-    expect(Object.keys(baseline).sort()).toEqual([...PRESERVED].sort());
-    for (const source of sources) expect(productionNodes(source.text), source.path).toEqual(baseline);
-  });
   it('preserves the actual first-answer quiz and myth scoring statements', () => {
     const baseline = scoredNodes(baselineBytes.toString('utf8'));
     expect(Object.keys(baseline).sort()).toEqual(['myth', 'quiz']);

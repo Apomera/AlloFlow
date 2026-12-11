@@ -133,6 +133,8 @@ describe('the card says which of the two things you are about to open', () => {
       .split(/\r?\n/)
       .filter((line) => !line.trim().startsWith('*') && !line.trim().startsWith('//'))
       .filter((line) => !/^\s*(\{\/\*|created at all)/.test(line));
-    expect(userFacing.filter((line) => /[—–]/.test(line))).toEqual([]);
+    expect(userFacing
+      // A number range (K–2, DOK 3–4) takes an en dash; a dash between words does not.
+      .filter((line) => /[—–]/.test(line.replace(/(?<=[K\d])–(?=\d)/g, '')))).toEqual([]);
   });
 });

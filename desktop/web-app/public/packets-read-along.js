@@ -583,9 +583,10 @@
     picUploadInput.value = '';
     picUploadInput.click();
   }
-  function ensurePictures() {
-    if (picsLoading) return picsLoading;
+  function ensurePictures(targetWords) {
+    if (picsLoading && (!Array.isArray(targetWords) || !targetWords.length)) return picsLoading;
     setText('pics-said', 'Loading offline word pictures and curriculum diagrams...');
+    var requestedList = Array.isArray(targetWords) && targetWords.length ? targetWords : null;
     picsLoading = Promise.all([
       loadOptionalScript('word_sounds_symbols_en.js', !!(symbolBank || typeof win.createWordSoundsSymbols === 'function')),
       loadOptionalScript('reading_symbols_ext_en.js', !!(win.AlloReadingSymbolsExt || (win.AlloModules && win.AlloModules.ReadingSymbolsExt) || typeof win.createReadingSymbolsExt === 'function')),
@@ -604,9 +605,10 @@
         });
       }
       var tasks = [syncMyPictures()];
-      function fetchBankShards(bank) {
+      function fetchBankShards(bank, filterWords) {
         if (!bank || !Array.isArray(bank.shards) || (bank.ready && bank.ready()) || typeof win.fetch !== 'function') return;
-        var urls = bank.shards.map(function (sh) { return sh.url; }).filter(function (u) { return !loadedPicShards[u]; });
+        var shardList = (filterWords && typeof bank.shardsFor === 'function') ? bank.shardsFor(filterWords) : bank.shards;
+        var urls = shardList.map(function (sh) { return sh.url; }).filter(function (u) { return !loadedPicShards[u]; });
         urls.forEach(function (u) {
           var ctrl = typeof win.AbortController === 'function' ? new win.AbortController() : null;
           var timer = ctrl ? win.setTimeout(function () { try { ctrl.abort(); } catch (_) {} }, 15000) : null;
@@ -618,8 +620,8 @@
           }, function () {}).finally(function () { if (timer !== null) win.clearTimeout(timer); }));
         });
       }
-      fetchBankShards(symbolBank);
-      fetchBankShards(extBank);
+      fetchBankShards(symbolBank, null);
+      fetchBankShards(extBank, requestedList);
       return Promise.all(tasks).then(function () { return true; });
     }).then(function () {
       picsLoading = null;

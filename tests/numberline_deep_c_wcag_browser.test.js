@@ -7,6 +7,7 @@ import path from 'node:path';
 import { afterAll, beforeAll, describe, expect, it } from 'vitest';
 import { chromium } from 'playwright';
 import { loadTool, prepareStemBrowserRender, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
+import { numberLineBrowserHost, runtimeAppCssSheets } from './helpers/numberline_browser_theme.js';
 
 const FILE = process.env.NUMBERLINE_DEEP_SRC || 'stem_lab/stem_tool_numberline.js';
 const root = process.cwd();
@@ -14,9 +15,6 @@ const axeSource = fs.readFileSync(path.join(root, 'node_modules/axe-core/axe.min
 const cssDirectory = path.join(root, 'app/static/css');
 const cssFile = fs.readdirSync(cssDirectory).find((file) => /^main\.[a-z0-9]+\.css$/i.test(file));
 const cssSource = fs.readFileSync(path.join(cssDirectory, cssFile), 'utf8');
-const THEME_CSS = ':root{--allo-stem-canvas:#f8fafc;--allo-stem-text:#0f172a}.theme-dark{--allo-stem-canvas:#0f172a;--allo-stem-panel:#1e293b;--allo-stem-text:#e2e8f0;--allo-stem-text-soft:#94a3b8;--allo-stem-border:#334155}.theme-contrast{--allo-stem-canvas:#000000;--allo-stem-panel:#000000;--allo-stem-text:#ffff00;--allo-stem-text-soft:#ffff00;--allo-stem-border:#ffff00}#tool-root{background:var(--allo-stem-canvas);color:var(--allo-stem-text)}';
-const shell = (html, dark) => '<div data-stem-tool-shell="numberline" style="background:var(--allo-stem-canvas);color:var(--allo-stem-text)">' +
-  (dark ? '<div data-stem-tool-surface="numberline" style="background:#ffffff;color:#0f172a;color-scheme:light;padding:10px">' + html + '</div>' : html) + '</div>';
 
 const lpItem = { id: 'w-lp', kind: 'lineplot', band: 'b45', prec: 8, a: 2, span: 1, cols: 9, counts: [1, 2, 0, 3, 1, 2, 0, 1, 1], data: [2, 2.125, 2.125, 2.375, 2.375, 2.375, 2.5, 2.625, 2.625, 2.875, 3], thing: 'leaf', tries: 1,
   questions: [{ id: 'mode', answer: 2.375, count: 3 }, { id: 'range', answer: 1, max: 3, min: 2 }, { id: 'total', v: 2.375, answer: 7.125, count: 3 }] };
@@ -45,10 +43,9 @@ describe('Number Line stage C surfaces pass WCAG A/AA and 320px reflow in a real
       expect(rendered.html, 'the stage C surface is rendered').toContain(testCase.mark);
       const page = await browser.newPage({ viewport: { width: 320, height: 760 } });
       await page.emulateMedia({ reducedMotion: 'reduce' });
-      const dark = testCase.overrides && testCase.overrides.isDark;
-      const hc = testCase.overrides && testCase.overrides.isContrast;
-      await page.setContent('<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>' + cssSource + THEME_CSS +
-        '</style></head><body><main id="tool-root"' + (dark ? ' class="theme-dark"' : hc ? ' class="theme-contrast"' : '') + '>' + shell(rendered.html, dark) + '</main></body></html>', { waitUntil: 'domcontentloaded' });
+      await page.setContent('<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><style>' + cssSource +
+        '</style></head><body>' + numberLineBrowserHost(rendered.html, testCase.overrides) + '</body></html>', { waitUntil: 'domcontentloaded' });
+      for (const css of runtimeAppCssSheets) await page.addStyleTag({ content: css });
       for (const css of rendered.cssSheets) await page.addStyleTag({ content: css });
       await page.addScriptTag({ content: axeSource });
       await page.evaluate(() => { for (const a of document.getAnimations()) a.cancel(); });

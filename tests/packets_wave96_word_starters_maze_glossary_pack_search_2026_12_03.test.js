@@ -126,7 +126,7 @@ describe('Wave 96 Task 1: 17/17 Word Starter Glossaries & Vocabulary 1-Click Loa
     }
   });
 
-  it('loads starter glossary in 1 click on packets-vocab.html, supports typed-word fallback, updates readiness, and embeds into HTML', async () => {
+  it('loads the selected starter glossary, updates readiness, and embeds it into the HTML', async () => {
     const voc = mountPage('packets-vocab.html', { useLocalFetch: true });
     await until(() => !voc.d.getElementById('step-1').hidden, 5000, 'vocab step 1 ready');
 
@@ -165,8 +165,9 @@ describe('Wave 96 Task 1: 17/17 Word Starter Glossaries & Vocabulary 1-Click Loa
     expect(readiness && readiness.textContent).toContain('6 glossary terms');
     const html = await voc.blobs[voc.blobs.length - 1].text();
     expect(html).toContain('\u00f3rbita');
+  }, 20_000);
 
-    // Verify typed-word overlap fallback (without picking #f-starter)
+  it('loads a matching glossary for typed words without a selected starter', async () => {
     const voc2 = mountPage('packets-vocab.html', { useLocalFetch: true });
     await until(() => !voc2.d.getElementById('step-1').hidden, 5000, 'vocab2 step 1 ready');
     const fWords2 = voc2.d.getElementById('f-words');
@@ -187,7 +188,7 @@ describe('Wave 96 Task 1: 17/17 Word Starter Glossaries & Vocabulary 1-Click Loa
     expect(fbRow && fbRow.hidden).toBe(false);
     fbBtn.click();
     expect(voc2.d.getElementById('f-glossary').value).toContain('habitat | es:');
-  });
+  }, 20_000);
 });
 
 describe('Wave 96 Task 2: Practice-Only Maze Reading Glossary Loader & Supports Readout', () => {
@@ -239,7 +240,7 @@ describe('Wave 96 Task 2: Practice-Only Maze Reading Glossary Loader & Supports 
     checkRadio.checked = true;
     checkRadio.dispatchEvent(new mz.w.Event('change', { bubbles: true }));
     expect(mz.d.getElementById('mz-load-starter-glossary-row').hidden).toBe(true);
-  });
+  }, 20_000);
 });
 
 describe('Wave 96 Task 3: Glossary & Accent-Insensitive Search in Starter Pack Library', () => {

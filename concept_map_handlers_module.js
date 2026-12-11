@@ -720,7 +720,7 @@ const handleAutoLayout = async (nodesInput, edgesInput, deps) => {
 
 let _batchRosterInFlight = false;
 const handleBatchGenerateForRoster = async (resourceTypes = ['simplified'], deps) => {
-  const { rosterKey, history, inputText, gradeLevel, leveledTextLanguage, studentInterests, dokLevel, leveledTextCustomInstructions, selectedLanguages, targetStandards, standardInputValue, useEmojis, textFormat, setGradeLevel, setLeveledTextLanguage, setStudentInterests, setDokLevel, setLeveledTextCustomInstructions, setSelectedLanguages, setTargetStandards, setStandardInputValue, setUseEmojis, setTextFormat, setIsProcessing, setGenerationStep, addToast, t, warnLog, handleGenerate } = deps;
+  const { rosterKey, history, inputText, gradeLevel, leveledTextLanguage, outputLanguagePreference, studentInterests, dokLevel, leveledTextCustomInstructions, selectedLanguages, targetStandards, standardInputValue, useEmojis, textFormat, setGradeLevel, setLeveledTextLanguage, setOutputLanguagePreference, setStudentInterests, setDokLevel, setLeveledTextCustomInstructions, setSelectedLanguages, setTargetStandards, setStandardInputValue, setUseEmojis, setTextFormat, setIsProcessing, setGenerationStep, addToast, t, warnLog, handleGenerate } = deps;
   try { if (window._DEBUG_CMAP_HANDLERS) console.log("[CmapHandlers] handleBatchGenerateForRoster fired"); } catch(_) {}
       if (_batchRosterInFlight) return;
       if (!Array.isArray(resourceTypes) || resourceTypes.length === 0) return;
@@ -767,6 +767,7 @@ const handleBatchGenerateForRoster = async (resourceTypes = ['simplified'], deps
       try {
           const saved = {
               grade: gradeLevel, lang: leveledTextLanguage,
+              outputPref: outputLanguagePreference,
               interests: studentInterests, dok: dokLevel,
               custom: leveledTextCustomInstructions,
               selectedLangs: selectedLanguages,
@@ -774,6 +775,13 @@ const handleBatchGenerateForRoster = async (resourceTypes = ['simplified'], deps
               standardInput: standardInputValue,
               emojis: useEmojis,
               fmt: textFormat
+          };
+          const restoreSavedOutputLanguage = () => {
+              if (typeof setOutputLanguagePreference === 'function' && saved.outputPref) {
+                  setOutputLanguagePreference(saved.outputPref);
+              } else {
+                  setLeveledTextLanguage(saved.lang);
+              }
           };
           try {
               for (let i = 0; i < groupEntries.length; i++) {
@@ -785,7 +793,8 @@ const handleBatchGenerateForRoster = async (resourceTypes = ['simplified'], deps
                           ? profile.studentInterests.split(',').map(s => s.trim()).filter(Boolean)
                           : null);
                   setGradeLevel(profile.gradeLevel || saved.grade);
-                  setLeveledTextLanguage(profile.leveledTextLanguage || saved.lang);
+                  if (profile.leveledTextLanguage) setLeveledTextLanguage(profile.leveledTextLanguage);
+                  else restoreSavedOutputLanguage();
                   setStudentInterests(parsedInterests || saved.interests);
                   setDokLevel(profile.dokLevel || saved.dok);
                   setLeveledTextCustomInstructions(profile.leveledTextCustomInstructions || saved.custom);
@@ -845,7 +854,7 @@ const handleBatchGenerateForRoster = async (resourceTypes = ['simplified'], deps
               }
           } finally {
               setGradeLevel(saved.grade);
-              setLeveledTextLanguage(saved.lang);
+              restoreSavedOutputLanguage();
               setStudentInterests(saved.interests);
               setDokLevel(saved.dok);
               setLeveledTextCustomInstructions(saved.custom);

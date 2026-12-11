@@ -62,7 +62,7 @@ const textCalls = [];
 
 function dispatch(prompt) {
   if (/Reply with exactly: OK/.test(prompt)) return 'OK';
-  if (/accessibility auditor for educational documents/i.test(prompt) || /SLICE CONTEXT/i.test(prompt)) return AUDIT_PDF;
+  if (/accessibility auditor for educational documents/i.test(prompt) || /Audit just these pages/i.test(prompt)) return AUDIT_PDF;
   if (/Audit this HTML/i.test(prompt)) return AUDIT_HTML;
   if (/Return ONLY a JSON array/i.test(prompt)) {
     return JSON.stringify([{ type: 'h1', text: 'Page range study guide', id: 'page-range-study-guide' }, { type: 'p', text: 'Pages five to ten.' }]);
@@ -86,7 +86,8 @@ beforeAll(async () => {
         if (Array.isArray(content)) {
           const text = content.filter((p) => p && p.type === 'text').map((p) => p.text).join('\n');
           const images = content.filter((p) => p && p.type === 'image_url').length;
-          const window = text.match(/SLICE CONTEXT: This file contains ONLY pages (\d+)[–—-](\d+) of a larger (\d+)-page document/);
+          // Text extraction sends the same SLICE CONTEXT wording, so only the audit's own calls count here.
+          const window = text.match(/SLICE CONTEXT: This file contains ONLY pages (\d+)[–—-](\d+) of a larger (\d+)-page document\. Audit just these pages/);
           const note = text.match(/source PDF pages: ([0-9, ]+)\./);
           visionCalls.push({ window: window ? [Number(window[1]), Number(window[2]), Number(window[3])] : null, imageCount: images, notedPages: note ? note[1].split(',').map((n) => Number(n.trim())) : null });
           prompt = text;

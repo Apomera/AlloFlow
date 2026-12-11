@@ -39,6 +39,22 @@ const relatedText = (doc, node, attr) => (node.getAttribute(attr) || '').split(/
   const target = doc.getElementById(id); expect(target, id).toBeTruthy(); return target.textContent;
 }).join(' ');
 
+describe('Translations hidden from students', () => {
+  const item = hideTranslations => ({ id: 'hidden', type: 'quiz', title: 'Hidden', data: { deliverySettings: { hideTranslations }, reflections: [{ text: 'Primary reflection', text_en: 'COMPANION reflection' }], questions: [
+    { ...guidance, question_en: 'COMPANION question', type: 'mcq', options: ['A', 'B'], options_en: ['COMPANION a', 'COMPANION b'], correctAnswer: 'A' },
+    { ...guidance, question_en: 'COMPANION multi', type: 'multi-select', options: ['A', 'B'], options_en: ['COMPANION c', 'COMPANION d'], correctAnswers: ['A'] }] } });
+  const text = (hide, teacher) => pipeline.generateResourceHTML(item(hide), teacher, {}, config);
+  it('leaves them out of the student copy only, with no description pointing at missing text', () => {
+    for (const word of ['question', 'a', 'multi', 'c', 'reflection']) expect(text(false, false)).toContain('COMPANION ' + word);
+    expect(text(true, false)).not.toContain('COMPANION');
+    expect(text(true, false)).toContain('Primary reflection');
+    expect(text(true, true)).toContain('COMPANION question');
+    const doc = new DOMParser().parseFromString(text(true, false), 'text/html');
+    doc.querySelectorAll('[aria-describedby]').forEach(node => relatedText(doc, node, 'aria-describedby'));
+    expect(pipeline.generateFullPackHTML([item(true)], 'Assess', false, {}, config)).not.toContain('COMPANION');
+  });
+});
+
 describe('Exported Assess response guidance and reset', () => {
   it('describes legacy exact spelling while respecting an explicit answer-matching policy', () => {
     const legacy = { type: 'fill-blank', question: 'Complete the sentence.', spellingPolicy: 'exact', expectedFill: 'Water' };

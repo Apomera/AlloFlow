@@ -10,10 +10,10 @@ import { validAudioBase64 } from './lib/audio_fixtures.js';
 const require = createRequire(import.meta.url);
 const originalHost = readFileSync('AlloFlowANTI.txt', 'utf8').replace(/\r\n/g, '\n');
 const firstHost = originalHost.includes('const receivedResourceId = resource && resource.id;') && originalHost.includes('const deliveryResources = await hydrateSessionAssets(appId, resources);')
-  ? originalHost : applyPatch(originalHost, readFileSync('reports/connected-delivery-track13/host-integration.patch', 'utf8'));
+  ? originalHost : applyPatch(originalHost, readFileSync('tests/fixtures/reports/connected-delivery-track13/host-integration.patch', 'utf8'));
 if (!firstHost) throw new Error('Track 13 initial host patch no longer applies.');
 const host = firstHost.includes('function ReceivedReadingDeliveryStatus(props)') ? firstHost
-  : applyPatch(firstHost, readFileSync('reports/connected-delivery-track13/recipient-integration.patch', 'utf8'));
+  : applyPatch(firstHost, readFileSync('tests/fixtures/reports/connected-delivery-track13/recipient-integration.patch', 'utf8'));
 if (!host) throw new Error('Track 13 recipient integration patch no longer applies.');
 function callback(start, end, name, deps) {
   const from = host.indexOf(start), to = host.indexOf(end, from);

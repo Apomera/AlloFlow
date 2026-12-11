@@ -7189,7 +7189,7 @@
     "tool_adventure": "冒险模式",
     "tool_quiz": "测评",
     "tool_fullpack": "生成完整资源包",
-    "tool_alignment": "课程审核",
+    "tool_alignment": "课时审核",
     "tool_alignment_parent": "他们学到了什么",
     "tool_lesson": "教案",
     "tool_bridge": "Gemini Bridge",
@@ -7892,7 +7892,7 @@
     "toggle_theme_full": "切换主题（浅色/深色/高对比度）",
     "edit_math_problems": "编辑数学题",
     "report_problem": "报告问题或向 Aaron 发送反馈",
-    "curriculum_audit_summary": "课程审核摘要",
+    "curriculum_audit_summary": "课时审核摘要",
     "close_critique_mode": "关闭评论模式",
     "regenerate_icon": "重新生成图标",
     "section_label": "区段标签",
@@ -8401,7 +8401,7 @@
     "storyforge_ui_reading_grade": "阅读年级",
     "storyforge_ui_narrative_arc": "叙事弧线",
     "storyforge_ui_fortune_over_time": "· 境遇随时间的变化",
-    "storyforge_ui_good": "😀 高峰",
+    "storyforge_ui_good": "😀 好",
     "storyforge_ui_bad": "😟 低谷",
     "storyforge_ui_beginning": "开头",
     "storyforge_ui_end": "结尾",
@@ -9304,7 +9304,7 @@
         "output_4": "逐回合字段（XP、能量、金币、下一场景）在后续回合返回"
       },
       "alignment": {
-        "example": "课程审查 — 得分 78 / 100  ·  通过（附说明）\n已评估 8/9 个维度（文化回应性：不适用）\n\n优先修复建议：\n  [参与投入 ↓] DOK 偏重记忆回想（80% L1）；建议增加 2 道应用题。\n  [无障碍 ↓] 叶片图示缺少替代文本——屏幕阅读器用户会漏掉叶绿素/气孔标注。\n  [词汇 ↓] 补充第 2 级学术词“转化”，衔接“结合……制造葡萄糖”。\n\n标准对齐（NGSS MS-LS1-6）— 需修订\n  文本 · 已对齐：简化文本说明了叶绿素捕获太阳能，植物结合 CO₂ 和水制造葡萄糖。\n  活动 · 部分对齐：概念分类练习了输入与输出，但未要求解释为何储存能量。\n  评估 · 部分对齐：课堂出门条仅考查记忆，未要求学生构建能量流动解释。\n  建议：增加一道建构作答题——“用叶绿素、葡萄糖和氧气解释植物如何将阳光转化为储存的食物。”\n\nUDL 原则（CAST v3.0）\n  多元呈现 · 部分对齐 — 添加带标注图示和朗读功能。\n  参与投入 · 部分对齐 — 提供任务选择。\n  行动与表达 · 未对齐 — 仅有记忆类选择题；允许学生绘图或录制口头解释。\n\n无障碍 · 部分对齐\n  1 张图片，0 张有替代文本；1 处纯颜色指代（“绿色色素”）；最长连续段落 96 词。\n\n文化回应性 · 不适用（纯科学过程课程，不计入总分）。",
+        "example": "课时审核 — 得分 78 / 100  ·  通过（附说明）\n已评估 8/9 个维度（文化回应性：不适用）\n\n优先修复建议：\n  [参与投入 ↓] DOK 偏重记忆回想（80% L1）；建议增加 2 道应用题。\n  [无障碍 ↓] 叶片图示缺少替代文本——屏幕阅读器用户会漏掉叶绿素/气孔标注。\n  [词汇 ↓] 补充第 2 级学术词“转化”，衔接“结合……制造葡萄糖”。\n\n标准对齐（NGSS MS-LS1-6）— 需修订\n  文本 · 已对齐：简化文本说明了叶绿素捕获太阳能，植物结合 CO₂ 和水制造葡萄糖。\n  活动 · 部分对齐：概念分类练习了输入与输出，但未要求解释为何储存能量。\n  评估 · 部分对齐：课堂出门条仅考查记忆，未要求学生构建能量流动解释。\n  建议：增加一道建构作答题——“用叶绿素、葡萄糖和氧气解释植物如何将阳光转化为储存的食物。”\n\nUDL 原则（CAST v3.0）\n  多元呈现 · 部分对齐 — 添加带标注图示和朗读功能。\n  参与投入 · 部分对齐 — 提供任务选择。\n  行动与表达 · 未对齐 — 仅有记忆类选择题；允许学生绘图或录制口头解释。\n\n无障碍 · 部分对齐\n  1 张图片，0 张有替代文本；1 处纯颜色指代（“绿色色素”）；最长连续段落 96 词。\n\n文化回应性 · 不适用（纯科学过程课程，不计入总分）。",
         "headline": "按课程标准与 UDL 审查整节课程",
         "how": "此步骤审查已经生成的制品而非重读原文。它可按目标标准调用 Gemini，随后在九个维度上运行确定性计算与并行专家审查，汇总为等权重的 0–100 就绪度评分；任意维度若为“未对齐”都将阻止通过。",
         "input_1": "历史记录中所有先前制品（而非原始段落）",
@@ -11939,7 +11939,8 @@
     "auto_captured_snapshots": "📸 已自动拍摄 {count} 张教具快照",
     "create_adapted_copy_first": "请先创建改编副本，再修改原文措辞。",
     "citation_safe_retained": "该调整更改了来源引用，因此已保留符合引用规范的原版本。",
-    "project_file_too_large_64mb": "此项目文件超出 64 MB 的安全上限。"
+    "project_file_too_large_64mb": "此项目文件超出 64 MB 的安全上限。",
+    "original_reading_restored": "你的原始阅读材料已恢复。改写后的版本现在是一份单独的阅读材料。"
   },
   "wizard": {
     "title": "快速开始",
@@ -14546,7 +14547,28 @@
     "example_label": "示例",
     "edit_tier_core": "基础（日常）词汇",
     "label_tier1": "基础词汇",
-    "tier_badge_core": "日常词汇"
+    "tier_badge_core": "日常词汇",
+    "study_sheet_pictures": "图片",
+    "study_sheet_translations": "翻译",
+    "study_sheet_sentence": "例句",
+    "study_sheet_pronunciation": "发音",
+    "study_sheet_roots": "词根",
+    "study_sheet_writing": "书写或画画的空间",
+    "study_sheet_fold": "遮住释义的折线",
+    "study_sheet_large": "大字打印",
+    "study_sheet_col_picture": "图片",
+    "study_sheet_col_word": "词语",
+    "study_sheet_col_meaning": "释义",
+    "study_sheet_name": "姓名",
+    "study_sheet_date": "日期",
+    "study_sheet_example": "示例：",
+    "study_sheet_in_text": "在文中：",
+    "study_sheet_roots_label": "词根：",
+    "study_sheet_write_prompt": "用它造句，或画出来：",
+    "study_sheet_fold_note": "沿虚线将页面向后折，遮住释义。说出每个释义，然后检查。",
+    "study_sheet_customize_label": "自定义学习单",
+    "study_sheet_customize": "自定义",
+    "study_sheet_options": "在学习单上显示"
   },
   "lesson_plan": {
     "toast_drafting_plan": "正在起草教案...",
@@ -22734,8 +22756,8 @@
     "value": "值"
   },
   "alignment": {
-    "title": "课程审计",
-    "generate": "生成课程审计",
+    "title": "课时审核",
+    "generate": "生成课时审核",
     "warning": "请在设置中至少添加一个目标标准。",
     "audit_report": "审计报告",
     "cognitive_demand": "认知需求(DOK)",
@@ -24151,7 +24173,7 @@
     "adventure_setting_execution_mode": "“双阶段评分”（推荐）会在叙述结果前先运行专用的温度 0 评分标准与证据评估器，便于学生修改薄弱草稿；“单阶段快速”则在一次调用中同时完成评分和叙述，更适合网速较慢的环境。",
     "adventure_setting_rigor_mode": "自由作答的写作严谨度配置。“课标对齐工作坊”（默认）布置基于证据的定向任务并支持自愿修改；“掌握度检验”要求对薄弱草稿修改一次；“轻松 / 探索创意表达”允许开放式创意作答，不设评分门槛。",
     "adventure_setting_rubric_preset": "选择用于评估学生作答的 1–4 级分析型写作评分标准：自动（匹配学段的 CCSS 写作与证据标准）、CER、RACE、论点与反驳、系统权衡备忘录，或教师自定义评分标准。",
-    "alignment_report_panel": "课程审计报告，从课标匹配度与教学质量维度评估课程对齐情况，提供就绪度得分、证据拆解和快速改进工具。",
+    "alignment_report_panel": "课时审核报告，从课标匹配度与教学质量维度评估课程对齐情况，提供就绪度得分、证据拆解和快速改进工具。",
     "analysis_complexity": "从源文本提取的预估阅读年级水平、Flesch-Kincaid 可读性拆解（词数、句数、音节数）、核心概念与关键词汇。",
     "analysis_panel": "面向教师的源文本分析报告。可查看文本可读性、核心概念、关键词汇、事实核查与语法说明，并支持编辑源文本或启动后续配套资源。学生端仅显示带阅读支持的阅读文本。",
     "analysis_verification": "事实核查摘要，将源文本中的陈述与已核验参考资料进行比对。您可以查看标记出的差异、选择需要处理的条目，并在应用更改前进行预览。",
@@ -27060,7 +27082,7 @@
         "tip": "把建议的层级当作团队讨论的起点，并与你掌握的其他数据相互核对。"
       },
       "curriculum_audit": {
-        "title": "课程审核",
+        "title": "课时审核",
         "desc": "对照目标课程标准和 UDL 指南检查你的课程资源，给出知识深度等级、缺口和建议。",
         "inputs_1": "你的课程资源",
         "inputs_2": "至少一项目标课程标准",
@@ -27461,7 +27483,7 @@
     "math_text": "功能全面的 STEM 解题工具，远不止于应用题。涵盖 10 个学科领域与 8 种解题模式，支持 LaTeX 公式渲染和自动生成可视化辅助图。\n### 面板选项\n• **学科领域**：从 10 个学科中选择：\n  - 综合数学、代数、几何、微积分\n  - 化学、物理、生物、地球科学\n  - 计算机科学、经济学\n• **解题模式**：选择你的教学取向：\n  - **习题集生成器**：批量创建附答案的练习题\n  - **分步详解**：提供带清晰说明的完整推导步骤\n  - **概念理解**：先深入理解“为什么”，再掌握“怎么做”\n  - **现实世界应用**：真实情境与实际案例\n  - **螺旋式复习**：综合多项技能混合巩固\n  - **难度阶梯**：由易到难循序进阶\n  - **流畅度测验**与**口算迷宫**：专项训练运算流畅度\n• **题目数量**：设置生成题量，1 至 10 题（适用于习题集、螺旋式复习和难度阶梯）\n### 输出特性\n• **情境化题目**：应用题会融入你源文本中的人物或主题\n• **完整解析**：条理清晰的分步推理与讲解\n• **LaTeX 数学公式**：行内呈现清晰美观的数学符号\n• **视觉辅助图**：针对适用题目自动生成 SVG 图像与示意图\n### 此面板还包含\n• **探索**可打开 STEAM Lab 的互动工具与模拟实验。\n• **Math Studio** 用于构建习题集与数学评估。\n• **包含数据图表**、**附加数学教具**和**依据源材料定制**可灵活定制生成内容。\n### 实用小贴士\n在经济学或地球科学中使用“现实世界应用”模式，打造跨学科 STEM 挑战！\n### UDL 联结\n• **表达**：提供从概念理解到解题步骤的多元模式，以梯度化支持培养学习流畅度（Guideline 5.3）。",
     "adventure_title": "冒险模式",
     "adventure_text": "冒险模式将学习内容转化为沉浸式互动体验。可从多种深度游戏化的模拟模式中选择，让学习真正引人入胜。\n### 输入模式\n• **多项选择**：每回合从 2 到 6 个由 AI 生成的选项中做出选择，具体数量由“每次决策的选项数”决定（默认为 6）。\n• **辩论模式**：用论据来说服角色——局势走向会根据逻辑严谨度发生变化。\n• **系统模拟**：管理阵营、资源以及宏观层面的政策决策。\n### 模拟类型\n• **标准冒险**：经典的“选择你的冒险”分支互动叙事。\n• **社交故事（SEL）**：融入社会情感挑战的情境——友谊、团队合作、挫败感调节。\n• **和平模式**：让冒险专注于探索与解谜。\n### 游戏化功能\n• **XP 与能量系统**：推进剧情即可获得 Adventure XP；冒险性选择会消耗能量。\n• **D20 骰子概率模式**：高风险行动会触发掷骰——在体验中学习概率与风险评估。\n• **难度级别**：在“能量与奖励”下提供故事、普通、困难和硬核四个级别。\n• **等级进阶**：随着积累 Adventure XP 不断升级。\n### 阵营与资源系统\n• **资源追踪**：金币、生命值、士气或自定义变量，均会带来真实后果。\n• **AI 或手动模式**：让 AI 管理资源，或自行设定初始数值。\n• **行动后果**：每个行动都会消耗或补充资源——需要策略思考！\n### 民主模式（全班参与）\n• **全班投票**：在实时课堂中，学生可在各自设备上投票决定故事走向。\n• **集体自主权**：你可以看到每个选项的票数再推进故事——培养民主决策意识。\n### 互动功能\n• **自由作答**：自由输入任何行动——AI 会动态响应你的创意输入。\n• **沉浸模式**：全屏电影级体验，带来彻底的沉浸感。\n• **自动朗读 TTS**：自动朗读故事旁白。\n• **故事书导出**：将图文并茂的冒险历程导出为包含 AI 生成场景插画的 HTML 文件。\n### 实用小贴士\n使用“系统模拟”模式，通过动手管理资源决策来教授经济学、公民学或生态学。\n### UDL 联结\n• **参与度**：通过模拟社交与策略情境，促进协作与社群意识（Guideline 8）。",
-    "alignment_title": "对齐报告",
+    "alignment_title": "课时审核",
     "alignment_text": "确保你的课程精准达标。该报告会自动将你生成的学习资源与目标课程标准及 UDL 指南进行交叉比对，标出优势与缺口。\n### AI 标准查找器（位于“生成源材料”和“AI 指南”中）\n• **智能搜索**：输入主题或技能，AI 会推荐匹配的 CCSS、NGSS 或 TEKS 标准。\n• **AI 咨询建议**：获取关于你的内容如何落实特定标准的教学策略建议。\n• **多框架支持**：支持 Common Core 语文（ELA）/数学、NGSS 及各州专属标准框架。\n### 对齐检查\n• **CAST UDL Guidelines**：从参与度、呈现方式与行动/表达三个维度进行核查。\n• **标准核验**：与你的目标标准逐项交叉对照。\n• **缺口分析**：找出课程资源中缺失的要素或薄弱环节。\n• **改进建议**：提供可直接落地的优化对齐建议。\n### 实用小贴士\n• 可使用“缺口分析”向学校管理层说明资源需求或争取共同备课时间。\n### UDL 联结\n• **行动与表达**：通过建立清晰的目标与成功标准，提升进度监控能力（Guideline 6.4）。",
     "lesson_plan_title": "教案",
     "lesson_plan_text": "生成一份完整、结构化的教案，将各项教学资源有机串联。提供清晰的教学路线图，包含“我来做、我们一起做、你来做”各阶段的具体教学话术。\n### 按模式自适应命名\n• **教师模式**：包含教学脚本的完整教案。\n• **学生模式**：自动转化为结构化的学习指南。\n• **家长模式**：自动转化为用于家庭辅导的家长指南。\n### 面板选项\n• **自定义补充**：说明特殊教学需求（例如：“融入技术整合”或“侧重视觉型学习者”）。\n### 教案组成\n• **学习目标**：基于内容提炼的 SMART 目标。\n• **材料清单**：所需教学资源的完整核对清单。\n• **直接讲授**：附带讲解脚本的“我来做”环节。\n• **引导练习**：协作式的“我们一起做”活动。\n• **独立练习**：“你来做”巩固任务。\n• **总结与拓展**：课堂收尾检测、“我能够”成功标准以及延伸活动建议。\n### 实用小贴士\n请将生成的教学支持视为备课参考建议。使用前，请务必对照正式档案、评估条件及当地规范核实任何针对个别学生的便利措施或课程调整。\n### 清晰的目标与参与感\n• **参与度**：通过清晰规划学习路径，增强学习目标的显著性。",
@@ -29244,7 +29266,7 @@
     "tl_perfect": "太棒了！全部 {total} 个事件都按正确的时间顺序排列。",
     "tl_score": "{correct}/{total} 位置正确",
     "tl_student_order_aria": "{title} 的学生排序",
-    "type_alignment_report": "🧭 对齐审查报告",
+    "type_alignment_report": "🧭 课时审核",
     "ui": {
       "assessment_item_s_retain_their_selected": "道评估题保留了所选策略，作为不自动计分、需教师人工评阅的作答题。详见 alloflow-assessment-compatibility.json。",
       "downloaded_the_storybook_as_html_and": "已将故事书下载为包含内嵌旁白的 HTML 和 JSON 文件。分享前请检查包含的媒体数量。",
@@ -42243,7 +42265,7 @@
     "stat_hidden": "已隐藏",
     "stat_responses": "回复数",
     "status_closed": "作业已关闭，状态不再刷新。",
-    "status_error": "Status unavailable. Reconnect the Class Mailbox and refresh.",
+    "status_error": "Status unavailable. Reconnect Class Mailbox and refresh.",
     "status_loading": "正在加载匿名活动状态…",
     "status_refresh": "刷新以检查活动状态。",
     "status_summary_aria": "作业状态摘要",
@@ -43535,7 +43557,7 @@
     "review_the_concurrent_edit_comparison_before_making_anothe_kq52fe": "在进行其他更改之前，请先查看并发编辑对比。",
     "review_the_controls_then_preview_1rqirrn": " 请检查各项控件，然后预览。",
     "review_the_packet_before_sending_it_through_a_district_aut_1kjysq9": "在通过学区授权渠道发送数据包之前，请先审核该数据包。",
-    "review_this_attachment_and_use_only_a_district_authorized__q8bcbp": " 请审核此附件，并仅使用学区授权的渠道。</p>",
+    "review_this_attachment_and_use_only_a_district_authorized__q8bcbp": "请审核此附件，并仅使用学区授权的渠道。",
     "review_tnr3lt": "审核",
     "review_workspace_details_20260822": "审核工作区详情",
     "reviewed_educator_response_imported_from_packet_gojzm0": "已从数据包导入经审核的教育工作者回应 ",
@@ -53466,7 +53488,7 @@
     "confirm_source": "确认来源",
     "could_not_compute": "{label}：无法计算",
     "could_not_display": "无法显示 {label}",
-    "curriculum_audit": "课程审核",
+    "curriculum_audit": "课时审核",
     "dim_accessibility": "内容无障碍",
     "dim_accuracy": "内容准确性",
     "dim_cognitiveLoad": "认知负荷 / 教学节奏",
@@ -53518,7 +53540,7 @@
     "precheck_from_gaps": "根据缺口生成前置测验",
     "precheck_tip": "生成前置诊断测验，检测审核中识别出的先备知识缺口。学生在课前作答，薄弱概念将获得即时的 AI 讲解。",
     "readiness_score": "课程就绪度评分",
-    "report_title": "课程审核报告",
+    "report_title": "课时审核报告",
     "rerun": "重新运行审核",
     "rerun_scope_curriculum": "重新运行将审核本次审核所选的同一套课程。",
     "rerun_scope_ids": "重新运行将审核本次审核所选的同一批 {n} 项资源。",
@@ -53529,7 +53551,7 @@
     "teacher_confirmed": "教师已确认",
     "top_fix_one": "首要 1 项建议修复",
     "top_fixes": "前 {n} 项建议修复",
-    "unavailable_body": "此已保存资源不包含渲染报告所需的综合审核数据。请重新生成课程审核以恢复全部九项证据维度。",
+    "unavailable_body": "此已保存资源不包含渲染报告所需的综合审核数据。请重新生成课时审核以恢复全部九项证据维度。",
     "unavailable_title": "审核详情不可用",
     "unverified_note": "此报告未保存内容版本信息。",
     "verify_older": "核查此较早审核。"
@@ -59515,5 +59537,6 @@
     "waiting_students": "正在等待学生扫描 QR 码或打开链接…",
     "welcome_back": "欢迎回来",
     "yes_end_class": "是的，结束课堂"
-  }
+  },
+  "readinglib_link_only_card_notice": "这张卡片是为 AlloFlow 撰写的简短介绍，并附有原文链接。请使用上方的“打开原件”在来源处阅读全文。在核实该作品的使用权之前，此卡片的 AI 工具处于关闭状态。"
 }

@@ -929,7 +929,7 @@ const _LM_FOLLOW_UP_LABELS = {
   'studio:learningHub': '🌐 Open Learning Hub',
 };
 
-function _lmContextBotPrompts(roleKey, { hasMaterial, safeHistory, topGap, hasAudit, leveledTextLanguage, selectedLanguages }) {
+function _lmContextBotPrompts(roleKey, { hasMaterial, safeHistory, topGap, hasAudit, leveledTextLanguage, selectedLanguages, currentUiLanguage = 'English' }) {
   if (!hasMaterial || !Array.isArray(safeHistory) || !safeHistory.length) {
     return _lmBotPrompts(roleKey);
   }
@@ -940,10 +940,12 @@ function _lmContextBotPrompts(roleKey, { hasMaterial, safeHistory, topGap, hasAu
     } else if (!hasAudit) {
       out.push('Audit this lesson for UDL and standards');
     }
-    const partnerLang = (leveledTextLanguage && leveledTextLanguage !== 'English')
+    const baseLang = String(currentUiLanguage || 'English').trim() || 'English';
+    const sameBase = (l) => String(l || '').trim().toLowerCase() === baseLang.toLowerCase();
+    const partnerLang = (leveledTextLanguage && !sameBase(leveledTextLanguage) && leveledTextLanguage !== 'All Selected Languages')
       ? leveledTextLanguage
-      : (Array.isArray(selectedLanguages) ? selectedLanguages.find(l => l && l !== 'English') : '');
-    out.push(partnerLang ? `Build an English + ${partnerLang} bilingual pair` : 'Build a 3-level tiered reading set');
+      : (Array.isArray(selectedLanguages) ? selectedLanguages.find(l => l && !sameBase(l)) : '');
+    out.push(partnerLang ? `Build a ${baseLang} + ${partnerLang} bilingual pair` : 'Build a 3-level tiered reading set');
     out.push(safeHistory.length >= 2 ? 'Open Student Directions choice board' : 'Send lesson terms to Offline Take-Home Packet');
     return out.slice(0, 3);
   }
@@ -1331,7 +1333,7 @@ function _lmBoxTitle(boxId, catalog) {
     math: 'Math Practice',
     dbq: 'Document-Based Question',
     analysis: 'Source Analysis',
-    'alignment-report': 'Curriculum Audit',
+    'alignment-report': 'Lesson Audit',
   });
   return fallbacks[boxId] || String(boxId || '').replace(/[-_]/g, ' ');
 }
@@ -2568,7 +2570,7 @@ function _lmBuildToolFinderItems(roleKey, roleBoxes, grabTools, tx, allActivitie
   pushSub('adventure', 'social', 'Social Story Mode', 'social story sel support routine', { adventureStyle: 'social' });
   pushSub('adventure', 'story', 'Story Time (Family Friendly)', 'story time linear read aloud', { adventureStyle: 'story' });
   if (roleKey === 'teacher' && catById['alignment-report']) {
-    pushSub('alignment-report', 'lesson-audit', tr('lesson_map.deliver_audit_lesson', 'Audit this lesson (Curriculum Audit)'), 'lesson audit curriculum audit standards udl check score', null);
+    pushSub('alignment-report', 'lesson-audit', tr('lesson_map.deliver_audit_lesson', 'Audit this lesson'), 'lesson audit curriculum audit standards udl check score', null);
   }
   return items;
 }
@@ -2914,7 +2916,7 @@ function _lmFormatLessonSummary({ roleKey, sourceTopic, gradeLevel, leveledTextL
       : (typeof auditItem?.data?.overallScore === 'number' ? auditItem.data.overallScore : null);
     if (auditScore !== null) {
       const auditLabel = String(auditItem?.data?.comprehensive?.overall?.label || '').trim();
-      lines.push(`Curriculum Audit: ${auditScore}/100${auditLabel ? ` (${auditLabel})` : ''}`);
+      lines.push(`Lesson Audit: ${auditScore}/100${auditLabel ? ` (${auditLabel})` : ''}`);
     }
   }
   lines.push('', `Resources Ready (${safeHistory.length}):`);
@@ -5246,6 +5248,8 @@ function _ensureLessonMapCss() {
     .theme-contrast [data-lesson-map="true"] .lm-accent{color:#ffff00!important}
     .theme-contrast [data-lesson-map="true"] :focus-visible,
     .theme-contrast [data-lesson-map-rail="true"] :focus-visible{outline:3px solid #ffff00!important}
+    /* While an Assess game is open the rail scrolls away with the page instead of covering the game. */
+    body:has([data-assess-game],[data-concept-quest-solo="true"]) [data-lesson-map-rail="true"]{position:static}
     @media (prefers-reduced-motion:reduce){[data-lesson-map="true"] *,[data-lesson-map-rail="true"] *{animation:none!important;transition:none!important}}
   `;
   document.head.appendChild(style);
@@ -5273,8 +5277,11 @@ function LessonMapView(props) {
     setUrlToFetch = () => {},
     gradeLevel = '5th Grade',
     setGradeLevel = () => {},
+    currentUiLanguage = 'English',
     leveledTextLanguage = 'English',
     setLeveledTextLanguage = () => {},
+    outputLanguagePreference = null,
+    setOutputLanguagePreference = null,
     selectedLanguages = [],
     setSelectedLanguages = () => {},
     textFormat = 'Standard Text',
@@ -6498,7 +6505,7 @@ function LessonMapView(props) {
       return { ok: true };
     }
     if (type === 'alignment-report' && safeHistory.length === 0) {
-      addToast(tx('lesson_map.audit_needs_resource', 'Build at least one resource (like an Adapted Reading, Quiz, or Lesson Plan) first, then run Curriculum Audit.'), 'warning');
+      addToast(tx('lesson_map.audit_needs_resource', 'Build at least one resource (like an Adapted Reading, Quiz, or Lesson Plan) first, then run Lesson Audit.'), 'warning');
       return { ok: false };
     }
     const isOfflineGlossary = type === 'glossary' && (!!cardOptState.glossaryBuiltInDict || !!opts.forceBuiltInDict);
@@ -6573,7 +6580,7 @@ function LessonMapView(props) {
     const filteredQueue = shouldSkipBuilt
       ? rawQueue.filter(id => !_lmHasMatchingVersion(itemsByType[id], effectiveGrade, effectiveLang, _lmCurrentSubtypeForBox(id, cardOptState, effectiveFormat)))
       : rawQueue;
-    // Always run Curriculum Audit ('alignment-report') last so it evaluates all newly built resources in the pack.
+    // Always run Lesson Audit ('alignment-report') last so it evaluates all newly built resources in the pack.
     const queue = [
       ...filteredQueue.filter(id => id !== 'alignment-report'),
       ...filteredQueue.filter(id => id === 'alignment-report'),
@@ -6938,8 +6945,14 @@ function LessonMapView(props) {
   }, [packProgress, onPackProgressChange]);
 
   const handleLanguageSelect = (lang) => {
+    if (lang === '__app__') {
+      if (typeof setOutputLanguagePreference === 'function') setOutputLanguagePreference({ mode: 'app' });
+      else setLeveledTextLanguage(currentUiLanguage || 'English');
+      return;
+    }
     setLeveledTextLanguage(lang);
-    if (lang && lang !== 'English') {
+    const appLangLower = String(currentUiLanguage || 'English').trim().toLowerCase();
+    if (lang && lang !== 'English' && String(lang).trim().toLowerCase() !== appLangLower && lang !== 'All Selected Languages') {
       setSelectedLanguages(prev => (Array.isArray(prev) && prev.includes(lang) ? prev : [...(Array.isArray(prev) ? prev : []), lang]));
     }
   };
@@ -8425,6 +8438,7 @@ function LessonMapView(props) {
                 hasAudit: !!ctxAudit.latestAudit,
                 leveledTextLanguage,
                 selectedLanguages,
+                currentUiLanguage,
               });
               return (
               <div data-lesson-map-bot-prompts data-lesson-map-one-row={startCompact ? 'true' : undefined} className="mt-2 flex flex-wrap items-center gap-1.5">
@@ -10702,7 +10716,7 @@ function LessonMapView(props) {
                         <span className="lm-muted block text-xs font-bold text-slate-700">
                           {tx('lesson_map.step2_standards_label', 'Target standards (optional)')}
                           <span className="ml-1.5 font-normal text-slate-500">
-                            {tx('lesson_map.step2_standards_hint', 'Guides Lesson Plans, Quizzes & Curriculum Audits')}
+                            {tx('lesson_map.step2_standards_hint', 'Guides Lesson Plans, Quizzes & Lesson Audits')}
                           </span>
                         </span>
                         <div className="mt-1 flex gap-1.5">
@@ -12286,12 +12300,12 @@ function LessonMapView(props) {
                                 if (existingAudit) openResourceInViewer(existingAudit);
                                 else runSingleBox('alignment-report');
                               }}
-                              title={tx('lesson_map.deliver_audit_title', 'Run a Curriculum Audit across UDL, accessibility, vocabulary, and target standards')}
+                              title={tx('lesson_map.deliver_audit_title', 'Run a Lesson Audit across UDL, accessibility, vocabulary, and target standards')}
                               className="lm-card min-h-11 flex-1 rounded-xl border border-teal-300 bg-teal-50 p-3 text-left text-xs font-bold text-teal-950 hover:border-teal-500 disabled:opacity-50"
                             >
                               <span className="block">
                                 🛡️ {existingAudit
-                                  ? tx('lesson_map.deliver_view_audit', 'Curriculum Audit')
+                                  ? tx('lesson_map.deliver_view_audit', 'Lesson Audit')
                                   : tx('lesson_map.deliver_audit_lesson', 'Audit this lesson')}
                               </span>
                               <span className="lm-muted mt-0.5 flex flex-wrap items-center gap-1 text-[10px] font-semibold text-teal-800">

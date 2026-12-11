@@ -62,6 +62,9 @@ afterEach(async () => {
   vi.useRealTimers();
 });
 
+// Whole-page axe runs take over 5 s on a busy machine.
+vi.setConfig({ testTimeout: 60000 });
+
 describe('Other Resources Polish — Wave 24', () => {
   it('polishes DynamicAssessment with descriptive progressbar valuetext, live 4,000-char session notes counter, 44px confirm alertdialog with aria-describedby, IME guards, and zero axe violations', async () => {
     const f = await createRealDaWorkspaceFixture(React, { policy: { version: 1, allowExternalAi: [] } });
@@ -274,28 +277,12 @@ describe('Other Resources Polish — Wave 24', () => {
     const launchScript = Array.from(launchDoc.querySelectorAll('script')).find((s) => !s.src && s.type !== 'application/ld+json');
     new Function(launchScript.textContent)();
 
-    // First-visit interstitial exposes Pause/Resume countdown button (WCAG 2.2.1 TIMER-001 fix)
-    const overlay = document.getElementById('interstitial');
-    const pauseBtn = document.getElementById('inter-pause');
-    const countdown = document.getElementById('inter-countdown');
-    expect(overlay.hidden).toBe(false);
-    expect(pauseBtn).toBeTruthy();
-    expect(pauseBtn.getAttribute('aria-pressed')).toBe('false');
-
-    pauseBtn.click();
-    expect(pauseBtn.getAttribute('aria-pressed')).toBe('true');
-    expect(pauseBtn.textContent).toBe('Resume countdown');
-    expect(countdown.textContent).toContain('paused');
-    const pausedText = countdown.textContent;
-    vi.advanceTimersByTime(5000);
-    expect(countdown.textContent).toBe(pausedText);
+    // TIMER-001: the first-visit countdown was retired, so nothing on this page may move the visitor on a timer.
+    expect(document.getElementById('interstitial')).toBeNull();
+    expect(launchHtml).not.toMatch(/location\.(?:href\s*=|assign\(|replace\()|setInterval\(|http-equiv="refresh"/i);
 
     vi.useRealTimers();
     await runAxe(document.body);
-
-    // Escape closes interstitial cleanly
-    document.dispatchEvent(new window.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-    expect(overlay.hidden).toBe(true);
 
     // Verify fallback clipboard textarea is labeled & hidden from a11y tree (INPUT-001 fix)
     expect(launchHtml).toContain("ta.setAttribute('aria-label', 'Canvas launch link')");

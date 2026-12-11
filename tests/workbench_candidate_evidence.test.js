@@ -169,3 +169,106 @@ describe('Workbench view evidence commits from actual handler source', () => {
     expect(h.attempted).toHaveLength(2);
   });
 });
+
+describe('Workbench contrast command, AbortSignal cancellation, tool preservation gate, and memory hygiene', () => {
+  it('unwraps { html, fixCount } from fixContrastViolations in processExpertCommand("contrast" / "fix contrast")', async () => {
+    const fixedHtml = ORIGINAL.replace('Worksheet', 'High-contrast Worksheet');
+    const miniAuditArgs = [];
+    const api = new Function('runAxeAudit', 'callGemini', 'aiFixChunked', 'fixContrastViolations', '_miniAuditFix', `
+      const SHARED_SURGICAL_TOOLS = {}, PIPELINE_DEFAULTS = { targetScore: 100 };
+      const _usesLocalTextBackend = () => false, _neutralizePromptFence = s => s;
+      const _dpSafeJsonReviver = undefined;
+      const _emitLocalRemediationProgress = () => {}, warnLog = () => {};
+      const _alloAxeWeightedScore = audit => audit.score;
+      const runDeterministicWcagFixes = html => html;
+      const _headingOutlineIssue = () => ({ missingH1: false, skip: false });
+      ${functions}
+      return { processExpertCommand };
+    `)(
+      async () => ({ score: 95, totalViolations: 0 }),
+      async () => '{}',
+      async html => html,
+      () => ({ html: fixedHtml, fixCount: 3 }),
+      async (before, after) => { miniAuditArgs.push([before, after]); return { verified: true }; },
+    );
+    for (const cmd of ['contrast', 'fix contrast']) {
+      const res = await api.processExpertCommand(cmd, ORIGINAL, {});
+      expect(typeof res.html).toBe('string');
+      expect(res.html).toBe(fixedHtml);
+    }
+    expect(miniAuditArgs).toEqual([[ORIGINAL, fixedHtml], [ORIGINAL, fixedHtml]]);
+  });
+
+  it('reuses prior audit result inside _miniAuditFix instead of running axe twice on beforeHtml', async () => {
+    const auditedHtmls = [];
+    const fixedHtml = ORIGINAL.replace('Worksheet', 'Contrast Worksheet');
+    const api = new Function('runAxeAudit', 'callGemini', 'aiFixChunked', 'fixContrastViolations', '_diffAxeForMiniAudit', `
+      const SHARED_SURGICAL_TOOLS = {}, PIPELINE_DEFAULTS = { targetScore: 100 };
+      const _usesLocalTextBackend = () => false, _neutralizePromptFence = s => s;
+      const _dpSafeJsonReviver = undefined;
+      const _emitLocalRemediationProgress = () => {}, warnLog = () => {};
+      const _alloAxeWeightedScore = audit => audit.score;
+      const runDeterministicWcagFixes = html => html;
+      const _headingOutlineIssue = () => ({ missingH1: false, skip: false });
+      ${pipeline.slice(pipeline.indexOf('  var _miniAuditLastAxe = null;'), pipeline.indexOf('  const rebuildTableWithAI = async'))}
+      ${functions}
+      return { processExpertCommand };
+    `)(
+      async (h) => { auditedHtmls.push(h); return { score: h === ORIGINAL ? 80 : 95, totalViolations: h === ORIGINAL ? 2 : 0, critical: [], serious: [], moderate: [], minor: [] }; },
+      async () => '{}',
+      async html => html,
+      () => ({ html: fixedHtml, fixCount: 2 }),
+      (b, a) => ({ verdict: 'improved', beforeTotal: b.totalViolations, afterTotal: a.totalViolations, resolved: [], introduced: [] }),
+    );
+    await api.processExpertCommand('audit', ORIGINAL, {});
+    await api.processExpertCommand('contrast', ORIGINAL, {});
+    // Only 2 total axe runs (audit on ORIGINAL + after-fix on fixedHtml), not 3!
+    expect(auditedHtmls).toEqual([ORIGINAL, fixedHtml]);
+  });
+
+  it('stops runAutonomousRemediation promptly when options.signal is aborted', async () => {
+    const ctrl = new AbortController();
+    ctrl.abort();
+    const h = engine();
+    const res = await h.runAutonomousRemediation(ORIGINAL, { signal: ctrl.signal });
+    expect(res.aborted).toBe(true);
+    expect(res.html).toBe(ORIGINAL);
+    expect(h.audits).toHaveLength(0);
+    expect(h.calls).toHaveLength(0);
+  });
+
+  it('refuses autonomous surgical tool edits that fail acceptFixedHtmlDetailed and records candidate rejection evidence', async () => {
+    const deltas = [];
+    const api = new Function('runAxeAudit', 'callGemini', 'aiFixChunked', 'acceptFixedHtmlDetailed', `
+      const SHARED_SURGICAL_TOOLS = {
+        bad_tool: (html) => html.replace('Preserved source content.', ''),
+      };
+      const PIPELINE_DEFAULTS = { targetScore: 100 };
+      const _usesLocalTextBackend = () => false, _neutralizePromptFence = s => s;
+      const _dpSafeJsonReviver = undefined;
+      const _emitLocalRemediationProgress = () => {}, warnLog = () => {};
+      const _alloAxeWeightedScore = audit => audit.score;
+      const runDeterministicWcagFixes = html => html;
+      const _headingOutlineIssue = () => ({ missingH1: false, skip: false });
+      ${functions}
+      return { runAutonomousRemediation };
+    `)(
+      async () => ({ score: 80, totalViolations: 1, critical: [], serious: [{ id: 'color-contrast', description: 'Fix contrast', nodes: 1 }], moderate: [] }),
+      async () => JSON.stringify({ analysis: 'try bad tool', actions: [{ tool: 'bad_tool', params: {}, reason: 'test' }], shouldContinue: false }),
+      async html => html,
+      () => ({ accepted: false, reason: 'text-shrink', sourceLocation: 'document' }),
+    );
+    const res = await api.runAutonomousRemediation(ORIGINAL, { maxPasses: 1, onPassEvidence: d => deltas.push(d) });
+    expect(res.html).toBe(ORIGINAL);
+    expect(res.candidateRejectionCount).toBe(1);
+    expect(res.candidateRejections).toEqual([{ pass: 1, chunkId: 'bad_tool', phase: 'agent-tool', reason: 'text-shrink', sourceLocation: 'document' }]);
+    expect(deltas).toHaveLength(1);
+  });
+
+  it('calls page.cleanup() on pdf.js page loops and enforces byte caps on batch tagged and Stage-7 font caches', () => {
+    expect((pipeline.match(/\.cleanup\(\)/g) || []).length).toBeGreaterThanOrEqual(10);
+    expect(pipeline).toContain('const _BATCH_TAGGED_CACHE_MAX_BYTES = 64 * 1024 * 1024;');
+    expect(pipeline).toContain('const _STAGE7_FONT_CACHE_MAX_BYTES = 32 * 1024 * 1024;');
+    expect(pipeline).toContain('const _stage7FontCachePut = (key, val) =>');
+  });
+});

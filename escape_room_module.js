@@ -1292,6 +1292,13 @@ ESCAPE_TYPE_CONTRACT + '\n' +
       conceptQuestLaunching = true;
       var data = generatedContent && generatedContent.data || {};
       var questions = Array.isArray(data.questions) ? data.questions : [];
+      // "Hide translations from students" (Assess): the class quest is built without the companion-language text.
+      if (data.deliverySettings && data.deliverySettings.hideTranslations === true) {
+        questions = questions.map(function(question) {
+          if (!question || typeof question !== 'object') return question;
+          return Object.keys(question).reduce(function(kept, key) { if (!/_en$/.test(key)) kept[key] = question[key]; return kept; }, {});
+        });
+      }
       var title = data.title || generatedContent && generatedContent.title || translateQuest('title', 'Concept Quest');
       try {
         var quest = questEngine.createSession({

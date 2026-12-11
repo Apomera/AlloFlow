@@ -437,6 +437,31 @@ describe('Live Teacher, Student, Launch, LAN redaction, and Practice Games polic
     expect(localState.livePublished).toBe(true);
   });
 
+  it.each([[false], [true]])('a class quest carries translations unless the teacher hides them from students (hidden: %s)', async hideTranslations => {
+    const updateDoc = vi.fn(async () => {}), setDoc = vi.fn(async () => {}), addToast = vi.fn();
+    const questions = sampleQuestions.slice(0, 2).map(q => ({ ...q, question_en: 'COMPANION question', options_en: q.options.map(() => 'COMPANION option') }));
+    const engine = window.AlloModules.createEscapeRoomEngine({
+      getState: () => ({ activeSessionCode: 'CQ2', activeSessionAppId: 'app', generatedContent: { title: 'Bio', data: { questions, deliverySettings: { hideTranslations } } }, sessionData: { roster: {} }, user: { uid: 'teacher' } }),
+      setState: { setEscapeRoomState: vi.fn(), setIsEscapeTimerRunning: vi.fn(), setEscapeTimeLeft: vi.fn(), setEarnedBadges: vi.fn() },
+      firebase: {
+        db: {},
+        doc: (_db, ...parts) => ({ path: parts.join('/') }),
+        setDoc,
+        updateDoc,
+      },
+      shared: { warnLog: vi.fn() },
+      t: k => k,
+      addToast,
+      playSound: vi.fn(),
+    });
+    await engine.launchConceptQuest();
+    expect(updateDoc).toHaveBeenCalledTimes(1);
+    const everything = JSON.stringify([updateDoc.mock.calls, setDoc.mock.calls]);
+    if (hideTranslations) expect(everything).not.toContain('COMPANION');
+    else expect(everything).toContain('COMPANION question');
+    expect(questions[0].question_en).toBe('COMPANION question');
+  });
+
   it('QuizView hides Practice Games for independent learners when feedbackTiming is teacher-graded or unreleased teacher-release', async () => {
     const t = (key, opts) => opts?.defaultValue || key;
     window.AlloLanguageContext = React.createContext({ t });

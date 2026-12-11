@@ -1553,7 +1553,7 @@ function AdventureEpisodeRecap({
     tabIndex: -1,
     "aria-label": label('title', 'Episode recap'),
     style: adventureVisualTokens(theme, immersive),
-    className: "w-full max-w-4xl rounded-3xl border border-[var(--av-line)] border-t-[3px] border-t-[var(--av-accent)] bg-[var(--av-surface)] p-4 sm:p-6 text-[var(--av-ink)] shadow-[var(--av-shadow)] min-w-0 [overflow-wrap:break-word] [word-break:normal] [hyphens:none] space-y-4"
+    className: "w-full max-w-4xl mx-auto rounded-3xl border border-[var(--av-line)] border-t-[3px] border-t-[var(--av-accent)] bg-[var(--av-surface)] p-4 sm:p-6 text-[var(--av-ink)] shadow-[var(--av-shadow)] min-w-0 [overflow-wrap:break-word] [word-break:normal] [hyphens:none] space-y-4"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-start gap-3"
   }, /*#__PURE__*/React.createElement(AdventureProfileMark, {
@@ -1721,7 +1721,7 @@ function AdventureTurnStatus({
     "data-adventure-turn-status": true,
     "aria-label": adventureSettingsText(t, 'turn_status', 'Turn status'),
     style: adventureVisualTokens(theme, immersive),
-    className: "w-full max-w-4xl min-w-0 rounded-2xl border border-[var(--av-line)] bg-[var(--av-surface)] p-4 sm:p-5 shadow-[var(--av-shadow)] text-[var(--av-ink)] [overflow-wrap:break-word] [word-break:normal] [hyphens:none]"
+    className: "w-full max-w-4xl mx-auto min-w-0 rounded-2xl border border-[var(--av-line)] bg-[var(--av-surface)] p-4 sm:p-5 shadow-[var(--av-shadow)] text-[var(--av-ink)] [overflow-wrap:break-word] [word-break:normal] [hyphens:none]"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-start gap-3"
   }, /*#__PURE__*/React.createElement("span", {
@@ -2169,7 +2169,7 @@ function AdventureJourneyNotebook({
     "data-adventure-notebook": true,
     style: adventureVisualTokens(theme, immersive),
     onToggle: event => setExpanded(event.currentTarget.open),
-    className: "rounded-2xl border border-[var(--av-line)] bg-[var(--av-surface)] text-[var(--av-ink)] min-w-0 shadow-[var(--av-shadow)]"
+    className: "w-full max-w-4xl mx-auto rounded-2xl border border-[var(--av-line)] bg-[var(--av-surface)] text-[var(--av-ink)] min-w-0 shadow-[var(--av-shadow)]"
   }, /*#__PURE__*/React.createElement("summary", {
     className: "list-none cursor-pointer min-h-11 p-4 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] [&::-webkit-details-marker]:hidden"
   }, /*#__PURE__*/React.createElement("span", {
@@ -3171,6 +3171,24 @@ function AdventureView(props) {
     });
     return () => cancelAnimationFrame(frame);
   }, [adventureState.currentScene, adventureState.isGameOver, adventureState.isLoading, adventureState.isImmersiveMode, failedAdventureAction]);
+  // Follow the active karaoke sentence only while keyboard focus is already on an adventure sentence.
+  React.useEffect(() => {
+    if (playingContentId !== 'adventure-active') return;
+    const idx = playbackState?.currentIdx;
+    if (!Number.isInteger(idx) || idx < 0) return;
+    const root = flowRef.current;
+    if (!root || typeof document === 'undefined') return;
+    const focused = document.activeElement;
+    if (!focused || !root.contains(focused) || !focused.hasAttribute('data-adventure-sentence')) return;
+    const activeEl = root.querySelector('[data-adventure-sentence="' + idx + '"]');
+    if (activeEl && activeEl !== focused && typeof activeEl.focus === 'function') {
+      try {
+        activeEl.focus({
+          preventScroll: true
+        });
+      } catch (_) {}
+    }
+  }, [playingContentId, playbackState?.currentIdx]);
   var ledgerDialogRef = React.useRef(null);
   var inventoryDialogRef = React.useRef(null);
   var immersiveInventoryRef = React.useRef(null);
@@ -4606,7 +4624,7 @@ function AdventureView(props) {
     onRetry: handleAdventureCrashRecovery
   }, /*#__PURE__*/React.createElement("div", {
     "data-adventure-view": true,
-    className: "h-full min-h-0 flex flex-col gap-3 relative"
+    className: "flex-1 min-h-0 h-full flex flex-col gap-3 relative"
   }, showOfflinePanel && isTeacherMode && /*#__PURE__*/React.createElement(AdventureOfflinePanel, {
     history: props.history,
     setHistory: props.setHistory,
@@ -5113,7 +5131,7 @@ function AdventureView(props) {
     className: adventureState.isImmersiveMode ? 'contents' : 'flex-grow min-h-0 overflow-y-auto overscroll-contain custom-scrollbar'
   }, !adventureState.isImmersiveMode ? /*#__PURE__*/React.createElement("div", {
     "data-adventure-story": true,
-    className: "p-4 sm:p-6 space-y-6"
+    className: `p-4 sm:p-6 space-y-6${isPlaying && playingContentId === 'adventure-active' && !adventureState.currentScene && !adventureState.isLoading ? ' pb-24' : ''}`
   }, !adventureState.currentScene && adventureState.history.length === 0 && !adventureState.isLoading && /*#__PURE__*/React.createElement("div", {
     className: "min-h-full flex flex-col items-center py-4 sm:py-10 animate-in fade-in zoom-in duration-300 motion-reduce:animate-none"
   }, offlinePlay ? /*#__PURE__*/React.createElement(AdventureOfflinePlayer, {
@@ -5228,7 +5246,7 @@ function AdventureView(props) {
   }), adventureRecentHistory(adventureState.history).map((entry, i) => /*#__PURE__*/React.createElement("div", {
     key: i,
     "data-adventure-recent": true,
-    className: "animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-500"
+    className: "w-full max-w-4xl mx-auto animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-500"
   }, /*#__PURE__*/React.createElement(AdventureHistoryEntry, {
     entry: entry,
     t: t,
@@ -5268,12 +5286,14 @@ function AdventureView(props) {
     "data-adventure-current-scene": true,
     tabIndex: -1,
     "aria-labelledby": "adventure-current-scene-heading",
-    className: "flex justify-start animate-in fade-in slide-in-from-bottom-4 duration-700 motion-reduce:animate-none"
+    className: "flex justify-center animate-in fade-in slide-in-from-bottom-4 duration-700 motion-reduce:animate-none"
   }, /*#__PURE__*/React.createElement("div", {
     style: adventureVisualTokens(theme),
     className: "w-full max-w-4xl bg-[var(--av-surface)] p-4 sm:p-6 rounded-3xl border border-[var(--av-line)] border-t-[3px] border-t-[var(--av-accent)] shadow-[var(--av-shadow)] relative min-w-0"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex flex-wrap justify-between items-center gap-3 mb-4"
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "flex flex-wrap items-center gap-3 min-w-0"
   }, /*#__PURE__*/React.createElement("h4", {
     id: "adventure-current-scene-heading",
     className: "text-xs font-bold text-[var(--av-accent)] uppercase tracking-wider flex items-center gap-2"
@@ -5293,7 +5313,7 @@ function AdventureView(props) {
         });
       }
     }
-  }, usesWrittenResponse ? adventureSettingsText(t, 'jump_to_response', 'Write a response ↓') : adventureSettingsText(t, 'jump_to_choices', 'Go to choices ↓')), (adventureState.sceneImage || adventureState.sceneImagePreview) && /*#__PURE__*/React.createElement("div", {
+  }, usesWrittenResponse ? adventureSettingsText(t, 'jump_to_response', 'Write a response ↓') : adventureSettingsText(t, 'jump_to_choices', 'Go to choices ↓'))), (adventureState.sceneImage || adventureState.sceneImagePreview) && /*#__PURE__*/React.createElement("div", {
     "data-adventure-image-controls": true,
     className: "flex flex-wrap items-center gap-2 w-full sm:w-auto min-w-0"
   }, /*#__PURE__*/React.createElement("label", {
@@ -5441,11 +5461,15 @@ function AdventureView(props) {
           role: "button",
           tabIndex: 0,
           "aria-pressed": isActive,
+          "data-adventure-sentence": currentGlobalIdx,
+          "data-karaoke-sentence": currentGlobalIdx,
+          "data-karaoke-active": isActive ? 'true' : undefined,
           "aria-label": (t('adventure.read_aloud_title') || t('common.click_read_aloud') || 'Read aloud') + ': ' + cleanText.replace(/\*\*/g, '').trim(),
           title: t('adventure.read_aloud_title') || t('common.click_read_aloud'),
           onClick: e => {
             if (e.target !== e.currentTarget && e.target?.closest?.('button, a, [role="button"]')) return;
             e.stopPropagation();
+            if (e.detail > 0 && typeof e.currentTarget?.blur === 'function') e.currentTarget.blur();
             handleSpeak(adventureState.currentScene.text, 'adventure-active', currentGlobalIdx);
           },
           onKeyDown: e => {
@@ -5964,11 +5988,13 @@ function AdventureView(props) {
           role: "button",
           tabIndex: 0,
           "aria-pressed": isActive,
+          "data-adventure-sentence": currentGlobalIdx,
           "aria-label": (t('adventure.read_aloud_title') || t('common.click_read_aloud') || 'Read aloud') + ': ' + cleanText.replace(/\*\*/g, '').trim(),
           title: t('adventure.read_aloud_title') || t('common.click_read_aloud'),
           onClick: e => {
             if (e.target !== e.currentTarget && e.target?.closest?.('button, a, [role="button"]')) return;
             e.stopPropagation();
+            if (e.detail > 0 && typeof e.currentTarget?.blur === 'function') e.currentTarget.blur();
             handleSpeak(adventureState.currentScene.text, 'adventure-active', currentGlobalIdx);
           },
           onKeyDown: e => {
@@ -5996,7 +6022,9 @@ function AdventureView(props) {
     role: "region",
     "aria-label": adventureSettingsText(t, 'available_actions', 'Available actions'),
     style: adventureVisualTokens(theme),
-    className: "p-4 bg-[var(--av-surface)] border-t border-[var(--av-line)] shrink-0"
+    className: `p-4${isPlaying && playingContentId === 'adventure-active' ? ' pb-24' : ''} bg-[var(--av-surface)] border-t border-[var(--av-line)] shrink-0`
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "w-full max-w-4xl mx-auto"
   }, adventureState.currentScene && /*#__PURE__*/React.createElement(AdventureDecisionProgress, {
     state: adventureState,
     t: t,
@@ -6147,7 +6175,7 @@ function AdventureView(props) {
     "aria-hidden": "true"
   }), t('adventure.start_sequel') || 'Start next chapter'))) : /*#__PURE__*/React.createElement("div", {
     className: "text-center text-xs text-[var(--av-muted)]"
-  }, adventureState.isGameOver ? adventureSettingsText(t, 'ending_guidance', 'Review your journey above and choose what to do next.') : adventureState.isLoading ? t('adventure.status.waiting') : null)))), /*#__PURE__*/React.createElement(AdventureFluencyPractice, {
+  }, adventureState.isGameOver ? adventureSettingsText(t, 'ending_guidance', 'Review your journey above and choose what to do next.') : adventureState.isLoading ? t('adventure.status.waiting') : null))))), /*#__PURE__*/React.createElement(AdventureFluencyPractice, {
     open: adventureFluencyOpen,
     onClose: () => setAdventureFluencyOpen(false),
     onSave: saveAdventureFluencyResult,

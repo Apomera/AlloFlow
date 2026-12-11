@@ -73,6 +73,7 @@ async function renderPage(width, options = {}) {
   }
   await page.addScriptTag({ content: reader });
   await page.addScriptTag({ content: options.fixture || fixture });
+  if (options.scroll) await page.evaluate(scroll => localStorage.setItem('alloflow_compare_scroll_together', scroll), options.scroll);
   await page.evaluate(shell => renderFixture({ compare: true, teacher: false, shell }), options.shell || 'light');
   await page.locator('[data-compare-version="source"]').waitFor();
   return page;
@@ -210,8 +211,9 @@ describe('comparison with a bilingual adaptation', () => {
   });
 
   it('scrolls all three panes together, whichever one the reader scrolls', async () => {
-    const page = await renderPage(1440);
+    const page = await renderPage(1440, { scroll: 'on' });
     try {
+      await page.locator('[data-compare-options-toggle]').click();
       await showBoth(page);
       for (const pane of await panes(page)) { expect(pane.canScroll).toBe(true); expect(pane.scrollTop).toBe(0); }
       const top = name => page.locator('[data-compare-version="' + name + '"]').evaluate(node => node.scrollTop);

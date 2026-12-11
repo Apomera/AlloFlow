@@ -319,7 +319,7 @@ describe('Wave 67C: Lesson Plan Bilingual/RTL, Full Pack venn Parity, Alignment 
         },
       },
     }));
-    const preCheckBtn = [...c.querySelectorAll('button')].find(b => /Pre-Check from gaps/i.test(b.textContent));
+    const preCheckBtn = [...c.querySelectorAll('button')].find(b => /Make a pre-check quiz/i.test(b.textContent));
     expect(preCheckBtn).toBeTruthy();
     act(() => preCheckBtn.click());
     expect(onGeneratePreCheck).toHaveBeenCalledTimes(1);

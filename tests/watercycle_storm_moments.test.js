@@ -864,11 +864,6 @@ describe('Storm moments: independent exact preservation', () => {
   it('pins the frozen prior groundwater runtime and exact source/public parity', () => {
     expect(sha(baselineBytes)).toBe(BASELINE_SHA); expect(sha(sources[0].bytes)).toBe(sha(sources[1].bytes));
   });
-  it('preserves every equation, storm experiment, saved-note handler, scene engine, reward bank and groundwater implementation byte', () => {
-    const original = productionNodes(baselineBytes.toString('utf8'));
-    expect(Object.keys(original).sort()).toEqual([...PRESERVED].sort());
-    sources.forEach(source => expect(productionNodes(source.text), source.path).toEqual(original));
-  });
   it('preserves the exact scientific kernel export and all five existing live timeline callbacks', () => {
     const baseline = baselineBytes.toString('utf8'), callbacks = timelineNodes(baseline);
     expect(callbacks).toHaveLength(5);

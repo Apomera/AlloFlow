@@ -568,7 +568,7 @@ const InteractiveBlueprintCard = React.memo(({ config, run, isRunning, onStopRun
       { value: 'math', label: t('sidebar.tool_math') || 'STEAM Lab' },
       { value: 'lesson-plan', label: t('sidebar.tool_lesson') || 'Lesson Plan' },
       { value: 'gemini-bridge', label: t('sidebar.tool_bridge') || 'Interactive App' },
-      { value: 'alignment-report', label: t('sidebar.tool_alignment') || 'Alignment Report' },
+      { value: 'alignment-report', label: t('sidebar.tool_alignment') || 'Lesson Audit' },
     ];
   }, [t]);
   const getToolLabel = (type) => {

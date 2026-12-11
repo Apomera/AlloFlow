@@ -171,7 +171,7 @@ describe('Wave 7: Clear Directions, Alignment Report, and Glossary CSP HTML Expo
     const btn = el.querySelector('[data-alignment-download-html="true"]');
     expect(btn).not.toBeNull();
     act(() => btn.click());
-    expect(cap.downloads.some(d => d.download === 'curriculum_alignment_brief.html')).toBe(true);
+    expect(cap.downloads.some(d => d.download === 'lesson_audit.html')).toBe(true);
     expect(cap.blobs[0].content).toContain('MS-ESS2-4');
   });
 
@@ -199,10 +199,12 @@ describe('Wave 7: Clear Directions, Alignment Report, and Glossary CSP HTML Expo
     // 674ad195a5 added img-src data: (offline pictures only) to the sheet CSP; still no network sources.
     const STUDY_CSP_RE = /default-src 'none'; style-src 'unsafe-inline'; (?:img-src data:; )?base-uri 'none'; form-action 'none';/;
     expect(studyHtml).toMatch(STUDY_CSP_RE);
-    expect(studyHtml).toContain('Full Vocabulary Study Sheet');
+    expect(studyHtml).toContain('<th scope="col" class="mean-cell">Meaning</th>');
     expect(studyHtml).toContain('SECRET_DEFINITION_WATER_VAPOR_COOLS');
     expect(studyHtml).toContain('Spanish');
     expect(studyHtml).not.toContain('<img src=x');
+    // Word tiers are teacher language; neither student handout shows them.
+    expect(studyHtml).not.toContain('Tier 3');
 
     const selfQuizHtml = GlossaryView.helpers.glossaryBuildStudySheetHtml({
       title: 'Water Cycle Self-Quiz',
@@ -214,6 +216,7 @@ describe('Wave 7: Clear Directions, Alignment Report, and Glossary CSP HTML Expo
     expect(selfQuizHtml).toContain('Condensation');
     expect(selfQuizHtml).not.toContain('SECRET_DEFINITION_WATER_VAPOR_COOLS');
     expect(selfQuizHtml).not.toContain('vapor que se enfría');
+    expect(selfQuizHtml).not.toContain('Tier 3');
   });
 });
 

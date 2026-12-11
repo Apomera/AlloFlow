@@ -1,6 +1,6 @@
 #!/usr/bin/env node
 /**
- * Build view_quiz_module.js from view_quiz_source.jsx
+ * Build view_quiz_module.js from view_quiz_source.jsx + fix_it_desk_source.jsx
  * Uses @babel/core with @babel/plugin-transform-react-jsx to match the
  * formatting of the legacy build (which was the original generator).
  *
@@ -11,7 +11,7 @@ const babel = require('@babel/core');
 const fs = require('fs');
 function writeAtomic(path, content) { const temporary = path + '.build-tmp'; fs.writeFileSync(temporary, content); fs.renameSync(temporary, path); }
 
-const source = fs.readFileSync('view_quiz_source.jsx', 'utf-8');
+const source = ['view_quiz_source.jsx', 'fix_it_desk_source.jsx'].map((file) => fs.readFileSync(file, 'utf-8')).join('\n');
 
 const result = babel.transformSync(source, {
   plugins: [['@babel/plugin-transform-react-jsx', { useBuiltIns: false }]],

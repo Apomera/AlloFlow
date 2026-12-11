@@ -1765,11 +1765,11 @@
             return `\n\n═══ PRE-EXTRACTED TAG STRUCTURE ═══\nThis PDF ships a logical structure tree (it is already tagged). Roles found: ${summary}.${altLine}${outline ? `\nHeading outline (${_shownHeadings.length} of ${_allHeadings.length}):\n${outline}` : ''}\nWhen scoring, GIVE CREDIT for headings/landmarks/tables/figures that the tag tree already encodes. Only penalize if the visible content contradicts the tagging (e.g., a tagged H1 whose text is non-meaningful, a Figure tag missing alt text). Do NOT deduct points for missing heading hierarchy if H1/H2/H3 tags are already present.\n═══════════════════════════════════\n`;
           })()
         : '';
-      // ── Output-language directive (Tier 3 i18n) ──
-      // When the user's UI / leveledTextLanguage is non-English, ask the auditors
-      // to write all human-readable findings in that language. JSON keys and WCAG
-      // codes stay English/numeric. documentLanguage stays a BCP-47 code about
-      // the SOURCE PDF (different concept from output language).
+      // ── Report-language directive (Tier 3 i18n) ──
+      // Audit findings are a teacher-facing report and follow App Language
+      // (unless a caller supplies an explicit options.outputLanguage override).
+      // JSON keys and WCAG codes stay English/numeric. documentLanguage stays a
+      // BCP-47 code about the SOURCE PDF (different concept from report language).
       const _auditOutLang = (typeof _outputLanguage === 'string' && _outputLanguage && _outputLanguage !== 'English') ? _outputLanguage : null;
       const _outLangDirective = _auditOutLang
         ? `\n\n═══ OUTPUT LANGUAGE ═══\nWrite ALL human-readable field values ("issue", "summary", "passes") in ${_auditOutLang}. Use the locale's standard accessibility / WCAG terminology. JSON keys, WCAG codes (e.g. "1.3.1"), and the "documentLanguage" BCP-47 code stay English/numeric — only translate VALUES that a human will read. The documentLanguage field describes the SOURCE PDF's primary language (not your output language).\n═══════════════════════\n`
@@ -3295,13 +3295,30 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
   // Every "Download All" click used to re-run createTaggedPdf — and for scanned files, full
   // OCR — for EVERY file in the batch. Keyed per batch item on a stamp of the remediated
   // HTML, so a re-remediation/edit regenerates and an unchanged file reuses its bytes.
-  const _batchTaggedCache = new Map(); // f.id -> { stamp, bytes, note, entryName }
+  const _batchTaggedCache = new Map(); // f.id -> { stamp, bytes, note, entryName, byteLength }
   const _BATCH_TAGGED_CACHE_MAX = 40;
+  const _BATCH_TAGGED_CACHE_MAX_BYTES = 64 * 1024 * 1024;
+  let _batchTaggedCacheBytes = 0;
+  const _batchTaggedEntryBytes = (entry) => {
+    const b = entry && entry.bytes;
+    return (b && typeof b.byteLength === 'number') ? b.byteLength : (b && typeof b.length === 'number' ? b.length : 0);
+  };
   const _batchTaggedCachePut = (id, entry) => {
-    if (_batchTaggedCache.size >= _BATCH_TAGGED_CACHE_MAX && !_batchTaggedCache.has(id)) {
-      const k0 = _batchTaggedCache.keys().next().value; _batchTaggedCache.delete(k0);
+    const prev = _batchTaggedCache.get(id);
+    if (prev) {
+      _batchTaggedCacheBytes = Math.max(0, _batchTaggedCacheBytes - (prev.byteLength || _batchTaggedEntryBytes(prev)));
+      _batchTaggedCache.delete(id);
     }
-    _batchTaggedCache.set(id, entry);
+    const nextBytes = _batchTaggedEntryBytes(entry);
+    if (nextBytes > _BATCH_TAGGED_CACHE_MAX_BYTES) return;
+    while (_batchTaggedCache.size > 0 && (_batchTaggedCache.size >= _BATCH_TAGGED_CACHE_MAX || (_batchTaggedCacheBytes + nextBytes) > _BATCH_TAGGED_CACHE_MAX_BYTES)) {
+      const k0 = _batchTaggedCache.keys().next().value;
+      const ev = _batchTaggedCache.get(k0);
+      _batchTaggedCacheBytes = Math.max(0, _batchTaggedCacheBytes - (ev ? (ev.byteLength || _batchTaggedEntryBytes(ev)) : 0));
+      _batchTaggedCache.delete(k0);
+    }
+    _batchTaggedCache.set(id, Object.assign({}, entry, { byteLength: nextBytes }));
+    _batchTaggedCacheBytes += nextBytes;
   };
   // #13 (ChatGPT review 2026-07-10): export ownership lock — a double-click used to start a SECOND
   // full ZIP build (duplicate per-file OCR/tagging work + a second download) on top of the first.

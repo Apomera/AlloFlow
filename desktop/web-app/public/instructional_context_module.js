@@ -387,11 +387,112 @@
 
   function getReadingArtifactLabel(item) {
     if (isSupportedOriginal(item)) return 'Original with supports';
+    if (changedOriginalSnapshot(item)) return 'Original was changed';
     if (item && item.readingPreservation && item.readingPreservation.status === 'unavailable') return 'Original unavailable';
     var profile = getInstructionalText(item);
     if (profile.form === 'same-text-supported') return 'Reading text (original unavailable)';
     if (profile.form === 'adapted') return 'Adapted text';
     return item && item.type === 'analysis' ? 'Source analysis' : 'Original text';
+  }
+
+  // Before 2026-12-10 a lesson-audit fix could write a rewritten passage into
+  // a preserved original's card, leaving it marked as the original. The card
+  // still holds the captured source, so put that text back and keep the
+  // rewrite as its own supporting reading.
+  function readingTextOf(item) {
+    if (typeof item.data !== 'string') return '';
+    var decoded = null;
+    if (/^"[\s\S]*"$/.test(item.data)) { try { decoded = JSON.parse(item.data); } catch (_) {} }
+    return typeof decoded === 'string' && (item.dataEncoding === 'json-text/v1' || decoded === (getSourceSnapshot(item) || {}).text) ? decoded : item.data;
+  }
+
+  function changedOriginalSnapshot(item) {
+    if (!isObject(item) || item.type !== 'simplified' || item.syncTruncated === true || isSupportedOriginal(item)) return null;
+    var profile = getInstructionalText(item), availability = item.readingSourceAvailability || item.readingPreservation;
+    if (availability && availability.status === 'unavailable' && availability.reason !== 'source-text-mismatch') return null;
+    // Reopening a saved lesson turns the failed claim into an adapted text with
+    // a mismatch note (FirestoreSync normalizeReadingPreservation), and a local
+    // save drops that note: only an original's own id and the downgraded
+    // profile are left to go by.
+    var claimsOriginal = profile.form === 'same-text-supported'
+      || (profile.form === 'adapted' && item.readingPreservation && item.readingPreservation.reason === 'source-text-mismatch')
+      || (/^original-/.test(safeString(item.id)) && profile.form === 'adapted' && profile.role === 'unspecified' && profile.designationSource === 'legacy-inferred');
+    var snapshot = claimsOriginal ? getSourceSnapshot(item) : null;
+    return snapshot && snapshot.text.trim() ? snapshot : null;
+  }
+
+  function splitChangedOriginal(item, snapshot, items, updatedAt) {
+    var looseText = function (value) { return safeString(value).normalize('NFC').replace(/\s+/g, ' ').trim(); };
+    var rewritten = readingTextOf(item), versions = Array.isArray(item.previousVersions) ? item.previousVersions : [];
+    var before = versions.filter(function (version) { return version && version.data === snapshot.text; }).pop();
+    var sourceProfile = getSourceInstructionalText(item);
+    var claimed = normalizeInstructionalText(Object.assign({}, sourceProfile, { form: 'same-text-supported' }));
+    var original = Object.assign({}, item, { data: snapshot.text, dataEncoding: 'text/v1', instructionalText: claimed, sourceInstructionalText: sourceProfile });
+    if (isObject(item.config)) original.config = Object.assign({}, item.config, { instructionalText: clonePlain(claimed) });
+    delete original.readingPreservation;
+    delete original.readingSourceAvailability;
+    if (updatedAt) original.updatedAt = updatedAt;
+    if (!rewritten.trim() || looseText(rewritten) === looseText(snapshot.text)) return { original: original, rewrite: null };
+
+    var source = items.find(function (other) { return isObject(other) && other.type === 'analysis' && sameReadingSourceFamily(other, item); });
+    original.title = (before && cleanText(before.title, 300))
+      || (cleanText(source && source.title, 260) || 'Source text') + ' — Original with supports';
+    if (before && before.meta) original.meta = before.meta; else delete original.meta;
+    ['previousVersions', 'lastRemediatedAt', 'adaptedReadingSupports'].forEach(function (key) { delete original[key]; });
+
+    var language = typeof item.meta === 'string' ? cleanText((item.meta.split(' - ')[1] || '').replace(/\s*\(.*$/, ''), 80) : '';
+    if (!language) language = cleanText(item.config && item.config.language, 80) || snapshot.language;
+    var grade = cleanText(item.config && item.config.grade, 80) || '';
+    var profile = normalizeInstructionalText({
+      role: 'supplemental', form: 'adapted', designationSource: 'workflow-default',
+      sourceArtifactId: snapshot.sourceArtifactId,
+      primaryArtifactId: claimed.role === 'primary' ? item.id : null,
+      complexity: { requestedGrade: grade, language: language, status: 'unavailable' }
+    });
+    var rewrite = {
+      id: 'rewrite-' + safeString(item.id), type: 'simplified', title: cleanText(item.title, 300) || 'Adapted Text',
+      data: rewritten, dataEncoding: 'text/v1', sourceSnapshot: snapshot,
+      instructionalText: profile, sourceInstructionalText: clonePlain(sourceProfile),
+      sourceFamilyId: getReadingSourceFamilyId(item), unitId: readingUnit(item),
+      config: { grade: grade, language: language, instructionalText: clonePlain(profile) },
+      timestamp: item.lastRemediatedAt ? new Date(item.lastRemediatedAt) : (item.timestamp || new Date(0))
+    };
+    if (typeof item.meta === 'string') rewrite.meta = item.meta;
+    ['lessonPhase', 'instructionalContext', 'standardsContext'].forEach(function (key) { if (item[key]) rewrite[key] = clonePlain(item[key]); });
+    if (item.adaptedReadingSupports) rewrite.adaptedReadingSupports = clonePlain(item.adaptedReadingSupports);
+    return { original: original, rewrite: rewrite };
+  }
+
+  function repairChangedOriginals(items, options) {
+    var list = Array.isArray(items) ? items : [], changedIds = [], output = [];
+    if (!list.some(changedOriginalSnapshot)) return { items: items, changedIds: changedIds, addedIds: [] };
+    var addedIds = [], usedIds = new Set(list.map(function (item) { return item && safeString(item.id); }));
+    list.forEach(function (item) {
+      var snapshot = changedOriginalSnapshot(item);
+      if (!snapshot) { output.push(item); return; }
+      var split = splitChangedOriginal(item, snapshot, list, options && options.updatedAt);
+      changedIds.push(safeString(item.id));
+      var rewrite = split.rewrite;
+      // The teacher already reopened the original as another card: this card is just the rewrite.
+      var twin = rewrite && list.find(function (other) { return other !== item && isSupportedOriginal(other) && sameReadingSourceFamily(other, item) && other.data === snapshot.text; });
+      if (twin) {
+        rewrite.id = item.id;
+        if (item._artifactInstanceId) rewrite._artifactInstanceId = item._artifactInstanceId;
+        if (rewrite.instructionalText.primaryArtifactId) rewrite.instructionalText.primaryArtifactId = rewrite.config.instructionalText.primaryArtifactId = safeString(twin.id);
+        if (options && options.updatedAt) rewrite.updatedAt = options.updatedAt;
+        output.push(rewrite);
+        return;
+      }
+      output.push(split.original);
+      // A copy restored from an older save must not add the same rewrite twice.
+      if (!rewrite || list.some(function (other) { return isObject(other) && other !== item && other.type === 'simplified' && other.data === rewrite.data && sameReadingSourceFamily(other, item); })) return;
+      var base = rewrite.id, suffix = 2;
+      while (usedIds.has(rewrite.id)) rewrite.id = base + '-' + suffix++;
+      usedIds.add(rewrite.id);
+      addedIds.push(rewrite.id);
+      output.push(rewrite);
+    });
+    return { items: output, changedIds: changedIds, addedIds: addedIds };
   }
 
   function getReadingRoleLabel(itemOrProfile) {
@@ -1697,6 +1798,7 @@
     createSupportedReading: createSupportedReading,
     isSupportedOriginal: isSupportedOriginal,
     getReadingArtifactLabel: getReadingArtifactLabel,
+    repairChangedOriginals: repairChangedOriginals,
     ensureReadingSourcePairs: ensureReadingSourcePairs,
     orderOriginalsBeforeCompanions: orderOriginalsBeforeCompanions,
     validateReadingSupports: validateReadingSupports,

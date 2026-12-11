@@ -22,6 +22,7 @@ const standalone = JSON.parse(fs.readFileSync(path.join(root, 'test_prep', 'earl
 const deployedStandalone = JSON.parse(fs.readFileSync(path.join(root, 'desktop/web-app', 'public', 'test_prep', 'early_childhood_5025_items.json'), 'utf8'));
 const library = JSON.parse(fs.readFileSync(path.join(root, 'test_prep', 'early_childhood_5025_learning_library.json'), 'utf8'));
 const { corrections } = require('../dev-tools/early_childhood_5025/source_review_corrections.cjs');
+const leakageOverrides = require('../dev-tools/non_eppp_source_leakage_overrides/index.cjs').loadOverridesForStem('early_childhood_5025') || {};
 const { warningCodes: projectWarningCodes } = require('../dev-tools/non_eppp_warning_checks.cjs');
 
 const expectedDomains = {
@@ -140,7 +141,10 @@ describe('Early Childhood Education 5025 assistant-authored Batch 3', () => {
     expect(review.itemCount).toBe(100);
     expect(review.verdict).toMatch(/^pass/i);
     expect(review.blockers).toEqual([]);
-    expect(review.correctionsMade.map((correction) => correction.id))
+    // The 2026-11-21 editorial passes are appended without an item id; each must state that no key moved.
+    const laterRemediations = review.correctionsMade.filter((correction) => !correction.id);
+    expect(laterRemediations.every((entry) => /without changing any answerIndex, domainId, rationale, or references/.test(entry.change))).toBe(true);
+    expect(review.correctionsMade.filter((correction) => correction.id).map((correction) => correction.id))
       .toEqual(['ec5025-b3-001', 'ec5025-b3-014', 'ec5025-b3-045', 'ec5025-b3-055', 'ec5025-b3-067', 'ec5025-b3-091', 'ec5025-b3-092']);
     expect(review.checks.warningHeuristicReview).toMatchObject({ status: 'pass', highRiskWarningsRemaining: 0 });
     expect(Object.values(review.checks).every((check) => check.status === 'pass')).toBe(true);
@@ -193,7 +197,12 @@ describe('Early Childhood Education 5025 score-4 source corrections', () => {
     for (const [id, expectedKey] of Object.entries(expectedCorrectionKeys)) {
       const item = pack.items.find((candidate) => candidate.id === id);
       expect(item.answerIndex).toBe(expectedKey);
-      expect(item).toMatchObject(corrections[id]);
+      // A later source-leakage override may replace the prompt or the keyed answer.
+      const later = leakageOverrides[id] || {};
+      const expected = { ...corrections[id] };
+      if (later.prompt && expected.prompt) expected.prompt = later.prompt;
+      if (later.answer && expected.choices) expected.choices = expected.choices.map((choice, index) => (index === expectedKey ? later.answer : choice));
+      expect(item).toMatchObject(expected);
       expect(flaggedWarningCodes(item)).toEqual([]);
     }
   });

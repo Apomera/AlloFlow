@@ -249,6 +249,8 @@ describe('4. Tap-to-skip-count rows', () => {
     await click('I am not sure: just build it');
     const rows = () => [...host.querySelectorAll('[data-mt-skiprow]')];
     expect(rows().length).toBe(4);
+    // Wait for the build's deferred focus before exercising row navigation.
+    await vi.waitFor(() => expect(active()).toBe(rows()[0]));
     expect(rows().map((r) => r.tabIndex)).toEqual([0, -1, -1, -1]);
     expect(host.querySelectorAll('[data-mt-skip-total]').length).toBe(0);
     await click(rows()[0]);

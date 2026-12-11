@@ -152,7 +152,9 @@ describe('Wave 28 Bug Sweep — Mirror, SRI, SSR, Core & Interactive/Studio Hard
     });
 
     const initial = await repo.read();
-    expect(initial.revision).toBe(0);
+    // A stored revision 0 comes back as a compare-by-value token: the numeric 0 is refused by
+    // compareAndSwap (below), so handing it back would leave the vault unable to save.
+    expect(initial.revision).toEqual({ mode: 'value', value: { revision: 0, records: [] } });
 
     await expect(repo.compareAndSwap(0, { revision: 1 })).rejects.toThrow(/revision/i);
     await expect(repo.compareAndSwap(1, [])).rejects.toThrow(/object/i);

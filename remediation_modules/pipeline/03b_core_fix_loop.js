@@ -3047,11 +3047,12 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
               for (const [pageNum, imgs] of Object.entries(pageGroups)) {
                 _throwIfImageCancelled();
                 let canvas = null;
+                let page = null;
                 try {
                   const pg = parseInt(pageNum);
                   if (pg < 1 || pg > pdfDoc.numPages) continue;
                   updateProgress(1, `Extracting images from page ${pg}...`);
-                  const page = await _awaitImageWork(pdfDoc.getPage(pg));
+                  page = await _awaitImageWork(pdfDoc.getPage(pg));
                   const opList = await _awaitImageWork(_withTimeout(page.getOperatorList(), 30000, 'getOperatorList p' + pg));
                   const OPS = window.pdfjsLib.OPS;
 
@@ -3292,8 +3293,9 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
                   if ((pgErr && (pgErr.name === 'AbortError' || pgErr.isAbort)) || _imageCancelled()) throw pgErr;
                   _imageFailureCount++; warnLog(`[PDF Fix] Page ${pageNum} extraction failed:`, pgErr);
                 } finally {
-                  // Free the per-page render canvas even on per-page failure/abort.
+                  // Free the per-page render canvas and pdf.js page buffers even on per-page failure/abort.
                   if (canvas) { try { canvas.width = 0; canvas.height = 0; } catch (_) {} }
+                  if (page && typeof page.cleanup === 'function') { try { page.cleanup(); } catch (_) {} }
                 }
               }
             } catch(pdfJsErr) {
@@ -3951,6 +3953,8 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
       sourceMimeType: _mimeType || null,
       pageCount: Number(_auditResult && _auditResult.pageCount) || 0,
       base64KB: _base64 ? Math.round(_base64.length * 0.75 / 1024) : 0,
+      nonFatalCount: 0,
+      nonFatalErrors: {},
       // Adopt the opening audit's payload rather than starting a fresh map — otherwise the ledger
       // reports the fix phases only and misses what the audit uploaded, which on a short document
       // is the larger half. Consumed here so a second Fix on the same audit starts clean.
@@ -7856,14 +7860,16 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
       accessibleHtml = _repairLeakedImagePlaceholders(accessibleHtml);
       const _scoreHtml = _stripChromeForAudit(accessibleHtml);
       let _cleanAxe = null;
-      try { _cleanAxe = await runAxeAudit(_scoreHtml); } catch (_) { _cleanAxe = null; }
-      _throwIfRunCancelled();
-      // This is the authoritative audit of the export-equivalent HTML. A failed
-      // fresh run invalidates prior axe evidence instead of silently reusing it.
-      const _cleanAxeOk = _alloUsableAxeAudit(_cleanAxe);
-      axeResults = _cleanAxeOk ? _cleanAxe : null;
       eaResults = null;
-      try { eaResults = await runEqualAccessAudit(_scoreHtml); } catch (_) { eaResults = null; }
+      await _withSharedAuditFrame(_scoreHtml, async () => {
+        try { _cleanAxe = await runAxeAudit(_scoreHtml); } catch (_) { _cleanAxe = null; }
+        _throwIfRunCancelled();
+        // This is the authoritative audit of the export-equivalent HTML. A failed
+        // fresh run invalidates prior axe evidence instead of silently reusing it.
+        const _cleanAxeOk = _alloUsableAxeAudit(_cleanAxe);
+        axeResults = _cleanAxeOk ? _cleanAxe : null;
+        try { eaResults = await runEqualAccessAudit(_scoreHtml); } catch (_) { eaResults = null; }
+      });
       eaResults = _alloApplyReminderTriage(eaResults, _reviewTriage);
       _throwIfRunCancelled();
       // Detect a GENUINE deterministic regression (now that preview chrome is excluded): if the clean
@@ -8829,14 +8835,18 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
             }
           }
           const _reScoreHtml = _stripChromeForAudit(_repairLeakedImagePlaceholders(accessibleHtml)); // apples-to-apples: exclude preview-only chrome
-          const _reAxe = await runAxeAudit(_reScoreHtml);
-          _throwIfRunCancelled();
-          const _reAxeOk = _alloUsableAxeAudit(_reAxe);
-          // Fresh evidence is authoritative. A null/invalid audit clears the
-          // pre-recovery result so canonical coverage cannot consume stale axe data.
-          axeResults = _reAxeOk ? _reAxe : null;
+          let _reAxe = null;
+          let _reAxeOk = false;
           let _reEa = null;
-          try { _reEa = await runEqualAccessAudit(_reScoreHtml); } catch (_) { _reEa = null; }
+          await _withSharedAuditFrame(_reScoreHtml, async () => {
+            _reAxe = await runAxeAudit(_reScoreHtml);
+            _throwIfRunCancelled();
+            _reAxeOk = _alloUsableAxeAudit(_reAxe);
+            // Fresh evidence is authoritative. A null/invalid audit clears the
+            // pre-recovery result so canonical coverage cannot consume stale axe data.
+            axeResults = _reAxeOk ? _reAxe : null;
+            try { _reEa = await runEqualAccessAudit(_reScoreHtml); } catch (_) { _reEa = null; }
+          });
           _reEa = _alloApplyReminderTriage(_reEa, _reviewTriage);
           _throwIfRunCancelled();
           const _reEaOk = !!(_reEa && typeof _reEa.score === 'number' && Number.isFinite(_reEa.score));

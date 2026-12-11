@@ -1,7 +1,7 @@
 import fs from 'node:fs';
 import {beforeEach,afterEach,describe,it,expect,vi} from 'vitest';
 import {loadTool,makeCtx,renderTool,resetStemLab} from './helpers/stem_widgets_smoke_harness.js';
-const bank=JSON.parse(fs.readFileSync('reports/anatomy-connections-refinements-2026-09-12/content.json','utf8'));
+const bank=JSON.parse(fs.readFileSync('tests/fixtures/reports/anatomy-connections-refinements-2026-09-12/content.json','utf8'));
 const files=['stem_lab/stem_tool_anatomy.js','desktop/web-app/public/stem_lab/stem_tool_anatomy.js'];
 const groups={skeletal:['mn_carpals','mn_cranial','mn_vertebrae'],muscular:['mn_rotator','mn_erector','mn_quad'],circulatory:['mn_heartvalves','mn_aorta'],nervous:['mn_cranialn','mn_brachial'],lymphatic:['mn_immune'],organs:['mn_liver','mn_intestine'],integumentary:['mn_skin'],respiratory:['mn_resp'],endocrine:['mn_pituitary'],reproductive:['mn_repro']};
 function find(n,p){if(!n||typeof n!=='object')return null;if(Array.isArray(n)){for(const c of n){const r=find(c,p);if(r)return r;}return null;}return p(n)?n:find(n.props?.children,p);}

@@ -778,27 +778,37 @@ HTML section ${chunkNum}/${chunks.length}:
       }
       if (_axeSourcePromise) { try { await _axeSourcePromise; } catch(e) {} }
 
-      // Create hidden iframe with the HTML content
-      const iframe = document.createElement('iframe');
-      iframe.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:1024px;height:768px;opacity:0;pointer-events:none';
-      iframe.setAttribute('aria-hidden', 'true');
-      iframe.title = 'Accessibility audit frame';
-      document.body.appendChild(iframe);
+      // Create hidden iframe with the HTML content (or reuse a shared neutralized frame
+      // mounted by _withSharedAuditFrame for paired axe + Equal Access consensus runs).
+      const _sharedFrame = (typeof _activeSharedAuditFrame !== 'undefined' && _activeSharedAuditFrame && _activeSharedAuditFrame.html === htmlContent && _activeSharedAuditFrame.iframe && _activeSharedAuditFrame.doc)
+        ? _activeSharedAuditFrame
+        : null;
+      let iframe = _sharedFrame ? _sharedFrame.iframe : null;
+      if (!iframe) {
+        iframe = document.createElement('iframe');
+        iframe.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:1024px;height:768px;opacity:0;pointer-events:none';
+        iframe.setAttribute('aria-hidden', 'true');
+        iframe.title = 'Accessibility audit frame';
+        document.body.appendChild(iframe);
+      }
 
       let results;
       let wcag22LayoutChecks = null;
+      let _injectedAxeScript = null;
       try {
-      const iframeDoc = iframe.contentDocument || iframe.contentWindow.document;
-      // #16 (ChatGPT review 2026-07-10): full neutralization before writing — the old strip only
-      // removed PAIRED <script> blocks, leaving handlers/unclosed scripts/nested frames live in a
-      // frame that is same-origin BY DESIGN (axe is injected into it). See _neutralizeForAuditFrame.
-      const _safeHtml = _neutralizeForAuditFrame(htmlContent);
-      iframeDoc.open();
-      iframeDoc.write(_safeHtml);
-      iframeDoc.close();
+      const iframeDoc = _sharedFrame ? _sharedFrame.doc : (iframe.contentDocument || iframe.contentWindow.document);
+      if (!_sharedFrame) {
+        // #16 (ChatGPT review 2026-07-10): full neutralization before writing — the old strip only
+        // removed PAIRED <script> blocks, leaving handlers/unclosed scripts/nested frames live in a
+        // frame that is same-origin BY DESIGN (axe is injected into it). See _neutralizeForAuditFrame.
+        const _safeHtml = _neutralizeForAuditFrame(htmlContent);
+        iframeDoc.open();
+        iframeDoc.write(_safeHtml);
+        iframeDoc.close();
 
-      // Wait for iframe content to render (bounded RAF + fonts.ready instead of 800ms raw sleep)
-      await _waitAuditFrameReady(iframe, 120);
+        // Wait for iframe content to render (bounded RAF + fonts.ready instead of 800ms raw sleep)
+        await _waitAuditFrameReady(iframe, 120);
+      }
 
       // Inject axe-core into the iframe — prefer the cached source text (no network),
       // fall back to CDN script tag if the cache wasn't populated (e.g., fetch blocked).
@@ -806,6 +816,7 @@ HTML section ${chunkNum}/${chunks.length}:
         const axeScript = iframeDoc.createElement('script');
         if (_axeSourceCache) {
           axeScript.textContent = _axeSourceCache;
+          _injectedAxeScript = axeScript;
           iframeDoc.head.appendChild(axeScript);
           resolve(); // inline scripts execute synchronously on append
         } else {
@@ -819,6 +830,7 @@ HTML section ${chunkNum}/${chunks.length}:
             catch (_) { Promise.resolve().then(() => tryAt(i + 1)); return; }
             s.onload = () => { clearTimeout(_injectDeadline); resolve(); };
             s.onerror = () => tryAt(i + 1);
+            _injectedAxeScript = s;
             iframeDoc.head.appendChild(s);
           };
           tryAt(0);
@@ -840,8 +852,13 @@ HTML section ${chunkNum}/${chunks.length}:
       );
       wcag22LayoutChecks = _runWcag22LayoutChecks(iframe, iframeDoc);
       } finally {
-        // Always clean up iframe — prevents memory leak on error
-        try { document.body.removeChild(iframe); } catch(e) { /* iframe may not be attached */ }
+        if (_sharedFrame) {
+          // Restore pristine neutralized DOM before Equal Access runs on the shared iframe.
+          try { if (_injectedAxeScript && _injectedAxeScript.parentNode) _injectedAxeScript.parentNode.removeChild(_injectedAxeScript); } catch (_) {}
+        } else {
+          // Always clean up iframe — prevents memory leak on error
+          try { document.body.removeChild(iframe); } catch(e) { /* iframe may not be attached */ }
+        }
       }
 
       // Process results
@@ -1896,17 +1913,26 @@ HTML section ${chunkNum}/${chunks.length}:
     return _acePromise;
   };
   const runEqualAccessAudit = async (htmlContent) => {
-    let iframe = null;
+    const _sharedFrame = (typeof _activeSharedAuditFrame !== 'undefined' && _activeSharedAuditFrame && _activeSharedAuditFrame.html === htmlContent && _activeSharedAuditFrame.iframe && _activeSharedAuditFrame.doc)
+      ? _activeSharedAuditFrame
+      : null;
+    let iframe = _sharedFrame ? _sharedFrame.iframe : null;
     try {
       await _withTimeout(_ensureAce(), 15000, 'IBM Equal Access load');
-      iframe = document.createElement('iframe');
-      iframe.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:1024px;height:768px;opacity:0;pointer-events:none;';
-      iframe.setAttribute('aria-hidden', 'true');
-      iframe.title = 'Accessibility audit frame';
-      document.body.appendChild(iframe);
-      const doc = iframe.contentDocument || iframe.contentWindow.document;
-      doc.open(); doc.write(_neutralizeForAuditFrame(htmlContent)); doc.close(); // #16: same neutralization as the axe frame
-      await _waitAuditFrameReady(iframe, 100);
+      const _safeHtml = _sharedFrame ? _sharedFrame.safeHtml : _neutralizeForAuditFrame(htmlContent);
+      let doc;
+      if (_sharedFrame) {
+        doc = _sharedFrame.doc;
+      } else {
+        iframe = document.createElement('iframe');
+        iframe.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:1024px;height:768px;opacity:0;pointer-events:none;';
+        iframe.setAttribute('aria-hidden', 'true');
+        iframe.title = 'Accessibility audit frame';
+        document.body.appendChild(iframe);
+        doc = iframe.contentDocument || iframe.contentWindow.document;
+        doc.open(); doc.write(_safeHtml); doc.close(); // #16: same neutralization as the axe frame
+        await _waitAuditFrameReady(iframe, 100);
+      }
       const checker = new window.ace.Checker();
       // ── WCAG identity for Equal Access findings (2026-08-23) ──────────────────────────────
       // EA results carry a ruleId and nothing else about WCAG, so the Success Criteria report was
@@ -1993,7 +2019,7 @@ HTML section ${chunkNum}/${chunks.length}:
       let _linksPlain = false;
       try { _linksPlain = _alloDownloadLinksArePlain(htmlContent, potentials.concat(manuals)); } catch (_) { _linksPlain = false; }
       let _ownFooter = {};
-      try { _ownFooter = _alloRemindersOnOwnFooter(_neutralizeForAuditFrame(htmlContent), potentials.concat(manuals)); } catch (_) { _ownFooter = {}; }
+      try { _ownFooter = _alloRemindersOnOwnFooter(_safeHtml, potentials.concat(manuals)); } catch (_) { _ownFooter = {}; }
       try {
         if (_alloStylesheetSignoffs.size) {
           _sheetDigest = await _alloStylesheetDigest(htmlContent);
@@ -2029,7 +2055,44 @@ HTML section ${chunkNum}/${chunks.length}:
       warnLog('[IBM Equal Access] Audit failed (fail-soft — axe-only path continues):', err && err.message);
       return null;
     } finally {
-      try { if (iframe) document.body.removeChild(iframe); } catch (_) {}
+      if (!_sharedFrame) {
+        try { if (iframe) document.body.removeChild(iframe); } catch (_) {}
+      }
+    }
+  };
+
+  // Share one neutralized hidden iframe across paired deterministic audits (axe-core +
+  // IBM Equal Access) on the same HTML string, avoiding duplicate neutralization,
+  // DOM write, layout settle, and iframe teardown.
+  var _activeSharedAuditFrame = null;
+  const _withSharedAuditFrame = async (htmlContent, fn) => {
+    if (typeof document === 'undefined' || !document.body || typeof document.createElement !== 'function') {
+      return await fn();
+    }
+    let iframe = null;
+    const prevShared = _activeSharedAuditFrame;
+    try {
+      const safeHtml = _neutralizeForAuditFrame(htmlContent);
+      iframe = document.createElement('iframe');
+      iframe.style.cssText = 'position:fixed;left:-9999px;top:-9999px;width:1024px;height:768px;opacity:0;pointer-events:none';
+      iframe.setAttribute('aria-hidden', 'true');
+      iframe.title = 'Accessibility audit frame';
+      document.body.appendChild(iframe);
+      const doc = iframe.contentDocument || (iframe.contentWindow && iframe.contentWindow.document);
+      if (!doc) return await fn();
+      doc.open();
+      doc.write(safeHtml);
+      doc.close();
+      await _waitAuditFrameReady(iframe, 120);
+      _activeSharedAuditFrame = { html: htmlContent, safeHtml, iframe, doc };
+      return await fn();
+    } catch (_) {
+      // Fail-soft: if shared frame mount itself fails, let fn run standalone audit frames.
+      if (!_activeSharedAuditFrame || _activeSharedAuditFrame === prevShared) return await fn();
+      throw _;
+    } finally {
+      _activeSharedAuditFrame = prevShared;
+      try { if (iframe && iframe.parentNode) iframe.parentNode.removeChild(iframe); } catch (_) {}
     }
   };
 

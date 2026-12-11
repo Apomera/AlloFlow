@@ -253,6 +253,22 @@ describe('Shared UI modals rendered accessibility', () => {
     expect(answer.getAttribute('aria-pressed')).toBe('true');
   });
 
+  it('shows a group translation in the live quiz unless the teacher hides translations from students', async () => {
+    const content = hideTranslations => ({ type: 'quiz', data: { deliverySettings: { hideTranslations }, questions: [{ question: 'Which map?', question_en: 'Quelle carte ?', options: ['Map A', 'Map B'], options_en: ['Carte A', 'Carte B'], correctAnswer: 'Map A' }] } });
+    const view = hideTranslations => React.createElement(components.StudentQuizOverlay, {
+      sessionData: { quizState: { isActive: true, mode: 'live-pulse', currentQuestionIndex: 0, phase: 'answering', responses: {}, teams: {} }, roster: { 'student-1': { groupId: 'g' } }, groups: { g: { name: 'French readers', language: 'French' } } },
+      generatedContent: content(hideTranslations), user: { uid: 'student-1' }, activeSessionCode: 'LOCK1', targetAppId: 'app-1',
+    });
+    const names = () => [...host.querySelectorAll('button[data-help-key="quiz_student_answer_option"]')].map(button => button.getAttribute('aria-label'));
+    await mount(view(false));
+    expect(host.textContent).toContain('Quelle carte ?');
+    expect(names()).toEqual(['Map A. Carte A', 'Map B. Carte B']);
+    await act(async () => root.render(view(true)));
+    expect(host.textContent).toContain('Which map?');
+    expect(host.textContent).not.toMatch(/Quelle|Carte/);
+    expect(names()).toEqual(['Map A', 'Map B']);
+  });
+
   it('reuses existing question and option images in the live quiz with stable accessible option names', async () => {
     const questionImage = 'data:image/png;base64,QUFB';
     const nextQuestionImage = 'data:image/png;base64,QkJC';

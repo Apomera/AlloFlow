@@ -564,7 +564,9 @@ const _downloadOrganizerBlob = (blob, filename) => {
   window.setTimeout(() => URL.revokeObjectURL(url), 1000);
 };
 
-const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange, leveledTextLanguage, topicTitle }) => { if (typeof t === 'function') _alloW2PropT = t; 
+const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange, leveledTextLanguage, topicTitle, resolveOutlineText, resolveOutlineSub, isOutlineKaraokeActive, speakOutlineGroup }) => { if (typeof t === 'function') _alloW2PropT = t; 
+  const _resolveFlowText = typeof resolveOutlineText === 'function' ? resolveOutlineText : (primary => primary);
+  const _resolveFlowSub = typeof resolveOutlineSub === 'function' ? resolveOutlineSub : (translated => (typeof translated === 'string' && translated.trim() ? translated : ''));
   const viewportRef = React.useRef(null);
   const boardRef = React.useRef(null);
   const nodeRefs = React.useRef({});
@@ -1034,16 +1036,32 @@ const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange,
                         </div>
                       ) : (
                         <React.Fragment>
-                          <h4 className="text-lg font-black text-indigo-950">{branch.title}</h4>
-                          {branch.title_en && <p className="text-xs italic text-slate-600">({branch.title_en})</p>}
+                          <div data-karaoke-active={typeof isOutlineKaraokeActive === 'function' && isOutlineKaraokeActive('branch:' + branchIndex) ? 'true' : undefined} className={`flex items-start justify-between gap-2 rounded-lg transition-colors motion-reduce:transition-none ${typeof isOutlineKaraokeActive === 'function' && isOutlineKaraokeActive('branch:' + branchIndex) ? 'bg-amber-100/80 ring-2 ring-amber-400 px-2 py-1 -mx-2' : ''}`}>
+                            <h4 className="text-lg font-black text-indigo-950">{_resolveFlowText(branch.title, branch.title_en)}</h4>
+                            <button
+                              type="button"
+                              data-outline-branch-listen={branchIndex}
+                              onClick={() => {
+                                const spoken = [_resolveFlowText(branch.title, branch.title_en), ...(Array.isArray(branch.items) ? branch.items.map((it, idx) => _resolveFlowText(typeof it === 'object' ? (it?.text || '') : String(it || ''), (typeof it === 'object' && it?.text_en) || (Array.isArray(branch.items_en) ? branch.items_en[idx] : ''))) : [])].filter(Boolean).join('. ').replace(/\s+/g, ' ').trim();
+                                if (typeof speakOutlineGroup === 'function') speakOutlineGroup('branch:' + branchIndex, spoken);
+                                else _vrSpeakBranch(spoken);
+                              }}
+                              aria-label={(t('common.listen') || 'Listen') + (_resolveFlowText(branch.title, branch.title_en) ? ': ' + _resolveFlowText(branch.title, branch.title_en) : '')}
+                              title={t('a11y.read_aloud') || 'Listen'}
+                              className="no-print shrink-0 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+                            ><span aria-hidden="true">🔊</span><span>{t('common.listen') || 'Listen'}</span></button>
+                          </div>
+                          {_resolveFlowSub(branch.title_en) && <p className="text-xs italic text-slate-600">({_resolveFlowSub(branch.title_en)})</p>}
                         </React.Fragment>
                       )}
                     </div>
                     <ul className={(isCollapsed ? 'hidden ' : '') + 'mt-3 space-y-2'}>
                       {(branch.items || []).map((item, itemIndex) => {
                         const itemText = typeof item === 'object' ? (item?.text || '') : String(item || '');
+                        const itemTrans = (typeof item === 'object' && item?.text_en) || (Array.isArray(branch.items_en) ? branch.items_en[itemIndex] : '');
+                        const itemActive = typeof isOutlineKaraokeActive === 'function' && isOutlineKaraokeActive('branch:' + branchIndex + ':item:' + itemIndex);
                         return (
-                          <li key={itemIndex} className="flex items-start gap-2 text-sm text-slate-700">
+                          <li key={itemIndex} data-karaoke-active={itemActive ? 'true' : undefined} className={`flex items-start gap-2 text-sm text-slate-700 rounded-md transition-colors motion-reduce:transition-none ${itemActive ? 'bg-amber-100/80 ring-2 ring-amber-400 px-2 py-1 -mx-2' : ''}`}>
                             <span className="mt-1.5 h-2 w-2 shrink-0 rounded-full bg-indigo-400" aria-hidden="true"></span>
                             {isEditingOutline ? (
                               <div className="flex flex-1 min-w-0 items-center gap-1">
@@ -1064,7 +1082,7 @@ const FlowTopologyBoard = ({ branches, t, isEditingOutline, handleOutlineChange,
                                   <span aria-hidden="true">×</span>
                                 </button>
                               </div>
-                            ) : <span>{itemText}</span>}
+                            ) : <div className="min-w-0"><span>{_resolveFlowText(itemText, itemTrans)}</span>{_resolveFlowSub(itemTrans) && <div className="text-xs italic text-slate-600">({_resolveFlowSub(itemTrans)})</div>}</div>}
                           </li>
                         );
                       })}
@@ -1594,7 +1612,7 @@ const organizerDataWithLearnerWork = (data, work) => {
 
 const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'function') _alloW2PropT = deps.t; 
   const _bt = (s) => (typeof s === 'string' && typeof window !== 'undefined' && typeof window.__alloIsBionicOn === 'function' && window.__alloIsBionicOn() && typeof window.__alloBionicReact === 'function') ? window.__alloBionicReact(s) : s;
-  const { ErrorBoundary, KeyConceptMapView, VennGame, generatedContent, isInteractiveVenn, isProcessing, isTeacherMode, isVennPlaying, leveledTextLanguage, outlineTranslationMode, vennGameData, vennInputs, isEditingOutline, isMapLocked, setOutlineTranslationMode, setVennInputs, closeVenn, handleAddVennItem, handleGameCompletion, handleGameScoreUpdate, handleGenerateOutcome, handleInitializeVenn, handleOutlineChange, handleRemoveVennItem, handleSetIsVennPlayingToTrue, playSound, t, isCESortPlaying, ceGameData, closeCESort, setIsCESortPlaying, setCeGameData, isPipelinePlaying, setIsPipelinePlaying, closePipeline, isTChartPlaying, setIsTChartPlaying, closeTChart, isConceptMapSortPlaying, setIsConceptMapSortPlaying, closeConceptMapSort, isOutlineSortPlaying, setIsOutlineSortPlaying, closeOutlineSort, isFishboneSortPlaying, setIsFishboneSortPlaying, closeFishboneSort, isProblemSolutionSortPlaying, setIsProblemSolutionSortPlaying, closeProblemSolutionSort, isFrayerSortPlaying, setIsFrayerSortPlaying, closeFrayerSort, isSeeThinkWonderSortPlaying, setIsSeeThinkWonderSortPlaying, closeSeeThinkWonderSort, isStoryMapSortPlaying, setIsStoryMapSortPlaying, closeStoryMapSort, isInteractiveTChart, setIsInteractiveTChart, isInteractiveCESort, setIsInteractiveCESort, isInteractivePipeline, setIsInteractivePipeline, isInteractiveConceptMapSort, setIsInteractiveConceptMapSort, isInteractiveOutlineSort, setIsInteractiveOutlineSort, isInteractiveFishboneSort, setIsInteractiveFishboneSort, isInteractiveProblemSolutionSort, setIsInteractiveProblemSolutionSort, isInteractiveFrayerSort, setIsInteractiveFrayerSort, isInteractiveSeeThinkWonderSort, setIsInteractiveSeeThinkWonderSort, isInteractiveStoryMapSort, setIsInteractiveStoryMapSort, isInteractiveStrandChallenge, setIsInteractiveStrandChallenge, isInteractiveConceptRecall3d, setIsInteractiveConceptRecall3d, isInteractivePalaceRecall, setIsInteractivePalaceRecall, broadcastInteractiveOrganizer, interactiveOrganizerSync } = deps;
+  const { ErrorBoundary, KeyConceptMapView, VennGame, generatedContent, isInteractiveVenn, isProcessing, isTeacherMode, isVennPlaying, leveledTextLanguage, outlineTranslationMode, vennGameData, vennInputs, isEditingOutline, isMapLocked, setOutlineTranslationMode, setVennInputs, closeVenn, handleAddVennItem, handleUpdateVennItem, handleGameCompletion, handleGameScoreUpdate, handleGenerateOutcome, handleInitializeVenn, handleOutlineChange, handleRemoveVennItem, handleSetIsVennPlayingToTrue, playSound, t, isCESortPlaying, ceGameData, closeCESort, setIsCESortPlaying, setCeGameData, isPipelinePlaying, setIsPipelinePlaying, closePipeline, isTChartPlaying, setIsTChartPlaying, closeTChart, isConceptMapSortPlaying, setIsConceptMapSortPlaying, closeConceptMapSort, isOutlineSortPlaying, setIsOutlineSortPlaying, closeOutlineSort, isFishboneSortPlaying, setIsFishboneSortPlaying, closeFishboneSort, isProblemSolutionSortPlaying, setIsProblemSolutionSortPlaying, closeProblemSolutionSort, isFrayerSortPlaying, setIsFrayerSortPlaying, closeFrayerSort, isSeeThinkWonderSortPlaying, setIsSeeThinkWonderSortPlaying, closeSeeThinkWonderSort, isStoryMapSortPlaying, setIsStoryMapSortPlaying, closeStoryMapSort, isInteractiveTChart, setIsInteractiveTChart, isInteractiveCESort, setIsInteractiveCESort, isInteractivePipeline, setIsInteractivePipeline, isInteractiveConceptMapSort, setIsInteractiveConceptMapSort, isInteractiveOutlineSort, setIsInteractiveOutlineSort, isInteractiveFishboneSort, setIsInteractiveFishboneSort, isInteractiveProblemSolutionSort, setIsInteractiveProblemSolutionSort, isInteractiveFrayerSort, setIsInteractiveFrayerSort, isInteractiveSeeThinkWonderSort, setIsInteractiveSeeThinkWonderSort, isInteractiveStoryMapSort, setIsInteractiveStoryMapSort, isInteractiveStrandChallenge, setIsInteractiveStrandChallenge, isInteractiveConceptRecall3d, setIsInteractiveConceptRecall3d, isInteractivePalaceRecall, setIsInteractivePalaceRecall, broadcastInteractiveOrganizer, interactiveOrganizerSync } = deps;
   // Fallback if older host hasn't passed broadcastInteractiveOrganizer yet — no-op, local-only behavior preserved.
   const _broadcastInteractiveOrganizer = broadcastInteractiveOrganizer || (() => {});
   // Readiness MUST be judged against the same organizer the renderer drew.
@@ -1716,10 +1734,113 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                 )}
             </>
         );
-        const renderMainTitle = () => (
+        const _outlineHasText = (val) => typeof val === 'string' && val.trim().length > 0;
+        const hasOrganizerTranslations = Boolean(
+            _outlineHasText(main_en) ||
+            (Array.isArray(branches) && branches.some((b) =>
+                b && (
+                    _outlineHasText(b.title_en) ||
+                    (Array.isArray(b.items_en) && b.items_en.some(_outlineHasText)) ||
+                    (Array.isArray(b.items) && b.items.some((it) => it && typeof it === 'object' && _outlineHasText(it.text_en)))
+                )
+            ))
+        );
+        const primaryLangLabel = leveledTextLanguage || t('languages.english') || 'English';
+        const translationLangLabel = (
+            (generatedContent?.outline && typeof generatedContent.outline.translationLanguage === 'string' && generatedContent.outline.translationLanguage.trim()) ||
+            (typeof generatedContent?.translationLanguage === 'string' && generatedContent.translationLanguage.trim()) ||
+            t('languages.english') ||
+            'English'
+        );
+        const outlineAudio = deps.outlineAudio || null;
+        const outlineAudioData = deps.outlineAudioData || null;
+        const _isOutlineKaraokeActive = (groupKey) => Boolean(outlineAudio && outlineAudio.isPlaying && outlineAudio.activeGroupKey === groupKey);
+        const _speakOutlineGroup = (groupKey, fallbackSpoken) => {
+            if (outlineAudio && outlineAudioData && outlineAudioData.firstIndexByGroup && outlineAudioData.firstIndexByGroup[groupKey] !== undefined && typeof outlineAudio.playFromGroup === 'function') {
+                outlineAudio.playFromGroup(groupKey);
+                return;
+            }
+            _vrSpeakBranch(fallbackSpoken);
+        };
+        const hideOutlineTranslationsForStudents = generatedContent?.data?.deliverySettings?.hideTranslations === true;
+        const outlineTranslationsLocked = hideOutlineTranslationsForStudents && !isTeacherMode;
+        const _stripOutlineTranslations = (value) => {
+            if (Array.isArray(value)) return value.map(_stripOutlineTranslations);
+            if (!value || typeof value !== 'object') return value;
+            return Object.fromEntries(
+                Object.entries(value)
+                    .filter(([k]) => !/_en$/.test(k) && k !== 'trans' && k !== 'titleEn')
+                    .map(([k, v]) => [k, _stripOutlineTranslations(v)])
+            );
+        };
+        const rawOutlineLangMode = outlineTranslationMode === 'english' ? 'translation' : (outlineTranslationMode || 'bilingual');
+        const effectiveOutlineLangMode = outlineTranslationsLocked
+            ? 'target'
+            : ((rawOutlineLangMode === 'translation' && !hasOrganizerTranslations) ? 'bilingual' : rawOutlineLangMode);
+        const outlineShowTranslationOnly = !isEditingOutline && !outlineTranslationsLocked && hasOrganizerTranslations && effectiveOutlineLangMode === 'translation';
+        const outlineShowSubTranslation = !isEditingOutline && !outlineTranslationsLocked && hasOrganizerTranslations && effectiveOutlineLangMode === 'bilingual';
+        const resolveOutlineText = (primary, translated) => (outlineShowTranslationOnly && _outlineHasText(translated)) ? translated : primary;
+        const resolveOutlineSub = (translated) => (outlineShowSubTranslation && _outlineHasText(translated)) ? translated : '';
+        const showOutlineLangSelect = Boolean(
+            !outlineTranslationsLocked &&
+            typeof setOutlineTranslationMode === 'function' &&
+            (hasOrganizerTranslations || (leveledTextLanguage && leveledTextLanguage !== 'English'))
+        );
+        const renderOutlineLockedBadge = () => (
+            isTeacherMode && !isEditingOutline && hideOutlineTranslationsForStudents ? (
+                <span data-outline-translations-locked="true" className="inline-flex items-center gap-1 rounded-full border border-violet-300 bg-violet-50 px-2.5 py-1 text-xs font-bold text-violet-900">
+                    {_vrCopy(t, 'quiz.ui.translations_hidden_from_students', 'Translations hidden from students')}
+                </span>
+            ) : null
+        );
+        const renderOutlineLangSelect = () => {
+            if (!showOutlineLangSelect) return null;
+            return (
+                <select
+                    aria-label={t('common.selection') || 'Language display'}
+                    data-outline-translation-mode="true"
+                    value={effectiveOutlineLangMode}
+                    onChange={(e) => setOutlineTranslationMode(e.target.value)}
+                    className="min-h-11 text-xs border border-indigo-200 rounded-full px-3 py-2 bg-white text-indigo-700 font-bold focus:ring-2 focus:ring-indigo-200 shadow-sm cursor-pointer"
+                >
+                    <option value="bilingual">{primaryLangLabel} + {translationLangLabel}</option>
+                    <option value="target">{primaryLangLabel} {_alloW2T("renderers.ui.only", "Only")}</option>
+                    {hasOrganizerTranslations && (
+                        <option value="translation">{translationLangLabel} {_alloW2T("renderers.ui.only", "Only")}</option>
+                    )}
+                </select>
+            );
+        };
+        const renderMainTitle = ({ hideLangSelect = false } = {}) => {
+            const displayMain = resolveOutlineText(main, main_en);
+            const subMain = resolveOutlineSub(main_en);
+            return (
              <div className="text-center mb-8">
+                {!hideLangSelect && (showOutlineLangSelect || (isTeacherMode && hideOutlineTranslationsForStudents)) && !isEditingOutline && (
+                    <div className="flex flex-wrap items-center justify-center gap-2 mb-3 no-print">
+                        {renderOutlineLockedBadge()}
+                        {renderOutlineLangSelect()}
+                    </div>
+                )}
                 {isEditingOutline ? (
                     <div className="flex flex-col gap-2 max-w-md mx-auto">
+                        {isTeacherMode && typeof handleOutlineChange === 'function' && (hasOrganizerTranslations || hideOutlineTranslationsForStudents) && (
+                            <div data-outline-delivery-settings className="bg-violet-50 border border-violet-200 rounded-xl p-3 text-left space-y-1">
+                                <label className="inline-flex items-center gap-2 text-xs font-bold text-slate-800 cursor-pointer">
+                                    <input
+                                        type="checkbox"
+                                        data-outline-hide-translations-toggle
+                                        aria-describedby="outline-hide-translations-help"
+                                        checked={hideOutlineTranslationsForStudents}
+                                        onChange={(e) => handleOutlineChange(null, 'deliverySettings', { hideTranslations: e.target.checked })}
+                                    />
+                                    {_vrCopy(t, 'quiz.ui.hide_translations_from_students', 'Hide translations from students')}
+                                </label>
+                                <p id="outline-hide-translations-help" className="text-xs text-slate-700">
+                                    {_vrCopy(t, 'scaffolds.hide_translations_from_students_help', 'Students cannot turn translations on, including in student copies you print or download. Leave this off if a student relies on translations. If you have already shared this resource, share it again.')}
+                                </p>
+                            </div>
+                        )}
                         <input aria-label={t('common.enter_main')}
                             value={main}
                             onChange={(e) => handleOutlineChange(null, 'main', e.target.value)}
@@ -1746,13 +1867,14 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                         </div>
                     </div>
                 ) : (
-                    <>
-                        <h3 className="text-2xl font-black text-slate-800">{main}</h3>
-                        {main_en && <p className="text-sm text-slate-600 italic">({main_en})</p>}
-                    </>
+                    <div data-karaoke-active={_isOutlineKaraokeActive('main') ? 'true' : undefined} className={`inline-block rounded-xl transition-colors motion-reduce:transition-none ${_isOutlineKaraokeActive('main') ? 'bg-amber-100/80 ring-2 ring-amber-400 px-3 py-1' : ''}`}>
+                        <h3 className="text-2xl font-black text-slate-800">{displayMain}</h3>
+                        {subMain && <p className="text-sm text-slate-600 italic">({subMain})</p>}
+                    </div>
                 )}
              </div>
-        );
+            );
+        };
         const renderOrganizerFallback = (title, description, detail = '') => (
             <div className="max-w-2xl mx-auto px-4 py-8">
                 {renderMainTitle()}
@@ -1798,27 +1920,31 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                          </div>
                      ) : (
                          <>
-                             <div className="flex items-start justify-between gap-2">
-                               <h4 className="font-bold text-lg text-indigo-900">{_bt(branch.title)}</h4>
+                             <div data-karaoke-active={_isOutlineKaraokeActive('branch:' + bIdx) ? 'true' : undefined} className={`flex items-start justify-between gap-2 rounded-lg transition-colors motion-reduce:transition-none ${_isOutlineKaraokeActive('branch:' + bIdx) ? 'bg-amber-100/80 ring-2 ring-amber-400 px-2 py-1 -mx-2' : ''}`}>
+                               <h4 className="font-bold text-lg text-indigo-900">{_bt(resolveOutlineText(branch.title, branch.title_en))}</h4>
                                <button
                                  type="button"
                                  data-outline-branch-listen={bIdx}
                                  onClick={() => {
-                                   const spoken = [branch.title, ...(Array.isArray(branch.items) ? branch.items : [])].filter(Boolean).join('. ').replace(/\s+/g, ' ').trim();
-                                   _vrSpeakBranch(spoken);
+                                   const spokenTitle = resolveOutlineText(branch.title, branch.title_en);
+                                   const spokenItems = Array.isArray(branch.items)
+                                     ? branch.items.map((it, idx) => resolveOutlineText(it, branch.items_en?.[idx]))
+                                     : [];
+                                   const spoken = [spokenTitle, ...spokenItems].filter(Boolean).join('. ').replace(/\s+/g, ' ').trim();
+                                   _speakOutlineGroup('branch:' + bIdx, spoken);
                                  }}
-                                 aria-label={(t('common.listen') || 'Listen') + (branch.title ? ': ' + branch.title : '')}
+                                 aria-label={(t('common.listen') || 'Listen') + (resolveOutlineText(branch.title, branch.title_en) ? ': ' + resolveOutlineText(branch.title, branch.title_en) : '')}
                                  title={t('a11y.read_aloud') || 'Listen'}
                                  className="no-print shrink-0 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                ><span aria-hidden="true">🔊</span><span>{t('common.listen') || 'Listen'}</span></button>
                              </div>
-                             {branch.title_en && <p className="text-xs text-slate-600 italic">({_bt(branch.title_en)})</p>}
+                             {resolveOutlineSub(branch.title_en) && <p className="text-xs text-slate-600 italic">({_bt(resolveOutlineSub(branch.title_en))})</p>}
                          </>
                      )}
                 </div>
                 <ul className="space-y-2">
                     {branch.items && branch.items.map((item, iIdx) => (
-                        <li key={iIdx} className="flex items-start gap-2 text-sm text-slate-700">
+                        <li key={iIdx} data-karaoke-active={_isOutlineKaraokeActive('branch:' + bIdx + ':item:' + iIdx) ? 'true' : undefined} className={`flex items-start gap-2 text-sm text-slate-700 rounded-md transition-colors motion-reduce:transition-none ${_isOutlineKaraokeActive('branch:' + bIdx + ':item:' + iIdx) ? 'bg-amber-100/80 ring-2 ring-amber-400 px-2 py-1 -mx-2' : ''}`}>
                             <div className={`w-1.5 h-1.5 rounded-full mt-1.5 shrink-0 ${bIdx % 2 === 0 ? 'bg-indigo-400' : 'bg-teal-400'}`}></div>
                             <div className="w-full">
                                 {isEditingOutline ? (
@@ -1851,8 +1977,8 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                     </div>
                                 ) : (
                                     <>
-                                        <span>{_bt(item)}</span>
-                                        {branch.items_en?.[iIdx] && <div className="text-xs text-slate-600 italic">({_bt(branch.items_en[iIdx])})</div>}
+                                        <span>{_bt(resolveOutlineText(item, branch.items_en?.[iIdx]))}</span>
+                                        {resolveOutlineSub(branch.items_en?.[iIdx]) && <div className="text-xs text-slate-600 italic">({_bt(resolveOutlineSub(branch.items_en?.[iIdx]))})</div>}
                                     </>
                                 )}
                             </div>
@@ -1916,6 +2042,10 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                       handleOutlineChange,
                       leveledTextLanguage,
                       topicTitle: main,
+                      resolveOutlineText,
+                      resolveOutlineSub,
+                      isOutlineKaraokeActive: _isOutlineKaraokeActive,
+                      speakOutlineGroup: _speakOutlineGroup,
                     })}
                 </div>
             );
@@ -1951,8 +2081,8 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                 && vennGameData.setB.length > 0
                 && vennGameData.shared.length > 0
                 && vennItemCount >= 4;
-            const isNonEnglish = leveledTextLanguage !== 'English';
-            const showEnglish = !isNonEnglish || outlineTranslationMode === 'bilingual';
+            const isNonEnglish = leveledTextLanguage !== 'English' || hasOrganizerTranslations;
+            const showEnglish = !isNonEnglish || effectiveOutlineLangMode !== 'target';
             const renderVennItems = (items, items_en, branchIndex) => {
                 return (isEditingOutline ? items : items.slice(0, 5)).map((it, i) => (
                     <li key={i}>
@@ -1987,10 +2117,10 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                  )}
                              </div>
                         ) : (
-                            <><span aria-hidden="true">•</span> {it}
-                            {showEnglish && isNonEnglish && items_en?.[i] && (
+                            <><span aria-hidden="true">•</span> {resolveOutlineText(it, items_en?.[i])}
+                            {resolveOutlineSub(items_en?.[i]) && (
                                 <div className="text-[0.8em] opacity-80 font-normal mt-0.5">
-                                    ({items_en[i]})
+                                    ({resolveOutlineSub(items_en?.[i])})
                                 </div>
                             )}
                             </>
@@ -2018,10 +2148,10 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                         </div>
                     ) : (
                         <>
-                            {title}
-                            {showEnglish && isNonEnglish && title_en && (
+                            {resolveOutlineText(title, title_en)}
+                            {resolveOutlineSub(title_en) && (
                                 <div className="text-[0.6em] opacity-80 font-normal mt-1 uppercase tracking-normal">
-                                    ({title_en})
+                                    ({resolveOutlineSub(title_en)})
                                 </div>
                             )}
                         </>
@@ -2029,11 +2159,13 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                 </>
             );
             if (isVennPlaying || (isInteractiveVenn && !isTeacherMode)) {
-                const vennTitles = { setA: { text: setA.title, trans: setA.title_en }, setB: { text: setB.title, trans: setB.title_en } };
+                const rawVennTitles = { setA: { text: setA.title, trans: setA.title_en }, setB: { text: setB.title, trans: setB.title_en } };
+                const vennTitles = outlineTranslationsLocked ? _stripOutlineTranslations(rawVennTitles) : rawVennTitles;
+                const safeVennGameData = outlineTranslationsLocked ? _stripOutlineTranslations(vennGameData) : vennGameData;
                 return (
                     <ErrorBoundary fallbackMessage="Venn Game encountered an error.">
                         <VennGame
-                            data={vennGameData}
+                            data={safeVennGameData}
                             onClose={closeVenn}
                             playSound={playSound}
                             titles={vennTitles}
@@ -2045,6 +2177,45 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                 );
             }
             if (isInteractiveVenn) {
+                const showVennSetupTrans = hasOrganizerTranslations || (leveledTextLanguage && leveledTextLanguage !== 'English');
+                const vennSetupCols = [
+                    {
+                        key: 'setA',
+                        title: setA.title,
+                        titleEn: setA.title_en,
+                        boxCls: 'bg-rose-50 border-rose-200',
+                        headCls: 'text-rose-800',
+                        inputCls: 'border-rose-200 focus:ring-rose-400',
+                        addBtnCls: 'bg-rose-200 hover:bg-rose-300 text-rose-800 focus-visible:ring-rose-600',
+                        cardCls: 'border-rose-100',
+                        rmBtnCls: 'text-rose-700 hover:text-rose-500 focus-visible:ring-rose-600',
+                        emptyCls: 'text-rose-700',
+                    },
+                    {
+                        key: 'shared',
+                        title: shared.title || _alloW2T("renderers.ui.shared", "Shared"),
+                        titleEn: shared.title_en,
+                        boxCls: 'bg-purple-50 border-purple-200',
+                        headCls: 'text-purple-800',
+                        inputCls: 'border-purple-200 focus:ring-purple-400',
+                        addBtnCls: 'bg-purple-200 hover:bg-purple-300 text-purple-800 focus-visible:ring-purple-600',
+                        cardCls: 'border-purple-100',
+                        rmBtnCls: 'text-purple-700 hover:text-purple-500 focus-visible:ring-purple-600',
+                        emptyCls: 'text-purple-700',
+                    },
+                    {
+                        key: 'setB',
+                        title: setB.title,
+                        titleEn: setB.title_en,
+                        boxCls: 'bg-blue-50 border-blue-200',
+                        headCls: 'text-blue-800',
+                        inputCls: 'border-blue-200 focus:ring-blue-400',
+                        addBtnCls: 'bg-blue-200 hover:bg-blue-300 text-blue-800 focus-visible:ring-blue-600',
+                        cardCls: 'border-blue-100',
+                        rmBtnCls: 'text-blue-700 hover:text-blue-500 focus-visible:ring-blue-600',
+                        emptyCls: 'text-blue-700',
+                    },
+                ];
                 return (
                     <div className="max-w-4xl mx-auto animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-4">
                         <div className="text-center mb-8">
@@ -2054,75 +2225,86 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                             <p className="text-slate-600 text-sm">{t('concept_map.venn.setup_desc')}</p>
                         </div>
                         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-                            <div className="bg-rose-50 rounded-xl border-2 border-rose-200 p-4 flex flex-col">
-                                <h4 className="font-bold text-rose-800 mb-3 text-center uppercase tracking-wider">{setA.title}</h4>
-                                <div className="flex gap-2 mb-3">
-                                    <input aria-label={t('common.enter_venn_inputs')}
-                                        type="text"
-                                        value={vennInputs.setA}
-                                        onChange={(e) => setVennInputs({...vennInputs, setA: e.target.value})}
-                                        onKeyDown={(e) => e.key === 'Enter' && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && handleAddVennItem('setA')}
-                                        placeholder={t('concept_map.venn.add_item_placeholder')}
-                                        className="flex-grow text-xs p-2 rounded border border-rose-200 focus:ring-2 focus:ring-rose-400"
-                                    />
-                                    <button type="button" onClick={() => handleAddVennItem('setA')} className="min-h-11 min-w-11 bg-rose-200 hover:bg-rose-300 text-rose-800 p-2 rounded transition-colors focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2" aria-label={`${t('common.add')}: ${setA.title}`}><Plus size={14}/></button>
-                                </div>
-                                <div className="space-y-2 flex-grow overflow-y-auto max-h-60 custom-scrollbar pr-1">
-                                    {vennGameData.setA.map((item, i) => (
-                                        <div key={i} className="bg-white p-2 rounded shadow-sm border border-rose-100 text-xs flex justify-between items-center group">
-                                            <span>{typeof item === 'object' ? item.text : item}</span>
-                                            <button type="button" onClick={() => handleRemoveVennItem('setA', i)} className="min-h-11 min-w-11 text-rose-700 hover:text-rose-500 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity rounded focus-visible:ring-2 focus-visible:ring-rose-600 focus-visible:ring-offset-2" aria-label={`${t('common.remove')}: ${typeof item === 'object' ? item.text : item}`}><X size={12}/></button>
+                            {vennSetupCols.map((col) => {
+                                const colItems = Array.isArray(vennGameData[col.key]) ? vennGameData[col.key] : [];
+                                const transKey = `${col.key}_en`;
+                                const onAddEnter = (e) => {
+                                    if (e.key === 'Enter' && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey) {
+                                        handleAddVennItem(col.key);
+                                    }
+                                };
+                                return (
+                                    <div key={col.key} className={`${col.boxCls} rounded-xl border-2 p-4 flex flex-col`}>
+                                        <h4 className={`font-bold ${col.headCls} mb-3 text-center uppercase tracking-wider`}>
+                                            {col.title}
+                                            {showVennSetupTrans && col.titleEn && (
+                                                <div className="text-[11px] font-normal italic normal-case tracking-normal opacity-80">({col.titleEn})</div>
+                                            )}
+                                        </h4>
+                                        <div className="flex gap-2 mb-3 items-start">
+                                            <div className="flex-grow flex flex-col gap-1.5 min-w-0">
+                                                <input aria-label={t('common.enter_venn_inputs')}
+                                                    type="text"
+                                                    value={vennInputs[col.key] || ''}
+                                                    onChange={(e) => setVennInputs({ ...vennInputs, [col.key]: e.target.value })}
+                                                    onKeyDown={onAddEnter}
+                                                    placeholder={t('concept_map.venn.add_item_placeholder')}
+                                                    className={`w-full text-xs p-2 rounded border bg-white ${col.inputCls} focus:ring-2`}
+                                                />
+                                                {showVennSetupTrans && (
+                                                    <input
+                                                        aria-label={`${t('common.placeholder_translation') || 'Translation'} (${translationLangLabel})`}
+                                                        type="text"
+                                                        value={vennInputs[transKey] || ''}
+                                                        onChange={(e) => setVennInputs({ ...vennInputs, [transKey]: e.target.value })}
+                                                        onKeyDown={onAddEnter}
+                                                        placeholder={`${translationLangLabel} (${t('common.optional') || 'optional'})`}
+                                                        className={`w-full text-[11px] italic px-2 py-1.5 rounded border bg-white/90 text-slate-600 ${col.inputCls} focus:ring-2`}
+                                                    />
+                                                )}
+                                            </div>
+                                            <button type="button" onClick={() => handleAddVennItem(col.key)} className={`min-h-11 min-w-11 shrink-0 ${col.addBtnCls} p-2 rounded transition-colors focus-visible:ring-2 focus-visible:ring-offset-2`} aria-label={`${t('common.add')}: ${col.title}`}><Plus size={14}/></button>
                                         </div>
-                                    ))}
-                                    {vennGameData.setA.length === 0 && <p className="text-xs text-rose-700 italic text-center">{t('concept_sort.no_items')}</p>}
-                                </div>
-                            </div>
-                            <div className="bg-purple-50 rounded-xl border-2 border-purple-200 p-4 flex flex-col">
-                                <h4 className="font-bold text-purple-800 mb-3 text-center uppercase tracking-wider">{shared.title || _alloW2T("renderers.ui.shared", "Shared")}</h4>
-                                <div className="flex gap-2 mb-3">
-                                    <input aria-label={t('common.enter_venn_inputs')}
-                                        type="text"
-                                        value={vennInputs.shared}
-                                        onChange={(e) => setVennInputs({...vennInputs, shared: e.target.value})}
-                                        onKeyDown={(e) => e.key === 'Enter' && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && handleAddVennItem('shared')}
-                                        placeholder={t('concept_map.venn.add_item_placeholder')}
-                                        className="flex-grow text-xs p-2 rounded border border-purple-200 focus:ring-2 focus:ring-purple-400"
-                                    />
-                                    <button type="button" onClick={() => handleAddVennItem('shared')} className="min-h-11 min-w-11 bg-purple-200 hover:bg-purple-300 text-purple-800 p-2 rounded transition-colors focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2" aria-label={`${t('common.add')}: ${shared.title || 'Shared'}`}><Plus size={14}/></button>
-                                </div>
-                                <div className="space-y-2 flex-grow overflow-y-auto max-h-60 custom-scrollbar pr-1">
-                                    {vennGameData.shared.map((item, i) => (
-                                        <div key={i} className="bg-white p-2 rounded shadow-sm border border-purple-100 text-xs flex justify-between items-center group">
-                                            <span>{typeof item === 'object' ? item.text : item}</span>
-                                            <button type="button" onClick={() => handleRemoveVennItem('shared', i)} className="min-h-11 min-w-11 text-purple-700 hover:text-purple-500 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity rounded focus-visible:ring-2 focus-visible:ring-purple-600 focus-visible:ring-offset-2" aria-label={`${t('common.remove')}: ${typeof item === 'object' ? item.text : item}`}><X size={12}/></button>
+                                        <div className="space-y-2 flex-grow overflow-y-auto max-h-72 custom-scrollbar pr-1">
+                                            {colItems.map((item, i) => {
+                                                const itemTextVal = typeof item === 'object' ? (item?.text || '') : String(item || '');
+                                                const itemTransVal = typeof item === 'object' ? (item?.translation || '') : '';
+                                                return (
+                                                    <div key={i} className={`bg-white p-2 rounded shadow-sm border ${col.cardCls} text-xs flex justify-between items-start gap-1.5 group`}>
+                                                        {typeof handleUpdateVennItem === 'function' ? (
+                                                            <div className="flex-1 min-w-0 flex flex-col gap-1">
+                                                                <input
+                                                                    type="text"
+                                                                    data-venn-setup-item={`${col.key}-${i}`}
+                                                                    aria-label={`${col.title} ${t('common.enter_item') || 'item'} ${i + 1}`}
+                                                                    value={itemTextVal}
+                                                                    onChange={(e) => handleUpdateVennItem(col.key, i, 'text', e.target.value)}
+                                                                    className="w-full text-xs font-medium text-slate-800 bg-transparent border-b border-transparent hover:border-slate-200 focus:border-indigo-400 focus:bg-slate-50 rounded px-1 py-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                                                                />
+                                                                {showVennSetupTrans && (
+                                                                    <input
+                                                                        type="text"
+                                                                        data-venn-setup-item-en={`${col.key}-${i}`}
+                                                                        aria-label={`${col.title} ${translationLangLabel} ${i + 1}`}
+                                                                        value={itemTransVal}
+                                                                        onChange={(e) => handleUpdateVennItem(col.key, i, 'translation', e.target.value)}
+                                                                        placeholder={`${translationLangLabel} (${t('common.optional') || 'optional'})`}
+                                                                        className="w-full text-[11px] italic text-slate-600 bg-transparent border-b border-dashed border-slate-200 focus:border-indigo-400 focus:bg-slate-50 rounded px-1 py-0.5 focus:outline-none focus:ring-2 focus:ring-indigo-300"
+                                                                    />
+                                                                )}
+                                                            </div>
+                                                        ) : (
+                                                            <span>{itemTextVal}</span>
+                                                        )}
+                                                        <button type="button" onClick={() => handleRemoveVennItem(col.key, i)} className={`min-h-11 min-w-11 shrink-0 ${col.rmBtnCls} opacity-70 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity rounded focus-visible:ring-2 focus-visible:ring-offset-2`} aria-label={`${t('common.remove')}: ${itemTextVal}`}><X size={12}/></button>
+                                                    </div>
+                                                );
+                                            })}
+                                            {colItems.length === 0 && <p className={`text-xs ${col.emptyCls} italic text-center`}>{t('concept_sort.no_items')}</p>}
                                         </div>
-                                    ))}
-                                    {vennGameData.shared.length === 0 && <p className="text-xs text-purple-700 italic text-center">{t('concept_sort.no_items')}</p>}
-                                </div>
-                            </div>
-                            <div className="bg-blue-50 rounded-xl border-2 border-blue-200 p-4 flex flex-col">
-                                <h4 className="font-bold text-blue-800 mb-3 text-center uppercase tracking-wider">{setB.title}</h4>
-                                <div className="flex gap-2 mb-3">
-                                    <input aria-label={t('common.enter_venn_inputs')}
-                                        type="text"
-                                        value={vennInputs.setB}
-                                        onChange={(e) => setVennInputs({...vennInputs, setB: e.target.value})}
-                                        onKeyDown={(e) => e.key === 'Enter' && !e.isComposing && !e.nativeEvent?.isComposing && e.keyCode !== 229 && !e.ctrlKey && !e.metaKey && !e.altKey && handleAddVennItem('setB')}
-                                        placeholder={t('concept_map.venn.add_item_placeholder')}
-                                        className="flex-grow text-xs p-2 rounded border border-blue-200 focus:ring-2 focus:ring-blue-400"
-                                    />
-                                    <button type="button" onClick={() => handleAddVennItem('setB')} className="min-h-11 min-w-11 bg-blue-200 hover:bg-blue-300 text-blue-800 p-2 rounded transition-colors focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2" aria-label={`${t('common.add')}: ${setB.title}`}><Plus size={14}/></button>
-                                </div>
-                                <div className="space-y-2 flex-grow overflow-y-auto max-h-60 custom-scrollbar pr-1">
-                                    {vennGameData.setB.map((item, i) => (
-                                        <div key={i} className="bg-white p-2 rounded shadow-sm border border-blue-100 text-xs flex justify-between items-center group">
-                                            <span>{typeof item === 'object' ? item.text : item}</span>
-                                            <button type="button" onClick={() => handleRemoveVennItem('setB', i)} className="min-h-11 min-w-11 text-blue-700 hover:text-blue-500 opacity-0 group-hover:opacity-100 group-focus-within:opacity-100 transition-opacity rounded focus-visible:ring-2 focus-visible:ring-blue-600 focus-visible:ring-offset-2" aria-label={`${t('common.remove')}: ${typeof item === 'object' ? item.text : item}`}><X size={12}/></button>
-                                        </div>
-                                    ))}
-                                    {vennGameData.setB.length === 0 && <p className="text-xs text-blue-700 italic text-center">{t('concept_sort.no_items')}</p>}
-                                </div>
-                            </div>
+                                    </div>
+                                );
+                            })}
                         </div>
                         <div className="mb-4 flex justify-center">{renderLiveOrganizerStatus("venn")}</div>
                         <button type="button"
@@ -2153,18 +2335,10 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                         >
                              <Gamepad2 size={16}/> {t('concept_map.venn.interactive_mode')}
                          </button>
-                         {isNonEnglish && (
-                            <select aria-label={t('common.selection')}
-                                value={outlineTranslationMode}
-                                onChange={(e) => setOutlineTranslationMode(e.target.value)}
-                                className="text-xs border border-indigo-200 rounded-full px-3 py-2 bg-white text-indigo-700 font-bold focus:ring-2 focus:ring-indigo-200 shadow-sm cursor-pointer"
-                            >
-                                <option value="bilingual">{leveledTextLanguage} + {t('languages.english')}</option>
-                                <option value="target">{leveledTextLanguage} {_alloW2T("renderers.ui.only", "Only")}</option>
-                            </select>
-                         )}
+                         {renderOutlineLockedBadge()}
+                         {renderOutlineLangSelect()}
                     </div>
-                    {renderMainTitle()}
+                    {renderMainTitle({ hideLangSelect: true })}
                     <div className="flex flex-col items-center space-y-[-40px]">
                         <div className="w-full max-w-lg z-10">
                              <div className="bg-blue-50 border-4 border-blue-200 rounded-[50px] p-10 pb-16 text-center shadow-sm relative">
@@ -2305,8 +2479,8 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                             </div>
                         ) : (
                             <h4 className={`font-black text-lg uppercase tracking-wider mb-3 text-center rounded-lg py-2 border ${colorClasses.header}`}>
-                                {branch.title || fallbackTitle}
-                                {branch.title_en && <div className="text-xs italic font-normal opacity-80 normal-case tracking-normal">({branch.title_en})</div>}
+                                {resolveOutlineText(branch.title || fallbackTitle, branch.title_en)}
+                                {resolveOutlineSub(branch.title_en) && <div className="text-xs italic font-normal opacity-80 normal-case tracking-normal">({resolveOutlineSub(branch.title_en)})</div>}
                             </h4>
                         )}
                         <ul className="space-y-2">
@@ -2337,8 +2511,8 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                                 </div>
                                             ) : (
                                                 <>
-                                                    <span>{_bt(text)}</span>
-                                                    {trans && <div className="text-xs italic opacity-75 mt-0.5">({_bt(trans)})</div>}
+                                                    <span>{_bt(resolveOutlineText(text, trans))}</span>
+                                                    {resolveOutlineSub(trans) && <div className="text-xs italic opacity-75 mt-0.5">({_bt(resolveOutlineSub(trans))})</div>}
                                                 </>
                                             )}
                                         </div>
@@ -2523,8 +2697,8 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                             </div>
                                         ) : (
                                             <h4 className="font-black text-violet-900 text-sm uppercase tracking-wider">
-                                                {branch.title || _alloW2T("renderers.ui.category", "Category {v1}", { v1: branchIdx + 1 })}
-                                                {branch.title_en && <div className="text-xs italic font-normal opacity-80 normal-case tracking-normal">({branch.title_en})</div>}
+                                                {resolveOutlineText(branch.title || _alloW2T("renderers.ui.category", "Category {v1}", { v1: branchIdx + 1 }), branch.title_en)}
+                                                {resolveOutlineSub(branch.title_en) && <div className="text-xs italic font-normal opacity-80 normal-case tracking-normal">({resolveOutlineSub(branch.title_en)})</div>}
                                             </h4>
                                         )}
                                     </div>
@@ -2556,8 +2730,8 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                                             </div>
                                                         ) : (
                                                             <>
-                                                                <span>{_bt(text)}</span>
-                                                                {trans && <div className="text-xs italic opacity-75 mt-0.5">({_bt(trans)})</div>}
+                                                                <span>{_bt(resolveOutlineText(text, trans))}</span>
+                                                                {resolveOutlineSub(trans) && <div className="text-xs italic opacity-75 mt-0.5">({_bt(resolveOutlineSub(trans))})</div>}
                                                             </>
                                                         )}
                                                     </div>
@@ -3583,28 +3757,28 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                                 </div>
                                             ) : (
                                                 <div className="border-b border-slate-50 pb-2">
-                                                    <div className="flex items-start justify-between gap-2">
-                                                        <h4 className="font-bold text-lg text-indigo-900">{_bt(branch.title)}</h4>
+                                                    <div data-karaoke-active={_isOutlineKaraokeActive('branch:' + i) ? 'true' : undefined} className={`flex items-start justify-between gap-2 rounded-lg transition-colors motion-reduce:transition-none ${_isOutlineKaraokeActive('branch:' + i) ? 'bg-amber-100/80 ring-2 ring-amber-400 px-2 py-1 -mx-2' : ''}`}>
+                                                        <h4 className="font-bold text-lg text-indigo-900">{_bt(resolveOutlineText(branch.title, branch.title_en))}</h4>
                                                         <button
                                                             type="button"
                                                             data-outline-branch-listen={i}
                                                             onClick={() => {
-                                                                const spoken = [branch.title, ...(Array.isArray(branch.items) ? branch.items : [])].filter(Boolean).join('. ').replace(/\s+/g, ' ').trim();
-                                                                _vrSpeakBranch(spoken);
+                                                                const spoken = [resolveOutlineText(branch.title, branch.title_en), ...(Array.isArray(branch.items) ? branch.items.map((it, idx) => resolveOutlineText(it, branch.items_en?.[idx])) : [])].filter(Boolean).join('. ').replace(/\s+/g, ' ').trim();
+                                                                _speakOutlineGroup('branch:' + i, spoken);
                                                             }}
-                                                            aria-label={(t('common.listen') || 'Listen') + (branch.title ? ': ' + branch.title : '')}
+                                                            aria-label={(t('common.listen') || 'Listen') + (resolveOutlineText(branch.title, branch.title_en) ? ': ' + resolveOutlineText(branch.title, branch.title_en) : '')}
                                                             title={t('a11y.read_aloud') || 'Listen'}
                                                             className="no-print shrink-0 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-xs font-semibold text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
                                                         ><span aria-hidden="true">🔊</span><span>{t('common.listen') || 'Listen'}</span></button>
                                                     </div>
-                                                    {branch.title_en && <p className="text-xs text-slate-600 italic">({_bt(branch.title_en)})</p>}
+                                                    {resolveOutlineSub(branch.title_en) && <p className="text-xs text-slate-600 italic">({_bt(resolveOutlineSub(branch.title_en))})</p>}
                                                 </div>
                                             )}
                                         </div>
                                     </div>
                                     <ul className="space-y-0 text-sm text-slate-700 bg-slate-50/50 rounded-lg overflow-hidden border border-slate-100">
                                         {branch.items && branch.items.map((item, k) => (
-                                            <li key={k} className="group/item relative flex items-start gap-3 p-3 border-b border-slate-100 last:border-0 hover:bg-indigo-50/30 transition-colors">
+                                            <li key={k} data-karaoke-active={_isOutlineKaraokeActive('branch:' + i + ':item:' + k) ? 'true' : undefined} className={`group/item relative flex items-start gap-3 p-3 border-b border-slate-100 last:border-0 transition-colors motion-reduce:transition-none ${_isOutlineKaraokeActive('branch:' + i + ':item:' + k) ? 'bg-amber-100/80 ring-2 ring-inset ring-amber-400' : 'hover:bg-indigo-50/30'}`}>
                                                 <span className="font-mono text-indigo-600 font-bold text-xs mt-0.5 select-none">{String.fromCharCode(65 + k)}.</span>
                                                 <div className="w-full">
                                                     {isEditingOutline ? (
@@ -3637,8 +3811,8 @@ const renderOutlineContentCore = (deps) => { if (deps && typeof deps.t === 'func
                                                         </div>
                                                     ) : (
                                                         <>
-                                                            <span className="leading-relaxed">{_bt(item)}</span>
-                                                            {branch.items_en?.[k] && <div className="text-xs text-slate-600 italic mt-0.5">({_bt(branch.items_en[k])})</div>}
+                                                            <span className="leading-relaxed">{_bt(resolveOutlineText(item, branch.items_en?.[k]))}</span>
+                                                            {resolveOutlineSub(branch.items_en?.[k]) && <div className="text-xs text-slate-600 italic mt-0.5">({_bt(resolveOutlineSub(branch.items_en?.[k]))})</div>}
                                                         </>
                                                     )}
                                                 </div>

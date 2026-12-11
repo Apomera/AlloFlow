@@ -106,7 +106,7 @@ const AE_PACKET_FORM_JS = [
   '  for(var j=0;j<acks.length;j++){if(acks[j].checked){responseFor(acks[j].getAttribute("data-collection"),acks[j].getAttribute("data-ack-record")).acknowledged=true;}}',
   '  if(!statement&&!records.length){status.textContent="Add a statement, a reflection, or choose at least one record acknowledgement first.";return;}',
   '  var response={kind:packet.kind,version:1,packetType:"response",packetId:"packet-"+Date.now(),sourcePacketId:packet.packetId||"",issuedAt:now,teacherId:packet.teacherId,educatorStatement:statement?{text:statement}:null,records:records,comments:[]};',
-  '  var blob=new Blob([JSON.stringify(response,null,2)],{type:"application/json;charset=utf-8"});',
+  '  var blob=new Blob([JSON.stringify(response,null,2)],{type:"application/json"});',
   "  var url=URL.createObjectURL(blob);",
   '  var link=document.createElement("a");',
   '  var safeTid=String(packet.teacherId||"educator").replace(/[^A-Za-z0-9._-]/g,"_").replace(/^\\.+/,"")||"educator";',

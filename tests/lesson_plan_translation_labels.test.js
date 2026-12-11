@@ -51,26 +51,27 @@ describe('saved lesson translation labels and direction in the real print pipeli
       expect(root.textContent).toContain('Fuente ' + key);
       expect(root.textContent).toContain('Traduction ' + key);
     }
-    expect(labels(root).filter(label => label === 'Traduction (French)')).toHaveLength(13);
+    // 11 fields or sections: an idea's title and text share one translation block.
+    expect(labels(root).filter(label => label === 'Traduction (French)')).toHaveLength(11);
     expect(labels(root).filter(label => label === 'Traduction')).toHaveLength(1);
     expect(root.textContent).not.toContain('English Translation');
     expect(root.textContent).not.toContain('German');
-    expect(translations(root).filter(node => node.getAttribute('dir') === 'ltr')).toHaveLength(13);
+    expect(translations(root).filter(node => node.getAttribute('dir') === 'ltr')).toHaveLength(11);
     expect(resource).toEqual(original);
   });
 
   it('prints recorded English translations left to right while preserving an Arabic source direction', () => {
     const root = render(plan({ language: 'Arabic', translationTarget: 'English' }));
-    expect(labels(root).filter(label => label === 'Traduction anglaise')).toHaveLength(13);
+    expect(labels(root).filter(label => label === 'Traduction anglaise')).toHaveLength(11);
     for (const node of translations(root).filter(node => !/Traduction guide\s*$/.test(node.textContent))) expect(node.getAttribute('dir')).toBe('ltr');
-    expect([...root.querySelectorAll('.lesson-plan-source')].filter(node => node.getAttribute('dir') === 'rtl')).toHaveLength(13);
+    expect([...root.querySelectorAll('.lesson-plan-source')].filter(node => node.getAttribute('dir') === 'rtl')).toHaveLength(11);
   });
 
   it('prints a recorded Arabic translation right to left independently of the source or current settings', () => {
     const root = render(plan({ language: 'French', translationTarget: 'Arabic' }));
-    expect(labels(root).filter(label => label === 'Traduction (Arabic)')).toHaveLength(13);
-    expect(translations(root).filter(node => node.getAttribute('dir') === 'rtl')).toHaveLength(13);
-    expect([...root.querySelectorAll('.lesson-plan-source')].filter(node => node.getAttribute('dir') === 'ltr')).toHaveLength(13);
+    expect(labels(root).filter(label => label === 'Traduction (Arabic)')).toHaveLength(11);
+    expect(translations(root).filter(node => node.getAttribute('dir') === 'rtl')).toHaveLength(11);
+    expect([...root.querySelectorAll('.lesson-plan-source')].filter(node => node.getAttribute('dir') === 'ltr')).toHaveLength(11);
   });
 
   it.each([undefined, null, '', 'auto', { target: 'French' }])('uses a localized neutral label and automatic direction when saved target metadata is %j', target => {
@@ -112,6 +113,24 @@ describe('saved lesson translation labels and direction in the real print pipeli
     const root = render(resource);
     expect(root.textContent).toContain('Single-language hook');
     expect(root.textContent).toContain('Single-language guide');
-    expect(translations(root)).toHaveLength(12);
+    expect(translations(root)).toHaveLength(10);
+  });
+
+  it('prints a list as one block per language, not a translation box under every line', () => {
+    const resource = plan({ language: 'French', translationTarget: 'English' });
+    const line = n => 'Ligne ' + n + '\n' + delimiter + '\nLine ' + n;
+    resource.data.materialsNeeded = [line('un'), line('deux'), 'Sans traduction', line('trois')];
+    resource.data.objectives = [line('quatre'), line('cinq')];
+    resource.data.successCriteria = [{ id: 'a', statement: line('six') }, { id: 'b', statement: line('sept') }];
+    const root = render(resource);
+    const block = word => translations(root).find(node => node.textContent.includes('Line ' + word));
+    const items = node => [...node.querySelectorAll('li')].map(li => li.textContent.trim());
+    expect(items(block('un'))).toEqual(['Line un', 'Line deux', 'Line trois']);
+    expect(items(block('un').previousElementSibling)).toEqual(['Ligne un', 'Ligne deux', 'Sans traduction', 'Ligne trois']);
+    expect(items(block('quatre'))).toEqual(['Line quatre', 'Line cinq']);
+    expect(items(block('six'))).toEqual(['Line six', 'Line sept']);
+    expect(root.textContent).not.toContain(delimiter);
+    expect(root.querySelector('li .lesson-plan-translation')).not.toBe(block('un'));
+    expect(block('un').closest('li')).toBeNull();
   });
 });

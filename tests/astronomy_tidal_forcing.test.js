@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
-const OUT='reports/sky-lab-tidal-forcing-2026-10-01';
+const OUT='tests/fixtures/reports/sky-lab-tidal-forcing-2026-10-01';
 let model;
 beforeAll(()=>{resetStemLab();loadTool('stem_lab/stem_tool_astronomy.js','astronomy');model=window.__alloAstroPure.tidalForcingModel;});
 const state=(phase=0,hours=0,distance=384400,sun=true)=>({tidePhaseStart:phase,tideHours:hours,tideDistanceKm:distance,tideIncludeSun:sun});
@@ -163,7 +163,7 @@ describe('Offscreen Moon GPU work',()=>{
 
 describe('Standard pointer movement',()=>{
  it('accepts a held primary pointer move whose button transition value is minus one',()=>{
-  const helper=readFileSync('reports/sky-lab-tidal-forcing-2026-10-01/helper-insertion.js','utf8');
+  const helper=readFileSync('tests/fixtures/reports/sky-lab-tidal-forcing-2026-10-01/helper-insertion.js','utf8');
   const start=helper.indexOf('        function scrub(e) {'),code=helper.slice(start,helper.indexOf('        var controls =',start)).trim();
   let selected=null;const scrub=new Function('hours','return ('+code+');')(value=>{selected=value;});
   scrub({button:-1,buttons:1,clientX:299,currentTarget:{getBoundingClientRect:()=>({left:100,width:360})}});

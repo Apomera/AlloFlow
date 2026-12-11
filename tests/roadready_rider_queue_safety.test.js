@@ -14,7 +14,7 @@ beforeAll(() => {
   resetStemLab(); window.__RR_TEST_EXPORTS__ = {};
   loadTool(sourcePath, 'roadReady'); RR = window.__RR_TEST_EXPORTS__.roadReady;
   makeUpdater = extract(readFileSync(sourcePath, 'utf8'));
-  makeBeforeUpdater = extract(readFileSync('tmp/roadready-rider-queues-20261102/before.js', 'utf8'));
+  makeBeforeUpdater = extract(readFileSync('tests/fixtures/roadready-2026-10-29-updaters.js', 'utf8'));
 });
 
 function scene({ type = 'cyclist', direction = 1, theta = 0, bend = 0,

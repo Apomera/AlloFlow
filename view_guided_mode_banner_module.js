@@ -592,7 +592,7 @@ metaInfo: "Opening Scene". A separate Imagen call fills the scene image; the thr
       "overall: readiness score 0\u2013100 + status + blockingIssues[]"
     ],
     "how": "This step audits the artifacts already generated rather than re-reading the passage. It optionally calls Gemini per target standard, then runs deterministic computes plus parallel specialist reviews across nine dimensions and rolls everything into an equal-weighted 0\u2013100 readiness score where any 'Not Aligned' dimension blocks a Pass.",
-    "example": `CURRICULUM AUDIT \u2014 Score 78 / 100  \xB7  Pass with notes
+    "example": `LESSON AUDIT \u2014 Score 78 / 100  \xB7  Pass with notes
 8 of 9 dimensions evaluated (Cultural responsiveness: Not applicable)
 
 Top suggested fixes:

@@ -202,7 +202,7 @@ describe('Phase 1 Assessment Enhancements', () => {
     expect(stickyBar.querySelectorAll('[data-assessment-stepper] button')[0].getAttribute('aria-label')).toContain('answered');
   });
 
-  it('consolidates the Games drawer into 5 clear archetype cards while preserving all launch controls', async () => {
+  it('consolidates the Games drawer into 6 clear archetype cards while preserving all launch controls', async () => {
     const p = quizProps({
       isTeacherMode: true,
       activeSessionCode: 'ROOM1',
@@ -217,7 +217,9 @@ describe('Phase 1 Assessment Enhancements', () => {
     expect(drawer).toBeTruthy();
     const cards = drawer.querySelectorAll('.grid > div');
     // 1f75aef80a added the RPG adventure card beside board, escape room, puzzle and exploration.
-    expect(cards).toHaveLength(5);
+    // Fix-It Desk is the sixth.
+    expect(cards).toHaveLength(6);
+    expect(drawer.querySelector('[data-open-fix-it-desk]')).toBeTruthy();
     expect(drawer.querySelector('[data-quiz-game="review"]')).toBeTruthy();
     expect(drawer.querySelector('[data-open-connected-room]')).toBeTruthy();
     expect(drawer.querySelector('[data-open-lesson-board]')).toBeTruthy();

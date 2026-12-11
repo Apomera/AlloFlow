@@ -7,7 +7,7 @@ import { execFileSync } from 'node:child_process';
 const require = createRequire(import.meta.url);
 const React = require(resolve('desktop/web-app/node_modules/react'));
 const { renderToStaticMarkup } = require(resolve('desktop/web-app/node_modules/react-dom/server'));
-const transforms = require('../reports/own-source-research-improvements-2026-09-26/citation-renderer-transform.cjs');
+const transforms = require('./fixtures/reports/own-source-research-improvements-2026-09-26/citation-renderer-transform.cjs');
 const read = path => readFileSync(resolve(path), 'utf8');
 const inlineSource = read('phase_n_misc_helpers_source.jsx');
 const simplifiedSource = read('view_simplified_source.jsx');

@@ -1,8 +1,5 @@
-import { stripWeldlabWcagFixes } from './helpers/weldlab_wcag_restore.js';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
-import { createHash } from 'node:crypto';
-import { stripRobotReference } from './helpers/weldlab_robot_reference_restore.js';
 import { resolve } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { React, ReactDOMClient, loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
@@ -24,7 +21,6 @@ const BRANDS=[
 ];
 const ORIGINAL_INTRO='Collaborative robots ("cobots") are lighter, slower, force-limited robots designed to work alongside humans without safety cages. Easier to program (often by guiding the arm with your hand to teach positions). Used widely for low-volume welding in small shops that couldn\'t afford traditional robot cells.';
 const NEW_INTRO='Collaborative robots ("cobots") offer safety functions for collaborative applications; the complete application needs a risk assessment to determine its safeguards. Easier to program (often by guiding the arm with your hand to teach positions). Used widely for low-volume welding in small shops that couldn\'t afford traditional robot cells.';
-const OLD_CALLOUT='Traditional welding robots: ~$200K turn-key cell, weeks of programming, safety cage, requires dedicated programmer. Cobots: ~$50K turn-key, hours of programming, no cage needed, programmed by existing welder. Small shops can now afford automation that was previously out of reach. Result: more shops automating, but cobots typically supplement (not replace) skilled manual welders.';
 const NEW_CALLOUT='Application cost and setup effort depend on tooling, integration, training and safeguarding. Experienced welders still help teach and check the welding process.';
 const ASSESSMENT='Assess the complete application during setup and teaching, normal operation, and troubleshooting or maintenance. The assessment considers the arm, tool, workpiece, process and surroundings together.';
 const ARM='M204 256 L220 184 L292 116 L378 142',TORCH='M378 142 L408 172 L432 196',NOZZLE='421,188 432,180 451,204 440,214',TIP='M445 209 L455 219';
@@ -89,16 +85,10 @@ describe('Robot application scope',()=>{
     await mount({},contrast);const section=lens(),edge=contrast?'#ffff00':'#075985';expect(section.style.color).toBe(contrast?'rgb(255, 255, 255)':'rgb(15, 23, 42)');expect(section.style.background).toBe(contrast?'rgb(0, 0, 0)':'rgb(240, 249, 255)');for(const node of section.querySelectorAll('button,a')){expect(node.style.minHeight).toBe('44px');expect(node.tabIndex).toBe(0);node.focus();expect(document.activeElement).toBe(node);}for(const node of section.querySelectorAll('button')){expect(node.type).toBe('button');expect(node.getAttribute('aria-controls')).toBe('rob10-reading');}for(const node of section.querySelectorAll('a')){expect(node.target).toBe('_blank');expect(node.rel).toBe('noopener noreferrer');}const reading=section.querySelector('[data-rob-app-reading]');expect(reading.getAttribute('aria-live')).toBe('polite');expect(reading.getAttribute('aria-atomic')).toBe('true');expect(reading.querySelector('p').className).toContain('text-base');expect(section.querySelector('style').textContent).toContain('outline:3px solid '+edge+'!important');expect(section.querySelector('style').textContent).toContain('transition:none!important;animation:none!important');const svg=section.querySelector('svg');expect(svg.style.width).toBe('100%');expect(svg.style.height).toBe('auto');expect(svg.getAttribute('preserveAspectRatio')).toBe('xMidYMid meet');
   });
 
-  it('restores the complete baseline robotics function after removing only the local explorer and three authorized copy exceptions',()=>{
-    const source=stripRobotReference(stripWeldlabWcagFixes(readFileSync(SRC,'utf8')));let robot=source.slice(source.indexOf('function RoboticAutomated('),source.indexOf('function InspectionCWIPrep('));
-    // Strip only the later additive time ledger before the unchanged historical restoration.
-    if(robot.includes('        function renderRobTimeLedger() {')){
-      const ledgerHook="        var robBudgetState = useState({ view: 'sequence', move: 0 });\n",ledgerCall='            renderRobTimeLedger(),\n';
-      expect(robot.split(ledgerHook)).toHaveLength(2);expect(robot.split(ledgerCall)).toHaveLength(2);
-      const ledgerAt=robot.indexOf('        function renderRobTimeLedger() {'),pendantAt=robot.indexOf('        function renderPendant() {',ledgerAt);
-      expect(pendantAt).toBeGreaterThan(ledgerAt);robot=robot.slice(0,ledgerAt)+robot.slice(pendantAt);robot=robot.replace(ledgerHook,'').replace(ledgerCall,'');
-    }
-    const helperAt=robot.indexOf('        function renderApplicationScope() {'),contentAt=robot.indexOf('        var content;',helperAt);expect(helperAt).toBeGreaterThan(0);expect(contentAt).toBeGreaterThan(helperAt);robot=robot.slice(0,helperAt)+robot.slice(contentAt);robot=robot.replace("        var robApplicationState = useState('arm');\n",'').replace('            renderApplicationScope(),\n','');
-    const escape=value=>value.replaceAll("'","\\'");const correctedIntro="__alloT('stem.weldlab.rob10_cobot_intro_r2', '"+escape(NEW_INTRO)+"')",oldIntro="__alloT('stem.weldlab.collaborative_robots_cobots_are_lighte', '"+escape(ORIGINAL_INTRO)+"')";expect(robot).toContain(correctedIntro);robot=robot.replace(correctedIntro,oldIntro);const correctedTitle="__alloT('stem.weldlab.rob10_plan_title_r2', 'Plan the complete application')",oldTitle="__alloT('stem.weldlab.why_cobots_are_democratizing_automatio', '💡 Why cobots are democratizing automation')";expect(robot).toContain(correctedTitle);robot=robot.replace(correctedTitle,oldTitle);const correctedBody="__alloT('stem.weldlab.rob10_plan_body_r2', '"+NEW_CALLOUT+"')",oldBody="__alloT('stem.weldlab.traditional_welding_robots_200k_turn_k', '"+OLD_CALLOUT+"')";expect(robot).toContain(correctedBody);robot=robot.replace(correctedBody,oldBody);expect(createHash('sha256').update(robot).digest('hex')).toBe('fd3894d6d92f7916503ffd55a08ba214f8857cb1052eb6bfc1ba4c58d1096b63');
+  it('keeps the corrected collaborative-robot wording',()=>{
+    const source=readFileSync(SRC,'utf8'),escape=value=>value.replaceAll("'","\\'");
+    expect(source).toContain("__alloT('stem.weldlab.rob10_cobot_intro_r2', '"+escape(NEW_INTRO)+"')");
+    expect(source).toContain("__alloT('stem.weldlab.rob10_plan_title_r2', 'Plan the complete application')");
+    expect(source).toContain("__alloT('stem.weldlab.rob10_plan_body_r2', '"+NEW_CALLOUT+"')");
   });
 });

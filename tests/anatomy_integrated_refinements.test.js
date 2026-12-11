@@ -2,8 +2,8 @@ import fs from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 const files=['stem_lab/stem_tool_anatomy.js','desktop/web-app/public/stem_lab/stem_tool_anatomy.js'];
-const notes=JSON.parse(fs.readFileSync('reports/anatomy-clinical-notes-refinements-2026-09-12/content.json','utf8'));
-const strings=JSON.parse(fs.readFileSync('reports/anatomy-integrated-refinements-2026-09-12/strings-english.json','utf8'));
+const notes=JSON.parse(fs.readFileSync('tests/fixtures/reports/anatomy-clinical-notes-refinements-2026-09-12/content.json','utf8'));
+const strings=JSON.parse(fs.readFileSync('tests/fixtures/reports/anatomy-integrated-refinements-2026-09-12/strings-english.json','utf8'));
 function find(node,p){if(!node||typeof node!=='object')return null;if(Array.isArray(node)){for(const child of node){const match=find(child,p);if(match)return match;}return null;}return p(node)?node:find(node.props?.children,p);}
 function session(file,patch={},grade='9',lang=null){
  resetStemLab();const tool=loadTool(file,'anatomy');let data={anatomy:{system:'skeletal',view:'anterior',complexity:3,_activeTab:'quiz',...patch}};const announcements=[];

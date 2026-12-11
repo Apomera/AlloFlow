@@ -2,7 +2,7 @@ import fs from 'node:fs';
 import { beforeEach, afterEach, describe, it, expect, vi } from 'vitest';
 import { loadTool, makeCtx, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
-const bank = JSON.parse(fs.readFileSync('reports/anatomy-clinical-notes-refinements-2026-09-12/content.json', 'utf8'));
+const bank = JSON.parse(fs.readFileSync('tests/fixtures/reports/anatomy-clinical-notes-refinements-2026-09-12/content.json', 'utf8'));
 function find(node, predicate) {
   if (!node || typeof node !== 'object') return null;
   if (Array.isArray(node)) { for (const child of node) { const found = find(child, predicate); if (found) return found; } return null; }

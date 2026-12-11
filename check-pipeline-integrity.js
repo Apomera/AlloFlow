@@ -29,6 +29,9 @@ const ROOT = __dirname;
 const UI_FILES = [
   path.join(ROOT, 'AlloFlowANTI.txt'),
   path.join(ROOT, 'desktop/web-app', 'src', 'App.jsx'),
+  path.join(ROOT, 'view_pdf_audit_source.jsx'),
+  path.join(ROOT, 'host_handlers_source.jsx'),
+  path.join(ROOT, 'misc_handlers_source.jsx'),
 ];
 const PIPELINE_FILES = [
   path.join(ROOT, 'doc_pipeline_source.jsx'),
@@ -64,7 +67,7 @@ function uiCalls(src) {
 // ANY return block, so it stays flagged).
 function exportsIn(src) {
   const found = new Set();
-  const re = /^\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*:/gm;
+  const re = /^\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*(?::|,)/gm;
   let from = 0;
   for (;;) {
     const start = src.indexOf('\n  return {', from);

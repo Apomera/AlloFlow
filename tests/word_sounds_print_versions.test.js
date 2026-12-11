@@ -170,7 +170,9 @@ describe('answer key placement and the words to say', () => {
     expect(key.querySelector('h1')).toBeNull();
     expect([...key.querySelectorAll('section')].map((s) => s.querySelector('h2').textContent)).toEqual(['Answer key · Form B', 'What to say · Form B']);
     expect([...key.querySelectorAll('.ws-ws-say li')].map((li) => li.textContent)).toEqual(['cat', 'fish', 'rab bit (rabbit)']);
-    expect(key.querySelector('.print-bar button').getAttribute('onclick')).toBe('window.print()');
+    // No inline handler (the page's CSP blocks those): the opener wires the button.
+    expect(key.querySelector('.print-bar button').hasAttribute('data-ws-print-now')).toBe(true);
+    expect(key.querySelector('.print-bar button').hasAttribute('onclick')).toBe(false);
   });
 });
 

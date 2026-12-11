@@ -167,10 +167,12 @@ describe('G4: glossary names and student strings', () => {
     expect(c.innerHTML).not.toContain('Toggle is selected');
     expect(c.querySelector('thead input[type="checkbox"]').getAttribute('aria-label')).toBe('Include all terms');
   });
-  it('routes the tier badge and read-aloud names through the translation helper', () => {
-    const es = { 'glossary.tier_badge_subject': 'Vocabulario de la materia', 'glossary.read_term_aria': 'Leer el termino: {term}', 'glossary.read_definition_aria': 'Leer la definicion de {term}' };
+  it('routes the tier label and read-aloud names through the translation helper', () => {
+    const es = { 'glossary.label_tier3': 'De la materia', 'glossary.read_term_aria': 'Leer el termino: {term}', 'glossary.read_definition_aria': 'Leer la definicion de {term}' };
+    // The vocabulary type is a teacher label (2026-12-10); students do not see it.
+    expect(mount({ t: key => es[key] || key }).querySelector('[data-glossary-tier-label]').textContent).toBe('De la materia');
     const c = mount({ t: key => es[key], isTeacherMode: false });
-    expect(c.textContent).toContain('Vocabulario de la materia');
+    expect(c.textContent).not.toContain('De la materia');
     expect(c.querySelector('[aria-label="Leer el termino: Leaf"]')).toBeTruthy();
     expect(c.querySelector('[aria-label="Leer la definicion de Leaf"]')).toBeTruthy();
   });

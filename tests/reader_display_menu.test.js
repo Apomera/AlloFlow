@@ -89,6 +89,27 @@ describe('karaoke access after generating reading supports', () => {
   });
 });
 
+describe('the Immersive Reader page color', () => {
+  const open = extra => {
+    const reading = pair().adapted;
+    reading.immersiveData = reading.data.split(/\s+/).map((text, index) => ({ id: index, text, pos: 'none', syllables: [text] }));
+    reading.immersiveSource = reading.data;
+    mount({
+      generatedContent: reading, isImmersiveReaderActive: true, lineHeight: 1.5, letterSpacing: 0,
+      ImmersiveToolbar: () => null, ImmersiveWord: () => null, FocusReaderOverlay: () => null, PerspectiveCrawlOverlay: () => null, KaraokeReaderOverlay: () => null,
+      ErrorBoundary: ({ children }) => children, setImmersiveSettings: vi.fn(), ...extra
+    });
+    return host.querySelector('[data-immersive-reader]').style.backgroundColor;
+  };
+  // The app saved these start-up colors by itself, so a page that still has one opens white (2026-12-10).
+  it.each(['#fef3c7', '#FEF3C7', '#fdfbf7', '#ffffff', undefined])('opens white with the start-up color %s', bgColor => {
+    expect(open({ immersiveSettings: { textSize: 20, bgColor } })).toBe('rgb(255, 255, 255)');
+  });
+  it('still follows a theme the reader chose', () => {
+    expect(open({ immersiveSettings: { textSize: 20, bgColor: '#fef3c7' }, readingTheme: 'sepia' })).toBe('rgb(243, 234, 219)');
+  });
+});
+
 describe('the Practice panel', () => {
   it('closes with Escape, restores focus, and leaves Display and practice controls intact', () => {
     mount();

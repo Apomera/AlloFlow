@@ -3,7 +3,7 @@ import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 
-const OUT='reports/sky-lab-habitable-zone-2026-10-01';
+const OUT='tests/fixtures/reports/sky-lab-habitable-zone-2026-10-01';
 let model;
 beforeAll(()=>{resetStemLab();loadTool('stem_lab/stem_tool_astronomy.js','astronomy');model=window.__alloAstroPure.habitableZoneModel;});
 const state=(t=5772,l=1,r=1,a=.294)=>({hzTemperatureK:t,hzLuminosity:l,hzDistanceAu:r,hzAlbedo:a});

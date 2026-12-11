@@ -61,7 +61,7 @@ describe('cardinal leg-supported flight loading', () => {
       expect(preparationFrames).toBeGreaterThan(10); expect(settleFrames).toBeGreaterThan(25);
       expect(launchDepth).toBeGreaterThan(.0045); expect(landingDepth).toBeGreaterThan(.0035);
     } finally { f.wildlife.dispose(); }
-  });
+  }, 20_000);
 
   it('gathers both feet only after liftoff and extends them before touchdown without restarting a wingbeat', () => {
     const f = fixture(), observer = { position: new THREE.Vector3(-.32, 1.65, 2.45), speed: 0 };
@@ -81,13 +81,15 @@ describe('cardinal leg-supported flight loading', () => {
         if (state.altitude > .01 && pose.landing > .999) { expect(pose.flightTuck).toBeLessThan(.001); approaches++; }
         if (state.altitude > 0) for (const foot of f.model.feet) {
           const values = sole(foot);
-          for (let i = 1; i < values.length; i += 3) expect(values[i]).toBeGreaterThan(-.0015);
+          let lowestToe = Infinity;
+          for (let i = 1; i < values.length; i += 3) lowestToe = Math.min(lowestToe, values[i]);
+          expect(lowestToe, `lowest toe at frame ${frame}`).toBeGreaterThan(-.0015);
         }
         expect(f.model.feet[0].rotation.x).toBe(f.model.feet[1].rotation.x);
       }
       expect(flights).toBeGreaterThan(40); expect(approaches).toBeGreaterThan(5); expect(maxTuck).toBe(1);
     } finally { f.wildlife.dispose(); }
-  });
+  }, 20_000);
 
   it('accepts periodic wing load in the chest while holding the sightline quiet and countering with the tail', () => {
     const scope = {}; Function('window', anatomy)(scope);

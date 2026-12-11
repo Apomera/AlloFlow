@@ -152,7 +152,7 @@ describe('Other Resources Polish — Wave 94 (GlossaryView, MiscPanels, MiscModa
   it('view_glossary_module.js: 4-way parity, AST 150/150 typed buttons, 1/1 slider aria-valuetext, 3/3 hidden canvases, live mount WCAG CSS, and 0 axe violations', async () => {
     assertFourWayParity('view_glossary_module.js');
     const ast = auditModuleAst('view_glossary_module.js');
-    expect(ast.reactBtnTotal).toBeGreaterThanOrEqual(182); // batch-image/flashcard/filter features, all typed (dd19abc8d8..674ad195a5)
+    expect(ast.reactBtnTotal).toBeGreaterThanOrEqual(180); // the four vocabulary-type filter buttons became one menu (2026-12-10); // batch-image/flashcard/filter features, all typed (dd19abc8d8..674ad195a5)
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.rangeSliders).toBe(1);

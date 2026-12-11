@@ -9,6 +9,7 @@ import path from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 const require = createRequire(import.meta.url);
 const ROOT = path.resolve(path.dirname(new URL(import.meta.url).pathname.replace(/^\/([A-Za-z]:)/, '$1')), '..');
@@ -381,7 +382,7 @@ describe('Wave 164 Workstream C: Verifier fixes, MB copy, a11y gate, site plans,
     expect(sitePlan).toContain('Packets site plan OK (33 pages)');
     expect(read('dev-tools/build_packets_site.cjs')).toContain("'audio_bank_teach.json'");
 
-    const mirrors = ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'];
+    const mirrors = presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']);
     const deliverables = [
       'word_sounds_take_home_loader.js',
       'word_sounds_packet_builder.js',
@@ -417,6 +418,7 @@ describe('Wave 164 Workstream C: Verifier fixes, MB copy, a11y gate, site plans,
         verified++;
       }
     }
-    expect(verified).toBe(69);
+    expect(deliverables).toHaveLength(23);
+    expect(verified).toBe(deliverables.length * mirrors.length);
   });
 });

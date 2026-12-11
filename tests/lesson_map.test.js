@@ -2177,7 +2177,7 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
     });
 
     const viewAuditBtn = host.querySelector('[data-lesson-map-step4-audit]');
-    expect(viewAuditBtn.textContent).toContain('Curriculum Audit');
+    expect(viewAuditBtn.textContent).toContain('Lesson Audit');
     expect(viewAuditBtn.textContent).toContain('86/100');
     act(() => viewAuditBtn.click());
     expect(handleRestoreView).toHaveBeenCalledWith(auditItem);
@@ -2648,7 +2648,7 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
       // Step 4 Copy Summary includes Target Standards & Curriculum Audit score
       await act(async () => { host.querySelector('[data-lesson-map-copy-summary]').click(); });
       expect(copiedText).toContain('Target Standards: NGSS MS-LS1-2');
-      expect(copiedText).toContain('Curriculum Audit: 91/100 (Ready to Teach)');
+      expect(copiedText).toContain('Lesson Audit: 91/100 (Ready to Teach)');
 
       // 3. LessonMapRail surfaces 4th+ extra built resources inside + More menu
       act(() => root.unmount());

@@ -1292,7 +1292,8 @@ describe('source check: a check file cannot send anything either', () => {
     // Re-pinned 2026-11-19 (Wave 8A) from 212500: Dark/HC @media print reset, Reading Focus Dark/HC curtain + resize sync, Magnifier null-guard & touch edge clamp (~213.8 KB).
     // Re-pinned 2026-11-22 (Waves 1-6) from 214500: preview-only nav capability, Reading Tools More-fold, 390px #lt-stop fix, Enter-to-start, parenthesized math operators (~217.2-221.3 KB).
     // Re-pinned 2026-11-22 (Show my teacher) from 225000: deskside conferencing fold on practice end screen + "To go over together" focus box on code-unlocked check reviews (~227.3-229.9 KB).
-    expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(235000);
+    // Raised 2026-12-10 from 235000 at the owner's request: check files now run to ~308 KB.
+    expect(Buffer.byteLength(html, 'utf8')).toBeLessThan(330000);
     expect(sealedOf(html)).toMatchObject({ audio: {}, images: {}, submit: null });
   });
 

@@ -3,6 +3,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import { createRequire } from 'node:module';
 import { JSDOM } from 'jsdom';
+import { presentCopies } from './helpers/build_mirrors.js';
 
 // 2026-11-17 (owner: "close the gap"): a finished Symbol Runner round in the app goes into the student's record, so a
 // teacher sees the rounds in Class Analytics once the student's file is loaded there.
@@ -178,7 +179,7 @@ describe('4. Class Analytics shows the rounds', () => {
     expect(src).toContain('        definitionDetective: null,\n        fillTheGap: null,\n        symbolRunner: null,\n');
     expect(src).toContain("key: 'symbolRunner',\n      label: 'Symbol Runner',");
     expect(src).toContain('_acSrRounds(React.createElement, t, selectedStudent), selectedStudent.data?.labelChallengeResults');
-    for (const copy of ['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']) {
+    for (const copy of presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build'])) {
       expect(read(path.join(copy, 'student_analytics_module.js')) === src, copy).toBe(true);
     }
   });

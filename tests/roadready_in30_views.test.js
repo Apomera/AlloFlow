@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, afterEach } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vitest';
 import path from 'node:path';
 import { readFileSync } from 'node:fs';
 
@@ -51,6 +51,7 @@ const buttonByText = (host, text) => [...host.querySelectorAll('button')].find((
 afterEach(async () => {
   for (const m of mounted) { await React.act(async () => { m.root.unmount(); }); m.host.remove(); }
   mounted = [];
+  vi.restoreAllMocks();
   delete window.__testHooks; delete window.__RR_TEST_EXPORTS__;
   // The permit test saves its tallies; a later render would load them back.
   try { localStorage.clear(); } catch (e) {}
@@ -62,6 +63,13 @@ const QUIZ = () => ({ index: 0, answers: [], score: 0, done: false, questions: [
 ] });
 
 describe('in30 item 7: permit test', () => {
+  beforeEach(() => {
+    // Passing the permit test starts badge confetti. jsdom has no 2D canvas.
+    vi.spyOn(window.HTMLCanvasElement.prototype, 'getContext').mockReturnValue({
+      clearRect: vi.fn(), save: vi.fn(), translate: vi.fn(), rotate: vi.fn(), fillRect: vi.fn(), restore: vi.fn(),
+    });
+  });
+
   it('Leave test asks first; Keep going stays; Leave test goes back with no result', async () => {
     const m = await mount({ view: 'permit', permit: QUIZ() });
     const leave = m.host.querySelector('button[data-rr-permit-leave]');

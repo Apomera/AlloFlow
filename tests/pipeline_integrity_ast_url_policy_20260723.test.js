@@ -4,7 +4,7 @@ import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const require = createRequire(import.meta.url);
-const { exportsIn, runtimeUrlIssues } = require('../dev-tools/check_pipeline_integrity.js');
+const { UI_RELATIVE_FILES, uiCalls, exportsIn, runtimeUrlIssues } = require('../dev-tools/check_pipeline_integrity.js');
 
 describe('pipeline integrity AST export discovery', () => {
   it('selects the factory return object independent of indentation and ignores helper returns', () => {
@@ -41,6 +41,25 @@ describe('pipeline integrity AST export discovery', () => {
       'shorthand',
     ]);
   });
+
+  it('covers extracted UI callers alongside the monolith shell and verifies all calls resolve to exports', { timeout: 30000 }, () => {
+    expect(UI_RELATIVE_FILES).toEqual(expect.arrayContaining([
+      'AlloFlowANTI.txt',
+      'desktop/web-app/src/App.jsx',
+      'view_pdf_audit_source.jsx',
+      'host_handlers_source.jsx',
+      'misc_handlers_source.jsx',
+    ]));
+    const docExports = exportsIn(
+      readFileSync(resolve(process.cwd(), 'doc_pipeline_source.jsx'), 'utf8'),
+      'doc_pipeline_source.jsx',
+    );
+    for (const rel of UI_RELATIVE_FILES) {
+      const calls = [...uiCalls(readFileSync(resolve(process.cwd(), rel), 'utf8'))];
+      const dangling = calls.filter(name => !docExports.has(name));
+      expect(dangling, rel).toEqual([]);
+    }
+  });
 });
 
 describe('remediation runtime URL policy', () => {
@@ -71,7 +90,7 @@ describe('remediation runtime URL policy', () => {
     expect(issues.find(issue => issue.code === 'api-key-in-url')?.url).toContain('[redacted]');
   });
 
-  it('accepts the currently pinned remediation runtime sources', () => {
+  it('accepts the currently pinned remediation runtime sources', { timeout: 30000 }, () => {
     for (const relativePath of [
       'doc_pipeline_source.jsx',
       'view_pdf_audit_source.jsx',

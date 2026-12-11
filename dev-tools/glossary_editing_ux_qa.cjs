@@ -136,7 +136,7 @@ async function main() {
       await waitState(() => window.glossaryEditingState.generatedContent.data.every(item => item.isSelected === false));
       await list.getByRole('checkbox', { name: 'Include Leaf', exact: true }).check();
       assert.equal(await all.getAttribute('aria-checked'), 'mixed');
-      await page.locator('[data-help-key="glossary_filter_tier2"]').click();
+      await page.locator('[data-glossary-tier-filter] select').selectOption('academic');
       assert.equal(await count.textContent(), '0 of 3 words');
       await screenshot('filters-' + width + '.png');
       await page.getByRole('button', { name: 'Clear filters', exact: true }).click();

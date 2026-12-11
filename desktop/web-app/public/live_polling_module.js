@@ -3586,7 +3586,7 @@
   // at the top of their render so tr() works in render, handlers, and helpers.
   function useLivePollingI18n() {
     var langCtx = R.useContext(LANG_CTX);
-    var uiLang = (langCtx && langCtx.currentUiLanguage) || (typeof window !== 'undefined' && window.__alloTextLanguage) || 'English';
+    var uiLang = (langCtx && langCtx.currentUiLanguage) || (typeof window !== 'undefined' && (window.__alloAppLanguage || window.__alloTextLanguage)) || 'English';
     var llCacheRef = R.useRef(llLoad());
     var llReqRef = R.useRef(0);
     var llAttemptedRef = R.useRef(Object.create(null));

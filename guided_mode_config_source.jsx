@@ -121,7 +121,7 @@
     { id: 'math', phase: 'participate', label: 'STEAM Lab', action: 'Open the STEAM Lab to explore a hands-on math or science tool.', success: 'STEAM Lab explored. Choose the tool that best fits your lesson.' },
     { id: 'adventure', phase: 'participate', label: 'Adventure Mode', action: 'Turn the lesson into an Adventure students can play through.', success: 'Adventure ready.' },
     { id: 'quiz', phase: 'assess', label: 'Assess', action: 'Create an assessment to check what stuck.', success: 'Assessment ready. Use it to plan tomorrow.' },
-    { id: 'alignment', phase: 'assess', label: 'Standards & UDL Alignment', action: 'Check Standards and UDL alignment so the lesson maps to your goals.', success: 'Alignment checked.' },
+    { id: 'alignment', phase: 'assess', label: 'Lesson Audit', action: 'Check Standards and UDL alignment so the lesson maps to your goals.', success: 'Alignment checked.' },
     { id: 'lesson-plan', phase: 'organize', label: 'Lesson Plan', action: 'Generate a Lesson Plan that ties the pieces together.', success: 'Lesson plan ready.' },
     { id: 'directions', phase: 'assign', label: 'Assignment Directions & Goals', action: 'Draft the student-facing steps, learning goal, due information, and success criteria. Read them once as a learner.', success: 'Directions reviewed. Students now know what to do and what success looks like.' },
     { id: 'package-deliver', phase: 'deliver', label: 'Preview, Package & Deliver', action: 'Preview the learner experience, then choose the document, LMS package, QR, mailbox, project, or live-session route that fits this lesson.', success: 'Delivery path reviewed. Use one or more formats below, then continue to the final check.' },

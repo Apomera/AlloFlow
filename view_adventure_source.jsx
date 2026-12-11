@@ -173,7 +173,7 @@ function AdventureEpisodeRecap({ state, t, theme, immersive = false, mode, socia
   };
   const buttonClass = 'min-h-11 rounded-xl border border-[var(--av-control)] px-4 py-3 text-sm font-bold flex items-center justify-center gap-2 text-[var(--av-ink)] bg-[var(--av-wash)] hover:bg-[var(--av-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] disabled:opacity-50 disabled:cursor-not-allowed';
   return <section data-adventure-recap tabIndex={-1} aria-label={label('title', 'Episode recap')} style={adventureVisualTokens(theme, immersive)}
-    className="w-full max-w-4xl rounded-3xl border border-[var(--av-line)] border-t-[3px] border-t-[var(--av-accent)] bg-[var(--av-surface)] p-4 sm:p-6 text-[var(--av-ink)] shadow-[var(--av-shadow)] min-w-0 [overflow-wrap:break-word] [word-break:normal] [hyphens:none] space-y-4">
+    className="w-full max-w-4xl mx-auto rounded-3xl border border-[var(--av-line)] border-t-[3px] border-t-[var(--av-accent)] bg-[var(--av-surface)] p-4 sm:p-6 text-[var(--av-ink)] shadow-[var(--av-shadow)] min-w-0 [overflow-wrap:break-word] [word-break:normal] [hyphens:none] space-y-4">
     <div className="flex items-start gap-3">
       <AdventureProfileMark profile={profile} className="w-12 h-12 sm:w-16 sm:h-16 shrink-0 text-[var(--av-accent)]" />
       <div className="min-w-0">
@@ -273,7 +273,7 @@ function AdventureTurnStatus({ state, t, theme, immersive = false }) {
   const stage = typeof state.loadingStage === 'string' ? state.loadingStage.trim() : '';
   return <section data-adventure-turn-status aria-label={adventureSettingsText(t, 'turn_status', 'Turn status')}
     style={adventureVisualTokens(theme, immersive)}
-    className="w-full max-w-4xl min-w-0 rounded-2xl border border-[var(--av-line)] bg-[var(--av-surface)] p-4 sm:p-5 shadow-[var(--av-shadow)] text-[var(--av-ink)] [overflow-wrap:break-word] [word-break:normal] [hyphens:none]">
+    className="w-full max-w-4xl mx-auto min-w-0 rounded-2xl border border-[var(--av-line)] bg-[var(--av-surface)] p-4 sm:p-5 shadow-[var(--av-shadow)] text-[var(--av-ink)] [overflow-wrap:break-word] [word-break:normal] [hyphens:none]">
     <div className="flex items-start gap-3">
       <span aria-hidden="true" className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[var(--av-wash)] border border-[var(--av-line)] text-[var(--av-accent)]">
         <RefreshCw size={18} className="animate-spin motion-reduce:animate-none" />
@@ -493,7 +493,7 @@ function AdventureJourneyNotebook({ history, t, theme, immersive = false, render
   const decisions = entries.filter(entry => entry.type === 'choice').length;
   return <details ref={notebookRef} data-adventure-notebook style={adventureVisualTokens(theme, immersive)}
     onToggle={event => setExpanded(event.currentTarget.open)}
-    className="rounded-2xl border border-[var(--av-line)] bg-[var(--av-surface)] text-[var(--av-ink)] min-w-0 shadow-[var(--av-shadow)]">
+    className="w-full max-w-4xl mx-auto rounded-2xl border border-[var(--av-line)] bg-[var(--av-surface)] text-[var(--av-ink)] min-w-0 shadow-[var(--av-shadow)]">
     <summary className="list-none cursor-pointer min-h-11 p-4 rounded-2xl focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)] focus-visible:ring-offset-2 focus-visible:ring-offset-[var(--av-surface)] [&::-webkit-details-marker]:hidden">
       <span className="flex items-center gap-3">
         <span aria-hidden="true" className="shrink-0 w-10 h-10 rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] text-[var(--av-accent)] flex items-center justify-center"><History size={19} /></span>
@@ -1308,6 +1308,20 @@ function AdventureView(props) {
     });
     return () => cancelAnimationFrame(frame);
   }, [adventureState.currentScene, adventureState.isGameOver, adventureState.isLoading, adventureState.isImmersiveMode, failedAdventureAction]);
+  // Follow the active karaoke sentence only while keyboard focus is already on an adventure sentence.
+  React.useEffect(() => {
+    if (playingContentId !== 'adventure-active') return;
+    const idx = playbackState?.currentIdx;
+    if (!Number.isInteger(idx) || idx < 0) return;
+    const root = flowRef.current;
+    if (!root || typeof document === 'undefined') return;
+    const focused = document.activeElement;
+    if (!focused || !root.contains(focused) || !focused.hasAttribute('data-adventure-sentence')) return;
+    const activeEl = root.querySelector('[data-adventure-sentence="' + idx + '"]');
+    if (activeEl && activeEl !== focused && typeof activeEl.focus === 'function') {
+      try { activeEl.focus({ preventScroll: true }); } catch (_) {}
+    }
+  }, [playingContentId, playbackState?.currentIdx]);
   var ledgerDialogRef = React.useRef(null);
   var inventoryDialogRef = React.useRef(null);
   var immersiveInventoryRef = React.useRef(null);
@@ -2541,7 +2555,7 @@ function AdventureView(props) {
                       retryLabel={t('adventure.error.retry')}
                       onRetry={handleAdventureCrashRecovery}
                   >
-                  <div data-adventure-view className="h-full min-h-0 flex flex-col gap-3 relative">
+                  <div data-adventure-view className="flex-1 min-h-0 h-full flex flex-col gap-3 relative">
                       {showOfflinePanel && isTeacherMode && <AdventureOfflinePanel history={props.history} setHistory={props.setHistory} callGemini={props.callGemini} t={t} theme={theme}
                           settings={adventureOfflineSettings(props, (props.adventureLanguageMode && props.adventureLanguageMode !== 'English') ? (props.adventureLanguageMode === 'All + English' ? (Array.isArray(props.selectedLanguages) && props.selectedLanguages.length ? props.selectedLanguages.join(' + ') : glossLanguage) : props.adventureLanguageMode) : glossLanguage)} onClose={() => setShowOfflinePanel(false)} />}
                       {showStudentStoryPanel && studentStoryAllowed && <AdventureOfflinePanel studentMode history={props.history} setHistory={props.setHistory} t={t} theme={theme} onClose={() => setShowStudentStoryPanel(false)} />}
@@ -2908,7 +2922,7 @@ function AdventureView(props) {
                     <div data-adventure-canvas style={adventureVisualTokens(theme)} className="flex-grow min-h-0 bg-[var(--av-wash)] rounded-3xl border border-[var(--av-line)] shadow-inner overflow-hidden flex flex-col relative">
                         <div data-adventure-flow ref={node => { flowRef.current = node; if (adventureScrollRef) adventureScrollRef.current = node; }} className={adventureState.isImmersiveMode ? 'contents' : 'flex-grow min-h-0 overflow-y-auto overscroll-contain custom-scrollbar'}>
                         {!adventureState.isImmersiveMode ? (
-                        <div data-adventure-story className="p-4 sm:p-6 space-y-6">
+                        <div data-adventure-story className={`p-4 sm:p-6 space-y-6${isPlaying && playingContentId === 'adventure-active' && !adventureState.currentScene && !adventureState.isLoading ? ' pb-24' : ''}`}>
                             {!adventureState.currentScene && adventureState.history.length === 0 && !adventureState.isLoading && (
                                 <div className="min-h-full flex flex-col items-center py-4 sm:py-10 animate-in fade-in zoom-in duration-300 motion-reduce:animate-none">
                                     {offlinePlay ? (
@@ -3005,7 +3019,7 @@ function AdventureView(props) {
                             )}
                             <AdventureJourneyNotebook history={adventureState.history} t={t} theme={theme} renderFormattedText={renderFormattedText} />
                             {adventureRecentHistory(adventureState.history).map((entry, i) => (
-                                <div key={i} data-adventure-recent className="animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-500">
+                                <div key={i} data-adventure-recent className="w-full max-w-4xl mx-auto animate-in motion-reduce:animate-none fade-in slide-in-from-bottom-2 duration-500">
                                     <AdventureHistoryEntry entry={entry} t={t} theme={theme} renderFormattedText={renderFormattedText} />
                                 </div>
                             ))}
@@ -3023,15 +3037,17 @@ function AdventureView(props) {
                             )}
                             {!failedAdventureAction && <AdventureTurnStatus state={adventureState} t={t} theme={theme} />}
                             {adventureState.currentScene && (
-                                <div role="region" data-adventure-current-scene tabIndex={-1} aria-labelledby="adventure-current-scene-heading" className="flex justify-start animate-in fade-in slide-in-from-bottom-4 duration-700 motion-reduce:animate-none">
+                                <div role="region" data-adventure-current-scene tabIndex={-1} aria-labelledby="adventure-current-scene-heading" className="flex justify-center animate-in fade-in slide-in-from-bottom-4 duration-700 motion-reduce:animate-none">
                                     <div style={adventureVisualTokens(theme)} className="w-full max-w-4xl bg-[var(--av-surface)] p-4 sm:p-6 rounded-3xl border border-[var(--av-line)] border-t-[3px] border-t-[var(--av-accent)] shadow-[var(--av-shadow)] relative min-w-0">
                                         <div className="flex flex-wrap justify-between items-center gap-3 mb-4">
-                                            <h4 id="adventure-current-scene-heading" className="text-xs font-bold text-[var(--av-accent)] uppercase tracking-wider flex items-center gap-2"><Flag size={12} aria-hidden="true"/> {t('adventure.current_scene')}</h4>
-                                            {!adventureState.isGameOver && !adventureState.isLoading && <button type="button" data-adventure-jump-to-actions
-                                              className="min-h-11 px-3 py-2 text-xs font-semibold rounded-xl border border-[var(--av-control)] text-[var(--av-ink)] bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
-                                              onClick={() => { const target = flowRef.current?.querySelector('[data-adventure-actions="standard"]'); if (target) { flowRef.current.scrollTop += target.getBoundingClientRect().top - flowRef.current.getBoundingClientRect().top; target.focus({ preventScroll: true }); } }}>
-                                              {usesWrittenResponse ? adventureSettingsText(t, 'jump_to_response', 'Write a response ↓') : adventureSettingsText(t, 'jump_to_choices', 'Go to choices ↓')}
-                                            </button>}
+                                            <div className="flex flex-wrap items-center gap-3 min-w-0">
+                                                <h4 id="adventure-current-scene-heading" className="text-xs font-bold text-[var(--av-accent)] uppercase tracking-wider flex items-center gap-2"><Flag size={12} aria-hidden="true"/> {t('adventure.current_scene')}</h4>
+                                                {!adventureState.isGameOver && !adventureState.isLoading && <button type="button" data-adventure-jump-to-actions
+                                                  className="min-h-11 px-3 py-2 text-xs font-semibold rounded-xl border border-[var(--av-control)] text-[var(--av-ink)] bg-[var(--av-wash)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+                                                  onClick={() => { const target = flowRef.current?.querySelector('[data-adventure-actions="standard"]'); if (target) { flowRef.current.scrollTop += target.getBoundingClientRect().top - flowRef.current.getBoundingClientRect().top; target.focus({ preventScroll: true }); } }}>
+                                                  {usesWrittenResponse ? adventureSettingsText(t, 'jump_to_response', 'Write a response ↓') : adventureSettingsText(t, 'jump_to_choices', 'Go to choices ↓')}
+                                                </button>}
+                                            </div>
                                             {(adventureState.sceneImage || adventureState.sceneImagePreview) && (
                                                 <div data-adventure-image-controls className="flex flex-wrap items-center gap-2 w-full sm:w-auto min-w-0">
                                                     <label className="min-w-0 flex flex-wrap items-center gap-x-2 gap-y-1 rounded-xl border border-[var(--av-line)] bg-[var(--av-wash)] px-3 text-[var(--av-muted)]">
@@ -3134,11 +3150,15 @@ function AdventureView(props) {
                                                                             role="button"
                                                                             tabIndex={0}
                                                                             aria-pressed={isActive}
+                                                                            data-adventure-sentence={currentGlobalIdx}
+                                                                            data-karaoke-sentence={currentGlobalIdx}
+                                                                            data-karaoke-active={isActive ? 'true' : undefined}
                                                                             aria-label={(t('adventure.read_aloud_title') || t('common.click_read_aloud') || 'Read aloud') + ': ' + cleanText.replace(/\*\*/g, '').trim()}
                                                                             title={t('adventure.read_aloud_title') || t('common.click_read_aloud')}
                                                                             onClick={(e) => {
                                                                                 if (e.target !== e.currentTarget && e.target?.closest?.('button, a, [role="button"]')) return;
                                                                                 e.stopPropagation();
+                                                                                if (e.detail > 0 && typeof e.currentTarget?.blur === 'function') e.currentTarget.blur();
                                                                                 handleSpeak(adventureState.currentScene.text, 'adventure-active', currentGlobalIdx);
                                                                             }}
                                                                             onKeyDown={(e) => {
@@ -3575,11 +3595,13 @@ function AdventureView(props) {
                                                                                             role="button"
                                                                                             tabIndex={0}
                                                                                             aria-pressed={isActive}
+                                                                                            data-adventure-sentence={currentGlobalIdx}
                                                                                             aria-label={(t('adventure.read_aloud_title') || t('common.click_read_aloud') || 'Read aloud') + ': ' + cleanText.replace(/\*\*/g, '').trim()}
                                                                                             title={t('adventure.read_aloud_title') || t('common.click_read_aloud')}
                                                                                             onClick={(e) => {
                                                                                                 if (e.target !== e.currentTarget && e.target?.closest?.('button, a, [role="button"]')) return;
                                                                                                 e.stopPropagation();
+                                                                                                if (e.detail > 0 && typeof e.currentTarget?.blur === 'function') e.currentTarget.blur();
                                                                                                 handleSpeak(adventureState.currentScene.text, 'adventure-active', currentGlobalIdx);
                                                                                             }}
                                                                                             onKeyDown={(e) => {
@@ -3618,7 +3640,8 @@ function AdventureView(props) {
                             </div>
                         )}
                         {!adventureState.isImmersiveMode && (adventureState.currentScene || adventureState.isLoading) && (
-                        <div data-adventure-actions="standard" tabIndex={-1} role="region" aria-label={adventureSettingsText(t, 'available_actions', 'Available actions')} style={adventureVisualTokens(theme)} className="p-4 bg-[var(--av-surface)] border-t border-[var(--av-line)] shrink-0">
+                        <div data-adventure-actions="standard" tabIndex={-1} role="region" aria-label={adventureSettingsText(t, 'available_actions', 'Available actions')} style={adventureVisualTokens(theme)} className={`p-4${isPlaying && playingContentId === 'adventure-active' ? ' pb-24' : ''} bg-[var(--av-surface)] border-t border-[var(--av-line)] shrink-0`}>
+                            <div className="w-full max-w-4xl mx-auto">
                             {adventureState.currentScene && <AdventureDecisionProgress state={adventureState} t={t} theme={theme} />}
                             {adventureState.currentScene && !adventureState.isGameOver ? (
                                 <div className="space-y-3">
@@ -3764,6 +3787,7 @@ function AdventureView(props) {
                                     {adventureState.isGameOver ? adventureSettingsText(t, 'ending_guidance', 'Review your journey above and choose what to do next.') : adventureState.isLoading ? t('adventure.status.waiting') : null}
                                 </div>
                             )}
+                            </div>
                         </div>
                         )}
                         </div>
