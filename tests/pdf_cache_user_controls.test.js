@@ -72,6 +72,40 @@ describe('clearPdfDocumentCaches — LIVE instance', () => {
     }
   });
 
+  it('reports partial failures when the store refuses individual deletions', async () => {
+    const previous = window.idbKeyval;
+    const deleted = [];
+    window.idbKeyval = {
+      keys: async () => ['pdf_audit_old', 'pdf_remed_new', 'unrelated'],
+      del: async key => {
+        if (key === 'pdf_remed_new') throw new Error('unavailable');
+        deleted.push(key);
+      },
+    };
+    try {
+      expect(await pipeline.clearPdfDocumentCaches()).toMatchObject({ ok: false, removed: 1, failed: 1 });
+      expect(deleted).toEqual(['pdf_audit_old']);
+    } finally { window.idbKeyval = previous; }
+  });
+
+  it('does not read stored batches when this tab is private', async () => {
+    const previous = window.idbKeyval, policy = window.__alloRemediationStorage;
+    const reads = [];
+    const local = window.AlloModules.createDocPipeline({
+      storageDB: { get: async (key) => { reads.push(key); return null; } },
+      state: {}, t: key => key, addToast: () => {},
+    });
+    try {
+      window.idbKeyval = {};
+      window.__alloRemediationStorage = { sessionOnly: () => true };
+      expect(await local.loadResumableBatch()).toBeNull();
+      expect(reads).toEqual([]);
+      window.__alloRemediationStorage = { sessionOnly: () => false };
+      expect(await local.loadResumableBatch()).toBeNull();
+      expect(reads).toHaveLength(1);
+    } finally { window.idbKeyval = previous; window.__alloRemediationStorage = policy; }
+  });
+
   it('fails soft when the cache store is unavailable', async () => {
     const prevIdb = window.idbKeyval;
     window.idbKeyval = undefined;
@@ -91,7 +125,7 @@ describe('cache provenance — source pins (single-line anchors; the tree is CRL
   });
 
   it('the legacy digest write-back stays UNstamped', () => {
-    expect(dp).toContain('_writeAuditCache(_cacheKey, { ...cached, documentDigest: _runDocumentDigest })');
+    expect(dp).toContain('_writeAuditCache(_cacheKey, { ...cached, documentDigest: _runDocumentDigest }, _cachedRec.savedAt)');
   });
 
   it('_readAuditCache returns the record so savedAt can travel without persisting stamps', () => {

@@ -6,6 +6,24 @@ const css = fs.readFileSync('desktop/command-center/styles.css', 'utf8');
 const js = fs.readFileSync('desktop/command-center/command-center.js', 'utf8');
 
 describe('desktop command center accessibility', () => {
+  it('explains every Standard mode as the teacher changes the selector before saving', () => {
+    const doc = new DOMParser().parseFromString(html, 'text/html');
+    const select = doc.querySelector('#live-session-mode-select');
+    const hint = doc.getElementById(select.getAttribute('aria-describedby'));
+    expect(hint.getAttribute('aria-live')).toBe('polite');
+    const section = (a, b) => js.slice(js.indexOf(a), js.indexOf(b, js.indexOf(a)));
+    new Function('$',
+      section('const LIVE_SESSION_GUIDANCE =', 'let appFocusIdleTimer') +
+      section('function setText(', 'function selectPane(') +
+      section("$('#live-session-mode-select').addEventListener", "$('#save-live-session').addEventListener")
+    )(selector => doc.querySelector(selector));
+    const expected = { 'schoolbox-lan': 'PIN', 'local-preview': 'cannot join', 'district-server': 'Planned feature', 'byo-firebase': 'access rules' };
+    for (const option of select.options) {
+      select.value = option.value;
+      select.dispatchEvent(new Event('change'));
+      expect(hint.textContent).toContain(expected[option.value]);
+    }
+  });
   it('provides a working bypass link and main focus target', () => {
     expect(html).toContain('href="#desktop-main"');
     expect(html).toContain('id="desktop-main" tabindex="-1"');

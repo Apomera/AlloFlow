@@ -103,6 +103,8 @@ function readTiles(src) {
  * bracket-matched. Anchoring on the declaration for the same reason as the
  * tiles: an earlier mention of the name lands on the wrong delimiter. */
 function readDeepLinks(src) {
+  const compact = /const _ALLO_STEM_DEEP_LINK_MAP = Object\.fromEntries\('([A-Za-z0-9_ -]+)'\.split\(' '\)/.exec(src);
+  if (compact) return compact[1].split(' ');
   const decl = /(?:var|let|const)\s+_ALLO_STEM_DEEP_LINK_MAP\s*=\s*\{/.exec(src);
   if (!decl) return null;
   const start = src.indexOf('{', decl.index);

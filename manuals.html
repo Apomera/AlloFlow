@@ -72,7 +72,7 @@
                 <a href="tools.html">Find a Tool</a>
                 <a href="packets.html">Quick Practice &amp; Checks</a>
                 <a href="features.html">Features</a>
-                <a href="remediation.html">Remediation</a>
+                <a href="remediation.html">Accessible Documents</a>
                 <a href="ways-to-use.html">Ways to Use</a>
                 <a href="for-districts.html">For Districts</a>
                 <a href="manuals.html" aria-current="page">Manuals</a>
@@ -96,7 +96,7 @@
         </section>
         <section class="mobile-nav-group" aria-label="Accessibility and setup">
             <span class="mobile-nav-heading">Accessibility &amp; Setup</span>
-            <a href="remediation.html">Remediation</a>
+            <a href="remediation.html">Accessible Documents</a>
             <a href="accessibility_demo.html">Accessibility Lab</a>
             <a href="whitepaper.html">White Paper</a>
             <a href="ways-to-use.html">Ways to Use</a>
@@ -123,7 +123,14 @@
     <header class="manuals-hero">
         <p class="promo-kicker">Guides, manuals, and quick reference</p>
         <h1>Find the right AlloFlow guide.</h1>
-        <p>This is the central home for AlloFlow documentation. Search by task or narrow the catalog by audience, including educators, families, multilingual learner teams, specialists, leaders, and IT.</p>
+        <p>Choose what you want to do, search by topic or find a guide for your role.</p>
+        <div class="manual-shortcuts" role="group" aria-label="Common tasks">
+            <a href="guide/start-here.html">Plan my first lesson</a>
+            <a href="guide/saving-and-storage.html">Save or reopen work</a>
+            <a href="without-ai.html">Teach without live AI</a>
+            <a href="guide/troubleshooting.html">Fix a loading problem</a>
+            <a href="guide/for-your-it-department.html">Review school setup</a>
+        </div>
     </header>
 
     <main id="main-content" tabindex="-1">
@@ -132,11 +139,11 @@
                 <div class="manual-finder" data-manual-controls hidden>
                     <div>
                         <h2 id="find-guide-heading">What kind of help do you need?</h2>
-                        <p>Search titles and topics, or choose the audience closest to your role. Every guide remains available below when JavaScript is off.</p>
+                        <p>Use a topic like “lost work” or “no sound”. Leave out names and student details. For a full text search, open the <a href="guide/index.html">Teacher Guide</a>.</p>
                     </div>
                     <label class="manual-search" for="manual-search-input">
                         <span>Search manuals and topics</span>
-                        <input id="manual-search-input" type="search" placeholder="Try family, live lessons, privacy, multilingual, or evaluation" autocomplete="off" data-manual-search>
+                        <input id="manual-search-input" type="search" placeholder="Try “students can’t join” or “no sound”" autocomplete="off" data-manual-search>
                     </label>
                     <div class="manual-filter-list" role="group" aria-label="Filter guides by audience" data-manual-filters>
                         <button type="button" data-manual-filter="all" aria-pressed="true">All guides</button>
@@ -151,55 +158,96 @@
             </div>
         </section>
 
+        <section id="quick-help" class="manuals-section" aria-labelledby="quick-help-heading" data-manual-group>
+            <div class="manuals-inner">
+                <div class="quick-help-header">
+                    <h2 id="quick-help-heading">Quick answers for class</h2>
+                    <button type="button" class="manual-reset-btn" data-print-answers hidden>Print all six answers</button>
+                </div>
+                <div class="manuals-grid">
+                    <details class="manual-card" data-manual-card data-audience="educators families multilingual specialists leaders" data-keywords="lost work missing project disappeared find saved files restore recover reopen downloads">
+                        <summary>Where did my lesson go?</summary>
+                        <p>Check the original device, browser profile and site address. Look in Downloads and your school folder for a project file before clearing any browser data.</p>
+                        <a href="guide/saving-and-storage.html#if-work-has-gone-missing">Look for a saved copy &rarr;</a>
+                    </details>
+                    <details class="manual-card" data-manual-card data-audience="educators families multilingual specialists leaders" data-keywords="student cant cannot join class code link qr live session not working">
+                        <summary>Why can’t students join?</summary>
+                        <p>Check that the session is still open and everyone has the current link or code. If several students are stuck, switch to a shared display or paper activity.</p>
+                        <a href="guide/troubleshooting.html#students-cannot-join-a-live-session">Check the class connection &rarr;</a>
+                    </details>
+                    <details class="manual-card" data-manual-card data-audience="educators families multilingual specialists leaders" data-keywords="audio muted read aloud voice doesnt work cant hear anything microphone not working">
+                        <summary>Why is there no sound?</summary>
+                        <p>If the app shows Unmute all audio, select it. Check the device volume and where sound is playing. Try headphones or offer the text to read.</p>
+                        <a href="guide/troubleshooting.html#audio-speech-or-microphone-features-do-not-work">Check sound and microphone settings &rarr;</a>
+                    </details>
+                    <details class="manual-card" data-manual-card data-audience="educators families multilingual specialists leaders" data-keywords="switch languages translate translation spanish english menus multilingual">
+                        <summary>How do I change the language?</summary>
+                        <p>App Language changes the menus. To create new materials in a different language, choose Output language in Universal Settings. Preview the result before sharing.</p>
+                        <a href="guide/settings-and-help.html#universal-settings">Choose a language for new work &rarr;</a>
+                    </details>
+                    <details class="manual-card" data-manual-card data-audience="educators families multilingual specialists leaders" data-keywords="wont load loading stuck frozen blank screen app doesnt work not working">
+                        <summary>Why won’t a tool open?</summary>
+                        <p>Save any open work first. Select Retry if it appears. Check whether other tools open and note the exact message before you reload.</p>
+                        <a href="guide/troubleshooting.html#the-app-or-a-tool-will-not-open">Troubleshoot a tool &rarr;</a>
+                    </details>
+                    <details class="manual-card" data-manual-card data-audience="educators families multilingual specialists leaders" data-keywords="offline no wifi wi fi without ai practice packets no internet connection">
+                        <summary>Can I teach without internet?</summary>
+                        <p>Download a self-contained practice file while connected. Open the saved copy with the network off and try a question. Keep a paper option handy.</p>
+                        <a href="without-ai.html">Find offline practice files &rarr;</a>
+                    </details>
+                </div>
+            </div>
+        </section>
+
         <section id="video-walkthroughs" class="manuals-section" aria-labelledby="videos-heading" data-manual-group>
             <div class="manuals-inner">
                 <h2 id="videos-heading">Quick video walkthroughs</h2>
-                <p class="manuals-section-lede">Short, captioned 1080p walkthroughs hosted directly on AlloFlow (no YouTube required, safe on school networks). Click any video to play with English captions.</p>
+                <p class="manuals-section-lede">Watch here with English captions. Pause at any step to try it in AlloFlow. Your school network needs to allow video playback from this site.</p>
                 <div class="manuals-grid">
                     <article class="manual-card" data-manual-card data-audience="educators families multilingual specialists leaders" data-keywords="video walkthrough overview full workflow community catalog lesson pack student view">
-                        <span class="manual-card__eyebrow">Video · 2 min</span>
+                        <span class="manual-card__eyebrow">Video · 1 min 57 sec</span>
                         <video controls playsinline preload="none" poster="media/demos/alloflow-full-workflow.jpg" aria-label="AlloFlow Full Workflow Walkthrough" style="width:100%;aspect-ratio:16/9;border-radius:8px;background:#0f172a;display:block;margin:8px 0 12px">
                             <source src="media/demos/alloflow-full-workflow.mp4" type="video/mp4">
                             <track kind="captions" src="media/demos/alloflow-full-workflow.vtt" srclang="en" label="English" default>
                         </video>
                         <h3>Full Workflow Overview</h3>
-                        <p>Load a complete 16-resource UDL pack from the Community Catalog, explore teacher tools, and switch into Student View.</p>
+                        <p>Open a ready-made lesson from the Community Catalog, explore the teacher tools and switch to Student View to see what learners will see.</p>
                     </article>
                     <article class="manual-card" data-manual-card data-audience="educators specialists leaders" data-keywords="video walkthrough lesson map creation differentiated unit step by step quick tune build boxes deliver">
-                        <span class="manual-card__eyebrow">Video · 2 min</span>
+                        <span class="manual-card__eyebrow">Video · 1 min 48 sec</span>
                         <video controls playsinline preload="none" poster="media/demos/alloflow-lesson-map.jpg" aria-label="Creating a Differentiated Lesson with Lesson Map" style="width:100%;aspect-ratio:16/9;border-radius:8px;background:#0f172a;display:block;margin:8px 0 12px">
                             <source src="media/demos/alloflow-lesson-map.mp4" type="video/mp4">
                             <track kind="captions" src="media/demos/alloflow-lesson-map.vtt" srclang="en" label="English" default>
                         </video>
                         <h3>Lesson Map Creation</h3>
-                        <p>Turn any reading or topic into a connected UDL unit across four steps: Material, Quick Tune, Build Boxes, and Deliver.</p>
+                        <p>Follow a reading from Material through Quick Tune and Build Boxes to Deliver. See where to choose supports and share the lesson.</p>
                     </article>
                     <article class="manual-card" data-manual-card data-audience="educators families specialists leaders" data-keywords="video walkthrough offline packets word sounds math fluency literacy cbm starter pack qr results mtss no ai">
-                        <span class="manual-card__eyebrow">Video · 1.5 min</span>
+                        <span class="manual-card__eyebrow">Video · 1 min 24 sec</span>
                         <video controls playsinline preload="none" poster="media/demos/alloflow-offline-packets.jpg" aria-label="AlloFlow Offline Packets and Privacy-First Results" style="width:100%;aspect-ratio:16/9;border-radius:8px;background:#0f172a;display:block;margin:8px 0 12px">
                             <source src="media/demos/alloflow-offline-packets.mp4" type="video/mp4">
                             <track kind="captions" src="media/demos/alloflow-offline-packets.vtt" srclang="en" label="English" default>
                         </video>
                         <h3>Offline Packets &amp; QR Results</h3>
-                        <p>Build print-ready and offline phonics, math, and CBM practice files, then review sealed QR results locally with zero student accounts.</p>
+                        <p>Make phonics and math activities for paper or offline practice. See how a teacher can read results from a QR code without student accounts.</p>
                     </article>
                     <article class="manual-card" data-manual-card data-audience="educators families multilingual specialists" data-keywords="video walkthrough accessibility inclusive reading immersive reader dark mode high contrast dyslexia themes translation">
-                        <span class="manual-card__eyebrow">Video · 1.5 min</span>
+                        <span class="manual-card__eyebrow">Video · 1 min 15 sec</span>
                         <video controls playsinline preload="none" poster="media/demos/alloflow-accessibility.jpg" aria-label="AlloFlow Inclusive Reading, Themes, and Accessibility" style="width:100%;aspect-ratio:16/9;border-radius:8px;background:#0f172a;display:block;margin:8px 0 12px">
                             <source src="media/demos/alloflow-accessibility.mp4" type="video/mp4">
                             <track kind="captions" src="media/demos/alloflow-accessibility.vtt" srclang="en" label="English" default>
                         </video>
                         <h3>Inclusive Reading &amp; Themes</h3>
-                        <p>See side-by-side original and adapted text, Display typography, Immersive Reader, and dark/high-contrast themes in Student View.</p>
+                        <p>Compare the original passage with a supported version. Try text settings, Immersive Reader and high contrast in Student View.</p>
                     </article>
                     <article class="manual-card" data-manual-card data-audience="educators families specialists" data-keywords="video walkthrough word sounds student gameplay phonics blend sounds worked example reading tools offline">
-                        <span class="manual-card__eyebrow">Video · 1.5 min</span>
+                        <span class="manual-card__eyebrow">Video · 1 min 14 sec</span>
                         <video controls playsinline preload="none" poster="media/demos/alloflow-word-sounds-gameplay.jpg" aria-label="Student Gameplay: AlloFlow Offline Word Sounds Packet" style="width:100%;aspect-ratio:16/9;border-radius:8px;background:#0f172a;display:block;margin:8px 0 12px">
                             <source src="media/demos/alloflow-word-sounds-gameplay.mp4" type="video/mp4">
                             <track kind="captions" src="media/demos/alloflow-word-sounds-gameplay.vtt" srclang="en" label="English" default>
                         </video>
                         <h3>Word Sounds in Action</h3>
-                        <p>Watch a student play a standalone offline Word Sounds file with worked examples, 0.75&times; audio speed, and built-in Reading Tools.</p>
+                        <p>Try an example, slow the audio to three-quarter speed and explore Reading Tools in an offline Word Sounds activity.</p>
                     </article>
                 </div>
             </div>
@@ -210,10 +258,10 @@
                 <h2 id="start-heading">Start here</h2>
                 <p class="manuals-section-lede">These are the maintained, user-facing references most educators and school teams need first.</p>
                 <div class="manuals-grid">
-                    <article id="teacher-guide" class="manual-card manual-card--featured" data-manual-card data-audience="educators families multilingual specialists leaders" data-keywords="classroom planning live lessons accessibility privacy saving troubleshooting tools searchable vignette case example screenshots canvas">
+                    <article id="teacher-guide" class="manual-card manual-card--featured" data-manual-card data-audience="educators families multilingual specialists leaders" data-keywords="classroom planning live lessons accessibility privacy saving troubleshooting tools searchable vignette case example screenshots canvas help stuck loading problem recover restore save reopen lost work">
                         <span class="manual-card__eyebrow">Best first stop</span>
                         <h3>AlloFlow Teacher Guide</h3>
-                        <p>Searchable, classroom-centered guidance with privacy-safe student, multilingual, and assessment-access vignettes, focused live Canvas examples, planning, accessibility, troubleshooting, specialist workflows, and the full tool reference.</p>
+                        <p>Prepare a lesson, preview it as a student and decide what to share. Follow classroom examples for multilingual learners and students who need different ways to respond.</p>
                         <p class="manual-card__meta">Web guide · Searchable · Maintained</p>
                         <div class="manual-card__actions">
                             <a href="guide/index.html">Open the searchable Teacher Guide &rarr;</a>
@@ -237,8 +285,8 @@
                     <article id="quick-reference" class="manual-card" data-manual-card data-audience="educators families multilingual specialists leaders" data-keywords="quick start orientation workspace actions live sessions recovery">
                         <span class="manual-card__eyebrow">Fast lookup</span>
                         <h3>Quick Reference</h3>
-                        <p>A compact orientation to the main workspace, common actions, live-session basics, and recovery steps.</p>
-                        <p class="manual-card__meta">Short read · Classroom-ready</p>
+                        <p>Prepare a lesson, check keyboard and voice controls, then find saved work and export options. Open the guide and use your browser’s Print command for a desk copy.</p>
+                        <p class="manual-card__meta">Designed for double-sided printing</p>
                         <a href="guide/quick-reference.html">Open Quick Reference &rarr;</a>
                     </article>
                     <article id="illustrated-tour" class="manual-card" data-manual-card data-audience="educators families multilingual specialists leaders" data-keywords="visual tour slides diagrams overview architecture workflow offline differentiation privacy stem sel">
@@ -260,7 +308,7 @@
                     <article id="evaluation-manual" class="manual-card" data-manual-card data-audience="educators specialists leaders" data-keywords="educator growth evaluation leadership observation reports backups drive portal principal">
                         <span class="manual-card__eyebrow">Leadership Hub</span>
                         <h3>Educator Growth &amp; Evaluation Manual</h3>
-                        <p>Operating guidance for the private on-device workspace, observation cycle, educator view, reports, backups, accessibility, and troubleshooting.</p>
+                        <p>Classroom use is independent of staff evaluation. <a href="school-leaders.html">Compare record storage and review options</a> before opening the workspace.</p>
                         <p class="manual-card__meta">Illustrated manual · Evaluators &amp; educators</p>
                         <a href="educator-evaluation-manual.html">Open the evaluation manual &rarr;</a>
                     </article>
@@ -275,21 +323,21 @@
                     <article id="dynamic-assessment-guide" class="manual-card" data-manual-card data-audience="multilingual specialists leaders" data-keywords="clinician dynamic assessment pretest mediation posttest modifiability access contrast multilingual">
                         <span class="manual-card__eyebrow">Clinician reference</span>
                         <h3>Dynamic Assessment Studio Guide</h3>
-                        <p>Run a pretest-mediation-posttest cycle, interpret the Modifiability Index, and apply the access-contrast framework responsibly.</p>
+                        <p>Compare a first attempt with a second attempt after guided practice. Learn what the Modifiability Index can tell a team and where its limits are.</p>
                         <p class="manual-card__meta">Clinical workflow · Responsible-use limits</p>
                         <a href="docs/dynamic_assessment_guide.html">Open the Dynamic Assessment guide &rarr;</a>
                     </article>
                     <article id="school-leaders-guide" class="manual-card" data-manual-card data-audience="leaders" data-keywords="district leadership coaching implementation family communication school rollout">
                         <span class="manual-card__eyebrow">District leadership</span>
                         <h3>School Leaders Guide</h3>
-                        <p>Understand the Leadership Hub, coaching, implementation signals, family communication, and school-wide rollout decisions.</p>
+                        <p>Plan a small trial, support teachers and decide what to tell families before expanding to more classrooms.</p>
                         <p class="manual-card__meta">Leadership path · 20 minutes</p>
                         <a href="guide/for-school-leaders.html">Open the school leaders chapter &rarr;</a>
                     </article>
                     <article id="it-guide" class="manual-card" data-manual-card data-audience="leaders" data-keywords="it technology architecture accounts data flow privacy ai backend deployment security allowlist domains">
                         <span class="manual-card__eyebrow">IT and privacy</span>
                         <h3>IT Department Guide</h3>
-                        <p>Review architecture, accounts, data flow, AI backend choices, deployment responsibilities, and a verify-it-yourself checklist.</p>
+                        <p>Check which websites to allow, where work is saved and which services receive lesson content. Use the checklist on a school device.</p>
                         <p class="manual-card__meta">Technical brief · Verification checklist</p>
                         <div class="manual-card__actions">
                             <a href="guide/for-your-it-department.html">Open the IT department chapter &rarr;</a>
@@ -299,7 +347,7 @@
                     <article id="packets-it-guide" class="manual-card" data-manual-card data-audience="leaders educators" data-keywords="packets quick practice checks it security csp zero ai offline network allowlist browser">
                         <span class="manual-card__eyebrow">No-AI Packets · IT review</span>
                         <h3>Packets Guide for School IT</h3>
-                        <p>Verify how Quick Practice &amp; Checks runs in the browser with no AI, no student accounts, strict Content-Security-Policy rules, and offline HTML practice files.</p>
+                        <p>Test an offline file, check what the browser saves and review how results return to the teacher.</p>
                         <p class="manual-card__meta">IT verification · No-AI offline path</p>
                         <div class="manual-card__actions">
                             <a href="packets-it.html">Open the Packets IT guide &rarr;</a>
@@ -316,14 +364,14 @@
                     <article id="accessibility-guide" class="manual-card" data-manual-card data-audience="educators families multilingual specialists leaders" data-keywords="accessibility udl learner experience response options representation translation language assistive technology">
                         <span class="manual-card__eyebrow">Accessibility</span>
                         <h3>Accessibility and UDL Guide</h3>
-                        <p>Check learner experience, response options, representation choices, and specialist workflows through an accessibility-first lens.</p>
+                        <p>Check whether students can read or hear the material, move through the activity and show what they know.</p>
                         <p class="manual-card__meta">UDL path · Learner-experience checklist</p>
                         <a href="guide/accessibility-and-udl.html">Open the accessibility guide &rarr;</a>
                     </article>
                     <article id="remediation-guide" class="manual-card" data-manual-card data-audience="educators specialists leaders" data-keywords="document pdf accessibility remediation source evidence structure human review local connector no egress">
                         <span class="manual-card__eyebrow">Document workflow</span>
-                        <h3>Accessibility Remediation</h3>
-                        <p>Learn how the source-bound remediation workflow preserves evidence, structure, human review, and portable deployment options.</p>
+                        <h3>Make a document accessible</h3>
+                        <p>Compare a repaired document with the original. Check headings, reading order and image descriptions before sharing.</p>
                         <p class="manual-card__meta">Workflow overview · Accessibility teams</p>
                         <a href="remediation.html">Open the remediation guide &rarr;</a>
                     </article>
@@ -336,20 +384,17 @@
         <section class="manuals-section" aria-labelledby="stem-manuals-heading" data-manual-group>
             <div class="manuals-inner">
                 <h2 id="stem-manuals-heading">STEM tool manuals</h2>
-                <p class="manuals-section-lede">Hand-written teacher manuals for individual STEM Lab
-                    tools: a first lesson, a tour of the real controls, classroom walkthroughs, what each
-                    tool deliberately does not do, and accessibility notes. Every activity in these works
-                    with AI turned off.</p>
+                <p class="manuals-section-lede">Pick a lab for your next lesson. Each guide introduces the controls, suggests a classroom activity and explains what the simulation leaves out. Try your chosen activity with AI off before class.</p>
                 <div class="manuals-grid">
                     <article id="manual-coaster-lab" class="manual-card" data-manual-card data-audience="educators specialists" data-keywords="stem tool manual coaster physics roller coaster energy forces g-force circular motion telemetry engineering design cloudflare link">
                         <span class="manual-card__eyebrow">Physics &amp; Chemistry</span>
                         <h3>Coaster Lab Teacher Manual</h3>
-                        <p>Design a coaster, predict its forces, run the inspection, and read real telemetry. Explore and Engineer levels, plus Ride &amp; Solve checkpoint questions in physics or arithmetic.</p>
+                        <p>Design a coaster, predict its forces, run the inspection, and read the simulated speed and force measurements. Explore and Engineer levels, plus Ride &amp; Solve checkpoint questions in physics or arithmetic.</p>
                         <p class="manual-card__meta">Grades 6&ndash;12 &middot; Physics, math</p>
-                        <p class="manual-card__meta">Cloudflare direct link: <code>https://alloflow-cdn.pages.dev/coaster-lab</code></p>
+                        <p class="manual-card__meta">Lab address · <code>https://alloflow.dev/coaster-lab</code></p>
                         <div class="manual-card__actions">
                             <a href="manual-coaster-lab.html">Open the Coaster Lab manual &rarr;</a>
-                            <a href="https://alloflow-cdn.pages.dev/coaster-lab" class="manual-card__try">Try it: Coaster Lab &rarr;</a>
+                            <a href="https://alloflow.dev/coaster-lab" class="manual-card__try">Try it: Coaster Lab &rarr;</a>
                         </div>
                     </article>
                     <article id="manual-water-cycle" class="manual-card" data-manual-card data-audience="educators specialists" data-keywords="stem tool manual water cycle evaporation condensation precipitation infiltration transpiration runoff watershed storm latent heat cloudflare link">
@@ -357,10 +402,10 @@
                         <h3>Water Cycle Teacher Manual</h3>
                         <p>Teach the cycle as a system with energy flowing through it: six processes, one droplet&rsquo;s journey, and a storm experiment that changes one variable at a time.</p>
                         <p class="manual-card__meta">Grades K&ndash;12 &middot; Earth science</p>
-                        <p class="manual-card__meta">Cloudflare direct link: <code>https://alloflow-cdn.pages.dev/water-cycle</code></p>
+                        <p class="manual-card__meta">Lab address · <code>https://alloflow.dev/water-cycle</code></p>
                         <div class="manual-card__actions">
                             <a href="manual-water-cycle.html">Open the Water Cycle manual &rarr;</a>
-                            <a href="https://alloflow-cdn.pages.dev/water-cycle" class="manual-card__try">Try it: Water Cycle &rarr;</a>
+                            <a href="https://alloflow.dev/water-cycle" class="manual-card__try">Try it: Water Cycle &rarr;</a>
                         </div>
                     </article>
                     <article id="manual-evo-lab" class="manual-card" data-manual-card data-audience="educators specialists" data-keywords="stem tool manual evolution natural selection genetics alleles hardy weinberg genetic drift phylogeny ancestry antibiotic resistance misconceptions cloudflare link">
@@ -368,10 +413,10 @@
                         <h3>EvoLab Teacher Manual</h3>
                         <p>Seventeen modules across four paths, real Grant finch data, a Class Snapshot that reads pasted student journals on-device, and a five-day unit plan built in.</p>
                         <p class="manual-card__meta">Grades 6&ndash;12 &middot; Biology</p>
-                        <p class="manual-card__meta">Cloudflare direct link: <code>https://alloflow-cdn.pages.dev/evo-lab</code></p>
+                        <p class="manual-card__meta">Lab address · <code>https://alloflow.dev/evo-lab</code></p>
                         <div class="manual-card__actions">
                             <a href="manual-evo-lab.html">Open the EvoLab manual &rarr;</a>
-                            <a href="https://alloflow-cdn.pages.dev/evo-lab" class="manual-card__try">Try it: EvoLab &rarr;</a>
+                            <a href="https://alloflow.dev/evo-lab" class="manual-card__try">Try it: EvoLab &rarr;</a>
                         </div>
                     </article>
                     <article id="manual-solar-system" class="manual-card" data-manual-card data-audience="educators specialists" data-keywords="stem tool manual solar system planets orbits kepler seasons axial tilt mars mission scale astronomy cloudflare link">
@@ -379,10 +424,10 @@
                         <h3>Solar System Teacher Manual</h3>
                         <p>Six guided journeys, three scientific lenses on every world, and a scale walk that fixes the misconception no diagram can.</p>
                         <p class="manual-card__meta">Grades 4&ndash;12 &middot; Astronomy</p>
-                        <p class="manual-card__meta">Cloudflare direct link: <code>https://alloflow-cdn.pages.dev/solar-system</code></p>
+                        <p class="manual-card__meta">Lab address · <code>https://alloflow.dev/solar-system</code></p>
                         <div class="manual-card__actions">
                             <a href="manual-solar-system.html">Open the Solar System manual &rarr;</a>
-                            <a href="https://alloflow-cdn.pages.dev/solar-system" class="manual-card__try">Try it: Solar System &rarr;</a>
+                            <a href="https://alloflow.dev/solar-system" class="manual-card__try">Try it: Solar System &rarr;</a>
                         </div>
                     </article>
                     <article id="manual-kitchen-lab" class="manual-card" data-manual-card data-audience="educators specialists" data-keywords="stem tool manual cooking food safety usda temperature danger zone knife cuts maillard browning recipe life skills family consumer science cloudflare link">
@@ -390,10 +435,10 @@
                         <h3>Kitchen Lab Teacher Manual</h3>
                         <p>Cooking life skills for classrooms without a kitchen: USDA safe temperatures, the danger zone, knife cuts, heat methods, and the chemistry of browning.</p>
                         <p class="manual-card__meta">Grades 6&ndash;12 &middot; Life skills, FCS</p>
-                        <p class="manual-card__meta">Cloudflare direct link: <code>https://alloflow-cdn.pages.dev/kitchen-lab</code></p>
+                        <p class="manual-card__meta">Lab address · <code>https://alloflow.dev/kitchen-lab</code></p>
                         <div class="manual-card__actions">
                             <a href="manual-kitchen-lab.html">Open the Kitchen Lab manual &rarr;</a>
-                            <a href="https://alloflow-cdn.pages.dev/kitchen-lab" class="manual-card__try">Try it: Kitchen Lab &rarr;</a>
+                            <a href="https://alloflow.dev/kitchen-lab" class="manual-card__try">Try it: Kitchen Lab &rarr;</a>
                         </div>
                     </article>
                 </div>
@@ -406,19 +451,35 @@
                 <h2 id="audience-heading">Guidance for specific audiences</h2>
                 <p class="manuals-section-lede">These focused paths gather the most relevant material for people who may not need the entire teacher manual.</p>
                 <div class="manuals-grid">
+                    <article id="student-guide" class="manual-card" data-manual-card data-audience="families educators multilingual specialists leaders" data-keywords="students student checklist qr class code homework submit return download csv html packet turn in results sound">
+                        <span class="manual-card__eyebrow">For students</span>
+                        <h3>Start an activity and turn in work</h3>
+                        <p>Join a class or open a practice file. See which file to give your teacher and what to do if the connection drops.</p>
+                        <a href="students.html#join">Open the student guide and printable checklist &rarr;</a>
+                    </article>
+                    <article id="family-handout" class="manual-card" data-manual-card data-audience="families educators multilingual specialists leaders" data-keywords="home family homework parent caregiver printable handout letter school español spanish familia familias tarea casa guía guia sin conexión actividad práctica offline return results">
+                        <span class="manual-card__eyebrow">English · <span lang="es">Español</span></span>
+                        <h3>Family guide to a school assignment</h3>
+                        <p>Received a link, class code or practice file? Find out how to open it, return work and ask for another way to participate.</p>
+                        <p class="manual-card__meta">Teachers can add a class note before printing.</p>
+                        <div class="manual-card__actions">
+                            <a href="families.html">Family guide &rarr;</a>
+                            <a href="familias.html" lang="es" hreflang="es">Guía para familias &rarr;</a>
+                        </div>
+                    </article>
                     <article id="family-mode-guide" class="manual-card" data-manual-card data-audience="families educators" data-keywords="parent caregiver family home homeschool child authoring save project ai setup">
                         <span class="manual-card__eyebrow">Parents and caregivers</span>
                         <h3>Family Mode Guide</h3>
-                        <p>See what families can create at home, which school-only surfaces stay closed, how work is saved, and the cleanest teacher-to-family handoff.</p>
+                        <p>Create your own practice activity at home, choose what to save and learn which tools are reserved for school staff.</p>
                         <p class="manual-card__meta">Focused chapter · Available now</p>
                         <a href="guide/family-mode.html">Open the Family Mode guide &rarr;</a>
                     </article>
                     <article class="manual-card" data-manual-card data-audience="families educators" data-keywords="audio listen parent caregiver family home phonics math stories overview">
-                        <span class="manual-card__eyebrow">Audio for families · 1.5 min</span>
+                        <span class="manual-card__eyebrow">Audio for families · 1 min 36 sec</span>
                         <audio controls preload="none" aria-label="Kitchen Table Scripts and Gamified Learning audio" style="width:100%;display:block;margin:8px 0 12px">
                             <source src="Kitchen_Table_Scripts_and_Gamified_Learning.m4a" type="audio/mp4">
                         </audio>
-                        <h3>Kitchen Table Scripts and Gamified Learning</h3>
+                        <h3>Reading and math games at home</h3>
                         <p>A quick listen for parents and families about using AlloFlow at home for phonics games, math adventures, and interactive stories.</p>
                     </article>
                     <article id="multilingual-support-guide" class="manual-card" data-manual-card data-audience="educators multilingual specialists families" data-keywords="multilingual learners english language learners translation home language vocabulary communication access output language">
@@ -442,14 +503,14 @@
         <section class="manuals-section manuals-section--roadmap" aria-labelledby="roadmap-heading">
             <div class="manuals-inner manuals-roadmap">
                 <div>
-                    <p class="manual-card__eyebrow">A catalog designed to grow</p>
-                    <h2 id="roadmap-heading">Future manuals will have one predictable home.</h2>
-                    <p>As AlloFlow adds dedicated manuals—for example, a full parent and caregiver manual or a multilingual learner implementation guide—they will appear here with an audience label, format, maintenance status, and direct link.</p>
+                    <p class="manual-card__eyebrow">Help at home</p>
+                    <h2 id="roadmap-heading">Did a teacher send you an activity?</h2>
+                    <p>Use the link or file from school. You can follow along without setting up Family Mode. If a page unexpectedly asks for an AI key or payment, pause and check with the teacher.</p>
                 </div>
-                <div class="manuals-roadmap__current" role="region" aria-label="Current starting points for future audiences">
-                    <p><strong>For families now:</strong> use the Family Mode Guide and Teacher Guide privacy chapters.</p>
-                    <p><strong>For multilingual support now:</strong> use the curated accessibility and language path above.</p>
-                    <p><strong>Suggest the next guide:</strong> share a role or workflow through <a href="feedback.html">AlloFlow feedback</a>.</p>
+                <div class="manuals-roadmap__current" role="region" aria-label="Family resources">
+                    <p><a href="families.html">How to open an assignment</a> · <a href="familias.html" hreflang="es" lang="es">Cómo abrir una tarea</a></p>
+                    <p><a href="guide/family-mode.html">Create your own activity at home</a></p>
+                    <p>Need another guide? <a href="feedback.html">Suggest a topic</a>.</p>
                 </div>
             </div>
         </section>
@@ -462,8 +523,8 @@
             <!-- shared footer links:start -->
             <nav class="footer-links footer-link-groups" aria-label="Footer">
                 <div class="footer-link-group"><span class="footer-link-heading">Explore</span><a href="tools.html">Find a Tool</a><a href="features.html">Features</a><a href="tour.html">Visual Tour</a><a href="library.html">Lesson Library</a><a href="students.html">Students</a></div>
-                <div class="footer-link-group"><span class="footer-link-heading">Learn &amp; support</span><a href="manuals.html" aria-current="page">Manuals &amp; Guides</a><a href="guide/index.html">Teacher Guide</a><a href="guide/quick-reference.html">Quick Reference</a><a href="educator-evaluation-manual.html">Evaluation Manual</a></div>
-                <div class="footer-link-group"><span class="footer-link-heading">Accessibility</span><a href="remediation.html">Remediation</a><a href="accessibility_demo.html">Accessibility Lab</a><a href="whitepaper.html">White Paper</a></div>
+                <div class="footer-link-group"><span class="footer-link-heading">Learn &amp; support</span><a href="manuals.html" aria-current="page">Manuals &amp; Guides</a><a href="guide/index.html">Teacher Guide</a><a href="guide/quick-reference.html">Quick Reference</a><a href="families.html">Family Guide</a></div>
+                <div class="footer-link-group"><span class="footer-link-heading">Accessibility</span><a href="remediation.html">Accessible Documents</a><a href="accessibility_demo.html">Accessibility Lab</a><a href="whitepaper.html">White Paper</a></div>
                 <div class="footer-link-group"><span class="footer-link-heading">Get started</span><a href="launch.html">Launch AlloFlow</a><a href="ways-to-use.html">Ways to Use</a><a href="for-districts.html">For Districts</a><a href="calculator.html">Cost Planner</a></div>
                 <div class="footer-link-group"><span class="footer-link-heading">Project</span><a href="about.html">About</a><a href="principles.html">Principles</a><a href="privacy.html">Privacy Policy</a><a href="feedback.html">Feedback</a><a href="https://github.com/Apomera/AlloFlow">GitHub</a><a href="https://github.com/Apomera/AlloFlow#readme">Docs</a><a href="https://www.youtube.com/@AlloFlow" target="_blank" rel="noopener noreferrer">YouTube</a><a href="mailto:aaron.pomeranz@maine.edu">Contact</a></div>
             </nav>

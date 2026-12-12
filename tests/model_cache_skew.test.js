@@ -13,6 +13,8 @@
 // the monolith has to tolerate it rather than crash.
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import { runInNewContext } from 'node:vm';
 
 const COPIES = ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt'];
 
@@ -44,6 +46,17 @@ describe('model-cache calls tolerate an older module', () => {
     // Guards the opposite mistake: concluding "add the missing function" when
     // the function was there all along and only the deployed copy was stale.
     const mod = readFileSync('allo_commands_module.js', 'utf8');
-    expect(mod).toMatch(/hasKokoro: function\(\)/);
+    const window = { React: {} };
+    runInNewContext(mod, { window });
+    expect(typeof window.AlloModules.AlloCommands.modelCache.hasKokoro).toBe('function');
+  });
+
+  it('requests the current command module and serves the same bytes locally', () => {
+    const file = 'allo_commands_module.js';
+    const bytes = readFileSync(file);
+    const pin = createHash('sha256').update(bytes).digest('hex').slice(0, 8);
+    const host = readFileSync('AlloFlowANTI.txt', 'utf8');
+    expect(host.includes(`loadModule('AlloCommands', 'https://alloflow-cdn.pages.dev/${file}?v=${pin}')`)).toBe(true);
+    expect(bytes.equals(readFileSync('desktop/web-app/public/' + file))).toBe(true);
   });
 });

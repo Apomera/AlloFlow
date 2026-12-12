@@ -45,6 +45,32 @@ test.describe('Raptor hunt modes',()=>{
     const over=await page.locator('[data-raptor-flight-setup]').evaluate((el:any)=>el.scrollWidth-el.clientWidth);expect(over).toBeLessThanOrEqual(1);
   });
 
+  test('warns about the simulated speed limit and keeps the selected hunt when switching raptors',async({page})=>{
+    await page.setViewportSize({width:360,height:900});
+    await harness.mount(page,{raptorHunt:{activeSection:'hunt',selectedSpecies:'redTail',activeMission:'highStoop',huntTutorialDismissed:true,graphicsQuality:'low'}},SETUP,{expectCanvas:false});
+    await page.addStyleTag({content:'#wrap{width:340px}'});
+    const select=page.locator('[data-raptor-species-select]'),start=page.locator('[data-raptor-start-flight]');
+    const warning=page.locator('#rh-stoop-speed-note');
+    await expect(warning).toContainText('180 mph');
+    await expect(start).toHaveAccessibleDescription(/choose a faster raptor/);
+    await expect(start).toBeEnabled();
+    expect(await page.locator('[data-raptor-flight-setup]').evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+    await page.locator('.rh-launch').screenshot({path:'scratch/raptor-flight-review/stoop-limit-phone.png'});
+    await page.getByRole('button',{name:'Use Peregrine Falcon'}).click();
+    await expect(select).toHaveValue('peregrine');
+    await expect(page.locator('[data-raptor-mode-card="highStoop"] input')).toBeChecked();
+    await expect(warning).toHaveCount(0);
+    for(const species of ['goldenEagle','gyrfalcon']){
+      await select.selectOption(species);
+      await expect(warning).toHaveCount(0);
+    }
+    await select.selectOption('redTail');
+    await expect(warning).toHaveCount(1);
+    await page.locator('[data-quick-flight="open"]').click();
+    await expect(select).toHaveValue('redTail');
+    await expect(warning).toHaveCount(0);
+  });
+
   test('Perch Hunt starts on the lookout and offers a way back; Free Hunt has no lookout button',async({page})=>{
     await page.setViewportSize({width:1200,height:1400});
     await harness.mount(page,{raptorHunt:{activeSection:'hunt',selectedSpecies:'peregrine',activeMission:'open',huntTutorialDismissed:true,graphicsQuality:'low'}},SETUP,{expectCanvas:false});

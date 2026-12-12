@@ -135,7 +135,8 @@ describe('Wave 111 polish — SidebarTabsNav, GlobalLevelUpModal, UDLGuideButton
   it('polishes view_sidebar_tabs_nav_module.js with scoped a11y CSS, modifier-safe arrow/Home/End keys, 4-way parity, and 0 axe/console errors', async () => {
     assertFourWayParity('view_sidebar_tabs_nav_module.js');
     const ast = auditModuleAst('view_sidebar_tabs_nav_module.js');
-    expect(ast.reactBtnTotal).toBe(2);
+    // Two tabs, two recovery actions, a checkpoint invitation and a return to Create.
+    expect(ast.reactBtnTotal).toBe(6);
     expect(ast.reactBtnUntyped).toBe(0);
     expect(ast.reactBtnDupType).toBe(0);
     expect(ast.code).toContain('touch-action: manipulation');

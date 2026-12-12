@@ -13,6 +13,7 @@ import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
 
 const read = (env, file) => readFileSync(process.env[env] || file, 'utf8');
 const DISPATCHER = read('ALLO_DISPATCHER_CANDIDATE', 'generate_dispatcher_source.jsx');
+const NOTES = read('ALLO_RESOURCE_CONTEXT_CANDIDATE', 'resource_clarity_footer_source.jsx');
 const ANTI = read('ALLO_ANTI_CANDIDATE', 'AlloFlowANTI.txt');
 const SIDEBAR = read('ALLO_SIDEBAR_CANDIDATE', 'view_sidebar_panels_module.js');
 const BLANK_TYPES = ['quiz', 'glossary', 'timeline', 'concept-sort', 'anchor-chart', 'faq', 'note-taking', 'memory-aid', 'sentence-frames', 'lesson-plan', 'brainstorm', 'outline'];
@@ -238,31 +239,31 @@ describe('host (AlloFlowANTI.txt): editors and edit mode', () => {
   });
 
   it('notes a topic-made resource for the teacher, naming the topic', () => {
-    const at = ANTI.indexOf('data-help-key="topic_seed_notice"');
+    const at = NOTES.indexOf('data-help-key="topic_seed_notice"');
     expect(at, 'topic note present').toBeGreaterThan(0);
-    const condition = ANTI.slice(ANTI.lastIndexOf('{isTeacherMode', at), at);
+    const condition = NOTES.slice(NOTES.lastIndexOf('{isTeacherMode', at), at);
     expect(condition).toContain("activeView === generatedContent.type && generatedContent.lessonPath?.seed?.kind === 'topic'");
-    expect(ANTI.slice(at, at + 400)).toContain("t('common.topic_seed_notice', { topic: generatedContent.lessonPath.seed.text || '' })");
+    expect(NOTES.slice(at, at + 400)).toContain("t('common.topic_seed_notice', { topic: generatedContent.lessonPath.seed.text || '' })");
   });
 
   it('notes a word-list-made resource too, and tags both notes as the path less traveled', () => {
-    expect(sliceBetween(ANTI, "generatedContent.lessonPath?.seed?.kind === 'word-list' && (", '</div>', { file: 'AlloFlowANTI.txt' }))
+    expect(sliceBetween(NOTES, "generatedContent.lessonPath?.seed?.kind === 'word-list' && (", '</div>', { file: 'resource_clarity_footer_source.jsx' }))
       .toContain('data-help-key="word_list_seed_notice"');
     for (const key of ['topic_seed_notice', 'word_list_seed_notice']) {
-      expectAnchorCount(ANTI, `data-help-key="${key}"`, 1, { file: 'AlloFlowANTI.txt' });
-      const note = sliceBetween(ANTI, `data-help-key="${key}"`, '</div>', { file: 'AlloFlowANTI.txt', label: key });
+      expectAnchorCount(NOTES, `data-help-key="${key}"`, 1, { file: 'resource_clarity_footer_source.jsx' });
+      const note = sliceBetween(NOTES, `data-help-key="${key}"`, '</div>', { file: 'resource_clarity_footer_source.jsx', label: key });
       expect(note).toContain(`t('common.${key}'`);
       expect(note).toContain("t('sidebar.path_fork_badge')");
     }
   });
 
   it('a topic note offers the other topic-ready resources on the same topic, one click each', () => {
-    const note = sliceBetween(ANTI, "generatedContent.lessonPath?.seed?.kind === 'topic' && (", "kind === 'word-list' && (", { file: 'AlloFlowANTI.txt' });
+    const note = sliceBetween(NOTES, "generatedContent.lessonPath?.seed?.kind === 'topic' && (", "kind === 'word-list' && (", { file: 'resource_clarity_footer_source.jsx' });
     for (const [type, key] of [['anchor-chart', 'seed_also_anchor_chart'], ['concept-sort', 'seed_also_concept_sort'], ['persona', 'seed_also_persona'], ['timeline', 'seed_also_timeline']]) {
       expect(note).toContain(`['${type}', t('common.${key}')`);
     }
     expect(note).toContain('.filter(([type]) => type !== generatedContent.type)');
-    const button = sliceBetween(note, 'data-seed-sibling={type}', '</button>', { file: 'AlloFlowANTI.txt' });
+    const button = sliceBetween(note, 'data-seed-sibling={type}', '</button>', { file: 'resource_clarity_footer_source.jsx' });
     expect(button).toContain('disabled={isProcessing || !aiCapability.text}');
     expect(button).toContain("handleGenerate(type, null, false, null, { seed: { kind: 'topic', text: generatedContent.lessonPath.seed.text || '' } })");
   });
@@ -274,10 +275,10 @@ describe('host (AlloFlowANTI.txt): editors and edit mode', () => {
     const cases = [['topic', "setSourceTopic(generatedContent.lessonPath.seed.text || '')", "t('common.seed_next_passage_topic')"],
       ['word-list', "setSourceVocabulary((generatedContent.lessonPath.seed.terms || []).join(', '))", "t('common.seed_next_passage_words')"]];
     for (const [kind, prefill, label] of cases) {
-      expectAnchorCount(ANTI, `data-seed-next="${kind}"`, 1, { file: 'AlloFlowANTI.txt' });
-      const button = sliceBetween(ANTI, `data-seed-next="${kind}"`, '</button>', { file: 'AlloFlowANTI.txt', label: kind });
+      expectAnchorCount(NOTES, `data-seed-next="${kind}"`, 1, { file: 'resource_clarity_footer_source.jsx' });
+      const button = sliceBetween(NOTES, `data-seed-next="${kind}"`, '</button>', { file: 'resource_clarity_footer_source.jsx', label: kind });
       for (const part of [prefill, ...opens, label]) expect(button, kind).toContain(part);
-      expect(sliceBetween(ANTI, `generatedContent.lessonPath?.seed?.kind === '${kind}' && (`, '</div>', { file: 'AlloFlowANTI.txt' }), kind + ' button sits in its note')
+      expect(sliceBetween(NOTES, `generatedContent.lessonPath?.seed?.kind === '${kind}' && (`, '</div>', { file: 'resource_clarity_footer_source.jsx' }), kind + ' button sits in its note')
         .toContain(`data-seed-next="${kind}"`);
     }
   });
@@ -421,10 +422,10 @@ describe('editors that now work from empty', () => {
   });
 });
 
-describe('the lesson path on a topic-made resource (compiled from ANTI)', () => {
-  // The block is an inline IIFE in the host render; compile exactly that text and render it.
+describe('the lesson path on a topic-made resource (compiled from the resource view)', () => {
+  // Compile the inline path from the resource view.
   const block = () => {
-    const raw = sliceBetween(ANTI, '{(() => {\n                            const seedPath', '                        })()}', { file: 'AlloFlowANTI.txt', includeEnd: true }).trim();
+    const raw = sliceBetween(NOTES, '{(() => {\n                            const seedPath', '                        })()}', { file: 'resource_clarity_footer_source.jsx', includeEnd: true }).trim();
     const code = transformSync('const render = () => (<>' + raw + '</>);', { plugins: ['@babel/plugin-transform-react-jsx'], babelrc: false, configFile: false }).code;
     return new Function('React', 'history', 'generatedContent', 't', 'handleRestoreView', code + '\nreturn render();');
   };
@@ -461,8 +462,8 @@ describe('the lesson path on a topic-made resource (compiled from ANTI)', () => 
   });
 });
 
-describe('word-list resources: sort wording, the other start, and their own path (ANTI)', () => {
-  const note = () => sliceBetween(ANTI, "generatedContent.lessonPath?.seed?.kind === 'word-list' && (", '{!isTeacherMode && studentWorkConflict', { file: 'AlloFlowANTI.txt' });
+describe('word-list resources: sort wording, the other start, and their own path', () => {
+  const note = () => sliceBetween(NOTES, "generatedContent.lessonPath?.seed?.kind === 'word-list' && (", '  </>);', { file: 'resource_clarity_footer_source.jsx' });
   it('a sort says "check the categories", a glossary keeps "check the definitions"', () => {
     expect(note()).toContain("generatedContent.type === 'concept-sort' ? (t('common.word_list_sort_notice')");
     expect(note()).toContain("(t('common.word_list_seed_notice')");
@@ -475,8 +476,8 @@ describe('word-list resources: sort wording, the other start, and their own path
     expect(block).toContain('handleGenerate(type, null, false, null, { seed: generatedContent.lessonPath.seed })');
     expect(block).toContain('disabled={isProcessing || !aiCapability.text}');
   });
-  it('lists only resources made from the same word list (compiled from ANTI)', () => {
-    const raw = sliceBetween(ANTI, '{(() => {\n                            const wordKey', '                        })()}', { file: 'AlloFlowANTI.txt', includeEnd: true }).trim();
+  it('lists only resources made from the same word list (compiled from the resource view)', () => {
+    const raw = sliceBetween(NOTES, '{(() => {\n                            const wordKey', '                        })()}', { file: 'resource_clarity_footer_source.jsx', includeEnd: true }).trim();
     const code = transformSync('const render = () => (<>' + raw + '</>);', { plugins: ['@babel/plugin-transform-react-jsx'], babelrc: false, configFile: false }).code;
     const build = new Function('React', 'history', 'generatedContent', 't', 'handleRestoreView', code + '\nreturn render();');
     const seed = terms => ({ lessonPath: { seed: { kind: 'word-list', terms, termLanguage: 'English' } } });
@@ -497,9 +498,9 @@ describe('word-list resources: sort wording, the other start, and their own path
   });
 });
 
-describe('topic note: "Pick key words for this topic" (compiled from ANTI)', () => {
+describe('topic note: "Pick key words for this topic" (compiled from the resource view)', () => {
   const build = () => {
-    const raw = sliceBetween(ANTI, "{typeof window.__alloRequestSourceStart === 'function' && <button", '</button>}', { file: 'AlloFlowANTI.txt', includeEnd: true }).trim();
+    const raw = sliceBetween(NOTES, "{typeof window.__alloRequestSourceStart === 'function' && <button", '</button>}', { file: 'resource_clarity_footer_source.jsx', includeEnd: true }).trim();
     const code = transformSync('const render = () => (<>' + raw + '</>);', { plugins: ['@babel/plugin-transform-react-jsx'], babelrc: false, configFile: false }).code;
     return new Function('React', 'aiCapability', '_alloAiSetupDoorway', 't', 'generatedContent', 'setActiveSidebarTab', 'setWorkspacePane', 'setExpandedTools', code + '\nreturn render();');
   };
@@ -513,8 +514,8 @@ describe('topic note: "Pick key words for this topic" (compiled from ANTI)', () 
   afterEach(() => { delete window.__alloRequestSourceStart; });
 
   it('sits in the topic note and opens the word-list start with the topic', () => {
-    expectAnchorCount(ANTI, 'data-seed-next="words"', 1, { file: 'AlloFlowANTI.txt' });
-    expect(sliceBetween(ANTI, "generatedContent.lessonPath?.seed?.kind === 'topic' && (", "kind === 'word-list' && (", { file: 'AlloFlowANTI.txt' })).toContain('data-seed-next="words"');
+    expectAnchorCount(NOTES, 'data-seed-next="words"', 1, { file: 'resource_clarity_footer_source.jsx' });
+    expect(sliceBetween(NOTES, "generatedContent.lessonPath?.seed?.kind === 'topic' && (", "kind === 'word-list' && (", { file: 'resource_clarity_footer_source.jsx' })).toContain('data-seed-next="words"');
     window.__alloRequestSourceStart = vi.fn(() => true);
     const fns = { tab: vi.fn(), pane: vi.fn(), tools: vi.fn() };
     const { host, done } = show(true, fns);
@@ -540,9 +541,9 @@ describe('topic note: "Pick key words for this topic" (compiled from ANTI)', () 
   });
 });
 
-describe('a word list made for a topic joins that topic\'s path (compiled from ANTI)', () => {
+describe('a word list made for a topic joins that topic\'s path (compiled from the resource view)', () => {
   const compile = (start, params) => {
-    const raw = sliceBetween(ANTI, start, '                        })()}', { file: 'AlloFlowANTI.txt', includeEnd: true }).trim();
+    const raw = sliceBetween(NOTES, start, '                        })()}', { file: 'resource_clarity_footer_source.jsx', includeEnd: true }).trim();
     const code = transformSync('const render = () => (<>' + raw + '</>);', { plugins: ['@babel/plugin-transform-react-jsx'], babelrc: false, configFile: false }).code;
     return new Function(...params, code + '\nreturn render();');
   };
@@ -583,18 +584,18 @@ describe('a word list made for a topic joins that topic\'s path (compiled from A
   });
 
   it('the word-list note names the topic, and its passage button carries it', () => {
-    const note = sliceBetween(ANTI, "generatedContent.lessonPath?.seed?.kind === 'word-list' && (", '{renderSeedFactCheck', { file: 'AlloFlowANTI.txt' });
+    const note = sliceBetween(NOTES, "generatedContent.lessonPath?.seed?.kind === 'word-list' && (", '{renderSeedFactCheck', { file: 'resource_clarity_footer_source.jsx' });
     expect(note).toContain("{generatedContent.lessonPath.seed.topic && <span data-seed-topic");
     expect(note).toContain("t('common.word_list_topic', { topic: generatedContent.lessonPath.seed.topic })");
-    expect(sliceBetween(ANTI, 'data-seed-next="word-list"', '</button>', { file: 'AlloFlowANTI.txt' }))
+    expect(sliceBetween(NOTES, 'data-seed-next="word-list"', '</button>', { file: 'resource_clarity_footer_source.jsx' }))
       .toContain('if (generatedContent.lessonPath.seed.topic) setSourceTopic(generatedContent.lessonPath.seed.topic);');
   });
 });
 
-describe('Writing Scaffolds from a word list: the note (compiled from ANTI)', () => {
-  const note = () => sliceBetween(ANTI, "generatedContent.lessonPath?.seed?.kind === 'word-list' && (", '{!isTeacherMode && studentWorkConflict', { file: 'AlloFlowANTI.txt' });
+describe('Writing Scaffolds from a word list: the note (compiled from the resource view)', () => {
+  const note = () => sliceBetween(NOTES, "generatedContent.lessonPath?.seed?.kind === 'word-list' && (", '  </>);', { file: 'resource_clarity_footer_source.jsx' });
   const unusedLine = data => {
-    const raw = sliceBetween(ANTI, "{generatedContent.type === 'sentence-frames' && (() => {", '                        })()}', { file: 'AlloFlowANTI.txt', includeEnd: true }).trim();
+    const raw = sliceBetween(NOTES, "{generatedContent.type === 'sentence-frames' && (() => {", '                        })()}', { file: 'resource_clarity_footer_source.jsx', includeEnd: true }).trim();
     const code = transformSync('const render = () => (<>' + raw + '</>);', { plugins: ['@babel/plugin-transform-react-jsx'], babelrc: false, configFile: false }).code;
     const element = new Function('React', 'generatedContent', 't', code + '\nreturn render();')(React,
       { type: 'sentence-frames', data, lessonPath: { seed: { kind: 'word-list', terms: ['delta', 'Estuary', 'canyon'] } } }, () => undefined);

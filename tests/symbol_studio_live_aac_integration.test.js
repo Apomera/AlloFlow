@@ -1,8 +1,9 @@
+import { withLiveRouting } from './helpers/live_session_routing.js';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
-const source = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
+const source = withLiveRouting(readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8'));
 const restoreSource = readFileSync(resolve(process.cwd(), 'misc_handlers_source.jsx'), 'utf8');
 const liveAacSource = readFileSync(resolve(process.cwd(), 'live_aac_source.jsx'), 'utf8');
 const helperStart = liveAacSource.indexOf(`const ALLO_AAC_BOARD_FORMAT = 'alloflow.aac-board';`);

@@ -1612,6 +1612,8 @@
   function setBatchProblem(msg) { var el = $('sr-batch-problem'); if (el) el.textContent = String(msg || ''); }
 
   function drawBatch() {
+    var classInput = learnersInput;
+    if (classInput && classInput._packetClassList) classInput._packetClassList.sync();
     var list = batchList();
     var n = list.names.length;
     var parts = [];
@@ -2027,7 +2029,7 @@
       return;
     }
     var link = doc.createElement('a');
-    link.href = href;
+    link.href = tryPacketBtn && tryPacketBtn.closest('[data-output="together"]') ? href.replace('.html#', '.html?present=1#') : href;
     link.target = '_blank';
     link.rel = 'noopener';
     link.hidden = true;
@@ -2172,8 +2174,8 @@
         + 'body{font-family:' + opts.font.css + ';color:#000000;background:#ffffff;' + extraSpacing + '}\n'
         + '.ws-bilingual-box{margin:8px 0 10px;padding:8px 10px;border:1.5px solid #000000;border-left:4px solid #000000;background:#ffffff;color:#000000;break-inside:avoid}\n'
         + '.ws-bilingual-box[dir="rtl"]{direction:rtl;text-align:right;border-left:1.5px solid #000000;border-right:4px solid #000000}\n'
-        + '.ws-bilingual-head{margin:0 0 3px;font-weight:700;font-size:0.92em;color:#000000}\n'
-        + '.ws-bilingual-text{margin:0;font-size:0.92em;color:#000000}\n'
+        + '.ws-bilingual-head{margin:0 0 3px;font-weight:700;font-size:max(12pt,1em);line-height:1.5;overflow-wrap:anywhere;color:#000000}\n'
+        + '.ws-bilingual-text{margin:0;font-size:max(12pt,1em);line-height:1.5;overflow-wrap:anywhere;color:#000000}\n'
         + '.paper-glossary{margin:8px 0 12px;padding:8px 10px;border:1.5px solid #000000;background:#ffffff;color:#000000;break-inside:avoid}\n'
         + '.paper-glossary-head{margin:0 0 4px;font-weight:700;font-size:0.92em}\n'
         + '.paper-glossary-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:0.9em}\n'
@@ -3055,6 +3057,9 @@
     if (learnersInput) learnersInput.addEventListener('input', function () { setBatchProblem(''); applySinglePreviewCode(); drawBatch(); });
     if ($('sr-batch-make')) $('sr-batch-make').addEventListener('click', saveBatchZip);
     if ($('sr-batch-load') && $('sr-batch-file')) {
+      if (window.AlloPacketHandoff && window.AlloPacketHandoff.mountClassList) {
+        window.AlloPacketHandoff.mountClassList(learnersInput, $('sr-batch-load').parentNode);
+      }
       $('sr-batch-load').addEventListener('click', function () { $('sr-batch-file').value = ''; $('sr-batch-file').click(); });
       $('sr-batch-file').addEventListener('change', function () {
         var file = this.files && this.files[0];

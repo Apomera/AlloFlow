@@ -1,3 +1,4 @@
+import { mailboxLiveSource } from './helpers/mailbox_live.js';
 // Mailbox poll cadence (2026-07-28).
 //
 // `_alloNextPollDelay` has two relaxations — a park while the tab is hidden and
@@ -129,9 +130,9 @@ describe('three-copy sync', () => {
   it('still has exactly the two callers this reasoning covers', () => {
     // If a third caller appears with a different base, the invariant tests above
     // are the thing to extend — not the constants.
-    const callers = anti.split('_alloNextPollDelay(').length - 1;
+    const callers = (anti + mailboxLiveSource).split('_alloNextPollDelay(').length - 1;
     expect(callers).toBe(3); // 1 definition + 2 call sites
-    expect(anti).toContain('baseMs: rtcOpen ? ALLO_MB_RTC_POLL_MS : ALLO_MB_POLL_MS');
+    expect(mailboxLiveSource).toContain('baseMs: rtcOpen ? ALLO_MB_RTC_POLL_MS : ALLO_MB_POLL_MS');
   });
 });
 
@@ -156,8 +157,8 @@ describe('hidden, long-idle and connected students poll much less', () => {
     expect(nextPollDelay({ baseMs: 2500, errorCount: 2 })).toBe(10000);
   });
   it('the teacher keeps a 15 s floor (student answers queue in a bounded ring); students park at 60 s and idle at 30 s', () => {
-    const teacher = anti.match(/_alloNextPollDelay\(\{ idleMs: Date\.now\(\) - lastActivity, errorCount, hidden, hiddenMs: (\d+), longIdlePollMs: (\d+) \}\)/);
-    const student = anti.match(/_alloNextPollDelay\(\{ baseMs: rtcOpen \? ALLO_MB_RTC_POLL_MS : ALLO_MB_POLL_MS, idleMs: Date\.now\(\) - lastActivity, errorCount, hidden, hiddenMs: (\d+), longIdlePollMs: (\d+) \}\)/);
+    const teacher = mailboxLiveSource.match(/_alloNextPollDelay\(\{ idleMs: Date\.now\(\) - lastActivity, errorCount, hidden, hiddenMs: (\d+), longIdlePollMs: (\d+) \}\)/);
+    const student = mailboxLiveSource.match(/_alloNextPollDelay\(\{ baseMs: rtcOpen \? ALLO_MB_RTC_POLL_MS : ALLO_MB_POLL_MS, idleMs: Date\.now\(\) - lastActivity, errorCount, hidden, hiddenMs: (\d+), longIdlePollMs: (\d+) \}\)/);
     expect(teacher && teacher.slice(1).map(Number)).toEqual([15000, 15000]);
     expect(student && student.slice(1).map(Number)).toEqual([60000, 30000]);
     expect(anti).toContain('const ALLO_MB_RTC_POLL_MS = 20000;');
@@ -176,7 +177,7 @@ describe('the session-doc pump follows the same policy', () => {
     const polling = { isTeacher: false, rtcOpen: false };
     expect(pumpDelay({ ...polling, lastChangeAt: at(1000) }, false, 1e9), 'polling-only students unchanged').toBe(1800);
     expect(pumpDelay({ ...polling, lastChangeAt: at(60000) }, false, 1e9)).toBe(3500);
-    expect(anti).toContain("if (v.kind === 'sdocv') {");
+    expect(mailboxLiveSource).toContain("if (v.kind === 'sdocv') {");
   });
   it('hidden and long-idle pumps park by role', () => {
     expect(pumpDelay({ isTeacher: false, lastChangeAt: at(0) }, true, 1e9)).toBe(60000);
@@ -185,7 +186,7 @@ describe('the session-doc pump follows the same policy', () => {
     expect(pumpDelay({ isTeacher: true, lastChangeAt: at(11 * 60000) }, false, 1e9)).toBe(15000);
   });
   it('a dropped channel returns the student to fast polling at once', () => {
-    const close = anti.slice(anti.indexOf('dc.onclose = () => {'), anti.indexOf('scheduleRetry();', anti.indexOf('dc.onclose = () => {')));
+    const close = mailboxLiveSource.slice(mailboxLiveSource.indexOf('dc.onclose = () => {'), mailboxLiveSource.indexOf('scheduleRetry();', mailboxLiveSource.indexOf('dc.onclose = () => {')));
     expect(close).toContain('_alloMbSetRtcOpen(false);');
     expect(close).toContain('mbPollNowRef.current?.();');
   });

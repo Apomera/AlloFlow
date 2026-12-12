@@ -1114,12 +1114,18 @@
     // o.audio is the bank (window.AlloSoundCheckAudio by default); false or null makes a file with no recordings.
     var audioBank = o.audio !== undefined ? o.audio : (root && root.AlloSoundCheckAudio) || null;
     var aud = audioBank ? formAudio(form, audioBank, mode === 'student') : null;
+    var bridge = root && root.AlloPacketStationBilingual;
+    if (biPack && !bridge && typeof module !== 'undefined' && module.exports && typeof require === 'function') {
+      bridge = require('./packets_station_bilingual.js');
+    }
+    var controls = biPack && bridge && bridge.CONTROL_CSS ? bridge.bilingualBundle([biPack.code]) : null;
     var scriptBody = [
       '(function(){',
       '"use strict";',
       'var lesson=' + safeJsonEmbed(lessonObj) + ';',
       'var labels=' + safeJsonEmbed(toolsLabels) + ';',
       'var CFG=' + safeJsonEmbed(cfg) + ';',
+      controls ? 'var syncLabels=(' + String(bridge.takeHomeBilingual) + ')({doc:document,controlsOnly:true,data:' + safeJsonEmbed(controls) + '});' : 'var syncLabels=null;',
       'var AUD=' + (aud ? safeJsonEmbed(aud) : 'null') + ',SPK=' + safeJsonEmbed(SPEAKER_GLYPH) + ';',
       '/*afqr-start*/var qrLib=' + (qrPubKey ? qrCrypto.studentEmbedSource() : 'null') + ';/*afqr-end*/',
       'var win=window;',
@@ -1166,7 +1172,7 @@
       'function maskLbl(name,n){var parts=String(name||"").trim().split(/\\s+/).filter(Boolean).slice(0,2);return parts.length?parts.map(function(w){return w.length<=1?w+"*":w.charAt(0)+"***";}).join(" "):("Student "+n);}',
       'function copyQrText(code,statusEl){if(!code)return;var ok=function(){if(statusEl)statusEl.textContent="Copied sealed code.";};var fb=function(){try{var ta=document.createElement("textarea");ta.value=String(code);ta.setAttribute("readonly","");ta.style.cssText="position:fixed;top:-9999px;left:-9999px;opacity:0";document.body.appendChild(ta);ta.focus();ta.select();var c=document.execCommand&&document.execCommand("copy");document.body.removeChild(ta);if(c){ok();return;}}catch(_){}if(statusEl)statusEl.textContent="Select and copy the code above.";};try{var p=win.navigator.clipboard.writeText(code);if(p&&p.then)p.then(ok,fb);else fb();}catch(_){fb();}}',
       'function drawStationDeck(focusRole){var showIt=!!(CFG.stationMode&&hasQr&&stationDeck.length);stSetupFold.hidden=!showIt;stDoneFold.hidden=!showIt;if(!showIt){if(focusRole==="clear"){var fb=!$("s-done").hidden?$("b-again"):$("b-start");fNoScroll(fb);}return;}if(stationIdx>=stationDeck.length)stationIdx=stationDeck.length-1;if(stationIdx<0)stationIdx=0;var cur=stationDeck[stationIdx];var txt="Teacher: Review station QR deck ("+stationDeck.length+")";$("s-station-sum").textContent=txt;$("d-station-sum").textContent=txt;var activeHost=!$("s-done").hidden?$("d-station-body"):$("s-station-body");var toFocus=null;[$("s-station-body"),$("d-station-body")].forEach(function(host){host.textContent="";var stStatus=mk("p",{"class":"hint",role:"status"});var imgBox=mk("div",{"class":"qr-box"});if(qrLib&&cur.code)imgBox.appendChild(qrLib.qrImgEl(document,cur.code,"Station QR code "+(stationIdx+1)));var prevB=mk("button",{type:"button",text:"Previous",on:{click:function(){stationIdx=(stationIdx-1+stationDeck.length)%stationDeck.length;drawStationDeck("prev");}}});var nextB=mk("button",{type:"button",text:"Next",on:{click:function(){stationIdx=(stationIdx+1)%stationDeck.length;drawStationDeck("next");}}});var cpB=mk("button",{type:"button",text:"Copy code",on:{click:function(){copyQrText(cur.code,stStatus);}}});var clrB=mk("button",{type:"button",text:"Clear deck",on:{click:function(){stationDeck=[];stationIdx=0;drawStationDeck("clear");}}});host.appendChild(mk("p",{"class":"hint",text:"Student "+(stationIdx+1)+" of "+stationDeck.length+": "+cur.label+" ("+cur.time+")"}));host.appendChild(imgBox);host.appendChild(mk("div",{"class":"row"},[prevB,nextB,cpB,clrB]));host.appendChild(stStatus);if(host===activeHost){if(focusRole==="prev")toFocus=prevB;else if(focusRole==="next")toFocus=nextB;}});if(toFocus)fNoScroll(toFocus);}',
-      'function syncBi(){if(!CFG.bi)return;if(sBi)sBi.hidden=!biOn;if(rBi)rBi.hidden=!biOn;if(dBi)dBi.hidden=!biOn;var bt=$("b-bi");if(bt){bt.setAttribute("aria-pressed",biOn?"true":"false");bt.setAttribute("lang",CFG.bi.code);bt.setAttribute("dir",CFG.bi.dir);bt.textContent="";bt.appendChild(mk("bdi",{lang:CFG.bi.code,dir:CFG.bi.dir,text:CFG.bi.nativeName}));if(biOn){bt.appendChild(document.createTextNode(" ("));bt.appendChild(mk("bdi",{lang:CFG.bi.code,dir:CFG.bi.dir,text:CFG.bi.engOnly}));bt.appendChild(document.createTextNode(")"));}}}',
+      'function syncBi(){if(!CFG.bi)return;if(syncLabels)syncLabels(biOn);if(sBi)sBi.hidden=!biOn;if(rBi)rBi.hidden=!biOn;if(dBi)dBi.hidden=!biOn;var bt=$("b-bi");if(bt){bt.setAttribute("aria-pressed",biOn?"true":"false");bt.setAttribute("lang",CFG.bi.code);bt.setAttribute("dir",CFG.bi.dir);bt.textContent="";bt.appendChild(mk("bdi",{lang:CFG.bi.code,dir:CFG.bi.dir,text:CFG.bi.nativeName}));if(biOn){bt.appendChild(document.createTextNode(" ("));bt.appendChild(mk("bdi",{lang:CFG.bi.code,dir:CFG.bi.dir,text:CFG.bi.engOnly}));bt.appendChild(document.createTextNode(")"));}}}',
       'if($("b-bi"))$("b-bi").onclick=function(){biOn=!biOn;if(biOn)biEverOn=true;syncBi();sayLive(biOn?(CFG.bi.nativeName+" directions on"):"English directions only");};',
       'function lvlInfo(n){for(var i=0;i<CFG.levels.length;i++)if(CFG.levels[i].level===Number(n))return CFG.levels[i];return CFG.levels[0];}',
       'function fill(sel,arr,ph){sel.textContent="";var o0=document.createElement("option");o0.value="";o0.textContent=ph;sel.appendChild(o0);arr.forEach(function(w){var o=document.createElement("option");o.value=w;o.textContent=w;sel.appendChild(o);});}',
@@ -1331,7 +1337,7 @@
       '[data-lt-motion="1"] *{transition:none!important;animation:none!important;}',
       '@media(prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important;scroll-behavior:auto!important;}}',
       '@media(forced-colors:active){button,select,input,.card,.prompt-box,.badge,.resume-box,.qr-box,.lvl,.qr-code{border:1px solid CanvasText;}button.primary,button[aria-pressed="true"]{background:Highlight;color:HighlightText;border-color:Highlight;forced-color-adjust:none;}button:focus-visible,select:focus-visible,input:focus-visible,summary:focus-visible,a:focus-visible,[tabindex]:focus-visible,.scan-focus{outline:3px solid Highlight!important;}}',
-      '.bi-bar{display:flex;justify-content:flex-end;margin:0.5rem 0;}.bi-note{margin:0 0 0.75rem;padding:0.65rem 0.85rem;border-inline-start:4px solid var(--accent);background:var(--bg);border-radius:8px;font-size:0.95rem;}.bi-note[dir="rtl"]{text-align:right;}',
+      '.bi-bar{display:flex;justify-content:flex-end;margin:0.5rem 0;}#b-bi{min-height:44px;max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:max(1rem,1em);line-height:1.5}.bi-note{margin:0 0 0.75rem;padding:0.65rem 0.85rem;border-inline-start:4px solid var(--accent);background:var(--bg);border-radius:8px;font-size:max(1.125rem,1em);line-height:1.6;overflow-wrap:anywhere;}.bi-note[dir="rtl"]{text-align:right;}',
       '.resume-box{margin:0 0 0.85rem;padding:0.85rem;border:1px solid var(--accent);border-radius:8px;background:var(--soft);}',
       '.qr-box{margin:1rem 0;padding:1rem;border:1px solid var(--line);border-radius:var(--radius);text-align:center;}.qr-box img{width:min(480px,86vw);max-width:100%;height:auto;background:#fff;padding:24px;border-radius:8px;image-rendering:pixelated;}#d-qr-head{font-size:1.15em;font-weight:700;}',
       '.qr-fallback{margin-top:0.85rem;text-align:start;}.qr-fallback summary{cursor:pointer;font-weight:700;padding:0.35rem 0;}.qr-code{margin:0.5rem 0;padding:0.6rem;border:1px solid var(--line);border-radius:8px;background:var(--bg);font-family:ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;font-size:0.8rem;word-break:break-all;max-height:78px;overflow:auto;user-select:all;}',
@@ -1347,6 +1353,7 @@
       '.af-credit{max-width:44rem;margin:1rem auto 1.25rem;padding:0.75rem 1.25rem 0;border-top:1px solid var(--line);text-align:center;font-size:0.82rem;color:var(--muted);}',
       '[hidden]{display:none!important;}',
       toolsCss,
+      controls ? bridge.CONTROL_CSS : '',
       '</style>',
       '</head>',
       '<body>',

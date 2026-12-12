@@ -1,4 +1,5 @@
 // @vitest-environment jsdom
+import { packetHandlers } from './helpers/packet_exports.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
@@ -70,14 +71,6 @@ function createFakeIndexedDB() {
 }
 
 function loadHostHandoffHandlers(overrides = {}) {
-  const src = read('AlloFlowANTI.txt');
-  const start = src.indexOf('const resolvePacketsDraftLang =');
-  const end = src.indexOf('useEffect(() => {\n    window.__alloRunDictationTextCleanup', start);
-  const altEnd = end >= 0 ? end : src.indexOf('useEffect(() => {\r\n    window.__alloRunDictationTextCleanup', start);
-  expect(start).toBeGreaterThan(0);
-  expect(altEnd).toBeGreaterThan(start);
-  const snippet = src.slice(start, altEnd);
-
   const fakeIdb = createFakeIndexedDB();
   const openSpy = vi.fn();
   const addToast = vi.fn();
@@ -90,29 +83,7 @@ function loadHostHandoffHandlers(overrides = {}) {
     },
     ...(overrides.window || {}),
   };
-  const factory = new Function(
-    'window',
-    'generatedContent',
-    'sourceTopic',
-    'leveledTextLanguage',
-    'currentUiLanguage',
-    'addToast',
-    'warnLog',
-    't',
-    `${snippet}\nreturn { handleSendToVocabPacket, handleSendToWordSoundsPacket };`
-  );
-  const handlers = factory(
-    win,
-    overrides.generatedContent || null,
-    overrides.sourceTopic || '',
-    overrides.leveledTextLanguage || 'English',
-    overrides.currentUiLanguage || 'English',
-    addToast,
-    warnLog,
-    // 2026-12-07: since 2026-11-26 the toasts read t('toasts...') || the English line. A t() that finds nothing gives
-    // the English line, which the tests below check.
-    () => ''
-  );
+  const handlers = packetHandlers({ ...overrides, window: win, addToast, warnLog });
   return { ...handlers, fakeIdb, openSpy, addToast, warnLog };
 }
 
@@ -156,6 +127,36 @@ describe('Wave 4 Main App -> Packets 1-Click Handoffs', () => {
     expect(src).toContain('window.__alloSendToWordSoundsPacket = handleSendToWordSoundsPacket;');
     expect(src).toContain('if (window.__alloSendToVocabPacket === handleSendToVocabPacket) delete window.__alloSendToVocabPacket;');
     expect(src).toContain('if (window.__alloSendToWordSoundsPacket === handleSendToWordSoundsPacket) delete window.__alloSendToWordSoundsPacket;');
+  });
+
+  it('reports a failed module download without saving a draft and retries on the next click', async () => {
+    const win = { AlloPacketHandoff: { putDraft: vi.fn() }, open: vi.fn() };
+    const addToast = vi.fn();
+    const { handleSendToReadAlongPacket } = packetHandlers({ window: win, inputText: 'Sample.', addToast });
+    expect(win.__alloEnsurePacketExports).not.toHaveBeenCalled();
+    win.__alloEnsurePacketExports.mockRejectedValueOnce(new Error('offline'));
+    expect(await handleSendToReadAlongPacket()).toBe(false);
+    expect(win.AlloPacketHandoff.putDraft).not.toHaveBeenCalled();
+    expect(addToast).toHaveBeenCalledWith(expect.stringContaining('Read-Along'), 'error');
+    expect(await handleSendToReadAlongPacket()).toBe(true);
+    expect(win.AlloPacketHandoff.putDraft).toHaveBeenCalledExactlyOnceWith(expect.objectContaining({ text: 'Sample.' }));
+    expect(win.open).toHaveBeenCalledExactlyOnceWith(expect.stringMatching(/packets-read-along.html#import-draft$/), '_blank', 'noopener,noreferrer');
+  });
+
+  it.each([true, false])('waits for a fresh click after lost activation (confirm %s)', async confirm => {
+    const setConfirmDialog = vi.fn();
+    const { handleSendToVocabPacket, openSpy } = loadHostHandoffHandlers({
+      window: { navigator: { userActivation: { isActive: false } } }, setConfirmDialog,
+    });
+    const pending = handleSendToVocabPacket({ title: 'Topic', entries: [{ term: 'sun', def: 'star' }] });
+    await vi.waitFor(() => expect(setConfirmDialog).toHaveBeenCalledOnce());
+    expect(openSpy).not.toHaveBeenCalled();
+    const dialog = setConfirmDialog.mock.calls[0][0];
+    expect(dialog.confirmText).toBe('Open in new tab');
+    if (confirm) dialog.onConfirm();
+    else dialog.onCancel();
+    expect(await pending).toBe(confirm);
+    expect(openSpy).toHaveBeenCalledTimes(confirm ? 1 : 0);
   });
 
   it('handleSendToVocabPacket writes vocab draft to IndexedDB and opens packets-vocab.html#import-draft', async () => {

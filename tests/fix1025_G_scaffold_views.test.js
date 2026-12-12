@@ -201,7 +201,7 @@ describe('3. FAQ disclosure buttons', () => {
   it('calls every hook at the top level of FaqView, not inside a render callback', () => {
     const src = readFileSync(file('FIX1025_G_FAQ_SOURCE', 'view_faq_source.jsx'), 'utf8');
     const body = src.slice(src.indexOf('function FaqView('));
-    const jsxStart = body.indexOf('return <div data-faq-view');
+    const jsxStart = body.search(/return\s+<div\b[^>]*\sdata-faq-view\b/);
     expect(jsxStart).toBeGreaterThan(0);
     expect(body.slice(jsxStart).includes('React.useEffect'), 'useEffect inside the returned JSX').toBe(false);
   });

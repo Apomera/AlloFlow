@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {GlHarness} from './helpers/stem_gl_harness';
 test.use({video:'off'});
 // Wind Hover and Fish Dive are flown by a bot using the same held keys a student has, on the real wind and dive physics.
-const probes=`window.AlloPostFXEnabled=false;(()=>{const Original=THREE.WebGLRenderer;THREE.WebGLRenderer=function(options){const renderer=new Original({...options,preserveDrawingBuffer:true}),render=renderer.render.bind(renderer);renderer.render=function(scene,camera){window.huntScene=scene;if(window.skipGroundRender)return;return render(scene,camera);};return renderer;};})();`;
+const probes=`window.AlloPostFXEnabled=false;(()=>{const Original=THREE.WebGLRenderer;THREE.WebGLRenderer=function(options){const renderer=new Original({...options,preserveDrawingBuffer:true}),render=renderer.render.bind(renderer);renderer.render=function(scene,camera){window.huntScene=scene;window.huntCamera=camera;if(window.skipGroundRender)return;return render(scene,camera);};return renderer;};})();`;
 const SIM="document.querySelector('[data-raptor-canvas]')?._rhSnapshot";
 const session=(mission:string,species:string)=>({raptorHunt:{activeSection:'hunt',selectedSpecies:species,activeMission:mission,flightSession:{speciesId:species,missionId:mission},huntTutorialDismissed:true,graphicsQuality:'low'}});
 const stepped=()=>{
@@ -157,6 +157,79 @@ test.describe('Raptor Wind Hover and Fish Dive',()=>{
     });
     console.log('ring bot',JSON.stringify(seen));
     expect(seen.plunged).toBe(true);expect(seen.miss).toBeLessThan(3);
+    expect(await page.evaluate(()=>(window as any).__events.errors)).toEqual([]);
+  });
+
+  test('crosswind corrections follow the landing ring, flag deep fish and restore a frozen aim',async({page})=>{
+    await page.setViewportSize({width:1120,height:900});await page.addInitScript(stepped);
+    await harness.mount(page,session('fishDive','osprey'),SIM);
+    const seen=await page.locator('[data-raptor-canvas]').evaluate((c:any)=>{
+      const w=window as any,scene=w.huntScene,aim=scene.getObjectByName('plunge-aim-ring'),marker=scene.getObjectByName('fish-marker-ring');
+      const fish=w.botPrey(),heading=c._rhSnapshot().headingRadians;
+      w.skipGroundRender=true;
+      c._rhCommand('environment',{windSpeed:5,windDir:heading+Math.PI/2});
+      w.advanceHunt(300);
+      const camera=w.huntCamera;camera.updateMatrixWorld();
+      const project=(o:any)=>o.getWorldPosition(new w.THREE.Vector3()).project(camera);
+      const bird=scene.getObjectByName('raptor-contour-body').parent;
+      const separation=(project(aim).y-project(bird).y)/2;
+      // Create the hard case. The fish is to the right of the bird, but the
+      // wind carries the dive farther right. The pilot needs to turn left.
+      const place=(offset:number,depth:number)=>{
+        const a=c._rhSnapshot().plungeAim;
+        fish.forEach((f:any,i:number)=>i?f.position.set(400+i,-2,400):
+          f.position.set(a.x+Math.cos(heading)*offset,-1.5-depth,a.z+Math.sin(heading)*offset));
+        w.stepHunt(25);
+        const s=c._rhSnapshot();
+        return {correction:s.targetCorrection,heading:document.querySelector('.rh-flight-heading')!.textContent,
+          bearing:w.botBearing(s,fish[0].position.x,fish[0].position.z),color:aim.material.color.getHex(),
+          ready:s.diveReady,gap:s.landingGap,
+          markerOffset:Math.hypot(marker.position.x-fish[0].position.x,marker.position.z-fish[0].position.z)};
+      };
+      const left=place(-6,.55),right=place(6,.55),deep=place(0,1.8);
+      const gap=scene.getObjectByName('plunge-aim-gap'), samples=[];
+      for (const offset of [-18,18]) {
+        const probe=place(offset,.55);
+        const position=gap.geometry.getAttribute('position');
+        // The stepped harness skips the renderer, so update the parent ring first.
+        gap.updateWorldMatrix(true,false);
+        const point=gap.localToWorld(new w.THREE.Vector3().fromBufferAttribute(position,0));
+        const a=aim.getWorldPosition(new w.THREE.Vector3()),b=marker.getWorldPosition(new w.THREE.Vector3());
+        samples.push({visible:gap.visible, child:gap.parent===aim, count:gap.geometry.drawRange.count,
+          gap:probe.gap, actual:a.distanceTo(b), start:a.distanceTo(point),end:b.distanceTo(point)});
+      }
+      const ready=place(0,.55);
+      const cleared=!gap.visible;
+      w.skipGroundRender=false;c._rhCommand('pause');
+      const before=c._rhSnapshot(),rings=()=>[aim.visible,marker.visible];
+      c._rhCommand('scenic',true);const hidden=rings();
+      c._rhCommand('scenic',false);const restored=rings(),after=c._rhSnapshot();
+      return {samples,cleared,left,right,deep,ready,separation,hidden,restored,
+        frozen:before.motionTimeMs===after.motionTimeMs&&before.plungeAim.x===after.plungeAim.x&&before.plungeAim.z===after.plungeAim.z};
+    });
+    expect(seen.separation).toBeGreaterThan(.12);
+    expect(seen.left.bearing).toBeGreaterThan(0);
+    expect(seen.left.correction).toBe('turnLeft');expect(seen.left.heading).toContain('FISH L');
+    expect(seen.right.correction).toBe('turnRight');expect(seen.right.heading).toContain('FISH R');
+    expect(seen.deep.correction).toBe('altUp');expect(seen.ready.correction).toBe('dive');
+    expect(seen.ready.color).not.toBe(seen.deep.color);
+    expect(seen.ready.markerOffset).toBeLessThan(.01);
+    for (const sample of seen.samples) {
+      expect(sample.visible && sample.child).toBe(true);
+      expect(sample.count).toBeGreaterThan(0);
+      expect(sample.gap).toBeCloseTo(sample.actual,3);
+      expect(sample.start).toBeGreaterThan(3.6);
+      expect(sample.end).toBeGreaterThan(1.95);
+      expect(sample.start+sample.end).toBeCloseTo(sample.actual,3);
+    }
+    expect(seen.deep.ready).toBe(false);
+    expect(seen.ready.ready && seen.cleared).toBe(true);
+    await expect(page.locator('.rh-flight-btn-strike,.rh-flight-readout-lock')).toHaveCount(0);
+    await expect(page.locator('[data-readout-kind=gap]')).toContainText('Ring gap');
+    await expect(page.locator('[data-readout-kind=plunge]')).toContainText('feet first');
+    expect(seen.hidden).toEqual([false,false]);expect(seen.restored).toEqual([true,true]);expect(seen.frozen).toBe(true);
+    await expect(page.locator('.rh-flight-reticle')).toBeHidden();
+    await expect(page.locator('.rh-flight-marker')).toBeHidden();
     expect(await page.evaluate(()=>(window as any).__events.errors)).toEqual([]);
   });
 

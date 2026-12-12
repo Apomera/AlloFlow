@@ -7,7 +7,15 @@ function _pdfWorkspaceText(t, key, fallback) {
 // Filters only select visible rows; the full queue remains owned by the pipeline.
 function _pdfWorkspaceBatchVerified(item) {
   const result = item?.result;
-  return item?.status === 'done' && result?.verificationState === 'complete' && result.fullyVerifiedSuccess === true && !result.needsExpertReview;
+  if (item?.status !== 'done' || !result) return false;
+  // The pipeline rechecks the bound HTML and all outstanding evidence on
+  // restored rows. Keep the fallback conservative for older hosts.
+  if (item.batchVerification) return item.batchVerification.fullyVerifiedSuccess === true
+    && item.batchVerification.verificationState === 'complete' && !item.batchVerification.requiresManualReview;
+  return result.verificationState === 'complete' && result.fullyVerifiedSuccess === true
+    && !result.needsExpertReview && !result.fidelityLimited && !result.requiresManualReview
+    && !(result.verificationReviewCount > 0) && result.afterScoreVerified !== false
+    && !(Array.isArray(result.fidelityNotes) && result.fidelityNotes.some(n => n && n.kind === 'numeric'));
 }
 function _pdfWorkspaceBatchModel(queue, filter = 'all') {
   const items = Array.isArray(queue) ? queue.filter(item => item && typeof item === 'object') : [];

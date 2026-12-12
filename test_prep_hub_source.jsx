@@ -9611,7 +9611,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                   setStarredPacks(next);
                   writeTestPrepStarredPacks(next);
                   if (already && next.length === 0 && catalogStarredOnly) setCatalogStarredOnly(false);
-                  announce(already ? `Removed ${label} from pinned exam packs.` : `Pinned ${label} to favorite exam packs.`, 'info');
+                  announce(already ? _alloE2T('test_prep.catalog.unpinned_notice', 'Unpinned {pack}.', { pack: label }) : _alloE2T('test_prep.catalog.pinned_notice', 'Pinned {pack}.', { pack: label }), 'info');
                 };
                 const activeApSubject = showApSubjectPills ? catalogApSubject : 'all';
                 const activeWorkforceTrack = showWorkforceTrackPills ? catalogWorkforceTrack : 'all';
@@ -9761,11 +9761,11 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         type="button"
                         data-test-prep-star-pack={card.id}
                         aria-pressed={starredPackSet.has(card.id)}
-                        aria-label={(starredPackSet.has(card.id) ? 'Unpin ' : 'Pin ') + (card.shortTitle || card.title) + ' exam pack'}
+                        aria-label={(starredPackSet.has(card.id) ? _alloE2T('test_prep.catalog.unpin', 'Unpin') : _alloE2T('test_prep.catalog.pin', 'Pin pack')) + ' · ' + (card.shortTitle || card.title)}
                         onClick={() => toggleStarredPack(card)}
                         className={'mt-2 min-h-11 rounded-xl border px-3 py-2 text-xs font-black focus:ring-2 focus:ring-amber-500 focus:ring-offset-2 ' + (starredPackSet.has(card.id) ? 'border-amber-500 bg-amber-100 text-amber-950 hover:bg-amber-200' : 'border-slate-300 bg-slate-50 text-slate-700 hover:bg-slate-100')}
                       >
-                        {starredPackSet.has(card.id) ? '\u2605 Pinned' : '\u2606 Pin pack'}
+                        {starredPackSet.has(card.id) ? '\u2605 ' + _alloE2T('test_prep.catalog.unpin', 'Unpin') : '\u2606 ' + _alloE2T('test_prep.catalog.pin', 'Pin pack')}
                       </button>
                     </article>
                   );
@@ -9787,9 +9787,9 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                 return (
                   <>
                     {pinnedQuickCards.length > 0 && (
-                      <section data-test-prep-pinned-strip="true" aria-label="Pinned exam packs quick launch" className="rounded-2xl border border-amber-300 bg-amber-50/70 p-4 shadow-sm">
+                      <section data-test-prep-pinned-strip="true" aria-label={_alloE2T('test_prep.catalog.pinned', 'Pinned Exam Packs')} className="rounded-2xl border border-amber-300 bg-amber-50/70 p-4 shadow-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h3 className="text-sm font-black uppercase tracking-wide text-amber-950">{'\u2605'} Pinned Exam Packs ({pinnedQuickCards.length})</h3>
+                          <h3 className="text-sm font-black uppercase tracking-wide text-amber-950">{'\u2605'} {_alloE2T('test_prep.catalog.pinned', 'Pinned Exam Packs')} ({pinnedQuickCards.length})</h3>
                           {pinnedQuickCards.length > 1 && (
                             <button
                               type="button"
@@ -9798,11 +9798,11 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                                 setStarredPacks([]);
                                 writeTestPrepStarredPacks([]);
                                 if (catalogStarredOnly) setCatalogStarredOnly(false);
-                                announce('Cleared all pinned exam packs.', 'info');
+                                announce(_alloE2T('test_prep.catalog.cleared', 'Cleared all pinned exam packs.'), 'info');
                               }}
                               className="min-h-9 rounded-lg border border-amber-400 bg-white px-2.5 py-1 text-xs font-black text-amber-950 hover:bg-amber-100 focus:ring-2 focus:ring-amber-600"
                             >
-                              Clear pinned
+                              {_alloE2T('test_prep.catalog.clear', 'Clear pinned')}
                             </button>
                           )}
                         </div>
@@ -9816,15 +9816,15 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                             return (
                               <div key={card.id} data-test-prep-pinned-item={card.id} className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-amber-300 bg-white px-3 py-1.5 shadow-sm">
                                 <span className="text-xs font-black text-slate-900">{label}</span>
-                                {card.id === savedSessionPackId && <span data-test-prep-pinned-saved="true" className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-black text-indigo-900">Saved set</span>}
-                                {avgPct != null && <span data-test-prep-pinned-avg="true" className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-black text-emerald-900">{avgPct}% avg</span>}
+                                {card.id === savedSessionPackId && <span data-test-prep-pinned-saved="true" className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-black text-indigo-900">{_alloE2T('test_prep.catalog.saved', 'Saved set')}</span>}
+                                {avgPct != null && <span data-test-prep-pinned-avg="true" className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-black text-emerald-900">{_alloE2T('test_prep.catalog.average', '{pct}% avg', { pct: avgPct })}</span>}
                                 <button
                                   type="button"
                                   disabled={isLoading}
                                   onClick={() => openPackFromCatalog(card, 'practice')}
                                   className="min-h-9 rounded-lg bg-indigo-700 px-2.5 py-1 text-xs font-black text-white hover:bg-indigo-800 focus:ring-2 focus:ring-indigo-600 disabled:opacity-50"
                                 >
-                                  Practice
+                                  {_alloE2T('test_prep.catalog.practice', 'Practice')}
                                 </button>
                                 {card.learningLibraryUrl && (
                                   <button
@@ -9833,12 +9833,12 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                                     onClick={() => openPackFromCatalog(card, 'library')}
                                     className="min-h-9 rounded-lg border border-indigo-300 bg-indigo-50 px-2.5 py-1 text-xs font-black text-indigo-900 hover:bg-indigo-100 focus:ring-2 focus:ring-indigo-600 disabled:opacity-50"
                                   >
-                                    Library
+                                    {_alloE2T('test_prep.catalog.library', 'Library')}
                                   </button>
                                 )}
                                 <button
                                   type="button"
-                                  aria-label={'Remove ' + label + ' from pinned quick launch'}
+                                  aria-label={_alloE2T('test_prep.catalog.unpin', 'Unpin') + ' · ' + label}
                                   onClick={() => toggleStarredPack(card)}
                                   className="min-h-9 rounded-lg border border-slate-200 px-2 py-1 text-xs font-black text-slate-600 hover:bg-slate-100 focus:ring-2 focus:ring-amber-600"
                                 >
@@ -9851,9 +9851,9 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       </section>
                     )}
                     {recentQuickCards.length > 0 && (
-                      <section data-test-prep-recent-strip="true" aria-label="Recently practiced exam packs" className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 shadow-sm">
+                      <section data-test-prep-recent-strip="true" aria-label={_alloE2T('test_prep.catalog.recent', 'Continue Recently Practiced')} className="rounded-2xl border border-emerald-200 bg-emerald-50/60 p-4 shadow-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2">
-                          <h3 className="text-sm font-black uppercase tracking-wide text-emerald-950">Continue Recently Practiced ({recentQuickCards.length})</h3>
+                          <h3 className="text-sm font-black uppercase tracking-wide text-emerald-950">{_alloE2T('test_prep.catalog.recent', 'Continue Recently Practiced')} ({recentQuickCards.length})</h3>
                         </div>
                         <div className="mt-2.5 flex flex-wrap gap-2">
                           {recentQuickCards.map((card) => {
@@ -9865,15 +9865,15 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                             return (
                               <div key={card.id} data-test-prep-recent-item={card.id} className="inline-flex flex-wrap items-center gap-1.5 rounded-xl border border-emerald-300 bg-white px-3 py-1.5 shadow-sm">
                                 <span className="text-xs font-black text-slate-900">{label}</span>
-                                {card.id === savedSessionPackId && <span data-test-prep-recent-saved="true" className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-black text-indigo-900">Saved set</span>}
-                                {avgPct != null && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-black text-emerald-900">{avgPct}% avg</span>}
+                                {card.id === savedSessionPackId && <span data-test-prep-recent-saved="true" className="rounded-full bg-indigo-100 px-2 py-0.5 text-[11px] font-black text-indigo-900">{_alloE2T('test_prep.catalog.saved', 'Saved set')}</span>}
+                                {avgPct != null && <span className="rounded-full bg-emerald-100 px-2 py-0.5 text-[11px] font-black text-emerald-900">{_alloE2T('test_prep.catalog.average', '{pct}% avg', { pct: avgPct })}</span>}
                                 <button
                                   type="button"
                                   disabled={isLoading}
                                   onClick={() => openPackFromCatalog(card, 'practice')}
                                   className="min-h-9 rounded-lg bg-emerald-700 px-2.5 py-1 text-xs font-black text-white hover:bg-emerald-800 focus:ring-2 focus:ring-emerald-600 disabled:opacity-50"
                                 >
-                                  Resume
+                                  {_alloE2T('test_prep.catalog.resume', 'Resume')}
                                 </button>
                                 {card.learningLibraryUrl && (
                                   <button
@@ -9882,17 +9882,17 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                                     onClick={() => openPackFromCatalog(card, 'library')}
                                     className="min-h-9 rounded-lg border border-emerald-300 bg-emerald-50 px-2.5 py-1 text-xs font-black text-emerald-950 hover:bg-emerald-100 focus:ring-2 focus:ring-emerald-600 disabled:opacity-50"
                                   >
-                                    Library
+                                    {_alloE2T('test_prep.catalog.library', 'Library')}
                                   </button>
                                 )}
                                 <button
                                   type="button"
                                   data-test-prep-recent-pin={card.id}
-                                  aria-label={'Pin ' + label + ' to favorite exam packs'}
+                                  aria-label={_alloE2T('test_prep.catalog.pin', 'Pin pack') + ' · ' + label}
                                   onClick={() => toggleStarredPack(card)}
                                   className="min-h-9 rounded-lg border border-amber-300 bg-amber-50 px-2 py-1 text-xs font-black text-amber-950 hover:bg-amber-100 focus:ring-2 focus:ring-amber-600"
                                 >
-                                  {'\u2606'} Pin
+                                  {'\u2606'} {_alloE2T('test_prep.catalog.pin', 'Pin pack')}
                                 </button>
                               </div>
                             );
@@ -9901,11 +9901,11 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                       </section>
                     )}
                     {catalogCards.length > 6 && (
-                      <section data-test-prep-audience-pathways="true" aria-label="Choose your exam goal" className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50/70 via-white to-slate-50 p-4 shadow-sm">
+                      <section data-test-prep-audience-pathways="true" aria-label={_alloE2T('test_prep.catalog.goal', 'Choose your exam goal')} className="rounded-2xl border border-indigo-200 bg-gradient-to-br from-indigo-50/70 via-white to-slate-50 p-4 shadow-sm">
                         <div className="flex flex-wrap items-center justify-between gap-2">
                           <div>
-                            <h3 className="text-sm font-black uppercase tracking-wide text-indigo-900">Choose Your Goal</h3>
-                            <p className="text-xs text-slate-600">Select your pathway to focus only on the exams relevant to you.</p>
+                            <h3 className="text-sm font-black uppercase tracking-wide text-indigo-900">{_alloE2T('test_prep.catalog.goal', 'Choose your exam goal')}</h3>
+                            <p className="text-xs text-slate-600">{_alloE2T('test_prep.catalog.goal_hint', 'Select a pathway to see the exams relevant to you.')}</p>
                           </div>
                           {activeAudienceDef && (
                             <button
@@ -9918,7 +9918,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                             </button>
                           )}
                         </div>
-                        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-label="Audience exam pathways">
+                        <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3" role="group" aria-label={_alloE2T('test_prep.catalog.goal', 'Choose your exam goal')}>
                           {audiencePathwayDefs.map((aud) => {
                             const count = audienceCountFor(aud);
                             const pressed = catalogAudience === aud.id;
@@ -10021,21 +10021,21 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                               Clear search
                             </button>
                           )}
-                          <label className="text-sm font-bold text-slate-800">Sort packs
+                          <label className="text-sm font-bold text-slate-800">{_alloE2T('test_prep.catalog.sort', 'Sort exam packs')}
                             <select
                               data-test-prep-catalog-sort="true"
-                              aria-label="Sort exam packs"
+                              aria-label={_alloE2T('test_prep.catalog.sort', 'Sort exam packs')}
                               value={catalogSort}
                               onChange={(event) => setCatalogSort(event.target.value)}
                               className="mt-1 block min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm font-normal text-slate-900 focus:ring-2 focus:ring-indigo-600"
                             >
-                              <option value="default">Default</option>
-                              <option value="az">A{'\u2013'}Z</option>
-                              <option value="most-questions">Most questions</option>
-                              <option value="fewest-questions">Fewest questions</option>
-                              <option value="in-progress-first">In progress first</option>
-                              <option value="starred-first">Pinned first</option>
-                              <option value="recent">Recently practiced</option>
+                              <option value="default">{_alloE2T('common.default', 'Default')}</option>
+                              <option value="az">{_alloE2T('test_prep.catalog.alphabetical', 'Alphabetical')}</option>
+                              <option value="most-questions">{_alloE2T('test_prep.catalog.most', 'Most questions')}</option>
+                              <option value="fewest-questions">{_alloE2T('test_prep.catalog.fewest', 'Fewest questions')}</option>
+                              <option value="in-progress-first">{_alloE2T('test_prep.catalog.progress_first', 'In progress first')}</option>
+                              <option value="starred-first">{_alloE2T('test_prep.catalog.pinned_first', 'Pinned first')}</option>
+                              <option value="recent">{_alloE2T('test_prep.catalog.recent_sort', 'Recently practiced')}</option>
                             </select>
                           </label>
                           {availableCategories.length > 2 && (
@@ -10090,11 +10090,11 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                               onClick={() => {
                                 const next = !catalogStarredOnly;
                                 setCatalogStarredOnly(next);
-                                announce(next ? 'Showing pinned exam packs only.' : 'Showing all matching exam packs.', 'info');
+                                announce(next ? _alloE2T('test_prep.catalog.only_notice', 'Showing pinned exam packs only.') : _alloE2T('test_prep.catalog.all_notice', 'Showing all matching exam packs.'), 'info');
                               }}
                               className={'min-h-11 rounded-lg border px-3 py-2 text-xs font-black focus:ring-2 focus:ring-amber-500 ' + (catalogStarredOnly ? 'border-amber-700 bg-amber-700 text-white' : 'border-amber-400 bg-amber-50 text-amber-950 hover:bg-amber-100')}
                             >
-                              {'\u2605'} Pinned only ({starredPackCount})
+                              {'\u2605'} {_alloE2T('test_prep.catalog.only', 'Pinned only')} ({starredPackCount})
                             </button>
                           )}
                           {catalogFiltered && (
@@ -10180,7 +10180,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                           }
                           if (catalogStartedOnly) activeChips.push({ key: 'started', label: 'Started only', clear: () => { setCatalogStartedOnly(false); announce('Cleared started-only filter.', 'info'); } });
                           if (catalogUnstartedOnly) activeChips.push({ key: 'unstarted', label: 'Not started only', clear: () => { setCatalogUnstartedOnly(false); announce('Cleared not-started filter.', 'info'); } });
-                          if (catalogStarredOnly) activeChips.push({ key: 'pinned', label: '\u2605 Pinned only', clear: () => { setCatalogStarredOnly(false); announce('Cleared pinned-only filter.', 'info'); } });
+                          if (catalogStarredOnly) activeChips.push({ key: 'pinned', label: '\u2605 ' + _alloE2T('test_prep.catalog.only', 'Pinned only'), clear: () => { setCatalogStarredOnly(false); announce(_alloE2T('test_prep.catalog.all_notice', 'Showing all matching exam packs.'), 'info'); } });
                           if (catalogSort !== 'default') {
                             const sortLabels = { az: 'A\u2013Z', 'most-questions': 'Most questions', 'fewest-questions': 'Fewest questions', 'in-progress-first': 'In progress first', 'starred-first': 'Pinned first', recent: 'Recently practiced' };
                             activeChips.push({ key: 'sort', label: 'Sort: ' + (sortLabels[catalogSort] || catalogSort), clear: () => { setCatalogSort('default'); announce('Reset pack sort order.', 'info'); } });
@@ -10338,7 +10338,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         type="button"
                         data-test-prep-active-pack-pin={selectedPack.id}
                         aria-pressed={isPinned}
-                        aria-label={(isPinned ? 'Unpin ' : 'Pin ') + packLabel + ' exam pack'}
+                        aria-label={(isPinned ? _alloE2T('test_prep.catalog.unpin', 'Unpin') : _alloE2T('test_prep.catalog.pin', 'Pin pack')) + ' · ' + packLabel}
                         onClick={() => {
                           const next = isPinned
                             ? starredPacks.filter((id) => id !== selectedPack.id)
@@ -10346,11 +10346,11 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                           setStarredPacks(next);
                           writeTestPrepStarredPacks(next);
                           if (isPinned && next.length === 0 && catalogStarredOnly) setCatalogStarredOnly(false);
-                          announce(isPinned ? `Removed ${packLabel} from pinned exam packs.` : `Pinned ${packLabel} to favorite exam packs.`, 'info');
+                          announce(isPinned ? _alloE2T('test_prep.catalog.unpinned_notice', 'Unpinned {pack}.', { pack: packLabel }) : _alloE2T('test_prep.catalog.pinned_notice', 'Pinned {pack}.', { pack: packLabel }), 'info');
                         }}
                         className={'min-h-11 rounded-lg border px-3 py-2 text-sm font-black focus:ring-2 focus:ring-amber-500 ' + (isPinned ? 'border-amber-500 bg-amber-100 text-amber-950 hover:bg-amber-200' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100')}
                       >
-                        {isPinned ? '\u2605 Pinned' : '\u2606 Pin pack'}
+                        {isPinned ? '\u2605 ' + _alloE2T('test_prep.catalog.unpin', 'Unpin') : '\u2606 ' + _alloE2T('test_prep.catalog.pin', 'Pin pack')}
                       </button>
                     );
                   })()}
@@ -11851,7 +11851,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         type="button"
                         data-test-prep-library-pack-pin={selectedPack.id}
                         aria-pressed={isPinned}
-                        aria-label={(isPinned ? 'Unpin ' : 'Pin ') + packLabel + ' exam pack'}
+                        aria-label={(isPinned ? _alloE2T('test_prep.catalog.unpin', 'Unpin') : _alloE2T('test_prep.catalog.pin', 'Pin pack')) + ' · ' + packLabel}
                         onClick={() => {
                           const next = isPinned
                             ? starredPacks.filter((id) => id !== selectedPack.id)
@@ -11859,11 +11859,11 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                           setStarredPacks(next);
                           writeTestPrepStarredPacks(next);
                           if (isPinned && next.length === 0 && catalogStarredOnly) setCatalogStarredOnly(false);
-                          announce(isPinned ? `Removed ${packLabel} from pinned exam packs.` : `Pinned ${packLabel} to favorite exam packs.`, 'info');
+                          announce(isPinned ? _alloE2T('test_prep.catalog.unpinned_notice', 'Unpinned {pack}.', { pack: packLabel }) : _alloE2T('test_prep.catalog.pinned_notice', 'Pinned {pack}.', { pack: packLabel }), 'info');
                         }}
                         className={'min-h-11 rounded-lg border px-3 py-2 text-xs font-black focus:ring-2 focus:ring-amber-500 ' + (isPinned ? 'border-amber-500 bg-amber-100 text-amber-950 hover:bg-amber-200' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100')}
                       >
-                        {isPinned ? '\u2605 Pinned' : '\u2606 Pin pack'}
+                        {isPinned ? '\u2605 ' + _alloE2T('test_prep.catalog.unpin', 'Unpin') : '\u2606 ' + _alloE2T('test_prep.catalog.pin', 'Pin pack')}
                       </button>
                     );
                   })()}
@@ -13513,7 +13513,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
 
           {tab === 'notes' && selectedPack && (
             <div className="mx-auto max-w-6xl space-y-5">
-              <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-wider text-amber-800">{_alloE2T("test_prep.ui.portable_study_workspace", "Portable study workspace")}</p><h3 className="text-xl font-black text-slate-900">{_alloE2T("test_prep.ui.notes_highlights", "Notes & highlights")}</h3><p className="mt-1 max-w-3xl text-sm text-slate-700">{_alloE2T("test_prep.ui.records_are_scoped_to_a_test", "Records are scoped to a test pack, searchable with available pack content, and included in progress backup files. Avoid storing sensitive personal or client information.")}</p></div><div className="flex flex-wrap items-end gap-2"><label className="text-sm font-bold text-slate-800">{_alloE2T("test_prep.ui.test_pack", "Test pack")}<select value={selectedPackContextId} onChange={(event) => setSelectedPackId(event.target.value)} className="mt-1 block min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 font-normal focus:ring-2 focus:ring-amber-600">{packs.map((pack) => <option key={pack.id} value={pack.id}>{pack.shortTitle}</option>)}</select></label>{(() => { const isPinned = starredPacks.includes(selectedPack.id); const packLabel = selectedPack.shortTitle || selectedPack.title || selectedPack.id; return <button type="button" data-test-prep-notes-pack-pin={selectedPack.id} aria-pressed={isPinned} aria-label={(isPinned ? 'Unpin ' : 'Pin ') + packLabel + ' exam pack'} onClick={() => { const next = isPinned ? starredPacks.filter((id) => id !== selectedPack.id) : [selectedPack.id, ...starredPacks.filter((id) => id !== selectedPack.id)].slice(0, 50); setStarredPacks(next); writeTestPrepStarredPacks(next); if (isPinned && next.length === 0 && catalogStarredOnly) setCatalogStarredOnly(false); announce(isPinned ? `Removed ${packLabel} from pinned exam packs.` : `Pinned ${packLabel} to favorite exam packs.`, 'info'); }} className={'min-h-11 rounded-lg border px-3 py-2 text-sm font-black focus:ring-2 focus:ring-amber-500 ' + (isPinned ? 'border-amber-500 bg-amber-100 text-amber-950 hover:bg-amber-200' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100')}>{isPinned ? '\u2605 Pinned' : '\u2606 Pin pack'}</button>; })()}</div></div>
+              <div className="flex flex-wrap items-end justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-wider text-amber-800">{_alloE2T("test_prep.ui.portable_study_workspace", "Portable study workspace")}</p><h3 className="text-xl font-black text-slate-900">{_alloE2T("test_prep.ui.notes_highlights", "Notes & highlights")}</h3><p className="mt-1 max-w-3xl text-sm text-slate-700">{_alloE2T("test_prep.ui.records_are_scoped_to_a_test", "Records are scoped to a test pack, searchable with available pack content, and included in progress backup files. Avoid storing sensitive personal or client information.")}</p></div><div className="flex flex-wrap items-end gap-2"><label className="text-sm font-bold text-slate-800">{_alloE2T("test_prep.ui.test_pack", "Test pack")}<select value={selectedPackContextId} onChange={(event) => setSelectedPackId(event.target.value)} className="mt-1 block min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 font-normal focus:ring-2 focus:ring-amber-600">{packs.map((pack) => <option key={pack.id} value={pack.id}>{pack.shortTitle}</option>)}</select></label>{(() => { const isPinned = starredPacks.includes(selectedPack.id); const packLabel = selectedPack.shortTitle || selectedPack.title || selectedPack.id; return <button type="button" data-test-prep-notes-pack-pin={selectedPack.id} aria-pressed={isPinned} aria-label={(isPinned ? _alloE2T('test_prep.catalog.unpin', 'Unpin') : _alloE2T('test_prep.catalog.pin', 'Pin pack')) + ' · ' + packLabel} onClick={() => { const next = isPinned ? starredPacks.filter((id) => id !== selectedPack.id) : [selectedPack.id, ...starredPacks.filter((id) => id !== selectedPack.id)].slice(0, 50); setStarredPacks(next); writeTestPrepStarredPacks(next); if (isPinned && next.length === 0 && catalogStarredOnly) setCatalogStarredOnly(false); announce(isPinned ? _alloE2T('test_prep.catalog.unpinned_notice', 'Unpinned {pack}.', { pack: packLabel }) : _alloE2T('test_prep.catalog.pinned_notice', 'Pinned {pack}.', { pack: packLabel }), 'info'); }} className={'min-h-11 rounded-lg border px-3 py-2 text-sm font-black focus:ring-2 focus:ring-amber-500 ' + (isPinned ? 'border-amber-500 bg-amber-100 text-amber-950 hover:bg-amber-200' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100')}>{isPinned ? '\u2605 ' + _alloE2T('test_prep.catalog.unpin', 'Unpin') : '\u2606 ' + _alloE2T('test_prep.catalog.pin', 'Pin pack')}</button>; })()}</div></div>
               {retainedAnnotationCount > 0 && <p className="rounded-xl border border-amber-300 bg-amber-50 p-3 text-sm text-amber-950" role="status"><strong>{retainedAnnotationCount} {_alloE2T("test_prep.ui.annotation", "annotation")}{retainedAnnotationCount === 1 ? '' : 's'} {_alloE2T("test_prep.ui.retained_from_earlier_or_unidentified_learni", "retained from earlier or unidentified learning-content revisions.")}</strong> {_alloE2T("test_prep.ui.they_remain_in_backups_but_are_2", "They remain in backups but are not attached to the current material.")}</p>}
               <section className="rounded-2xl border border-amber-300 bg-white p-5 shadow-sm" aria-labelledby="annotation-editor-title">
                 <div className="flex flex-wrap items-start justify-between gap-3"><div><p className="text-xs font-black uppercase tracking-wide text-amber-800">{_alloE2T("test_prep.ui.attached_to", "Attached to")} {annotationTarget.targetType.replace(/-/g, ' ')}</p><h4 id="annotation-editor-title" className="mt-1 font-black text-slate-900">{annotationTarget.targetLabel}</h4></div>{annotationTarget.targetType !== 'general' && <button type="button" onClick={() => { setAnnotationTarget({ targetType: 'general', targetId: '', targetLabel: 'General pack note' }); setAnnotationEditingId(''); }} className="min-h-11 rounded-lg border border-slate-400 bg-white px-3 py-2 text-sm font-bold text-slate-800 focus:ring-2 focus:ring-amber-600">{_alloE2T("test_prep.ui.use_general_pack_note", "Use general pack note")}</button>}</div>
@@ -13598,7 +13598,7 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                         type="button"
                         data-test-prep-progress-pack-pin={selectedPack.id}
                         aria-pressed={isPinned}
-                        aria-label={(isPinned ? 'Unpin ' : 'Pin ') + packLabel + ' exam pack'}
+                        aria-label={(isPinned ? _alloE2T('test_prep.catalog.unpin', 'Unpin') : _alloE2T('test_prep.catalog.pin', 'Pin pack')) + ' · ' + packLabel}
                         onClick={() => {
                           const next = isPinned
                             ? starredPacks.filter((id) => id !== selectedPack.id)
@@ -13606,11 +13606,11 @@ function TestPrepHub(props) { if (props && typeof props.t === 'function') _alloE
                           setStarredPacks(next);
                           writeTestPrepStarredPacks(next);
                           if (isPinned && next.length === 0 && catalogStarredOnly) setCatalogStarredOnly(false);
-                          announce(isPinned ? `Removed ${packLabel} from pinned exam packs.` : `Pinned ${packLabel} to favorite exam packs.`, 'info');
+                          announce(isPinned ? _alloE2T('test_prep.catalog.unpinned_notice', 'Unpinned {pack}.', { pack: packLabel }) : _alloE2T('test_prep.catalog.pinned_notice', 'Pinned {pack}.', { pack: packLabel }), 'info');
                         }}
                         className={'min-h-11 rounded-lg border px-3 py-2 text-sm font-black focus:ring-2 focus:ring-amber-500 ' + (isPinned ? 'border-amber-500 bg-amber-100 text-amber-950 hover:bg-amber-200' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-100')}
                       >
-                        {isPinned ? '\u2605 Pinned' : '\u2606 Pin pack'}
+                        {isPinned ? '\u2605 ' + _alloE2T('test_prep.catalog.unpin', 'Unpin') : '\u2606 ' + _alloE2T('test_prep.catalog.pin', 'Pin pack')}
                       </button>
                     );
                   })()}

@@ -1,0 +1,118 @@
+/* Shared by print, digital and review pages. */
+.ws-copy .ws-mat.ws-digits,.digit-sheet,.digit-record,.ws-digits{
+ container-type:inline-size;min-width:0;max-width:31rem;width:100%;height:auto;margin:.6em auto .25em
+}
+.digit-instructions{margin:.2em 0 .65em}
+.ws-digits .digit-instructions{font:600 .9em/1.3 system-ui,sans-serif;color:#21554b}
+table.digit-table{
+ width:100%;table-layout:fixed;border-collapse:collapse;border-spacing:0;
+ color:var(--ink,#153830);line-height:1.15;letter-spacing:normal;word-spacing:normal;
+ font-family:system-ui,sans-serif;font-variant-numeric:tabular-nums
+}
+.digit-table th,.digit-table td{padding:.16em .07em;border:1.5px solid var(--edge,#56766d);text-align:center;vertical-align:middle}
+.digit-table thead th,.digit-table tbody th{font-size:.8em;color:var(--accent,#125448);font-weight:680}
+.digit-table tr>:first-child{width:23%}
+.digit-table thead td{border-top-color:transparent;border-left-color:transparent}
+.digit-table tbody th{text-align:left;padding-left:.34em}
+.digit-table tr:nth-child(3) th{text-align:right;font-size:1.28em;padding-right:.34em}
+.digit-table tbody td{font-size:1.24em;font-weight:650;height:1.76em}
+.digit-table tbody tr:first-child td{font-size:1.02em;height:1.92em;color:var(--accent,#125448)}
+.digit-table tbody tr:last-child>:is(th,td){border-top:3px solid currentColor}
+.digit-table .digit-given{background:var(--pale,#eef5f2)}
+.digit-table .digit-written{font-weight:780}
+.digit-table .digit-short{display:none}
+.digit-table .digit-empty{padding:0}
+.digit-table input[type=text],.ws-copy .digit-table input[type=text]{
+ display:block;width:100%;max-width:100%;min-width:0;box-sizing:border-box;font:inherit;
+ border:0;padding:0 .03em;text-align:center;letter-spacing:normal;border-radius:0;
+ color:inherit;margin:0;background:transparent;line-height:1.2
+}
+.digit-table input[type=text]:focus{outline:3px solid var(--focus,#b4460e);outline-offset:-3px}
+.digit-sheet .digit-table input[type=text]{min-height:46px}
+.digit-sheet .digit-empty{background:var(--paper);box-shadow:inset 0 0 0 1px var(--accent)}
+.digit-table tbody input:focus{background:var(--pale,#fff)}
+.digit-view,.digit-actions{display:flex;flex-wrap:wrap;align-items:center;gap:.65rem}
+.digit-view label{flex:1 0 9em;min-width:0;max-width:100%}
+.digit-view p{flex:2 1 10em;margin:0}
+.digit-view select{padding-inline:.34em}
+.digit-view .digit-next{font-size:.88em;padding:.4em .7em;overflow-wrap:anywhere}
+.digit-readback{margin:.75rem 0 0;padding:.55em;border:1.5px solid var(--edge);border-radius:.6rem;background:var(--paper);color:var(--ink);overflow-wrap:anywhere}
+.digit-readback summary{font-size:.96em;color:var(--accent);font-weight:680;padding:.25em;min-height:2.3rem}
+.digit-readback label{margin:.55rem 0}
+.digit-readback .digit-said{margin:.7rem 0;padding:.6em;border-inline-start:4px solid var(--accent);background:var(--pale)}
+.digit-readback button{margin:.25rem .2rem .25rem 0;padding:.4em .72em;font-size:.94em;overflow-wrap:anywhere}
+.digit-readback .digit-copy[aria-disabled=true]{border-style:dashed;color:var(--muted)}
+.digit-confirm{padding:.4em 0}
+.digit-confirm p{margin:.2em 0}
+.digit-copy-status:empty{margin:0}
+.digit-actions{margin-top:.6rem}
+.digit-actions button{font-size:.9em;padding:.4em .72em}
+.digit-actions button[aria-disabled=true]{border-style:dashed;color:var(--muted)}
+.digit-status:empty{margin:0}
+.digit-board .pad-launch{width:100%;overflow-wrap:anywhere}
+.digit-model{container-type:inline-size;width:min(100%,23rem);margin:.6rem auto}
+.digit-model .digit-empty{background:var(--paper,#fff)}
+.ws-digit-start{margin:.35em 0}
+@container(max-width:27em){
+ .digit-table:not(.digit-one) .digit-long{position:absolute;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap;overflow:hidden}
+ .digit-table:not(.digit-one) .digit-short{display:inline}
+}
+@container(min-width:12em){
+ .digit-table.digit-cols-2 .digit-long{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal}
+ .digit-table.digit-cols-2 .digit-short{display:none}
+}
+@container(min-width:20em){
+ .digit-table.digit-cols-3 .digit-long{position:static;width:auto;height:auto;overflow:visible;clip-path:none;white-space:normal}
+ .digit-table.digit-cols-3 .digit-short{display:none}
+}
+@container(max-width:23em){
+ .digit-table tbody th,.digit-table thead th{font-size:clamp(12px,5.9cqi,.86em)}
+ .digit-table tbody th{padding-left:.1em}
+ .digit-table tr>:first-child{width:25%}
+ .digit-table tbody tr:first-child td{font-size:clamp(16px,10cqi,1em)}
+ .digit-table.digit-cols-4 tbody tr:first-child td{font-size:clamp(15px,9cqi,1em)}
+}
+@media screen{
+ .digit-table .digit-out{display:none}
+ .digit-table.digit-one tr>:first-child{width:38%}
+ .digit-table.digit-one tbody tr:first-child td{font-size:1.12em}
+ .digit-table.digit-one th{font-size:.88em}
+ .ws-copy .ws-mat.ws-digits input[type=text]{min-height:39px}
+}
+@media print{
+ .digit-example .place-slide:not(:last-child) .digit-model{display:none!important}
+ .digit-example .digit-model{margin:.2rem auto;width:92mm}
+ .digit-model .digit-table td{height:1.52em}
+ .ws-copy .ws-digit-start{line-height:1.28}
+ /* On a chart occupying the full row, align the completed model with
+    the teaching prompts instead of stacking two narrow blocks. */
+ .ws-copy:not(.ws-large) .ws-item[data-wide] .ws-solution:has(>.digit-solution){
+  display:grid;grid-template-columns:minmax(0,1fr) 51%;column-gap:4mm;align-content:start
+ }
+ .ws-copy:not(.ws-large) .ws-item[data-wide] .ws-solution>.digit-solution{
+  grid-column:2;grid-row:1/span 5;align-self:center;margin:0
+ }
+ .ws-copy:not(.ws-large) .ws-item[data-wide] .ws-solution:has(>.digit-solution)>:not(.digit-solution){
+  grid-column:1;min-width:0
+ }
+ .ws-copy .ws-art.ws-digit-example{height:37mm}
+ .ws-copy .ws-mat.ws-digits,.ws-copy .ws-digits{margin:.6mm auto 1mm;width:100%;max-width:104mm}
+ .ws-copy .ws-digits .digit-instructions{margin:.2em 0}
+ .ws-copy .digit-table tbody td{font-size:1.14em;height:1.9em}
+ .ws-copy .digit-table tbody tr:first-child td{font-size:1em;height:2em}
+ .ws-copy .digit-table tr:nth-child(3) th{font-size:1.1em}
+ .ws-copy .digit-solution .digit-table td{padding:.09em;height:1.38em}
+ .ws-copy .digit-table input[type=text]{height:1.85em;min-height:0;padding:0}
+ .ws-copy .ws-page:not(.ws-tight) .ws-grid:not(:has(>.ws-item:nth-last-child(n+3))) .ws-mat.ws-digits .digit-table tbody td{height:2.15em}
+ .ws-copy .ws-tight .ws-digits .digit-table tbody td{height:1.5em;font-size:1em}
+ .ws-copy .ws-tight .ws-digits input[type=text]{height:1.45em}
+ .digit-sheet .digit-table{max-width:104mm;margin-inline:auto}
+ .digit-sheet .digit-empty{box-shadow:none}
+ body.ready .digit-table input[type=text]{display:none}
+ body.ready .digit-table .on-paper{padding:0;min-height:1.6em;line-height:1.6em;border:0}
+ .digit-sheet,.digit-table,.digit-record,.ws-digits{break-inside:avoid}
+}
+@media(forced-colors:active){
+ .digit-table .digit-empty input{border:1px dashed ButtonText}
+ .digit-table input[type=text]:focus{outline-color:Highlight}
+}

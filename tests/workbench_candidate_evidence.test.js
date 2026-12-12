@@ -271,4 +271,63 @@ describe('Workbench contrast command, AbortSignal cancellation, tool preservatio
     expect(pipeline).toContain('const _STAGE7_FONT_CACHE_MAX_BYTES = 32 * 1024 * 1024;');
     expect(pipeline).toContain('const _stage7FontCachePut = (key, val) =>');
   });
+
+  it('_extractWorkbenchHtmlContext surfaces late-document elements and violation snippets past 3000 chars', () => {
+    const extractFn = arrow('_extractWorkbenchHtmlContext');
+    const fn = new Function('DOMParser', `${extractFn}; return _extractWorkbenchHtmlContext;`)(DOMParser);
+    const filler = '<p>' + 'Watershed observation record. '.repeat(140) + '</p>';
+    const longHtml = `<html lang="en"><body><h1>Report</h1>${filler}<h2>Late Section</h2><img src="late.png" id="late-img"><table><tr><td>Row A</td><td>42</td></tr></table></body></html>`;
+    expect(longHtml.length).toBeGreaterThan(4000);
+    const ctx = fn(
+      longHtml,
+      { serious: [{ id: 'image-alt', nodeDetails: [{ target: ['#late-img'], html: '<img src="late.png" id="late-img">' }] }] },
+      { violations: [{ ruleId: 'table_headers_exists', snippet: '<table><tr><td>Row A</td><td>42</td></tr></table>' }] },
+      2400,
+    );
+    expect(ctx.length).toBeLessThanOrEqual(2400);
+    expect(ctx).toContain('[FULL-DOCUMENT ELEMENT INDEX]');
+    expect(ctx).toContain('img[0]');
+    expect(ctx).toContain('table[0]');
+    expect(ctx).toContain('[TARGETED VIOLATION SNIPPETS]');
+    expect(ctx).toContain('late.png');
+  });
+
+  it('runAutonomousRemediation pairs Equal Access on _withSharedAuditFrame and refuses to stop at axe=100 while EA fails', async () => {
+    let sharedFrameMounts = 0;
+    const prompts = [];
+    const fixedHtml = ORIGINAL.replace('<h1>Worksheet</h1>', '<h1>Worksheet</h1><p>Fixed</p>');
+    const api = new Function('runAxeAudit', 'runEqualAccessAudit', '_withSharedAuditFrame', 'callGemini', 'aiFixChunked', `
+      const SHARED_SURGICAL_TOOLS = {
+        fix_ea_issue: (html) => html.replace('<h1>Worksheet</h1>', '<h1>Worksheet</h1><p>Fixed</p>'),
+      };
+      const PIPELINE_DEFAULTS = { targetScore: 100 };
+      const _usesLocalTextBackend = () => false, _neutralizePromptFence = s => s;
+      const _dpSafeJsonReviver = undefined;
+      const _emitLocalRemediationProgress = () => {}, warnLog = () => {};
+      const _alloAxeWeightedScore = audit => audit.score;
+      const runDeterministicWcagFixes = html => html;
+      const _headingOutlineIssue = () => ({ missingH1: false, skip: false });
+      ${arrow('_extractWorkbenchHtmlContext')}
+      ${functions}
+      return { runAutonomousRemediation };
+    `)(
+      async () => ({ score: 100, totalViolations: 0, critical: [], serious: [], moderate: [] }),
+      async (html) => html === fixedHtml
+        ? { score: 100, failViolations: 0, violations: [] }
+        : { score: 75, failViolations: 1, violations: [{ ruleId: 'aria_landmark_name_unique', message: 'Duplicate landmark', snippet: '<nav>Menu</nav>' }] },
+      async (html, fn) => { sharedFrameMounts++; return await fn(); },
+      async (prompt) => {
+        prompts.push(prompt);
+        return JSON.stringify({ analysis: 'fix EA failure', actions: [{ tool: 'fix_ea_issue', params: {}, reason: 'ea' }], shouldContinue: true });
+      },
+      async html => html,
+    );
+    const res = await api.runAutonomousRemediation(ORIGINAL, { maxPasses: 2 });
+    expect(sharedFrameMounts).toBeGreaterThanOrEqual(2);
+    expect(prompts.length).toBe(1);
+    expect(prompts[0]).toContain('EQUAL-ACCESS FAIL: Duplicate landmark (aria_landmark_name_unique)');
+    expect(res.html).toBe(fixedHtml);
+    expect(res.score).toBe(100);
+    expect(res.ea && res.ea.score).toBe(100);
+  });
 });

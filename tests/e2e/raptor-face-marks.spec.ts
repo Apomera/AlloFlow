@@ -36,9 +36,79 @@ test.describe('Raptor facial field marks', () => {
       return changed;
     }, save);
   }
+  async function checkPortrait(page: any, view: string) {
+    const [side, up, front] = await page.evaluate(() => {
+      const w = window as any, rig = w.faceScene.getObjectByName('raptor-head-rig');
+      // Measure the camera in the bird's gaze frame, including roll, so a
+      // large head turn cannot silently turn a profile into a rear view.
+      const inverse = rig.getWorldQuaternion(new w.THREE.Quaternion()).invert();
+      return new w.THREE.Vector3(0, 0, 1).applyQuaternion(w.faceCamera.quaternion).applyQuaternion(inverse).toArray();
+    });
+    if (view === 'front') {
+      expect(Math.abs(side)).toBeLessThan(.01);
+      expect(front).toBeGreaterThan(.98);
+    } else {
+      expect(Math.abs(front)).toBeLessThan(.01);
+      expect(Math.abs(side)).toBeGreaterThan(.97);
+    }
+    expect(up).toBeGreaterThan(.10);
+  }
+  for (const [id, quality] of [['condor', 'high'], ['turkeyVulture', 'low']]) {
+    test('keeps the pale bill and bare face visible on the ' + id, async ({ page }) => {
+      const errors: string[] = [];
+      page.on('pageerror', e => errors.push(e.message));
+      page.on('console', e => { if (e.type() === 'error') errors.push(e.text()); });
+      await harness.mount(page, { raptorHunt: { activeSection: 'hunt', activeMission: 'open', selectedSpecies: id,
+        flightSession: { speciesId: id, missionId: 'open' }, huntTutorialDismissed: true, graphicsQuality: quality
+      } }, "document.querySelector('[data-raptor-canvas]')?._rhSnapshot");
+      await page.evaluate(() => { for (let i = 0; i < 12; i++) (window as any).faceStep(25); });
+      const start = await snapshot(page);
+      await page.locator('[data-raptor-study-button]').click();
+      await page.getByRole('combobox', { name: 'Inspect', exact: true }).selectOption('head');
+      await page.locator('[data-study-view=side]').click();
+      await checkPortrait(page, 'side');
+      await expect(page.locator('#rh-study-observation-copy')).toContainText(id === 'condor' ? 'dark ruff' : 'large nostril');
+      const result = await page.evaluate(() => {
+        const w = window as any, rig = w.faceScene.getObjectByName('raptor-head-rig');
+        const skin = rig.getObjectByName('raptor-head').material.map;
+        const bill = rig.getObjectByName('hooked-beak'), cere = rig.getObjectByName('cere');
+        // Both texture edges meet at the nape. Sample the actual paint
+        // on each side to catch a band of bare skin through the ruff.
+        const { width, height } = skin.image;
+        const paint = skin.image.getContext('2d');
+        const reds = [0, width - 1].map(x => {
+          const pixels = paint.getImageData(x, Math.floor(height * .36), 1, Math.floor(height * .30)).data;
+          let total = 0;
+          for (let i = 0; i < pixels.length; i += 4) total += pixels[i];
+          return total * 4 / pixels.length;
+        });
+        return { skin: skin.name, width: skin.image.width, reds, bill: bill.material.color.clone().convertLinearToSRGB().toArray(),
+          reach: bill.scale.z, root: bill.position.z + .22 * bill.scale.z, nostril: !!cere.material.userData.naresCompiled };
+      });
+      expect(result.skin).toBe('raptor-vulture-skin');
+      expect(Math.max(...result.reds)).toBeLessThan(80);
+      expect(Math.abs(result.reds[0] - result.reds[1])).toBeLessThan(12);
+      expect(result.width).toBe(quality === 'low' ? 512 : 1024);
+      expect(result.root).toBeCloseTo(.22, 6);
+      expect(result.reach > 1).toBe(id === 'condor');
+      expect(Math.min(...result.bill)).toBeGreaterThan(.5);
+      expect(result.nostril).toBe(true);
+      await imagePixels(page, true);
+      for (const feature of ['cere', 'hooked-beak']) {
+        await page.evaluate(name => { (window as any).faceScene.getObjectByName('raptor-head-rig').getObjectByName(name).visible = false; }, feature);
+        await page.locator('[data-study-view=side]').click();
+        expect(await imagePixels(page, false), feature).toBeGreaterThan(200);
+        await page.evaluate(name => { (window as any).faceScene.getObjectByName('raptor-head-rig').getObjectByName(name).visible = true; }, feature);
+      }
+      await page.getByRole('button', { name: 'Close study', exact: true }).click();
+      frozen(start, await snapshot(page));
+      expect(errors).toEqual([]);
+    });
+  }
   for (const model of [
     { species: 'peregrine', quality: 'low' }, { species: 'peregrine', quality: 'high' },
-    { species: 'osprey', quality: 'low' }, { species: 'osprey', quality: 'high' }
+    { species: 'osprey', quality: 'low' }, { species: 'osprey', quality: 'high' },
+    { species: 'kestrel', quality: 'low' }, { species: 'kestrel', quality: 'high' }
   ]) {
     test(`renders attached field marks at multiple angles: ${model.species} ${model.quality}`, async ({ page }) => {
       const errors: string[] = [], label = model.species + '-' + model.quality;
@@ -54,30 +124,50 @@ test.describe('Raptor facial field marks', () => {
       const structure = await page.evaluate(() => {
         const w = window as any, rig = w.faceScene.getObjectByName('raptor-head-rig'), head = rig.getObjectByName('raptor-head'), eye = rig.getObjectByName('left-eye');
         w.faceHead = head; w.faceMaterial = head.material;
-        return { vertices: head.geometry.attributes.position.count, finite: [head.geometry.attributes.position, head.geometry.attributes.normal, head.geometry.attributes.uv].every(attr => Array.from(attr.array).every(Number.isFinite)),
+        const cere = rig.getObjectByName('cere'), pupil = rig.getObjectByName('right-pupil'), bill = rig.getObjectByName('hooked-beak');
+        return { feathers: head.geometry.userData.cheekPlumes, vertices: head.geometry.attributes.position.count, finite: [head.geometry.attributes.position, head.geometry.attributes.normal, head.geometry.attributes.uv].every(attr => Array.from(attr.array).every(Number.isFinite)),
+          cere: cere.material.color.clone().convertLinearToSRGB().getHex(), nares: !!cere.material.userData.naresCompiled,
+          billRoot: bill.position.z + bill.scale.z * .22, glint: !!pupil.material.userData.ocularLightCompiled,
+          crown: [head.material.map.name, head.material.map.image.width, head.material.map.image.height],
           kind: head.material.userData.faceMarkingKind, compiled: !!head.material.userData.faceMarkingsCompiled,
           eye: eye.material.color.clone().convertLinearToSRGB().getHex(), eyeVertices: eye.geometry.attributes.position.count,
           surroundVertices: rig.getObjectByName('raptor-eye-surrounds').geometry.attributes.position.count,
-          meshCount: rig.children.filter(part => part.isMesh).length, boxes: rig.children.filter(part => part.geometry?.type === 'BoxGeometry').length,
+          meshCount: rig.children.filter(part => part.isMesh).length,
+          browRidges: rig.children.filter(part => part.isMesh && part.name.endsWith('-brow-ridge')).map(part => part.name).sort(), boxes: rig.children.filter(part => part.geometry?.type === 'BoxGeometry').length,
           positionVersion: head.geometry.attributes.position.version, texture: head.material.map.uuid };
       });
       expect(structure.finite).toBe(true); expect(structure.compiled).toBe(true);
-      expect(structure.vertices).toBe(model.quality === 'low' ? 165 : 425);
+      expect(structure.feathers).toBe(model.quality === 'low' ? 24 : 38);
+      expect(structure.vertices).toBe((model.quality === 'low' ? 165 : 425) + structure.feathers * 15);
       expect(structure.eyeVertices).toBe(193); expect(structure.surroundVertices).toBe(198);
-      expect(structure.kind).toBe(model.species === 'peregrine' ? 'malar-stripe' : 'eye-stripe');
-      expect(structure.meshCount).toBe(8); expect(structure.boxes).toBe(0);
-      expect(structure.eye).toBe(model.species === 'peregrine' ? 0x38291f : 0xcb9229);
+      expect(structure.kind).toBe(model.species === 'peregrine' ? 'malar-stripe' : model.species === 'kestrel' ? 'paired-stripes' : 'eye-stripe');
+      expect(structure.billRoot).toBeCloseTo(.22,6);
+      expect(structure.nares).toBe(true); expect(structure.glint).toBe(true);
+      expect(structure.cere).toBe(model.species === 'osprey' ? 0x86959c : 0xe4ae34);
+      const resolution = model.quality === 'high' ? 1024 : 512;
+      expect(structure.crown).toEqual(['raptor-crown-plumage', resolution, resolution / 2]);
+      expect(structure.browRidges).toEqual(['left-brow-ridge','right-brow-ridge']);
+      expect(structure.meshCount).toBe(10); expect(structure.boxes).toBe(0);
+      expect(structure.eye).toBe(model.species === 'osprey' ? 0xcb9229 : 0x38291f);
       const flying = await snapshot(page);
       await page.locator('[data-raptor-study-button]').click();
       await page.getByRole('combobox', { name: 'Inspect', exact: true }).selectOption('head');
       await expect(page.locator('.rh-study-panel h4')).toHaveText('Which markings help identify this bird?');
-      await expect(page.locator('#rh-study-observation-copy')).toContainText(model.species === 'peregrine' ? 'moustache' : 'white head');
+      await expect(page.locator('#rh-study-observation-copy')).toContainText(model.species === 'peregrine' ? 'moustache' : model.species === 'kestrel' ? 'two dark stripes' : 'white head');
       await page.locator('[data-raptor-flight-stage]').screenshot({ path: output + '/' + label + '-portrait.png' });
       frozen(flying, await snapshot(page));
       for (const view of ['front', 'side']) {
         await page.locator('[data-study-view=' + view + ']').click();
+        await checkPortrait(page, view);
         await page.locator('[data-raptor-flight-stage]').screenshot({ path: output + '/' + label + '-' + view + '.png' });
         await imagePixels(page, true);
+        if (view === 'side') {
+          // A hidden cere used to be present in the scene but entirely inside the skull.
+          await page.evaluate(() => { (window as any).faceHead.parent.getObjectByName('cere').visible = false; });
+          await page.locator('[data-study-view=side]').click();
+          expect(await imagePixels(page, false)).toBeGreaterThan(25);
+          await page.evaluate(() => { (window as any).faceHead.parent.getObjectByName('cere').visible = true; });
+        }
         await page.evaluate(() => {
           const w = window as any, plain = w.faceMaterial.clone(); plain.onBeforeCompile = () => {}; plain.customProgramCacheKey = () => 'plain-face-control'; w.facePlain = plain; w.faceHead.material = plain;
         });
@@ -134,6 +224,8 @@ test.describe('Raptor facial field marks', () => {
       await page.locator('[data-raptor-study-button]').click();
       await page.getByRole('combobox', { name: 'Inspect', exact: true }).selectOption('head');
       await page.locator('[data-raptor-flight-stage]').screenshot({ path: output + '/' + label + '-looking-left.png' });
+      await page.locator('[data-study-view=front]').click();
+      await checkPortrait(page, 'front');
       expect(errors).toEqual([]); expect(await page.evaluate(() => (window as any).__events.errors)).toEqual([]);
     });
   }

@@ -146,7 +146,7 @@
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: '',
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa') ? bi : '',
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa' || bi === 'ln' || bi === 'rw' || bi === 'rn' || bi === 'ps') ? bi : '',
       };
     } catch (_) {
       return empty;

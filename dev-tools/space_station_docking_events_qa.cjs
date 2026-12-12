@@ -138,6 +138,108 @@ async function run(base, browser, width) {
     near((await state()).t, contact.t, 1e-12);
     const restarted = await restart();
     await hud().screenshot({ path: path.join(output, 'restarted-hud-' + width + '.png'), animations: 'disabled' });
+    const rehearsal = page.locator('[data-dock-rehearsal]');
+    const compare = rehearsal.locator('[data-dock-rehearse]');
+    const fly = rehearsal.locator('[data-dock-fly-rehearsal]');
+    await activate(page.locator('[data-dock-scenario="braking"]'));
+    await page.locator('[data-dock-scenario="braking"][aria-pressed="true"]').waitFor();
+    if (await canvas().evaluate(el=>el._dockState.precision)) await activate(page.locator('[data-dock-precision]'));
+    const outcomes = await canvas().evaluate(el=>[.25,.5,1,2].map(seconds=>el._dockRehearse(seconds).brake.terminal));
+    assert.deepEqual(outcomes,['miss','miss','capture','capture']);
+    const start = await state(), runs = await toolState();
+    await rehearsal.locator('select').selectOption('2');
+    await activate(compare);
+    await fly.waitFor();
+    assert.deepEqual(await state(), start);
+    assert.deepEqual(await toolState(), runs);
+    assert.match(await rehearsal.innerText(), /Too fast/);
+    assert.match(await rehearsal.innerText(), /Soft capture/);
+    assert.ok(await rehearsal.evaluate(el => el.scrollWidth <= el.clientWidth + 1));
+    await rehearsal.screenshot({ path: path.join(output, 'rehearsal-' + width + '.png'), animations: 'disabled' });
+    await activate(page.locator('[data-dock-precision]'));
+    await activate(fly);
+    await rehearsal.getByText(/Flight conditions changed/).waitFor();
+    assert.deepEqual(await state(), start);
+    await activate(page.locator('[data-dock-precision]'));
+    await activate(compare);
+    const prediction = await canvas().evaluate(el => el._dockRehearse(2).brake);
+    await activate(fly);
+    const flown = await state();
+    near(flown.t, 2);
+    near(flown.vy, prediction.pulseEnd.along);
+    near(flown.propellant, 80 - prediction.pulseEnd.fuel);
+    assert.ok(flown.paused);
+    for (let n = 0; n < 6 && !(await state()).over; n++) {
+      await activate(page.locator('[data-dock-maneuver="coast"]'));
+    }
+    const captured = await state();
+    assert.equal(captured.overResult, 'docked');
+    near(captured.t, prediction.end.seconds);
+    near(captured.x, prediction.end.offset);
+    near(Math.hypot(captured.vx, captured.vy), prediction.end.speed);
+    await seed({ x: 0, y: -5.002, vx: 0, vy: .5, propellant: .0001 });
+    const partial = await canvas().evaluate(el => el._dockRehearse(1).brake);
+    assert.ok(partial.end.seconds < 1/60);
+    near(partial.end.fuel, .0001);
+    await activate(compare);
+    await activate(fly);
+    near((await state()).t, partial.end.seconds);
+    // A side projection can look centered even though sideways velocity
+    // alone prevents docking. Check the plotted limit and the textual HUD.
+    await restart();
+    await seed({ x: .3, y: -18, z: 3.15, vx: -.015, vy: .34, vz: .032, t: 0 });
+    const chart = page.locator('[data-dock-velocity-map]');
+    const slice = chart.locator('[data-dock-velocity-budget]');
+    const drift = await canvas().evaluate(c => c._dockForecastSample(60));
+    near(+await page.locator('[data-dock-forecast-reading="side"]').getAttribute('data-value'), drift.z);
+    near(+await page.locator('[data-dock-forecast-reading="cross"]').getAttribute('data-value'), drift.vz);
+    assert.ok((await hud().innerText()).includes('sideways 3.150 m at 0.032 m/s · total offset 3.164 m'));
+    await canvas().screenshot({path:path.join(output,'side-projection-'+width+'.png'),animations:'disabled'});
+    await seed({ x: 0, y: -6, z: 0, vx: .3, vy: .4, vz: .4 });
+    const vector = await canvas().evaluate(c=>c._dockVelocityMap(c.closest('[data-iss-dock-panel]').querySelector('[data-dock-velocity-map]').getBoundingClientRect().width));
+    near(+await slice.getAttribute('r'),vector.selected.planarLimit*vector.scale);
+    assert.equal(await slice.getAttribute('visibility'),'visible');
+    assert.ok(vector.selected.planarLimit < vector.selected.planarSpeed);
+    await page.locator('[data-dock-velocity-panel]').screenshot({path:path.join(output,'side-speed-'+width+'.png'),animations:'disabled'});
+    await seed({ x: 0, y: -6, z: 0, vx: 0, vy: .4, vz: .7 });
+    assert.equal(await slice.getAttribute('visibility'),'hidden');
+    assert.match(await page.locator('[data-dock-velocity-budget-label]').innerText(),/alone exceeds/);
+    assert.equal(await page.locator('[data-dock-hold]').count(),6);
+    assert.ok(await page.locator('[data-dock-thrusters]').evaluate(c=>c.scrollWidth<=c.clientWidth+1));
+
+    // Select a known point on the real side chart, including a native
+    // touch on phones. The control must change only the inspection time.
+    await activate(page.locator('[data-dock-scenario="final"]'));
+    await activate(page.locator('[data-dock-camera="forecast"]'));
+    await canvas().evaluate(c=>c.scrollIntoView({block:'center'}));
+    const beforePick=await state();
+    const tap=await canvas().evaluate(async c=>{
+      await new Promise(resolve=>requestAnimationFrame(()=>requestAnimationFrame(resolve)));
+      const box=c.getBoundingClientRect(),view=c._dockViewSnapshot(),point=c._dockForecastSample(20);
+      return {x:box.left+c.clientLeft+(view.ox+point.y*view.scale)*c.clientWidth/640,
+        y:box.top+c.clientTop+(view.oy-point.x*view.scale)*c.clientHeight/360};
+    });
+    if(width<500)await page.touchscreen.tap(tap.x,tap.y);
+    else await page.mouse.click(tap.x,tap.y);
+    const picked=await canvas().evaluate(c=>c._dockForecastInspection().time);
+    near(picked,20,1.2);
+    assert.deepEqual(await state(),beforePick);
+    await canvas().screenshot({path:path.join(output,'path-pick-'+width+'.png'),animations:'disabled'});
+    const idle=await canvas().evaluate(async c=>{
+      const ctx=c.getContext('2d'),fill=ctx.fillText;
+      let paints=0;
+      ctx.fillText=function(...args){paints++;return fill.apply(this,args);};
+      try{
+        await new Promise(r=>setTimeout(r,430));
+        const idlePaints=paints;
+        c._dockSetForecastTime(10);
+        return {idlePaints,activePaints:paints-idlePaints};
+      }finally{ctx.fillText=fill;}
+    });
+    assert.equal(idle.idlePaints,0);
+    assert.ok(idle.activePaints>0);
+    assert.deepEqual(await state(),beforePick);
+    console.log('Path inspection at '+picked.toFixed(2)+' s. Idle chart stayed still and inspection repainted.');
     assert.deepEqual(errors, []);
     return { width, depleted, depletedCoast, slowCoast, eventDuration, contact, debrief: report.debrief, restarted, errors };
   } finally {

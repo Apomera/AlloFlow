@@ -60,7 +60,7 @@ test.describe('Raptor Lab stoop calculator defaults', () => {
 
   test('the frontal-area hint agrees with the value the page actually uses', async ({ page }) => {
     const area = await page.locator('[id="rh-panel-stoop"] input[aria-label*="Frontal"]').inputValue();
-    const hint = await page.locator('[id="rh-panel-stoop"] .text-\\[10px\\]').filter({ hasText: /frontal area/i }).first().textContent();
+    const hint = await page.locator('#rh-panel-stoop').getByText(/^Tucked frontal area/i).textContent();
     expect(hint, 'the hint should say what kind of area this is').toMatch(/tucked/i);
     // The hint quotes a peregrine figure; it must be the one the slider holds,
     // not a different number stated as fact (it used to claim 0.018).

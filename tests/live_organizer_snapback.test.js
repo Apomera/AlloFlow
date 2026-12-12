@@ -1,3 +1,4 @@
+import { routingSource } from './helpers/live_session_routing.js';
 // Live-session visual organizer: snapback and unreachable-activity fixes
 // (2026-09-17).
 //
@@ -27,11 +28,11 @@ const anti = fs.readFileSync(path.join(ROOT, 'AlloFlowANTI.txt'), 'utf8');
 // The snapshot handler's organizer branch, isolated so assertions cannot pass on
 // text that happens to appear elsewhere in a 45k-line file.
 function organizerPushBranch() {
-  const start = anti.indexOf("if (organizerResourceId && data.interactiveOrganizer?.type) {");
+  const start = routingSource.indexOf("if (organizerResourceId && data.interactiveOrganizer?.type) {");
   expect(start, 'organizer push branch should exist').toBeGreaterThan(-1);
-  const end = anti.indexOf("else if (data.mode === 'sync' && data.currentResourceId)", start);
+  const end = routingSource.indexOf("else if (data.mode === 'sync' && data.currentResourceId)", start);
   expect(end).toBeGreaterThan(start);
-  return anti.slice(start, end);
+  return routingSource.slice(start, end);
 }
 
 describe('a teacher-armed organizer is delivered once, not on every snapshot', () => {

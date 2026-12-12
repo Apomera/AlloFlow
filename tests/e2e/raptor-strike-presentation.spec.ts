@@ -185,16 +185,21 @@ test.describe('Raptor strike presentation and caught animal lifecycle', () => {
       // Descend with normal controls and put the animal on its actual surface.
       // A midair placement would snap back to terrain, outside the nearby cue range.
       c._rhCommand('hold',{key:'shift',pressed:true});
-      for(let i=0;i<500&&c._rhSnapshot().terrainClearance>25;i++) w.stepStrike(50);
+      for(let i=0;i<500&&c._rhSnapshot().terrainClearance>10;i++) w.stepStrike(50);
       c._rhCommand('hold',{key:'shift',pressed:false});
-      w.placeStrikePrey(18,index);mouse.position.y=ground(mouse.position)+clearance;
-      w.advanceStrike(100);
+      // A foraging mouse freezes at a distance. Wait for an actual dash.
+      w.placeStrikePrey(10,index);mouse.position.y=ground(mouse.position)+clearance;
+      w.stepStrike(25);const frozen=c._rhSnapshot();
+      for(let i=0;i<24&&!c._rhSnapshot().targetMotionArrowVisible;i++)w.stepStrike(25);
       c._rhCommand('assist');c._rhCommand('assist');
       const guide=w.strikeScene.getObjectByName('raptor-target-guide');
       w.readMotionArrow=() => ({snapshot:c._rhSnapshot(),uuid:guide.geometry.uuid,segments:guide.isLineSegments,
         count:guide.geometry.drawRange.count,opacity:guide.material.opacity,positions:Array.from(guide.geometry.attributes.position.array)});
-      return w.readMotionArrow();
+      return {...w.readMotionArrow(),frozen,index};
     });
+    expect(live.frozen.activeTargetIndex).toBe(live.index);
+    expect(live.frozen.targetMotionArrowVisible).toBe(false);
+    expect(live.snapshot.activeTargetIndex).toBe(live.index);
     expect(live.snapshot.targetMotionArrowVisible).toBe(true);expect(live.segments).toBe(true);expect(live.count).toBe(8);
     expect(live.positions).toHaveLength(24);
     const p=live.positions as number[],length=Math.hypot(p[9]-p[6],p[10]-p[7],p[11]-p[8]);
@@ -493,11 +498,7 @@ test.describe('Raptor strike presentation and caught animal lifecycle', () => {
     // Bring the bird down using ordinary flight controls, then put a real fish in reach.
     const water = await canvas(page).evaluate((c: any) => {
       const w = window as any;
-      // The start heading points away from the lake center. Turn toward it before
-      // descending, so the lake-surface contact is tested over actual water.
-      c._rhCommand('hold', { key: 'd', pressed: true });
-      for (let i = 0; i < 100 && Math.cos(c._rhSnapshot().headingRadians) < 0.97; i++) w.stepStrike(50);
-      c._rhCommand('hold', { key: 'd', pressed: false });
+      // The opening heading now leads across the lake. Descend over water.
       c._rhCommand('hold', { key: 'q', pressed: true });
       for (let i = 0; i < 240 && c._rhSnapshot().raptorPosition.y > 1.0; i++) w.stepStrike(50);
       c._rhCommand('hold', { key: 'q', pressed: false });
@@ -507,6 +508,7 @@ test.describe('Raptor strike presentation and caught animal lifecycle', () => {
       const before = c._rhSnapshot(); c._rhCommand('strike'); w.stepStrike(25);
       return { before, after: c._rhSnapshot(), rings: w.ringPositions(), pose: w.carryPose() };
     });
+    expect(water.before.waterDepth).toBeGreaterThan(0);expect(water.before.landed).toBe(false);
     expect(water.before.raptorPosition.y).toBeLessThan(2); expect(water.after.missionCatches).toBe(1); expect(water.after.waterWakeCount).toBe(water.before.waterWakeCount - 1); expect(water.rings.length).toBe(1); expect(water.rings[0][1]).toBeCloseTo(-1.475, 4); expect(water.pose.beaconsHidden).toBe(true);
     await capture(page, 'raptor-strike-water-catch');
     expect(await page.evaluate(() => (window as any).__events.errors)).toEqual([]);

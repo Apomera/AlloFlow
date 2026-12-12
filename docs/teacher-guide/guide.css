@@ -859,7 +859,7 @@ pre code {
 
 .table-scroll table {
   display: table;
-  width: max-content;
+  width: 100%;
   min-width: 100%;
   margin: 0;
   overflow: visible;
@@ -869,6 +869,7 @@ pre code {
 th,
 td {
   min-width: 9rem;
+  overflow-wrap: anywhere;
   padding: 0.65rem;
   border: 1px solid var(--line);
   text-align: left;
@@ -1452,6 +1453,17 @@ html:root[data-allo-theme="easyread"]{color-scheme:light;--page:#faf8ef;--surfac
   .offline-chapter {
     break-before: page;
   }
+
+  /* Keep the classroom reference in two parts on Letter and A4. */
+  .guide-article:has(> #quick-reference-for-classroom-use) {
+    line-height: 1.35;
+  }
+  #quick-reference-for-classroom-use { font-size: 21pt; margin: 0; }
+  #quick-reference-for-classroom-use ~ h2 { font-size: 15pt; margin: 12pt 0 5pt; }
+  #quick-reference-for-classroom-use ~ #where-things-live { break-before: page; margin-top: 0; }
+  #quick-reference-for-classroom-use ~ .table-scroll { overflow: visible; margin: 6pt 0; }
+  #quick-reference-for-classroom-use ~ .table-scroll :is(th, td) { padding: 5pt; }
+  #quick-reference-for-classroom-use ~ :is(ol, ul) li { margin-block: 3pt; }
 }
 
 /* The catalog card offers up to two actions. Opening the tool is the primary

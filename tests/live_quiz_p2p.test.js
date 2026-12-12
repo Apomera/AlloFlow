@@ -1,3 +1,4 @@
+import { withLiveRouting } from './helpers/live_session_routing.js';
 // Privacy/data-minimization pins: live-quiz answers ride a dedicated
 // peer-to-peer WebRTC star ('quiz-signaling'). When that channel is unavailable,
 // Firestore receives only fixed-shape submission metadata, never an answer.
@@ -16,7 +17,7 @@ import { readFileSync } from 'node:fs';
 import { readFileSync as readHostWithHandlers } from './helpers/host_source.js';
 import { resolve } from 'node:path';
 
-const anti = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
+const anti = withLiveRouting(readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8'));
 // Host handlers now live in the extracted source. Normalize dependency access for the existing privacy assertions.
 const handlers = readFileSync(resolve(process.cwd(), 'host_handlers_source.jsx'), 'utf8').replace(/\b__d\./g, '');
 const phaseK = readFileSync(resolve(process.cwd(), 'phase_k_helpers_source.jsx'), 'utf8');

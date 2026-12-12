@@ -153,6 +153,25 @@ describe('the report records the decision with the attestation', () => {
 // ── Phase 3: evidence (where each flagged value, word or phrase sits in the original) ──
 describe('source context', () => {
   const pages = [{ pageNum: 16, text: 'Preparations are underway. In 2016 the team built 16 test articles and 16.5 tonnes. The steps below explain how to apply for the grant program this year and next.' }, { pageNum: 17, text: '17 Below the fold' }];
+  it('finds the exact sign, operator and unit without quoting a different number', () => {
+    const printed = [{ pageNum: 2, text: '− 50 °C, − 5 °C, 5°C, 15°C, −٥ and ٥. x ≥ 2, y ≤ 2.' }];
+    const matches = n => G.sourceContext(printed, n, 5).map(hit => hit.match);
+    expect(matches('-5°c')).toEqual(['− 5 °C']);
+    expect(matches('5°c')).toEqual(['5°C']);
+    expect(matches('-٥')).toEqual(['−٥']);
+    expect(matches('٥')).toEqual(['٥']);
+    expect(matches('≥2')).toEqual(['≥ 2']);
+    expect(matches('2')).toEqual([]);
+  });
+  it('finds a changed price or decimal without quoting a different amount', () => {
+    const printed = [{ pageNum: 3, text: '− $ 5.00, $−5, +$5, $5. Then 5 mg, .5 mg, 0.50mg and 10.5 mg. Half is ½ or 1 / 2.' }];
+    const matches = n => G.sourceContext(printed, n, 5).map(hit => hit.match);
+    expect(matches('-$5')).toEqual(['− $ 5.00', '$−5']);
+    expect(matches('$5')).toEqual(['$5']);
+    expect(matches('0.5mg')).toEqual(['.5 mg', '0.50mg']);
+    expect(matches('5mg')).toEqual(['5 mg']);
+    expect(matches('1/2')).toEqual(['½', '1 / 2']);
+  });
   it('finds whole numbers only, never inside a year or a decimal', () => {
     const hits = G.sourceContext(pages, '16', 5);
     expect(hits).toHaveLength(1);
@@ -175,7 +194,7 @@ describe('source context', () => {
 });
 describe('evidence reaches the numbers note, the connector report and the app', () => {
   it('the pipeline attaches where each lost value sits to the numbers note (both checks)', () => {
-    const code = PIPE.slice(PIPE.indexOf('var _alloValueEvidence = function (vals) {'), PIPE.indexOf('// (2026-10-28) A page\'s own printed number'));
+    const code = PIPE.slice(PIPE.indexOf('var _alloValueEvidence = function (vals, comparisons) {'), PIPE.indexOf('// (2026-10-28) A page\'s own printed number'));
     const pages = [{ pageNum: 4, text: 'Specific learning disability 32 percent.' }];
     const ev = new Function('window', code + '\nreturn _alloValueEvidence;')({ AlloModules: { RemediationDecisionGuides: G }, __lastGroundTruthPageMap: pages })(['32', '99']);
     expect(ev.map((e) => [e.value, e.where.length])).toEqual([['32', 1], ['99', 0]]);
@@ -186,6 +205,8 @@ describe('evidence reaches the numbers note, the connector report and the app', 
     const g = { ...G.guidesForRun({ fidelity: ['numeric'] })[0], evidence: [{ label: '16', where: [{ page: 16, before: 'a'.repeat(500), match: '16', after: 'b', extra: 1 }, { page: 0, before: '', match: 'x', after: '' }] }, { label: '' }] };
     const out = V.normalizeDecisionGuides([g])[0].evidence;
     expect(out).toEqual([{ label: '16', where: [{ page: 16, before: 'a'.repeat(200), match: '16', after: 'b' }] }]);
+    const paired = V.normalizeDecisionGuides([{ ...g, evidence: [{ label: '-5', observed: '5', where: [] }] }])[0];
+    expect(paired.evidence).toEqual([{ label: '-5', observed: '5', where: [] }]);
   });
   it('the run builds evidence per guide in the page', () => {
     const drv = readFileSync(resolve(process.cwd(), 'desktop/mcp/remediation_headless_driver.cjs'), 'utf8');

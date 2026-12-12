@@ -115,6 +115,8 @@ jobs:
         run: node dev-tools/check_app_update_browser.cjs
       - name: Source, generated module, rendered fidelity and export regressions
         run: npm run verify:remediation
+      - name: App readiness and workspace regressions (K-5, dashboard, history, storage)
+        run: npm run verify:app-readiness
       - name: Verify reviewed runtime catalog bytes
         run: node dev-tools/build_runtime_graph_delivery_policy.cjs --check
       - name: Verify reproducible closed DuckDB module

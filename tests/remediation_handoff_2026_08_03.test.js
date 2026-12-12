@@ -20,7 +20,8 @@ import path from 'node:path';
 const VIEW_SRC = fs.readFileSync(path.resolve(__dirname, '../view_pdf_audit_source.jsx'), 'utf8');
 const PIPE_SRC = fs.readFileSync(path.resolve(__dirname, '../doc_pipeline_source.jsx'), 'utf8');
 const MISC_SRC = fs.readFileSync(path.resolve(__dirname, '../misc_handlers_source.jsx'), 'utf8');
-const ANTI_SRC = fs.readFileSync(path.resolve(__dirname, '../AlloFlowANTI.txt'), 'utf8');
+const monitorSource = fs.readFileSync('remediation_modules/pipeline/07_pdf_repair_monitor.js', 'utf8');
+
 
 const sliceBetween = (src, startMarker, endMarker, label) => {
   const s = src.indexOf(startMarker);
@@ -104,8 +105,8 @@ describe('auto-continuation ownership propagation', () => {
 // ── (3) watchdog cancellation attribution ───────────────────────────────────────────────────────
 describe('watchdog cancellation is reported as a watchdog cancellation', () => {
   it('the host watchdog records its fire (reason + resulting gen) before bumping the run generation', () => {
-    expect(ANTI_SRC).toContain("reason: 'idle-timeout'");
-    expect(ANTI_SRC).toContain('window.__alloPdfWatchdogFired = {');
+    expect(monitorSource).toContain("reason: 'idle-timeout'");
+    expect(monitorSource).toContain('window.__alloPdfWatchdogFired = {');
   });
   it('the auto-continue loop names the watchdog instead of inventing a newer document/run', () => {
     expect(MISC_SRC).toContain('_watchdogInvalidatedThisLoop');

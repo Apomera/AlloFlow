@@ -129,8 +129,7 @@ describe('Phase 27: Apps Script Portals & Class Mailbox Security/Reliability Har
     const admin = 'A'.repeat(40);
     const mb = makeMailboxVm({ admin });
 
-    // 337223909b: Class Mailbox script is v34; the guards below are unchanged.
-    expect(mb.ctx.VERSION).toBe(34);
+    expect(mb.ctx.VERSION).toBe(35);
     expect(mb.ctx.LIVE_HOST_LEASE_TTL_MS).toBe(90000);
 
     // Non-object JSON rejected
@@ -364,7 +363,7 @@ describe('Phase 27: Apps Script Portals & Class Mailbox Security/Reliability Har
     }
   });
 
-  it('4-way mirror parity and 3-host SRI / mailbox v32 metadata alignment', () => {
+  it('4-way mirror parity and 3-host SRI / mailbox metadata alignment', () => {
     const bdm = require(path.join(ROOT, 'dev-tools/build_browser_delivery_manifest.cjs'));
     const hostPaths = ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx'];
     const hostTexts = hostPaths.map((p) => fs.readFileSync(path.join(ROOT, p), 'utf8'));
@@ -375,7 +374,7 @@ describe('Phase 27: Apps Script Portals & Class Mailbox Security/Reliability Har
     const mbGs = fs.readFileSync(path.join(ROOT, 'apps_script/session_mailbox/Code.gs'));
     const mbSha = crypto.createHash('sha256').update(mbGs).digest('hex');
     for (const txt of hostTexts) {
-      expect(txt).toContain('const ALLO_MB_SCRIPT_VERSION = 32;');
+      expect(txt).toContain('const ALLO_MB_SCRIPT_VERSION = 35;');
       expect(txt).toContain(`const ALLO_MB_SCRIPT_SHA256 = '${mbSha}';`);
       expect(txt).toContain(`const ALLO_MB_SCRIPT_BYTES = ${mbGs.length};`);
     }

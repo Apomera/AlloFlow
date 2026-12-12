@@ -177,7 +177,7 @@ describe('ParaPro 1755 diagnostic bank', () => {
 
   it('keeps the ParaPro build isolated from EPPP refresh scripts', () => {
     const builder = fs.readFileSync(resolve(process.cwd(), 'dev-tools/build_test_prep_hub_release.cjs'), 'utf8');
-    expect(builder).toContain("registerTestPrepPack(PARAPRO_PRACTICE_PACK)");
+    expect(builder).toContain('readLazyPack(paraProSourcePath)');
     expect(builder).toContain("qa_parapro_pack_release.cjs");
     expect(builder).toContain('build_parapro_batch_2.cjs');
     expect(builder).toContain('buildBatchDiagnostic: testPrepBuildBatchDiagnostic');

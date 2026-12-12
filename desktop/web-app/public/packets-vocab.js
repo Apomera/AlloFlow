@@ -78,8 +78,7 @@
   var editing = null;      // the one text box open on the check screens: { key, what: 'def' | 'example' | 'wrong', i }
   var focusAfter = '';     // a selector to focus once the rows are drawn again
   var openMenus = Object.create(null);      // the words whose Change meaning menu is open, kept open when the rows are drawn again
-  // 2026-11-13 (teacher-journey L7): on a phone each word's buttons wait behind one Change button (packets-vocab.css);
-  // the words whose Change is open, kept open when the rows are drawn again. On a wider screen the buttons are always there.
+  // Keep open reviews through edits and reordering, on every screen size.
   var changing = Object.create(null);
   var buildTimer = 0, buildRun = 0, built = null, fileUrl = '';
   // Meaning recordings of the last make (text -> MP3 address, or null), and its meanings with none: see meaningsFor in make().
@@ -112,7 +111,9 @@
   function syncVocabMissingPicturesLink() {
     var link = $('vocab-find-missing-pics');
     if (!link) return;
-    var q = picturesQueueInfo(vocabMissingPictureWords());
+    var missing = vocabMissingPictureWords();
+    var q = picturesQueueInfo(missing);
+    setText('picture-more-now', missing.length ? count(missing.length, 'word') + ' without a picture' : '');
     if (q.href) {
       link.href = q.href;
       link.textContent = q.count === 1
@@ -400,7 +401,7 @@
         fontFamily: '',
         pageSize: '',
         form: '',
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa') ? bi : ''
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa' || bi === 'ln' || bi === 'rw' || bi === 'rn' || bi === 'ps') ? bi : ''
       };
     } catch (_) {
       return empty;
@@ -871,20 +872,46 @@
       var field = el(k === values.length - 1 ? 'textarea' : 'input', '');
       if (field.tagName === 'INPUT') field.type = 'text';
       field.id = id;
-      field.value = value || '';
+      field.defaultValue = field.value = value || '';
       field.maxLength = k === values.length - 1 ? 300 : 60;
       add(box, label, field);
       return field;
     });
     var row2 = el('div', 'row');
     add(row2, button('Save', 'btn-small btn-primary', function () { onSave(fields.map(function (f) { return f.value; })); }),
-      button('Cancel', 'btn-small', function () { editing = null; focusAfter = '[data-edit="' + row.key + '|' + what + '|' + i + '"]'; drawRowsHere(); }));
+      button('Cancel', 'btn-small', function () {
+        fields.forEach(function (field) { field.value = field.defaultValue; });
+        editing = null;
+        focusAfter = '[data-edit="' + row.key + '|' + what + '|' + i + '"]';
+        drawRowsHere();
+      }));
     box.appendChild(row2);
-    focusAfter = focusAfter || '#' + fields[0].id;
+    if (isEditing(row, what, i)) focusAfter = focusAfter || '#' + fields[0].id;
     return box;
   }
   function isEditing(row, what, i) { return !!editing && editing.key === row.key && editing.what === what && editing.i === i; }
-  function openEdit(row, what, i) { editing = { key: row.key, what: what, i: i }; focusAfter = ''; drawRowsHere(); }
+  // Keep an unfinished edit visible when the teacher uses Close, Next, or a step tab.
+  function pendingReview(root) {
+    var field = Array.prototype.find.call(root.querySelectorAll('.v-edit input, .v-edit textarea'), function (f) { return f.value !== f.defaultValue; });
+    if (!field) return false;
+    var editor = field.closest('.v-edit');
+    if (!editor.querySelector('.v-warn')) {
+      var note = el('p', 'v-warn');
+      note.setAttribute('role', 'alert');
+      editor.appendChild(note);
+      note.textContent = 'Save this change or choose Cancel before moving on.';
+    }
+    field.focus();
+    if (field.scrollIntoView) field.scrollIntoView({ block: 'center' });
+    return true;
+  }
+  function openEdit(row, what, i) {
+    if (step === 2 && pendingReview($('rows'))) return;
+    if (step === 2) changing[row.key] = true;
+    editing = { key: row.key, what: what, i: i };
+    focusAfter = '';
+    drawRowsHere();
+  }
   function drawRowsHere() { if (step === 2) drawRows(); else if (step === 3) drawBlankRows(); }
   function editButton(row, what, i, label) {
     var b = button('Edit', 'btn-small', function () { openEdit(row, what, i); }, label);
@@ -892,6 +919,7 @@
     return b;
   }
   function saveRight(row, value) {
+    changing[row.key] = true;
     var text = String(value || '').replace(/\s+/g, ' ').trim().slice(0, 300);
     if (row.own) { var w = wordEdit(row.key); if (text) w.def = text; else delete w.def; }
     else if (text && text !== String(row.sense.def || '').trim()) senseEdit(row.senseId).def = text;
@@ -914,29 +942,46 @@
     w.wrong = list.map(function (c) { return { id: c.id || '', word: c.word, def: c.def, from: c.from || 'bank' }; });
     w.wrongFor = row.senseId;
   }
-  function drawRow(row) {
+  function drawRow(row, index, priority) {
     var box = el('div', 'v-row');
     box.setAttribute('data-row', row.key);
-    var open = !!changing[row.key] || (!!editing && editing.key === row.key) || (row.own && !row.def);
-    box.classList.toggle('is-changing', open);
+    box.setAttribute('role', 'listitem');
     var head = el('div', 'v-head');
-    var change = button('Change', 'btn-small v-change', function () {
-      if (changing[row.key]) delete changing[row.key]; else changing[row.key] = true;
-      var on = !!changing[row.key];
+    var brief = el('p', 'v-brief', row.def || 'Add a meaning for this word.');
+    var panel = el('div', 'v-review');
+    panel.id = 'v-review-' + index;
+    var change = button('Review', 'btn-small v-change', function () {
+      if (!panel.hidden && pendingReview(panel)) return;
+      changing[row.key] = panel.hidden;
+      if (!panel.hidden && editing && editing.key === row.key) editing = null;
+      showReview(panel.hidden);
+      if (!panel.hidden && box.scrollIntoView) {
+        var footer = $('next-2').parentNode;
+        var height = window.innerHeight - footer.offsetHeight;
+        if (box.getBoundingClientRect().bottom > height) box.scrollIntoView({ block: box.offsetHeight > height ? 'start' : 'nearest' });
+      }
+    });
+    change.setAttribute('aria-controls', panel.id);
+    function showReview(on) {
+      panel.hidden = !on;
+      brief.hidden = on;
       box.classList.toggle('is-changing', on);
+      change.textContent = on ? 'Close' : 'Review';
+      change.setAttribute('aria-label', change.textContent + ' answers for ' + row.word);
       change.setAttribute('aria-expanded', on ? 'true' : 'false');
-    }, 'Change the answers for ' + row.word);
-    change.setAttribute('aria-expanded', open ? 'true' : 'false');
+    }
+    showReview(!!changing[row.key] || (priority === 0 && changing[row.key] !== false) || !!(editing && editing.key === row.key));
     add(head, el('h3', '', row.word), row.pos ? el('span', 'v-pos', row.pos) : null,
       row.own ? el('span', 'v-mark v-mark-not', row.net ? (row.net.changed ? 'from the internet, changed by you' : 'from the internet, not checked') : row.keptOwn ? 'your meaning' : 'not in the word list') : row.checked ? el('span', 'v-mark', 'AI-checked') : el('span', 'v-mark v-mark-not', 'not checked'),
-      row.edited && !row.own ? el('span', 'v-pos', 'you changed it') : null, makeHomographBadge(row), change);
-    box.appendChild(head);
+      row.edited && !row.own ? el('span', 'v-pos', 'you changed it') : null, makeHomographBadge(row),
+      priority === 0 ? el('span', 'v-attention', row.def ? 'Check choices' : 'Needs a meaning') : null);
+    add(box, head, change, brief, panel);
     // "cats" is looked up as "cat": the meaning is for that word, and the student sees the word as typed. 2026-11-13.
     // 2026-11-13: in Meaning to word the wrong words are written the same way ("dogs"), or, when they cannot all be, the
     // question asks for the word the meaning is for (builder.wordQuestion).
     if (row.base) {
       var asked = row.wordAsk || {};
-      box.appendChild(el('p', 'v-out', 'The meaning is for ' + row.base + '. Students see ' + row.word + ' as you typed it'
+      panel.appendChild(el('p', 'v-out', 'The meaning is for ' + row.base + '. Students see ' + row.word + ' as you typed it'
         + (asked.base ? ', except in Meaning to word: there the answer is ' + asked.answer + ', because its wrong words cannot all be written like ' + row.word : '')
         + '. To ask about ' + row.base + ', type ' + row.base + ' in step 1.'
         + (asked.form && asked.wrong && asked.wrong.length ? ' In Meaning to word the wrong words are written the same way: ' + listed(asked.wrong) + '.' : '')));
@@ -944,14 +989,14 @@
     // The right answer.
     var right = el('div', 'v-line v-right');
     if (isEditing(row, 'def', 0) || (row.own && !row.def)) {
-      if (row.own && !row.def) box.appendChild(el('p', 'v-out', 'This word is not in the word list. Type what it means, in words a student knows.'));
+      if (row.own && !row.def) panel.appendChild(el('p', 'v-out', 'This word is not in the word list. Type what it means, in words a student knows.'));
       right.appendChild(editBox(row, 'def', 0, [row.def], ['What ' + row.word + ' means'], function (v) { saveRight(row, v[0]); }));
     } else {
       var p = el('p', 'v-text');
       add(p, el('span', 'v-tag', 'Right answer '), doc.createElement('br'), doc.createTextNode(row.def));
       add(right, p, add(el('div', 'v-tools'), editButton(row, 'def', 0, 'Edit the right answer for ' + row.word)));
     }
-    box.appendChild(right);
+    panel.appendChild(right);
     // A word the word list does not have: its meaning can be looked up online, on a page of its own (the only one that may).
     if (row.own && !row.keptOwn) {
       // "again" only after a lookup: a meaning the teacher typed was not looked up (2026-11-13, teacher-journey pass).
@@ -959,7 +1004,7 @@
       var otherMissing = rows.filter(function (r) { return r.own && !r.def && r.key !== row.key; }).map(function (r) { return r.word; });
       look.href = LOOKUP_PAGE + '#word=' + encodeURIComponent(row.word) + (otherMissing.length ? '&more=' + encodeURIComponent(otherMissing.join(',')) : '');
       look.setAttribute('data-lookup', row.key);
-      box.appendChild(add(el('p', 'v-own'), look, el('span', 'hint', ' Opens a page that sends only this word to a free online dictionary, after you allow it.')));
+      panel.appendChild(add(el('p', 'v-own'), look, el('span', 'hint', ' Opens a page that sends only this word to a free online dictionary, after you allow it.')));
     }
     // The word's other meanings: the school meaning first. The teacher never has to choose one.
     // 2026-11-28: a word whose own meaning is kept (row.keptOwn) also offers the word list's meanings, even just one.
@@ -995,15 +1040,15 @@
         group.appendChild(label);
       });
       more.appendChild(group);
-      box.appendChild(more);
+      panel.appendChild(more);
     }
     // Edit choices: correct answer (locked) + 2 to 4 wrong answers with pick dropdown, swap, edit, remove, and add.
     if (row.def) {
       var minW = Number(builder.MIN_WRONG) || 2;
       var maxW = Number(builder.MAX_WRONG) || 4;
-      var correctLock = el('p', 'v-correct-lock', 'Correct answer (locked): ' + row.word + ' — ' + row.def);
+      var correctLock = el('p', 'v-correct-lock', 'Other answer choices');
       correctLock.setAttribute('data-correct-choice', row.key);
-      box.appendChild(correctLock);
+      panel.appendChild(correctLock);
       var list = el('ul', 'v-wrong');
       list.setAttribute('aria-label', 'Wrong answers for ' + row.word);
       row.wrong.forEach(function (c, i) {
@@ -1078,7 +1123,7 @@
         if (row.problems[i]) item.appendChild(el('p', 'v-warn', row.problems[i]));
         list.appendChild(item);
       });
-      box.appendChild(list);
+      panel.appendChild(list);
       if (row.wrong.length < maxW) {
         var usedKeys = Object.create(null);
         usedKeys[builder.keyOf(row.word)] = true;
@@ -1093,11 +1138,11 @@
             changed(row.key);
           }, 'Add another wrong choice for ' + row.word);
           addBtn.setAttribute('data-add-wrong', row.key);
-          box.appendChild(add(el('p', 'v-add-wrong'), addBtn));
+          panel.appendChild(add(el('p', 'v-add-wrong'), addBtn));
         }
       }
       var reqWrong = row.customWrong ? minW : builder.WRONG;
-      if (row.wrong.length < reqWrong) box.appendChild(el('p', 'v-warn', 'There are not enough wrong answers for this word. Add more words to your list: their meanings can be used.'));
+      if (row.wrong.length < reqWrong) panel.appendChild(el('p', 'v-warn', 'There are not enough wrong answers for this word. Add more words to your list: their meanings can be used.'));
     }
     var mine = edits.words[row.key], theirs = row.senseId && edits.senses[row.senseId];
     if ((mine && (mine.sense || mine.wrong || mine.def || mine.example || mine.blank)) || (theirs && (theirs.def || theirs.example != null))) {
@@ -1107,7 +1152,7 @@
         focusAfter = '[data-row="' + row.key + '"] h3';
         changed(row.key);
       });
-      box.appendChild(add(el('p', 'v-undo'), undo));
+      panel.appendChild(add(el('p', 'v-undo'), undo));
     }
     return box;
   }
@@ -1121,11 +1166,17 @@
   }
   function drawRows() {
     var host = $('rows');
+    // Several new words can need definitions at once. Saving one redraws every row.
+    var drafts = Array.prototype.filter.call(host.querySelectorAll('.v-edit input, .v-edit textarea'), function (f) { return f.value !== f.defaultValue; });
     host.textContent = '';
     // Float rows needing a look and unchecked meanings to the top ("Read these first"), preserving list order within each group.
     var ordered = rows.map(function (row, idx) { return { row: row, prio: rowPriority(row), idx: idx }; })
       .sort(function (a, b) { return a.prio - b.prio || a.idx - b.idx; });
-    ordered.forEach(function (entry) { host.appendChild(drawRow(entry.row)); });
+    ordered.forEach(function (entry) { host.appendChild(drawRow(entry.row, entry.idx, entry.prio)); });
+    drafts.forEach(function (field) {
+      var current = $(field.id);
+      if (current && current.defaultValue === field.defaultValue) current.value = field.value;
+    });
     var notYet = rows.filter(function (r) { return !r.own && !r.checked; }).length;
     var look = rows.filter(function (r) { return r.problems.some(Boolean) || !r.def || r.wrong.length < rowMinWrong(r); }).length;
     var parts = [capital(count(rows.length, 'word')) + '.'];
@@ -2133,7 +2184,11 @@
     }
   }
   function syncMix() {
-    var mixable = state.mode !== 'check' && typesNow().length >= 2;
+    var types = typesNow();
+    var names = builder.TYPES.filter(function (t) { return types.indexOf(t.id) >= 0; }).map(function (t) { return t.name; });
+    setText('question-choices-now', names.length ? listed(names) : 'Choose at least one');
+    if (!names.length && $('question-choices')) $('question-choices').open = true;
+    var mixable = state.mode !== 'check' && types.length >= 2;
     show('v-mix-field', mixable);
     var box = $('v-mix');
     if (box) {
@@ -2149,6 +2204,7 @@
       radio.checked = radio.value === state.mode;
       radio.parentNode.classList.toggle('is-on', radio.checked);
     });
+    setText('mode-choices-now', state.mode === 'check' ? 'Check (1 try)' : 'Practice (2 tries)');
     show('code-panel', state.mode === 'check');
     // 2026-12-07: a check has no second pass and no teaching, so both switches lock the moment the kind changes.
     if ($('f-repeat-missed')) $('f-repeat-missed').disabled = state.mode === 'check';
@@ -2199,6 +2255,7 @@
   function problem(text) {
     show('making', false);
     setText('build-problem-text', text);
+    setText('fix-rows', typesNow().length ? 'Check the questions' : 'Choose question types');
     show('build-problem', true);
     setText('making-said', text);
   }
@@ -2538,6 +2595,7 @@
         else previewSession = handoff.hostPreview({ url: fileUrl, html: built.html, describe: describePreview, onAction: onPreviewAction });
       }
     }
+    setText('practice-now', state.mode === 'check' ? 'Open check' : 'Practice now');
     var vocActionsRow = $('save') && $('save').parentNode;
     if (vocActionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
       var vocPlBtn = window.AlloPacketHandoff.mountAddToPlaylistButton(vocActionsRow, function () {
@@ -2552,13 +2610,12 @@
       Object.keys(glossObj).forEach(function (t) {
         Object.keys(glossObj[t]).forEach(function (c) { if (effectiveLangs.indexOf(c) < 0) effectiveLangs.push(c); });
       });
+      // The summary above already names the mode, number of questions and file size.
       window.AlloPacketHandoff.renderReadinessBar(vocActionsRow, {
-        bytes: built.bytes,
         homeLanguages: effectiveLangs,
         stationMode: !!state.stationMode,
         qrSealed: !!(autoQrCtrl && typeof autoQrCtrl.isOn === 'function' && autoQrCtrl.isOn()),
-        extra: count(built.total, 'question') + ' \u00b7 ' + (state.mode === 'check' ? 'Check' : 'Practice')
-          + (glossCount ? ' \u00b7 ' + count(glossCount, 'glossary term') : ''),
+        extra: glossCount ? count(glossCount, 'glossary term') : '',
       });
     }
   }
@@ -2742,6 +2799,8 @@
     return n >= 2 && state.mode !== 'check' && state.mix !== false && typesNow().length >= 2;
   }
   function drawBatch() {
+    var classInput = $('f-batch-names');
+    if (classInput && classInput._packetClassList) classInput._packetClassList.sync();
     var list = batchList(), n = list.names.length, parts = [];
     var btn = $('batch-make');
     var canRotate = canRotateBatch(n);
@@ -2921,6 +2980,7 @@
   // Moving between the steps
   // ---------------------------------------------------------------------------
   function goTo(wanted, quiet) {
+    if (step === 2 && !quiet && pendingReview($('rows'))) return;
     var target = wanted, stop = '';
     if (target >= 2) {
       drawWords();
@@ -3339,6 +3399,9 @@
     if ($('f-batch-rotate')) $('f-batch-rotate').addEventListener('change', drawBatch);
     $('batch-make').addEventListener('click', saveBatchZip);
     if ($('batch-load') && $('batch-file')) {
+      if (window.AlloPacketHandoff && window.AlloPacketHandoff.mountClassList) {
+        window.AlloPacketHandoff.mountClassList($('f-batch-names'), $('batch-load').parentNode);
+      }
       $('batch-load').addEventListener('click', function () { $('batch-file').value = ''; $('batch-file').click(); });
       $('batch-file').addEventListener('change', function () {
         var file = this.files && this.files[0];
@@ -3350,7 +3413,12 @@
     $('back-2').addEventListener('click', function () { goTo(1); });
     $('next-2').addEventListener('click', function () { goTo(3); });
     $('back-3').addEventListener('click', function () { goTo(2); });
-    $('fix-rows').addEventListener('click', function () { goTo(2); });
+    $('fix-rows').addEventListener('click', function () {
+      if (typesNow().length) { goTo(2); return; }
+      $('question-choices').open = true;
+      var first = $('types').querySelector('input:not(:disabled)');
+      if (first) first.focus();
+    });
     $('save').addEventListener('click', saveFile);
     var cards = window.AlloPacketPrintCards || window.AlloPacketsPrintCards;
     var loadVocabPictures = symbols && media ? function () {
@@ -3471,7 +3539,7 @@
             var ps = typeof parsedUdl.pageSize === 'string' ? parsedUdl.pageSize.trim().toLowerCase() : '';
             if (ps === 'a4' || ps === 'letter') udl.pageSize = ps;
             var bi = typeof parsedUdl.bilingualLang === 'string' ? parsedUdl.bilingualLang.trim().toLowerCase() : '';
-            if (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa') udl.bilingualLang = bi;
+            if (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa' || bi === 'ln' || bi === 'rw' || bi === 'rn' || bi === 'ps') udl.bilingualLang = bi;
           }
         }
       } catch (_) {}

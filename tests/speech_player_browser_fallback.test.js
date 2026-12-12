@@ -7,7 +7,7 @@ import { readFileSync } from 'node:fs';
 // an "interrupted"/"canceled" utterance is an ordinary finish, not a failure.
 const anti = readFileSync('AlloFlowANTI.txt', 'utf8');
 const start = anti.indexOf('let _ownsUtterance = false;');
-const end = anti.indexOf('const _invalidateUrl = (url) =>', start);
+const end = anti.indexOf('const getPlayback = () =>', start);
 const player = start >= 0 && end > start ? anti.slice(start, end) : '';
 
 describe('host speech player browser fallback', () => {

@@ -835,7 +835,11 @@ function _alloApplyVerificationHtmlBinding(verification, isBound, reason) {
     var staleReason = String(reason || _ALLO_VERIFICATION_HTML_BINDING_REASON);
     if (staleReason && reasons.indexOf(staleReason) === -1) reasons.push(staleReason);
   }
+  // A matching digest confirms identity only. Reopening a document cannot
+  // close a manual review, verify a withheld score or clear pending findings.
   var fullyVerifiedSuccess = !!isBound && state === 'complete'
+    && verification.requiresManualReview !== true && !(verification.reviewCount > 0)
+    && verification.afterScoreVerified !== false
     && verification.fullyVerifiedSuccess !== false
     && verification.outcomeState !== 'fail'
     && verification.outcomeState !== 'review-required';
@@ -918,7 +922,9 @@ function _alloNormalizeStoredVerification(stored, derived) {
   var derivedState = validStates[derived.verificationState] ? derived.verificationState : 'unavailable';
   var storedState = validStates[stored.verificationState] ? stored.verificationState : null;
   var effectiveState = derivedState;
-  if (storedState === 'review-required' || (derivedState === 'complete' && stored.requiresManualReview === true)) {
+  var storedHold = stored.requiresManualReview === true || stored.verificationReviewCount > 0
+    || stored.fullyVerifiedSuccess === false || stored.afterScoreVerified === false;
+  if (storedState === 'review-required' || (derivedState === 'complete' && storedHold)) {
     effectiveState = 'review-required';
   } else if (derivedState === 'complete' && storedState && storedState !== 'complete') {
     effectiveState = storedState;
@@ -3106,9 +3112,11 @@ var _alloContrastFixPair = function (fgHex, bgHex, target, preserve) {
 // catch this (47% vs 74% share no digits but the word set still overlaps). Normalizes thousands-commas
 // so pure reformatting (1,000 ↔ 1000) doesn't false-flag; keeps decimals; skips single-digit tokens
 // (list markers, "page 1") which are noisy and rarely a real datum. Multiset = reflow-robust (catches
-// substitution + drops); pure transposition of equal values is a known blind spot (phase-2: table cells).
+// substitution + drops). The measurement and table checks separately compare local associations.
 var _extractNumericTokens = function (text) {
-  var m = String(text || '').match(/\d[\d,]*(?:\.\d+)?/g) || [];
+  // A leading decimal in a cell (".25") is a fraction, never the integer 25.
+  var m = String(text || '').replace(/(^|[^\p{L}\p{Nd}_.])\.(?=\d)/gu, function (_, before) { return before + '0.'; })
+    .match(/\d[\d,]*(?:\.\d+)?/g) || [];
   var counts = new Map();
   var _add = function (norm) {
     // Canonicalize numerically-equal decimal forms so equivalent re-formats don't false-flag as a drop:
@@ -4497,12 +4505,18 @@ var _alloListMarkerNumbers = function (srcText, html) {
 
 // (2026-10-28, phase 3) Evidence for the numbers check: where each flagged value sits in the original (page and the
 // words around it), from the decision-guide helpers shipped with this module. Up to 8 values, 2 places each.
-var _alloValueEvidence = function (vals) {
+var _alloValueEvidence = function (vals, comparisons) {
   try {
     var G = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.RemediationDecisionGuides) || null;
     var pages = (typeof window !== 'undefined') ? window.__lastGroundTruthPageMap : null;
-    if (!G || typeof G.sourceContext !== 'function' || !Array.isArray(pages) || !Array.isArray(vals)) return [];
-    return vals.slice(0, 8).map(function (v) { return { value: String(v), where: G.sourceContext(pages, v, 2) }; });
+    if (!Array.isArray(vals)) return [];
+    var locate = G && typeof G.sourceContext === 'function' && Array.isArray(pages);
+    return vals.slice(0, 8).map(function (v) {
+      var item = { value: String(v), where: locate ? G.sourceContext(pages, v, 2) : [] };
+      var observed = comparisons && comparisons.get(v);
+      if (observed && observed.length <= 80) item.observed = observed;
+      return item;
+    });
   } catch (_) { return []; }
 };
 
@@ -4614,12 +4628,35 @@ var _alloRestoreListLetters = function (html, srcText) {
 // looks for LOST words, so "You are not expected to notify", "by 9:00 am for a 8:55 am start" and an invented sentence came
 // back "ready" (Rowe handbook, errors planted on purpose). Spacing, case, hyphens and punctuation do not count; a decimal
 // point, time or range sign between digits, and $ % signs, do. printed: the page's pieces, in the order they are read.
+// The HTML and PDF comparisons must agree on signed prices and leading
+// decimals. Normalize notation without changing a quantity in the document.
+var _alloReadingNotation = function (s) {
+  // Split mixed numbers before NFKC maps ½ to the characters 1⁄2.
+  return String(s || '').replace(/(\p{Nd})(?=[¼½¾⅐-⅞])/gu, '$1 ').normalize('NFKC').toLowerCase()
+    .replace(/[\u2044\u2215]/g, '/')
+    .replace(/[\u061c\u200e\u200f\u202a-\u202e\u2066-\u2069]/g, '')
+    .replace(/(\p{Nd})\s*([:/])\s*(?=\p{Nd})/gu, '$1$2')
+    .replace(/[\u2010-\u2015\u2212]/g, '-')
+    .replace(/<=/g, '≤').replace(/>=/g, '≥').replace(/!=/g, '≠')
+    .replace(/(^|[^\p{L}\p{Nd}_.,\u066b\u066c])([.,\u066b])(?=\p{Nd})/gu, function (_, before, point) { return before + '0' + point; })
+    .replace(/(\p{Sc})\s*([+±-])\s*(?=\p{Nd})/gu, '$2$1')
+    .replace(/(\p{Sc})\s+(?=\p{Nd})/gu, '$1')
+    .replace(/([+±-])\s+(?=\p{Sc}?\p{Nd})/gu, '$1');
+};
 // Returns null when they agree, else both versions cut to the part that differs; orderOnly when a right-to-left passage
 // has the same characters in another order (how such lines extract, so it cannot be told from a real change).
 var _alloWordingFlat = function (s) {
-  return String(s || '').normalize('NFKC').toLowerCase()
-    .replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/_{2,}/g, '').replace(/[\u2010-\u2015\u2212]/g, '-')
-    .replace(/[^\p{L}\p{N}\p{M}$\u20AC\u00A3%]/gu, function (c, i, t) { return /[.,:\/-]/.test(c) && /\p{N}/u.test(t[i - 1] || '') && /\p{N}/u.test(t[i + 1] || '') ? c : ''; })
+  // NFKC joins ligatures, but also flattens x² to x2 and H₂O to H2O.
+  // Mark digit position first, including consecutive digits in one exponent.
+  return _alloReadingNotation(String(s || '')
+    .replace(/[\u00b9\u00b2\u00b3\u2070\u2074-\u2079]+/g, '^$&')
+    .replace(/[\u2080-\u2089]+/g, '_$&'))
+    .replace(/(\p{Nd})\s+(?=\p{Nd}+\/\p{Nd})/gu, '$1+')
+    .replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/_{2,}/g, '')
+    .replace(/[^\p{L}\p{N}\p{M}\p{Sc}%\u066a±≤≥≠<>×÷=]/gu, function (c, i, t) {
+      if (/[+^_-]/.test(c) && /^\p{Sc}?[.,]?\p{Nd}/u.test(t.slice(i + 1, i + 6))) return c;
+      return /[.,:\/\u066b\u066c]/.test(c) && /\p{N}/u.test(t[i - 1] || '') && /\p{N}/u.test(t[i + 1] || '') ? c : '';
+    })
     .replace(/[\u0644\u0627\u0623\u0625\u0622]{2,}/g, function (m) { return m.split('').sort().join(''); });
 };
 var _alloWordingDifference = function (spoken, printed, opts) {
@@ -4658,7 +4695,12 @@ var _alloWordingDifference = function (spoken, printed, opts) {
   };
   var sorted = function (t) { return Array.from(t).sort().join(''); };
   var rtl = /[\u0590-\u08FF\uFB1D-\uFDFF\uFE70-\uFEFF]/.test(String(spoken || ''));
-  return { printed: cut(p), spoken: cut(spoken), orderOnly: rtl && sorted(flatP) === sorted(flatS) };
+  var quantities = function (s) {
+    return (String(s).normalize('NFKC').replace(/[\u2010-\u2015\u2212]/g, '-')
+      .match(/[+±\-<>=≤≥≠]?\s*[.,]?\p{Nd}+(?:[.,\u066b]\p{Nd}+)*/gu) || [])
+      .map(function (v) { return v.replace(/\s/g, ''); }).sort().join('|');
+  };
+  return { printed: cut(p), spoken: cut(spoken), orderOnly: rtl && sorted(flatP) === sorted(flatS) && quantities(p) === quantities(spoken) };
 };
 // The label a list item draws, for exports that write it themselves: "b" in a lettered <ol>, else the number.
 var _alloOrderedLabel = function (list, n) {
@@ -4675,21 +4717,31 @@ var _alloFurnitureNumbers = function () {
 
 // (2026-11-03) A chart's axis scale: 6+ consecutive numbers on a page in even steps (budget p11: 14.5 14 13.5 ... 0)
 // whose two end values the output states ("Vertical axis from 0 to 14.5 in steps of 0.5") is the scale the output
-// described, not values it changed. Returns those numbers as text to add to the output side, as the content-coverage
-// check credits them (remediation_narration_plan). pages: [{ text }], else the whole source text is one page.
-var _alloAxisScaleNumbers = function (pages, srcText, outText) {
-  var outNums = {};
-  (String(outText || '').match(/-?\d[\d,]*(?:\.\d+)?/g) || []).forEach(function (x) { outNums[Number(x.replace(/,/g, ''))] = 1; });
+// described. Only interior ticks are extra copies. Crediting the endpoints twice could mask a lost
+// data point elsewhere on the page. Save whole runs for the separate sign and unit comparison.
+var _alloAxisScaleNumbers = function (pages, srcText, outText, runs) {
+  // The bounds must occur together in the reading. A reprinted series with
+  // one changed middle value is not a summary, even when both ends survived.
+  var bounds = new Set(), previous;
+  (String(outText || '').replace(/\u2212/g, '-').match(/-?\d[\d,]*(?:\.\d+)?/g) || []).forEach(function (x) {
+    var n = Number(x.replace(/,/g, ''));
+    if (previous !== undefined) bounds.add(Math.min(previous, n) + ':' + Math.max(previous, n));
+    previous = n;
+  });
   var val = function (t) { var v = String(t).replace(/^\$/, '').replace(/[,%]/g, ''); return /^-?\d+(?:\.\d+)?$/.test(v) ? Number(v) : null; };
   var texts = Array.isArray(pages) && pages.length ? pages.map(function (p) { return String((p && p.text) || ''); }) : [String(srcText || '')];
   var out = [];
   texts.forEach(function (t) {
-    var w = t.normalize('NFKC').split(/\s+/).filter(Boolean);
+    var w = t.normalize('NFKC').replace(/\u2212/g, '-').split(/\s+/).filter(Boolean);
     for (var i = 0; i < w.length;) {
       var a = val(w[i]); if (a === null) { i++; continue; }
       var j = i + 1, st = j < w.length && val(w[j]) !== null ? val(w[j]) - a : 0;
       while (st && j < w.length && val(w[j]) !== null && Math.abs(val(w[j]) - val(w[j - 1]) - st) < 1e-9) j++;
-      if (st && j - i >= 6 && outNums[a] && outNums[val(w[j - 1])]) out = out.concat(w.slice(i, j));
+      var end = val(w[j - 1]);
+      if (st && j - i >= 6 && bounds.has(Math.min(a, end) + ':' + Math.max(a, end))) {
+        if (runs) runs.push(w.slice(i, j));
+        for (var k = i + 1; k < j - 1; k++) out.push(w[k]);
+      }
       i = Math.max(i + 1, j - 1);
     }
   });
@@ -4720,7 +4772,10 @@ var _alloRepeatedRunNumbers = function (pages, srcText, outText) {
     ['prev', 'next'].forEach(function (side) {
       var groups = new Map();
       occ.forEach(function (o) { if (!o.used && o[side]) { if (!groups.has(o[side])) groups.set(o[side], []); groups.get(o[side]).push(o); } });
-      groups.forEach(function (g) {
+      groups.forEach(function (g, neighbor) {
+        // A common unit beside two readings is not evidence of a repeated
+        // fact. "Morning -35 °C" and "Evening -35 °C" each need a reading.
+        if (side === 'next' && /^(?:°[cfk]?|%|kg|mg|km|cm|mm|ml|ms|mph|lbs?|oz|ft|hz|g|m|l|degrees?|dollars?)[.,;:]?$/i.test(neighbor)) return;
         var pgs = new Set(g.map(function (o) { return o.page; }));
         if (pgs.size < 2) return;
         surplus += g.length - 1;
@@ -4731,12 +4786,151 @@ var _alloRepeatedRunNumbers = function (pages, srcText, outText) {
   });
   return credit.join(' ');
 };
-var _numericFidelityLosses = function (srcText, outText, outputHtml) {
+// Compare quantities against the actual reading text, before any credits for
+// page furniture, numbered lists or link destinations. Preserve the existing
+// unsigned inventory for those credits. Only compare unambiguous local labels.
+var _alloChangedMeasurements = function (source, output, comparisons, context) {
+  // An explicit mathematical minus can touch its left operand (x−3 or 5−3).
+  // Recognize an ASCII minus at the same operand when comparing the two readings,
+  // without turning every hyphen in a date, range or identifier into subtraction.
+  var mathOperands = new Set();
+  var operand = function (s, i) {
+    var name = s.slice(Math.max(0, i - 48), i).trimEnd().match(/[\p{L}\p{Nd}]+$/u);
+    return name && name[0].normalize('NFKC').toLowerCase();
+  };
+  [source, output].forEach(function (text) {
+    var s = String(text || '');
+    for (var i = s.indexOf('−'); i >= 0; i = s.indexOf('−', i + 1)) {
+      var left = operand(s, i);
+      if (left) mathOperands.add(left);
+    }
+  });
+  var scan = function (text, sequence) {
+    var s = _alloReadingNotation(text)
+      .replace(/(?:https?:\/\/|www\.|mailto:|tel:)\S+/gi, ' ')
+      .replace(/([<>≤≥≠])\s+(?=[+±-]?\p{Sc}?\p{Nd})/gu, '$1');
+    var signs = new Map(), labels = new Map(), previousEnd = 0;
+    var re = /[<>≤≥≠]?[+±-]?\p{Sc}?\p{Nd}+(?:[.,:\/\u066b\u066c]\p{Nd}+)*(?:\s*(?:°\s*[cfk]|[%\u066a]|\p{Sc}(?!\s*[+±\p{Nd}-])|(?:kg|mg|km|cm|mm|ml|ms|mph|lbs?|oz|ft|hz|g|m|l)\b))?/gu;
+    var match;
+    while ((match = re.exec(s))) {
+      var start = match.index, raw = match[0], before = s[start - 1] || '';
+      var left = s.slice(Math.max(previousEnd, start - 96), start);
+      previousEnd = re.lastIndex;
+      // Keep ranges, telephone numbers, dates, IDs and list labels out of the
+      // signed reading inventory. The PDF wording comparison still checks them.
+      // PDF text extraction may join a label and its reading (Sunrise−5°C).
+      // A recognized unit distinguishes this from a bare identifier like K-5.
+      var joinedReading = /\p{L}/u.test(before) && /[\p{L}\p{Sc}%\u066a]/u.test(raw);
+      var subtraction = raw[0] === '-' && mathOperands.size && mathOperands.has(operand(s, start));
+      if (!joinedReading && !subtraction && !/^[<>≤≥≠]/.test(raw) && (/[\p{L}\p{Nd}_/]/u.test(before) || before === ':' && /\p{Nd}:$/u.test(s.slice(Math.max(0, start - 3), start)))) continue;
+      if (/^\p{Nd}+$/u.test(raw) && /^[.)]\s/.test(s.slice(re.lastIndex, re.lastIndex + 2)) && !left.trim()) continue;
+      var value = raw.replace(/\s/g, '').replace(/\u066b/g, '.').replace(/\u066c/g, '')
+        .replace(/^([<>≤≥≠]?[+±-]?\p{Sc}?\d{1,3}(?:,\d{3})+)(?=\.|[^\d,]|$)/u, function (x) { return x.replace(/,/g, ''); })
+        .replace(/(\.\d*?)0+(?![\p{Nd}.,])/u, '$1').replace(/\.(?!\p{Nd})/u, '').replace(/lbs$/, 'lb');
+      if (sequence) sequence.push(value);
+      var magnitude = value.replace(/^[<>≤≥≠]?[+±-]?/, '');
+      var signed = signs.get(magnitude);
+      if (!signed) { signed = new Map(); signs.set(magnitude, signed); }
+      signed.set(value, (signed.get(value) || 0) + 1);
+      var words = left.match(/[\p{L}\p{M}]+/gu);
+      if (!words || /(?:^|\s)(?:p|page|pages|fig|figure|table|item|section|chapter)\.?\s*$/i.test(left)) continue;
+      // A unique local label can expose a swap even if every number is present.
+      var key = words.slice(-3).join(' ');
+      var shortLabel = key.length === 1 && /[:=]\s*$/.test(left);
+      if (!shortLabel && (key.length < 2 || /^(?:and|or|then|to|at|of|in|on|the|a|an)$/i.test(key))) continue;
+      labels.set(key, labels.has(key) ? null : value);
+    }
+    return { signs: signs, labels: labels };
+  };
+  var a = scan(source), b = scan(output), changes = new Set();
+  var forValue = function (inv, key) {
+    var values = inv.signs.get(key.replace(/^[<>≤≥≠]?[+±-]?/, ''));
+    return values && values.get(key);
+  };
+  // A caption may describe an axis using its bounds. Require both actual readings
+  // (including sign and unit) and a consistent scale before crediting interior ticks.
+  // Keep these counts out of the observed readings and label comparisons.
+  var ticks = new Map(), reversedBounds = new Map(), conflicts = new Set();
+  var digitsOf = function (v) { return v.replace(/[^0-9.]/g, ''); };
+  if (context && context.runs.length) b.signs.forEach(function (counts) {
+    counts.forEach(function (n, value) {
+      if (n > (forValue(a, value) || 0)) conflicts.add(digitsOf(value));
+    });
+  });
+  if (context) context.runs.forEach(function (run) {
+    var values = [];
+    scan(run.join(' '), values);
+    if (values.length !== run.length) return;
+    var first = values[0], last = values[values.length - 1];
+    if (!forValue(b, first) || !forValue(b, last)) return;
+    var unit = function (v) { return v.replace(/[+±-]?\d+(?:\.\d+)?/, ''); };
+    var expected = unit(first);
+    if (values.some(function (v) { return unit(v) !== expected; })) return;
+    values.slice(1, -1).forEach(function (v) {
+      if (!conflicts.has(digitsOf(v))) ticks.set(v, (ticks.get(v) || 0) + 1);
+    });
+    if (forValue(a, first) === 1 && forValue(a, last) === 1) reversedBounds.set(first, last);
+  });
+  // Pair only a single source occurrence with a single observed occurrence.
+  // A repeated value, even with a matching sign, is ambiguous without a row.
+  var noteChange = function (value, observed) {
+    changes.add(value);
+    if (!comparisons || !observed || value === observed) return;
+    if (forValue(a, value) !== 1 || forValue(b, observed) !== 1) return;
+    comparisons.set(value, comparisons.has(value) && comparisons.get(value) !== observed ? null : observed);
+  };
+  a.signs.forEach(function (counts, magnitude) {
+    var other = b.signs.get(magnitude);
+    counts.forEach(function (n, value) {
+      var seen = other && other.get(value) || 0;
+      if (seen >= n || seen + (ticks.get(value) || 0) >= n) return;
+      // A signed heading repeated on different pages may be read once. Require
+      // the same complete reading in the output and no mixed uses of the number.
+      if (seen && context && counts.size === 1 && other.size === 1) {
+        var token = value.match(/^[<>≤≥≠]?[+±-]?\p{Sc}?(\d+(?:\.\d+)?)[°\p{L}%]*$/u);
+        if (token && context.source.get(token[1]) === n && seen + (context.repeats.get(token[1]) || 0) >= n) return;
+      }
+      // A fraction or a measurement can be the entire cell. The individual
+      // digits can still agree after the unit or separator disappears.
+      var missingQuantity = !other && /[\p{L}\p{Sc}%\u066a:\/]|(?![0-9])\p{Nd}[.,]\p{Nd}/u.test(value);
+      if (missingQuantity || value !== magnitude || (other && other.size > (other.has(magnitude) ? 1 : 0))) {
+        noteChange(value, other && counts.size === 1 && other.size === 1 ? other.keys().next().value : null);
+      }
+    });
+  });
+  a.labels.forEach(function (value, label) {
+    var next = b.labels.get(label);
+    if (value && next && value !== next && reversedBounds.get(value) !== next) noteChange(value, next);
+  });
+  return Array.from(changes);
+};
+var _numericFidelityLosses = function (srcText, outText, outputHtml, readingText, comparisons, pages) {
   var _urlCredit = (outputHtml && typeof _alloPreservedHrefUrlNumbers === 'function')
     ? _alloPreservedHrefUrlNumbers(srcText, outputHtml)
     : '';
-  var src = _extractNumericTokens(srcText), out = _extractNumericTokens(_urlCredit ? (String(outText || '') + ' ' + _urlCredit) : outText), lost = [];
+  var src = _extractNumericTokens(srcText), reading = readingText == null ? outText : readingText;
+  var credited = String(outText || '') + ' ' + _urlCredit, context = null;
+  if (pages !== undefined) {
+    var runs = [], repeated = _alloRepeatedRunNumbers(pages, srcText, reading);
+    credited += ' ' + repeated + ' ' + _alloAxisScaleNumbers(pages, srcText, reading, runs);
+    context = { source: src, runs: runs, repeats: _extractNumericTokens(repeated) };
+  }
+  var out = _extractNumericTokens(credited), lost = [];
   src.forEach(function (cnt, val) { if ((out.get(val) || 0) < cnt) lost.push(val); });
+  if (typeof _alloChangedMeasurements === 'function') {
+    var changed = _alloChangedMeasurements(srcText, reading, comparisons, context);
+    if (changed.length) {
+      // A single changed "47%" or "-15" can also trigger the old unsigned
+      // inventory. Prefer the complete reading, but keep distinct occurrences.
+      var covered = new Set();
+      changed.forEach(function (value) {
+        _extractNumericTokens(value).forEach(function (_, token) {
+          if (src.get(token) === 1) covered.add(token);
+        });
+      });
+      return Array.from(new Set(changed.concat(lost.filter(function (value) { return !covered.has(value); }))));
+    }
+  }
   return lost;
 };
 
@@ -5868,8 +6062,8 @@ function _alloLogSafeFidelityMsg(msg) {
 // victory branch asserted a string (`finalAfterScore >= 80 && !needsExpertReview`) that no longer
 // appears anywhere in this file, so it had been dead for some time.
 //
-// The bug it stopped catching: `_alloRemediationOutcome` never reads needsExpertReview or the
-// fidelity notes — it is fed only ai/axe/EqualAccess evidence. So a document that lost a hyperlink
+// A stale success flag can survive in a restored record even when a review
+// is outstanding. For example, a document that lost a hyperlink
 // or a table, or whose alt text is information-free, or that originally carried embedded
 // JavaScript, sets needsExpertReview WITHOUT setting integrityWarning; the structural audits are
 // clean, the score clears target, and the ladder played "✅ PDF remediated and fully verified!"
@@ -9212,10 +9406,16 @@ function _alloRemediationOutcome(r, opts) {
   var aiCompleted = !r._aiVerificationIncomplete && _alloUsableCompleteAiAudit(r.verificationAudit);
   var aiManualReview = !!(r.verificationAudit && Array.isArray(r.verificationAudit.issues)
     && r.verificationAudit.issues.some(function (issue) { return !!(issue && issue.requiresManualReview === true); }));
-  var canonicalComplete = r.verificationState === 'complete' && r.requiresManualReview !== true;
-  var requiresManualReview = !canonicalComplete || aiManualReview;
-  var equalAccessResidual = r.equalAccessAudit && Number.isFinite(r.equalAccessAudit.failViolations)
-    ? Math.max(0, r.equalAccessAudit.failViolations) : null;
+  var equalAccess = r.secondEngineAudit || r.equalAccessAudit;
+  var equalAccessResidual = equalAccess && Number.isFinite(equalAccess.failViolations) && equalAccess.failViolations >= 0
+    ? equalAccess.failViolations : null;
+  // During finalization the caller supplies the current review flags. A result
+  // reopened by a host also needs the distribution check on the actual HTML.
+  var distributionHold = typeof r.accessibleHtml === 'string' && _alloDistributionVerdict(r, opts).level === 'review';
+  var canonicalComplete = r.verificationState === 'complete' && r.requiresManualReview !== true
+    && !r.needsExpertReview && !r.fidelityLimited && r.fullyVerifiedSuccess !== false && r.afterScoreVerified !== false
+    && !(r.verificationReviewCount > 0) && !aiManualReview && !distributionHold && equalAccessResidual !== null;
+  var requiresManualReview = !canonicalComplete || !axeCompleted || !aiCompleted;
   var confirmedResidualFailures = (residual !== null && residual > 0)
     || (equalAccessResidual !== null && equalAccessResidual > 0);
   var scoreReachedTarget = score !== null && score >= target;
@@ -9297,7 +9497,8 @@ function _alloDistributionVerdict(r, opts) {
   var cov = (typeof r.integrityCoverage === 'number') ? r.integrityCoverage : null;
   var score = (typeof r.afterScore === 'number') ? r.afterScore : null;
   var vio = (r.axeAudit && typeof r.axeAudit.totalViolations === 'number') ? r.axeAudit.totalViolations : null;
-  var eaFails = (r.secondEngineAudit && typeof r.secondEngineAudit.failViolations === 'number') ? r.secondEngineAudit.failViolations : null;
+  var equalAccess = r.secondEngineAudit || r.equalAccessAudit;
+  var eaFails = equalAccess && Number.isFinite(equalAccess.failViolations) ? equalAccess.failViolations : null;
   // review tier — content trust is in question
   // 2026-07-27: a verification that is incomplete ONLY because the AI semantic audit was throttled,
   // on a document whose deterministic engines both ran and came back CLEAN, does not put content
@@ -9313,7 +9514,7 @@ function _alloDistributionVerdict(r, opts) {
   // finished or that its manual-review count is known. The exception must explain EVERY reason
   // for the partial state, including stored binding/language reasons the audits cannot recover.
   var _verificationEvidence = _alloDeriveVerificationState({
-    ai: r.verificationAudit, axe: r.axeAudit, equalAccess: r.secondEngineAudit,
+    ai: r.verificationAudit, axe: r.axeAudit, equalAccess: equalAccess,
     aiIncomplete: r._aiVerificationIncomplete,
   });
   var _checkersClean = !!(_verificationEvidence.coverage
@@ -9329,10 +9530,21 @@ function _alloDistributionVerdict(r, opts) {
     && [r.verificationCoverage, r.coverage].every(function (c) {
       return !c || (c.axe === 'complete' && c.equalAccess === 'complete' && /^(?:partial|unavailable)$/.test(c.ai));
     }));
-  if (!_aiOnlyIncomplete && ((r.verificationState && r.verificationState !== 'complete') || r._aiVerificationIncomplete)) {
+  // A score alone cannot establish readiness. Reconcile a claimed completion
+  // with the engines and the exact bytes whenever a document is present.
+  var _hasHtml = typeof r.accessibleHtml === 'string';
+  var _bindingMissing = _hasHtml && typeof _alloIsLiveVerificationHtmlBound === 'function'
+    && !_alloIsLiveVerificationHtmlBound(r);
+  var _claimUnproven = (r.verificationState === 'complete' || ((_hasHtml || score != null) && !r.verificationState))
+    && (_verificationEvidence.verificationState !== 'complete' || r.requiresManualReview === true
+      || r.fullyVerifiedSuccess === false || r.afterScoreVerified === false || r.verificationReviewCount > 0);
+  if (_bindingMissing) review.push('the current HTML has no matching verification evidence — verify the current version');
+  if (!_aiOnlyIncomplete && _claimUnproven && !r._aiVerificationIncomplete) {
+    review.push('the score does not have complete verification evidence — run verification before distribution');
+  } else if (!_aiOnlyIncomplete && ((r.verificationState && r.verificationState !== 'complete') || r._aiVerificationIncomplete)) {
     review.push('WCAG verification is ' + (r._aiVerificationIncomplete ? _verificationEvidence.verificationState : r.verificationState) + '; review the engine coverage and unresolved evidence before distribution');
   }
-  var _expertNeeded = !!r.needsExpertReview;
+  var _expertNeeded = !!(r.needsExpertReview || r.fidelityLimited);
   var _expertReason = r.expertReviewReason;
   if (_expertNeeded) {
     // A2 residual (2026-07-13): expertReviewReason is a machine token
@@ -9375,7 +9587,7 @@ function _alloDistributionVerdict(r, opts) {
   // content-blind style_color_misuse is settled that way, Aaron's option B); the caution names the cause.
   var _eaGap = '';
   try {
-    var _ea2 = r.secondEngineAudit, _disp = (r.reviewTriage && Array.isArray(r.reviewTriage.dispositions)) ? r.reviewTriage.dispositions : [];
+    var _ea2 = equalAccess, _disp = (r.reviewTriage && Array.isArray(r.reviewTriage.dispositions)) ? r.reviewTriage.dispositions : [];
     var _remIds = _ea2 ? [].concat(_ea2.potentialFindings || [], _ea2.manualFindings || []).map(function (f) { return f && f.id; }).filter(Boolean) : [];
     if (_ea2 && typeof _ea2.score === 'number' && score != null && _ea2.score <= score && !(_ea2.failViolations > 0) && _remIds.length
       && _remIds.every(function (id) { return _disp.some(function (d) { return d && d.action === 'not-an-issue' && typeof d.key === 'string' && d.key.split('|').pop() === id; }); })) {

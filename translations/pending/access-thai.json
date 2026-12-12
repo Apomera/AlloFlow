@@ -1,0 +1,20 @@
+{
+  "speech_setup.engine_gemini": "Gemini",
+  "reading_settings.scope_note": "มีผลทั้งกับข้อความที่ปรับแล้วและตัวอ่านแบบดื่มด่ำ",
+  "reading_settings.section_text": "ข้อความและระยะห่าง",
+  "reading_settings.section_colors": "สีและธีม",
+  "reading_settings.section_aids": "ตัวช่วยอ่าน",
+  "reading_settings.active_summary_prefix": "ใช้งานอยู่",
+  "roles.voice_access_tip": "เบราว์เซอร์หรือระบบปฏิบัติการอาจขอให้คุณเปิดไมโครโฟนหนึ่งครั้ง เมื่อได้รับอนุญาตแล้ว ระบบจะเริ่มฟังคำสั่งเสียงอย่างต่อเนื่อง คุณเลือกได้ว่าจะใช้การควบคุมด้วยเสียงหรือไม่ และยังใช้ระบบสัมผัส อุปกรณ์ชี้ตำแหน่ง หรือแป้นพิมพ์ได้ตามเดิม",
+  "modals.entry.start": "เริ่มการผจญภัยครั้งใหม่",
+  "modals.entry.cmd_cancel": "กลับไปเลือกบทบาท",
+  "modals.entry.cmd_describe": "อธิบายการตั้งค่าสำหรับนักเรียน",
+  "modals.entry.cmd_list_actions": "แสดงรายการสิ่งที่ทำได้ในการตั้งค่าสำหรับนักเรียน",
+  "modals.entry.cmd_randomize_codename": "เลือกนามแฝงส่วนตัวอื่น",
+  "modals.entry.cmd_start_new_work": "เริ่มพื้นที่ทำงานใหม่สำหรับผู้เรียน",
+  "modals.entry.cmd_start_new_work_confirm": "เริ่มพื้นที่ทำงานใหม่สำหรับผู้เรียนโดยใช้นามแฝงส่วนตัวที่แสดงบนอุปกรณ์นี้ไหม",
+  "settings.text.decrease_size": "ลดขนาดตัวอักษร",
+  "settings.text.increase_size": "เพิ่มขนาดตัวอักษร",
+  "speech_setup.ui.storage_available": "พื้นที่ว่าง: {free} MB",
+  "speech_setup.ui.include_voice_clips": "รวมคลิปเสียงที่ฉันบันทึกไว้ ({count})"
+}

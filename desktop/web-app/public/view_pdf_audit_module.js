@@ -650,7 +650,27 @@ var X = _lazyIcon('X');
     var n = _dgStr(needle).replace(/\s+/g, ' ').trim();
     if (!Array.isArray(pages) || !n || n.length > 200) return out;
     var esc = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+');
-    var re = /^[\d.,%$]+$/.test(n) ? new RegExp('(?<![\\d.,])' + esc + '(?![\\d]|[.,]\\d)', 'g') : new RegExp(esc, 'gi');
+    // Sign and operator are part of a measurement. Show the printed glyph,
+    // including a PDF's spaced minus, and never locate "3" inside "-3" or "30".
+    var value = n.match(/^([<>≤≥≠]?)([+±-]?)(\p{Sc}?)([.,]?\p{Nd}+(?:[.,:\/\u066b\u066c]\p{Nd}+)*)(°[cfk]|[%\u066a]|\p{Sc}|kg|mg|km|cm|mm|ml|ms|mph|lbs?|oz|ft|hz|g|m|l)?$/iu);
+    var re;
+    if (value) {
+      var op = ({ '≤': '(?:≤|<=)', '≥': '(?:≥|>=)', '≠': '(?:≠|!=)' })[value[1]] || value[1];
+      var sign = value[2] === '-' ? '[-\\u2010-\\u2015\\u2212]' : value[2] === '+' ? '\\+' : value[2];
+      var currency = value[3] === '$' ? '\\$' : value[3];
+      var prefix = sign && currency ? '(?:' + sign + '\\s*' + currency + '|' + currency + '\\s*' + sign + ')' : sign || currency;
+      var number = value[4].replace(/^0(?=[.,])/, '0?').replace(/\./g, '[.\\u066b]');
+      number = number.replace(/\//g, '\\s*[/\\u2044\\u2215]\\s*').replace(/:/g, '\\s*:\\s*');
+      number += value[4].indexOf('.') >= 0 ? '0*' : '(?:[.\\u066b]0+)?';
+      var unit = value[5] ? '\\s*' + value[5].replace('$', '\\$').replace('°', '°\\s*').replace(/^lb$/, 'lbs?') + '(?!\\p{L})' : '';
+      if (value[4].includes('/')) {
+        var glyph = Array.from('¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞').find(function (f) { return f.normalize('NFKC').replace('⁄', '/') === value[4]; });
+        if (glyph) number = '(?:' + number + '|' + glyph + ')';
+      }
+      var prior = '(?<![\\p{Nd}.,\\u066b\\u066c])(?<![\\p{Sc}+±<>≤≥≠\\u2010-\\u2015\\u2212-]\\s?)(?<!\\p{Nd}\\s?[:/\\u2044\\u2215]\\s?)';
+      var end = '(?!\\p{Nd}|[.,\\u066b\\u066c]\\p{Nd}|\\s?[:/\\u2044\\u2215]\\s?\\p{Nd})';
+      re = new RegExp(prior + (op ? op + '\\s*' : '') + (prefix ? prefix + '\\s*' : '') + number + end + unit, 'giu');
+    } else re = new RegExp(esc, 'gi');
     var maxPages = Math.min(pages.length, 5000);
     for (var i = 0; i < maxPages && out.length < max; i++) {
       var pg = pages[i], text = _dgStr(pg && pg.text).slice(0, 500000).replace(/\s+/g, ' ');
@@ -669,7 +689,7 @@ var X = _lazyIcon('X');
   return Object.freeze({ version: 1, guides: GUIDES, guideFor: guideFor, guideById: guideById, guidesForRun: guidesForRun, unsureOption: UNSURE, sourceContext: sourceContext, wcagRefs: wcagRefs });
 });
 
-const _PDF_WORKSPACE_CSS = '.allo-docsuite.pdf-workspace { --pw-bg:#fff; --pw-ink:#17243b; --pw-muted:#475569; --pw-line:#cbd5e1; --pw-soft:#f1f5f9; --pw-accent:#3730a3; --pw-active:#eef2ff; padding:16px; }\n.allo-docsuite.pdf-workspace[data-workspace-theme="dark"] { --pw-bg:#111827; --pw-ink:#f1f5f9; --pw-muted:#cbd5e1; --pw-line:#64748b; --pw-soft:#1e293b; --pw-accent:#c7d2fe; --pw-active:#272653; }\n.allo-docsuite.pdf-workspace[data-workspace-theme="contrast"] { --pw-bg:#000; --pw-ink:#fff; --pw-muted:#fff; --pw-line:#fff; --pw-soft:#000; --pw-accent:#ffeb3b; --pw-active:#000; }\n.pdf-workspace .pdf-workspace-shell { width:100%; max-width:1060px; max-height:94vh; max-height:94dvh; border:1px solid var(--pw-line); border-radius:20px; overflow-y:auto; overflow-x:clip; background:var(--pw-bg); color:var(--pw-ink); scrollbar-gutter:stable; scroll-padding-top:260px; }\n.pdf-workspace .pdf-workspace-header { position:sticky; top:0; z-index:30; background:var(--pw-bg); color:var(--pw-ink); padding:20px 24px 12px; border-bottom:1px solid var(--pw-line); text-align:start; }\n.pdf-workspace .pdf-workspace-topline { display:flex; align-items:center; justify-content:space-between; gap:12px; }\n.pdf-workspace .pdf-workspace-identity { min-width:0; }\n.pdf-workspace .pdf-workspace-eyebrow { color:var(--pw-muted); font-size:11px; font-weight:700; letter-spacing:.04em; margin:0 0 4px; }\n.pdf-workspace .pdf-workspace-identity h2 { font-size:20px; font-weight:750; line-height:1.3; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-window-actions { display:flex; align-items:center; flex-shrink:0; }\n.pdf-workspace .pdf-workspace-window-actions button { min-width:44px; min-height:44px; background:var(--pw-bg); color:var(--pw-ink); border-color:var(--pw-line); box-shadow:none; }\n.pdf-workspace .pdf-workspace-stages { display:flex; margin:18px 0 14px; padding:0; gap:8px; list-style:none; }\n.pdf-workspace .pdf-workspace-stages li { display:flex; align-items:center; gap:7px; flex:1; font-size:12px; font-weight:600; line-height:1.3; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-step-number { display:inline-flex; flex-shrink:0; align-items:center; justify-content:center; border:1px solid var(--pw-line); width:26px; height:26px; border-radius:50%; font-size:11px; }\n.pdf-workspace .pdf-workspace-stages [aria-current="step"] { color:var(--pw-accent); font-weight:800; }\n.pdf-workspace .pdf-workspace-stages [aria-current="step"] .pdf-workspace-step-number { color:var(--pw-accent); border:2px solid var(--pw-accent); background:var(--pw-active); }\n.pdf-workspace .pdf-workspace-status { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; background:var(--pw-soft); border:1px solid var(--pw-line); border-inline-start:4px solid var(--pw-muted); border-radius:10px; }\n.pdf-workspace .pdf-workspace-status[data-tone="working"] { border-inline-start-color:var(--pw-accent); }\n.pdf-workspace .pdf-workspace-status[data-tone="attention"] { border-inline-start-color:#b45309; }\n.pdf-workspace .pdf-workspace-status[data-tone="ready"] { border-inline-start-color:#15803d; }\n.pdf-workspace .pdf-workspace-status-title { margin:0; font-size:14px; font-weight:750; color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-status-detail { margin:3px 0 0; max-width:75ch; font-size:12px; line-height:1.5; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-primary { flex-shrink:0; background:var(--pw-accent); color:var(--pw-bg); padding:10px 14px; min-height:44px; border:1px solid var(--pw-accent); border-radius:8px; font-weight:700; font-size:12px; }\n.pdf-workspace .pdf-workspace-nav { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }\n.pdf-workspace .pdf-workspace-nav button { color:var(--pw-accent); font-size:12px; font-weight:650; padding:7px 10px; border-radius:6px; min-height:44px; }\n.pdf-workspace .pdf-workspace-nav button:hover { background:var(--pw-active); text-decoration:underline; }\n.pdf-workspace .pdf-workspace-sources { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:24px; text-align:start; }\n.pdf-workspace .pdf-workspace-sources button { padding:14px; border:1px solid var(--pw-line); border-radius:12px; background:var(--pw-bg); color:var(--pw-ink); text-align:start; }\n.pdf-workspace .pdf-workspace-sources button[aria-pressed="true"] { border:2px solid var(--pw-accent); padding:13px; background:var(--pw-active); }\n.pdf-workspace .pdf-workspace-sources strong { display:block; font-size:14px; }\n.pdf-workspace .pdf-workspace-sources span { display:block; margin-top:4px; font-size:11px; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-manual { border:1px solid var(--pw-line); border-radius:12px; margin:12px 0; padding:12px 16px; color:var(--pw-ink); background:var(--pw-bg); text-align:start; }\n.pdf-workspace .pdf-workspace-manual > summary { font-weight:700; font-size:13px; cursor:pointer; min-height:44px; padding:10px 0; }\n.pdf-workspace .pdf-workspace-manual > div { flex-wrap:wrap; margin-top:14px; }\n.pdf-workspace .pdf-workspace-afterfix { display:grid; grid-template-columns:auto minmax(160px,1fr); align-items:center; gap:8px 14px; margin:14px 0; max-width:600px; text-align:start; font-size:12px; font-weight:700; }\n.pdf-workspace .pdf-workspace-afterfix select { min-height:44px; padding:9px 12px; border:1px solid var(--pw-line); border-radius:8px; color:var(--pw-ink); background:var(--pw-bg); }\n.pdf-workspace .pdf-workspace-afterfix small { grid-column:1 / -1; font-size:11px; font-weight:400; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-batch-row { flex-wrap:wrap; text-align:start; padding:10px 12px; gap:8px; }\n.pdf-workspace .pdf-workspace-batch-name { min-width:120px; overflow-wrap:anywhere; white-space:normal; }\n.pdf-workspace .pdf-workspace-batch-status { display:flex; flex-direction:column; font-size:11px; min-width:140px; }\n.pdf-workspace .pdf-workspace-batch-status span { font-weight:400; }\n.pdf-workspace .pdf-workspace-batch-queue { max-height:320px; }\n.pdf-workspace .pdf-workspace-header :focus-visible, .pdf-workspace .pdf-workspace-sources :focus-visible, .pdf-workspace .pdf-workspace-manual :focus-visible { outline:3px solid var(--pw-accent); outline-offset:3px; }\n.pdf-workspace :where(button, a, summary, input, select, textarea, label) { touch-action:manipulation; }\n.pdf-workspace button:disabled { cursor:not-allowed; }\n@media(max-width:600px) {\n .allo-docsuite.pdf-workspace { padding:0; }\n .pdf-workspace .pdf-workspace-shell { max-height:100vh; max-height:100dvh; border-radius:0; scroll-padding-top:280px; }\n .pdf-workspace .pdf-workspace-header { padding:12px; }\n .pdf-workspace .pdf-workspace-identity h2 { font-size:16px; }\n .pdf-workspace .pdf-workspace-eyebrow { font-size:10px; }\n .pdf-workspace .pdf-workspace-eyebrow span { display:none; }\n .pdf-workspace .pdf-workspace-stages { margin:10px 0; }\n .pdf-workspace .pdf-workspace-stages li { flex:0; position:relative; }\n .pdf-workspace .pdf-workspace-stages li > span:last-child { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }\n .pdf-workspace .pdf-workspace-stages [aria-current="step"] { flex:1; }\n .pdf-workspace .pdf-workspace-stages [aria-current="step"] > span:last-child { position:static; width:auto; height:auto; margin:0; overflow:visible; clip:auto; white-space:normal; display:inline; }\n .pdf-workspace .pdf-workspace-step-number { width:22px; height:22px; }\n .pdf-workspace .pdf-workspace-status { flex-wrap:wrap; padding:10px; gap:8px; }\n .pdf-workspace .pdf-workspace-status-detail { font-size:11px; }\n .pdf-workspace .pdf-workspace-primary { padding:8px 12px; min-height:44px; }\n .pdf-workspace .pdf-workspace-nav { gap:0; }\n .pdf-workspace .pdf-workspace-nav button { padding:7px; font-size:11px; }\n .pdf-workspace .pdf-workspace-sources { gap:6px; margin-bottom:18px; }\n .pdf-workspace .pdf-workspace-sources button { padding:10px 8px; }\n .pdf-workspace .pdf-workspace-sources button[aria-pressed="true"] { padding:9px 7px; }\n .pdf-workspace .pdf-workspace-sources strong { font-size:12px; }\n .pdf-workspace .pdf-workspace-sources span { font-size:10px; }\n .pdf-workspace .pdf-workspace-shell > .p-8, .pdf-workspace .pdf-workspace-shell > .p-12 { padding:16px; }\n .pdf-workspace .pdf-workspace-afterfix { grid-template-columns:1fr; }\n}\n@media(max-height:550px) {\n .pdf-workspace .pdf-workspace-header { position:relative; }\n .pdf-workspace .pdf-workspace-shell { scroll-padding-top:12px; }\n}\n@media(prefers-reduced-motion:reduce) { .pdf-workspace *, .pdf-workspace *::before, .pdf-workspace *::after { animation-duration:0s !important; transition-duration:0s !important; scroll-behavior:auto !important; } }\n.pdf-workspace .pdf-workspace-results { padding:20px 24px; }\n@media(max-width:600px) { .pdf-workspace .pdf-workspace-results { padding:14px; } }\n@media(max-width:600px) {\n .pdf-workspace .pdf-workspace-results [aria-labelledby="pdf-audit-title"] { padding:0; }\n .pdf-workspace .pdf-workspace-results button.whitespace-nowrap { white-space:normal; max-width:100%; }\n}\n.pdf-workspace .pdf-workspace-sources .pdf-workspace-selected { display:inline; font-size:inherit; color:inherit; margin:0; }\n\n.pdf-workspace .pdf-workspace-batch-filters { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; text-align:start; }\n.pdf-workspace .pdf-workspace-batch-filters button { border:1px solid var(--pw-line); border-radius:8px; background:var(--pw-bg); color:var(--pw-ink); padding:7px 10px; min-height:44px; font-size:12px; }\n.pdf-workspace .pdf-workspace-batch-filters button[aria-pressed="true"] { border:2px solid var(--pw-accent); padding:6px 9px; background:var(--pw-active); color:var(--pw-accent); font-weight:700; }\n.pdf-workspace .pdf-workspace-batch-error { flex-basis:100%; min-width:0; border-top:1px solid var(--pw-line); padding-top:6px; color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-batch-error summary { cursor:pointer; min-height:44px; padding:10px 0; font-weight:700; }\n.pdf-workspace .pdf-workspace-batch-error p { margin:4px 0; line-height:1.5; overflow-wrap:anywhere; white-space:pre-wrap; }\n.pdf-workspace .pdf-workspace-batch-empty { padding:12px; text-align:start; color:var(--pw-muted); font-size:12px; }\n.pdf-workspace .pdf-workspace-batch-filters :focus-visible, .pdf-workspace .pdf-workspace-batch-queue :focus-visible, .pdf-workspace .pdf-workspace-batch-progress :focus-visible { outline:3px solid var(--pw-accent); outline-offset:2px; }\n\n.pdf-workspace .pdf-workspace-batch-actions { flex-wrap:wrap; }\n.pdf-workspace .pdf-workspace-batch-actions > button { max-width:100%; white-space:normal; overflow-wrap:anywhere; }\n\n.pdf-workspace .pdf-workspace-recovery { margin:10px 0; padding:10px 12px; border:1px solid var(--pw-line); border-inline-start:4px solid var(--pw-accent); border-radius:8px; background:var(--pw-soft); color:var(--pw-ink); text-align:start; font-size:12px; }\n.pdf-workspace .pdf-workspace-recovery[data-tone="attention"] { border-inline-start-color:#b45309; }\n.pdf-workspace .pdf-workspace-recovery p { margin:3px 0; line-height:1.5; }\n.pdf-workspace .pdf-workspace-recovery button { min-height:44px; border:1px solid var(--pw-line); border-radius:6px; padding:8px 12px; margin-top:6px; color:var(--pw-accent); }\n.pdf-workspace .pdf-workspace-batch-review { flex-basis:100%; min-width:0; border-top:1px solid var(--pw-line); color:var(--pw-ink); overflow-wrap:anywhere; }\n.pdf-workspace .pdf-workspace-batch-review summary { min-height:44px; padding:10px 0; cursor:pointer; font-weight:700; }\n.pdf-workspace .pdf-workspace-batch-review p { margin:6px 0; line-height:1.5; }\n.pdf-workspace .pdf-workspace-batch-review dl > div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding:3px 0; }\n.pdf-workspace .pdf-workspace-batch-review ul { padding-inline-start:20px; list-style:disc; }\n.pdf-workspace .pdf-workspace-batch-review li { margin:6px 0; line-height:1.5; }\n.pdf-workspace .pdf-workspace-recovery :focus-visible { outline:3px solid var(--pw-accent); outline-offset:2px; }\n\n.pdf-workspace .pdf-workspace-settings { text-align:start; margin:14px 0; padding:16px; border:1px solid var(--pw-line); border-radius:12px; background:var(--pw-soft); color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-settings summary { min-height:44px; padding:10px 0; font-size:14px; font-weight:750; cursor:pointer; }\n.pdf-workspace .pdf-workspace-settings p { font-size:13px; line-height:1.55; margin:12px 0; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-settings fieldset { min-width:0; margin-top:18px; padding:14px; border:1px solid var(--pw-line); border-radius:10px; background:var(--pw-bg); }\n.pdf-workspace .pdf-workspace-settings legend { font-size:14px; font-weight:750; padding:0 6px; }\n.pdf-workspace .pdf-workspace-settings fieldset > div, .pdf-workspace .pdf-workspace-settings fieldset > label { margin-bottom:16px; }\n.pdf-workspace .pdf-workspace-settings fieldset > :last-child { margin-bottom:0; }\n.pdf-workspace .pdf-workspace-settings div, .pdf-workspace .pdf-workspace-settings label, .pdf-workspace .pdf-workspace-settings select { font-size:13px; line-height:1.55; }\n.pdf-workspace .pdf-workspace-settings .flex { flex-wrap:wrap; gap:4px 12px; }\n.pdf-workspace .pdf-workspace-settings input[type=range] { min-height:44px; }\n.pdf-workspace .pdf-workspace-settings select { min-height:44px; }\n.pdf-workspace .pdf-workspace-pacing { display:flex; gap:10px; align-items:flex-start; padding:12px; margin:12px 0; border:1px solid var(--pw-line); border-radius:8px; background:var(--pw-active); color:var(--pw-ink); font-size:13px; text-align:start; }\n.pdf-workspace .pdf-workspace-pacing input { margin-top:4px; width:18px; height:18px; flex-shrink:0; }\n.pdf-workspace .pdf-workspace-pacing span span, .pdf-workspace .pdf-workspace-pacing small { display:block; margin-top:5px; font-size:13px; line-height:1.5; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-window-actions { gap:6px; }\n.pdf-workspace .pdf-workspace-log-button { min-width:44px; min-height:44px; }\n.pdf-workspace .pdf-workspace-log-button > span:last-child:not(:nth-child(2)) { display:none; }\n.pdf-workspace .pdf-workspace-identity { flex:1; }\n.pdf-workspace .pdf-workspace-outcome { border-color:var(--pw-line); background:var(--pw-bg); }\n.pdf-workspace .pdf-workspace-outcome[data-tone=attention] { border-color:#b45309; }\n.pdf-workspace .pdf-workspace-outcome[data-tone=ready] { border-color:#15803d; }\n.pdf-workspace .pdf-workspace-evidence { border:1px solid var(--pw-line); border-radius:8px; padding:12px; }\n.pdf-workspace .pdf-workspace-evidence > summary { cursor:pointer; min-height:44px; padding:10px 0; font-size:13px; font-weight:700; }\n.pdf-workspace .pdf-workspace-evidence-grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }\n.pdf-workspace .pdf-workspace-wait-details { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12px; line-height:1.5; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-settings :focus-visible, .pdf-workspace .pdf-workspace-evidence :focus-visible { outline:3px solid var(--pw-accent); outline-offset:3px; }\n@media(max-width:600px) {\n .pdf-workspace .pdf-workspace-settings { padding:12px; }\n .pdf-workspace .pdf-workspace-settings fieldset { padding:12px; }\n .pdf-workspace .pdf-workspace-log-button { padding:6px; }\n .pdf-workspace .pdf-workspace-log-button > span:first-child { display:none; }\n .pdf-workspace .pdf-workspace-eyebrow { max-width:160px; }\n}\n\n.pdf-workspace-audit-wait { max-width: 36rem; margin: .75rem auto; padding: .75rem; border: 1px solid var(--pw-line); border-radius: .75rem; background: var(--pw-soft); color: var(--pw-ink); font-size: .875rem; line-height: 1.5; }\n.pdf-workspace-audit-wait p { margin: 0; }\n\n.pdf-workspace [data-help-key="pdf_audit_stop"] { background:var(--pw-bg); color:var(--pw-ink); border-color:var(--pw-line); }\n\n.pdf-workspace .pdf-workspace-repairs { width:100%; min-width:0; border:1px solid var(--pw-line); border-radius:10px; padding:12px 14px; background:var(--pw-soft); color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-repairs > summary { cursor:pointer; min-height:44px; padding:10px 0; font-size:13px; font-weight:700; }\n.pdf-workspace .pdf-workspace-repairs > p { font-size:13px; line-height:1.5; color:var(--pw-muted); margin:10px 0; max-width:75ch; }\n.pdf-workspace .pdf-workspace-repair-actions { display:flex; flex-wrap:wrap; gap:10px; }\n.pdf-workspace .pdf-workspace-repair-actions > button { max-width:100%; white-space:normal; }\n.pdf-workspace .pdf-workspace-repairs :focus-visible { outline:3px solid var(--pw-accent); outline-offset:3px; }\n\n.pdf-workspace .pdf-workspace-review { background:var(--pw-bg); color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-review-list { display:flex; flex-direction:column; gap:8px; margin:10px 0; padding:0; list-style:none; }\n.pdf-workspace .pdf-workspace-review-row { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start; padding:12px; background:var(--pw-soft); border:1px solid var(--pw-line); color:var(--pw-ink); border-radius:8px; font-size:13px; line-height:1.5; }\n.pdf-workspace .pdf-workspace-review-actions { display:flex; flex-wrap:wrap; gap:6px; margin-inline-start:auto; }\n.pdf-workspace .pdf-workspace-review-actions button, .pdf-workspace .pdf-workspace-reviewed > button { min-height:44px; padding:6px 10px; border:1px solid var(--pw-line); border-radius:6px; background:var(--pw-bg); color:var(--pw-ink); font-size:12px; font-weight:650; white-space:normal; }\n.pdf-workspace .pdf-workspace-reviewed { margin-top:12px; padding-top:8px; border-top:1px solid var(--pw-line); }\n.pdf-workspace .pdf-workspace-reviewed > summary { cursor:pointer; min-height:44px; padding:10px 0; font-size:13px; font-weight:700; }\n.pdf-workspace .pdf-workspace-review :focus-visible { outline:3px solid var(--pw-accent); outline-offset:3px; }\n.pdf-workspace [data-testid="pdf-verification-engine-list"] { font-size:12px; line-height:1.5; gap:8px; margin-top:12px; }\n.pdf-workspace [data-testid="pdf-verification-engine-list"] > li { min-width:0; overflow-wrap:anywhere; }\n.pdf-workspace #pdf-verification-status details { font-size:13px; line-height:1.5; }\n@media(max-width:600px) {\n .pdf-workspace .pdf-workspace-review-actions { width:100%; margin-inline-start:0; }\n .pdf-workspace .pdf-workspace-review-actions button { min-height:44px; flex:1; }\n}\n@media(forced-colors:active) {\n .allo-docsuite.pdf-workspace { --pw-bg:Canvas; --pw-ink:CanvasText; --pw-muted:CanvasText; --pw-line:CanvasText; --pw-soft:Canvas; --pw-accent:Highlight; --pw-active:Canvas; }\n .pdf-workspace .pdf-workspace-primary, .pdf-workspace .pdf-workspace-batch-filters button[aria-pressed="true"], .pdf-workspace .pdf-workspace-sources button[aria-pressed="true"] { background:Highlight; color:HighlightText; border-color:Highlight; }\n .pdf-workspace :focus-visible { outline:3px solid Highlight !important; outline-offset:3px !important; }\n}\n@media screen {\n /* Reading themes (warm, cream, sage, sky, dim) */\n [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .allo-docsuite.pdf-workspace {\n  --pw-bg:var(--allo-rt-surface,#faf3e0);\n  --pw-ink:var(--allo-rt-fg,#1f2937);\n  --pw-muted:var(--allo-rt-muted,#475569);\n  --pw-line:var(--allo-rt-border,#d6cbb3);\n  --pw-soft:var(--allo-rt-surface-raised,#f4ead1);\n  --pw-accent:var(--allo-rt-accent,#3730a3);\n  --pw-active:var(--allo-rt-surface-raised,#f4ead1);\n }\n [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .pdf-workspace .pdf-workspace-shell {\n  background-color:var(--allo-rt-surface,#faf3e0) !important;\n  color:var(--allo-rt-fg,#1f2937) !important;\n  border-color:var(--allo-rt-border,#d6cbb3) !important;\n }\n [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .pdf-workspace :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]:not(.pdf-workspace-shell):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-indigo-8"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-green-6"]):not([class*="bg-green-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-amber-7"]):not([class*="bg-amber-8"]):not([class*="bg-slate-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]):not([class*="from-indigo-6"]):not([class*="from-indigo-7"]):not([class*="from-amber-8"]):not([class*="from-slate-7"]):not([class*="from-slate-8"]) {\n  background-color:var(--allo-rt-surface-raised,#f4ead1) !important;\n  background-image:none !important;\n  color:var(--allo-rt-fg,#1f2937) !important;\n  border-color:var(--allo-rt-border,#d6cbb3) !important;\n }\n [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .pdf-workspace :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-zinc-"],[class*="text-indigo-"],[class*="text-violet-"],[class*="text-purple-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-green-"],[class*="text-teal-"],[class*="text-cyan-"],[class*="text-amber-"],[class*="text-orange-"],[class*="text-rose-"],[class*="text-red-"]):not(.text-white):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-slate-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]) {\n  color:var(--allo-rt-fg,#1f2937) !important;\n }\n [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .pdf-workspace .pdf-workspace-primary {\n  background-color:#3730a3 !important;\n  color:#ffffff !important;\n  border-color:#3730a3 !important;\n }\n [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .pdf-workspace :where(input,select,textarea) {\n  background-color:var(--allo-rt-surface,#faf3e0) !important;\n  color:var(--allo-rt-fg,#1f2937) !important;\n  border-color:var(--allo-rt-border,#94a3b8) !important;\n }\n [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .pdf-workspace a {\n  color:var(--allo-rt-fg,#1f2937) !important;\n }\n /* Dark mode (host class, html.dark, data-reading-theme, or data-workspace-theme) */\n :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .allo-docsuite.pdf-workspace {\n  --pw-bg:#0f172a;\n  --pw-ink:#f1f5f9;\n  --pw-muted:#cbd5e1;\n  --pw-line:#475569;\n  --pw-soft:#1e293b;\n  --pw-accent:#a5b4fc;\n  --pw-active:#1e1b4b;\n }\n :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .pdf-workspace .pdf-workspace-shell,\n .pdf-workspace[data-workspace-theme="dark"] .pdf-workspace-shell {\n  background-color:#0f172a !important;\n  color:#f1f5f9 !important;\n  border-color:#334155 !important;\n }\n :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .pdf-workspace :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]:not(.pdf-workspace-shell):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-indigo-8"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-green-6"]):not([class*="bg-green-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-amber-7"]):not([class*="bg-amber-8"]):not([class*="bg-slate-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]):not([class*="from-indigo-6"]):not([class*="from-indigo-7"]):not([class*="from-amber-8"]):not([class*="from-slate-7"]):not([class*="from-slate-8"]),\n .pdf-workspace[data-workspace-theme="dark"] :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]:not(.pdf-workspace-shell):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-indigo-8"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-green-6"]):not([class*="bg-green-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-amber-7"]):not([class*="bg-amber-8"]):not([class*="bg-slate-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]):not([class*="from-indigo-6"]):not([class*="from-indigo-7"]):not([class*="from-amber-8"]):not([class*="from-slate-7"]):not([class*="from-slate-8"]) {\n  background-color:#1e293b !important;\n  background-image:none !important;\n  color:#f1f5f9 !important;\n  border-color:#334155 !important;\n }\n :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .pdf-workspace :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-zinc-"],[class*="text-indigo-"],[class*="text-violet-"],[class*="text-purple-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-green-"],[class*="text-teal-"],[class*="text-cyan-"],[class*="text-amber-"],[class*="text-orange-"],[class*="text-rose-"],[class*="text-red-"]):not(.text-white),\n .pdf-workspace[data-workspace-theme="dark"] :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-zinc-"],[class*="text-indigo-"],[class*="text-violet-"],[class*="text-purple-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-green-"],[class*="text-teal-"],[class*="text-cyan-"],[class*="text-amber-"],[class*="text-orange-"],[class*="text-rose-"],[class*="text-red-"]):not(.text-white) {\n  color:#e2e8f0 !important;\n }\n :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .pdf-workspace button:not(.pdf-workspace-primary):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]),\n .pdf-workspace[data-workspace-theme="dark"] button:not(.pdf-workspace-primary):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]) {\n  background-color:#1e293b !important;\n  background-image:none !important;\n  color:#f1f5f9 !important;\n  border-color:#475569 !important;\n }\n :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .pdf-workspace .pdf-workspace-primary,\n .pdf-workspace[data-workspace-theme="dark"] .pdf-workspace-primary {\n  background-color:#4338ca !important;\n  color:#ffffff !important;\n  border-color:#818cf8 !important;\n }\n :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .pdf-workspace :where(input,select,textarea),\n .pdf-workspace[data-workspace-theme="dark"] :where(input,select,textarea) {\n  background-color:#020617 !important;\n  color:#f8fafc !important;\n  border-color:#475569 !important;\n }\n :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .pdf-workspace a,\n .pdf-workspace[data-workspace-theme="dark"] a {\n  color:#93c5fd !important;\n }\n /* High Contrast (host class, data-reading-theme, or data-workspace-theme) */\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-docsuite.pdf-workspace {\n  --pw-bg:#000000;\n  --pw-ink:#ffffff;\n  --pw-muted:#ffffff;\n  --pw-line:#ffff00;\n  --pw-soft:#000000;\n  --pw-accent:#ffff00;\n  --pw-active:#000000;\n }\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace .pdf-workspace-shell,\n .pdf-workspace[data-workspace-theme="contrast"] .pdf-workspace-shell {\n  background-color:#000000 !important;\n  color:#ffffff !important;\n  border:2px solid #ffff00 !important;\n }\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"],\n .pdf-workspace[data-workspace-theme="contrast"] :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"] {\n  background-color:#000000 !important;\n  background-image:none !important;\n  color:#ffffff !important;\n  border-color:#ffff00 !important;\n }\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace :where(h1,h2,h3,h4,h5,h6,p,li,dt,dd,td,th,label,legend,summary,span,strong,em,small,code,kbd,div),\n .pdf-workspace[data-workspace-theme="contrast"] :where(h1,h2,h3,h4,h5,h6,p,li,dt,dd,td,th,label,legend,summary,span,strong,em,small,code,kbd,div) {\n  color:#ffffff !important;\n }\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace a,\n .pdf-workspace[data-workspace-theme="contrast"] a {\n  color:#ffff00 !important;\n  text-decoration:underline !important;\n }\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace button,\n .pdf-workspace[data-workspace-theme="contrast"] button {\n  background-color:#000000 !important;\n  background-image:none !important;\n  color:#ffff00 !important;\n  border:2px solid #ffff00 !important;\n }\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace button *,\n .pdf-workspace[data-workspace-theme="contrast"] button * {\n  color:#ffff00 !important;\n }\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace button:is(.pdf-workspace-primary,[aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"]),\n .pdf-workspace[data-workspace-theme="contrast"] button:is(.pdf-workspace-primary,[aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"]) {\n  background-color:#ffff00 !important;\n  color:#000000 !important;\n  border-color:#ffff00 !important;\n }\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace button:is(.pdf-workspace-primary,[aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"]) *,\n .pdf-workspace[data-workspace-theme="contrast"] button:is(.pdf-workspace-primary,[aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"]) * {\n  color:#000000 !important;\n }\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace :where(input,select,textarea),\n .pdf-workspace[data-workspace-theme="contrast"] :where(input,select,textarea) {\n  background-color:#000000 !important;\n  color:#ffffff !important;\n  border:2px solid #ffff00 !important;\n }\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace :focus-visible,\n .pdf-workspace[data-workspace-theme="contrast"] :focus-visible {\n  outline:3px solid #ffff00 !important;\n  outline-offset:2px !important;\n }\n}\n';
+const _PDF_WORKSPACE_CSS = '.allo-docsuite.pdf-workspace { --pw-bg:#fff; --pw-ink:#17243b; --pw-muted:#475569; --pw-line:#cbd5e1; --pw-soft:#f1f5f9; --pw-accent:#3730a3; --pw-active:#eef2ff; padding:16px; }\n.allo-docsuite.pdf-workspace[data-workspace-theme="dark"] { --pw-bg:#111827; --pw-ink:#f1f5f9; --pw-muted:#cbd5e1; --pw-line:#64748b; --pw-soft:#1e293b; --pw-accent:#c7d2fe; --pw-active:#272653; }\n.allo-docsuite.pdf-workspace[data-workspace-theme="contrast"] { --pw-bg:#000; --pw-ink:#fff; --pw-muted:#fff; --pw-line:#fff; --pw-soft:#000; --pw-accent:#ffeb3b; --pw-active:#000; }\n.pdf-workspace .pdf-workspace-shell { width:100%; max-width:1060px; max-height:94vh; max-height:94dvh; border:1px solid var(--pw-line); border-radius:20px; overflow-y:auto; overflow-x:clip; background:var(--pw-bg); color:var(--pw-ink); scrollbar-gutter:stable; scroll-padding-top:260px; }\n.pdf-workspace .pdf-workspace-header { position:sticky; top:0; z-index:30; background:var(--pw-bg); color:var(--pw-ink); padding:20px 24px 12px; border-bottom:1px solid var(--pw-line); text-align:start; }\n.pdf-workspace .pdf-workspace-topline { display:flex; align-items:center; justify-content:space-between; gap:12px; }\n.pdf-workspace .pdf-workspace-identity { min-width:0; }\n.pdf-workspace .pdf-workspace-eyebrow { color:var(--pw-muted); font-size:11px; font-weight:700; letter-spacing:.04em; margin:0 0 4px; }\n.pdf-workspace .pdf-workspace-identity h2 { font-size:20px; font-weight:750; line-height:1.3; margin:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-window-actions { display:flex; align-items:center; flex-shrink:0; }\n.pdf-workspace .pdf-workspace-window-actions button { min-width:44px; min-height:44px; background:var(--pw-bg); color:var(--pw-ink); border-color:var(--pw-line); box-shadow:none; }\n.pdf-workspace .pdf-workspace-stages { display:flex; margin:18px 0 14px; padding:0; gap:8px; list-style:none; }\n.pdf-workspace .pdf-workspace-stages li { display:flex; align-items:center; gap:7px; flex:1; font-size:12px; font-weight:600; line-height:1.3; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-step-number { display:inline-flex; flex-shrink:0; align-items:center; justify-content:center; border:1px solid var(--pw-line); width:26px; height:26px; border-radius:50%; font-size:11px; }\n.pdf-workspace .pdf-workspace-stages [aria-current="step"] { color:var(--pw-accent); font-weight:800; }\n.pdf-workspace .pdf-workspace-stages [aria-current="step"] .pdf-workspace-step-number { color:var(--pw-accent); border:2px solid var(--pw-accent); background:var(--pw-active); }\n.pdf-workspace .pdf-workspace-status { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:12px 14px; background:var(--pw-soft); border:1px solid var(--pw-line); border-inline-start:4px solid var(--pw-muted); border-radius:10px; }\n.pdf-workspace .pdf-workspace-status[data-tone="working"] { border-inline-start-color:var(--pw-accent); }\n.pdf-workspace .pdf-workspace-status[data-tone="attention"] { border-inline-start-color:#b45309; }\n.pdf-workspace .pdf-workspace-status[data-tone="ready"] { border-inline-start-color:#15803d; }\n.pdf-workspace .pdf-workspace-status-title { margin:0; font-size:14px; font-weight:750; color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-status-detail { margin:3px 0 0; max-width:75ch; font-size:12px; line-height:1.5; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-primary { flex-shrink:0; background:var(--pw-accent); color:var(--pw-bg); padding:10px 14px; min-height:44px; border:1px solid var(--pw-accent); border-radius:8px; font-weight:700; font-size:12px; }\n.pdf-workspace .pdf-workspace-nav { display:flex; flex-wrap:wrap; gap:8px; margin-top:8px; }\n.pdf-workspace .pdf-workspace-nav button { color:var(--pw-accent); font-size:12px; font-weight:650; padding:7px 10px; border-radius:6px; min-height:44px; }\n.pdf-workspace .pdf-workspace-nav button:hover { background:var(--pw-active); text-decoration:underline; }\n.pdf-workspace .pdf-workspace-sources { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; margin-bottom:24px; text-align:start; }\n.pdf-workspace .pdf-workspace-sources button { padding:14px; border:1px solid var(--pw-line); border-radius:12px; background:var(--pw-bg); color:var(--pw-ink); text-align:start; }\n.pdf-workspace .pdf-workspace-sources button[aria-pressed="true"] { border:2px solid var(--pw-accent); padding:13px; background:var(--pw-active); }\n.pdf-workspace .pdf-workspace-sources strong { display:block; font-size:14px; }\n.pdf-workspace .pdf-workspace-sources span { display:block; margin-top:4px; font-size:11px; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-manual { border:1px solid var(--pw-line); border-radius:12px; margin:12px 0; padding:12px 16px; color:var(--pw-ink); background:var(--pw-bg); text-align:start; }\n.pdf-workspace .pdf-workspace-manual > summary { font-weight:700; font-size:13px; cursor:pointer; min-height:44px; padding:10px 0; }\n.pdf-workspace .pdf-workspace-manual > div { flex-wrap:wrap; margin-top:14px; }\n.pdf-workspace .pdf-workspace-afterfix { display:grid; grid-template-columns:auto minmax(160px,1fr); align-items:center; gap:8px 14px; margin:14px 0; max-width:600px; text-align:start; font-size:12px; font-weight:700; }\n.pdf-workspace .pdf-workspace-afterfix select { min-height:44px; padding:9px 12px; border:1px solid var(--pw-line); border-radius:8px; color:var(--pw-ink); background:var(--pw-bg); }\n.pdf-workspace .pdf-workspace-afterfix small { grid-column:1 / -1; font-size:11px; font-weight:400; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-batch-row { flex-wrap:wrap; text-align:start; padding:10px 12px; gap:8px; }\n.pdf-workspace .pdf-workspace-batch-name { min-width:120px; overflow-wrap:anywhere; white-space:normal; }\n.pdf-workspace .pdf-workspace-batch-status { display:flex; flex-direction:column; font-size:11px; min-width:140px; }\n.pdf-workspace .pdf-workspace-batch-status span { font-weight:400; }\n.pdf-workspace .pdf-workspace-batch-queue { max-height:320px; }\n.pdf-workspace .pdf-workspace-header :focus-visible, .pdf-workspace .pdf-workspace-sources :focus-visible, .pdf-workspace .pdf-workspace-manual :focus-visible { outline:3px solid var(--pw-accent); outline-offset:3px; }\n.pdf-workspace :where(button, a, summary, input, select, textarea, label) { touch-action:manipulation; }\n.pdf-workspace button:disabled { cursor:not-allowed; }\n@media(max-width:600px) {\n .allo-docsuite.pdf-workspace { padding:0; }\n .pdf-workspace .pdf-workspace-shell { max-height:100vh; max-height:100dvh; border-radius:0; scroll-padding-top:280px; }\n .pdf-workspace .pdf-workspace-header { padding:12px; }\n .pdf-workspace .pdf-workspace-identity h2 { font-size:16px; }\n .pdf-workspace .pdf-workspace-eyebrow { font-size:10px; }\n .pdf-workspace .pdf-workspace-eyebrow span { display:none; }\n .pdf-workspace .pdf-workspace-stages { margin:10px 0; }\n .pdf-workspace .pdf-workspace-stages li { flex:0; position:relative; }\n .pdf-workspace .pdf-workspace-stages li > span:last-child { position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0; }\n .pdf-workspace .pdf-workspace-stages [aria-current="step"] { flex:1; }\n .pdf-workspace .pdf-workspace-stages [aria-current="step"] > span:last-child { position:static; width:auto; height:auto; margin:0; overflow:visible; clip:auto; white-space:normal; display:inline; }\n .pdf-workspace .pdf-workspace-step-number { width:22px; height:22px; }\n .pdf-workspace .pdf-workspace-status { flex-wrap:wrap; padding:10px; gap:8px; }\n .pdf-workspace .pdf-workspace-status-detail { font-size:11px; }\n .pdf-workspace .pdf-workspace-primary { padding:8px 12px; min-height:44px; }\n .pdf-workspace .pdf-workspace-nav { gap:0; }\n .pdf-workspace .pdf-workspace-nav button { padding:7px; font-size:11px; }\n .pdf-workspace .pdf-workspace-sources { gap:6px; margin-bottom:18px; }\n .pdf-workspace .pdf-workspace-sources button { padding:10px 8px; }\n .pdf-workspace .pdf-workspace-sources button[aria-pressed="true"] { padding:9px 7px; }\n .pdf-workspace .pdf-workspace-sources strong { font-size:12px; }\n .pdf-workspace .pdf-workspace-sources span { font-size:10px; }\n .pdf-workspace .pdf-workspace-shell > .p-8, .pdf-workspace .pdf-workspace-shell > .p-12 { padding:16px; }\n .pdf-workspace .pdf-workspace-afterfix { grid-template-columns:1fr; }\n}\n@media(max-height:550px) {\n .pdf-workspace .pdf-workspace-header { position:relative; }\n .pdf-workspace .pdf-workspace-shell { scroll-padding-top:12px; }\n}\n@media(prefers-reduced-motion:reduce) { .pdf-workspace *, .pdf-workspace *::before, .pdf-workspace *::after { animation-duration:0s !important; transition-duration:0s !important; scroll-behavior:auto !important; } }\n.pdf-workspace .pdf-workspace-results { padding:20px 24px; }\n@media(max-width:600px) { .pdf-workspace .pdf-workspace-results { padding:14px; } }\n@media(max-width:600px) {\n .pdf-workspace .pdf-workspace-results [aria-labelledby="pdf-audit-title"] { padding:0; }\n .pdf-workspace .pdf-workspace-results button.whitespace-nowrap { white-space:normal; max-width:100%; }\n}\n.pdf-workspace .pdf-workspace-sources .pdf-workspace-selected { display:inline; font-size:inherit; color:inherit; margin:0; }\n\n.pdf-workspace .pdf-workspace-batch-filters { display:flex; flex-wrap:wrap; gap:6px; margin:0 0 10px; text-align:start; }\n.pdf-workspace .pdf-workspace-batch-filters button { border:1px solid var(--pw-line); border-radius:8px; background:var(--pw-bg); color:var(--pw-ink); padding:7px 10px; min-height:44px; font-size:12px; }\n.pdf-workspace .pdf-workspace-batch-filters button[aria-pressed="true"] { border:2px solid var(--pw-accent); padding:6px 9px; background:var(--pw-active); color:var(--pw-accent); font-weight:700; }\n.pdf-workspace .pdf-workspace-batch-error { flex-basis:100%; min-width:0; border-top:1px solid var(--pw-line); padding-top:6px; color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-batch-error summary { cursor:pointer; min-height:44px; padding:10px 0; font-weight:700; }\n.pdf-workspace .pdf-workspace-batch-error p { margin:4px 0; line-height:1.5; overflow-wrap:anywhere; white-space:pre-wrap; }\n.pdf-workspace .pdf-workspace-batch-empty { padding:12px; text-align:start; color:var(--pw-muted); font-size:12px; }\n.pdf-workspace .pdf-workspace-batch-filters :focus-visible, .pdf-workspace .pdf-workspace-batch-queue :focus-visible, .pdf-workspace .pdf-workspace-batch-progress :focus-visible { outline:3px solid var(--pw-accent); outline-offset:2px; }\n\n.pdf-workspace .pdf-workspace-batch-actions { flex-wrap:wrap; }\n.pdf-workspace .pdf-workspace-batch-actions > button { max-width:100%; white-space:normal; overflow-wrap:anywhere; }\n\n.pdf-workspace .pdf-workspace-recovery { margin:10px 0; padding:10px 12px; border:1px solid var(--pw-line); border-inline-start:4px solid var(--pw-accent); border-radius:8px; background:var(--pw-soft); color:var(--pw-ink); text-align:start; font-size:12px; }\n.pdf-workspace .pdf-workspace-recovery[data-tone="attention"] { border-inline-start-color:#b45309; }\n.pdf-workspace .pdf-workspace-recovery p { margin:3px 0; line-height:1.5; }\n.pdf-workspace .pdf-workspace-recovery button { min-height:44px; border:1px solid var(--pw-line); border-radius:6px; padding:8px 12px; margin-top:6px; color:var(--pw-accent); }\n.pdf-workspace .pdf-workspace-batch-review { flex-basis:100%; min-width:0; border-top:1px solid var(--pw-line); color:var(--pw-ink); overflow-wrap:anywhere; }\n.pdf-workspace .pdf-workspace-batch-review summary { min-height:44px; padding:10px 0; cursor:pointer; font-weight:700; }\n.pdf-workspace .pdf-workspace-batch-review p { margin:6px 0; line-height:1.5; }\n.pdf-workspace .pdf-workspace-batch-review dl > div { display:flex; flex-wrap:wrap; justify-content:space-between; gap:8px; padding:3px 0; }\n.pdf-workspace .pdf-workspace-batch-review ul { padding-inline-start:20px; list-style:disc; }\n.pdf-workspace .pdf-workspace-batch-review li { margin:6px 0; line-height:1.5; }\n.pdf-workspace .pdf-workspace-recovery :focus-visible { outline:3px solid var(--pw-accent); outline-offset:2px; }\n\n.pdf-workspace .pdf-workspace-settings { text-align:start; margin:14px 0; padding:16px; border:1px solid var(--pw-line); border-radius:12px; background:var(--pw-soft); color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-settings summary { min-height:44px; padding:10px 0; font-size:14px; font-weight:750; cursor:pointer; }\n.pdf-workspace .pdf-workspace-settings p { font-size:13px; line-height:1.55; margin:12px 0; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-settings fieldset { min-width:0; margin-top:18px; padding:14px; border:1px solid var(--pw-line); border-radius:10px; background:var(--pw-bg); }\n.pdf-workspace .pdf-workspace-settings legend { font-size:14px; font-weight:750; padding:0 6px; }\n.pdf-workspace .pdf-workspace-settings fieldset > div, .pdf-workspace .pdf-workspace-settings fieldset > label { margin-bottom:16px; }\n.pdf-workspace .pdf-workspace-settings fieldset > :last-child { margin-bottom:0; }\n.pdf-workspace .pdf-workspace-settings div, .pdf-workspace .pdf-workspace-settings label, .pdf-workspace .pdf-workspace-settings select { font-size:13px; line-height:1.55; }\n.pdf-workspace .pdf-workspace-settings .flex { flex-wrap:wrap; gap:4px 12px; }\n.pdf-workspace .pdf-workspace-settings input[type=range] { min-height:44px; }\n.pdf-workspace .pdf-workspace-settings select { min-height:44px; }\n.pdf-workspace .pdf-workspace-pacing { display:flex; gap:10px; align-items:flex-start; padding:12px; margin:12px 0; border:1px solid var(--pw-line); border-radius:8px; background:var(--pw-active); color:var(--pw-ink); font-size:13px; text-align:start; }\n.pdf-workspace .pdf-workspace-pacing input { margin-top:4px; width:18px; height:18px; flex-shrink:0; }\n.pdf-workspace .pdf-workspace-pacing span span, .pdf-workspace .pdf-workspace-pacing small { display:block; margin-top:5px; font-size:13px; line-height:1.5; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-window-actions { gap:6px; }\n.pdf-workspace .pdf-workspace-log-button { min-width:44px; min-height:44px; }\n.pdf-workspace .pdf-workspace-help { border:1px solid var(--pw-line); border-radius:50%; font-size:18px; font-weight:800; }\n.pdf-workspace .pdf-workspace-help[aria-pressed=true] { background:var(--pw-active); color:var(--pw-accent); border:2px solid currentColor; }\n.pdf-workspace .pdf-workspace-log-button > span:last-child:not(:nth-child(2)) { display:none; }\n.pdf-workspace .pdf-workspace-identity { flex:1; }\n@media(max-width:379px) {\n .pdf-workspace .pdf-workspace-topline { flex-wrap:wrap; row-gap:8px; }\n .pdf-workspace .pdf-workspace-identity { flex:1 0 100%; }\n .pdf-workspace .pdf-workspace-window-actions { flex:1 0 100%; justify-content:space-between; }\n}\n.pdf-workspace .pdf-workspace-outcome { border-color:var(--pw-line); background:var(--pw-bg); }\n.pdf-workspace .pdf-workspace-outcome[data-tone=attention] { border-color:#b45309; }\n.pdf-workspace .pdf-workspace-outcome[data-tone=ready] { border-color:#15803d; }\n.pdf-workspace .pdf-workspace-evidence { border:1px solid var(--pw-line); border-radius:8px; padding:12px; }\n.pdf-workspace .pdf-workspace-evidence > summary { cursor:pointer; min-height:44px; padding:10px 0; font-size:13px; font-weight:700; }\n.pdf-workspace .pdf-workspace-evidence-grid { display:flex; flex-wrap:wrap; gap:8px; margin-top:12px; }\n.pdf-workspace .pdf-workspace-wait-details { display:flex; flex-wrap:wrap; gap:6px 16px; font-size:12px; line-height:1.5; color:var(--pw-muted); }\n.pdf-workspace .pdf-workspace-settings :focus-visible, .pdf-workspace .pdf-workspace-evidence :focus-visible { outline:3px solid var(--pw-accent); outline-offset:3px; }\n@media(max-width:600px) {\n .pdf-workspace .pdf-workspace-settings { padding:12px; }\n .pdf-workspace .pdf-workspace-settings fieldset { padding:12px; }\n .pdf-workspace .pdf-workspace-log-button { padding:6px; }\n .pdf-workspace .pdf-workspace-log-button > span:first-child { display:none; }\n .pdf-workspace .pdf-workspace-eyebrow { max-width:160px; }\n}\n\n.pdf-workspace-audit-wait { max-width: 36rem; margin: .75rem auto; padding: .75rem; border: 1px solid var(--pw-line); border-radius: .75rem; background: var(--pw-soft); color: var(--pw-ink); font-size: .875rem; line-height: 1.5; }\n.pdf-workspace-audit-wait p { margin: 0; }\n\n.pdf-workspace [data-help-key="pdf_audit_stop"] { background:var(--pw-bg); color:var(--pw-ink); border-color:var(--pw-line); }\n\n.pdf-workspace .pdf-workspace-repairs { width:100%; min-width:0; border:1px solid var(--pw-line); border-radius:10px; padding:12px 14px; background:var(--pw-soft); color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-repairs > summary { cursor:pointer; min-height:44px; padding:10px 0; font-size:13px; font-weight:700; }\n.pdf-workspace .pdf-workspace-repairs > p { font-size:13px; line-height:1.5; color:var(--pw-muted); margin:10px 0; max-width:75ch; }\n.pdf-workspace .pdf-workspace-repair-actions { display:flex; flex-wrap:wrap; gap:10px; }\n.pdf-workspace .pdf-workspace-repair-actions > button { max-width:100%; white-space:normal; }\n.pdf-workspace .pdf-workspace-repairs :focus-visible { outline:3px solid var(--pw-accent); outline-offset:3px; }\n\n.pdf-workspace .pdf-workspace-review { background:var(--pw-bg); color:var(--pw-ink); }\n.pdf-workspace .pdf-workspace-review-list { display:flex; flex-direction:column; gap:8px; margin:10px 0; padding:0; list-style:none; }\n.pdf-workspace .pdf-workspace-review-row { display:flex; flex-wrap:wrap; gap:10px; align-items:flex-start; padding:12px; background:var(--pw-soft); border:1px solid var(--pw-line); color:var(--pw-ink); border-radius:8px; font-size:13px; line-height:1.5; }\n.pdf-workspace .pdf-workspace-review-actions { display:flex; flex-wrap:wrap; gap:6px; margin-inline-start:auto; }\n.pdf-workspace .pdf-workspace-review-actions button, .pdf-workspace .pdf-workspace-reviewed > button { min-height:44px; padding:6px 10px; border:1px solid var(--pw-line); border-radius:6px; background:var(--pw-bg); color:var(--pw-ink); font-size:12px; font-weight:650; white-space:normal; }\n.pdf-workspace .pdf-workspace-reviewed { margin-top:12px; padding-top:8px; border-top:1px solid var(--pw-line); }\n.pdf-workspace .pdf-workspace-reviewed > summary { cursor:pointer; min-height:44px; padding:10px 0; font-size:13px; font-weight:700; }\n.pdf-workspace .pdf-workspace-review :focus-visible { outline:3px solid var(--pw-accent); outline-offset:3px; }\n.pdf-workspace [data-testid="pdf-verification-engine-list"] { font-size:12px; line-height:1.5; gap:8px; margin-top:12px; }\n.pdf-workspace [data-testid="pdf-verification-engine-list"] > li { min-width:0; overflow-wrap:anywhere; }\n.pdf-workspace #pdf-verification-status details { font-size:13px; line-height:1.5; }\n@media(max-width:600px) {\n .pdf-workspace .pdf-workspace-review-actions { width:100%; margin-inline-start:0; }\n .pdf-workspace .pdf-workspace-review-actions button { min-height:44px; flex:1; }\n}\n@media(forced-colors:active) {\n .allo-docsuite.pdf-workspace { --pw-bg:Canvas; --pw-ink:CanvasText; --pw-muted:CanvasText; --pw-line:CanvasText; --pw-soft:Canvas; --pw-accent:Highlight; --pw-active:Canvas; }\n .pdf-workspace .pdf-workspace-primary, .pdf-workspace .pdf-workspace-batch-filters button[aria-pressed="true"], .pdf-workspace .pdf-workspace-sources button[aria-pressed="true"] { background:Highlight; color:HighlightText; border-color:Highlight; }\n .pdf-workspace :focus-visible { outline:3px solid Highlight !important; outline-offset:3px !important; }\n}\n@media screen {\n /* Reading themes (warm, cream, sage, sky, dim) */\n [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .allo-docsuite.pdf-workspace {\n  --pw-bg:var(--allo-rt-surface,#faf3e0);\n  --pw-ink:var(--allo-rt-fg,#1f2937);\n  --pw-muted:var(--allo-rt-muted,#475569);\n  --pw-line:var(--allo-rt-border,#d6cbb3);\n  --pw-soft:var(--allo-rt-surface-raised,#f4ead1);\n  --pw-accent:var(--allo-rt-accent,#3730a3);\n  --pw-active:var(--allo-rt-surface-raised,#f4ead1);\n }\n [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .pdf-workspace .pdf-workspace-shell {\n  background-color:var(--allo-rt-surface,#faf3e0) !important;\n  color:var(--allo-rt-fg,#1f2937) !important;\n  border-color:var(--allo-rt-border,#d6cbb3) !important;\n }\n [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .pdf-workspace :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]:not(.pdf-workspace-shell):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-indigo-8"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-green-6"]):not([class*="bg-green-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-amber-7"]):not([class*="bg-amber-8"]):not([class*="bg-slate-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]):not([class*="from-indigo-6"]):not([class*="from-indigo-7"]):not([class*="from-amber-8"]):not([class*="from-slate-7"]):not([class*="from-slate-8"]) {\n  background-color:var(--allo-rt-surface-raised,#f4ead1) !important;\n  background-image:none !important;\n  color:var(--allo-rt-fg,#1f2937) !important;\n  border-color:var(--allo-rt-border,#d6cbb3) !important;\n }\n [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .pdf-workspace :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-zinc-"],[class*="text-indigo-"],[class*="text-violet-"],[class*="text-purple-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-green-"],[class*="text-teal-"],[class*="text-cyan-"],[class*="text-amber-"],[class*="text-orange-"],[class*="text-rose-"],[class*="text-red-"]):not(.text-white):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-slate-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]) {\n  color:var(--allo-rt-fg,#1f2937) !important;\n }\n [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .pdf-workspace .pdf-workspace-primary {\n  background-color:#3730a3 !important;\n  color:#ffffff !important;\n  border-color:#3730a3 !important;\n }\n [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .pdf-workspace :where(input,select,textarea) {\n  background-color:var(--allo-rt-surface,#faf3e0) !important;\n  color:var(--allo-rt-fg,#1f2937) !important;\n  border-color:var(--allo-rt-border,#94a3b8) !important;\n }\n [data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .pdf-workspace a {\n  color:var(--allo-rt-fg,#1f2937) !important;\n }\n /* Dark mode (host class, html.dark, data-reading-theme, or data-workspace-theme) */\n :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .allo-docsuite.pdf-workspace {\n  --pw-bg:#0f172a;\n  --pw-ink:#f1f5f9;\n  --pw-muted:#cbd5e1;\n  --pw-line:#475569;\n  --pw-soft:#1e293b;\n  --pw-accent:#a5b4fc;\n  --pw-active:#1e1b4b;\n }\n :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .pdf-workspace .pdf-workspace-shell,\n .pdf-workspace[data-workspace-theme="dark"] .pdf-workspace-shell {\n  background-color:#0f172a !important;\n  color:#f1f5f9 !important;\n  border-color:#334155 !important;\n }\n :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .pdf-workspace :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]:not(.pdf-workspace-shell):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-indigo-8"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-green-6"]):not([class*="bg-green-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-amber-7"]):not([class*="bg-amber-8"]):not([class*="bg-slate-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]):not([class*="from-indigo-6"]):not([class*="from-indigo-7"]):not([class*="from-amber-8"]):not([class*="from-slate-7"]):not([class*="from-slate-8"]),\n .pdf-workspace[data-workspace-theme="dark"] :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"]:not(.pdf-workspace-shell):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-indigo-8"]):not([class*="bg-violet-6"]):not([class*="bg-violet-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-green-6"]):not([class*="bg-green-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]):not([class*="bg-amber-7"]):not([class*="bg-amber-8"]):not([class*="bg-slate-7"]):not([class*="bg-slate-8"]):not([class*="bg-slate-9"]):not([class*="from-indigo-6"]):not([class*="from-indigo-7"]):not([class*="from-amber-8"]):not([class*="from-slate-7"]):not([class*="from-slate-8"]) {\n  background-color:#1e293b !important;\n  background-image:none !important;\n  color:#f1f5f9 !important;\n  border-color:#334155 !important;\n }\n :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .pdf-workspace :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-zinc-"],[class*="text-indigo-"],[class*="text-violet-"],[class*="text-purple-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-green-"],[class*="text-teal-"],[class*="text-cyan-"],[class*="text-amber-"],[class*="text-orange-"],[class*="text-rose-"],[class*="text-red-"]):not(.text-white),\n .pdf-workspace[data-workspace-theme="dark"] :where([class*="text-slate-"],[class*="text-gray-"],[class*="text-zinc-"],[class*="text-indigo-"],[class*="text-violet-"],[class*="text-purple-"],[class*="text-blue-"],[class*="text-emerald-"],[class*="text-green-"],[class*="text-teal-"],[class*="text-cyan-"],[class*="text-amber-"],[class*="text-orange-"],[class*="text-rose-"],[class*="text-red-"]):not(.text-white) {\n  color:#e2e8f0 !important;\n }\n :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .pdf-workspace button:not(.pdf-workspace-primary):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]),\n .pdf-workspace[data-workspace-theme="dark"] button:not(.pdf-workspace-primary):not([class*="bg-indigo-6"]):not([class*="bg-indigo-7"]):not([class*="bg-emerald-6"]):not([class*="bg-emerald-7"]):not([class*="bg-red-6"]):not([class*="bg-red-7"]) {\n  background-color:#1e293b !important;\n  background-image:none !important;\n  color:#f1f5f9 !important;\n  border-color:#475569 !important;\n }\n :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .pdf-workspace .pdf-workspace-primary,\n .pdf-workspace[data-workspace-theme="dark"] .pdf-workspace-primary {\n  background-color:#4338ca !important;\n  color:#ffffff !important;\n  border-color:#818cf8 !important;\n }\n :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .pdf-workspace :where(input,select,textarea),\n .pdf-workspace[data-workspace-theme="dark"] :where(input,select,textarea) {\n  background-color:#020617 !important;\n  color:#f8fafc !important;\n  border-color:#475569 !important;\n }\n :is(.theme-dark,html.dark,[data-reading-theme="dark"]) .pdf-workspace a,\n .pdf-workspace[data-workspace-theme="dark"] a {\n  color:#93c5fd !important;\n }\n /* High Contrast (host class, data-reading-theme, or data-workspace-theme) */\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .allo-docsuite.pdf-workspace {\n  --pw-bg:#000000;\n  --pw-ink:#ffffff;\n  --pw-muted:#ffffff;\n  --pw-line:#ffff00;\n  --pw-soft:#000000;\n  --pw-accent:#ffff00;\n  --pw-active:#000000;\n }\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace .pdf-workspace-shell,\n .pdf-workspace[data-workspace-theme="contrast"] .pdf-workspace-shell {\n  background-color:#000000 !important;\n  color:#ffffff !important;\n  border:2px solid #ffff00 !important;\n }\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"],\n .pdf-workspace[data-workspace-theme="contrast"] :where(div,section,aside,header,footer,article,nav,details,summary,ul,ol,li,p,code,kbd,span,table,thead,tbody,tr,th,td,blockquote,pre,label,fieldset)[class*="bg-"] {\n  background-color:#000000 !important;\n  background-image:none !important;\n  color:#ffffff !important;\n  border-color:#ffff00 !important;\n }\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace :where(h1,h2,h3,h4,h5,h6,p,li,dt,dd,td,th,label,legend,summary,span,strong,em,small,code,kbd,div),\n .pdf-workspace[data-workspace-theme="contrast"] :where(h1,h2,h3,h4,h5,h6,p,li,dt,dd,td,th,label,legend,summary,span,strong,em,small,code,kbd,div) {\n  color:#ffffff !important;\n }\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace a,\n .pdf-workspace[data-workspace-theme="contrast"] a {\n  color:#ffff00 !important;\n  text-decoration:underline !important;\n }\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace button,\n .pdf-workspace[data-workspace-theme="contrast"] button {\n  background-color:#000000 !important;\n  background-image:none !important;\n  color:#ffff00 !important;\n  border:2px solid #ffff00 !important;\n }\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace button *,\n .pdf-workspace[data-workspace-theme="contrast"] button * {\n  color:#ffff00 !important;\n }\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace button:is(.pdf-workspace-primary,[aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"]),\n .pdf-workspace[data-workspace-theme="contrast"] button:is(.pdf-workspace-primary,[aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"]) {\n  background-color:#ffff00 !important;\n  color:#000000 !important;\n  border-color:#ffff00 !important;\n }\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace button:is(.pdf-workspace-primary,[aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"]) *,\n .pdf-workspace[data-workspace-theme="contrast"] button:is(.pdf-workspace-primary,[aria-pressed="true"],[class*="bg-indigo-6"],[class*="bg-indigo-7"]) * {\n  color:#000000 !important;\n }\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace :where(input,select,textarea),\n .pdf-workspace[data-workspace-theme="contrast"] :where(input,select,textarea) {\n  background-color:#000000 !important;\n  color:#ffffff !important;\n  border:2px solid #ffff00 !important;\n }\n :is(.theme-contrast,[data-reading-theme="highContrast"]) .pdf-workspace :focus-visible,\n .pdf-workspace[data-workspace-theme="contrast"] :focus-visible {\n  outline:3px solid #ffff00 !important;\n  outline-offset:2px !important;\n }\n}\n';
 function _pdfWorkspaceText(t, key, fallback) {
   const full = "pdf_audit.workspace." + key;
   const text = typeof t === "function" ? t(full) : "";
@@ -677,7 +697,9 @@ function _pdfWorkspaceText(t, key, fallback) {
 }
 function _pdfWorkspaceBatchVerified(item) {
   const result = item?.result;
-  return item?.status === "done" && result?.verificationState === "complete" && result.fullyVerifiedSuccess === true && !result.needsExpertReview;
+  if (item?.status !== "done" || !result) return false;
+  if (item.batchVerification) return item.batchVerification.fullyVerifiedSuccess === true && item.batchVerification.verificationState === "complete" && !item.batchVerification.requiresManualReview;
+  return result.verificationState === "complete" && result.fullyVerifiedSuccess === true && !result.needsExpertReview && !result.fidelityLimited && !result.requiresManualReview && !(result.verificationReviewCount > 0) && result.afterScoreVerified !== false && !(Array.isArray(result.fidelityNotes) && result.fidelityNotes.some((n) => n && n.kind === "numeric"));
 }
 function _pdfWorkspaceBatchModel(queue, filter = "all") {
   const items = Array.isArray(queue) ? queue.filter((item) => item && typeof item === "object") : [];
@@ -2739,6 +2761,7 @@ function _htmlToStructuredText(html, markdown) {
     }
     if (tag === "input") {
       const type = (node.getAttribute("type") || "text").toLowerCase();
+      if (/^(hidden|password|file)$/.test(type)) return "";
       if (type === "checkbox" || type === "radio") return node.checked || node.hasAttribute("checked") ? "[x]" : "[ ]";
       return node.value || node.getAttribute("value") || node.getAttribute("placeholder") || "________";
     }
@@ -2790,11 +2813,11 @@ function _htmlToStructuredText(html, markdown) {
   };
   const emitList = (list, depth) => {
     const ordered = list.tagName === "OL";
-    const startAt = ordered ? parseInt(list.getAttribute("start"), 10) || 1 : 1;
     const items = Array.from(list.children || []).filter((item) => item.tagName === "LI");
+    const ordinals = ordered ? _alloListOrdinals(list, items) : [];
     items.forEach((item, index) => {
       const own = Array.from(item.childNodes || []).filter((node) => !(node.nodeType === 1 && /^(UL|OL|TABLE)$/.test(node.tagName))).map(inline).join("");
-      lines.push("  ".repeat(depth || 0) + (ordered ? startAt + index + ". " : "- ") + clean(own));
+      lines.push("  ".repeat(depth || 0) + (ordered ? ordinals[index] + ". " : "- ") + clean(own));
       Array.from(item.children || []).filter((node) => /^(UL|OL)$/.test(node.tagName)).forEach((nested) => emitList(nested, (depth || 0) + 1));
       Array.from(item.children || []).filter((node) => node.tagName === "TABLE").forEach(emitTable);
     });
@@ -2894,7 +2917,9 @@ function _htmlToDocxSpec(html) {
     const _docxTeacherSel = typeof _ALLO_TEACHER_ONLY_SEL === "string" ? _ALLO_TEACHER_ONLY_SEL : ".teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-quiz-feedback,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]";
     doc.querySelectorAll(_docxTeacherSel).forEach((el) => el.remove());
   }
-  const title = _cleanXml((doc.querySelector("title") || {}).textContent || (doc.querySelector("h1") || {}).textContent || "Accessible document").trim().slice(0, 200) || "Accessible document";
+  const _headTitleText = _cleanXml((doc.querySelector("head > title") || {}).textContent || "").trim();
+  const _h1TitleText = _cleanXml((doc.querySelector("h1") || {}).textContent || "").trim();
+  const title = (_headTitleText || _h1TitleText || "Accessible document").slice(0, 200) || "Accessible document";
   const lang = (doc.documentElement.getAttribute("lang") || "en").trim() || "en";
   const _dirAttr = ((doc.documentElement.getAttribute("dir") || doc.body && doc.body.getAttribute("dir") || "") + "").toLowerCase();
   const rtl = _dirAttr === "rtl" || _dirAttr !== "ltr" && /^(ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)([-_]|$)/i.test(lang);
@@ -3127,6 +3152,7 @@ function _htmlToDocxSpec(html) {
       }
       if (tag === "INPUT") {
         const inType = String(n.getAttribute("type") || "text").toLowerCase();
+        if (/^(hidden|password|file)$/.test(inType)) continue;
         if (inType === "checkbox" || inType === "radio") {
           const isChecked = !!(n.checked || n.hasAttribute("checked"));
           out.push({ text: isChecked ? "\u2611 " : "\u2610 ", bold: !!fmt.bold, italic: !!fmt.italic, underline: false, link: null });
@@ -3234,10 +3260,13 @@ function _htmlToDocxSpec(html) {
   const listItems = (listEl, level, items, ordered) => {
     const isOrd = ordered !== void 0 ? !!ordered : String(listEl.tagName || "").toUpperCase() === "OL";
     const kids = listEl.children || [];
+    const listRows = Array.from(kids).filter((k) => k.tagName === "LI");
+    const ordinals = isOrd ? _alloListOrdinals(listEl, listRows) : [];
+    let previous = null;
     const blockTags = /* @__PURE__ */ new Set(["P", "DIV", "BLOCKQUOTE", "PRE"]);
-    for (let i = 0; i < kids.length; i++) {
-      const li = kids[i];
-      if (li.tagName !== "LI" || _isControlEl(li)) continue;
+    for (let i = 0; i < listRows.length; i++) {
+      const li = listRows[i];
+      if (_isControlEl(li)) continue;
       const runs = [];
       let inlineBuf = [];
       const flushBuf = (needBr) => {
@@ -3264,7 +3293,15 @@ function _htmlToDocxSpec(html) {
         }
       }
       flushBuf(runs.length > 0);
-      if (_runsText(runs) || runs.some((r) => r.img)) items.push({ runs, level, ordered: isOrd });
+      if (_runsText(runs) || runs.some((r) => r.img)) {
+        const item = { runs, level, ordered: isOrd };
+        if (isOrd) {
+          const ordinal = ordinals[i];
+          if (previous === null || ordinal !== previous + 1) item.numberStart = ordinal;
+          previous = ordinal;
+        }
+        items.push(item);
+      }
       for (let j = 0; j < li.children.length; j++) {
         const chTag = String(li.children[j].tagName || "").toUpperCase();
         if (chTag === "UL" || chTag === "OL") listItems(li.children[j], level + 1, items, chTag === "OL");
@@ -3615,6 +3652,28 @@ function _htmlToDocxSpec(html) {
   walk(doc.body);
   return { title, lang, rtl, blocks, counts, footnotes: _fnDefs };
 }
+function _alloListOrdinals(list, items) {
+  const reversed = list.hasAttribute("reversed");
+  const integer = (node, name, fallback) => {
+    const text = String(node.getAttribute(name) || "").trim();
+    const parsed = Number(text);
+    return /^[+-]?\d+$/.test(text) && Number.isSafeInteger(parsed) ? parsed : fallback;
+  };
+  let number = integer(list, "start", reversed ? items.length : 1);
+  return items.map((item) => {
+    const ordinal = integer(item, "value", number);
+    number = ordinal + (reversed ? -1 : 1);
+    return ordinal;
+  });
+}
+function _alloPrefixPlainListNumbers(root) {
+  root.querySelectorAll("ol").forEach((list) => {
+    const items = Array.from(list.children).filter((item) => item.tagName === "LI");
+    _alloListOrdinals(list, items).forEach((number, i) => {
+      items[i].insertBefore(list.ownerDocument.createTextNode(number + ". "), items[i].firstChild);
+    });
+  });
+}
 function _expXmlEsc(s) {
   return String(s == null ? "" : s).replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/'/g, "&apos;");
 }
@@ -3669,7 +3728,15 @@ function _buildNestedListXml(items, listOpenTag, itemOpen, itemCloseTag, listClo
   for (const it of items || []) {
     const L = Math.max(1, (it && it.level || 0) + 1);
     const itOrd = it && it.ordered !== void 0 ? !!it.ordered : void 0;
-    if (depth === L && itOrd !== void 0 && orderedStack[depth] !== void 0 && orderedStack[depth] !== itOrd) {
+    while (depth > L) {
+      if (open[depth]) {
+        out += itemCloseTag;
+        open[depth] = false;
+      }
+      out += closeStack[depth] || closeTagFor(it);
+      depth--;
+    }
+    if (depth === L && (Number.isSafeInteger(it?.numberStart) || itOrd !== void 0 && orderedStack[depth] !== void 0 && orderedStack[depth] !== itOrd)) {
       if (open[depth]) {
         out += itemCloseTag;
         open[depth] = false;
@@ -3687,14 +3754,6 @@ function _buildNestedListXml(items, listOpenTag, itemOpen, itemCloseTag, listClo
       closeStack[depth] = closeTagFor(it);
       orderedStack[depth] = itOrd;
       open[depth] = false;
-    }
-    while (depth > L) {
-      if (open[depth]) {
-        out += itemCloseTag;
-        open[depth] = false;
-      }
-      out += closeStack[depth] || closeTagFor(it);
-      depth--;
     }
     if (open[depth]) out += itemCloseTag;
     out += itemOpen(it);
@@ -3851,7 +3910,7 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
         body.push(_buildNestedListXml(
           b.items,
           (it) => '<text:list text:style-name="' + ((it && it.ordered !== void 0 ? it.ordered : b.ordered) ? "L_Number" : "L_Bullet") + '">',
-          (it) => '<text:list-item><text:p text:style-name="' + _pStyle + '">' + _odtRuns(it.runs, spec.footnotes) + "</text:p>",
+          (it) => "<text:list-item" + (Number.isSafeInteger(it.numberStart) && it.numberStart >= 0 && it.numberStart !== 1 ? ' text:start-value="' + it.numberStart + '"' : "") + '><text:p text:style-name="' + _pStyle + '">' + _odtRuns(it.runs, spec.footnotes) + "</text:p>",
           "</text:list-item>",
           "</text:list>"
         ));
@@ -4097,7 +4156,7 @@ function _htmlToDtbookXml(html, lang, uid, publisher) {
       ensureContentLevel();
       out.push(_buildNestedListXml(
         b.items,
-        (it) => '<list type="' + ((it && it.ordered !== void 0 ? it.ordered : b.ordered) ? "ol" : "ul") + '">',
+        (it) => '<list type="' + ((it && it.ordered !== void 0 ? it.ordered : b.ordered) ? "ol" : "ul") + '"' + (Number.isSafeInteger(it?.numberStart) && it.numberStart !== 1 ? ' start="' + it.numberStart + '"' : "") + ">",
         (it) => "<li>" + _expDtbookRuns(it.runs),
         "</li>",
         "</list>"
@@ -4328,9 +4387,31 @@ function _alloDedupeVennActivityDom(root) {
     }
   });
 }
+function _alloStaticContainer(doc, element, tag) {
+  const container = doc.createElement(tag);
+  for (const name of ["id", "lang", "dir", "class", "hidden", "aria-hidden"]) {
+    if (element.hasAttribute(name)) container.setAttribute(name, element.getAttribute(name));
+  }
+  while (element.firstChild) container.appendChild(element.firstChild);
+  element.replaceWith(container);
+  return container;
+}
 function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, emitEmptyBlank) {
   if (!doc || !root || !root.querySelectorAll) return;
   const alloSel = "input[data-allo-field],textarea[data-allo-field],select[data-allo-field],input[data-allo-response-key],textarea[data-allo-response-key],select[data-allo-response-key],.alloflow-response-input,.alloflow-response-select,.interactive-blank,.interactive-textarea,.alloflow-cs-response,.alloflow-venn-response";
+  const replaceText = (el, text) => {
+    if (alloFieldsOnly || !el.id) {
+      el.replaceWith(doc.createTextNode(text));
+      return;
+    }
+    const replacement = doc.createElement("span");
+    replacement.id = el.id;
+    if (el.lang) replacement.lang = el.lang;
+    if (el.dir) replacement.dir = el.dir;
+    replacement.textContent = text;
+    el.replaceWith(replacement);
+  };
+  if (!alloFieldsOnly) root.querySelectorAll("label").forEach((label) => _alloStaticContainer(doc, label, "span"));
   root.querySelectorAll("input,textarea,select").forEach((el) => {
     const tag = (el.tagName || "").toLowerCase();
     const isHidden = el.hasAttribute("hidden") || el.getAttribute("aria-hidden") === "true" || el.style && (el.style.display === "none" || el.style.visibility === "hidden");
@@ -4341,7 +4422,7 @@ function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, 
     }
     if (tag === "input") {
       const type = String(el.getAttribute("type") || "text").toLowerCase();
-      if (type === "hidden" || type === "button" || type === "submit" || type === "reset") {
+      if (type === "hidden" || type === "password" || type === "file" || type === "button" || type === "submit" || type === "reset") {
         el.remove();
         return;
       }
@@ -4351,7 +4432,7 @@ function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, 
           return;
         }
         const checked = el.checked || el.hasAttribute("checked");
-        if (!alloFieldsOnly) el.replaceWith(doc.createTextNode(checked ? "[x] " : "[ ] "));
+        if (!alloFieldsOnly) replaceText(el, checked ? "[x] " : "[ ] ");
         else el.remove();
         return;
       }
@@ -4360,8 +4441,8 @@ function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, 
         return;
       }
       const val = String(el.value || el.getAttribute("value") || "").trim();
-      if (val) el.replaceWith(doc.createTextNode(val));
-      else if (emitEmptyBlank !== false && isAlloField) el.replaceWith(doc.createTextNode(blankToken));
+      if (val) replaceText(el, val);
+      else if (emitEmptyBlank !== false && isAlloField) replaceText(el, blankToken);
       else el.remove();
       return;
     }
@@ -4377,9 +4458,10 @@ function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, 
         return;
       }
       if (el.closest && el.closest("p,h1,h2,h3,h4,h5,h6,li,blockquote,figcaption,caption,dt,dd,th,td")) {
-        el.replaceWith(doc.createTextNode(outTxt));
+        replaceText(el, outTxt);
       } else {
         const p = doc.createElement("p");
+        if (el.id) p.id = el.id;
         p.textContent = outTxt;
         el.replaceWith(p);
       }
@@ -4389,14 +4471,14 @@ function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, 
       const chosenTxt = _alloChosenSelectText(el);
       if (isHidden) {
         if (chosenTxt && typeof el.matches === "function" && el.matches("select.alloflow-cs-response, select.alloflow-venn-response")) {
-          el.replaceWith(doc.createTextNode(" \u2014 " + chosenTxt));
+          replaceText(el, " \u2014 " + chosenTxt);
         } else {
           el.remove();
         }
         return;
       }
-      if (chosenTxt) el.replaceWith(doc.createTextNode(chosenTxt));
-      else if (emitEmptyBlank !== false && isAlloField) el.replaceWith(doc.createTextNode(blankToken));
+      if (chosenTxt) replaceText(el, chosenTxt);
+      else if (emitEmptyBlank !== false && isAlloField) replaceText(el, blankToken);
       else el.remove();
     }
   });
@@ -4649,6 +4731,14 @@ function validateEpubStructure(files) {
     try {
       const d = new DOMParser().parseFromString(get(p), "application/xml");
       const pe = d.getElementsByTagName("parsererror")[0];
+      if (!pe && /\.xhtml?$/i.test(p)) {
+        for (const label of d.querySelectorAll("label[for]")) {
+          const target = d.getElementById(label.getAttribute("for"));
+          if (!target || !/^(button|input|meter|output|progress|select|textarea)$/i.test(target.localName) || target.localName === "input" && target.getAttribute("type") === "hidden") {
+            err("xhtml-label-target", p + " contains a label without a matching form control.");
+          }
+        }
+      }
       return pe ? String(pe.textContent || "XML parse error").replace(/\s+/g, " ").trim().slice(0, 200) : null;
     } catch (_) {
       return null;
@@ -4829,7 +4919,8 @@ function _altFmtXhtmlFromHtml(html, opts) {
       });
     }
     _alloDedupeVennActivityDom(d);
-    d.querySelectorAll('.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-step-pager,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,#allo-builder-view-filter,#allo-builder-paper-css,.alloflow-inline-chart svg,annotation,annotation-xml,[data-allo-footnote-backlink],details.allo-math-source,script,iframe,object,embed,base,form,del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _ALLO_INTERACTIVE_CHROME_SEL).forEach((el) => el.remove());
+    d.querySelectorAll("form").forEach((form) => _alloStaticContainer(d, form, "div"));
+    d.querySelectorAll('.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-step-pager,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,#allo-builder-view-filter,#allo-builder-paper-css,.alloflow-inline-chart svg,annotation,annotation-xml,[data-allo-footnote-backlink],details.allo-math-source,script,iframe,object,embed,base,del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _ALLO_INTERACTIVE_CHROME_SEL).forEach((el) => el.remove());
     d.querySelectorAll("ins[data-allo-change-id]").forEach((ins) => {
       const p = ins.parentNode;
       if (p) {
@@ -5185,6 +5276,7 @@ function _altFmtHtmlToPlainText(html, opts) {
       } catch (_) {
       }
     });
+    _alloPrefixPlainListNumbers(d);
     d.querySelectorAll("p,li,tr,caption,figcaption,blockquote,div,dt,dd,pre,br").forEach((el) => {
       try {
         el.appendChild(d.createTextNode("\n"));
@@ -5795,7 +5887,7 @@ async function _buildDocxBlobFromSpec(spec, d, mode) {
   const _officeBrand = typeof _resolveActiveBrandForOffice === "function" ? _resolveActiveBrandForOffice(spec && spec.brand) : null;
   const children = [];
   const _lang = spec.lang || "en";
-  let _olCount = 0;
+  const _olStarts = [];
   for (const b of spec.blocks) {
     if (b.type === "heading") {
       const hp = { heading: HEADING[b.level] || d.HeadingLevel.HEADING_6, children: runsTo(b.runs) };
@@ -5836,8 +5928,9 @@ async function _buildDocxBlobFromSpec(spec, d, mode) {
         const _isOrd = it && it.ordered !== void 0 ? !!it.ordered : !!b.ordered;
         const _lvl = it.level || 0;
         if (_isOrd) {
-          if (!_olRefs[_lvl] || _lvl > _prevLvl || _lvl === _prevLvl && !_prevOrd) {
-            _olRefs[_lvl] = "allo-ol-" + _olCount++;
+          if (!_olRefs[_lvl] || _lvl > _prevLvl || _lvl === _prevLvl && !_prevOrd || Number.isSafeInteger(it.numberStart)) {
+            _olRefs[_lvl] = "allo-ol-" + _olStarts.length;
+            _olStarts.push(Number.isSafeInteger(it.numberStart) ? it.numberStart : 1);
           }
           for (const k of Object.keys(_olRefs)) {
             if (Number(k) > _lvl) delete _olRefs[k];
@@ -5955,9 +6048,17 @@ async function _buildDocxBlobFromSpec(spec, d, mode) {
   const _docOpts = {
     title: spec.title,
     creator: _officeBrand && _officeBrand.name ? _officeBrand.name + " (via AlloFlow)" : "AlloFlow",
-    // One numbering definition per ordered list so each <ol> restarts (see _olCount
-    // above); falls back to a single unused definition when there are no <ol>s.
-    numbering: { config: Array.from({ length: Math.max(_olCount, 1) }, (_v, _i) => ({ reference: "allo-ol-" + _i, levels: [0, 1, 2, 3, 4].map((l) => ({ level: l, format: d.LevelFormat.DECIMAL, text: "%" + (l + 1) + ".", alignment: d.AlignmentType.START })) })) },
+    // The counter belongs to a list, independent of the paragraph's indentation.
+    numbering: { config: (_olStarts.length ? _olStarts : [1]).map((start, i) => ({
+      reference: "allo-ol-" + i,
+      levels: [0, 1, 2, 3, 4].map((l) => ({
+        level: l,
+        start,
+        format: d.LevelFormat.DECIMAL,
+        text: "%" + (l + 1) + ".",
+        alignment: d.AlignmentType.START
+      }))
+    })) },
     // Document default language (w:lang in docDefaults) — Word's Accessibility
     // Checker flags a .docx with no document language. Follows the CONTENT language
     // (spec.lang, read from the source <html lang>), not the UI language.
@@ -6783,6 +6884,7 @@ function _audioReadyText(html, narrationOptions) {
     const alt = isPres ? "" : (img.getAttribute("alt") || "").trim();
     img.replaceWith(options.languageRuns ? imageText(img, null, alt) : doc.createTextNode(alt ? "Image: " + alt + ". " : ""));
   });
+  _alloPrefixPlainListNumbers(root);
   root.querySelectorAll("p, h1, h2, h3, h4, h5, h6, li, blockquote, pre, dd, dt, tr, caption, figcaption, summary, .alloflow-cs-strip, .alloflow-tl-strip").forEach((el) => {
     el.appendChild(doc.createTextNode(". "));
   });
@@ -7237,8 +7339,64 @@ function _narrationLanguageOf(node, fallback) {
   }
   return fallback || "en";
 }
+function _alloProjectSpeech(root, fallback) {
+  const doc = root.ownerDocument || root;
+  const words = {
+    en: ["checked", "not checked", "blank", "superscript", "subscript"],
+    es: ["marcado", "sin marcar", "en blanco", "super\xEDndice", "sub\xEDndice"],
+    fr: ["coch\xE9", "non coch\xE9", "vide", "exposant", "indice"],
+    de: ["ausgew\xE4hlt", "nicht ausgew\xE4hlt", "leer", "hochgestellt", "tiefgestellt"],
+    it: ["selezionato", "non selezionato", "vuoto", "apice", "pedice"],
+    pt: ["marcado", "desmarcado", "em branco", "sobrescrito", "subscrito"],
+    ar: ["\u0645\u062D\u062F\u062F", "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F", "\u0641\u0627\u0631\u063A", "\u0631\u0645\u0632 \u0639\u0644\u0648\u064A", "\u0631\u0645\u0632 \u0633\u0641\u0644\u064A"]
+  };
+  let unsupported = 0;
+  root.querySelectorAll("input,textarea,select,sup,sub").forEach((el) => {
+    if (el.closest('math,svg,button,script,template,[hidden],[aria-hidden="true"]') || el.style.display === "none" || el.style.visibility === "hidden") return;
+    const tag = el.tagName.toLowerCase();
+    const type = (el.getAttribute("type") || "text").trim().toLowerCase();
+    const lang = _narrationLanguageOf(el, fallback);
+    const base = lang.toLowerCase().split("-")[0];
+    const local = Object.prototype.hasOwnProperty.call(words, base) ? words[base] : null;
+    const cue = (index, alt) => {
+      if (local) return local[index];
+      unsupported++;
+      return alt;
+    };
+    if (tag === "sup" || tag === "sub") {
+      if (!el.textContent.trim() || el.closest('a[role="doc-noteref"],[data-allo-footnote-ref]')) return;
+      const container = _alloStaticContainer(doc, el, "span");
+      container.prepend(" " + (tag === "sup" ? cue(3, "^") : cue(4, "_")) + " ");
+      container.append(" ");
+      return;
+    }
+    if (tag === "input" && /^(hidden|button|image|submit|reset|password|file)$/.test(type)) {
+      el.remove();
+      return;
+    }
+    if (/(?:^|\s)(?:one-time-code|current-password|new-password|cc-\S+)(?:\s|$)/i.test(el.getAttribute("autocomplete") || "")) {
+      el.remove();
+      return;
+    }
+    let value;
+    if (tag === "input" && /^(checkbox|radio)$/.test(type)) {
+      value = el.hasAttribute("checked") ? cue(0, "[x]") : cue(1, "[ ]");
+    } else {
+      value = (el.getAttribute("aria-valuetext") || (tag === "textarea" ? el.textContent : tag === "select" ? _alloChosenSelectText(el) : el.getAttribute("value")) || "").trim();
+      if (!value) value = cue(2, "___");
+    }
+    const span = doc.createElement("span");
+    if (el.id) span.id = el.id;
+    if (el.lang) span.lang = el.lang;
+    const label = !el.closest("label") && !(el.labels && el.labels.length) ? (el.getAttribute("aria-label") || "").trim() : "";
+    span.textContent = " " + (label ? label + ", " : "") + value + ". ";
+    el.replaceWith(span);
+  });
+  return unsupported;
+}
 function _narrationPrepareDocument(doc, options) {
   _alloDedupeVennActivityDom(doc);
+  _alloProjectSpeech(doc.body || doc, options?.language);
   _alloReplaceFormControlsForText(doc, doc.body || doc, " blank ", true, !(options && options.languageRuns));
   doc.querySelectorAll("button.alloflow-inline-term").forEach((btn) => {
     const span = doc.createElement("span");
@@ -7395,9 +7553,10 @@ function _srStyleTextFromHtml(html, spokenLabels, narrationOptions) {
           if (!listEl || listDepth > 64) return;
           const lTag = listEl.tagName.toLowerCase();
           const items = Array.from(listEl.children).filter((c) => c.tagName && c.tagName.toLowerCase() === "li");
+          const ordinals = lTag === "ol" ? _alloListOrdinals(listEl, items) : [];
           add(listEl, say(listEl, lTag === "ul" ? "list" : "numbered", (lTag === "ul" ? "List, " : "Numbered list, ") + items.length + " item" + (items.length === 1 ? "" : "s"), items.length) + ".");
           items.forEach((li, i) => {
-            const prefix = (lTag === "ul" ? say(li, "bullet", "Bullet") : say(li, "item", "Item " + (i + 1), i + 1)) + ". ";
+            const prefix = (lTag === "ul" ? say(li, "bullet", "Bullet") : say(li, "item", "Item " + ordinals[i], ordinals[i])) + ". ";
             const nestedLists = Array.from(li.querySelectorAll("ul,ol")).filter((sub) => sub.parentElement && sub.parentElement.closest("li") === li);
             if (!nestedLists.length) {
               if (readable(li)) add(li, prefix, li, ".");
@@ -7566,7 +7725,9 @@ function _deriveDocMeta(accessibleHtml, fileName) {
   let title = "", lang = "";
   try {
     const tmp = new DOMParser().parseFromString(accessibleHtml || "", "text/html");
-    title = (tmp.querySelector("title")?.textContent || tmp.querySelector("h1")?.textContent || "").trim().substring(0, 200);
+    const _headTitle = (tmp.querySelector("head > title")?.textContent || "").trim();
+    const _h1Title = (tmp.querySelector("h1")?.textContent || "").trim();
+    title = (_headTitle || _h1Title).substring(0, 200);
     const htmlLang = tmp.documentElement?.getAttribute("lang");
     if (htmlLang) lang = htmlLang.substring(0, 10);
   } catch (_) {
@@ -8983,9 +9144,30 @@ function PdfAuditView(props) {
   const _inputIsPdf = !!(pendingPdfFile && (pendingPdfFile.type === "application/pdf" || /\.pdf$/i.test(pendingPdfFile.name || "")) || typeof pendingPdfBase64 === "string" && pendingPdfBase64.slice(0, 5) === "JVBER");
   const _executableActiveContentFindings = _alloExecutableActiveContentFindings(pdfFixResult && pdfFixResult.activeContent ? pdfFixResult : pdfAuditResult);
   const _hasExecutableActiveContent = _executableActiveContentFindings.length > 0;
+  const _storagePolicy = typeof window !== "undefined" && window.__alloRemediationStorage;
+  const [pdfSessionOnly, setPdfSessionOnly] = useState(() => !!(_storagePolicy && _storagePolicy.sessionOnly()));
+  useEffect(() => {
+    if (!_storagePolicy) return;
+    const sync = (event) => {
+      if (event.key === _storagePolicy.SESSION_KEY && _storagePolicy.sessionOnly()) setPdfSessionOnly(true);
+    };
+    window.addEventListener("storage", sync);
+    return () => window.removeEventListener("storage", sync);
+  }, [_storagePolicy]);
+  const _choosePdfStorage = (mode) => {
+    if (!_storagePolicy || _modalHasActiveWork() || pdfAuditLoading) return;
+    const tabOnly = mode === "tab";
+    const stored = _storagePolicy.setSessionOnly(tabOnly);
+    setPdfSessionOnly(_storagePolicy.sessionOnly());
+    if (tabOnly) {
+      setPdfMultiSession(null);
+      setPdfPageRange(null);
+    } else if (!pdfBatchMode) setPdfAutoSaveProject(mode === "project");
+    if (!stored) addToast(__t("pdf_audit.storage.unavailable", "The browser could not remember this choice. Check the setting each time you open AlloFlow."), "warning");
+  };
   const { saved: resumableBatch, setSaved: setResumableBatch, status: savedBatchLookupStatus, refresh: refreshSavedBatch } = _usePdfSavedBatch({
     pipeline: _docPipeline,
-    batchMode: pdfBatchMode,
+    batchMode: pdfBatchMode && !pdfSessionOnly,
     documentEpoch: pdfDocumentEpoch,
     occupied: pdfBatchQueue.length > 0 || pdfBatchProcessing || batchActionBusy || pdfAuditLoading || _remediationBusy,
     ready: remediationReady
@@ -9533,9 +9715,11 @@ function PdfAuditView(props) {
       if (_transferVeraVerdict) setVeraPdfResult(_viewAttachTaggedArtifactProof({ ..._priorValidation.veraPdf }, _taggedArtifact));
       {
         const _covSev = typeof _exportResult.integrityCoverage === "number" && _exportResult.integrityCoverage < 80;
-        const _refusalSev = Array.isArray(_exportResult.fidelityNotes) && _exportResult.fidelityNotes.some((n) => n && n.kind === "refusal");
-        if (_covSev || _refusalSev) {
-          const _why = _refusalSev ? "AI refusal/meta text was detected in the output" : "only " + _exportResult.integrityCoverage + "% of the source text was preserved";
+        const _notes = Array.isArray(_exportResult.fidelityNotes) ? _exportResult.fidelityNotes : [];
+        const _refusalSev = _notes.some((n) => n && n.kind === "refusal");
+        const _valueSev = _notes.some((n) => n && n.kind === "numeric");
+        if (_covSev || _refusalSev || _valueSev) {
+          const _why = _valueSev ? "A number, sign or measurement may have changed. Compare the values with the original" : _refusalSev ? "AI refusal/meta text was detected in the output" : "only " + _exportResult.integrityCoverage + "% of the source text was preserved";
           _fidelityGateBytesRef.current = { bytes: taggedBytes, fileName: (pendingPdfFile?.name || "document").replace(/\.pdf$/i, "") + "-tagged-REVIEW-CONTENT.pdf" };
           _lastTaggedDeliveryRef.current = { withheld: true, reason: "content-fidelity gate (" + _why + ")" };
           _exportDiag("Tagged PDF export withheld: content-fidelity gate \u2014 " + _why);
@@ -11327,6 +11511,7 @@ function PdfAuditView(props) {
     return { friendly: "Something went wrong.", actionable: "Details: " + (msg || "unknown error"), severity: "error" };
   };
   const _BATCH_MAX_FILES = 60;
+  const _BATCH_BROWSER_MAX_FILE_BYTES = 50 * 1024 * 1024;
   const _batchIngestSessionRef = useRef({ id: 0, cancelled: false, reader: null });
   const [batchIngesting, setBatchIngesting] = useState(false);
   const _batchIngestIsCurrent = (session) => !!(session && _batchIngestSessionRef.current === session && !session.cancelled && (session.documentEpoch == null || typeof isPdfDocumentIntakeCurrent !== "function" || isPdfDocumentIntakeCurrent(session.documentEpoch)));
@@ -11356,7 +11541,7 @@ function PdfAuditView(props) {
       resolve(null);
       return;
     }
-    if (file && Number(file.size) > 50 * 1024 * 1024) {
+    if (file && Number(file.size) > _BATCH_BROWSER_MAX_FILE_BYTES) {
       addToast && addToast(__t("pdf_audit.ui.skipped", "Skipped") + " " + (file.name || __t("pdf_audit.ui.file", "file")) + (" " + __t("pdf_audit.ui.exceeds_50_mb_limit", "(exceeds 50 MB limit).")), "error");
       resolve(null);
       return;
@@ -11451,24 +11636,31 @@ function PdfAuditView(props) {
       settle(null);
     };
     reader.onabort = () => settle(null);
-    reader.readAsDataURL(file);
+    try {
+      reader.readAsDataURL(file);
+    } catch (_) {
+      reader.onerror();
+    }
   });
   const _alloEnqueueBatchFilesOwned = async (files) => {
     if (_modalHasActiveWork() || pdfAuditLoading) return 0;
     _cancelBatchIngest();
-    const accepted = _alloBatchPreflight(files, pdfBatchQueue);
-    if (!accepted.length) return 0;
+    const budget = _alloBatchPreflight(pdfBatchQueue);
     const previousSession = _batchIngestSessionRef.current;
     const session = { id: (previousSession && previousSession.id || 0) + 1, cancelled: false, reader: null, documentEpoch: typeof capturePdfDocumentIntakeEpoch === "function" ? capturePdfDocumentIntakeEpoch() : null };
     _batchIngestSessionRef.current = session;
     setBatchIngesting(true);
     const entries = [];
     try {
-      for (const file of accepted) {
+      for (const file of files) {
         if (!_batchIngestIsCurrent(session)) break;
+        if (!budget.fits(file)) continue;
         const entry = await _alloReadBatchFileOwned(file, session);
-        if (entry) entries.push(entry);
+        if (!entry) continue;
+        const actualSize = budget.admit(file, entry.base64, entry.fileSize);
+        if (actualSize) entries.push({ ...entry, fileSize: actualSize });
       }
+      if (_batchIngestIsCurrent(session)) budget.report();
       if (_batchIngestIsCurrent(session) && entries.length) setPdfBatchQueue((previousQueue) => [...previousQueue, ...entries]);
       return _batchIngestIsCurrent(session) ? entries.length : 0;
     } finally {
@@ -11483,44 +11675,57 @@ function PdfAuditView(props) {
   const _batchDeviceMemoryGb = typeof navigator !== "undefined" && Number.isFinite(Number(navigator.deviceMemory)) ? Number(navigator.deviceMemory) : null;
   const _BATCH_EFFECTIVE_MAX_FILE_BYTES = _batchDeviceMemoryGb === null ? _BATCH_MAX_FILE_BYTES : _batchDeviceMemoryGb <= 4 ? 32 * 1024 * 1024 : _batchDeviceMemoryGb <= 8 ? 64 * 1024 * 1024 : 96 * 1024 * 1024;
   const _BATCH_EFFECTIVE_MAX_TOTAL_BYTES = _batchDeviceMemoryGb === null ? _BATCH_MAX_TOTAL_BYTES : _batchDeviceMemoryGb <= 4 ? 64 * 1024 * 1024 : _batchDeviceMemoryGb <= 8 ? 128 * 1024 * 1024 : 192 * 1024 * 1024;
-  const _alloBatchPreflight = (files, existingQueue) => {
+  const _alloBatchPreflight = (existingQueue, desktopFolder = false) => {
+    const perFileLimit = desktopFolder ? _BATCH_EFFECTIVE_MAX_FILE_BYTES : Math.min(_BATCH_BROWSER_MAX_FILE_BYTES, _BATCH_EFFECTIVE_MAX_FILE_BYTES);
     const _fmtMB = (b) => Math.round(b / (1024 * 1024)) + " MB";
-    const queuedBytes = (existingQueue || []).reduce((s, q) => s + (q.fileSize || 0), 0);
+    const _payloadBytes = (base64) => {
+      if (typeof base64 !== "string" || !base64) return 0;
+      return Math.max(0, Math.floor(base64.length * 3 / 4) - (base64.endsWith("==") ? 2 : base64.endsWith("=") ? 1 : 0));
+    };
+    let total = (existingQueue || []).reduce((s, q) => s + Math.max(Number(q.fileSize) || 0, _payloadBytes(q.base64)), 0);
     const queuedCount = (existingQueue || []).length;
-    const accepted = [];
-    let total = queuedBytes, overCount = 0, overSize = [], overTotal = 0;
-    for (const f of files) {
-      if (queuedCount + accepted.length >= _BATCH_MAX_FILES) {
+    let added = 0, overCount = 0, overSize = [], overTotal = 0;
+    const fits = (file, bytes = Number(file.size) || 0) => {
+      if (queuedCount + added >= _BATCH_MAX_FILES) {
         overCount++;
-        continue;
+        return false;
       }
-      if ((f.size || 0) > _BATCH_EFFECTIVE_MAX_FILE_BYTES) {
-        overSize.push(f.name || "file");
-        continue;
+      if (bytes > perFileLimit) {
+        overSize.push(file.name || "file");
+        return false;
       }
-      if (total + (f.size || 0) > _BATCH_EFFECTIVE_MAX_TOTAL_BYTES) {
+      if (total + bytes > _BATCH_EFFECTIVE_MAX_TOTAL_BYTES) {
         overTotal++;
-        continue;
+        return false;
       }
-      total += f.size || 0;
-      accepted.push(f);
-    }
-    if (overCount) addToast(__t("pdf_audit.ui.batch_limit_is", "\u26A0 Batch limit is") + " " + _BATCH_MAX_FILES + (" " + __t("pdf_audit.ui.files", "files \u2014") + " ") + overCount + (" " + __t("pdf_audit.ui.file_s_were_not_added_run", "file(s) were not added. Run them as a second batch.")), "warning");
-    if (overSize.length) addToast(__t("pdf_audit.ui.skipped_3", "\u26A0 Skipped") + " " + overSize.length + (" " + __t("pdf_audit.ui.file_s_over_the", "file(s) over the") + " ") + _fmtMB(_BATCH_EFFECTIVE_MAX_FILE_BYTES) + (" " + __t("pdf_audit.ui.per_file_limit", "per-file limit:") + " ") + overSize.slice(0, 3).join(", ") + (overSize.length > 3 ? "\u2026" : ""), "warning");
-    if (overTotal) addToast(__t("pdf_audit.ui.batch_memory_budget", "\u26A0 Batch memory budget (") + _fmtMB(_BATCH_EFFECTIVE_MAX_TOTAL_BYTES) + (" " + __t("pdf_audit.ui.total_reached", "total) reached \u2014") + " ") + overTotal + (" " + __t("pdf_audit.ui.file_s_were_not_added_run", "file(s) were not added. Run them as a second batch.")), "warning");
-    try {
-      if (accepted.length && typeof navigator !== "undefined" && navigator.storage && navigator.storage.estimate) {
-        navigator.storage.estimate().then((est) => {
-          const _free = Math.max(0, (est && est.quota || 0) - (est && est.usage || 0) - 50 * 1024 * 1024);
-          if (est && est.quota && total * 1.45 > _free) {
-            addToast(__t("pdf_audit.ui.this_batch_is_larger_than_the", "\u26A0 This batch is larger than the browser can safely checkpoint \u2014 it will run, but Resume after a reload may be unavailable. Consider smaller batches."), "warning");
-          }
-        }).catch(() => {
-        });
+      return true;
+    };
+    const admit = (file, base64, reportedSize) => {
+      const payloadSize = _payloadBytes(base64);
+      const bytes = Math.max(Number(file.size) || 0, Number(reportedSize) || 0, payloadSize);
+      if (!payloadSize || !fits(file, bytes)) return 0;
+      total += bytes;
+      added++;
+      return bytes;
+    };
+    const report = () => {
+      if (overCount) addToast(__t("pdf_audit.ui.batch_limit_is", "\u26A0 Batch limit is") + " " + _BATCH_MAX_FILES + (" " + __t("pdf_audit.ui.files", "files \u2014") + " ") + overCount + (" " + __t("pdf_audit.ui.file_s_were_not_added_run", "file(s) were not added. Run them as a second batch.")), "warning");
+      if (overSize.length) addToast(__t("pdf_audit.ui.skipped_3", "\u26A0 Skipped") + " " + overSize.length + (" " + __t("pdf_audit.ui.file_s_over_the", "file(s) over the") + " ") + _fmtMB(perFileLimit) + (" " + __t("pdf_audit.ui.per_file_limit", "per-file limit:") + " ") + overSize.slice(0, 3).join(", ") + (overSize.length > 3 ? "\u2026" : ""), "warning");
+      if (overTotal) addToast(__t("pdf_audit.ui.batch_memory_budget", "\u26A0 Batch memory budget (") + _fmtMB(_BATCH_EFFECTIVE_MAX_TOTAL_BYTES) + (" " + __t("pdf_audit.ui.total_reached", "total) reached \u2014") + " ") + overTotal + (" " + __t("pdf_audit.ui.file_s_were_not_added_run", "file(s) were not added. Run them as a second batch.")), "warning");
+      try {
+        if (added && !(typeof window !== "undefined" && window.__alloRemediationStorage?.sessionOnly()) && typeof navigator !== "undefined" && navigator.storage && navigator.storage.estimate) {
+          navigator.storage.estimate().then((est) => {
+            const _free = Math.max(0, (est && est.quota || 0) - (est && est.usage || 0) - 50 * 1024 * 1024);
+            if (est && est.quota && total * 1.45 > _free) {
+              addToast(__t("pdf_audit.ui.this_batch_is_larger_than_the", "\u26A0 This batch is larger than the browser can safely checkpoint \u2014 it will run, but Resume after a reload may be unavailable. Consider smaller batches."), "warning");
+            }
+          }).catch(() => {
+          });
+        }
+      } catch (_) {
       }
-    } catch (_) {
-    }
-    return accepted;
+    };
+    return { fits, admit, report };
   };
   const _alloLoadDesktopFolder = async () => {
     if (_modalHasActiveWork() || pdfAuditLoading) return;
@@ -11539,27 +11744,35 @@ function PdfAuditView(props) {
         mimeType: _viewRemediationMimeType(file),
         source: file
       }));
-      const accepted = _alloBatchPreflight(descriptors, []);
-      if (!accepted.length) {
+      const budget = _alloBatchPreflight([], true);
+      if (!descriptors.length) {
         addToast(__t("pdf_audit.ui.no_supported_documents_in_that_folder", "No supported documents in that folder fit the batch safety limits."), "error");
         return;
       }
       const queue = [];
-      let actualBytes = 0;
-      for (const descriptor of accepted) {
+      let unreadable = 0;
+      for (const descriptor of descriptors) {
         if (!_batchIngestIsCurrent(session)) return;
-        const readResult = await window.alloAPI.remediation.readFileBase64(descriptor.source.path);
-        if (!_batchIngestIsCurrent(session)) return;
-        if (!readResult || !readResult.base64) continue;
-        const actualSize = descriptor.size || readResult.sizeBytes || Math.floor(String(readResult.base64).length * 0.75);
-        if (actualSize > _BATCH_EFFECTIVE_MAX_FILE_BYTES || actualBytes + actualSize > _BATCH_EFFECTIVE_MAX_TOTAL_BYTES) {
-          addToast(__t("pdf_audit.ui.skipped_4", 'Skipped "') + descriptor.name + __t("pdf_audit.ui.because_it_exceeds_the_batch_memory", '" because it exceeds the batch memory budget.'), "warning");
+        if (!budget.fits(descriptor)) continue;
+        let readResult;
+        try {
+          readResult = await window.alloAPI.remediation.readFileBase64(descriptor.source.path);
+        } catch (_) {
+          unreadable++;
           continue;
         }
-        actualBytes += actualSize;
+        if (!_batchIngestIsCurrent(session)) return;
+        if (!readResult || !readResult.base64) {
+          unreadable++;
+          continue;
+        }
+        const actualSize = budget.admit(descriptor, readResult.base64, readResult.sizeBytes);
+        if (!actualSize) continue;
         queue.push({ id: Date.now() + Math.random(), fileName: descriptor.name, fileSize: actualSize, base64: readResult.base64, mimeType: _viewRemediationMimeType({ name: descriptor.name, mimeType: readResult.mimeType || descriptor.mimeType }), status: "pending", result: null });
       }
       if (!_batchIngestIsCurrent(session)) return;
+      budget.report();
+      if (unreadable) addToast(unreadable + " " + __t("pdf_audit.ui.folder_unreadable", "file(s) could not be read and were skipped."), "warning");
       if (!queue.length) {
         addToast(__t("pdf_audit.ui.could_not_safely_read_any_documents", "Could not safely read any documents from that folder."), "error");
         return;
@@ -11755,18 +11968,29 @@ function PdfAuditView(props) {
       if (!_reauditIsCurrent()) return { ok: false, score: null, stale: true, verificationState: "unavailable" };
       if (onActivity && _reauditIsCurrent()) onActivity({ text: "Re-auditing to refresh verification evidence...", type: "audit", time: (/* @__PURE__ */ new Date()).toLocaleTimeString() });
       const _safeAudit = (run) => Promise.resolve().then(run).catch(() => null);
-      const [_wv, _wa, _wea] = await Promise.all([
-        // L3 (audit 2026-07-26): auditOutputAccessibility is (htmlContent, options) — the signal was
-        // being passed as a THIRD argument and silently dropped, so the audit fell back to the
-        // global window.__alloPdfAbortSignal, which during a canonical re-audit / Additional Sweep /
-        // Fix Remaining is not this operation's controller. A superseded operation's result was
-        // correctly discarded, but the full chunked Gemini audit — the most expensive call in the
-        // flow, up to 3 self-heal rounds per chunk — kept running to completion against the quota,
-        // and under an active throttle kept feeding the storm the rest of the pipeline was waiting out.
-        _safeAudit(() => auditOutputAccessibility(newHtml, { signal: _reauditSignal, trigger: "reaudit-and-score (expert edit / final full audit)" })),
-        _safeAudit(() => runAxeAudit(newHtml, { signal: _reauditSignal })),
-        _docPipeline && typeof _docPipeline.runEqualAccessAudit === "function" ? _safeAudit(() => _docPipeline.runEqualAccessAudit(newHtml, { signal: _reauditSignal })) : Promise.resolve(null)
-      ]);
+      const _runAuditSet = async () => {
+        if (_docPipeline && typeof _docPipeline.runPairedDeterministicAudits === "function") {
+          const [_wv3, _detPair] = await Promise.all([
+            _safeAudit(() => auditOutputAccessibility(newHtml, { signal: _reauditSignal, trigger: "reaudit-and-score (expert edit / final full audit)" })),
+            _safeAudit(() => _docPipeline.runPairedDeterministicAudits(newHtml, { signal: _reauditSignal }))
+          ]);
+          return [_wv3, _detPair ? _detPair.axe : null, _detPair ? _detPair.equalAccess : null];
+        }
+        const [_wv2, _wa2, _wea2] = await Promise.all([
+          // L3 (audit 2026-07-26): auditOutputAccessibility is (htmlContent, options) — the signal was
+          // being passed as a THIRD argument and silently dropped, so the audit fell back to the
+          // global window.__alloPdfAbortSignal, which during a canonical re-audit / Additional Sweep /
+          // Fix Remaining is not this operation's controller. A superseded operation's result was
+          // correctly discarded, but the full chunked Gemini audit — the most expensive call in the
+          // flow, up to 3 self-heal rounds per chunk — kept running to completion against the quota,
+          // and under an active throttle kept feeding the storm the rest of the pipeline was waiting out.
+          _safeAudit(() => auditOutputAccessibility(newHtml, { signal: _reauditSignal, trigger: "reaudit-and-score (expert edit / final full audit)" })),
+          _safeAudit(() => runAxeAudit(newHtml, { signal: _reauditSignal })),
+          _docPipeline && typeof _docPipeline.runEqualAccessAudit === "function" ? _safeAudit(() => _docPipeline.runEqualAccessAudit(newHtml, { signal: _reauditSignal })) : Promise.resolve(null)
+        ]);
+        return [_wv2, _wa2, _wea2];
+      };
+      const [_wv, _wa, _wea] = await _runAuditSet();
       if (!_reauditIsCurrent()) return { ok: false, score: null, stale: true, verificationState: "unavailable" };
       const _wvOk = _viewUsableCompleteAiAudit(_wv);
       const _waOk = !!(_wa && Number.isFinite(_wa.score));
@@ -12790,7 +13014,14 @@ function PdfAuditView(props) {
     }
   };
   const _modalDismissBusy = _modalWorkBusy || pdfAuditLoading;
-  const _batchDisplay = _pdfWorkspaceBatchModel(pdfBatchQueue, batchQueueFilter);
+  const _batchPresentation = useMemo(() => {
+    if (typeof _docPipeline?.batchVerificationFor !== "function") return pdfBatchQueue || [];
+    return (pdfBatchQueue || []).map((item) => item?.status === "done" ? {
+      ...item,
+      batchVerification: _docPipeline.batchVerificationFor(item.result)
+    } : item);
+  }, [pdfBatchQueue, _docPipeline]);
+  const _batchDisplay = _pdfWorkspaceBatchModel(_batchPresentation, batchQueueFilter);
   const _batchController = typeof window !== "undefined" ? window.__alloPdfBatchAbortCtrl : null;
   const _batchStopRequested = !!(pdfBatchProcessing && _batchController?.signal && (_batchController.signal.aborted || batchStopSignal === _batchController.signal));
   const _batchSummaryPending = pdfBatchSummary ? Math.max(Number.isFinite(pdfBatchSummary.pending) ? pdfBatchSummary.pending : 0, _batchDisplay.counts.pending) : 0;
@@ -12826,7 +13057,7 @@ function PdfAuditView(props) {
     batchStopping: _batchStopRequested,
     batchPhase: _batchRecovery?.phase,
     batchSummary: pdfBatchSummary,
-    queue: pdfBatchQueue,
+    queue: _batchPresentation,
     progress: remediationProgress,
     auditWait,
     verifying: verificationRefreshBusy || veraPdfBusy || oneClickRemediationBusy && !!pdfFixResult && !pdfFixLoading && !pdfAutoContinueRunning,
@@ -13111,7 +13342,7 @@ function PdfAuditView(props) {
         }
       },
       onKeyDown: (e) => {
-        if (e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+        if (e.defaultPrevented || e.isComposing || e.nativeEvent && e.nativeEvent.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
         if (e.key === "Escape") {
           e.stopPropagation();
           if (!_modalDismissBusy) _requestCloseAudit();
@@ -13142,6 +13373,22 @@ function PdfAuditView(props) {
         onNavigate: _workspaceNavigate
       },
       /* @__PURE__ */ React.createElement(PdfDiagnosticsLog, { t, addToast, docPipeline: _docPipeline }),
+      typeof props.onTogglePdfHelp === "function" && /* @__PURE__ */ React.createElement(
+        "button",
+        {
+          type: "button",
+          "data-help-ignore": "true",
+          className: "pdf-workspace-help",
+          "aria-label": __t("pdf_audit.help_mode", "Help mode"),
+          "aria-pressed": !!props.pdfHelpActive,
+          title: props.pdfHelpActive ? __t("help_mode.deactivate", "Exit help mode") : __t("help_mode.activate", "Turn on help mode"),
+          onClick: (event) => {
+            event.stopPropagation();
+            props.onTogglePdfHelp();
+          }
+        },
+        /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, props.pdfHelpActive ? "\u2713" : "?")
+      ),
       /* @__PURE__ */ React.createElement(
         "button",
         {
@@ -13181,7 +13428,20 @@ function PdfAuditView(props) {
           setPdfWebMode && setPdfWebMode(mode === "web");
         }
       }
-    ), pdfWebMode ? /* @__PURE__ */ React.createElement("div", { className: "text-left space-y-4" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-black text-slate-800 mb-1 text-center" }, t("pdf_audit.web.heading") || "\u{1F310} Website & HTML Accessibility"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 text-center" }, t("pdf_audit.web.static_scope_subheading") || "Static HTML/source evidence under WCAG 2.2 AA; live behavior and external styles require review"), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-center" }, __t("pdf_audit.ui.static_html_source_audit_only_live", "Static HTML/source audit only: live scripts, external CSS, responsive states, and interaction behavior are not evaluated. Scores are evidence, not a conformance certificate.")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "text-[11px] font-bold text-slate-600 uppercase", htmlFor: "web-audit-url" }, t("pdf_audit.web.url_label") || "Website URL"), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 mt-1" }, /* @__PURE__ */ React.createElement(
+    ), !pdfWebMode && _storagePolicy && /* @__PURE__ */ React.createElement("div", { className: "mb-4 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-start" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-x-3 gap-y-1" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "pdf-work-storage", className: "text-sm font-bold text-slate-800" }, __t("pdf_audit.storage.label", "Save work on this device")), /* @__PURE__ */ React.createElement(
+      "select",
+      {
+        id: "pdf-work-storage",
+        "aria-describedby": "pdf-work-storage-hint",
+        className: "min-h-11 max-w-full rounded-lg border border-slate-500 bg-white px-2 text-sm font-semibold text-slate-900",
+        value: pdfSessionOnly ? "tab" : !pdfBatchMode && pdfAutoSaveProject ? "project" : "recent",
+        disabled: _modalDismissBusy,
+        onChange: (event) => _choosePdfStorage(event.target.value)
+      },
+      /* @__PURE__ */ React.createElement("option", { value: "tab" }, __t("pdf_audit.storage.tab", "This tab only")),
+      /* @__PURE__ */ React.createElement("option", { value: "recent" }, __t("pdf_audit.storage.recent", "Resume for 24 hours")),
+      !pdfBatchMode && /* @__PURE__ */ React.createElement("option", { value: "project" }, __t("pdf_audit.storage.project", "Resume and download a project"))
+    )), /* @__PURE__ */ React.createElement("p", { id: "pdf-work-storage-hint", className: "mt-1 text-xs leading-relaxed text-slate-700" }, pdfSessionOnly ? __t("pdf_audit.storage.tab_hint", "No new automatic copies or recovery downloads. Save manually before closing this tab. Earlier copies remain in storage.") : __t("pdf_audit.storage.recent_hint", "Recent work may include the original text and expires after 24 hours. Reopening a result does not extend that time."), !pdfSessionOnly && !pdfBatchMode && pdfAutoSaveProject && " " + __t("pdf_audit.storage.project_hint", "Downloaded project files stay on your device until you delete them."), !pdfSessionOnly && window.__alloRemediationLongRetentionOptIn === true && " " + __t("pdf_audit.storage.long", "Longer retention is enabled for audit caches and progress."))), pdfWebMode ? /* @__PURE__ */ React.createElement("div", { className: "text-left space-y-4" }, /* @__PURE__ */ React.createElement("h3", { className: "text-lg font-black text-slate-800 mb-1 text-center" }, t("pdf_audit.web.heading") || "\u{1F310} Website & HTML Accessibility"), /* @__PURE__ */ React.createElement("p", { className: "text-xs text-slate-600 text-center" }, t("pdf_audit.web.static_scope_subheading") || "Static HTML/source evidence under WCAG 2.2 AA; live behavior and external styles require review"), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-amber-800 bg-amber-50 border border-amber-200 rounded-lg px-3 py-2 text-center" }, __t("pdf_audit.ui.static_html_source_audit_only_live", "Static HTML/source audit only: live scripts, external CSS, responsive states, and interaction behavior are not evaluated. Scores are evidence, not a conformance certificate.")), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { className: "text-[11px] font-bold text-slate-600 uppercase", htmlFor: "web-audit-url" }, t("pdf_audit.web.url_label") || "Website URL"), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 mt-1" }, /* @__PURE__ */ React.createElement(
       "input",
       {
         "data-help-key": "pdf_audit_view_web_url_input",
@@ -13580,10 +13840,10 @@ function PdfAuditView(props) {
       if (_modalHasActiveWork() || pdfAuditLoading) return;
       _cancelBatchIngest();
       setPdfBatchQueue([]);
-    }, className: "text-xs text-red-600 hover:text-red-600 font-bold" }, t("pdf_audit.batch.clear_all") || "Clear All")), /* @__PURE__ */ React.createElement(_PdfWorkspaceBatchFilters, { model: _batchDisplay, value: batchQueueFilter, onChange: setBatchQueueFilter, t }), /* @__PURE__ */ React.createElement("div", { id: "pdf-workspace-batch-queue", className: "pdf-workspace-batch-queue max-h-40 overflow-y-auto space-y-1" }, _batchDisplay.rows.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "pdf-workspace-batch-empty", role: "status" }, _pdfWorkspaceText(t, "no_matching_files", "No files match this filter. Choose All files to see the whole batch.")), _batchDisplay.rows.map((item) => /* @__PURE__ */ React.createElement("div", { key: item.id, className: `pdf-workspace-batch-row flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs ${item.status === "done" ? "bg-green-50" : item.status === "failed" ? "bg-red-50" : item.status === "processing" ? "bg-indigo-50 animate-pulse motion-reduce:animate-none" : "bg-slate-50"}` }, /* @__PURE__ */ React.createElement("span", null, item.status === "done" ? "\u2705" : item.status === "failed" ? "\u274C" : item.status === "processing" ? "\u23F3" : "\u23F8\uFE0F"), /* @__PURE__ */ React.createElement("span", { className: "pdf-workspace-batch-name flex-1 font-medium" }, item.fileName), /* @__PURE__ */ React.createElement(_PdfWorkspaceBatchStatus, { item, t }), /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, (item.fileSize / (1024 * 1024)).toFixed(1), "MB"), item.result && (() => {
+    }, className: "text-xs text-red-600 hover:text-red-600 font-bold" }, t("pdf_audit.batch.clear_all") || "Clear All")), /* @__PURE__ */ React.createElement(_PdfWorkspaceBatchFilters, { model: _batchDisplay, value: batchQueueFilter, onChange: setBatchQueueFilter, t }), /* @__PURE__ */ React.createElement("div", { id: "pdf-workspace-batch-queue", className: "pdf-workspace-batch-queue max-h-40 overflow-y-auto space-y-1" }, _batchDisplay.rows.length === 0 && /* @__PURE__ */ React.createElement("p", { className: "pdf-workspace-batch-empty", role: "status" }, _pdfWorkspaceText(t, "no_matching_files", "No files match this filter. Choose All files to see the whole batch.")), _batchDisplay.rows.map((item) => /* @__PURE__ */ React.createElement("div", { key: item.id, className: `pdf-workspace-batch-row flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs ${item.status === "done" ? _pdfWorkspaceBatchVerified(item) ? "bg-green-50" : "bg-amber-50" : item.status === "failed" ? "bg-red-50" : item.status === "processing" ? "bg-indigo-50 animate-pulse motion-reduce:animate-none" : "bg-slate-50"}` }, /* @__PURE__ */ React.createElement("span", null, item.status === "done" ? _pdfWorkspaceBatchVerified(item) ? "\u2705" : "\u26A0\uFE0F" : item.status === "failed" ? "\u274C" : item.status === "processing" ? "\u23F3" : "\u23F8\uFE0F"), /* @__PURE__ */ React.createElement("span", { className: "pdf-workspace-batch-name flex-1 font-medium" }, item.fileName), /* @__PURE__ */ React.createElement(_PdfWorkspaceBatchStatus, { item, t }), /* @__PURE__ */ React.createElement("span", { className: "text-slate-600" }, (item.fileSize / (1024 * 1024)).toFixed(1), "MB"), item.result && (() => {
       const _beforeKnown = Number.isFinite(item.result.beforeScore);
       const _afterKnown = Number.isFinite(item.result.afterScore);
-      const _scoreClass = !_afterKnown ? "text-slate-600" : item.result.afterScore >= 90 ? "text-green-600" : item.result.afterScore >= 70 ? "text-amber-600" : "text-red-600";
+      const _scoreClass = !_afterKnown ? "text-slate-600" : item.result.afterScore >= 90 && _pdfWorkspaceBatchVerified(item) ? "text-green-600" : item.result.afterScore >= 70 ? "text-amber-600" : "text-red-600";
       return /* @__PURE__ */ React.createElement("span", { className: `font-bold ${_scoreClass}` }, _beforeKnown ? item.result.beforeScore : __t("pdf_audit.ui.unknown_2", "Unknown"), "\u2192", _afterKnown ? item.result.afterScore : __t("pdf_audit.ui.unknown_2", "Unknown"));
     })(), !pdfBatchProcessing && item.status === "failed" && /* @__PURE__ */ React.createElement(
       "button",
@@ -13623,7 +13883,7 @@ function PdfAuditView(props) {
         "aria-label": t("pdf_audit.batch.stop_aria") || "Stop batch remediation"
       },
       _batchStopRequested ? _pdfWorkspaceText(t, "stopping", "Stopping\u2026") : _pdfWorkspaceText(t, "stop", "Stop")
-    ))), pdfBatchSummary?.settings && /* @__PURE__ */ React.createElement("p", { className: "pdf-workspace-wait-details" }, __t("pdf_audit.ui.saved_batch_extra_request_pacing", "Saved batch \u2014 extra request pacing:"), " ", pdfBatchSummary.settings.pdfExtraRequestPacing === false ? __t("pdf_audit.workspace.off", "Off") : __t("pdf_audit.workspace.on", "On")), pdfBatchSummary && /* @__PURE__ */ React.createElement("div", { className: `mb-4 p-4 rounded-xl border ${_batchSummaryNeedsAttention ? "bg-amber-50 border-amber-200" : "bg-green-50 border-green-200"}` }, /* @__PURE__ */ React.createElement("h4", { className: `text-sm font-black mb-2 ${_batchSummaryNeedsAttention ? "text-amber-900" : "text-green-800"}` }, _batchSummaryNeedsAttention ? _batchSummaryIncomplete ? "\u23F8" : "\u26A0" : "\u2705", " ", _batchSummaryTitle), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-5 gap-2 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-lg p-2 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-slate-700" }, pdfBatchSummary.processed ?? _batchDisplay.counts.done, "/", pdfBatchSummary.total ?? _batchDisplay.counts.all), /* @__PURE__ */ React.createElement("div", { className: "text-[11px] text-slate-600" }, t("pdf_audit.batch.tile_processed") || "Processed")), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-lg p-2 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-indigo-700" }, _batchSummaryPending), /* @__PURE__ */ React.createElement("div", { className: "text-[11px] text-slate-600" }, __t("pdf_audit.ui.pending", "Pending"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-lg p-2 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-green-700" }, pdfBatchSummary.fullyVerified ?? pdfBatchSummary.succeeded ?? _batchDisplay.counts.done - _batchDisplay.counts.review), /* @__PURE__ */ React.createElement("div", { className: "text-[11px] text-slate-600" }, t("pdf_audit.batch.tile_fully_verified") || "Fully verified")), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-lg p-2 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-amber-700" }, pdfBatchSummary.reviewRequired ?? _batchDisplay.counts.review), /* @__PURE__ */ React.createElement("div", { className: "text-[11px] text-slate-600" }, t("pdf_audit.batch.tile_need_review") || "Need review")), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-lg p-2 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-emerald-700" }, pdfBatchSummary.above90Verified ?? 0), /* @__PURE__ */ React.createElement("div", { className: "text-[11px] text-slate-600" }, t("pdf_audit.batch.tile_verified_90") || "Verified at 90+"))), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 space-y-0.5" }, /* @__PURE__ */ React.createElement("p", null, "\u{1F4C8}", " ", __t("pdf_audit.ui.numeric_score_average", "Numeric-score average:"), " ", Number.isFinite(pdfBatchSummary.avgBefore) ? pdfBatchSummary.avgBefore : __t("pdf_audit.ui.unknown_2", "Unknown"), " ", "\u2192", " ", Number.isFinite(pdfBatchSummary.avgAfter) ? pdfBatchSummary.avgAfter : __t("pdf_audit.ui.unknown_2", "Unknown"), " (", Number.isFinite(pdfBatchSummary.avgImprovement) ? (pdfBatchSummary.avgImprovement >= 0 ? "+" : "") + pdfBatchSummary.avgImprovement : "n/a", " ", __t("pdf_audit.ui.average_change", "average change)")), pdfBatchSummary.failed > 0 && /* @__PURE__ */ React.createElement("p", null, "\u274C", " ", pdfBatchSummary.failed, " ", __t("pdf_audit.selfcheck.failed", "failed")), pdfBatchSummary.needsExpert > 0 && /* @__PURE__ */ React.createElement("p", null, "\u{1F9D1}\u200D\u{1F52C}", " ", pdfBatchSummary.needsExpert, " ", __t("pdf_audit.ui.need_expert_review", "need expert review")), /* @__PURE__ */ React.createElement("p", null, "\u23F1\uFE0F", " ", __t("pdf_audit.ui.total_time", "Total time:"), " ", Number.isFinite(pdfBatchSummary.totalElapsed) && pdfBatchSummary.totalElapsed >= 0 ? Math.floor(pdfBatchSummary.totalElapsed / 60) + "m " + Math.floor(pdfBatchSummary.totalElapsed % 60) + "s" : _pdfWorkspaceText(t, "unavailable", "Unavailable"))), pdfBatchSummary.failed > 0 && !pdfBatchProcessing && /* @__PURE__ */ React.createElement(
+    ))), pdfBatchSummary?.settings && /* @__PURE__ */ React.createElement("p", { className: "pdf-workspace-wait-details" }, __t("pdf_audit.ui.saved_batch_extra_request_pacing", "Saved batch \u2014 extra request pacing:"), " ", pdfBatchSummary.settings.pdfExtraRequestPacing === false ? __t("pdf_audit.workspace.off", "Off") : __t("pdf_audit.workspace.on", "On")), pdfBatchSummary && /* @__PURE__ */ React.createElement("div", { className: `mb-4 p-4 rounded-xl border ${_batchSummaryNeedsAttention ? "bg-amber-50 border-amber-200" : "bg-green-50 border-green-200"}` }, /* @__PURE__ */ React.createElement("h4", { className: `text-sm font-black mb-2 ${_batchSummaryNeedsAttention ? "text-amber-900" : "text-green-800"}` }, _batchSummaryNeedsAttention ? _batchSummaryIncomplete ? "\u23F8" : "\u26A0" : "\u2705", " ", _batchSummaryTitle), /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 md:grid-cols-5 gap-2 mb-3" }, /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-lg p-2 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-slate-700" }, pdfBatchSummary.processed ?? _batchDisplay.counts.done, "/", pdfBatchSummary.total ?? _batchDisplay.counts.all), /* @__PURE__ */ React.createElement("div", { className: "text-[11px] text-slate-600" }, t("pdf_audit.batch.tile_processed") || "Processed")), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-lg p-2 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-indigo-700" }, _batchSummaryPending), /* @__PURE__ */ React.createElement("div", { className: "text-[11px] text-slate-600" }, __t("pdf_audit.ui.pending", "Pending"))), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-lg p-2 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-green-700" }, _batchDisplay.counts.done - _batchDisplay.counts.review), /* @__PURE__ */ React.createElement("div", { className: "text-[11px] text-slate-600" }, t("pdf_audit.batch.tile_fully_verified") || "Fully verified")), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-lg p-2 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-amber-700" }, _batchDisplay.counts.review), /* @__PURE__ */ React.createElement("div", { className: "text-[11px] text-slate-600" }, t("pdf_audit.batch.tile_need_review") || "Need review")), /* @__PURE__ */ React.createElement("div", { className: "bg-white rounded-lg p-2 text-center" }, /* @__PURE__ */ React.createElement("div", { className: "text-lg font-black text-emerald-700" }, _batchPresentation.filter((item) => _pdfWorkspaceBatchVerified(item) && item.result.afterScore >= 90).length), /* @__PURE__ */ React.createElement("div", { className: "text-[11px] text-slate-600" }, t("pdf_audit.batch.tile_verified_90") || "Verified at 90+"))), /* @__PURE__ */ React.createElement("div", { className: "text-xs text-slate-600 space-y-0.5" }, /* @__PURE__ */ React.createElement("p", null, "\u{1F4C8}", " ", __t("pdf_audit.ui.numeric_score_average", "Numeric-score average:"), " ", Number.isFinite(pdfBatchSummary.avgBefore) ? pdfBatchSummary.avgBefore : __t("pdf_audit.ui.unknown_2", "Unknown"), " ", "\u2192", " ", Number.isFinite(pdfBatchSummary.avgAfter) ? pdfBatchSummary.avgAfter : __t("pdf_audit.ui.unknown_2", "Unknown"), " (", Number.isFinite(pdfBatchSummary.avgImprovement) ? (pdfBatchSummary.avgImprovement >= 0 ? "+" : "") + pdfBatchSummary.avgImprovement : "n/a", " ", __t("pdf_audit.ui.average_change", "average change)")), pdfBatchSummary.failed > 0 && /* @__PURE__ */ React.createElement("p", null, "\u274C", " ", pdfBatchSummary.failed, " ", __t("pdf_audit.selfcheck.failed", "failed")), pdfBatchSummary.needsExpert > 0 && /* @__PURE__ */ React.createElement("p", null, "\u{1F9D1}\u200D\u{1F52C}", " ", pdfBatchSummary.needsExpert, " ", __t("pdf_audit.ui.need_expert_review", "need expert review")), /* @__PURE__ */ React.createElement("p", null, "\u23F1\uFE0F", " ", __t("pdf_audit.ui.total_time", "Total time:"), " ", Number.isFinite(pdfBatchSummary.totalElapsed) && pdfBatchSummary.totalElapsed >= 0 ? Math.floor(pdfBatchSummary.totalElapsed / 60) + "m " + Math.floor(pdfBatchSummary.totalElapsed % 60) + "s" : _pdfWorkspaceText(t, "unavailable", "Unavailable"))), pdfBatchSummary.failed > 0 && !pdfBatchProcessing && /* @__PURE__ */ React.createElement(
       "button",
       {
         type: "button",
@@ -14213,7 +14473,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
           }
         }
         if (!_oneClickDocumentIsCurrent()) return;
-        if (pdfFixResultRef.current && pdfAutoSaveProject) {
+        if (pdfFixResultRef.current && pdfAutoSaveProject && !pdfSessionOnly) {
           saveProjectToFile(true);
         }
         if (!_oneClickDocumentIsCurrent()) return;
@@ -14986,12 +15246,13 @@ Return ONLY JSON:
       "input",
       {
         type: "checkbox",
-        checked: pdfAutoSaveProject,
+        checked: pdfAutoSaveProject && !pdfSessionOnly,
+        disabled: pdfSessionOnly,
         onChange: (e) => setPdfAutoSaveProject(e.target.checked),
         className: "mt-0.5 accent-indigo-600",
         "aria-label": t("pdf_audit.multi_session.autosave_aria") || "Auto-save project file after each completed range"
       }
-    ), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, t("pdf_audit.multi_session.autosave_label") || "Auto-save project file after each range"), /* @__PURE__ */ React.createElement("span", { className: "block text-indigo-700" }, pdfAutoSaveProject ? __t("pdf_audit.ui.a_alloflow_json_file_will_download", "A .alloflow.json file will download after each completed range so you can resume across sessions or browsers.") : __t("pdf_audit.ui.off_your_progress_is_saved_only", "Off \u2014 your progress is saved only in this browser. Use the Save Project button manually to keep a portable file."))))), pdfFixResult && /* @__PURE__ */ React.createElement(React.Fragment, null, (() => {
+    ), /* @__PURE__ */ React.createElement("span", null, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, t("pdf_audit.multi_session.autosave_label") || "Auto-save project file after each range"), /* @__PURE__ */ React.createElement("span", { className: "block text-indigo-700" }, pdfSessionOnly ? __t("pdf_audit.storage.range_hint", "This tab only is on. Download a project manually to keep these pages.") : pdfAutoSaveProject ? __t("pdf_audit.ui.a_alloflow_json_file_will_download", "A .alloflow.json file will download after each completed range so you can resume across sessions or browsers.") : __t("pdf_audit.ui.off_your_progress_is_saved_only", "Off \u2014 your progress is saved only in this browser. Use the Save Project button manually to keep a portable file."))))), pdfFixResult && /* @__PURE__ */ React.createElement(React.Fragment, null, (() => {
       const verification = _workspaceEvidence?.verification || {};
       const state = verification.verificationState || "unavailable";
       const coverage = verification.verificationCoverage || {};
@@ -15270,10 +15531,11 @@ Return ONLY JSON:
             if (Array.isArray(_sf)) _sf.forEach((n) => _notes.push(n));
           }
           if (_srcRaw && _outText && _docPipeline && typeof _docPipeline.numericFidelityLosses === "function") {
-            const _lost = _docPipeline.numericFidelityLosses(_srcRaw, _outText);
+            const _compared = /* @__PURE__ */ new Map();
+            const _lost = _docPipeline.numericFidelityLosses(_srcRaw, _outText, bestHtml, _outText, _compared);
             if (_lost && _lost.length) {
               const _vs = _lost.slice(0, 8).join(", ") + (_lost.length > 8 ? ", \u2026" : "");
-              _notes.push({ kind: "numeric", msg: _lost.length + " source numeric value(s) not found unchanged in the output (" + _vs + "). A remediation should never change numbers \u2014 review the Diff to confirm scores, dates, and percentages are intact." });
+              _notes.push({ kind: "numeric", evidence: _docPipeline.numericValueEvidence?.(_lost, _compared) || [], msg: _lost.length + " source numeric value(s) not found unchanged in the output (" + _vs + "). A remediation should never change numbers \u2014 review the Diff to confirm scores, dates, and percentages are intact." });
             }
           }
           if (_docPipeline && typeof _docPipeline.checkReadingOrderPreserved === "function") {
@@ -17069,7 +17331,7 @@ Return ONLY JSON:
         const dec = { ...pdfFixResult && pdfFixResult.reviewDecisions || {}, ..._reviewDecisions }["fidelity|" + n.kind];
         const chosen = dec && g.options.find((o) => o.id === dec.option);
         const ev = Array.isArray(n.evidence) ? n.evidence : [];
-        return /* @__PURE__ */ React.createElement("details", { className: "mt-1 rounded border border-sky-200 bg-white px-2 py-1 font-normal text-slate-900", "data-decision-guide": g.id, "data-fidelity-kind": n.kind }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold text-indigo-900" }, (t("pdf_audit.decision_guide.how_to_decide") || "How to decide") + (chosen ? " \xB7 " + (t("pdf_audit.decision_guide.your_decision") || "Your decision:") + " " + chosen.label : "")), ev.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "mt-1 space-y-0.5 list-none", "data-fidelity-evidence": true }, ev.map((e, ei) => /* @__PURE__ */ React.createElement("li", { key: ei }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, e.value), (e.where || []).length === 0 ? " \u2014 " + (t("pdf_audit.decision_guide.not_located") || "not located in the original's text") : (e.where || []).map((w, wi) => /* @__PURE__ */ React.createElement("span", { key: wi, className: "block pl-2" }, (t("pdf_audit.decision_guide.in_original") || "In the original (page {page}):").replace("{page}", w.page), " ", w.before, /* @__PURE__ */ React.createElement("mark", { className: "bg-yellow-200 px-0.5" }, w.match), w.after))))), /* @__PURE__ */ React.createElement("p", { className: "mt-1" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, t("pdf_audit.decision_guide.why_person") || "Why a person decides:"), " ", g.checkerCannot), _guideWcagLine(g), /* @__PURE__ */ React.createElement("p", { className: "mt-1 font-semibold" }, g.question), /* @__PURE__ */ React.createElement("ul", { className: "mt-1 space-y-1 list-none" }, g.options.map((o) => /* @__PURE__ */ React.createElement("li", { key: o.id }, o.id === "unsure" ? /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, o.label) : /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => _recordFidelityDecision(n.kind, g.id, o.id), "data-fidelity-decide": o.id, className: "px-1.5 py-0.5 rounded font-bold text-white " + (o.settles ? "bg-emerald-800 hover:bg-emerald-900" : "bg-indigo-700 hover:bg-indigo-800") }, o.label), /* @__PURE__ */ React.createElement("span", { className: "ml-1" }, o.choose), /* @__PURE__ */ React.createElement("span", { className: "block opacity-90" }, "\u2192 " + o.then)))), /* @__PURE__ */ React.createElement("details", { id: "allo-guide-" + g.id + "-content", className: "mt-1" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold underline text-indigo-900" }, t("pdf_audit.decision_guide.lesson_link") || "How to decide: 2-minute lesson"), /* @__PURE__ */ React.createElement("ol", { className: "mt-1 list-decimal pl-5 space-y-0.5" }, g.lesson.steps.map((s, si) => /* @__PURE__ */ React.createElement("li", { key: si }, s))), /* @__PURE__ */ React.createElement("p", { className: "mt-1" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, t("pdf_audit.decision_guide.example_fine") || "Fine as it is:"), " ", g.lesson.fine), /* @__PURE__ */ React.createElement("p", { className: "mt-0.5" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, t("pdf_audit.decision_guide.example_fix") || "Needs a change:"), " ", g.lesson.fix)));
+        return /* @__PURE__ */ React.createElement("details", { className: "mt-1 rounded border border-sky-200 bg-white px-2 py-1 font-normal text-slate-900", "data-decision-guide": g.id, "data-fidelity-kind": n.kind }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold text-indigo-900" }, (t("pdf_audit.decision_guide.how_to_decide") || "How to decide") + (chosen ? " \xB7 " + (t("pdf_audit.decision_guide.your_decision") || "Your decision:") + " " + chosen.label : "")), ev.length > 0 && /* @__PURE__ */ React.createElement("ul", { className: "mt-1 space-y-0.5 list-none", "data-fidelity-evidence": true }, ev.map((e, ei) => /* @__PURE__ */ React.createElement("li", { key: ei }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, __t("pdf_audit.decision_guide.source_value", "Source"), " ", /* @__PURE__ */ React.createElement("bdi", null, e.value), typeof e.observed === "string" && e.observed && /* @__PURE__ */ React.createElement("span", { className: "ms-3", "data-compared-value": true }, __t("pdf_audit.decision_guide.reading_value", "Reading version"), " ", /* @__PURE__ */ React.createElement("bdi", null, e.observed))), (e.where || []).length === 0 ? " \xB7 " + __t("pdf_audit.decision_guide.no_value_page", "Page location unavailable") : (e.where || []).map((w, wi) => /* @__PURE__ */ React.createElement("span", { key: wi, className: "block pl-2" }, (t("pdf_audit.decision_guide.in_original") || "In the original (page {page}):").replace("{page}", w.page), " ", w.before, /* @__PURE__ */ React.createElement("mark", { className: "bg-yellow-200 px-0.5" }, w.match), w.after))))), /* @__PURE__ */ React.createElement("p", { className: "mt-1" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, t("pdf_audit.decision_guide.why_person") || "Why a person decides:"), " ", g.checkerCannot), _guideWcagLine(g), /* @__PURE__ */ React.createElement("p", { className: "mt-1 font-semibold" }, g.question), /* @__PURE__ */ React.createElement("ul", { className: "mt-1 space-y-1 list-none" }, g.options.map((o) => /* @__PURE__ */ React.createElement("li", { key: o.id }, o.id === "unsure" ? /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, o.label) : /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => _recordFidelityDecision(n.kind, g.id, o.id), "data-fidelity-decide": o.id, className: "px-1.5 py-0.5 rounded font-bold text-white " + (o.settles ? "bg-emerald-800 hover:bg-emerald-900" : "bg-indigo-700 hover:bg-indigo-800") }, o.label), /* @__PURE__ */ React.createElement("span", { className: "ml-1" }, o.choose), /* @__PURE__ */ React.createElement("span", { className: "block opacity-90" }, "\u2192 " + o.then)))), /* @__PURE__ */ React.createElement("details", { id: "allo-guide-" + g.id + "-content", className: "mt-1" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer font-bold underline text-indigo-900" }, t("pdf_audit.decision_guide.lesson_link") || "How to decide: 2-minute lesson"), /* @__PURE__ */ React.createElement("ol", { className: "mt-1 list-decimal pl-5 space-y-0.5" }, g.lesson.steps.map((s, si) => /* @__PURE__ */ React.createElement("li", { key: si }, s))), /* @__PURE__ */ React.createElement("p", { className: "mt-1" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, t("pdf_audit.decision_guide.example_fine") || "Fine as it is:"), " ", g.lesson.fine), /* @__PURE__ */ React.createElement("p", { className: "mt-0.5" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold" }, t("pdf_audit.decision_guide.example_fix") || "Needs a change:"), " ", g.lesson.fix)));
       })())))), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-sky-600 mt-2 italic" }, t("pdf_audit.fidelity_review.note") || "Coverage already excludes formatting-only changes (rejoined hyphens, collapsed spaces), so a shortfall here points to actual missing text worth a human glance \u2014 not a scoring artifact."))));
     })(), /* @__PURE__ */ React.createElement("div", { className: "flex gap-2 flex-wrap" }, /* @__PURE__ */ React.createElement(
       "button",
@@ -18859,12 +19121,12 @@ Return ONLY JSON:
       if (!html) return;
       const _g1 = _buildBrailleBrf(html);
       const text = _g1.text;
-      const _downloadBRF = (brf) => {
+      const _downloadBRF = (brf, reviewRequired = false) => {
         const blob = new Blob([brf], { type: "application/x-brf" });
         const url = URL.createObjectURL(blob);
         const a = document.createElement("a");
         a.href = url;
-        a.download = (pendingPdfFile?.name || "document").replace(/\.\w+$/, "") + ".brf";
+        a.download = (pendingPdfFile?.name || "document").replace(/\.\w+$/, "") + (reviewRequired ? "-REVIEW.brf" : ".brf");
         document.body.appendChild(a);
         a.click();
         document.body.removeChild(a);
@@ -18893,19 +19155,19 @@ Return ONLY JSON:
               _downloadBRF(ueb);
               addToast(__t("pdf_audit.ui.electronic_braille_ueb_grade_2_downloaded", "Electronic Braille (UEB Grade 2) downloaded"), "success");
             } else {
-              _downloadBRF(_grade1);
+              _downloadBRF(_grade1, _g1Dropped > 0);
               _warnDrop();
-              addToast(t("toasts.braille_file_downloaded_grade_brf"), "success");
+              if (!_g1Dropped) addToast(t("toasts.braille_file_downloaded_grade_brf"), "success");
             }
           }).catch(() => {
-            _downloadBRF(_grade1);
+            _downloadBRF(_grade1, _g1Dropped > 0);
             _warnDrop();
-            addToast(t("toasts.braille_file_downloaded_grade_brf"), "success");
+            if (!_g1Dropped) addToast(t("toasts.braille_file_downloaded_grade_brf"), "success");
           });
         } else {
-          _downloadBRF(_grade1);
+          _downloadBRF(_grade1, _g1Dropped > 0);
           _warnDrop();
-          addToast(t("toasts.braille_file_downloaded_grade_brf"), "success");
+          if (!_g1Dropped) addToast(t("toasts.braille_file_downloaded_grade_brf"), "success");
         }
       });
     }, "data-help-key": "pdf_audit_alt_formats_braille_btn", className: "w-full px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2" }, __t("pdf_audit.ui.electronic_braille_brf", "\u2803\u2817\u2807 Electronic Braille (BRF)")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: (e) => {
@@ -24272,6 +24534,7 @@ window.AlloModules.AltFormatExports = {
 // Shared narration semantics for the app and the MCP adapter.
 window.AlloModules.DocumentNarrationExports = {
   naturalText: _audioReadyText, accessibleText: _srStyleTextFromHtml,
+  projectSpeech: _alloProjectSpeech,
   sanitize: _viewSanitizeMarkupForExport, concat: _concatAudioBlobs,
   epubAudio: _epubCoreAudioBlob, smil: _buildMoSmil, opf: _buildMoOpf, nav: _buildMoNavXhtml,
 };

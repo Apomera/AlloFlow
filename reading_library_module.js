@@ -5277,6 +5277,75 @@
   ReadingLibrary.PracticePanel = PracticePanel;
   ReadingLibrary.BookCard = BookCard;
 
+  ReadingLibrary.createHistoryActions = ({ t, setHistory, onPassageAdded }) => ({
+      onSaveToLesson: (bookRef) => {
+          if (!bookRef || !bookRef.slug) return;
+          // Subtitle shown under the title in the resource pack, so a
+          // pinned catalog item carries its source, level, and language
+          // rather than a bare title.
+          const meta = [
+              bookRef.sourceName || 'Reading Catalog resource',
+              bookRef.level ? (t('readinglib_level') || 'Level') + ' ' + bookRef.level : null,
+              bookRef.language,
+              bookRef.hasAudio ? ('🔊 ' + (t('readinglib_narrated') || 'narrated')) : null,
+          ].filter(Boolean).join(' · ');
+          setHistory(prev => {
+              // Dedup by slug: the reader pins the book on Save-to-lesson
+              // AND on generate, so the same book can arrive twice.
+              if (prev.some(it => it && it.type === 'readingBook' && it.data && it.data.slug === bookRef.slug)) return prev;
+              return [...prev, {
+                  id: 'readingbook-' + bookRef.slug + '-' + Date.now(),
+                  type: 'readingBook',
+                  title: bookRef.title,
+                  meta,
+                  timestamp: new Date(),
+                  data: bookRef,
+                  config: {},
+              }];
+          });
+      },
+      onSaveReadingSet: (readingSet) => {
+          if (!readingSet || readingSet.schema !== 'allo-reading-set@1' || !Array.isArray(readingSet.books) || !readingSet.books.length) return;
+          const sourceNames = [...new Set(readingSet.books.map(book => book && book.sourceName).filter(Boolean))];
+          const meta = [
+              readingSet.books.length + ' ' + (t('readinglib_books') || 'books'),
+              sourceNames.slice(0, 3).join(', '),
+          ].filter(Boolean).join(' · ');
+          const setKey = readingSet.setKey || readingSet.books.map(book => book.slug).join('|');
+          setHistory(prev => {
+              if (prev.some(it => it && it.type === 'readingSet' && it.data && (it.data.setKey || it.data.books?.map(book => book.slug).join('|')) === setKey)) return prev;
+              return [...prev, {
+                  id: 'readingset-' + setKey,
+                  type: 'readingSet',
+                  title: readingSet.title || 'Reading set',
+                  meta,
+                  timestamp: new Date(),
+                  data: readingSet,
+                  config: {},
+              }];
+          });
+      },
+      // Reader → Document Builder: the selected scope arrives as a
+      // 'simplified' (reading passage) section — the builder renders
+      // it natively with karaoke tagging, and every export format
+      // (print/DOCX/a11y HTML) works. Attribution is appended INTO
+      // the passage body so the CC-BY credit ships with any handout
+      // a teacher distributes, not just on screen.
+      onOpenInDocBuilder: (payload) => {
+          if (!payload || !payload.text) return;
+          setHistory(prev => ([...prev, {
+              id: 'readingpassage-' + (payload.slug || 'book') + '-' + Date.now(),
+              type: 'simplified',
+              title: payload.title || (t('readinglib_passage') || 'Reading passage'),
+              meta: [payload.scopeLabel, payload.language].filter(Boolean).join(' · '),
+              timestamp: new Date(),
+              data: payload.text + (payload.attribution ? '\n\n— ' + payload.attribution : ''),
+              config: {},
+          }]));
+          onPassageAdded();
+      },
+  });
+
   window.AlloModules.ReadingLibrary = ReadingLibrary;
   console.log('[CDN] ReadingLibrary loaded');
 })();

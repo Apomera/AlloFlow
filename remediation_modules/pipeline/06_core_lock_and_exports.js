@@ -176,6 +176,7 @@
     computeStructuralFidelityNotes: _computeStructuralFidelityNotes,
     calmBudgetMs: _alloCalmBudgetMs, // H15 (2026-07-26): throttle waits clamped to the batch per-file wall
     numericFidelityLosses: _numericFidelityLosses,
+    numericValueEvidence: _alloValueEvidence,
     // C1: re-fix lanes MUST merge through this instead of assigning their fresh notes over the
     // whole array — durable extraction-time disclosures are not theirs to drop.
     mergeFidelityNotes: _mergeFidelityNotes,
@@ -199,6 +200,7 @@
     auditOutputAccessibility: _wrapAsync(auditOutputAccessibility),
     runAxeAudit: _wrapAsync(runAxeAudit),
     runEqualAccessAudit: _wrapAsync(runEqualAccessAudit),
+    runPairedDeterministicAudits: _wrapAsync(runPairedDeterministicAudits),
     equalAccessUnavailable: _equalAccessUnavailable,
     visionAltSpotCheck: _visionAltSpotCheck, // sampled alt-vs-image ground truth (fail-soft; 2026-07-13)
     describeAndClassifyImages: _wrapAsync(describeAndClassifyImages),
@@ -317,6 +319,7 @@
     fixStructuralFoundations: _alloFixStructuralFoundations, // individual + guarded batch foundation repairs (pure, evidence-gated)
     resolveReviewFindings, // (2026-09-13) model triage of review-tier findings under a structure-only gate; callers re-verify
     collectReviewFindings: _alloCollectReviewFindings,
+    acceptFixedHtmlDetailed, // the telemetry benchmark exercises the same strict gate as the remediation loop
     tableCellDrift: _alloTableCellDrift, // phase-2 cell-position gate (pure; blocking in acceptFixedHtmlDetailed)
     weightedDeductions: _alloWeightedDeductions, // #5: single source for the output-audit deduction (single-chunk + chunked-merge)
     contrastFixPair: _alloContrastFixPair, // deterministic which-colour-to-move contrast fixer (auto | preserve fg/bg/both)
@@ -326,6 +329,7 @@
     proceedWithPdfTransform: _wrapAsync(proceedWithPdfTransform),
     parseAuditJson: _wrap(parseAuditJson),
     remediateSurgicallyThenAI: _wrapAsync(remediateSurgicallyThenAI),
+    batchVerificationFor: _batchVerificationFor,
     downloadBatchResults: _wrapAsync(downloadBatchResults),
     // Tier 4: mid-batch resume — host inspects/clears persisted batch state
     loadResumableBatch: _loadActiveBatch,

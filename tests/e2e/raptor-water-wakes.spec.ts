@@ -14,7 +14,19 @@ test.describe('Raptor directional lake wakes',()=>{
     await harness.mount(page,{raptorHunt:{activeSection:'hunt',selectedSpecies:'baldEagle',activeMission:'open',flightSession:{speciesId:'baldEagle',missionId:'open'},huntTutorialDismissed:true,graphicsQuality:quality}},"document.querySelector('[data-raptor-canvas]')?._rhSnapshot");
     if(quality==='low')await page.addStyleTag({content:'#wrap{width:420px}'});
     await page.getByRole('button',{name:'Scenic view',exact:true}).click();
-    const before=await page.locator('[data-raptor-canvas]').evaluate((c:any)=>{c._rhCommand('assist');c._rhCommand('environment',{windSpeed:8,dayPhase:0.4,cloudCover:0.15});for(let i=0;i<60;i++)(window as any).advanceWakes(25);return c._rhSnapshot();});
+    const before=await page.locator('[data-raptor-canvas]').evaluate((c:any)=>{
+      c._rhCommand('assist');c._rhCommand('environment',{windSpeed:8,dayPhase:0.4,cloudCover:0.15});
+      // Feeding and resting birds can all be stationary at 1.5 s. Sample a
+      // real swimming interval, with a bounded wait for an actual wake.
+      for(let i=1;i<=320;i++){
+        (window as any).advanceWakes(25);
+        if(i>=60&&i%10===0){
+          const state=c._rhSnapshot();
+          if(state.waterWakeStates.some((s:any)=>!s.fish&&s.height<0.15&&s.visible&&s.opacity>.012))return state;
+        }
+      }
+      throw new Error('No swimming waterbird produced a wake in eight seconds');
+    });
     expect(before.waterWakeCount).toBeGreaterThan(0);expect(before.waterWakeCount).toBeLessThanOrEqual(before.preyCount);
     expect(before.waterWakeVertices).toBe(quality==='low'?45:153);expect(before.waterWakePositionVersion).toBe(2);
     expect(before.waterWakeStates.some((s:any)=>s.visible&&!s.fish)).toBe(true);
@@ -63,6 +75,39 @@ test.describe('Raptor directional lake wakes',()=>{
     });
     expect(shoreline.brightness).toBeGreaterThan(0);expect(shoreline.drawCalls).toBeLessThan(150);expect(shoreline.matrixVersion).toBe(before.shoreReedMatrixVersion);
     writeFileSync('scratch/raptor-flight-review/lake-shore-'+quality+'.png',Buffer.from(shoreline.png.split(',')[1],'base64'));
+    const reflection=await page.evaluate(()=>{
+      const w=window as any,T=w.THREE,scene=w.wakeReviewScene,r=w.wakeReviewRenderer;
+      const lake=scene.children.find((o:any)=>o.material?.map?.name==='raptor-shore-reflection');
+      const map=lake.material.map,version=map.version;
+      const target=new T.WebGLRenderTarget(384,224),oldTarget=r.getRenderTarget();
+      const clear=new T.DataTexture(new Uint8Array(4),1,1);
+      clear.needsUpdate=true;
+      const camera=new T.PerspectiveCamera(56,384/224,.1,1800);
+      camera.position.set(0,6,-70);camera.lookAt(0,3,60);
+      function sample(texture:any){
+        lake.material.map=texture;
+        r.render(scene,camera);
+        const pixels=new Uint8Array(384*224*4);
+        r.readRenderTargetPixels(target,0,0,384,224,pixels);
+        return {pixels,calls:r.info.render.calls};
+      }
+      try{
+        r.setRenderTarget(target);
+        const full=sample(map),blank=sample(clear),again=sample(map);
+        let visible=0,unstable=0;
+        for(let i=0;i<full.pixels.length;i+=4){
+          if(Math.abs(full.pixels[i+1]-blank.pixels[i+1])>3)visible++;
+          if(full.pixels[i+1]!==again.pixels[i+1])unstable++;
+        }
+        return {visible,unstable,version,after:map.version,calls:[full.calls,blank.calls,again.calls]};
+      }finally{
+        lake.material.map=map;r.setRenderTarget(oldTarget);target.dispose();clear.dispose();
+      }
+    });
+    expect(reflection.visible).toBeGreaterThan(100);
+    expect(reflection.unstable).toBe(0);
+    expect(reflection.version).toBe(reflection.after);
+    expect(new Set(reflection.calls).size).toBe(1);
     const fishReview=await page.evaluate(()=>{
       const w=window as any,T=w.THREE,scene=w.wakeReviewScene,renderer=w.wakeReviewRenderer;
       const fish=scene.getObjectByName('prey-fish-fish');

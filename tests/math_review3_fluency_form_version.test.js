@@ -97,8 +97,8 @@ function runSidebarHandler(data) {
     else if (src[i] === '}') { depth--; if (depth === 0) { end = i; break; } }
   }
   const saved = [];
-  new Function('entry', 'setHistory', 'saveProbeResult', 'addToast', 't', src.slice(open + 1, end))(
-    { timestamp: 1, data }, () => {}, (student, record) => saved.push(record), () => {}, () => null);
+  new Function('MathFluencyComponent', 'entry', 'setHistory', 'saveProbeResult', 'addToast', 't', src.slice(open + 1, end))(
+    window.AlloModules.MathFluency, { timestamp: 1, data }, () => {}, (student, record) => saved.push(record), () => {}, () => null);
   return saved;
 }
 

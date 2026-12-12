@@ -31,6 +31,7 @@ beforeAll(() => {
     'phase_n_misc_helpers_module.js',
     'view_renderers_module.js',
     'view_outline_module.js',
+    'view_lesson_plan_module.js',
     'host_handlers_module.js',
   ]) {
     loadAlloModule(mod);
@@ -76,13 +77,14 @@ describe('Visual Organizer karaoke tracking and Flow Chart per-branch Listen', (
       structureType: type,
       main: 'Solar Energy',
       branches: [
-        { title: 'Capture Light', items: ['Photons hit silicon'] },
-        { title: 'Generate Current', items: ['Electrons flow'] },
+        { title: 'Capture Light', title_en: 'Capturer', items: ['Photons hit silicon'], items_en: ['Photons'] },
+        { title: 'Generate Current', title_en: 'Courant', items: ['Electrons flow'], items_en: ['Électrons'] },
+        { title: 'Shared', title_en: 'Commun', items: ['Clean energy'], items_en: ['Énergie propre'] },
       ],
     },
   });
 
-  it.each(['Structured Outline', 'Flow Chart'])('%s highlights active karaoke groups and routes branch Listen through outlineAudio.playFromGroup', async (type) => {
+  it.each(['Structured Outline', 'Flow Chart', 'Venn Diagram'])('%s highlights active karaoke groups and routes branch Listen through outlineAudio.playFromGroup', async (type) => {
     const playFromGroup = vi.fn();
     const outlineAudio = {
       isPlaying: true,
@@ -118,6 +120,27 @@ describe('Visual Organizer karaoke tracking and Flow Chart per-branch Listen', (
     expect(listenBtn).toBeTruthy();
     await act(async () => listenBtn.click());
     expect(playFromGroup).toHaveBeenCalledWith('branch:0');
+  });
+
+  it('Venn Diagram keeps translation inputs visible in Edit Text even when outlineTranslationMode is target-only', async () => {
+    const node = window.AlloModules.ViewRenderers.renderOutlineContent({
+      t,
+      generatedContent: makeOrg('Venn Diagram'),
+      leveledTextLanguage: 'French',
+      outlineTranslationMode: 'target',
+      setOutlineTranslationMode: vi.fn(),
+      isTeacherMode: true,
+      isEditingOutline: true,
+      isInteractiveVenn: false,
+      isVennPlaying: false,
+      isProcessing: false,
+      handleOutlineChange: vi.fn(),
+      ErrorBoundary: (p) => p.children,
+    });
+    await renderEl(node);
+    const values = [...host.querySelectorAll('input')].map((el) => el.value);
+    expect(values).toContain('Capturer');
+    expect(values).toContain('Photons');
   });
 
   it('OutlineView forwards outlineAudio and outlineAudioData into renderOutlineContent', async () => {
@@ -183,6 +206,61 @@ describe('clearAllStudentRecords store shape & live sync', () => {
       expect(events.some((d) => d && d.source === 'clear-all-student-records')).toBe(true);
     } finally {
       window.removeEventListener('alloflow:study-bundle-imported', onImported);
+    }
+  });
+});
+
+describe('Lesson Plan keyboard-accessible per-section Listen buttons', () => {
+  it('renders keyboard-accessible Listen buttons for karaoke sections and jumps playback on click', async () => {
+    const playFrom = vi.fn();
+    const mockAudio = { isPlaying: true, activeGroupKey: 'hook', playFrom, toggle: vi.fn(), stop: vi.fn() };
+    const mockData = {
+      entries: [{ text: 'EQ' }, { text: 'Hook' }, { text: 'Direct' }, { text: 'Guided' }, { text: 'Indep' }, { text: 'Closure' }],
+      sentences: ['EQ', 'Hook', 'Direct', 'Guided', 'Indep', 'Closure'],
+      firstIndexByGroup: { eq: 0, hook: 1, directInstruction: 2, guidedPractice: 3, independentPractice: 4, closure: 5 },
+      entriesByGroup: {},
+    };
+    window.AlloModules.KaraokeResourceReadAloud = {
+      collectParts: () => [],
+      buildEntries: () => mockData,
+      useKaraokeResourceAudio: () => mockAudio,
+      KaraokeAudioControls: () => null,
+    };
+    try {
+      await renderEl(
+        React.createElement(window.AlloModules.LessonPlanView, {
+          t,
+          isTeacherMode: true,
+          isEditingLessonPlan: false,
+          leveledTextLanguage: 'English',
+          handleSpeak: vi.fn(),
+          getRows: () => 2,
+          normalizeMaterialItem: (m) => String(m || ''),
+          BilingualFieldRenderer: ({ text }) => React.createElement('span', null, String(text || '')),
+          generatedContent: {
+            id: 'lp-a11y',
+            type: 'lesson-plan',
+            title: 'Solar Lesson',
+            data: {
+              essentialQuestion: 'How do solar panels work?',
+              objectives: ['Explain photovoltaic cells'],
+              hook: 'Hold up a solar calculator.',
+              directInstruction: 'Explain silicon semiconductors.',
+              guidedPractice: 'Diagram electron flow together.',
+              independentPractice: 'Complete writing scaffolds.',
+              closure: 'Exit ticket reflection.',
+            },
+          },
+        })
+      );
+      for (const group of ['eq', 'hook', 'directInstruction', 'guidedPractice', 'independentPractice', 'closure']) {
+        expect(host.querySelector(`[data-lesson-plan-section-listen="${group}"]`)).toBeTruthy();
+      }
+      expect(host.querySelector('[data-lesson-plan-section-listen="hook"]').getAttribute('aria-pressed')).toBe('true');
+      await act(async () => host.querySelector('[data-lesson-plan-section-listen="closure"]').click());
+      expect(playFrom).toHaveBeenCalledWith(5);
+    } finally {
+      delete window.AlloModules.KaraokeResourceReadAloud;
     }
   });
 });

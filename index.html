@@ -8,14 +8,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#4f46e5">
     <title>AlloFlow | Free AI Tools for Differentiated Instruction</title>
-    <meta name="description" content="AlloFlow is a free, open-source AI classroom assistant for differentiated instruction, UDL, accessibility, AAC, STEM/SEL tools, and local-first schools.">
+    <meta name="description" content="AlloFlow is an open-source AI classroom assistant for differentiated instruction. Adapt a reading, build a glossary or try offline practice without AI.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://apomera.github.io/AlloFlow/">
+    <link rel="alternate" hreflang="es" href="https://apomera.github.io/AlloFlow/es.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="AlloFlow">
     <meta property="og:url" content="https://apomera.github.io/AlloFlow/">
     <meta property="og:title" content="AlloFlow | Free AI Tools for Differentiated Instruction">
-    <meta property="og:description" content="Free, open-source AI classroom tools for differentiated instruction, UDL, accessibility, AAC, STEM/SEL, and local-first schools.">
+    <meta property="og:description" content="Keep the original lesson. Add reading supports, vocabulary practice and more ways to respond. Teachers choose when to use AI.">
     <meta property="og:image" content="https://apomera.github.io/AlloFlow/assets/alloflow-social-preview.png">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
@@ -24,7 +25,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://apomera.github.io/AlloFlow/">
     <meta name="twitter:title" content="AlloFlow | Free AI Tools for Differentiated Instruction">
-    <meta name="twitter:description" content="Free, open-source AI classroom tools for differentiated instruction, UDL, accessibility, AAC, STEM/SEL, and local-first schools.">
+    <meta name="twitter:description" content="Keep the original lesson. Add reading supports, vocabulary practice and more ways to respond. Teachers choose when to use AI.">
     <meta name="twitter:image" content="https://apomera.github.io/AlloFlow/assets/alloflow-social-preview.png">
     <meta name="twitter:image:alt" content="AlloFlow: open tools for learning, access, and creation, illustrated with science, document, communication, and search symbols.">
     <script type="application/ld+json">
@@ -48,7 +49,7 @@
       "name": "AlloFlow",
       "applicationCategory": "EducationalApplication",
       "operatingSystem": "Web Browser, Windows, macOS",
-      "description": "Free, open-source AI classroom tools for differentiated instruction, Universal Design for Learning, accessibility, AAC communication, STEM and SEL activities, and local-first schools.",
+      "description": "Keep the original lesson. Add reading supports, vocabulary practice and more ways to respond. Teachers choose when to use AI.",
       "url": "https://apomera.github.io/AlloFlow/",
       "codeRepository": "https://github.com/Apomera/AlloFlow",
       "sameAs": [
@@ -84,6 +85,8 @@
     <link rel="stylesheet" href="promo-nav-breakpoint.css">
     <link rel="stylesheet" href="promo-accessibility-overrides.css">
     <link rel="stylesheet" href="promo-home.css">
+    <link rel="stylesheet" href="promo-explore.css">
+    <script src="promo-explore.js" defer></script>
     <script src="tool-catalog-data.js" defer></script>
     <script src="tool-finder.js" defer></script>
     <script src="site.js" defer></script>
@@ -106,7 +109,7 @@
                 <a href="tools.html">Find a Tool</a>
                 <a href="packets.html">Quick Practice &amp; Checks</a>
                 <a href="features.html">Features</a>
-                <a href="remediation.html">Remediation</a>
+                <a href="remediation.html">Accessible Documents</a>
                 <a href="ways-to-use.html">Ways to Use</a>
                 <a href="for-districts.html">For Districts</a>
                 <a href="manuals.html">Manuals</a>
@@ -134,7 +137,7 @@
         </section>
         <section class="mobile-nav-group" aria-label="Accessibility and setup">
             <span class="mobile-nav-heading">Accessibility &amp; Setup</span>
-            <a href="remediation.html">Remediation</a>
+            <a href="remediation.html">Accessible Documents</a>
             <a href="accessibility_demo.html">Accessibility Lab</a>
             <a href="whitepaper.html">White Paper</a>
             <a href="ways-to-use.html">Ways to Use</a>
@@ -153,7 +156,7 @@
     <noscript>
         <style>.mobile-menu-btn{display:none!important}</style>
         <nav class="noscript-nav" aria-label="Site navigation without JavaScript">
-            <a href="./">Home</a><a href="tools.html">Find a Tool</a><a href="packets.html">Quick Practice &amp; Checks</a><a href="remediation.html">Remediation</a><a href="ways-to-use.html">Ways to Use</a><a href="feedback.html">Feedback</a><a href="manuals.html">Manuals</a><a href="launch.html">Launch AlloFlow</a>
+            <a href="./">Home</a><a href="tools.html">Find a Tool</a><a href="packets.html">Quick Practice &amp; Checks</a><a href="remediation.html">Accessible Documents</a><a href="ways-to-use.html">Ways to Use</a><a href="feedback.html">Feedback</a><a href="manuals.html">Manuals</a><a href="launch.html">Launch AlloFlow</a>
         </nav>
     </noscript>
 <!-- shared mobile nav:end -->
@@ -162,15 +165,17 @@
         <!-- Hero -->
         <header class="section promo-home-hero" style="padding-top:88px;padding-bottom:68px;text-align:center;position:relative">
             <div style="position:relative;z-index:1;max-width:900px;margin:0 auto">
-                <p class="promo-kicker">AlloFlow &middot; open-source AI classroom assistant</p>
+                <p class="promo-kicker">AlloFlow &middot; open-source classroom tools &middot; optional AI</p>
                 <h1 class="promo-home-heading">One lesson. More ways to learn.</h1>
-                <p class="promo-home-lede">Free, open-source tools for differentiated instruction. Keep your original text, add the supports your learners need, and review each resource before you share it.</p>
+                <p class="promo-home-lede">Start with a passage you already teach. Give students a glossary, a shorter reading alongside the original, or a new way to show what they know.</p>
                 <div style="display:flex;gap:12px;justify-content:center;flex-wrap:wrap;margin-bottom:18px">
                     <a href="launch.html" class="btn-primary" style="text-decoration:none"><i data-lucide="rocket" aria-hidden="true" style="width:18px;height:18px"></i> Launch AlloFlow</a>
-                    <a href="#classroom-example" class="btn-secondary" style="text-decoration:none">See a classroom example</a>
+                    <a href="try.html" class="btn-secondary">Try it in 60 seconds</a>
+                    <a href="for-districts.html" class="btn-secondary">For districts</a>
                 </div>
-                <p class="hero-path-note"><a href="packets.html"><strong>Quick Practice &amp; Checks →</strong></a> Make a practice file or a short check in your browser: word sounds, math facts, vocabulary. Runs without AI. No account.</p>
-                <p class="promo-cost-note">No AlloFlow license fee. Optional AI providers, hosting, and support may have costs. <a href="ways-to-use.html">Compare access paths</a>.</p>
+                <p class="explore-links"><a href="#starting-point">Find my starting point</a><a href="classrooms.html">Classroom gallery</a><a href="without-ai.html">Without live AI</a><a href="es.html" lang="es" hreflang="es">Español</a></p>
+                <p class="hero-path-note"><a href="packets.html"><strong>Quick Practice &amp; Checks →</strong></a> Make practice files for word sounds, math facts or vocabulary. No account needed.</p>
+                <p class="promo-cost-note">No AlloFlow license fee. Optional AI providers, hosting, and support may have costs. <a href="ways-to-use.html">Compare ways to use AlloFlow</a>.</p>
             </div>
         </header>
 
@@ -190,37 +195,38 @@
         <section id="classroom-example" tabindex="-1" class="home-example" aria-labelledby="classroom-example-heading">
             <div class="home-example-inner">
                 <div class="home-example-heading">
-                    <p class="promo-kicker">From source to student-ready resource</p>
+                    <p class="promo-kicker">Try it here · No sign-in or live AI</p>
                     <h2 id="classroom-example-heading">Keep the science. Change the support.</h2>
-                    <p>Keep the original water-cycle passage available. Add a focused glossary, an optional adapted companion, and more than one way to explain an idea.</p>
+                    <p>Where does a puddle go after the rain stops? Listen to the original, compare two readings or follow a drop through the picture. Then try a question.</p>
                     <p class="home-example-disclosure"><strong>Illustrative example:</strong> these samples were prepared for this page. They are not a live AI result, a reading-level assessment, or a record of a real student.</p>
                 </div>
                 <div class="home-example-grid">
                     <article class="home-example-source">
                         <p class="home-example-step">1 &middot; Bring a source</p>
-                        <h3>A shared learning goal</h3>
-                        <p class="home-example-goal">Explain how the Sun helps water move through evaporation, condensation, precipitation, and collection.</p>
-                        <h4>Sample source passage</h4>
+                        <h3>Follow a drop of water</h3>
+                        <img class="cycle-scene" src="assets/examples/water-cycle.svg" width="640" height="270" alt="Water rises from a sunlit lake as vapor (1), forms droplets in clouds (2), falls as rain (3) and collects in the lake (4).">
+                        <h4>Original reading · Listen or read along · 33 seconds</h4>
+                        <audio class="cycle-audio" controls preload="metadata" aria-label="Read the original water cycle passage aloud" src="assets/examples/water-cycle.mp3"></audio>
                         <p id="classroom-example-source">Energy from the Sun warms water in lakes and oceans. During evaporation, liquid water changes into water vapor, a gas. As moist air cools, water vapor can condense into tiny liquid droplets that form clouds. When droplets grow large enough, they fall as rain, a form of precipitation. Water collects in lakes, rivers, and oceans, where it can evaporate again. This describes one possible path through the water cycle.</p>
                         <div class="home-example-source-actions">
                             <button id="copy-example-source" class="home-example-copy" type="button" hidden>Copy sample text</button>
                             <a class="home-example-download" href="assets/examples/water-cycle-source.txt" download="alloflow-water-cycle-source.txt">Download sample text (.txt)</a>
                         </div>
                         <p id="copy-example-status" class="home-example-copy-status" role="status" aria-live="polite" aria-atomic="true"></p>
-                        <p class="home-example-hint">To try it: paste this source into AlloFlow and choose Read original with supports. Opening the original needs no AI call; generated word explanations and adapted companions use your selected AI setup. <a href="guide/prepare-a-lesson.html">Plan a purposeful lesson</a>.</p>
+                        <p class="home-example-hint">Paste this passage into AlloFlow and choose <strong>Read original with supports</strong>. Reading the original needs no AI. Generating new definitions or a shorter version uses your selected AI service. <a href="guide/prepare-a-lesson.html">Plan your lesson</a>.</p>
                     </article>
                     <div class="home-example-resources">
                         <p class="home-example-step">2 &middot; Choose a support</p>
-                        <h3>Explore three sample resources</h3>
+                        <h3>Compare ways to learn</h3>
                         <details open>
-                            <summary>Optional adapted companion: shorter sentences</summary>
+                            <summary>Read a version with shorter sentences</summary>
                             <div class="home-example-detail">
                                 <p>The Sun warms water in lakes and oceans. Some liquid water becomes water vapor, a gas. This is <strong>evaporation</strong>. Moist air can cool. Water vapor can then become tiny liquid drops. This is <strong>condensation</strong>. The drops form clouds. When drops grow large enough, they fall as rain. Rain is one kind of <strong>precipitation</strong>. Water gathers in lakes, rivers, and oceans. This is <strong>collection</strong>. It can evaporate again. Water can follow other paths, too.</p>
                                 <p class="home-example-review"><strong>Teacher decision:</strong> use this as a supplement to the original passage. Keep the scientific vocabulary and the idea of a cycle, and check whether shorter sentences help the learners; no grade-level match is assumed.</p>
                             </div>
                         </details>
                         <details>
-                            <summary>A small glossary with familiar examples</summary>
+                            <summary>Match four science words to the picture</summary>
                             <div class="home-example-detail">
                                 <dl class="home-example-glossary">
                                     <dt>Evaporation</dt><dd>Liquid water changes into water vapor. Example: a puddle gets smaller as water evaporates.</dd>
@@ -228,17 +234,37 @@
                                     <dt>Precipitation</dt><dd>Water falls from clouds, for example as rain or snow.</dd>
                                     <dt>Collection</dt><dd>Water gathers in places such as lakes, rivers, and oceans.</dd>
                                 </dl>
-                                <p class="home-example-review"><strong>Teacher decision:</strong> preview the terms needed for this lesson. Explain that the drops on a cold glass come from water vapor in the surrounding air.</p>
+                                <p class="home-example-review">Look at the outside of a cold glass. Where did those drops come from? Water vapor in the surrounding air cooled into liquid drops.</p>
                             </div>
                         </details>
                         <details>
-                            <summary>One exit ticket, different response options</summary>
+                            <summary>Check your understanding</summary>
                             <div class="home-example-detail">
+                                <fieldset class="cycle-check" hidden>
+                                    <legend>Which change helps a puddle shrink on a sunny day?</legend>
+                                    <button type="button" data-answer="0">Cloud droplets fall as rain.</button>
+                                    <button type="button" data-answer="1">Liquid water becomes water vapor.</button>
+                                    <button type="button" data-answer="2">Water vapor forms tiny drops.</button>
+                                    <p role="status" aria-live="polite"></p>
+                                </fieldset>
                                 <p><strong>Prompt:</strong> How does the Sun help water move through the water cycle? Use the words evaporation, condensation, precipitation, and collection. Explain one possible path.</p>
                                 <p><strong>Response options:</strong> write a short explanation, explain aloud, or label a diagram and describe the connections using an established communication method.</p>
                                 <p class="home-example-review"><strong>Teacher decision:</strong> apply the same science criteria to each response. Check the Sun's role, changes between liquid and gas, and connections between stages. Do not score handwriting or speaking fluency as science understanding.</p>
                             </div>
                         </details>
+                        <details id="bilingual-reading">
+                            <summary>Read in English and Spanish</summary>
+                            <div class="home-example-detail cycle-pairs">
+                                <p>The Sun warms the water. Some water evaporates.</p>
+                                <p lang="es">El sol calienta el agua. Parte del agua se evapora.</p>
+                                <p>As the air cools, water vapor condenses into tiny drops that form clouds.</p>
+                                <p lang="es">Al enfriarse el aire, el vapor de agua se condensa en gotitas que forman nubes.</p>
+                                <p>Rain falls. Water collects in rivers and lakes.</p>
+                                <p lang="es">Cae la lluvia. El agua se acumula en ríos y lagos.</p>
+                                <a href="es.html" lang="es">Explorar AlloFlow en español →</a>
+                            </div>
+                        </details>
+                        <a href="water-cycle-lesson.html">Print this lesson and exit ticket →</a>
                     </div>
                 </div>
                 <div class="home-example-next">
@@ -248,20 +274,122 @@
             </div>
         </section>
 
+        <section id="starting-point" class="role-picker" aria-labelledby="role-heading" tabindex="-1">
+            <div class="home-example-inner">
+                <div class="role-heading">
+                    <h2 id="role-heading">Find your starting point</h2>
+                    <label hidden>Choose your role
+                        <select id="role-choice">
+                            <option value="0">Classroom teacher</option>
+                            <option value="1">Special educator</option>
+                            <option value="2">Reading specialist</option>
+                            <option value="3">Multilingual learner teacher</option>
+                            <option value="4">Parent or caregiver</option>
+                            <option value="5">School administrator</option>
+                            <option value="6">Technology director</option>
+                        </select>
+                    </label>
+                </div>
+                <article class="role-story">
+                    <div>
+                        <p class="promo-kicker">Classroom teacher</p>
+                        <h3>Turn a passage into tomorrow’s lesson</h3>
+                        <p>Choose four words from a reading. Let students draw or explain how those ideas connect.</p>
+                        <ul><li><a href="library.html">Lesson library</a></li><li><a href="packets-vocab.html">Vocabulary practice</a></li><li><a href="https://alloflow-cdn.pages.dev/water-cycle">Water Cycle Lab</a></li></ul>
+                    </div>
+                    <a class="role-preview" href="media/demos/alloflow-lesson-map.mp4" data-tutorial="1">
+                        <img loading="lazy" width="480" height="270" src="media/demos/alloflow-lesson-map.jpg" alt="">
+                        <span>▶ Lesson Map · Captioned demo</span>
+                    </a>
+                </article>
+                <article class="role-story">
+                    <div>
+                        <p class="promo-kicker">Special educator</p>
+                        <h3>Try the same question in a different format</h3>
+                        <p>Compare the original text with a shorter version. Test a response method with the learner before choosing one.</p>
+                        <ul><li><a href="features.html#aac">Communication boards</a></li><li><a href="packets-read-along.html">Read-along practice</a></li><li><a href="remediation.html">Document accessibility</a></li></ul>
+                    </div>
+                    <a class="role-preview" href="media/demos/alloflow-accessibility.mp4" data-tutorial="3">
+                        <img loading="lazy" width="480" height="270" src="media/demos/alloflow-accessibility.jpg" alt="">
+                        <span>▶ Reading supports · Captioned demo</span>
+                    </a>
+                </article>
+                <article class="role-story">
+                    <div>
+                        <p class="promo-kicker">Reading specialist</p>
+                        <h3>Listen for one sound at a time</h3>
+                        <p>Build a short practice set, listen together and ask which sound changed between two words.</p>
+                        <ul><li><a href="packets-make.html">Word Sounds practice</a></li><li><a href="packets-sound-check.html">Sound checks</a></li><li><a href="packets-read-along.html">Read-along practice</a></li></ul>
+                    </div>
+                    <a class="role-preview" href="media/demos/alloflow-word-sounds-gameplay.mp4" data-tutorial="4">
+                        <img loading="lazy" width="480" height="270" src="media/demos/alloflow-word-sounds-gameplay.jpg" alt="">
+                        <span>▶ Word Sounds · Captioned demo</span>
+                    </a>
+                </article>
+                <article class="role-story">
+                    <div>
+                        <p class="promo-kicker">Multilingual learner teacher</p>
+                        <h3>Connect a new word to a familiar idea</h3>
+                        <p>Read about a puddle in English and Spanish. Invite an explanation in either language, then revisit the science terms.</p>
+                        <ul><li><a href="#bilingual-reading">Bilingual sample</a></li><li><a href="packets-vocab.html">Vocabulary practice</a></li><li><a href="guide/worked-multilingual-vignette.html">Multilingual lesson example</a></li></ul>
+                    </div>
+                    <a class="role-preview" href="media/demos/alloflow-accessibility.mp4" data-tutorial="3">
+                        <img loading="lazy" width="480" height="270" src="media/demos/alloflow-accessibility.jpg" alt="">
+                        <span>▶ Side-by-side reading · Captioned demo</span>
+                    </a>
+                </article>
+                <article class="role-story">
+                    <div>
+                        <p class="promo-kicker">Parent or caregiver</p>
+                        <h3>Try five minutes of practice together</h3>
+                        <p>Open a teacher-provided file. Take turns reading or drawing what happens to a drop of water.</p>
+                        <ul><li><a href="families.html">Family guide</a></li><li><a href="students.html">Student guide</a></li><li><a href="packets.html">Practice files</a></li></ul>
+                    </div>
+                    <a class="role-preview" href="media/demos/alloflow-offline-packets.mp4" data-tutorial="2">
+                        <img loading="lazy" width="480" height="270" src="media/demos/alloflow-offline-packets.jpg" alt="">
+                        <span>▶ Offline practice · Captioned demo</span>
+                    </a>
+                </article>
+                <article class="role-story">
+                    <div>
+                        <p class="promo-kicker">School administrator</p>
+                        <h3>Decide what a small pilot should answer</h3>
+                        <p>Pick one classroom need. Agree how to compare teacher time, student access and work samples before expanding.</p>
+                        <ul><li><a href="pilot.html">Pilot checklist</a></li><li><a href="calculator.html">Cost planner</a></li><li><a href="advocacy.html">Leadership kit</a></li></ul>
+                    </div>
+                    <a class="role-preview" href="media/demos/alloflow-full-workflow.mp4" data-tutorial="0">
+                        <img loading="lazy" width="480" height="270" src="media/demos/alloflow-full-workflow.jpg" alt="">
+                        <span>▶ Classroom walkthrough · Captioned demo</span>
+                    </a>
+                </article>
+                <article class="role-story">
+                    <div>
+                        <p class="promo-kicker">Technology director</p>
+                        <h3>Trace one activity from start to finish</h3>
+                        <p>Use a fictional example to check storage, connections and deletion on an actual school device.</p>
+                        <ul><li><a href="trust.html">Trust center</a></li><li><a href="privacy-architecture.html">Network and storage review</a></li><li><a href="packets-it.html">Offline practice for IT</a></li></ul>
+                    </div>
+                    <a class="role-preview" href="media/demos/alloflow-offline-packets.mp4" data-tutorial="2">
+                        <img loading="lazy" width="480" height="270" src="media/demos/alloflow-offline-packets.jpg" alt="">
+                        <span>▶ Offline files and results · Captioned demo</span>
+                    </a>
+                </article>
+            </div>
+        </section>
         <section id="homePrinciples" class="home-principles-band" aria-labelledby="home-principles-heading">
             <div class="home-principles-inner">
                 <div class="home-principles-head">
                     <div>
                         <p class="promo-kicker">How AlloFlow is designed</p>
-                        <h2 id="home-principles-heading">AlloFlow does the preparation so teachers can do the teaching.</h2>
-                        <p class="home-principles-lede">It drafts the glossaries, practice activities, adapted companions, and accessible copies. You decide what reaches students.</p>
+                        <h2 id="home-principles-heading">What will your students see?</h2>
+                        <p class="home-principles-lede">You choose the text and review drafts before sharing. Students can use a prepared lesson without talking to AI.</p>
                     </div>
                     <a class="home-principles-link" href="principles.html">Read our principles &rarr;</a>
                 </div>
                 <ul class="home-principles-tests">
-                    <li><strong>Time:</strong> Gives teachers minutes back with students instead of adding screen management.</li>
-                    <li><strong>Handoff:</strong> Aims to send students back to people&mdash;a partner, discussion, or teacher.</li>
-                    <li><strong>Seeing:</strong> Helps teachers understand how a student thinks; automated numbers stay drafts.</li>
+                    <li><strong>Offline practice</strong> Students open a practice file without signing in or connecting to AI.</li>
+                    <li><strong>Shared lessons</strong> Student AI starts off on teacher-prepared links, even when you used AI to draft the lesson.</li>
+                    <li><strong>Live AI</strong> In approved Gemini Canvas or local AI sessions, the tutor can start on. Check project settings first. <a href="for-districts.html#student-ai" style="color:inherit;text-decoration:underline">Compare activities</a>.</li>
                 </ul>
             </div>
         </section>
@@ -298,7 +426,7 @@
                         </div>
                         <div style="aspect-ratio:16/9;position:relative;background:#000" id="video-container">
                             <button type="button" id="video-poster" class="video-facade-btn" onclick="loadTutorial()"
-                                aria-label="Full Workflow Load a complete UDL lesson pack and explore teacher & student tools · 2 min — Play tutorial"
+                                aria-label="Full Workflow Load a complete lesson pack and explore teacher & student tools · 2 min — Play tutorial"
                                 style="background:linear-gradient(rgba(15,23,42,0.58),rgba(15,23,42,0.72)),url('media/demos/alloflow-full-workflow.jpg') center/cover no-repeat">
                                 <span style="display:block;text-align:center;color:#fff;padding:0 24px">
                                     <span
@@ -308,7 +436,7 @@
                                     <span id="tutorial-poster-title" style="display:block;font-size:0.9rem;font-weight:600">Full Workflow</span>
                                     <span id="tutorial-poster-blurb"
                                         style="display:block;font-size:0.75rem;opacity:0.92;margin-top:4px;max-width:44ch;margin-left:auto;margin-right:auto;line-height:1.5">
-                                        Load a complete UDL lesson pack and explore teacher &amp; student tools · 2 min</span>
+                                        Load a complete lesson pack and explore teacher &amp; student tools · 2 min</span>
                                 </span>
                             </button>
                         </div>
@@ -320,14 +448,14 @@
         <section id="homeEntryPaths" class="home-entry-section" aria-labelledby="home-entry-heading">
             <div class="home-entry-inner">
                 <div class="home-entry-heading">
-                    <div><p class="promo-kicker" style="color:#99f6e4">Start here</p><h2 id="home-entry-heading">You do not need to understand all of AlloFlow first.</h2></div>
-                    <p>Pick the task closest to yours. Each route says what to bring and whether AI is involved.</p>
+                    <div><p class="promo-kicker" style="color:#99f6e4">Start here</p><h2 id="home-entry-heading">What would help your class today?</h2></div>
+                    <p>Pick one activity to try with tomorrow’s lesson.</p>
                 </div>
                 <div class="home-entry-grid">
-                    <a class="home-entry-card" href="tools.html"><span class="home-entry-number">1</span><h3>Find a classroom tool</h3><p>Search STEM labs, literacy supports, planning tools, and assessment workflows by the task at hand.</p><span class="home-entry-link">Open the tool finder →</span></a>
-                    <a class="home-entry-card" href="library.html"><span class="home-entry-number">2</span><h3>Start from a ready-made lesson</h3><p>Preview illustrated lesson packs, copy a lesson link, or download a lesson file. Review each pack before teaching.</p><span class="home-entry-link">Browse the Lesson Library →</span></a>
-                    <a class="home-entry-card" href="https://alloflow-cdn.pages.dev/water-cycle"><span class="home-entry-number">3</span><h3>Try one lab now</h3><p>Ride one droplet through evaporation, condensation, and precipitation, making choices along the way. No signup or install.</p><span class="home-entry-link">Open the Water Cycle lab →</span></a>
-                    <a class="home-entry-card" href="guide/start-here.html"><span class="home-entry-number">4</span><h3>Follow the quick start</h3><p>Bring a short source text, choose a learning goal, and review your first resource with the Teacher Guide.</p><span class="home-entry-link">Read the quick start →</span></a>
+                    <a class="home-entry-card" href="library.html"><span class="home-entry-number">1</span><h3>Prepare a lesson</h3><p>Preview a ready-made lesson. Keep the parts that fit your class and check the details before teaching.</p><span class="home-entry-link">Browse lessons →</span></a>
+                    <a class="home-entry-card" href="tools.html"><span class="home-entry-number">2</span><h3>Support different learners</h3><p>Find read-aloud tools, visual supports and ways to respond with words or pictures.</p><span class="home-entry-link">Find a tool →</span></a>
+                    <a class="home-entry-card" href="packets.html"><span class="home-entry-number">3</span><h3>Practice and check understanding</h3><p>Build a short vocabulary or math check that students can open offline without AI.</p><span class="home-entry-link">Make a practice file →</span></a>
+                    <a class="home-entry-card" href="for-districts.html#student-ai"><span class="home-entry-number">4</span><h3>Explore safely</h3><p>See when students interact with AI and where their work goes. Take home a family guide.</p><span class="home-entry-link">Check your options →</span></a>
                 </div>
             </div>
         </section>
@@ -348,7 +476,7 @@
                 <div class="home-tool-finder-copy">
                     <h2 id="home-tool-finder-heading">Start with the tool you need</h2>
                     <p>Search by classroom goal, subject, or feature. Results explain whether a tool needs source material or AI before you enter AlloFlow.</p>
-                    <div class="home-tool-finder-note"><strong>Source-aware:</strong><span>Some tools start immediately. Others need source text or analyzed source material; every catalog card tells you which.</span></div>
+                    <div class="home-tool-finder-note"><strong>What to bring</strong><span>Each tool tells you whether you can start right away or need a reading first. <a href="https://alloflow-cdn.pages.dev/water-cycle">Follow a droplet through the water cycle →</a></span></div>
                 </div>
                 <div>
                     <form id="homeToolFinder" class="home-tool-form" role="search" aria-label="Find an AlloFlow tool" action="tools.html" method="get">
@@ -366,15 +494,15 @@
         <section id="homeRemediation" class="home-remediation-section" aria-labelledby="home-remediation-heading">
             <div class="home-remediation-layout">
                 <div class="home-remediation-heading">
-                    <div><p class="promo-kicker">For school teams</p><h2 id="home-remediation-heading">Accessibility, district, and leadership work have their own pages.</h2></div>
-                    <a class="promo-button" href="remediation.html">Explore remediation</a>
+                    <div><p class="promo-kicker">Beyond the classroom</p><h2 id="home-remediation-heading">Bring families and school teams along.</h2></div>
+                    <a class="promo-button" href="readiness.html">Plan a pilot for your school</a>
                 </div>
                 <div class="home-remediation-grid">
-                    <article class="home-remediation-card"><h3>Accessibility teams</h3><p>Follow the remediation pipeline from extraction to tagged-PDF output and human review. <a href="whitepaper.html">Read the white paper</a>.</p></article>
-                    <article class="home-remediation-card"><h3>District and IT reviewers</h3><p>Compare cost, privacy, and deployment before a pilot. <a href="for-districts.html">Read the district brief</a> or <a href="ways-to-use.html">compare access paths</a>.</p></article>
-                    <article class="home-remediation-card"><h3>School leaders and coaches</h3><p>Walkthroughs, the full observation cycle, and growth trends in a private workspace that stays on your device. <a href="educator-evaluation.html">Open Educator Growth &amp; Evaluation</a>.</p></article>
+                    <article class="home-remediation-card"><h3>Accessible documents</h3><p>Check a worksheet for barriers, review suggested fixes and test the result. <a href="remediation.html">Make documents accessible</a>.</p></article>
+                    <article class="home-remediation-card"><h3>School teams</h3><p>Browse the <a href="trust.html">trust center</a>, share the <a href="advocacy.html">leadership kit</a> or read the <a href="for-districts.html">district brief</a>.</p></article>
+                    <article class="home-remediation-card"><h3>Families</h3><p>Find out what students can do, when AI is involved and what to ask your teacher. <a href="families.html">Print the family guide</a>.</p></article>
                 </div>
-                <div class="home-deadline-note"><p><strong>Title II planning dates are approaching.</strong> The standards exist to make digital services usable by people with disabilities, not merely to satisfy a deadline.</p><a href="whitepaper.html#standards-context">Read the standards context</a></div>
+                <div class="home-deadline-note"><p><strong>Planning for accessible materials?</strong> Include people who use assistive technology in your review.</p><a href="whitepaper.html#standards-context">Explore the standards</a></div>
             </div>
         </section>
 
@@ -384,15 +512,7 @@
                 <div class="section-header home-section-head">
                     <h2 id="home-founder-heading">Built by a practicing school psychologist</h2>
                     <p>I'm Aaron Pomeranz. I built AlloFlow and maintain it as an open-source project.</p>
-                    <!-- Preserve the canonical acronym as supporting brand copy. -->
-                    <p class="promo-acronym promo-home-acronym">
-                    <span class="acro-half acro-allo"><span class="acro-i">A</span>daptive <span class="acro-i">L</span>evels,
-                        <span class="acro-i">L</span>ayers, &amp; <span class="acro-i">O</span>utputs</span>
-                    <span class="acro-arrow" aria-hidden="true">➔</span>
-                    <span class="acro-half acro-flow"><span class="acro-i">F</span>lexible
-                        <span class="acro-i">L</span>earning <span class="acro-i">O</span>ptions for
-                        <span class="acro-i">W</span>hole-Student Education</span>
-                </p>
+                    <p><a href="about.html">Meet the developer</a> · <a href="why-alloflow.html">Why AlloFlow?</a> · <a href="project-health.html">Project health</a></p>
                 </div>
                 <div class="grid-2">
                     <div class="card home-founder-card">
@@ -404,7 +524,7 @@
                     </div>
                     <div class="card home-founder-card">
                         <h3>Share your story</h3>
-                        <p>Had a positive experience using AlloFlow in your classroom or at home? I would love to hear how it has impacted your learners!</p>
+                        <p>What made a lesson click? Tell me about the activity and what you would change. Please leave out names, student work and identifying details.</p>
                         <a href="mailto:aaron.pomeranz@maine.edu?subject=AlloFlow Success Story" class="btn-primary"
                             style="padding:12px 28px;font-size:0.9rem;background:var(--teal)"><i data-lucide="send"
                                 style="width:16px;height:16px"></i> Contact Aaron</a>
@@ -433,7 +553,7 @@
                     <div class="stat-label">Language Resources</div>
                 </div>
             </div>
-            <p class="home-stats-note">63 language-pack files provide supported interface text, with bilingual views and AI-assisted content translation where configured. File counts do not establish complete translation coverage or native review. <a href="features.html">See all features</a>.</p>
+            <p class="home-stats-note">Our 63 language-pack files translate parts of the interface. Coverage varies. Check the words and voices your class will use. <a href="features.html">See all features</a>.</p>
         </div>
 
         <!-- Pricing -->
@@ -441,20 +561,20 @@
             <div class="section-inner" style="max-width:800px">
                 <div class="section-header home-section-head">
                     <h2 id="home-pricing-heading">Access and cost</h2>
-                    <p>AlloFlow has no software license fee and is open source. The web Gemini Canvas path may require an eligible Google account; Desktop and local-provider paths can run without one.</p>
+                    <p>AlloFlow is open source with no software license fee. Start with an offline practice file or choose a setup your school approves.</p>
                 </div>
                 <div class="card">
                     <ul class="home-plain-list">
-                        <li><strong>Gemini Canvas</strong> (keyless web path). No AlloFlow license fee. Google controls account eligibility, availability, quotas, and plan terms; school accounts may require administrator enablement.</li>
-                        <li><strong>AlloFlow Desktop</strong> (recommended local-first path). No AlloFlow license fee. Local models avoid cloud API charges; hardware, electricity, support, and any optional cloud provider remain your responsibility.</li>
-                        <li><strong>Hosted or School Box</strong> (school-controlled deployment). No AlloFlow license fee. Budget separately for hosting or hardware, security operations, support, and usage-based AI services.</li>
+                        <li><strong>Gemini Canvas</strong> uses an eligible Google account. Your school controls access. Google sets usage limits and plan terms.</li>
+                        <li><strong>AlloFlow Desktop</strong> can run AI on your own computer. Check hardware and support needs first.</li>
+                        <li><strong>School hosting</strong> lets your district manage its own setup. Budget for equipment, hosting, security, support and any paid AI services.</li>
                     </ul>
                 </div>
                 <div style="text-align:center;margin-top:24px">
                     <a href="ways-to-use.html" class="btn-primary"
                         style="margin-bottom:16px">
                         <i data-lucide="route" style="width:18px;height:18px"></i>
-                        Compare access paths
+                        Compare ways to use AlloFlow
                     </a>
                     <p style="font-size:0.8rem;color:#475569">Gemini availability and limits can change. Verify current details in the <a href="https://support.google.com/gemini/answer/16275805" target="_blank" style="color:var(--indigo);text-decoration:underline" rel="noopener noreferrer">official Gemini limits guide</a> and <a href="https://one.google.com/intl/en/about/google-ai-plans/" target="_blank" style="color:var(--indigo);text-decoration:underline" rel="noopener noreferrer">Google AI plan page</a>.</p>
                 </div>
@@ -466,13 +586,13 @@
             <div class="section-inner" style="max-width:800px">
                 <div class="section-header home-section-head">
                     <h2 id="home-privacy-heading">Data privacy</h2>
-                    <p>AlloFlow doesn't keep student work or records on its servers. Control over AI routes, files, and local storage stays with educators and their district. Read our <a href="privacy.html">Privacy Policy &amp; Terms</a> or <a href="privacy-architecture.html">1-page District IT Architecture Brief</a>.</p>
+                    <p>AlloFlow does not operate a central student records database. Where work goes depends on how your school uses it. <a href="privacy.html">Read the privacy policy</a> or <a href="privacy-architecture.html">review the IT brief</a>.</p>
                 </div>
                 <div class="card">
                     <ul class="home-plain-list">
                         <li><strong>Saving your work.</strong> Use <strong>Save Project</strong> to keep a JSON copy you can reopen or share. Available recovery and storage depend on the workspace and device profile; clearing browser data or resetting a device can remove local work. <a href="guide/saving-and-storage.html">Read the saving and recovery guide</a>.</li>
                         <li><strong>Google accounts.</strong> The Gemini Canvas path uses the Gemini access available to your Google account. Your district should verify which services and features its <strong>Google Workspace for Education</strong> agreements cover, along with account settings, data handling, and retention. Opening AlloFlow inside Canvas does not itself establish approval for student data. <a href="ways-to-use.html">Compare data paths and setup requirements</a>.</li>
-                        <li><strong>Student data.</strong> Student progress, XP, quiz scores, and session data can stay on-device in local-first paths. Cloud, hosted-session, and provider-backed paths vary by deployment. Teachers can export data as JSON files for record-keeping. The Student Portal uses generated codenames to reduce the need for real names. Codenames do not make linked work or session records anonymous.</li>
+                        <li><strong>Student work.</strong> Practice can stay on a device. Shared results can reach a teacher or school system. An online AI service receives what you send it under its own terms. A codename can still be linked to a student. <a href="for-districts.html#privacy">See what goes where</a>.</li>
                     </ul>
                 </div>
             </div>
@@ -482,15 +602,15 @@
         <section class="section reveal" aria-labelledby="home-boundaries-heading" style="background:#f8fafc;border-top:1px solid #e2e8f0">
             <div class="section-inner" style="max-width:800px">
                 <div class="section-header home-section-head">
-                    <h2 id="home-boundaries-heading">What AlloFlow does not promise</h2>
+                    <h2 id="home-boundaries-heading">What to check before sharing</h2>
                     <p>We describe what AlloFlow does today and say plainly what we have not measured or verified. <a href="principles.html">Read our principles</a>.</p>
                 </div>
                 <div class="card">
                     <ul class="home-plain-list">
-                        <li>AI output is a draft. A teacher reviews each resource before students see it.</li>
-                        <li>Remediation does not promise automatic legal conformance. Its output needs human review.</li>
+                        <li>Check AI drafts for errors and bias. Review the student AI settings before a live activity.</li>
+                        <li>Test document accessibility with people who use the materials. Automated checks alone cannot establish conformance.</li>
                         <li>There is no AlloFlow license fee, but optional AI providers, hosting, and support may have costs.</li>
-                        <li>These pages describe intended workflows, not measured learning gains.</li>
+                        <li>These examples show how to teach a lesson. AlloFlow has not measured student learning gains.</li>
                         <li>AlloFlow is an independent open-source project and is not affiliated with, endorsed by, or sponsored by Google.</li>
                     </ul>
                 </div>
@@ -498,7 +618,7 @@
         </section>
 
         <section class="community-feedback-band" aria-labelledby="home-feedback-heading">
-            <div class="community-feedback-inner"><div><h2 id="home-feedback-heading">Try one focused workflow and tell us what happened.</h2><p>Short, de-identified feedback about a tool, bug, or accessibility barrier is more useful than a generic review.</p></div><a href="feedback.html">Choose a safe feedback route</a></div>
+            <div class="community-feedback-inner"><div><h2 id="home-feedback-heading">What worked in your classroom?</h2><p>Short, de-identified feedback about a tool, bug, or accessibility barrier is more useful than a generic review.</p></div><a href="feedback.html">Choose a safe feedback route</a></div>
         </section>
 
         <!-- CTA Footer -->
@@ -521,14 +641,14 @@
             <div class="footer-logo"><i data-lucide="layers" style="width:22px;height:22px;color:var(--indigo)"></i>
                 AlloFlow</div>
             <p>An open-source project for educators. Not affiliated with Google.</p>
-            <p>AlloFlow Desktop is the primary local-first path; School Box remains optional school-owned server infrastructure.</p>
+            <p>Use AlloFlow on your computer or explore school hosting with your IT team.</p>
             <p>Released under the <strong>AGPL v3 License</strong>. &copy; <span id="year">2026</span></p>
             <!-- shared footer links:start -->
             <nav class="footer-links footer-link-groups" aria-label="Footer">
                 <div class="footer-link-group"><span class="footer-link-heading">Explore</span><a href="tools.html">Find a Tool</a><a href="features.html">Features</a><a href="tour.html">Visual Tour</a><a href="library.html">Lesson Library</a><a href="students.html">Students</a></div>
-                <div class="footer-link-group"><span class="footer-link-heading">Accessibility</span><a href="remediation.html">Remediation</a><a href="accessibility_demo.html">Accessibility Lab</a><a href="whitepaper.html">White Paper</a></div>
+                <div class="footer-link-group"><span class="footer-link-heading">Accessibility</span><a href="remediation.html">Accessible Documents</a><a href="accessibility_demo.html">Accessibility Lab</a><a href="whitepaper.html">White Paper</a></div>
                 <div class="footer-link-group"><span class="footer-link-heading">Get started</span><a href="launch.html">Launch AlloFlow</a><a href="ways-to-use.html">Ways to Use</a><a href="for-districts.html">For Districts</a><a href="calculator.html">Cost Planner</a></div>
-                <div class="footer-link-group"><span class="footer-link-heading">Learn &amp; support</span><a href="manuals.html">Manuals &amp; Guides</a><a href="guide/index.html">Teacher Guide</a><a href="guide/quick-reference.html">Quick Reference</a><a href="educator-evaluation-manual.html">Evaluation Manual</a></div>
+                <div class="footer-link-group"><span class="footer-link-heading">Learn &amp; support</span><a href="manuals.html">Manuals &amp; Guides</a><a href="guide/index.html">Teacher Guide</a><a href="guide/quick-reference.html">Quick Reference</a><a href="families.html">Family Guide</a></div>
                 <div class="footer-link-group"><span class="footer-link-heading">Project</span><a href="about.html">About</a><a href="principles.html">Principles</a><a href="privacy.html">Privacy Policy</a><a href="feedback.html">Feedback</a><a href="https://github.com/Apomera/AlloFlow">GitHub</a><a href="https://github.com/Apomera/AlloFlow#readme">Docs</a><a href="https://www.youtube.com/@AlloFlow" target="_blank" rel="noopener noreferrer">YouTube</a><a href="mailto:aaron.pomeranz@maine.edu">Contact</a></div>
             </nav>
 <!-- shared footer links:end -->
@@ -609,7 +729,7 @@
                 tab: 'Full Workflow',
                 title: 'Full Workflow',
                 full: 'AlloFlow Full Workflow Walkthrough',
-                blurb: 'Load a complete UDL lesson pack and explore teacher & student tools',
+                blurb: 'Load a complete lesson pack and explore teacher & student tools',
                 duration: '2 min',
                 chrome: 'alloflow.dev/app/ · 1080p walkthrough',
                 icon: 'sparkles'

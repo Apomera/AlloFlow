@@ -3,6 +3,7 @@
 // Lazy-Script Retry Cleanup, Word Editor seqPlaying, Vocab Lookup Example Clear,
 // L1 Phonology Omission & Position Parity, 2-Sided Flashcards DOCX & Compile Adventure Branching DOCX.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PACKETS_SITE_PAGES } from './fixtures/packets_site_pages.js';
 import { createHash, webcrypto } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -883,7 +884,7 @@ describe('Wave 155 Workstream C — Word Editor, Vocab Lookup, L1 Phonology & DO
     expect(docXml).toContain('Scene 3: Calm Cove');
   });
 
-  it('C6: all 30 Wave 155 deliverables match SHA-256 across all 3 desktop mirrors and all 33 full + 32 subset site plans succeed', () => {
+  it('C6: all 30 Wave 155 deliverables match SHA-256 across all 3 desktop mirrors and full and subset site plans succeed', () => {
     const deliverables = [
       'packet_stem_lab_builder.js', 'packet_manipulative_builder.js', 'packet_sort_write_adapters.js',
       'packets-present-export.js', 'packets-print-cards.js', 'packets-pictures.js', 'packets-make.js',
@@ -902,7 +903,7 @@ describe('Wave 155 Workstream C — Word Editor, Vocab Lookup, L1 Phonology & DO
       }
     }
     const full = SITE_BUILD.plan();
-    expect(full.pages).toHaveLength(33);
+    expect(full.pages).toEqual(PACKETS_SITE_PAGES);
     for (const p of full.pages) {
       if (p === 'packets.html') continue;
       const sub = SITE_BUILD.plan({ pages: ['packets.html', p] });

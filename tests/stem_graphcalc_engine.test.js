@@ -85,9 +85,11 @@ function runAnalyze(exprFns, win) {
   const captured = {};
   const stubMath = { compile: (expr) => ({ evaluate: (scope) => exprFns[expr](scope.x) }) };
   // eslint-disable-next-line no-new-func
-  new Function('window', 'math', 'SOUNDS', 'funcs', 'd', 'win', 'gcCleanExpr', 'updMulti',
+  const host = { StemLab: {} };
+  new Function('window', fs.readFileSync('stem_lab/stem_graph_access.js', 'utf8'))(host);
+  new Function('graphAccess', 'window', 'math', 'SOUNDS', 'funcs', 'd', 'win', 'gcCleanExpr', 'updMulti',
     src.slice(src.indexOf('function gcScanRoots('), src.indexOf('window.__alloGraphAnalysis')) + '\nvar analysisKey="test"; var announceToSR=null;\n' + src.slice(start, end) + '\nrunAnalysis();'
-  )({ math: stubMath }, stubMath, { analyzeComplete: () => {} }, funcs, {}, win,
+  )(host.StemLab._graphAccess, { math: stubMath }, stubMath, { analyzeComplete: () => {} }, funcs, {}, win,
     (e) => e, (u) => Object.assign(captured, u));
   return captured;
 }

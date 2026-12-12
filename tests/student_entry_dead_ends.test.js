@@ -32,7 +32,14 @@ describe('the codename picker', () => {
 });
 
 describe('the student waiting screen', () => {
-  const getBlock = () => between(anti, "_alloStudentExploring\n                    ? (t('input.empty_student_explore_heading')", "{_alloStudentExploring && (");
+  const getBlock = () => {
+    expect(anti).toContain('moduleKey="SidebarPanels.EmptyWorkspaceView"');
+    const view = readFileSync('view_sidebar_panels_source.jsx', 'utf8').split('function EmptyWorkspaceView(')[1];
+    const heading = view.indexOf("t('input.empty_student_explore_heading')");
+    const start = view.lastIndexOf('_alloStudentExploring', heading);
+    expect(start).toBeGreaterThan(-1);
+    return between(view.slice(start), '', '{_alloStudentExploring && (');
+  };
   const pick = (state) => {
     const heading = between(getBlock(), '', '}</h2>');
     const run = new Function('s', 't', 'with (s) { return (' + heading + '); }');
@@ -68,7 +75,8 @@ describe('a student on a phone (one tab at a time)', () => {
     expect(anti).toContain("{t('blueprint.preview_step_short') || 'Preview'}");
   });
   it('a loading or failed homework screen does not say "Connected"', () => {
-    const cond = between(anti, "{(_alloStudentExploring || isTeacherMode", ") && <p className=\"text-xs font-bold uppercase").slice(1) + ')';
+    const view = readFileSync('view_sidebar_panels_source.jsx', 'utf8').split('function EmptyWorkspaceView(')[1];
+    const cond = between(view, "{(_alloStudentExploring || isTeacherMode", ") && <p className=\"text-xs font-bold uppercase").slice(1) + ')';
     const shows = (s) => !!new Function('s', 'with (s) { return (' + cond + '); }')({ _alloStudentExploring: false, isTeacherMode: false, isIndependentMode: false, isStudentLinkMode: false, activeSessionCode: null, ...s });
     expect(shows({ isStudentLinkMode: true })).toBe(false);
     expect(shows({ isStudentLinkMode: true, activeSessionCode: 'AB123' })).toBe(true);
@@ -85,7 +93,7 @@ describe('a student on a phone (one tab at a time)', () => {
 describe('student messages say what is true', () => {
   it('an ended or closed session does not blame the connection', () => {
     const src = between(anti, 'const joinMessage = oldScript', 'setMbJoinStatus(joinMessage);');
-    const message = (oldScript, sessionGone) => new Function('oldScript', 'sessionGone', src + '\nreturn joinMessage;')(oldScript, sessionGone);
+    const message = (oldScript, sessionGone) => new Function('oldScript', 'sessionGone', 't', src + '\nreturn joinMessage;')(oldScript, sessionGone, () => '');
     expect(message(false, true)).toBe('This class session has ended or is not open to this device. Ask your teacher for a new QR code.');
     expect(message(false, false)).toContain('Check the connection');
     expect(message(true, false)).toContain('update the Class Mailbox script');

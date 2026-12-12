@@ -16,7 +16,7 @@ const clean = () => ({ accessibleHtml: '<main><h1>Document</h1><p>Content</p></m
   verificationAudit: { score: 100, issues: [], chunksAudited: 1 },
   verificationState: 'complete', afterScoreVerified: true, requiresManualReview: false });
 
-function makeClick(initial, loop) {
+function makeClick(initial, loop, pdfSessionOnly = false) {
   const ref = { current: null }, stop = { current: false }, lock = { current: false };
   const deps = {
     _oneClickGateBlockers: () => [], _oneClickGateLog: vi.fn(), _auditGateLog: vi.fn(),
@@ -32,13 +32,22 @@ function makeClick(initial, loop) {
     fixAndVerifyPdf: vi.fn(async () => initial), pdfFixResultRef: ref,
     setPdfFixResult: v => { ref.current = v; }, _docPipeline: { logHostDiagnostic: vi.fn() }, warnLog: vi.fn(),
     pdfTargetScore: 95, runAutoFixLoop: vi.fn(async () => loop(ref, stop)),
-    _reauditAndScore: vi.fn(async () => {}), pdfAutoSaveProject: true, saveProjectToFile: vi.fn(),
+    _reauditAndScore: vi.fn(async () => {}), pdfSessionOnly, pdfAutoSaveProject: true, saveProjectToFile: vi.fn(),
   };
   const click = new Function(...Object.keys(deps), 'return (' + clickSource + ');')(...Object.values(deps));
   return { click, deps, ref, stop, lock };
 }
 
 afterEach(() => { vi.useRealTimers(); delete window.__docPipelineState; });
+
+it('finishes one-click remediation without an automatic project download in a private tab', async () => {
+  vi.useFakeTimers();
+  const h = makeClick({ ...clean(), afterScore: 70 }, ref => { ref.current = clean(); }, true);
+  const run = h.click(); await vi.runAllTimersAsync(); await run;
+  expect(h.deps._reauditAndScore).toHaveBeenCalledTimes(1);
+  expect(h.deps.saveProjectToFile).not.toHaveBeenCalled();
+  expect(h.lock.current).toBe(false);
+});
 
 it.each(['Equal Access', 'AI', 'missing evidence'])('one-click continues above target with %s findings and finalizes its first cycle', async (kind) => {
   vi.useFakeTimers();

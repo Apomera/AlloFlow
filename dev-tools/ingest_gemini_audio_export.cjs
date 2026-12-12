@@ -16,7 +16,7 @@
  *   node dev-tools/ingest_gemini_audio_export.cjs --mode=gap --input=<export.json> [--verify-dir=<dir>] [--dry-run]
  *   node dev-tools/ingest_gemini_audio_export.cjs --mode=teach --input=<export.json> [--exclude=k1,k2] [--override-wav=key=path] [--verify-dir=<dir>]
  *   node dev-tools/ingest_gemini_audio_export.cjs --mode=syllables --input=<export.json> --allow=k1,k2,... [--verify-dir=<dir>]
- *   node dev-tools/ingest_gemini_audio_export.cjs --mode=directions --lang=es|fr|ar|so|pt-br --input=<export.json> [--voice=<name>] [--out=<file>] [--exclude=k1,k2] [--override-wav=key=path] [--verify-dir=<dir>] [--dry-run]
+ *   node dev-tools/ingest_gemini_audio_export.cjs --mode=directions --lang=<code> --input=<export.json> [--voice=<name>] [--out=<file>] [--exclude=k1,k2] [--override-wav=key=path] [--verify-dir=<dir>] [--dry-run]
  *     (--mode=directions-pt-br is the same as --mode=directions --lang=pt-br; languages: DIRECTION_LANGUAGES)
  */
 
@@ -309,11 +309,19 @@ const DIRECTION_LANGUAGES = {
     loadPreset: () => loadCanvasDirectionsPreset('dev-tools/ln_directions_canvas.jsx'),
   },
 };
-// 2026-12-09: 8 more languages, all recorded by one app (dev-tools/more_languages_directions_canvas.jsx); each
+// 16 languages, all recorded by one app (dev-tools/more_languages_directions_canvas.jsx); each
 // takes only its own rows. Dari fills the 'fa' (Farsi / Dari) home language.
 const MORE_LANGUAGES_APP = 'dev-tools/more_languages_directions_canvas.jsx';
 [['ht', 'ht', 'Haitian Creole'], ['sw', 'sw', 'Swahili'], ['rw', 'rw', 'Kinyarwanda'], ['fa', 'fa-AF', 'Dari'],
-  ['ps', 'ps', 'Pashto'], ['rn', 'rn', 'Kirundi'], ['vi', 'vi', 'Vietnamese'], ['zh', 'zh-CN', 'Chinese']].forEach(([code, language, name]) => {
+  ['ps', 'ps', 'Pashto'], ['rn', 'rn', 'Kirundi'], ['vi', 'vi', 'Vietnamese'], ['zh', 'zh-CN', 'Chinese'],
+  ['uk', 'uk-UA', 'Ukrainian'],
+  ['ru', 'ru-RU', 'Russian'],
+  ['hi', 'hi-IN', 'Hindi'],
+  ['bn', 'bn-BD', 'Bengali'],
+  ['ur', 'ur-PK', 'Urdu'],
+  ['ne', 'ne-NP', 'Nepali'],
+  ['ko', 'ko-KR', 'Korean'],
+  ['tl', 'tl-PH', 'Tagalog']].forEach(([code, language, name]) => {
   DIRECTION_LANGUAGES[code] = {
     code, suffix: '_' + code, language, name, tag: code,
     bankFile: 'audio_bank_directions_' + code + '.json',
@@ -453,7 +461,7 @@ function ingestDirections(opts, entries, raw, cfg) {
 function runCli() {
   const opts = parseArgs(process.argv.slice(2));
   if (!opts.mode || !opts.input) {
-    console.error('Usage: node dev-tools/ingest_gemini_audio_export.cjs --mode=gap|teach|syllables|directions [--lang=es|fr|ar|so|pt-br] --input=<json> [--allow=...] [--exclude=...] [--override-wav=k=path] [--verify-dir=<dir>] [--dry-run]');
+    console.error('Usage: node dev-tools/ingest_gemini_audio_export.cjs --mode=gap|teach|syllables|directions [--lang=<code>] --input=<json> [--allow=...] [--exclude=...] [--override-wav=k=path] [--verify-dir=<dir>] [--dry-run]');
     process.exit(1);
   }
   const { entries, raw } = decodeExportPayload(fs.readFileSync(opts.input, 'utf8'));

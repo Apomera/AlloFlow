@@ -1,0 +1,30 @@
+{
+  "coasterlab": {
+    "webgl_lost_restart": "Restart 3D view",
+    "webgl_lost_body": "This device ran low on graphics memory, so the 3D view stopped. Your work is saved.",
+    "webgl_lost_title": "3D view paused",
+    "grade_auto": "Auto",
+    "hero_aria": "Coaster Lab engineering workbench header",
+    "subject_badge": "Kinematics · Energy Conservation · G-Force Lab",
+    "hero_title": "Coaster Physics & Track Engineering Lab",
+    "hero_sub": "Shape 3D track curves, inspect speed and g-force heatmaps, predict energy conversions, and certify your coaster safely.",
+    "telemetry_aria": "Coaster engineering progress telemetry",
+    "pill_runs": "Test Runs:",
+    "pill_missions": "Missions:",
+    "pill_cert_pass": "Inspection: Certified",
+    "pill_cert_pending": "Inspection: In Progress",
+    "pill_grade": "Level:",
+    "schematic_aria": "Roller coaster energy conservation cycle from lift hill potential energy through drop kinetic energy, banked g-forces, and thermal braking",
+    "stage_pe": "m·g·h Height",
+    "stage_ke": "½·m·v² Speed",
+    "stage_g": "v²/r Bank & G",
+    "stage_heat": "Thermal Stop",
+    "quick_views_aria": "Quick physics inspection overlays",
+    "quick_views_label": "Quick Views:",
+    "quick_speed": "Speed Heatmap",
+    "quick_vg": "Vertical G Heatmap",
+    "quick_vectors": "Toggle Physics Vectors",
+    "quick_blueprint": "Blueprint Mode",
+    "quick_fit": "Fit Track View"
+  }
+}

@@ -1220,6 +1220,7 @@ function SurpriseMeCompare(props) {
 
 function UniversalSettingsPanel(props) {
   const aiTextAvailable = useAiTextAvailable();
+  const standardsSearchButton = React.useRef(null);
   const {
     InfoTooltip, addInterest, addToast, aiStandardQuery,
     dokLevel, gradeLevel, handleAddStandard, handleFindStandards, handleUseResolvedStandard,
@@ -1617,12 +1618,17 @@ function UniversalSettingsPanel(props) {
                                             type="text"
                                             value={aiStandardQuery}
                                             onChange={(e) => setAiStandardQuery(e.target.value)}
-                                            onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && aiTextAvailable) handleFindStandards(gradeLevel); }}
+                                            onKeyDown={(e) => {
+                                              if (e.key !== 'Enter' || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+                                              e.preventDefault();
+                                              if (!e.repeat) standardsSearchButton.current?.click();
+                                            }}
                                             placeholder={(t('standards.describe_skill_placeholder', { grade: gradeLevel }) || `Describe skill (e.g. "identify main idea") for ${gradeLevel}...`)}
                                             className={`${SIDEBAR_PANEL_UI.control} min-w-0 flex-grow text-xs`}
                                         />
                                         <button type="button"
                                             aria-label={t('common.find_relevant_standards') || 'Find relevant standards'}
+                                            ref={standardsSearchButton}
                                             onClick={() => handleFindStandards(gradeLevel)}
                                             disabled={!aiStandardQuery.trim() || isFindingStandards || !aiTextAvailable}
                                             className="inline-flex min-h-11 min-w-11 items-center justify-center rounded-xl border border-indigo-600 bg-indigo-600 text-white shadow-sm transition-colors motion-reduce:transition-none hover:border-indigo-700 hover:bg-indigo-700 focus-visible:ring-4 focus-visible:ring-indigo-500/25 disabled:cursor-not-allowed disabled:border-slate-200 disabled:bg-slate-200 disabled:text-slate-500 disabled:shadow-none"
@@ -3030,7 +3036,15 @@ function SourceView(props) {
     setEditing(false);
     if (!skipCheck && aiReady && !check) runCheck(text);
   };
-  const discardChanges = () => { if (!inUse) return; setInputText(inUse.text); setEditing(false); };
+  // Keep the comparison text current while the chooser is open. Only incoming
+  // sources should trigger the sidebar's replacement notice and Undo.
+  const editText = sourceReplacement?.status === 'change-pending' && typeof setSourceReplacement === 'function'
+    ? (next) => {
+        setSourceReplacement(current => current?.status === 'change-pending' ? { ...current, previous: next } : current);
+        setInputText(next);
+      }
+    : setInputText;
+  const discardChanges = () => { if (!inUse) return; editText(inUse.text); setEditing(false); };
   const settle = () => { if (sourceRecord && typeof sourceRecord.pending === 'string' && typeof setSourceRecord === 'function') setSourceRecord((record) => SourceRecord.settle(record, text)); };
   const replacement = !sourceReplacement ? null
     : sourceReplacement.status === 'review' ? sourceReplacement
@@ -3055,7 +3069,7 @@ function SourceView(props) {
       }
     }, () => {}).then(() => setRefining(false));
   };
-  const format = (kind) => { if (!readOnly && typeof handleFormatText === 'function') handleFormatText(kind, editorRef, text, setInputText); };
+  const format = (kind) => { if (!readOnly && typeof handleFormatText === 'function') handleFormatText(kind, editorRef, text, editText); };
   const pasteImage = (event) => {
     const items = event.clipboardData && event.clipboardData.items;
     const visionUsable = _spAiKindUsable('vision', callGeminiVision);
@@ -3113,7 +3127,9 @@ function SourceView(props) {
     : checkState === 'unavailable' ? say('source_view.check_unavailable', 'The source check needs AI, which isn’t set up here.')
     : say('source_view.check_none', 'Not checked yet.');
   const reviewTitle = replacement && replacement.reason === 'refine' ? say('source_view.review_refine_title', 'A suggested rewrite is ready') : say('sidebar.source_review_title', 'A new passage is ready');
-  const reviewBody = !replacement ? '' : replacement.reason === 'refine' ? say('source_view.review_refine', 'Your text has not changed. Review the suggestion below.')
+  const reviewBody = !replacement ? '' : replacement.reason === 'refine' && replacement.previous !== text
+    ? say('source_view.review_refine_changed', 'This rewrite is based on an earlier draft. Using it will replace your latest edits.')
+    : replacement.reason === 'refine' ? say('source_view.review_refine', 'Your text has not changed. Review the suggestion below.')
     : replacement.reason === 'edited' ? say('sidebar.source_review_edited', 'Your source text changed while AI was writing, so it was not replaced. Review the new passage below.')
     : say('sidebar.source_review_unconfirmed', 'You already have source text, so the new passage was not put in automatically. Review it below.');
   const pending = sourceRecord && typeof sourceRecord.pending === 'string';
@@ -3207,7 +3223,7 @@ function SourceView(props) {
                 t={t}
                 compact={true}
                 value={isVerifyMode ? text : dictationDraft}
-                onChange={isVerifyMode ? ((nextVal) => setInputText(nextVal)) : setDictationDraft}
+                onChange={isVerifyMode ? editText : setDictationDraft}
                 initialSegments={uploadedSegsWithBlob.length > 0 ? uploadedSegsWithBlob : undefined}
                 onClearInitialSegments={() => {
                   setDismissedUploadRef(rawUploadedSegments);
@@ -3256,7 +3272,7 @@ function SourceView(props) {
               data-allo-textundo="input"
               ref={editorRef}
               value={text}
-              onChange={(event) => setInputText(event.target.value)}
+              onChange={(event) => editText(event.target.value)}
               onBlur={settle}
               onPaste={pasteImage}
               placeholder={isExtracting ? t('common.scanning_document') : say('source_view.placeholder', 'Paste or type your text here. You can format it, ask AI for a suggested rewrite, and check it before you use it.')}
@@ -3281,7 +3297,7 @@ function SourceView(props) {
           <p role="status" className="mt-1">{reviewBody}</p>
           <div className="mt-2 max-h-64 overflow-y-auto whitespace-pre-wrap rounded border border-amber-200 bg-white p-3 text-slate-800" data-source-review-text>{replacement.text}</div>
           <div className="mt-2 flex flex-wrap gap-2">
-            <button type="button" data-source-review-keep onClick={keepText} className="min-h-11 rounded-md border border-slate-400 bg-white px-3 font-bold text-slate-800 hover:bg-slate-50">{say('sidebar.source_review_keep', 'Keep my text')}</button>
+            <button type="button" data-source-review-keep onClick={keepText} className="min-h-11 rounded-md border border-slate-400 bg-white px-3 font-bold text-slate-800 hover:bg-slate-50">{say('sidebar.source_change_cancel', 'Keep my source')}</button>
             <button type="button" data-source-review-replace onClick={usePassage} className="min-h-11 rounded-md bg-amber-800 px-3 font-bold text-white hover:bg-amber-900">{replacement.reason === 'refine' ? say('source_view.review_use_rewrite', 'Use this rewrite') : say('sidebar.source_review_replace', 'Replace with the new passage')}</button>
           </div>
         </section>
@@ -3353,6 +3369,13 @@ function SourceInputPanel(props) {
   const sourceTitle = SourceRecord.title(inputText);
   const sourceCheck = SourceRecord.checkFor(history, inputText);
   const openSource = (focus) => { if (typeof openSourceView === 'function') openSourceView({ focus }); };
+  const canFind = !!urlSearchQuery?.trim() && !isExtracting && aiTextAvailable;
+  const canFetch = !!urlToFetch?.trim() && !isExtracting;
+  const submitOnEnter = (event, enabled, action) => {
+    if (event.key !== 'Enter' || event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+    event.preventDefault();
+    if (enabled && !event.repeat) action();
+  };
   if (!expandedTools || !expandedTools.includes('source-input')) return null;
   return (
             <div className="animate-in motion-reduce:animate-none slide-in-from-top-2 duration-200">
@@ -3382,13 +3405,13 @@ function SourceInputPanel(props) {
                                       value={urlSearchQuery}
                                       onChange={(e) => setUrlSearchQuery(e.target.value)}
                                       placeholder={t('wizard.topic_find_placeholder', { grade: gradeLevel }) || `e.g. Photosynthesis for ${gradeLevel}...`}
-                                      className="flex-grow text-sm p-2 border border-indigo-600 rounded-md focus:ring-2 focus:ring-indigo-200"
-                                      onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && aiTextAvailable) handleAiUrlSearch(); }}
+                                      className="min-w-0 flex-1 text-sm p-2 border border-indigo-600 rounded-md focus:ring-2 focus:ring-indigo-200"
+                                      onKeyDown={(e) => submitOnEnter(e, canFind, handleAiUrlSearch)}
                                       autoFocus
                                   />
                                   <button type="button"
                                       onClick={handleAiUrlSearch}
-                                      disabled={!urlSearchQuery.trim() || isExtracting || !aiTextAvailable}
+                                      disabled={!canFind}
                                       title={!aiTextAvailable ? (t('sidebar.needs_ai_setup') || 'Needs AI setup') : undefined}
                                       className="bg-teal-700 text-white text-sm font-medium px-4 rounded-md hover:bg-teal-700 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-sm"
                                   >
@@ -3451,13 +3474,13 @@ function SourceInputPanel(props) {
                                   value={urlToFetch}
                                   onChange={(e) => setUrlToFetch(e.target.value)}
                                   placeholder={t('common.url_placeholder')}
-                                  className="flex-grow text-sm p-2 border border-indigo-600 rounded-md focus:ring-2 focus:ring-indigo-200"
-                                  onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter') handleUrlFetch(); }}
+                                  className="min-w-0 flex-1 text-sm p-2 border border-indigo-600 rounded-md focus:ring-2 focus:ring-indigo-200"
+                                  onKeyDown={(e) => submitOnEnter(e, canFetch, handleUrlFetch)}
                                   autoFocus
                                 />
                                 <button type="button"
                                     onClick={() => handleUrlFetch()}
-                                    disabled={!urlToFetch.trim() || isExtracting}
+                                    disabled={!canFetch}
                                     className="bg-indigo-600 text-white text-sm font-medium px-4 rounded-md hover:bg-indigo-700 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed flex items-center gap-2 shadow-sm"
                                 >
                                     {isExtracting ? <RefreshCw className="animate-spin motion-reduce:animate-none" size={14} /> : <Download size={14} />}
@@ -3479,6 +3502,7 @@ function SourceInputPanel(props) {
           showSourceGen, sourceCustomInstructions, sourceLength, sourceLevel, sourceTone,
           sourceTopic, sourceVocabulary, standardInputValue, standardMode, studentInterests: props.studentInterests, suggestedStandards,
           t, targetStandards, useOwnSources, setUseOwnSources, selectedOwnSourceIds, setSelectedOwnSourceIds, documentsOnly, setDocumentsOnly, generationStep, inputText,
+          reviewNewDraft: sourceReplacement?.status === 'change-pending' && sourceReplacement.previous === inputText && typeof setSourceReplacement === 'function',
           setUniversalGrade: props.setUniversalGrade
                 })}
                 {sourceStatus === 'empty' ? (
@@ -3735,21 +3759,32 @@ function GlossaryPanel(props) {
 
 const ASSESSMENT_PRESET_STORAGE_KEY = 'alloflow_assessment_custom_presets_v1';
 
-function loadAssessmentPresets() {
-  if (typeof window === 'undefined' || !window.localStorage) return [];
+function loadAssessmentPresets(strict = false) {
   try {
     const parsed = JSON.parse(window.localStorage.getItem(ASSESSMENT_PRESET_STORAGE_KEY) || '[]', _spSafeJsonReviver);
-    return Array.isArray(parsed) ? parsed.filter(preset => preset && preset.name && preset.itemTypes).slice(0, 12) : [];
+    if (!Array.isArray(parsed)) throw new Error('Invalid preset list');
+    return parsed.filter(preset => preset && preset.name && preset.itemTypes);
   } catch (e) {
+    if (strict) throw e;
     return [];
   }
 }
 
-function persistAssessmentPresets(presets) {
-  if (typeof window === 'undefined' || !window.localStorage) return;
+function persistAssessmentPresets(update, onSaved, onFailure) {
+  // Read inside the lock. A different tab or lesson-map panel may have saved
+  // since this quiz was opened. Never replace an unreadable list with [].
+  const commit = () => {
+    const next = update(loadAssessmentPresets(true));
+    if (!next) return; // A name conflict needs a decision outside the storage lock.
+    window.localStorage.setItem(ASSESSMENT_PRESET_STORAGE_KEY, JSON.stringify(next));
+    onSaved(next);
+    window.dispatchEvent(new Event('alloflow:assessment-presets-changed'));
+  };
   try {
-    window.localStorage.setItem(ASSESSMENT_PRESET_STORAGE_KEY, JSON.stringify((presets || []).slice(0, 12)));
-  } catch (e) {}
+    const locks = window.navigator?.locks;
+    if (locks?.request) return locks.request(ASSESSMENT_PRESET_STORAGE_KEY, commit).catch(onFailure);
+    commit();
+  } catch (_) { onFailure(); }
 }
 
 // ── QuizPanel: purpose-first assessment builder ──
@@ -3774,11 +3809,25 @@ function QuizPanel(props) {
   const [savedPresets, setSavedPresets] = React.useState(loadAssessmentPresets);
   const [selectedPresetId, setSelectedPresetId] = React.useState('');
   const [presetName, setPresetName] = React.useState('');
+  const [presetConflict, setPresetConflict] = React.useState(null);
+  const presetNameRef = React.useRef(null);
   const [presetStatus, setPresetStatus] = React.useState('');
+  React.useEffect(() => {
+    const refresh = event => {
+      if (event.type === 'storage' && event.key !== null && event.key !== ASSESSMENT_PRESET_STORAGE_KEY) return;
+      try { setSavedPresets(loadAssessmentPresets(true)); } catch (_) {}
+    };
+    window.addEventListener('storage', refresh);
+    window.addEventListener('alloflow:assessment-presets-changed', refresh);
+    return () => {
+      window.removeEventListener('storage', refresh);
+      window.removeEventListener('alloflow:assessment-presets-changed', refresh);
+    };
+  }, []);
   const [durationPreset, setDurationPreset] = React.useState(() => initialQuizConfig?.durationPreset || 'recommended');
-  const [reviewSourceIds, setReviewSourceIds] = React.useState(() => (Array.isArray(initialQuizConfig?.reviewSourceIds) ? initialQuizConfig.reviewSourceIds : []));
-  const [reviewConcepts, setReviewConcepts] = React.useState(() => (initialQuizConfig && initialQuizConfig.reviewConcepts !== undefined ? initialQuizConfig.reviewConcepts : null));
-  const [criterionIds, setCriterionIds] = React.useState(() => (initialQuizConfig && initialQuizConfig.criterionIds !== undefined ? initialQuizConfig.criterionIds : null));
+  const [requestedReviewIds, setReviewSourceIds] = React.useState(() => (Array.isArray(initialQuizConfig?.reviewSourceIds) ? initialQuizConfig.reviewSourceIds : []));
+  const [requestedConcepts, setReviewConcepts] = React.useState(() => Array.isArray(initialQuizConfig?.reviewConcepts) ? initialQuizConfig.reviewConcepts : null);
+  const [requestedCriterionIds, setCriterionIds] = React.useState(() => Array.isArray(initialQuizConfig?.criterionIds) ? initialQuizConfig.criterionIds : null);
   const [assessmentOptions, setAssessmentOptions] = React.useState(() => Object.assign(
     { fillBlankPolicy: 'normalized', sequenceMode: 'diagnostic', sequenceMaxSteps: 6, numericSettings: { allowEquivalentUnits: false, valueWeight: 0.5 }, requireReasoning: false },
     initialQuizConfig?.assessmentOptions || {}
@@ -3845,7 +3894,22 @@ function QuizPanel(props) {
   });
   const authoring = window.AlloModules && window.AlloModules.QuizModeStrategies;
   const availableReviewSources = authoring && authoring.reviewSources ? authoring.reviewSources(history) : [];
-  const reviewSelection = authoring && authoring.resolveReviewContext ? authoring.resolveReviewContext(history, reviewSourceIds, reviewConcepts) : { sources: [], concepts: [], fallback: true };
+  const reviewSelection = authoring?.resolveReviewContext
+    ? authoring.resolveReviewContext(history, requestedReviewIds, requestedConcepts)
+    : { sourceIds: [], sources: [], concepts: [], fallback: true };
+  const reviewSourceIds = reviewSelection.sourceIds;
+  const reviewConcepts = requestedConcepts === null ? null : reviewSelection.concepts;
+  const availableConcepts = Array.from(new Set(reviewSelection.sources.flatMap(source => source.concepts)));
+  const conceptLimit = 30;
+  const toggleReviewSource = (source, checked) => {
+    const ids = checked ? reviewSourceIds.concat(source.id) : reviewSourceIds.filter(id => id !== source.id);
+    const remaining = new Set(availableReviewSources.filter(item => ids.includes(item.id)).flatMap(item => item.concepts));
+    // Keep existing choices first. Only auto-select concepts newly introduced by this lesson.
+    const retained = reviewSelection.concepts.filter(concept => remaining.has(concept));
+    const added = checked ? source.concepts.filter(concept => !availableConcepts.includes(concept)) : [];
+    setReviewSourceIds(ids);
+    setReviewConcepts(ids.length ? retained.concat(added).slice(0, conceptLimit) : null);
+  };
   const scopeId = generatedContent && (generatedContent.sourceFamilyId || generatedContent.config?.sourceFamilyId);
   const currentPlan = (Array.isArray(history) ? history : []).slice().reverse().find(item => item && item.type === 'lesson-plan' && Array.isArray(item.data?.successCriteria) && (!scopeId || (item.sourceFamilyId || item.config?.sourceFamilyId) === scopeId));
   const availableCriteria = currentPlan ? currentPlan.data.successCriteria.filter(criterion => criterion && criterion.id && criterion.statement).slice(0, 20) : [];
@@ -3856,7 +3920,6 @@ function QuizPanel(props) {
     setQuizMcqCount(recipe.itemTypes.mcq || 0);
     setQuizItemTypeMix && setQuizItemTypeMix(key === 'recommended' ? null : recipe.itemTypes);
     setQuizReflectionCount(recipe.reflectionCount);
-    setCriterionIds(null);
   };
   const handleMixChange = (key, value) => {
     setDurationPreset('custom');
@@ -3868,7 +3931,11 @@ function QuizPanel(props) {
     else newMix.mcq = clampCount(quizMcqCount, 20);
     setQuizItemTypeMix && setQuizItemTypeMix(newMix);
   };
-  const handleReflectionCountChange = (value) => setQuizReflectionCount(clampCount(value, 5));
+  const handleReflectionCountChange = (value) => {
+    const next = clampCount(value, 5);
+    if (next !== reflectionTotal) setDurationPreset('custom');
+    setQuizReflectionCount(next);
+  };
   const handleModeChange = (nextMode) => {
     setDurationPreset('recommended');
     setCriterionIds(null);
@@ -3901,6 +3968,16 @@ function QuizPanel(props) {
   };
   const modeDefaultScoring = _defaultScoringForMode(quizMode);
   const assessedTotal = visibleTypes.reduce((sum, item) => sum + clampCount(effectiveMix[item.key] || 0, item.key === 'mcq' ? 20 : 5), 0);
+  // Use lesson-plan order, just like resolveCriteriaCoverage. Keep null for
+  // automatic sampling and [] for an explicit choice to sample no criteria.
+  const criterionIds = requestedCriterionIds === null ? null : availableCriteria
+    .filter(item => requestedCriterionIds.includes(item.id))
+    .slice(0, assessedTotal).map(item => item.id);
+  React.useEffect(() => {
+    if (quizMode !== 'review' && availableCriteria.length && criterionIds && criterionIds.length < requestedCriterionIds.length) {
+      setCriterionIds(criterionIds);
+    }
+  }, [quizMode, availableCriteria.length, requestedCriterionIds, criterionIds]);
   const reflectionTotal = clampCount(quizReflectionCount, 5);
   const estimatedMinutes = Math.max(1, Math.round(
     visibleTypes.reduce((sum, item) => sum + clampCount(effectiveMix[item.key] || 0, item.key === 'mcq' ? 20 : 5) * item.minutes, 0)
@@ -3923,14 +4000,19 @@ function QuizPanel(props) {
     || assessmentOptions.numericSettings.allowEquivalentUnits
     || assessmentOptions.requireReasoning;
 
-  const savePreset = () => {
+  const savePreset = (confirmed = null) => {
+    setPresetConflict(null);
+    if (assessedTotal <= 0) {
+      setPresetStatus(qzText('preset_needs_questions', 'Add at least one question before saving a preset.'));
+      return;
+    }
     const name = String(presetName || '').trim().slice(0, 50);
     if (!name) {
       setPresetStatus(qzText('preset_enter_name', 'Enter a name first.'));
       return;
     }
     const nextPreset = {
-      id: 'assessment-' + Date.now(),
+      id: 'assessment-' + (window.crypto?.randomUUID?.() || Date.now() + '-' + Math.random().toString(36).slice(2)),
       name,
       quizMode,
       itemTypes: Object.assign({}, effectiveMix),
@@ -3941,13 +4023,23 @@ function QuizPanel(props) {
       imageStyle: imageStyle || '',
       assessmentOptions,
     };
-    const withoutSameName = savedPresets.filter(preset => String(preset.name).toLowerCase() !== name.toLowerCase());
-    const next = [nextPreset].concat(withoutSameName).slice(0, 12);
-    setSavedPresets(next);
-    persistAssessmentPresets(next);
-    setSelectedPresetId(nextPreset.id);
-    setPresetName('');
-    setPresetStatus(qzText('preset_saved_name', 'Saved “{name}”.', { name }));
+    persistAssessmentPresets(current => {
+      const existing = current.find(preset => String(preset.name).trim().toLowerCase() === name.toLowerCase());
+      // Recheck the exact saved version in case another tab replaced it while the prompt was open.
+      if (existing && JSON.stringify(existing) !== JSON.stringify(confirmed)) {
+        setPresetStatus(confirmed ? qzText('preset_changed', 'This preset changed while you were deciding. Check the latest settings before replacing it.') : '');
+        setPresetConflict(existing);
+        return null;
+      }
+      return [nextPreset, ...current.filter(preset => preset !== existing)];
+    }, next => {
+      setSavedPresets(next);
+      setSelectedPresetId(nextPreset.id);
+      setPresetName(value => value === presetName ? '' : value);
+      setPresetStatus(qzText('preset_saved_name', 'Saved “{name}”.', { name }));
+    }, () => {
+      setPresetStatus(qzText('preset_save_failed', 'Could not save this preset. Check browser storage and try again.'));
+    });
   };
   const applyPreset = (presetId) => {
     setSelectedPresetId(presetId);
@@ -3968,12 +4060,30 @@ function QuizPanel(props) {
   };
   const deleteSelectedPreset = () => {
     if (!selectedPresetId) return;
-    const next = savedPresets.filter(item => item.id !== selectedPresetId);
-    setSavedPresets(next);
-    persistAssessmentPresets(next);
-    setSelectedPresetId('');
-    setPresetStatus(qzText('preset_deleted', 'Preset deleted.'));
+    persistAssessmentPresets(current => current.filter(item => item.id !== selectedPresetId), next => {
+      setSavedPresets(next);
+      setSelectedPresetId('');
+      setPresetStatus(qzText('preset_deleted', 'Preset deleted.'));
+    }, () => {
+      setPresetStatus(qzText('preset_delete_failed', 'Could not delete this preset. Check browser storage and try again.'));
+    });
   };
+
+  const selectedPreset = savedPresets.find(item => item.id === selectedPresetId);
+  const presetMatches = selectedPreset && selectedPreset.quizMode === quizMode
+    && selectedPreset.reflectionCount === reflectionTotal
+    && (selectedPreset.dokLevel || '') === (dokLevel || '')
+    && (selectedPreset.mcqVisualMode || 'none') === (mcqVisualMode || 'none')
+    && (selectedPreset.imageStyle || '') === (imageStyle || '')
+    && visibleTypes.every(({ key }) => Number(selectedPreset.itemTypes[key] || 0) === Number(effectiveMix[key] || 0))
+    && JSON.stringify(selectedPreset.scoringPolicy) === JSON.stringify(scoringPolicy)
+    && JSON.stringify(selectedPreset.assessmentOptions) === JSON.stringify(assessmentOptions);
+  React.useEffect(() => {
+    if (selectedPresetId && !presetMatches) {
+      setSelectedPresetId('');
+      setPresetStatus('');
+    }
+  }, [selectedPresetId, presetMatches]);
 
   const onConfigChangeRef = React.useRef(onConfigChange);
   onConfigChangeRef.current = onConfigChange;
@@ -4037,9 +4147,9 @@ function QuizPanel(props) {
           <label htmlFor={pfx + 'quiz-duration-preset'} className="block text-xs font-semibold text-slate-700 mt-3 mb-1">{qzText('duration_label', 'Time and depth')}</label>
           <select id={pfx + 'quiz-duration-preset'} data-help-key="quiz_duration_preset" value={durationPreset} onChange={event => applyDuration(event.target.value)} disabled={isProcessing} className="w-full rounded-lg border-slate-300 text-sm">
             <option value="recommended">{qzText('duration_recommended', 'Recommended recipe')}</option>
-            <option value="two">{qzText('duration_two', 'About 2 minutes — quick recall')}</option>
-            <option value="five">{qzText('duration_five', 'About 5 minutes — explain briefly')}</option>
-            <option value="reasoning">{qzText('duration_reasoning', 'Extended reasoning — evidence and explanation')}</option>
+            <option value="two">{quizMode === 'poll' ? qzText('poll_duration_two', 'About 2 minutes — quick poll') : qzText('duration_two', 'About 2 minutes — quick recall')}</option>
+            <option value="five">{quizMode === 'poll' ? qzText('poll_duration_five', 'About 5 minutes — longer poll') : qzText('duration_five', 'About 5 minutes — explain briefly')}</option>
+            <option value="reasoning">{quizMode === 'poll' ? qzText('poll_duration_reflect', 'Poll with two reflection prompts') : qzText('duration_reasoning', 'Extended reasoning — evidence and explanation')}</option>
             {durationPreset === 'custom' && <option value="custom">{qzText('duration_custom', 'Custom question mix')}</option>}
           </select>
         </div>
@@ -4047,8 +4157,26 @@ function QuizPanel(props) {
         {quizMode === 'review' && <fieldset className="rounded-xl border border-indigo-200 bg-white p-3 space-y-2">
           <legend className="px-1 text-xs font-bold text-indigo-900">{qzText('review_sources', 'Earlier lessons to revisit')}</legend>
           <p className="text-xs text-slate-600">{qzText('review_sources_help', 'Select up to four analyzed lesson sources. Keep concepts checked to include them in the review.')}</p>
-          <div className="max-h-40 overflow-auto space-y-2">{availableReviewSources.map(source => <label key={source.id} className="flex gap-2 text-xs text-slate-800"><input type="checkbox" checked={reviewSourceIds.includes(source.id)} disabled={isProcessing || (!reviewSourceIds.includes(source.id) && reviewSourceIds.length >= 4)} onChange={event => { setReviewSourceIds(previous => event.target.checked ? previous.concat(source.id) : previous.filter(id => id !== source.id)); setReviewConcepts(null); }} /><span>{source.title}{source.date && <span className="block text-xs text-slate-600">{source.date}</span>}</span></label>)}</div>
-          {reviewSelection.sources.length > 0 && <div className="max-h-36 overflow-auto space-y-1">{Array.from(new Set(reviewSelection.sources.flatMap(source => source.concepts))).map(concept => <label key={concept} className="flex gap-2 text-xs"><input type="checkbox" checked={reviewSelection.concepts.includes(concept)} onChange={event => setReviewConcepts(event.target.checked ? reviewSelection.concepts.concat(concept) : reviewSelection.concepts.filter(value => value !== concept))} />{concept}</label>)}</div>}
+          <div className="max-h-40 overflow-auto space-y-2">{availableReviewSources.map(source => <label key={source.id} className="flex gap-2 text-xs text-slate-800">
+            <input type="checkbox" checked={reviewSourceIds.includes(source.id)}
+              disabled={isProcessing || (!reviewSourceIds.includes(source.id) && reviewSourceIds.length >= 4)}
+              onChange={event => toggleReviewSource(source, event.target.checked)} />
+            <span>{source.title}{source.date && <span className="block text-xs text-slate-600">{source.date}</span>}</span>
+          </label>)}</div>
+          {availableConcepts.length > 0 && <>
+            <p role="status" className="text-xs font-semibold text-indigo-900">
+              {qzText('review_concept_count', '{count} concepts selected. Select up to {limit}.', { count: reviewSelection.concepts.length, limit: conceptLimit })}
+              {availableConcepts.length > conceptLimit && reviewSelection.concepts.length >= conceptLimit && ' ' + qzText('review_concept_limit', 'Uncheck a concept to choose another.')}
+            </p>
+            <div className="max-h-36 overflow-auto space-y-1">{availableConcepts.map(concept => {
+              const selected = reviewSelection.concepts.includes(concept);
+              return <label key={concept} className="flex gap-2 text-xs">
+                <input type="checkbox" checked={selected} disabled={isProcessing || (!selected && reviewSelection.concepts.length >= conceptLimit)}
+                  onChange={event => setReviewConcepts(event.target.checked ? reviewSelection.concepts.concat(concept) : reviewSelection.concepts.filter(value => value !== concept))} />
+                {concept}
+              </label>;
+            })}</div>
+          </>}
           <p role="status" className={'text-xs font-semibold ' + (reviewSelection.fallback ? 'text-amber-900' : 'text-indigo-900')}>{reviewSelection.fallback ? qzText('review_source_fallback', 'No earlier lesson selected. This will review the current source; it will not demonstrate retention over time.') : qzText('review_source_selected', '{count} earlier lesson sources selected. Choose sources students have already studied.', { count: reviewSelection.sources.length })}</p>
         </fieldset>}
 
@@ -4092,7 +4220,10 @@ function QuizPanel(props) {
             </div>
           )}
           <div className="mt-2 flex items-center gap-2 flex-wrap text-xs">
-            <span className="rounded bg-slate-100 px-2 py-1 font-semibold text-slate-700">{qzText('estimate_minutes', 'About {low}–{high} minutes', { low: estimatedLow, high: estimatedHigh })}</span>
+            <span className="rounded bg-slate-100 px-2 py-1 font-semibold text-slate-700">{estimatedLow !== estimatedHigh
+              ? qzText('estimate_minutes', 'About {low}–{high} minutes', { low: estimatedLow, high: estimatedHigh })
+              : estimatedLow === 1 ? qzText('estimate_one_minute', 'About 1 minute')
+              : qzText('estimate_exact_minutes', 'About {count} minutes', { count: estimatedLow })}</span>
             {estimatedHigh > 30 && <span className="rounded bg-amber-100 px-2 py-1 font-semibold text-amber-800">{qzText('long_warning', 'Long assessment—consider reducing the mix.')}</span>}
           </div>
         </div>
@@ -4211,10 +4342,13 @@ function QuizPanel(props) {
               {qzText('section_reflection', '3. Closing reflection')} <span className="font-semibold text-indigo-700">{qzText('reflection_unscored', '(unscored)')}</span>
               <SafeInfoTooltip text={qzText('reflection_tooltip', 'Optional prompts shown after the assessment. They never affect the score.')} />
             </span>
-            <div id={pfx + 'quiz-reflection-count'} data-help-key="quiz_reflection_count" role="group" aria-labelledby={pfx + 'quiz-reflection-label'} className="inline-flex rounded-lg border border-indigo-200 bg-white p-0.5 shadow-sm">
-              {[0, 1, 2].map(n => {
-                const active = Number(quizReflectionCount) === n;
-                const label = n === 0 ? (t('common.none') || 'None') : n === 1 ? qzText('reflection_one', '1 prompt') : qzText('reflection_two', '2 prompts');
+            <div id={pfx + 'quiz-reflection-count'} data-help-key="quiz_reflection_count" role="group" aria-labelledby={pfx + 'quiz-reflection-label'} className="grid w-full min-w-0 grid-cols-3 gap-1 rounded-lg border border-indigo-200 bg-white p-0.5 shadow-sm">
+              {[0, 1, 2, 3, 4, 5].map(n => {
+                const active = reflectionTotal === n;
+                const label = n === 0 ? (t('common.none') || 'None')
+                  : n === 1 ? qzText('reflection_one', '1 prompt')
+                  : n === 2 ? qzText('reflection_two', '2 prompts')
+                  : qzText('reflection_count', '{count} prompts', { count: n });
                 return (
                   <button
                     key={n}
@@ -4222,7 +4356,7 @@ function QuizPanel(props) {
                     disabled={isProcessing}
                     aria-pressed={active}
                     onClick={() => handleReflectionCountChange(n)}
-                    className={`min-h-8 rounded-md px-2.5 text-xs font-bold transition-colors motion-reduce:transition-none disabled:opacity-40 ${active ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-900 hover:bg-indigo-50'}`}
+                    className={`min-h-8 min-w-0 break-words rounded-md px-1 text-xs font-bold transition-colors motion-reduce:transition-none disabled:opacity-40 ${active ? 'bg-indigo-600 text-white shadow-sm' : 'text-indigo-900 hover:bg-indigo-50'}`}
                   >{label}</button>
                 );
               })}
@@ -4302,9 +4436,22 @@ function QuizPanel(props) {
               <button type="button" onClick={deleteSelectedPreset} disabled={!selectedPresetId} className="px-2 text-xs font-semibold rounded border border-rose-200 text-rose-700 bg-white disabled:opacity-40">{qzText('presets_delete', 'Delete')}</button>
             </div>}
             <div className="flex gap-2">
-              <input aria-label={qzText('preset_name_aria', 'New preset name')} value={presetName} onChange={(event) => setPresetName(event.target.value)} onKeyDown={(event) => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Enter') { event.preventDefault(); savePreset(); } }} maxLength="50" placeholder={qzText('preset_name_placeholder', 'e.g. Friday concept check')} className="flex-1 min-w-0 text-xs border-slate-300 rounded-md p-2 bg-white" />
-              <button type="button" onClick={savePreset} disabled={assessedTotal <= 0} className="px-3 text-xs font-bold rounded bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40">{qzText('preset_save', 'Save')}</button>
+              <input ref={presetNameRef} aria-label={qzText('preset_name_aria', 'New preset name')} value={presetName} onChange={(event) => { setPresetConflict(null); setPresetName(event.target.value); }} onKeyDown={(event) => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Enter') { event.preventDefault(); savePreset(); } }} maxLength="50" placeholder={qzText('preset_name_placeholder', 'e.g. Friday concept check')} className="flex-1 min-w-0 text-xs border-slate-300 rounded-md p-2 bg-white" />
+              <button type="button" onClick={() => savePreset()} disabled={assessedTotal <= 0} className="px-3 text-xs font-bold rounded bg-indigo-600 text-white hover:bg-indigo-700 disabled:opacity-40">{qzText('preset_save', 'Save')}</button>
             </div>
+            {presetConflict && String(presetConflict.name).trim().toLowerCase() === presetName.trim().toLowerCase() && (
+              <div className="space-y-2 rounded-lg border border-amber-300 bg-amber-50 p-2 text-xs text-amber-950">
+                <p role="alert" className="break-words">{qzText('preset_conflict', 'A preset named “{name}” already exists. Replace its saved settings?', { name: presetConflict.name })}</p>
+                <div className="flex flex-wrap gap-2">
+                  <button type="button" className="rounded border border-amber-700 bg-white px-2 py-2 font-semibold" onClick={() => {
+                    setPresetConflict(null);
+                    presetNameRef.current?.focus();
+                    presetNameRef.current?.select();
+                  }}>{qzText('preset_rename', 'Choose another name')}</button>
+                  <button type="button" className="rounded bg-amber-900 px-2 py-2 font-semibold text-white disabled:opacity-40" disabled={assessedTotal <= 0} onClick={() => savePreset(presetConflict)}>{qzText('preset_replace', 'Replace existing')}</button>
+                </div>
+              </div>
+            )}
             {presetStatus && <p role="status" className="text-xs text-slate-600">{presetStatus}</p>}
           </div>}
         </div>
@@ -5467,6 +5614,106 @@ function ReadingSourceChoice(props) {
   </section>;
 }
 
+// Both GeneratorActionsView and Lesson Map resolve these stable entries by name.
+function lazySidebarActivity(name, label, group = 'SidebarActivities') {
+  return function SidebarActivity(props) {
+    const Gate = window.__alloHooks?.CDNModuleGate;
+    if (!Gate) {
+      const Panel = window.AlloModules[group]?.[name];
+      return Panel ? React.createElement(Panel, props) : null;
+    }
+    return (
+      <Gate moduleKey={group + '.' + name} loaderName={'__alloLazy' + group}
+        size="inline" displayName={label} t={props.t}>
+        {Panel => React.createElement(Panel, props)}
+      </Gate>
+    );
+  };
+}
+
+
+// The full catalog remains available, but the default rail shows a focused
+// set instead of presenting every generator with equal visual weight.
+const TOOL_CATALOG_GROUPS = {
+  essentials: ['glossary', 'simplified', 'image', 'outline', 'quiz', 'lesson-plan', 'directions', 'package-deliver'],
+  access: ['glossary', 'simplified', 'ui-tool-wordsounds', 'outline', 'note-taking', 'anchor-chart', 'memory-aid', 'image', 'faq', 'sentence-frames'],
+  engage: ['brainstorm', 'applied-challenge', 'persona', 'timeline', 'concept-sort', 'math', 'adventure'],
+  assess: ['dbq', 'quiz', 'alignment', 'lesson-plan', 'directions', 'package-deliver'],
+  all: ['glossary', 'simplified', 'ui-tool-wordsounds', 'outline', 'note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge', 'image', 'faq', 'sentence-frames', 'brainstorm', 'persona', 'timeline', 'concept-sort', 'dbq', 'math', 'adventure', 'quiz', 'lesson-plan', 'directions', 'package-deliver', 'alignment'],
+};
+const TOOL_CATALOG_SEARCH = {
+  analysis: 'understand analyze reading level concepts accuracy',
+  glossary: 'vocabulary language terms definitions multilingual',
+  simplified: 'adapt simplify leveled text reading access',
+  'ui-tool-wordsounds': 'phonics decoding sounds words',
+  outline: 'organizer concept map visual structure',
+  'note-taking': 'notes cornell template study',
+  'memory-aid': 'mnemonic memory recall acronym rhyme rhythm chunking story visual association student authored scaffold',
+  'applied-challenge': 'applied problem solving transfer research question investigate design decide recommendation proposal business plan pitch philosophical exploration evidence tradeoffs constraints revision student workspace',
+  'anchor-chart': 'poster chart classroom reference',
+  image: 'visual diagram illustration support',
+  faq: 'questions answers misconceptions',
+  'sentence-frames': 'writing scaffolds sentence starters',
+  brainstorm: 'activities ideas engagement discussion seminar fishbowl gallery jigsaw cooperative groups collaboration protocol talk stems simulation app canvas',
+  persona: 'interview expert historical perspective',
+  timeline: 'sequence chronology order',
+  'concept-sort': 'sort classify categories',
+  dbq: 'document based question evidence',
+  math: 'steam stem lab simulation',
+  adventure: 'game story interactive',
+  quiz: 'assess quiz exit ticket check learning',
+  alignment: 'standards udl audit',
+  'lesson-plan': 'lesson plan organize teaching',
+  directions: 'assignment instructions goals success criteria',
+  'package-deliver': 'pack export share deliver documents',
+};
+
+GeneratorActionsView.createToolCatalog = function createToolCatalog({
+  isParentMode, isIndependentMode, guidedMode, runTour, toolCatalogQuery, toolCatalogGroup,
+  selectedToolCatalogId, GUIDED_STEPS, GUIDED_TOUR_MAP, t,
+}) {
+  const toolCatalogCardNameKey = (id) => ({
+    glossary: isParentMode ? 'glossary.word_helper' : 'sidebar.tool_glossary',
+    simplified: isParentMode ? 'simplified.parent_mode_label' : 'sidebar.tool_simplified',
+    'ui-tool-wordsounds': 'sidebar.tool_wordsounds', outline: 'sidebar.tool_outline',
+    'note-taking': 'sidebar.tool_note_taking', 'anchor-chart': 'sidebar.tool_anchor_chart',
+    'memory-aid': 'sidebar.tool_memory_aid', 'applied-challenge': 'sidebar.tool_applied_challenge',
+    image: 'sidebar.tool_visual', faq: 'sidebar.tool_faq',
+    'sentence-frames': isIndependentMode ? 'scaffolds.title_independent' : (isParentMode ? 'sidebar.tool_scaffolds_parent' : 'sidebar.tool_scaffolds'),
+    brainstorm: 'sidebar.tool_brainstorm', persona: 'persona.title', timeline: 'timeline.title',
+    'concept-sort': 'concept_sort.title', dbq: 'dbq.title', math: 'math.title',
+    adventure: 'sidebar.tool_adventure', quiz: 'sidebar.tool_quiz',
+    'lesson-plan': isIndependentMode ? 'common.study_guide' : (isParentMode ? 'lesson_plan.family_guide' : 'lesson_plan.title'),
+    directions: 'directions.title', 'package-deliver': 'fullpack.delivery_title',
+    alignment: isIndependentMode ? 'alignment.skill_check' : (isParentMode ? 'sidebar.tool_alignment_parent' : 'sidebar.tool_alignment'),
+  })[id] || '';
+  const selectedToolCatalogLabel = selectedToolCatalogId
+    ? (t(toolCatalogCardNameKey(selectedToolCatalogId))
+      || (GUIDED_STEPS.find(step => step.id === selectedToolCatalogId) || {}).label
+      || selectedToolCatalogId.replace(/^ui-tool-/, '').replace(/-/g, ' ').replace(/\b\w/g, char => char.toUpperCase()))
+    : '';
+  const isToolCatalogItemVisible = (id) => {
+    // N3 (2026-08-16): the app tour walks tool cards one by one, and thirteen of its
+    // steps target tools the default 'essentials' filter hides. _resolveTourEl finds a
+    // display:none element perfectly well, so the tour's own "target missing, skip it"
+    // branch never fired: it spotlighted a zero-size rect over a hidden card and looked
+    // broken. While the tour runs, every card is visible. Same reason Guided Mode is
+    // already exempt above.
+    if (guidedMode || runTour) return true;
+    const query = String(toolCatalogQuery || '').trim().toLowerCase();
+    if (query) return (`${id} ${TOOL_CATALOG_SEARCH[id] || ''}`).toLowerCase().includes(query);
+    return toolCatalogGroup === 'all' || (TOOL_CATALOG_GROUPS[toolCatalogGroup] || TOOL_CATALOG_GROUPS.essentials).includes(id);
+  };
+  const hasToolCatalogControls = !!(window.AlloModules && window.AlloModules.ToolCatalogControls);
+  const hiddenToolCatalogSelector = (guidedMode || runTour || !hasToolCatalogControls) ? '' : TOOL_CATALOG_GROUPS.all
+    .filter(id => !isToolCatalogItemVisible(id))
+    .map(id => GUIDED_TOUR_MAP[id])
+    .filter(Boolean)
+    .map(domId => `#tour-generator-actions > #${domId}`)
+    .join(',');
+  return { TOOL_CATALOG_GROUPS, selectedToolCatalogLabel, isToolCatalogItemVisible, hiddenToolCatalogSelector };
+};
+
 function GeneratorActionsView(props) {
   const {
     AlertTriangle, ArrowDown, ArrowRight, ArrowUp, BRIDGE_MODES, BookOpen, Calculator, CheckSquare,
@@ -5973,7 +6220,6 @@ function GeneratorActionsView(props) {
                   {expandedTools.includes('brainstorm') ? <ChevronUp size={16} className="text-slate-600"/> : <ChevronDown size={16} className="text-slate-600"/>}
                 </button>
                   {expandedTools.includes('brainstorm') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} busy={isProcessing} onStartFromTopic={(topic) => handleGenerate('brainstorm', null, false, null, { seed: { kind: 'topic', text: topic } })} onStartBlank={canStartBlank('brainstorm') ? () => startBlank('brainstorm') : undefined} />}
-                {/* ── BrainstormPanel extracted to view_sidebar_panels_module.js (CDN) ── */}
                 {expandedTools.includes('brainstorm') && window.AlloModules && window.AlloModules.BrainstormPanel && React.createElement(window.AlloModules.BrainstormPanel, {
           expandedTools, BRIDGE_MODES, Terminal, brainstormCustomInstructions, bridgeSimType,
           bridgeStepCount, handleGenerate, hasSourceOrAnalysis, isProcessing, setBrainstormCustomInstructions,
@@ -6034,7 +6280,6 @@ function GeneratorActionsView(props) {
                   {expandedTools.includes('timeline') ? <ChevronUp size={16} className="text-slate-600"/> : <ChevronDown size={16} className="text-slate-600"/>}
                 </button>
                   {expandedTools.includes('timeline') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} busy={isProcessing} onStartFromTopic={(topic) => handleGenerate('timeline', null, false, null, { seed: { kind: 'topic', text: topic } })} onStartBlank={canStartBlank('timeline') ? () => startBlank('timeline') : undefined} />}
-                {/* ── TimelinePanel extracted to view_sidebar_panels_module.js (CDN) ── */}
                 {expandedTools.includes('timeline') && window.AlloModules && window.AlloModules.TimelinePanel && React.createElement(window.AlloModules.TimelinePanel, {
           expandedTools, TIMELINE_MODE_DEFINITIONS, handleGenerate, hasSourceOrAnalysis, includeTimelineVisuals,
           isProcessing, setIncludeTimelineVisuals, setTimelineImageStyle, setTimelineItemCount, setTimelineMode,
@@ -6054,7 +6299,6 @@ function GeneratorActionsView(props) {
                   {expandedTools.includes('concept-sort') ? <ChevronUp size={16} className="text-slate-600"/> : <ChevronDown size={16} className="text-slate-600"/>}
                 </button>
                   {expandedTools.includes('concept-sort') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} busy={isProcessing} onStartFromTopic={(topic) => handleGenerate('concept-sort', null, false, null, { seed: { kind: 'topic', text: topic } })} onStartFromWordList={isTeacherMode ? () => openWordListStart('concept-sort') : undefined} onStartBlank={canStartBlank('concept-sort') ? () => startBlank('concept-sort') : undefined} />}
-                {/* ── ConceptSortPanel extracted to view_sidebar_panels_module.js (CDN) ── */}
                 {expandedTools.includes('concept-sort') && window.AlloModules && window.AlloModules.ConceptSortPanel && React.createElement(window.AlloModules.ConceptSortPanel, {
           expandedTools, addConcept, conceptImageMode, conceptInput, conceptItemCount,
           conceptSortCustomInstructions, conceptSortImageStyle, handleConceptKeyDown, handleGenerate, hasSourceOrAnalysis, isProcessing,
@@ -6160,7 +6404,6 @@ function GeneratorActionsView(props) {
                   {expandedTools.includes('dbq') ? <ChevronUp size={16} className="text-slate-600"/> : <ChevronDown size={16} className="text-slate-600"/>}
                 </button>
                   {expandedTools.includes('dbq') && !hasSourceOrAnalysis && <SourceNeededNotice t={t} onAddSource={openSourceInput} />}
-                {/* ── DbqPanel extracted to view_sidebar_panels_module.js (CDN) ── */}
                 {expandedTools.includes('dbq') && window.AlloModules && window.AlloModules.DbqPanel && React.createElement(window.AlloModules.DbqPanel, {
           expandedTools, addToast, callGemini, callGeminiVision, dbqCustomInstructions, fetchAndCleanUrl,
           handleGenerate, hasSourceOrAnalysis, isProcessing, setDbqCustomInstructions, setExpandedTools, t
@@ -6280,29 +6523,44 @@ function GeneratorActionsView(props) {
 
 // Change source asks first. Confirming shows the ways in again; the current
 // text stays until new text arrives (see SourceShellWatch).
-function SourceChangeControl({ t, inputText, sourceRecord, setSourceReplacement }) {
+function SourceChangeControl({ t, inputText, sourceRecord, sourceReplacement, setSourceReplacement, retry, busy }) {
   const [asking, setAsking] = React.useState(false);
   const keepRef = React.useRef(null);
   const buttonRef = React.useRef(null);
-  React.useEffect(() => { if (asking && keepRef.current) keepRef.current.focus(); }, [asking]);
+  const restoreFocus = React.useRef(false);
+  React.useEffect(() => {
+    if (asking) keepRef.current?.focus();
+    else if (restoreFocus.current) buttonRef.current?.focus();
+    restoreFocus.current = false;
+  }, [asking]);
   const say = (key, fallback) => { try { const value = t(key); return value && value !== key ? value : fallback; } catch (_) { return fallback; } };
   const inUse = sourceRecord && sourceRecord.inUse && sourceRecord.inUse.text === inputText ? sourceRecord.inUse : null;
-  const keep = () => { setAsking(false); if (buttonRef.current) buttonRef.current.focus(); };
+  const keep = () => { restoreFocus.current = true; setAsking(false); };
   const start = () => {
     setAsking(false);
-    if (typeof setSourceReplacement === 'function') setSourceReplacement({ status: 'change-pending', previous: inputText, at: Date.now() });
+    if (typeof setSourceReplacement === 'function') setSourceReplacement({
+      status: 'change-pending', previous: inputText, prior: sourceReplacement || null, at: Date.now()
+    });
   };
   return (
     <>
       <button type="button" data-source-change data-help-key="source_change_btn" ref={buttonRef} aria-expanded={asking} onClick={() => setAsking(true)}
+        hidden={asking} style={asking ? { display: 'none' } : undefined} disabled={busy}
         title={say('input.actions.change_source_hint_v2', 'Choose a different source. You are asked first, and you can undo it.')}
         className="text-xs flex items-center gap-1 bg-white border border-slate-400 text-slate-700 hover:bg-slate-50 px-3 py-1.5 rounded-full font-medium transition-colors motion-reduce:transition-none shadow-sm">
         {say('input.actions.change_source', 'Change source')}
       </button>
+      {!asking && retry && (
+        <button type="button" data-source-retry disabled={busy} onClick={retry}
+          title={say('input.actions.retry_generation_hint', 'Generate another draft with the same settings. Review it before replacing this one.')}
+          className="flex items-center gap-1 rounded-full border border-indigo-300 bg-indigo-50 px-3 py-1.5 text-xs font-semibold text-indigo-800 hover:bg-indigo-100 disabled:opacity-50">
+          <RefreshCw size={14} aria-hidden="true" />{say('input.actions.retry_generation', 'Retry generation')}
+        </button>
+      )}
       {asking && (
         <div data-source-change-confirm role="alertdialog" aria-modal="false" aria-labelledby="source-change-title" aria-describedby="source-change-desc"
           onKeyDown={(event) => { if (event.key === 'Escape' && !(event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey)) { event.preventDefault(); event.stopPropagation(); keep(); } }}
-          className="basis-full w-full cursor-auto rounded-lg border-2 border-amber-400 bg-amber-50 p-3 text-left text-xs text-amber-950">
+          style={{ gridColumn: '1 / -1' }} className="w-full cursor-auto rounded-lg border-2 border-amber-400 bg-amber-50 p-3 text-left text-xs text-amber-950">
           <h3 id="source-change-title" className="text-sm font-bold">{say('sidebar.source_change_title', 'Choose a different source?')}</h3>
           <p id="source-change-desc" className="mt-1">{inUse
             ? say('sidebar.source_change_in_use', 'Your current text stays until the new one arrives, and you can undo the change. Resources keep using version {version} until you use the new text.').replace('{version}', String(inUse.version))
@@ -6324,7 +6582,7 @@ function SourceShellWatch({ inputText, sourceStatus, sourceReplacement, setSourc
   React.useEffect(() => {
     if (!sourceReplacement || sourceReplacement.status !== 'change-pending' || typeof setSourceReplacement !== 'function') return;
     if (typeof inputText === 'string' && inputText.trim() && inputText !== sourceReplacement.previous) {
-      setSourceReplacement({ ...sourceReplacement, status: 'replaced', text: inputText, topic: '' });
+      setSourceReplacement({ status: 'replaced', previous: sourceReplacement.previous, text: inputText, topic: '', at: Date.now() });
       if (typeof openSourceView === 'function') openSourceView({ focus: false });
     }
   }, [inputText]);
@@ -6378,18 +6636,27 @@ function SourceInputShellView(props) {
   const sourceStatus = SourceRecord.status(sourceRecord, inputText);
   const changeOpen = !!(sourceReplacement && sourceReplacement.status === 'change-pending');
   const showWaysIn = sourceStatus === 'empty' || changeOpen;
-  const cancelChange = () => { if (changeOpen && typeof setSourceReplacement === 'function') setSourceReplacement(null); };
+  const sourceExpanded = expandedTools.includes('source-input');
+  const onlineVisible = sourceExpanded && !!showUrlInput;
+  const writerVisible = sourceExpanded && !!showSourceGen;
+  const cancelChange = () => {
+    if (!changeOpen || isGeneratingSource || isExtracting) return;
+    if (typeof setShowSourceGen === 'function') setShowSourceGen(false);
+    if (typeof setShowUrlInput === 'function') setShowUrlInput(false);
+    if (typeof setSourceReplacement === 'function') setSourceReplacement(sourceReplacement.prior || null);
+  };
   // The six ways to bring in a passage are always on show. Starting WITHOUT a passage (topic,
   // word list, blank) sits behind one "Other ways to start" disclosure, which exists only when
   // the chooser can show. Its body stays mounted (hidden), so the chooser's request listener
   // keeps working; a start request opens it.
   const [otherWaysOpen, setOtherWaysOpen] = React.useState(false);
+  const otherWaysVisible = sourceExpanded && otherWaysOpen;
   const hasStartChooser = !!isTeacherMode && sourceStatus === 'empty';
   const otherWaysId = 'source-other-ways-' + (React.useId ? React.useId().replace(/[^\w-]/g, '') : 'panel');
   const revealOtherWays = () => setOtherWaysOpen(true);
   const toggleOtherWays = () => {
-    if (!otherWaysOpen && typeof setExpandedTools === 'function' && !expandedTools.includes('source-input')) setExpandedTools(prev => [...prev, 'source-input']);
-    setOtherWaysOpen(open => !open);
+    if (!sourceExpanded && typeof setExpandedTools === 'function') setExpandedTools(prev => [...prev, 'source-input']);
+    setOtherWaysOpen(!otherWaysVisible);
   };
   const sourceActionGrid = 'allo-source-action-grid';
   const sourcePillClass = 'text-xs flex items-center gap-1 bg-white border border-slate-400 text-slate-700 hover:bg-slate-50 px-3 py-1.5 rounded-full font-medium transition-colors motion-reduce:transition-none shadow-sm disabled:opacity-50 disabled:cursor-not-allowed';
@@ -6572,14 +6839,18 @@ function SourceInputShellView(props) {
                         accept="image/*,application/pdf,.docx,.pptx,.txt,.md,.markdown,.csv,.tsv,.json,.html,.xml,.xlsx,.xls,.xlsb,.ods,video/*,audio/*"
                      />
                      {!showWaysIn ? (
-                       <SourceChangeControl t={t} inputText={inputText} sourceRecord={sourceRecord} setSourceReplacement={setSourceReplacement} />
+                       <SourceChangeControl t={t} inputText={inputText} sourceRecord={sourceRecord} sourceReplacement={sourceReplacement} setSourceReplacement={setSourceReplacement}
+                         busy={isGeneratingSource || isExtracting || isProcessing}
+                         retry={aiTextAvailable && sourceReplacement?.status !== 'review' && typeof handleGenerateSource === 'function' &&
+                           window.AlloModules?.canRetrySource?.(setSourceReplacement, inputText)
+                           ? () => handleGenerateSource({ retryGeneration: true }) : null} />
                      ) : <>
                      <button type="button"
                          id="tour-upload-source"
                          data-help-key="source_upload_btn"
                          aria-label={t('common.upload_file') || 'Upload file'}
                         onClick={() => fileInputRef?.current?.click()}
-                        disabled={isExtracting || isGeneratingSource} aria-busy={isGeneratingSource}
+                        disabled={isExtracting || isGeneratingSource} aria-busy={isExtracting}
                         className={sourcePillClass}
                         title={t('input.upload_tooltip')}
                      >
@@ -6588,22 +6859,22 @@ function SourceInputShellView(props) {
                      </button>
                      <button type="button"
                         data-help-key="source_link_btn" onClick={() => {
-                            const nextOpen = !showUrlInput;
+                            const nextOpen = !onlineVisible;
                             if (nextOpen && !expandedTools.includes('source-input')) {
                                 setExpandedTools(prev => [...prev, 'source-input']);
                             }
                             if (nextOpen && typeof setShowSourceGen === 'function') setShowSourceGen(false);
                             setShowUrlInput(nextOpen);
                         }}
-                        disabled={isExtracting || isGeneratingSource} aria-busy={isGeneratingSource}
+                        disabled={isExtracting || isGeneratingSource} aria-expanded={onlineVisible}
                         className={sourcePillClass}
                      >
                         <Link size={12} />
-                        {showUrlInput ? t('common.cancel') : (t('input.find_online') || 'Find online')}
+                        {onlineVisible ? headerText('input.actions.close_online', 'Close Find online') : headerText('input.find_online', 'Find online')}
                      </button>
                      <button type="button"
                         data-help-key="source_generate_btn" onClick={() => {
-                            const nextOpen = !showSourceGen;
+                            const nextOpen = !writerVisible;
                             if (nextOpen && !expandedTools.includes('source-input')) {
                                 setExpandedTools(prev => [...prev, 'source-input']);
                             }
@@ -6611,12 +6882,12 @@ function SourceInputShellView(props) {
                             setShowSourceGen(nextOpen);
                         }}
                         disabled={isGeneratingSource || isExtracting} aria-busy={isGeneratingSource}
-                        aria-expanded={!!showSourceGen}
+                        aria-expanded={writerVisible}
                         title={headerText('input.actions.write_with_ai_hint', 'Write a new source passage with AI. It does not use your current source.')}
                         className={sourcePillClass}
                      >
                         <Sparkles size={12} aria-hidden="true" />
-                        {showSourceGen ? t('common.cancel') : changeOpen ? headerText('input.actions.replace_with_ai', 'Replace with an AI-written passage') : headerText('input.actions.write_with_ai', 'Write with AI')}
+                        {writerVisible ? headerText('input.actions.close_writer', 'Close AI writer') : changeOpen ? headerText('input.actions.replace_with_ai', 'Replace with an AI-written passage') : headerText('input.actions.write_with_ai', 'Write with AI')}
                      </button>
                      {/* Reading Library as a first-class source: the reader's
                          "Use as source text" pipes the picked book back here. */}
@@ -6659,19 +6930,19 @@ function SourceInputShellView(props) {
                      {hasStartChooser && <>
                      <button type="button"
                         data-source-other-ways-toggle
-                        aria-expanded={otherWaysOpen} aria-controls={otherWaysId}
+                        aria-expanded={otherWaysVisible} aria-controls={otherWaysId}
                         onClick={toggleOtherWays}
                         style={{ gridColumn: '1 / -1', justifySelf: 'start', minHeight: '44px' }}
                         className="inline-flex items-center gap-1 rounded px-1 py-1 text-xs font-medium text-slate-600 hover:text-indigo-700 hover:underline underline-offset-2 transition-colors motion-reduce:transition-none"
                      >
-                        {otherWaysOpen ? <ChevronUp size={12} aria-hidden="true" /> : <ChevronDown size={12} aria-hidden="true" />}
+                        {otherWaysVisible ? <ChevronUp size={12} aria-hidden="true" /> : <ChevronDown size={12} aria-hidden="true" />}
                         {headerText('sidebar.other_ways_to_start', 'Other ways to start')}
                      </button>
-                     <div id={otherWaysId} data-source-other-ways hidden={!otherWaysOpen} style={{ gridColumn: '1 / -1' }} className="min-w-0 space-y-2">
+                     <div id={otherWaysId} data-source-other-ways hidden={!otherWaysVisible} style={{ gridColumn: '1 / -1' }} className="min-w-0 space-y-2">
                      {expandedTools.includes('source-input') && <SourceStartingPointChooser t={t} hasSource={false} compact handleGenerate={handleGenerate} gradeLevel={gradeLevel} busy={isProcessing || isExtracting || isGeneratingSource} onReveal={revealOtherWays} />}
                      </div>
                      </>}
-                     {changeOpen && <button type="button" data-source-change-cancel onClick={cancelChange} className="text-xs flex items-center gap-1 bg-white border border-slate-400 text-slate-700 hover:bg-slate-50 px-3 py-1.5 rounded-full font-medium">{headerText('sidebar.source_change_cancel', 'Keep my source')}</button>}
+                     {changeOpen && <button type="button" data-source-change-cancel onClick={cancelChange} disabled={isExtracting || isGeneratingSource} style={{ gridColumn: '1 / -1' }} className={sourcePillClass}>{headerText('sidebar.source_change_cancel', 'Keep my source')}</button>}
                      </>}
                  </div>
             </div>
@@ -6761,5 +7032,443 @@ function SourceInputShellView(props) {
               </div>
             )}
           </div>
+  );
+}
+
+// Workspace surfaces share the existing source and generator panel request.
+function OutputAnnotationTools({
+  annotateOpen, annotationMode, setAnnotationMode, setAnnotateOpen, t, stickerType, noteColor,
+  highlightColor, noteTemplate, drawColor, drawWidth, drawShape, isTeacherMode, setStickerType,
+  setNoteColor, setHighlightColor, setNoteTemplate, setDrawColor, setDrawWidth, setDrawShape,
+  clearStickers, annotationUndoCount, handleAnnotationUndo, stickers, setShowAnnotationSidebar,
+  showAnnotationSidebar, generatedContent, activeView, setShowStemLab, setStemLabTab,
+}) {
+  return (
+    <div className="hidden md:flex items-center bg-white rounded-full border border-slate-400 shadow-sm px-1 py-0.5 ms-2">
+        {/* Annotate opens the tools; it stays open while a tool is on, and closing turns the tool off. */}
+        <button type="button" data-annotate-toggle aria-expanded={!!(annotateOpen || annotationMode)} onClick={() => { if (annotateOpen || annotationMode) { setAnnotationMode(''); setAnnotateOpen(false); } else setAnnotateOpen(true); }} className="p-1.5 rounded-full transition-all motion-reduce:transition-none flex items-center gap-1 text-xs font-bold px-2 text-slate-700 hover:bg-slate-100">{t('annotation.annotate') || 'Annotate'}</button>
+        {(annotateOpen || annotationMode) && <>
+        {(() => {
+            // Annotation suite toolbar — sticker + note mode
+            // toggles + per-tool sub-controls. Delegates to
+            // the CDN module so future tools (highlight) land
+            // in one place. Falls back to nothing if the
+            // module hasn't loaded yet.
+            const _m = window.AlloModules && window.AlloModules.AnnotationSuite;
+            if (!_m || !_m.Toolbar) return null;
+            return React.createElement(_m.Toolbar, {
+                mode: annotationMode,
+                stickerType: stickerType,
+                noteColor: noteColor,
+                highlightColor: highlightColor,
+                noteTemplate: noteTemplate,
+                drawColor: drawColor,
+                drawWidth: drawWidth,
+                drawShape: drawShape,
+                isTeacher: isTeacherMode,
+                onSetMode: setAnnotationMode,
+                onPickType: setStickerType,
+                onPickNoteColor: setNoteColor,
+                onPickHighlightColor: setHighlightColor,
+                onPickTemplate: setNoteTemplate,
+                onPickDrawColor: setDrawColor,
+                onPickDrawWidth: setDrawWidth,
+                onPickDrawShape: setDrawShape,
+                onClear: clearStickers,
+                t: t,
+            });
+        })()}
+        {/* Annotation undo (Phase 7b). Disabled when the
+            undo stack is empty. This button is the primary
+            trigger; Ctrl/Cmd+Z reaches it only as a fallback
+            when the global TEXT undo history is empty. */}
+        {(() => {
+            const canUndo = annotationUndoCount > 0;
+            return (
+                <button
+                    type="button"
+                    data-allo-undo-btn="true"
+                    onClick={canUndo ? handleAnnotationUndo : undefined}
+                    disabled={!canUndo}
+                    className={'p-1.5 rounded-full transition-all motion-reduce:transition-none flex items-center gap-1 text-xs font-bold px-2 me-1 ' + (canUndo ? 'text-slate-600 hover:bg-slate-100' : 'text-slate-300 cursor-not-allowed')}
+                    title={canUndo ? ((t('annotation.undo_tooltip', { count: annotationUndoCount }) || ('Undo last annotation (' + annotationUndoCount + ' available)'))) : (t('annotation.nothing_to_undo') || 'Nothing to undo')}
+                    aria-label={t('annotation.undo_aria') || 'Undo last annotation'}
+                >
+                    {t('annotation.undo_button') || '↩ Undo'}
+                </button>
+            );
+        })()}
+        </>}
+        {/* Annotation sidebar toggle (Phase 5). Count
+            badge surfaces the total so users see at a
+            glance whether the doc has feedback waiting. */}
+        {(() => {
+            const total = Array.isArray(stickers) ? stickers.length : 0;
+            return (
+                <button
+                    type="button"
+                    onClick={() => setShowAnnotationSidebar(prev => !prev)}
+                    className={'p-1.5 rounded-full transition-all motion-reduce:transition-none flex items-center gap-1 text-xs font-bold px-2 me-1 ' + (showAnnotationSidebar ? 'bg-slate-200 text-slate-700 ring-2 ring-slate-300' : 'text-slate-600 hover:bg-slate-100')}
+                    title={t('annotation.show_all_tooltip') || 'Show all annotations'}
+                    aria-label={t('annotation.toggle_list_aria') || 'Toggle annotation list'}
+                    aria-pressed={showAnnotationSidebar}
+                >
+                    {t('annotation.list_button') || '📋 List'}
+                    {total > 0 && (
+                        <span className="ms-0.5 bg-indigo-600 text-white text-[9px] font-bold rounded-full px-1.5 py-0.5 leading-none">
+                            {total}
+                        </span>
+                    )}
+                </button>
+            );
+        })()}
+    {generatedContent && (activeView === 'math') && (
+        <button type="button"
+            onClick={() => { setShowStemLab(true); setStemLabTab('explore'); }}
+            className="group min-h-11 flex items-center gap-1 px-2 py-0.5 text-[11px] font-bold text-indigo-600 bg-indigo-50/80 hover:bg-indigo-100 border border-indigo-200/50 rounded-full transition-all motion-reduce:transition-none hover:shadow-sm cursor-pointer ms-1"
+            aria-label={(t('sidebar.open_stem_lab_explore_aria') && t('sidebar.open_stem_lab_explore_aria') !== 'sidebar.open_stem_lab_explore_aria' ? t('sidebar.open_stem_lab_explore_aria') : 'Open STEAM Lab Explore')}>
+            🧪 <span className="group-hover:tracking-wide transition-all motion-reduce:transition-none">{t('sidebar.stem_lab_explore') || 'Explore'}</span>
+        </button>
+    )}
+    </div>
+  );
+}
+
+function GenerationProgressView({
+  SkeletonLoader, activeView, Sparkles, generationStep, processingProgress, t, localStreamActivity,
+  helpfulHint, theme, Lightbulb,
+}) {
+  return (
+    <>
+    <div className="absolute inset-0 opacity-10 pointer-events-none overflow-hidden p-8">
+        <SkeletonLoader type={activeView} />
+    </div>
+    <div className="w-full max-w-sm p-6 flex flex-col items-center text-center relative z-20">
+        <div className="relative mb-6">
+            <div className="w-16 h-16 border-4 border-slate-100 rounded-full"></div>
+            <div className="absolute top-0 left-0 w-16 h-16 border-4 border-t-indigo-600 border-e-indigo-600 border-b-transparent border-s-transparent rounded-full animate-spin motion-reduce:animate-none"></div>
+            <div className="absolute inset-0 flex items-center justify-center">
+                <Sparkles className="text-indigo-600 fill-current animate-pulse motion-reduce:animate-none" size={20} />
+            </div>
+        </div>
+        <h3 className="text-lg font-bold text-slate-800 mb-2 animate-pulse motion-reduce:animate-none">{generationStep}</h3>
+        <div data-help-key="gen_loading_progress" className="w-full bg-slate-100 rounded-full h-2 mb-2 overflow-hidden border border-slate-400 relative">
+             {processingProgress.total > 0 ? (
+                 <div
+                     className="bg-indigo-600 h-full transition-all motion-reduce:transition-none duration-300 ease-out"
+                     style={{ width: `${(processingProgress.current / processingProgress.total) * 100}%` }}
+                 ></div>
+             ) : (
+                 <div className="absolute top-0 bottom-0 left-0 w-full h-full bg-slate-100 overflow-hidden">
+                     <div className="h-full w-1/2 absolute top-0 left-0 animate-indeterminate-slide motion-reduce:animate-none opacity-75 rounded-full"></div>
+                 </div>
+             )}
+        </div>
+        {processingProgress.total > 0 && (
+             <div className="flex justify-between w-full text-[11px] font-bold text-slate-600 uppercase tracking-wider">
+                 <span>{t('output.step_x_of_y', { current: processingProgress.current, total: processingProgress.total }) || `Step ${processingProgress.current} of ${processingProgress.total}`}</span>
+                 <span>{Math.round((processingProgress.current / processingProgress.total) * 100)}%</span>
+             </div>
+        )}
+        {localStreamActivity && (
+             <div className="flex flex-wrap items-center justify-center gap-2 w-full text-[11px] font-bold text-indigo-600 mt-1 leading-snug">
+                 <span className="inline-block w-1.5 h-1.5 rounded-full bg-indigo-500 animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
+                 <span className="break-words">{localStreamActivity.phase === 'thinking' && !localStreamActivity.chars
+                     ? (t('status_steps.local_thinking', { backend: localStreamActivity.model || localStreamActivity.backend, chars: (localStreamActivity.thinkingChars || 0).toLocaleString(), context: localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : '' }) || `Thinking on ${localStreamActivity.model || localStreamActivity.backend}... ${(localStreamActivity.thinkingChars || 0).toLocaleString()} reasoning chars${localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : ''}`)
+                     : (t('status_steps.local_streaming', { backend: localStreamActivity.model || localStreamActivity.backend, chars: localStreamActivity.chars.toLocaleString(), context: localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : '' }) || `Receiving from ${localStreamActivity.model || localStreamActivity.backend}... ${localStreamActivity.chars.toLocaleString()} chars${localStreamActivity.contextWindow ? ` (ctx ${localStreamActivity.contextWindow})` : ''}`)}</span>
+                 {localStreamActivity.contextWindow && <span className="px-1.5 py-0.5 rounded bg-white border border-indigo-100 text-[10px]">ctx {localStreamActivity.contextWindow}</span>}
+                 {localStreamActivity.clamped && <span className="px-1.5 py-0.5 rounded bg-indigo-50 border border-indigo-100 text-[10px]">local-safe</span>}
+             </div>
+        )}
+    </div>
+    {helpfulHint && (
+        <div data-help-key="gen_loading_hint" className="absolute bottom-10 left-1/2 transform -translate-x-1/2 w-[90%] max-w-md animate-in motion-reduce:animate-none slide-in-from-bottom-4 fade-in duration-700 z-20">
+            <div className={`
+                border rounded-xl p-4 shadow-xl flex items-start gap-4 backdrop-blur-md transition-colors motion-reduce:transition-none
+                ${theme === 'dark'
+                    ? 'bg-slate-800/95 border-slate-600 shadow-slate-900/50'
+                    : theme === 'contrast'
+                        ? 'bg-black border-yellow-400'
+                        : 'bg-gradient-to-r from-indigo-50/95 to-purple-50/95 border-indigo-100'}
+            `}>
+                <div className={`
+                    p-2 rounded-full shadow-sm shrink-0 mt-0.5
+                    ${theme === 'dark'
+                        ? 'bg-slate-700 text-yellow-400'
+                        : theme === 'contrast'
+                            ? 'bg-black border border-yellow-400 text-yellow-400'
+                            : 'bg-white'}
+                `}>
+                    <Lightbulb size={20} className={theme === 'contrast' ? "fill-current" : "text-amber-600 fill-yellow-500 animate-pulse motion-reduce:animate-none"} />
+                </div>
+                <div>
+                    <h4 className={`
+                        text-[11px] font-bold uppercase tracking-widest mb-1
+                        ${theme === 'dark'
+                            ? 'text-indigo-300'
+                            : theme === 'contrast'
+                                ? 'text-yellow-400'
+                                : 'text-indigo-600'}
+                    `}>{t('hints.loading_title')}</h4>
+                    <p className={`
+                        text-sm font-bold leading-snug
+                        ${theme === 'dark'
+                            ? 'text-slate-200'
+                            : theme === 'contrast'
+                                ? 'text-white'
+                                : 'text-slate-700'}
+                    `}>
+                        {helpfulHint}
+                    </p>
+                </div>
+            </div>
+        </div>
+    )}
+    </>
+  );
+}
+
+function EmptyWorkspaceView({
+  FileText, _alloStudentExploring, isTeacherMode, isIndependentMode, isStudentLinkMode,
+  activeSessionCode, t, studentHomeworkLoadFailed, isParentMode, setShowLearningHub, Sparkles,
+  projectFilePickerRef, FolderOpen, guidedMode, setExpandedTools, openSourceView, isWide,
+  setIsReadingLibraryOpen, setActiveSidebarTab, setWorkspacePane, setShowUrlInput, disableAnimations,
+  setShowSourceGen, BookOpen, Search, history, setIsHistoryPulsing, History,
+}) {
+  return (
+    <div className="mx-auto flex h-full w-full max-w-3xl flex-col items-center justify-center px-5 py-10 text-center text-slate-700 sm:px-8">
+      <div className="mb-5 flex h-14 w-14 items-center justify-center rounded-2xl border border-indigo-100 bg-indigo-50 text-indigo-700 shadow-sm">
+        <FileText size={26} aria-hidden="true" />
+      </div>
+      {/* Student empty states must explain the next available action: wait for a live teacher or request a fresh homework link. Authoring controls remain teacher-only. */}
+      {(_alloStudentExploring || isTeacherMode || isIndependentMode || !isStudentLinkMode || activeSessionCode) && <p className="text-xs font-bold uppercase tracking-[0.16em] text-indigo-600">
+        {_alloStudentExploring
+          ? (t('input.empty_student_explore_eyebrow') || 'On your own')
+          : !isTeacherMode && !isIndependentMode
+          ? (t('input.empty_student_eyebrow') || 'Connected')
+          : (t('input.empty_eyebrow') || 'Start here')}
+      </p>}
+      <h2 className="mt-2 text-2xl font-black tracking-tight text-slate-900 sm:text-3xl">{
+        _alloStudentExploring
+          ? (t('input.empty_student_explore_heading') || 'Explore on your own')
+          : !isTeacherMode && !isIndependentMode
+          ? (isStudentLinkMode && !activeSessionCode
+              ? (studentHomeworkLoadFailed ? (t('input.empty_student_homework_failed_heading') || 'This homework did not load') : (t('input.empty_student_homework_heading') || 'Loading your homework'))
+              : (t('input.empty_student_heading') || 'Waiting for your class'))
+          : (t('tools.source') || 'Source Material')
+      }</h2>
+      <p className="mt-3 max-w-xl text-sm leading-relaxed text-slate-600 sm:text-base">{
+        _alloStudentExploring
+          ? (t('input.empty_desc_student_explore') || 'Pick a tool to read, practice, or play. If your teacher gave you a file, you can open it here.')
+          : !isTeacherMode && !isIndependentMode
+          ? (isStudentLinkMode && !activeSessionCode
+              ? (studentHomeworkLoadFailed ? (t('input.empty_desc_student_homework_failed') || 'Check your connection, then try again. If it still does not load, ask your teacher for a new link or QR code.') : (t('input.empty_desc_student_homework') || 'Your homework is loading. If nothing appears, ask your teacher for a new link or QR code.'))
+              : (t('input.empty_desc_student_live') || 'You are connected. Activities will appear here as soon as your teacher shares them — you do not need to do anything.'))
+          : (isIndependentMode ? t('input.empty_desc_independent') : isParentMode ? t('input.empty_desc_family') : t('input.empty_desc_teacher'))
+      }</p>
+      {studentHomeworkLoadFailed && isStudentLinkMode && !activeSessionCode && !isTeacherMode && !_alloStudentExploring && (
+        <button type="button" data-student-homework-retry onClick={() => window.location.reload()} className="mt-4 min-h-11 rounded-xl bg-indigo-600 px-5 text-sm font-bold text-white hover:bg-indigo-700">{t('input.empty_student_homework_retry') || 'Try again'}</button>
+      )}
+      {_alloStudentExploring && (
+        <div className="mt-6 flex flex-wrap items-center justify-center gap-3">
+          <button type="button" data-allo-explore-open onClick={() => setShowLearningHub(true)} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-5 py-2.5 text-sm font-bold text-white transition-colors motion-reduce:transition-none hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+            <Sparkles size={17} aria-hidden="true" />
+            {t('input.empty_student_explore_open') || 'Open learning tools'}
+          </button>
+          <button type="button" data-allo-explore-load onClick={() => projectFilePickerRef.current?.click()} className="inline-flex min-h-[44px] items-center justify-center gap-2 rounded-xl border border-slate-300 bg-white px-5 py-2.5 text-sm font-bold text-slate-700 transition-colors motion-reduce:transition-none hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+            <FolderOpen size={17} aria-hidden="true" />
+            {t('student.load_file') || 'Load File'}
+          </button>
+        </div>
+      )}
+      {isTeacherMode && !guidedMode && (
+        <div className="mt-8 w-full max-w-2xl">
+          <button
+            type="button"
+            onClick={() => { setExpandedTools(prev => prev.includes('source-input') ? prev : ['source-input', ...prev]); openSourceView({ focus: true }); }}
+            className="inline-flex min-h-[48px] items-center justify-center gap-2 rounded-xl bg-indigo-600 px-6 py-3 text-sm font-bold text-white shadow-md shadow-indigo-600/20 transition-colors motion-reduce:transition-none hover:bg-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2"
+          >
+            <FileText size={18} aria-hidden="true" />
+            {t('sidebar.source_paste_or_type') || 'Paste or type your own text'}
+          </button>
+          {/* Side by side, the sidebar beside this shows the same ways in; on a phone it is a separate pane, so they stay here. */}
+          {!isWide && <>
+          <p className="mb-3 mt-7 border-t border-slate-200 pt-6 text-xs font-bold uppercase tracking-[0.14em] text-slate-500">{t('input.quickstart_heading') || 'Or choose a starting point'}</p>
+          <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+            {[
+              { key: 'book', emoji: '📖', label: t('input.reading_catalog') || 'Reading catalog', sub: t('input.qs_book_sub') || 'Books, articles & primary sources', onClick: () => setIsReadingLibraryOpen(true) },
+              { key: 'write', emoji: '📝', label: t('input.qs_write') || 'Write or paste text', sub: t('input.qs_write_sub') || 'Use your own material', onClick: () => { setActiveSidebarTab('create'); setExpandedTools(prev => prev.includes('source-input') ? prev : ['source-input', ...prev]); setTimeout(() => { const panel = document.getElementById('tour-input-panel'); if (panel) { panel.scrollIntoView({ behavior: 'smooth', block: 'center' }); const field = panel.querySelector('textarea, [contenteditable="true"], input[type="text"]'); if (field && field.focus) field.focus(); } }, 150); } },
+              { key: 'find', emoji: '🔎', label: t('input.find_online') || 'Find online', sub: t('input.qs_find_sub') || 'Paste a link or let AI search', onClick: () => { setActiveSidebarTab('create'); setWorkspacePane('create'); setExpandedTools(prev => prev.includes('source-input') ? prev : ['source-input', ...prev]); setShowUrlInput(true); setTimeout(() => { const panel = document.getElementById('tour-input-panel'); if (panel) { panel.scrollIntoView({ behavior: disableAnimations ? 'auto' : 'smooth', block: 'center' }); const field = panel.querySelector('input[type="url"], input[type="text"], input'); if (field && field.focus) field.focus(); } }, 200); } },
+              { key: 'generate', emoji: '✨', label: t('input.actions.write_with_ai') || 'Write with AI', sub: t('input.qs_generate_sub') || 'AI writes it for you', onClick: () => { setActiveSidebarTab('create'); setWorkspacePane('create'); setShowSourceGen(true); setExpandedTools(prev => prev.includes('source-input') ? prev : ['source-input', ...prev]); } },
+            ].filter(a => a.key !== 'write').map((a) => {
+              const ActionIcon = a.key === 'book' ? BookOpen : a.key === 'find' ? Search : Sparkles;
+              return (
+              <button key={a.key} type="button" onClick={a.onClick} className="group flex min-h-[88px] items-start gap-3 rounded-xl border border-slate-200 bg-white p-4 text-left shadow-sm transition-colors motion-reduce:transition-none hover:border-indigo-300 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2">
+                <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-slate-100 text-slate-600 transition-colors motion-reduce:transition-none group-hover:bg-white group-hover:text-indigo-700">
+                  <ActionIcon size={18} aria-hidden="true" />
+                </span>
+                <span className="min-w-0">
+                  <span className="block text-sm font-bold text-slate-800">{a.label}</span>
+                  <span className="mt-1 block text-xs leading-snug text-slate-600">{a.sub}</span>
+                </span>
+              </button>
+              );
+            })}
+          </div>
+          </>}
+          {history.length > 0 && !guidedMode && (
+            <button
+              type="button"
+              onClick={() => {
+                setActiveSidebarTab('history');
+                setIsHistoryPulsing(false);
+                if (!isWide) setWorkspacePane('history');
+              }}
+              className="mt-5 inline-flex min-h-[44px] items-center gap-2 rounded-lg px-3 py-2 text-sm font-bold text-slate-600 transition-colors motion-reduce:transition-none hover:bg-slate-100 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500"
+            >
+              <History size={17} aria-hidden="true" />
+              {t('common.history') || 'Open recent work'}
+            </button>
+          )}
+        </div>
+      )}
+    </div>
+  );
+}
+
+function SaveProjectForm({
+  t, saveFileName, setSaveFileName, isProjectSaving, _saveEncryptInvalid, executeSaveFile, isTeacherMode,
+  saveType, teacherSaveScope, _selectTeacherSaveOption, Lock, saveEncryptPassword,
+  setSaveEncryptPassword, setSaveEncryptPasswordConfirm, _saveEncryptTooShort,
+  saveEncryptPasswordConfirm, _saveEncryptMismatch, handleSetShowSaveModalToFalse, Loader2, Save,
+}) {
+  return (
+    <>
+    <div className="mb-6">
+        <label htmlFor="save-project-filename" className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">{t('modals.save_project.filename_label')}</label>
+        <input id="save-project-filename" data-autofocus
+            type="text"
+            value={saveFileName}
+            onChange={(e) => setSaveFileName(e.target.value)}
+            placeholder={t('modals.save_project.placeholder')}
+            className="w-full text-lg p-3 border-2 border-indigo-600 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 outline-none text-slate-700 font-bold"
+            autoFocus
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && saveFileName.trim() && !isProjectSaving && !_saveEncryptInvalid) { e.preventDefault(); executeSaveFile(); } }}
+        />
+        <p className="text-xs text-slate-600 mt-2 italic text-end">{t('modals.save_project.html_extension_note') || 'Saves as a clickable .html file — click it anytime to reopen in AlloFlow.'}</p>
+    </div>
+    {isTeacherMode && (
+    <fieldset className="mb-5">
+        <legend className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">{t('modals.save_project.teacher_scope_label') || 'What to include'}</legend>
+        <div className="space-y-2">
+            <label className={`flex items-start gap-2.5 p-2.5 rounded-xl border-2 cursor-pointer transition-colors motion-reduce:transition-none ${saveType === 'teacher' && teacherSaveScope === 'full' ? 'border-indigo-500 bg-indigo-50/70' : 'border-slate-200 hover:border-slate-300'}`}>
+                <input
+                    type="radio"
+                    name="teacher-save-scope"
+                    value="full"
+                    checked={saveType === 'teacher' && teacherSaveScope === 'full'}
+                    onChange={() => _selectTeacherSaveOption('teacher', 'full')}
+                    className="mt-0.5 accent-indigo-600"
+                />
+                <span className="text-xs leading-snug">
+                    <span className="block font-bold text-slate-900">{t('modals.save_project.scope_full_title') || 'Full Teacher Backup'}</span>
+                    <span className="block text-slate-600">{t('modals.save_project.scope_full_desc') || 'Everything in this workspace, including class & student data.'}</span>
+                </span>
+            </label>
+            <label className={`flex items-start gap-2.5 p-2.5 rounded-xl border-2 cursor-pointer transition-colors motion-reduce:transition-none ${saveType === 'teacher' && teacherSaveScope === 'lesson' ? 'border-indigo-500 bg-indigo-50/70' : 'border-slate-200 hover:border-slate-300'}`}>
+                <input
+                    type="radio"
+                    name="teacher-save-scope"
+                    value="lesson"
+                    checked={saveType === 'teacher' && teacherSaveScope === 'lesson'}
+                    onChange={() => _selectTeacherSaveOption('teacher', 'lesson')}
+                    className="mt-0.5 accent-indigo-600"
+                />
+                <span className="text-xs leading-snug">
+                    <span className="block font-bold text-slate-900">{t('modals.save_project.scope_lesson_title') || 'Shareable Lesson (no student/class data)'}</span>
+                    <span className="block text-slate-600">{t('modals.save_project.scope_lesson_desc') || 'Lesson materials only — strips student responses, recordings, and logs.'}</span>
+                </span>
+            </label>
+            <label data-help-key="history_save_student" className={`flex items-start gap-2.5 p-2.5 rounded-xl border-2 cursor-pointer transition-colors motion-reduce:transition-none ${saveType === 'student' ? 'border-indigo-500 bg-indigo-50/70' : 'border-slate-200 hover:border-slate-300'}`}>
+                <input
+                    type="radio"
+                    name="teacher-save-scope"
+                    value="student"
+                    checked={saveType === 'student'}
+                    onChange={() => _selectTeacherSaveOption('student', teacherSaveScope)}
+                    className="mt-0.5 accent-indigo-600"
+                />
+                <span className="text-xs leading-snug">
+                    <span className="flex items-center gap-1 font-bold text-slate-900">
+                        <Lock size={13} className="shrink-0 text-indigo-600" aria-hidden="true" />
+                        <span>{t('modals.save_project.scope_student_title') || 'Student Project (Locked View)'}</span>
+                    </span>
+                    <span className="block text-slate-600">{t('modals.save_project.scope_student_desc') || 'Opens in locked student view — excludes lesson plans and teacher-graded answer keys.'}</span>
+                </span>
+            </label>
+        </div>
+    </fieldset>
+    )}
+    {saveType === 'teacher' && (
+    <div className="mb-6">
+        <label htmlFor="save-project-encrypt" className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-2">{t('modals.save_project.encrypt_label') || 'Encrypt with a password (optional)'}</label>
+        <input id="save-project-encrypt"
+            type="password"
+            minLength={8}
+            autoComplete="new-password"
+            value={saveEncryptPassword}
+            onChange={(e) => { const v = e.target.value; setSaveEncryptPassword(v); if (!v) setSaveEncryptPasswordConfirm(''); }}
+            onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && saveFileName.trim() && !isProjectSaving && !_saveEncryptInvalid) { e.preventDefault(); executeSaveFile(); } }}
+            placeholder={t('modals.save_project.encrypt_placeholder') || 'Leave blank for no encryption (8+ characters if used)'}
+            aria-invalid={_saveEncryptTooShort ? 'true' : undefined}
+            className="w-full text-base p-3 border-2 border-slate-200 rounded-xl focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/20 outline-none text-slate-700"
+        />
+        {saveEncryptPassword && (
+        <div className="mt-3">
+            <label htmlFor="save-project-encrypt-confirm" className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">{t('modals.save_project.encrypt_confirm_label') || 'Confirm password'}</label>
+            <input id="save-project-encrypt-confirm"
+                type="password"
+                minLength={8}
+                autoComplete="new-password"
+                value={saveEncryptPasswordConfirm}
+                onChange={(e) => setSaveEncryptPasswordConfirm(e.target.value)}
+                onKeyDown={(e) => { if (e.key === 'Enter' && !e.nativeEvent.isComposing && saveFileName.trim() && !isProjectSaving && !_saveEncryptInvalid) { e.preventDefault(); executeSaveFile(); } }}
+                placeholder={t('modals.save_project.encrypt_confirm_placeholder') || 'Re-enter password to confirm'}
+                aria-invalid={_saveEncryptMismatch && saveEncryptPasswordConfirm.length > 0 ? 'true' : undefined}
+                className={`w-full text-base p-3 border-2 rounded-xl focus:ring-4 outline-none text-slate-700 ${_saveEncryptMismatch && saveEncryptPasswordConfirm.length > 0 ? 'border-rose-400 focus:border-rose-500 focus:ring-rose-500/20' : 'border-slate-200 focus:border-indigo-500 focus:ring-indigo-500/20'}`}
+            />
+        </div>
+        )}
+        {saveEncryptPassword
+            ? (_saveEncryptTooShort
+                ? <p role="status" aria-live="polite" className="text-xs text-rose-700 mt-2 font-semibold">{t('modals.save_project.encrypt_min_length') || 'Use at least 8 characters to encrypt this backup.'}</p>
+                : (!saveEncryptPasswordConfirm
+                    ? <p role="status" aria-live="polite" className="text-xs text-amber-800 mt-2 font-semibold">{t('modals.save_project.encrypt_confirm_required') || 'Re-enter the password above to confirm before saving.'}</p>
+                    : (_saveEncryptMismatch
+                        ? <p role="status" aria-live="polite" className="text-xs text-rose-700 mt-2 font-semibold">{t('modals.save_project.encrypt_mismatch') || 'Passwords do not match.'}</p>
+                        : <p role="status" aria-live="polite" className="text-xs text-amber-800 mt-2 font-semibold">{t('modals.save_project.encrypt_warning') || 'Passwords match. Keep this password safe — if you forget it, this file cannot be recovered.'}</p>)))
+            : <p className="text-xs text-slate-600 mt-2 italic">{t('modals.save_project.encrypt_hint') || 'Optional (8+ characters). Encrypts the whole file so only someone with the password can open it. There is no recovery.'}</p>}
+    </div>
+    )}
+    <div className="flex gap-3 justify-end">
+        <button
+            type="button"
+            aria-label={t('common.cancel')}
+            onClick={handleSetShowSaveModalToFalse}
+            className="px-4 py-2 text-slate-600 font-bold hover:text-slate-700 transition-colors motion-reduce:transition-none"
+        >
+            {t('modals.save_project.cancel_btn')}
+        </button>
+        <button
+            type="button"
+            onClick={executeSaveFile}
+            disabled={!saveFileName.trim() || isProjectSaving || _saveEncryptInvalid}
+            aria-busy={isProjectSaving}
+            className="px-6 py-2 bg-indigo-600 text-white font-bold rounded-xl hover:bg-indigo-700 transition-colors motion-reduce:transition-none disabled:opacity-50 disabled:cursor-not-allowed shadow-md flex items-center gap-2"
+        >
+            {isProjectSaving ? <Loader2 size={18} className="animate-spin motion-reduce:animate-none" aria-hidden="true" /> : <Save size={18} />} {isProjectSaving ? t('common.saving') : t('modals.save_project.save_btn')}
+        </button>
+    </div>
+    </>
   );
 }

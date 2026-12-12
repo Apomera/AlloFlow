@@ -1,3 +1,4 @@
+import { withLiveRouting } from './helpers/live_session_routing.js';
 // Teacher bridge messages on the student device: freshness, expiry, and
 // AlloBot's role during a live session.
 //
@@ -11,7 +12,7 @@ import path from 'node:path';
 
 const read = (file) => fs.readFileSync(path.join(process.cwd(), file), 'utf8');
 const COPIES = ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt'];
-const anti = read(COPIES[0]);
+const anti = withLiveRouting(read(COPIES[0]));
 
 describe('a stale teacher message is never replayed as if it were new', () => {
   it('gates display on ABSOLUTE recency, not just on being unseen', () => {

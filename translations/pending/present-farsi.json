@@ -1,0 +1,19 @@
+{
+  "session_modal.qr_ready": "کد QR آماده است",
+  "session_modal.qr_loading": "در حال آماده‌سازی کد QR…",
+  "session_modal.tab_personal_ai": "دانش‌آموزان می‌توانند ارائه‌دهندهٔ هوش مصنوعی خود را به این زبانه وصل کنند.",
+  "session_modal.generation_off": "تولید محتوا با هوش مصنوعی غیرفعال می‌ماند.",
+  "session_modal.poster_code": "کد جایگزین کلاس",
+  "session_modal.poster_invite": "برای پیوستن کد QR را اسکن کنید. این دعوت فقط تا زمانی که جلسهٔ معلم فعال است کار می‌کند.",
+  "session_modal.poster_downloaded": "پنجرهٔ بازشو مسدود شد. پوستر قابل چاپ QR به‌صورت فایل HTML دانلود شد.",
+  "session_modal.use_direct": "این جلسه را پایان دهید و {method} را باز کنید تا بدون تنظیمات اضافه صفحه‌ها را با کد QR به اشتراک بگذارید، از زمان‌سنج‌ها استفاده کنید و بررسی‌های سریع انجام دهید.",
+  "session_modal.use_mailbox": "این جلسه را پایان دهید و جلسه‌ای با {method} شروع کنید. دانش‌آموزان می‌توانند با اسکن کد و بدون حساب کاربری بپیوندند.",
+  "session_modal.no_evidence": "شواهدی از فعالیت ثبت نشده است",
+  "session_modal.no_evidence_help": "ابتدا دسترسی را بررسی کنید، سپس منبع کمکی کوچک‌تر یا جایگزین بفرستید.",
+  "session_modal.partial_evidence": "مشارکت در بخشی از فعالیت",
+  "session_modal.partial_evidence_help": "یک منبع پیگیری هدفمند بفرستید یا فعالیت را با زمان بیشتر دوباره باز کنید.",
+  "session_modal.catch_up": "نیاز به جبران بخش‌های ازدست‌رفته",
+  "session_modal.catch_up_help": "در جلسهٔ فعلی یا بعدی یک منبع جبرانی آماده کنید یا بفرستید.",
+  "session_modal.growth": "پیشرفت حاصل از بازبینی ثبت شد",
+  "session_modal.growth_help": "از اصلاحات مؤثر قدردانی کنید و شیوهٔ موفق پشتیبانی را ادامه دهید."
+}

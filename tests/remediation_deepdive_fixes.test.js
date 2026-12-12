@@ -6,6 +6,7 @@
 // stay green through a total failure of what that construct DECIDES.
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
+const monitorSource = readFileSync('remediation_modules/pipeline/07_pdf_repair_monitor.js', 'utf8');
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
 
@@ -445,16 +446,16 @@ describe('canvas work waits for a visible tab', () => {
 });
 
 describe('a watchdog for a document that is gone retires instead of relogging', () => {
-  const anti = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
+
 
   it('a stale DOCUMENT ends the watchdog; a stale RUN re-arms', () => {
     // watchdogEpoch is captured once, so a stale document can never become valid again — M7's
     // re-arm turned that into a permanent every-8-minute log loop (three instances visible in the
     // 2026-07-27 field log, all stamped documentEpoch: 0 while the run was epoch 1).
-    const stale = anti.slice(anti.indexOf('if (_staleDocument) {'), anti.indexOf('if (_otherRunOwnsHost || _otherAbortOwner) {'));
+    const stale = monitorSource.slice(monitorSource.indexOf('if (_staleDocument) {'), monitorSource.indexOf('if (_otherRunOwnsHost || _otherAbortOwner) {'));
     expect(stale).toContain('Retiring a remediation watchdog');
     expect(stale, 'a document-stale watchdog must NOT re-arm').not.toContain('arm();');
-    const otherRun = anti.slice(anti.indexOf('if (_otherRunOwnsHost || _otherAbortOwner) {'), anti.indexOf('if (!liveOwner) {'));
+    const otherRun = monitorSource.slice(monitorSource.indexOf('if (_otherRunOwnsHost || _otherAbortOwner) {'), monitorSource.indexOf('if (!liveOwner) {'));
     expect(otherRun, 'a run-stale watchdog SHOULD re-arm — that one can resolve').toContain('arm(true);');
   });
 });

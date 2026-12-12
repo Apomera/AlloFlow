@@ -1,3 +1,4 @@
+import { sidebarView } from './helpers/workspace_sidebar.js';
 import { createHash } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -89,8 +90,8 @@ describe('student-facing accessibility contracts', () => {
       expect(src).toContain('const studentLobbyStyles = useMemo');
       expect(src).toContain("theme === 'contrast'");
       expect(src).toContain("theme === 'dark'");
-      expect(src).toContain('studentLobbyStyles.panel');
-      expect(src).toContain('studentLobbyStyles.badge');
+      expect(sidebarView(src, 'WorkspaceStudentStatus')).toContain('studentLobbyStyles.panel');
+      expect(sidebarView(src, 'WorkspaceStudentStatus')).toContain('studentLobbyStyles.badge');
     });
   });
 

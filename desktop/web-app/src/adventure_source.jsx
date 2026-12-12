@@ -2053,6 +2053,71 @@ const InventoryGrid = React.memo(({ inventory, onSelect }) => {
   return true;
 });
 // ═══ DiceOverlay (lines 10868-10922) ═══
+const DICE_CSS = `
+  :where([data-adventure-dice]) .dice-container {
+    perspective: 1200px;
+    position: fixed;
+    top: 50%;
+    left: 50%;
+    transform: translate(-50%, -50%);
+    z-index: 201;
+    -webkit-tap-highlight-color: transparent;
+    pointer-events: none;
+  }
+  :where([data-adventure-dice]) .dice {
+    width: 200px;
+    height: 200px;
+    position: relative;
+    transform-style: preserve-3d;
+    transition: transform 3s cubic-bezier(0.15, 0.9, 0.35, 1.0);
+    will-change: transform;
+  }
+  :where([data-adventure-dice]) .face {
+    position: absolute;
+    width: 200px;
+    height: 173.2px;
+    left: 0;
+    top: -15.5px;
+    clip-path: polygon(50% 0%, 0% 100%, 100% 100%);
+    transform-origin: 50% 66.66%;
+    display: flex;
+    justify-content: center;
+    align-items: flex-end;
+    padding-bottom: 40px;
+    box-sizing: border-box;
+    background: linear-gradient(135deg, #4f46e5 0%, #312e81 100%);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+    color: #fbbf24;
+    font-weight: 900;
+    font-family: 'Arial Black', sans-serif;
+    text-shadow: 0px 2px 0px rgba(0,0,0,0.3);
+    font-size: 42px;
+    backface-visibility: visible;
+    -webkit-backface-visibility: visible;
+    box-shadow: inset 0 0 20px rgba(0,0,0,0.5);
+  }
+  :where([data-adventure-dice]) .face-1 { transform: rotateY(0deg) rotateX(52.62deg) translateZ(151px); }
+  :where([data-adventure-dice]) .face-2 { transform: rotateY(72deg) rotateX(52.62deg) translateZ(151px); }
+  :where([data-adventure-dice]) .face-3 { transform: rotateY(144deg) rotateX(52.62deg) translateZ(151px); }
+  :where([data-adventure-dice]) .face-4 { transform: rotateY(216deg) rotateX(52.62deg) translateZ(151px); }
+  :where([data-adventure-dice]) .face-5 { transform: rotateY(288deg) rotateX(52.62deg) translateZ(151px); }
+  :where([data-adventure-dice]) .face-6 { transform: rotateY(0deg) rotateX(10.81deg) translateZ(151px) rotateZ(180deg); }
+  :where([data-adventure-dice]) .face-7 { transform: rotateY(72deg) rotateX(10.81deg) translateZ(151px) rotateZ(180deg); }
+  :where([data-adventure-dice]) .face-8 { transform: rotateY(144deg) rotateX(10.81deg) translateZ(151px) rotateZ(180deg); }
+  :where([data-adventure-dice]) .face-9 { transform: rotateY(216deg) rotateX(10.81deg) translateZ(151px) rotateZ(180deg); }
+  :where([data-adventure-dice]) .face-10 { transform: rotateY(288deg) rotateX(10.81deg) translateZ(151px) rotateZ(180deg); }
+  :where([data-adventure-dice]) .face-11 { transform: rotateY(36deg) rotateX(-10.81deg) translateZ(151px); }
+  :where([data-adventure-dice]) .face-12 { transform: rotateY(108deg) rotateX(-10.81deg) translateZ(151px); }
+  :where([data-adventure-dice]) .face-13 { transform: rotateY(180deg) rotateX(-10.81deg) translateZ(151px); }
+  :where([data-adventure-dice]) .face-14 { transform: rotateY(252deg) rotateX(-10.81deg) translateZ(151px); }
+  :where([data-adventure-dice]) .face-15 { transform: rotateY(324deg) rotateX(-10.81deg) translateZ(151px); }
+  :where([data-adventure-dice]) .face-16 { transform: rotateY(36deg) rotateX(-52.62deg) translateZ(151px) rotateZ(180deg); }
+  :where([data-adventure-dice]) .face-17 { transform: rotateY(108deg) rotateX(-52.62deg) translateZ(151px) rotateZ(180deg); }
+  :where([data-adventure-dice]) .face-18 { transform: rotateY(180deg) rotateX(-52.62deg) translateZ(151px) rotateZ(180deg); }
+  :where([data-adventure-dice]) .face-19 { transform: rotateY(252deg) rotateX(-52.62deg) translateZ(151px) rotateZ(180deg); }
+  :where([data-adventure-dice]) .face-20 { transform: rotateY(324deg) rotateX(-52.62deg) translateZ(151px) rotateZ(180deg); }
+`;
+
 const DiceOverlay = React.memo(({ result, onComplete }) => {
   const { t } = useContext(LanguageContext);
   const diceRef = useRef(null);
@@ -2091,6 +2156,7 @@ const DiceOverlay = React.memo(({ result, onComplete }) => {
   return (
     <div
       ref={diceRef}
+      data-adventure-dice=""
       data-adventure-ui="dark"
       role="dialog"
       aria-modal="true"
@@ -2098,6 +2164,7 @@ const DiceOverlay = React.memo(({ result, onComplete }) => {
       className="fixed inset-0 bg-black/60 z-[200] backdrop-blur-sm flex flex-col items-center justify-center"
       onClick={() => onCompleteRef.current()}
     >
+      <style id="dice-3d-styles">{DICE_CSS}</style>
       <p id="adventure-dice-result" className="sr-only" role="status" aria-live="assertive">
         {t('adventure.dice_roll_result', { result })}
       </p>

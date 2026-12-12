@@ -7196,13 +7196,13 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     }
     var announced = selection && selection.source === props.source && !current.reason;
     var spark = bhDroneHistorySparkline(log, current.index);
-    return h('section', { className: 'bee-flight-history', 'data-flight-history': 'true', role: 'region', 'aria-label': 'Recorded maneuver history' },
+    return h('section', { className: 'bee-flight-history', 'data-flight-history': 'true', role: 'region', 'aria-label': props.translate('common.maneuver_history', 'Recorded maneuver history') },
       h('p', { className: 'bee-history-intro' }, 'Look back at one maneuver at a time. Reviewing a record does not move the bee or replay the flight.'),
       h('div', { className: 'bee-history-toolbar' },
         h('label', { className: 'bee-history-picker', htmlFor: id + '-select' }, h('span', null, 'Choose a record'),
           h('select', { id: id + '-select', 'data-history-select': 'true', value: String(current.index), 'aria-controls': id + '-comparison', onChange: function(event) { choose(Number(event.target.value)); } },
             log.map(function(entry, index) { return h('option', { key: index, value: String(index) }, 'Record ' + (index + 1)); }))),
-        h('div', { className: 'bee-history-actions', role: 'group', 'aria-label': 'Browse recorded maneuvers' },
+        h('div', { className: 'bee-history-actions', role: 'group', 'aria-label': props.translate('common.browse_maneuvers', 'Browse recorded maneuvers') },
           h('button', { type: 'button', 'data-history-previous': 'true', 'aria-controls': id + '-comparison', 'aria-disabled': current.index === 0, onClick: function() { if (current.index > 0) choose(current.index - 1); } }, 'Previous record'),
           h('button', { type: 'button', 'data-history-next': 'true', 'aria-controls': id + '-comparison', 'aria-disabled': latest, onClick: function() { if (!latest) choose(current.index + 1); } }, 'Next record'),
           h('button', { type: 'button', 'data-history-latest': 'true', 'aria-controls': id + '-comparison', 'aria-disabled': latest && !current.reason, onClick: function() { if (!latest || current.reason) choose(log.length - 1); } }, 'Latest record'))),
@@ -33108,7 +33108,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
             planning && h('button', { type: 'button', className: 'bfd-plan-next', 'data-flight-plan-next': 'true', onClick: function(e) { focusDronePlan(e, 'choose'); } }, 'Choose next maneuver'));
         }
         function renderDroneHistory(log, source, planning) {
-          var inspector = h(BeeDroneHistoryInspector, { React: React, log: log, source: source, renderEvidence: renderDroneManeuverEvidence, renderTable: renderDroneDecisionLog });
+          var inspector = h(BeeDroneHistoryInspector, { React: React, translate: __alloT, log: log, source: source, renderEvidence: renderDroneManeuverEvidence, renderTable: renderDroneDecisionLog });
           return planning ? inspector : h('details', { 'data-flight-history-disclosure': 'true' }, h('summary', null, 'Explore recorded maneuvers'), inspector);
         }
         function renderDroneDecisionLog(log) {

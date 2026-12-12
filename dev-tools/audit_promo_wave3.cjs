@@ -95,7 +95,7 @@ const siteScript = read('site.js');
 const home = read('index.html');
 check(home.includes('<title>AlloFlow | Free AI Tools for Differentiated Instruction</title>'), 'index.html: search title must identify AlloFlow and its differentiated-instruction purpose');
 check(attribute(home, /<meta\s+name="description"[^>]*>/i, 'content').includes('open-source AI classroom assistant'), 'index.html: search description is missing the product category');
-check(home.includes('AlloFlow &middot; open-source AI classroom assistant'), 'index.html: visible hero identity is missing');
+check(home.includes('AlloFlow &middot; open-source classroom tools &middot; optional AI'), 'index.html: visible hero identity is missing');
 check(home.includes('"https://github.com/Apomera/AlloFlow"') && home.includes('"https://www.youtube.com/@AlloFlow"'), 'index.html: official identity links are missing from structured data');
 check(home.includes('id="homeEntryPaths"'), 'index.html: task entry paths are not static');
 check(home.includes('id="homeToolFinder"') && home.includes('action="tools.html"') && home.includes('name="q"'), 'index.html: progressive finder form is incomplete');

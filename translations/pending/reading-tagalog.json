@@ -1,0 +1,10 @@
+{
+  "read_this_page.panel_aria": "Panel para basahin ang pahinang ito",
+  "read_this_page.title": "Basahin ang pahinang ito",
+  "read_this_page.focus_narration_label": "Pagbigkas ng napiling kontrol gamit ang keyboard",
+  "read_this_page.footer_stats": "{count} item · I-click ang isang item para marinig ito · Pagbasa gamit ang Tab {state}",
+  "read_this_page.narration_on": "NAKA-ON",
+  "immersive_reader.ui.click_or_space_pauses_r_restarts": "I-click o pindutin ang Space para i-pause · R para magsimula sa umpisa · M para patahimikin ang musikang panglikuran · Esc para isara",
+  "immersive_reader.ui.default": "Karaniwan",
+  "immersive_reader.ui.wpm": "salita/min"
+}

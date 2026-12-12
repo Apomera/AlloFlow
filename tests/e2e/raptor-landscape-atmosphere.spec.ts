@@ -5,7 +5,14 @@ import {GlHarness} from './helpers/stem_gl_harness';
 
 test.use({video:'off'});
 const output=process.env.RAPTOR_LANDSCAPE_SCREENSHOTS||resolve('scratch/raptor-landscape-review');
-const probes=`window.AlloPostFXEnabled=false;(()=>{const Original=THREE.WebGLRenderer;THREE.WebGLRenderer=function(options){const r=new Original({...options,preserveDrawingBuffer:true}),render=r.render.bind(r);window.landscapeRenderer=r;r.render=function(scene,camera){window.landscapeScene=scene;window.landscapeCamera=camera;return render(scene,camera);};return r;};})();`;
+const probes=`window.AlloPostFXEnabled=false;(()=>{const Original=THREE.WebGLRenderer;THREE.WebGLRenderer=function(options){const r=new Original({...options,preserveDrawingBuffer:true}),render=r.render.bind(r);window.landscapeRenderer=r;r.render=function(scene,camera){
+      if(!window.fullGround&&scene.getObjectByName('raptor-ground-rocks')){
+        window.fullGround=['raptor-ground-scrub','raptor-ground-rocks','raptor-meadow-grass'].map(name=>scene.getObjectByName(name)).filter(o=>o&&o.count).map(o=>({
+          o,count:o.count,poses:o.instanceMatrix.array.slice(),tints:o.instanceColor.array.slice()
+        }));
+      }
+      window.landscapeScene=scene;window.landscapeCamera=camera;return render(scene,camera);
+    };return r;};})();`;
 
 test.describe('Raptor landscape atmosphere',()=>{
   test.describe.configure({timeout:240000});
@@ -20,6 +27,129 @@ test.describe('Raptor landscape atmosphere',()=>{
       window.requestAnimationFrame=cb=>{const next=id++;frames.set(next,cb);return next;};window.cancelAnimationFrame=key=>{frames.delete(key);};
       (window as any).stepLandscape=(ms:number)=>{time+=ms;const pending=[...frames.values()];frames.clear();pending.forEach(cb=>cb(time));};
     });
+  });
+  test('follows sunlight across a real hillside without a shadow map or extra ground pass',async({page})=>{
+    const errors:string[]=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    page.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|GL_INVALID|INVALID_OPERATION/i.test(m.text()))errors.push(m.text());});
+    await harness.mount(page,{raptorHunt:{activeSection:'hunt',selectedSpecies:'peregrine',activeMission:'open',
+      flightSession:{speciesId:'peregrine',missionId:'open'},graphicsQuality:'low',focusSlowmo:false,huntTutorialDismissed:true}},
+      "document.querySelector('[data-raptor-canvas]')?._rhSnapshot");
+    const samples=await page.locator('[data-raptor-canvas]').evaluate((c:any)=>{
+      const w=window as any,T=w.THREE,r=w.landscapeRenderer,scene=w.landscapeScene;
+      const land=scene.children.find((o:any)=>o.material?.aoMap?.name==='raptor-canopy-occlusion');
+      const map=land.material.aoMap,ctx=map.image.getContext('2d'),width=map.image.width;
+      const trunks=scene.getObjectByName('instanced-forest-trunks'),matrix=new T.Matrix4();
+      const original=ctx.getImageData(0,0,width,width);
+      const roots=Array.from({length:trunks.count},(_,i)=>{
+        trunks.getMatrixAt(i,matrix);const {x,y,z}=new T.Vector3().setFromMatrixPosition(matrix);
+        const pix=4*(Math.floor((z/800+.5)*width)*width+Math.floor((x/800+.5)*width));
+        return {x,y,z,height:48*(1-original.data[pix+1]/255),red:original.data[pix]};
+      });
+      const isolated=roots.filter(t=>t.height>=9&&Math.abs(t.x)<325&&Math.abs(t.z)<325).map(t=>({
+        ...t,space:Math.min(...roots.filter(u=>u!==t).map(u=>Math.hypot(t.x-u.x,t.z-u.z)))
+      })).sort((a,b)=>Math.min(b.space,45)*b.height-Math.min(a.space,45)*a.height)[0];
+      // Render the same piece of real ground with and without the green
+      // channel. This isolates the shadow from the day/night light changes.
+      const clear=ctx.getImageData(0,0,width,width);
+      for(let i=1;i<clear.data.length;i+=4)clear.data[i]=255;
+      const camera=new T.OrthographicCamera(-30,30,30,-30,.2,500);
+      camera.position.set(isolated.x,isolated.y+115,isolated.z);
+      camera.up.set(0,0,-1);camera.lookAt(isolated.x,isolated.y,isolated.z);
+      const pixels=document.createElement('canvas');pixels.width=pixels.height=196;
+      const grid=pixels.getContext('2d',{willReadFrequently:true})!;
+      function sample(){
+        r.render(scene,camera);grid.drawImage(c,0,0,196,196);
+        return grid.getImageData(0,0,196,196).data;
+      }
+      const shifts=[];
+      for(const phase of [.35,.5,.65,.98]){
+        c._rhCommand('environment',{windSpeed:0,cloudCover:.06,dayPhase:phase});w.stepLandscape(50);
+        const hidden=scene.children.filter((o:any)=>o.visible&&o!==land&&!o.isLight);
+        hidden.forEach((o:any)=>o.visible=false);
+        const withShade=sample(),calls=r.info.render.calls;
+        ctx.putImageData(clear,0,0);map.needsUpdate=true;
+        const bare=sample();ctx.putImageData(original,0,0);map.needsUpdate=true;
+        hidden.forEach((o:any)=>o.visible=true);
+        let mass=0,x=0,z=0;
+        for(let i=0;i<bare.length;i+=4){
+          const dx=((i/4)%196+.5-98)*60/196,dz=(Math.floor(i/784)+.5-98)*60/196;
+          if(dx*dx+dz*dz>Math.min(isolated.space*.58,25)**2)continue;
+          const d=Math.max(0,bare[i+1]-withShade[i+1]-1);
+          mass+=d;x+=d*dx;z+=d*dz;
+        }
+        shifts.push({mass,x:x/Math.max(1,mass),z:z/Math.max(1,mass),calls});
+      }
+      return {shadowMap:r.shadowMap.enabled,isolated,shifts};
+    });
+    expect(samples.shadowMap).toBe(false);
+    expect(samples.isolated.red).toBeLessThan(180);
+    expect(samples.isolated.height).toBeGreaterThan(9);
+    const [morning,noon,evening,night]=samples.shifts;
+    for(const sun of [morning,noon,evening]){
+      expect(sun.calls).toBe(1);expect(sun.mass).toBeGreaterThan(500);
+      expect(sun.z).toBeLessThan(-.5);
+    }
+    expect(morning.x).toBeLessThan(-1);expect(evening.x).toBeGreaterThan(1);
+    expect(Math.abs(noon.x)).toBeLessThan(1);
+    expect(night.mass).toBe(0);
+    expect(errors).toEqual([]);
+  });
+  test('keeps every distant bird in one draw and leaves the approach flock intact',async({page})=>{
+    const errors:string[]=[];
+    page.on('pageerror',error=>errors.push(error.message));
+    page.on('console',m=>{if(m.type()==='error'&&/shader|WebGL|GL_INVALID|INVALID_OPERATION/i.test(m.text()))errors.push(m.text());});
+    await harness.mount(page,{raptorHunt:{activeSection:'hunt',selectedSpecies:'peregrine',activeMission:'highStoop',
+      flightSession:{speciesId:'peregrine',missionId:'highStoop'},graphicsQuality:'low',focusSlowmo:false,huntTutorialDismissed:true}},
+      "document.querySelector('[data-raptor-canvas]')?._rhSnapshot");
+    const report=await page.locator('[data-raptor-canvas]').evaluate((c:any)=>{
+      const w=window as any,r=w.landscapeRenderer,scene=w.landscapeScene,T=w.THREE,render=r.render;
+      const groups=scene.children.filter((m:any)=>m.name==='raptor-valley-flock');
+      if(groups.length!==1)throw Error('Expected a single background flock, got '+groups.length);
+      const pool=groups[0],birds=scene.children.flatMap((o:any)=>o.children.filter((m:any)=>m.name.startsWith('prey-bird-')));
+      c._rhCommand('environment',{windSpeed:0,dayPhase:.43,cloudCover:.18});
+      c._rhCommand('hold',{key:'shift',pressed:true});
+      // Advance to the dive without drawing the intermediate frames.
+      r.render=()=>{};
+      for(let i=0;i<80;i++)w.stepLandscape(40);
+      let passes=0,instances=0,hidden=0,high=0,peak=0,calls=0,unbatched=0;
+      const pose=new T.Matrix4(),point=new T.Vector3(),center=new T.Vector3();
+      pool.onBeforeRender=()=>{passes++;};
+      r.render=(target:any,camera:any)=>{
+        render.call(r,target,camera);
+        calls=r.info.render.calls;
+        instances=pool.count;
+        const saved=birds.filter((m:any)=>!m.visible);
+        hidden=saved.length;
+        high=birds.filter((m:any)=>m.parent.position.y>300&&m.visible).length;
+        for(const bird of saved){
+          bird.getWorldPosition(center);
+          let best=Infinity;
+          for(let j=0;j<pool.count;j++){
+            pool.getMatrixAt(j,pose);
+            best=Math.min(best,point.setFromMatrixPosition(pose).distanceTo(center));
+          }
+          peak=Math.max(peak,best);
+        }
+        // Draw the identical pose once with every full model for comparison.
+        saved.forEach((m:any)=>{m.visible=true;});pool.visible=false;
+        render.call(r,target,camera);unbatched=r.info.render.calls;
+        saved.forEach((m:any)=>{m.visible=false;});pool.visible=true;
+      };
+      try{w.stepLandscape(40);}finally{r.render=render;pool.onBeforeRender=()=>{};}
+      const restored=birds.every((m:any)=>m.visible)&&!pool.visible;
+      c._rhCommand('pause');
+      const clock=c._rhSnapshot().motionTimeMs;
+      c._rhCommand('scenic',true);c._rhCommand('scenicAngle','front');w.stepLandscape(400);
+      return {passes,instances,hidden,high,peak,calls,unbatched,restored,
+        paused:c._rhSnapshot().motionTimeMs===clock,clean:birds.every((m:any)=>m.visible)&&!pool.visible};
+    });
+    expect(errors).toEqual([]);
+    expect(report).toMatchObject({passes:1,high:6,paused:true,restored:true,clean:true});
+    expect(report.instances).toBeGreaterThan(0);
+    expect(report.instances).toBe(report.hidden);
+    expect(report.peak).toBeLessThan(.0001);
+    expect(report.unbatched-report.calls).toBeGreaterThan(report.instances);
   });
   for(const model of [
     {label:'day-cliffs',species:'peregrine',width:880,quality:'high',phase:.44,cloud:.18},
@@ -56,6 +186,47 @@ test.describe('Raptor landscape atmosphere',()=>{
       return {aerial:w.aerialMaterials.filter((m:any)=>m.userData.aerialCompiled).length,foliage:w.leafMaterials.filter((m:any)=>m.userData.transmissionCompiled).length,snapshot:c._rhSnapshot()};
     },model);
     expect(errors).toEqual([]);expect(state.aerial).toBeGreaterThan(5);expect(state.foliage).toBeGreaterThan(0);
+    const seam=await canvas.evaluate(()=>{
+      const w=window as any,T=w.THREE,scene=w.landscapeScene;
+      const land=scene.children.find((o:any)=>o.material?.aoMap?.name==='raptor-canopy-occlusion');
+      const apron=scene.getObjectByName('raptor-distant-ground');
+      const a=land.geometry.attributes,b=apron.geometry.attributes,n=land.geometry.parameters.widthSegments;
+      const p=new T.Vector3(),q=new T.Vector3();
+      let gap=0,normal=0,color=0;
+      for(let i=0;i<n*4;i++){
+        q.fromBufferAttribute(b.position,i);
+        const j=Math.round((q.x+400)*n/800)+(n+1)*Math.round((q.z+400)*n/800);
+        gap=Math.max(gap,p.fromBufferAttribute(a.position,j).applyMatrix4(land.matrixWorld).distanceTo(q));
+        normal=Math.max(normal,p.fromBufferAttribute(a.normal,j).transformDirection(land.matrixWorld).distanceTo(q.fromBufferAttribute(b.normal,i)));
+        color=Math.max(color,p.fromBufferAttribute(a.color,j).distanceTo(q.fromBufferAttribute(b.color,i)));
+      }
+      let nearest=Infinity,bluffHeight=0;
+      for(let i=n*4;i<b.position.count;i++){
+        q.fromBufferAttribute(b.position,i);
+        nearest=Math.min(nearest,Math.max(Math.abs(q.x),Math.abs(q.z)));
+        if(q.x>-600&&q.x<-400&&Math.abs(q.z)<275)bluffHeight=Math.max(bluffHeight,q.y);
+      }
+      const grain=land.material.map;
+      const shaders=[land,apron].map(mesh=>{
+        const shader={...T.ShaderLib.standard,uniforms:{}};
+        mesh.material.onBeforeCompile(shader,w.landscapeRenderer);
+        return shader;
+      });
+      const sharedGrain=shaders.every(s=>s.uniforms.rhGrain?.value===grain&&s.fragmentShader.includes('texture2D(rhGrain,'));
+      const pixels=grain.image.getContext('2d').getImageData(0,0,grain.image.width,grain.image.height).data;
+      let darkest=255,lightest=0,opaque=true;
+      for(let i=0;i<pixels.length;i+=4){
+        darkest=Math.min(darkest,pixels[i]);lightest=Math.max(lightest,pixels[i]);
+        if(pixels[i+3]!==255)opaque=false;
+      }
+      return {gap,normal,color,nearest,bluffHeight,sharedGrain,opaque,grainRange:lightest-darkest};
+    });
+    expect(seam.sharedGrain).toBe(true);expect(seam.opaque).toBe(true);expect(seam.grainRange).toBeGreaterThan(120);
+    expect(seam.gap).toBeLessThan(.00001);
+    expect(seam.normal).toBeLessThan(.00001);
+    expect(seam.color).toBe(0);
+    expect(seam.nearest).toBeGreaterThan(400);
+    if(model.label==='day-cliffs')expect(seam.bluffHeight).toBeGreaterThan(70);
     await stage.screenshot({path:resolve(output,model.label+'-play.png'),timeout:90000});
     const coverage=await canvas.evaluate(()=>{
       const pixels=(window as any).captureLandscape();let visible=0;
@@ -98,6 +269,90 @@ test.describe('Raptor landscape atmosphere',()=>{
       const after=c._rhSnapshot();return {color,afterColor:w.aerialMaterials[0].userData.aerialZenith.value.toArray(),before,after};
     });
     expect(weather.afterColor).not.toEqual(weather.color);expect(weather.after.raptorPosition).toEqual(weather.before.raptorPosition);
+    if(model.label==='day-cliffs'){
+      const frames=await canvas.evaluate((c:any)=>{
+        const w=window as any,scene=w.landscapeScene,r=w.landscapeRenderer,main=w.landscapeCamera;
+        const full=w.fullGround,compact=scene.onBeforeRender;
+        const restore=(state:any[])=>{
+          for(const {o,count,poses,tints} of state){
+            o.count=count;o.instanceMatrix.array.set(poses);o.instanceColor.array.set(tints);
+            o.instanceMatrix.updateRange.count=o.instanceColor.updateRange.count=-1;
+            o.instanceMatrix.needsUpdate=o.instanceColor.needsUpdate=true;
+          }
+        };
+        function compare(view:any){
+          r.render(scene,view);
+          const image=w.captureLandscape(),triangles=r.info.render.triangles;
+          const packed=full.map(({o}:any)=>({o,count:o.count,poses:o.instanceMatrix.array.slice(),tints:o.instanceColor.array.slice()}));
+          try{
+            // Draw every tuft, rock and shrub from the same camera and pose.
+            scene.onBeforeRender=()=>{};restore(full);r.render(scene,view);
+            const all=w.captureLandscape();let changes=0;
+            for(let i=0;i<image.length;i++)if(image[i]!==all[i])changes++;
+            return {changes,triangles,unculled:r.info.render.triangles};
+          }finally{
+            scene.onBeforeRender=compact;restore(packed);
+          }
+        }
+        c._rhCommand('environment',{windSpeed:15,windDir:.56});w.stepLandscape(50);
+        const side=main.clone();
+        side.position.set(3,14,23);side.rotation.set(-.18,.25,.21,'YXZ');
+        const results=[compare(main),compare(side)];
+        // Travel and rotate just inside the cached view's guard band.
+        side.position.x+=18;side.rotation.y+=.058;results.push(compare(side));
+        side.position.set(87,330,135);side.rotation.set(-1.31,0,0,'YXZ');
+        side.fov=58;side.updateProjectionMatrix();
+        results.push(compare(side),compare(main));
+        return results;
+      });
+      for(const frame of frames){
+        expect(frame.changes).toBe(0);
+        expect(frame.triangles).toBeLessThan(frame.unculled);
+      }
+    }
+    if(model.label==='day-cliffs'){
+      const result=await canvas.evaluate((c:any)=>{
+        const w=window as any,T=w.THREE,scene=w.landscapeScene,r=w.landscapeRenderer;
+        const terrain=scene.children.find((o:any)=>o.material?.aoMap?.name==='raptor-canopy-occlusion');
+        const grass=scene.getObjectByName('raptor-meadow-grass');
+        // Probe both sides of 4096 cell edges with the actual ground shader.
+        const shader={...T.ShaderLib.standard,uniforms:{}};
+        terrain.material.onBeforeCompile(shader,r);
+        const f=shader.fragmentShader;
+        const noise=f.slice(f.indexOf('varying vec3 vRhWorld;'),f.indexOf('float rhFbm('));
+        const material=new T.ShaderMaterial({
+          vertexShader:'varying vec3 vRhWorld; void main(){vRhWorld=position;gl_Position=vec4(position,1.0);}',
+          fragmentShader:noise+`
+            void main(){
+              vec2 p=floor(gl_FragCoord.xy)-vec2(32.0);
+              vec2 a=vec2(0.00025,0.0), b=vec2(0.0,0.00025);
+              float dx=abs(rhNoise(p-a)-rhNoise(p+a));
+              float dy=abs(rhNoise(p-b)-rhNoise(p+b));
+              gl_FragColor=vec4(dx,dy,rhNoise(p),1.0);
+            }`
+        });
+        const tile=new T.Mesh(new T.PlaneGeometry(2,2),material),probe=new T.Scene();
+        tile.frustumCulled=false;probe.add(tile);
+        const target=new T.WebGLRenderTarget(64,64),previous=r.getRenderTarget();
+        const pixels=new Uint8Array(64*64*4);
+        try{
+          r.setRenderTarget(target);r.render(probe,new T.Camera());
+          r.readRenderTargetPixels(target,0,0,64,64,pixels);
+        }finally{
+          r.setRenderTarget(previous);target.dispose();tile.geometry.dispose();material.dispose();
+        }
+        let jump=0,low=255,high=0;
+        for(let i=0;i<pixels.length;i+=4){
+          jump=Math.max(jump,pixels[i],pixels[i+1]);
+          low=Math.min(low,pixels[i+2]);high=Math.max(high,pixels[i+2]);
+        }
+        return {jump,range:high-low,active:grass.count,total:c._rhSnapshot().meadowClumpCount};
+      });
+      expect(result.jump).toBeLessThanOrEqual(1);
+      expect(result.range).toBeGreaterThan(200);
+      expect(result.active).toBeGreaterThan(0);
+      expect(result.active).toBeLessThan(result.total);
+    }
     expect(errors).toEqual([]);expect(await page.evaluate(()=>(window as any).__events.errors)).toEqual([]);
   });
 });

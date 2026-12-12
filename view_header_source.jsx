@@ -3625,7 +3625,7 @@ function HeaderBar(props) {
                                                     </label>
                                                 </div>}
                                                 {piperLanguages.length > 0 && kokoroCapability.ok && (window._piperTTS || window.__loadPiperTTS) && (
-                                                     <details className={`mt-2 p-2 rounded-lg border ${_skin.note}`} open={piperDownloadingLang ? true : undefined}>
+                                                     <details data-help-key="header_settings_piper_downloads" className={`mt-2 p-2 rounded-lg border ${_skin.note}`} open={piperDownloadingLang ? true : undefined}>
                                                          <summary className={`cursor-pointer text-xs font-bold ${_skin.noteHead}`}>{voiceText('voice_manage_piper', 'Manage Piper downloads')}</summary>
                                                         <ul className="divide-y divide-current/10">
                                                             {piperLanguages.map(language => {
@@ -3673,7 +3673,7 @@ function HeaderBar(props) {
                                                                 );
                                                             })}
                                                         </ul>
-                                                        <label className="mt-1 flex items-start gap-2 cursor-pointer">
+                                                        <label data-help-key="header_settings_piper_prefer" className="mt-1 flex items-start gap-2 cursor-pointer">
                                                             <input type="checkbox" id="header-prefer-offline-non-english" data-piper-prefer-offline="true" className="mt-0.5 accent-indigo-600"
                                                                 checked={preferOfflineNonEnglish}
                                                                 onChange={e => {

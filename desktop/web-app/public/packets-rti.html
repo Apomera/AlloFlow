@@ -1,0 +1,501 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; connect-src 'none'; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>RTI studies and local norms</title>
+<meta name="description" content="Run supervised fixed checks, review participation, monitor interventions and study local reference scores on this device.">
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-rti.css">
+<script src="packets-page.js" defer></script>
+<script src="psychometric_math_probes.js" defer></script>
+<script src="psychometric_literacy_probes.js" defer></script>
+<script src="word_sounds_wordlist_en.js" defer></script>
+<script src="word_sounds_take_home_loader.js" defer></script>
+<script src="packet_check_builder.js" defer></script>
+<script src="packet_maze_builder.js" defer></script>
+<script src="packets_results_reader.js" defer></script>
+<script src="packets_zip.js" defer></script>
+<script src="packets_rti_math.js" defer></script>
+<script src="packets_rti_forms.js" defer></script>
+<script src="packets_rti_stats.js" defer></script>
+<script src="packets_rti_study.js" defer></script>
+<script src="packets-rti.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the main part</a>
+<header class="top">
+  <div class="wrap top-row">
+    <a class="brand" href="packets.html">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M12 3 3 7.5l9 4.5 9-4.5z"/><path d="m3 12 9 4.5 9-4.5"/><path d="m3 16.5 9 4.5 9-4.5"/></svg>
+      <span id="product-name">AlloFlow Packets</span>
+    </a>
+    <details class="top-menu"><summary>All tools</summary>
+      <nav aria-label="Other Packets tools"><a href="packets-results.html">Add up results</a></nav>
+    </details>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+</header>
+<main id="main" tabindex="-1" class="wrap rti">
+  <p class="rti-cap">Response to intervention · Staff pilot</p>
+  <h1>RTI studies and local norms</h1>
+  <p class="intro">Give the same check under the same conditions, see who participated and follow students receiving extra support. These forms are being field tested. Keep your school’s established screening and referral procedures in place.</p>
+  <noscript><p>This workspace needs JavaScript. It runs on this device.</p></noscript>
+  <div class="workbar">
+    <div><strong id="scope">No study open</strong><p id="state">Files stay on this device. Save before closing.</p></div>
+    <div class="rti-actions">
+      <button type="button" class="btn btn-small" id="demo">Try sample data</button>
+      <button type="button" class="btn btn-small" id="rehearse">Start a rehearsal</button>
+      <button type="button" class="btn btn-small" id="open">Open study</button>
+      <button type="button" class="btn btn-small btn-primary" id="save-study" disabled>Save study</button>
+      <button type="button" class="btn btn-small" id="verify-study" hidden>Verify saved copy</button>
+      <button type="button" class="btn btn-small" id="clear" hidden>Close study</button>
+    </div>
+  </div>
+  <nav class="steps" aria-label="Study sections">
+    <button type="button" data-step="setup" aria-current="step">Study setup</button>
+    <button type="button" data-step="checks">Give checks</button>
+    <button type="button" data-step="norms">Local norms</button>
+    <button type="button" data-step="support">Interventions</button>
+    <button type="button" data-step="evidence">Evidence</button>
+    <button type="button" data-step="pilot">Pilot review</button>
+  </nav>
+  <p id="status" role="status" aria-live="polite" tabindex="-1"></p>
+  <input type="file" id="pick-file" hidden aria-label="Choose local study files">
+  <section class="sheet" id="setup" aria-labelledby="setup-title">
+    <h2 id="setup-title" tabindex="-1">Set up one cohort</h2>
+    <div id="training-note" class="protocol" hidden>
+      <h3>Hands-on staff rehearsal</h3>
+      <p>Use only the 12 fictional codes H001 through H012. The practice windows cover the year so today’s date works. These studies cannot release a reference. Keep all practice downloads away from student records.</p>
+      <p>Start with H001 in Give checks. Save a timed return and import it here. Try the same return twice. Then Save study and Verify saved copy. Use Pilot review to practice the two room checklists in the reading study.</p>
+    </div>
+    <p id="practice-info" class="sub">Try sample data opens a read-only example. Start a rehearsal gives staff 12 fictional codes for a hands-on exercise with real timers. Use Start study below for an approved collection.</p>
+    <p>Use a separate study for each grade, measure and school year. A district can combine sites that share these settings and use unique codes across schools.</p>
+    <details><summary>Estimate the sample for one window</summary>
+      <p>Try planning assumptions before testing. Use unique students in one grade on one fixed measure. Repeat administrations do not add students. These estimates are separate from your data.</p>
+      <div class="fields">
+        <label>Eligible students<input type="number" id="sample-size" min="1" max="4998" value="200"></label>
+        <label>Usable results (%)<input type="number" id="sample-complete" min="0" max="100" value="90"></label>
+        <label>Matched to independent outcome (%)<input type="number" id="sample-match" min="0" max="100" value="90"></label>
+        <label>At risk on that outcome (%)<input type="number" id="sample-risk" min="0" max="100" value="15"></label>
+        <label>Assumed sensitivity (%)<input type="number" id="sample-sens" min="0" max="100" value="80"></label>
+        <label>Assumed specificity (%)<input type="number" id="sample-spec" min="0" max="100" value="80"></label>
+        <label>Share of matches used in this analysis (%)<input type="number" id="sample-share" min="0" max="100" value="100"></label>
+      </div>
+      <p class="sub">Use 100% for one exploratory analysis, or enter just the share reserved for an independent test. Sensitivity describes how often the check identifies students at risk on the independent measure. Specificity describes how often it correctly excludes other students.</p>
+      <button type="button" id="estimate" class="btn">Estimate counts and precision</button>
+      <div id="sample-result" role="status"></div>
+    </details>
+    <fieldset id="config">
+      <legend>Study details</legend>
+      <div class="fields">
+        <label>Study code<input id="study" type="text" maxlength="24" placeholder="e.g. READ27" autocomplete="off"></label>
+        <label>Starting year<input id="year" type="number" min="2000" max="2098"></label>
+        <label>Enrolled grade<select id="grade"></select></label>
+        <label>Measure<select id="measure"></select></label>
+      </div>
+      <p class="sub" id="measure-info"></p>
+      <h3>Benchmark windows</h3>
+      <p class="sub">Adjust these suggested dates to the local calendar before starting. Each window has its own form.</p>
+      <div id="windows"></div>
+    </fieldset>
+    <div class="rti-actions"><button type="button" id="create" class="btn btn-primary">Start study</button>
+      <button type="button" id="merge" class="btn" disabled>Combine another site</button></div>
+    <h3>Eligible roster</h3>
+    <p>Include all eligible students, even absentees. Use random study codes such as P001 and P002. Keep the identity key in a separate approved location. Use a site code such as EAST.</p>
+    <p class="sub">Use columns <strong>code,site</strong>. For an approved participation check, add an optional third column named <strong>group</strong> with neutral codes such as G1 and G2. Keep the meaning of each group outside this study. Use consistent codes across sites.</p>
+    <div class="rti-actions">
+      <button type="button" class="btn" id="roster-template">Roster CSV template</button>
+      <button type="button" class="btn" id="roster" disabled>Load coded roster</button>
+    </div>
+    <p id="roster-result" class="sub"></p>
+    <details id="partner-setup" hidden><summary>Use this roster for a second measure</summary>
+      <p>Save a separate staff study with the same study code, grade, year, calendar, sites and eligible codes. It starts without results, plans or logs. Keep the two files separate. Choose <strong>Pilot review</strong> to check participation across both.</p>
+      <label>Second measure<select id="partner-measure"></select></label>
+      <div class="rti-actions"><button type="button" class="btn" id="partner-save">Save second study</button></div>
+      <p class="sub">This leaves the current study open. Verify both files before collection and keep the room log in just one of them.</p>
+    </details>
+    <details><summary>Make a random coded roster</summary>
+      <p>Enter a count only. Use a different prefix for each site. Save the CSV, link the codes to students in a separate school system and load the unchanged coded CSV above. Reuse the same list for related studies. Each download creates new codes.</p>
+      <div class="fields">
+        <label>Eligible count<input type="number" id="roster-size" min="1" max="4998"></label>
+        <label>Site code<input type="text" id="site" maxlength="24" placeholder="EAST"></label>
+        <label>One-letter prefix<input type="text" id="prefix" maxlength="1" placeholder="P"></label>
+      </div>
+      <button type="button" class="btn" id="generate">Save new roster CSV</button>
+    </details>
+    <details><summary>How to handle these files</summary>
+      <p>This page runs without AI, accounts or uploads. It keeps your work in memory until you close the study. The school controls storage and access. Saved files are unencrypted, and codes can still identify students. Use approved devices and restricted storage. Keep names, IDs, diagnoses and personal details out of all fields.</p>
+      <p>Give students only the individual check HTML. A student file can store progress in its browser. Use separate profiles and clear local copies under the school’s retention plan. Return files through the approved school channel. Do not share staff files with students.</p>
+      <p>After each save, choose <strong>Verify saved copy</strong> and select the downloaded staff JSON. Packets checks that it reopens and matches this tab without replacing your work. File checksums detect accidental changes. Confirm file sources and reviewer authority separately. A frozen reference contains aggregate landmarks only.</p>
+    </details>
+  </section>
+  <section class="sheet" id="checks" aria-labelledby="checks-title" hidden>
+    <h2 tabindex="-1" id="checks-title">Give a fixed check</h2>
+    <p>Use A, B and C for the three benchmarks. For monitoring, the study code sets a different starting point in the rotation. Check prior exposure outside this study. Difficulty can vary across forms. Do not teach from a future check.</p>
+    <div class="fields">
+      <label>Purpose<select id="purpose"><option>Fall</option><option>Winter</option><option>Spring</option><option>Monitor</option></select></label>
+      <label>Form<select id="letter"></select></label>
+      <label id="rotation-label" hidden>Choose the next form for<select id="rotation"></select></label>
+    </div>
+    <div class="protocol">
+      <h3 id="form-name"></h3>
+      <p id="form-meta"></p>
+      <p><strong>Read aloud before starting</strong></p>
+      <blockquote id="directions"></blockquote>
+      <p id="examiner"></p>
+      <p class="sub" id="caution"></p>
+      <p class="sub" id="rotation-note"></p>
+    </div>
+    <div id="digital">
+      <label>Student file<select id="recipient"></select></label>
+      <label>Optional teacher code for the score screen<input id="teacher-code" type="password" maxlength="64" autocomplete="new-password"></label>
+      <p class="sub">Use 4–64 characters unrelated to other passwords. This deters casual viewing. It cannot secure a take-home file.</p>
+      <div class="rti-actions"><button type="button" class="btn btn-primary" id="download">Save student check</button></div>
+      <p>Give each student only their own HTML file. Keep ZIPs with staff. For a shared copy, choose <strong>Type my study code</strong>. Verify the assigned code, complete the examples, then start together. Collect original JSON or CSV returns. Import individual files or a ZIP, up to 500 returns per batch. Use a fresh browser profile for each student.</p>
+    </div>
+    <div id="adult" hidden>
+      <div class="rti-actions"><button type="button" id="print-probe" class="btn btn-primary">Print student and examiner sheets</button>
+        <button type="button" id="timer" class="btn">Start timer</button><output id="clock" role="timer" aria-live="off"></output></div>
+      <p class="sub">Use the printed student sheet. Keep this tab visible. Enter the counts from the examiner sheet after timing. Use an independent stopwatch if needed.</p>
+    </div>
+    <h3>Record the administration</h3>
+    <div class="fields">
+      <label>Conditions for this entry or batch<select id="condition"></select></label>
+    </div>
+    <p class="sub">Choose Access for documented supports approved in advance that preserve the skill and timing. Use Modified if uncertain. Split batches by condition. Always provide required supports.</p>
+    <div id="counts" class="fields" hidden>
+      <label>Student code<select id="oral-code"></select></label>
+      <label>Date<input type="date" id="oral-date"></label>
+      <label><span id="attempt-name">Attempted</span><input type="number" min="1" id="attempted"></label>
+      <label>Errors<input type="number" min="0" id="errors"></label>
+      <label>Elapsed seconds<input type="number" min="0.1" step="0.1" id="seconds"></label>
+    </div>
+    <label class="tick"><input type="checkbox" id="attest">I verified the codes, supervision, conditions and assigned forms for these returns. I recorded any changes above.</label>
+    <div class="rti-actions"><button type="button" id="returns" class="btn btn-primary">Import student returns</button>
+      <button type="button" id="record" class="btn btn-primary" hidden>Record examiner score</button>
+      <button type="button" class="btn" data-go="norms">Review scores</button></div>
+    <div id="import-report"></div>
+    <details><summary>Log an absence or exposure without a score</summary>
+      <p id="miss-form"></p>
+      <p>Use the selected form above. Choose Exposed without score if a student saw the material and there is no usable return. This blocks reuse and excludes another result on that form. Absences and checks never started can be made up inside the window.</p>
+      <div class="fields">
+        <label>Student code<select id="miss-code"></select></label>
+        <label>Date<input type="date" id="miss-date"></label>
+        <label>Reason<select id="miss-reason"></select></label>
+      </div>
+      <button type="button" id="miss" class="btn">Record missed check</button>
+    </details>
+    <details><summary>Where do custom checks belong?</summary>
+      <p>Use <a href="packets-maze.html">custom passages</a>, <a href="packets-check.html">your own math problems</a> or <a href="packets-make.html#help=dynamic">response to teaching</a> to identify what to teach. Review these files in <a href="packets-results.html">Add up results</a> and summarize the finding in a team review. Classroom returns stay outside this study’s norms.</p>
+    </details>
+  </section>
+  <section class="sheet" id="norms" aria-labelledby="norms-title" hidden>
+    <h2 tabindex="-1" id="norms-title">Review local scores</h2>
+    <div class="fields"><label>Benchmark window<select id="season"><option>Fall</option><option>Winter</option><option>Spring</option></select></label></div>
+    <p id="norm-info"></p>
+    <div id="summary"></div>
+    <details id="stability-fold">
+      <summary>Check ties, site differences and earlier years</summary>
+      <div id="landmarks"></div>
+      <h3>Compare two frozen references</h3>
+      <p>First load this study’s approved reference below. Then choose a reference from an earlier school year with the same grade, measure, season, form and protocol. Compare who participated and when. These files stay separate. Only the current reference can supply individual bands.</p>
+      <div class="rti-actions">
+        <button type="button" id="earlier-load" class="btn">Compare an earlier year</button>
+        <button type="button" id="earlier-clear" class="btn" hidden>Remove earlier year</button>
+        <button type="button" id="print-landmarks" class="btn">Print reference review</button>
+      </div>
+      <div id="year-comparison"></div>
+    </details>
+    <details><summary>Participation and missing codes</summary>
+      <div id="participation"></div>
+      <button type="button" id="makeup-list" class="btn">Save possible makeup codes</button>
+      <div id="unscored"></div>
+    </details>
+    <details><summary id="held-count">Review exclusions</summary><div id="held"></div></details>
+    <details><summary>Review individual scores and correct entries</summary>
+      <p>Both records are held when a student has two distinct sessions on the same form. Remove only verified entry errors. If both were administered, retain both. Preserve original files and record corrections in the school log.</p>
+      <div id="scores"></div>
+    </details>
+    <h3>Use a reviewed local reference</h3>
+    <p>Load a staff-approved file for this exact study and window. A score band compares performance with participating peers. It does not identify risk or determine a tier.</p>
+    <div class="rti-actions">
+      <button type="button" class="btn" id="load-reference">Load reference</button>
+      <button type="button" class="btn" id="export-scores">Export staff CSV</button>
+      <button type="button" class="btn" id="print-summary">Print aggregate report</button>
+    </div>
+    <div id="comparison"></div>
+    <details>
+      <summary>Coordinator review and reference export</summary>
+      <p>This pilot requires 100 eligible scores, at least 80% coverage, every site represented, three distinct landmarks and a closed testing window. These are operational safeguards. They do not establish validity. The approved file contains five landmarks, coverage counts, dates, study and version details.</p>
+      <p id="gates"></p>
+      <label>Reference version<input type="text" autocomplete="off" id="version" maxlength="24" placeholder="e.g. V01"></label>
+      <label class="tick"><input type="checkbox" id="approval">I am authorized to release this internal comparison. I checked representation, ties, ceilings, exclusions, supports and prior exposure. I recorded the approval and version in our local log.</label>
+      <div class="rti-actions"><button type="button" class="btn" id="freeze">Freeze and save reference</button></div>
+    </details>
+  </section>
+  <section class="sheet" id="support" aria-labelledby="support-title" hidden>
+    <h2 tabindex="-1" id="support-title">Follow an intervention</h2>
+    <p>Use monitoring forms in a planned sequence. Review changes alongside instruction, attendance, student input and independent evidence. The team makes all decisions.</p>
+    <details><summary>Check follow-up dates and unused forms</summary>
+      <p>Latest plan per code. Compare these dates with the school calendar and required local reviews. Check for prior exposure elsewhere before assigning a form.</p>
+      <div id="follow-up"></div>
+      <div id="probe-files" hidden>
+        <p>Select up to 50 scheduled students above. Check each plan and record any missing returns or prior exposure first. Each student gets their next unused form. Making a file does not count as administering a check.</p>
+        <label>Optional teacher code for these files<input id="probe-password" type="password" maxlength="64" autocomplete="new-password"></label>
+        <p class="sub">Use a unique code of 4–64 characters. This only deters casual viewing. Keep the ZIP with staff and give each student their file privately.</p>
+        <button type="button" id="probe-zip" class="btn">Save selected monitoring files</button>
+      </div>
+    </details>
+    <details id="instruction-fold">
+      <summary id="instruction-title">Check scheduled instruction and missing logs</summary>
+      <p>Compare the approved instruction calendar with attendance and minutes. Schedule monitoring probes separately in Pilot review. Confirm the calendar with staff before interpreting these totals.</p>
+      <label>Check instructional delivery through<input type="date" id="instruction-through"></label>
+      <div id="delivery-report"></div>
+      <div class="rti-actions">
+        <button type="button" class="btn" id="instruction-missing">Save missing log template</button>
+        <button type="button" class="btn" id="instruction-status">Save restricted day list</button>
+        <button type="button" class="btn" id="print-delivery">Print delivery summary</button>
+      </div>
+      <div id="delivery-list"></div>
+      <details id="instruction-editor">
+        <summary>Prepare the instruction calendar</summary>
+        <p>Choose a range and the weekly meeting days for one group. Enter student codes separated by spaces or commas. Leave the codes blank for all plans. The draft uses the minutes in each active phase and skips dates already scheduled.</p>
+        <div class="fields">
+          <label>First date<input type="date" id="instruction-first"></label>
+          <label>Last date<input type="date" id="instruction-last"></label>
+        </div>
+        <fieldset>
+          <legend>Days the group meets</legend>
+          <div class="weekdays" id="instruction-days">
+            <label class="tick"><input type="checkbox" value="1">Monday</label>
+            <label class="tick"><input type="checkbox" value="2">Tuesday</label>
+            <label class="tick"><input type="checkbox" value="3">Wednesday</label>
+            <label class="tick"><input type="checkbox" value="4">Thursday</label>
+            <label class="tick"><input type="checkbox" value="5">Friday</label>
+            <label class="tick"><input type="checkbox" value="6">Saturday</label>
+            <label class="tick"><input type="checkbox" value="0">Sunday</label>
+          </div>
+        </fieldset>
+        <label>Selected codes (optional)<textarea id="instruction-codes" rows="2" autocomplete="off"></textarea></label>
+        <p>Check the CSV against the school calendar. Remove holidays before loading. Use code, date in YYYY-MM-DD and planned minutes per day. Each import adds up to 4,998 days. Omitted days stay on the calendar. Preserve absences and cancellations.</p>
+        <div class="rti-actions">
+          <button type="button" class="btn" id="instruction-draft">Save draft calendar</button>
+          <button type="button" class="btn" id="instruction-load">Load reviewed calendar</button>
+          <button type="button" class="btn" id="instruction-copy">Save current calendar</button>
+        </div>
+      </details>
+    </details>
+    <label>Student code<select id="student"></select></label>
+    <div id="progress"></div>
+    <div class="rti-actions"><button type="button" id="print-progress" class="btn">Print student review</button><button type="button" id="next-probe" class="btn">Find next unused form</button></div>
+    <p class="sub">Use codes only. Keep names, diagnoses and identifying details out of notes.</p>
+    <details id="plan-fold"><summary>Start a plan or change instruction</summary>
+      <p>A new start date begins a separate phase. Use a baseline from comparable work in the same units. Document the source and the evidence behind the goal.</p>
+      <div class="fields">
+        <label>Start date<input type="date" id="plan-date"></label>
+        <label>Baseline<input type="number" step="any" min="0" id="baseline"></label>
+        <label>Goal<input type="number" step="any" min="0" id="goal"></label>
+        <label>Target date<input type="date" id="target"></label>
+        <label>Days per week<input type="number" min="1" max="7" id="frequency"></label>
+        <label>Minutes per scheduled day<input type="number" min="1" id="minutes"></label>
+        <label>Group size<input type="number" min="1" id="size"></label>
+      </div>
+      <label>Skill and basis for the goal<textarea id="focus" maxlength="280" rows="2"></textarea></label>
+      <label>Strategy and responsible role<textarea id="strategy" maxlength="280" rows="2"></textarea></label>
+      <button type="button" class="btn" id="log-plan">Add plan</button>
+    </details>
+    <details id="visit-fold"><summary>Log a scheduled day</summary>
+      <p id="visit-student" class="delivery-note"></p>
+      <p>Include missed days and cancellations. Enter daily totals. Check the instruction calendar above to find gaps in the log.</p>
+      <div class="fields">
+        <label>Date<input type="date" id="visit-date"></label>
+        <label>Attendance<select id="attendance"><option>Present</option><option>Absent</option><option>Canceled</option></select></label>
+        <label>Delivered minutes<input type="number" min="0" id="delivered"></label>
+        <label>Implementation<select id="fidelity"><option>As planned</option><option>Partial</option><option>Changed</option><option>Not delivered</option></select></label>
+      </div>
+      <label>Implementation note (optional)<textarea rows="2" id="visit-note" maxlength="280"></textarea></label>
+      <button type="button" class="btn" id="log-visit">Add day</button>
+      <h3>Log several students or dates from a CSV</h3>
+      <p>Choose a date above for students missing a log. With an instruction calendar, the template lists only students scheduled that day. Otherwise it lists students with a started plan and no log, excluding dates after the team concluded the plan. Verify each row against the school schedule.</p>
+      <p>Use the exact choices above and YYYY-MM-DD dates. Enter zero and Not delivered for missed days. Leave notes out of this file. You can also load a completed missing log template here.</p>
+      <div class="rti-actions">
+        <button type="button" class="btn" id="visit-template">Save daily log template</button>
+        <button type="button" class="btn" id="visit-import">Load completed log</button>
+      </div>
+    </details>
+    <details><summary>Document a team review</summary>
+      <div class="fields">
+        <label>Review date<input type="date" id="review-date"></label>
+        <label>Team decision<select id="decision"><option>Continue</option><option>Change</option><option>Gather evidence</option><option>Consult team</option><option>Conclude</option></select></label>
+        <label>Follow-up date<input type="date" id="next-date"></label>
+      </div>
+      <label>Evidence, student or family input and next action<textarea id="review-note" maxlength="280" rows="3"></textarea></label>
+      <button type="button" class="btn" id="log-review">Add review</button>
+    </details>
+  </section>
+  <section class="sheet" id="evidence" aria-labelledby="evidence-title" hidden>
+    <h2 tabindex="-1" id="evidence-title">Study the evidence</h2>
+    <p>Compare a fixed benchmark with an independent measure of the same skill. Set the risk definition, threshold and study split in advance. Keep the holdout group untouched until the planned check.</p>
+    <details id="analysis-fold">
+      <summary>Assign the sample and save comparison rules</summary>
+      <p>Before importing any independent results, record the full protocol with your evaluator. Keep a dated copy outside Packets. This workspace can preserve decisions in a saved study. It cannot verify when decisions were made or who saw the data.</p>
+      <h3>1. Assign every eligible code once</h3>
+      <div id="allocation-editor">
+        <p>Use 0% for an exploratory year with everyone in development. A holdout is a separate sample reserved for the planned check. A small one can leave too few independent cases. For a later independent cohort, 100% reserves everyone.</p>
+        <label>Percent reserved for holdout<input id="allocation-share" type="number" min="0" max="100" step="1" value="0"></label>
+        <div class="rti-actions">
+          <button type="button" class="btn" id="allocation-draw">Assign by site</button>
+          <button type="button" class="btn" id="allocation-load">Load existing split CSV</button>
+        </div>
+        <p class="sub">For related measures, assign once and load the same restricted file in the second study. Use columns code and split, one row per eligible student. Enter development or holdout. Never redraw to improve the results.</p>
+      </div>
+      <div id="allocation-info"></div>
+      <button type="button" class="btn" id="allocation-save">Save restricted split CSV</button>
+      <h3>2. Record each comparison</h3>
+      <div id="rule-editor">
+        <p>Use a different code for each independent outcome. The plan ID refers to the approved protocol, including the definition of risk. Leave the threshold blank to omit classification. Once added, the rule fixes timing and threshold for both samples.</p>
+        <div class="fields">
+          <label>Benchmark to study<select id="rule-season"><option>Fall</option><option>Winter</option><option>Spring</option></select></label>
+          <label>Outcome code<input id="rule-name" type="text" maxlength="24" autocomplete="off" placeholder="READ_FALL"></label>
+          <label>Plan ID<input id="rule-version" type="text" maxlength="24" autocomplete="off" placeholder="PLAN01"></label>
+          <label>Comparison timing<select id="rule-timing"><option value="near">Within 30 days either way</option><option value="later">31–365 days later</option></select></label>
+          <label>Score threshold (optional)<input type="number" id="rule-cut" min="0" max="10000" step="any"></label>
+        </div>
+        <p id="rule-direction" class="sub"></p>
+        <button type="button" class="btn" id="rule-add">Save comparison rule</button>
+      </div>
+      <div id="rule-list"></div>
+      <button type="button" class="btn" id="print-plan">Print study plan</button>
+    </details>
+    <h3>Review a comparison</h3>
+    <div class="fields">
+      <label>Benchmark window<select id="research-season"><option>Fall</option><option>Winter</option><option>Spring</option></select></label>
+      <label>Comparison code<select id="criterion"></select></label>
+      <label>Sample<select id="split"><option value="development">Development</option><option value="holdout">Holdout</option></select></label>
+      <label>Outcome timing<select id="timing"><option value="near">Within 30 days either way</option><option value="later">31–365 days later</option></select></label>
+      <label>Prespecified score threshold<input type="number" step="any" min="0" id="cut"></label>
+    </div>
+    <p id="risk-direction" class="sub"></p>
+    <p id="rule-state" class="note"></p>
+    <details id="order-fold"><summary>Plan a two-form comparison</summary>
+      <p>Before either form is seen, load a one-column CSV headed <strong>code</strong> with only approved volunteers outside the intervention sample. Verify permission and outside exposure. Select one extra form for this window. Packets randomizes the order within sites and reserves the extra form for this study.</p>
+      <p>Schedule the two forms on different days, one to seven days apart. Keep the benchmark in its window. Save the study immediately after assigning. Reopening the study preserves the order. Do not rerun the draw.</p>
+      <div id="order-start">
+        <label>Extra form<select id="alternate"></select></label>
+        <div class="rti-actions"><button type="button" class="btn" id="order-import">Load volunteers and assign order</button></div>
+      </div>
+      <div id="order-list"></div>
+      <div id="order-files" hidden>
+        <button type="button" class="btn" id="order-save">Save restricted order list</button>
+        <div id="alternate-files">
+          <p>Give the benchmark as usual. For the extra form, prepare one order at a time, up to 50 files. The second group needs a usable benchmark already recorded. Check actual dates, permission and prior exposure before distributing any file.</p>
+          <div class="fields">
+            <label>Which volunteers<select id="alternate-order"><option value="probe">Extra form first</option><option value="benchmark">Benchmark first</option></select></label>
+            <label>Optional teacher code<input id="alternate-password" type="password" maxlength="64" autocomplete="new-password"></label>
+          </div>
+          <button type="button" class="btn" id="alternate-zip">Save extra form ZIP</button>
+        </div>
+      </div>
+      <p class="sub">Use Give checks to prepare individual forms. For an extra form choose Monitor, the assigned code and the reserved letter. Preserve every real attempt. A missing return is not permission to repeat.</p>
+    </details>
+    <details><summary>Prepare independent outcomes</summary>
+      <p>Use the same study codes. Give the criterion a short code in capitals. Enter its date as YYYY-MM-DD and a numeric value. Use a consistent scale, with higher values indicating stronger performance. Enter 1 for risk and 0 for no risk as defined by the independent criterion, or leave risk blank for correlation only.</p>
+      <p>Use development or holdout for split. Group is optional and must be a neutral code. For reliability, second is a blind second score of the same administration. Retest is a separate short-interval administration under the study protocol. Both are optional and must use the same units. Keep a local record of the raters, dates and interval.</p>
+      <p>Use one comparison code per file and one row per student. Give each time point its own code such as READ_FALL or READ_SPRING. Loading the same code again replaces only that comparison for this benchmark after confirmation. Keep the same split for each student across files.</p>
+      <p>The restricted template includes roster codes and any previously assigned split. Fill in the actual criterion, date, score and prespecified split. Leave out students without a result. Packets retains each recorded split even if a later file omits that code.</p>
+    </details>
+    <div class="rti-actions">
+      <button type="button" class="btn" id="outcome-template">Restricted outcome CSV template</button>
+      <button type="button" class="btn" id="outcomes">Load outcomes</button>
+      <button type="button" class="btn btn-primary" id="analyze">Run analysis</button>
+      <button type="button" class="btn" id="print-evidence">Print evidence report</button>
+    </div>
+    <div id="research"></div>
+    <button type="button" class="btn" id="linkage-save" hidden>Save restricted unmatched codes</button>
+  </section>
+  <section class="sheet" id="pilot" aria-labelledby="pilot-title" hidden>
+    <h2 tabindex="-1" id="pilot-title">Review a pilot window</h2>
+    <p>Check who is missing, how testing went and whether scheduled monitoring took place. Use these planning targets for discussion. They do not approve a reference or determine services.</p>
+    <div class="fields">
+      <label>Benchmark window<select id="pilot-season"><option>Fall</option><option>Winter</option><option>Spring</option></select></label>
+      <label>Review monitoring through<input type="date" id="pilot-through"></label>
+    </div>
+    <div class="rti-actions">
+      <button type="button" class="btn" id="partner-open">Compare a second study</button>
+      <button type="button" class="btn" id="partner-clear" hidden>Remove comparison</button>
+      <button type="button" class="btn btn-primary" id="pilot-print">Print pilot review</button>
+    </div>
+    <p class="sub" id="partner-info"></p>
+    <div id="pilot-report"></div>
+    <details id="pair-fold" hidden>
+      <summary>Resolve missing returns across both measures</summary>
+      <p>Keep this list private. Do not repeat a held or exposed form. For a missing record, look for outstanding files or an unlogged exposure. Verify permission, dates and no prior exposure before a makeup.</p>
+      <div id="pair-list"></div>
+      <button type="button" class="btn" id="pair-save">Save restricted follow-up CSV</button>
+    </details>
+    <details id="room-fold">
+      <summary>Plan rooms and record checklists</summary>
+      <p>Count each scheduled primary class period once. Keep a single log in the lead study when both checks share a period. Handle individual makeups separately. Use neutral session labels such as R001 and keep the class key elsewhere.</p>
+      <div class="fields">
+        <label>Site<select id="room-site"></select></label>
+        <label>Total scheduled classes at site<input type="number" id="room-count" min="1" max="4998"></label>
+      </div>
+      <div class="rti-actions">
+        <button type="button" class="btn" id="room-plan">Set planned total</button>
+        <button type="button" class="btn" id="room-template">Save checklist CSV</button>
+        <button type="button" class="btn" id="room-import">Load checklists</button>
+      </div>
+      <p class="sub">Set the total before testing. You can add periods later. Keep missed periods in the total. Use the controls below or enter the same choices in the CSV. For a missed class, record only the date and barrier. Keep pending rows blank after status.</p>
+      <div id="room-log"></div>
+      <div id="room-editor" hidden>
+        <div class="fields">
+          <label>Planned period<select id="room-id"></select></label>
+          <label>Checklist status<select id="room-status"></select></label>
+        </div>
+        <div class="fields" id="room-details" hidden>
+          <label>Session date<input type="date" id="room-date"></label>
+          <label>Main barrier<select id="room-barrier"></select></label>
+          <label class="room-complete">Total minutes (round up)<input type="number" id="room-minutes" min="1" max="480"></label>
+          <label class="room-complete">Independently observed<select id="room-observed"></select></label>
+          <label class="room-complete">Protocol<select id="room-protocol"></select></label>
+          <label class="room-complete">Returns<select id="room-returns"></select></label>
+        </div>
+        <div class="rti-actions">
+          <button type="button" class="btn" id="room-record">Record checklist</button>
+          <button type="button" class="btn" id="room-print">Print proctor sheet</button>
+        </div>
+        <p class="sub">The sheet uses this window’s registered instructions. Compare the second study first to include both scripts. Record student-level changes with each return, even when the room log looks complete.</p>
+      </div>
+    </details>
+    <details id="schedule-fold">
+      <summary>Schedule monitoring and check missing probes</summary>
+      <p>Draft dates for students with a plan in this measure. Review the school calendar and each plan before loading the CSV. Edit or remove unscheduled rows in the draft. Saving a draft does not add dates.</p>
+      <div class="fields">
+        <label>First probe date<input type="date" id="schedule-start"></label>
+        <label>Number of checks<input type="number" id="schedule-count" min="1" max="40" value="11"></label>
+        <label>Calendar days apart<input type="number" id="schedule-interval" min="1" max="56" value="14"></label>
+      </div>
+      <div class="rti-actions">
+        <button type="button" class="btn" id="schedule-draft">Save draft dates</button>
+        <button type="button" class="btn" id="schedule-load">Load reviewed schedule</button>
+        <button type="button" class="btn" id="schedule-copy">Save current schedule</button>
+        <button type="button" class="btn" id="schedule-export">Save restricted status CSV</button>
+      </div>
+      <p class="sub">The draft includes new dates from plan start through the target, excluding concluded plans. To move an existing check, keep the original date and enter the approved new date in rescheduled. Use YYYY-MM-DD and up to 4,998 rows per import. Omitted rows stay scheduled. Log the reason for changes separately.</p>
+      <div id="schedule-list"></div>
+    </details>
+  </section>
+  <p class="boundary">Pilot evidence only. Scores cannot determine grades, services, eligibility or placement. Never wait for the pilot to make a referral. <a href="packets-it.html">School IT guide</a></p>
+</main>
+<div id="printout" hidden></div>
+<p id="staff-print-note">The staff workspace can contain restricted records. Use a print button in Packets to select the aggregate report, student review or proctor materials you intend to print.</p>
+<footer class="foot"><div class="wrap foot-row">
+  <p>Free to use. Open source, license AGPL-3.0.</p>
+  <p><a href="packets-feedback.html#from-packets-rti">Send feedback</a> <a href="./">More from AlloFlow</a></p>
+</div></footer>
+</body>
+</html>

@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 import { parse } from '@babel/parser';
 
 const HOST_PATHS = [
@@ -17,15 +18,64 @@ const readReferenceBlock = (path, includePanel = false) => {
   const end = source.indexOf(endMarker, start);
   expect(start, `${path}: reference helper start`).toBeGreaterThanOrEqual(0);
   expect(end, `${path}: reference helper end`).toBeGreaterThan(start);
-  return source.slice(start, end);
+  const shared = readFileSync('shared_source_references.jsx', 'utf8');
+  const render = shared.indexOf('window.AlloModules.renderSourceReferences =');
+  expect(render).toBeGreaterThan(0);
+  if (includePanel) {
+    expect(source.slice(start, end)).toContain('window.AlloModules.renderSourceReferences(');
+    return source.slice(start, end) + '\n' + shared;
+  }
+  return source.slice(start, end) + '\n' + shared.slice(0, render);
 };
 
 const loadPureHelpers = (windowValue = {}) => {
   const source = readReferenceBlock(HOST_PATHS[0]);
-  return new Function('window', `${source}\nreturn { splitReferencesFromBody, parseReferenceItems, getReferenceSupplementaryText, toSafeReferenceHref };`)(windowValue);
+  return new Function('window', `${source}\nreturn {
+    splitReferencesFromBody, parseReferenceItems, toSafeReferenceHref,
+    getReferenceSupplementaryText: (text, items) => getReferenceSupplementaryText(text, items, REFERENCES_HEADER_RE),
+  };`)(windowValue);
 };
 
 describe('reference renderer hardening', () => {
+  it.each(['analysis', 'simplified', 'lesson_plan'])('ships the synchronous renderers with %s on a cold open', view => {
+    const require = createRequire(import.meta.url);
+    const React = require('../desktop/web-app/node_modules/react');
+    const { renderToStaticMarkup } = require('../desktop/web-app/node_modules/react-dom/server');
+    const isolated = { React, AlloModules: {} };
+    new Function('window', readFileSync('view_' + view + '_module.js', 'utf8'))(isolated);
+    const { renderBilingualField, renderSourceReferences } = isolated.AlloModules;
+    if (view === 'simplified') {
+      for (const file of HOST_PATHS) {
+        const prop = readFileSync(file, 'utf8').match(/^\s*parseReferenceItems: (text => .*),\s*$/m);
+        expect(prop, file).toBeTruthy();
+        const parseItems = new Function('window', 'return ' + prop[1])(isolated);
+        expect(parseItems('7. [Report](https://example.test/a_(b))')).toMatchObject([
+          { title: 'Report', url: 'https://example.test/a_(b)' },
+        ]);
+      }
+    }
+    if (view !== 'simplified') {
+      const html = renderToStaticMarkup(renderBilingualField({
+        text: 'Primary --- ENGLISH TRANSLATION --- Companion', className: '', translationLanguage: 'Arabic',
+        getContentDirection: language => language === 'Arabic' ? 'rtl' : 'ltr',
+        getSpeechLangCode: language => language === 'Arabic' ? 'ar' : 'en',
+        t: () => '', currentUiLanguage: 'English', renderFormattedText: value => value,
+      }));
+      expect(html).toContain('dir="rtl"');
+      expect(html).toContain('Companion');
+    }
+    if (view !== 'lesson_plan') {
+      const html = renderToStaticMarkup(renderSourceReferences({
+        referencesText: '### Sources\n7. [Report](https://example.test/a_(b))\n8. [Unsafe](javascript:alert(1))\nNotes',
+        headerPattern: /^### Sources$/gm, t: () => '', className: '',
+      }));
+      expect(html).toContain('value="7"');
+      expect(html).toContain('href="https://example.test/a_(b)"');
+      expect(html).toContain('Notes');
+      expect(html).not.toContain('javascript:');
+    }
+  });
+
   it('delegates splitting and parsing to TextPipelineHelpers when it is available', () => {
     const splitResult = { body: 'delegated body', references: 'delegated references' };
     const parseResult = [{ num: '9', title: 'Delegated', url: 'https://example.test', raw: 'x', index: 0 }];

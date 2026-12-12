@@ -30,13 +30,13 @@ beforeAll(() => {
   for (const file of ['view_dbq_module.js', 'view_image_module.js', 'view_brainstorm_module.js']) new Function(read(file))();
   ({ DbqView, ImageView, BrainstormView } = window.AlloModules);
   const host = read('AlloFlowANTI.txt');
-  const start = host.indexOf('{(!isCanvas || isCloudSyncEnabled) && !(saveChipHidden && !_saveChipIsWarning) && (');
+  const start = host.indexOf('{(!isCanvas || isCloudSyncEnabled) && !((saveChipHidden || pdfAuditResult || pdfAuditLoading) && !_saveChipIsWarning) && (');
   const end = host.indexOf('{/* ── Export Preview & Customization Modal', start);
   expect(start).toBeGreaterThan(0);
   expect(end).toBeGreaterThan(start);
   const declarations = host.slice(host.indexOf('  const _saveChipIsWarning ='), host.indexOf('  const [saveChipHidden,'));
   const jsx = host.slice(start, end).trim().slice(1, -1);
-  const code = `function SaveChip(p) { const {isTeacherMode,isCanvas,isCloudSyncEnabled,saveChipHidden,isDraftSaving,pendingSync,studentWorkStatus,cloudSyncStatus,isStorageDisabled,t,retryStudentWorkSave}=p; ${declarations} return (${jsx}); }`;
+  const code = `function SaveChip(p) { const {isTeacherMode,isCanvas,isCloudSyncEnabled,pdfAuditResult,pdfAuditLoading,saveChipHidden,isDraftSaving,pendingSync,studentWorkStatus,cloudSyncStatus,isStorageDisabled,t,retryStudentWorkSave}=p; ${declarations} return (${jsx}); }`;
   SaveChip = new Function('React', transformSync(code, { plugins: ['@babel/plugin-transform-react-jsx'], babelrc: false, configFile: false }).code + '; return SaveChip;')(React);
 });
 
@@ -49,6 +49,17 @@ afterEach(() => {
 
 describe('truthful save feedback', () => {
   const common = { isTeacherMode: true, isCanvas: false, isCloudSyncEnabled: false, saveChipHidden: true, isDraftSaving: false, pendingSync: false, studentWorkStatus: 'saved', cloudSyncStatus: 'idle', isStorageDisabled: false, t };
+  it('does not cover the document workspace with idle status, and still reports save failures', () => {
+    const visible = { ...common, saveChipHidden: false };
+    const { container, rerender } = mount(SaveChip, { ...visible, pdfAuditResult: { _choosing: true } });
+    expect(container.querySelector('[role="status"]')).toBeNull();
+    rerender({ ...visible, pdfAuditLoading: true });
+    expect(container.querySelector('[role="status"]')).toBeNull();
+    rerender({ ...visible, pdfAuditResult: {}, studentWorkStatus: 'error' });
+    expect(container.textContent).toContain('Save failed');
+    rerender(visible);
+    expect(container.textContent).toContain('Saved on device');
+  });
   it('keeps failures visible after the success timeout and lets the learner retry', () => {
     const retry = vi.fn();
     const { container, rerender } = mount(SaveChip, { ...common, studentWorkStatus: 'error', retryStudentWorkSave: retry });

@@ -37,16 +37,23 @@
     '@media (forced-colors:active){.station-deck-panel{border:2px solid CanvasText}}',
   ].join('\n');
 
+  var CONTROL_CSS = [
+    'button[data-bi-label]::after,summary[data-bi-label]::after,label[data-bi-label]::after,.lt-l[data-bi-label]::after,.lt-h[data-bi-label]::after{content:attr(data-bi-label);display:block;font-size:max(1rem,1em);font-weight:600;line-height:1.5;white-space:normal;overflow-wrap:anywhere;margin-top:4px}',
+    'button[data-bi-dir=rtl]::after,summary[data-bi-dir=rtl]::after,label[data-bi-dir=rtl]::after,.lt-l[data-bi-dir=rtl]::after,.lt-h[data-bi-dir=rtl]::after{direction:rtl;unicode-bidi:isolate}',
+    '.lt-tabs button[data-bi-label]{max-width:100%;white-space:normal}',
+  ].join('\n');
+
   var BILINGUAL_CSS = [
-    '.bi-bar{display:inline-flex;flex-wrap:wrap;align-items:center;gap:6px;margin-inline-end:auto}',
-    '.bi-btn{min-height:44px;min-width:44px;padding:6px 12px;font-size:.9rem;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink)}',
+    '.bi-bar{display:inline-flex;min-width:0;max-width:100%;flex-wrap:wrap;align-items:center;gap:6px;margin-inline-end:auto}',
+    '.bi-btn{min-height:44px;min-width:44px;padding:6px 12px;max-width:100%;white-space:normal;overflow-wrap:anywhere;font-size:max(1rem,1em);line-height:1.5;border-radius:999px;border:2px solid var(--line);background:var(--card);color:var(--ink)}',
     '.bi-btn[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent);font-weight:700;outline:none}',
-    '.bi-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
+    '.bi-bar .bi-btn:focus-visible{outline:3px solid var(--focus);outline-offset:2px}',
+    '.bi-menu{max-width:100%}.bi-menu summary{cursor:pointer;box-sizing:border-box;min-height:44px;padding:8px 12px;border:2px solid var(--line);border-radius:12px;font-size:max(1rem,1em);font-weight:700;overflow-wrap:anywhere}.bi-options{display:flex;flex-wrap:wrap;gap:6px;margin-block:8px;max-height:45vh;overflow:auto;padding:5px}',
     '.bi-banner{margin:0 0 12px;padding:12px 14px;border:1px solid var(--line);border-inline-start:4px solid var(--accent);border-radius:12px;background:var(--soft)}',
     '.bi-banner[dir=rtl],.bi-glossary[dir=rtl],.bi-family[dir=rtl]{text-align:right}',
-    '.bi-head{margin:0 0 4px;font-size:.86rem;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}',
-    '.bi-text{margin:0;font-size:1rem;line-height:1.45}',
-    '.bi-chips{display:flex;flex-wrap:wrap;gap:6px 10px;margin:8px 0 0;padding:0;list-style:none;font-size:.88rem}',
+    '.bi-head{margin:0 0 4px;font-size:max(1rem,1em);font-weight:700;color:var(--ink);line-height:1.5}',
+    '.bi-text{margin:0}.bi-text,.bi-glossary,.bi-family{font-size:max(1.125rem,1em);line-height:1.6;overflow-wrap:anywhere}',
+    '.bi-chips{display:flex;flex-wrap:wrap;gap:6px 10px;margin:8px 0 0;padding:0;list-style:none;font-size:max(1rem,1em);line-height:1.5;overflow-wrap:anywhere}',
     '.bi-chips li{padding:3px 9px;border-radius:8px;background:var(--card);border:1px solid var(--line)}',
     '.bi-glossary{margin:0 0 12px;padding:10px 14px;border:1px solid var(--line);border-radius:12px;background:var(--card)}',
     '.bi-gloss-list{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:6px}',
@@ -54,9 +61,9 @@
     '.bi-gloss-en{font-weight:700}',
     '.bi-family{margin:12px 0 0;padding:12px 14px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}',
     '.bi-family summary{cursor:pointer;min-height:44px;padding:4px 0;font-weight:700}',
-    '.bi-family p{margin:6px 0 0;font-size:.95rem;line-height:1.5}',
-    'button[data-bi-label]::after,summary[data-bi-label]::after,label[data-bi-label]::after,.lt-l[data-bi-label]::after,.lt-h[data-bi-label]::after{content:attr(data-bi-label);display:block;font-size:.78em;font-weight:500;opacity:.92;line-height:1.25;margin-top:2px}',
-    'button[data-bi-dir=rtl]::after,summary[data-bi-dir=rtl]::after,label[data-bi-dir=rtl]::after,.lt-l[data-bi-dir=rtl]::after,.lt-h[data-bi-dir=rtl]::after{direction:rtl;unicode-bidi:isolate}',
+    '.bi-family p{margin:6px 0 0;font-size:inherit;line-height:1.6}',
+    CONTROL_CSS,
+    '.lt-bar:has(.bi-bar),[data-step] .lt-bar:has(.bi-bar){flex-wrap:wrap;max-width:100%}',
     '@media (max-width:480px){[data-step] .lt-bar:has(.bi-bar){margin:0 0 8px}[data-step] #app:has(.bi-bar)>h2:first-child{padding-inline-end:0;min-height:0}}',
     '@media (forced-colors:active){.bi-btn[aria-pressed=true]{outline:3px solid Highlight}.bi-banner,.bi-glossary,.bi-family{border:1px solid CanvasText}}',
     '@media print{.bi-bar{display:none!important}}',
@@ -138,6 +145,31 @@
         start_timer: 'Iniciar temporizador',
         show_worked_example: 'Ver ejemplo paso a paso',
         hide_worked_example: 'Ocultar ejemplo',
+        copy_tsv: 'Copiar para una hoja de cálculo',
+        tools_ocean: 'Océano',
+        tools_sunny: 'Soleado',
+        tools_forest: 'Bosque',
+        tools_rose: 'Rosa',
+
+        stop_check: 'Terminar la prueba',
+        confirm_stop: 'Adulto: pulsa otra vez para terminar',
+        skip_audio: 'Saltar la prueba de audio',
+        choices: 'Opciones de respuesta',
+        save_results: 'Guardar mis resultados',
+        tools_look: 'Vista',
+        tools_read: 'Lectura',
+        tools_access: 'Accesibilidad',
+        tools_custom: 'Tamaño y colores personalizados',
+        tools_exact: 'Tamaño exacto',
+        tools_bg: 'Fondo',
+        tools_text: 'Texto',
+
+        cover_answer: 'Cubre la respuesta',
+        progress: 'Progreso',
+        hear_word: 'Escucha la palabra',
+        hear_question: 'Escucha la pregunta',
+        hear_sounds: 'Escucha los sonidos',
+        listen_again: 'Escucha otra vez',
         read_aloud: 'Leer en voz alta',
       },
     },
@@ -215,6 +247,31 @@
         start_timer: 'Iniciar temporizador',
         show_worked_example: 'Ver exemplo passo a passo',
         hide_worked_example: 'Ocultar exemplo',
+        copy_tsv: 'Copiar para uma planilha',
+        tools_ocean: 'Oceano',
+        tools_sunny: 'Ensolarado',
+        tools_forest: 'Floresta',
+        tools_rose: 'Rosa',
+
+        stop_check: 'Encerrar o teste',
+        confirm_stop: 'Adulto: pressione de novo para encerrar',
+        skip_audio: 'Pular o teste de áudio',
+        choices: 'Opções de resposta',
+        save_results: 'Salvar meus resultados',
+        tools_look: 'Visual',
+        tools_read: 'Leitura',
+        tools_access: 'Acessibilidade',
+        tools_custom: 'Personalizar tamanho e cores',
+        tools_exact: 'Tamanho exato',
+        tools_bg: 'Fundo',
+        tools_text: 'Texto',
+
+        cover_answer: 'Cubra a resposta',
+        progress: 'Progresso',
+        hear_word: 'Ouça a palavra',
+        hear_question: 'Ouça a pergunta',
+        hear_sounds: 'Ouça os sons',
+        listen_again: 'Ouça de novo',
         read_aloud: 'Ler em voz alta',
       },
     },
@@ -292,6 +349,31 @@
         start_timer: 'Lancer le minuteur',
         show_worked_example: 'Voir un exemple guid\u00e9',
         hide_worked_example: 'Masquer l\u2019exemple',
+        copy_tsv: 'Copier pour un tableur',
+        tools_ocean: 'Océan',
+        tools_sunny: 'Soleil',
+        tools_forest: 'Forêt',
+        tools_rose: 'Rose',
+
+        stop_check: 'Arrêter le test',
+        confirm_stop: 'Adulte : appuyez encore pour terminer',
+        skip_audio: 'Passer le test audio',
+        choices: 'Choix de réponses',
+        save_results: 'Enregistrer mes résultats',
+        tools_look: 'Affichage',
+        tools_read: 'Lecture',
+        tools_access: 'Accessibilité',
+        tools_custom: 'Taille et couleurs au choix',
+        tools_exact: 'Taille exacte',
+        tools_bg: 'Fond',
+        tools_text: 'Texte',
+
+        cover_answer: 'Cache la réponse',
+        progress: 'Progression',
+        hear_word: 'Écoute le mot',
+        hear_question: 'Écoute la question',
+        hear_sounds: 'Écoute les sons',
+        listen_again: 'Écoute encore',
         read_aloud: 'Lire \u00e0 voix haute',
       },
     },
@@ -369,6 +451,31 @@
         start_timer: '\u0628\u062f\u0621 \u0627\u0644\u0645\u0624\u0642\u062a',
         show_worked_example: '\u0639\u0631\u0636 \u0645\u062b\u0627\u0644 \u062e\u0637\u0648\u0629 \u0628\u062e\u0637\u0648\u0629',
         hide_worked_example: '\u0625\u062e\u0641\u0627\u0621 \u0627\u0644\u0645\u062b\u0627\u0644',
+        copy_tsv: 'نسخ لجدول بيانات',
+        tools_ocean: 'المحيط',
+        tools_sunny: 'مشمس',
+        tools_forest: 'الغابة',
+        tools_rose: 'وردي',
+
+        stop_check: 'إنهاء الاختبار',
+        confirm_stop: 'للبالغين: اضغط مرة أخرى للإنهاء',
+        skip_audio: 'تخطّي فحص الصوت',
+        choices: 'خيارات الإجابة',
+        save_results: 'حفظ نتائجي',
+        tools_look: 'العرض',
+        tools_read: 'القراءة',
+        tools_access: 'تسهيلات الاستخدام',
+        tools_custom: 'تخصيص الحجم والألوان',
+        tools_exact: 'الحجم الدقيق',
+        tools_bg: 'الخلفية',
+        tools_text: 'النص',
+
+        cover_answer: 'أخفِ الإجابة',
+        progress: 'التقدم',
+        hear_word: 'استمع إلى الكلمة',
+        hear_question: 'استمع إلى السؤال',
+        hear_sounds: 'استمع إلى الأصوات',
+        listen_again: 'استمع مرة أخرى',
         read_aloud: '\u0642\u0631\u0627\u0621\u0629 \u0628\u0635\u0648\u062a \u0639\u0627\u0644\u064d',
       },
     },
@@ -446,6 +553,31 @@
         start_timer: 'B\u1eaft \u0111\u1ea7u \u0111\u1ebfm gi\u1edd',
         show_worked_example: 'Xem v\u00ed d\u1ee5 t\u1eebng b\u01b0\u1edbc',
         hide_worked_example: '\u1ea8n v\u00ed d\u1ee5',
+        copy_tsv: 'Sao chép vào bảng tính',
+        tools_ocean: 'Đại dương',
+        tools_sunny: 'Nắng',
+        tools_forest: 'Rừng',
+        tools_rose: 'Hồng',
+
+        stop_check: 'Dừng bài kiểm tra',
+        confirm_stop: 'Người lớn nhấn lần nữa để kết thúc',
+        skip_audio: 'Bỏ qua kiểm tra âm thanh',
+        choices: 'Các lựa chọn trả lời',
+        save_results: 'Lưu kết quả của em',
+        tools_look: 'Hiển thị',
+        tools_read: 'Đọc',
+        tools_access: 'Trợ năng',
+        tools_custom: 'Chọn cỡ chữ và màu',
+        tools_exact: 'Cỡ chữ chính xác',
+        tools_bg: 'Nền',
+        tools_text: 'Văn bản',
+
+        cover_answer: 'Che đáp án',
+        progress: 'Tiến độ',
+        hear_word: 'Nghe từ',
+        hear_question: 'Nghe câu hỏi',
+        hear_sounds: 'Nghe các âm',
+        listen_again: 'Nghe lại',
         read_aloud: '\u0110\u1ecdc to',
       },
     },
@@ -523,6 +655,31 @@
         start_timer: '\u5f00\u59cb\u8ba1\u65f6',
         show_worked_example: '\u67e5\u770b\u5206\u6b65\u793a\u4f8b',
         hide_worked_example: '\u9690\u85cf\u793a\u4f8b',
+        copy_tsv: '复制到电子表格',
+        tools_ocean: '海洋',
+        tools_sunny: '阳光',
+        tools_forest: '森林',
+        tools_rose: '玫瑰',
+
+        stop_check: '结束测试',
+        confirm_stop: '请大人再按一次结束测试',
+        skip_audio: '跳过声音检查',
+        choices: '答案选项',
+        save_results: '保存我的结果',
+        tools_look: '显示',
+        tools_read: '阅读',
+        tools_access: '辅助功能',
+        tools_custom: '自定义字号和颜色',
+        tools_exact: '精确字号',
+        tools_bg: '背景',
+        tools_text: '文字',
+
+        cover_answer: '遮住答案',
+        progress: '进度',
+        hear_word: '听单词',
+        hear_question: '听问题',
+        hear_sounds: '听发音',
+        listen_again: '再听一遍',
         read_aloud: '\u6717\u8bfb',
       },
     },
@@ -600,6 +757,31 @@
         start_timer: 'Bilow saacadda',
         show_worked_example: 'Arag tusaale tallaabo-tallaabo ah',
         hide_worked_example: 'Qari tusaalaha',
+        copy_tsv: 'U guuri xaashida xisaabta',
+        tools_ocean: 'Badweyn',
+        tools_sunny: 'Qorrax',
+        tools_forest: 'Kaynta',
+        tools_rose: 'Casaan khafiif ah',
+
+        stop_check: 'Jooji imtixaanka',
+        confirm_stop: 'Qof weyn: mar kale riix si aad u dhammayso',
+        skip_audio: 'Ka gudub hubinta codka',
+        choices: 'Jawaabaha la kala dooranayo',
+        save_results: 'Kaydi natiijooyinkayga',
+        tools_look: 'Muuqaal',
+        tools_read: 'Akhris',
+        tools_access: 'Fududaynta isticmaalka',
+        tools_custom: 'Dooro cabbirka iyo midabbada',
+        tools_exact: 'Cabbirka saxda ah',
+        tools_bg: 'Gadaal',
+        tools_text: 'Qoraal',
+
+        cover_answer: 'Qari jawaabta',
+        progress: 'Horumarka',
+        hear_word: 'Dhegeyso erayga',
+        hear_question: 'Dhegeyso su’aasha',
+        hear_sounds: 'Dhegeyso dhawaaqyada',
+        listen_again: 'Mar kale dhegeyso',
         read_aloud: 'Kor u akhri',
       },
     },
@@ -677,6 +859,31 @@
         start_timer: 'K\u00f2manse rev\u00e8y la',
         show_worked_example: 'W\u00e8 yon egzanp etap pa etap',
         hide_worked_example: 'Kache egzanp lan',
+        copy_tsv: 'Kopye pou yon fèy kalkil',
+        tools_ocean: 'Oseyan',
+        tools_sunny: 'Solèy',
+        tools_forest: 'Forè',
+        tools_rose: 'Woz',
+
+        stop_check: 'Fini tès la',
+        confirm_stop: 'Granmoun: peze ankò pou fini',
+        skip_audio: 'Sote tès son an',
+        choices: 'Chwa repons yo',
+        save_results: 'Sove rezilta mwen yo',
+        tools_look: 'Aparans',
+        tools_read: 'Lekti',
+        tools_access: 'Aksesibilite',
+        tools_custom: 'Chwazi gwosè ak koulè',
+        tools_exact: 'Gwosè egzak',
+        tools_bg: 'Fon',
+        tools_text: 'Tèks',
+
+        cover_answer: 'Kache repons lan',
+        progress: 'Pwogrè',
+        hear_word: 'Koute mo a',
+        hear_question: 'Koute kesyon an',
+        hear_sounds: 'Koute son yo',
+        listen_again: 'Koute ankò',
         read_aloud: 'Li awotvwa',
       },
     },
@@ -754,6 +961,31 @@
         start_timer: 'Anzisha kipima muda',
         show_worked_example: 'Ona mfano hatua kwa hatua',
         hide_worked_example: 'Ficha mfano',
+        copy_tsv: 'Nakili kwa lahajedwali',
+        tools_ocean: 'Bahari',
+        tools_sunny: 'Jua',
+        tools_forest: 'Msitu',
+        tools_rose: 'Waridi',
+
+        stop_check: 'Maliza jaribio',
+        confirm_stop: 'Mtu mzima: bonyeza tena ili kumaliza',
+        skip_audio: 'Ruka ukaguzi wa sauti',
+        choices: 'Majibu ya kuchagua',
+        save_results: 'Hifadhi matokeo yangu',
+        tools_look: 'Mwonekano',
+        tools_read: 'Kusoma',
+        tools_access: 'Ufikivu',
+        tools_custom: 'Chagua ukubwa na rangi',
+        tools_exact: 'Ukubwa kamili',
+        tools_bg: 'Mandharinyuma',
+        tools_text: 'Maandishi',
+
+        cover_answer: 'Funika jibu',
+        progress: 'Maendeleo',
+        hear_word: 'Sikiliza neno',
+        hear_question: 'Sikiliza swali',
+        hear_sounds: 'Sikiliza sauti',
+        listen_again: 'Sikiliza tena',
         read_aloud: 'Soma kwa sauti',
       },
     },
@@ -831,6 +1063,31 @@
         start_timer: '\u0634\u0631\u0648\u0639 \u0632\u0645\u0627\u0646\u200c\u0633\u0646\u062c',
         show_worked_example: '\u0645\u0634\u0627\u0647\u062f\u0647 \u0645\u062b\u0627\u0644 \u06af\u0627\u0645\u200c\u0628\u0647\u200c\u06af\u0627\u0645',
         hide_worked_example: '\u067e\u0646\u0647\u0627\u0646 \u06a9\u0631\u062f\u0646 \u0645\u062b\u0627\u0644',
+        copy_tsv: 'کپی برای صفحه‌گسترده',
+        tools_ocean: 'اقیانوس',
+        tools_sunny: 'آفتابی',
+        tools_forest: 'جنگل',
+        tools_rose: 'صورتی',
+
+        stop_check: 'پایان آزمون',
+        confirm_stop: 'بزرگسال: برای پایان دوباره فشار دهید',
+        skip_audio: 'رد شدن از بررسی صدا',
+        choices: 'گزینه‌های پاسخ',
+        save_results: 'ذخیرهٔ نتایج من',
+        tools_look: 'نمایش',
+        tools_read: 'خواندن',
+        tools_access: 'دسترس‌پذیری',
+        tools_custom: 'تنظیم اندازه و رنگ‌ها',
+        tools_exact: 'اندازهٔ دقیق',
+        tools_bg: 'پس‌زمینه',
+        tools_text: 'متن',
+
+        cover_answer: 'پاسخ را بپوشان',
+        progress: 'پیشرفت',
+        hear_word: 'به کلمه گوش بده',
+        hear_question: 'به پرسش گوش بده',
+        hear_sounds: 'به صداها گوش بده',
+        listen_again: 'دوباره گوش بده',
         read_aloud: '\u062e\u0648\u0627\u0646\u062f\u0646 \u0628\u0627 \u0635\u062f\u0627\u06cc \u0628\u0644\u0646\u062f',
       },
     },
@@ -909,6 +1166,31 @@
         start_timer: 'Band\u00e1 nt\u00e1ngo',
         show_worked_example: 'Lakis\u00e1 ndakisa oyo esalami',
         hide_worked_example: 'Bomb\u00e1 ndakisa',
+        copy_tsv: 'Kopiá mpo na etanda ya mituya',
+        tools_ocean: 'Mbú',
+        tools_sunny: 'Moi',
+        tools_forest: 'Zámba',
+        tools_rose: 'Rose',
+
+        stop_check: 'Sukisá momekano',
+        confirm_stop: 'Mokóló: finá lisusu mpo na kosukisa',
+        skip_audio: 'Lekisá komeka mongongo',
+        choices: 'Biyano ya kopona',
+        save_results: 'Batelá matomba na ngai',
+        tools_look: 'Emonaneli',
+        tools_read: 'Botángi',
+        tools_access: 'Lisalisi',
+        tools_custom: 'Poná bonene mpe balangi',
+        tools_exact: 'Bonene ya sikisiki',
+        tools_bg: 'Nsima',
+        tools_text: 'Makomi',
+
+        cover_answer: 'Zipá eyano',
+        progress: 'Bokoli',
+        hear_word: 'Yoká liloba',
+        hear_question: 'Yoká motuna',
+        hear_sounds: 'Yoká mingongo',
+        listen_again: 'Yoká lisusu',
         read_aloud: 'T\u00e1ng\u00e1 na mongongo makasi',
       },
     },
@@ -987,6 +1269,31 @@
         start_timer: 'Tangiza isaha',
         show_worked_example: 'Reba urugero rusobanuye',
         hide_worked_example: 'Hisha urugero',
+        copy_tsv: 'Koporora mu mbonerahamwe',
+        tools_ocean: 'Inyanja',
+        tools_sunny: 'Izuba',
+        tools_forest: 'Ishyamba',
+        tools_rose: 'Iroza',
+
+        stop_check: 'Soza isuzuma',
+        confirm_stop: 'Umuntu mukuru: kanda nanone kugira ngo usoze',
+        skip_audio: 'Simbuka igenzura ry’amajwi',
+        choices: 'Ibisubizo wahitamo',
+        save_results: 'Bika ibisubizo byanjye',
+        tools_look: 'Imigaragarire',
+        tools_read: 'Gusoma',
+        tools_access: 'Ubufasha',
+        tools_custom: 'Hitamo ingano n’amabara',
+        tools_exact: 'Ingano nyayo',
+        tools_bg: 'Inyuma',
+        tools_text: 'Inyandiko',
+
+        cover_answer: 'Hisha igisubizo',
+        progress: 'Aho ugeze',
+        hear_word: 'Umva ijambo',
+        hear_question: 'Umva ikibazo',
+        hear_sounds: 'Umva amajwi',
+        listen_again: 'Ongera wumve',
         read_aloud: 'Soma mu ijwi riranguruye',
       },
     },
@@ -1065,6 +1372,31 @@
         start_timer: 'Tangura isaha',
         show_worked_example: 'Raba akarorero gasobanuye',
         hide_worked_example: 'Hisha akarorero',
+        copy_tsv: 'Koporora mu mbonerahamwe',
+        tools_ocean: 'Ikiyaga',
+        tools_sunny: 'Izuba',
+        tools_forest: 'Ishamba',
+        tools_rose: 'Iroza',
+
+        stop_check: 'Sozera ikigeragezo',
+        confirm_stop: 'Umuntu mukuru: subira ufyonde kugira ngo usoze',
+        skip_audio: 'Simba isuzuma ry’amajwi',
+        choices: 'Inyishu wohitamwo',
+        save_results: 'Bika inyishu zanje',
+        tools_look: 'Uko biboneka',
+        tools_read: 'Gusoma',
+        tools_access: 'Imfashanyo',
+        tools_custom: 'Hitamwo ingero n’amabara',
+        tools_exact: 'Urugero nyarwo',
+        tools_bg: 'Inyuma',
+        tools_text: 'Ivyanditswe',
+
+        cover_answer: 'Hisha inyishu',
+        progress: 'Aho ugeze',
+        hear_word: 'Umviriza ijambo',
+        hear_question: 'Umviriza ikibazo',
+        hear_sounds: 'Umviriza amajwi',
+        listen_again: 'Subira kwumviriza',
         read_aloud: 'Soma n\'ijwi rirenga',
       },
     },
@@ -1143,6 +1475,31 @@
         start_timer: '\u067c\u0627\u06cc\u0645\u0631 \u067e\u06cc\u0644 \u06a9\u0693\u0626',
         show_worked_example: '\u06ab\u0627\u0645 \u067e\u0647 \u06ab\u0627\u0645 \u0645\u062b\u0627\u0644 \u0648\u06ab\u0648\u0631\u0626',
         hide_worked_example: '\u0645\u062b\u0627\u0644 \u067e\u067c \u06a9\u0693\u0626',
+        copy_tsv: 'د حساب پاڼې لپاره کاپي کړئ',
+        tools_ocean: 'سمندر',
+        tools_sunny: 'لمر',
+        tools_forest: 'ځنګل',
+        tools_rose: 'ګلابي',
+
+        stop_check: 'ازموینه پای ته ورسوئ',
+        confirm_stop: 'لوی کس دې د پای لپاره بیا کېکاږي',
+        skip_audio: 'د غږ کتنه تېره کړئ',
+        choices: 'د ځواب انتخابونه',
+        save_results: 'زما پایلې خوندي کړئ',
+        tools_look: 'بڼه',
+        tools_read: 'لوستل',
+        tools_access: 'لاسرسی',
+        tools_custom: 'اندازه او رنګونه وټاکئ',
+        tools_exact: 'کره اندازه',
+        tools_bg: 'شالید',
+        tools_text: 'متن',
+
+        cover_answer: 'ځواب پټ کړئ',
+        progress: 'پرمختګ',
+        hear_word: 'کلمه واورئ',
+        hear_question: 'پوښتنه واورئ',
+        hear_sounds: 'غږونه واورئ',
+        listen_again: 'بیا واورئ',
         read_aloud: '\u067e\u0647 \u0644\u0648\u0693 \u063a\u0696 \u0648\u0644\u0648\u0644\u0626',
       },
     },
@@ -1187,12 +1544,273 @@
     return { enabled: enabled, maxQueue: bounded, autoQueueOnFinish: input.autoQueueOnFinish !== false };
   }
 
-  function normalizeHomeLanguages(langs, glossary) {
+  // These packs accompany Word Sounds recordings. Other makers use the complete shared packs.
+  var WORD_SOUND_TEXT_PACKS = {
+    uk: { code: 'uk', name: 'Ukrainian', nativeName: 'Українська', dir: 'ltr', strings: {
+      directions_heading: "Вказівки",
+      intro: "Уважно слухай або читай і відповідай на кожне запитання.",
+      learner_label: "Твоє ім’я або кодове ім’я",
+      pick_adjective: "Вибери прикметник",
+      pick_animal: "Вибери тварину",
+      type_name_instead: "Ввести ім’я",
+      pick_code_instead: "Вибрати кодове ім’я",
+      start: "Почати",
+      continue: "Продовжити",
+      next: "Далі",
+      finish: "Показати мої результати",
+      save_work: "Зберегти роботу",
+      done_title: "Готово!",
+      done_last_step: "Збережи роботу й покажи її вчителю.",
+      check: "Перевірити",
+      skip: "Пропустити",
+      reading_tools: "Засоби для читання",
+      start_over: "Почати спочатку",
+      back: "Назад",
+      close: "Закрити",
+      hear_word: "Послухати слово",
+      hear_question: "Послухати запитання",
+      hear_sounds: "Послухати звуки",
+      listen_again: "Послухати ще раз",
+      tools_on: "Увімкнено",
+      tools_off: "Вимкнено",
+      glossary_heading: "Підказки до слів",
+      show_teacher: "Показати вчителю",
+      try_again: "Спробуй ще раз. Слухай уважно.",
+      correct: "Правильно!",
+    } },
+    ru: { code: 'ru', name: 'Russian', nativeName: 'Русский', dir: 'ltr', strings: {
+      directions_heading: "Инструкции",
+      intro: "Внимательно слушай или читай и отвечай на каждый вопрос.",
+      learner_label: "Твоё имя или кодовое имя",
+      pick_adjective: "Выбери прилагательное",
+      pick_animal: "Выбери животное",
+      type_name_instead: "Ввести имя",
+      pick_code_instead: "Выбрать кодовое имя",
+      start: "Начать",
+      continue: "Продолжить",
+      next: "Дальше",
+      finish: "Показать мои результаты",
+      save_work: "Сохранить работу",
+      done_title: "Готово!",
+      done_last_step: "Сохрани работу и покажи её учителю.",
+      check: "Проверить",
+      skip: "Пропустить",
+      reading_tools: "Настройки чтения",
+      start_over: "Начать сначала",
+      back: "Назад",
+      close: "Закрыть",
+      hear_word: "Послушать слово",
+      hear_question: "Послушать вопрос",
+      hear_sounds: "Послушать звуки",
+      listen_again: "Послушать ещё раз",
+      tools_on: "Включено",
+      tools_off: "Выключено",
+      glossary_heading: "Подсказки к словам",
+      show_teacher: "Показать учителю",
+      try_again: "Попробуй ещё раз. Слушай внимательно.",
+      correct: "Верно!",
+    } },
+    hi: { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी', dir: 'ltr', strings: {
+      directions_heading: "निर्देश",
+      intro: "ध्यान से सुनो या पढ़ो और हर सवाल का जवाब दो।",
+      learner_label: "तुम्हारा नाम या कोड नाम",
+      pick_adjective: "एक विशेषण चुनो",
+      pick_animal: "एक जानवर चुनो",
+      type_name_instead: "नाम लिखो",
+      pick_code_instead: "कोड नाम चुनो",
+      start: "शुरू करो",
+      continue: "जारी रखो",
+      next: "आगे",
+      finish: "मेरे नतीजे दिखाओ",
+      save_work: "मेरा काम सेव करो",
+      done_title: "काम पूरा हुआ!",
+      done_last_step: "अपना काम सेव करो और अपने शिक्षक को दिखाओ।",
+      check: "जाँचो",
+      skip: "छोड़ो",
+      reading_tools: "पढ़ने के साधन",
+      start_over: "फिर से शुरू करो",
+      back: "पीछे",
+      close: "बंद करो",
+      hear_word: "शब्द सुनो",
+      hear_question: "सवाल सुनो",
+      hear_sounds: "आवाज़ें सुनो",
+      listen_again: "फिर से सुनो",
+      tools_on: "चालू",
+      tools_off: "बंद",
+      glossary_heading: "शब्दों में मदद",
+      show_teacher: "शिक्षक को दिखाओ",
+      try_again: "फिर से कोशिश करो। ध्यान से सुनो।",
+      correct: "सही है!",
+    } },
+    bn: { code: 'bn', name: 'Bengali', nativeName: 'বাংলা', dir: 'ltr', strings: {
+      directions_heading: "নির্দেশনা",
+      intro: "মন দিয়ে শোনো বা পড়ো আর প্রতিটি প্রশ্নের উত্তর দাও।",
+      learner_label: "তোমার নাম বা ছদ্মনাম",
+      pick_adjective: "একটি বিশেষণ বেছে নাও",
+      pick_animal: "একটি প্রাণী বেছে নাও",
+      type_name_instead: "নাম লেখো",
+      pick_code_instead: "ছদ্মনাম বেছে নাও",
+      start: "শুরু করো",
+      continue: "চালিয়ে যাও",
+      next: "পরবর্তী",
+      finish: "আমার ফলাফল দেখাও",
+      save_work: "আমার কাজ সংরক্ষণ করো",
+      done_title: "শেষ হয়েছে!",
+      done_last_step: "কাজটি সংরক্ষণ করে শিক্ষককে দেখাও।",
+      check: "যাচাই করো",
+      skip: "এড়িয়ে যাও",
+      reading_tools: "পড়ার সরঞ্জাম",
+      start_over: "আবার শুরু করো",
+      back: "পেছনে",
+      close: "বন্ধ করো",
+      hear_word: "শব্দটি শোনো",
+      hear_question: "প্রশ্নটি শোনো",
+      hear_sounds: "ধ্বনিগুলো শোনো",
+      listen_again: "আবার শোনো",
+      tools_on: "চালু",
+      tools_off: "বন্ধ",
+      glossary_heading: "শব্দের অর্থ",
+      show_teacher: "শিক্ষককে দেখাও",
+      try_again: "আবার চেষ্টা করো। মন দিয়ে শোনো।",
+      correct: "ঠিক হয়েছে!",
+    } },
+    ur: { code: 'ur', name: 'Urdu', nativeName: 'اردو', dir: 'rtl', strings: {
+      directions_heading: "ہدایات",
+      intro: "غور سے سنو یا پڑھو اور ہر سوال کا جواب دو۔",
+      learner_label: "تمہارا نام یا خفیہ نام",
+      pick_adjective: "ایک صفت چنو",
+      pick_animal: "ایک جانور چنو",
+      type_name_instead: "نام لکھو",
+      pick_code_instead: "خفیہ نام چنو",
+      start: "شروع کرو",
+      continue: "جاری رکھو",
+      next: "آگے",
+      finish: "میرے نتائج دکھاؤ",
+      save_work: "میرا کام محفوظ کرو",
+      done_title: "کام مکمل ہوا!",
+      done_last_step: "اپنا کام محفوظ کرو اور اپنے استاد کو دکھاؤ۔",
+      check: "جواب جانچو",
+      skip: "چھوڑ دو",
+      reading_tools: "پڑھنے کے اوزار",
+      start_over: "دوبارہ شروع کرو",
+      back: "پیچھے",
+      close: "بند کرو",
+      hear_word: "لفظ سنو",
+      hear_question: "سوال سنو",
+      hear_sounds: "آوازیں سنو",
+      listen_again: "دوبارہ سنو",
+      tools_on: "چالو",
+      tools_off: "بند",
+      glossary_heading: "لفظوں کے معنی",
+      show_teacher: "استاد کو دکھاؤ",
+      try_again: "دوبارہ کوشش کرو۔ غور سے سنو۔",
+      correct: "بالکل درست!",
+    } },
+    ne: { code: 'ne', name: 'Nepali', nativeName: 'नेपाली', dir: 'ltr', strings: {
+      directions_heading: "निर्देशन",
+      intro: "ध्यान दिएर सुन वा पढ अनि हरेक प्रश्नको उत्तर देऊ।",
+      learner_label: "तिम्रो नाम वा गोप्य नाम",
+      pick_adjective: "एउटा विशेषण छान",
+      pick_animal: "एउटा जनावर छान",
+      type_name_instead: "नाम लेख",
+      pick_code_instead: "गोप्य नाम छान",
+      start: "सुरु गर",
+      continue: "जारी राख",
+      next: "अर्को",
+      finish: "मेरो नतिजा देखाऊ",
+      save_work: "मेरो काम सुरक्षित राख",
+      done_title: "सकियो!",
+      done_last_step: "आफ्नो काम सुरक्षित राख अनि शिक्षकलाई देखाऊ।",
+      check: "जाँच गर",
+      skip: "छोड",
+      reading_tools: "पढ्ने साधनहरू",
+      start_over: "फेरि सुरु गर",
+      back: "पछाडि",
+      close: "बन्द गर",
+      hear_word: "शब्द सुन",
+      hear_question: "प्रश्न सुन",
+      hear_sounds: "आवाजहरू सुन",
+      listen_again: "फेरि सुन",
+      tools_on: "चालु",
+      tools_off: "बन्द",
+      glossary_heading: "शब्दको अर्थ",
+      show_teacher: "शिक्षकलाई देखाऊ",
+      try_again: "फेरि प्रयास गर। ध्यान दिएर सुन।",
+      correct: "ठीक छ!",
+    } },
+    ko: { code: 'ko', name: 'Korean', nativeName: '한국어', dir: 'ltr', strings: {
+      directions_heading: "안내",
+      intro: "잘 듣거나 읽고 각 질문에 답해 보세요.",
+      learner_label: "이름 또는 별명",
+      pick_adjective: "형용사를 고르세요",
+      pick_animal: "동물을 고르세요",
+      type_name_instead: "이름 입력",
+      pick_code_instead: "별명 선택",
+      start: "시작",
+      continue: "계속하기",
+      next: "다음",
+      finish: "내 결과 보기",
+      save_work: "내 활동 저장",
+      done_title: "다 했어요!",
+      done_last_step: "활동을 저장하고 선생님께 보여 주세요.",
+      check: "확인",
+      skip: "건너뛰기",
+      reading_tools: "읽기 도구",
+      start_over: "처음부터 다시 하기",
+      back: "뒤로",
+      close: "닫기",
+      hear_word: "단어 듣기",
+      hear_question: "질문 듣기",
+      hear_sounds: "소리 듣기",
+      listen_again: "다시 듣기",
+      tools_on: "켜짐",
+      tools_off: "꺼짐",
+      glossary_heading: "낱말 도움말",
+      show_teacher: "선생님께 보여 주기",
+      try_again: "다시 해 보세요. 잘 들어 보세요.",
+      correct: "맞았어요!",
+    } },
+    tl: { code: 'tl', name: 'Tagalog', nativeName: 'Tagalog', dir: 'ltr', strings: {
+      directions_heading: "Mga tagubilin",
+      intro: "Makinig o magbasa nang mabuti at sagutin ang bawat tanong.",
+      learner_label: "Pangalan o palayaw mo",
+      pick_adjective: "Pumili ng pang-uri",
+      pick_animal: "Pumili ng hayop",
+      type_name_instead: "Maglagay ng pangalan",
+      pick_code_instead: "Pumili ng palayaw",
+      start: "Magsimula",
+      continue: "Magpatuloy",
+      next: "Susunod",
+      finish: "Tingnan ang resulta ko",
+      save_work: "I-save ang gawa ko",
+      done_title: "Tapos ka na!",
+      done_last_step: "I-save ang gawa mo at ipakita ito sa guro mo.",
+      check: "Suriin",
+      skip: "Laktawan",
+      reading_tools: "Mga gamit sa pagbasa",
+      start_over: "Magsimulang muli",
+      back: "Bumalik",
+      close: "Isara",
+      hear_word: "Pakinggan ang salita",
+      hear_question: "Pakinggan ang tanong",
+      hear_sounds: "Pakinggan ang mga tunog",
+      listen_again: "Pakinggan ulit",
+      tools_on: "Bukas",
+      tools_off: "Patay",
+      glossary_heading: "Tulong sa mga salita",
+      show_teacher: "Ipakita sa guro",
+      try_again: "Subukan ulit. Makinig nang mabuti.",
+      correct: "Tama!",
+    } },
+  };
+  var WORD_SOUND_CODES = SUPPORTED_LANGUAGES.concat(Object.keys(WORD_SOUND_TEXT_PACKS));
+  function normalizeHomeLanguages(langs, glossary, wordSounds) {
+    var allowed = wordSounds ? WORD_SOUND_CODES : SUPPORTED_LANGUAGES;
     var out = [];
     var add = function (raw) {
       var code = String(raw || '').trim().toLowerCase().slice(0, 12);
       if (/[-_]/.test(code)) code = code.split(/[-_]/)[0];
-      if (SUPPORTED_LANGUAGES.indexOf(code) >= 0 && out.indexOf(code) < 0) out.push(code);
+      if (allowed.indexOf(code) >= 0 && out.indexOf(code) < 0) out.push(code);
     };
     if (Array.isArray(langs)) langs.forEach(add);
     else if (typeof langs === 'string' && langs.trim()) langs.split(/[,\s]+/).forEach(add);
@@ -1241,12 +1859,520 @@
   }
 
   // Build an allowlisted, self-contained bilingual bundle containing ONLY selected languages + glossary.
-  function bilingualBundle(homeLanguages, rawGlossary) {
-    var codes = normalizeHomeLanguages(homeLanguages, rawGlossary);
+  // Complete prompts only. Joined fragments require a target word or sound and must not appear alone.
+  // Kept in sync with the audio bank transcripts by the spoken directions tests.
+  var WORD_SOUND_DIRECTIONS = {
+    uk: {
+      blending: "З’єднай ці звуки!",
+      counting: "Скільки звуків ти чуєш у слові?",
+      decoding: "Прочитай слово й торкнися відповідного малюнка!",
+      letter_tracing: "Обведи літеру пальцем, ручкою або мишкою.",
+      mapping: "Розташуй частини по порядку, щоб утворити слово.",
+      missing_letter: "Встав пропущену літеру.",
+      spelling_bee: "Послухай слово, а потім запиши його.",
+      read_passage: "Прочитай історію. Яке слово її завершує?",
+      read_sentence: "Прочитай речення. Яке слово його завершує?",
+      segmentation: "Розклади слово на звуки.",
+      sentence_match: "Прочитай речення. Добери до нього малюнки.",
+      syllable_blending: "Послухай склади й з’єднай їх.",
+      syllable_counting: "Скільки складів ти чуєш? Плесни в долоні на кожен склад.",
+      word_scramble: "Розстав літери так, щоб утворилося слово.",
+    },
+    ru: {
+      blending: "Соедини эти звуки!",
+      counting: "Сколько звуков ты слышишь в слове?",
+      decoding: "Прочитай слово и нажми на подходящую картинку!",
+      letter_tracing: "Обведи букву пальцем, ручкой или мышкой.",
+      mapping: "Расставь части по порядку, чтобы получилось слово.",
+      missing_letter: "Вставь пропущенную букву.",
+      spelling_bee: "Послушай слово, а потом напиши его.",
+      read_passage: "Прочитай рассказ. Какое слово его завершает?",
+      read_sentence: "Прочитай предложение. Какое слово его завершает?",
+      segmentation: "Раздели слово на звуки.",
+      sentence_match: "Прочитай предложение. Подбери к нему картинки.",
+      syllable_blending: "Послушай слоги и соедини их.",
+      syllable_counting: "Сколько слогов ты слышишь? Хлопни в ладоши на каждый слог.",
+      word_scramble: "Расставь буквы так, чтобы получилось слово.",
+    },
+    hi: {
+      blending: "इन आवाज़ों को मिलाओ!",
+      counting: "शब्द में तुम्हें कितनी आवाज़ें सुनाई देती हैं?",
+      decoding: "शब्द पढ़ो और उसकी तस्वीर पर टैप करो!",
+      letter_tracing: "उँगली, पेन या माउस से अक्षर के ऊपर लिखो।",
+      mapping: "शब्द बनाने के लिए हिस्सों को सही क्रम में रखो।",
+      missing_letter: "छूटा हुआ अक्षर भरो।",
+      spelling_bee: "शब्द सुनो और फिर उसे लिखो।",
+      read_passage: "कहानी पढ़ो। किस शब्द से यह पूरी होगी?",
+      read_sentence: "वाक्य पढ़ो। किस शब्द से यह पूरा होगा?",
+      segmentation: "शब्द की आवाज़ों को अलग-अलग बोलो।",
+      sentence_match: "वाक्य पढ़ो। उससे मेल खाने वाली तस्वीरें चुनो।",
+      syllable_blending: "शब्द के हिस्से सुनो और उन्हें जोड़ो।",
+      syllable_counting: "तुम्हें शब्द के कितने हिस्से सुनाई देते हैं? हर हिस्से पर एक ताली बजाओ।",
+      word_scramble: "अक्षरों को सही क्रम में लगाकर शब्द बनाओ।",
+    },
+    bn: {
+      blending: "এই ধ্বনিগুলো একসঙ্গে মেলাও!",
+      counting: "শব্দটিতে কয়টি ধ্বনি শুনতে পাচ্ছ?",
+      decoding: "শব্দটি পড়ো, তারপর তার ছবিতে চাপ দাও!",
+      letter_tracing: "আঙুল, কলম বা মাউস দিয়ে অক্ষরটির ওপর দাগ টানো।",
+      mapping: "অংশগুলো ঠিক ক্রমে সাজিয়ে শব্দটি বানাও।",
+      missing_letter: "বাদ পড়া অক্ষরটি বসাও।",
+      spelling_bee: "শব্দটি শোনো, তারপর বানান করে লেখো।",
+      read_passage: "গল্পটি পড়ো। কোন শব্দ দিয়ে এটি সম্পূর্ণ হবে?",
+      read_sentence: "বাক্যটি পড়ো। কোন শব্দ দিয়ে এটি সম্পূর্ণ হবে?",
+      segmentation: "শব্দটির ধ্বনিগুলো আলাদা করে বলো।",
+      sentence_match: "বাক্যটি পড়ো। তার সঙ্গে মেলে এমন ছবিগুলো বেছে নাও।",
+      syllable_blending: "শব্দের অংশগুলো শোনো আর একসঙ্গে মেলাও।",
+      syllable_counting: "কয়টি অংশ শুনতে পাচ্ছ? প্রতিটি অংশের জন্য একবার হাততালি দাও।",
+      word_scramble: "অক্ষরগুলো সাজিয়ে শব্দটি বানাও।",
+    },
+    ur: {
+      blending: "ان آوازوں کو ملاؤ!",
+      counting: "تمہیں لفظ میں کتنی آوازیں سنائی دیتی ہیں؟",
+      decoding: "لفظ پڑھو، پھر اس کی تصویر پر انگلی لگاؤ!",
+      letter_tracing: "انگلی، قلم یا ماؤس سے حرف کی لکیروں پر چلو۔",
+      mapping: "لفظ بنانے کے لیے حصوں کو صحیح ترتیب میں رکھو۔",
+      missing_letter: "خالی جگہ میں چھوٹا ہوا حرف لکھو۔",
+      spelling_bee: "لفظ سنو، پھر اسے لکھو۔",
+      read_passage: "کہانی پڑھو۔ کس لفظ سے یہ پوری ہو گی؟",
+      read_sentence: "جملہ پڑھو۔ کس لفظ سے یہ پورا ہو گا؟",
+      segmentation: "لفظ کی آوازیں الگ الگ بولو۔",
+      sentence_match: "جملہ پڑھو۔ اس سے ملتی ہوئی تصویریں چنو۔",
+      syllable_blending: "لفظ کے حصے سنو اور انہیں ملاؤ۔",
+      syllable_counting: "کتنے حصے سنائی دیتے ہیں؟ ہر حصے پر ایک تالی بجاؤ۔",
+      word_scramble: "حروف کو صحیح ترتیب میں لگا کر لفظ بناؤ۔",
+    },
+    ne: {
+      blending: "यी आवाजहरू जोड!",
+      counting: "शब्दमा कतिवटा आवाज सुन्छौ?",
+      decoding: "शब्द पढ अनि त्यसको चित्रमा थिच!",
+      letter_tracing: "औँला, कलम वा माउसले अक्षरमाथि कोर।",
+      mapping: "शब्द बनाउन टुक्राहरू सही क्रममा मिलाऊ।",
+      missing_letter: "छुटेको अक्षर लेख।",
+      spelling_bee: "शब्द सुन अनि त्यसलाई लेख।",
+      read_passage: "कथा पढ। कुन शब्दले कथा पूरा हुन्छ?",
+      read_sentence: "वाक्य पढ। कुन शब्दले वाक्य पूरा हुन्छ?",
+      segmentation: "शब्दका आवाजहरू छुट्टाछुट्टै भन।",
+      sentence_match: "वाक्य पढ। त्यससँग मिल्ने चित्रहरू छान।",
+      syllable_blending: "शब्दका टुक्राहरू सुन अनि जोड।",
+      syllable_counting: "कतिवटा टुक्रा सुन्यौ? हरेक टुक्रामा एक पटक ताली बजाऊ।",
+      word_scramble: "अक्षरहरू मिलाएर शब्द बनाऊ।",
+    },
+    ko: {
+      blending: "이 소리들을 이어 보세요!",
+      counting: "단어에서 소리가 몇 개 들리나요?",
+      decoding: "단어를 읽고 알맞은 그림을 눌러 보세요!",
+      letter_tracing: "손가락이나 펜, 마우스로 글자를 따라 써 보세요.",
+      mapping: "순서대로 조각을 놓아 단어를 만들어 보세요.",
+      missing_letter: "빠진 글자를 넣어 보세요.",
+      spelling_bee: "단어를 듣고 철자에 맞게 써 보세요.",
+      read_passage: "이야기를 읽어 보세요. 어떤 단어를 넣으면 이야기가 완성될까요?",
+      read_sentence: "문장을 읽어 보세요. 어떤 단어를 넣으면 문장이 완성될까요?",
+      segmentation: "단어를 소리 하나하나로 나누어 말해 보세요.",
+      sentence_match: "문장을 읽고 알맞은 그림들을 골라 보세요.",
+      syllable_blending: "단어의 각 음절을 듣고 이어 보세요.",
+      syllable_counting: "음절이 몇 개 들리나요? 한 음절마다 손뼉을 한 번씩 쳐 보세요.",
+      word_scramble: "뒤섞인 글자를 순서대로 놓아 단어를 만들어 보세요.",
+    },
+    tl: {
+      blending: "Pagsamahin ang mga tunog na ito!",
+      counting: "Ilang tunog ang naririnig mo sa salita?",
+      decoding: "Basahin ang salita at pindutin ang larawan nito!",
+      letter_tracing: "Sundan ang hugis ng titik gamit ang daliri, panulat o mouse.",
+      mapping: "Ayusin ang mga bahagi para mabuo ang salita.",
+      missing_letter: "Ilagay ang nawawalang titik.",
+      spelling_bee: "Pakinggan ang salita, saka baybayin ito.",
+      read_passage: "Basahin ang kuwento. Anong salita ang bubuo rito?",
+      read_sentence: "Basahin ang pangungusap. Anong salita ang bubuo rito?",
+      segmentation: "Sabihin nang isa-isa ang mga tunog ng salita.",
+      sentence_match: "Basahin ang pangungusap. Piliin ang mga larawang tumutugma rito.",
+      syllable_blending: "Pakinggan ang mga pantig at pagsamahin ang mga ito.",
+      syllable_counting: "Ilang pantig ang naririnig mo? Pumalakpak nang isang beses sa bawat pantig.",
+      word_scramble: "Ayusin ang mga titik para mabuo ang salita.",
+    },
+    es: {
+      blending: "¡Junta estos sonidos!",
+      counting: "¿Cuántos sonidos escuchas en la palabra?",
+      decoding: "¡Lee la palabra y luego toca su imagen!",
+      letter_tracing: "Traza la letra con el dedo, un lápiz o el mouse.",
+      mapping: "Pon las partes en orden para formar la palabra.",
+      missing_letter: "Completa con la letra que falta.",
+      spelling_bee: "Escucha la palabra y luego escríbela.",
+      read_passage: "Lee el cuento. ¿Qué palabra lo completa?",
+      read_sentence: "Lee la oración. ¿Qué palabra la completa?",
+      segmentation: "Separa la palabra en sus sonidos.",
+      sentence_match: "Lee la oración. Elige las imágenes que van con ella.",
+      syllable_blending: "Escucha las sílabas y júntalas.",
+      syllable_counting: "¿Cuántas sílabas escuchas? Da una palmada por cada una.",
+      word_scramble: "Ordena las letras para formar la palabra.",
+    },
+    pt: {
+      blending: "Junte estes sons!",
+      counting: "Quantos sons você ouve na palavra?",
+      decoding: "Leia a palavra e depois toque na figura certa!",
+      letter_tracing: "Trace a letra com o dedo, uma caneta ou o mouse.",
+      mapping: "Coloque as partes em ordem para formar a palavra.",
+      missing_letter: "Complete com a letra que falta.",
+      spelling_bee: "Ouça a palavra e depois escreva.",
+      read_passage: "Leia a história. Que palavra completa a história?",
+      read_sentence: "Leia a frase. Que palavra completa a frase?",
+      segmentation: "Separe a palavra em seus sons.",
+      sentence_match: "Leia a frase. Escolha as figuras que combinam com ela.",
+      syllable_blending: "Ouça as sílabas e junte todas.",
+      syllable_counting: "Quantas sílabas você ouve? Bata palmas para cada uma.",
+      word_scramble: "Desembaralhe as letras para formar a palavra.",
+    },
+    fr: {
+      blending: "Assemble ces sons !",
+      counting: "Combien de sons entends-tu dans le mot ?",
+      decoding: "Lis le mot, puis touche son image !",
+      letter_tracing: "Trace la lettre avec ton doigt, un stylet ou la souris.",
+      mapping: "Mets les morceaux dans l’ordre pour former le mot.",
+      missing_letter: "Complète avec la lettre qui manque.",
+      spelling_bee: "Écoute le mot, puis écris-le.",
+      read_passage: "Lis l’histoire. Quel mot la complète ?",
+      read_sentence: "Lis la phrase. Quel mot la complète ?",
+      segmentation: "Découpe le mot en sons.",
+      sentence_match: "Lis la phrase. Choisis les images qui vont avec.",
+      syllable_blending: "Écoute les syllabes et assemble-les.",
+      syllable_counting: "Combien de syllabes entends-tu ? Tape dans tes mains pour chacune.",
+      word_scramble: "Remets les lettres dans l’ordre pour former le mot.",
+    },
+    ar: {
+      blending: "هيّا نجمع هذه الأصوات معًا!",
+      counting: "كم صوتًا في الكلمة؟",
+      decoding: "هيّا نقرأ الكلمة، ثم نلمس صورتها!",
+      letter_tracing: "هيّا نتتبّع الحرف بالإصبع أو بالقلم أو بالفأرة.",
+      mapping: "هيّا نرتّب الأجزاء لنكوّن الكلمة.",
+      missing_letter: "ما الحرف الناقص؟",
+      spelling_bee: "هيّا نستمع إلى الكلمة، ثم نكتبها.",
+      read_passage: "لنقرأ القصة. أيّ كلمة تكملها؟",
+      read_sentence: "لنقرأ الجملة. أيّ كلمة تكملها؟",
+      segmentation: "هيّا نقسّم الكلمة إلى أصواتها.",
+      sentence_match: "لنقرأ الجملة. أيّ الصور تناسبها؟",
+      syllable_blending: "هيّا نستمع إلى المقاطع ونجمعها معًا.",
+      syllable_counting: "كم مقطعًا في الكلمة؟ هيّا نصفّق لكل مقطع.",
+      word_scramble: "هيّا نرتّب الحروف لنكوّن الكلمة.",
+    },
+    vi: {
+      blending: "Hãy ghép các âm này lại!",
+      counting: "Em nghe thấy bao nhiêu âm trong từ?",
+      decoding: "Hãy đọc từ, rồi chạm vào hình của nó!",
+      letter_tracing: "Hãy tô theo chữ cái bằng ngón tay, bút hoặc chuột.",
+      mapping: "Hãy xếp các phần theo thứ tự để tạo thành từ.",
+      missing_letter: "Hãy điền chữ cái còn thiếu.",
+      spelling_bee: "Hãy nghe từ, rồi đánh vần từ đó.",
+      read_passage: "Hãy đọc câu chuyện. Từ nào hoàn thành câu chuyện?",
+      read_sentence: "Hãy đọc câu. Từ nào hoàn thành câu?",
+      segmentation: "Hãy tách từ thành từng âm.",
+      sentence_match: "Hãy đọc câu. Chọn những hình phù hợp với câu.",
+      syllable_blending: "Hãy nghe các âm tiết rồi ghép chúng lại.",
+      syllable_counting: "Em nghe thấy bao nhiêu âm tiết? Hãy vỗ tay cho mỗi âm tiết.",
+      word_scramble: "Hãy sắp xếp các chữ cái để tạo thành từ.",
+    },
+    zh: {
+      blending: "把这些音合在一起！",
+      counting: "这个词里你听到几个音？",
+      decoding: "读这个词，然后点它的图片！",
+      letter_tracing: "用手指、笔或鼠标描这个字母。",
+      mapping: "按顺序排好这些拼写，拼成这个词。",
+      missing_letter: "填上缺少的字母。",
+      spelling_bee: "听这个词，然后拼出来。",
+      read_passage: "读这个故事。哪个词可以填进去？",
+      read_sentence: "读这个句子。哪个词可以填进去？",
+      segmentation: "把这个词分成一个一个的音。",
+      sentence_match: "读这个句子。选出和它相配的图片。",
+      syllable_blending: "听这些音节，把它们合在一起。",
+      syllable_counting: "你听到几个音节？每个音节拍一下手。",
+      word_scramble: "把字母排好，拼成这个词。",
+    },
+    so: {
+      blending: "Isku dar codadkan!",
+      counting: "Immisa cod ayaad ka maqlaysaa kalmadda?",
+      decoding: "Akhri kalmadda, kadibna taabo sawirkeeda!",
+      letter_tracing: "Xarafka ku raac fartaada, qalin ama jiirka.",
+      mapping: "Qaybaha u habee si aad u samayso kalmadda.",
+      missing_letter: "Buuxi xarafka maqan.",
+      spelling_bee: "Dhageyso kalmadda, kadibna qor.",
+      read_passage: "Akhri sheekada. Kalmaddee ayaa dhammaystiraysa?",
+      read_sentence: "Akhri jumladda. Kalmaddee ayaa dhammaystiraysa?",
+      segmentation: "Kalmadda u kala qaybi codadkeeda.",
+      sentence_match: "Akhri jumladda. Dooro sawirrada ku habboon.",
+      syllable_blending: "Dhageyso xubnaha oo isku dar.",
+      syllable_counting: "Immisa xubnood ayaad maqlaysaa? Sacab u tum mid kasta.",
+      word_scramble: "Xarfaha u habee si aad u samayso kalmadda.",
+    },
+    ht: {
+      blending: "Mete son sa yo ansanm!",
+      counting: "Konbyen son ou tande nan mo a?",
+      decoding: "Li mo a, epi touche imaj li!",
+      letter_tracing: "Trase lèt la ak dwèt ou, yon plim oswa sourit la.",
+      mapping: "Mete pati yo nan lòd pou fè mo a.",
+      missing_letter: "Mete lèt ki manke a.",
+      spelling_bee: "Koute mo a, epi eple l.",
+      read_passage: "Li istwa a. Ki mo ki konplete l?",
+      read_sentence: "Li fraz la. Ki mo ki konplete l?",
+      segmentation: "Separe mo a an plizyè son.",
+      sentence_match: "Li fraz la. Chwazi imaj ki ale avè l.",
+      syllable_blending: "Koute silab yo epi mete yo ansanm.",
+      syllable_counting: "Konbyen silab ou tande? Bat men pou chak silab.",
+      word_scramble: "Ranje lèt yo pou fè mo a.",
+    },
+    sw: {
+      blending: "Unganisha sauti hizi!",
+      counting: "Unasikia sauti ngapi katika neno?",
+      decoding: "Soma neno, kisha gusa picha yake!",
+      letter_tracing: "Fuatisha herufi kwa kidole chako, kalamu au kipanya.",
+      mapping: "Panga vipande kwa mpangilio ili kujenga neno.",
+      missing_letter: "Jaza herufi inayokosekana.",
+      spelling_bee: "Sikiliza neno, kisha uliandike.",
+      read_passage: "Soma hadithi. Ni neno gani linaikamilisha?",
+      read_sentence: "Soma sentensi. Ni neno gani linaikamilisha?",
+      segmentation: "Gawanya neno katika sauti zake.",
+      sentence_match: "Soma sentensi. Linganisha picha nayo.",
+      syllable_blending: "Sikiliza silabi kisha uziunganishe.",
+      syllable_counting: "Unasikia silabi ngapi? Piga makofi kwa kila moja.",
+      word_scramble: "Panga herufi ili kuunda neno.",
+    },
+    fa: {
+      blending: "این صداها را با هم یکجا کنید!",
+      counting: "در این کلمه چند صدا می‌شنوید؟",
+      decoding: "کلمه را بخوانید، بعد روی تصویرش بزنید!",
+      letter_tracing: "روی حرف با انگشت، قلم یا موس خط بکشید.",
+      mapping: "بخش‌ها را به ترتیب بگذارید تا کلمه ساخته شود.",
+      missing_letter: "حرفی را که کم است بنویسید.",
+      spelling_bee: "به کلمه گوش بدهید، بعد آن را هجی کنید.",
+      read_passage: "داستان را بخوانید. کدام کلمه آن را کامل می‌کند؟",
+      read_sentence: "جمله را بخوانید. کدام کلمه آن را کامل می‌کند؟",
+      segmentation: "کلمه را به صداهایش جدا کنید.",
+      sentence_match: "جمله را بخوانید. تصویرهایی را که با آن جور می‌آیند انتخاب کنید.",
+      syllable_blending: "به هجاها گوش بدهید و آن‌ها را با هم یکجا کنید.",
+      syllable_counting: "چند هجا می‌شنوید؟ برای هر هجا یک کف بزنید.",
+      word_scramble: "حرف‌ها را به ترتیب بگذارید تا کلمه ساخته شود.",
+    },
+    ln: {
+      blending: "Sangisá mingongo oyo!",
+      counting: "Oyoki mingongo boni na liloba?",
+      decoding: "Tángá liloba, sima simbá elilingi na yango!",
+      letter_tracing: "Landá lɛtrɛ na mosapi na yo, na ekomeli to na souris.",
+      mapping: "Tyá biteni na molɔngɔ mpo na kosala liloba.",
+      missing_letter: "Tyá lɛtrɛ oyo ezangi.",
+      spelling_bee: "Yoká liloba, sima komá yango.",
+      read_passage: "Tángá lisapo. Liloba nini esilisi yango?",
+      read_sentence: "Tángá fraze. Liloba nini esilisi yango?",
+      segmentation: "Kabolá liloba na mingongo na yango.",
+      sentence_match: "Tángá fraze. Pɔná bililingi oyo ekokani na yango.",
+      syllable_blending: "Yoká biteni ya liloba mpe sangisá yango.",
+      syllable_counting: "Oyoki biteni boni? Bɛtá maboko mpo na eteni moko na moko.",
+      word_scramble: "Bongisá balɛtrɛ mpo na kosala liloba.",
+    },
+    rw: {
+      blending: "Huza aya majwi!",
+      counting: "Wumva amajwi angahe mu ijambo?",
+      decoding: "Soma ijambo, hanyuma ukande ku ishusho yaryo!",
+      letter_tracing: "Kurikiza inyuguti ukoresheje urutoki rwawe, ikaramu cyangwa imbeba ya mudasobwa.",
+      mapping: "Shyira ibice ku murongo ukore ijambo.",
+      missing_letter: "Uzuza inyuguti ibura.",
+      spelling_bee: "Umva ijambo, hanyuma uryandike.",
+      read_passage: "Soma inkuru. Ni irihe jambo riyuzuza?",
+      read_sentence: "Soma interuro. Ni irihe jambo riyuzuza?",
+      segmentation: "Gabanya ijambo mu majwi yaryo.",
+      sentence_match: "Soma interuro. Hitamo amashusho ajyanye na yo.",
+      syllable_blending: "Umva imigemo hanyuma uyihuze.",
+      syllable_counting: "Wumva imigemo ingahe? Koma amashyi kuri buri mugemo.",
+      word_scramble: "Tunganya inyuguti ukore ijambo.",
+    },
+    rn: {
+      blending: "Huza aya majwi!",
+      counting: "Wumva amajwi angahe mu jambo?",
+      decoding: "Soma ijambo, hanyuma ufyonde ku gishushanyo caryo!",
+      letter_tracing: "Kurikiza indome ukoresheje urutoke rwawe, ikaramu canke imbeba ya mudasobwa.",
+      mapping: "Shira ibihimba ku murongo ukore ijambo.",
+      missing_letter: "Uzuza indome ibura.",
+      spelling_bee: "Umviriza ijambo, hanyuma urandike.",
+      read_passage: "Soma inkuru. Ni irihe jambo riyuzuza?",
+      read_sentence: "Soma interuro. Ni irihe jambo riyuzuza?",
+      segmentation: "Gabura ijambo mu majwi yaryo.",
+      sentence_match: "Soma interuro. Hitamwo amashusho ajanye na yo.",
+      syllable_blending: "Umviriza imigemo hanyuma uyihuze.",
+      syllable_counting: "Wumva imigemo ingahe? Koma amashi kuri buri mugemo.",
+      word_scramble: "Tunganya indome ukore ijambo.",
+    },
+    ps: {
+      blending: "دا غږونه سره یو ځای کړئ!",
+      counting: "په کلمه کې څو غږونه اورئ؟",
+      decoding: "کلمه ولولئ، بیا یې پر انځور ټک وکړئ!",
+      letter_tracing: "توری په ګوته، قلم یا موږک باندې رسم کړئ.",
+      mapping: "برخې په ترتیب کېږدئ چې کلمه جوړه شي.",
+      missing_letter: "هغه توری ولیکئ چې نشته.",
+      spelling_bee: "کلمې ته غوږ ونیسئ، بیا یې هجې کړئ.",
+      read_passage: "کیسه ولولئ. کومه کلمه یې بشپړوي؟",
+      read_sentence: "جمله ولولئ. کومه کلمه یې بشپړوي؟",
+      segmentation: "کلمه په خپلو غږونو ووېشئ.",
+      sentence_match: "جمله ولولئ. هغه انځورونه غوره کړئ چې ورسره سمون لري.",
+      syllable_blending: "هجاوو ته غوږ ونیسئ او سره یې یو ځای کړئ.",
+      syllable_counting: "څو هجاوې اورئ؟ د هرې یوې لپاره لاسونه وټکوئ.",
+      word_scramble: "توري په ترتیب کېږدئ چې کلمه جوړه شي.",
+    },
+  };
+
+  // A passage can be ungraded and a device voice may be unavailable. These
+  // directions do not assume questions, playback or a retry.
+  var READING_DIRECTIONS = {
+    es: 'Lee el texto a tu ritmo.',
+    pt: 'Leia o texto no seu ritmo.',
+    fr: 'Lis le texte à ton rythme.',
+    ar: 'اقرأ النص بالسرعة التي تناسبك.',
+    vi: 'Hãy đọc bài theo tốc độ của em.',
+    zh: '按自己的节奏阅读这段文字。',
+    so: 'Qoraalka ku akhri xawaaraha kugu habboon.',
+    ht: 'Li tèks la nan vitès pa w.',
+    sw: 'Soma kifungu kwa kasi inayokufaa.',
+    fa: 'متن را با سرعت دلخواه خود بخوان.',
+    ln: 'Tángá makomi na motindo oyo ebongi na yo.',
+    rw: 'Soma umwandiko ku muvuduko ukunogeye.',
+    rn: 'Soma igisomwa ku muvuduko ukubereye.',
+    ps: 'متن په خپل سرعت ولوله.'
+  };
+  // Only ship phrases for the chosen class activity and delivery method.
+  // Keep prompts independent of the answer, letter position or current math step.
+  var CLASS_GUIDANCE = {
+    es: {
+      vocab_meaning: 'Elige el significado de la palabra.', math_ccc: 'Resuelve la operación y escribe la respuesta.',
+      hint: 'Pista', example: 'Ejemplo',
+      rhyming: '¿Qué palabra rima con esta?', isolation: 'Escucha la palabra y elige el sonido que se pide.',
+      auto_intro: 'Al final, tu nombre clave y tus respuestas se envían automáticamente a tu docente. Espera el aviso.',
+      received: 'Tu trabajo llegó. Ya puedes cerrar esta página.', retry: 'Volver a enviar',
+      wait: 'Aún no hay confirmación. Intenta enviarlo de nuevo o guarda el archivo para tu docente.',
+      unavailable: 'No se puede enviar. Al terminar, guarda el archivo para tu docente.'
+    },
+    fr: {
+      vocab_meaning: 'Choisis le sens du mot.', math_ccc: 'Fais le calcul et écris la réponse.',
+      hint: 'Indice', example: 'Exemple',
+      rhyming: 'Quel mot rime avec celui-ci ?', isolation: 'Écoute le mot et choisis le son demandé.',
+      auto_intro: 'À la fin, tes réponses et ton nom de code seront envoyés automatiquement à ton enseignant. Attends la confirmation.',
+      received: 'Ton travail a été reçu. Tu peux fermer cette page.', retry: 'Renvoyer',
+      wait: 'Pas encore de confirmation. Essaie de renvoyer ton travail ou enregistre le fichier pour ton enseignant.',
+      unavailable: 'Envoi impossible. À la fin, enregistre le fichier pour ton enseignant.'
+    },
+    pt: {
+      vocab_meaning: 'Escolha o significado da palavra.', math_ccc: 'Faça a conta e escreva a resposta.',
+      hint: 'Dica', example: 'Exemplo',
+      rhyming: 'Qual palavra rima com esta?', isolation: 'Ouça a palavra e escolha o som pedido.',
+      auto_intro: 'Ao terminar, suas respostas e seu nome de código serão enviados automaticamente ao professor. Aguarde a confirmação.',
+      received: 'Seu trabalho foi recebido. Você pode fechar esta página.', retry: 'Enviar de novo',
+      wait: 'Ainda não há confirmação. Envie de novo ou salve o arquivo para o professor.',
+      unavailable: 'Não é possível enviar. Ao terminar, salve o arquivo para o professor.'
+    },
+    zh: {
+      vocab_meaning: '选出这个词的意思。', math_ccc: '算一算，输入答案。',
+      hint: '提示', example: '示例',
+      rhyming: '哪个词和这个词押韵？', isolation: '听这个词，选出题目要求的音。',
+      auto_intro: '完成后，你的答案和代号会自动发送给老师。请等待确认。',
+      received: '作业已收到，可以关闭此页面。', retry: '重新发送',
+      wait: '还没有收到确认。请重试，或保存文件交给老师。',
+      unavailable: '无法发送。完成后，请保存文件交给老师。'
+    },
+    ar: {
+      vocab_meaning: 'اختر معنى الكلمة.', math_ccc: 'احسب واكتب الإجابة.',
+      hint: 'تلميح', example: 'مثال',
+      rhyming: 'أي كلمة لها نفس القافية؟', isolation: 'استمع إلى الكلمة واختر الصوت المطلوب.',
+      auto_intro: 'عند الانتهاء، تُرسل إجاباتك واسمك الرمزي تلقائيًا إلى معلمك. انتظر تأكيد الاستلام.',
+      received: 'تم استلام عملك. يمكنك إغلاق هذه الصفحة.', retry: 'إعادة الإرسال',
+      wait: 'لم يصل تأكيد الاستلام بعد. أعد الإرسال أو احفظ الملف لمعلمك.',
+      unavailable: 'لا يمكن الإرسال. عند الانتهاء، احفظ الملف لمعلمك.'
+    },
+    vi: {
+      vocab_meaning: 'Chọn nghĩa của từ.', math_ccc: 'Tính rồi nhập đáp án.',
+      hint: 'Gợi ý', example: 'Ví dụ',
+      rhyming: 'Từ nào có vần giống từ này?', isolation: 'Nghe từ và chọn âm theo yêu cầu.',
+      auto_intro: 'Khi làm xong, câu trả lời và tên mã của em sẽ tự động được gửi cho giáo viên. Hãy chờ xác nhận.',
+      received: 'Đã nhận được bài của em. Em có thể đóng trang này.', retry: 'Gửi lại',
+      wait: 'Chưa có xác nhận. Hãy gửi lại hoặc lưu tệp để nộp cho giáo viên.',
+      unavailable: 'Không thể gửi. Khi làm xong, hãy lưu tệp để nộp cho giáo viên.'
+    },
+    so: {
+      vocab_meaning: 'Dooro macnaha erayga.', math_ccc: 'Xisaabi oo qor jawaabta.',
+      hint: 'Tilmaan', example: 'Tusaale',
+      rhyming: 'Eraygee ayaa kan la qaafiyad ah?', isolation: 'Dhegayso erayga oo dooro codka lagu weydiiyey.',
+      auto_intro: 'Markaad dhammayso, jawaabahaaga iyo magacaaga sirta ah ayaa si toos ah loogu dirayaa macallinkaaga. Sug xaqiijinta.',
+      received: 'Shaqadaadii waa la helay. Waad xiri kartaa boggan.', retry: 'Mar kale dir',
+      wait: 'Weli xaqiijin ma jirto. Mar kale dir ama kaydi faylka si aad macallinkaaga u siiso.',
+      unavailable: 'Lama diri karo. Markaad dhammayso, kaydi faylka si aad macallinkaaga u siiso.'
+    },
+    ht: {
+      vocab_meaning: 'Chwazi sans mo a.', math_ccc: 'Fè kalkil la epi ekri repons lan.',
+      hint: 'Endis', example: 'Egzanp',
+      rhyming: 'Ki mo ki rime ak mo sa a?', isolation: 'Koute mo a epi chwazi son yo mande a.',
+      auto_intro: 'Lè w fini, repons ou yo ak non kòd ou ap ale otomatikman bay pwofesè w. Tann konfimasyon an.',
+      received: 'Yo resevwa travay ou. Ou ka fèmen paj sa a.', retry: 'Voye ankò',
+      wait: 'Poko gen konfimasyon. Voye travay la ankò oswa anrejistre fichye a pou pwofesè w.',
+      unavailable: 'Ou pa ka voye travay la. Lè w fini, anrejistre fichye a pou pwofesè w.'
+    },
+    sw: {
+      vocab_meaning: 'Chagua maana ya neno.', math_ccc: 'Fanya hesabu na uandike jibu.',
+      hint: 'Dokezo', example: 'Mfano',
+      rhyming: 'Ni neno gani lina vina sawa na hili?', isolation: 'Sikiliza neno na uchague sauti iliyoulizwa.',
+      auto_intro: 'Ukimaliza, majibu yako na jina lako la msimbo yatatumwa kwa mwalimu wako kiotomatiki. Subiri uthibitisho.',
+      received: 'Kazi yako imepokelewa. Unaweza kufunga ukurasa huu.', retry: 'Tuma tena',
+      wait: 'Bado hakuna uthibitisho. Tuma tena au uhifadhi faili ili umpe mwalimu wako.',
+      unavailable: 'Haiwezekani kutuma. Ukimaliza, hifadhi faili ili umpe mwalimu wako.'
+    },
+    fa: {
+      vocab_meaning: 'معنی واژه را انتخاب کن.', math_ccc: 'حساب کن و پاسخ را بنویس.',
+      hint: 'راهنمایی', example: 'مثال',
+      rhyming: 'کدام واژه با این واژه هم‌قافیه است؟', isolation: 'به واژه گوش بده و صدای خواسته‌شده را انتخاب کن.',
+      auto_intro: 'در پایان، پاسخ‌ها و نام رمزی تو به‌طور خودکار برای معلمت فرستاده می‌شوند. منتظر تأیید بمان.',
+      received: 'کارت دریافت شد. می‌توانی این صفحه را ببندی.', retry: 'ارسال دوباره',
+      wait: 'هنوز تأییدی نرسیده است. دوباره بفرست یا فایل را برای معلمت ذخیره کن.',
+      unavailable: 'ارسال ممکن نیست. در پایان فایل را برای معلمت ذخیره کن.'
+    },
+    ln: {
+      vocab_meaning: 'Poná ndimbola ya liloba.', math_ccc: 'Salá calcul mpe komá eyano.',
+      hint: 'Toli', example: 'Ndakisa',
+      rhyming: 'Liloba nini esukaka na mongongo moko na oyo?', isolation: 'Yoká liloba mpe poná mongongo oyo basɛngi.',
+      auto_intro: 'Ntango okosilisa, biyano na yo mpe nkombo na yo ya kode ekotindama yango moko epai ya molakisi. Zelá kondimisama.',
+      received: 'Mosala na yo ekómi. Okoki kokanga lokasa oyo.', retry: 'Tindá lisusu',
+      wait: 'Toyebi naino te soki mosala ekómi. Tindá lisusu to bombá fisyé mpo na molakisi.',
+      unavailable: 'Tokoki kotinda te. Ntango okosilisa, bombá fisyé mpo na molakisi.'
+    },
+    rw: {
+      vocab_meaning: 'Hitamo igisobanuro cy’ijambo.', math_ccc: 'Bara maze wandike igisubizo.',
+      hint: 'Inama', example: 'Urugero',
+      rhyming: 'Ni irihe jambo risoza mu ijwi rimwe n’iri?', isolation: 'Umva ijambo maze uhitemo ijwi usabwe.',
+      auto_intro: 'Nurangiza, ibisubizo byawe n’izina ryawe ry’ibanga bizahita byohererezwa umwarimu wawe. Tegereza icyemezo.',
+      received: 'Umukoro wawe wakiriwe. Ushobora gufunga iyi paji.', retry: 'Ongera wohereze',
+      wait: 'Nta cyemezo kiraza. Ongera wohereze cyangwa ubike dosiye uyishyikirize umwarimu wawe.',
+      unavailable: 'Kohereza ntibishoboka. Nurangiza, bika dosiye uyishyikirize umwarimu wawe.'
+    },
+    rn: {
+      vocab_meaning: 'Hitamwo insobanuro y’ijambo.', math_ccc: 'Harura hanyuma wandike inyishu.',
+      hint: 'Impanuro', example: 'Akarorero',
+      rhyming: 'Ni irihe jambo rihera kw’ijwi rimwe n’iri?', isolation: 'Umviriza ijambo uhitemwo ijwi usabwe.',
+      auto_intro: 'Niwaheza, inyishu zawe n’izina ryawe ry’ibanga bizoca birungikirwa umwigisha wawe. Rindira icemezo.',
+      received: 'Igikorwa cawe cashitse. Urashobora kwugara uru rupapuro.', retry: 'Subira urungike',
+      wait: 'Nta cemezo kiraza. Subira urungike canke ubike dosiye uyihe umwigisha wawe.',
+      unavailable: 'Ntibishoboka kurungika. Niwaheza, bika dosiye uyihe umwigisha wawe.'
+    },
+    ps: {
+      vocab_meaning: 'د کلمې مانا وټاکه.', math_ccc: 'حساب وکړه او ځواب ولیکه.',
+      hint: 'اشاره', example: 'بېلګه',
+      rhyming: 'کومه کلمه له دې کلمې سره هم‌قافیه ده؟', isolation: 'کلمه واوره او غوښتل شوی غږ وټاکه.',
+      auto_intro: 'کله چې کار پای ته ورسوې، ستا ځوابونه او رمزي نوم په خپله ښوونکي ته لېږل کېږي. د تایید لپاره انتظار وباسه.',
+      received: 'ستا کار ترلاسه شو. اوس دا پاڼه تړلی شې.', retry: 'بیا یې ولېږه',
+      wait: 'لا تایید نه دی راغلی. بیا یې ولېږه یا فایل د ښوونکي لپاره خوندي کړه.',
+      unavailable: 'لېږل شوني نه دي. کله چې کار پای ته ورسوې، فایل د ښوونکي لپاره خوندي کړه.'
+    }
+  };
+  function bilingualBundle(homeLanguages, rawGlossary, activities, classDelivery) {
+    var wordSounds = Array.isArray(activities) && activities.some(function (id) {
+      return Object.prototype.hasOwnProperty.call(WORD_SOUND_DIRECTIONS.es, id) || ['orthography', 'isolation', 'manipulation', 'rhyming', 'sound_sort', 'word_families'].indexOf(id) >= 0;
+    });
+    var codes = normalizeHomeLanguages(homeLanguages, rawGlossary, wordSounds);
     if (!codes.length) return null;
     var packs = {};
     codes.forEach(function (code) {
-      var src = LANGUAGES[code];
+      var src = LANGUAGES[code] || WORD_SOUND_TEXT_PACKS[code];
       if (!src) return;
       packs[code] = {
         code: src.code,
@@ -1255,6 +2381,34 @@
         dir: src.dir,
         strings: Object.assign({}, src.strings),
       };
+      if (WORD_SOUND_TEXT_PACKS[code]) packs[code].strings.intro_check = src.strings.intro;
+      var help = CLASS_GUIDANCE[code];
+      if ((classDelivery === 'link' || classDelivery === 'file') && help) {
+        packs[code].classNotes = { file: src.strings.done_last_step };
+        if (classDelivery === 'link') Object.assign(packs[code].classNotes, {
+          auto_intro: help.auto_intro, auto_closed: help.unavailable, auto_unavailable: help.unavailable,
+          wait: help.wait, received: help.received, retry: help.retry
+        });
+        if (Array.isArray(activities)) activities.forEach(function (id) {
+          if (!/^(vocab_meaning|math_ccc|rhyming|isolation)$/.test(id) || !help[id]) return;
+          if (id === 'vocab_meaning') Object.assign(packs[code].classNotes, { hint: help.hint, example: help.example });
+          if (!packs[code].directions) packs[code].directions = {};
+          packs[code].directions[id] = help[id];
+        });
+      }
+      if (READING_DIRECTIONS[code] && Array.isArray(activities) && activities.indexOf('read_along') >= 0) {
+        packs[code].directions = Object.assign({}, packs[code].directions, { read_along: READING_DIRECTIONS[code] });
+        if (activities.every(function (id) { return id === 'read_along'; })) {
+          packs[code].strings.intro = READING_DIRECTIONS[code];
+        }
+      }
+      var prompts = WORD_SOUND_DIRECTIONS[code];
+      if (prompts && Array.isArray(activities)) activities.forEach(function (activity) {
+        var key = activity === 'orthography' ? 'spelling_bee' : activity;
+        if (typeof key !== 'string' || !Object.prototype.hasOwnProperty.call(prompts, key)) return;
+        if (!packs[code].directions) packs[code].directions = {};
+        packs[code].directions[activity] = prompts[key];
+      });
     });
     var glossary = sanitizeGlossary(rawGlossary, codes);
     return { codes: codes, packs: packs, glossary: glossary };
@@ -1270,6 +2424,7 @@
     var glossary = data.glossary && typeof data.glossary === 'object' ? data.glossary : {};
     if (!codes.length) return null;
     var isCheckLesson = !!(opts.lesson && (opts.lesson.mode === 'probe' || opts.lesson.mode === 'check' || (opts.lesson.helpPlan && opts.lesson.helpPlan.mode === 'check')));
+    var assigned = !!(opts.assignedPractice && !isCheckLesson && !opts.controlsOnly);
     var checkIntro = {
       es: 'Escucha o lee con atenci\u00f3n y responde cada pregunta lo mejor que puedas.',
       fr: '\u00c9coute ou lis attentivement et r\u00e9ponds \u00e0 chaque question de ton mieux.',
@@ -1288,6 +2443,7 @@
     };
 
     var activeCode = '';
+    var menu, menuTitle;
     var buttons = [];
     var curOverlay = null;
     var obs = null;
@@ -1313,6 +2469,11 @@
       'show worked example': 'show_worked_example',
       'worked example': 'show_worked_example',
       'hide worked example': 'hide_worked_example',
+      'cover it': 'cover_answer',
+      'hear the word': 'hear_word',
+      'hear the question': 'hear_question',
+      'hear the sounds': 'hear_sounds',
+      'listen again': 'listen_again',
       'read aloud': 'read_aloud',
       'hear it': 'read_aloud',
       'see my results': 'finish',
@@ -1427,6 +2588,30 @@
       var p = activeCode && packs[activeCode] ? packs[activeCode] : null;
       var s = (p && p.strings) || null;
       var dirAttr = p && p.dir === 'rtl' ? 'rtl' : 'ltr';
+      if (assigned) {
+        // A status is read in the selected language once. Keep the original
+        // accessible in English, including whenever a translation is absent.
+        var notices = doc.querySelectorAll('[data-class-note]');
+        for (var k = 0; k < notices.length; k++) {
+          var note = notices[k], tag = note.getAttribute('data-class-note');
+          var phrase = p && p.classNotes && p.classNotes[tag];
+          if (tag === 'instruction' && p && p.directions && opts.lesson && opts.lesson.blocks.length === 1) {
+            phrase = p.directions[opts.lesson.blocks[0].activity];
+          }
+          if (phrase) {
+            note.lang = p.code;
+            note.dir = dirAttr;
+            if (note.textContent !== phrase) note.textContent = phrase;
+          }
+          note.hidden = !phrase;
+          note.previousElementSibling.hidden = !!phrase;
+        }
+      }
+      var meters = doc.querySelectorAll('[role="progressbar"][aria-label="Progress"]');
+      for (var j = 0; j < meters.length; j++) {
+        if (s && s.progress) meters[j].setAttribute('aria-description', s.progress);
+        else meters[j].removeAttribute('aria-description');
+      }
       Object.keys(pickerMap).forEach(function (id) {
         var sel = doc.getElementById && doc.getElementById(id), first = sel && sel.options && sel.options[0];
         if (!first || first.value !== '') return;
@@ -1436,19 +2621,54 @@
         if (first.textContent !== want) first.textContent = want;
         if (tr) sel.setAttribute('aria-description', tr); else sel.removeAttribute('aria-description');
       });
+      var groups = doc.querySelectorAll('#r-choices[role=group],.lt-tabs,[data-tool-custom-size],[data-tool-custom-bg],[data-tool-custom-ink]');
+      for (var g = 0; g < groups.length; g++) {
+        var field = groups[g];
+        var fieldKey = field.id === 'r-choices' ? 'choices' : field.hasAttribute('data-tool-custom-size') ? 'tools_exact'
+          : field.hasAttribute('data-tool-custom-bg') ? 'tools_bg' : field.hasAttribute('data-tool-custom-ink') ? 'tools_text' : 'reading_tools';
+        if (s && s[fieldKey]) field.setAttribute('aria-description', s[fieldKey]);
+        else field.removeAttribute('aria-description');
+      }
       var nodes = doc.querySelectorAll('button, summary, label, .lt-l, .lt-h');
       for (var i = 0; i < nodes.length; i++) {
         var node = nodes[i];
         if (!node || !node.hasAttribute) continue;
         if (node.hasAttribute('data-bilingual-lang')) continue;
-        if (node.hasAttribute('data-tools-open')) {
-          if (s && s.reading_tools) node.setAttribute('aria-description', s.reading_tools);
+        // Never match assessment alternatives (even a word like "start") to interface actions.
+        if (opts.controlsOnly && (node.id === 'b-bi' || node.closest('#r-choices'))) continue;
+        if (node.hasAttribute('data-tools-open') || node.hasAttribute('data-bar-audio-speed')) {
+          var toolLabel = s && (node.hasAttribute('data-tools-open') ? s.reading_tools : s.tools_slower);
+          if (toolLabel) node.setAttribute('aria-description', toolLabel);
           else node.removeAttribute('aria-description');
           continue;
         }
         var raw = String(node.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
         var key = Object.prototype.hasOwnProperty.call(chromeMap, raw) ? chromeMap[raw] : '';
+        if (node.hasAttribute('data-copy-tsv') && raw === 'copy for a spreadsheet') key = 'copy_tsv';
+        else if (node.hasAttribute('data-lt-tab-btn')) key = 'tools_' + node.getAttribute('data-lt-tab-btn');
+        else if (node.closest('.lt-panel')) {
+          if (/^(ocean|sunny|forest|rose)$/.test(raw)) key = 'tools_' + raw;
+          else if (raw === 'slower (0.75x)') key = 'tools_slower';
+          else if (raw === 'custom size & colors') key = 'tools_custom';
+          else if (node.classList.contains('lt-custom-size')) key = 'tools_exact';
+          else if (raw === 'background') key = 'tools_bg';
+          else if (raw === 'text') key = 'tools_text';
+        }
+        if (opts.controlsOnly) {
+          if (node.id === 'b-start' && raw === 'start check') key = 'start';
+          if (node.id === 'b-play' || (node.id === 'b-speak' && raw === 'hear it again (r)')) key = 'listen_again';
+          if (node.id === 'b-slow-audio') key = 'tools_slower';
+          if (node.id === 'b-skip-warm') key = 'skip_audio';
+          if (node.id === 'b-stop') key = raw === 'stop check now' ? 'stop_check' : 'confirm_stop';
+          if (node.id === 'b-json' && raw === 'save my results') key = 'save_results';
+          if (node.id === 'b-print') key = 'print';
+        }
         var label = s && key && typeof s[key] === 'string' ? s[key] : '';
+        if (assigned && p && p.classNotes) {
+          if (node.hasAttribute('data-retry-send')) label = p.classNotes.retry || label;
+          if (node.hasAttribute('data-vocab-hint') && raw === 'hint') label = p.classNotes.hint || label;
+          if (node.hasAttribute('data-vocab-example-btn') && raw === 'example') label = p.classNotes.example || label;
+        }
         if (label) {
           node.setAttribute('data-bi-label', label);
           node.setAttribute('data-bi-dir', dirAttr);
@@ -1475,9 +2695,21 @@
     var setLang = function (code, quiet) {
       var next = code && Object.prototype.hasOwnProperty.call(packs, code) ? code : '';
       activeCode = next;
+      if (menu) {
+        var chosen = packs[activeCode];
+        menuTitle.textContent = chosen ? chosen.nativeName : 'English';
+        menuTitle.setAttribute('lang', chosen ? chosen.code : 'en');
+        menuTitle.setAttribute('dir', chosen ? chosen.dir : 'ltr');
+        menu.open = false;
+        if (!quiet) menu.querySelector('summary').focus();
+      }
       buttons.forEach(function (b) {
         var bCode = b.getAttribute('data-bilingual-lang') || '';
         b.setAttribute('aria-pressed', String(bCode === activeCode));
+        if (!assigned && codes.length === 1 && packs[bCode]) {
+          var lang = packs[bCode];
+          b.textContent = lang.nativeName + ' · ' + (activeCode ? lang.strings.tools_on : lang.strings.tools_off);
+        }
       });
       if (quiet) { syncChrome(); syncObserver(); return; }
       if (opts.announce) {
@@ -1492,24 +2724,43 @@
       if (typeof opts.onChange === 'function') opts.onChange(activeCode);
     };
 
+    // The two assessment players own their toggle and notes. Reuse only the control labels.
+    if (opts.controlsOnly) return function (on) {
+      var code = on ? codes[0] : '';
+      if (activeCode !== code) setLang(code, true);
+      else syncChrome();
+    };
+
     var bar = el('div', { class: 'bi-bar', role: 'group', 'aria-label': 'Home language', 'data-bilingual-bar': '' });
-    if (codes.length === 1) {
+    // A child opening an assigned copy can choose English by name. Keep the
+    // single toggle on shared practice and the existing multi-language menus.
+    if (codes.length === 1 && !assigned) {
       var single = packs[codes[0]];
       if (single) {
         var singleBtn = el('button', {
           type: 'button',
           class: 'bi-btn',
+          'aria-label': single.nativeName,
           lang: single.code,
           dir: single.dir,
           'data-bilingual-lang': single.code,
           'aria-pressed': 'false',
           on: { click: function () { setLang(activeCode === single.code ? '' : single.code); } },
-          text: single.nativeName,
+          text: single.nativeName + ' · ' + single.strings.tools_off,
         });
         buttons.push(singleBtn);
         bar.appendChild(singleBtn);
       }
     } else {
+      var options = bar;
+      if (codes.length > 3) {
+        menuTitle = el('bdi', { lang: 'en', text: 'English' });
+        options = el('div', { class: 'bi-options' });
+        menu = el('details', { class: 'bi-menu' }, [
+          el('summary', {}, ['Language · ', menuTitle]), options,
+        ]);
+        bar.appendChild(menu);
+      }
       var enBtn = el('button', {
         type: 'button',
         class: 'bi-btn',
@@ -1517,10 +2768,10 @@
         'data-bilingual-lang': '',
         'aria-pressed': 'true',
         on: { click: function () { setLang(''); } },
-        text: 'EN',
+        text: 'English',
       });
       buttons.push(enBtn);
-      bar.appendChild(enBtn);
+      options.appendChild(enBtn);
       codes.forEach(function (code) {
         var p = packs[code];
         if (!p) return;
@@ -1531,11 +2782,14 @@
           dir: p.dir,
           'data-bilingual-lang': p.code,
           'aria-pressed': 'false',
-          on: { click: function () { setLang(activeCode === p.code ? '' : p.code); } },
+          on: { click: function () {
+            if (assigned && activeCode === p.code) return;
+            setLang(activeCode === p.code ? '' : p.code);
+          } },
           text: p.nativeName,
         });
         buttons.push(btn);
-        bar.appendChild(btn);
+        options.appendChild(btn);
       });
     }
 
@@ -1584,7 +2838,7 @@
       return matches;
     };
 
-    var buildOverlay = function (kind, item) {
+    var buildOverlay = function (kind, item, activity) {
       var wrap = el('div', { 'data-bilingual-region': kind });
       var paint = function () {
         while (wrap.firstChild) wrap.removeChild(wrap.firstChild);
@@ -1593,13 +2847,22 @@
         var p = packs[activeCode], s = p.strings || {};
         var dirAttr = p.dir === 'rtl' ? 'rtl' : 'ltr';
         var introText = isCheckLesson ? (s.intro_check || checkIntro[p.code] || '') : (s.intro || '');
-        if (kind === 'start') {
-          var chips = [s.learner_label, s.start, s.offline_badge].filter(Boolean);
-          wrap.appendChild(el('section', { class: 'bi-banner', lang: p.code, dir: dirAttr, 'aria-label': s.directions_heading || p.nativeName, 'data-bilingual-banner': 'start' }, [
-            el('p', { class: 'bi-head', text: s.directions_heading || p.nativeName }),
+        var optionalIntro = function () {
+          return el('details', { class: 'bi-family', lang: p.code, dir: dirAttr, 'data-bilingual-banner': kind }, [
+            el('summary', { text: s.directions_heading || p.nativeName }),
             el('p', { class: 'bi-text', text: introText }),
-            chips.length ? el('ul', { class: 'bi-chips' }, chips.map(function (t) { return el('li', { text: t }); })) : null,
-          ]));
+          ]);
+        };
+        if (kind === 'start') {
+          if (assigned) wrap.appendChild(optionalIntro());
+          else {
+            var chips = [s.learner_label, s.start, s.offline_badge].filter(Boolean);
+            wrap.appendChild(el('section', { class: 'bi-banner', lang: p.code, dir: dirAttr, 'aria-label': s.directions_heading || p.nativeName, 'data-bilingual-banner': 'start' }, [
+              el('p', { class: 'bi-head', text: s.directions_heading || p.nativeName }),
+              el('p', { class: 'bi-text', text: introText }),
+              chips.length ? el('ul', { class: 'bi-chips' }, chips.map(function (t) { return el('li', { text: t }); })) : null,
+            ]));
+          }
           if (s.family_note) {
             wrap.appendChild(el('details', { class: 'bi-family', lang: p.code, dir: dirAttr, 'data-bilingual-family': '' }, [
               el('summary', { text: s.family_note_heading || 'Family note' }),
@@ -1619,11 +2882,14 @@
             ]));
           }
         } else if (kind === 'item') {
-          var itemChips = (isCheckLesson ? [s.next] : [s.next, s.try_again]).filter(Boolean);
-          wrap.appendChild(el('div', { class: 'bi-banner', lang: p.code, dir: dirAttr, 'data-bilingual-banner': 'item' }, [
-            el('p', { class: 'bi-head', text: s.directions_heading || p.nativeName }),
-            el('p', { class: 'bi-text', text: introText }),
-            itemChips.length ? el('ul', { class: 'bi-chips' }, itemChips.map(function (t) { return el('li', { text: t }); })) : null,
+          var prompt = p.directions && Object.prototype.hasOwnProperty.call(p.directions, activity) ? p.directions[activity] : null;
+          // Real buttons have translated labels. A retry message here would
+          // look like negative feedback before the learner has responded.
+          // Keep the actual instruction visible. General encouragement can be
+          // opened on demand instead of pushing each new question off screen.
+          wrap.appendChild(assigned && !prompt ? optionalIntro() : el('div', { class: 'bi-banner', lang: p.code, dir: dirAttr, 'data-bilingual-banner': 'item' }, [
+            assigned ? null : el('p', { class: 'bi-head', text: s.directions_heading || p.nativeName }),
+            el('p', { class: 'bi-text', text: prompt || introText }),
           ]));
           var itemGloss = isCheckLesson ? [] : matchGlossary(item, activeCode);
           if (itemGloss.length) {
@@ -1638,7 +2904,13 @@
             ]));
           }
         } else if (kind === 'finish') {
-          var endChips = [s.save_work, s.station_next].filter(Boolean);
+          if (assigned) {
+            // The real hand-in controls and receipt have their own translations.
+            wrap.appendChild(el('p', { class: 'bi-head', lang: p.code, dir: dirAttr, 'data-bilingual-banner': 'finish', text: s.done_title || p.nativeName }));
+            return;
+          }
+          var connected = opts.lesson && opts.lesson.submit && opts.lesson.submit.auto === true;
+          var endChips = connected ? [] : [s.save_work, opts.lesson && opts.lesson.stationMode && s.station_next].filter(Boolean);
           wrap.appendChild(el('section', { class: 'bi-banner', lang: p.code, dir: dirAttr, 'aria-label': s.done_title || p.nativeName, 'data-bilingual-banner': 'finish' }, [
             el('p', { class: 'bi-head', text: s.done_title || p.nativeName }),
             el('p', { class: 'bi-text', text: s.done_last_step || '' }),
@@ -1667,8 +2939,8 @@
     if (startCode) setLang(startCode, true);
     // Back to how the file opened (the next student on a shared device).
     var reset = function () { setLang(startCode, true); };
-    var view = function (kind, item) {
-      curOverlay = buildOverlay(kind, item || null);
+    var view = function (kind, item, activity) {
+      curOverlay = buildOverlay(kind, item || null, activity);
       if (activeCode) {
         syncChrome();
         if (typeof Promise === 'function') Promise.resolve().then(syncChrome);
@@ -1729,6 +3001,10 @@
     return { node: label, input: input, isEnabled: function () { return !!input.checked; } };
   }
 
+  function listWordSoundsLanguages() {
+    return WORD_SOUND_CODES.map(function (code) { return LANGUAGES[code] || WORD_SOUND_TEXT_PACKS[code]; });
+  }
+
   function listLanguages() {
     return SUPPORTED_LANGUAGES.map(function (c) { return LANGUAGES[c]; }).filter(Boolean);
   }
@@ -1737,7 +3013,7 @@
     if (!doc || !hostEl) return null;
     var o = opts && typeof opts === 'object' ? opts : {};
     var isCheck = o.mode === 'probe' || o.mode === 'check' || o.isCheck === true;
-    var codes = normalizeHomeLanguages(selectedCodes || []);
+    var codes = normalizeHomeLanguages(selectedCodes || [], null, o.wordSounds);
     var isPillList = !!(hostEl.classList && hostEl.classList.contains('pill-list'));
     var box = null;
     if (!isPillList && typeof hostEl.querySelector === 'function') {
@@ -1773,7 +3049,7 @@
     bar.appendChild(head);
     var copyTextParts = [];
     codes.forEach(function (code) {
-      var p = LANGUAGES[code];
+      var p = LANGUAGES[code] || WORD_SOUND_TEXT_PACKS[code];
       if (!p || !p.strings) return;
       var lines = [];
       var introText = isCheck
@@ -1789,7 +3065,7 @@
       copyBtn.type = 'button';
       copyBtn.className = 'btn btn-text btn-small bi-copy-btn';
       copyBtn.setAttribute('data-copy-bi-note', '1');
-      var copyLabel = isCheck ? 'Copy directions' : 'Copy family note';
+      var copyLabel = isCheck || codes.some(function (c) { return WORD_SOUND_TEXT_PACKS[c]; }) ? 'Copy directions' : 'Copy family note';
       copyBtn.textContent = copyLabel;
       var payload = copyTextParts.join('\n\n');
       copyBtn.addEventListener('click', function () {
@@ -1835,7 +3111,7 @@
     }
     box.appendChild(bar);
     codes.forEach(function (code) {
-      var pack = LANGUAGES[code];
+      var pack = LANGUAGES[code] || WORD_SOUND_TEXT_PACKS[code];
       if (!pack || !pack.strings) return;
       var item = doc.createElement('div');
       item.className = 'bi-preview-item';
@@ -1868,7 +3144,8 @@
 
   function createBilingualPickerControl(doc, options) {
     var o = options || {};
-    var initial = normalizeHomeLanguages(o.selected || []);
+    var available = o.wordSounds ? WORD_SOUND_CODES : SUPPORTED_LANGUAGES;
+    var initial = normalizeHomeLanguages(o.selected || [], null, o.wordSounds);
     var fieldset = doc.createElement('fieldset');
     fieldset.className = o.className || 'bi-picker';
     var legend = doc.createElement('legend');
@@ -1876,16 +3153,16 @@
     fieldset.appendChild(legend);
     var inputs = {};
     var getSelected = function () {
-      return SUPPORTED_LANGUAGES.filter(function (c) { return inputs[c] && inputs[c].checked; });
+      return available.filter(function (c) { return inputs[c] && inputs[c].checked; });
     };
-    var previewOpts = { mode: o.mode, isCheck: o.isCheck };
+    var previewOpts = { mode: o.mode, isCheck: o.isCheck, wordSounds: o.wordSounds };
     var notify = function () {
       var chosen = getSelected();
       renderBilingualPreview(doc, fieldset, chosen, previewOpts);
       if (typeof o.onChange === 'function') o.onChange(chosen);
     };
-    SUPPORTED_LANGUAGES.forEach(function (code) {
-      var pack = LANGUAGES[code];
+    available.forEach(function (code) {
+      var pack = LANGUAGES[code] || WORD_SOUND_TEXT_PACKS[code];
       var lbl = doc.createElement('label');
       lbl.className = 'bi-picker-opt';
       var cb = doc.createElement('input');
@@ -1904,8 +3181,8 @@
         if (syncOpts.mode !== undefined) previewOpts.mode = syncOpts.mode;
         if (syncOpts.isCheck !== undefined) previewOpts.isCheck = syncOpts.isCheck;
       }
-      var chosen = normalizeHomeLanguages(codes || []);
-      SUPPORTED_LANGUAGES.forEach(function (c) {
+      var chosen = normalizeHomeLanguages(codes || [], null, o.wordSounds);
+      available.forEach(function (c) {
         if (inputs[c]) inputs[c].checked = chosen.indexOf(c) >= 0;
       });
       renderBilingualPreview(doc, fieldset, chosen, previewOpts);
@@ -1939,11 +3216,13 @@
     STATION_MAX_QUEUE: STATION_MAX_QUEUE,
     STATION_LABELS: STATION_LABELS,
     STATION_CSS: STATION_CSS,
+    CONTROL_CSS: CONTROL_CSS,
     BILINGUAL_CSS: BILINGUAL_CSS,
     SUPPORTED_LANGUAGES: SUPPORTED_LANGUAGES,
     LANGUAGES: LANGUAGES,
     CHECK_INTROS: CHECK_INTROS,
     listLanguages: listLanguages,
+    listWordSoundsLanguages: listWordSoundsLanguages,
     maskStudentLabel: maskStudentLabel,
     normalizeStationConfig: normalizeStationConfig,
     normalizeHomeLanguages: normalizeHomeLanguages,

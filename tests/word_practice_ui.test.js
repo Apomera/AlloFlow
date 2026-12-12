@@ -34,6 +34,23 @@ describe('word practice presenter', () => {
     button('ship').click(); expect(win.document.querySelector('.awp-feedback').textContent).toMatch(/Yes/);
   });
 
+  it('highlights the next useful action and updates progress without expanding extra controls', async () => {
+    ui.open({ words: [{ word: 'tide', definition: 'Water rises and falls.' }, 'reef'], options: { mode: 'vocabulary', repetitions: 1, shuffle: false } });
+    button('Present').click(); await tick();
+    const doc = win.document;
+    const progress = () => doc.querySelector('.awp-progress').style.getPropertyValue('--awp-progress');
+    const primary = () => doc.querySelector('.awp-controls .awp-primary');
+    expect(progress()).toBe('50%');
+    expect(primary()).toBe(button('Show meaning'));
+    expect(doc.querySelector('.awp-key-help').open).toBe(false);
+    expect(doc.querySelector('.awp-appearance-panel').open).toBe(false);
+    primary().click();
+    expect(primary()).toBe(button('Next'));
+    primary().click();
+    expect(progress()).toBe('100%');
+    expect(primary()).toBe(button('Show meaning'));
+  });
+
   it('does not offer incomplete phoneme audio and supports a focused review round', async () => {
     ui.open({ words: [{ word: 'ship', wordAudio: wav, phonemes: [{ label: 'sh', audio: wav }, { label: 'i' }, { label: 'p', audio: wav }] }, 'rain'], options: { shuffle: false, repetitions: 1 } });
     button('Present').click(); await tick();

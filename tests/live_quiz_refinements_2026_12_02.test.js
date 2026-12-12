@@ -1,3 +1,4 @@
+import { withLiveRouting } from './helpers/live_session_routing.js';
 // Live Quiz Modes, Transport Parity, Student Overlay, Teacher Controls & P2P Bridge Refinements (2026-12-02)
 import { afterAll, afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
@@ -329,7 +330,7 @@ describe('4. TeacherLiveQuizControls & host P2P bridge refinements', () => {
 
   it('keeps P2P boss->allResponses mirror, auto-routing unwrapping, and sharedResults dialog parity across all 3 host files', () => {
     for (const file of ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx']) {
-      const src = readFileSync(resolve(ROOT, file), 'utf8');
+      const src = withLiveRouting(readFileSync(resolve(ROOT, file), 'utf8'));
       expect(src, file).toContain('const parsedQIdx = Number(String(qIdx).split(\':\')[0]);');
       expect(src, file).toContain('const _unwrapOptionIdx = (val) => {');
       expect(src, file).toContain('const responsesMap = (quizMergedSessionData && quizMergedSessionData.quizState && quizMergedSessionData.quizState.responses) || {};');

@@ -60,7 +60,7 @@ const END = '      window.__alloEnsureArcadeModesLoaded = makeEnsureLoader(';
 const s = APP_SRC.indexOf(START);
 const e = APP_SRC.indexOf(END);
 if (s < 0 || e < 0) die('could not locate makeEnsureLoader in App.jsx');
-const loaderSrc = APP_SRC.slice(s, e);
+const loaderSrc = fs.readFileSync('hub_plugin_loader_module.js', 'utf8') + '\n' + APP_SRC.slice(s, e);
 
 // ---- the manifest, bracket-matched (indexOf(']') stops inside the array)
 const mi = APP_SRC.indexOf('var selToolModules');

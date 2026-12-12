@@ -146,13 +146,14 @@ function findRoots(evalF, xR) {
   expect(start).toBeGreaterThan(-1);
   expect(end).toBeGreaterThan(start);
   // eslint-disable-next-line no-new-func
-  return new Function('evalF', 'xR', src.slice(start, end) + '\nreturn roots;')(evalF, xR);
+  return new Function('evalF', 'xR', 'graphAccess', src.slice(start, end) + '\nreturn roots;')(
+    evalF, xR, window.StemLab._graphAccess);
 }
 const R = { xMin: -10, xMax: 10 };
 
 describe('root finder', () => {
   // The scan delegates to the shared _graphAccess core (stage B, 2026-11-03), which the
-  // tool installs on load. Without it the slice returns [] and every "no root" pin is vacuous.
+  // loader installs first. Without it the slice returns [] and every "no root" pin is vacuous.
   beforeAll(() => { resetStemLab(); loadTool('stem_lab/stem_tool_funcgrapher.js', 'funcGrapher'); });
   it('the shared root engine is installed for these pins', () => {
     expect(typeof window.StemLab._graphAccess.zerosOf).toBe('function');

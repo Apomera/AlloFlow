@@ -1029,7 +1029,7 @@
 
   function normalizeBilingualLangCode(raw) {
     var code = String(raw == null ? '' : raw).trim().toLowerCase().split(/[-_]/)[0];
-    return (code === 'es' || code === 'fr' || code === 'zh' || code === 'ar' || code === 'vi' || code === 'pt' || code === 'so' || code === 'ht' || code === 'sw' || code === 'fa') ? code : '';
+    return Object.prototype.hasOwnProperty.call(BILINGUAL_DIRECTIONS_COPY.general, code) ? code : '';
   }
 
   function resolveBilingualLang(model, opts) {
@@ -1066,10 +1066,10 @@
       ], { before: 10, after: 15, align: 'left', keepNext: true }));
     }
     paras.push(pXml([
-      rXml(copy.heading, { bold: true, sz: d.bodyHp, color: '000000', rtl: rtl })
+      rXml(copy.heading, { bold: true, sz: Math.max(24, d.bodyHp), color: '000000', rtl: rtl })
     ], { before: rtl ? 0 : 15, after: 30, bidi: rtl, align: align, keepNext: true }));
     paras.push(pXml([
-      rXml(copy.text, { sz: d.smallHp, color: '222222', rtl: rtl })
+      rXml(copy.text, { sz: Math.max(24, d.bodyHp), color: '222222', rtl: rtl })
     ], { before: 10, after: 15, bidi: rtl, align: align, keepLines: true }));
     return pXml('', { before: 40, after: 15 }) + shadedBoxXml(paras, contentW, d, {
       shade: 'F5F5F5',
@@ -1099,6 +1099,7 @@
   }
 
   function buildBilingualGlossaryBoxXml(model, opts, d, contentW) {
+    var textHp = Math.max(24, d.bodyHp);
     var m = model && typeof model === 'object' ? model : {};
     var o = opts && typeof opts === 'object' ? opts : {};
     if (isCheckModeDocx(m, o)) return '';
@@ -1167,11 +1168,11 @@
           rowCells.push(cellXml(pXml('', { before: 10, after: 10 }), colW[c], { padV: d.cellPadV, padH: d.cellPadH }));
           continue;
         }
-        var runs = [rXml(entry.term, { bold: true, sz: d.smallHp, color: '000000' }), rXml('  \u2014  ', { sz: d.smallHp, color: '444444' })];
+        var runs = [rXml(entry.term, { bold: true, sz: textHp, color: '000000' }), rXml('  \u2014  ', { sz: textHp, color: '444444' })];
         entry.pairs.forEach(function (pair, pi) {
-          if (pi > 0) runs.push(rXml('  \u00b7  ', { sz: d.smallHp, color: '555555' }));
-          if (entry.pairs.length > 1) runs.push(rXml(pair.code.toUpperCase() + ': ', { bold: true, sz: Math.max(16, d.smallHp - 1), color: '333333' }));
-          runs.push(rXml(pair.val, { sz: d.smallHp, color: '111111', rtl: pair.rtl }));
+          if (pi > 0) runs.push(rXml('  \u00b7  ', { sz: textHp, color: '555555' }));
+          if (entry.pairs.length > 1) runs.push(rXml(pair.code.toUpperCase() + ': ', { bold: true, sz: textHp, color: '333333' }));
+          runs.push(rXml(pair.val, { sz: textHp, color: '111111', rtl: pair.rtl }));
         });
         rowCells.push(cellXml(pXml(runs, { before: 15, after: 15, keepLines: true }), colW[c], { padV: d.cellPadV, padH: d.cellPadH }));
       }
@@ -5286,6 +5287,7 @@
   }
 
   function buildFamilySummaryCalloutXml(langCode, d, contentW, studySupports) {
+    var textHp = Math.max(24, d.bodyHp);
     if (!langCode || !Object.prototype.hasOwnProperty.call(FAMILY_SUMMARY_COPY, langCode)) return '';
     var copy = FAMILY_SUMMARY_COPY[langCode];
     var rtl = isRtlLang(langCode);
@@ -5294,41 +5296,41 @@
 
     if (rtl && copy.headingEn) {
       paras.push(pXml([
-        rXml(copy.headingEn, { bold: true, sz: Math.max(18, d.smallHp), color: '333333' })
+        rXml(copy.headingEn, { bold: true, sz: textHp, color: '333333' })
       ], { before: 10, after: 15, align: 'left', keepNext: true }));
     }
     paras.push(pXml([
-      rXml(copy.heading, { bold: true, sz: d.headingHp - 2, color: '000000', rtl: rtl })
+      rXml(copy.heading, { bold: true, sz: Math.max(textHp, d.headingHp - 2), color: '000000', rtl: rtl })
     ], { before: rtl ? 0 : 15, after: 45, bidi: rtl, align: align, keepNext: true }));
 
     paras.push(pXml([
-      rXml(copy.aboutLabel, { bold: true, sz: d.smallHp, color: '000000', rtl: rtl }),
-      rXml(copy.aboutText, { sz: d.smallHp, color: '222222', rtl: rtl })
+      rXml(copy.aboutLabel, { bold: true, sz: textHp, color: '000000', rtl: rtl }),
+      rXml(copy.aboutText, { sz: textHp, color: '222222', rtl: rtl })
     ], { before: 15, after: 35, bidi: rtl, align: align, keepLines: true }));
 
     paras.push(pXml([
-      rXml(copy.celebrateLabel, { bold: true, sz: d.smallHp, color: '000000', rtl: rtl }),
-      rXml(copy.celebrateText, { sz: d.smallHp, color: '222222', rtl: rtl })
+      rXml(copy.celebrateLabel, { bold: true, sz: textHp, color: '000000', rtl: rtl }),
+      rXml(copy.celebrateText, { sz: textHp, color: '222222', rtl: rtl })
     ], { before: 10, after: 35, bidi: rtl, align: align, keepLines: true }));
 
     var supLabels = studySupports && Array.isArray(studySupports.labels) ? studySupports.labels.filter(Boolean) : [];
     var hasWorkedEx = !!(studySupports && studySupports.hasWorkedExample);
     if ((supLabels.length || hasWorkedEx) && copy.supportsLabel) {
       var supRuns = [
-        rXml(copy.supportsLabel, { bold: true, sz: d.smallHp, color: '000000', rtl: rtl })
+        rXml(copy.supportsLabel, { bold: true, sz: textHp, color: '000000', rtl: rtl })
       ];
       if (hasWorkedEx && copy.workedExampleNote) {
-        supRuns.push(rXml(copy.workedExampleNote, { sz: d.smallHp, color: '222222', rtl: rtl }));
+        supRuns.push(rXml(copy.workedExampleNote, { sz: textHp, color: '222222', rtl: rtl }));
       }
       if (supLabels.length) {
         var joiner = (hasWorkedEx && copy.workedExampleNote) ? '  \u00b7  ' : '';
-        supRuns.push(rXml(joiner + supLabels.join(', '), { sz: d.smallHp, color: '222222', rtl: false }));
+        supRuns.push(rXml(joiner + supLabels.join(', '), { sz: textHp, color: '222222', rtl: false }));
       }
       paras.push(pXml(supRuns, { before: 10, after: 35, bidi: rtl, align: align, keepLines: true }));
     }
 
     paras.push(pXml([
-      rXml(copy.ideasLabel, { bold: true, sz: d.smallHp, color: '000000', rtl: rtl })
+      rXml(copy.ideasLabel, { bold: true, sz: textHp, color: '000000', rtl: rtl })
     ], { before: 15, after: 20, bidi: rtl, align: align, keepNext: true }));
 
     (Array.isArray(copy.ideas) ? copy.ideas : []).forEach(function (idea) {
@@ -5336,7 +5338,7 @@
         ? { before: 8, after: 22, bidi: true, align: 'right', indentLeft: 220, hanging: 160, keepLines: true }
         : { before: 8, after: 22, indentLeft: 220, hanging: 160, keepLines: true };
       paras.push(pXml([
-        rXml('\u2022  ' + idea, { sz: d.smallHp, color: '222222', rtl: rtl })
+        rXml('\u2022  ' + idea, { sz: textHp, color: '222222', rtl: rtl })
       ], pOpt));
     });
 

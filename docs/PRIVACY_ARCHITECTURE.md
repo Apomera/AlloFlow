@@ -8,7 +8,7 @@
 
 - **Zero student accounts & zero AlloFlow backend database:** Core classroom tools run directly in the browser or AlloFlow Desktop with local device storage (`IndexedDB` / `localStorage`) and offline-safe exported HTML files.
 - **No analytics, ad trackers, or third-party font CDNs:** Static assets (JS, CSS, fonts, icons) are self-hosted with `Referrer-Policy: no-referrer`.
-- **Teacher-first AI defaults:** Shared student links keep runtime AI off by default unless a teacher/district explicitly enables and configures an AI provider (Gemini Canvas under district Workspace terms, a district-owned API key, or local models such as Ollama via AlloFlow Desktop).
+- **Student AI** is off by default on teacher-prepared links. In direct Gemini Canvas or local AI sessions, the tutor can start on. [Check the activity and project settings](https://apomera.github.io/AlloFlow/for-districts.html#student-ai).
 - **Direct Peer-to-Peer Live Class Share (optional):** Lessons, codenames, PINs, and student answers travel directly between the teacher's browser and student browsers over **DTLS-encrypted WebRTC DataChannels with an additional application-layer 258-bit post-quantum `HKDF-SHA-256 + AES-256-GCM` encryption layer**—never through an AlloFlow database or TURN media relay.
 
 ---

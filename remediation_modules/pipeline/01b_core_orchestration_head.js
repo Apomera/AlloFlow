@@ -2792,6 +2792,12 @@ var createDocPipeline = function(deps) {
   // resume checkpointing (field report 2026-07-16). Resolve lazily from deps
   // or the UtilsPure module (which may register after this factory runs);
   // fall back to a no-op store so checkpointing degrades quietly.
+  var _remediationSessionOnly = function () {
+    try {
+      var policy = typeof window !== 'undefined' && window.__alloRemediationStorage;
+      return !!(policy && policy.sessionOnly());
+    } catch (_) { return true; }
+  };
   var _resolveStorageDb = function () {
     try {
       if (deps && deps.storageDB) return deps.storageDB;
@@ -2802,8 +2808,16 @@ var createDocPipeline = function(deps) {
     return null;
   };
   var storageDB = {
-    get: async function (k) { var db = _resolveStorageDb(); return db ? db.get(k) : null; },
-    set: async function (k, v) { var db = _resolveStorageDb(); return db ? db.set(k, v) : undefined; },
+    get: async function (k, options) {
+      if (_remediationSessionOnly()) return null;
+      var db = _resolveStorageDb();
+      return db ? db.get(k, options) : null;
+    },
+    set: async function (k, v) {
+      if (_remediationSessionOnly()) return false;
+      var db = _resolveStorageDb();
+      return db ? db.set(k, v) : undefined;
+    },
     del: async function (k) { var db = _resolveStorageDb(); return db ? db.del(k) : undefined; },
     clear: async function () { var db = _resolveStorageDb(); return db ? db.clear() : undefined; },
   };
@@ -3094,8 +3108,10 @@ var createDocPipeline = function(deps) {
     return next;
   };
   var saveChunkProgress = function(sessionId, data) {
+    if (_remediationSessionOnly()) return Promise.resolve();
     return _chainChunkWrite(sessionId, function () {
       return _openChunkDB().then(function(db) {
+        if (_remediationSessionOnly()) return;
         return new Promise(function(resolve, reject) {
           var tx = db.transaction(_CHUNK_STORE, 'readwrite');
           tx.objectStore(_CHUNK_STORE).put(data, sessionId);
@@ -3107,6 +3123,7 @@ var createDocPipeline = function(deps) {
   };
 
   var loadChunkProgress = function(sessionId) {
+    if (_remediationSessionOnly()) return Promise.resolve(null);
     return _openChunkDB().then(function(db) {
       return new Promise(function(resolve, reject) {
         var tx = db.transaction(_CHUNK_STORE, 'readonly');
@@ -3118,6 +3135,7 @@ var createDocPipeline = function(deps) {
   };
 
   var clearChunkProgress = function(sessionId) {
+    if (_remediationSessionOnly()) return Promise.resolve();
     return _chainChunkWrite(sessionId, function () {
       return _openChunkDB().then(function(db) {
         return new Promise(function(resolve, reject) {
@@ -3154,8 +3172,17 @@ var createDocPipeline = function(deps) {
   // Load the multi-session record for a given session ID. Returns null when there's
   // no record, or when the record is older than the expiry window (in which case
   // it's also cleared so it doesn't sit around).
-  var loadMultiSession = function(sessionId, expectedDocumentDigest) {
+  // Keep the current document's ranges mergeable in this tab even when
+  // persistent checkpoints are disabled. Do not read other profiles' ranges.
+  var _tabOnlyRanges = null;
+  var loadMultiSession = function(sessionId, expectedDocumentDigest, replacing) {
     if (!sessionId || !/^sha256:[a-f0-9]{64}$/i.test(String(expectedDocumentDigest || ''))) return Promise.resolve(null);
+    if (_remediationSessionOnly()) {
+      var active = _tabOnlyRanges;
+      return Promise.resolve(active && active.id === sessionId && active.record.documentDigest === expectedDocumentDigest
+        ? Object.assign({}, active.record, { ranges: active.record.ranges.slice() }) : null);
+    }
+    _tabOnlyRanges = null;
     return _openChunkDB().then(function(db) {
       return new Promise(function(resolve, reject) {
         var tx = db.transaction(_CHUNK_STORE, 'readonly');
@@ -3164,17 +3191,21 @@ var createDocPipeline = function(deps) {
         req.onerror = function() { reject(req.error); };
       });
     }).then(function(record) {
-      if (!record) return null;
+      if (!record || _remediationSessionOnly()) return null;
       if (record.schemaVersion !== _MULTI_SESSION_SCHEMA) {
         warnLog('[MultiSession] Record schema version mismatch — discarding.');
+        // A replacement already owns the same write chain. Awaiting a deletion
+        // queued behind itself would block every subsequent save for this file.
+        if (replacing) return null;
         return clearMultiSession(sessionId).then(function() { return null; });
       }
       if (record.documentDigest !== expectedDocumentDigest) {
         warnLog('[MultiSession] Record document digest mismatch ? refusing cross-document resume.');
         return null;
       }
-      var age = Date.now() - (record.lastUpdatedAt || record.createdAt || 0);
-      if (age > _remediationRetentionMs(_MULTI_SESSION_EXPIRY_MS)) {
+      var age = Date.now() - (record.createdAt || record.lastUpdatedAt || 0);
+      if (!Number.isFinite(age) || age < 0 || age >= _remediationRetentionMs(_MULTI_SESSION_EXPIRY_MS)) {
+        if (replacing) return null;
         warnLog('[MultiSession] Record expired (' + Math.round(age / (24 * 60 * 60 * 1000)) + ' days old) — clearing.');
         return clearMultiSession(sessionId).then(function() { return null; });
       }
@@ -3193,7 +3224,7 @@ var createDocPipeline = function(deps) {
     // Finding 11: read-modify-write on the shared store — serialized per session id so two
     // concurrent range saves can't lose one range (and can't interleave with a clear).
     return _chainChunkWrite(sessionId, function () {
-    return loadMultiSession(sessionId, meta.documentDigest).then(function(existing) {
+    return loadMultiSession(sessionId, meta.documentDigest, true).then(function(existing) {
       var record = existing || {
         schemaVersion: _MULTI_SESSION_SCHEMA,
         sessionId: sessionId,
@@ -3264,7 +3295,15 @@ var createDocPipeline = function(deps) {
       });
       record.ranges.push(Object.assign({ completedAt: Date.now() }, rangeData));
       record.lastUpdatedAt = Date.now();
+      if (_remediationSessionOnly()) {
+        _tabOnlyRanges = { id: sessionId, record: record };
+        return record;
+      }
       return _openChunkDB().then(function(db) {
+        if (_remediationSessionOnly()) {
+          _tabOnlyRanges = { id: sessionId, record: record };
+          return record;
+        }
         return new Promise(function(resolve, reject) {
           var tx = db.transaction(_CHUNK_STORE, 'readwrite');
           tx.objectStore(_CHUNK_STORE).put(record, sessionId);
@@ -3287,6 +3326,10 @@ var createDocPipeline = function(deps) {
   // Erase a session record entirely (user clicked "Clear saved progress").
   var clearMultiSession = function(sessionId) {
     return _chainChunkWrite(sessionId, function () {
+      if (_remediationSessionOnly()) {
+        if (_tabOnlyRanges && _tabOnlyRanges.id === sessionId) _tabOnlyRanges = null;
+        return;
+      }
       return _openChunkDB().then(function(db) {
         return new Promise(function(resolve, reject) {
           var tx = db.transaction(_CHUNK_STORE, 'readwrite');
@@ -3387,13 +3430,13 @@ var createDocPipeline = function(deps) {
       // (sourceText, html) and are the caller's to carry forward.
       try {
         const _outPlainR = htmlToPlainText(_stripSinks(html));
+        const _comparedValues = new Map();
         const lostVals = _numericFidelityLosses(sourceText, _outPlainR + ' ' + _alloListMarkerNumbers(sourceText, _stripSinks(html)) + ' ' + _alloFolioNumbers(typeof window !== 'undefined' ? window.__lastGroundTruthPageMap : null) + ' ' + _alloFurnitureNumbers() + ' ' + _alloFigureTextNumbers()
-          + ' ' + (typeof _alloPreservedHrefUrlNumbers === 'function' ? _alloPreservedHrefUrlNumbers(sourceText, _stripSinks(html)) : '')
-          + ' ' + _alloRepeatedRunNumbers(typeof window !== 'undefined' ? window.__lastGroundTruthPageMap : null, sourceText, _outPlainR)
-          + ' ' + _alloAxisScaleNumbers(typeof window !== 'undefined' ? window.__lastGroundTruthPageMap : null, sourceText, _outPlainR));
+          + ' ' + (typeof _alloPreservedHrefUrlNumbers === 'function' ? _alloPreservedHrefUrlNumbers(sourceText, _stripSinks(html)) : ''),
+          null, _outPlainR, _comparedValues, typeof window !== 'undefined' && window.__lastGroundTruthPageMap || null);
         if (lostVals.length) {
           const vsample = lostVals.slice(0, 8).join(', ') + (lostVals.length > 8 ? ', …' : '');
-          try { out.numericEvidence = _alloValueEvidence(lostVals); } catch (_) {} // evidence is extra: never costs the warning
+          try { out.numericEvidence = _alloValueEvidence(lostVals, _comparedValues); } catch (_) {} // evidence is extra: never costs the warning
           out.numericWarn =lostVals.length + ' source numeric value(s) not found unchanged in the output (' + vsample + '). A remediation should never change numbers — review the Diff to confirm scores, dates, and percentages are intact.' + _alloAxisSeriesHint(lostVals);
         }
       } catch (_) {}

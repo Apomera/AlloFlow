@@ -537,3 +537,34 @@
     outline-offset: 2px;
   }
 }
+
+#class-voice-choice:not([hidden]) {
+  display: flex;
+  gap: .35rem;
+  padding: .25rem;
+  background: var(--accent-soft);
+  border-radius: .85rem;
+}
+#class-voice-choice .btn {
+  flex: 1 1 0;
+  padding: .55rem .4rem;
+  font-size: 1rem;
+  border-color: transparent;
+  background: transparent;
+  color: var(--accent-dark);
+}
+#class-voice-choice [aria-pressed="true"] {
+  background: var(--surface);
+  border-color: var(--accent);
+  color: var(--ink);
+}
+#class-passage { margin: .85rem 0; border-radius: .65rem; }
+#class-passage summary { cursor: pointer; font-weight: 600; }
+#class-passage-text { white-space: pre-wrap; overflow-wrap: anywhere; max-height: 15rem; overflow: auto; }
+.record-for-class .sheet { margin-block: 1rem; }
+.record-for-class .ra-page-sep, .record-for-class .ra-split-sep { display: none; }
+.record-for-class .note { border-radius: .65rem; border-color: var(--accent); }
+.record-for-class .ra-text { overflow-wrap: anywhere; }
+.record-for-class .sheet .kicker { display: none; }
+.record-for-class #class-recording p:empty { display: none; }
+.record-for-class #class-recording .row { margin-bottom: 0; }

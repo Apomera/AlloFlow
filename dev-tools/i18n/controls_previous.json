@@ -1,0 +1,460 @@
+{
+  "acholi": {
+    "common.your_answer": "mamegi doko",
+    "common.speed": "Yotyot",
+    "common.history": "Tekwaro",
+    "common.progress": "Anyim",
+    "common.check_answer": "Check doko",
+    "common.check_answers": "Check doko",
+    "common.preview": "Nen kun pud",
+    "common.cancel": "Kwer",
+    "common.close": "Lor",
+    "common.retry": "Tem odoco",
+    "common.redo": "Tim Odoco",
+    "common.save": "Gwoki",
+    "common.dismiss": "Lor",
+    "common.collapse": "Lor",
+    "ui_common.try_again": "Tem odoco",
+    "ui_common.next_step": "Cak ma tye ka lao",
+    "immersive.start_over": "Cak odoco"
+  },
+  "amharic": {
+    "common.check_answer": "ማረጋገጥ መልስ",
+    "common.check_answers": "ማረጋገጥ መልስ",
+    "common.pause": "አቁም",
+    "common.reset": "እንደገና አስጀምር",
+    "common.collapse": "አጥፋ"
+  },
+  "bengali": {
+    "common.dismiss": "বরখাস্ত",
+    "common.expand": "প্রসারিত",
+    "common.collapse": "ভেঙে ফেলুন"
+  },
+  "burmese": {
+    "common.history": "သမိုင်း",
+    "common.check_answer": "စစ်ဆေး အဖြေ",
+    "common.check_answers": "စစ်ဆေး အဖြေ",
+    "common.completed": "ပြီးမြောက်ပြီး",
+    "common.dismiss": "ပယ်ဖျက်ရန်"
+  },
+  "chin_falam": {
+    "common.back": "Hnu kal",
+    "common.stop": "Dingh",
+    "common.start": "Thawk",
+    "common.your_answer": "Na leihnak",
+    "common.speed": "Tlangkhau",
+    "common.volume": "Aw zaung",
+    "common.correct": "A Tlak",
+    "common.move_up": "A cungzun ah",
+    "common.move_down": "A tlawnzun ah",
+    "common.check_answer": "Leihnak zoh",
+    "common.check_answers": "Leihnak hna zoh",
+    "common.continue": "Zulh",
+    "common.cancel": "Bansiar",
+    "common.redo": "Thar in tuah",
+    "common.undo": "Thlen ka",
+    "common.remove": "Hlawh",
+    "common.save": "Khong",
+    "common.copy": "Pin",
+    "common.pause": "Tlap",
+    "common.next": "A dang",
+    "common.previous": "Hmasa",
+    "common.add": "Cheu",
+    "common.skip": "Tuah lo",
+    "common.finish": "Dih",
+    "common.clear": "Sulh",
+    "common.done": "A dih",
+    "ui_common.try_again": "A pawh tuah",
+    "ui_common.next_step": "Step a raang",
+    "a11y.read_aloud": "A ngal in rel",
+    "a11y.stop_reading": "Rel cawlter"
+  },
+  "chin_hakha": {
+    "common.back": "Hnu kal",
+    "common.stop": "Dinh",
+    "common.your_answer": "nangmah leihnak",
+    "common.progress": "Hmunhmasa",
+    "common.move_up": "Cunglei thlen",
+    "common.move_down": "Tanglei thlen",
+    "common.check_answer": "Check leihnak",
+    "common.check_answers": "Check leihnak",
+    "common.continue": "Zulh",
+    "common.cancel": "Cawl",
+    "common.redo": "Tlai tuah",
+    "common.undo": "Hloh",
+    "common.remove": "Lak",
+    "common.save": "Khoh",
+    "common.download": "Lakhrak",
+    "common.copy": "Pin",
+    "common.next": "A dang",
+    "common.add": "Cheu",
+    "common.done": "Tlin",
+    "ui_common.try_again": "Zaa rian tuah",
+    "ui_common.next_step": "Step a raang",
+    "a11y.read_aloud": "Rel aloud"
+  },
+  "dari": {
+    "common.volume": "آواز",
+    "common.move_up": "حرکت به بانه",
+    "common.pause": "توقف",
+    "common.collapse": "جبا کردن",
+    "ui_common.try_again": "دوباره کوشش",
+    "ui_common.evidence": "دلیل"
+  },
+  "esperanto": {
+    "common.dismiss": "Forigi",
+    "a11y.stop_reading": "Halti legadon"
+  },
+  "farsi": {
+    "common.volume": "صدا",
+    "common.move_up": "حرکت به بانه",
+    "common.pause": "توقف",
+    "common.collapse": "جبا کردن",
+    "ui_common.evidence": "دلیل"
+  },
+  "french_canadian": {
+    "a11y.stop_reading": "Arrêt reading"
+  },
+  "german": {
+    "a11y.stop_reading": "Lesen stoppen",
+    "ui_common.evidence": "Beweis"
+  },
+  "greek": {
+    "common.your_answer": "σας απάντηση",
+    "common.speed": "ταχύτητα",
+    "common.correct": "Σωστός",
+    "common.history": "Ιστορία",
+    "common.progress": "πρόοδος",
+    "common.reading_level": "Ανάγνωση επίπεδο",
+    "common.check_answer": "Έλεγχος απάντηση",
+    "common.check_answers": "Έλεγχος απάντηση",
+    "common.retry": "Επανάληψη",
+    "common.previous": "προηγούμενο",
+    "ui_common.try_again": "Δοκίμασε ξανά",
+    "a11y.read_aloud": "Φωναχτή ανάγνωση"
+  },
+  "gujarati": {
+    "common.stop": "બંધ કરો",
+    "common.dismiss": "બરતરફ કરો"
+  },
+  "haitian_creole": {
+    "common.selected": "Chwazi",
+    "common.check_answer": "Tcheke repons la",
+    "common.reset": "Remete",
+    "common.dismiss": "Jete"
+  },
+  "hausa": {
+    "common.your_answer": "naka amsa",
+    "common.speed": "gudu",
+    "common.play": "Buga",
+    "common.undo": "Soke",
+    "common.dismiss": "Kau da"
+  },
+  "hebrew": {
+    "common.undo": "בטל"
+  },
+  "hindi": {
+    "common.reading_level": "पढ़ना स्तर",
+    "common.check_answer": "जाँच उत्तर",
+    "common.check_answers": "जाँच उत्तर",
+    "common.delete": "हटाएं",
+    "common.pause": "रोकें",
+    "common.dismiss": "हटाएं",
+    "common.expand": "विस्तृत",
+    "a11y.read_aloud": "पढ़ें जोर से",
+    "a11y.stop_reading": "पठन रोकें"
+  },
+  "hmong": {
+    "common.pause": "Nres",
+    "common.refresh": "Tshiab dua",
+    "common.expand": "Qhib",
+    "common.collapse": "Kaw",
+    "a11y.stop_reading": "Tsum nyeem"
+  },
+  "igbo": {
+    "common.your_answer": "gị azịza",
+    "common.speed": "ngwa ngwa",
+    "common.undo": "Megharia",
+    "common.collapse": "Mechie"
+  },
+  "indonesian": {
+    "common.your_answer": "Anda jawaban",
+    "common.history": "Sejarah",
+    "common.reading_level": "Membaca tingkat",
+    "common.remove": "Hapus",
+    "a11y.read_aloud": "Baca keras"
+  },
+  "italian": {
+    "common.your_answer": "tuo risposte",
+    "common.speed": "velocità",
+    "common.history": "Storia",
+    "common.progress": "progresso",
+    "common.reading_level": "Lettura livelli",
+    "common.check_answer": "Controllo risposte",
+    "common.check_answers": "Controllo risposte",
+    "common.previous": "precedente"
+  },
+  "japanese": {
+    "common.remove": "削除",
+    "a11y.read_aloud": "読む音読。"
+  },
+  "kannada": {
+    "common.undo": "ರದ್ದುಗೊಳಿಸಿ",
+    "common.dismiss": "ವಜಾಗೊಳಿಸಿ"
+  },
+  "karen": {
+    "common.back": "ဂ့ၤက္ၤ",
+    "common.stop": "ပတုၥ်",
+    "common.score": "မှတ်",
+    "common.your_answer": "နၤအ တၢ်စံးဆၢ",
+    "common.volume": "တၢ်အါအစှၤ",
+    "common.hide": "ဘံၣ်တံၥ်",
+    "common.check_answer": "Check တၢ်စံးဆၢ",
+    "common.check_answers": "Check တၢ်စံးဆၢ",
+    "common.preview": "ထံၣ်လၢအိၣ်လံ",
+    "common.continue": "ဆဲးအိၣ်",
+    "common.cancel": "ပၢ်ကွံာ်",
+    "common.close": "ကးတံၢ်",
+    "common.delete": "ဖျိၣ်ကွံာ်",
+    "common.save": "ပာ်ဖျါ",
+    "common.copy": "ကွဲးခိၣ်ဖးအီၤ",
+    "common.reset": "မၤက္ၤ",
+    "common.confirm": "ဆိၣ်",
+    "common.add": "ဆဲးကျ",
+    "common.clear": "မၤကွံာ်",
+    "ui_common.try_again": "မၤက္ၤတဘျီ",
+    "ui_common.next_step": "နောက်တစ်ဆင့်",
+    "a11y.read_aloud": "ဖးတၢ် aloud"
+  },
+  "khmer": {
+    "common.your_answer": "របស់អ្នក ចម្លើយ",
+    "common.check_answer": "ពិនិត្យ ចម្លើយ",
+    "common.check_answers": "ពិនិត្យ ចម្លើយ",
+    "common.undo": "មិនធ្វើវិញ"
+  },
+  "kinyarwanda": {
+    "common.play": "Cyura",
+    "common.volume": "Ijwi",
+    "common.correct": "Nibyo",
+    "common.print": "Tinda",
+    "common.pause": "Hagarara by'agateganyo",
+    "common.expand": "Aguka"
+  },
+  "kirundi": {
+    "common.your_answer": "cawe inyishu",
+    "common.correct": "Vyiza",
+    "common.reading_level": "Reading urwego",
+    "common.move_up": "Imura up",
+    "common.move_down": "Imura down",
+    "common.check_answer": "Check inyishu",
+    "common.check_answers": "Check inyishu",
+    "common.redo": "Gusubira",
+    "common.undo": "Gukuraho",
+    "common.copy": "Igana",
+    "common.pause": "Guhagarika",
+    "common.reset": "Tangura kabiri",
+    "common.collapse": "Guhuza",
+    "common.clear": "Kwivanaho"
+  },
+  "korean": {
+    "common.your_answer": "당신의 답변",
+    "common.check_answer": "확인 답변",
+    "common.check_answers": "확인 답변",
+    "a11y.read_aloud": "읽기 소리 내어"
+  },
+  "latin": {
+    "common.score": "pūnctum",
+    "common.your_answer": "tuus respōnsum",
+    "common.volume": "volūmen",
+    "common.move_up": "Sursum",
+    "common.move_down": "Deorsum",
+    "common.download": "Recipe",
+    "common.pause": "Mora",
+    "common.finish": "Finis",
+    "common.clear": "Dele",
+    "ui_common.try_again": "Iterum conari",
+    "a11y.stop_reading": "Lectionem sistere"
+  },
+  "lingala": {
+    "common.stop": "Tikalá",
+    "common.score": "matomba",
+    "common.your_answer": "yo eyano",
+    "common.volume": "Mongongo",
+    "common.progress": "bokoli",
+    "common.search": "Lukáká",
+    "common.check_answer": "Talá eyano",
+    "common.check_answers": "Talá biyano",
+    "common.continue": "Landá",
+    "common.undo": "Bongola",
+    "common.copy": "Kopá",
+    "common.print": "Bimisá",
+    "common.pause": "Pema",
+    "common.reset": "Bandá lisusu",
+    "common.expand": "Kofungola",
+    "common.collapse": "Kokanga",
+    "ui_common.evidence": "Elembo"
+  },
+  "malayalam": {
+    "common.dismiss": "നിരസിക്കുക"
+  },
+  "marathi": {
+    "common.pause": "थांबवा"
+  },
+  "marshallese": {
+    "common.your_answer": "eo am uwaak",
+    "common.volume": "Ainikien",
+    "common.move_up": "Eṃakūt lōñ",
+    "common.move_down": "Eṃakūt laḷ",
+    "common.check_answer": "Check uwaak",
+    "common.check_answers": "Check uwaak",
+    "common.undo": "Jolok",
+    "common.copy": "Kāln̄in",
+    "common.pause": "Bōjrak",
+    "common.expand": "Kalōñ",
+    "common.collapse": "Kobaik",
+    "ui_common.next_step": "Step eo tokālik",
+    "a11y.read_aloud": "Riit aloud",
+    "a11y.stop_reading": "Bōjrak read"
+  },
+  "nepali": {
+    "common.check_answer": "जाँच उत्तर",
+    "common.check_answers": "जाँच उत्तर",
+    "common.pause": "रोक्नुहोस्"
+  },
+  "pashto": {
+    "common.volume": "غږ",
+    "common.reflection": "انعکاس",
+    "common.save": "خوندی کول",
+    "common.pause": "ودرول",
+    "ui_common.evidence": "دلیل"
+  },
+  "polish": {
+    "common.start": "Początek",
+    "common.retry": "Ponów",
+    "ui_common.export_csv": "Eksport CSV"
+  },
+  "portuguese_angola": {
+    "common.score": "pontuação",
+    "common.your_answer": "seu resposta",
+    "common.speed": "velocidade",
+    "common.selected": "Selecionado",
+    "common.correct": "Correto",
+    "common.progress": "progresso",
+    "common.previous": "anterior",
+    "common.refresh": "Atualizar"
+  },
+  "portuguese_portugal": {
+    "common.skip": "Pular"
+  },
+  "punjabi": {
+    "common.reading_level": "ਪੜ੍ਹਨਾ ਪੱਧਰ",
+    "common.check_answers": "ਜਵਾਬ ਜਾਂਚੋ",
+    "common.pause": "ਰੋਕੋ"
+  },
+  "romanian": {
+    "common.your_answer": "tău răspuns",
+    "common.speed": "viteză",
+    "common.progress": "progres",
+    "common.reading_level": "Reading nivel",
+    "common.redo": "Refaceți",
+    "common.undo": "Anulați",
+    "common.dismiss": "Închideți",
+    "common.previous": "anterior",
+    "common.expand": "Extindeți",
+    "common.collapse": "Restrângeți",
+    "common.finish": "Terminați",
+    "common.clear": "Ștergeți",
+    "a11y.stop_reading": "Opriți citirea"
+  },
+  "russian": {
+    "common.score": "Балл",
+    "common.retry": "Повторить",
+    "common.remove": "Удалить",
+    "common.previous": "Назад"
+  },
+  "somali": {
+    "common.play": "Cisbi",
+    "common.cancel": "Jooji",
+    "common.redo": "Dib u sameey",
+    "common.copy": "Koobi",
+    "common.reset": "Dib u dejii",
+    "common.add": "Kudar",
+    "common.skip": "Bood"
+  },
+  "spanish_castilian": {
+    "common.score": "Puntaje",
+    "common.reset": "Reiniciar"
+  },
+  "spanish_latin_america": {
+    "common.reset": "Reiniciar"
+  },
+  "swahili": {
+    "common.your_answer": "yako majibu",
+    "common.volume": "Sauti",
+    "common.reading_level": "Kusoma kiwango",
+    "common.check_answer": "Angalia majibu",
+    "common.check_answers": "Angalia majibu",
+    "common.reset": "Anza upya"
+  },
+  "tagalog": {
+    "common.your_answer": "iyong mga sagot",
+    "common.reading_level": "Pagbabasa antas",
+    "common.check_answer": "Suriin mga sagot",
+    "common.check_answers": "Suriin mga sagot",
+    "common.previous": "nakaraan",
+    "common.collapse": "I-collapse"
+  },
+  "tamil": {
+    "common.dismiss": "நிராகரி"
+  },
+  "telugu": {
+    "common.reading_level": "చదవడం స్థాయి",
+    "common.undo": "రద్దు చేయి",
+    "common.pause": "నిలిపివేయి",
+    "common.dismiss": "తొలగించు"
+  },
+  "tigrinya": {
+    "common.volume": "ድምጺ",
+    "common.check_answer": "ምርመራ መልሲ",
+    "common.check_answers": "ምርመራ መልሲ",
+    "common.continue": "ቐጽል",
+    "common.undo": "ሰርዝ",
+    "common.pause": "ጠጠው ኣብል"
+  },
+  "ukrainian": {
+    "common.your_answer": "ваш відповіді",
+    "common.speed": "швидкість",
+    "common.correct": "Правильний",
+    "common.progress": "прогрес",
+    "common.reading_level": "Читання рівні",
+    "common.check_answer": "Перевірити відповіді",
+    "common.preview": "Перегляд",
+    "common.retry": "Повторити",
+    "common.remove": "Видалити",
+    "common.previous": "попередній"
+  },
+  "urdu": {
+    "common.volume": "آواز",
+    "common.reflection": "عکاسی",
+    "common.pause": "روکیں",
+    "common.collapse": "بند کریں",
+    "common.finish": "خمکمل کریں",
+    "a11y.read_aloud": "بآواز پڑھیں",
+    "ui_common.evidence": "دلیل"
+  },
+  "yoruba": {
+    "common.score": "aami",
+    "common.your_answer": "rẹ idahun",
+    "common.speed": "iyara",
+    "common.show": "Fihan",
+    "common.hide": "Fipamọ",
+    "common.reading_level": "Ipele Ìkàwé",
+    "common.check_answer": "Ṣayẹwo idahun",
+    "common.check_answers": "Ṣayẹwo awọn idahun",
+    "common.undo": "Yí padà",
+    "common.save": "Pamọ",
+    "common.download": "Gba sile",
+    "common.pause": "Dáwọ́",
+    "common.reset": "Tun bẹrẹ"
+  }
+}

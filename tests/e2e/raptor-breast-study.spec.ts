@@ -4,7 +4,7 @@ import { GlHarness } from './helpers/stem_gl_harness';
 
 test.use({ video: 'off' });
 const output = 'reports/raptor-breast-study-2026-09-27';
-const probes = `window.AlloPostFXEnabled=false;window.breastRenders=0;(()=>{const Original=THREE.WebGLRenderer;THREE.WebGLRenderer=function(options){const r=new Original({...options,preserveDrawingBuffer:true}),render=r.render.bind(r);r.render=function(scene,camera){window.breastScene=scene;window.breastCamera=camera;if(window.breastSkipRender)return;window.breastRenders++;return render(scene,camera);};return r;};})();`;
+const probes = `window.AlloPostFXEnabled=false;window.breastRenders=0;(()=>{const Original=THREE.WebGLRenderer;THREE.WebGLRenderer=function(options){const r=new Original({...options,preserveDrawingBuffer:true}),render=r.render.bind(r);r.render=function(scene,camera){window.breastScene=scene;window.breastCamera=camera;if(window.breastSkipRender)return;if(window.firstStudyAspect==null&&r.domElement.parentElement?.dataset.raptorStudy==="true")window.firstStudyAspect=camera.aspect;window.breastRenders++;return render(scene,camera);};return r;};})();`;
 
 test.describe('Raptor breast feather study', () => {
   test.describe.configure({ mode: 'serial', timeout: 240000 });
@@ -41,7 +41,18 @@ test.describe('Raptor breast feather study', () => {
   async function fit(page: any) {
     return page.evaluate(() => {
       const w = window as any, body = w.breastScene.getObjectByName('raptor-contour-body'), p = body.geometry.attributes.position;
-      body.updateWorldMatrix(true, false); const points = Array.from({ length: p.count }, (_, i) => new w.THREE.Vector3().fromBufferAttribute(p, i).applyMatrix4(body.matrixWorld).project(w.breastCamera));
+      // A perched bird has a different chest profile. Project the blended
+      // geometry that Three renders before applying the trunk's lean and scale.
+      body.updateWorldMatrix(true, false);
+      const points = Array.from({ length: p.count }, (_, i) => {
+        const base = new w.THREE.Vector3().fromBufferAttribute(p, i), point = base.clone();
+        (body.geometry.morphAttributes.position || []).forEach((target: any, j: number) => {
+          const delta = new w.THREE.Vector3().fromBufferAttribute(target, i);
+          if (!body.geometry.morphTargetsRelative) delta.sub(base);
+          point.addScaledVector(delta, body.morphTargetInfluences[j]);
+        });
+        return point.applyMatrix4(body.matrixWorld).project(w.breastCamera);
+      });
       const stage = document.querySelector('[data-raptor-flight-stage]')!.getBoundingClientRect(), panel = document.querySelector('.rh-study-panel')!.getBoundingClientRect(), header = document.querySelector('.rh-study-header')!.getBoundingClientRect();
       return { left: (1 + Math.min(...points.map(p => p.x))) * stage.width / 2, right: (1 + Math.max(...points.map(p => p.x))) * stage.width / 2,
         top: (1 - Math.max(...points.map(p => p.y))) * stage.height / 2, bottom: (1 - Math.min(...points.map(p => p.y))) * stage.height / 2,
@@ -74,12 +85,14 @@ test.describe('Raptor breast feather study', () => {
     await mount(page, model.species, model.quality);
     const structure = await page.evaluate(() => {
       const w = window as any, body = w.breastScene.getObjectByName('raptor-contour-body'); w.breastBody = body; w.breastMaterial = body.material;
-      return { vertices: body.geometry.attributes.position.count, version: body.geometry.attributes.position.version,
+      return { feathers: body.geometry.userData.neckPlumes, vertices: body.geometry.attributes.position.count, version: body.geometry.attributes.position.version,
         finite: [body.geometry.attributes.position, body.geometry.attributes.normal, body.geometry.attributes.uv].every(attr => Array.from(attr.array).every(Number.isFinite)),
         bars: !!body.material.userData.bodyBarring, kind: body.material.userData.bodyMarkingKind || '', compiled: !!body.material.userData.bodyMarkingsCompiled,
         textures: [body.material.map.uuid, body.material.bumpMap.uuid], meshCount: body.children.length };
     });
-    expect(structure.finite).toBe(true); expect(structure.vertices).toBe(model.quality === 'low' ? 425 : 925); expect(structure.bars).toBe(model.bars);
+    expect(structure.finite).toBe(true); expect(structure.bars).toBe(model.bars);
+    expect(structure.feathers).toBe(model.quality === 'low' ? 26 : 76);
+    expect(structure.vertices).toBe((model.quality === 'low' ? 425 : 925) + 15 * structure.feathers);
     expect(structure.compiled).toBe(model.species !== 'baldEagle'); expect(structure.meshCount).toBe(0);
     const flying = await snapshot(page); await inspect(page);
     await expect(page.locator('#rh-study-observation-copy')).toContainText(model.prompt);
@@ -116,7 +129,13 @@ test.describe('Raptor breast feather study', () => {
     });
     // Eagle has no practice lookout; its generic region is still usable in flight.
     const resting = await snapshot(page); if (model.species !== 'baldEagle') expect(resting.landed).toBe(true);
+    await page.evaluate(() => { (window as any).firstStudyAspect = null; });
     await inspect(page); fits(await fit(page)); frozen(resting, await snapshot(page));
+    // Under reduced motion even a very short inherited transition can render
+    // the first frozen frame at the old flight height on a narrow screen.
+    const projection = await page.locator('[data-raptor-canvas]').evaluate((c: HTMLCanvasElement) =>
+      ({ first: (window as any).firstStudyAspect, settled: c.clientWidth / c.clientHeight }));
+    expect(projection.first).toBeCloseTo(projection.settled, 5);
     await page.locator('[data-raptor-flight-stage]').screenshot({ path: output + '/' + label + '-second-pose.png' });
     const after = await page.evaluate(() => { const w = window as any; return { version: w.breastBody.geometry.attributes.position.version, textures: [w.breastBody.material.map.uuid, w.breastBody.material.bumpMap.uuid], sameMaterial: w.breastBody.material === w.breastMaterial }; });
     expect(after).toEqual({ version: structure.version, textures: structure.textures, sameMaterial: true });

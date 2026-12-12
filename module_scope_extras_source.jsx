@@ -720,6 +720,26 @@ const uploadSessionAssets = async (appId, resources, sessionCode) => {
     console.error("[SESSION DEBUG] Pre-check error:", preCheckErr);
   }
   const securityMetadata = getSessionAssetSecurityMetadata(sessionCode);
+  // Only Word Sounds needs HostHandlers. Wait through the loader's mirror
+  // retry and fail before writing anything if preparation is unavailable.
+  if (resources.some(item => item?.type === 'word-sounds') && !window.AlloModules?.WordSoundsReadiness) {
+    window.__alloPromoteModule?.('HostHandlers');
+    if (window.__alloModuleRegistry?.HostHandlers?.status === 'pending') {
+      await new Promise(resolve => {
+        const finish = () => {
+          clearTimeout(timeout);
+          window.removeEventListener('alloflow:module-registry-changed', check);
+          resolve();
+        };
+        const check = () => {
+          if (window.AlloModules?.WordSoundsReadiness || window.__alloModuleRegistry?.HostHandlers?.status !== 'pending') finish();
+        };
+        const timeout = setTimeout(finish, 65000);
+        window.addEventListener('alloflow:module-registry-changed', check);
+        check();
+      });
+    }
+  }
   const portableResources = resources.map((item) => {
     if (!item || item.type !== "word-sounds") return sanitizePortableAacResource(item);
     const readiness = typeof window !== "undefined" && window.AlloModules && window.AlloModules.WordSoundsReadiness;

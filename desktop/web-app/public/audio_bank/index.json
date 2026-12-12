@@ -3,15 +3,15 @@
   "categories": {
     "phonemes": {
       "keys": 52,
-      "bytes": 412251
+      "bytes": 807782
     },
     "instructions": {
       "keys": 80,
-      "bytes": 1932845
+      "bytes": 1928785
     },
     "letters": {
       "keys": 26,
-      "bytes": 374133
+      "bytes": 370073
     },
     "isolation": {
       "keys": 14,

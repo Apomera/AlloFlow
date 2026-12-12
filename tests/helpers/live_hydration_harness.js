@@ -1,18 +1,16 @@
+import { withLiveRouting } from './live_session_routing.js';
 import { readFileSync } from 'node:fs';
 import { vi } from 'vitest';
-const source=readFileSync('AlloFlowANTI.txt','utf8');
+const source=withLiveRouting(readFileSync('AlloFlowANTI.txt','utf8'));
 function between(start,end,from=0){const a=source.indexOf(start,from),b=source.indexOf(end,a);if(a<0||b<=a)throw Error(start);return source.slice(a,b);}
 export const createCoordinator=new Function(between('function createLiveSessionHydrationCoordinator(', 'function createLiveSessionRetryController(')+';return createLiveSessionHydrationCoordinator;')();
 export const createConnectionRecovery=new Function(between('function createLiveSessionConnectionRecovery(', 'function createLiveSessionHydrationCoordinator(')+';return createLiveSessionConnectionRecovery;')();
-// The real mailbox pack fetcher, lifted from the host rather than stubbed.
-// It was missing from the injected values entirely, so every mailbox branch in
-// the extracted snapshot body hit an undefined reference, threw, and was
-// swallowed - which read as "the mailbox mock was never called" and failed 8
-// tests while their firebase twins passed. A hand-written stand-in would hide
-// the part-consistency checks these tests exist to cover, so use the article.
-export const fetchMailboxPackParts=new Function('ALLO_MB_PACK_FETCH_CONCURRENCY',
+// Exercise the host delegate with the same compiled transport used for classroom downloads.
+const mailboxWindow = {};
+new Function('window', readFileSync('mailbox_transport_module.js', 'utf8'))(mailboxWindow);
+export const fetchMailboxPackParts=new Function('window',
   between('async function _alloFetchMailboxPackParts(', '// Poll cadence policy:')+
-  ';return _alloFetchMailboxPackParts;')(4);
+  ';return _alloFetchMailboxPackParts;')(mailboxWindow);
 
 export function makeHydrationHarness(options={}) {
  const refs={liveResourceHydrationAttemptsRef:{current:{signature:'',count:0}},liveResourceHydrationRetryTimerRef:{current:null},lastResourcesStringRef:{current:null},lastPackRefRef:{current:null},hydratedHistoryRef:{current:[{id:'old',type:'quiz'}]}};

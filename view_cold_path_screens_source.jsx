@@ -576,10 +576,178 @@ function StemArtworkHandoffView(props) { if (props && typeof props.t === 'functi
         );
 }
 
+// Keep network checks opt-in. This component receives status codes only,
+// never a saved mailbox URL, admin token, lesson, roster or student response.
+function ClassroomReadiness({ checkMailbox, mailboxKind, route }) {
+  const tx = _alloS2T;
+  const [report, setReport] = React.useState(null);
+  const [trial, setTrial] = React.useState(null);
+  const active = React.useRef(null);
+  const generation = React.useRef(0);
+  const stopTrial = () => {
+    const current = active.current;
+    active.current = null;
+    if (!current) return;
+    clearTimeout(current.timer);
+    current.hub?.endSession();
+  };
+  React.useEffect(() => () => { generation.current++; stopTrial(); }, []);
+  const load = async () => window.AlloModules?.LiveShareView ||
+    window.__alloEnsureLazyModule('LiveShareView', '__alloLazyLiveShareView', 'LiveShareView');
+  const run = async () => {
+    const id = ++generation.current;
+    stopTrial();
+    setTrial(null);
+    setReport({ busy: true });
+    const direct = async () => {
+      const api = await load();
+      if (generation.current !== id) return {};
+      const relay = api.getStoredLiveShareMatchmakerUrl();
+      const [probe, health] = await Promise.allSettled([
+        api.runLiveShareSelfTest(),
+        relay ? api.checkLiveShareRelay(relay) : null
+      ]);
+      return {
+        channel: probe.value?.dataChannelOk === true,
+        relay: health.value?.status === 'ok',
+        limited: probe.value?.verdict === 'lan_only'
+      };
+    };
+    const [rtc, mb] = await Promise.allSettled([direct(), mailboxKind ? Promise.resolve().then(checkMailbox) : 'none']);
+    if (generation.current === id) setReport({ ...rtc.value, mailbox: mb.value || 'failed' });
+  };
+  const startTrial = async () => {
+    if (active.current) return;
+    const token = {};
+    active.current = token;
+    setTrial({ state: 'starting' });
+    const finish = state => {
+      if (active.current !== token) return;
+      stopTrial();
+      setTrial({ state });
+    };
+    token.timer = setTimeout(() => finish('timeout'), 120000);
+    try {
+      const api = await load();
+      if (active.current !== token) return;
+      const relay = api.sanitizeLiveShareMatchmakerUrl(api.getStoredLiveShareMatchmakerUrl());
+      if (!relay) return finish('failed');
+      token.hub = api.createLiveShareTeacherHub({
+        registerGlobalAdapter: false, persistSession: false, matchmakerUrl: relay,
+        onStateChange(snap) {
+          if (active.current !== token) return;
+          if (snap.status === 'error' || snap.status === 'ended') return finish('failed');
+          const peer = snap.peers?.find(p => p.verified && p.state === 'open');
+          if (peer) return finish(peer.transport === 'relayed' ? 'relayed' : 'joined');
+          if (snap.status !== 'live' || token.invited) return;
+          token.invited = true;
+          const link = token.hub.buildJoinUrl();
+          if (!link) return finish('failed');
+          setTrial({ state: 'waiting', link });
+          Promise.resolve().then(() => window.__alloMakeQrSvg(link, tx('session.readiness.test_qr', 'Classroom connection test'))).then(svg => {
+            if (active.current === token && svg) setTrial(prev => ({ ...prev, qr: 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(svg) }));
+          }).catch(() => {}); // The private link also works without a QR renderer.
+        }
+      });
+      await token.hub.start();
+    } catch (_) { finish('failed'); }
+  };
+  const copy = async () => {
+    const token = active.current;
+    let copied = false;
+    try { copied = await window.alloCopyText(trial.link); } catch (_) {}
+    if (active.current === token && token) setTrial(prev => ({ ...prev, copied: Boolean(copied) }));
+  };
+  const mailbox = {
+    none: tx('session.readiness.none', 'No mailbox saved. Choose Class Mailbox below to set one up.'),
+    lite: tx('session.readiness.lite', 'Lite reached and teacher key accepted.'),
+    full: tx('session.readiness.full', 'Full mailbox reached. Sign-in and Drive access were not tested.'),
+    update: tx('session.readiness.update', 'Update the saved Lite deployment before teaching.'),
+    crypto: tx('session.readiness.crypto', 'Lite needs Web Crypto. Open AlloFlow on a secure page.'),
+    auth: tx('session.readiness.auth', 'Reconnect with the correct teacher key.'),
+    failed: tx('session.readiness.failed', 'Could not confirm the saved mailbox. Check access with IT.')
+  };
+  const outcome = {
+    joined: tx('session.readiness.joined', 'A device joined successfully. Test room closed. Start Live Class Share below and send a new invitation.'),
+    relayed: tx('session.readiness.relayed', 'A device joined through a relay. Test room closed. Start Live Class Share below and send a new invitation.'),
+    timeout: tx('session.readiness.timeout', 'No verified join in two minutes. The test closed. Check the student network or try Class Mailbox.'),
+    failed: tx('session.readiness.room_failed', 'The test room could not stay open. Check the relay in Live Class Share or try Class Mailbox.'),
+    starting: tx('session.readiness.starting', 'Opening a temporary test room…'),
+    waiting: tx('session.readiness.waiting', 'Join from one student device on student Wi-Fi using a codename. This test closes after a verified join or two minutes.')
+  };
+  const button = 'min-h-11 rounded-lg px-3 text-xs font-bold bg-indigo-700 text-white focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2';
+  const ready = report?.channel && report?.relay;
+  const testing = trial?.state === 'waiting' || trial?.state === 'starting';
+  const standardHint = {
+    firebase: tx('session.readiness.firebase', 'Firebase configured. Access rules and student sign-in still need a class test.'),
+    canvas: tx('session.readiness.canvas', 'Use the class code inside Canvas. Access was not tested.'),
+    lan: tx('session.readiness.lan', 'LAN configured. Run the Desktop classroom check for student access.'),
+    preview: tx('session.readiness.preview', 'Preview only. Other devices cannot join.')
+  }[route] || tx('session.readiness.standard', 'See Standard live session below for setup.');
+  return <section data-classroom-readiness className="mb-3 rounded-xl border border-slate-300 p-3 text-xs leading-relaxed text-slate-800">
+    <div className="flex flex-wrap items-center gap-2">
+      <button type="button" className={button} data-classroom-check onClick={run} disabled={report?.busy || testing}>
+        {report?.busy ? tx('session.readiness.checking', 'Checking…') : report ? tx('session.readiness.again', 'Check again') : tx('session.readiness.test', 'Test my classroom')}
+      </button>
+      <span className="flex-1 min-w-[150px]">{tx('session.readiness.scope', 'Check this browser, the connection relay and any saved mailbox. No lesson is sent.')}</span>
+    </div>
+    <div role="status" aria-live="polite" aria-atomic="true">
+      {report?.busy && <p>{tx('session.readiness.checking', 'Checking…')}</p>}
+      {report && !report.busy && <div className="mt-2 space-y-1">
+        <p><b>{tx('session.readiness.direct', 'Live Class Share')}</b> · {ready
+          ? report.limited ? tx('session.readiness.limited', 'Browser and relay responded. Network paths look limited. Test another device.') : tx('session.readiness.first', 'Browser and relay responded. Confirm student access with a second device.')
+          : !report.channel ? tx('session.readiness.browser', 'Could not confirm browser support for direct sharing.') : tx('session.readiness.relay', 'Browser passed. Check the handshake relay in Live Class Share.')}</p>
+        <p><b>{tx('session.readiness.mailbox', 'Class Mailbox')}</b> · {mailbox[report.mailbox]}</p>
+        <p><b>{tx('session.readiness.standard_label', 'Standard')}</b> · {standardHint}</p>
+        {!ready && <p className="font-bold">{report.mailbox === 'lite' || report.mailbox === 'full'
+          ? tx('session.readiness.try_mailbox', 'Try your saved Class Mailbox below.')
+          : tx('session.readiness.backup', 'Try a configured Standard session or use a lesson file under Other ways.')}</p>}
+      </div>}
+      {trial && <p className="mt-2 font-bold">{outcome[trial.state]}</p>}
+    </div>
+    {trial?.link && <div className="my-2 flex flex-wrap items-center gap-3">
+      {trial.qr && <img src={trial.qr} className="w-52 max-w-full rounded-lg bg-white p-2" alt={tx('session.readiness.qr', 'Private test invitation QR')} />}
+      <button type="button" className={button} onClick={copy}>{trial.copied ? tx('session.readiness.copied', 'Link copied') : tx('session.readiness.copy', 'Copy test link')}</button>
+      {trial.copied === false && <input dir="ltr" aria-label={tx('session.readiness.link', 'Private test link')} readOnly value={trial.link} onFocus={e => e.target.select()} className="w-full p-2 border rounded" />}
+    </div>}
+    {testing ? <button type="button" className={button} onClick={() => { stopTrial(); setTrial(null); }}>{tx('session.readiness.stop', 'Close test room')}</button>
+      : ready && <button type="button" className="mt-1 min-h-11 font-bold underline text-indigo-800" data-classroom-trial onClick={startTrial}>{tx('session.readiness.trial', 'Test with a student device · open empty room')}</button>}
+  </section>;
+}
+
 // Extracted from AlloFlowANTI.txt (session-start-options).
 function SessionStartOptionsView(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   const { X, onOpenLiveShare, onOpenShareLater, setMbPanelOpen, setShowLiveLessonPrep, setShowSessionStartOptions, startClassSession, t } = props;
   const isCanvasEnv = typeof window !== 'undefined' && window._isCanvasEnv === true;
+  // Use the host's effective route. A saved Desktop preference is not proof
+  // that a LAN bridge or a Firebase project exists.
+  const tx = _alloS2T;
+  let route = props.standardRoute || (isCanvasEnv ? 'canvas' : 'unknown');
+  if (props.desktopSession && typeof window !== 'undefined') {
+    try {
+      const config = JSON.parse(window.sessionStorage.getItem('alloflow_live_session_config')
+        || window.localStorage.getItem('alloflow_live_session_config') || 'null');
+      if (config?.mode === 'local-preview') route = 'preview';
+      if (config?.mode === 'district-server') route = 'future';
+      if (config?.mode === 'schoolbox-lan' && route !== 'lan') route = 'lanSetup';
+    } catch (_) { /* Storage may be restricted. Keep the host's route. */ }
+  }
+  const standard = {
+    canvas: [tx('session.badge_canvas_full_live', 'Canvas · Full Live'), tx('session.guide.canvas', 'Students open AlloFlow in Gemini Canvas using the 5-letter class code. For phones outside Canvas, use Live Class Share or Class Mailbox.')],
+    firebase: [tx('session.guide.firebase_name', 'Firebase'), tx('session.guide.firebase', 'Use your configured Firebase project for shared lessons, groups and checkpoints. Students need internet access and the same project. Share the class code or a join link when available.')],
+    lan: [tx('session.guide.lan_name', 'Desktop LAN'), tx('session.guide.lan', 'For devices that can reach this computer on the school network. Start LAN Share in Desktop, then share its join link or QR and PIN. Keep the host running.')],
+    lanSetup: [tx('session.guide.lan_setup', 'LAN setup needed'), tx('session.guide.lan_missing', 'Start LAN Share in the Desktop Command Center, then reopen AlloFlow. Students must be able to reach the teacher computer.'), true],
+    preview: [tx('session.guide.preview_name', 'Local Preview'), tx('session.guide.preview', 'Rehearse on this computer only. Students cannot join. For a class, change the live session mode in Desktop or choose a connection above.')],
+    future: [tx('session.guide.district', 'District Server'), tx('session.guide.future', 'This Desktop option is planned and cannot host a class yet. Choose Desktop LAN or an approved Firebase project.'), true],
+    unavailable: [tx('session.guide.unavailable', 'Setup needed'), tx('session.guide.no_server', 'No usable Firebase project or Desktop LAN connection was found. Use a connection above or ask IT to configure a school project.'), true],
+    unknown: [tx('session.guide.standard_name', 'Firebase or LAN'), tx('session.guide.standard', 'Use your school’s configured backend or the Desktop app’s local network. Check with IT before starting a shared class.')]
+  }[route];
+  const mailboxLabel = props.mailboxKind === 'lite' ? tx('session.guide.saved_lite', 'Lite saved')
+    : props.mailboxKind === 'full' ? tx('session.guide.saved_full', 'Full saved') : tx('session.guide.mailbox_setup', 'Google setup');
+  const card = 'w-full min-h-11 text-start rounded-xl border-2 p-3 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-2';
+  const line = 'flex flex-wrap items-center justify-between gap-1 text-sm font-black';
+  const tag = 'rounded-full px-2 py-0.5 text-[11px] font-bold text-white';
+  const detail = 'block text-xs leading-relaxed mt-1';
   // The dialog owns its focus trap: it starts when this view mounts and ends when it leaves.
   const sessionStartOptionsRef = React.useRef(null);
   const backdropDownRef = React.useRef(null);
@@ -595,61 +763,72 @@ function SessionStartOptionsView(props) { if (props && typeof props.t === 'funct
     if (e.target === e.currentTarget && allowClose) setShowSessionStartOptions(false);
   }}
 >
-          <div ref={sessionStartOptionsRef} data-cold-path-screen="true" data-session-start-dialog="true" tabIndex={-1} role="dialog" aria-modal="true" aria-label={_alloS2T('session.start_dialog_aria', 'Teach live')} aria-describedby="session-start-options-desc" className="allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto relative" onClick={e => e.stopPropagation()}>
+          <div ref={sessionStartOptionsRef} data-cold-path-screen="true" data-session-start-dialog="true" tabIndex={-1} role="dialog" aria-modal="true" aria-label={_alloS2T('session.start_dialog_aria', 'Teach live')} aria-describedby="session-start-options-desc" className="allo-docsuite bg-white rounded-2xl shadow-2xl p-4 sm:p-6 max-w-xl w-full max-h-[90vh] overflow-y-auto relative" onClick={e => e.stopPropagation()}>
             <button type="button" onClick={() => setShowSessionStartOptions(false)} className="absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1" aria-label={_alloS2T('common.close', 'Close')}><X size={20} aria-hidden="true"/></button>
             <div className="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-indigo-900 mb-1">
               {_alloS2T('session.how_to_share_badge', 'How do you want to share?')}
             </div>
             <h2 className="text-xl font-black text-slate-900 mb-1 pr-10">{_alloS2T('share_collect.start_live_session', 'Teach live')}</h2>
-            <p id="session-start-options-desc" className="text-xs text-slate-700 mb-3">{_alloS2T('share_collect.choose_live_mode_desc', 'Share your lesson to student devices with a QR code — no student accounts needed.')}</p>
+            <p id="session-start-options-desc" className="text-sm text-slate-700 mb-3">{tx('session.guide.intro', 'Choose how devices connect. A QR code and a link open the same invitation. Keep both private.')}</p>
+            {typeof props.checkMailbox === 'function' && <ClassroomReadiness key={props.mailboxKind + route} checkMailbox={props.checkMailbox} mailboxKind={props.mailboxKind} route={route} />}
             <div className="space-y-3">
               {typeof onOpenLiveShare === 'function' && (
-                <button type="button" data-session-start-card="true" data-session-start-live-share onClick={() => { setShowSessionStartOptions(false); onOpenLiveShare(); }} className="w-full min-h-11 text-left rounded-xl border-2 border-teal-400 bg-teal-50 p-4 hover:border-teal-600 hover:bg-teal-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-teal-700 focus-visible:ring-offset-1">
-                  <span className="flex items-center justify-between gap-2 text-sm font-black text-teal-950">
-                    <span>{_alloS2T('live_share.simple_title', 'Share to students by QR')}</span>
-                    <span className="shrink-0 rounded-full bg-teal-700 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">{_alloS2T('live_share.badge_recommended', 'Recommended')}</span>
+                <button type="button" data-session-start-card="true" data-session-start-live-share onClick={() => { setShowSessionStartOptions(false); onOpenLiveShare(); }} className={card + ' border-teal-400 bg-teal-50 hover:border-teal-600 hover:bg-teal-100'}>
+                  <span className={line + ' text-teal-950'}>
+                    <span>{tx('live_share.simple_title', 'Share to students by QR')}</span>
+                    <span className={tag + ' bg-teal-700'}>{tx('session.guide.direct_badge', 'Direct · P2P')}</span>
                   </span>
-                  <span className="block text-xs text-teal-900 mt-1">{_alloS2T('live_share.simple_desc', 'Live Class Share: project a QR code to push pages, timers, raised hands, and quick check-ins straight to student browsers. No student accounts or cloud storage.')}</span>
+                  <span className={detail + ' text-teal-900'}>{tx('session.guide.direct', 'Try Live Class Share first for pages, timers and quick check-ins. No student accounts or mailbox setup. If the link opens but devices cannot connect, try Class Mailbox.')}</span>
                 </button>
               )}
+              <button type="button" data-session-start-card="true" data-session-start-mailbox="true" onClick={() => { setShowSessionStartOptions(false); setMbPanelOpen(true); }} className={card + ' border-emerald-200 bg-emerald-50 hover:border-emerald-400 hover:bg-emerald-100'}>
+                <span className={line + ' text-emerald-950'}>
+                  <span>{tx('mailbox.class_mailbox_qr_session', 'Class Mailbox QR session')}</span>
+                  <span className={tag + ' bg-emerald-700'}>{mailboxLabel}</span>
+                </span>
+                <span className={detail + ' text-emerald-900'}>{tx('session.guide.mailbox', 'For Wi-Fi that blocks direct connections. Requires an approved Google Apps Script deployment. Students join by QR or link without a Google sign-in.')}</span>
+                <span className={detail + ' text-emerald-950'}><b>{tx('session.guide.lite', 'Mailbox Lite')}</b> · {tx('session.guide.lite_use', 'Encrypted live content, polls and quizzes. No Drive storage.')}</span>
+                <span className="block text-xs leading-relaxed text-emerald-950"><b>{tx('session.guide.full', 'Full Mailbox')}</b> · {tx('session.guide.full_use', 'Live sessions plus hosted homework and submissions in Google Drive.')}</span>
+              </button>
+              <section aria-labelledby="session-standard-heading">
+                <h3 id="session-standard-heading" data-session-start-section="true" data-session-start-standard-heading="true" className="mb-1 text-xs font-bold text-slate-700">
+                  {route === 'canvas' ? tx('session.section_canvas_live', 'Live inside Gemini Canvas') : tx('session.section_school_server', 'School server or local network')}
+                </h3>
+                <button type="button" data-session-start-card="true" data-session-start-standard="true" data-session-route={route} disabled={!!standard[2] || props.hasLesson === false}
+                  onClick={() => { setShowSessionStartOptions(false); startClassSession(); }}
+                  className={card + ' border-indigo-200 bg-indigo-50 enabled:hover:border-indigo-400 enabled:hover:bg-indigo-100 disabled:cursor-not-allowed'}>
+                  <span className={line + ' text-indigo-950'}>
+                    <span>{tx('mailbox.standard_live_session', 'Standard live session')}</span>
+                    <span className={tag + ' bg-indigo-700'}>{standard[0]}</span>
+                  </span>
+                  <span className={detail + ' text-indigo-900'}>{standard[1]}</span>
+                  {!standard[2] && props.hasLesson === false && <span className="block text-xs font-bold mt-1 text-indigo-950">{tx('session.guide.lesson_required', 'Create or open a lesson before starting this session.')}</span>}
+                </button>
+              </section>
+              <details data-session-connection-guide="true" className="rounded-xl border border-slate-300 px-3 text-slate-800">
+                <summary className="cursor-pointer py-3 text-sm font-bold focus-visible:ring-2 focus-visible:ring-indigo-600">{tx('session.guide.title', 'Compare connections and fix joining problems')}</summary>
+                <dl className="space-y-3 pb-3 text-xs leading-relaxed">
+                  {[
+                    [tx('session.guide.test_title', 'QR or link opens, but no one joins'), tx('session.guide.test', 'In Live Class Share, run Test my connection and try one student device on student Wi-Fi. Switching from QR to link alone will not fix a blocked network. Start a mailbox session and share its new invitation.')],
+                    [tx('session.guide.relays_title', 'Direct connection and district relays'), tx('session.guide.relays', 'The handshake relay introduces devices. A district TURN relay can carry encrypted traffic if direct connections fail. Ask IT for TURN settings. Changing the handshake URL alone does not provide TURN.')],
+                    [tx('session.guide.google_title', 'Class Mailbox on school Wi-Fi'), tx('session.guide.google', 'The teacher sets up Apps Script once. If Google blocks deployment, contact IT. Allow a few seconds for updates. Lite keeps live state temporarily and needs the original browser to resume. Full saves submissions in Drive until removed.')],
+                    [tx('session.guide.cloud_title', 'Firebase and Gemini Canvas'), tx('session.guide.cloud', 'Standard uses the configured service for shared class data. Firebase needs an approved project with access rules. Canvas uses its managed service and a class code inside Canvas. Neither requires setting up Class Mailbox.')],
+                    [tx('session.guide.desktop_title', 'Desktop LAN, Local Preview and District Server'), tx('session.guide.desktop', 'In Desktop Command Center, choose LAN for a class on a reachable local network. A shared Wi-Fi name alone does not guarantee access. Local Preview is for rehearsing alone. District Server is a future option.')],
+                    [tx('session.guide.offline_title', 'No live connection needed'), tx('session.guide.offline', 'For independent work, use a lesson file or print packet below. Students work at their own pace without a live roster or automatic return of work.')]
+                  ].map(([title, body]) => <div key={title}><dt className="font-black">{title}</dt><dd>{body}</dd></div>)}
+                </dl>
+              </details>
               <details data-session-start-other-ways="true" className="rounded-xl border border-slate-200 bg-slate-50/70 p-3">
                 <summary className="cursor-pointer select-none text-xs font-black text-slate-800 py-1 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 rounded">
                   {_alloS2T('session.other_ways_summary', 'Other ways to teach live or share')}
                 </summary>
                 <div className="mt-3 space-y-3">
-                  <button type="button" data-session-start-card="true" onClick={() => { setShowSessionStartOptions(false); setShowLiveLessonPrep(true); }} className="w-full min-h-11 text-left rounded-xl border-2 border-cyan-200 bg-cyan-50 p-3 hover:border-cyan-400 hover:bg-cyan-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 focus-visible:ring-offset-1">
+                  <button type="button" data-session-start-card="true" onClick={() => { setShowSessionStartOptions(false); setShowLiveLessonPrep(true); }} className="w-full min-h-11 text-start rounded-xl border-2 border-cyan-200 bg-cyan-50 p-3 hover:border-cyan-400 hover:bg-cyan-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 focus-visible:ring-offset-1">
                     <span className="block text-sm font-black text-cyan-950">{_alloS2T('share_collect.prepare_live_run', 'Prepare live lesson')} <span className="text-[10px] uppercase tracking-wide text-cyan-800">{_alloS2T('share_collect.optional_badge', 'optional')}</span></span>
                     <span className="block text-xs text-cyan-900 mt-1">{_alloS2T('share_collect.prepare_live_run_detail', 'Attach private presenter cues and quick check, Word Cloud, open-response, feedback, Sketch Response, or live-quiz checkpoints to lesson steps. Runs in Class Mailbox and Standard sessions.')}</span>
                   </button>
-                  <button type="button" data-session-start-card="true" onClick={() => { setShowSessionStartOptions(false); setMbPanelOpen(true); }} className="w-full min-h-11 text-left rounded-xl border-2 border-emerald-200 bg-emerald-50 p-4 hover:border-emerald-400 hover:bg-emerald-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-emerald-700 focus-visible:ring-offset-1">
-                    <span className="flex items-center justify-between gap-2 text-sm font-black text-emerald-950">
-                      <span>{_alloS2T('mailbox.class_mailbox_qr_session', 'Class Mailbox QR session')}</span>
-                      <span className="shrink-0 rounded-full bg-emerald-700 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">{_alloS2T('session.badge_full_live', 'Full Live Tools')}</span>
-                    </span>
-                    <span className="block text-xs text-emerald-900 mt-1">{_alloS2T('mailbox.option_desc_v2', 'Run full live lessons — Quizzes, Polls, Word Cloud, Sketch, Escape Room, Groups, and checkpoints — via QR with no student accounts. Uses your free Google Apps Script mailbox (one-time setup) and works through strict school Wi-Fi.')}</span>
-                  </button>
-                  <div data-session-start-section="true" className="pt-1 text-[11px] font-black uppercase tracking-wider text-slate-600" data-session-start-standard-heading="true">
-                    {isCanvasEnv
-                      ? _alloS2T('session.section_canvas_live', 'Live inside Gemini Canvas')
-                      : _alloS2T('session.section_school_server', 'School server or local network')}
-                  </div>
-                  <button type="button" data-session-start-card="true" data-session-start-standard="true" onClick={() => { setShowSessionStartOptions(false); startClassSession(); }} className="w-full min-h-11 text-left rounded-xl border-2 border-indigo-200 bg-indigo-50 p-4 hover:border-indigo-400 hover:bg-indigo-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1">
-                    <span className="flex items-center justify-between gap-2 text-sm font-black text-indigo-950">
-                      <span>{_alloS2T('mailbox.standard_live_session', 'Standard live session')}</span>
-                      <span className="shrink-0 rounded-full bg-indigo-700 px-2 py-0.5 text-[10px] font-black uppercase tracking-wider text-white">
-                        {isCanvasEnv
-                          ? _alloS2T('session.badge_canvas_full_live', 'Canvas · Full Live')
-                          : _alloS2T('session.badge_full_live', 'Full Live Tools')}
-                      </span>
-                    </span>
-                    <span className="block text-xs text-indigo-900 mt-1">
-                      {isCanvasEnv
-                        ? _alloS2T('session.standard_canvas_desc', 'Zero-setup full live lessons (Quizzes, Polls, Escape Room, Groups, checkpoints) with students who also open AlloFlow in Gemini Canvas using the 5-letter class code. Phone QR scans outside Canvas are not supported here — use Share by QR or Class Mailbox for QR join.')
-                        : _alloS2T('session.standard_server_desc', 'Run full live lessons (Quizzes, Polls, Escape Room, Groups, checkpoints) using your school’s configured backend or the Desktop app’s local-network server (QR + 5-letter code).')}
-                    </span>
-                  </button>
                   {typeof onOpenShareLater === 'function' && (
-                    <button type="button" data-session-start-card="true" data-session-start-share-later onClick={() => { setShowSessionStartOptions(false); onOpenShareLater(); }} className="w-full min-h-11 text-left rounded-xl border border-slate-300 bg-white p-3 hover:border-slate-400 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-600 focus-visible:ring-offset-1">
+                    <button type="button" data-session-start-card="true" data-session-start-share-later onClick={() => { setShowSessionStartOptions(false); onOpenShareLater(); }} className="w-full min-h-11 text-start rounded-xl border border-slate-300 bg-white p-3 hover:border-slate-400 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-600 focus-visible:ring-offset-1">
                       <span className="block text-sm font-black text-slate-900">{_alloS2T('live_share.later_title', 'Lesson file, printable, or QR')}</span>
                       <span className="block text-xs text-slate-600 mt-0.5">{_alloS2T('live_share.later_desc', 'Send a standalone file or print packet when students work later or at home.')}</span>
                     </button>
@@ -713,7 +892,7 @@ function TranslateModalView(props) { if (props && typeof props.t === 'function')
                 if (e.target === e.currentTarget && allowClose) handleSetIsTranslateModalOpenToFalse();
             }}
         >
-            <div ref={translateModalRef} data-cold-path-screen="true" tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto relative border-4 border-indigo-100 transition-all motion-reduce:transition-none animate-in motion-reduce:animate-none zoom-in-95 duration-200" role="dialog" aria-modal="true" aria-labelledby="header-translate-dialog-title" aria-describedby="header-translate-scope" onClick={e => e.stopPropagation()}>
+            <div ref={translateModalRef} data-cold-path-screen="true" data-help-key="translate_modal" tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full max-h-[90vh] overflow-y-auto relative border-4 border-indigo-100 transition-all motion-reduce:transition-none animate-in motion-reduce:animate-none zoom-in-95 duration-200" role="dialog" aria-modal="true" aria-labelledby="header-translate-dialog-title" aria-describedby="header-translate-scope" onClick={e => e.stopPropagation()}>
                 <button type="button" onClick={handleSetIsTranslateModalOpenToFalse} className="absolute top-4 right-4 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1" aria-label={t('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
                 <h2 id="header-translate-dialog-title" className="text-lg font-black text-slate-800 mb-4 pr-10 flex items-center gap-2">
                     <span className="inline-flex bg-indigo-100 p-2 rounded-full text-indigo-700" aria-hidden="true"><Languages size={20} aria-hidden="true"/></span>
@@ -725,6 +904,7 @@ function TranslateModalView(props) { if (props && typeof props.t === 'function')
                         <div className="flex items-stretch gap-2">
                             <input id="header-translate-target-language"
                                 type="text"
+                                data-help-key="translate_target_language"
                                 value={safeLangInput}
                                 disabled={busy}
                                 onChange={(e) => setTargetTranslationLang(e.target.value)}
@@ -747,7 +927,7 @@ function TranslateModalView(props) { if (props && typeof props.t === 'function')
                     </div>
                     <div>
                         <label htmlFor="header-translate-companion" className="block text-xs font-bold text-slate-700 mb-1">{t('translate.companion_label') || 'Companion language'}</label>
-                        <select id="header-translate-companion" value={companionPolicy.mode} onChange={e => setHeaderTranslationMode(e.target.value)} disabled={busy} aria-describedby="header-translate-companion-hint" className="w-full min-h-11 text-sm border-2 border-indigo-600 rounded-xl p-2 focus:ring-4 focus:ring-indigo-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
+                        <select id="header-translate-companion" data-help-key="translate_companion_language" value={companionPolicy.mode} onChange={e => setHeaderTranslationMode(e.target.value)} disabled={busy} aria-describedby="header-translate-companion-hint" className="w-full min-h-11 text-sm border-2 border-indigo-600 rounded-xl p-2 focus:ring-4 focus:ring-indigo-500/20 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">
                             <option value="auto">{(t('universal.translations_auto') || 'Automatic ({language})').replace('{language}', currentUiLanguage || 'English')}</option>
                             <option value="off">{t('universal.translations_none') || 'None'}</option>
                             {companionChoices.map(language => <option key={language} value={language}>{language}</option>)}
@@ -780,6 +960,7 @@ function TranslateModalView(props) { if (props && typeof props.t === 'function')
                     <div className="flex gap-2">
                         <button
                             type="button"
+                            data-help-key="translate_action_current"
                             aria-busy={busy ? 'true' : undefined}
                             onClick={() => { setTranslateScope('single'); handleTranslateAction('single', { translationMode: companionPolicy.mode }); }}
                             disabled={busy || !aiTextUsable || !currentBatch.items.length || !primaryLanguage}
@@ -789,6 +970,7 @@ function TranslateModalView(props) { if (props && typeof props.t === 'function')
                         </button>
                         <button
                             type="button"
+                            data-help-key="translate_action_pack"
                             aria-busy={busy ? 'true' : undefined}
                             onClick={() => { setTranslateScope('pack'); handleTranslateAction('pack', { translationMode: companionPolicy.mode }); }}
                             disabled={busy || !aiTextUsable || !batch.items.length || !primaryLanguage}

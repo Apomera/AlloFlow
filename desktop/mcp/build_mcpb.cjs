@@ -50,10 +50,10 @@ const SERVER_FILES = ['alloflow-remediation-mcp-stdio.cjs', 'remediation_headles
 // The driver resolves this beside itself and verifies every byte against vendor/manifest.json.
 // Omitting it produces a bundle that starts but fails as soon as a browser-backed tool runs.
 const SERVER_DIRS = ['vendor'];
-// view_pdf_audit_module.js carries the accessible Office (DOCX/ODT) and Alt-Format (EPUB/DAISY/BRF)
-// builders. It loads offline via remediation_node_exporters.cjs (jsdom fast path) or the headless
-// driver's offline React/ZIP/DOCX shims — shipping it keeps all deterministic exporters self-contained.
-const ASSET_FILES = ['accessibility_evidence_module.js', 'verification_policy_module.js', 'doc_builder_renderer_module.js', 'view_pdf_validator_module.js', 'doc_pipeline_module.js', 'ai_backend_module.js', 'view_pdf_audit_module.js', 'audio_helpers_module.js', 'karaoke_audio_store_module.js', 'read_aloud_audio_service_module.js', 'read_aloud_artifact_audio_module.js', 'kokoro_tts_loader.js', 'piper_tts_loader.js', 'document_narration_text_module.js'];
+// document_exporters_module.js is the React-free ~245 KB bundle carrying AccessibleOfficeExport
+// (DOCX/ODT), AltFormatExports (EPUB/DAISY/BRF), and DocumentNarrationExports. view_pdf_audit_module.js
+// remains included for legacy fallback/browser tooling parity.
+const ASSET_FILES = ['accessibility_evidence_module.js', 'verification_policy_module.js', 'doc_builder_renderer_module.js', 'view_pdf_validator_module.js', 'doc_pipeline_module.js', 'ai_backend_module.js', 'document_exporters_module.js', 'view_pdf_audit_module.js', 'audio_helpers_module.js', 'karaoke_audio_store_module.js', 'read_aloud_audio_service_module.js', 'read_aloud_artifact_audio_module.js', 'kokoro_tts_loader.js', 'piper_tts_loader.js', 'document_narration_text_module.js'];
 const ASSET_DIRS = ['verapdf'];
 // Vendored Stage 7 substitute TTF fonts (LiberationSans, Tinos, DejaVuSerif, DejaVuSansMono).
 // Optional so narrow sparse checkouts that omit vendor/fonts/substitutes/ still stage cleanly,

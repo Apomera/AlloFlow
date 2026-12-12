@@ -24,6 +24,7 @@ beforeAll(() => {
   loadAlloModule('quiz_ai_helpers.js');
   loadAlloModule('view_quiz_module.js');
   loadAlloModule('view_sidebar_panels_module.js');
+  loadAlloModule('view_sidebar_practice_module.js');
   loadAlloModule('escape_room_module.js');
 });
 

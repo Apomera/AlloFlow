@@ -1,29 +1,27 @@
 # Family mode: AlloFlow for a parent at home
 
-Family mode is the parent-facing way to use AlloFlow: a parent or caregiver authoring support for their own child. It was reviewed and tightened in the August 2026 update, so what a parent can reach is now a decision, not an accident.
+**Did your school send an assignment?** Start with the teacher’s link or practice file. You can skip Family Mode. If you see a request for payment, an AI key or an unfamiliar sign-in, check with the teacher before continuing.
 
-If you are a teacher sending work home instead, see [Prepare a lesson](02-prepare-a-lesson.md); this chapter is about a family running AlloFlow themselves.
+- **Class link or code.** Open the latest link and use the code if the teacher provided one. If it no longer works, ask whether the session is still open.
+- **Offline practice file.** Download the file and open the saved copy in a browser. If your device blocks it, ask for a paper activity or another format.
+- **Returning work.** Check the instructions before closing the activity. Some activities send answers during class. Others ask you to save a results file. If you are unsure, ask the teacher what to return and how.
+
+Print the family handout in [English](https://apomera.github.io/AlloFlow/families.html) or [Spanish](https://apomera.github.io/AlloFlow/familias.html). Teachers can add the activity, return instructions and school contact before printing. For lesson planning, see [Prepare a lesson](02-prepare-a-lesson.md).
 
 ## What a parent gets
 
-Family mode is the authoring experience, with home-appropriate language. A parent can build adapted texts, glossaries, quizzes, visuals, and activities for their child, use the STEAM Lab and Learning Hub tools, and manage everything saved on their own device. Several tools introduce themselves in family terms: the glossary presents as a word helper, the lesson plan as a family guide, and the alignment tools in plain language.
+Choose the parent or caregiver role when you want to create an activity yourself. Family Mode includes reading supports, word lists, quizzes and simulations.
 
-Two things are deliberately kept:
+**Try a five-minute activity.** Read a short passage together. Ask your child to pick one unfamiliar word. Use the sentence to guess its meaning, then compare your ideas with the word helper if available. Invite your child to draw an example or use the word in a new sentence.
 
-- **Class Analytics stays available.** A home-schooling parent tracking their own child's progress is the point of the panel. What changed in August 2026: inside it, a parent sees the practice and progress side only. Class roster import and the research-study suite are school surfaces and no longer render in family mode.
-- **The Adventure panel appears pre-expanded** in the sidebar, since a family lesson often centers on it.
+The **Class Analytics** panel can show practice and progress. The **Adventure** panel offers story activities. Preview an activity before your child begins, especially if it can generate new replies.
 
 ## What a parent cannot do
 
-These are school-role surfaces, closed to family mode by design:
-
-- starting a live class session (all entry points, including the one inside Guided Mode);
-- class rosters, QTI and LMS exports, and the LMS integration section;
-- Family Bridge sending and class-session tooling;
-- the password-gated Educator Tools remain gated as everywhere else.
+Family Mode leaves school administration to staff. It excludes live class hosting, class roster imports, research tools and exports to school learning platforms. For a school assignment, contact the teacher if you need a new link, a code or a different activity.
 
 ## Practical guidance
 
-- **Standalone work is stored on the family's device by default.** It does not automatically appear on another device. Save Project creates a portable file, which the family should protect like any other instructional record. Provider-hosted, LMS, shared-link, AI, or optional connected workflows can have different account and storage behavior, so follow the disclosure for the route actually used.
-- **AI setup is the family's choice**: their own free Gemini key, running AlloFlow inside Gemini Canvas, or a local model. The setup screen walks through all three. See [Troubleshooting](08-troubleshooting.md).
-- **Teachers coordinating with families:** the cleanest handoff is still a delivered assignment or a single-tool link, not asking a family to reproduce your setup. Family mode shines when the family is driving.
+- **Save work you want to keep.** A draft can stay in the browser profile on this device. Other people using the profile may see it. Use **Save Project** for a separate copy in a private folder. Keep that project file separate from any results file the teacher requested.
+- **Check before connecting AI.** A service may require an account, receive what you send or charge for use. Do not enter a child’s private information. If you prefer a prepared activity, try [practice without live AI](https://apomera.github.io/AlloFlow/without-ai.html).
+- **If something goes wrong**, tell the teacher which step you reached and what the screen said. Leave out passwords, class codes and other children’s information. See [Troubleshooting](08-troubleshooting.md) for more help.

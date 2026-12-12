@@ -1,0 +1,22 @@
+{
+  "moleculeShelf": {
+    "popup_blocked": "The Molecule Shelf window was blocked. Allow pop-ups for this page, then try again.",
+    "opened_sr": "Opened the Molecule Shelf in a new window.",
+    "returned_sr": "Returned to Molecule Lab.",
+    "returned_catalog_sr": "Returned to the STEAM Lab tools.",
+    "back_to_lab": "Back to Molecule Lab",
+    "back_to_tools": "Back to STEAM Lab tools",
+    "title": "🧬 Molecule Shelf — real 3D structures, up close",
+    "blurb": "Open real molecular structures in Mol* — the same viewer scientists use at the Protein Data Bank — and rotate, zoom, and re-color them in 3D: crambin, the DNA double helix, hemoglobin, an enzyme, an antibody, and the coronavirus spike. A Notice → Wonder coach sits beside the viewer: you record what you see and what it makes you curious about, and the coach asks a question back.",
+    "note1": "Your notes stay in the lab window — nothing is saved or graded.",
+    "ai_on": "AI coach is ON — it will build on what you notice while this window stays open.",
+    "ai_off": "AI hints are off — the shelf still works, with built-in observation prompts instead of the AI coach.",
+    "open_title": "Open the Molecule Shelf in a new window (Mol* viewer with the Notice-Wonder coach)",
+    "open": "🧬 Open Molecule Shelf",
+    "opening_note": "Opening Molecule Shelf. If it does not appear, check your pop-up settings.",
+    "blocked_note": "Pop-up blocked — allow pop-ups for this page and try again.",
+    "open_note": "Molecule Shelf is open. Keep this AlloFlow window open too — it powers the AI coach.",
+    "closed_note": "Molecule Shelf was closed. You can reopen it whenever you are ready.",
+    "credit": "Molecular viewer: Mol* (molstar.org), free and open source under the MIT license — the viewer used by the RCSB Protein Data Bank and PDBe. Structures are fetched from the PDB by ID. The viewer and structures load from the web, so the shelf needs internet."
+  }
+}

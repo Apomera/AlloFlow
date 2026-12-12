@@ -515,3 +515,40 @@ A result whose counted part alone does not fit (several hundred items) is not se
 
 The sealed file needs `BigInt` (Safari and iOS 14 or later). Where it is missing, the file still starts; only the QR button fails, with a message to save the results file.
 
+## 7. Private teacher files in Make for my class (2026-12-12)
+
+These local JSON files have a `kind` and `version: 1`. They are unencrypted. Treat code names, support choices, lesson content and voice recordings as private. Give a student only their own practice file or link.
+
+| Kind | When to use it | Contents |
+| --- | --- | --- |
+| `alloflow-packets-class` | Start the next lesson or review returns | Class defaults and students with unique code names. Each profile stores exceptions. Optional `kept` and `checkIn` records describe teacher decisions. Before-change totals require an explicit choice. The optional `fileReturns` checklist matches assignment IDs, revisions, activities and counts, with a received flag per student. It contains no answers or scores. |
+| `alloflow-packets-lesson-draft` | Continue an unfinished lesson | An editor snapshot with class settings, materials, temporary choices and optional audio. Open it by itself with **Open class file**. |
+| `alloflow-packets-assignment` | Reconnect to a Class Mailbox assignment | A mailbox hash and matching records. The teacher connects separately. The file has no access token or working student link. |
+| `alloflow-packets-changes` | Review proposed settings in AlloFlow | The affected code names with the earlier and proposed activity and difficulty. Import requires teacher review. |
+
+### 7.1 Lesson drafts
+
+The file limit is 8 MiB, including up to 6 MiB of encoded audio. The editor reconstructs the draft from known fields in `packets_class_draft.js`.
+
+- `saved` is a time in milliseconds, `title` is an optional lesson name stored as a string and `sample` identifies fictional practice. The file name can contain the title. Leave out personal details.
+- `group` keeps the teacher class and decision dates. The snapshot omits score totals, returns, answers, tracking files, approvals, mailbox access and prepared student files.
+- `lesson` stores the mode (`regular`, `trial`, `items` or `mixed`), the activity for today and one `people` entry for every code name. It matches by exact code, regardless of row order. Each entry holds `included`, temporary `profile` settings and optional `materials` for individual `words` or `facts`. Empty or unfinished entries remain editable.
+- In `items` mode a weekly set of individual lists covers every student. A shared retry group can omit `lesson.lists`. In `mixed` mode the lists cover only students with retries. Each has its original `focus` and a Boolean `useClass`. A different activity or `useClass: true` sets the list aside for regular practice. A student cannot have both a retry list and separate `people[].materials`. Only an active retry receives the `-t1-p` marker, even when another student has the same settings and words. Regular practice remains eligible for difficulty suggestions.
+- `input` holds shared `words`, `facts`, `passage` and `lang`. Shared and individual word lists can include optional `choices` for short vocabulary lists. These alternatives stay out of the target count and other activities. The word bank can supply alternatives when none are provided. The optional `recording` holds matching sentence clips, sources, timings and the voice. An unreadable audio clip prompts the teacher before opening without recordings.
+
+The review opens a follow-up using a short-lived, single-use handoff. If the browser blocks the tab or cannot store the handoff, teachers can save the same draft locally, with or without matching audio. Current selections, choices on hold and results stay in the original review.
+
+Opening a draft returns to Materials for a fresh review. **Use materials from a draft** copies selected shared materials from regular lessons only. It leaves individual lists, class membership and support choices with their original class. A passage brings its language and matching audio. An import can be undone before the next edit.
+
+### 7.2 Private start links
+
+With the Class Mailbox pilot, **Show QR** draws the same expiring `packets-lesson.html#practice=…` link locally for one student. Anyone with the link can open that lesson until it expires or is closed. Show it privately. **I shared it** records handoff in the tab. A matching return is needed to mark completion. The sealed offline QR in section 6 carries a result in the opposite direction.
+
+### 7.3 Assigned practice and previews
+
+New student files from **Make for my class** carry an assigned-practice flag in the hashed player and a single code in the manifest. Private links use their existing assignment marker. Both use the assigned code for the results and the browser’s saved place. A different `#learner=` fragment cannot replace it. A stored attempt for a different code is ignored. This prevents accidental mix-ups. It does not authenticate a student or protect a file from edits.
+
+Class previews have no code in the manifest. The player uses `(Teacher preview)`, which cannot be a roster code. It can save sample work locally but has no submission destination. Ordinary practice files keep their existing name controls. Existing standalone files keep the player they were built with.
+
+For an assigned copy, home-language support adds the selected activity’s directions and delivery messages. English is always available. Changing the display language leaves the answers, activity, language of the passage and delivery destination unchanged. On a link, only the final mailbox response with a file name confirms delivery. An intermediate upload response leaves the retry and file options available.
+

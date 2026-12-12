@@ -1,0 +1,22 @@
+{
+  "circuitShelf": {
+    "popup_blocked": "The Circuit Shelf window was blocked. Allow pop-ups for this page, then try again.",
+    "opened_sr": "Opened the Circuit Shelf in a new window.",
+    "returned_sr": "Returned to Circuit Builder.",
+    "returned_catalog_sr": "Returned to the STEAM Lab tools.",
+    "back_to_builder": "Back to Circuit Builder",
+    "back_to_tools": "Back to STEAM Lab tools",
+    "title": "🔌 Circuit Shelf — predict first, then wire it up",
+    "blurb": "Build working electronic circuits in CircuitJS — Paul Falstad’s open-source simulator, used in classrooms worldwide — with a set of Predict → Explore → Explain challenges: series vs. parallel bulbs, Ohm’s law, RC charging, voltage dividers, logic gates and more. You lock in a guess BEFORE you wire anything; afterwards the coach compares your prediction with what the meters actually read and asks one good question.",
+    "note1": "Predictions and explanations stay in the lab window — nothing is saved or graded.",
+    "ai_on": "AI coach is ON — it will compare your prediction with your observations while this window stays open.",
+    "ai_off": "AI hints are off — the shelf still works, with built-in reflection prompts instead of the AI coach.",
+    "open_title": "Open the Circuit Shelf in a new window (CircuitJS simulator with the Predict-Explore-Explain coach)",
+    "open": "🔌 Open Circuit Shelf",
+    "opening_note": "Opening Circuit Shelf. If it does not appear, check your pop-up settings.",
+    "blocked_note": "Pop-up blocked — allow pop-ups for this page and try again.",
+    "open_note": "Circuit Shelf is open. Keep this AlloFlow window open too — it powers the AI coach.",
+    "closed_note": "Circuit Shelf was closed. You can reopen it whenever you are ready.",
+    "credit": "Circuit simulator: CircuitJS1 by Paul Falstad and Iain Sharp (github.com/pfalstad/circuitjs1), free and open source under the GPL. The simulator loads from its host, so the shelf needs internet; offline use for School Box is on the roadmap (the GPL permits it)."
+  }
+}

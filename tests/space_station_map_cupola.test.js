@@ -87,6 +87,65 @@ describe('physical seven-window Cupola geometry', () => {
     expect(triangleCount).toBeLessThan(3200);
   });
 
+  it('keeps the seals registered to all seven physical apertures at different scales', () => {
+    for (const radius of [.21, .42, .63]) {
+      const { glazing } = geometry(radius);
+      const point = glazing.getAttribute('position'), normal = glazing.getAttribute('normal');
+      const midY = glazing.userData.panes[0].center[1];
+      expect(glazing.getAttribute('uv')).toBeUndefined();
+      for (const pane of glazing.userData.panes) {
+        for (let i = pane.start; i < pane.start + pane.count; i++) {
+          const x = point.getX(i), z = point.getZ(i);
+          if (pane.kind === 'circle') {
+            expect(normal.getY(i)).toBeGreaterThan(.96);
+            const r = Math.hypot(x,z)/pane.radius;
+            expect(Math.min(r,Math.abs(1-r))).toBeLessThan(1e-6);
+          } else {
+            expect(normal.getY(i)).toBeLessThan(.96);
+            const u = (1+Math.sign(-x*normal.getZ(i)+z*normal.getX(i)))/2;
+            const v = (1+Math.sign(point.getY(i)-midY))/2;
+            const corner = [[0,1],[3,2]][v][u];
+            const measured = new THREE.Vector3().fromBufferAttribute(point, i);
+            expect(measured.distanceTo(new THREE.Vector3().fromArray(pane.vertices[corner]))).toBeLessThan(1e-6);
+          }
+        }
+      }
+    }
+  });
+
+  it('shares the moving Earth and cloud resources while retaining transparency and contrast support', () => {
+    const reflect = new Function('return ' + namedFunction('issReflectCupola'))();
+    const earth = { geometry: { parameters: { radius: 30 } }, matrixWorld: new THREE.Matrix4(),
+      material: { map: keep(new THREE.Texture()), emissiveMap: keep(new THREE.Texture()) } };
+    const sky = { matrixWorld: new THREE.Matrix4(), material: { alphaMap: keep(new THREE.Texture()) } };
+    const light = { uIssSunDir: { value: new THREE.Vector3(1,0,0) }, uIssHc: { value: 0 } };
+    const mat = keep(new THREE.MeshStandardMaterial({ transparent: true, opacity: .26 }));
+    const original = mat.onBeforeCompile;
+    const {glazing} = geometry();
+    reflect(mat, glazing, earth, null, light);
+    expect(mat.onBeforeCompile).toBe(original);
+    reflect(mat, glazing, earth, sky, light);
+    const unsupported = { uniforms: {}, vertexShader: 'no hooks', fragmentShader: 'no hooks' };
+    mat.onBeforeCompile(unsupported);
+    expect(unsupported).toEqual({ uniforms: {}, vertexShader: 'no hooks', fragmentShader: 'no hooks' });
+    const shader = { ...THREE.ShaderLib.standard, uniforms: {} };
+    mat.onBeforeCompile(shader);
+    const u = shader.uniforms;
+    expect(u.issGlassWorld.value).toBe(earth.matrixWorld);
+    expect(u.issGlassCloudWorld.value).toBe(sky.matrixWorld);
+    expect(u.issGlassDay.value).toBe(earth.material.map);
+    expect(u.issGlassNight.value).toBe(earth.material.emissiveMap);
+    expect(u.issGlassClouds.value).toBe(sky.material.alphaMap);
+    expect(u.issGlassSun).toBe(light.uIssSunDir);
+    expect(u.issGlassContrast).toBe(light.uIssHc);
+    expect(u.issPaneRadius.value).toBe(glazing.userData.panes.at(-1).radius);
+    expect(u.issPaneMidY.value).toBe(glazing.userData.panes[0].center[1]);
+    expect(shader.vertexShader).toContain('vIssPane =');
+    expect(shader.fragmentShader).toContain('if (issGlassContrast < 0.5)');
+    expect(shader.fragmentShader).toContain('gl_FragColor.rgb = glass');
+    expect(mat.opacity).toBe(.26);
+  });
+
   it('has exactly six equally spaced trapezoidal planes and one circular nadir plane', () => {
     const { glazing } = geometry(), planes = trianglePlanes(glazing);
     expect(planes).toHaveLength(7);
@@ -281,7 +340,7 @@ function cameraFixture(aspect = 1.6) {
     _lastFrameSig: 'before'
   });
   context.camera.position.set(8, 4, 10);
-  runInNewContext(['applyCameraPose', 'settleCameraFit', 'cancelCameraTween', 'moveCamera', 'onKey'].map(namedFunction).join('\n'), context);
+  runInNewContext(['issMapCameraPath', 'applyCameraPose', 'settleCameraFit', 'cancelCameraTween', 'moveCamera', 'onKey'].map(namedFunction).join('\n'), context);
   for (const key of ['_issCameraOrbit', '_issCameraZoom', '_issCameraPan', '_issSetView', '_issFitCamera', '_issFocusModule']) {
     const start = source.indexOf('cv.' + key + ' = function');
     runInNewContext('cv.' + key + ' = ' + expression(source.indexOf('function', start)) + ';', context);
@@ -295,6 +354,53 @@ function actualBounds(context) {
   return bounds.getBoundingSphere(new THREE.Sphere());
 }
 function outward(context) { return new THREE.Vector3(0, 1, 0).transformDirection(context.frame.matrixWorld); }
+
+describe('Station inspection transitions', () => {
+  it('swings clear of the hulls and truss without losing either endpoint', () => {
+    for (const aspect of [2, .85]) {
+      const c = cameraFixture(aspect);
+      c.camera.fov = Math.min(86, 2*Math.atan(Math.tan(23*Math.PI/180)*Math.max(1,1.52/aspect))*180/Math.PI);
+      const boxes = c.clickable.map(m => new THREE.Box3().setFromObject(m));
+      const frames = modules.filter(m=>m.id !== 'zvezda').map(m => {
+        c.cv._issFocusModule(m.id);
+        return { eye: c.camera.position.clone(), target: c.cameraTarget.clone() };
+      });
+      const eye = new THREE.Vector3(), target = new THREE.Vector3();
+      let screened = 0;
+      for (const a of frames) for (const b of frames) if (a !== b) {
+        const path = c.issMapCameraPath(THREE, a.eye, a.target, b.eye, b.target, boxes.map(box=>box.clone().expandByScalar(.1)));
+        if (!path) continue;
+        screened++;
+        path.sample(0, eye, target);
+        expect(eye.distanceTo(a.eye) + target.distanceTo(a.target)).toBeLessThan(1e-5);
+        let clear = true;
+        for (let i=1; i<=73; i++) {
+          path.sample(i/73, eye, target);
+          if (eye.y < -3.800001 || eye.distanceTo(target) < .35 || boxes.some(box=>box.containsPoint(eye))) clear = false;
+        }
+        expect(clear).toBe(true);
+        expect(eye.distanceTo(b.eye) + target.distanceTo(b.target)).toBeLessThan(1e-5);
+      }
+      expect(screened).toBeGreaterThan(120);
+    }
+  });
+
+  it('cuts directly on blocked routes, no-op requests and reduced motion', () => {
+    const c = cameraFixture();
+    c.cv._issFocusModule('destiny');
+    expect(c.cameraTween).toBeNull();
+    c._prefersReducedMotion = false;
+    c.cv._issFocusModule('destiny');
+    expect(c.cameraTween).toBeNull();
+    c.cv._issFocusModule('tranquility');
+    expect(c.cameraTween?.duration).toBeGreaterThan(0);
+    const obstacle = new THREE.Mesh(keep(new THREE.BoxGeometry(50,50,50)),keep(new THREE.MeshBasicMaterial()));
+    c.radiatorTargets.blocker = obstacle;
+    c.cv._issFocusModule('cupola');
+    expect(c.cameraTween).toBeNull();
+    expect(c.cameraTarget.distanceTo(c.frame.position)).toBeLessThan(1e-5);
+  });
+});
 
 describe('Cupola close-inspection camera', () => {
   it('fits the combined actual transformed geometry with a bounded outward view at both aspect ratios', () => {

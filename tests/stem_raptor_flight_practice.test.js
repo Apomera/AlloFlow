@@ -22,6 +22,24 @@ describe('Raptor smooth controls and practice trail',()=>{
     expect(crossing({x:0,y:30,z:-10},{x:0,y:30,z:-1},gate)).toBeNull();
     expect(crossing({x:0,y:30,z:0},{x:0,y:30,z:20},gate)).toBeNull();
   });
+  it('preserves a full approach and manageable turns at the valley edges',()=>{
+    const starts=[[-382,-382],[382,382],[-344,-306],[344,-306],[343,100],[270,270],[0,-230],[0,0]];
+    for(const [grade,gap] of [85,95,105].entries()){
+      let shortest=Infinity,sharpest=1,farthest=0;
+      for(const [x,z] of starts)for(let step=0;step<64;step++){
+        const origin={x,y:60,z},gates=route(origin,step*Math.PI/32,()=>0,100,grade);
+        for(const [i,g] of gates.entries()){
+          const last=i?gates[i-1]:origin;
+          shortest=Math.min(shortest,Math.hypot(g.x-last.x,g.z-last.z));
+          farthest=Math.max(farthest,Math.abs(g.x),Math.abs(g.z));
+          if(i)sharpest=Math.min(sharpest,g.nx*last.nx+g.nz*last.nz);
+        }
+      }
+      expect(shortest).toBeGreaterThanOrEqual(gap-1e-6);
+      expect(farthest).toBeLessThanOrEqual(315);
+      expect(sharpest).toBeGreaterThanOrEqual(Math.cos(.75)-1e-6);
+    }
+  });
   it('keeps routes inside the flight area and above the sampled terrain',()=>{
     const ground=(x,z)=>Math.sin(x*0.08)*20+Math.cos(z*0.06)*12;
     expect(route({x:0,y:100,z:0},0,ground,100).every(gate=>gate.y<=88)).toBe(true);

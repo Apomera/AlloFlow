@@ -54,15 +54,10 @@ afterEach(() => {
 });
 
 // ── the shared alloGraphAccess core v2 block ──
-const START = '  // == alloGraphAccess core v2 (keep byte-identical in graphcalc + funcgrapher) ==';
-const END = '  // == end alloGraphAccess core v2 ==';
 function installBlock(n) {
-  const src = read(n);
-  const a = src.indexOf(START), b = src.indexOf(END, a);
-  expect(a, n + ' block start').toBeGreaterThan(-1);
-  expect(b, n + ' block end').toBeGreaterThan(a);
+  expect(read(n).includes('window.__alloGraphAccess')).toBe(true);
   window.StemLab = { tools: {} };
-  new Function(src.slice(a, b + END.length))(); // eslint-disable-line no-new-func
+  new Function(fs.readFileSync(path.join(DIR, 'stem_graph_access.js'), 'utf8'))();
   return window.StemLab._graphAccess;
 }
 

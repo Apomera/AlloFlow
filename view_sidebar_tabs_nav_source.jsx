@@ -240,3 +240,231 @@ function SidebarTabsNav({
     </div>
   );
 }
+
+function WorkspaceSidebarHeader({
+  isTeacherMode, isWide, isParentMode, isIndependentMode, activeSidebarTab, handleSetActiveSidebarTabToCreate,
+  isHistoryPulsing, setActiveSidebarTab, setIsHistoryPulsing, t, guidedMode, guidedModeConfigReady,
+  handleExitGuidedMode, GuidedModeBanner, guidedActiveSteps, GUIDED_STEPS, guidedSelectedIds, toggleGuidedStepId,
+  GUIDED_TOUR_MAP, guidedStep, guidedEngaged, handleGuidedSkip, setGuidedStep, setShowGuidedTip, showGuidedTip,
+  tourSteps, history, getDefaultTitle, inputText, sourceRecord, setInputText, guidedCompletedIds,
+  guidedSkippedIds, guidedLessonIds, guidedCreatedHistoryIds, guidedItemBelongs, guidedLessonScope,
+  wordSoundsHistory, currentUiLanguage, markGuidedStepDone, resetGuidedProgress, GUIDED_PRESETS,
+  applyGuidedPreset, applyGuidedPlanToRemaining, generateGuidedPlanFromGoal, GUIDED_PHASES,
+  GUIDED_DELIVERY_GROUPS, openExportPreview, guidedPackageIds, openGuidedDocumentReview, guidedDocumentKey,
+  guidedDeliverySetting, setGuidedDeliverySetting, earlierGuidedResources, guidedExtraIds, toggleGuidedExtra,
+  createGuidedHomeworkShare, guidedLearnerScope, guidedLinkCreating, activeSessionCode,
+  setShowSessionStartOptions, guidedLearnerShare, previewGuidedStudentAssignment, verifiedGuidedDeliveryEvidence,
+  guidedPlanBrief, guidedAdvanceNotice, setGuidedAdvanceNotice, undoGuidedAutoAdvance, guidedNavigationUndo,
+  undoGuidedNavigation, setGuidedNavigationUndo, guidedStepCostNote, guidedSettingsSummary,
+  openUniversalSettings, guidedStepError, retryGuidedStep, isProcessing, isGeneratingPersona, isGeneratingSource,
+  isExtracting, handleRestoreView, guidedAutoAdvance, setGuidedAutoAdvance, handleCompleteGuidedMode,
+  handleGuidedJump, focusGuidedTarget, processingProgress, generationStep, guidedProgressSaveState,
+  retryGuidedProgressSave, initiateSaveTeacherProject, UDLGuideButton, handleToggleShowUDLGuide, showUDLGuide,
+  guidedProviderProfile,
+}) {
+  return (
+    <>
+      {isTeacherMode && isWide && <SidebarTabsNav isTeacherMode={isTeacherMode} isParentMode={isParentMode} isIndependentMode={isIndependentMode} activeSidebarTab={activeSidebarTab} handleSetActiveSidebarTabToCreate={handleSetActiveSidebarTabToCreate} isHistoryPulsing={isHistoryPulsing} setActiveSidebarTab={setActiveSidebarTab} setIsHistoryPulsing={setIsHistoryPulsing} t={t} />}
+      {guidedMode && !guidedModeConfigReady && (
+        <section role="status" aria-live="polite" aria-labelledby="guided-config-recovery-title" className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4 text-slate-800 shadow-sm">
+          <h2 id="guided-config-recovery-title" className="text-sm font-black">{t('guided.config_recovery_title') || 'Guided Mode needs one more tool'}</h2>
+          <p className="mt-1 text-xs leading-relaxed">{t('guided.config_recovery_desc') || 'Your saved progress is unchanged. Retry the Guided Mode setup, or exit and continue in the full workspace.'}</p>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" onClick={() => { try { window.__alloRetryFailedModules?.(); } catch (_) {} }} className="rounded-lg bg-indigo-600 px-3 py-2 text-xs font-bold text-white hover:bg-indigo-700">{t('common.retry_loading') || 'Retry loading'}</button>
+            <button type="button" onClick={handleExitGuidedMode} className="rounded-lg border border-slate-400 bg-white px-3 py-2 text-xs font-bold hover:bg-slate-50">{t('guided.exit_guided_mode') || 'Exit Guided Mode'}</button>
+          </div>
+        </section>
+      )}
+      {guidedMode && guidedModeConfigReady && <div hidden={activeSidebarTab !== 'create'}><GuidedModeBanner GUIDED_STEPS={guidedActiveSteps} allGuidedSteps={GUIDED_STEPS} guidedSelectedIds={guidedSelectedIds} toggleGuidedStepId={toggleGuidedStepId} GUIDED_TOUR_MAP={GUIDED_TOUR_MAP} guidedStep={guidedStep} guidedEngaged={guidedEngaged} handleExitGuidedMode={handleExitGuidedMode} handleGuidedSkip={handleGuidedSkip} setGuidedStep={setGuidedStep} setShowGuidedTip={setShowGuidedTip} showGuidedTip={showGuidedTip} t={t} tourSteps={tourSteps} history={history} getDefaultTitle={getDefaultTitle} inputText={inputText} acceptedSourceText={sourceRecord?.inUse?.text} setInputText={setInputText} guidedCompletedIds={guidedCompletedIds} guidedSkippedIds={guidedSkippedIds} guidedCreatedHistoryIds={guidedLessonIds} guidedSourceResourceIds={guidedCreatedHistoryIds} guidedItemBelongs={guidedItemBelongs} guidedLessonScope={guidedLessonScope} hasEarlierGuidedResources={guidedCreatedHistoryIds.length > guidedLessonIds.length} wordSoundsHistory={wordSoundsHistory} currentUiLanguage={currentUiLanguage} markGuidedStepDone={markGuidedStepDone} resetGuidedProgress={resetGuidedProgress} guidedPresets={GUIDED_PRESETS} applyGuidedPreset={applyGuidedPreset} applyGuidedPlanToRemaining={applyGuidedPlanToRemaining} generateGuidedPlanFromGoal={generateGuidedPlanFromGoal} guidedPhases={GUIDED_PHASES} guidedDeliveryGroups={GUIDED_DELIVERY_GROUPS} openGuidedDocumentBuilder={() => openExportPreview('print', guidedPackageIds)} openGuidedDocumentReview={openGuidedDocumentReview} guidedDocumentKey={guidedDocumentKey} guidedDeliverySetting={guidedDeliverySetting} setGuidedDeliverySetting={setGuidedDeliverySetting} earlierExportResources={earlierGuidedResources} extraExportIds={guidedExtraIds} toggleExtraExportResource={toggleGuidedExtra} createGuidedHomeworkShare={createGuidedHomeworkShare} canCreateGuidedLearnerLink={!!guidedLearnerScope} creatingGuidedLearnerLink={guidedLinkCreating} guidedLiveSessionKey={activeSessionCode || ''} startGuidedLiveSession={() => setShowSessionStartOptions(true)} canPreviewGuidedStudentAssignment={!!guidedLearnerShare} previewGuidedStudentAssignment={previewGuidedStudentAssignment} guidedDeliveryEvidence={verifiedGuidedDeliveryEvidence} guidedPlanBrief={guidedPlanBrief} guidedAdvanceNotice={guidedAdvanceNotice} clearGuidedAdvanceNotice={() => setGuidedAdvanceNotice(null)} undoGuidedAutoAdvance={undoGuidedAutoAdvance} guidedNavigationUndo={guidedNavigationUndo} undoGuidedNavigation={undoGuidedNavigation} clearGuidedNavigationUndo={() => setGuidedNavigationUndo(null)} guidedStepCostNote={guidedStepCostNote} guidedSettingsSummary={guidedSettingsSummary} openUniversalSettings={openUniversalSettings} guidedStepError={guidedStepError} retryGuidedStep={retryGuidedStep} isGuidedRetrying={isProcessing || isGeneratingPersona || isGeneratingSource || isExtracting} openGuidedHistoryItem={handleRestoreView} guidedAutoAdvance={guidedAutoAdvance} setGuidedAutoAdvance={setGuidedAutoAdvance} handleCompleteGuidedMode={handleCompleteGuidedMode} handleGuidedJump={handleGuidedJump} focusGuidedTarget={focusGuidedTarget} processingProgress={processingProgress} generationStep={generationStep} guidedProviderProfile={guidedProviderProfile} guidedProgressSaveState={guidedProgressSaveState} retryGuidedProgressSave={retryGuidedProgressSave} openGuidedProjectBackup={history.length > 0 ? initiateSaveTeacherProject : null} /></div>}
+      {isTeacherMode && !guidedMode && <UDLGuideButton handleToggleShowUDLGuide={handleToggleShowUDLGuide} showUDLGuide={showUDLGuide} t={t} subtitle={isIndependentMode ? t('sidebar.ai_guide_sub_independent') : undefined} />}
+    </>
+  );
+}
+
+function WorkspaceStudentStatus({
+  isTeacherMode, activeSessionCode, studentLobbyStyles, Users, t, isStudentLinkMode, workStoryModel,
+  checkpointState, _alloGenerateCheckpoints, currentUiLanguage, _alloRecordCheckpoint, connected,
+}) {
+  return (
+    <>
+      {!isTeacherMode && activeSessionCode && connected && (
+          <div className={`${studentLobbyStyles.panel} p-4 rounded-3xl mb-4 flex items-center justify-between animate-in slide-in-from-top-4`}>
+              <div className="flex items-center gap-3">
+                  <div className={`${studentLobbyStyles.icon} p-2 rounded-full`}><Users size={20} className="animate-pulse"/></div>
+                  <div>
+                      <h3 className="font-bold text-sm">{t('session.lobby_title')}</h3>
+                      <p className={`text-xs ${studentLobbyStyles.subText}`}>{t('session.lobby_waiting')}</p>
+                  </div>
+              </div>
+               <div className={`${studentLobbyStyles.badge} px-3 py-1 rounded-full text-xs font-bold`}>
+                  {t('session.status_connected')}
+              </div>
+          </div>
+      )}
+      {!isTeacherMode && isStudentLinkMode && workStoryModel && window.AlloModules && window.AlloModules.WorkStoryPanel && React.createElement(window.AlloModules.WorkStoryPanel, {
+        t, model: workStoryModel
+          })}
+      {!isTeacherMode && isStudentLinkMode && workStoryModel && checkpointState.status === 'idle' && (
+        <button
+          type="button"
+          onClick={_alloGenerateCheckpoints}
+          className="w-full mb-4 rounded-2xl border border-slate-300 bg-white dark:bg-slate-800 dark:border-slate-700 p-3 text-left text-xs font-bold hover:border-indigo-400"
+        >
+          💬 {t('checkpoint.offer', 'Talk about your work') }
+          <span className="block font-normal opacity-75 mt-0.5">
+            {t('checkpoint.offer_sub', 'A couple of questions about what you wrote. You can skip them.')}
+          </span>
+        </button>
+      )}
+      {!isTeacherMode && isStudentLinkMode && checkpointState.status === 'working' && (
+        <p role="status" className="mb-4 text-xs opacity-75">{t('checkpoint.working', 'Getting a question ready...')}</p>
+      )}
+      {!isTeacherMode && isStudentLinkMode && checkpointState.status === 'too-little' && (
+        <p role="status" className="mb-4 text-xs opacity-75">
+          {t('checkpoint.too_little', 'Write a bit more first, then this can ask you about it.')}
+        </p>
+      )}
+      {/* One question at a time. When the last is done the card simply
+          stops appearing — no completion badge, because finishing is not
+          an achievement and not finishing is not a failure. */}
+      {!isTeacherMode && isStudentLinkMode && checkpointState.status === 'ready'
+        && checkpointState.questions[checkpointState.index]
+        && window.AlloModules && window.AlloModules.CheckpointPanel
+        && React.createElement(window.AlloModules.CheckpointPanel, {
+          t,
+          question: checkpointState.questions[checkpointState.index],
+          language: currentUiLanguage,
+          choices: (window.AlloModules.Provenance && checkpointState.artifact)
+            ? window.AlloModules.Provenance.buildCheckpointChoices(
+                checkpointState.artifact,
+                checkpointState.questions[checkpointState.index].sourceExcerpt,
+                checkpointState.providedTexts)
+            : [],
+          onAnswer: (text, mode) => _alloRecordCheckpoint('answered', text, mode),
+          onDefer: () => _alloRecordCheckpoint('deferred', '', 'text'),
+          onMisfit: () => _alloRecordCheckpoint('skipped', '', 'text')
+      })}
+    </>
+  );
+}
+
+function WorkspaceHistory({
+  guidedMode, guidedModeConfigReady, activeSidebarTab, t, guidedStep, guidedActiveSteps, setActiveSidebarTab,
+  setWorkspacePane, focusGuidedTarget, isTeacherMode, isIndependentMode, isParentMode, TeacherHistoryTab,
+  handleQuickAddRosterGroup, gradeLevel, leveledTextLanguage, quickGroupGradeOptions, quickGroupLanguageOptions,
+  handleApplyRosterGroup, hasSourceOrAnalysis, rosterKey, setIsRosterKeyOpen, setRosterBatchOpenRequest,
+  HistoryPanel, activeStation, activeUnitId, addToast, cloudSyncStatus, currentUiLanguage, editTitle, editingId,
+  generatedContent, getDefaultTitle, getFilteredHistory, getIconForType, handleCancelEdit,
+  handleClearHistoryWithConfirm, handleCreateUnit, handleDeleteHistoryItem, handleDeleteUnit, handleDragEnd,
+  handleDragEnter, handleDragStart, handleLoadProjectKeepMap, handleMoveToUnit, handleMoveAllToUnit,
+  handleOpenHistoryResource, pendingHistoryResource, handleSaveEdit, handleSetIsProjectSettingsOpenToTrue,
+  handleSetIsUnitModalOpenToFalse, handleSetIsUnitModalOpenToTrue, handleSetMovingItemIdToNull, handleStartEdit,
+  handleToggleIsHistoryMaximized, history, initiateSaveStudentProject, initiateSaveTeacherProject,
+  isCloudSyncEnabled, isCanvas, canvasRecoverySaveStatus, openCanvasRecoveryManager, isHistoryMaximized,
+  isSaveActionPulsing, isStorageDisabled, isSyncMode, isUnitModalOpen, lastSaved, moveItem, movingItemId,
+  newUnitName, pendingSync, projectFileInputRef, sanitizeString, activeSelStation, setActiveSelStation,
+  setActiveStation, setActiveUnitId, setEditTitle, setIsCommunityCatalogOpen, setMovingItemId, setNewUnitName,
+  setSelHubTab, setShowSelHub, setShowStemLab, setStemLabTab, openThroughlineForUnit, sourceRecord, units,
+  handleSetLessonPhase, canvasRecoverySnapshotCount,
+}) {
+  return (
+    <>
+      {/* N2 (2026-08-16): History now opens during Guided Mode instead of the click
+          being swallowed. The run is still live, so say so and give one obvious way
+          back to the step, rather than leaving the teacher to guess whether they
+          have to exit Guided Mode to look at their work. */}
+      {guidedMode && guidedModeConfigReady && activeSidebarTab === 'history' && (
+        <div role="status" className="mb-3 flex flex-wrap items-center justify-between gap-2 rounded-xl border border-indigo-300 bg-indigo-50 px-3 py-2">
+          <span className="min-w-0 text-[11px] font-semibold leading-snug text-indigo-900">
+            {(t('guided.history_still_running') || 'Guided Mode is still running. You are on step {current} of {total}.')
+              .replace('{current}', String(Math.min(guidedStep + 1, guidedActiveSteps.length)))
+              .replace('{total}', String(guidedActiveSteps.length))}
+          </span>
+          <button type="button" onClick={() => { setActiveSidebarTab('create'); setWorkspacePane('create'); requestAnimationFrame(() => focusGuidedTarget()); }} className="min-h-10 shrink-0 rounded-lg border border-indigo-400 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500">
+            {t('guided.history_back_to_step') || 'Back to my step'}
+          </button>
+        </div>
+      )}
+      {isTeacherMode && activeSidebarTab === 'history' && !isIndependentMode && !isParentMode && <TeacherHistoryTab onQuickAddGroup={handleQuickAddRosterGroup} defaultGrade={gradeLevel} defaultLanguage={leveledTextLanguage} gradeOptions={quickGroupGradeOptions} languageOptions={quickGroupLanguageOptions} handleApplyRosterGroup={handleApplyRosterGroup} hasSourceOrAnalysis={hasSourceOrAnalysis} rosterKey={rosterKey} setIsRosterKeyOpen={setIsRosterKeyOpen} onDifferentiateByGroup={() => { setRosterBatchOpenRequest(request => request + 1); setIsRosterKeyOpen(true); }} t={t} />}
+      {(!isTeacherMode || activeSidebarTab === 'history') && <HistoryPanel activeSidebarTab={activeSidebarTab} activeStation={activeStation} activeUnitId={activeUnitId} addToast={addToast} cloudSyncStatus={cloudSyncStatus} currentUiLanguage={currentUiLanguage} editTitle={editTitle} editingId={editingId} generatedContent={generatedContent} getDefaultTitle={getDefaultTitle} getFilteredHistory={getFilteredHistory} getIconForType={getIconForType} handleCancelEdit={handleCancelEdit} handleClearHistory={handleClearHistoryWithConfirm} handleCreateUnit={handleCreateUnit} handleDeleteHistoryItem={handleDeleteHistoryItem} handleDeleteUnit={handleDeleteUnit} handleDragEnd={handleDragEnd} handleDragEnter={handleDragEnter} handleDragStart={handleDragStart} handleLoadProject={handleLoadProjectKeepMap} handleMoveToUnit={handleMoveToUnit} handleMoveAllToUnit={handleMoveAllToUnit} handleRestoreView={handleOpenHistoryResource} pendingHistoryResource={pendingHistoryResource} handleSaveEdit={handleSaveEdit} handleSetIsProjectSettingsOpenToTrue={handleSetIsProjectSettingsOpenToTrue} handleSetIsUnitModalOpenToFalse={handleSetIsUnitModalOpenToFalse} handleSetIsUnitModalOpenToTrue={handleSetIsUnitModalOpenToTrue} handleSetMovingItemIdToNull={handleSetMovingItemIdToNull} handleStartEdit={handleStartEdit} handleToggleIsHistoryMaximized={handleToggleIsHistoryMaximized} history={history} initiateSaveStudentProject={initiateSaveStudentProject} initiateSaveTeacherProject={initiateSaveTeacherProject} isCloudSyncEnabled={isCloudSyncEnabled} isCanvas={isCanvas} canvasRecoverySaveStatus={canvasRecoverySaveStatus} canvasRecoverySnapshotCount={canvasRecoverySnapshotCount} onOpenDeviceRecovery={openCanvasRecoveryManager} isHistoryMaximized={isHistoryMaximized} isIndependentMode={isIndependentMode} isParentMode={isParentMode} isSaveActionPulsing={isSaveActionPulsing} isStorageDisabled={isStorageDisabled} isSyncMode={isSyncMode} isTeacherMode={isTeacherMode} isUnitModalOpen={isUnitModalOpen} lastSaved={lastSaved} moveItem={moveItem} movingItemId={movingItemId} newUnitName={newUnitName} pendingSync={pendingSync} projectFileInputRef={projectFileInputRef} sanitizeString={sanitizeString} activeSelStation={activeSelStation} setActiveSelStation={setActiveSelStation} setActiveStation={setActiveStation} setActiveUnitId={setActiveUnitId} setEditTitle={setEditTitle} setIsCommunityCatalogOpen={setIsCommunityCatalogOpen} setMovingItemId={setMovingItemId} setNewUnitName={setNewUnitName} setSelHubTab={setSelHubTab} setShowSelHub={setShowSelHub} setShowStemLab={setShowStemLab} setStemLabTab={setStemLabTab} t={t} onVisualizeUnit={openThroughlineForUnit} sourceRecord={sourceRecord} units={units} onSetLessonPhase={isTeacherMode ? handleSetLessonPhase : null} />}
+    </>
+  );
+}
+
+function WorkspacePaneTabs({
+  t, workspacePane, handleSetActiveSidebarTabToCreate, setWorkspacePane, isTeacherMode,
+  generatedContent, setActiveSidebarTab, setIsHistoryPulsing, materialsTabLabel
+}) {
+  return (
+    <nav aria-label={t('a11y.workspace_views') || 'Workspace views'} className="relative z-20 mb-3 w-full shrink-0 rounded-2xl border border-slate-200 bg-white/95 p-1 shadow-sm backdrop-blur motion-reduce:backdrop-blur-none">
+      <div
+        role="tablist"
+        aria-label={t('a11y.choose_workspace_view') || 'Choose a workspace view'}
+        className="grid grid-cols-3 gap-1"
+        onKeyDown={(e) => {
+          if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft' && e.key !== 'Home' && e.key !== 'End') return;
+          const tabs = Array.from(e.currentTarget.querySelectorAll('[role="tab"]'));
+          const cur = tabs.indexOf(e.target);
+          if (cur === -1 || tabs.length < 2) return;
+          e.preventDefault();
+          const next = e.key === 'ArrowRight' ? (cur + 1) % tabs.length : e.key === 'ArrowLeft' ? (cur - 1 + tabs.length) % tabs.length : e.key === 'Home' ? 0 : tabs.length - 1;
+          tabs[next].focus();
+          tabs[next].click();
+        }}
+      >
+        <button
+          id="workspace-tab-create"
+          type="button"
+          role="tab"
+          tabIndex={workspacePane === 'create' ? 0 : -1}
+          aria-selected={workspacePane === 'create'}
+          aria-controls="workspace-sidebar-pane"
+          onClick={() => {
+            handleSetActiveSidebarTabToCreate();
+            setWorkspacePane('create');
+          }}
+          className={`min-h-[44px] rounded-xl px-3 py-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${workspacePane === 'create' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
+        >
+          {isTeacherMode ? (t('sidebar.create_tab') || 'Create') : (t('glossary.tools_toggle') || 'Tools')}
+        </button>
+        <button
+          id="workspace-tab-preview"
+          type="button"
+          role="tab"
+          tabIndex={workspacePane === 'preview' ? 0 : -1}
+          aria-selected={workspacePane === 'preview'}
+          aria-controls="workspace-preview-pane"
+          onClick={() => setWorkspacePane('preview')}
+          className={`relative min-h-[44px] rounded-xl px-3 py-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 ${workspacePane === 'preview' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
+        >
+          {t('blueprint.preview_step_short') || 'Preview'}
+          {!!generatedContent && workspacePane !== 'preview' && (
+            <>
+              <span className="sr-only"> ({t('a11y.result_ready') || 'A result is ready'})</span>
+              <span aria-hidden="true" className="absolute right-2 top-2 flex h-2 w-2">
+                <span className="absolute inline-flex h-full w-full rounded-full bg-indigo-300 opacity-70"></span>
+                <span className="relative inline-flex h-2 w-2 rounded-full bg-indigo-600"></span>
+              </span>
+            </>
+          )}
+        </button>
+        <button
+          id="workspace-tab-history"
+          type="button"
+          role="tab"
+          tabIndex={workspacePane === 'history' ? 0 : -1}
+          aria-selected={workspacePane === 'history'}
+          aria-controls="workspace-sidebar-pane"
+          onClick={() => {
+            setActiveSidebarTab('history');
+            setIsHistoryPulsing(false);
+            setWorkspacePane('history');
+          }}
+          className={`min-h-[44px] rounded-xl px-3 py-2 text-sm font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-500 focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50 ${workspacePane === 'history' ? 'bg-indigo-600 text-white shadow-sm' : 'text-slate-600 hover:bg-slate-100 hover:text-slate-900'}`}
+        >
+          {materialsTabLabel}
+        </button>
+      </div>
+    </nav>
+  );
+}

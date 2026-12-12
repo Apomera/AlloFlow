@@ -9,6 +9,7 @@
 // These assertions read the SOURCE the host actually ships (header source + built module,
 // the orchestrator, the guide button, both ui_strings copies) so a regression in any one
 // copy fails here rather than in front of a learner.
+import { sidebarView } from './helpers/workspace_sidebar.js';
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -59,8 +60,9 @@ describe('orchestrator', () => {
   });
 
   it('shows learner-facing empty-panel copy and a study-coach guide subtitle', () => {
-    expect(anti).toContain("isIndependentMode ? t('input.empty_desc_independent') : isParentMode ? t('input.empty_desc_family') : t('input.empty_desc_teacher')");
-    expect(anti).toContain("subtitle={isIndependentMode ? t('sidebar.ai_guide_sub_independent') : undefined}");
+    expect(anti).toContain('moduleKey="SidebarPanels.EmptyWorkspaceView"');
+    expect(readFileSync('view_sidebar_panels_source.jsx', 'utf8')).toContain("isIndependentMode ? t('input.empty_desc_independent') : isParentMode ? t('input.empty_desc_family') : t('input.empty_desc_teacher')");
+    expect(sidebarView(anti, 'WorkspaceSidebarHeader')).toContain("subtitle={isIndependentMode ? t('sidebar.ai_guide_sub_independent') : undefined}");
   });
 
   it('the teacher and family empty-panel copy and the guide subtitle use plain language', () => {

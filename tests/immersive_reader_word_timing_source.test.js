@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
+import { sliceBetween } from './helpers/anchored_slice.js';
 
 const simplifiedSource = readFileSync(resolve(process.cwd(), 'view_simplified_source.jsx'), 'utf8');
 const immersiveSource = readFileSync(resolve(process.cwd(), 'immersive_reader_source.jsx'), 'utf8');
@@ -24,10 +25,26 @@ describe('Immersive Reader word-level read-along regressions', () => {
 
   it('runs foreground Read Along on an abortable interactive request in every host', () => {
     for (const entry of hostSources) {
-      expect(entry.source, entry.file).toContain('reason: \'immersive-read-along\'');
-      expect(entry.source, entry.file).toContain('maxRetries: 0');
-      expect(entry.source, entry.file).toContain('priority: \'interactive\'');
-      expect(entry.source, entry.file).toContain('signal: requestController ? requestController.signal : undefined');
+      // Exercise the foreground request itself. Background prefetch has a
+      // different retry budget and can live in a separately loaded module.
+      const source = sliceBetween(entry.source,
+        'const speechLanguage = sentenceSegments[chunkReaderIdx]', '};', { includeEnd: true, label: entry.file });
+      const request = new Function('sentenceSegments', 'chunkReaderIdx', '_syncedStepper',
+        'getSavedResourceLanguage', 'generatedContent', 'selectedVoice', 'voiceSpeed',
+        'occurrence', 'requestController', source + '\nreturn resolveOpts;');
+      const controller = new AbortController();
+      for (const [segment, stepper, expected] of [
+        ['Arabic', 'French', 'Arabic'], [null, 'French', 'French'], [null, null, 'Japanese']
+      ]) {
+        const options = request([{ language: segment }], 0, { language: stepper },
+          content => content.language, { language: 'Japanese' }, 'Kore', 1, 0, controller);
+        expect(options, entry.file).toMatchObject({
+          reason: 'immersive-read-along', priority: 'interactive', maxRetries: 1,
+          language: expected, profile: { language: expected }
+        });
+        expect(options.signal, entry.file).toBe(controller.signal);
+      }
+      expect(entry.source, entry.file).toContain('window.__alloResolveReadAloudAudio(sentenceText, resolveOpts)');
       expect(entry.source, entry.file).toContain('requestController && requestController.abort()');
       expect(entry.source, entry.file).toContain('requestAnimationFrame(updateAudioSweep)');
       expect(entry.source, entry.file).toContain('audio.playbackRate = Math.max(0.5, Math.min(2, Number(voiceSpeed) || 1))');

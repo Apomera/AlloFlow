@@ -26,6 +26,8 @@ const factory=Function('THREE',`
   var strikeFxPoints={visible:false},strikeContactMesh={visible:false,instanceMatrix:{needsUpdate:false}},strikeFxPositionAttribute={needsUpdate:false};
   function clearTouchdownFx(){}function hideStrikeFxSlot(){}function updateTargetFeedback(){}function updateFlightFov(){}
   var wingPose={fold:0};
+  var species={isOwl:false},blinkCycle={start:700,next:1320,rest:3120,index:1},blinkPhase={value:.3};
+  ${body('advanceRaptorBlink')}
   ${['dampingAlpha','raptorCarryGrip','raptorCarryOpacity','clearCarriedPrey','beginCarriedPrey','updateCarriedPrey','setPaused','onReducedMotionChange'].map(body).join('\n')}
   return {begin:function(prey,pausedCatch){scene.add(prey.mesh);beginCarriedPrey(prey,pausedCatch);},clear:clearCarriedPrey,
     at:function(age,dt=0){if(carriedPrey)motionNow=carriedPrey.startedAt+age;updateCarriedPrey(dt);},

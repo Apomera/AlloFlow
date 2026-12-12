@@ -1,5 +1,6 @@
 // B1 (partial): evaluates the REAL host expressions from AlloFlowANTI.txt
 // (base or lane) instead of grepping for them.
+import { sidebarView } from './helpers/workspace_sidebar.js';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 const REPO = process.cwd().replace(/\\/g, '/');
@@ -8,7 +9,7 @@ let anti;
 beforeAll(() => { anti = readFileSync(REPO + '/AlloFlowANTI.txt', 'utf8').replace(/\r\n/g, '\n'); });
 
 function lineWith(marker) {
-  const lines = anti.split('\n').filter((l) => l.includes(marker));
+  const lines = (marker.startsWith('<UDLGuideButton') ? sidebarView(anti, 'WorkspaceSidebarHeader') : anti).split('\n').filter((l) => l.includes(marker));
   if (lines.length !== 1) throw new Error(marker + ' matched ' + lines.length + ' lines');
   return lines[0];
 }

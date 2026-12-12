@@ -7,7 +7,8 @@ const between = (source, start, end) => {
   if (a < 0 || b < 0) throw new Error('Missing production seam: ' + start);
   return source.slice(a, b);
 };
-const batchSource = between(pipe, 'let _activeBatchRun = null;', 'const downloadBatchResults = async');
+const storageGuard = between(pipe, 'var _remediationSessionOnly = function', 'var _resolveStorageDb =');
+const batchSource = storageGuard + '\n' + between(pipe, 'let _activeBatchRun = null;', 'const downloadBatchResults = async');
 const reauditSource = between(view, 'const _reauditAndScore = async', 'const _commitRefixedSection = async');
 const defer = () => { let resolve; const promise = new Promise(r => { resolve = r; }); return { promise, resolve }; };
 const documentResult = () => ({ accessibleHtml: '<main><h1>Document</h1><p>Preserved content</p></main>', afterScore: 95, beforeScore: 70 });
@@ -56,6 +57,23 @@ function batchHarness(overrides = {}) {
 afterEach(() => vi.useRealTimers());
 
 describe('batch startup and cancellation boundaries', () => {
+  it('keeps a tab-only retry in memory without replacing or deleting a saved batch', async () => {
+    vi.useFakeTimers();
+    const queue = [file('selected', 'failed'), file('other', 'failed')];
+    const h = batchHarness({ state: { queue } });
+    h.win.__alloRemediationStorage = { sessionOnly: () => true };
+    const run = h.run({ resumeQueue: queue, retryFileIds: ['selected'], resumeBatchId: 'saved-batch' });
+    await vi.runAllTimersAsync();
+    await run;
+    expect(h.state.queue.map(item => item.status)).toEqual(['done', 'failed']);
+    expect(h.deps._saveBatchFiles).not.toHaveBeenCalled();
+    expect(h.deps._commitBatchCheckpointBoundary).not.toHaveBeenCalled();
+    expect(h.deps._clearActiveBatch).not.toHaveBeenCalled();
+    expect(h.deps._clearBatchCheckpoint).not.toHaveBeenCalled();
+    expect(h.deps._discardResumableBatch).not.toHaveBeenCalled();
+    expect(h.hasLock()).toBe(false);
+    expect(h.state.busy).toBe(false);
+  });
   it('honors Stop while the initial checkpoint is pending and keeps files resumable', async () => {
     const gate = defer();
     const h = batchHarness({ deps: { _saveBatchFiles: () => gate.promise } });

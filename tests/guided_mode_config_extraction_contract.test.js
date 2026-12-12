@@ -1,3 +1,4 @@
+import { sidebarView } from './helpers/workspace_sidebar.js';
 import { describe, expect, it } from 'vitest';
 // Host files (ANTI, its mirror, App.jsx) come back with the code moved out of them (host_handlers_source.jsx,
 // allo_command_context_source.js, CDN view sources) put back; every other file reads unchanged.
@@ -117,10 +118,10 @@ describe('GuidedModeConfig extraction contract', () => {
       expect(shell, file).toContain("loadModule('GuidedModeConfig'");
       expect(shell, file).toContain("'HistoryPanel', 'GuidedModeConfig'");
       expect(shell, file).toContain('const _alloGuidedModeConfig = () =>');
-      expect(shell, file).toContain('guidedMode && !guidedModeConfigReady');
-      expect(shell, file).toContain('Guided Mode needs one more tool');
-      expect(shell, file).toContain('Retry loading');
-      expect(shell, file).toContain('Exit Guided Mode');
+      expect(sidebarView(shell, 'WorkspaceSidebarHeader'), file).toContain('guidedMode && !guidedModeConfigReady');
+      expect(sidebarView(shell, 'WorkspaceSidebarHeader'), file).toContain('Guided Mode needs one more tool');
+      expect(sidebarView(shell, 'WorkspaceSidebarHeader'), file).toContain('Retry loading');
+      expect(sidebarView(shell, 'WorkspaceSidebarHeader'), file).toContain('Exit Guided Mode');
       expect(shell, file).toContain('const normalizeGuidedProgress');
       expect(shell, file).not.toContain('const GUIDED_PHASES = [');
       expect(shell, file).not.toContain('const GUIDED_STEPS = [');

@@ -1,0 +1,19 @@
+{
+  "session_modal.qr_ready": "رمز QR جاهز",
+  "session_modal.qr_loading": "جارٍ إعداد رمز QR…",
+  "session_modal.tab_personal_ai": "يمكن للطلاب ربط موفّر الذكاء الاصطناعي الخاص بهم بعلامة التبويب هذه.",
+  "session_modal.generation_off": "سيبقى التوليد بالذكاء الاصطناعي معطّلًا.",
+  "session_modal.poster_code": "رمز الصف الاحتياطي",
+  "session_modal.poster_invite": "امسح رمز QR للانضمام. لا تعمل هذه الدعوة إلا أثناء نشاط جلسة المعلّم.",
+  "session_modal.poster_downloaded": "حُظرت النافذة المنبثقة. نُزّل ملصق QR القابل للطباعة كملف HTML.",
+  "session_modal.use_direct": "أنه هذه الجلسة وافتح {method} لمشاركة الصفحات برمز QR واستخدام المؤقّتات وإجراء اختبارات سريعة دون إعداد إضافي.",
+  "session_modal.use_mailbox": "أنه هذه الجلسة وابدأ جلسة عبر {method}. يمكن للطلاب مسح الرمز والانضمام دون حساب.",
+  "session_modal.no_evidence": "لا يوجد دليل مسجّل على المشاركة في النشاط",
+  "session_modal.no_evidence_help": "تحقّق أولًا من إمكانية الوصول، ثم أرسل مورد دعم أصغر أو بديلًا.",
+  "session_modal.partial_evidence": "مشاركة جزئية في النشاط",
+  "session_modal.partial_evidence_help": "أرسل مورد متابعة محدّد الهدف أو أعد فتح النشاط مع إتاحة وقت إضافي.",
+  "session_modal.catch_up": "يلزم تدارك ما فات",
+  "session_modal.catch_up_help": "أعدّ موردًا لتدارك ما فات أو أرسله في الجلسة الحالية أو التالية.",
+  "session_modal.growth": "سُجّل تحسّن بعد التنقيح",
+  "session_modal.growth_help": "أشِد بالتنقيح الذي أثمر تحسّنًا وواصل استخدام أسلوب الدعم الناجح."
+}

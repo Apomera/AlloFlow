@@ -3271,7 +3271,7 @@ function HeaderBar(props) {
         },
         "aria-label": t("header.browser_tts_fallback_aria") || "Use browser voice as fallback when Gemini TTS refuses or fails"
       }
-    ), /* @__PURE__ */ React.createElement("span", { className: "text-xs leading-tight" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold block" }, t("header.browser_tts_fallback_label") || "Browser-voice fallback"), /* @__PURE__ */ React.createElement("span", { className: "opacity-80" }, t("header.browser_tts_fallback_desc") || "Read refused/failed sentences with the system voice instead of skipping.")))), piperLanguages.length > 0 && kokoroCapability.ok && (window._piperTTS || window.__loadPiperTTS) && /* @__PURE__ */ React.createElement("details", { className: `mt-2 p-2 rounded-lg border ${_skin.note}`, open: piperDownloadingLang ? true : void 0 }, /* @__PURE__ */ React.createElement("summary", { className: `cursor-pointer text-xs font-bold ${_skin.noteHead}` }, voiceText("voice_manage_piper", "Manage Piper downloads")), /* @__PURE__ */ React.createElement("ul", { className: "divide-y divide-current/10" }, piperLanguages.map((language) => {
+    ), /* @__PURE__ */ React.createElement("span", { className: "text-xs leading-tight" }, /* @__PURE__ */ React.createElement("span", { className: "font-bold block" }, t("header.browser_tts_fallback_label") || "Browser-voice fallback"), /* @__PURE__ */ React.createElement("span", { className: "opacity-80" }, t("header.browser_tts_fallback_desc") || "Read refused/failed sentences with the system voice instead of skipping.")))), piperLanguages.length > 0 && kokoroCapability.ok && (window._piperTTS || window.__loadPiperTTS) && /* @__PURE__ */ React.createElement("details", { "data-help-key": "header_settings_piper_downloads", className: `mt-2 p-2 rounded-lg border ${_skin.note}`, open: piperDownloadingLang ? true : void 0 }, /* @__PURE__ */ React.createElement("summary", { className: `cursor-pointer text-xs font-bold ${_skin.noteHead}` }, voiceText("voice_manage_piper", "Manage Piper downloads")), /* @__PURE__ */ React.createElement("ul", { className: "divide-y divide-current/10" }, piperLanguages.map((language) => {
       const { code, label } = language;
       const piper = window._piperTTS;
       if (piper?.supportsLanguage && !piper.supportsLanguage(code)) return null;
@@ -3312,7 +3312,7 @@ function HeaderBar(props) {
         },
         voiceText("voice_download", "Download")
       )));
-    })), /* @__PURE__ */ React.createElement("label", { className: "mt-1 flex items-start gap-2 cursor-pointer" }, /* @__PURE__ */ React.createElement(
+    })), /* @__PURE__ */ React.createElement("label", { "data-help-key": "header_settings_piper_prefer", className: "mt-1 flex items-start gap-2 cursor-pointer" }, /* @__PURE__ */ React.createElement(
       "input",
       {
         type: "checkbox",

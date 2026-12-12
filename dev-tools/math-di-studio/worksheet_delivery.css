@@ -1,0 +1,45 @@
+#export-open{background:#eef8ea;border-color:#6b8f7a}
+#export-open:hover{background:#daf1d7}
+#export-dialog{width:min(852px,96%);overflow-wrap:anywhere}
+#export-dialog :focus-visible{outline:3px solid #9f420c;outline-offset:3px}
+#export-info{font-size:1rem;margin:0 0 .9rem;font-weight:650}
+.export-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:1rem;align-items:start}
+.export-grid>section{padding:1rem 1.15rem 1.25rem;border:1px solid #8bb4a2;border-radius:.9rem;background:#f2f8f3}
+.export-grid h3{margin:0;font-size:1.13rem}
+.export-grid h4{margin:1rem 0 .3rem;font-size:1rem}
+#export-dialog p{line-height:1.4}
+#export-dialog input[type=text]{display:block;max-width:100%;width:20rem;padding:.55rem .7rem;border:1px solid #789285;border-radius:.45rem;background:white}
+.export-grid .export-action{width:100%;text-align:center;min-height:46px;line-height:1.2}
+.export-grid .export-private{background:#fff9ef;border-color:#cbaa7e}
+#export-dialog .export-private :is(h3,h4,p,button){color:#633916}
+#export-dialog .export-private button{border-color:#a08763}
+#export-dialog details{margin-top:.8rem}
+#export-dialog summary{padding:.5rem 0;min-height:43px;cursor:pointer;color:#164c42}
+#export-choose .line{gap:.45rem}
+#export-choose .line button{flex:auto;font-size:.91rem;padding:.34rem}
+#export-count{font-weight:500}
+#export-count::before{content:" · "}
+#export-dialog #export-total{font-size:.96rem;font-weight:640;margin:1rem 0 .65rem}
+#export-dialog #export-duplicates{color:#6a3815;background:#fff1d9;padding:.56rem;border-left:3px solid #a75818}
+#export-dialog fieldset{min-width:0;margin:1rem 0 0;border:0;padding:0}
+#export-dialog legend{font-size:.9rem;font-weight:640;padding:0}
+#export-list label{display:flex;align-items:center;gap:.5rem;cursor:pointer;min-height:44px;margin:0;border-bottom:1px solid #cadccf;font-size:.95rem;font-weight:500}
+#export-list label:last-child{border-bottom:none}
+#export-list label span{min-width:0}
+#export-list input[type=checkbox]{width:1.25rem;height:1.25rem;flex:none;margin:0;accent-color:#185c48}
+#export-dialog .dialog-foot{gap:.6rem}
+#export-status{margin:0;flex:1;min-width:0;font-size:.95rem}
+#export-status.error{color:#8d3114;font-weight:bold}
+#export-dialog [aria-disabled=true]{opacity:.72;cursor:wait}
+#teacher-fault{margin:4vh auto;padding:1em;max-width:36rem;color:#712e0e;background:white;border:2px solid currentColor}
+@media(max-width:740px){
+ .export-grid{grid-template-columns:minmax(0,1fr)}
+ .export-grid>section{padding:1rem}
+ #export-dialog .dialog-body{padding:1rem}
+ #export-dialog .dialog-foot{padding:.7rem 1rem}
+ #export-status{font-size:.89rem}
+}
+@media(max-height:440px){
+ #export-dialog[open]{display:block;overflow:auto}
+ #export-body{overflow:visible}
+}

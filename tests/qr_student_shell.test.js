@@ -272,7 +272,8 @@ describe('Canvas-managed QR auth sequencing', () => {
     // The mailbox URL is still preferred, now passed through the http(s)-only, no-credentials URL check.
     expect(sessionModalSource).toContain('if (mailboxJoinUrl) return _smSafeJoinUrl(mailboxJoinUrl);');
     expect(sessionModalSource).toContain("if ((parsed.protocol !== 'https:' && parsed.protocol !== 'http:') || parsed.username || parsed.password) return '';");
-    expect(sessionModalSource).toContain("isMailboxSession ? 'Class Mailbox QR join' : 'Student QR join'");
+    expect(sessionModalSource).toContain("const joinMode = isMailboxSession ? tr('session_modal.ui.class_mailbox_qr_join', 'Class Mailbox QR join')");
+    expect(sessionModalSource).toContain(": tr('session_modal.ui.student_qr_join', 'Student QR join')");
     expect(sessionModalSource).toContain("typeof onRequestEndSession === 'function'");
     expect(sessionModalSource).toContain('{!isProjectionMode && !isMailboxSession && (');
     expect(sessionModalSource).toContain('aria-labelledby="alloflow-session-modal-title"');
@@ -484,8 +485,8 @@ describe('homework QR hardening', () => {
     expect(shareSessionSurfacesSource).toContain('ref={activeQrDialogRef} tabIndex={-1}');
     expect(rootSource).toContain('const printQrSheet = useCallback');
     expect(shareSessionSurfacesSource).toContain("printQrSheet(qrShareSvg, 'AlloFlow homework assignment'");
-    expect(shareSessionSurfacesSource).toContain("openStudentQrPreview(mbLive.joinUrl, 'live-session link as a student')");
-    expect(shareSessionSurfacesSource).toContain("mbLive.aiPolicy === 'student-byok' ? 'Personal AI optional' : 'AI tools off'");
+    expect(shareSessionSurfacesSource).toContain("openStudentQrPreview(mbLive.joinUrl, tx('mailbox.preview_student', 'live-session link as a student'))");
+    expect(shareSessionSurfacesSource).toContain("mbLive.aiPolicy === 'student-byok' ? tx('mailbox.personal_optional', 'Personal AI optional') : tx('mailbox.ai_disabled', 'AI tools off')");
     expect(rootSource).toContain('This homework link was revoked or is no longer available.');
     expect(rootSource).toContain('This homework link has expired.');
     expect(rootSource).toContain('It may be damaged or truncated');    expect(rootSource).toContain("safeGetItem('allo_recent_qr_shares')");

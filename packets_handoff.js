@@ -14,6 +14,8 @@
   var STORE = 'files';
   var KEY = 'waiting';
   var DRAFT_KEY = 'draft';
+  var RETURN_DRAFT_KEY = 'alloflow-packets-return-practice/1';
+  var RETURN_MAKERS = { word_sounds: 'packets-make.html', vocab: 'packets-vocab.html', math_practice: 'packets-math-practice.html' };
   var PLAYLIST_KEY = 'playlist-stage';
   var TEACHER_QR_KEY_ID = 'teacher-qr-key';
   var LIFETIME_MS = 10 * 60 * 1000;
@@ -490,7 +492,37 @@
       return null;
     }).then(function () { return true; });
   }
+  // A class selection belongs to one maker tab. Keep it out of the shared
+  // draft slot, even when two teachers' drafts open in quick succession.
+  function openReturnPractice(draft) {
+    var clean = sanitizeDraft(draft);
+    if (!clean || !Object.prototype.hasOwnProperty.call(RETURN_MAKERS, clean.kind)) throw new Error('Choose a practice activity first.');
+    var codes = classList(Array.isArray(clean.studentCodes) ? clean.studentCodes.join('\n') : '', 40);
+    if (codes.error || !Array.isArray(draft.studentCodes) || codes.names.length !== draft.studentCodes.length) throw new Error('Choose up to 40 distinct student code names.');
+    clean.studentCodes = codes.names;
+    var tab;
+    try { tab = root.open('', '_blank'); } catch (_) {}
+    if (!tab) throw new Error('Allow a new tab for this site, then try again. Your results are still here.');
+    try {
+      tab.opener = null;
+      tab.sessionStorage.setItem(RETURN_DRAFT_KEY, JSON.stringify({ at: Date.now(), draft: clean }));
+      tab.location.replace(RETURN_MAKERS[clean.kind] + '?from=returns' + DRAFT_HASH);
+    } catch (_) {
+      try { tab.sessionStorage.removeItem(RETURN_DRAFT_KEY); } catch (_) {}
+      try { tab.close(); } catch (_) {}
+      throw new Error('This browser could not open the practice tab. Your results are still here.');
+    }
+  }
   function takeDraft() {
+    if (root.location && root.location.search === '?from=returns') {
+      try {
+        var payload = root.sessionStorage.getItem(RETURN_DRAFT_KEY);
+        root.sessionStorage.removeItem(RETURN_DRAFT_KEY);
+        var saved = payload && safeJsonParse(payload);
+        var age = saved && Date.now() - saved.at;
+        return Promise.resolve(saved && age >= 0 && age < LIFETIME_MS ? sanitizeDraft(saved.draft) : null);
+      } catch (_) { return Promise.resolve(null); }
+    }
     return run('readwrite', function (store) {
       var request = store.get(DRAFT_KEY);
       var del = store.delete(DRAFT_KEY);
@@ -1851,6 +1883,227 @@
     return { names: names, skippedDuplicates: skippedDuplicates, trimmedCount: trimmedCount };
   }
 
+  // Teacher lists are plain text. Do not silently merge two codes that Results
+  // would count as one learner, or export a code the student file would change.
+  function classList(raw, limit) {
+    var names = [], keys = Object.create(null);
+    var lines = String(raw || '').replace(/^\uFEFF/, '').split(/\r\n?|\n/);
+    for (var i = 0; i < lines.length; i++) {
+      var code = lines[i].trim().normalize('NFC').replace(/ +/g, ' ');
+      if (!code) continue;
+      var key = code.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+      if (!key || code.length > 40 || /[^\p{L}\p{M}\p{N} ._-]/u.test(code) || /^(?:\d{1,3}\.|-) /.test(code)) {
+        return { error: 'Check line ' + (i + 1) + '. Use one code name per line, up to 40 characters. Letters, numbers, spaces, dots, underscores and hyphens are OK.' };
+      }
+      if (keys[key]) return { error: 'Lines ' + keys[key] + ' and ' + (i + 1) + ' match the same student. Give each student a distinct code name.' };
+      keys[key] = i + 1;
+      names.push(code);
+      if (names.length > limit) return { error: 'Use up to ' + limit + ' code names at a time. Split this list into smaller groups.' };
+    }
+    return names.length ? { names: names } : { error: 'Add at least one code name.' };
+  }
+
+  // Keep the full list in this editor only. The existing maker still builds
+  // the files from its own textarea, including its single-student preview.
+  function mountClassList(input, tools) {
+    if (!input || !tools || input._packetClassList) return;
+    var doc = input.ownerDocument, fold = input.closest('details');
+    if (!fold) return;
+    var base = [], selected = [], lastValue, applying = false, paused = null;
+    function node(tag, cls, text) {
+      var child = doc.createElement(tag);
+      child.className = cls;
+      if (text) child.textContent = text;
+      return child;
+    }
+    function action(text, parent, run) {
+      var b = node('button', 'btn btn-small', text);
+      b.type = 'button';
+      b.addEventListener('click', run);
+      parent.appendChild(b);
+      return b;
+    }
+    var open = tools.querySelector('[data-batch-load], #batch-load, #sr-batch-load');
+    if (open) open.textContent = 'Open class list';
+    var panel = node('div', 'class-list-panel');
+    var row = tools.closest('.field') || tools;
+    row.parentNode.insertBefore(panel, row.nextSibling);
+    var note = node('p', 'hint class-list-note');
+    note.setAttribute('role', 'status');
+    var file = tools.querySelector('input[type="file"]');
+    if (file) file.addEventListener('change', function (event) {
+      var chosenFile = file.files && file.files[0];
+      if (!chosenFile || /\.(txt|csv)$/i.test(chosenFile.name)) return;
+      event.stopImmediatePropagation();
+      file.value = '';
+      note.textContent = 'Choose a class list of code names. In AlloFlow, open Roster and select Packets class list.';
+    }, true);
+    var picker = node('fieldset', 'class-list-picker');
+    picker.hidden = true;
+    var legend = node('legend', '', 'Who should get a file?');
+    var grid = node('div', 'class-list-grid');
+    var actions = node('div', 'class-list-tools');
+    picker.append(legend, grid, actions);
+    panel.append(picker, note);
+    var pick = action('Choose students', tools, begin);
+    pick.setAttribute('aria-expanded', 'false');
+    var save = action('Save this list', tools, function () {
+      var checked = classList(input.value, 40);
+      if (checked.error) { note.textContent = checked.error; return; }
+      note.textContent = startDownload(doc, checked.names.join('\r\n') + '\r\n', 'Packets-class-list.txt', 'text/plain;charset=utf-8')
+        ? 'Keep this list for yourself. Open it again in another activity or in Add up results to check who turned it in.'
+        : 'This browser could not save the list. Copy the code names into a text file instead.';
+    });
+    save.setAttribute('data-save-class-list', '');
+    var clear = tools.querySelector('[data-batch-clear]') || action('Clear list', tools, function () {
+      change('');
+      input.focus();
+    });
+    function change(value) {
+      input.value = value;
+      input.dispatchEvent(new doc.defaultView.Event('input', { bubbles: true }));
+    }
+    function finish() {
+      fold.classList.remove('choosing-students');
+      pick.setAttribute('aria-expanded', 'false');
+      picker.hidden = true;
+      grid.textContent = '';
+    }
+    function chosen() {
+      return base.filter(function (_, index) { return grid.children[index].firstChild.checked; });
+    }
+    function countPicked() {
+      var n = chosen().length;
+      apply.textContent = 'Use ' + n + (n === 1 ? ' student' : ' students');
+      apply.disabled = !n || n > 40;
+    }
+    function applySelection(names) {
+      applying = true;
+      try { change(names.join('\n')); } finally { applying = false; }
+    }
+    var apply = action('Use these students', actions, function () {
+      if (input.disabled || input.value !== lastValue) { sync(); return; }
+      applySelection(chosen());
+      finish();
+      pick.focus();
+    });
+    apply.classList.add('class-list-apply');
+    function markAll(on) {
+      Array.prototype.forEach.call(grid.querySelectorAll('input'), function (box) { box.checked = on; });
+      countPicked();
+    }
+    action('Select all', actions, function () { markAll(true); });
+    action('Clear selection', actions, function () { markAll(false); });
+    action('Cancel', actions, function () { finish(); pick.focus(); });
+    grid.addEventListener('change', countPicked);
+    function begin() {
+      if (!picker.hidden) { finish(); return; }
+      sync();
+      if (!base.length || input.disabled) return;
+      base.forEach(function (code) {
+        var label = node('label', ''), box = node('input', '');
+        box.type = 'checkbox';
+        box.checked = selected.indexOf(code) >= 0;
+        label.append(box, node('span', '', code));
+        grid.appendChild(label);
+      });
+      picker.hidden = false;
+      fold.classList.add('choosing-students');
+      pick.setAttribute('aria-expanded', 'true');
+      countPicked();
+      grid.querySelector('input').focus();
+    }
+    var single = doc.getElementById('save') || doc.getElementById('sr-save-html');
+    var line, jump, status, back, switchMode;
+    function forgetPaused() {
+      if (!paused) return;
+      paused = null;
+      lastValue = null;
+      sync();
+    }
+    if (single && single.parentNode.classList.contains('actions-file')) {
+      line = node('div', 'class-list-entry');
+      status = node('span', '');
+      status.setAttribute('role', 'status');
+      line.appendChild(status);
+      jump = action('Use a class or small group', line, function () {
+        if (paused) { forgetPaused(); return; }
+        fold.open = true;
+        sync();
+        (open || input).focus();
+        if (fold.scrollIntoView) fold.scrollIntoView({ block: 'start' });
+      });
+      jump.classList.add('btn-text');
+      jump.setAttribute('aria-controls', fold.id);
+      // Switching output is reversible. Only the active textarea is read by the maker.
+      switchMode = action('Use one shared file', line, function () {
+        if (input.disabled || input.value !== lastValue) { sync(); return; }
+        var batch = fold.querySelector('#batch-make, #sr-batch-make');
+        if (batch && batch.disabled && !batch.hidden) {
+          fold.open = true;
+          note.textContent = 'Wait until the student files are ready before switching.';
+          var stop = fold.querySelector('#batch-stop');
+          if (stop && !stop.hidden) stop.focus();
+          return;
+        }
+        var restore = paused;
+        paused = restore ? null : selected;
+        applySelection(restore || []);
+        fold.open = false;
+        switchMode.focus();
+      });
+      switchMode.classList.add('btn-text');
+      switchMode.setAttribute('data-class-switch', '');
+      ['forget', 'sr-forget', 'back-3', 'sr-back-3'].forEach(function (id) {
+        var control = doc.getElementById(id);
+        if (control) control.addEventListener('click', forgetPaused);
+      });
+      ['reopen-file', 'sr-reopen-file'].forEach(function (id) {
+        var control = doc.getElementById(id);
+        if (control) control.addEventListener('change', forgetPaused);
+      });
+      single.parentNode.parentNode.insertBefore(line, single.parentNode);
+      back = action('Back to the save button', tools, function () {
+        if (!single.hidden && !single.disabled) single.focus();
+        else jump.focus();
+      });
+    }
+    function sync() {
+      if (lastValue === input.value) return;
+      lastValue = input.value;
+      finish();
+      var has = !!lastValue.trim(), parsed = classList(lastValue, 40);
+      selected = parsed.names || [];
+      if (!applying) { base = selected.slice(); paused = null; }
+      clear.hidden = !has;
+      pick.hidden = !!paused || base.length < 2;
+      save.hidden = !selected.length;
+      note.textContent = !has ? 'From AlloFlow, open Roster → Packets class list. Or type code names here and save your own list.'
+        : parsed.error || (base.length > selected.length ? selected.length + ' of ' + base.length + ' selected. ' : '') +
+          'Save this list for checking returns. Keep it separate from student files.';
+      if (line) {
+        status.textContent = !has ? 'One shared file' : parsed.error ? 'Review the class list'
+          : selected.length === 1 ? 'One personalized file' : selected.length + ' individual files';
+        jump.textContent = paused ? 'Forget list' : !has ? 'Use a class or small group' : selected.length > 1 ? 'Review and save student files' : 'Edit class list';
+        switchMode.hidden = !paused && !selected.length;
+        switchMode.textContent = paused ? (paused.length === 1 ? 'Restore student file' : 'Restore group of ' + paused.length) : 'Use one shared file';
+        jump.classList.toggle('class-list-apply', selected.length > 1);
+        jump.classList.toggle('btn-text', selected.length <= 1);
+        single.classList.toggle('class-list-shared', selected.length > 1);
+        back.hidden = selected.length !== 1;
+      }
+    }
+    input._packetClassList = { sync: sync };
+    input.addEventListener('input', sync);
+    fold.addEventListener('toggle', function () { if (!fold.open) finish(); sync(); });
+    // Some makers load a previous file or clear their draft without an input event.
+    var batchStatus = tools.hasAttribute('data-batch-helper') && fold.querySelector('#batch-said');
+    if (batchStatus && doc.defaultView.MutationObserver) {
+      new doc.defaultView.MutationObserver(sync).observe(batchStatus, { childList: true });
+    }
+    sync();
+  }
+
   function mountBatchListHelper(textareaEl, options) {
     if (!textareaEl || !textareaEl.parentNode || !textareaEl.ownerDocument) return null;
     if (textareaEl._alloBatchHelper && textareaEl.parentNode.querySelector('[data-batch-helper="1"]')) {
@@ -1972,6 +2225,7 @@
 
     function sync(msg) {
       refreshStats();
+      if (textareaEl._packetClassList) textareaEl._packetClassList.sync();
       if (msg != null) said.textContent = msg;
     }
 
@@ -2108,6 +2362,7 @@
     sync('');
     var ctrl = { node: bar, sync: sync };
     textareaEl._alloBatchHelper = ctrl;
+    mountClassList(textareaEl, bar);
     return ctrl;
   }
 
@@ -2968,8 +3223,8 @@
 
   var BILINGUAL_PRINT_DIRECTIONS_CSS = '.ws-bilingual-box{margin:8px 0 12px;padding:8px 10px;border:1.5px solid #000000;border-left:4px solid #000000;background:#ffffff;color:#000000;break-inside:avoid;page-break-inside:avoid}'
     + '.ws-bilingual-box[dir="rtl"]{direction:rtl;text-align:right;border-left:1.5px solid #000000;border-right:4px solid #000000}'
-    + '.ws-bilingual-head{margin:0 0 3px;font-weight:700;font-size:0.92em;color:#000000}'
-    + '.ws-bilingual-text{margin:0;font-size:0.92em;color:#000000}';
+    + '.ws-bilingual-head{margin:0 0 3px;font-weight:700;font-size:max(12pt,1em);line-height:1.5;overflow-wrap:anywhere;color:#000000}'
+    + '.ws-bilingual-text{margin:0;font-size:max(12pt,1em);line-height:1.5;overflow-wrap:anywhere;color:#000000}';
 
   var BILINGUAL_PRINT_DIRECTIONS = {
     math: {
@@ -3217,6 +3472,7 @@
   }
 
   var api = { put: put, take: take, clear: clear, redirect: redirect, putPlaylistStage: putPlaylistStage, takePlaylistStage: takePlaylistStage, sendToPlaylist: sendToPlaylist, mountAddToPlaylistButton: mountAddToPlaylistButton, renderReadinessBar: renderReadinessBar, mountSummaryCopyButton: mountSummaryCopyButton, formatFamilySummaryLines: formatFamilySummaryLines, FAMILY_SUMMARY_COPY: FAMILY_SUMMARY_COPY, BILINGUAL_PRINT_DIRECTIONS: BILINGUAL_PRINT_DIRECTIONS, BILINGUAL_PRINT_DIRECTIONS_CSS: BILINGUAL_PRINT_DIRECTIONS_CSS, renderBilingualDirectionsHtml: renderBilingualDirectionsHtml, buildBundleReadme: buildBundleReadme, listenLiveResults: listenLiveResults, sendLiveResults: sendLiveResults, openPracticeNow: openPracticeNow, makeCodeNames: makeCodeNames, CODENAME_ADJECTIVES: CODENAME_ADJECTIVES, CODENAME_ANIMALS: CODENAME_ANIMALS, putDraft: putDraft, takeDraft: takeDraft, redirectDraft: redirectDraft, sanitizeDraft: sanitizeDraft, hostPreview: hostPreview, ownerPage: ownerPage, validateQrPublicKey: validateQrPublicKey, getSavedQrPublicKey: getSavedQrPublicKey, saveQrPublicKey: saveQrPublicKey, clearSavedQrPublicKey: clearSavedQrPublicKey, ensureQrCryptoScript: ensureQrCryptoScript, getAutoQrKey: getAutoQrKey, saveAutoQrKey: saveAutoQrKey, clearAutoQrKey: clearAutoQrKey, ensureAutoQrKey: ensureAutoQrKey, mountQrKeyHelper: mountQrKeyHelper, mountStep3AutoQrToggle: mountStep3AutoQrToggle, parseBatchListText: parseBatchListText, mountBatchListHelper: mountBatchListHelper, mountPipeRowEditor: mountPipeRowEditor, mountGlossaryEditor: mountGlossaryEditor, mountStarterGlossaryButton: mountStarterGlossaryButton, renderPaperGlossaryCard: renderPaperGlossaryCard, renderPaperGlossaryHtml: renderPaperGlossaryHtml, normalizePaperWorkedExamples: normalizePaperWorkedExamples, renderPaperWorkedExamplesCard: renderPaperWorkedExamplesCard, renderPaperWorkedExamplesHtml: renderPaperWorkedExamplesHtml, cleanStudentCodes: cleanStudentCodes, QR_PUB_STORE_KEY: QR_PUB_STORE_KEY, TEACHER_QR_KEY_ID: TEACHER_QR_KEY_ID, HASH: HASH, RESULTS_HASH: RESULTS_HASH, DRAFT_HASH: DRAFT_HASH, PLAYLIST_HASH: PLAYLIST_HASH, PREVIEW_CHANNEL: PREVIEW_CHANNEL, LIVE_RESULTS_CHANNEL: LIVE_RESULTS_CHANNEL, DB_NAME: DB_NAME, LIFETIME_MS: LIFETIME_MS, MAX_BYTES: MAX_BYTES, MAX_DRAFT_BYTES: MAX_DRAFT_BYTES,
+    classList: classList, mountClassList: mountClassList, openReturnPractice: openReturnPractice,
     showBuildProblem: showBuildProblem, showSizeWarning: showSizeWarning, startDownload: startDownload, QR_SWITCH_LINKS_BOX: true,
     LARGE_FILE_BYTES: LARGE_FILE_BYTES, LARGE_FILE_SAID: LARGE_FILE_SAID, CANNOT_SAVE_SAID: CANNOT_SAVE_SAID, BUILD_FAILED_SAID: BUILD_FAILED_SAID };
   root.AlloPacketHandoff = api;

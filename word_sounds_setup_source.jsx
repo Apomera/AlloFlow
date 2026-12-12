@@ -6065,6 +6065,12 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
         const recordingVoiceLabel = [window.KOKORO_VOICES, window.EDGE_TTS_VOICES, window.GEMINI_VOICES]
             .flatMap(voices => Array.isArray(voices) ? voices : []).find(voice => voice.id === selectedVoice)?.label
             || selectedVoice || tf('word_sounds.default_voice', 'Default');
+        // The host can still carry the previous lesson's speed when starting fresh.
+        const [lessonSpeed, setLessonSpeed] = useSetupState('lessonSpeed', () => {
+            if (!preloadedWords.length) return 0.85;
+            return [preparedSessionConfig.wordSoundsTtsSpeed, preparedSessionConfig.ttsSpeed, ttsSpeed]
+                .find(rate => Number.isFinite(rate) && rate >= 0.5 && rate <= 1.5) ?? 1;
+        });
         const [imageVisibilityMode, setImageVisibilityMode] = useSetupState('imageVisibilityMode', () => 'smart');
         React.useEffect(() => {
             if (isProbeMode) setImageVisibilityMode('off');
@@ -8424,7 +8430,7 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                      form: probeForm || 'A',
                  }
                  : { isProbe: false };
-             const sessionTtsSpeed = typeof ttsSpeed === 'number' && Number.isFinite(ttsSpeed) && ttsSpeed >= 0.5 && ttsSpeed <= 1.5 ? ttsSpeed : 1;
+             const sessionTtsSpeed = !isAssessment ? lessonSpeed : typeof ttsSpeed === 'number' && Number.isFinite(ttsSpeed) && ttsSpeed >= 0.5 && ttsSpeed <= 1.5 ? ttsSpeed : 1;
              const sessionConfig = {
                  schema: 'alloflow-word-sounds-session/v1',
                  ...(preparedActivities ? { preparedActivities } : {}),
@@ -8824,6 +8830,19 @@ function WordSoundsSyllableRecordingEditor({ word, language, board, onSave, onBe
                             </div>
                             {!isAssessmentSetup && <div className="space-y-3" data-ws-plan-card="true">
                                 <h3 className="text-xs font-bold text-slate-600 uppercase tracking-widest px-1">{tf('word_sounds.plan_heading', 'Lesson')}</h3>
+                                <div className="bg-white px-4 py-3 rounded-xl border border-slate-400 shadow-sm">
+                                    <label className="block font-bold text-sm text-slate-800">
+                                        <span className="flex items-center justify-between gap-2">
+                                            {tf('word_sounds.tts_speed', 'Speech speed')}
+                                            <span className="text-violet-800 tabular-nums" dir="ltr">{lessonSpeed}×</span>
+                                        </span>
+                                        <input type="range" min="0.5" max="1.5" step="0.05" value={lessonSpeed}
+                                            data-ws-lesson-speed="true" aria-describedby="ws-lesson-speed-hint" aria-valuetext={lessonSpeed + '×'}
+                                            disabled={isProcessing} onChange={e => setLessonSpeed(Number(e.target.value))}
+                                            className="block w-full h-11 accent-violet-700 cursor-pointer focus-visible:ring-2 focus-visible:ring-violet-700" />
+                                    </label>
+                                    <p id="ws-lesson-speed-hint" className="text-xs text-slate-600">{tf('word_sounds.lesson_speed_hint', 'Sets the starting speed for every activity in this lesson. Students can adjust it as they go.')}</p>
+                                </div>
                                 <div className="bg-white p-3 rounded-xl border border-slate-400 shadow-sm space-y-3">
                                     <div role="group" aria-label={tf('word_sounds.starting_points_label', 'Starting point')} className="grid grid-cols-2 gap-2" data-ws-starting-points="true">
                                         {startingPointRows.map(row => {

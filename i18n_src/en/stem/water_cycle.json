@@ -1,0 +1,10 @@
+{
+  "water_cycle": {
+    "evaporation": "Evaporation",
+    "condensation": "Condensation",
+    "precipitation": "Precipitation",
+    "collection": "Collection",
+    "transpiration": "Transpiration",
+    "infiltration": "Infiltration"
+  }
+}

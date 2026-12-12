@@ -1020,7 +1020,8 @@ describe('the guide for school IT', () => {
     expect(flow[3]).toBe('At the end the student presses one button to save a results file to the device: CSV, for a spreadsheet. JSON and a copy to paste are under Other ways to save. Saving sends nothing.');
     // A teacher's page says "student"; "learner" stays only where a technical name is quoted (#learner=, the CSV column).
     expect(doc.body.textContent.replace(/#learner=\w*/g, '')).not.toMatch(/\blearners?\b/i);
-    expect(doc.querySelector('section[aria-labelledby="flow-title"] a').getAttribute('href')).toBe('packets-results.html');
+    expect(doc.querySelector('section[aria-labelledby="flow-title"] > p a').getAttribute('href')).toBe('#class-links');
+    expect(doc.querySelector('section[aria-labelledby="flow-title"] ol a').getAttribute('href')).toBe('packets-results.html');
   });
 
   it('gives steps a technician can do with the file and a browser, each matching what a real file holds', () => {
@@ -1144,7 +1145,7 @@ describe('the guide for school IT', () => {
       + 'On the maker page, a help choice that teaches on a miss asks this site for two more sound files (audio_bank_teach.json and audio_bank_nonwords.json), the same two whatever words are chosen: the server can see that they were asked for. '
       // 2026-12-07: spoken directions in Portuguese are one more sound file, asked for only when that choice is made (packets-make.js: DIRECTION_BANKS).
       // 2026-12-08/09: Spanish, French, Arabic and Somali are more direction banks, asked for the same way.
-      + 'Asking for spoken directions in Portuguese, Spanish, French, Arabic, Somali, Lingala or Kinyarwanda fetches one more sound file for that language (audio_bank_directions_pt_br.json, audio_bank_directions_es.json, audio_bank_directions_fr.json, audio_bank_directions_ar.json, audio_bank_directions_so.json, audio_bank_directions_ln.json or audio_bank_directions_rw.json): the server can see that it was asked for, and so which language the file\'s directions are in. '
+      + 'If a teacher chooses spoken directions in Word Sounds, the maker requests one extra sound file for that language (for example, audio_bank_directions_uk.json for Ukrainian). The server can see which language was requested. '
       + 'On a site deployed with pre-recorded meanings (packets_meaning_audio/), the vocabulary maker likewise asks only for the small bucket files it needs: the server can see which bucket files were asked for, not which meanings. '
       + 'Never the words or the other choices, and never results. If a school puts a packet on its own web server, that server sees requests for the file and nothing the student does in it.');
     expect(require('../dev-tools/repack_word_sounds_word_audio.cjs').DEFAULT_MAX).toBe(40);
@@ -1168,7 +1169,9 @@ describe('the guide for school IT', () => {
     expect(squash(fact['Accounts, cookies, analytics'])).toContain("What a teacher adds to a word on the maker page or on Find a picture (its sounds, a recording, a picture with its credit) is kept in that browser's storage for this site (IndexedDB) until the teacher removes it. It is not uploaded. Custom pictures added on the vocabulary and quick-naming makers are kept in that same browser storage and are not uploaded.");
     expect(read('packets_my_words.js')).toMatch(/IndexedDB database 'alloflow-packets-my-words'/);
     expect(text('section[aria-labelledby="flow-title"] li')[0]).toContain("What a teacher adds to a word there (its sounds, a recording, a picture) is kept in that browser's storage for this site and goes only into the files the teacher makes. The microphone is used only when the teacher presses Record.");
-    expect(squash(fact['What leaves the device, and when'])).toBe('Nothing, unless a person passes on a saved results file. There is one exception: the class mailbox kind of practice file, in the next row. '
+    expect(squash(fact['What leaves the device, and when'])).toBe('In a downloaded file without a mailbox, results stay on the device until someone shares them. See the next row for files with a mailbox. '
+      + 'For private class links, Make for my class (packets-class.html) sends each selected lesson to the teacher’s Class Mailbox and checks for returns. '
+      + 'My practice (packets-lesson.html) retrieves the linked lesson and automatically sends answers, timing and help used to that mailbox on completion. '
       + 'For teachers, one page of this site, Find a picture (packets-pictures.html), can search three picture services after the teacher turns its search on: Global Symbols, Openverse and Wikimedia Commons. '
       + 'It sends them the word searched for and asks them for the pictures it shows. '
       // 2026-11-12, deliberately: the vocabulary lookup page (packets-vocab-lookup.html, tests/packets_vocab_pictures.test.js).
@@ -1199,7 +1202,10 @@ describe('the guide for school IT', () => {
     expect(read('word_sounds_take_home_loader.js')).toContain('localService === true');
     const reaches = (page) => (parse(page).querySelector('meta[http-equiv="Content-Security-Policy"]')?.getAttribute('content') || '').match(/https?:\/\/[^\s;]+/g) || [];
     // 2026-11-12: Open a practice file allows the class mailbox for the file it runs (and says so in the mailbox row); the page sends nothing.
-    for (const page of pages.filter((name) => name !== 'packets-pictures.html' && name !== 'packets-open.html' && name !== 'packets-vocab-lookup.html' && name !== 'packets-voice.html' && name !== 'packets-read-along.html' && name !== 'packets-feedback.html')) expect(reaches(page), page).toEqual([]);
+    const mailboxPages = ['packets-open.html', 'packets-class.html', 'packets-lesson.html'];
+    const connected = new Set([...mailboxPages, 'packets-pictures.html', 'packets-vocab-lookup.html',
+      'packets-voice.html', 'packets-read-along.html', 'packets-feedback.html']);
+    for (const page of pages.filter(name => !connected.has(name))) expect(reaches(page), page).toEqual([]);
     // 2026-11-23: Send feedback reaches AlloFlow's feedback inbox, and nothing else.
     expect(reaches('packets-feedback.html')).toEqual(['https://api.alloflow.dev']);
     // 2026-11-16 (updated 2026-11-19): the computer-voice page reaches AlloFlow's CDN (for the SHA-384-verified runtime when hosted on GitHub Pages, where _config.yml excludes runtime_assets) and Hugging Face (for the voice), and nothing else.
@@ -1208,7 +1214,7 @@ describe('the guide for school IT', () => {
     expect(reaches('packets-read-along.html')).toEqual(['https://alloflow-cdn.pages.dev', 'https://huggingface.co', 'https://*.huggingface.co', 'https://*.hf.co']);
     // 2026-11-12: Look up a word online reaches the one dictionary it names, and not even this site.
     expect(reaches('packets-vocab-lookup.html')).toEqual(['https://api.dictionaryapi.dev']);
-    expect(reaches('packets-open.html')).toEqual(['https://script.google.com', 'https://script.googleusercontent.com']);
+    for (const page of mailboxPages) expect(reaches(page), page).toEqual(['https://script.google.com', 'https://script.googleusercontent.com']);
     expect(fact['The class mailbox kind']).toContain('Such a file can also send from Open a practice file or check (packets-open.html), the page that runs a file on a phone or tablet: that page\'s rule allows the class mailbox for the file it runs. The page itself sends nothing.');
     expect([...new Set(reaches('packets-pictures.html').map((url) => url.replace(/^https:\/\//, '')))].sort()).toEqual(['api.openverse.org', 'commons.wikimedia.org', 'globalsymbols.com', 'thumb.wikimedia.org', 'upload.wikimedia.org']);
     // The makers ask for the microphone only inside click-gated record() handlers, never on load.

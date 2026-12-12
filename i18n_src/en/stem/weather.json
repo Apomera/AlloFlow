@@ -1,0 +1,28 @@
+{
+  "weather": {
+    "liveWeatherConnection": "Live weather connection",
+    "locationQuickPlaceholder": "Boston, MA or 42.36, -71.06",
+    "savedWeatherPlaces": "Saved weather places",
+    "savedObservationTable": "Saved observation table",
+    "observationComparisonData": "Observation comparison data",
+    "currentStationNetworkTable": "Current station network table",
+    "reviewModelHour": "Review model hour",
+    "hourlyModelVerificationData": "Hourly model verification data",
+    "startingConditionSpread": "Starting-condition spread",
+    "ensembleRangeChart": "Ensemble range chart",
+    "ensembleTimelineTable": "Ensemble timeline table",
+    "memberStartingConditions": "Member starting conditions",
+    "allEnsembleMembers": "All ensemble members",
+    "liveTimelineDataTable": "Live timeline data table",
+    "changesBetweenRevisedForecasts": "Changes between revised forecasts",
+    "forecastIssueHour": "Forecast issue hour",
+    "atmosphereInvestigationControls": "Atmosphere investigation controls",
+    "atmosphereModelHour": "Atmosphere model hour",
+    "testRelativeHumidity": "Test relative humidity",
+    "testCoolingRate": "Test cooling rate",
+    "profileToDisplay": "Profile to display",
+    "inspectionHeight": "Inspection height",
+    "atmosphericProfileDataTable": "Atmospheric profile data table",
+    "endpointComparisonChart": "Endpoint comparison chart"
+  }
+}

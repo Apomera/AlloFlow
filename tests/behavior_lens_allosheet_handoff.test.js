@@ -414,7 +414,8 @@ describe('BehaviorLens -> AlloSheet review UI contract', () => {
   it('threads a guarded host callback into the existing bridge without a duplicate loader', () => {
     expect(hostSource).toContain('onOpenAlloSheet: (artifact) =>');
     expect(hostSource).toContain('const bridge = window.AlloSheetHostBridge;');
-    expect(hostSource).toContain('bridge.open({ theme, artifact })');
+    expect(hostSource).toContain("onOpenAlloSheet: (artifact) => openAlloSheet(artifact, 'tables')");
+    expect(readFileSync('allo_sheet/host_bridge.js', 'utf8')).toContain('bridge.open({ theme, artifact })');
     // 2026-11-27: AlloFlowANTI.txt localized the AlloSheet loading toast via t('toasts.allosheet_loading').
     expect(hostSource).toContain("addToast(t('toasts.allosheet_loading') || 'AlloSheet is still loading. Try again in a moment.', 'error')");
   });

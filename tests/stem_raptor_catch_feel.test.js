@@ -45,6 +45,12 @@ function throwFixture(options = {}) {
     var energyEventLog = [], crashRecoveryDuration = 3, restScanPitch = 0;
     var weather={windSpeed:options.windSpeed||0,windDir:options.windDir||0,gustPhase:options.gustPhase||0};
     var flightVerticalDrift=options.verticalDrift||0;
+    var heldFlightInputs=Object.create(null),keys={},disposed=false;
+    var plunge=!!options.plunge,plungeRiseUntil=0,catchPullOutUntil=0;
+    function notifyUI(patch) { log.inputs=patch; }
+    ${body('setHeldFlightInput')}
+    ${body('releaseTapMove')}
+    if(options.tap)setHeldFlightInput('tap','shift',true);
     function rhAnnounce() {}
     function takeoffControlHint() { return 'Space'; }
     function flightForwardVector() { return { x: Math.sin(raptor.yaw) * Math.cos(raptor.pitch), y: Math.sin(raptor.pitch), z: -Math.cos(raptor.yaw) * Math.cos(raptor.pitch) }; }
@@ -60,6 +66,7 @@ function throwFixture(options = {}) {
         distance: Math.hypot(p.x - raptor.x, p.y - raptor.y, p.z - raptor.z) });
       preyMeshes.splice(index, 1);
       runCatches++; missionCatches++;
+      catchPullOutUntil=now+900;
       if (options.flight) raptor.speed = raptorSpeedAfterCatch(raptor.speed, options.birdKg || 0.95, options.preyKg || 0.35);
       if (options.pauseOnCatch) simPaused = true;
     }
@@ -111,6 +118,29 @@ function throwFixture(options = {}) {
   const flyThrough = () => { for (let i = 0; i < 60 && api.state().active; i++) api.fly(1000 / 60); };
   return { bird, log, add, flyThrough, ...api };
 }
+
+describe('steering a moving approach', () => {
+  const correct = Function(body('approachCorrection') + ';return approachCorrection;')();
+  const sample = (distance, angle) => ({ distance, reach: 5, dot: Math.cos(angle * Math.PI / 180), correction: 'pitchUp' });
+
+  it('calls out drift while there is still time to steer inside the catch cone', () => {
+    const crossing = sample(20, 20);
+    expect(crossing.dot).toBeGreaterThan(.7);
+    expect(correct(crossing, null)).toBe('pitchUp');
+    expect(correct({...crossing, canStrike: true}, null)).toBeNull();
+    expect(correct({...crossing, correction: null}, null)).toBeNull();
+    expect(correct(sample(50, 20), null)).toBeNull();
+  });
+  it('holds a correction through small changes, then releases it near the flight line', () => {
+    const easing = sample(20, 7);
+    expect(correct(easing, null)).toBeNull();
+    expect(correct(easing, 'pitchUp')).toBe('pitchUp');
+    expect(correct(easing, 'turnRight')).toBeNull();
+    expect(correct(sample(20, 3), 'pitchUp')).toBeNull();
+    expect(correct(sample(8, 15), null)).toBeNull();
+    expect(correct(null, 'turnLeft')).toBeNull();
+  });
+});
 
 describe('the talon throw', () => {
   it('uses tailwind to accept and catch a reachable early strike', () => {
@@ -378,6 +408,21 @@ describe('time-ordered strike and surface contact', () => {
     return f;
   };
 
+  it('releases a one-tap dive on water entry, a landing, or a successful catch', () => {
+    for (const event of ['plunge', 'ground', 'catch']) {
+      const f = throwFixture({ tap: true, plunge: event === 'plunge' });
+      f.frame(20);
+      if(event!=='plunge'){
+        expect(f.log.inputs.tapKey).toBe('shift');
+        if(event==='ground') f.bird.y=1.49;
+        else { f.add(3); f.strike(); }
+        f.frame(20);
+      }
+      expect(f.log.inputs.tapKey).toBe('');
+      expect(f.log.inputs.heldKeys.shift).toBe(false);
+      if (event==='catch') expect(f.log.caught).toHaveLength(1);
+    }
+  });
   it.each([20, 30, 60, 144])('credits a legal catch before the floor at %i FPS', (fps) => {
     const f = dive(), p = f.add(7, { x: 2, y: 0.3 });
     f.strike();

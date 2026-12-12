@@ -1076,10 +1076,12 @@ describe('Submission Inbox -> AlloSheet packaging and host wiring', () => {
     const mount = hostSource.slice(start, end);
 
     expect(mount).toMatch(/onOpenAlloSheet\s*=\s*\{\s*\(artifact\)\s*=>/);
-    expect(mount).toContain('window.AlloSheetHostBridge');
-    expect(mount).toContain('bridge.openTransfer');
-    expect(mount).toContain('transfer.delivered');
-    expect(mount).toMatch(/bridge\.open\(\{[^}]*artifact/s);
-    expect(mount).toContain('return false');
+    expect(mount).toContain("openAlloSheet(artifact, 'inbox')");
+    const bridge = readFileSync('allo_sheet/host_bridge.js', 'utf8');
+    expect(hostSource).toContain('return bridge.openWithFeedback(artifact, source, t, addToast)');
+    expect(bridge).toContain('bridge.openTransfer');
+    expect(bridge).toContain('transfer.delivered');
+    expect(bridge).toContain('bridge.open({ theme, artifact })');
+    expect(bridge).toContain('return false');
   });
 });

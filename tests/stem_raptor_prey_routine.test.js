@@ -19,6 +19,15 @@ const api = Function([grab('var CALM_PREY_ROUTINES='), grab('function advanceCal
 function seeded(seed) { return () => { seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0; return seed / 4294967296; }; }
 
 describe('Raptor Lab calm prey routine', () => {
+  it('lets a foraging mouse wait longer than a squirrel before dashing for cover', () => {
+    const reacts = Function(grab('function preyReactsToApproach(') + ';return preyReactsToApproach;')();
+    const mouse = { behavior: 'wander' }, squirrel = { behavior: 'flee-on-sight' };
+    expect(reacts(mouse, 'rodent', 20, 32)).toBe(false);
+    expect(reacts(squirrel, 'rodent', 20, 32)).toBe(true);
+    expect(reacts(mouse, 'rodent', 18, 32)).toBe(true);
+    expect(reacts(mouse, 'rodent', 18, 19.2)).toBe(false);
+    expect(reacts({ behavior: 'still' }, 'rodent', 1, 32)).toBe(false);
+  });
   it.each([['bird', 8], ['rabbit', 7], ['rodent', 3], ['snake', 1.8], ['fish', 1.5], ['mammal', 11]])(
     'brings a %s that stopped fleeing to a halt, then alternates rest and short moves', (kind, speed) => {
       const random = seeded(11), prey = { vx: speed * 1.2, vz: 0, data: { speedMps: speed } }, dt = 1 / 60;
@@ -79,7 +88,7 @@ describe('Raptor Lab prey loop wiring', () => {
     expect(loop).toContain("if (!pm2.alerted && (pm2.data.behavior === 'flee-on-sight' || pm2.animation.kind === 'insect')) {");
     expect(loop).toContain("pm2.calm = { mode: 'freeze', left: 1.5 + Math.random() * 2");
     expect(loop).toContain('if (!pm2.alerted) pm2.calm = null;');
-    expect(loop).toContain("} else if (pm2.data.behavior !== 'still') {\n              holdPreyInCover(pm2, pd3, motionNow);\n              advanceCalmPrey(pm2, pm2.animation.kind, dt, Math.random, pm2.waryUntil > motionNow);");
+    expect(loop).toContain("} else if (!pm2.stoopFlight && pm2.data.behavior !== 'still') {\n              holdPreyInCover(pm2, pd3, motionNow);\n              advanceCalmPrey(pm2, pm2.animation.kind, dt, Math.random, pm2.waryUntil > motionNow);");
     expect(loop).not.toContain('pm2.vx = (Math.random() - 0.5) * pm2.data.speedMps;');
   });
   it('alarms only nearby prey, never in the hover or plunge missions, and sooner the closer they are', () => {
@@ -103,7 +112,7 @@ describe('Raptor Lab prey loop wiring', () => {
   it('spawns flocking birds in small groups at the start and on respawn', () => {
     expect(source).toContain('var FLOCKING_PREY = { songbird: true, pigeon: true, mourningDove: true, ptarmigan: true, shorebird: true };');
     expect(source.match(/spawnPreyGroup\(\)\.forEach/g).length).toBe(2);
-    expect(source).toContain('var preyId = flockOf ? flockOf.data.id : preyList[Math.floor(Math.random() * preyList.length)];');
+    expect(source).toContain('var preyId = speciesOverride || (flockOf ? flockOf.data.id : preyList[Math.floor(Math.random() * preyList.length)]);');
   });
 });
 
@@ -304,7 +313,7 @@ describe('Raptor Lab prey hide in cover, then come back out', () => {
     expect(loop).toContain('if (pm2.hiding) preyDetectionRadius *= PREY_HIDDEN_DETECTION;');
     expect(loop).toContain('if (pm2.alerted && pm2.coverTarget && Math.hypot(pm2.coverTarget.x - pm2.mesh.position.x, pm2.coverTarget.z - pm2.mesh.position.z) <= PREY_COVER_REACHED_M) {\n              preyTakesCover(pm2, motionNow, Math.random);');
     expect(loop).toContain('pm2.coverTarget = pm2.hiding ? null : nearestPreyCoverTarget(pm2.mesh.position.x, pm2.mesh.position.z);\n              }\n              pm2.hiding = null;');
-    expect(loop).toMatch(/if \(pm2\.alarmAt && motionNow >= pm2\.alarmAt\) \{[\s\S]{0,260}if \(pm2\.hiding\) \{/);
+    expect(loop).toMatch(/if \(!pm2\.stoopFlight && pm2\.alarmAt && motionNow >= pm2\.alarmAt\) \{[\s\S]{0,260}if \(pm2\.hiding\) \{/);
     // Taking cover comes before the flee block, so the same frame runs the calm routine.
     expect(loop.indexOf('preyTakesCover(pm2')).toBeLessThan(loop.indexOf('var fleeAngle = Math.atan2(pdz, pdx);'));
     expect(source).toContain('if((prey.alerted||prey.hiding)&&!reduced){');

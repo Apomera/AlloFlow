@@ -6,7 +6,8 @@
 const babel = require('@babel/core');
 const fs = require('fs');
 
-const source = fs.readFileSync('view_lesson_plan_source.jsx', 'utf-8');
+const source = ['view_lesson_plan_source.jsx', 'shared_bilingual_field.jsx']
+  .map(file => fs.readFileSync(require('path').join(__dirname, file), 'utf8')).join('\n');
 
 const result = babel.transformSync(source, {
   plugins: [['@babel/plugin-transform-react-jsx', { useBuiltIns: false }]],

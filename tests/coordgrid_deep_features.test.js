@@ -403,11 +403,9 @@ describe('compatibility', () => {
 });
 
 describe('shared graph core and the function plotter', () => {
-  it('the pasted alloGraphAccess block is byte-identical to the Graphing Calculator copy', () => {
-    const START = '  // == alloGraphAccess core v2 (keep byte-identical in graphcalc + funcgrapher) ==';
-    const END = '  // == end alloGraphAccess core v2 ==';
-    const block = (f) => { const s = fs.readFileSync(f, 'utf8'); const a = s.indexOf(START); const b = s.indexOf(END, a); expect(a).toBeGreaterThan(-1); return s.slice(a, b + END.length); };
-    expect(block(FILE)).toBe(block('stem_lab/stem_tool_graphcalc.js'));
+  it('uses the same graph API as the calculator', () => {
+    expect(window.StemLab._graphAccess).toBe(window.__alloGraphAccess);
+    expect(window.StemLab._graphAccess.scanRoots).toBeTypeOf('function');
   });
 
   it('a plotted function can be described and stepped through with keys', async () => {

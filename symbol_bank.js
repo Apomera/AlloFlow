@@ -553,6 +553,12 @@
     var q = normalizeWord(query);
     if (!q) return [];
     var limit = Math.min(60, Math.max(1, Number(opts && opts.limit) || 24));
+    var customOut = [];
+    var cKeys = Object.keys(customPackWordMap);
+    for (var ci = 0; ci < cKeys.length && customOut.length < limit; ci++) {
+      var cw = cKeys[ci];
+      if (cw === q || cw.indexOf(q) === 0 || cw.indexOf(q) >= 0) customOut.push(customPackWordMap[cw]);
+    }
     var meta = allEntriesMeta();
     var scored = [];
     for (var i = 0; i < meta.length; i++) {
@@ -586,7 +592,11 @@
       if (a._rank !== b._rank) return a._rank - b._rank;
       return a.word.localeCompare(b.word);
     });
-    return scored.slice(0, limit).map(function (r) { delete r._rank; return r; });
+    var builtIn = scored.slice(0, limit).map(function (r) { delete r._rank; return r; });
+    if (!customOut.length) return builtIn;
+    var seenW = Object.create(null);
+    customOut.forEach(function (c) { seenW[normalizeWord(c.word || c.label)] = true; });
+    return customOut.concat(builtIn.filter(function (b) { return !seenW[normalizeWord(b.word || b.label)]; })).slice(0, limit);
   }
 
   function searchAsync(query, opts) {

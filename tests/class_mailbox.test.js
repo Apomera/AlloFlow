@@ -1,3 +1,5 @@
+import { withLiveRouting } from './helpers/live_session_routing.js';
+import { mailboxLiveSource } from './helpers/mailbox_live.js';
 // Class Mailbox (teacher-owned Apps Script rendezvous) — protocol + client.
 // The server test evaluates the REAL apps_script/session_mailbox/Code.gs with
 // mocked Google services and drives full flows: claim → open → send/recv →
@@ -13,7 +15,7 @@ import { Blob as NodeBlob } from 'node:buffer';
 import { CompressionStream as NodeCS, DecompressionStream as NodeDS } from 'node:stream/web';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
-const anti = fs.readFileSync(path.join(ROOT, 'AlloFlowANTI.txt'), 'utf8');
+const anti = withLiveRouting(fs.readFileSync(path.join(ROOT, 'AlloFlowANTI.txt'), 'utf8') + '\n' + mailboxLiveSource);
 const liveAacSource = fs.readFileSync(path.join(ROOT, 'live_aac_source.jsx'), 'utf8');
 const sharedActivitySource = fs.readFileSync(path.join(ROOT, 'shared_activity_source.jsx'), 'utf8');
 const assignmentCenterSource = fs.readFileSync(path.join(ROOT, 'view_assignment_center_source.jsx'), 'utf8');
@@ -98,7 +100,7 @@ describe('Code.gs protocol (real source, mocked Google services)', () => {
     it('runs the full live-session lifecycle with separated teacher and participant capabilities', () => {
         const { call } = makeGsSandbox();
         const K = 'k_secret_k_secret_20';
-        expect(call({ a: 'hello' }).v).toBe(34); // 337223909b: script v34
+        expect(call({ a: 'hello' }).v).toBe(35);
         const claim = call.setupOwner();
         expect(claim.ok).toBe(true);
         expect(claim.admin.length).toBeGreaterThanOrEqual(32);
@@ -466,15 +468,17 @@ const helperSource = sliceBetween('function _alloBase64UrlEncode(value)', 'funct
 // bridge is installed): the real declaration line.
 const bridgeStateDecl = sliceBetween('let _alloMbBridgeState = null;', '\n') + '\n';
 
-function buildClientHelpers({ windowObj, fetchImpl, configuredBase = 'https://alloflow-cdn.pages.dev/app/' } = {}) {
+const transportSource = fs.readFileSync(path.join(ROOT, 'mailbox_transport_module.js'), 'utf8');
+function buildClientHelpers({ windowObj = {}, fetchImpl, configuredBase = 'https://alloflow-cdn.pages.dev/app/' } = {}) {
     const factory = new Function(
         'window', 'fetch', '_alloGetConfiguredStudentBaseUrl', '_alloShareHostIsNotStudentReachable',
         bridgeStateDecl + helperSource + `;
-        return { _alloCleanMailboxUrl, _alloMailboxCall, _alloSplitPackChunks, _alloReadMailboxEntryParam,
+        return { setBridge(value) { _alloMbBridgeState = value; }, _alloCleanMailboxUrl, _alloMailboxCall, _alloSplitPackChunks, _alloReadMailboxEntryParam,
                  _buildAlloMailboxEntryUrl, _alloRandomToken, _alloBase64UrlEncode,
                  _alloMailboxCallWithRetry, _alloNextPollDelay, _alloCollectResChunk, _alloFinishResChunk, _alloPruneResChunks, _alloWaitIceComplete };`
     );
 
+    if (!windowObj.__alloEnsureMailboxTransport) new Function('window', 'fetch', transportSource)(windowObj, fetchImpl);
     return factory(windowObj, fetchImpl, () => configuredBase, () => false);
 }
 
@@ -645,6 +649,41 @@ describe('Code.gs hardening (v2)', () => {
 });
 
 describe('resilience helpers', () => {
+    it('releases the request slot on loader failure and retries through the compiled transport', async () => {
+        const url = 'https://script.google.com/macros/s/A/exec';
+        const requests = [];
+        const fetchImpl = async (_, opts) => {
+            requests.push(opts);
+            return { text: async () => '{"ok":true}' };
+        };
+        let cold = true;
+        const windowObj = { async __alloEnsureMailboxTransport() {
+            if (cold) { cold = false; throw Error('offline'); }
+            new Function('window', 'fetch', transportSource)(windowObj, fetchImpl);
+            return windowObj.AlloModules.MailboxTransport;
+        } };
+        const H = buildClientHelpers({ windowObj, fetchImpl });
+        await expect(H._alloMailboxCall(url, { a: 'hello' })).rejects.toThrow('offline');
+        expect(requests).toHaveLength(0);
+        expect(windowObj.__alloMailboxFlight.inFlight).toBe(0);
+        await H._alloMailboxCall(url, { a: 'hello' });
+        expect(requests).toHaveLength(1);
+        expect(requests[0]).toMatchObject({ credentials: 'omit', referrerPolicy: 'no-referrer' });
+    });
+
+    it('cancels a waiting session write if the bridge changes before transport is ready', async () => {
+        const url = 'https://script.google.com/macros/s/A/exec';
+        let resume;
+        const windowObj = { __alloEnsureMailboxTransport: () => new Promise(resolve => { resume = resolve; }) };
+        const H = buildClientHelpers({ windowObj });
+        H.setBridge({ url, code: 'ROOM1' });
+        const result = H._alloMailboxCallWithRetry(url, { a: 'dset', c: 'ROOM1' });
+        H.setBridge(null);
+        new Function('window', 'fetch', transportSource)(windowObj, () => { throw Error('unexpected POST'); });
+        resume(windowObj.AlloModules.MailboxTransport);
+        await expect(result).rejects.toThrow('Mailbox session changed.');
+    });
+
     it('retry wrapper retries transient failures and never retries protocol denials', async () => {
         let flaky = 0;
         const flakyFetch = async () => {
@@ -865,7 +904,7 @@ describe('ANTI wiring pins', () => {
     it('hardening + real-time wiring is present on both sides', () => {
         // Teacher: token UX, RTC answerer, dual-path push, staleness UI.
         expect(shareSessionSurfacesSource).toMatch(/Admin token — save it like a password/);
-        expect(shareSessionSurfacesSource).toMatch(/Admin token \(auto-filled when you copy script code/);
+        expect(shareSessionSurfacesSource).toContain("tx('mailbox.admin_autofill', 'Admin token (filled when you copy the script, or paste an existing token)')");
         expect(anti).toMatch(/answerRtcOffer/);
         expect(anti).toMatch(/ondatachannel/);
         expect(hostHandlersSource).toMatch(/"host_handlers\.ui\.instant", "instant,"\) \+ " "\) \+ Math\.max\(0, total - rtcCount\) \+ \(" " \+ _alloW2T\("host_handlers\.ui\.via_mailbox", "via mailbox\."\)\)/);
@@ -890,7 +929,7 @@ describe('ANTI wiring pins', () => {
         // durable data.resources analogue that makes the mailbox self-healing).
         // Stage 3: the packRef write is the injected publishPackRef op; the
         // cycle algorithm (incl. WHEN to publish) lives in SessionTransport.
-        expect(anti).toContain('await updateDoc(sessionRef, { packRef: { id: ref.id, k: ref.k, n: ref.n, t: ref.t } });');
+        expect(anti).toContain('await deps.updateDoc(sessionRef, { packRef: { id: ref.id, k: ref.k, n: ref.n, t: ref.t } });');
         expect(anti).toContain("a: 'putpack', admin: mbConfig.admin, id, k, part: i + 1, of: parts.length, title: 'Live pack', data: parts[i]");
         // Student self-heal branch reassembles the full set from packRef via getpack.
         expect(anti).toContain('} else if (data.packRef && data.packRef.id && _alloMbBridgeActive()) {');

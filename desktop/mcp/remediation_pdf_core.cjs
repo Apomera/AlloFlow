@@ -84,7 +84,23 @@ function pdfTextString(value) {
 }
 
 function extractHtmlTitle(html) {
-  const match = /<title[^>]*>([\s\S]*?)<\/title>/i.exec(String(html || ''));
+  const src = String(html || '');
+  const headMatch = /<head\b[^>]*>([\s\S]*?)<\/head>/i.exec(src);
+  if (headMatch) {
+    const cleanHead = headMatch[1]
+      .replace(/<!--[\s\S]*?-->/g, '')
+      .replace(/<(script|style|template)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+    const titleInHead = /<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(cleanHead);
+    if (titleInHead) {
+      const t = decodeEntities(titleInHead[1]);
+      if (t) return t;
+    }
+  }
+  // Fallback for fragments without <head>: never let an inline <svg><title> or comment hijack PDF /Title.
+  const scrubbed = src
+    .replace(/<!--[\s\S]*?-->/g, '')
+    .replace(/<(svg|script|style|template)\b[^>]*>[\s\S]*?<\/\1>/gi, '');
+  const match = /<title\b[^>]*>([\s\S]*?)<\/title>/i.exec(scrubbed);
   if (!match) return '';
   return decodeEntities(match[1]);
 }
@@ -98,13 +114,40 @@ function extractHtmlLang(html) {
 
 function extractAnchorTexts(html) {
   const map = new Map();
-  const anchorPattern = /<a\s[^>]*href\s*=\s*(?:"([^"]*)"|'([^']*)')[^>]*>([\s\S]*?)<\/a>/gi;
+  const anchorPattern = /<a(\s[^>]*?)>([\s\S]*?)<\/a>/gi;
   let match;
   while ((match = anchorPattern.exec(String(html || ''))) !== null) {
-    const rawHref = match[1] !== undefined ? match[1] : match[2];
+    const attrs = match[1] || '';
+    const inner = match[2] || '';
+    const hrefMatch = /\bhref\s*=\s*(?:"([^"]*)"|'([^']*)')/i.exec(attrs);
+    if (!hrefMatch) continue;
+    const rawHref = hrefMatch[1] !== undefined ? hrefMatch[1] : hrefMatch[2];
     const href = decodeEntities(rawHref);
-    const text = decodeEntities(match[3].replace(/<[^>]+>/g, ''));
-    if (text && href && !map.has(href)) map.set(href, text);
+    if (!href || map.has(href)) continue;
+    const ariaLabelMatch = /\baria-label\s*=\s*(?:"([^"]*\S[^"]*)"|'([^']*\S[^']*)')/i.exec(attrs);
+    let text = ariaLabelMatch ? decodeEntities(ariaLabelMatch[1] || ariaLabelMatch[2]) : '';
+    if (!text) {
+      text = decodeEntities(
+        inner
+          .replace(/<(style|script|svg)\b[^>]*>[\s\S]*?<\/\1>/gi, '')
+          .replace(/<[^>]+>/g, '')
+      );
+    }
+    if (!text) {
+      const imgAlt = /<img\b[^>]*\balt\s*=\s*(?:"([^"]*\S[^"]*)"|'([^']*\S[^']*)')/i.exec(inner);
+      if (imgAlt) text = decodeEntities(imgAlt[1] || imgAlt[2]);
+    }
+    if (!text) {
+      const svgAria = /<svg\b[^>]*\baria-label\s*=\s*(?:"([^"]*\S[^"]*)"|'([^']*\S[^']*)')/i.exec(inner);
+      const svgTitle = !svgAria && /<svg\b[\s\S]*?<title\b[^>]*>([^<]*\S[^<]*)<\/title>/i.exec(inner);
+      if (svgAria) text = decodeEntities(svgAria[1] || svgAria[2]);
+      else if (svgTitle) text = decodeEntities(svgTitle[1]);
+    }
+    if (!text) {
+      const titleMatch = /\btitle\s*=\s*(?:"([^"]*\S[^"]*)"|'([^']*\S[^']*)')/i.exec(attrs);
+      if (titleMatch) text = decodeEntities(titleMatch[1] || titleMatch[2]);
+    }
+    if (text) map.set(href, text);
   }
   return map;
 }

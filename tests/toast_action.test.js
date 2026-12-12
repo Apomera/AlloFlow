@@ -17,7 +17,7 @@ const addToastSrc = sliceBetween(app, "  const addToast = (message, type = 'info
 // to its fallback argument, or undefined).
 const hostT = new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS', 'const useCallback = fn => fn; '
   + sliceBetween(app, '  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {',
-    '  return { t, isTranslating, progress, statusMessage, regenerateLanguage, exportLanguagePack, importLanguagePack };', { file: 'AlloFlowANTI.txt' })
+    '  return { t, isTranslating,', { file: 'AlloFlowANTI.txt' })
   + '\nreturn t;')(null, {}, {});
 
 function host() {

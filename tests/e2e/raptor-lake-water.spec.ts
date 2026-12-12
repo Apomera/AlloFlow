@@ -2,7 +2,7 @@ import {test,expect} from '@playwright/test';
 import {GlHarness} from './helpers/stem_gl_harness';
 test.use({video:'off'});
 // Lakes have a surface in every hunt. Birds used to fly through it to fish 2 to 4.5 m down.
-const probes=`window.AlloPostFXEnabled=false;(()=>{const Original=THREE.WebGLRenderer;THREE.WebGLRenderer=function(options){const renderer=new Original({...options,preserveDrawingBuffer:true}),render=renderer.render.bind(renderer);renderer.render=function(scene,camera){window.huntScene=scene;if(window.skipGroundRender)return;return render(scene,camera);};return renderer;};})();`;
+const probes=`window.AlloPostFXEnabled=false;(()=>{const Original=THREE.WebGLRenderer;THREE.WebGLRenderer=function(options){const renderer=new Original({...options,preserveDrawingBuffer:true}),render=renderer.render.bind(renderer);window.huntRenderer=renderer;renderer.render=function(scene,camera){window.huntScene=scene;window.huntCamera=camera;if(window.skipGroundRender)return;return render(scene,camera);};return renderer;};})();`;
 const SIM="document.querySelector('[data-raptor-canvas]')?._rhSnapshot";
 const session=(mission:string,species:string)=>({raptorHunt:{activeSection:'hunt',selectedSpecies:species,activeMission:mission,flightSession:{speciesId:species,missionId:mission},huntTutorialDismissed:true,graphicsQuality:'low'}});
 const stepped=()=>{
@@ -71,6 +71,75 @@ test.describe('Raptor lake water surface',()=>{
     expect(seen.ya).toBeGreaterThan(-0.7);expect(seen.yb).toBeGreaterThan(-0.7);expect(seen.yb).toBeLessThan(0.2);
     expect(seen.speedB).toBeLessThan(seen.speedA);
     expect(seen.catches).toBe(1);
+    expect(await page.evaluate(()=>(window as any).__events.errors)).toEqual([]);
+  });
+
+  test('keeps water contact in frame and renders the moving bird and ripples in one pass',async({page})=>{
+    await page.setViewportSize({width:1200,height:900});await page.addInitScript(stepped);
+    await harness.mount(page,session('open','osprey'),SIM);
+    const canvas=page.locator('[data-raptor-canvas]');
+    const result=await canvas.evaluate((c:any)=>{
+      const w=window as any,r=w.huntRenderer,scene=w.huntScene,camera=w.huntCamera;
+      const lake=scene.children.find((o:any)=>o.material?.map?.name==='raptor-shore-reflection');
+      const bird=scene.getObjectByName('raptor-contour-body').parent;
+      const previous=camera.quaternion.clone();
+      let peak=0,extension=0,begin=-1,stop=-1,dy=0;
+      w.skipGroundRender=true;w.clearFish();c._rhCommand('environment',{windSpeed:0,dayPhase:.43,cloudCover:.18});
+      w.advanceHunt(200);w.botHold(c,'s',true);
+      for(let i=0;i<145;i++){
+        if(i===18)w.botHold(c,'s',false);
+        if(i===29)w.botHold(c,'shift',true);
+        w.stepHunt(40);
+        const s=c._rhSnapshot();
+        if(i>50)peak=Math.max(peak,previous.angleTo(camera.quaternion)*180/Math.PI);
+        previous.copy(camera.quaternion);
+        if(s.plunging&&begin<0){begin=i;extension=s.talonExtension;}
+        if(begin>=0&&!s.plunging&&stop<0)stop=i;
+        if(begin>=0)dy=Math.max(dy,Math.abs(bird.position.clone().project(camera).y));
+        if(stop>=0&&i>=stop+4)break;
+      }
+      w.skipGroundRender=false;c._rhCommand('pause');
+      const uniform=r.properties.get(lake.material).uniforms;
+      const entry=uniform.rhWaterEntry.value,lift=uniform.rhWaterLift.value;
+      const saved=lake.onBeforeRender,oldEntry=entry.w,oldLift=lift.w;
+      const gl=r.getContext(),calls:number[]=[];
+      function pixels(){
+        r.render(scene,camera);
+        const a=new Uint8Array(c.width*c.height*4);
+        gl.readPixels(0,0,c.width,c.height,gl.RGBA,gl.UNSIGNED_BYTE,a);
+        calls.push(r.info.render.calls);return a;
+      }
+      function changes(a:Uint8Array,b:Uint8Array){
+        let count=0;for(let i=1;i<a.length;i+=4)if(Math.abs(a[i]-b[i])>2)count++;
+        return count;
+      }
+      try{
+        const all=pixels(),time=uniform.rhWaterTime.value;
+        w.stepHunt(4000);
+        const held=pixels(),frozen=uniform.rhWaterTime.value;
+        entry.w=lift.w=0;const noFoam=pixels();
+        lake.onBeforeRender=()=>{uniform.rhLakeBird.value[0].y=1000;};
+        const noBird=pixels();
+        return {peak,extension,begin,stop,dy,calls,oldEntry,oldLift,time,frozen,
+          stable:changes(all,held),ripples:changes(all,noFoam),shadow:changes(noFoam,noBird),
+          anchorDelta:Math.hypot(entry.x-lift.x,entry.y-lift.y)};
+      }finally{
+        entry.w=oldEntry;lift.w=oldLift;lake.onBeforeRender=saved;r.render(scene,camera);
+      }
+    });
+    expect(result.begin).toBeGreaterThan(0);expect(result.stop).toBeGreaterThan(result.begin);
+    expect(result.extension).toBeGreaterThan(.95);expect(result.peak).toBeLessThan(7);
+    expect(result.dy).toBeLessThan(.4);expect(result.anchorDelta).toBeLessThan(.001);
+    expect(result.oldEntry).toBeGreaterThan(0);expect(result.oldLift).toBeGreaterThan(0);
+    expect(result.ripples).toBeGreaterThan(200);expect(result.shadow).toBeGreaterThan(40);
+    expect(result.frozen).toBe(result.time);expect(result.stable).toBe(0);
+    expect(new Set(result.calls).size).toBe(1);
+    await page.emulateMedia({reducedMotion:'reduce'});
+    await expect.poll(()=>canvas.evaluate(()=>{
+      const w=window as any,lake=w.huntScene.children.find((o:any)=>o.material?.map?.name==='raptor-shore-reflection');
+      const u=w.huntRenderer.properties.get(lake.material).uniforms;
+      return [u.rhWaterEntry.value.w,u.rhWaterLift.value.w];
+    })).toEqual([0,0]);
     expect(await page.evaluate(()=>(window as any).__events.errors)).toEqual([]);
   });
 

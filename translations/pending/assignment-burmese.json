@@ -1,0 +1,8 @@
+{
+  "directions.map_also_ready": "သို့မဟုတ်",
+  "feedback.level_up_title": "အဆင့်တက်ပြီ။",
+  "feedback.level_reached": "အဆင့် {level} ကို ရောက်ပြီ",
+  "feedback.next_milestone": "နောက်ထပ် ပန်းတိုင်",
+  "feedback.continue_learning": "ဆက်လေ့လာပါ",
+  "submission_inbox.ui.notes_ai_grading": "စာရိုက်ထည့်ထားသည့် လေ့လာမှုမှတ်စုများကို AI ဖြင့် အမှတ်ပေးရာတွင် ထည့်သွင်းပါ (ပိတ်ထားလျှင် မှတ်စုများကို သင်ကိုယ်တိုင် စစ်ဆေးရမည်)"
+}

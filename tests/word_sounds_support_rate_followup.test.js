@@ -75,6 +75,21 @@ const answerSound = async (host, n = 1) => {
 };
 
 describe('item support is retained in response evidence', () => {
+  it('tracks slow replay without marking a printed clue or changing the lesson speed',async()=>{
+    const setSpeed=vi.fn();
+    const run=await mountActivity('isolation',{setWordSoundsTtsSpeed:setSpeed,sessionConfig:{wordSoundsTtsSpeed:0.85}});
+    const slow=run.host.querySelector('[data-ws-practice-replay="slow"]');
+    expect(slow).toBeTruthy();
+    await act(async()=>slow.click()); await settle(50);
+    expect(setSpeed).not.toHaveBeenCalled();
+    await answerSound(run.host);
+    expect(run.current().history[0].cluesShown).toContain('slow_replay_requested');
+    expect(run.current().history[0].textSupported).toBeFalsy();
+  });
+  it('keeps extra replay controls out of fixed forms',async()=>{
+    const run=await mountActivity('isolation',{sessionConfig:{fixedForm:true}});
+    expect(run.host.querySelector('[data-ws-practice-replay]')).toBeNull();
+  });
   it('keeps genuinely unsupported isolation responses independent', async () => {
     const run = await mountActivity('isolation'); await answerSound(run.host);
     expect(run.current().history[0].aacAssisted).toBeUndefined();
@@ -134,7 +149,7 @@ async function mountRate(extra = {}) {
   await act(async () => root.render(React.createElement(Modal, props)));
   return {host, root, props, render: async next => act(async () => root.render(React.createElement(Modal, {...props, ...next})))};
 }
-const rateSlider = host => host.querySelector('input[type="range"][step="0.25"]');
+const rateSlider = host => host.querySelector('input[type="range"][step="0.05"]');
 describe('saved and live speech rates share the host setting', () => {
   it.each([
     [{wordSoundsTtsSpeed: 0.5, ttsSpeed: 1.25}, 0.5],
@@ -155,6 +170,19 @@ describe('saved and live speech rates share the host setting', () => {
     expect(controls).toBeTruthy(); await act(async () => controls.click());
     await act(async () => Simulate.change(rateSlider(presentation), {target: {value: '1.25'}}));
     expect(setter).toHaveBeenLastCalledWith(1.25); expect(Number(rateSlider(presentation).value)).toBe(1.25);
+  });
+  it('lets students reach the speed slider from the header and keeps their choice across activities', async () => {
+    const run = await mountRate({isTeacherMode:false, sessionConfig:{wordSoundsTtsSpeed:0.85}});
+    const shortcut = run.host.querySelector('[data-ws-speed-shortcut]');
+    expect(shortcut.textContent).toContain('0.85');
+    await act(async () => shortcut.click());
+    await settle(40);
+    expect(document.activeElement).toBe(rateSlider(run.host));
+    await act(async () => Simulate.change(rateSlider(run.host), {target:{value:'0.7'}}));
+    await run.render({wordSoundsActivity:'blending'});
+    expect(Number(rateSlider(run.host).value)).toBe(0.7);
+    await run.render({sessionConfig:{fixedForm:true}});
+    expect(run.host.querySelector('[data-ws-speed-shortcut]')).toBeNull();
   });
   it('accepts an incoming saved lesson rate when the player is reused', async () => {
     const run = await mountRate({sessionConfig: {resourceId: 'one', ttsSpeed: 0.5}});

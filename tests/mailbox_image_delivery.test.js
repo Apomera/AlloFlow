@@ -1,3 +1,4 @@
+import { loadMailboxLive } from './helpers/mailbox_live.js';
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import fs from 'node:fs';
 import { createRequire } from 'node:module';
@@ -71,7 +72,8 @@ describe('resource replay acknowledgment',()=>{
     const refs={store:{current:{parts:{},applied:new Set()}},history:{current:[]},received:{current:[]},cursor:{current:5},revision:{current:new WeakMap()}};
     const quickHash=new Function(slice('function _alloQuickHash(text) {','function _alloReadMailboxEntryParam(')+';return _alloQuickHash;')();
     const deps={useCallback:fn=>fn,mbChunkStoreRef:refs.store,mbStudentCursorRef:refs.cursor,_alloCollectResChunk:chunks.collect,_alloFinishResChunk:chunks.finish,_alloDecodeAlloPack:decode,_alloStudentSafeResources:items=>items.filter(x=>x?.id),_alloQuickHash:quickHash,mbReceivedRevisionRef:refs.revision,setHistory:vi.fn(fn=>{refs.history.current=fn(refs.history.current);}),hydratedHistoryRef:refs.history,setReceivedDeliveryResources:vi.fn(fn=>{refs.received.current=fn(refs.received.current);}),setPendingQrAssignmentResource:vi.fn(),setMbResourceReceiveError:vi.fn(),addToast:vi.fn(),warnLog:vi.fn()};
-    return {...deps,refs,apply:new Function(...Object.keys(deps),slice('const applyMbDownPayload = useCallback(', 'const createHomeworkAssignmentLink = useCallback(')+';return applyMbDownPayload;')(...Object.values(deps))};
+    const live = loadMailboxLive();
+    return {...deps,refs,apply: v => live.applyDownPayload(deps, v)};
   };
   it('runs failed decode then successful replay through the real student applier',async()=>{
     const decode=vi.fn().mockRejectedValueOnce(Error('decode interruption')).mockResolvedValue(JSON.stringify(resource(png(100))));

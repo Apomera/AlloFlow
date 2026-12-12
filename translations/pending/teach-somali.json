@@ -1,0 +1,15 @@
+{
+  "teacher.boss.class_fallen": "Fasalka waa laga adkaaday…",
+  "teacher.research.table1_heading": "Jadwalka 1. Tirakoobka sharraxaya dhinacyada sahanka TAM",
+  "teacher.research.table2_heading": "Jadwalka 2. Tirakoobka sharraxaya tijaabada gaaban ee habsami u akhrinta codka dheer",
+  "teacher.research.quiz_scores_label": "Dhibcaha imtixaanka gaaban:",
+  "teacher.ui.choice_priority_learner_saved_preference_gro": "Mudnaanta doorashada: ardayga → doorbidka la kaydiyay → kooxda → fasalka → qalabka.",
+  "teacher.ui.existing_identities_match_current_groups_lea": "aqoonsiyada hore way is waafaqaan. Kooxaha hadda, aqoonsiyada ardayda, magacyada qarsoon, doorbidyada, taariikhda, fadhiga, yoolalka iyo furayaasha gudbintu sidooday ahaanayaan. Magacyada qarsoon ee cusub marka hore koox looma qoondeeyo.",
+  "teacher.ui.favorites_appear_first_in_this_learners": "Kuwa la jecel yahay ayaa ugu horreeya xulashada muuqaalka akhriska ee ardaygan.",
+  "teacher.ui.i_reviewed_these_exact_codename_and": "Waxaan dib u eegay isku-xirradan gaarka ah ee magacyada qarsoon iyo aqoonsiyada ardayda, waxaana oggolaaday ku-darrada. Ardayda maqan way ku sii jirayaan liiska.",
+  "teacher.ui.reading_favorites_and_the_last_selected": "Muuqaallada akhriska uu jecel yahay ardaygu iyo kii uu ugu dambayn doortay way raacaan ardayga la aqoonsaday. Doorashooyinkiisa ayaa ka mudan talooyinka kooxda iyo fasalka.",
+  "teacher.ui.screening_heuristic_not_a_measurement_fires": "Tilmaame baaris hordhac ah oo aan ahayn cabbir. Wuxuu shaqeeyaa oo keliya marka ≥2 su'aalood ay qaabkan waafaqaan, oo uu la socdo warbixinta kalsoonidu. U adeegso bilowga wada-hadalka ee ha ku calaamadayn ardayga.",
+  "teacher.ui.store_review_shares_only_class_learner": "Dib-u-eegista Dukaanku waxay wadaagtaa oo keliya aqoonsiyada fasalka iyo ardayda iyo magacyada qarsoon. Maamule Dukaan oo loo oggolaaday waa inuu eego iswaafajin kasta. Lama wareejiyo diiwaanno waxbarasho ama dhibco.",
+  "teacher.ui.use_a_version_4_alloflow_export": "Adeegso fayl laga dhoofiyey AlloFlow nooca 4 ee isla fasalkan oo leh aqoonsiyada ardayda ee joogtada ah ee la hubiyey. Iswaafajinta Google Classroom ee fasal ku xiran waxay soo saartaa isla aqoonsiyadii ardayda. Fayl laga soo dejiyey Classroom oo aan ku xirnayn wuxuu leeyahay aqoonsiyo cusub, mana cusboonaysiin karo fasal jira. Cusboonaysiintani waxay iska indha tirtaa dejinta iyo taariikhda la soo geliyey.",
+  "teacher.ui.use_neutral_preferences_only_the_learner": "Adeegso doorbidyo dhexdhexaad ah oo keliya. Ardaygu si gaar ah ayuu u beddeli karaa doorashooyinkan mar kasta."
+}

@@ -32,6 +32,20 @@ afterEach(() => {
 });
 
 describe('Word Sounds preview audio readiness', () => {
+  it('enables checks when the startup module arrives after the preview', () => {
+    delete window.AlloModules.WordSoundsReadiness;
+    const { element } = mount(props());
+    const check = () => element.querySelector('[data-ws-readiness-check-btn]');
+    expect(check().disabled).toBe(true);
+    act(() => {
+      const host = { React, AlloModules: {} };
+      new Function('window', 'globalThis', 'module', readFileSync('host_handlers_module.js', 'utf8'))(
+        host, { window: host }, undefined);
+      window.AlloModules.WordSoundsReadiness = host.AlloModules.WordSoundsReadiness;
+      window.dispatchEvent(new Event('alloflow:module-registry-changed'));
+    });
+    expect(check().disabled).toBe(false);
+  });
   it('labels checked teacher-led lessons honestly and starts a guided lesson without a missing-audio warning', () => {
     const api = loadHelper();
     vi.spyOn(api, 'inspect').mockReturnValue({ ready: 1, total: 1, embedded: 1, online: 0, deviceOnly: 0,

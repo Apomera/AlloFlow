@@ -2,6 +2,7 @@ import {beforeAll,beforeEach,afterEach,describe,it,expect,vi} from 'vitest';
 import {createRequire} from 'node:module';
 import {resolve} from 'node:path';
 import {loadAlloModule} from './setup.js';
+import { deliveredUI } from './helpers/delivered_ui.js';
 const require=createRequire(import.meta.url),base=resolve('desktop/web-app/node_modules');
 let React,createRoot,act,M,root,host,audios,utterances;
 beforeAll(()=>{
@@ -28,9 +29,10 @@ afterEach(()=>{
  vi.useRealTimers();vi.unstubAllGlobals();vi.restoreAllMocks();
  delete window.__alloStoreRecordedSentenceAudio;delete window.__alloStoreStudentSentenceAudio;
 });
-function render(name,props={},strict=false){
+function render(name,props={},strict=false,t){
  if(!host){host=document.createElement('div');document.body.appendChild(host);root=createRoot(host);}
- const el=React.createElement(M[name],{isOpen:true,onClose:()=>{},...props});
+ const child=React.createElement(M[name],{isOpen:true,onClose:()=>{},...props});
+ const el=t?React.createElement(window.AlloLanguageContext.Provider,{value:{t}},child):child;
  act(()=>root.render(strict?React.createElement(React.StrictMode,null,el):el));return host;
 }
 async function flush(){await act(async()=>{for(let i=0;i<8;i++)await Promise.resolve();});}
@@ -44,6 +46,135 @@ function button(label){return host.querySelector('button[aria-label="'+label+'"]
 function surface(){return host.querySelector('[role="button"][aria-pressed]');}
 function progress(){return Number(host.querySelector('[role="progressbar"]').getAttribute('aria-valuenow'));}
 async function startFocus(){click(surface());await tick(650);await tick(650);await tick(650);}
+describe('Reader language changes', () => {
+  const open = (name, t, props = {}) => render(name, { text: passage, ...props }, false, t);
+  const switchShortcuts = enabled => act(() => {
+    if (enabled) localStorage.removeItem('allo_single_key_shortcuts');
+    else localStorage.setItem('allo_single_key_shortcuts', 'off');
+    window.dispatchEvent(new CustomEvent('alloflow:single-key-shortcuts-changed', { detail: { enabled } }));
+  });
+
+  it('translates the word pacer, color names and an active screen-reader announcement without moving the reader', () => {
+    const fr = deliveredUI('french').t;
+    const ar = deliveredUI('arabic').t;
+    vi.stubGlobal('__alloT', () => 'UNRELATED GLOBAL LABEL');
+    open('FocusReaderOverlay', fr);
+    const status = host.querySelector('[data-focus-reader-status]');
+    const header = host.querySelector('select');
+    expect(header.getAttribute('aria-label')).toBe(fr('immersive_reader.ui.theme'));
+    expect(button(fr('immersive_reader.ui.focus_color', { v1: fr('immersive.anchor_red') }))).toBeTruthy();
+    key(host.querySelector('[role="progressbar"]'), 'ArrowRight');
+    expect(status.textContent).toBe(fr('immersive.chunk_position', { position: 2, total: 4 }));
+    const oldPosition = progress();
+    open('FocusReaderOverlay', ar);
+    expect(progress()).toBe(oldPosition);
+    expect(status.textContent).toBe(ar('immersive.chunk_position', { position: 2, total: 4 }));
+    expect(header.getAttribute('aria-label')).toBe(ar('immersive_reader.ui.theme'));
+    expect(host.querySelector('[data-focus-time-left]').textContent).toBe(ar('immersive.seconds_left', { seconds: 1 }));
+    expect(host.innerHTML).not.toMatch(/UNRELATED GLOBAL LABEL|\{(?:position|seconds|total|v1)\}/);
+  });
+
+  it.each(['off', 'false'])('honors the saved %s shortcut preference and live changes in the word pacer', pref => {
+    const t = deliveredUI('japanese').t;
+    localStorage.setItem('allo_single_key_shortcuts', pref);
+    open('FocusReaderOverlay', t);
+    const state = () => host.querySelector('[data-focus-punct-state]').dataset.focusPunctState;
+    const hint = () => host.querySelector('[data-focus-punct-state]').closest('button').title;
+    expect(host.textContent).toContain(t('immersive.focus_keys_basic'));
+    expect(hint()).toBe(t('immersive.punctuation_hint_on'));
+    key(document, 'KeyP', { key: 'p' });
+    expect(state()).toBe('on');
+    switchShortcuts(true);
+    expect(host.textContent).toContain(t('immersive.focus_reader_hint_paused'));
+    key(document, 'KeyP', { key: 'p' });
+    expect(state()).toBe('off');
+    expect(host.querySelector('[data-focus-reader-status]').textContent).toBe(t('immersive.punctuation_off'));
+    switchShortcuts(false);
+    expect(hint()).toBe(t('immersive.punctuation_hint_off'));
+  });
+
+  it('keeps teleprompter keyboard hints, speed and status in sync with the available controls', () => {
+    const t = deliveredUI('spanish_latin_america').t;
+    open('PerspectiveCrawlOverlay', t);
+    const status = host.querySelector('[data-crawl-reader-status]');
+    expect(host.textContent).toContain(t('immersive.crawl_keys'));
+    switchShortcuts(false);
+    expect(host.textContent).toContain(t('immersive.crawl_keys_basic'));
+    const speed = host.querySelector('[data-help-key="perspective_crawl_speed_control"]');
+    key(document, 'BracketRight', { key: ']' });
+    key(document, 'KeyF', { key: 'f' });
+    expect(speed.value).toBe('70');
+    expect(status.textContent).toBe('');
+    switchShortcuts(true);
+    key(document, 'BracketRight', { key: ']' });
+    expect(speed.value).toBe('80');
+    expect(status.textContent).toBe(t('immersive_reader.ui.pixels_per_second', { v1: 80 }));
+    expect(host.textContent).toContain(t('immersive.pixels_short', { speed: 80 }));
+  });
+
+  it('relabels play and pause without re-requesting speech or changing the passage', async () => {
+    const french = deliveredUI('french').t;
+    const japanese = deliveredUI('japanese').t;
+    const props = {
+      sentenceList: sentences, captureOn: false, language: 'English',
+      getAudioUrl: vi.fn(async text => 'blob:' + text)
+    };
+    open('KaraokeReaderOverlay', french, props);
+    const play = button(french('immersive_reader.ui.play'));
+    expect(play?.textContent).toContain(french('immersive_reader.ui.play'));
+    click(play);
+    await flush();
+    expect(audios).toHaveLength(1);
+    const requests = props.getAudioUrl.mock.calls.length;
+    expect(button(french('immersive_reader.ui.pause'))).toBeTruthy();
+    open('KaraokeReaderOverlay', japanese, props);
+    await flush();
+    expect(props.getAudioUrl).toHaveBeenCalledTimes(requests);
+    expect(audios).toHaveLength(1);
+    expect(audios[0].paused).toBe(false);
+    expect(button(japanese('immersive_reader.ui.pause'))).toBeTruthy();
+    switchShortcuts(false);
+    expect(host.textContent).toContain(japanese('immersive.karaoke_keys_basic'));
+  });
+
+  it('shows a pending microphone request and a later denial in the language currently selected', async () => {
+    const es = deliveredUI('spanish_castilian').t;
+    const ar = deliveredUI('arabic').t;
+    const props = { sentenceList: sentences, captureOn: false };
+    const devices = Object.getOwnPropertyDescriptor(navigator, 'mediaDevices');
+    let deny;
+    const getUserMedia = vi.fn(() => new Promise((_, reject) => { deny = reject; }));
+    Object.defineProperty(navigator, 'mediaDevices', { configurable: true, value: { getUserMedia } });
+    try {
+      open('KaraokeReaderOverlay', es, props);
+      click([...host.querySelectorAll('button')].find(b => b.textContent.includes(es('immersive.practice_sentence'))));
+      expect(host.textContent).toContain(es('immersive.microphone_permission_pending'));
+      open('KaraokeReaderOverlay', ar, props);
+      expect(host.textContent).toContain(ar('immersive.cancel_microphone_request'));
+      deny(new Error('private-device-name'));
+      await flush();
+      expect(host.textContent).toContain(ar('immersive.microphone_failed'));
+      expect(host.textContent).not.toContain('private-device-name');
+      open('KaraokeReaderOverlay', es, props);
+      expect(host.textContent).toContain(es('immersive.microphone_failed'));
+      expect(getUserMedia).toHaveBeenCalledOnce();
+    } finally {
+      if (devices) Object.defineProperty(navigator, 'mediaDevices', devices);
+      else delete navigator.mediaDevices;
+    }
+  });
+
+  it('uses a complete fallback for an outdated continue-reading template without changing the saved place', () => {
+    const listeningPlace = { key: 'sample', read: () => 1, write: vi.fn() };
+    const t = key => key === 'immersive.continue_sentence' ? 'Old {wrongField}' : key;
+    open('KaraokeReaderOverlay', t, { sentenceList: sentences, listeningPlace });
+    expect(host.textContent).toContain('Continue at sentence 2');
+    expect(host.textContent).toContain(sentences[1]);
+    expect(host.textContent).not.toContain('wrongField');
+    expect(listeningPlace.write).not.toHaveBeenCalled();
+  });
+});
+
 describe('Focus Reader lifecycle and text',()=>{
  it('Space on the reading surface toggles once and advances once in StrictMode',async()=>{
   render('FocusReaderOverlay',{text:passage},true);key(surface(),'Space');expect(surface().getAttribute('aria-pressed')).toBe('true');

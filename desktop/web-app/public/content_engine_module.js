@@ -18,6 +18,9 @@ if (!safeJsonParse) safeJsonParse = function(t) { try { return t ? JSON.parse(t,
 // recreated. Keep lookup ownership with that popup, not a render's factory.
 var readingLookupOwners = new WeakMap();
 var sourceGenerationOwners = new WeakMap();
+// Session-only settings for the current draft and its immediate Undo alternative.
+var sourceRetrySettings = new WeakMap();
+var findSourceRetry = (setter, text) => sourceRetrySettings.get(setter)?.find(entry => entry.text === text);
 // Reviewed research is a bounded, explicit evidence collection. The writer only
 // receives its selected rows; discovery history and excluded rows stay out of prompts.
 var SourceResearchReview = (function() {
@@ -937,6 +940,34 @@ var createContentEngine = function(deps) {
       return true;
     });
   };
+  // Plain numbers have no reliable mapping to the provider's zero-based source list.
+  const removeLooseWebMarkers = value => value.replace(
+      /```[\s\S]*?```|`[^`\n]*`|[ \t]*\[\d{1,3}(?:[ \t]*(?:,|and|[-–])[ \t]*\d{1,3})*\](?:\(https?:\/\/[^\s)]*\))?(?!\()/g,
+      (match, offset, text) => match.startsWith('`') || /[=+*/^]/.test(text[offset - 1] || '') ? match : '');
+  const additionalWebSources = (found, cited, failed) => {
+      const seen = new Set(cited.map(chunk => normalizeCitationSourceUrl(chunk?.web?.uri)));
+      const links = [];
+      for (const chunk of filterSources(found)) {
+          let url;
+          try { url = new URL(chunk?.web?.uri); } catch (_) { continue; }
+          if (!/^https?:$/.test(url.protocol) || url.username || url.password) continue;
+          const key = normalizeCitationSourceUrl(url.href);
+          if (seen.has(key)) continue;
+          seen.add(key);
+          const title = String(chunk.web.title || '').replace(/[\u0000-\u001f\\[\]<>*_`]/g, ' ').replace(/\s+/g, ' ').trim() || url.hostname;
+          links.push('- [' + title + '](' + url.href.replace(/\(/g, '%28').replace(/\)/g, '%29') + ')');
+      }
+      const list = links.length ? '\n\n### Additional sources found\n\n*Search returned these links without a match to a specific claim. Review them before citing.*\n\n' + links.join('\n') : '';
+      if (cited.length) return { list, notice: '' };
+      const reason = failed ? 'Web search was unavailable while writing this draft.'
+          : links.length ? 'No web sources could be matched to specific claims.'
+          : found.length ? 'All search links were filtered out or unusable.'
+          : 'Search returned no source links.';
+      return {
+          list: list + '\n\n---\n\n*About this document: drafted with AI assistance. ' + reason + ' Check facts, figures and quotations before classroom use.*\n',
+          notice: reason + (links.length ? ' See “Additional sources found” at the end.' : '')
+      };
+  };
   // Citation-support statistics (builder-review A3, 2026-07-01). Gemini's own
   // groundingMetadata.groundingSupports maps RESPONSE-TEXT SEGMENTS to the grounding
   // chunks that back them — the engine's own record of which passages it tied to
@@ -1574,6 +1605,9 @@ var createContentEngine = function(deps) {
     // Guard: if called from onClick, first arg is an event — ignore it
     if (overrides && overrides.nativeEvent) { overrides = {}; }
     if (overrides?.researchAction) return handleSourceResearchAction(overrides);
+    const retry = overrides?.retryGeneration ? findSourceRetry(setSourceReplacement, inputText) : null;
+    if (overrides?.retryGeneration && !retry) return;
+    if (retry) overrides = retry.settings;
     const effTopic = (overrides && typeof overrides.topic === 'string') ? overrides.topic : sourceTopic;
     const instructionalContextModule = typeof window !== 'undefined' && window.AlloModules
         ? window.AlloModules.InstructionalContext
@@ -1585,7 +1619,7 @@ var createContentEngine = function(deps) {
     const effGrade = instructionalContextModule && typeof instructionalContextModule.normalizeGradeLabel === 'function'
         ? instructionalContextModule.normalizeGradeLabel(rawGrade, sourceLevel || '5th Grade')
         : rawGrade;
-    const effStandardsContext = (overrides && overrides.standardsContext) || standardsContext || null;
+    const effStandardsContext = retry ? overrides.standardsContext : overrides?.standardsContext || standardsContext || null;
     const effStandards = (overrides && typeof overrides.standards === 'string')
         ? overrides.standards
         : ((effStandardsContext && effStandardsContext.promptText) || standardsPromptString);
@@ -1593,18 +1627,28 @@ var createContentEngine = function(deps) {
     const configuredResearch = SourceResearchReview.config(overrides?.researchConfig);
     if (explicitResearchConfig && !configuredResearch.enabled) overrides = { ...overrides, reviewedResearch: null };
     const effDocumentsOnly = explicitResearchConfig ? false : (overrides && typeof overrides.documentsOnly === 'boolean') ? overrides.documentsOnly : documentsOnly;
-    const effSelectedSourceIds = (overrides && Array.isArray(overrides.selectedOwnSourceIds)) ? overrides.selectedOwnSourceIds.slice() : (Array.isArray(selectedOwnSourceIds) ? selectedOwnSourceIds.slice() : undefined);
+    const effSelectedSourceIds = (overrides && Array.isArray(overrides.selectedOwnSourceIds)) ? overrides.selectedOwnSourceIds.slice() : (!retry && Array.isArray(selectedOwnSourceIds) ? selectedOwnSourceIds.slice() : undefined);
     const effIncludeCitations = explicitResearchConfig ? configuredResearch.enabled && configuredResearch.mode !== 'sources'
       : !effDocumentsOnly && ((overrides && typeof overrides.includeCitations === 'boolean') ? overrides.includeCitations : includeSourceCitations);
     const effLength = (overrides && overrides.length) ? overrides.length : sourceLength;
     const effTone = (overrides && overrides.tone) ? overrides.tone : sourceTone;
-    const effDokLevel = (overrides && overrides.dokLevel) ? overrides.dokLevel : dokLevel;
-    const effVocabulary = (overrides && overrides.vocabulary) ? overrides.vocabulary : sourceVocabulary;
-    const effCustomInstructions = (overrides && overrides.customInstructions) ? overrides.customInstructions : sourceCustomInstructions;
+    const effDokLevel = overrides?.dokLevel ?? dokLevel;
+    const effVocabulary = overrides?.vocabulary ?? sourceVocabulary;
+    const effCustomInstructions = overrides?.customInstructions ?? sourceCustomInstructions;
     // Source material is the canonical input for later adaptations. Generate it
     // in the interface language; leveledTextLanguage belongs to the downstream
     // adaptation/translation step and must not translate the source prematurely.
-    const effectiveLanguage = currentUiLanguage || 'English';
+    const effectiveLanguage = retry?.settings.language || currentUiLanguage || 'English';
+    // Keep deliberate selections, never a prior replacement confirmation or callbacks.
+    const retrySettings = {
+        topic: effTopic, grade: effGrade, language: effectiveLanguage, length: effLength, tone: effTone,
+        dokLevel: effDokLevel, vocabulary: effVocabulary, customInstructions: effCustomInstructions,
+        standards: effStandards, standardsContext: effStandardsContext, includeCitations: effIncludeCitations,
+        documentsOnly: effDocumentsOnly, selectedOwnSourceIds: effSelectedSourceIds,
+        useOwnSources: overrides?.useOwnSources ?? useOwnSources,
+        researchConfig: explicitResearchConfig ? configuredResearch : undefined,
+        researchPacket: overrides?.researchPacket, reviewedResearch: overrides?.reviewedResearch
+    };
     if (!effTopic.trim() && (!effStandards || effStandards.length === 0)) {
         // Used to return silently, so a click that did nothing looked like a hang.
         let needTopic = '';
@@ -1638,8 +1682,12 @@ var createContentEngine = function(deps) {
         const editedMeanwhile = liveText !== sourceTextAtStart;
         const replacing = !!liveText.trim();
         const record = typeof setSourceReplacement === 'function' ? setSourceReplacement : null;
+        if (record) {
+            const previous = findSourceRetry(record, liveText);
+            sourceRetrySettings.set(record, [{ text, settings: retrySettings }, previous].filter(Boolean));
+        }
         const replacement = { text, previous: liveText, topic: String(effTopic || '').trim(), at: Date.now() };
-        if (record && replacing && (editedMeanwhile || overrides?.replaceConfirmed !== true)) {
+        if (record && (editedMeanwhile || (replacing && overrides?.replaceConfirmed !== true))) {
             record({ ...replacement, status: 'review', reason: editedMeanwhile ? 'edited' : 'unconfirmed' });
             if (switchView) setActiveView('input');
             setShowSourceGen(false);
@@ -1848,6 +1896,7 @@ var createContentEngine = function(deps) {
           return { ok: true, packet: reviewed.packet, report: reviewed.report };
       }
       let researchContext = "";
+      let researchLinks = [];
       let ownSourceEvidence = null;
       let ownSourceEvidencePromise = Promise.resolve(null);
       // ── The teacher's own sources come first (2026-09-16) ──
@@ -1877,6 +1926,7 @@ var createContentEngine = function(deps) {
                           catch (_) { return false; }
                       });
                       if (!hasWebSource) throw new Error('Web research returned no attributable web sources.');
+                      researchLinks = chunks;
                   }
                   return brief;
               };
@@ -1911,6 +1961,7 @@ var createContentEngine = function(deps) {
                                   url: safeUrl,
                               };
                           }).filter(item => item.url && (item.title || item.snippet));
+                          researchLinks = requestLocalEvidence.map(item => ({ web: { uri: item.url, title: item.title } }));
                           if (requestLocalEvidence.length) searchContext = JSON.stringify(requestLocalEvidence, null, 2);
                       }
                       if (!searchContext) throw new Error('Web search returned no usable sources.');
@@ -2056,7 +2107,7 @@ var createContentEngine = function(deps) {
            let _supportAgg = { totalChars: 0, supportedChars: 0, citationsTotal: 0, citationsUnsupported: 0, sectionsWithSupports: 0 };
            let currentCitationOffset = 0;
            let _sectionFailures = 0; // failed or empty sections — keep any usable sections and disclose the gaps
-           let _publishedSourceCount = 0;
+           let publishedSources = [];
            let _ungroundedFallbackSections = [];
            let _sectionsWithoutAttributableSources = [];
            // Track per-section text so each subsequent prompt can include a recap of
@@ -2315,6 +2366,7 @@ FALLBACK MODE: Web search is unavailable for this section. Do not invent citatio
                if (effIncludeCitations && sectionText && !hasAttributableGrounding) {
                    sectionText = stripUngroundedCitationArtifacts(sectionText);
                }
+               if (effIncludeCitations) sectionText = removeLooseWebMarkers(sectionText);
                sectionText = cleanSourceMetaCommentary(sectionText);
                if (!hasSourceBody(sectionText)) {
                    _sectionFailures++;
@@ -2404,7 +2456,7 @@ FALLBACK MODE: Web search is unavailable for this section. Do not invent citatio
                 // chunks reordered to match that sequence. This aligns body numbers
                 // with bibliography numbers — they'll both run 1..N in the same order.
                 var _renum = renumberCitations(fullDocument, allGroundingChunks);
-                _publishedSourceCount = _renum.reorderedChunks.length;
+                publishedSources = _renum.reorderedChunks;
                 fullDocument = _renum.renumberedText;
 
                 // Diagnostic: capture the document tail + last-3 citation parses BEFORE
@@ -2463,9 +2515,13 @@ FALLBACK MODE: Web search is unavailable for this section. Do not invent citatio
            // the reader that. Label the ARTIFACT itself (it gets printed and handed to
            // students far from the app's UI), mirroring the honesty rules the PDF
            // pipeline applies to its reports. Appended last so it renders as a footer.
-           if (!effIncludeCitations || _publishedSourceCount === 0) {
+           if (effIncludeCitations) {
+               const extra = additionalWebSources([...researchLinks, ...allGroundingChunks], publishedSources, _ungroundedFallbackSections.length > 0);
+               fullDocument += extra.list;
+               if (extra.notice) addToast(extra.notice, 'info');
+           } else {
                fullDocument += '\n\n---\n\n*About this document: drafted with AI assistance'
-                 + (effIncludeCitations ? ' — web grounding returned no citable sources for this topic' : ' without web source citations enabled')
+                 + ' without web source citations enabled'
                  + '. Facts, figures, and quotations have not been verified against cited sources — review for accuracy before classroom use.*\n';
            }
            // Surface a partial generation instead of silently shipping a doc with empty sections (the
@@ -2487,7 +2543,6 @@ FALLBACK MODE: Web search is unavailable for this section. Do not invent citatio
 
                if (!hasCitationMarkers) {
                    warnLog("Multi-chunk citation verification: No citation markers found despite setting enabled");
-                   addToast(t('toasts.citations_unavailable'), "info");
                }
            }
            fullDocument = promoteBoldLineHeaders(fullDocument);
@@ -2889,6 +2944,7 @@ FALLBACK MODE: Web search is unavailable. Do not invent citations, URLs, source 
       }
       text = cleanSourceMetaCommentary(text);
       if (!hasSourceBody(text)) throw emptySourceError();
+      if (effIncludeCitations) text = removeLooseWebMarkers(text);
       if (isDialogueMode && deferredDialogueBibliography && text) {
           text += deferredDialogueBibliography;
       }
@@ -2940,13 +2996,16 @@ FALLBACK MODE: Web search is unavailable. Do not invent citations, URLs, source 
                   warnLog("[Citations] Retry failed:", retryErr.message);
                   addToast(t('toasts.citations_unavailable'), "info");
               }
-          } else if (!hasCitationMarkers && !usedLegacyNoSearchFallback) {
+          } else if (!hasCitationMarkers && !usedLegacyNoSearchFallback && !isDialogueMode) {
               warnLog("Citation verification: No citation markers found despite setting enabled");
               addToast(t('toasts.citations_unavailable'), "info");
           }
       }
-      if (usedLegacyNoSearchFallback && text) {
-          text += '\n\n---\n\n*About this document: web grounding was unavailable. Citation-like model output was removed, and the remaining facts, figures, and quotations have not been verified against cited sources.*\n';
+      if (effIncludeCitations && text) {
+          const dialogueLinks = usedLegacyNoSearchFallback ? [] : result?.groundingMetadata?.groundingChunks || [];
+          const extra = additionalWebSources([...researchLinks, ...dialogueLinks], deferredDialogueBibliography ? activeGroundingChunks : [], usedLegacyNoSearchFallback);
+          text += extra.list;
+          if (extra.notice) addToast(extra.notice, 'info');
       }
       if (effIncludeCitations && text) {
           text = normalizeCitationSpacing(text);
@@ -4256,6 +4315,7 @@ FALLBACK MODE: Web search is unavailable. Do not invent citations, URLs, source 
 
 window.AlloModules = window.AlloModules || {};
 window.AlloModules.createContentEngine = createContentEngine;
+window.AlloModules.canRetrySource = (setter, text) => !!findSourceRetry(setter, text);
 window.AlloModules.SourceResearchReview = SourceResearchReview;
 window.AlloModules.ContentEngineModule = true;
 console.log('[ContentEngineModule] Content engine factory registered');

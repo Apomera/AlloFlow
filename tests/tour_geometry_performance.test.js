@@ -1,5 +1,9 @@
 import { readFileSync } from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { loadAlloModule } from './setup.js';
+import React from '../desktop/web-app/node_modules/react/index.js';
+window.React=React;
+loadAlloModule('view_spotlight_tour_module.js');
 const sources = ['AlloFlowANTI.txt','desktop/web-app/src/AlloFlowANTI.txt','desktop/web-app/src/App.jsx'].map(file => readFileSync(file,'utf8'));
 function blocks(source) {
   const slice = (a,b) => { const from=source.indexOf(a),to=source.indexOf(b,from); if(from<0||to<0)throw Error('Missing tour block'); return source.slice(from,to); };
@@ -16,7 +20,7 @@ function fixture({ active=true, spotlight=null, visible=true }={}) {
   const geometry={top:80,left:20,right:200,bottom:180,width:180,height:100};
   const target={scrollIntoView:vi.fn(),getBoundingClientRect:vi.fn(()=>({...geometry}))};
   const onEnter=vi.fn(), moveTo=vi.fn(), context={current:{}}, setStep=vi.fn();
-  const ctx={runTour:active,spotlightMessage:spotlight,tourSteps:[{id:'target',onEnter}],tourStep:0,customTourSteps:null,
+  const ctx={_tourRuntime:window.AlloModules.TourRuntime,_tourInSection:()=>true,runTour:active,spotlightMessage:spotlight,tourSteps:[{id:'target',onEnter}],tourStep:0,customTourSteps:null,
     _tourRunContextRef:context,_tourTravelDirectionRef:{current:1},_resolveTourEl:()=>visible?target:null,DOM_TO_TOOL_ID_MAP:{},
     alloBotRef:{current:{moveTo}},setTourStep:setStep,setRunTour:vi.fn(),setCustomTourSteps:vi.fn(),
     setTourRect:next=>{const value=typeof next==='function'?next(rect):next;if(value!==rect)rectCommits++;rect=value;},

@@ -1,0 +1,22 @@
+{
+  "session.teacher_paced_desc": "विद्यार्थीहरूले तपाईंको स्क्रिन पछ्याउँछन्",
+  "session.end_error": "सत्र अन्त्य गर्दा त्रुटि भयो",
+  "session.session_ended_toast": "सत्र सकियो।",
+  "session_modal.qr_ready": "QR कोड तयार छ",
+  "session_modal.qr_loading": "QR कोड तयार हुँदै छ…",
+  "session_modal.tab_personal_ai": "विद्यार्थीहरूले यो ट्याबका लागि आफ्नै AI सेवा प्रदायक जोड्न सक्छन्।",
+  "session_modal.generation_off": "AI बाट सामग्री बनाउने सुविधा बन्द नै रहन्छ।",
+  "session_modal.poster_code": "वैकल्पिक कक्षा कोड",
+  "session_modal.poster_invite": "सहभागी हुन QR कोड स्क्यान गर्नुहोस्। शिक्षकको सत्र चलिरहँदा मात्र यो निमन्त्रणा काम गर्छ।",
+  "session_modal.poster_downloaded": "पप-अप रोकियो। छाप्न मिल्ने QR पोस्टर HTML फाइलका रूपमा डाउनलोड भयो।",
+  "session_modal.use_direct": "यो सत्र अन्त्य गरेर {method} खोल्नुहोस्। थप सेटअप नगरी QR कोडबाट पृष्ठहरू साझा गर्न, टाइमर चलाउन र बुझाइ छिटो जाँच्न सकिन्छ।",
+  "session_modal.use_mailbox": "यो सत्र अन्त्य गरेर {method} सुरु गर्नुहोस्। विद्यार्थीहरू खाता नभए पनि कोड स्क्यान गरेर सहभागी हुन सक्छन्।",
+  "session_modal.no_evidence": "क्रियाकलापको कुनै प्रमाण अभिलेख गरिएको छैन",
+  "session_modal.no_evidence_help": "पहिले पहुँच जाँच्नुहोस् अनि सानो वा वैकल्पिक सहयोगी सामग्री पठाउनुहोस्।",
+  "session_modal.partial_evidence": "क्रियाकलापमा आंशिक सहभागिता",
+  "session_modal.partial_evidence_help": "आवश्यकताअनुसार थप सामग्री पठाउनुहोस् वा बढी समय दिएर क्रियाकलाप फेरि खोल्नुहोस्।",
+  "session_modal.catch_up": "छुटेको काम पूरा गर्नुपर्ने",
+  "session_modal.catch_up_help": "यो वा अर्को सत्रमा छुटेको काम पूरा गर्ने सामग्री तयार गर्नुहोस् वा पठाउनुहोस्।",
+  "session_modal.growth": "संशोधनबाट भएको प्रगति अभिलेख गरियो",
+  "session_modal.growth_help": "प्रभावकारी संशोधनको कदर गर्नुहोस् र सफल भएको सहयोगको तरिका कायम राख्नुहोस्।"
+}

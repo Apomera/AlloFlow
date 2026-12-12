@@ -7253,10 +7253,16 @@ const handleGenerate = async (type, langOverride = null, keepLoading = false, te
              }
         }
         if (_quizMode === 'review') {
+            const excludedConcepts = Array.isArray(configOverride.reviewConcepts)
+                ? [...new Set(_reviewSelection.sources.flatMap(source => source.concepts || []))]
+                    .filter(concept => !_reviewSelection.concepts.includes(concept))
+                : [];
             analysisContext = _reviewSelection.fallback
                 ? '\nCURRENT-SOURCE REVIEW: No earlier lesson was explicitly selected. Review the current source. Do not claim this proves delayed retention.\n'
                 : '\nEXPLICITLY SELECTED EARLIER LESSONS: ' + _reviewSelection.sources.map(source => source.title).join('; ')
-                    + '\nSelected concepts: ' + (_reviewSelection.concepts.length ? _reviewSelection.concepts.join(', ') : 'Sample central concepts from the selected lessons.')
+                    + '\nSelected concepts: ' + (_reviewSelection.concepts.length ? _reviewSelection.concepts.join(', ')
+                        : excludedConcepts.length ? 'None. Use other details from the selected lessons.' : 'Sample central concepts from the selected lessons.')
+                    + (excludedConcepts.length ? '\nDo not assess these unselected concepts: ' + JSON.stringify(excludedConcepts) : '')
                     + '\nAssess only these selected earlier sources/concepts. Keep their stable concept wording; do not substitute today\'s lesson.\n';
         }
         let dokInstruction = "";

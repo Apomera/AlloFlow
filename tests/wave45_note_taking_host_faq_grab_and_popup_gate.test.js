@@ -232,16 +232,29 @@ describe('Wave 45: Popup Isolation, Pin Freshness & 3-Host Manifest Parity', () 
   ];
   const mirrorDirs = ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build'];
 
-  it('upgrades packet handoff window.open to noopener,noreferrer and keeps view_faq_module.js ?v= pin fresh across all 3 hosts', () => {
-    const sha = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
+  const sha = (p) => createHash('sha256').update(readFileSync(p)).digest('hex');
+
+  it('isolates packet tabs and verifies the export module across all hosts and mirrors', () => {
+    const packetSource = readFileSync('packet_exports_source.js', 'utf8');
+    expect(packetSource).toContain("window.open(resolvePacketsPageUrl(targetHref), '_blank', 'noopener,noreferrer');");
+    expect(packetSource).toContain("openPacket('packets-read-along.html#import-draft', title)");
+    const file = 'packet_exports_module.js';
+    const integrity = 'sha384-' + createHash('sha384').update(readFileSync(file)).digest('base64');
+    for (const hostPath of HOST_FILES) {
+      const src = readFileSync(hostPath, 'utf8');
+      expect(src, hostPath).not.toMatch(/window\.open\([^)]*,\s*['"]_blank['"]\s*,\s*['"]noopener['"]\s*\)/);
+      expect(src, hostPath).toContain(`packet_exports_module.js?v=${sha('packet_exports_module.js').slice(0, 8)}`);
+      expect(manifestTool.readEmbeddedManifest(src).assets[file].integrity).toBe(integrity);
+    }
+    for (const dir of mirrorDirs) expect(sha(dir + '/' + file)).toBe(sha(file));
+  });
+
+  it('keeps the FAQ pin, shared manifests and deliverables in sync', () => {
     const faqPin8 = sha('view_faq_module.js').slice(0, 8);
     const expectedManifest = manifestTool.buildManifest();
 
     for (const hostPath of HOST_FILES) {
       const src = readFileSync(hostPath, 'utf8');
-      expect(src, hostPath).not.toMatch(/window\.open\([^)]*,\s*['"]_blank['"]\s*,\s*['"]noopener['"]\s*\)/);
-      expect(src, hostPath).toContain("window.open(_raTargetUrl, '_blank', 'noopener,noreferrer');");
-      expect(src, hostPath).toContain("window.open(resolvePacketsPageUrl(targetHref), '_blank', 'noopener,noreferrer');");
       expect(src, hostPath).toContain(`view_faq_module.js?v=${faqPin8}`);
       const embedded = manifestTool.readEmbeddedManifest(src);
       expect(embedded && embedded.releaseId, hostPath).toBe(expectedManifest.releaseId);

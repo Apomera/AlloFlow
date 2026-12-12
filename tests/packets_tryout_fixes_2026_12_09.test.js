@@ -110,16 +110,24 @@ describe('2, 5, 7. the maker page', () => {
     const block = doc.getElementById('home-lang-block');
     expect(block.closest('#step-3')).not.toBeNull();
     expect(inClosedFold(block)).toBe(false);
-    expect(block.contains(doc.getElementById('bilingual-langs'))).toBe(true);
+    const picker = block.querySelector('#home-language-choices');
+    expect(picker.open).toBe(false);
+    expect(picker.querySelector('summary').textContent).toContain('home language');
+    expect(picker.contains(doc.getElementById('bilingual-langs'))).toBe(true);
+    expect(doc.getElementById('home-language-now').textContent).toBe('English only');
+    expect(doc.getElementById('save').closest('details')).toBeNull();
     let prev = block.previousElementSibling;
     expect(prev.id).toBe('title-field');
     expect(squash(doc.querySelector('#station-bilingual-fold > summary').textContent)).toBe('Shared devices and footer');
     expect(doc.getElementById('station-bilingual-fold').contains(doc.getElementById('bilingual-langs'))).toBe(false);
   });
 
-  it('5. three help choices in view, Guided practice and Choose myself in "More help choices"', () => {
+  it('5. Practice or check shows three choices, with Guided practice and Choose myself in "More help choices"', () => {
     const radios = [...doc.querySelectorAll('input[name="help-mode"]')];
-    expect(radios.filter((r) => !inClosedFold(r)).map((r) => r.value)).toEqual(['standard', 'dynamic', 'check']);
+    const help = doc.getElementById('help-choices');
+    expect(help.open).toBe(false);
+    expect(help.querySelector('summary').textContent).toContain('Practice or check');
+    expect(radios.filter((r) => r.closest('details') === help).map((r) => r.value)).toEqual(['standard', 'dynamic', 'check']);
     expect([...doc.querySelectorAll('#more-help-modes input[name="help-mode"]')].map((r) => r.value)).toEqual(['practice', 'custom']);
     expect(squash(doc.querySelector('#more-help-modes > summary').textContent)).toBe('More help choices');
   });

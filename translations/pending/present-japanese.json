@@ -1,0 +1,19 @@
+{
+  "session_modal.qr_ready": "QRコードの準備ができました",
+  "session_modal.qr_loading": "QRコードを準備中…",
+  "session_modal.tab_personal_ai": "学習者はこのタブで自分のAIサービスに接続できます。",
+  "session_modal.generation_off": "AIによる生成はオフのままです。",
+  "session_modal.poster_code": "予備のクラスコード",
+  "session_modal.poster_invite": "QRコードを読み取って参加します。この招待は先生のセッション中のみ有効です。",
+  "session_modal.poster_downloaded": "ポップアップがブロックされました。印刷用のQRコードポスターをHTMLファイルとしてダウンロードしました。",
+  "session_modal.use_direct": "このセッションを終了して「{method}」を開くと、追加設定なしでQRコードによるページ共有、タイマーの使用、簡単な理解度チェックができます。",
+  "session_modal.use_mailbox": "このセッションを終了して「{method}」を開始します。学習者はアカウントがなくてもコードを読み取って参加できます。",
+  "session_modal.no_evidence": "活動の記録がありません",
+  "session_modal.no_evidence_help": "まずアクセスできるか確認し、容量の小さい補助教材か別の補助教材を送ってください。",
+  "session_modal.partial_evidence": "活動の一部に参加",
+  "session_modal.partial_evidence_help": "必要に応じた補足教材を送るか、時間を延長して活動を再開してください。",
+  "session_modal.catch_up": "遅れを取り戻すための支援が必要",
+  "session_modal.catch_up_help": "今回または次回のセッションで、遅れを取り戻すための教材を準備するか送ってください。",
+  "session_modal.growth": "修正による進歩を記録済み",
+  "session_modal.growth_help": "修正でよくなった点を認め、効果のあった支援方法を続けてください。"
+}

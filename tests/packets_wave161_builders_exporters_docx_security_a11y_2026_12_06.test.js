@@ -10,6 +10,7 @@
 //   Word Practice CSS-escape/control-char SVG/URL sanitization, setPack cache reset, maskWord inflections, vocab reveal parity,
 //   & Packets CSS :where() dark/contrast specificity, QR real selectors, & Results .rti-badge + forced-colors parity.
 import { describe, it, expect, afterAll } from 'vitest';
+import { PACKETS_SITE_PLAN } from './fixtures/packets_site_pages.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -433,7 +434,7 @@ describe('Wave 161 Workstream C — DOCX OOXML/Check/RTL, Analytics, Word Practi
     expect(resCss).toMatch(/@media\s*\(forced-colors:\s*active\)[\s\S]*\.results-subtabs \.btn\[aria-selected="true"\][\s\S]*\.mtss-tier-filter-btn\[aria-pressed="true"\]/);
   });
 
-  it('Mirrors, Site Plan, & Starter Pack Library Cap: all 24 Wave 161 deliverables match SHA-256 across 3 desktop roots, 33-page plan passes, cap stays 64/44', () => {
+  it('Mirrors, Site Plan, & Starter Pack Library Cap: all 24 Wave 161 deliverables match SHA-256 across 3 desktop roots, plan passes, cap stays 64/44', () => {
     const files = [
       'packet_manipulative_builder.js',
       'packet_life_skills_builder.js',
@@ -471,7 +472,7 @@ describe('Wave 161 Workstream C — DOCX OOXML/Check/RTL, Analytics, Word Practi
     }
 
     const planOut = execFileSync(process.execPath, ['dev-tools/build_packets_site.cjs', '--plan'], { encoding: 'utf8' });
-    expect(planOut).toContain('Packets site plan OK (33 pages)');
+    expect(planOut).toContain(PACKETS_SITE_PLAN);
 
     const g = loadGlobals(['packets_starter_packs.js']);
     const packs = g.AlloPacketStarterPacks.PACKS || [];

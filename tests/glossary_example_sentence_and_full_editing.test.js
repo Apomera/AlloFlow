@@ -25,6 +25,7 @@ beforeAll(() => {
   loadScript('generate_dispatcher_module.js');
   loadScript('host_handlers_module.js');
   loadScript('view_sidebar_panels_module.js');
+  loadScript('view_sidebar_practice_module.js');
   loadScript('view_glossary_module.js');
   loadScript('export_module.js');
 }, 60000);

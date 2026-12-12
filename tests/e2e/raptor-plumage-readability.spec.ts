@@ -20,6 +20,66 @@ test.describe('Raptor plumage visibility in habitat and studio',()=>{
     });
   });
   for(const model of [
+    {species:'snowyOwl',quality:'low'},
+    {species:'gyrfalcon',quality:'balanced'}
+  ])test(`keeps the ${model.species} visible against its own snow background`,async({page},testInfo)=>{
+    await harness.mount(page,{raptorHunt:{activeSection:'hunt',selectedSpecies:model.species,activeMission:'open',
+      flightSession:{speciesId:model.species,missionId:'open'},huntTutorialDismissed:true,graphicsQuality:model.quality}},
+      "document.querySelector('[data-raptor-canvas]')?._rhSnapshot");
+    await page.getByRole('button',{name:'Scenic view',exact:true}).click();
+    const canvas=page.locator('[data-raptor-canvas]');
+    const readings=await canvas.evaluate((c:any)=>{
+      const w=window as any;w.plumageStep(25);
+      const T=w.THREE,r=w.plumageRenderer,cam=w.plumageCamera,scene=w.plumageScene;
+      const bird=scene.getObjectByName('raptor-contour-body').parent;
+      const copy=document.createElement('canvas');copy.width=c.width;copy.height=c.height;
+      const ctx=copy.getContext('2d',{willReadFrequently:true})!;
+      const luma=(data:Uint8ClampedArray,i:number)=>data[i]*0.2126+data[i+1]*0.7152+data[i+2]*0.0722;
+      function pixels(){
+        r.render(scene,cam);ctx.drawImage(c,0,0);
+        return ctx.getImageData(0,0,c.width,c.height).data;
+      }
+      const mask=new T.MeshBasicMaterial({color:0xffffff,side:T.DoubleSide,fog:false,toneMapped:false,morphTargets:true});
+      const results=[];
+      for(const cloudCover of [.18,.99]){
+        c._rhCommand('environment',{windSpeed:0,dayPhase:.43,cloudCover});
+        for(let i=0;i<10;i++)w.plumageStep(25);
+        const on=pixels(),savedLayers=new Map<any,number>(),cameraLayers=cam.layers.mask;
+        const background=scene.background,override=scene.overrideMaterial;
+        let behind:Uint8ClampedArray,cut:Uint8ClampedArray;
+        try{
+          // Same camera and pose. Render the hidden background, then isolate
+          // the entire bird, including feathers that match the snow exactly.
+          bird.visible=false;behind=pixels();bird.visible=true;
+          scene.background=new T.Color(0);scene.overrideMaterial=mask;cam.layers.set(23);
+          bird.traverse((o:any)=>{savedLayers.set(o,o.layers.mask);o.layers.enable(23);});
+          cut=pixels();
+        }finally{
+          savedLayers.forEach((bits,o)=>o.layers.mask=bits);cam.layers.mask=cameraLayers;
+          scene.background=background;scene.overrideMaterial=override;bird.visible=true;
+        }
+        let x=0;
+        const body:number[]=[];
+        for(let i=0;i<on.length;i+=4)if(cut[i]>128){x+=i/4%c.width;body.push(i);}
+        x/=body.length;
+        const center=body.filter(i=>Math.abs((i/4%c.width)-x)<c.height*.026);
+        const separation=(points:number[])=>points.reduce((sum,i)=>sum+Math.abs(luma(on,i)-luma(behind,i)),0)/points.length;
+        results.push({cloudCover,pixels:body.length,middle:center.length,bird:separation(body),core:separation(center)});
+      }
+      mask.dispose();r.render(scene,cam);
+      return results;
+    });
+    await testInfo.attach('chase-contrast',{body:JSON.stringify(readings),contentType:'application/json'});
+    for(const result of readings){
+      expect(result.pixels).toBeGreaterThan(1200);
+      expect(result.middle).toBeGreaterThan(300);
+      expect(result.bird).toBeGreaterThan(36);
+      expect(result.core).toBeGreaterThan(26);
+    }
+    expect(await page.evaluate(()=>(window as any).__events.errors)).toEqual([]);
+  });
+
+  for(const model of [
     {species:'greatHorned',phase:.93,label:'night-owl',quality:'low',sign:1},
     {species:'snowyOwl',phase:.44,label:'snowy-owl',quality:'balanced',sign:-1},
     {species:'peregrine',phase:.44,label:'day-falcon',quality:'low',sign:0}

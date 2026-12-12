@@ -1,0 +1,19 @@
+{
+  "session_modal.qr_ready": "Mã QR đã sẵn sàng",
+  "session_modal.qr_loading": "Đang chuẩn bị mã QR…",
+  "session_modal.tab_personal_ai": "Học sinh có thể kết nối với nhà cung cấp AI riêng cho thẻ này.",
+  "session_modal.generation_off": "Tính năng tạo nội dung bằng AI vẫn tắt.",
+  "session_modal.poster_code": "Mã lớp dự phòng",
+  "session_modal.poster_invite": "Quét mã QR để tham gia. Lời mời này chỉ có hiệu lực khi phiên của giáo viên còn hoạt động.",
+  "session_modal.poster_downloaded": "Cửa sổ bật lên đã bị chặn. Áp phích mã QR để in đã được tải xuống dưới dạng tệp HTML.",
+  "session_modal.use_direct": "Kết thúc phiên này và mở {method} để chia sẻ trang bằng mã QR, dùng bộ hẹn giờ và kiểm tra nhanh mà không cần thiết lập thêm.",
+  "session_modal.use_mailbox": "Kết thúc phiên này và bắt đầu {method}. Học sinh có thể quét mã để tham gia mà không cần tài khoản.",
+  "session_modal.no_evidence": "Chưa ghi nhận minh chứng hoạt động",
+  "session_modal.no_evidence_help": "Trước tiên, hãy kiểm tra quyền truy cập rồi gửi tài liệu hỗ trợ có dung lượng nhỏ hơn hoặc tài liệu thay thế.",
+  "session_modal.partial_evidence": "Chỉ tham gia một phần hoạt động",
+  "session_modal.partial_evidence_help": "Gửi tài liệu bổ sung phù hợp với nhu cầu hoặc mở lại hoạt động và cho thêm thời gian.",
+  "session_modal.catch_up": "Cần học bù",
+  "session_modal.catch_up_help": "Chuẩn bị hoặc gửi tài liệu học bù trong phiên này hoặc phiên tiếp theo.",
+  "session_modal.growth": "Đã ghi nhận tiến bộ sau khi chỉnh sửa",
+  "session_modal.growth_help": "Ghi nhận những chỉnh sửa có ích và duy trì cách hỗ trợ đã đem lại hiệu quả."
+}

@@ -1654,7 +1654,7 @@ function HistoryPanel(props) {
     (() => {
       let stations = [];
       try {
-        stations = JSON.parse(localStorage.getItem("alloflow_stem_stations") || "[]");
+        stations = JSON.parse(localStorage.getItem("alloflow_stem_stations") || "[]", (k, v) => k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v);
       } catch (_) {
       }
       stations = Array.isArray(stations) ? stations.filter((st) => st && typeof st === "object") : [];
@@ -1724,7 +1724,7 @@ function HistoryPanel(props) {
     (() => {
       let stations = [];
       try {
-        stations = JSON.parse(localStorage.getItem("alloflow_sel_stations") || "[]");
+        stations = JSON.parse(localStorage.getItem("alloflow_sel_stations") || "[]", (k, v) => k === "__proto__" || k === "constructor" || k === "prototype" ? void 0 : v);
       } catch (_) {
       }
       if ((!Array.isArray(stations) || !stations.length) && Array.isArray(window.__alloflowSelStations)) stations = window.__alloflowSelStations;

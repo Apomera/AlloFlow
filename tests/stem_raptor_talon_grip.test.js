@@ -15,7 +15,16 @@ function body(name) {
   return source.slice(start, end + 1);
 }
 const build = quality => Function('THREE', 'graphicsQuality', 'return (' + body('createRaptorFootGeometry') + ');')(THREE, quality);
-const before = quality => Function('THREE', 'graphicsQuality', 'return (' + baseline.footFactorySource + ');')(THREE, quality);
+// Keep the archived factory immutable. The only differences from
+// this pose are the owl's feather cuff radii and the two feather colours.
+function referenceFoot({quality, owl, snowy}) {
+  let factory = baseline.footFactorySource;
+  if (owl) factory = factory
+    .replace('[0.031,0.028,0.020,0.018],legColor', '[0.054,0.053,0.043,0.027],legColor')
+    .replace('0xaaa08a', snowy ? '0xe4e2dc' : '0xbaa98b')
+    .replace('0x887254', snowy ? '0xf4f3ee' : '0xc5b597');
+  return Function('THREE', 'graphicsQuality', 'return (' + factory + ');')(THREE, quality);
+}
 const grip = Function(body('raptorCarryGrip') + ';return raptorCarryGrip;')();
 const variants = ['low', 'balanced'].flatMap(quality => [
   {quality, label:'hawk', owl:false, opposed:false},
@@ -84,6 +93,8 @@ const fixtureFactory = Function('THREE', 'feet', `
   ${body('updateCarriedPrey')}
   function updateCarryPose(){} function updateNest(){} function updateModeStart(){} function updateHoverMission(){} var mission={id:'open'},FISH_WATER_Y=-1.5;
   ${body('setPaused')}
+  var species={isOwl:false},blinkCycle={start:700,next:1320,rest:3120,index:1},blinkPhase={value:.3};
+  ${body('advanceRaptorBlink')}
   ${body('onReducedMotionChange')}
   function frame(dt){${source.slice(animationStart, animationEnd)}}
   return {
@@ -94,7 +105,7 @@ const fixtureFactory = Function('THREE', 'feet', `
     frame:function(dt){if(!simPaused){motionNow+=dt*1000;frame(dt);}},
     at:function(age,dt){if(carriedPrey)motionNow=carriedPrey.startedAt+age;updateCarriedPrey(dt);},
     clearance:raptorFootSurfaceClearance, group:talonGroup, feet:feet,
-    state:function(){return {carry:carriedPrey,time:motionNow,paused:simPaused,reduced:_rmFX,paintCalls:paintCalls,extension:strikeFootExtension,flightState:flightState};},
+    state:function(){return {carry:carriedPrey,time:motionNow,paused:simPaused,reduced:_rmFX,paintCalls:paintCalls,blink:blinkPhase.value,extension:strikeFootExtension,flightState:flightState};},
     finish:function(){clearCarriedPrey();var resources=new Set();feet.forEach(function(foot){resources.add(foot.geometry);resources.add(foot.material);});resources.forEach(function(resource){resource.dispose();});rainGeometry.dispose();snowGeometry.dispose();}
   };
 `);
@@ -109,10 +120,12 @@ function advance(api, milliseconds, hz = 60) {
 }
 
 describe('Carried-prey grip geometry', () => {
-  it('preserves the exact pass25 tucked and standing buffers, topology and bounds in every foot variant', () => {
+  it('matches the reference buffers, topology and bounds for bare and feathered feet in both poses', () => {
     expect(baseline.sourceSha256).toBe('17acdd9ac63c52ed2e150e7519555dabe013b9843780778fc0db5342c1267d98');
-    for (const variant of variants) for (const side of [-1, 1]) {
-      const current = build(variant.quality)(side, variant.owl, variant.opposed), reference = before(variant.quality)(side, variant.owl, variant.opposed);
+    const plumages = variants.flatMap(v => v.owl ? [v, {...v, snowy:true}] : [v]);
+    for (const variant of plumages) for (const side of [-1, 1]) {
+      const current = build(variant.quality)(side, variant.owl, variant.opposed, variant.snowy);
+      const reference = referenceFoot(variant)(side, variant.owl, variant.opposed);
       // Hash each complete typed-array view. Deep Buffer assertions enumerate
       // every byte through assertion machinery on the memory-constrained host.
       for (const key of ['position', 'normal', 'color', 'rhFootSurface']) expect(digest(current.attributes[key])).toBe(digest(reference.attributes[key]));
@@ -220,7 +233,10 @@ describe('Carried-prey talon grip lifecycle', () => {
 
   it('applies the actual reduced-motion handler during pause and never reopens an already secured grip', () => {
     const api=fixture(),prey=makePrey();api.begin(prey,false);advance(api,40);api.pause(true,false);
-    const time=api.state().time,until=api.state().carry.until;api.preference(true);
+    const time=api.state().time,until=api.state().carry.until;
+    expect(api.state().blink).toBe(.3);
+    api.preference(true);
+    expect(api.state().blink).toBe(0);
     expect(api.state().reduced).toBe(true);expect(api.state().time).toBe(time);expect(api.state().carry.until).toBe(until);expect(api.state().carry.grip).toBe(1);
     expect(api.feet.map(foot=>foot.morphTargetInfluences)).toEqual([[0,1],[0,1]]);expect(prey.mesh.rotation.toArray().slice(0,3)).toEqual([0,0,0]);
     api.preference(false);expect(api.state().time).toBe(time);expect(api.state().carry.grip).toBe(1);api.pause(false,false);advance(api,20);

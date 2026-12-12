@@ -25,7 +25,7 @@ beforeAll(() => {
 
 describe('Word Sounds is lazy-loaded, not booted eagerly', () => {
   it('is registered as a lazy loader, not a boot-time loadModule call', () => {
-    expect(anti).toMatch(/window\.__alloLazyWordSounds = \(function\(\) \{ var L=false;/);
+    expect(anti).toMatch(/window\.__alloLazyWordSounds = \(\) => \{ loadModule\('WordSoundsModal'/);
     // No bare boot-time load. The only loadModule('WordSoundsModal', ...) left
     // must be the one inside the lazy closure.
     const bareLoads = anti
@@ -35,10 +35,54 @@ describe('Word Sounds is lazy-loaded, not booted eagerly', () => {
     expect(bareLoads, `eager load(s) still present: ${bareLoads.join(' | ')}`).toEqual([]);
   });
 
-  it('follows the same lazy shape as the other deferred heavy modules', () => {
-    // Once-only guard: a second call must not append another <script>.
-    const m = anti.match(/window\.__alloLazyWordSounds = \(function\(\) \{ var L=false; return function\(\) \{ if\(L\)return; L=true;/);
-    expect(m, 'lazy loader must use the once-only L guard used by SymbolStudio/AlloHaven').not.toBeNull();
+  it.each([false, true])('deduplicates player requests and supports standalone recovery (shared core ready = %s)', ready => {
+    const scripts = [];
+    const host = { AlloModules: {}, addEventListener() {}, removeEventListener() {} };
+    if (ready) {
+      new Function('globalThis', 'module', readFileSync('word_sounds_readiness_contract.js', 'utf8'))({ window: host }, undefined);
+    }
+    const start = anti.indexOf('const sharedWordSoundsUrl =');
+    const end = anti.indexOf('window.__alloRetryModule = function', start);
+    const lazy = anti.split(/\r?\n/).find(line => line.includes('window.__alloLazyWordSounds ='));
+    new Function('window', 'document', `
+      const __alloBootstrappingModules = false, __alloDeferredModuleNames = {}, __alloModuleRegistry = {};
+      const __alloSetModuleStatus = (key, status) => { __alloModuleRegistry[key].status = status; };
+      const __alloModuleRegistered = key => !!window.AlloModules[key];
+      const __alloPromoteModuleDeps = () => {}, localizeModuleUrl = url => url;
+      const _alloBrowserDeliveryManifest = { assets: { 'word_sounds_shared_module.js': { integrity: 'sha384-+/aaBBcc1234' } } };
+      const __alloBrowserDelivery = { configureScript: (script, url) => { script.src = url; } };
+      ${anti.slice(start, end)}
+      ${lazy}
+    `)(host, { createElement: () => ({}), head: { appendChild: script => scripts.push(script) } });
+    expect(scripts).toHaveLength(0);
+    host.__alloLazyWordSounds();
+    host.__alloLazyWordSounds();
+    expect(scripts).toHaveLength(1);
+    if (ready) {
+      expect(scripts[0].src).toContain('/word_sounds_shared_module.js?v=-_aaBBcc1234');
+      scripts[0].onerror(new Error('Simulated unavailable shared script'));
+      expect(scripts).toHaveLength(2);
+    }
+    expect(scripts.at(-1).src).toContain('/word_sounds_module.js?v=');
+    host.AlloModules.WordSoundsModal = () => {};
+    scripts.at(-1).onload();
+    host.__alloLazyWordSounds();
+    expect(scripts).toHaveLength(ready ? 2 : 1);
+  });
+
+  it('shares one readiness implementation across the delivered preview and session helpers', () => {
+    const host = { React: { Component: class {} }, AlloModules: {} };
+    function run(file) {
+      new Function('window', 'globalThis', 'module', readFileSync(file, 'utf8'))(host, { window: host }, undefined);
+    }
+    run('view_word_sounds_preview_module.js');
+    run('module_scope_extras_module.js');
+    expect(host.AlloModules.WordSoundsPreviewView).toBeTypeOf('function');
+    expect(host.AlloModules.ModuleScopeExtras.uploadSessionAssets).toBeTypeOf('function');
+    expect(host.AlloModules.WordSoundsReadiness).toBeUndefined();
+    run('host_handlers_module.js');
+    expect(host.AlloModules.WordSoundsReadiness.portable).toBeTypeOf('function');
+    expect(host.AlloModules.WordSoundsModal).toBeUndefined();
   });
 
   it('keeps the ?v= cache-buster so a deploy invalidates the module', () => {

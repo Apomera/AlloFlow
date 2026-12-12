@@ -135,7 +135,7 @@ const _mkT = (rawT) => (k, f) => { let r = null; try { r = rawT ? rawT(k) : null
 const tx = (ctx, key, fallback, params) => { if (ctx && typeof ctx.t === 'function') _alloS2PropT = ctx.t; 
   let result = null;
   try { result = ctx && typeof ctx.t === 'function' ? ctx.t(key, params) : null; } catch (_) {}
-  result = result && result !== key ? String(result) : String(fallback || '');
+  result = typeof result === 'string' && result.trim() && result !== key ? result : String(fallback || '');
   if (params && typeof params === 'object') Object.keys(params).forEach((name) => { result = result.split('{' + name + '}').join(String(params[name])); });
   return result;
 };
@@ -3587,6 +3587,15 @@ function createExportPreviewDialogAdapter(spec = {}) {
   });
 }
 
+// Normalize command words only. Dictated names, answers, directions and tasks
+// are extracted separately from the original utterance with their accents intact.
+function _voiceDialogPhrase(utterance) {
+  return String(utterance || '').trim().toLowerCase()
+    .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+    .replace(/^¿\s*(?=(?:donde|que|como|cuanto)\b)/, '')
+    .replace(/[.!?,;]+$/g, '').replace(/\s+/g, ' ').trim();
+}
+
 function createTranslateDialogAdapter(spec = {}) {
   const getState = typeof spec.getState === 'function' ? spec.getState : () => ({});
   const invoke = typeof spec.invoke === 'function' ? spec.invoke : () => false;
@@ -3654,7 +3663,7 @@ function createTranslateDialogAdapter(spec = {}) {
       : ['Translate to Spanish / French / Arabic', 'Current resource only', 'Whole workspace', 'Translate now', 'Close translation'],
     parse: (utterance) => {
       const raw = String(utterance || '').trim();
-      const text = raw.toLowerCase().replace(/[.!?,;]+$/g, '').replace(/\s+/g, ' ').trim();
+      const text = _voiceDialogPhrase(raw);
       if (!text) return null;
       if (/^(?:where am i|describe(?:\s+(?:this|translation|dialog|screen))?|what is selected|read translation|donde estoy|que idioma esta seleccionado)$/.test(text)) {
         return { commandId: 'translate_describe', params: {}, confidence: 1 };
@@ -3799,7 +3808,7 @@ function createDirectionsComposerAdapter(spec = {}) {
       : ['Set title to ...', 'Dictate directions ...', 'Add goal ...', 'Auto draft goals', 'Save directions', 'Cancel'],
     parse: (utterance) => {
       const raw = String(utterance || '').trim();
-      const text = raw.toLowerCase().replace(/[.!?,;]+$/g, '').replace(/\s+/g, ' ').trim();
+      const text = _voiceDialogPhrase(raw);
       if (!text) return null;
       if (/^(?:where am i|read(?:\s+(?:the\s+|my\s+)?)?(?:directions|instructions|goals|draft)|describe(?:\s+(?:this|directions|draft))?|donde estoy|leer instrucciones)$/.test(text)) {
         return { commandId: 'directions_describe', params: {}, confidence: 1 };
@@ -3940,7 +3949,7 @@ function createConfirmDialogAdapter(spec = {}) {
       ? ['Leer diálogo', 'Confirmar / Sí', 'Cancelar / No']
       : ['Read dialog', 'Confirm / Yes', 'Cancel / No'],
     parse: (utterance) => {
-      const text = String(utterance || '').toLowerCase().replace(/[.!?,;]+$/g, '').replace(/\s+/g, ' ').trim();
+      const text = _voiceDialogPhrase(utterance);
       if (!text) return null;
       if (/^(?:where am i|read(?:\s+(?:the\s+)?(?:dialog|prompt|question|message))?|what is this asking|describe(?:\s+this)?|donde estoy|leer dialogo|que pregunta)$/.test(text)) {
         return { commandId: 'confirm_dialog_describe', params: {}, confidence: 1 };
@@ -4019,7 +4028,7 @@ function createVoiceSettingsDialogAdapter(spec = {}) {
       ? ['Leer ajustes de voz', 'Usar Whisper / navegador / automático', 'Más rápido / más lento', 'Subir / bajar volumen', 'Modo escucha paciente', 'Cerrar']
       : ['Read voice settings', 'Use Whisper / browser speech / auto', 'Faster / slower', 'Louder / quieter', 'Patient listening mode', 'Close'],
     parse: (utterance) => {
-      const text = String(utterance || '').toLowerCase().replace(/[.!?,;]+$/g, '').replace(/\s+/g, ' ').trim();
+      const text = _voiceDialogPhrase(utterance);
       if (!text) return null;
       if (/^(?:where am i|read(?:\s+my)?\s+voice settings|describe(?:\s+(?:this|voice settings))?|what are my voice settings|donde estoy|leer ajustes de voz)$/.test(text)) {
         return { commandId: 'voice_settings_describe', params: {}, confidence: 1 };
@@ -4174,7 +4183,7 @@ function createTextSettingsDialogAdapter(spec = {}) {
       ? ['Leer ajustes de texto', 'Texto más grande / pequeño', 'Tema cálido / sepia / oscuro / alto contraste', 'Fuente dislexia', 'Regla de lectura', 'Cerrar']
       : ['Read text settings', 'Bigger / smaller text', 'Warm / sepia / dark / high contrast theme', 'Dyslexia font', 'Reading ruler', 'Close'],
     parse: (utterance) => {
-      const text = String(utterance || '').toLowerCase().replace(/[.!?,;]+$/g, '').replace(/\s+/g, ' ').trim();
+      const text = _voiceDialogPhrase(utterance);
       if (!text) return null;
       if (/^(?:where am i|read(?:\s+my)?\s+text settings|describe(?:\s+(?:this|text settings))?|what are my text settings|donde estoy|leer ajustes de texto)$/.test(text)) {
         return { commandId: 'text_settings_describe', params: {}, confidence: 1 };
@@ -4315,7 +4324,7 @@ function createPromptDialogAdapter(spec = {}) {
     },
     parse: (utterance, ctx) => {
       const raw = String(utterance || '').trim();
-      const text = raw.toLowerCase().replace(/[.!?,;]+$/g, '').replace(/\s+/g, ' ').trim();
+      const text = _voiceDialogPhrase(raw);
       if (!text) return null;
       if (/^(?:where am i|read(?:\s+(?:the\s+)?(?:prompt|dialog|question|options))?|what is this asking|describe(?:\s+this)?|donde estoy|leer pregunta|leer opciones)$/.test(text)) {
         return { commandId: 'prompt_dialog_describe', params: {}, confidence: 1 };
@@ -4470,7 +4479,7 @@ function createStudyTimerDialogAdapter(spec = {}) {
       : ['How much time is left', 'Start timer', 'Pause timer', 'Set timer to 15 minutes', 'Add 5 minutes', 'Reset timer', 'Close timer'],
     parse: (utterance) => {
       const raw = String(utterance || '').trim();
-      const text = raw.toLowerCase().replace(/[.!?,;]+$/g, '').replace(/\s+/g, ' ').trim();
+      const text = _voiceDialogPhrase(raw);
       if (!text) return null;
       if (/^(?:where am i|how much time(?: is)? left|time left|time remaining|read timer|timer status|describe timer|donde estoy|cuanto tiempo queda|estado del temporizador)$/.test(text)) {
         return { commandId: 'timer_describe', params: {}, confidence: 1 };
@@ -4486,7 +4495,7 @@ function createStudyTimerDialogAdapter(spec = {}) {
       if (startDurMatch && startDurMatch[1]) {
         return { commandId: 'timer_set_minutes', params: { minutes: parseInt(startDurMatch[1], 10), start: true, extend: false }, confidence: 1 };
       }
-      const setDurMatch = text.match(/^(?:(?:set|change|poner|ajustar)\s+(?:the\s+)?(?:study\s+)?(?:timer|temporizador)\s+(?:to|for|a)\s+)?(\d{1,3})[\s-]*(?:minutes?|mins?|minutos?)(?:\s+(?:timer|break|focus))?$/);
+      const setDurMatch = text.match(/^(?:(?:set|change|poner|ajustar)\s+(?:the\s+)?(?:study\s+)?(?:timer|temporizador)\s+(?:to|for|a)\s+|(?:poner|ajustar)\s+)?(\d{1,3})[\s-]*(?:minutes?|mins?|minutos?)(?:\s+(?:timer|break|focus))?$/);
       if (setDurMatch && setDurMatch[1]) {
         return { commandId: 'timer_set_minutes', params: { minutes: parseInt(setDurMatch[1], 10), start: false, extend: false }, confidence: 1 };
       }
@@ -7132,6 +7141,46 @@ async function routeScopedUtterance(ctx, rawText, meta = {}) { if (ctx && typeof
   return null;
 }
 
+// Recognition vocabulary stays in code. An imported UI translation must never
+// be able to change the word that authorizes saving or sending work.
+const STUDENT_VOICE_REPLIES = Object.freeze({
+  acholi: ['eyo', 'pe'], amharic: ['አዎ', 'አይ'], arabic: ['نعم', 'لا'],
+  bengali: ['হ্যাঁ', 'না'], burmese: ['ဟုတ်ကဲ့', 'မဟုတ်ပါ'], chin_falam: ['aw', 'si lo'],
+  chin_hakha: ['aw', 'si lo'], chinese_simplified: ['是', '否'], chinese_traditional: ['是', '否'],
+  dari: ['بلی', 'نخیر'], dutch: ['ja', 'nee'], esperanto: ['jes', 'ne'],
+  farsi: ['بله', 'خیر'], french: ['oui', 'non'], german: ['ja', 'nein'],
+  greek: ['ναι', 'όχι'], gujarati: ['હા', 'ના'], haitian_creole: ['wi', 'non'],
+  hausa: ['eh', 'a’a'], hebrew: ['כן', 'לא'], hindi: ['हाँ', 'नहीं'],
+  hmong: ['yog', 'tsis yog'], igbo: ['ee', 'mba'], indonesian: ['ya', 'tidak'],
+  italian: ['sì', 'no'], japanese: ['はい', 'いいえ'], kannada: ['ಹೌದು', 'ಇಲ್ಲ'],
+  karen: ['မ့ၢ်', 'တမ့ၢ်ဘၣ်'], khmer: ['យល់ព្រម', 'ទេ'], kinyarwanda: ['yego', 'oya'],
+  kirundi: ['ego', 'oya'], korean: ['네', '아니요'], lao: ['ແມ່ນ', 'ບໍ່'],
+  latin: ['ita', 'minime'], lingala: ['ɛɛ', 'te'], malayalam: ['അതെ', 'ഇല്ല'],
+  marathi: ['हो', 'नाही'], marshallese: ['aaet', 'jaab'], nepali: ['हो', 'होइन'],
+  pashto: ['هو', 'نه'], polish: ['tak', 'nie'], portuguese_angola: ['sim', 'não'],
+  portuguese_brazil: ['sim', 'não'], punjabi: ['ਹਾਂ', 'ਨਹੀਂ'], romanian: ['da', 'nu'],
+  russian: ['да', 'нет'], somali: ['haa', 'maya'], spanish_castilian: ['sí', 'no'],
+  spanish_latin_america: ['sí', 'no'], swahili: ['ndiyo', 'hapana'], tagalog: ['oo', 'hindi'],
+  tamil: ['ஆம்', 'இல்லை'], telugu: ['అవును', 'కాదు'], thai: ['ใช่', 'ไม่ใช่'],
+  tigrinya: ['እወ', 'ኣይፋል'], turkish: ['evet', 'hayır'], ukrainian: ['так', 'ні'],
+  urdu: ['ہاں', 'نہیں'], vietnamese: ['có', 'không'], yoruba: ['bẹ́ẹ̀ ni', 'rárá'],
+  french_canadian: ['oui', 'non'], portuguese_portugal: ['sim', 'não'],
+});
+
+function getStudentVoiceReplies(language) {
+  const locale = String(language || '').toLowerCase().replace(/[^a-z]+/g, '_').replace(/^_|_$/g, '');
+  const pair = Object.hasOwn(STUDENT_VOICE_REPLIES, locale) ? STUDENT_VOICE_REPLIES[locale] : null;
+  return { locale, yes: pair?.[0] || 'yes', no: pair?.[1] || 'no', localized: !!pair };
+}
+
+// Confirmation words come from the recognizer's grammar, never an imported
+// translation. Student save and submit commands retain their scoped replies.
+function voicePromptWords(ctx) {
+  return /^es(?:[-_]|$)/i.test(String(ctx && ctx.voiceLang || ''))
+    ? { yes: 'sí', no: 'no', repeat: 'repetir detalles' }
+    : { yes: 'yes', no: 'no', repeat: 'repeat details' };
+}
+
 function createCommandKernel(ctxFactory, opts = {}) {
   const getCtx = typeof ctxFactory === 'function' ? ctxFactory : () => (ctxFactory || {});
   const now = typeof opts.now === 'function' ? opts.now : () => Date.now();
@@ -7181,11 +7230,12 @@ function createCommandKernel(ctxFactory, opts = {}) {
   const confirmationPrompt = (command, ctx, channel, params) => {
     const t = _mkT(ctx && ctx.t);
     let prompt = _commandConfirmationText(command, ctx, t, params);
-    if (!prompt || (channel === 'voice' && /press enter/i.test(prompt))) {
+    if (channel === 'voice' && !command.voiceReplies) {
+      const directions = tx(ctx, 'voice.confirm_short', "Say {yes} to confirm, or {no} to cancel.", voicePromptWords(ctx));
+      if (!prompt || /press enter/i.test(prompt)) prompt = directions;
+      else if (!/say yes/i.test(prompt) && !prompt.includes(directions)) prompt += ' ' + directions;
+    } else if (!prompt) {
       prompt = t('cmd.voice_confirm', 'Say yes to confirm, or no to cancel.');
-    }
-    if (channel === 'voice' && !/say yes|confirm(?:ation)?/i.test(prompt)) {
-      prompt += ' Say yes to confirm, or no to cancel.';
     }
     return String(prompt);
   };
@@ -7216,6 +7266,7 @@ function createCommandKernel(ctxFactory, opts = {}) {
       // ignored offer is the user choosing to keep talking, which is the whole
       // point of conversation-first intake (A1).
       offered: !!detail.offered,
+      repeatPrompt: !!detail.voiceReplies,
       commandId: detail.commandId,
       scopeId: detail.scopeId || null,
       narration: detail.prompt,
@@ -7260,7 +7311,7 @@ function createCommandKernel(ctxFactory, opts = {}) {
     if (value && typeof value === 'object' && !Array.isArray(value)) {
       return Object.assign({}, value, { handled: true, commandId: command.id, scopeId: adapter.id, via });
     }
-    return { handled: true, ok: true, commandId: command.id, scopeId: adapter.id, via, narration: value == null ? 'Done.' : String(value) };
+    return { handled: true, ok: true, commandId: command.id, scopeId: adapter.id, via, narration: value == null ? tx(getCtx(), 'voice.done', "Done.") : String(value) };
   };
   const runScoped = (ctx, scoped, safeParams, meta) => {
     const { adapter, command } = scoped;
@@ -7270,9 +7321,9 @@ function createCommandKernel(ctxFactory, opts = {}) {
       if (adapter.execute) value = adapter.execute(command.id, safeParams, ctx, Object.assign({}, meta, { command }));
       else if (typeof command.runAsync === 'function') value = command.runAsync(ctx, safeParams, meta);
       else if (typeof command.run === 'function') value = command.run(ctx, safeParams, meta);
-      else return { handled: true, ok: false, commandId: command.id, scopeId: adapter.id, via, narration: 'This command is not executable in the current surface.' };
+      else return { handled: true, ok: false, commandId: command.id, scopeId: adapter.id, via, narration: tx(getCtx(), 'voice.action_unavailable', "This command is not executable in the current surface.") };
     } catch (error) {
-      return { handled: true, ok: false, commandId: command.id, scopeId: adapter.id, via, narration: 'That did not work: ' + ((error && error.message) || 'unknown') };
+      return { handled: true, ok: false, commandId: command.id, scopeId: adapter.id, via, narration: tx(getCtx(), 'voice.command_failed', "That action could not be completed. Please try again.") };
     }
     if (!value || typeof value.then !== 'function') return normalizeScopedResult(value, command, adapter, via);
     const completion = Promise.resolve(value).then((done) => normalizeScopedResult(done, command, adapter, via)).catch((error) => ({
@@ -7281,22 +7332,22 @@ function createCommandKernel(ctxFactory, opts = {}) {
       commandId: command.id,
       scopeId: adapter.id,
       via,
-      narration: 'That did not work: ' + ((error && error.message) || 'unknown')
+      narration: tx(getCtx(), 'voice.command_failed', "That action could not be completed. Please try again.")
     }));
-    return { handled: true, ok: true, pending: true, commandId: command.id, scopeId: adapter.id, via, narration: command.pendingNarration || 'Working...', completion };
+    return { handled: true, ok: true, pending: true, commandId: command.id, scopeId: adapter.id, via, narration: command.pendingNarration || tx(getCtx(), 'voice.working', "Working..."), completion };
   };
 
   function execute(commandId, params, meta = {}) {
     if (destroyed) return { handled: false, ok: false, reason: 'destroyed' };
     if (meta && meta.confidenceDecision === 'reject') {
-      return { handled: true, ok: false, rejected: true, commandId: String(commandId || ''), narration: 'I was not confident enough to do that. Please repeat the command.' };
+      return { handled: true, ok: false, rejected: true, commandId: String(commandId || ''), narration: tx(getCtx(), 'voice.not_confident', "I was not confident enough to do that. Please repeat the command.") };
     }
     clearExpiredConfirmation();
     const ctx = getCtx() || {};
     const channel = meta.channel || defaultChannel;
     const scoped = meta.globalOnly ? null : _findLearnerScopedCommand(ctx, commandId, meta.scopeId);
     if (meta.scopeId && (!scoped || (meta.scopeSerial != null && scoped.registrationSerial !== meta.scopeSerial))) {
-      return { handled: true, ok: false, unavailable: true, commandId: String(commandId || ''), scopeId: String(meta.scopeId), narration: 'That action is no longer available here, so nothing was changed.' };
+      return { handled: true, ok: false, unavailable: true, commandId: String(commandId || ''), scopeId: String(meta.scopeId), narration: tx(getCtx(), 'voice.action_unavailable', "That action is no longer available here, so nothing was changed.") };
     }
     if (scoped) {
       const safeParams = _sanitizeLearnerScopedParams(scoped.command, params || {});
@@ -7308,6 +7359,7 @@ function createCommandKernel(ctxFactory, opts = {}) {
           scopeSerial: scoped.registrationSerial,
           params: safeParams,
           prompt: confirmationPrompt(scoped.command, ctx, channel, safeParams),
+          voiceReplies: scoped.command.voiceReplies,
           risk: policy.risk,
           channel
         });
@@ -7330,14 +7382,36 @@ function createCommandKernel(ctxFactory, opts = {}) {
     return trackExecution(executeCommand(ctx, command, safeParams, Object.assign({}, meta, { confirmed: !!meta.confirmed, via: meta.via || channel })), command.id, null);
   }
 
+  // Limit extra reply words to the exact prompt that requested them. Preserve
+  // combining marks and require the entire answer, never a substring.
+  function matchPendingReply(answer) {
+    const replies = pendingConfirmation?.voiceReplies;
+    if (!replies) return null;
+    const normalize = text => String(text || '').normalize('NFC').toLowerCase()
+      .trim().replace(/[.!。！।።။]+$/u, '').trim().replace(/[’‘]/g, "'");
+    const word = normalize(answer);
+    if (!word) return null;
+    if (word === normalize(replies.no)) return 'no';
+    if (word === normalize(replies.yes)) return 'yes';
+    return null;
+  }
+
   function confirm(answer, meta = {}) {
     const expired = confirmationExpired();
     if (expired) pendingConfirmation = null;
-    if (!pendingConfirmation) return { handled: true, ok: false, expired, narration: expired ? 'That confirmation expired. Please ask again.' : 'There is nothing waiting for confirmation.' };
-    const text = String(answer == null ? '' : answer).trim().toLowerCase();
+    if (!pendingConfirmation) return { handled: true, ok: false, expired, narration: expired ? tx(getCtx(), 'voice.confirmation_expired', "That confirmation expired. Please ask again.") : tx(getCtx(), 'voice.confirmation_none', "There is nothing waiting for confirmation.") };
+    const text = matchPendingReply(answer) || String(answer == null ? '' : answer).trim().toLowerCase();
     if (/^(?:yes|confirm|do it|continue|proceed|okay|ok|s[ií]|confirmar|adelante)$/.test(text)) {
       const pending = pendingConfirmation;
       pendingConfirmation = null;
+      if (pending.voiceReplies) {
+        const live = _findLearnerScopedCommand(getCtx() || {}, pending.commandId, pending.scopeId);
+        if (!live || live.registrationSerial !== pending.scopeSerial ||
+            live.command.voiceReplies?.context !== pending.voiceReplies.context ||
+            live.command.confirmMessage !== pending.prompt) {
+          return { handled: true, ok: false, unavailable: true, narration: live?.command.voiceReplies?.cancelled || pending.voiceReplies.cancelled };
+        }
+      }
       return execute(pending.commandId, pending.params, Object.assign({}, meta, { confirmed: true, scopeId: pending.scopeId, scopeSerial: pending.scopeSerial, globalOnly: !pending.scopeId, channel: pending.channel, via: 'confirm' }));
     }
     if (/^(?:repeat(?: the)? details|repeat|say that again|what will happen|details|repetir(?: los)? detalles|repetir)$/.test(text)) {
@@ -7346,10 +7420,11 @@ function createCommandKernel(ctxFactory, opts = {}) {
     }
     if (/^(?:no|cancel|never mind|nevermind|stop|cancelar)$/.test(text)) {
       const wasOffer = !!pendingConfirmation.offered;
+      const cancelled = pendingConfirmation.voiceReplies?.cancelled;
       pendingConfirmation = null;
       // Declining an OFFER is not a cancellation of anything; nothing was
       // started. Saying so keeps the exchange conversational.
-      return { handled: true, ok: false, cancelled: true, declinedOffer: wasOffer, narration: wasOffer ? 'Okay, I will leave that alone.' : 'Cancelled.' };
+      return { handled: true, ok: false, cancelled: true, declinedOffer: wasOffer, narration: wasOffer ? tx(getCtx(), 'voice.confirmation_left_alone', "Okay, I will leave that alone.") : cancelled || tx(getCtx(), 'voice.cancelled_no_change', "Cancelled.") };
     }
     // A1: an offer the user did not answer is the user choosing to keep
     // talking. Drop the offer and report NOT handled so the caller routes the
@@ -7448,7 +7523,7 @@ function createCommandKernel(ctxFactory, opts = {}) {
     return true;
   }
 
-  return { handleUtterance, execute, confirm, cancel, getState, destroy };
+  return { handleUtterance, execute, confirm, matchPendingReply, cancel, getState, destroy };
 }
 // ── S1: the hybrid utterance router (bot chat + voice share it) ──
 // Deterministic first (zero AI): a strong scorer hit runs immediately.
@@ -9023,6 +9098,10 @@ function createVoiceLoop(getCtx, opts = {}) {
   let voiceLease = null;
   let activeRecognitionEngine = "";
   let activeRecognitionEngineLabel = "";
+  const voiceNumber = value => {
+    try { return new Intl.NumberFormat(document.documentElement.lang || 'en', { useGrouping: false }).format(value); }
+    catch (_) { return String(value); }
+  };
   const updateVoiceSession = (state, message, privacy) => {
     const lease = voiceLease;
     if (!lease || typeof lease.update !== "function" || (typeof lease.isActive === "function" && !lease.isActive())) return false;
@@ -9037,6 +9116,11 @@ function createVoiceLoop(getCtx, opts = {}) {
     if (privacy !== undefined) detail.privacy = privacy;
     try { return lease.update(detail); } catch (_) { return false; }
   };
+  const showListeningState = (forCommand = true) => updateVoiceSession(
+    paused ? 'paused' : 'listening',
+    paused ? tx(getCtx(), 'voice.microphone_paused', "Microphone paused.")
+      : forCommand ? tx(getCtx(), 'voice.listening_command', "Listening for a command.") : tx(getCtx(), 'voice.listening', "Listening.")
+  );
   // A4: the input meter follows the microphone, not the session. It starts when
   // the mic actually opens and stops the moment it is released, so a moving bar
   // is always a true statement that the user is being heard.
@@ -9166,7 +9250,7 @@ function createVoiceLoop(getCtx, opts = {}) {
     else noteUserTurnEnd();
     if (!interruptOpts.suppressResume) resumeInputAfterOutput();
     if (!interruptOpts.suppressStatus && active) {
-      updateVoiceSession(paused ? "paused" : "listening", paused ? "Microphone paused." : "Listening for a command.");
+      showListeningState();
     }
     return hadOutput;
   };
@@ -9240,7 +9324,7 @@ function createVoiceLoop(getCtx, opts = {}) {
     activeResume = null;
     stopBargeWatch();
     resumeInputAfterOutput();
-    if (active) updateVoiceSession(paused ? "paused" : "listening", paused ? "Microphone paused." : "Listening for a command.");
+    if (active) showListeningState();
     return true;
   };
   const stopExternalSpeech = (reason, stopOpts = {}) => {
@@ -9254,7 +9338,7 @@ function createVoiceLoop(getCtx, opts = {}) {
     activeResume = null;
     stopBargeWatch();
     if (!stopOpts.suppressResume) resumeInputAfterOutput();
-    if (active) updateVoiceSession(paused ? "paused" : "listening", paused ? "Microphone paused." : "Listening for a command.");
+    if (active) showListeningState();
     return true;
   };
   // App-owned audio surfaces can borrow command-loop deference and barge-in.
@@ -9266,7 +9350,7 @@ function createVoiceLoop(getCtx, opts = {}) {
     // Restore the observable state without cancelling unrelated app speech.
     clearPendingReply();
     resumeInputAfterOutput();
-    if (active) updateVoiceSession(paused ? "paused" : "listening", paused ? "Microphone paused." : "Listening for a command.");
+    if (active) showListeningState();
   };
   const beginExternalSpeech = (stopFn, meta = {}) => {
     if (!active || paused || typeof stopFn !== "function") return null;
@@ -9282,13 +9366,13 @@ function createVoiceLoop(getCtx, opts = {}) {
       stop: stopFn,
       source: String(meta.source || "external-audio"),
       started: false,
-      message: String(meta.message || "Playing spoken content.")
+      message: String(meta.message || tx(getCtx(), 'voice.playing_content', "Playing spoken content."))
     };
     speaking = true;
     // Borrow the output turn immediately so recognition cannot transcribe the
     // app's own audio, but keep the visible state honest until the surface
     // reports a real `playing` / speech `onstart` event.
-    updateVoiceSession("processing", String(meta.preparingMessage || "Preparing spoken content."));
+    updateVoiceSession("processing", String(meta.preparingMessage || tx(getCtx(), 'voice.preparing_content', "Preparing spoken content.")));
     const start = () => {
       if (!externalSpeech || externalSpeech.token !== token) return false;
       if (!externalSpeech.started) {
@@ -9313,7 +9397,7 @@ function createVoiceLoop(getCtx, opts = {}) {
       if (c && voiceReplyVolumeIsZero(c) && typeof c.addToast === "function") {
         try { c.addToast(tx(c, 'voice.reply_volume_zero', "Spoken reply volume is set to zero. Raise Voice volume in Settings to hear hands-free answers."), "warning"); } catch (_) {}
       }
-      if (active) updateVoiceSession(paused ? "paused" : "listening", paused ? "Microphone paused." : "Listening for a command.");
+      if (active) showListeningState();
       return;
     }
     // Newest wins: a held reply is REPLACED, never queued behind, so the room
@@ -9388,7 +9472,7 @@ function createVoiceLoop(getCtx, opts = {}) {
       // be checked here as well as in rec.onend; otherwise the spoken "Paused"
       // acknowledgement turns the microphone straight back on.
       resumeInputAfterOutput();
-      if (active) updateVoiceSession(paused ? "paused" : "listening", paused ? "Microphone paused." : "Listening for a command.");
+      if (active) showListeningState();
     };
     const playCurrentChunk = () => {
     const text = replyChunks[chunkIndex];
@@ -9409,7 +9493,7 @@ function createVoiceLoop(getCtx, opts = {}) {
       if (chunkIndex + 1 < replyChunks.length) {
         chunkIndex += 1;
         stopBargeWatch();
-        updateVoiceSession("processing", "Preparing the spoken response.");
+        updateVoiceSession("processing", tx(getCtx(), 'voice.preparing_reply', "Preparing the spoken response."));
         playCurrentChunk();
         return;
       }
@@ -9422,7 +9506,7 @@ function createVoiceLoop(getCtx, opts = {}) {
       if (voiceOutputMuted(c)) { stopReplyOutputForMute(); return false; }
       if (!window.speechSynthesis || typeof SpeechSynthesisUtterance !== "function") {
         if (speaking) resume();
-        else if (active) updateVoiceSession(paused ? "paused" : "listening", paused ? "Microphone paused." : "Listening for a command.");
+        else if (active) showListeningState();
         return false;
       }
       try {
@@ -9452,14 +9536,14 @@ function createVoiceLoop(getCtx, opts = {}) {
         u.volume = Math.max(0, Math.min(1, typeof voiceVolume === "number" && isFinite(voiceVolume) ? voiceVolume : (typeof window.__alloVoiceVolume === "number" && isFinite(window.__alloVoiceVolume) ? window.__alloVoiceVolume : 1)));
         u.onstart = () => {
           browserStarted = true;
-          if (speakSerial === my && speaking) updateVoiceSession("speaking", "Speaking a response.");
+          if (speakSerial === my && speaking) updateVoiceSession("speaking", tx(getCtx(), 'voice.speaking_reply', "Speaking a response."));
         };
         u.onend = resume;
         u.onerror = browserFailure;
         speaking = true;
         // speechSynthesis.speak() only queues an utterance. Do not claim audio
         // is audible until the engine confirms it with onstart.
-        updateVoiceSession("processing", "Preparing the spoken response.");
+        updateVoiceSession("processing", tx(getCtx(), 'voice.preparing_reply', "Preparing the spoken response."));
         activeResume = resume;
         startBargeWatch();
         suspendInputForOutput();
@@ -9476,7 +9560,7 @@ function createVoiceLoop(getCtx, opts = {}) {
         return true;
       } catch (_) {
         if (speaking) resume();
-        else if (active) updateVoiceSession(paused ? "paused" : "listening", paused ? "Microphone paused." : "Listening for a command.");
+        else if (active) showListeningState();
         return false;
       }
     };
@@ -9492,7 +9576,7 @@ function createVoiceLoop(getCtx, opts = {}) {
         speaking = true;
         // Neural synthesis may take several seconds. "Speaking" must mean
         // playback has actually begun, not merely that a blob is being made.
-        updateVoiceSession("processing", "Preparing the spoken response.");
+        updateVoiceSession("processing", tx(getCtx(), 'voice.preparing_reply', "Preparing the spoken response."));
         activeResume = resume;
         startBargeWatch();
         suspendInputForOutput();
@@ -9519,7 +9603,7 @@ function createVoiceLoop(getCtx, opts = {}) {
           replyAudio = a;
           a.volume = voiceVolume;
           a.onplaying = () => {
-            if (speakSerial === my && speaking) updateVoiceSession("speaking", "Speaking a response.");
+            if (speakSerial === my && speaking) updateVoiceSession("speaking", tx(getCtx(), 'voice.speaking_reply', "Speaking a response."));
           };
           a.onended = resume;
           a.onerror = fallbackToBrowser;
@@ -9564,7 +9648,7 @@ function createVoiceLoop(getCtx, opts = {}) {
     } catch (_) {
     }
     if (speak) speakReply(msg, c);
-    else if (active) updateVoiceSession(paused ? "paused" : "listening", paused ? "Microphone paused." : "Listening for a command.");
+    else if (active) showListeningState();
   };
   // ── A1: the conversation sink ─────────────────────────────────────────────
   // Speech that is not a command is an ordinary turn with AlloBot, never an
@@ -9586,7 +9670,7 @@ function createVoiceLoop(getCtx, opts = {}) {
       announce(t('voice_control.no_chat_surface', 'I heard you. I can only run app commands from here right now, so ask AlloBot in the chat and it will answer there.'));
       return;
     }
-    updateVoiceSession("processing", "Asking AlloBot.");
+    updateVoiceSession("processing", tx(getCtx(), 'voice.asking_bot', "Asking AlloBot."));
     // Processing is presented as a closed-microphone state in the host UI.
     // Actually suspend recognition as well: otherwise another final transcript
     // can create a second model request while the first waiter is unresolved.
@@ -9605,7 +9689,7 @@ function createVoiceLoop(getCtx, opts = {}) {
       // thinking suspension still needs an explicit release.
       if (!speaking && !pendingReply) {
         resumeInputAfterOutput();
-        updateVoiceSession(paused ? "paused" : "listening", paused ? "Microphone paused." : "Listening.");
+        showListeningState(false);
       }
       return;
     }
@@ -9613,7 +9697,7 @@ function createVoiceLoop(getCtx, opts = {}) {
     // chat handled it visually). Stay quiet and keep listening: silence reads
     // as "still thinking", which is true, where an apology reads as rejection.
     resumeInputAfterOutput();
-    updateVoiceSession(paused ? "paused" : "listening", paused ? "Microphone paused." : "Listening.");
+    showListeningState(false);
   };
   const armPendingConfirmation = (pending) => {
     clearPendingConfirmation();
@@ -9631,22 +9715,24 @@ function createVoiceLoop(getCtx, opts = {}) {
   };
   const voiceCommandPrompt = (ctx, result) => {
     const cmd = buildAlloCommands(ctx, { includeGated: true }).find((item) => item.id === result.commandId);
-    const label = cmd && cmd.label ? String(cmd.label) : String(result.commandId || "this action").replace(/_/g, " ");
+    const label = cmd && cmd.label ? String(cmd.label) : String(result.commandId || tx(ctx, 'voice.this_action', "this action")).replace(/_/g, " ");
     const details = String(result.narration || "").replace(/\s*Press Enter again to confirm\.?\s*$/i, "").trim();
-    return (details || ("Confirm " + label + "?")) + " Say yes to confirm, no to cancel, or repeat details.";
+    return (details || tx(ctx, 'voice.confirm_action', "Confirm {action}?", { action: label })) + " " + tx(ctx, 'voice.confirm_reply', "Say {yes} to confirm, {no} to cancel, or {repeat}.", voicePromptWords(ctx));
   };
   const voicePlanPrompt = (ctx, steps) => {
     const menu = buildAlloCommands(ctx, { includeGated: true });
     const names = steps.map((step, index) => {
       const cmd = menu.find((item) => item.id === step.commandId);
-      return (index + 1) + ", " + (cmd && cmd.label ? cmd.label : step.commandId.replace(/_/g, " "));
+      return voiceNumber(index + 1) + ", " + (cmd && cmd.label ? cmd.label : step.commandId.replace(/_/g, " "));
     });
-    const detailPrompt = tx(ctx, 'voice.plan_detail', 'This {count} step plan is: {steps}. Say yes to run this plan or no to cancel.', { count: steps.length, steps: names.join('; ') });
-    if (steps.length <= 8) return { prompt: detailPrompt.replace(/^This/, "I prepared a"), detailPrompt };
+    const words = voicePromptWords(ctx);
+    const count = voiceNumber(steps.length);
+    const detailPrompt = tx(ctx, 'voice.plan_detail', "This {count} step plan is: {steps}. Say {yes} to run this plan or {no} to cancel.", { ...words, count, steps: names.join('; ') });
+    if (steps.length <= 8) return { prompt: detailPrompt, detailPrompt };
     const opening = names.slice(0, 4).join("; ");
     const closing = names.slice(-2).join("; ");
     return {
-      prompt: tx(ctx, 'voice.plan_long_prompt', 'I prepared a long-horizon {count} step lesson workflow. It starts with {opening}; continues through {middle} reviewed steps; and finishes with {closing}. Say yes to run it, no to cancel, or repeat details for the complete sequence.', { count: steps.length, opening, middle: steps.length - 6, closing }),
+      prompt: tx(ctx, 'voice.plan_long_prompt', "This lesson plan has {count} steps. It starts with {opening}, continues through {middle} more steps and ends with {closing}. Say “{yes}” to run it, “{no}” to cancel or “{repeat}” to hear all the steps.", { ...words, count, opening, middle: voiceNumber(steps.length - 6), closing }),
       detailPrompt
     };
   };
@@ -9745,7 +9831,7 @@ function createVoiceLoop(getCtx, opts = {}) {
     const explicitCommand = !!explicitPhrase;
     if (explicitPhrase) text = explicitPhrase;
     if (/^(stop listening|stop voice|voice off|dejar de escuchar|detener voz)\b/i.test(text)) {
-      stop("Voice control off — the microphone is released.");
+      stop(tx(getCtx(), 'voice.off_released', "Voice control off — the microphone is released."));
       return;
     }
     // A voice-only user cannot speak a resume command while the microphone is
@@ -9768,27 +9854,30 @@ function createVoiceLoop(getCtx, opts = {}) {
     // so the direct answer to a prompt works in on-device standby, and it
     // never falls through to ordinary command routing.
     if (pendingConfirmation) {
-      updateVoiceSession("processing", "Processing your confirmation response.");
+      updateVoiceSession("processing", tx(getCtx(), 'voice.processing_reply', "Processing your confirmation response."));
       const pending = pendingConfirmation;
       if (/^(?:repeat(?: the)? details|repeat|say that again|what will happen|details|repetir(?: los)? detalles|repetir)[.!]?$/i.test(text)) {
         let repeated = null;
-        if (pending.kind === "kernel-command") { try { repeated = commandKernel.confirm(_alloS2T("cmd.ui.repeat_details", "repeat details"), { channel: "voice" }); } catch (_) {} }
+        if (pending.kind === "kernel-command") { try { repeated = commandKernel.confirm("repeat details", { channel: "voice" }); } catch (_) {} }
         if (pending.kind === "kernel-command" && (!repeated || !repeated.confirmationRequired)) {
           clearPendingConfirmation();
-           announce((repeated && repeated.narration) || tx(getCtx(), 'voice.confirmation_expired', 'That confirmation expired. Please ask again.'));
+           announce((repeated && repeated.narration) || tx(getCtx(), 'voice.confirmation_expired', "That confirmation expired. Please ask again."));
           return;
         }
         armPendingConfirmation(pending);
         announce((repeated && repeated.narration) || pending.detailPrompt || pending.prompt);
         return;
       }
-      if (/^(?:no|cancel(?: it)?|do not|don['’]?t|never ?mind|stop|cancelar)[.!]?$/i.test(text)) {
-        if (pending.kind === "kernel-command") { try { commandKernel.confirm("no", { channel: "voice" }); } catch (_) {} }
+      const reply = pending.kind === "kernel-command" ? commandKernel.matchPendingReply?.(text) : null;
+      if (reply === 'no' || /^(?:no|cancel(?: it)?|do not|don['’]?t|never ?mind|stop|cancelar)[.!]?$/i.test(text)) {
+        let declined;
+        if (pending.kind === "kernel-command") { try { declined = commandKernel.confirm("no", { channel: "voice" }); } catch (_) {} }
         clearPendingConfirmation();
+        if (reply === 'no' && declined?.narration) { announce(declined.narration); return; }
          announce(pending.offered ? tx(getCtx(), 'voice.confirmation_left_alone', 'Okay, I will leave that alone.') : tx(getCtx(), 'voice.cancelled_no_change', 'Cancelled. Nothing was changed.'));
         return;
       }
-      if (/^(?:yes|confirm(?: it)?|do it|go ahead|proceed|s[ií]|confirmar|adelante)(?: please| por favor)?[.!]?$/i.test(text)) {
+      if (reply === 'yes' || /^(?:yes|confirm(?: it)?|do it|go ahead|proceed|s[ií]|confirmar|adelante)(?: please| por favor)?[.!]?$/i.test(text)) {
         clearPendingConfirmation();
         if (pending.kind === "kernel-command") {
           const result = commandKernel.confirm("yes", { channel: "voice" });
@@ -9844,18 +9933,18 @@ function createVoiceLoop(getCtx, opts = {}) {
             onStep: (index, phase, cmd) => {
               const number = index + 1;
               const label = (cmd && cmd.label) || "lesson step";
-               updateVoiceSession("processing", tx(getCtx(), 'voice.plan_step_progress', 'Step {current} of {total}: {label}.', { current: number, total: pending.steps.length, label }));
-               if (phase === "done" && (number % 4 === 0 || number === pending.steps.length)) announce(tx(getCtx(), 'voice.plan_checkpoint', 'Lesson workflow checkpoint: {current} of {total} steps complete.', { current: number, total: pending.steps.length }));
+               updateVoiceSession("processing", tx(getCtx(), 'voice.plan_step_progress', 'Step {current} of {total}: {label}.', { current: voiceNumber(number), total: voiceNumber(pending.steps.length), label }));
+               if (phase === "done" && (number % 4 === 0 || number === pending.steps.length)) announce(tx(getCtx(), 'voice.plan_checkpoint', 'Lesson workflow checkpoint: {current} of {total} steps complete.', { current: voiceNumber(number), total: voiceNumber(pending.steps.length) }));
             }
           });
           if (!active || currentRouteSerial !== routeSerial) return;
           routeController = null;
-           if (result && result.ok) announce(tx(getCtx(), 'voice.plan_finished', 'Plan finished. {count} steps completed.', { count: pending.steps.length }));
+           if (result && result.ok) announce(tx(getCtx(), 'voice.plan_finished', 'Plan finished. {count} steps completed.', { count: voiceNumber(pending.steps.length) }));
           else {
             const remaining = result && Array.isArray(result.remainingSteps) ? result.remainingSteps : [];
             if (remaining.length && !result.timedOut) {
-               const resumePrompt = tx(getCtx(), 'voice.plan_resume_prompt', 'The lesson workflow paused with {count} step{plural} remaining. Say yes to resume the exact remaining sequence, no to cancel, or repeat details.', { count: remaining.length, plural: remaining.length === 1 ? '' : 's' });
-              const resumePrompts = voicePlanPrompt(getCtx(), remaining);
+               const resumePrompt = tx(getCtx(), 'voice.plan_resume_prompt', "The lesson plan is paused. Steps remaining: {count}. Say “{yes}” to resume those steps, “{no}” to cancel or “{repeat}” to hear the details.", { ...voicePromptWords(getCtx()), count: voiceNumber(remaining.length) });
+               const resumePrompts = voicePlanPrompt(getCtx(), remaining);
               armPendingConfirmation({ kind: "plan", steps: remaining, prompt: resumePrompt, detailPrompt: resumePrompts.detailPrompt });
                announce(((result && result.reason) || tx(getCtx(), 'voice.plan_stopped', 'The plan stopped before it finished.')) + " " + resumePrompt);
              } else announce((result && result.reason) || tx(getCtx(), 'voice.plan_stopped', 'The plan stopped before it finished.'));
@@ -9871,7 +9960,7 @@ function createVoiceLoop(getCtx, opts = {}) {
         if (pending.kind === "kernel-command") { try { commandKernel.cancel("offer-lapsed", { pendingOnly: true, silent: true }); } catch (_) {} }
         clearPendingConfirmation();
       } else {
-         announce(tx(getCtx(), 'voice.waiting_for_confirmation', 'I am waiting for confirmation. Say yes to continue, no to cancel, or repeat details.'));
+        announce(pending.repeatPrompt ? pending.prompt : tx(getCtx(), 'voice.waiting_for_confirmation', "I am waiting for confirmation. Say {yes} to continue, {no} to cancel, or {repeat}.", voicePromptWords(getCtx())));
         return;
       }
     }
@@ -9893,7 +9982,7 @@ function createVoiceLoop(getCtx, opts = {}) {
         if (awakeTimer) { clearTimeout(awakeTimer); awakeTimer = null; }
       }
     }
-    updateVoiceSession("processing", "Interpreting the spoken command.");
+    updateVoiceSession("processing", tx(getCtx(), 'voice.interpreting_command', "Interpreting the spoken command."));
     if (routeController) {
       try { routeController.abort(); } catch (_) {}
     }
@@ -9943,7 +10032,7 @@ function createVoiceLoop(getCtx, opts = {}) {
       if (!active || currentRouteSerial !== routeSerial || signal && signal.aborted) return;
       if (r && r.confirmationRequired && r.commandId) {
         const prompt = String(r.narration || voiceCommandPrompt(cc, r));
-        armPendingConfirmation({ kind: "kernel-command", commandId: r.commandId, scopeId: r.scopeId || null, prompt, offered: !!r.offered });
+        armPendingConfirmation({ kind: "kernel-command", commandId: r.commandId, scopeId: r.scopeId || null, prompt, offered: !!r.offered, repeatPrompt: !!r.repeatPrompt });
         announce(prompt);
       }
       else if (r && r.handled) {
@@ -10025,12 +10114,12 @@ function createVoiceLoop(getCtx, opts = {}) {
       },
       onError: (error, detail) => {
         errStreak += 1;
-        const message = String(error && error.message || "Voice recognition failed.");
         if (detail && detail.fatal) {
-          stop(message + " Voice control stopped.");
+          stop(detail.message || tx(getCtx(), 'voice.recognition_failed', "Voice recognition failed. Voice control stopped."),
+            { voiceReason: detail.reason || 'recognition-failed' });
           return;
         }
-        updateVoiceSession("recovering", message + " Listening will continue.");
+        updateVoiceSession("recovering", tx(getCtx(), 'voice.recognition_retry', "Voice recognition failed. Listening will continue."));
       }
     });
     if (!sharedRecognition || typeof sharedRecognition.start !== "function") {
@@ -10056,7 +10145,7 @@ function createVoiceLoop(getCtx, opts = {}) {
   const startWhisperEngine = async (profile, expectedSession) => {
     const mySession = expectedSession == null ? sessionSerial : expectedSession;
     activeRecognitionEngine = "browser-whisper";
-    activeRecognitionEngineLabel = "On-device Whisper";
+    activeRecognitionEngineLabel = tx(getCtx(), 'voice.engine_whisper', "On-device Whisper");
     const asr = await _getWhisperPipeline(profile);
     if (!active || sessionSerial !== mySession) return;
     const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
@@ -10106,7 +10195,7 @@ function createVoiceLoop(getCtx, opts = {}) {
     gain.connect(ac.destination);
     whisperState = { stream: stream, ac: ac, proc: proc, gain: gain, seg: seg, src: src, asr: asr };
     startMicMeter(stream);
-    updateVoiceSession("listening", "On-device recognition is listening.", "Audio stays on this device.");
+    updateVoiceSession("listening", tx(getCtx(), 'voice.whisper_listening', "On-device recognition is listening."), tx(getCtx(), 'voice.audio_local', "Audio stays on this device."));
   };
   const beginWebSpeech = (c, standbyWanted) => {
     const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
@@ -10117,10 +10206,10 @@ function createVoiceLoop(getCtx, opts = {}) {
     try {
       engineName = "webspeech";
       activeRecognitionEngine = "web-speech";
-      activeRecognitionEngineLabel = "Browser speech service";
+      activeRecognitionEngineLabel = tx(getCtx(), 'voice.engine_browser', "Browser speech service");
       standby = false; // NEVER standby on Web Speech: its mic streams to the browser's speech service
-      updateVoiceSession("starting", "Starting browser speech recognition.", "Browser speech may send audio to the browser's speech service.");
-      if (standbyWanted) announce(tx(getCtx(), 'voice.standby_model_required', '“Hey Allo” standby needs the on-device speech model — say “download voice models” first. Tap-to-talk listening is on instead.'));
+      updateVoiceSession("starting", tx(getCtx(), 'voice.browser_start', "Starting browser speech recognition."), tx(getCtx(), 'voice.audio_browser', "Your browser may send audio to its speech provider."));
+      if (standbyWanted) announce(tx(getCtx(), 'voice.standby_model_required', "“Hey Allo” needs the on-device speech model. Say “{download}” to get it. For now, tap to talk.", { download: 'download voice models' }));
       rec = new SR();
       const thisRec = rec;
       rec.continuous = true;
@@ -10157,19 +10246,26 @@ function createVoiceLoop(getCtx, opts = {}) {
       };
       rec.onspeechstart = () => noteUserSpeech(true);
       rec.onspeechend = () => noteUserSpeech(false);
-      rec.onstart = () => { if (active && !paused && rec) updateVoiceSession("listening", "Listening for a command.", "Browser speech may send audio to the browser's speech service."); };
+      rec.onstart = () => { if (active && !paused && rec) updateVoiceSession("listening", tx(getCtx(), 'voice.listening_command', "Listening for a command."), tx(getCtx(), 'voice.audio_browser', "Your browser may send audio to its speech provider.")); };
       rec.onerror = (ev) => {
         errStreak++;
-        if (ev && ev.alloMicLeftOff) { stop(ev.message); return; }
-        if (ev && (ev.error === "not-allowed" || ev.error === "service-not-allowed")) {
-          stop(tx(getCtx(), 'voice.microphone_permission_denied', 'Microphone permission was denied — voice control stopped.'));
+        if (ev && ev.alloMicLeftOff) {
+          stop(tx(getCtx(), 'launch_pad.mic_gate_left_off', 'The microphone was left off.'), { voiceReason: 'mic-left-off' });
+          return;
+        }
+        if (ev && (ev.error === "not-allowed" || ev.error === "permission-denied")) {
+          stop(tx(getCtx(), 'voice.microphone_permission_denied', 'Microphone permission was denied — voice control stopped.'), { voiceReason: 'permission-denied' });
+          return;
+        }
+        if (ev && ev.error === "service-not-allowed") {
+          stop(tx(getCtx(), 'voice.web_unavailable', 'Browser speech recognition is unavailable.'), { voiceReason: 'service-not-allowed' });
           return;
         }
         if (ev && ev.error === "audio-capture") {
           stop(tx(getCtx(), 'voice.microphone_not_detected', 'No microphone was detected. Check your microphone or headset connection, then try Voice Access again.'));
           return;
         }
-        if (errStreak >= 3) stop("Voice control stopped after repeated microphone errors.");
+        if (errStreak >= 3) stop(tx(getCtx(), 'voice.repeated_errors', "Voice control stopped after repeated microphone errors."));
       };
       rec.onend = () => {
         if (active && !speaking && !paused) {
@@ -10179,14 +10275,14 @@ function createVoiceLoop(getCtx, opts = {}) {
           try {
             rec.start();
           } catch (_) {
-            stop("Voice control stopped.");
+            stop(tx(getCtx(), 'voice.control_stopped', "Voice control stopped."));
           }
         }
       };
       rec.start();
       startMicMeter(null);
     } catch (e) {
-      stop(tx(getCtx(), 'voice.control_start_failed', 'Voice control could not start: {error}', { error: e && e.message || 'unknown' }));
+      stop(tx(getCtx(), 'voice.control_start_failed', "Voice control could not start. Check the microphone and try again."));
     }
   };
   const start = () => {
@@ -10203,9 +10299,9 @@ function createVoiceLoop(getCtx, opts = {}) {
       try {
         acquiredLease = coordinator.acquireVoiceSession("agent-command", {
           mode: "commands",
-           label: tx(c, 'voice.commands_label', 'Allo voice commands'),
+           label: tx(getCtx(), 'voice.commands_label', 'Allo voice commands'),
           state: "starting",
-           message: tx(c, 'voice.starting_control', 'Starting voice control.'),
+           message: tx(getCtx(), 'voice.starting_control', 'Starting voice control.'),
           onStop: (reason) => {
             // The coordinator has already invalidated this lease. Tear down
             // only this loop; never release or overwrite the replacement.
@@ -10220,7 +10316,7 @@ function createVoiceLoop(getCtx, opts = {}) {
     }
     active = true;
     const mySession = ++sessionSerial;
-     updateVoiceSession("starting", tx(c, 'voice.starting_control', 'Starting voice control.'));
+     updateVoiceSession("starting", tx(getCtx(), 'voice.starting_control', 'Starting voice control.'));
     errStreak = 0;
     awake = false;
     try {
@@ -10264,12 +10360,12 @@ function createVoiceLoop(getCtx, opts = {}) {
       // A provider may fail before it can emit its own onError callback. Fully
       // unwind the optimistic active state so the UI, coordinator lease, and
       // global keyboard handler cannot remain stuck on after start() failed.
-      stop(tx(c, 'voice.control_start_failed', 'Voice control could not start: {error}', { error: error && error.message || 'unknown' }));
+      stop(tx(getCtx(), 'voice.control_start_failed', "Voice control could not start. Check the microphone and try again."));
       return false;
     }
     if (sharedStarted !== null) {
       if (sharedStarted === false) {
-        stop(tx(c, 'voice.control_start_failed', 'Voice control could not start: {error}', { error: 'recognizer unavailable' }));
+        stop(tx(getCtx(), 'voice.control_start_failed', "Voice control could not start. Check the microphone and try again."));
       }
       return sharedStarted;
     }
@@ -10280,12 +10376,14 @@ function createVoiceLoop(getCtx, opts = {}) {
     try {
       if (_modelPolicy() === "auto") {
         if (!whisperProfile.supported) {
-           announce(tx(c, 'voice.language_not_supported_whisper', 'The selected language is not supported by on-device Whisper; browser speech will be used when available.'));
+           announce(tx(getCtx(), 'voice.language_not_supported_whisper', 'The selected language is not supported by on-device Whisper; browser speech will be used when available.'));
         } else modelCache.hasWhisper(whisperProfile).then(function (has) {
-          if (has) return;
-          announce(tx(c, 'voice.downloading_model_background', 'Downloading the {languagePrefix}on-device speech model in the background (one time).', { languagePrefix: whisperProfile.key === 'multilingual' ? 'multilingual ' : '' }));
+          if (has || !active || sessionSerial !== mySession) return;
+          announce(whisperProfile.key === 'multilingual'
+            ? tx(getCtx(), 'voice.downloading_multilingual', "Downloading the multilingual on-device speech model in the background. This is a one-time download.")
+            : tx(getCtx(), 'voice.downloading_model_background', "Downloading the on-device speech model in the background. This is a one-time download."));
           return modelCache.prefetchWhisper(whisperProfile).then(function (r) {
-            announce(tx(c, 'voice.model_ready_cached', 'On-device speech model ready — {size} MB cached on this device.', { size: Math.max(1, Math.round(r.bytes / 1048576)) }));
+            if (active && sessionSerial === mySession) announce(tx(getCtx(), 'voice.model_ready_cached', "On-device speech model ready — {size} MB cached on this device.", { size: voiceNumber(Math.max(1, Math.round(r.bytes / 1048576))) }));
           });
         }).catch(function (_) {});
       }
@@ -10297,7 +10395,7 @@ function createVoiceLoop(getCtx, opts = {}) {
     const probeTimer = setTimeout(function () {
       if (engineChosen || !active || sessionSerial !== mySession) return;
       engineChosen = true;
-       announce(tx(c, 'voice.browser_fallback_timeout', 'Using browser speech: the on-device model did not answer in time.'));
+       announce(tx(getCtx(), 'voice.browser_fallback_timeout', 'Using browser speech: the on-device model did not answer in time.'));
       beginWebSpeech(c, false);
     }, 2500);
     if (_voiceEnginePref() === "webspeech") {
@@ -10322,14 +10420,14 @@ function createVoiceLoop(getCtx, opts = {}) {
       standby = standbyWanted;
       return startWhisperEngine(whisperProfile, mySession).then(function () {
         if (!active || sessionSerial !== mySession) return;
-         updateVoiceSession("listening", standby ? tx(c, 'voice.whisper_waiting_for_wake', "On-device recognition is waiting for Hey Allo.") : tx(c, 'voice.whisper_listening', "On-device recognition is listening."), tx(c, 'voice.audio_local', "Audio stays on this device."));
+         updateVoiceSession("listening", standby ? tx(getCtx(), 'voice.whisper_waiting_for_wake', "On-device recognition is waiting for Hey Allo.") : tx(getCtx(), 'voice.whisper_listening', "On-device recognition is listening."), tx(getCtx(), 'voice.audio_local', "Audio stays on this device."));
         announce(standby
-           ? tx(c, 'voice.whisper_standby_active', "On-device listening in standby — say “hey Allo” before a command. Audio never leaves this device.")
-           : tx(c, 'voice.whisper_active', "On-device recognition active — audio stays on this device."));
+           ? tx(getCtx(), 'voice.whisper_standby_active', "On-device listening in standby — say “hey Allo” before a command. Audio never leaves this device.")
+           : tx(getCtx(), 'voice.whisper_active', "On-device recognition active — audio stays on this device."));
       }).catch(function (e) {
         if (!active || sessionSerial !== mySession) return;
         whisperState = null;
-        announce(tx(c, 'voice.whisper_start_failed', 'On-device engine could not start ({error}) — using browser speech instead.', { error: e && e.message || 'unknown' }));
+        announce(tx(getCtx(), 'voice.whisper_start_failed', "On-device speech could not start. Switching to browser speech."));
         beginWebSpeech(c, false);
       });
     }).catch(function (e) {
@@ -10338,7 +10436,7 @@ function createVoiceLoop(getCtx, opts = {}) {
       engineChosen = true;
       if (!active || sessionSerial !== mySession) return;
       whisperState = null;
-       announce(tx(c, 'voice.whisper_start_failed', 'On-device engine could not start ({error}) — using browser speech instead.', { error: e && e.message || 'unknown' }));
+       announce(tx(getCtx(), 'voice.whisper_start_failed', "On-device speech could not start. Switching to browser speech."));
       beginWebSpeech(c, false);
     });
     return true;
@@ -10375,9 +10473,17 @@ function createVoiceLoop(getCtx, opts = {}) {
     }
     if (autoResumeMs) {
       const totalSeconds = Math.round(autoResumeMs / 1000);
-      const durationLabel = totalSeconds % 60 === 0
-        ? (totalSeconds / 60) + " minute" + (totalSeconds === 60 ? "" : "s")
-        : totalSeconds + " seconds";
+      const minutes = totalSeconds % 60 === 0;
+      const amount = minutes ? totalSeconds / 60 : totalSeconds;
+      // Prefer native unit plurals. For browsers without this locale's units,
+      // let the language pack place the count in a complete sentence.
+      let durationLabel = '';
+      try {
+        const locale = document.documentElement.lang || 'en';
+        if (Intl.NumberFormat.supportedLocalesOf([locale]).length) {
+          durationLabel = new Intl.NumberFormat(locale, { style: 'unit', unit: minutes ? 'minute' : 'second', unitDisplay: 'long' }).format(amount);
+        }
+      } catch (_) {}
       const finishTimedPause = () => {
         pauseResumeTimer = null;
         if (!active || !paused) return;
@@ -10389,7 +10495,12 @@ function createVoiceLoop(getCtx, opts = {}) {
         resume();
       };
       pauseResumeTimer = setTimeout(finishTimedPause, autoResumeMs);
-      announce(tx(getCtx(), 'voice.paused_for_duration', 'Paused for {duration}. The microphone is off and will turn back on automatically.', { duration: durationLabel }));
+      announce(durationLabel
+        ? tx(getCtx(), 'voice.paused_for_duration', "Paused for {duration}. The microphone is off and will turn back on automatically.", { duration: durationLabel })
+        : minutes
+          ? tx(getCtx(), 'voice.pause_minutes', "The microphone is off. Minutes until it turns back on automatically: {count}.", { count: voiceNumber(amount) })
+          : tx(getCtx(), 'voice.pause_seconds', "The microphone is off. Seconds until it turns back on automatically: {count}.", { count: voiceNumber(amount) }));
+
     } else {
       announce(tx(getCtx(), 'voice.paused_microphone_off', "Paused — the microphone is off. Resume when you're ready."));
     }
@@ -10409,7 +10520,7 @@ function createVoiceLoop(getCtx, opts = {}) {
         if (!active || sessionSerial !== mySession) return false;
         paused = true;
         updateVoiceSession("paused", tx(getCtx(), 'voice.microphone_resume_failed', "Microphone could not resume."));
-        announce(tx(getCtx(), 'voice.microphone_turn_on_failed', 'Could not turn the microphone back on: {error}', { error: (e && e.message) || 'unknown' }));
+        announce(tx(getCtx(), 'voice.microphone_turn_on_failed', "The microphone could not turn back on. It is still paused."));
         return false;
       }
     } else if (engineName === "whisper" && whisperState) {
@@ -10430,7 +10541,7 @@ function createVoiceLoop(getCtx, opts = {}) {
         if (!active || sessionSerial !== mySession) return false;
         paused = true; // stay honestly paused rather than pretending to listen
         updateVoiceSession("paused", tx(getCtx(), 'voice.microphone_resume_failed', "Microphone could not resume."));
-        announce(tx(getCtx(), 'voice.microphone_turn_on_failed', 'Could not turn the microphone back on: {error}', { error: (e && e.message) || 'unknown' }));
+        announce(tx(getCtx(), 'voice.microphone_turn_on_failed', "The microphone could not turn back on. It is still paused."));
         return false;
       }
     } else {
@@ -10438,13 +10549,13 @@ function createVoiceLoop(getCtx, opts = {}) {
     }
     if (!active || sessionSerial !== mySession || paused) return false;
     if (!sharedRecognition) startMicMeter(engineName === "whisper" && whisperState ? whisperState.stream : null);
-    updateVoiceSession("listening", "Listening for a command.");
+    updateVoiceSession("listening", tx(getCtx(), 'voice.listening_command', "Listening for a command."));
     announce(tx(getCtx(), 'voice.listening_again', 'Listening again.'));
     return true;
   };
   return {
     start,
-    stop: () => stop("Voice control off — the microphone is released."),
+    stop: () => stop(tx(getCtx(), 'voice.off_released', "Voice control off — the microphone is released.")),
     pause,
     resume,
     stopSpeaking: (reason = "manual-skip") => interruptSpeech(reason),
@@ -11159,3 +11270,1259 @@ const AlloCommandProgress = ({ ctx }) => {
     </section>
   );
 };
+
+// Main-app voice actions. Host values are captured once per render on first
+// use, so an async action keeps the same inputs across its await points.
+function createHostVoiceControls({
+  _alloCmdCtxRef, _alloCmdCtx, getWalkthroughVoiceState, invokeWalkthroughVoiceAction,
+  _getWalkthroughSteps, generatedContent, isStudentLinkMode, isTeacherMode, isIndependentMode,
+  isParentMode, lessonMapMode, lessonMapSurface, walkthroughActive, confirmDialog, promptDialog,
+  showCloseConfirm, showVoiceHelpModal, endSessionPreview, showSaveModal, showSubmitModal,
+  showVoiceSettings, showTextSettings, showStudyTimerModal, showNotebook, showSourceGen, showExportPreview,
+  showExportMenu, showUrlInput, showReadThisPage, showStudentSignals, isProjectSettingsOpen,
+  showAIBackendModal, showHintsModal, showInfoModal, showVisualSupports, showXPModal, showUDLGuide,
+  showSessionModal, activeSessionCode, showLearningHub, showEducatorHub, showGroupModal, sessionData,
+  showStorybookExportModal, showSessionStartOptions, showLiveLessonPrep, isTranslateModalOpen,
+  showDirectionsComposer, getDefaultTitle, setLessonMapSurface, handleRestoreView, startReadThisPage,
+  startLessonWalkthrough, initiateSaveTeacherProject, openExportPreview, setShowSessionStartOptions,
+  saveType, teacherSaveScope, saveFileName, history, _saveEncryptActive, _saveEncryptInvalid,
+  isProjectSaving, setSaveFileName, _selectTeacherSaveOption, executeSaveFile, setShowSaveModal,
+  setShowLiveLessonPrep, setMbPanelOpen, startClassSession, setShowLiveSharePanel, exportPreviewMode,
+  exportTheme, EXPORT_THEMES, exportConfig, pptxLoaded, setExportPreviewMode, setExportConfigAndRefresh,
+  setExportTheme, executeExportFromPreview, setShowExportPreviewWrapped, studentAiFeaturesHidden,
+  targetTranslationLang, translateScope, isProcessing, visibleTranslationRun, setTargetTranslationLang,
+  setTranslateScope, handleTranslateAction, headerTranslationMode, translationMode,
+  handleSetIsTranslateModalOpenToFalse, mbDirectionsDraft, directionsDeriving, setMbDirectionsDraft,
+  generateUUID, deriveDirectionsDraft, addDirectionsToPack, setShowDirectionsComposer, setConfirmDialog,
+  voiceSpeed, voiceVolume, setVoiceSpeed, setVoiceVolume, handleSetShowVoiceSettingsToFalse,
+  sliderFontSize, lineHeight, readingTheme, selectedFont, readingRuler, focusMode, isLineFocusMode,
+  colorOverlay, resetFontSize, setSliderFontSize, setLineHeight, READING_THEME_IDS, setReadingTheme,
+  setSelectedFont, handleToggleReadingRuler, handleToggleFocusMode, setIsLineFocusMode, setColorOverlay,
+  handleSetShowTextSettingsToFalse, setPromptDialog, isStudyTimerRunning, studyTimeLeft, studyDuration,
+  studyTaskLabel, setStudyDuration, setStudyTimeLeft, setIsStudyTimerRunning, setCustomTimerMinutes,
+  setStudyTaskLabel, handleSetShowStudyTimerModalToFalse, studentResponses, handleSelectNotebookEntry,
+  setShowNotebook, sourceTopic, sourceLevel, sourceLength, sourceTone, isGeneratingSource, setSourceTopic,
+  chooseSourceLevel, setSourceLength, setSourceTone, handleGenerateSource, setShowSourceGen,
+  _saveAndCloseAudit, _discardAndCloseAudit, setShowCloseConfirm, setShowExportMenu, handleExportQTI,
+  handleExportIMS, handleSetShowExportMenuToFalse, isUrlSearchMode, urlToFetch, urlSearchQuery,
+  searchOptions, isExtracting, setIsUrlSearchMode, setUrlToFetch, setUrlSearchQuery, handleAiUrlSearch,
+  handleSelectMainSearchOption, handleUrlFetch, setShowUrlInput, rtpPlaybackState, pauseReadThisPage,
+  resumeReadThisPage, nextReadThisPageItem, previousReadThisPageItem, repeatReadThisPageItem,
+  stopReadThisPage, closeReadThisPage, user, LIVE_SIGNAL_FRESH_MS, setShowStudentSignals, doc, db,
+  activeSessionAppId, appId, LIVE_SIGNAL_OPTIONS, writeToSession, studentProjectSettings,
+  setStudentProjectSettings, handleSetIsProjectSettingsOpenToFalse, _isCanvasEnv, _aiConfig,
+  openCanvasRecoveryManager, setShowAIBackendModal, hintHistory, toastHistory, handleApplyHint,
+  setToastHistory, handleSetShowHintsModalToFalse, infoModalTab, handleSetInfoModalTabToFeatures,
+  handleSetInfoModalTabToPrivacy, handleSetInfoModalTabToAtlas, handleSetInfoModalTabToOpenSource,
+  handleSetInfoModalTabToAbout, handleSetShowInfoModalToFalse, vsTab, setVsTab, setShowVisualSupports,
+  mbLive, mbRoster, setEndSessionPreview, completeLiveSessionEnd, globalLevel, globalPoints,
+  currentLevelXP, globalXPNext, globalProgress, pointHistory, handleSetShowXPModalToFalse,
+  handleSetShowGroupModalToTrue, toggleSessionMode, requestEndLiveSession,
+  handleSetShowSessionModalToFalse, setShowLearningHub, setIsReadingLibraryOpen, setIsTestPrepHubOpen,
+  setShowSelHub, setShowStemLab, setShowStoryForge, setShowPoetTree, setIsTimelineStudioOpen,
+  setIsOpenGrooveOpen, setIsAlloHavenOpen, setIsLinguaPracticeOpen, setShowResearchHub, setShowLitLab,
+  setShowLearningWebExplorer, setShowEducatorHub, setIsCommunityCatalogOpen, setIsSymbolStudioOpen,
+  setIsAlloStudioOpen, setIsVideoStudioOpen, setIsAccessibilityLabOpen, openWhiteboard, setShowMindMap,
+  setShowClassAnalytics, setIsDynamicAssessmentOpen, setShowBehaviorLens, setShowReportWriter,
+  setShowRecentQrShares, setIsResearchSuiteOpen, setIsAdminHubOpen, setIsCommunicationsStudioOpen,
+  setNewGroupName, handleCreateGroup, handleSetShowGroupModalToFalse, handleExportStorybook,
+  handleSetShowStorybookExportModalToFalse,
+  voiceHelpVoiceSurfaceRef, udlGuideVoiceSurfaceRef,
+}) {
+  return {
+    tutorial: {
+      getState: () => {
+        const ctx = _alloCmdCtxRef.current || _alloCmdCtx();
+        return ctx && typeof ctx.getTutorialVoiceState === 'function' ? ctx.getTutorialVoiceState() : {};
+      },
+      invoke: (action, params) => {
+        const ctx = _alloCmdCtxRef.current || _alloCmdCtx();
+        return ctx && typeof ctx.invokeTutorialVoiceAction === 'function' ? ctx.invokeTutorialVoiceAction(action, params || {}) : false;
+      },
+    },
+    learnerResource: {
+      listResources: () => {
+        const ctx = _alloCmdCtxRef.current || _alloCmdCtx();
+        return ctx && typeof ctx.listLearnerResources === 'function' ? ctx.listLearnerResources() : [];
+      },
+      isDiscoveryActive: () => {
+        const ctx = _alloCmdCtxRef.current || _alloCmdCtx();
+        return !!(ctx && typeof ctx.isLearnerResourceDiscoveryActive === 'function' && ctx.isLearnerResourceDiscoveryActive());
+      },
+      getCurrent: () => {
+        const ctx = _alloCmdCtxRef.current || _alloCmdCtx();
+        return ctx && typeof ctx.getCurrentLearnerResource === 'function' ? ctx.getCurrentLearnerResource() : null;
+      },
+      invoke: (action, params) => {
+        const ctx = _alloCmdCtxRef.current || _alloCmdCtx();
+        return ctx && typeof ctx.invokeLearnerResourceAction === 'function' ? ctx.invokeLearnerResourceAction(action, params || {}) : false;
+      },
+    },
+    walkthrough: {
+      getState: getWalkthroughVoiceState,
+      invoke: invokeWalkthroughVoiceAction,
+    },
+    lessonViewer: {
+      getState: () => {
+        const steps = _getWalkthroughSteps(true);
+        const curId = generatedContent && generatedContent.id;
+        const curIdx = curId ? steps.findIndex(it => it && it.id === curId) : -1;
+        const curItem = curIdx >= 0 ? steps[curIdx] : (generatedContent || null);
+        const audience = isStudentLinkMode || !isTeacherMode ? 'student' : (isIndependentMode ? 'independent' : (isParentMode ? 'parent' : 'teacher'));
+        return {
+          active: !!(isTeacherMode && lessonMapMode && lessonMapSurface === 'viewer' && !walkthroughActive && !confirmDialog && !promptDialog && !showCloseConfirm && !showVoiceHelpModal && !endSessionPreview && !showSaveModal && !showSubmitModal && !showVoiceSettings && !showTextSettings && !showStudyTimerModal && !showNotebook && !showSourceGen && !showExportPreview && !showExportMenu && !showUrlInput && !showReadThisPage && !showStudentSignals && !isProjectSettingsOpen && !showAIBackendModal && !showHintsModal && !showInfoModal && !showVisualSupports && !showXPModal && !(showUDLGuide && isTeacherMode) && !(showSessionModal && activeSessionCode) && !showLearningHub && !(showEducatorHub && isTeacherMode) && !(showGroupModal && activeSessionCode && sessionData) && !showStorybookExportModal && !showSessionStartOptions && !showLiveLessonPrep && !isTranslateModalOpen && !showDirectionsComposer),
+          index: curIdx >= 0 ? curIdx : 0,
+          total: steps.length,
+          currentTitle: curItem ? String(curItem.title || curItem.label || getDefaultTitle(curItem.type)) : '',
+          audience,
+        };
+      },
+      invoke: (action, params = {}) => {
+        const steps = _getWalkthroughSteps(true);
+        const curId = generatedContent && generatedContent.id;
+        const curIdx = curId ? steps.findIndex(it => it && it.id === curId) : -1;
+        const isTeacherOnly = isTeacherMode && !(isParentMode || isIndependentMode);
+        const es = !!params.es;
+        if (action === 'back_to_map') {
+          setLessonMapSurface('map');
+          return { ok: true, narration: es ? 'Volviendo al Mapa de Lección.' : 'Returned to Lesson Map.' };
+        }
+        if (action === 'next' || action === 'previous') {
+          if (steps.length < 2) return { ok: false, narration: es ? 'No hay otro recurso construido todavía.' : 'There is no other built resource yet.' };
+          const baseIdx = curIdx >= 0 ? curIdx : 0;
+          const targetIdx = action === 'next' ? baseIdx + 1 : baseIdx - 1;
+          if (targetIdx < 0 || targetIdx >= steps.length) {
+            return { ok: false, narration: targetIdx < 0 ? (es ? 'Ya estás en el primer recurso.' : 'You are already on the first built resource.') : (es ? 'Ya estás en el último recurso.' : 'You are already on the last built resource.') };
+          }
+          const nextItem = steps[targetIdx];
+          handleRestoreView(nextItem, { suppressLiveFollow: true });
+          setLessonMapSurface('viewer');
+          const nextTitle = String(nextItem.title || nextItem.label || getDefaultTitle(nextItem.type));
+          return { ok: true, narration: es ? `Recurso ${targetIdx + 1} de ${steps.length}: ${nextTitle}.` : `Opened resource ${targetIdx + 1} of ${steps.length}: ${nextTitle}.` };
+        }
+        if (action === 'read') {
+          if (typeof startReadThisPage === 'function') {
+            startReadThisPage();
+            return { ok: true, suppressVoiceReply: true, narration: '' };
+          }
+          return false;
+        }
+        if (action === 'start_walkthrough') {
+          return startLessonWalkthrough({ source: 'command', startIndex: curIdx >= 0 ? curIdx : 0, autoPlay: !!params.autoPlay });
+        }
+        if (action === 'deliver') {
+          const dest = String(params.destination || 'export');
+          if (dest === 'save') {
+            initiateSaveTeacherProject({ scope: 'lesson' });
+            return { ok: true, narration: es ? 'Diálogo para guardar archivo de lección abierto.' : 'Opened Save Lesson File review.' };
+          }
+          if (dest === 'live' || dest === 'share') {
+            if (!isTeacherOnly) {
+              if (dest === 'live') return { ok: false, narration: es ? 'Las sesiones en vivo solo están disponibles en modo maestro.' : 'Live classroom sessions are only available in teacher mode.' };
+              openExportPreview('print');
+              return { ok: true, narration: es ? 'Revisión de impresión y exportación abierta.' : 'Opened Print and Export review.' };
+            }
+            setShowSessionStartOptions(true);
+            return { ok: true, narration: es ? 'Opciones para enseñar en vivo abiertas para revisión. Todavía no se ha enviado nada a los estudiantes.' : 'Opened Teach Live and share options for review. Nothing has been sent to students yet.' };
+          }
+          openExportPreview('print');
+          return { ok: true, narration: es ? 'Revisión de impresión y exportación abierta.' : 'Opened Print and Export review.' };
+        }
+        return false;
+      },
+    },
+    creatorSave: {
+      getState: () => ({
+        isOpen: !!(showSaveModal && saveType !== 'student'),
+        scope: teacherSaveScope || 'lesson',
+        filename: String(saveFileName || ''),
+        filenameReady: !!String(saveFileName || '').trim(),
+        resourceCount: Array.isArray(history) ? history.length : 0,
+        encrypted: !!_saveEncryptActive,
+        encryptInvalid: !!_saveEncryptInvalid,
+        saving: !!isProjectSaving,
+      }),
+      invoke: async (action, params = {}) => {
+        if (action === 'setFilename') {
+          const next = String(params.filename || '').trim().slice(0, 160);
+          if (next) setSaveFileName(next);
+          return true;
+        }
+        if (action === 'setScope') {
+          _selectTeacherSaveOption('teacher', params.scope === 'full' ? 'full' : 'lesson');
+          return true;
+        }
+        if (action === 'save') {
+          return executeSaveFile({ privacyConfirmed: true });
+        }
+        if (action === 'cancel') {
+          setShowSaveModal(false);
+          return true;
+        }
+        return false;
+      },
+    },
+    deliveryReview: {
+      getState: () => ({
+        isOpen: !!(showSessionStartOptions || showLiveLessonPrep),
+        surface: showLiveLessonPrep ? 'prep' : 'options',
+        isTeacher: !!(isTeacherMode && !(isParentMode || isIndependentMode)),
+        resourceCount: Array.isArray(history) ? history.length : 0,
+      }),
+      invoke: (action, params = {}) => {
+        if (action === 'openPrep') {
+          setShowSessionStartOptions(false);
+          setShowLiveLessonPrep(true);
+          return true;
+        }
+        if (action === 'openOptions') {
+          setShowLiveLessonPrep(false);
+          setShowSessionStartOptions(true);
+          return true;
+        }
+        if (action === 'startWalkthrough') {
+          setShowSessionStartOptions(false);
+          setShowLiveLessonPrep(false);
+          return startLessonWalkthrough({ source: 'command' });
+        }
+        if (action === 'openExport') {
+          setShowSessionStartOptions(false);
+          setShowLiveLessonPrep(false);
+          openExportPreview('print');
+          return true;
+        }
+        if (action === 'launchLive') {
+          setShowSessionStartOptions(false);
+          setShowLiveLessonPrep(false);
+          if (params.mode === 'mailbox') {
+            setMbPanelOpen(true);
+            return { ok: true, narration: 'Opened Class Mailbox QR session setup.' };
+          }
+          if (params.mode === 'standard') {
+            startClassSession();
+            return { ok: true, narration: 'Started Standard live classroom session setup.' };
+          }
+          setShowLiveSharePanel(true);
+          return { ok: true, narration: 'Opened Live Class Share QR panel.' };
+        }
+        if (action === 'cancel') {
+          setShowSessionStartOptions(false);
+          setShowLiveLessonPrep(false);
+          return true;
+        }
+        return false;
+      },
+    },
+    exportPreview: {
+      getState: () => ({
+        isOpen: !!showExportPreview,
+        mode: exportPreviewMode || 'print',
+        theme: exportTheme || 'professional',
+        themeName: String((EXPORT_THEMES && EXPORT_THEMES[exportTheme] && EXPORT_THEMES[exportTheme].name) || exportTheme || 'Professional'),
+        includeTeacherKey: !!(exportConfig && exportConfig.includeTeacherKey),
+        resourceCount: Array.isArray(history) ? history.length : 0,
+        pptxLoaded: !!pptxLoaded,
+      }),
+      invoke: async (action, params = {}) => {
+        if (action === 'setMode') {
+          const nextMode = ['print', 'worksheet', 'html', 'slides'].includes(params.mode) ? params.mode : 'print';
+          setExportPreviewMode(nextMode);
+          return true;
+        }
+        if (action === 'setAnswerKey') {
+          const include = !!params.include;
+          setExportConfigAndRefresh(prev => ({ ...(prev || {}), includeTeacherKey: include }));
+          return true;
+        }
+        if (action === 'setTheme') {
+          const q = String(params.theme || '').toLowerCase().trim();
+          const entries = Object.entries(EXPORT_THEMES || {});
+          let picked = null;
+          if (q === 'default' || q === 'professional') {
+            picked = entries.find(([id]) => id === 'professional') || entries[0];
+          } else if (q.includes('contrast') || q === 'hc') {
+            picked = entries.find(([id, s]) => id.toLowerCase().includes('contrast') || id.toLowerCase() === 'hc' || String(s && s.name || '').toLowerCase().includes('contrast'));
+          } else {
+            picked = entries.find(([id, s]) => id.toLowerCase().includes(q) || String(s && s.name || '').toLowerCase().includes(q));
+          }
+          if (!picked) {
+            const names = entries.slice(0, 6).map(([, s]) => s && s.name).filter(Boolean).join(', ');
+            return { ok: false, narration: params.es ? `Ese tema no está disponible. Temas disponibles: ${names}.` : `That export theme is not available. Available themes: ${names}.` };
+          }
+          setExportTheme(picked[0]);
+          const label = String((picked[1] && picked[1].name) || picked[0]);
+          return { ok: true, narration: params.es ? `Tema cambiado a ${label}.` : `Switched export theme to ${label}.` };
+        }
+        if (action === 'exportNow') {
+          await executeExportFromPreview();
+          return true;
+        }
+        if (action === 'cancel') {
+          setShowExportPreviewWrapped(false);
+          return true;
+        }
+        return false;
+      },
+    },
+    translateDialog: {
+      getState: () => {
+        const aiTextOk = !studentAiFeaturesHidden && (typeof window === 'undefined' || typeof window.__alloAiUsable !== 'function' || window.__alloAiUsable('text'));
+        return {
+          isOpen: !!isTranslateModalOpen,
+          targetLang: String(targetTranslationLang || ''),
+          scope: translateScope === 'pack' ? 'pack' : 'single',
+          busy: !!(isProcessing || (visibleTranslationRun && visibleTranslationRun.running)),
+          itemTitle: generatedContent ? String(generatedContent.title || getDefaultTitle(generatedContent.type) || '') : '',
+          aiAvailable: aiTextOk,
+        };
+      },
+      invoke: async (action, params = {}) => {
+        if (action === 'setLanguage') {
+          const next = String(params.language || '').trim();
+          if (next) setTargetTranslationLang(next);
+          return true;
+        }
+        if (action === 'setScope') {
+          setTranslateScope(params.scope === 'pack' ? 'pack' : 'single');
+          return true;
+        }
+        if (action === 'translateNow') {
+          const sc = params.scope === 'pack' ? 'pack' : 'single';
+          setTranslateScope(sc);
+          await handleTranslateAction(sc, { translationMode: headerTranslationMode ?? translationMode });
+          return true;
+        }
+        if (action === 'cancel') {
+          handleSetIsTranslateModalOpenToFalse();
+          return true;
+        }
+        return false;
+      },
+    },
+    directionsComposer: {
+      getState: () => {
+        const aiTextOk = !studentAiFeaturesHidden && (typeof window === 'undefined' || typeof window.__alloAiUsable !== 'function' || window.__alloAiUsable('text'));
+        return {
+          isOpen: !!showDirectionsComposer,
+          title: String((mbDirectionsDraft && mbDirectionsDraft.title) || ''),
+          body: String((mbDirectionsDraft && mbDirectionsDraft.body) || ''),
+          due: String((mbDirectionsDraft && mbDirectionsDraft.due) || ''),
+          objectives: Array.isArray(mbDirectionsDraft && mbDirectionsDraft.objectives) ? mbDirectionsDraft.objectives : [],
+          deriving: !!directionsDeriving,
+          aiAvailable: aiTextOk,
+        };
+      },
+      invoke: async (action, params = {}) => {
+        if (action === 'setTitle') {
+          setMbDirectionsDraft(prev => ({ ...(prev || {}), title: String(params.title || '').trim() }));
+          return true;
+        }
+        if (action === 'setBody') {
+          setMbDirectionsDraft(prev => {
+            const cur = String((prev && prev.body) || '').trim();
+            const add = String(params.text || '').trim();
+            return { ...(prev || {}), body: params.append && cur ? (cur + '\n' + add) : add };
+          });
+          return true;
+        }
+        if (action === 'setDue') {
+          setMbDirectionsDraft(prev => ({ ...(prev || {}), due: String(params.due || '').trim() }));
+          return true;
+        }
+        if (action === 'addGoal') {
+          const goal = String(params.goal || '').trim();
+          if (goal) setMbDirectionsDraft(prev => ({ ...(prev || {}), objectives: [...((prev && prev.objectives) || []), { id: generateUUID(), kind: 'manual', label: goal }] }));
+          return true;
+        }
+        if (action === 'autoDraft') {
+          await deriveDirectionsDraft();
+          return true;
+        }
+        if (action === 'save') {
+          addDirectionsToPack();
+          return true;
+        }
+        if (action === 'cancel') {
+          setShowDirectionsComposer(false);
+          return true;
+        }
+        return false;
+      },
+    },
+    confirmDialog: {
+      getState: () => ({
+        isOpen: !!confirmDialog,
+        title: String((confirmDialog && confirmDialog.title) || ''),
+        message: String((confirmDialog && confirmDialog.message) || ''),
+        detail: String((confirmDialog && confirmDialog.detail) || ''),
+        tone: (confirmDialog && confirmDialog.tone) || 'warning',
+      }),
+      invoke: async (action) => {
+        const dlg = confirmDialog;
+        if (!dlg) return false;
+        if (action === 'confirm') {
+          setConfirmDialog((current) => (current === dlg ? null : current));
+          if (typeof dlg.onConfirm === 'function') await Promise.resolve(dlg.onConfirm());
+          return true;
+        }
+        if (action === 'cancel') {
+          setConfirmDialog((current) => (current === dlg ? null : current));
+          if (typeof dlg.onCancel === 'function') { try { dlg.onCancel(); } catch (_) {} }
+          return true;
+        }
+        return false;
+      },
+    },
+    voiceSettings: {
+      getState: () => {
+        let engine = 'auto';
+        try {
+          const shared = typeof window !== 'undefined' ? window.AlloFlowVoice : null;
+          if (shared && typeof shared.loadPreference === 'function') engine = String((shared.loadPreference() || {}).engine || 'auto');
+        } catch (_) {}
+        let patientMode = false;
+        let speakReplies = true;
+        try { patientMode = localStorage.getItem('allo_voice_patient_mode') === 'on'; } catch (_) {}
+        try { speakReplies = localStorage.getItem('allo_voice_speak_replies') !== 'off'; } catch (_) {}
+        return {
+          isOpen: !!showVoiceSettings,
+          engine,
+          speed: voiceSpeed,
+          volume: voiceVolume,
+          patientMode,
+          speakReplies,
+        };
+      },
+      invoke: (action, params = {}) => {
+        if (action === 'setEngine') {
+          const engine = String(params.engine || 'auto');
+          const shared = typeof window !== 'undefined' ? window.AlloFlowVoice : null;
+          if (shared && typeof shared.setVoiceEngine === 'function') {
+            shared.setVoiceEngine(engine);
+            const labels = { auto: 'Auto', whisper: 'On-device Whisper', webspeech: 'Browser speech', gemini: 'Gemini cloud' };
+            const label = labels[engine] || engine;
+            return { ok: true, narration: params.es ? `Motor de voz cambiado a ${label}.` : `Voice input engine set to ${label}.` };
+          }
+          return false;
+        }
+        if (action === 'setSpeed') {
+          const next = params.reset ? 1 : Math.round(Math.max(0.5, Math.min(2, (Number(voiceSpeed) || 1) + (Number(params.delta) || 0))) * 100) / 100;
+          setVoiceSpeed(next);
+          return next;
+        }
+        if (action === 'setVolume') {
+          const base = Number.isFinite(Number(voiceVolume)) ? Number(voiceVolume) : 1;
+          const next = params.value != null
+            ? Math.round(Math.max(0.1, Math.min(1, Number(params.value))) * 100) / 100
+            : Math.round(Math.max(0.1, Math.min(1, base + (Number(params.delta) || 0))) * 100) / 100;
+          setVoiceVolume(next);
+          return next;
+        }
+        if (action === 'togglePatient') {
+          const commands = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.AlloCommands;
+          if (commands && typeof commands.runCommandById === 'function') {
+            return commands.runCommandById(_alloCmdCtxRef.current || _alloCmdCtx() || {}, 'toggle_patient_listening', {}, {});
+          }
+          return false;
+        }
+        if (action === 'setSpeakReplies') {
+          let cur = true;
+          try { cur = localStorage.getItem('allo_voice_speak_replies') !== 'off'; } catch (_) {}
+          const next = typeof params.enabled === 'boolean' ? params.enabled : !cur;
+          try { localStorage.setItem('allo_voice_speak_replies', next ? 'on' : 'off'); } catch (_) {}
+          return next;
+        }
+        if (action === 'close') {
+          handleSetShowVoiceSettingsToFalse();
+          return true;
+        }
+        return false;
+      },
+    },
+    textSettings: {
+      getState: () => ({
+        isOpen: !!showTextSettings,
+        fontSize: sliderFontSize,
+        lineHeight,
+        readingTheme,
+        fontId: selectedFont,
+        readingRuler,
+        focusMode,
+        isLineFocusMode,
+        colorOverlay,
+      }),
+      invoke: (action, params = {}) => {
+        if (action === 'setSize') {
+          if (params.reset) {
+            resetFontSize();
+            return 16;
+          }
+          const next = Math.max(10, Math.min(48, (Number(sliderFontSize) || 16) + (Number(params.delta) || 0)));
+          setSliderFontSize(next);
+          return next;
+        }
+        if (action === 'setSpacing') {
+          const next = Math.max(1.0, Math.min(2.5, Math.round(((Number(lineHeight) || 1.6) + (Number(params.delta) || 0)) * 10) / 10));
+          setLineHeight(next);
+          return next;
+        }
+        if (action === 'setTheme') {
+          if (params.cycle) {
+            const i = READING_THEME_IDS.indexOf(readingTheme);
+            const next = READING_THEME_IDS[(i + 1) % READING_THEME_IDS.length];
+            setReadingTheme(next);
+            return next;
+          }
+          const target = READING_THEME_IDS.includes(params.theme) ? params.theme : 'default';
+          setReadingTheme(target);
+          return target;
+        }
+        if (action === 'setFont') {
+          const needle = String(params.font || '').toLowerCase();
+          const catalog = Array.isArray(window.FONT_OPTIONS) ? window.FONT_OPTIONS : [];
+          const match = catalog.find((f) => {
+            const id = String((f && f.id) || '').toLowerCase();
+            const name = String((f && f.name) || '').toLowerCase();
+            if (needle === 'dyslexia' || needle === 'dislexia' || needle === 'opendyslexic') return id.includes('dyslex') || name.includes('dyslex');
+            if (needle === 'default') return id === 'default' || id === 'sans' || id === 'inter';
+            return id.includes(needle) || name.includes(needle);
+          });
+          if (!match) {
+            return { ok: false, narration: params.es ? 'Esa fuente no está disponible aquí.' : 'That reading font is not available here.' };
+          }
+          setSelectedFont(match.id);
+          return match.name || match.id;
+        }
+        if (action === 'toggleFeature') {
+          const feat = String(params.feature || '');
+          if (feat === 'ruler') {
+            handleToggleReadingRuler();
+            return { ok: true, narration: params.es ? 'Regla de lectura actualizada.' : 'Toggled Reading Ruler.' };
+          }
+          if (feat === 'bionic') {
+            handleToggleFocusMode();
+            return { ok: true, narration: params.es ? 'Enfoque biónico actualizado.' : 'Toggled Bionic Focus.' };
+          }
+          if (feat === 'lineFocus') {
+            setIsLineFocusMode((prev) => !prev);
+            return { ok: true, narration: params.es ? 'Enfoque de línea actualizado.' : 'Toggled Line Focus.' };
+          }
+          if (feat === 'overlay') {
+            const order = ['none', 'blue', 'peach', 'yellow'];
+            const next = order[(order.indexOf(colorOverlay) + 1) % order.length];
+            setColorOverlay(next);
+            return { ok: true, narration: params.es ? `Filtro de color cambiado a ${next}.` : `Color overlay set to ${next}.` };
+          }
+          return false;
+        }
+        if (action === 'close') {
+          handleSetShowTextSettingsToFalse();
+          return true;
+        }
+        return false;
+      },
+    },
+    promptDialog: {
+      getState: () => ({
+        isOpen: !!promptDialog,
+        title: String((promptDialog && promptDialog.title) || ''),
+        message: String((promptDialog && promptDialog.message) || ''),
+        defaultValue: String((promptDialog && promptDialog.defaultValue) || ''),
+        inputType: (promptDialog && promptDialog.inputType) || 'text',
+        choices: Array.isArray(promptDialog && promptDialog.choices) ? promptDialog.choices : [],
+      }),
+      invoke: async (action, params = {}) => {
+        const dlg = promptDialog;
+        if (!dlg) return false;
+        if (action === 'submit') {
+          const value = String(params.value == null ? '' : params.value);
+          if (typeof dlg.validate === 'function') {
+            const err = dlg.validate(value);
+            if (err) return { ok: false, narration: String(err) };
+          }
+          setPromptDialog((current) => (current === dlg ? null : current));
+          if (typeof dlg.onSubmit === 'function') await Promise.resolve(dlg.onSubmit(value));
+          return true;
+        }
+        if (action === 'cancel') {
+          setPromptDialog((current) => (current === dlg ? null : current));
+          if (typeof dlg.onCancel === 'function') { try { dlg.onCancel(); } catch (_) {} }
+          return true;
+        }
+        return false;
+      },
+    },
+    studyTimer: {
+      getState: () => ({
+        isOpen: !!showStudyTimerModal,
+        running: !!isStudyTimerRunning,
+        timeLeft: Number(studyTimeLeft) || 0,
+        duration: Number(studyDuration) || 0,
+        taskLabel: String(studyTaskLabel || ''),
+      }),
+      invoke: (action, params = {}) => {
+        if (action === 'start') {
+          if ((Number(studyTimeLeft) || 0) <= 0) {
+            const fallbackSecs = (Number(studyDuration) || 0) > 0 ? Number(studyDuration) : 15 * 60;
+            setStudyDuration(fallbackSecs);
+            setStudyTimeLeft(fallbackSecs);
+          }
+          setIsStudyTimerRunning(true);
+          return true;
+        }
+        if (action === 'pause') {
+          setIsStudyTimerRunning(false);
+          return true;
+        }
+        if (action === 'reset') {
+          const secs = (Number(studyDuration) || 0) > 0 ? Number(studyDuration) : 15 * 60;
+          setIsStudyTimerRunning(false);
+          setStudyDuration(secs);
+          setStudyTimeLeft(secs);
+          return true;
+        }
+        if (action === 'setMinutes') {
+          const mins = Math.max(1, Math.min(180, Math.round(Number(params.minutes) || 15)));
+          setCustomTimerMinutes(String(mins));
+          setStudyDuration(mins * 60);
+          setStudyTimeLeft(mins * 60);
+          setIsStudyTimerRunning(!!params.start);
+          return true;
+        }
+        if (action === 'extend') {
+          const added = Math.max(1, Math.min(180, Math.round(Number(params.minutes) || 5))) * 60;
+          const nextLeft = Math.max(0, Number(studyTimeLeft) || 0) + added;
+          const nextDur = Math.max(nextLeft, (Number(studyDuration) || 0) + added);
+          setStudyDuration(nextDur);
+          setStudyTimeLeft(nextLeft);
+          return true;
+        }
+        if (action === 'setTask') {
+          setStudyTaskLabel(String(params.task || '').trim().slice(0, 120));
+          return true;
+        }
+        if (action === 'close') {
+          handleSetShowStudyTimerModalToFalse();
+          return true;
+        }
+        return false;
+      },
+    },
+    notebook: {
+      getState: () => {
+        const studio = typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.StudioResponse : null;
+        const entries = (Array.isArray(history) ? history : []).filter((item) => item && ['note-taking', 'anchor-chart', 'memory-aid', 'applied-challenge'].includes(item.type)).map((item) => {
+          if (!isTeacherMode) {
+            return studio && typeof studio.supports === 'function' && studio.supports(item.type) ? studio.project(item, studentResponses[item.id]?.studio) : null;
+          }
+          return item;
+        }).filter(Boolean).map((item) => ({
+          id: item.id,
+          type: item.type,
+          title: String(item.title || item.name || getDefaultTitle(item.type) || item.type),
+        }));
+        return { isOpen: !!showNotebook, entries };
+      },
+      invoke: (action, params = {}) => {
+        if (action === 'open' && params.entry) {
+          handleSelectNotebookEntry(params.entry);
+          return true;
+        }
+        if (action === 'close') {
+          setShowNotebook(false);
+          return true;
+        }
+        return false;
+      },
+    },
+    sourceGenerator: {
+      getState: () => ({
+        isOpen: !!showSourceGen,
+        topic: String(sourceTopic || ''),
+        level: String(sourceLevel || '5th Grade'),
+        length: String(sourceLength || '250'),
+        tone: String(sourceTone || 'Informative'),
+        generating: !!isGeneratingSource,
+      }),
+      invoke: (action, params = {}) => {
+        if (action === 'setTopic') {
+          setSourceTopic(String(params.topic || '').trim().slice(0, 260));
+          return true;
+        }
+        if (action === 'setLevel') {
+          const raw = String(params.level || '').trim();
+          const low = raw.toLowerCase();
+          let next = '';
+          if (/^(?:k|kindergarten|kinder)$/.test(low)) next = 'Kindergarten';
+          else if (/high\s*school|secundaria\s*alta|preparatoria/.test(low)) next = '10th Grade';
+          else if (/middle\s*school|secundaria/.test(low)) next = '7th Grade';
+          else if (/elementary|primaria/.test(low)) next = '4th Grade';
+          else if (/college|university|universidad/.test(low)) next = 'College';
+          else {
+            const m = low.match(/\d{1,2}/);
+            const n = m ? parseInt(m[0], 10) : NaN;
+            if (n >= 1 && n <= 12) next = n + (n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th') + ' Grade';
+          }
+          if (!next) return '';
+          chooseSourceLevel(next);
+          return next;
+        }
+        if (action === 'setLength') {
+          const raw = String(params.length || '').trim().toLowerCase();
+          const map = { short: '150', brief: '150', corta: '150', corto: '150', standard: '250', medium: '250', normal: '250', media: '250', medio: '250', detailed: '500', long: '500', larga: '500', largo: '500', exhaustive: '1000', extended: '1000' };
+          let next = map[raw];
+          if (!next) {
+            const n = parseInt(raw, 10);
+            if (!Number.isNaN(n) && n > 0) next = String(Math.max(50, Math.min(2000, n)));
+          }
+          if (!next) return '';
+          setSourceLength(next);
+          return next;
+        }
+        if (action === 'setTone') {
+          const raw = String(params.tone || '').trim();
+          const key = raw.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z]/g, '');
+          const map = {
+            informative: 'Informative', informativo: 'Informative', info: 'Informative', explanatory: 'Informative',
+            narrative: 'Narrative', narrativo: 'Narrative', story: 'Narrative', historia: 'Narrative', cuento: 'Narrative',
+            dialogue: 'Dialogue', dialog: 'Dialogue', dialogo: 'Dialogue', conversation: 'Dialogue', conversational: 'Dialogue',
+            persuasive: 'Persuasive', persuasivo: 'Persuasive', argument: 'Persuasive',
+            humorous: 'Humorous', humoristico: 'Humorous', funny: 'Humorous', divertido: 'Humorous',
+            procedural: 'Step-by-Step', stepbystep: 'Step-by-Step', pasoapaso: 'Step-by-Step', steps: 'Step-by-Step',
+          };
+          const next = map[key] || '';
+          if (!next) return '';
+          setSourceTone(next);
+          return next;
+        }
+        if (action === 'generate') {
+          return handleGenerateSource({ topic: String(sourceTopic || '').trim() });
+        }
+        if (action === 'close') {
+          setShowSourceGen(false);
+          return true;
+        }
+        return false;
+      },
+    },
+    auditCloseConfirm: {
+      getState: () => ({ isOpen: !!showCloseConfirm }),
+      invoke: (action) => {
+        if (action === 'saveAndClose') { _saveAndCloseAudit(); return true; }
+        if (action === 'discardAndClose') { _discardAndCloseAudit(); return true; }
+        if (action === 'cancel') { setShowCloseConfirm(false); return true; }
+        return false;
+      },
+    },
+    exportMenu: {
+      getState: () => ({
+        isOpen: !!showExportMenu,
+        hasContent: !!(generatedContent || (Array.isArray(history) && history.length > 0)),
+        isQuiz: !!(generatedContent && generatedContent.type === 'quiz'),
+      }),
+      invoke: (action, params = {}) => {
+        if (action === 'openPreview') {
+          setShowExportMenu(false);
+          openExportPreview(String(params.mode || 'print'));
+          return true;
+        }
+        if (action === 'exportQti') {
+          setShowExportMenu(false);
+          handleExportQTI();
+          return true;
+        }
+        if (action === 'exportIms') {
+          setShowExportMenu(false);
+          handleExportIMS();
+          return true;
+        }
+        if (action === 'close') {
+          handleSetShowExportMenuToFalse();
+          return true;
+        }
+        return false;
+      },
+    },
+    urlSource: {
+      getState: () => ({
+        isOpen: !!showUrlInput,
+        isSearchMode: !!isUrlSearchMode,
+        url: String(urlToFetch || ''),
+        query: String(urlSearchQuery || ''),
+        options: Array.isArray(searchOptions) ? searchOptions : [],
+        extracting: !!isExtracting,
+      }),
+      invoke: async (action, params = {}) => {
+        if (action === 'setUrl') {
+          setIsUrlSearchMode(false);
+          setUrlToFetch(String(params.url || '').trim().slice(0, 600));
+          return true;
+        }
+        if (action === 'setQuery') {
+          setIsUrlSearchMode(true);
+          setUrlSearchQuery(String(params.query || '').trim().slice(0, 240));
+          return true;
+        }
+        if (action === 'runSearch') {
+          return handleAiUrlSearch();
+        }
+        if (action === 'pickResult' && params.option) {
+          return handleSelectMainSearchOption(params.option);
+        }
+        if (action === 'fetch') {
+          return handleUrlFetch(params.url || null);
+        }
+        if (action === 'close') {
+          setShowUrlInput(false);
+          return true;
+        }
+        return false;
+      },
+    },
+    readThisPage: {
+      getState: () => ({
+        isOpen: !!showReadThisPage,
+        playbackState: String(rtpPlaybackState || 'idle'),
+      }),
+      invoke: (action) => {
+        if (action === 'play') { startReadThisPage(); return true; }
+        if (action === 'pause') { pauseReadThisPage(); return true; }
+        if (action === 'resume') { resumeReadThisPage(); return true; }
+        if (action === 'next') { nextReadThisPageItem(); return true; }
+        if (action === 'previous') { previousReadThisPageItem(); return true; }
+        if (action === 'repeat') { repeatReadThisPageItem(); return true; }
+        if (action === 'stop') { stopReadThisPage(); return true; }
+        if (action === 'close') { closeReadThisPage(); return true; }
+        return false;
+      },
+    },
+    studentSignals: {
+      getState: () => {
+        const uid = user && user.uid;
+        const rosterEntry = (uid && sessionData && sessionData.roster && sessionData.roster[uid]) || null;
+        const fresh = rosterEntry && rosterEntry.signal && rosterEntry.signalAt && (Date.now() - rosterEntry.signalAt) < LIVE_SIGNAL_FRESH_MS;
+        return {
+          isOpen: !!showStudentSignals,
+          hasActiveSession: !!(activeSessionCode && uid),
+          currentSignal: fresh ? String(rosterEntry.signal) : '',
+        };
+      },
+      invoke: (action, params = {}) => {
+        if (action === 'close') { setShowStudentSignals(false); return true; }
+        const uid = user && user.uid;
+        if (!activeSessionCode || !uid) return false;
+        const signalRef = doc(db, 'artifacts', activeSessionAppId || appId, 'public', 'data', 'sessions', activeSessionCode);
+        if (action === 'send') {
+          const id = String(params.signal || '');
+          if (!LIVE_SIGNAL_OPTIONS.some((opt) => opt.id === id)) return false;
+          writeToSession(signalRef, { [`roster.${uid}.signal`]: id, [`roster.${uid}.signalAt`]: Date.now() }).catch(() => {});
+          return true;
+        }
+        if (action === 'clear') {
+          writeToSession(signalRef, { [`roster.${uid}.signal`]: null, [`roster.${uid}.signalAt`]: null }).catch(() => {});
+          return true;
+        }
+        return false;
+      },
+    },
+    projectSettings: {
+      getState: () => ({
+        isOpen: !!isProjectSettingsOpen,
+        allowDictation: studentProjectSettings.allowDictation !== false,
+        allowSocraticTutor: studentProjectSettings.allowSocraticTutor !== false,
+        allowFreeResponse: studentProjectSettings.allowFreeResponse !== false,
+        adventureEnabled: studentProjectSettings.adventureEnabled !== false,
+        workStoryEnabled: studentProjectSettings.workStoryEnabled === true,
+        hideStudentAiFeatures: studentProjectSettings.hideStudentAiFeatures === true,
+      }),
+      invoke: (action, params = {}) => {
+        if (action === 'setSetting') {
+          const allowed = ['allowDictation', 'allowSocraticTutor', 'allowFreeResponse', 'adventureEnabled', 'workStoryEnabled', 'hideStudentAiFeatures'];
+          const key = String(params.key || '');
+          if (!allowed.includes(key)) return false;
+          setStudentProjectSettings((prev) => ({ ...prev, [key]: !!params.value }));
+          return true;
+        }
+        if (action === 'applyPreset') {
+          const preset = String(params.preset || 'balanced');
+          if (preset === 'guided') {
+            setStudentProjectSettings((prev) => ({
+              ...prev,
+              allowDictation: true,
+              allowSocraticTutor: true,
+              allowFreeResponse: false,
+              allowPersonaFreeResponse: false,
+            }));
+            return true;
+          }
+          if (preset === 'open') {
+            setStudentProjectSettings((prev) => ({
+              ...prev,
+              allowDictation: true,
+              allowSocraticTutor: true,
+              allowFreeResponse: true,
+              allowPersonaFreeResponse: true,
+              adventureEnabled: true,
+            }));
+            return true;
+          }
+          setStudentProjectSettings((prev) => ({
+            ...prev,
+            allowDictation: true,
+            allowSocraticTutor: true,
+            allowFreeResponse: true,
+            allowPersonaFreeResponse: true,
+          }));
+          return true;
+        }
+        if (action === 'close') {
+          handleSetIsProjectSettingsOpenToFalse();
+          return true;
+        }
+        return false;
+      },
+    },
+    aiSetup: {
+      getState: () => ({
+        isOpen: !!showAIBackendModal,
+        isCanvasEnv: !!_isCanvasEnv,
+        providerLabel: _isCanvasEnv ? 'Gemini Canvas' : (_aiConfig && _aiConfig.backend === 'ollama' ? 'Ollama (local)' : _aiConfig && _aiConfig.backend === 'openai' ? 'OpenAI-compatible' : 'Gemini'),
+        modelName: String((_aiConfig && _aiConfig.models && (_aiConfig.models.text || _aiConfig.models.fast || _aiConfig.models.default)) || ''),
+        hasKeyConfigured: Boolean(_aiConfig && _aiConfig.apiKey && String(_aiConfig.apiKey).trim()),
+        canOpenRecovery: !!(_isCanvasEnv && typeof openCanvasRecoveryManager === 'function'),
+      }),
+      invoke: (action) => {
+        if (action === 'openRecovery' && _isCanvasEnv && typeof openCanvasRecoveryManager === 'function') {
+          setShowAIBackendModal(false);
+          openCanvasRecoveryManager();
+          return true;
+        }
+        if (action === 'close') {
+          setShowAIBackendModal(false);
+          return true;
+        }
+        return false;
+      },
+    },
+    hintsModal: {
+      getState: () => ({
+        isOpen: !!showHintsModal,
+        hints: Array.isArray(hintHistory) ? hintHistory.slice(0, 10) : [],
+        messages: Array.isArray(toastHistory) ? toastHistory.slice(-10).reverse() : [],
+      }),
+      invoke: (action, params = {}) => {
+        if (action === 'applyHint') {
+          const list = Array.isArray(hintHistory) ? hintHistory : [];
+          const item = list[Number(params.index) || 0];
+          if (!item) return false;
+          handleApplyHint(item);
+          return true;
+        }
+        if (action === 'clearMessages') {
+          setToastHistory([]);
+          return true;
+        }
+        if (action === 'close') {
+          handleSetShowHintsModalToFalse();
+          return true;
+        }
+        return false;
+      },
+    },
+    infoModal: {
+      getState: () => ({
+        isOpen: !!showInfoModal,
+        tab: infoModalTab,
+      }),
+      invoke: (action, params = {}) => {
+        if (action === 'setTab') {
+          const tab = String(params.tab || 'about');
+          if (tab === 'features') handleSetInfoModalTabToFeatures();
+          else if (tab === 'privacy') handleSetInfoModalTabToPrivacy();
+          else if (tab === 'atlas') handleSetInfoModalTabToAtlas();
+          else if (tab === 'opensource') handleSetInfoModalTabToOpenSource();
+          else handleSetInfoModalTabToAbout();
+          return true;
+        }
+        if (action === 'close') {
+          handleSetShowInfoModalToFalse();
+          return true;
+        }
+        return false;
+      },
+    },
+    visualSupports: {
+      getState: () => ({
+        isOpen: !!showVisualSupports,
+        tab: vsTab,
+      }),
+      invoke: (action, params = {}) => {
+        if (action === 'setTab') {
+          setVsTab(String(params.tab || '') === 'schedules' ? 'schedules' : 'boards');
+          return true;
+        }
+        if (action === 'close') {
+          setShowVisualSupports(false);
+          return true;
+        }
+        return false;
+      },
+    },
+    endSessionPreview: {
+      getState: () => ({
+        isOpen: !!endSessionPreview,
+        connectedCount: mbLive ? Object.keys(mbRoster || {}).length : Object.keys((sessionData && sessionData.roster) || {}).length,
+        busy: !!(endSessionPreview && (endSessionPreview.busy || endSessionPreview.followUpBusy)),
+      }),
+      invoke: (action) => {
+        if (action === 'keepOpen') {
+          setEndSessionPreview(null);
+          return true;
+        }
+        if (action === 'completeEnd') {
+          completeLiveSessionEnd();
+          return true;
+        }
+        return false;
+      },
+    },
+    xpModal: {
+      getState: () => ({
+        isOpen: !!showXPModal,
+        level: globalLevel,
+        totalPoints: globalPoints,
+        currentLevelXP,
+        nextLevelXP: globalXPNext,
+        progressPercent: globalProgress,
+        history: Array.isArray(pointHistory) ? pointHistory.slice(0, 10) : [],
+      }),
+      invoke: (action) => {
+        if (action === 'close') {
+          handleSetShowXPModalToFalse();
+          return true;
+        }
+        return false;
+      },
+    },
+    classSession: {
+      getState: () => ({
+        isOpen: !!(showSessionModal && activeSessionCode),
+        connectedCount: mbLive ? Object.keys(mbRoster || {}).length : Object.keys((sessionData && sessionData.roster) || {}).length,
+        isMailboxSession: !!mbLive,
+        mode: (sessionData && sessionData.mode) || 'sync',
+        canOpenGroups: !mbLive && !!sessionData && typeof handleSetShowGroupModalToTrue === 'function',
+        canToggleMode: !mbLive && !!sessionData && typeof toggleSessionMode === 'function',
+      }),
+      invoke: (action) => {
+        if (action === 'openGroups') {
+          handleSetShowGroupModalToTrue();
+          return true;
+        }
+        if (action === 'toggleMode') {
+          toggleSessionMode();
+          return true;
+        }
+        if (action === 'requestEnd') {
+          requestEndLiveSession();
+          return true;
+        }
+        if (action === 'close') {
+          handleSetShowSessionModalToFalse();
+          return true;
+        }
+        return false;
+      },
+    },
+    learningHub: {
+      getState: () => ({ isOpen: !!showLearningHub }),
+      invoke: (action, params = {}) => {
+        if (action === 'openTool') {
+          const tool = String(params.tool || '');
+          setShowLearningHub(false);
+          if (tool === 'readingLibrary') { setIsReadingLibraryOpen(true); return true; }
+          if (tool === 'testPrep') { setIsTestPrepHubOpen(true); return true; }
+          if (tool === 'selHub') { setShowSelHub(true); return true; }
+          if (tool === 'stemLab') { setShowStemLab(true); return true; }
+          if (tool === 'storyForge') { setShowStoryForge(true); return true; }
+          if (tool === 'poetTree') { setShowPoetTree(true); return true; }
+          if (tool === 'timelineStudio') { setIsTimelineStudioOpen(true); return true; }
+          if (tool === 'openGroove') { setIsOpenGrooveOpen(true); return true; }
+          if (tool === 'alloHaven') { setIsAlloHavenOpen(true); return true; }
+          if (tool === 'linguaPractice') { setIsLinguaPracticeOpen(true); return true; }
+          if (tool === 'researchHub') { setShowResearchHub(true); return true; }
+          if (tool === 'litLab') { setShowLitLab(true); return true; }
+          if (tool === 'learningWeb') { setShowLearningWebExplorer(true); return true; }
+          return false;
+        }
+        if (action === 'close') {
+          setShowLearningHub(false);
+          return true;
+        }
+        return false;
+      },
+    },
+    educatorHub: {
+      getState: () => ({
+        isOpen: !!(showEducatorHub && isTeacherMode),
+        isTeacherOnly: !!(isTeacherMode && !(isParentMode || isIndependentMode)),
+      }),
+      invoke: (action, params = {}) => {
+        if (action === 'openTool') {
+          const tool = String(params.tool || '');
+          const teacherOnly = !!(isTeacherMode && !(isParentMode || isIndependentMode));
+          setShowEducatorHub(false);
+          if (tool === 'stemLab') { setShowStemLab(true); return true; }
+          if (tool === 'exportPreview') { openExportPreview('print'); return true; }
+          if (tool === 'communityCatalog') { setIsCommunityCatalogOpen(true); return true; }
+          if (tool === 'symbolStudio') { setIsSymbolStudioOpen(true); return true; }
+          if (tool === 'alloStudio') { setIsAlloStudioOpen(true); return true; }
+          if (tool === 'videoStudio') { setIsVideoStudioOpen(true); return true; }
+          if (tool === 'accessibilityLab') { setIsAccessibilityLabOpen(true); return true; }
+          if (tool === 'whiteboard') { openWhiteboard(); return true; }
+          if (!teacherOnly) return false;
+          if (tool === 'mindMap') { setShowMindMap(true); return true; }
+          if (tool === 'classAnalytics') { setShowClassAnalytics(true); return true; }
+          if (tool === 'dynamicAssessment') { setIsDynamicAssessmentOpen(true); return true; }
+          if (tool === 'behaviorLens') { setShowBehaviorLens(true); return true; }
+          if (tool === 'reportWriter') { setShowReportWriter(true); return true; }
+          if (tool === 'shareCollect') { setShowRecentQrShares(true); return true; }
+          if (tool === 'researchSuite') { setIsResearchSuiteOpen(true); return true; }
+          if (tool === 'adminHub') {
+            if (typeof window.__alloLazyAdminHub === 'function') { try { window.__alloLazyAdminHub(); } catch (_) {} }
+            setIsAdminHubOpen(true);
+            return true;
+          }
+          if (tool === 'communicationsStudio') {
+            if (typeof window.__alloLazyCommunicationsStudio === 'function') { try { window.__alloLazyCommunicationsStudio(); } catch (_) {} }
+            setIsCommunicationsStudioOpen(true);
+            return true;
+          }
+          return false;
+        }
+        if (action === 'close') {
+          setShowEducatorHub(false);
+          return true;
+        }
+        return false;
+      },
+    },
+    groupSession: {
+      getState: () => {
+        const rosterEntries = Object.values((sessionData && sessionData.roster) || {});
+        const rawGroups = (sessionData && sessionData.groups) || {};
+        const groups = Object.entries(rawGroups).map(([id, g]) => ({
+          id,
+          name: String((g && g.name) || id),
+          memberCount: rosterEntries.filter((r) => r && r.groupId === id).length,
+        }));
+        return {
+          isOpen: !!(showGroupModal && activeSessionCode && sessionData),
+          groups,
+        };
+      },
+      invoke: (action, params = {}) => {
+        if (action === 'createGroup' && params.name) {
+          setNewGroupName(String(params.name));
+          handleCreateGroup(String(params.name));
+          return true;
+        }
+        if (action === 'close') {
+          handleSetShowGroupModalToFalse();
+          return true;
+        }
+        return false;
+      },
+    },
+    storybookExport: {
+      getState: () => ({
+        isOpen: !!showStorybookExportModal,
+        isProcessing: !!isProcessing,
+      }),
+      invoke: (action, params = {}) => {
+        if (action === 'export') {
+          handleExportStorybook({
+            includeImages: params.includeImages !== false,
+            includeNarration: params.includeNarration !== false,
+          });
+          return true;
+        }
+        if (action === 'close') {
+          handleSetShowStorybookExportModalToFalse();
+          return true;
+        }
+        return false;
+      },
+    },
+    get voiceHelp() { return voiceHelpVoiceSurfaceRef.current; },
+    get udlGuide() { return udlGuideVoiceSurfaceRef.current; },
+  };
+}
+
+// The registry keeps stable adapters. Read the host ref on each call so a
+// state change never requires replacing a scope or restarting recognition.
+function registerHostVoiceScopes(hostRef) {
+  const controls = () => hostRef.current(createHostVoiceControls);
+  const cleanups = [];
+  const add = (factory, name, id, priority) => {
+    const methods = name === 'learnerResource' ? {
+      listResources: () => controls().learnerResource.listResources(),
+      isDiscoveryActive: () => controls().learnerResource.isDiscoveryActive(),
+      getCurrent: () => controls().learnerResource.getCurrent(),
+    } : {
+      getState: () => controls()[name]?.getState() ?? {},
+    };
+    cleanups.push(registerCommandScope(factory({
+      id, priority, ...methods,
+      invoke: (action, params) => {
+        const control = controls()[name];
+        return control ? control.invoke(action, params) : false;
+      },
+    })));
+  };
+  const dispose = () => {
+    for (const unregister of cleanups.splice(0)) {
+      try { unregister(); } catch (_) {}
+    }
+  };
+  try {
+    add(createTutorialCommandAdapter, 'tutorial', 'tutorial-surface', 110);
+    add(createGeneratedResourceCommandAdapter, 'learnerResource', 'generated-resource', 30);
+    add(createLessonWalkthroughCommandAdapter, 'walkthrough', 'lesson-walkthrough', 65);
+    add(createLessonViewerCommandAdapter, 'lessonViewer', 'lesson-viewer', 45);
+    add(createConfirmDialogAdapter, 'confirmDialog', 'confirm-dialog', 150);
+    add(createPromptDialogAdapter, 'promptDialog', 'prompt-dialog', 149);
+    add(createAuditCloseConfirmAdapter, 'auditCloseConfirm', 'audit-close-confirm-dialog', 148);
+    add(createVoiceHelpDialogAdapter, 'voiceHelp', 'voice-help-dialog', 147);
+    add(createCreatorSaveDialogAdapter, 'creatorSave', 'creator-save-dialog', 140);
+    add(createVoiceSettingsDialogAdapter, 'voiceSettings', 'voice-settings-dialog', 138);
+    add(createTextSettingsDialogAdapter, 'textSettings', 'text-settings-dialog', 137);
+    add(createTranslateDialogAdapter, 'translateDialog', 'translate-modal-dialog', 136);
+    add(createDeliveryReviewDialogAdapter, 'deliveryReview', 'delivery-review-dialog', 135);
+    add(createStudyTimerDialogAdapter, 'studyTimer', 'study-timer-dialog', 134);
+    add(createNotebookDialogAdapter, 'notebook', 'notebook-overlay-dialog', 133);
+    add(createDirectionsComposerAdapter, 'directionsComposer', 'directions-composer-dialog', 132);
+    add(createSourceGeneratorDialogAdapter, 'sourceGenerator', 'source-generator-dialog', 131);
+    add(createExportPreviewDialogAdapter, 'exportPreview', 'export-preview-dialog', 130);
+    add(createExportMenuDialogAdapter, 'exportMenu', 'export-menu-dialog', 129);
+    add(createUrlSourceDialogAdapter, 'urlSource', 'url-source-dialog', 128);
+    add(createReadThisPageDialogAdapter, 'readThisPage', 'read-this-page-dialog', 127);
+    add(createStudentSignalsDialogAdapter, 'studentSignals', 'student-signals-dialog', 126);
+    add(createProjectSettingsDialogAdapter, 'projectSettings', 'project-settings-dialog', 125);
+    add(createAiSetupDialogAdapter, 'aiSetup', 'ai-setup-dialog', 124);
+    add(createHintsNotificationsDialogAdapter, 'hintsModal', 'hints-notifications-dialog', 123);
+    add(createInfoModalDialogAdapter, 'infoModal', 'info-modal-dialog', 122);
+    add(createVisualSupportsDialogAdapter, 'visualSupports', 'visual-supports-dialog', 121);
+    add(createEndSessionPreviewDialogAdapter, 'endSessionPreview', 'end-session-preview-dialog', 146);
+    add(createXpProgressDialogAdapter, 'xpModal', 'xp-progress-dialog', 119);
+    add(createUdlGuideDialogAdapter, 'udlGuide', 'udl-guide-dialog', 118);
+    add(createClassSessionDialogAdapter, 'classSession', 'class-session-dialog', 117);
+    add(createLearningHubDialogAdapter, 'learningHub', 'learning-hub-dialog', 116);
+    add(createEducatorHubDialogAdapter, 'educatorHub', 'educator-hub-dialog', 115);
+    add(createGroupSessionDialogAdapter, 'groupSession', 'group-session-dialog', 114);
+    add(createStorybookExportDialogAdapter, 'storybookExport', 'storybook-export-dialog', 113);
+  } catch (error) {
+    dispose();
+    throw error;
+  }
+  return dispose;
+}

@@ -8600,5 +8600,114 @@
   AlloStudio.ST_HONESTY_LINE = ST_HONESTY_LINE;
   AlloStudio.ST_CANVAS_PRESETS = ST_CANVAS_PRESETS;
   AlloStudio.ST_CHECKPOINT_EVERY = ST_CHECKPOINT_EVERY;
+  // Inject the current host services when the editor opens. No provider or document state is cached.
+  AlloStudio.createHostActions = function createHostActions({
+    t, addToast, createTypesetTaggedPdf, safeDownloadBlob, callImagen, callGeminiVision, callGemini, callGeminiImageEdit,
+  }) {
+    return {
+      // Born-accessible tagged PDF (docs/studio_design.md §6): the studio's
+      // reading-order HTML rides the SAME typeset tagged-PDF path the
+      // remediation pipeline uses. Returns false on failure so the studio
+      // can toast honestly.
+      onExportTaggedPdf: async (html, title, _stOpts) => {
+          try {
+              const _result = await createTypesetTaggedPdf({ accessibleHtml: html }, { title: title || 'Page Designer document', lang: (_stOpts && _stOpts.lang) || 'en', subject: 'Created in Page Designer (AlloStudio) and tagged for accessibility by AlloFlow' });
+              const _bytes = _result && _result.bytes ? _result.bytes : _result;
+              if (!_bytes) { addToast(t('toasts.tagged_pdf_generation_returned_bytes') || 'Tagged PDF generation returned no bytes.', 'error'); return false; }
+              const _rt = (_result && _result.roundTrip) || null;
+              if (_rt && _rt.ok === false) { addToast('⚠ ' + (t('toasts.typeset_failed_check') || 'The tagged PDF failed its post-save structure check — use the HTML export instead.'), 'error'); return false; }
+              safeDownloadBlob(new Blob([_bytes], { type: 'application/pdf' }), (title || 'allostudio').replace(/[^\w\u00C0-\uFFFF -]+/g, '').trim().replace(/ +/g, '_') + '-tagged.pdf');
+              return true;
+          } catch (err) {
+              addToast((t('toasts.tagged_pdf_failed') || 'Tagged PDF failed: ') + (err?.message || 'unknown error'), 'error');
+              return false;
+          }
+      },
+      // Milestone B AI (optional): Imagen for generation, Gemini Vision
+      // for alt-text drafting. The studio only renders these buttons
+      // when the callbacks are wired, and logs every result honestly in
+      // its process ledger as actor 'ai'. callImagen already exists
+      // app-wide (imagen-4.0) and returns an optimized data: URL.
+      onGenerateImage: async (prompt) => {
+          return await callImagen(prompt, 512, 0.82);
+      },
+      onSuggestAlt: async (dataUrl) => {
+          const _m = /^data:([^;,]+)[;,]/.exec(String(dataUrl || ''));
+          const _mime = _m ? _m[1] : 'image/png';
+          const _base64 = String(dataUrl || '').replace(/^data:[^,]*,/, '');
+          if (!_base64) return '';
+          const _prompt = 'Write concise, factual alt text (one sentence, do not start with "image of" or "picture of") describing this picture for a screen-reader user in a classroom document.';
+          const _txt = await callGeminiVision(_prompt, _base64, _mime);
+          return String(_txt || '').replace(/\s+/g, ' ').trim().slice(0, 300);
+      },
+      // Agentic edit (2026-07-05, teacher-only UI module-side): the studio
+      // sends a pixel-redacted document scope + the teacher's request; the
+      // model returns a JSON plan that the module's stNormalizeAgentPlan
+      // re-sanitizes op-by-op (whitelisted types, clamped frames, hex-checked
+      // colors) before ANYTHING is shown, and nothing applies without the
+      // teacher reviewing each change. House JSON pattern: prompt-embedded
+      // JSON only (no responseSchema), fence-strip + brace-extract fallback.
+      onAgentEdit: async (request) => {
+          const _docJson = JSON.stringify(request && request.document || {});
+          const _cw = request?.document?.canvas?.w || 816;
+          const _ch = request?.document?.canvas?.h || 1056;
+          const _scopeLine = request?.scope === 'selection'
+              ? 'Edit ONLY these selected objects: ' + (request.selectionIds || []).join(', ') + '. Do not touch anything else.'
+              : 'You may edit any object in the document.';
+          const _brandLine = request?.brand
+              ? 'School brand colors (prefer these when recoloring): heading ' + request.brand.heading + ', body text ' + request.brand.body + ', page background ' + request.brand.background + ', shapes ' + request.brand.shape + '.'
+              : '';
+          const _priorLine = request?.priorPlan
+              ? 'Your previous proposal (the teacher wants it ADJUSTED, not repeated):\n' + JSON.stringify(request.priorPlan).slice(0, 4000)
+              : '';
+          const _agentPrompt = 'You are a careful design assistant inside AlloStudio, an accessible flyer/worksheet editor for teachers.\n'
+              + 'The document is a JSON scene: objects render in ARRAY ORDER, and that order IS the screen-reader reading order. Frames are pixels on a ' + _cw + 'x' + _ch + ' page.\n\n'
+              + 'DOCUMENT:\n' + _docJson + '\n\n'
+              + _scopeLine + '\n' + _brandLine + '\n' + _priorLine + '\n\n'
+              + 'TEACHER REQUEST: ' + (request?.prompt || '') + '\n\n'
+              + 'Respond with ONLY valid JSON (no markdown): {"summary":"what you changed and why (max 25 words)","ops":[...]}\n'
+              + 'Allowed op shapes (send only the fields you change):\n'
+              + '- {"type":"object.update","target":"<id>","patch":{"text":"...","style":{"size":N,"color":"#hex","bold":true,"align":"left|center|right","font":"system|serif|friendly|mono"},"role":"heading1|heading2|body","frame":{"x":N,"y":N,"w":N,"h":N},"alt":"...","decorative":false,"fill":"#hex","fit":"cover|contain"}}\n'
+              + '- {"type":"object.add","object":{"type":"text","role":"heading1|heading2|body","text":"...","style":{"size":N,"color":"#hex","align":"left","font":"system|serif|friendly|mono"},"frame":{"x":N,"y":N,"w":N,"h":N}}}\n'
+              + '- {"type":"object.add","object":{"type":"shape","shape":"rect|ellipse","fill":"#hex","frame":{"x":N,"y":N,"w":N,"h":N}}}\n'
+              + '- {"type":"image.request","prompt":"description of an image to generate","frame":{"x":N,"y":N,"w":N,"h":N}}\n'
+              + '- {"type":"object.remove","target":"<id>"}\n'
+              + '- {"type":"object.reorder","target":"<id>","toIndex":N}  (0-based reading-order position)\n'
+              + '- {"type":"doc.retitle","title":"..."}\n'
+              + '- {"type":"canvas.background","fill":"#hex"}\n'
+              + 'Rules: at most 30 ops; keep text at 12px or larger; keep WCAG AA text contrast against the page/shape behind it; keep a sane heading hierarchy (one H1, no skipped levels); reading order should match visual top-to-bottom flow; NEVER put words inside images (real text stays text).';
+          const _txt = await callGemini(_agentPrompt, true);
+          if (!_txt) return null;
+          const _cleaned = String(_txt).replace(/```json\s*/g, '').replace(/```\s*/g, '').trim();
+          try { return JSON.parse(_cleaned); } catch (_e) {
+              const _match = _cleaned.match(/\{[\s\S]*\}/);
+              if (_match) { try { return JSON.parse(_match[0]); } catch (_e2) {} }
+              return null;
+          }
+      },
+      // Whole-image AI edit — the SAME callGeminiImageEdit seam anchor
+      // charts / concept maps / adventure already use. Result normalized
+      // to a data: URL (the studio requires one and logs actor 'ai').
+      onEditImage: async (src, instruction) => {
+          const _b64 = String(src || '').replace(/^data:[^,]*,/, '');
+          if (!_b64) return null;
+          const _out = await callGeminiImageEdit('Edit this image for a classroom document: ' + instruction + '. Keep the subject recognizable. Do not add any words or text to the image.', _b64);
+          if (!_out) return null;
+          return String(_out).indexOf('data:') === 0 ? String(_out) : ('data:image/png;base64,' + String(_out));
+      },
+      // Design feedback — vision critique of the RENDERED page (advisory
+      // only; the studio never applies anything from this path).
+      onDesignFeedback: async (pngDataUrl, context) => {
+          const _fm = /^data:([^;,]+)[;,]/.exec(String(pngDataUrl || ''));
+          const _fmime = _fm ? _fm[1] : 'image/png';
+          const _fb64 = String(pngDataUrl || '').replace(/^data:[^,]*,/, '');
+          if (!_fb64) return '';
+          const _fprompt = 'You are a friendly design coach for teachers. This is a rendered page from a classroom flyer/worksheet editor (' + String(context || '') + '). Give 3 to 5 short, specific, actionable suggestions to improve layout, visual hierarchy, readability, and balance. Plain-text lines starting with "- ". No preamble, no markdown headings, under 90 words total.';
+          const _ftxt = await callGeminiVision(_fprompt, _fb64, _fmime);
+          return String(_ftxt || '').trim();
+      }
+    };
+  };
+
   if (typeof window !== 'undefined') window.AlloModules.AlloStudio = AlloStudio;
 })();

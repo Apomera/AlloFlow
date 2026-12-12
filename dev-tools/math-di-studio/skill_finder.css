@@ -1,0 +1,67 @@
+#guide-dialog{width:min(1070px,96%);height:min(850px,94dvh);color:#163b34}
+#guide-dialog .dialog-head{padding-block:10px;gap:8px}
+#guide-title{flex:1}
+#guide-dialog #guide-back{display:none;width:auto;font-size:15px;padding:4px 12px}
+.guide-grid{min-height:0;flex:1;display:grid;grid-template-columns:minmax(0,.93fr) minmax(0,1.3fr);overflow:hidden}
+#guide-search-panel{display:flex;flex-direction:column;min-height:0}
+.guide-search-box{padding:18px 20px 6px}
+.guide-search-box label{font-weight:700;font-size:16px}
+#guide-query{display:block;margin-top:6px;border:1px solid #7a9b8f;border-radius:9px;padding:10px 12px;background:white;width:100%;min-height:44px;font-size:16px}
+#guide-tip{font-size:14px;color:#386056;margin:6px 0 12px}
+.guide-select{display:flex;gap:8px}
+#guide-topic{flex:1;width:0}
+#guide-count{font-size:15px;color:#32564e}
+#guide-jump{border-color:transparent;font-size:15px;text-decoration:underline;text-underline-offset:3px}
+#guide-list,#guide-none{min-height:0;overflow:auto;padding:6px 20px 16px;scroll-padding:8px;overscroll-behavior:contain}
+#guide-list button{display:block;text-align:left;width:100%;padding:12px 14px;margin-bottom:8px;line-height:1.35;border:1px solid #becfc7;border-radius:11px}
+#guide-list button span{display:block;font-size:15px;font-weight:400;margin-top:4px;color:#34584f}
+#guide-list button[aria-pressed=true]{background:#e5f2e5;box-shadow:inset 4px 0 #176051;border-color:#397860}
+#guide-list button:hover{border-color:#235f53}
+#guide-none p{margin:5px 0 12px}
+#guide-detail{min-height:0;background:#f0f5ed;border-left:1px solid #c9dbd2;overflow:auto;overscroll-behavior:contain;scroll-padding:12px 8px 120px}
+#guide-detail:focus-visible{outline:3px solid #a44408;outline-offset:-3px}
+#guide-card{padding:20px 24px}
+#guide-name{font:600 28px/1.17 Georgia,serif;margin:.25em 0}
+#guide-name:focus{outline:2px solid #236853;outline-offset:3px}
+#guide-detail p{margin:.35em 0;line-height:1.4}
+#guide-notice{color:#36564e}
+#guide-detail section{border-top:1px solid #c6d6ca;padding-top:13px;margin-top:14px}
+#guide-detail h4{font-size:15px;color:#1a594c;margin:0 0 8px}
+.guide-model{display:flex;align-items:center;flex-wrap:wrap;gap:14px;background:white;border:1px solid #b2cbba;border-radius:12px;padding:15px}
+.guide-model>div{min-width:0;flex:1 1 185px}
+#guide-math,#guide-task{font-size:20px;font-weight:650;line-height:1.26;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+#guide-proof{font-weight:700;color:#155549}
+#guide-art{text-align:center}
+#guide-art .ws-art{display:block;width:100%;max-width:280px;height:auto;margin:auto}
+#guide-look{font-size:16px}
+#guide-look summary{font-weight:650;padding:8px 0;cursor:pointer;min-height:42px}
+#guide-look[open]{background:white;border-radius:9px;padding:0 12px 9px}
+.guide-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:8px;margin:18px 0 2px}
+.guide-links button{text-align:left;font-size:15px;line-height:1.35}
+.guide-links button span{display:block;font-size:13px;color:#3a6157}
+#guide-actions{position:sticky;bottom:0;padding:12px 24px;background:#f0f5ed;border-top:1px solid #b6cabe}
+#guide-actions button{flex:1 1 auto}
+#guide-action-note{font-size:14px;color:#344f46;margin-top:6px}
+@media(max-width:830px){
+ #guide-dialog{width:min(98%,630px)}
+ .guide-grid{display:flex}
+ #guide-search-panel,#guide-detail{width:100%;border:none}
+ #guide-dialog:not(.see-skill) #guide-detail,#guide-dialog.see-skill #guide-search-panel{display:none}
+ #guide-dialog.see-skill #guide-back{display:block}
+}
+@media(max-width:520px){
+ #guide-dialog .dialog-head{padding:8px 12px}
+ #guide-dialog .dialog-head h2{font-size:19px}
+ #guide-dialog #guide-back{font-size:14px;padding-inline:8px}
+ #guide-list,#guide-none,.guide-search-box,#guide-card,#guide-actions{padding-inline:14px}
+ #guide-actions button{font-size:14px;padding:6px 8px}
+ #guide-name{font-size:24px}
+ #guide-actions .line{gap:6px}
+ #guide-detail{scroll-padding-bottom:150px}
+}
+@media(max-height:540px){
+ #guide-dialog[open]{display:block;overflow:auto}
+ #guide-search-panel,#guide-list,#guide-detail,.guide-grid,#guide-none{overflow:visible}
+ #guide-actions{position:static}
+}
+@media print{#guide-dialog[open]{display:none}}

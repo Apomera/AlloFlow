@@ -9,8 +9,9 @@
 // 8. Maze Read-Aloud Speech Cancellation on reveal() (packet_maze_builder.js)
 // 9. Word Sounds Check-Mode Classroom Bundle Scaffolded Worksheet Gating (packets-make.js)
 // 10. Dark-Mode, High-Contrast, & Forced-Colors CSS Parity (packets-qr.css, packets-symbol-runner.css)
-// 11. Desktop Mirror SHA-256 Parity, 33-Page Site Plan, & 64/44 Starter Pack Library Cap.
+// 11. Desktop Mirror SHA-256 Parity, Site Plan, & 64/44 Starter Pack Library Cap.
 import { describe, it, expect, afterAll } from 'vitest';
+import { PACKETS_SITE_PLAN } from './fixtures/packets_site_pages.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -423,7 +424,7 @@ describe('Wave 160 — Dark-mode, high-contrast, & forced-colors CSS + mirrors, 
     }
 
     const planOut = execFileSync(process.execPath, ['dev-tools/build_packets_site.cjs', '--plan'], { encoding: 'utf8' });
-    expect(planOut).toContain('Packets site plan OK (33 pages)');
+    expect(planOut).toContain(PACKETS_SITE_PLAN);
 
     const g = loadGlobals(['packets_starter_packs.js']);
     const sp = g.AlloPacketStarterPacks;

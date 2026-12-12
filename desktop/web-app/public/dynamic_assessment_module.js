@@ -10059,7 +10059,7 @@
         className: "da-shell da-theme-" + daTheme,
         role: "dialog",
         "aria-modal": typeof props.onClose === "function" ? "true" : undefined,
-        "aria-label": "Dynamic Assessment Studio",
+        "aria-label": __alloT('common.assessment_studio', 'Dynamic Assessment Studio'),
         tabIndex: -1,
         onKeyDown: daTrapTab
       }, renderDaCrisisBanner(), view, renderDaConfirm(), renderDaBackupDialog(), daOwnAiReview.render());
@@ -10101,12 +10101,12 @@
       return h("div", { className: "da-root da-fade-in", style: { maxWidth: 720, margin: "0 auto", padding: 20 } },
         h("div", { style: { display: "flex", alignItems: "center", gap: 12, marginBottom: 14, flexWrap: "wrap" } },
           props.onClose ? h("button", { type: 'button',
-            onClick: daCloseView, "aria-label": "Close Dynamic Assessment Studio",
+            onClick: daCloseView, "aria-label": __alloT('common.close', 'Close') + ' · ' + __alloT('common.assessment_studio', 'Dynamic Assessment Studio'),
             style: { background: "transparent", border: "1px solid var(--da-border-2)", borderRadius: 8, padding: "6px 12px", cursor: "pointer", fontFamily: "inherit", fontSize: 13 }
           }, "← Back") : null,
           h("div", { style: { flex: 1, minWidth: 200 } },
             h("div", { style: { fontSize: 11, color: "var(--da-muted)", textTransform: "uppercase", letterSpacing: "0.1em", fontWeight: 700 } }, "Clinical tool · v1"),
-            h("h1", { style: { margin: "2px 0 0", fontSize: 24, fontWeight: 800, color: "var(--da-ink)" } }, "🔬 Dynamic Assessment Studio")
+            h("h1", { style: { margin: "2px 0 0", fontSize: 24, fontWeight: 800, color: "var(--da-ink)" } }, '🔬 ' + __alloT('common.assessment_studio', 'Dynamic Assessment Studio'))
           ),
           // Phase F + G — top-right utility actions
           h("div", { style: { display: "flex", gap: 6 } },

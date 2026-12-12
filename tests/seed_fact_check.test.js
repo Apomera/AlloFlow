@@ -1,5 +1,5 @@
 // "Check the facts" on a topic- or word-list-made resource (2026-11-03). The handler and its
-// results panel live in AlloFlowANTI.txt; this compiles exactly that text and runs it against
+// results panel live in the host handlers and resource view. Run both against
 // a fake AI. ALLO_ANTI_CANDIDATE points at a mutated copy for mutation checks.
 import { afterEach, describe, expect, it, vi } from 'vitest';
 // Host files are read through the helper so handlers moved to host_handlers_source.jsx
@@ -11,6 +11,7 @@ import { sliceBetween, expectAnchorCount } from './helpers/anchored_slice.js';
 
 const FILE = process.env.ALLO_ANTI_CANDIDATE || 'AlloFlowANTI.txt';
 const ANTI = readFileSync(FILE, 'utf8');
+const NOTES = readFileSync('resource_clarity_footer_source.jsx', 'utf8');
 const START = '  const [seedFactCheckId, setSeedFactCheckId] = useState(null);';
 const END = '  const toFocusText = (text) => {';
 
@@ -22,7 +23,7 @@ function harness() {
     + 'const useState = React.useState;\n'
     + 'const { gradeLevel, getSavedResourceLanguage, leveledTextLanguage, callGemini, cleanJson, safeJsonParse, setHistory, addToast, t, isProcessing } = deps;\n'
     + 'const [generatedContent, setGeneratedContent] = React.useState(item);\n'
-    + block
+    + block + sliceBetween(NOTES, '  const renderSeedFactCheck =', '  return (<>', { file: 'resource_clarity_footer_source.jsx' })
     + '\ndeps.check = handleCheckSeedFacts; deps.current = generatedContent; deps.edit = setGeneratedContent;\n'
     + 'return renderSeedFactCheck(generatedContent); }; }',
     { plugins: ['@babel/plugin-transform-react-jsx'], babelrc: false, configFile: false }).code;
@@ -121,7 +122,7 @@ describe('Check the facts', () => {
 
   it('sits in both seed notes, after the path-less-traveled tag', () => {
     for (const kind of ['topic', 'word-list']) {
-      const note = sliceBetween(ANTI, `generatedContent.lessonPath?.seed?.kind === '${kind}' && (`, `data-seed-next="${kind}"`, { file: FILE, label: kind });
+      const note = sliceBetween(NOTES, `generatedContent.lessonPath?.seed?.kind === '${kind}' && (`, `data-seed-next="${kind}"`, { file: 'resource_clarity_footer_source.jsx', label: kind });
       expect(note.indexOf('{renderSeedFactCheck(generatedContent)}'), kind).toBeGreaterThan(note.indexOf("t('sidebar.path_fork_badge')"));
     }
   });

@@ -171,13 +171,17 @@ describe('Fewer words: a speaker and a big number on choices with no letters', (
   });
 
   it('Find Sounds too, and its words come back with the tool off', async () => {
+    // 2026-12-11 (owner: numbers "could be confusing ... maybe different colors"): Find Sounds marks each sound with a
+    // colored shape, with the tool on or off; the shape's name is for screen readers.
     const run = await at(await build(['isolation']), 0);
     const [listen, choose] = run.d.querySelectorAll('li.choice button');
-    expect([listen.getAttribute('aria-label'), choose.getAttribute('aria-label'), seenText(run.w, listen), seenText(run.w, choose)]).toEqual(['Listen to sound 1', 'Choose sound 1', '', '']);
-    expect([seen(run.w, listen.querySelector('.fw-spk')), seen(run.w, choose.querySelector('.fw-num'))]).toEqual([true, true]);
+    expect([listen.getAttribute('aria-label'), choose.getAttribute('aria-label'), seenText(run.w, listen), seenText(run.w, choose)]).toEqual(['Listen to the circle', 'Choose the circle', '', '']);
+    expect([seen(run.w, listen.querySelector('.fw-spk')), seen(run.w, choose.querySelector('.snd-mk-big'))]).toEqual([true, true]);
+    expect(choose.querySelector('.fw-num')).toBeNull();
     press(run, 'fewer-0');
-    expect(seenText(run.w, listen)).toMatch(/Sound 1$/);
-    expect(seenText(run.w, choose)).toBe('Choose sound 1');
+    expect(seenText(run.w, listen)).toBe('▶ Listen');
+    expect(seenText(run.w, choose)).toBe('');
+    expect(choose.querySelector('.snd-mk-big').getAttribute('data-shape')).toBe('0');
     const lettersOn = await at(await build(['isolation'], { showLetters: true }), 0);
     expect(lettersOn.d.querySelector('li.choice .fw-ic')).toBeNull();
   });

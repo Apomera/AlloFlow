@@ -58,7 +58,12 @@ describe('the module', () => {
 describe('the host wiring', () => {
   it('has state, lazy loader, and a mount inside a CDNModuleGate', () => {
     expect(anti).toContain('const [showMathCreate, setShowMathCreate] = useState(false);');
-    expect(anti).toContain("window.__alloLazyMathCreate = (function()");
+    const loader = anti.split('\n').find(line => line.includes('window.__alloLazyMathCreate ='));
+    const host = {}, loads = [];
+    new Function('window', 'loadModule', loader)(host, (...args) => loads.push(args));
+    expect(loads).toEqual([]);
+    host.__alloLazyMathCreate();
+    expect(loads).toEqual([['MathCreate', expect.stringMatching(/^https:\/\/alloflow-cdn\.pages\.dev\/math_create_module\.js\?v=[a-f0-9]+$/)]]);
     expect(anti).toContain("loadModule('MathCreate', 'https://alloflow-cdn.pages.dev/math_create_module.js?v=");
     expect(anti).toContain('<CDNModuleGate moduleKey="MathCreate.MathCreateModal" isOpen={showMathCreate}');
   });

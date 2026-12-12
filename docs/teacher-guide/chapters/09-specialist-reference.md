@@ -78,7 +78,7 @@ Before a report leaves draft status:
 - apply district templates and required notices; and
 - complete the normal professional and team review.
 
-Do not place identifiable records into an unapproved AI backend or deployment.
+Do not place identifiable records into an app or AI service your district has not approved for those records.
 
 ### Symbol Studio and AAC
 
@@ -213,7 +213,7 @@ Keyboard behavior can vary inside simulations and specialized editors. Turn on H
 2. Press **?** for Help Mode.
 3. Use the help search or Find a Tool.
 4. Check whether the feature requires Teacher or Educator mode.
-5. Check loading, AI backend, microphone, or network status.
+5. Check whether the tool has loaded and whether the AI connection, microphone and network are available.
 6. Confirm that the district deployment includes and approves the feature.
 7. Use the fallback and report the exact label and route if it remains unavailable.
 

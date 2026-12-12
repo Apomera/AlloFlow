@@ -9,7 +9,7 @@ const sidebarSource = readFileSync('view_sidebar_panels_source.jsx', 'utf8');
 describe('source generation language ownership', () => {
   it('uses the UI language for canonical source material', () => {
     expect(contentEngine).toContain("currentUiLanguage = s.currentUiLanguage || 'English';");
-    expect(contentEngine).toContain("const effectiveLanguage = currentUiLanguage || 'English';");
+    expect(contentEngine).toContain("const effectiveLanguage = retry?.settings.language || currentUiLanguage || 'English';");
     expect(contentEngine).not.toContain('const effectiveLanguage = leveledTextLanguage;');
     expect(contentEngine).toContain("const sourceLanguageInstruction = getSourceLanguageInstruction(effectiveLanguage);");
     expect(contentEngine).toContain('Do not add a translation or bilingual second block.');

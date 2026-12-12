@@ -216,7 +216,21 @@ function WordSoundsPreviewView(props) {
   // Treat an omitted role as the educator view so older call sites retain the
   // review path. Learner call sites pass false explicitly.
   var isTeacherMode = props.isTeacherMode !== false;
+  // HostHandlers can arrive after a directly opened preview.
   var readinessApi = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.WordSoundsReadiness;
+  var refreshReadiness = React.useState(0)[1];
+  React.useEffect(function () {
+    if (readinessApi || typeof window === 'undefined' || !window.addEventListener) return;
+    function onReady() {
+      if (!window.AlloModules?.WordSoundsReadiness) return;
+      window.removeEventListener('alloflow:module-registry-changed', onReady);
+      refreshReadiness(1);
+    }
+    window.addEventListener('alloflow:module-registry-changed', onReady);
+    window.__alloPromoteModule?.('HostHandlers');
+    onReady();
+    return function () { window.removeEventListener('alloflow:module-registry-changed', onReady); };
+  }, [readinessApi]);
   var readinessResource = React.useMemo(function () {
     return generatedContent && Object.assign({}, generatedContent, {
       lessonPlanSequence: Array.isArray(wsActivitySequence) && wsActivitySequence.length ? wsActivitySequence : generatedContent.lessonPlanSequence,

@@ -381,7 +381,7 @@ describe('the page as files', () => {
     // Re-pinned 2026-11-13 (release b) from about 0.6 MB: the engine carries two-tab, time-up-away and failed-sound handling.
     // Re-pinned 2026-11-14 (T1/makers2) from about 0.7 MB: packets_verify_core.js, packets_reopen.js, packets_handoff.js and packets_zip.js added (~0.86 MB total).
     // Re-pinned 2026-11-16: every file carries the two reading fonts of Reading tools > Letters (Lexend, Atkinson Hyperlegible; +42.5 KB). The scripts are about 0.96 MB ("about 1 MB").
-    expect(doc.getElementById('loading').textContent).toContain('Getting the problem sets, about 3.4 MB.');
+    expect(doc.getElementById('loading').textContent).toContain('Getting the problem sets, about 3.5 MB.');
     expect(megabytes).toBeGreaterThan(0.9);
     // Re-pinned 2026-11-17 from 1.05: the six recorded lines of directions (packets_check_directions.js, 0.17 MB).
     // Re-pinned 2026-11-19 (Waves 5-7): take-home loader parity/a11y + worksheet/roster paste (~1.20 MB, still "about 1 MB").
@@ -396,7 +396,8 @@ describe('the page as files', () => {
     // Re-pinned 2026-12-06 (Wave 157): docx/handoff/station-bilingual/loader updates across Waves 58-157 bring scripts to ~3.16 MB ("about 3.2 MB").
     // Re-pinned 2026-12-09 from 3.35: the paper-score form and classroom bundle (674ad195a5) and the Word Sounds loader's
     // 12-08/09 Packets work bring the scripts to ~3.37 MB; the page now says "about 3.4 MB".
-    expect(megabytes).toBeLessThan(3.45);
+    // 2026-12-11: 3.459 MB across the fourteen scripts. Match the visible estimate to one decimal place.
+    expect(megabytes.toFixed(1)).toBe('3.5');
     // "About 110 KB": every ready check, and a list of the teacher's own, with and without a teacher code.
     // Re-pinned 2026-11-12 from about 90 KB: every file now carries the reading tools (about 17 KB in a check).
     // Re-pinned 2026-11-12 from about 110 KB: every file carries Hear all and the reading tool "Read the choices" (hearAllIn),
@@ -804,8 +805,8 @@ describe('my own problems', () => {
     expect(page.chosen('time')).toBe('120');
     expect(page.$('f-skip').checked).toBe(true);
     expect(squash(page.$('f-skip').closest('label').textContent)).toBe('Students may skip a problem');
-    // 2026-11-14 (T1/makers2): #title-hint sits on step 3 now and names the results file too; drawTitle() fills the fallback on step 3.
-    expect(page.$('title-hint').textContent).toBe("The student sees it at the top of the file. The results file's name starts with it.");
+    // The suggested title is a placeholder so a teacher can type over it and clear it.
+    expect(page.$('title-hint').textContent).toContain('results file name');
     page.set('f-problems', text);
     await page.until(() => page.typed().length === 6, 'the six problems');
     const minus = String.fromCharCode(0x2212), times = String.fromCharCode(0xD7), divide = String.fromCharCode(0xF7);
@@ -815,7 +816,7 @@ describe('my own problems', () => {
     page.set('f-title', 'Facts to 20');
     page.$('next-2').click();
     expect(page.seen('step-3')).toBe(true);
-    expect(page.$('title-hint').textContent).toBe('The student sees it at the top of the file. The results file\'s name starts with it. Left empty, it is "Math check".');
+    expect(page.$('f-title').placeholder).toBe('Math check');
     await page.made();
     expect(page.seen('summary')).toBe(true);
     // The same bytes the builder gives for the same typed text.
@@ -1307,7 +1308,7 @@ function byPlace(key, wrote) {
 const onPaper = (directions) => directions.replace(/^Tap /, 'Circle ').replace(/^Type /, 'Write ');
 
 describe('the paper copy', () => {
-  it('as files: one button beside Save, a copy hidden on screen and printed alone, black on white, sized as the script lays it out', () => {
+  it('as files: paper actions grouped below Save, a copy hidden on screen and printed alone, black on white, sized as the script lays it out', () => {
     const doc = parse(PAGE);
     const paper = doc.getElementById('paper');
     expect(paper.hidden).toBe(true);
@@ -1323,9 +1324,13 @@ describe('the paper copy', () => {
     expect(paper.querySelector('.paper-keep').textContent).toBe('For the teacher. Keep this page away from the student.');
     // 2026-11-14 (T1/makers2): paper copy uses "Practice. These do not count." and step 3 now holds title, code name and batch .zip inputs.
     expect([...paper.querySelectorAll('h3')].map((node) => node.textContent)).toEqual(['Practice. These do not count.', 'Start when your teacher says.', 'How to give it', 'How to score it: the same way the file does', 'Answers']);
-    // Paper copy + Word (.docx) export + classroom bundle (.zip) buttons beside saving the file (Wave 42 adds #download-docx; Wave 57 adds #download-bundle).
+    // Paper, Word and bundle downloads share the Print or download panel.
     const actions = doc.getElementById('save').parentNode;
-    expect([...actions.querySelectorAll('button, a')].map((node) => node.id)).toEqual(['back-3', 'try', 'print', 'download-docx', 'download-bundle', 'save']);
+    expect([...actions.querySelectorAll('button, a')].map((node) => node.id)).toEqual(['back-3', 'try', 'save']);
+    const exports = doc.getElementById('paper-choices');
+    expect(exports.open).toBe(false);
+    expect(exports.querySelector('summary').textContent).toContain('Print or download');
+    expect([...exports.querySelectorAll('button, a')].map((node) => node.id)).toEqual(['print', 'download-docx', 'download-bundle']);
     const button = doc.getElementById('print');
     expect([button.textContent, button.className, button.hidden, button.getAttribute('aria-describedby')]).toEqual(['Print a paper copy', 'btn', true, 'print-note']);
     expect(doc.getElementById('print-note').textContent).toBe('For a student with no device: the same problems in the same order, on paper. The answers and how to score them are on a teacher page, on a sheet of its own.');
@@ -1454,6 +1459,10 @@ describe('the paper copy', () => {
       expect(run.text()).toContain(directions);
       run.close();
       // The button prints the page, and what prints is the paper copy.
+      expect(page.$('paper-choices').hidden).toBe(false);
+      expect(page.$('paper-choices').contains(page.$('print'))).toBe(true);
+      expect(page.$('save').closest('details')).toBeNull();
+      page.$('paper-choices').open = true;
       page.$('print').click();
       expect(page.prints).toEqual([true]);
       expect(page.asked).toEqual([]);

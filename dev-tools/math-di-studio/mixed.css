@@ -1,0 +1,41 @@
+.teacher nav button{padding-inline:11px}
+.mix-setup>section>p{margin-bottom:16px}
+.mix-slot,.mix-summary{border-top:1px solid #cedcd5;padding:13px 0}
+.mix-choice,.mix-summary{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.mix-choice strong{font-size:21px}.mix-choice select{flex:1;min-width:0}
+.mix-choice button,.mix-summary button{flex:none;font-size:16px}
+.mix-slot .muted{display:block;margin-top:4px}
+.mix-order{list-style:none;counter-reset:turn;padding:0;margin:12px 0}
+.mix-order li{display:flex;gap:12px;padding:10px 0;line-height:1.3;counter-increment:turn;border-top:1px solid #c5d7c9}
+.mix-order li:before{content:counter(turn);color:#fff;background:#14594d;display:grid;place-items:center;border-radius:50%;width:30px;height:30px;flex:none;font-size:16px;font-weight:650}
+.mix-order small{font-size:12px;letter-spacing:.06em;margin-bottom:4px}
+.mix-summary h3,.mix-summary p{margin-bottom:5px}.mix-summary details{margin:8px 0}
+.mix-tools{gap:10px}.mix-tools button,.mix-tools .link{font-size:16px}
+.mix-solo #response-number{width:125px}
+.mix-more{justify-content:center;margin-top:12px}
+.mix-board #board-answer:not(:empty){margin:0;padding:8px}
+.mix-board #board-answer:empty{display:none}
+.mix-board .worked-pair p{font-size:18px!important}
+.mix-board .board-model .pic{max-width:260px}
+.mix-board .array.hundred{width:min(100%,195px)}
+.mix-board .worked-pair strong{font-size:25px}
+.mix-board .board-surface.with-model .eq{font-size:clamp(24px,2.6vw,38px)}
+@media(max-width:1040px){
+ .teacher nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+ .teacher nav button{padding-inline:3px}
+}
+@media(max-width:620px){
+ .mix-choice,.mix-summary{gap:7px;flex-wrap:wrap}
+ .mix-choice button,.mix-choice select{font-size:15px;padding:6px}
+ .mix-choice strong{font-size:17px;flex:1}
+ .mix-choice select{flex:1 1 100%}.mix-choice button{min-width:84px}
+ .mix-summary{display:block}.mix-tools>*{flex:1 1 40%;font-size:15px!important}
+ .mix-more b{width:100%;text-align:center}
+}
+@media print{
+ .mix-sheet .paper-item{padding:13px 0}
+ .mix-sheet .paper-item b{font-size:13pt}
+ .mix-sheet.teacher-key .paper-item{padding:6px 0}
+ .mix-sheet.teacher-key .paper-item b{font-size:11.5pt}
+ .mix-sheet.teacher-key p{margin:3px 0;font-size:10.5pt;line-height:1.35}
+}

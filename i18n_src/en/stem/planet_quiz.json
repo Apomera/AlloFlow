@@ -1,0 +1,9 @@
+{
+  "planet_quiz": {
+    "u2705_correct": "✅ Correct! ",
+    "u274c_the_answer_is": "❌ The answer is ",
+    "discoveries": "Discoveries",
+    "xp_earned": "XP Earned",
+    "wasd": "WASD"
+  }
+}

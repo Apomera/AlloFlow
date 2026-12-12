@@ -35,16 +35,21 @@ function makeRealShardFetch() {
 function createHostBridgeSandbox(fetchImpl) {
   const hostSource = readFileSync(path.join(ROOT, 'AlloFlowANTI.txt'), 'utf8');
   const start = hostSource.indexOf('const _CACHE_WORD_SHARD_CLIPS = Object.create(null);');
-  const end = hostSource.indexOf('window.prefetchWordShardAudio = prefetchWordShardAudio;', start);
+  const end = hostSource.indexOf('window.ensurePlayableAudioUrl = ensurePlayableAudioUrl;', start);
   if (start < 0 || end < 0) throw new Error('Shard bridge anchor missing in AlloFlowANTI.txt');
-  const bridgeSource = hostSource.slice(start, end + 'window.prefetchWordShardAudio = prefetchWordShardAudio;'.length);
+  const bridgeSource = hostSource.slice(start, end + 'window.ensurePlayableAudioUrl = ensurePlayableAudioUrl;'.length);
+  const loader = sliceBetween(hostSource, '    var __alloLazyEnsurePromises =', '    // Shared word presentation loads', { includeStart: true });
 
   const windowObj = {
     location: { href: 'https://alloflow.example/app/', hostname: 'alloflow.example' },
     fetch: fetchImpl,
+    addEventListener() {},
+    removeEventListener() {},
   };
   const sandbox = {
     window: windowObj,
+    setTimeout, clearTimeout,
+    loadModule: vi.fn(() => vm.runInContext(readFileSync(path.join(ROOT, 'word_audio_shard_module.js'), 'utf8'), sandbox)),
     fetch: fetchImpl,
     _CACHE_WORD_AUDIO_BANK: null,
     _AUDIO_BANK_URLS: ['https://alloflow-cdn.pages.dev/audio_bank.json'],
@@ -64,11 +69,32 @@ function createHostBridgeSandbox(fetchImpl) {
     Date,
     Math,
   };
-  vm.runInNewContext(bridgeSource, sandbox);
+  vm.createContext(sandbox);
+  vm.runInContext(bridgeSource + '\n' + loader, sandbox);
   return { sandbox, windowObj };
 }
 
 describe('AlloFlowANTI shard bridge integration', () => {
+  it('skips downloads for cached audio and shares a retry across simultaneous lookups', async () => {
+    const fetch = makeRealShardFetch();
+    const { windowObj, sandbox } = createHostBridgeSandbox(fetch);
+    windowObj._CACHE_WORD_SHARD_CLIPS.river = WAV_URI;
+    expect(await windowObj.getWordShardAudio('river')).toBe(WAV_URI);
+    expect(await windowObj.ensurePlayableAudioUrl(WAV_URI)).toBe(WAV_URI);
+    expect(await windowObj.prefetchWordShardAudio(['river'])).toMatchObject({ loaded: 1 });
+    expect(await windowObj.getWordShardAudio('two words')).toBeNull();
+    expect(sandbox.loadModule).not.toHaveBeenCalled();
+    sandbox.loadModule.mockImplementationOnce(() => { throw Error('offline'); });
+    expect(await windowObj.getWordShardAudio('photosynthesis')).toBeNull();
+    expect(fetch).not.toHaveBeenCalled();
+    const [a, b] = await Promise.all(['photosynthesis', 'Photosynthesis!'].map(word => windowObj.getWordShardAudio(word)));
+    expect(a).toMatch(/^data:audio/);
+    expect(b).toBe(a);
+    expect(sandbox.loadModule).toHaveBeenCalledTimes(2);
+    expect(sandbox.loadModule).toHaveBeenCalledWith('WordAudioShardClient', expect.stringMatching(/word_audio_shard_module\.js\?v=[0-9a-f]{8}$/));
+    expect(fetch).toHaveBeenCalledTimes(2);
+  });
+
   it('loads real shards on demand, keeps _CACHE_WORD_AUDIO_BANK null, coalesces per-shard fetches, and converts to WAV when WebM is unsupported', async () => {
     const idx = loadRealShardIndex();
     const sharedShardId = Object.keys(idx.shards).find((k) => idx.shards[k].words >= 2);

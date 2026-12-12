@@ -259,6 +259,29 @@ function inflectSingleWord(word, grammar) {
   return out;
 }
 
+// Curated K-5 Science & everyday aliases mapped onto already-shipped verified Mulberry 3.6.1 & OpenMoji 17.0.0 SVGs (0 extra SVG bytes)
+const CURATED_STEM_ALIASES = [
+  { file: 'openmoji/2600.svg', words: ['sunlight', 'sunshine', 'solar', 'daylight'] },
+  { file: 'openmoji/1F321.svg', words: ['warm', 'warmth', 'temperature', 'thermometer', 'celsius', 'fahrenheit'] },
+  { file: 'Earth_crust.svg', words: ['soil', 'dirt', 'ground', 'underground', 'subsoil', 'bedrock', 'crust'] },
+  { file: 'openmoji/1F331.svg', words: ['stem', 'stems', 'sprout', 'sprouts', 'seedling', 'germinate', 'germination'] },
+  { file: 'openmoji/1F30A.svg', words: ['river', 'rivers', 'stream', 'creek', 'brook', 'current', 'tide'] },
+  { file: 'openmoji/1F3DD.svg', words: ['land', 'island', 'coast', 'shore', 'peninsula'] },
+  { file: 'bee_honey.svg', words: ['pollen', 'nectar', 'pollination', 'pollinator', 'bees'] },
+  { file: 'openmoji/1F33B.svg', words: ['petal', 'petals', 'bloom', 'blossom', 'blossoms'] },
+  { file: 'openmoji/1F52C.svg', words: ['tiny', 'microscopic', 'specimen', 'magnify'] },
+  { file: 'forward_wind.svg', words: ['toward', 'towards', 'forward', 'direction'] },
+  { file: 'water.svg', words: ['liquid', 'moisture', 'droplet', 'droplets', 'hydration'] },
+  { file: 'Earths_atmosphere.svg', words: ['atmosphere', 'oxygen', 'vapor', 'evaporation', 'condensation', 'climate', 'air'] },
+  { file: 'planets.svg', words: ['orbit', 'gravity', 'universe', 'galaxy', 'cosmos', 'astronomy'] },
+  { file: 'base_rock.svg', words: ['rock', 'rocks', 'mineral', 'minerals', 'fossil', 'fossils', 'erosion', 'sediment'] },
+  { file: 'magnetic.svg', words: ['magnet', 'magnets', 'magnetism', 'attract', 'repel'] },
+  { file: 'fruit_tree.svg', words: ['biome', 'forest', 'canopy', 'timber'] },
+  { file: 'beehive.svg', words: ['hive', 'colony', 'apiary'] },
+  { file: 'warm_fire.svg', words: ['heat', 'thermal', 'energy', 'combustion'] },
+  { file: 'cloudy.svg', words: ['precipitation', 'humidity', 'forecast'] },
+];
+
 function collectExpandedCandidates(opts) {
   const extra = [];
   // 1. OpenMoji 17.0.0 (CC BY-SA 4.0) — ultra-compact (~2-3 KB/SVG) high-coverage concrete nouns, animals, weather, food, STEM, school, feelings
@@ -529,6 +552,18 @@ function compute(opts = {}) {
         symbols[item.file] = svg;
         labelOf[item.file] = item.label || '';
         totalSvgBytes += Buffer.byteLength(svg);
+      }
+    }
+  }
+
+  // Phase 3: Apply zero-byte K-5 Science & everyday concept aliases onto already-included verified SVGs
+  for (const alias of CURATED_STEM_ALIASES) {
+    if (!symbols[alias.file]) continue;
+    for (const rawW of alias.words) {
+      const w = normalizeCandidateWord(rawW);
+      if (!w || TEST_RESERVED_NO_PIC_WORDS.has(w) || baseSymbols.has(w)) continue;
+      if (!Object.prototype.hasOwnProperty.call(wordFiles, w)) {
+        wordFiles[w] = alias.file;
       }
     }
   }

@@ -115,7 +115,7 @@ describe('durability wiring guardrails', () => {
     const src = read(file);
     // The executor calls setBlueprintExecutionResult(prev => ...). A wrapper
     // that stringified its argument would corrupt the store.
-    expect(src).toContain('}, [activeBlueprint, blueprintExecutionResult]);');
+    expect(src).toContain('}, [activeBlueprint, blueprintExecutionResult, _runCompactors]);');
     expect(src).toContain('_blueprintHydratedRef');
     // Never write before the first read, or boot would clobber the save.
     expect(src).toContain('if (!_blueprintHydratedRef.current) return;');

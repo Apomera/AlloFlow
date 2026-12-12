@@ -10,7 +10,7 @@ If the issue involves identifying or sensitive information, stop sharing and fol
 2. **Move students to the fallback.** Use the printed source, saved PDF, screenshot sequence, independent reading, partner explanation, or non-AI task you prepared.
 3. **Name the scope.** Is the problem one student, one group, the whole class, one tool, all AI features, or the entire site?
 4. **Name the stage.** Did it fail while opening, importing, generating, previewing, delivering, responding, saving, or exporting?
-5. **Check visible status.** Look for offline, sync, AI backend, microphone, loading, or retry indicators. Status messages appear at the top of the screen and fade. If one disappeared before you could read it, you can replay recent messages from the hints panel.
+5. **Check visible status.** Look for offline, sync, AI connection, microphone, loading, or retry indicators. Status messages appear at the top of the screen and fade. If one disappeared before you could read it, you can replay recent messages from the hints panel.
 6. **Turn on Help Mode.** Press **?** to reveal contextual help. Use the help search when it is available.
 7. **Try one controlled recovery.** Repeated clicking can create duplicate jobs or make the state harder to interpret.
 
@@ -47,7 +47,7 @@ Use one path at a time. Do not mix a browser-hosted URL, a Desktop LAN address, 
 
 - Start from the district-approved URL and confirm the teacher and student roles.
 - Test one harmless teacher preview before opening student access.
-- If the shell opens but generation or a specialist tool fails, record the feature name and visible status; do not switch to a personal provider.
+- If AlloFlow opens but an AI or specialist tool fails, record the feature name and visible status; do not switch to a personal provider.
 - If several users fail at once, check the district service notice and escalate with the approved URL and timestamp.
 
 #### Gemini Canvas or LMS-launched use
@@ -79,9 +79,9 @@ Do not change firewall, proxy, certificate, device-management, or account settin
 
 ### What to check
 
-1. Confirm that the main AlloFlow shell loaded.
+1. Check whether you can see the AlloFlow home screen or workspace.
 2. Try Help Mode or Find a Tool to make sure you are using the current route.
-3. Wait for the visible loading state to finish. Some specialist and studio surfaces load on demand.
+3. Give the tool time to open. Some tools download extra files the first time you choose them.
 4. Use the tool card’s Retry action if one appears.
 5. Check whether other tools in the same hub open.
 6. Save the project, then perform one normal browser reload.
@@ -90,8 +90,8 @@ Do not change firewall, proxy, certificate, device-management, or account settin
 ### What the pattern means
 
 - **One tool fails:** likely a tool-specific loading or compatibility issue.
-- **A whole hub fails:** likely a blocked or unavailable asset family.
-- **Everything except the shell fails:** likely network, content-filter, CDN, or deployment configuration.
+- **Several tools in one section fail.** Ask IT whether a file those tools share is blocked.
+- **AlloFlow opens but no tools load.** Try another approved school device. If the same thing happens, tell IT which site opened and which tools you tried.
 - **Only one device fails:** likely browser cache, extension, device policy, or local resource pressure.
 
 If a content filter or network rule is suspected, report the approved site URL, the visible tool name, the time, and the error. IT can inspect the request without receiving student content.
@@ -100,7 +100,7 @@ If a content filter or network rule is suspected, report the approved site URL, 
 
 ### If you see "AI extras: off" in the STEAM Lab header
 
-That small sparkle pill means no AI backend is set up on this device: no API key, no reachable local model, and the app is not using the Gemini Canvas bridge. The catalog and many core simulations still work, while AI-dependent generation, hints, coaching, or individual drills remain unavailable. Click the pill to review the connection choices offered by the current deployment. If Gemini Canvas is one of them, its availability, account requirements, quotas, and school approval come from Google and the account being used; verify those terms rather than treating the route as automatically free or approved.
+The lab has no active AI connection. Many simulations still work. Try the exact activity first, including hints and practice questions. If a step needs AI, select **AI extras: off** to review the available connections. Check school approval, account access and costs before choosing one.
 
 ### If a message disappeared before you finished reading it
 
@@ -108,11 +108,11 @@ Notices appear at the top center of the screen and fade after a few seconds. Cli
 
 ### If generation does not start
 
-1. Check AI Backend Settings on the Launch Pad or the backend/status area in your deployment.
-2. Confirm that the selected backend is approved and reports available.
+1. Open **AI Backend Settings** on the Launch Pad to see which AI service is selected.
+2. Confirm that the selected AI service is approved and reports available.
 3. Try a short, de-identified test prompt such as “Create three questions about the water cycle.”
 4. If the test works, reduce the original source to one relevant section and retry once.
-5. If the test fails, switch only to another district-approved backend or use the non-AI fallback.
+5. If the test fails, switch only to another district-approved AI service or use the non-AI fallback.
 
 Possible causes include provider availability, account or quota restrictions, local-engine status, a network interruption, an oversized or unsupported source, or a deployment configuration problem.
 
@@ -146,20 +146,20 @@ Do not upload secure tests or copyrighted material that the school is not permit
 Check in this order:
 
 1. The teacher session is still active.
-2. Teacher and students are using the intended deployment, not two look-alike URLs or a mix of web and local environments.
-3. Students entered the current code without extra spaces and used the approved codename or roster flow.
+2. Students opened the link for this class. Ask one student to compare the site address with the one on your screen.
+3. Students entered the current code without spaces at either end and used the name or class list your school approved.
 4. The teacher can see the connection or roster entry.
 5. The student browser is online and not stuck on an old session.
 6. A second student can join from another device.
 
 ### Deployment-specific checks
 
-- **Desktop or local network:** verify that the teacher runtime remains open, student devices are on the intended network, and district network isolation is not preventing device-to-host traffic.
-- **District-hosted live service:** check the district service status, configured authentication, backend rules, and approved URL.
+- **Desktop or local network:** verify that the teacher’s app is still running, student devices are on the intended network, and district network isolation is not preventing device-to-host traffic.
+- **District-hosted live service:** check the district service status, configured authentication, access rules, and approved URL.
 - **Peer-connected live path:** school firewalls, VPNs, filtering, or network address translation can affect peer connections. Ask IT to test the approved configuration.
 - **LMS launch:** have the student return through the assigned LMS link so the correct course context is restored.
 
-If several students cannot join, stop cycling codes during instruction. Use the fallback and test a new session after class.
+If several students cannot join, show the activity on a shared screen or hand out a paper copy. Test a new session after class.
 
 ## Students joined but did not receive the resource
 
@@ -188,13 +188,15 @@ Use [Review evidence and plan next steps](05-review-and-next-steps.md) before in
 
 ## Audio, speech, or microphone features do not work
 
-1. Check the **Mute All Audio** control in the header.
-2. Check the browser’s site permission for microphone or audio.
-3. Check the Windows or device-level input and output selection.
+**No sound during read-aloud?** Check playback first. If students can hear the reading but cannot record a reply, check the microphone separately.
+
+1. In the header, select **Unmute all audio** if you see it. If the button says **Mute all audio**, leave it alone.
+2. Check the device volume and whether the browser tab is muted. For an approved recording activity, also check the microphone permission for this site.
+3. Check which speakers, headphones or microphone the device is using.
 4. Disconnect unused Bluetooth audio devices.
 5. Test with headphones to prevent feedback.
 6. Reload only after saving the project.
-7. Provide a typed, selected, or non-recording route.
+7. Offer a way to type, point or select an answer without recording.
 
 Microphone permission does not guarantee that a recording or speech service is available. Local browser speech support, the selected voice provider, and district network policy can differ by device.
 
@@ -281,7 +283,7 @@ Move fully to the fallback and contact the appropriate school support when:
 - a privacy, security, or safety concern is possible;
 - the workaround would bypass district controls;
 - a student needs an access method you cannot provide safely;
-- the local runtime, backend, LMS, or district-hosted service repeatedly fails; or
+- the installed app, AI connection, learning platform or school service repeatedly fails; or
 - continued retries risk losing work.
 
 After class, reproduce the issue with fictional content and one controlled variable at a time. For routes and terminology that can help you describe the problem, see [Specialist and product reference](09-specialist-reference.md).

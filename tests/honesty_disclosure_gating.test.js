@@ -48,9 +48,7 @@ describe('M4/H3 — the "fully verified!" claim gates on !needsExpertReview', ()
     expect(selectToast(shape({ needsExpertReview: true }))).toBe('expert-review');
   });
 
-  it('the expert-review branch survives an outcome the policy layer calls a success', () => {
-    // _alloRemediationOutcome never reads needsExpertReview or the fidelity notes — it is fed only
-    // ai/axe/EqualAccess evidence — so 'success' and 'needs a human' genuinely co-occur.
+  it('the expert-review branch survives a stale success outcome', () => {
     expect(selectToast(shape({ needsExpertReview: true, finalAfterScore: 99 }))).not.toBe('success');
   });
 

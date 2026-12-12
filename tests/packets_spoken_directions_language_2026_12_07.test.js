@@ -5,6 +5,7 @@
 // checked is offered with a notice that says so (owner, 2026-12-07).
 import { describe, expect, it } from 'vitest';
 import { createRequire } from 'node:module';
+import { JSDOM } from 'jsdom';
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
 import fs from 'node:fs';
@@ -22,6 +23,7 @@ const { dictionary, core, loader, wordlist, builder } = tool.loadParts();
 const BANKS = tool.loadBanks({ shards: false });
 const PRESET = ingest.loadPtBrDirectionsPreset();
 const MAKER = read('packets-make.js');
+const bridge = require('../packets_station_bilingual.js');
 
 // Lines the Portuguese set has that no English recording stands behind today (the file shows them as text only).
 const NO_ENGLISH_TWIN = ['inst_decoding', 'read_sentence', 'read_passage', 'sentence_match'];
@@ -188,6 +190,53 @@ describe('the maker page: the choice is there only for a listed bank (packets-ma
     return new Function('return ' + m[1] + ';')();
   };
 
+  it('includes written prompts matching each language recording without adding unrelated activities', () => {
+    const keys = ['blending','counting','decoding','letter_tracing','mapping','missing_letter','orthography',
+      'read_passage','read_sentence','segmentation','sentence_match','spelling_bee','syllable_blending','syllable_counting','word_scramble'];
+    expect(listed().map(b=>b.lang).sort()).toEqual(bridge.listWordSoundsLanguages().map(pack=>pack.code).sort());
+    for (const b of listed()) {
+      const text = JSON.parse(read(b.url)).texts.instructions;
+      const pack = bridge.bilingualBundle([b.lang], null, keys).packs[b.lang];
+      for (const activity of keys) {
+        const k = activity === 'orthography' ? 'spelling_bee' : activity;
+        expect(pack.directions[activity]).toBeTruthy();
+        expect(pack.directions[activity]).toBe(text['inst_'+k] || text[k]);
+      }
+      expect(bridge.bilingualBundle([b.lang], null, ['counting']).packs[b.lang].directions).toEqual({counting:text.inst_counting});
+    }
+  });
+
+  it('shows a written prompt in a generated file with English audio and updates it on language changes', async () => {
+    const built = await make(undefined, ['blending']);
+    const extra = ['uk','ru','hi','bn','ur','ne','ko','tl'];
+    const html = loader.buildHtml(built.lesson, {core, stationBilingual:bridge, homeLanguages:['ht','sw','rn',...extra]});
+    const dom = new JSDOM(html, {runScripts:'dangerously', pretendToBeVisual:true, url:'https://packets.test/',
+      beforeParse(w) {
+        w.HTMLElement.prototype.scrollIntoView = () => {};
+        w.Audio = class { play() { return Promise.resolve(); } pause() {} };
+      }});
+    try {
+      const d = dom.window.document;
+      d.getElementById('learner-name').value = 'Sample';
+      [...d.querySelectorAll('#app button')].find(b=>b.textContent.trim()==='Start').click();
+      for (const code of ['ht','sw','rn']) {
+        d.querySelector('[data-bilingual-lang="'+code+'"]').click();
+        const banner = d.querySelector('[data-bilingual-banner="item"]');
+        expect(banner.lang).toBe(code);
+        expect(banner.querySelector('.bi-text').textContent).toBe(JSON.parse(read('audio_bank_directions_'+code+'.json')).texts.instructions.inst_blending);
+      }
+      for (const code of extra) {
+        d.querySelector('[data-bilingual-lang="'+code+'"]').click();
+        const banner = d.querySelector('[data-bilingual-banner="item"]');
+        expect(banner.lang).toBe(code);
+        expect(banner.dir).toBe(code === 'ur' ? 'rtl' : 'ltr');
+        expect(banner.querySelector('.bi-text').textContent).toBe(bridge.bilingualBundle([code], null, ['blending']).packs[code].directions.blending);
+      }
+      d.querySelector('[data-bilingual-lang=""]').click();
+      expect(d.querySelector('[data-bilingual-region="item"]').hidden).toBe(true);
+    } finally { dom.window.close(); }
+  }, 60000);
+
   it('every bank the page lists is in the repo, is the stated size, and is called reviewed only if the bank says so', () => {
     const banks = listed();
     expect(Array.isArray(banks)).toBe(true);
@@ -195,7 +244,8 @@ describe('the maker page: the choice is there only for a listed bank (packets-ma
     // No bank file in the repo is left unlisted without reason, and none is listed twice.
     expect(new Set(banks.map((b) => b.lang)).size).toBe(banks.length);
     // Portuguese (Brazil) and, from 2026-12-08/09, Spanish, French, Arabic and Somali are listed; all are awaiting review.
-    expect(banks.map((b) => [b.lang, b.url, b.reviewed])).toEqual([['pt', 'audio_bank_directions_pt_br.json', false], ['es', 'audio_bank_directions_es.json', false], ['fr', 'audio_bank_directions_fr.json', false], ['ar', 'audio_bank_directions_ar.json', false], ['so', 'audio_bank_directions_so.json', false], ['ln', 'audio_bank_directions_ln.json', false], ['rw', 'audio_bank_directions_rw.json', false]]);
+    expect(banks.map((b) => [b.lang, b.url, b.reviewed])).toEqual([['pt', 'audio_bank_directions_pt_br.json', false], ['es', 'audio_bank_directions_es.json', false], ['fr', 'audio_bank_directions_fr.json', false], ['ar', 'audio_bank_directions_ar.json', false], ['so', 'audio_bank_directions_so.json', false], ['ln', 'audio_bank_directions_ln.json', false], ['rw', 'audio_bank_directions_rw.json', false], ['zh', 'audio_bank_directions_zh.json', false], ['vi', 'audio_bank_directions_vi.json', false], ['ps', 'audio_bank_directions_ps.json', false], ['fa', 'audio_bank_directions_fa.json', false], ['ht', 'audio_bank_directions_ht.json', false], ['sw', 'audio_bank_directions_sw.json', false], ['rn', 'audio_bank_directions_rn.json', false],
+      ['uk', 'audio_bank_directions_uk.json', false], ['ru', 'audio_bank_directions_ru.json', false], ['hi', 'audio_bank_directions_hi.json', false], ['bn', 'audio_bank_directions_bn.json', false], ['ur', 'audio_bank_directions_ur.json', false], ['ne', 'audio_bank_directions_ne.json', false], ['ko', 'audio_bank_directions_ko.json', false], ['tl', 'audio_bank_directions_tl.json', false]]);
   });
 
   it('that check refuses a bank that is missing, called reviewed when it is not, of another size or language, or empty', () => {
@@ -280,12 +330,12 @@ describe('the maker page: the choice and its awaiting-review notice, as drawn (p
   const listed = () => new Function('return ' + MAKER.match(/\n {2}var DIRECTION_BANKS = (\[[\s\S]*?\]);\n/)[1] + ';')();
 
   it('Portuguese is offered only when it is a home language; ticking it shows the notice, and unticking takes it away', () => {
-    // 2026-12-09: Vietnamese is the home language with no bank (Spanish, French, Arabic and Somali have one now).
-    const state = { homeLanguages: ['vi'], spokenDirections: '' };
-    const p = page(listed(), state);
+    // Simulate an unavailable bank without assuming any supported language lacks audio.
+    const state = { homeLanguages: ['rn'], spokenDirections: '' };
+    const p = page(listed().filter((b) => b.lang !== 'rn'), state);
     p.sync();
     expect(p.wrap()).toBe(null);
-    state.homeLanguages = ['vi', 'pt'];
+    state.homeLanguages = ['rn', 'pt'];
     p.sync();
     expect(p.wrap().previousElementSibling.id).toBe('bilingual-langs');
     expect(p.box().checked).toBe(false);
@@ -310,24 +360,23 @@ describe('the maker page: the choice and its awaiting-review notice, as drawn (p
     expect(state.spokenDirections).toBe('');
     expect(p.note().hidden).toBe(true);
     // Portuguese taken away as a home language: the choice goes with it.
-    state.homeLanguages = ['vi'];
+    state.homeLanguages = ['rn'];
     p.sync();
     expect(p.wrap()).toBe(null);
   });
 
-  // 2026-12-08: the Spanish bank is offered the same way, with the same awaiting-review notice.
-  it('Spanish is offered when Spanish is a home language, awaiting review', () => {
-    const state = { homeLanguages: ['es'], spokenDirections: '' };
+  it.each([['es', 'Spanish'], ['zh', 'Chinese'], ['vi', 'Vietnamese'], ['ps', 'Pashto'], ['fa', 'Dari'], ['ht', 'Haitian Creole'], ['sw', 'Swahili'], ['rn', 'Kirundi']])('%s is offered as a home language, awaiting review', (code, name) => {
+    const state = { homeLanguages: [code], spokenDirections: '' };
     const p = page(listed(), state);
     p.sync();
-    const box = document.getElementById('f-spoken-directions-es');
+    const box = document.getElementById('f-spoken-directions-' + code);
     expect(box.checked).toBe(false);
-    expect(box.parentNode.textContent.trim()).toBe('Say the directions in Spanish');
+    expect(box.parentNode.textContent.trim()).toBe('Say the directions in ' + name);
     box.checked = true;
     box.dispatchEvent(new window.Event('change', { bubbles: true }));
-    expect(state.spokenDirections).toBe('es');
+    expect(state.spokenDirections).toBe(code);
     expect(p.note().hidden).toBe(false);
-    expect(p.note().textContent).toMatch(/^Awaiting human review\. The Spanish recordings were made with a computer voice/);
+    expect(p.note().textContent).toContain('Awaiting human review. The ' + name + ' recordings were made with a computer voice');
   });
 
   it('French is offered when French is a home language, awaiting review', () => {
@@ -367,7 +416,7 @@ describe('the maker page: the choice and its awaiting-review notice, as drawn (p
   // 2026-12-08/09: the Spanish, French, Arabic and Somali banks have all 48 lines (Spanish "de" and teaching "como en"
   // recorded again with the French batch, Arabic "the tenth sound" with the Somali one). A file made with any of them
   // says every direction in that language, joining lines included.
-  it.each([['es', 'es-419'], ['fr', 'fr-FR'], ['ar', 'ar'], ['so', 'so'], ['ln', 'ln'], ['rw', 'rw']])('the %s bank in the repo: every direction of the file comes from it', async (code, language) => {
+  it.each([['es', 'es-419'], ['fr', 'fr-FR'], ['ar', 'ar'], ['so', 'so'], ['ln', 'ln'], ['rw', 'rw'], ['zh', 'zh-CN'], ['vi', 'vi'], ['ps', 'ps'], ['fa', 'fa-AF'], ['ht', 'ht'], ['sw', 'sw'], ['rn', 'rn']])('the %s bank in the repo: every direction of the file comes from it', async (code, language) => {
     const bank = JSON.parse(read('audio_bank_directions_' + code + '.json'));
     expect([bank._meta.language, bank._meta.clipCount, bank._meta.missing, bank._meta.humanReviewed]).toEqual([language, 48, [], false]);
     const acts = ['blending', 'isolation', 'letter_tracing'];

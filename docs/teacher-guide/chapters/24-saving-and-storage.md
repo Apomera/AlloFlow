@@ -1,28 +1,26 @@
 # Saving, loading, and managing storage
 
-In the standalone browser and desktop workspace, AlloFlow keeps authoring work on the device by default rather than in an AlloFlow account. That local default is what makes many routes usable without an AlloFlow sign-in, and it is also the thing most likely to lose you a lesson if nobody explains it. Connected AI, live, LMS, share, portal, or school-owned service routes have their own data paths; this chapter covers the local authoring workspace.
+Your draft normally stays in the browser or desktop profile where you made it. Before moving to another computer, save a project file. Connected tools such as live sessions, shared links and online AI can send content elsewhere.
 
 Read [Privacy and responsible AI](07-privacy-and-responsible-ai.md) for why the design is this way. This chapter is the operating manual.
 
 ## Where your work lives
 
-Unexported authoring state in the standalone workspace is held in the browser or desktop profile on the machine you are using. Unless you deliberately export, share, connect a service, or use a feature whose disclosure names an external destination, that local state has three practical consequences worth stating plainly:
+Check these three things before you close a lesson.
 
 - **Your work does not follow you to another device.** A lesson built on the classroom desktop is not on your laptop at home.
 - **Clearing browsing data erases it.** "Clear cookies and site data" removes AlloFlow's work along with everything else. On a managed fleet, a device wipe or a profile reset does the same.
 - **There is no default central AlloFlow project copy to recover.** Anyone who can access the same device profile may be able to access the local workspace, and exported or connected copies follow the access rules of their destination.
 
-The fix for all three is the same, and it is the next section.
+**Can’t find an older lesson?** Use the same device, browser profile and site address where you made it. If you previously used [the older browser app](https://alloflow-cdn.pages.dev/app/), open it there and save a project file before switching to [the current browser app](https://alloflow.dev/app/). Avoid clearing site data while you look.
 
-## Save Project: the file that survives everything
+## Save Project and reopen a copy
 
-**Save Project** writes your entire session to a single file: the source material, every resource you generated, and the settings that produced them.
+1. Choose **Save Project**. Give the file a recognizable name and keep the file extension AlloFlow supplies.
+2. Check your downloads or the folder you selected. Move the file to a school-approved location where only the right people have access. A copy left on the same device can disappear if the device is reset.
+3. Save any open work before testing **Load Project**. Select the file, then check the source text and one activity you created. Keep the original until you have verified the copy.
 
-- You give it a filename. AlloFlow adds the `.json` extension itself.
-- The file lands in your normal downloads location, so it can go to a school drive, a shared folder, or a USB stick like any other file.
-- **Load Project** reads it back. The button sits in the Source Material row in the left column, next to Upload, Link and Generate.
-
-This is the one habit worth building. If a lesson took you more than a few minutes to build, save the project. The file is device-independent, survives a browser wipe, and is how you move work between home and school.
+Project files may contain notes, answers and source material. For students, prepare a student copy or preview a share link instead of sending the whole project.
 
 > **In Gemini Canvas, this matters even more.** Canvas storage behavior can vary by host session and browser policy. Do not rely on the tab to preserve a lesson. Download a project file before closing it.
 
@@ -69,16 +67,17 @@ If you ever see a message that a plan could not be archived because storage may 
 
 ### On-device speech models
 
-Voice features download their models once and then keep them on the device, so speech works without sending audio anywhere.
+Download the voice you need while connected. Test it with the network off before class. Clearing stored data can remove a download. Online voices and AI conversations have separate connection and privacy settings.
 
 - **Speech recognition (Whisper)** understands what you say.
-- **Natural voice (Kokoro)** reads text aloud in a natural voice.
+- **Natural English voice (Kokoro)** reads English text aloud on the device. The initial download is about 88 MB.
+- **Offline voices (Piper)** support several languages. In Voice Settings, download and preview the voice you need. Allow about 30 to 60 MB per voice. Check pronunciation with a fluent speaker.
 
-The panel shows each model's download size, whether it is already on this device, and the total model cache. These are the largest single thing AlloFlow stores, so if you need space back and you do not use voice features, this is the first place to look.
+Check the storage panel for available downloads and the space they use. Before removing a voice, confirm that nobody using the device needs it offline.
 
-### Cached remediation work
+### Saved document repairs
 
-If you have run a document through the accessibility remediation pipeline, the result is held on the device so you can reopen and review it. The panel offers to open those results directly. See [Make a document accessible](19-make-a-document-accessible.md) for that workflow.
+After a document repair, check this panel for copies saved on the device. Open a saved result to review it. See [Make a document accessible](19-make-a-document-accessible.md) for that workflow.
 
 ## A storage routine that prevents the common losses
 
@@ -90,11 +89,11 @@ If you have run a document through the accessibility remediation pipeline, the r
 
 ## If work has gone missing
 
-Check these in order:
+**Lost work or a missing lesson?** Leave the original tab open if you can. Avoid clearing site data or resetting the device while you look.
 
-1. **Is it a different device or a different browser profile?** On-device means exactly that, and a different Chrome profile is a different device as far as storage is concerned.
-2. **Was browsing data cleared?** By you, by an IT policy, or by a "clean up this device" tool.
-3. **Is there a project file?** Load Project is the answer whenever there is one.
-4. **Does the storage panel report a restorable workspace?** If it says none was found, there is nothing on this device to recover.
+1. **Return to the original workspace.** Check the device, browser profile and site address. A different profile on the same computer can show an empty workspace. If you switched sites, see the older browser address near the top of this chapter.
+2. **Look for a file.** Check Downloads and your approved school folder. Search for your lesson name or a recently saved `.json` file. Save anything currently open before choosing **Load Project**.
+3. **Check device recovery.** Look for **Open saved work** in AI settings. If there is a saved workspace, check the title and date before opening it. A message that no workspace was found applies to this browser profile and site. Check for separately saved files as well.
+4. **Ask IT about changes.** A profile reset or cleared site data can remove a draft. Ask whether the school keeps a backup of the folder where you saved the project.
 
-If none of those apply, [Troubleshooting](08-troubleshooting.md) covers the wider recovery sequence. And if the answer turns out to be that no project file was ever saved, that is the habit worth changing rather than a fault to chase.
+If the only copy was in cleared browser storage, recovery may be impossible. For the next class, look for a worksheet or printout you can still use. See [Troubleshooting](08-troubleshooting.md) if you have a file that will not open.

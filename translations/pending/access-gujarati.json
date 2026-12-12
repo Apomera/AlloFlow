@@ -1,0 +1,20 @@
+{
+  "speech_setup.engine_gemini": "Gemini",
+  "reading_settings.scope_note": "અનુકૂલિત લખાણ અને ઇમર્સિવ રીડર બંને પર લાગુ પડે છે.",
+  "reading_settings.section_text": "લખાણ અને અંતર",
+  "reading_settings.section_colors": "રંગો અને થીમ",
+  "reading_settings.section_aids": "વાંચન માટે સહાયક સાધનો",
+  "reading_settings.active_summary_prefix": "સક્રિય",
+  "roles.voice_access_tip": "બ્રાઉઝર કે ઑપરેટિંગ સિસ્ટમ તમને એક વાર માઇક્રોફોન ચાલુ કરવાનું કહી શકે છે. મંજૂરી મળ્યા પછી સિસ્ટમ બોલીને આપેલા આદેશો સતત સાંભળવાનું શરૂ કરે છે. અવાજથી નિયંત્રણ કરવું વૈકલ્પિક છે. તમે હજી પણ સ્પર્શ, પૉઇન્ટર અથવા કીબોર્ડનો ઉપયોગ કરી શકો છો.",
+  "modals.entry.placeholder": "દા.ત. લાલ બાજ",
+  "modals.entry.cmd_cancel": "ભૂમિકા પસંદ કરવાની સ્ક્રીન પર પાછા જાઓ",
+  "modals.entry.cmd_describe": "વિદ્યાર્થી માટેનું સેટઅપ સમજાવો",
+  "modals.entry.cmd_list_actions": "વિદ્યાર્થીના સેટઅપમાં કરી શકાય તેવી ક્રિયાઓની યાદી આપો",
+  "modals.entry.cmd_randomize_codename": "બીજું ખાનગી કોડનામ પસંદ કરો",
+  "modals.entry.cmd_start_new_work": "વિદ્યાર્થી માટે નવો કાર્યવિસ્તાર શરૂ કરો",
+  "modals.entry.cmd_start_new_work_confirm": "આ ઉપકરણ પર દેખાતા ખાનગી કોડનામથી વિદ્યાર્થી માટે નવો કાર્યવિસ્તાર શરૂ કરવો છે?",
+  "settings.text.decrease_size": "લખાણનું કદ ઘટાડો",
+  "settings.text.increase_size": "લખાણનું કદ વધારો",
+  "speech_setup.ui.storage_available": "ખાલી જગ્યા: {free} MB",
+  "speech_setup.ui.include_voice_clips": "મેં રેકૉર્ડ કરેલી વૉઇસ ક્લિપ્સ સામેલ કરો ({count})"
+}

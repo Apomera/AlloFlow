@@ -575,6 +575,40 @@ describe('Test Prep manifest-aware catalog UI', () => {
     expect(document.activeElement).not.toBe(searchInput);
   });
 
+  it('localizes exam pin actions and preserves the exam name and average', async () => {
+    const pack = JSON.parse(fs.readFileSync(resolve('lang/spanish_latin_america.js'), 'utf8'));
+    const labels = pack.test_prep.catalog;
+    const t = (key, params) => key.split('.').reduce((o, k) => o?.[k], pack)?.replace?.(/\{(\w+)\}/g, (token, k) => params?.[k] ?? token) || key;
+    window.localStorage.removeItem('alloflow_test_prep_starred_packs_v1');
+    window.localStorage.setItem('alloflow_test_prep_progress_v1', JSON.stringify({
+      attempts: [{ id: 'local', packId: 'eppp-part-one', percent: 90, correct: 9, total: 10, completedAt: Date.now() }],
+    }));
+    setFetch(vi.fn(async url => String(url).includes('pack_manifest.json') ? response(manifest) : response({}, 404)));
+    await mount({ includeInternalPacks: true, t });
+    try {
+      const pin = () => host.querySelector('[data-test-prep-star-pack="eppp-part-one"]');
+      await waitUntil(() => !!pin(), 'Expected exam card');
+      expect(host.querySelector('[data-test-prep-recent-strip]').textContent).toContain(labels.average.replace('{pct}', '90'));
+      const sort = host.querySelector('[data-test-prep-catalog-sort]');
+      expect(sort.getAttribute('aria-label')).toBe(labels.sort);
+      expect(Array.from(sort.options, option => option.textContent)).toEqual([
+        pack.common.default, labels.alphabetical, labels.most, labels.fewest,
+        labels.progress_first, labels.pinned_first, labels.recent_sort,
+      ]);
+      const name = pin().getAttribute('aria-label');
+      expect(name).toContain(labels.pin);
+      expect(name).toContain('EPPP');
+      await act(async () => { pin().click(); });
+      expect(pin().getAttribute('aria-label')).toBe(name.replace(labels.pin, labels.unpin));
+      expect(host.querySelector('[data-test-prep-pinned-strip]').getAttribute('aria-label')).toBe(labels.pinned);
+      expect(host.querySelector('[data-test-prep-explore-starred-only]').textContent).toContain(labels.only);
+    } finally {
+      await rerender({ includeInternalPacks: true, t: key => key });
+      window.localStorage.removeItem('alloflow_test_prep_starred_packs_v1');
+      window.localStorage.removeItem('alloflow_test_prep_progress_v1');
+    }
+  });
+
   it('pins favorite exam packs in localStorage and filters Explore to Pinned only', async () => {
     window.localStorage.removeItem('alloflow_test_prep_starred_packs_v1');
     setFetch(vi.fn(async (url) => {

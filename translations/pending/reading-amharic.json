@@ -1,0 +1,10 @@
+{
+  "read_this_page.panel_aria": "ይህን ገጽ የማንበቢያ ፓነል",
+  "read_this_page.title": "ይህን ገጽ አንብብ",
+  "read_this_page.read_all_button": "ሁሉንም አንብብ",
+  "read_this_page.focus_narration_label": "በቁልፍ ሰሌዳ የተመረጠውን ንጥል በድምፅ ማንበብ",
+  "immersive_reader.ui.click_or_space_pauses_r_restarts": "ጠቅ ማድረግ ወይም Space ለጊዜው ያቆማል · R ከመጀመሪያው ይጀምራል · M የጀርባ ድምፁን ያጠፋል · Esc ይዘጋል",
+  "immersive_reader.ui.pause": "ለጊዜው አቁም",
+  "immersive_reader.ui.paused_click_to_resume": "⏸ ለጊዜው ቆሟል — ለመቀጠል ጠቅ ያድርጉ",
+  "immersive_reader.ui.space_play_pause_sentences_home_end": "Space አጫውት/ለጊዜው አቁም · ← → ዓረፍተ ነገሮች · Home/End ዝለል · ወደ ማንኛውም ዓረፍተ ነገር ለመሄድ ጠቅ ያድርጉት · Esc ይዘጋል"
+}

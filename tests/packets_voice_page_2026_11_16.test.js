@@ -82,13 +82,14 @@ describe('the computer-voice page is one of the two places Packets uses an AI vo
     expect(ENGINE).not.toMatch(/https?:\/\//);
     // The voice is the app's own loader and verified delivery files: no page has a copy of them. They are named once,
     // in the file the two voice pages share, and the page itself names none of them.
-    for (const file of ['runtime_graph_delivery_policy.js', 'runtime_graph_host.js', 'engine_runtime_integrity.json', 'kokoro_tts_loader.js']) {
+    for (const file of ['runtime_graph_delivery_policy.js', 'runtime_graph_host.js', 'engine_runtime_integrity.json', 'kokoro_tts_loader.js', 'piper_tts_loader.js']) {
       expect(ENGINE, file).toContain("'" + file + "'");
       expect(JS, file).not.toContain("'" + file + "'");
       expect(existsSync(file), file + ' is a file of this site').toBe(true);
     }
     expect(Buffer.byteLength(JS)).toBeLessThan(20000);
-    expect(Buffer.byteLength(ENGINE)).toBeLessThan(10000);
+    // The shared helper also routes Read-along requests to Piper. Both voice loaders stay lazy.
+    expect(Buffer.byteLength(ENGINE)).toBeLessThan(11000);
     const catalog = JSON.parse(read('engine_runtime_integrity.json'));
     expect(catalog.graphs.kokoro.entry).toBe('kokoro.module');
     expect(existsSync(catalog.assets['kokoro.module'].path)).toBe(true);

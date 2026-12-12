@@ -1,0 +1,19 @@
+{
+  "speech_setup.engine_gemini": "Gemini",
+  "reading_settings.scope_note": "Uyarlanmış Metin ve Tam Ekran Okuyucu için geçerlidir.",
+  "reading_settings.section_text": "Metin ve aralıklar",
+  "reading_settings.section_colors": "Renkler ve tema",
+  "reading_settings.section_aids": "Okuma yardımcıları",
+  "reading_settings.active_summary_prefix": "Etkin",
+  "roles.voice_access_tip": "Tarayıcı veya işletim sistemi mikrofonu bir kez etkinleştirmenizi isteyebilir. İzin verildiğinde sesli komutlar sürekli dinlenmeye başlar. Sesli Erişim isteğe bağlıdır. Dokunmatik ekran, işaretçi veya klavyeyi kullanmaya devam edebilirsiniz.",
+  "modals.entry.cmd_cancel": "Rol seçimine dön",
+  "modals.entry.cmd_describe": "Öğrenci ayarlarını açıkla",
+  "modals.entry.cmd_list_actions": "Öğrenci kurulum adımlarını listele",
+  "modals.entry.cmd_randomize_codename": "Farklı bir gizli kod adı seç",
+  "modals.entry.cmd_start_new_work": "Yeni bir öğrenci çalışma alanı aç",
+  "modals.entry.cmd_start_new_work_confirm": "Bu cihazda gösterilen gizli kod adıyla yeni bir öğrenci çalışma alanı açılsın mı?",
+  "settings.text.decrease_size": "Metin boyutunu küçült",
+  "settings.text.increase_size": "Metin boyutunu büyüt",
+  "speech_setup.ui.storage_available": "Kullanılabilir alan: {free} MB",
+  "speech_setup.ui.include_voice_clips": "Kaydettiğim ses kliplerini dahil et ({count})"
+}

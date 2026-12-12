@@ -93,7 +93,7 @@ describe('Phase 18: SEL Secrets-Lock, Core Fetch, Desktop Electron/MCP & Apps Sc
 
     const drvSrc = fs.readFileSync(path.join(ROOT, 'desktop/mcp/remediation_headless_driver.cjs'), 'utf8');
     expect(drvSrc).toContain('const fileStem = title.replace(');
-    expect(drvSrc).toContain("fileName: fileStem + '.brf'");
+    expect(drvSrc).toContain("fileName: fileStem + (built.dropped > 0 ? '-REVIEW.brf' : '.brf')");
 
     const verSrc = fs.readFileSync(path.join(ROOT, 'desktop/mcp/verify_mcpb_artifact.cjs'), 'utf8');
     expect(verSrc).toContain('Could not inspect MCPB archive entries before extraction.');
@@ -130,8 +130,7 @@ describe('Phase 18: SEL Secrets-Lock, Core Fetch, Desktop Electron/MCP & Apps Sc
 
   it('apps_script/session_mailbox/Code.gs: blocks prototype-key DoS in sign-ups, availability, word cloud, and deliverDocument', () => {
     const ctx = loadAppsScriptInVm('apps_script/session_mailbox/Code.gs');
-    // 337223909b: Class Mailbox script is v34; the guards below are unchanged.
-    expect(ctx.VERSION).toBe(34);
+    expect(ctx.VERSION).toBe(35);
 
     const claims = ctx.normalizeSignupClaims(['toString', 'constructor', '__proto__', 'slot1'], {
       options: [{ id: 'slot1', label: 'Slot 1', capacity: 2 }],
@@ -198,7 +197,7 @@ describe('Phase 18: SEL Secrets-Lock, Core Fetch, Desktop Electron/MCP & Apps Sc
     expect(fs.readFileSync(path.join(ROOT, 'apps_script/leadership_hub_backup/Code.gs'), 'utf8')).toContain('lock.releaseLock()');
   });
 
-  it('4-way mirror byte parity, 3-host manifest SRI/releaseId parity, and mailbox v31 metadata alignment', () => {
+  it('4-way mirror byte parity, 3-host manifest SRI/releaseId parity, and mailbox metadata alignment', () => {
     const manifestMod = require(path.join(ROOT, 'dev-tools/build_browser_delivery_manifest.cjs'));
     const hostPaths = ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx'];
     const hostTexts = hostPaths.map((p) => fs.readFileSync(path.join(ROOT, p), 'utf8'));
@@ -209,7 +208,7 @@ describe('Phase 18: SEL Secrets-Lock, Core Fetch, Desktop Electron/MCP & Apps Sc
     const mbGs = fs.readFileSync(path.join(ROOT, 'apps_script/session_mailbox/Code.gs'));
     const mbSha = crypto.createHash('sha256').update(mbGs).digest('hex');
     for (let i = 0; i < hostTexts.length; i++) {
-      expect(hostTexts[i], `${hostPaths[i]} mailbox version`).toContain('const ALLO_MB_SCRIPT_VERSION = 32;');
+      expect(hostTexts[i], `${hostPaths[i]} mailbox version`).toContain('const ALLO_MB_SCRIPT_VERSION = 35;');
       expect(hostTexts[i], `${hostPaths[i]} mailbox sha256`).toContain(`const ALLO_MB_SCRIPT_SHA256 = '${mbSha}';`);
     }
 

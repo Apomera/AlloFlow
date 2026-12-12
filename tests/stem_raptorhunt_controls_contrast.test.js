@@ -58,9 +58,10 @@ describe('Raptor Hunt steering and model heading regressions', () => {
     // ed897988b smooths both inputs (frame-rate independent) before they reach yaw.
     // The step argument's name is not the point (a slow-motion pass may pass a scaled step).
     expect(text).toMatch(/smoothFlightAxis\(turnAxis,turnInput,turnInput===0\?26:18,\w+\);/);
-    expect(text).toContain('raptor.yaw += turnAxis.integral * 1.5;');
+    expect(text).toContain('var fineTurn=highDive ? 1/(1+Math.max(0,raptor.y-420)*0.021) : 1;');
+    expect(text).toContain('raptor.yaw += turnAxis.integral * 1.5 * fineTurn;');
     expect(text).toContain('pendingPointerYaw=Math.max(-0.75,Math.min(0.75,pendingPointerYaw+dx*touchYawSensitivity));');
-    expect(text).toContain('raptor.yaw+=pointerYawStep;');
+    expect(text).toContain('raptor.yaw+=pointerYawStep*fineTurn;');
     expect(text).not.toContain("if (keys['a']) raptor.yaw += 1.5 * dt;");
     expect(text).not.toContain("if (keys['d']) raptor.yaw -= 1.5 * dt;");
     // The smoothing keeps the sign: held D turns right (+yaw), held A turns left.

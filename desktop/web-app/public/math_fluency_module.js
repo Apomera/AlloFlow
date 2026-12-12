@@ -10990,6 +10990,47 @@
 
   if (typeof window !== 'undefined') {
   window.AlloModules = window.AlloModules || {};
+  // The host validates the benchmark and owns the assessment write.
+  MathFluencyPanel.formatProbeRecord = function (r, dcpm, timestamp) {
+    return {
+      activity: 'math_dcpm',
+      grade: r.grade,
+      form: r.form,
+      // Rebuilt forms carry a version; records made before are 1.
+      formVersion: r.formVersion || 1,
+      scoringVersion: r.scoringVersion || null,
+      prorated: r.prorated === true,
+      elapsedSeconds: r.elapsedSeconds,
+      // Assessment Center reads itemsPerMin through
+      // _probeTypeAndScore and dcpm through the AlloSheet score
+      // walker. Both must see the same number, or two surfaces
+      // would report different scores for one probe.
+      dcpm,
+      itemsPerMin: dcpm,
+      correct: r.totalCorrect,
+      total: r.totalAttempted,
+      accuracy: r.accuracy,
+      date: r.date || new Date().toISOString(),
+      timestamp: timestamp || Date.now(),
+      source: 'math_fluency_probe'
+    };
+  };
+  MathFluencyPanel.probeWarning = function (r, t) {
+    const secs = Math.round(Number(r.elapsedSeconds) || 0);
+    const minSecs = r.prorationMinimumSeconds || 20;
+    return r.completionStatus === 'complete'
+      ? (t('math_fluency.probe_not_recorded_too_fast', { seconds: secs, minimum: minSecs })
+      || `Probe not recorded: every item was finished in ${secs} seconds, under the ${minSecs} seconds needed to prorate the rate to a full minute. Re-administer for a comparable score.`)
+      : (t('math_fluency.probe_not_recorded')
+      || 'Probe not recorded: the run was interrupted or ended early. Re-administer for a comparable score.');
+  };
+  MathFluencyPanel.probeSuccess = function (r, t) {
+    return (t('math_fluency.probe_recorded_for', { student: r.student })
+      || `Probe recorded for ${r.student}.`)
+      + (r.prorated === true ? ' ' + (t('math_fluency.probe_recorded_prorated')
+      || 'All items were finished early, so the rate was prorated to a full minute.') : '');
+  };
+
   window.AlloModules.MathFluency = MathFluencyPanel;
   window.AlloModules.FluencyMaze = FluencyMazePanel;
   window.AlloModules.SymbolRunner = SymbolRunnerPanel;

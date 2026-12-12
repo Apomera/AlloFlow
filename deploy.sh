@@ -399,6 +399,7 @@ POST_MODULES=(
   view_assignment_center_module.js
   view_canvas_recovery_dialog_module.js
   view_cold_path_screens_module.js
+  view_resource_context_module.js
   view_cold_path_surfaces_module.js
   view_directions_composer_module.js
   view_directions_result_module.js
@@ -411,6 +412,7 @@ POST_MODULES=(
   view_persona_workspace_module.js
   view_share_session_surfaces_module.js
   view_sidebar_panels_module.js
+  view_sidebar_activities_module.js
   view_video_ref_player_module.js
   word_practice_module.js
 )

@@ -11,6 +11,7 @@ import { describe, it, expect, beforeAll, beforeEach, afterEach, vi } from 'vite
 import { readFileSync } from 'node:fs';
 import { createHash } from 'node:crypto';
 import { loadAlloModule } from './setup.js';
+import { installDesktopSpeechRecognition } from '../desktop/web-app/src/localSpeechRecognition.js';
 
 let AC;
 beforeAll(() => {
@@ -189,12 +190,62 @@ describe('shared recognizer startup unwinds honestly', () => {
 });
 
 describe('desktop Whisper continuous-turn parity', () => {
-  it.each(['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx'])('%s finalizes speech on a natural pause', (file) => {
-    const source = readFileSync(file, 'utf8');
-    const shimStart = source.indexOf('class AlloLocalSpeechRecognition');
-    const shimEnd = source.indexOf('window.__loadPiperTTS', shimStart);
-    const shim = source.slice(shimStart, shimEnd);
-    expect(shimStart).toBeGreaterThan(-1);
+  it('installs before the first render only on desktop without native recognition', () => {
+    const entry = readFileSync('desktop/web-app/src/index.js', 'utf8');
+    const install = entry.indexOf('installDesktopSpeechRecognition(window)');
+    expect(install).toBeGreaterThan(entry.indexOf("import App from './App'"));
+    expect(install).toBeLessThan(entry.indexOf('root.render('));
+    const native = class {};
+    for (const win of [{}, { _isDesktopBundledApp: true, SpeechRecognition: native },
+                       { _isDesktopBundledApp: true, webkitSpeechRecognition: native }]) {
+      const before = { ...win };
+      installDesktopSpeechRecognition(win);
+      expect(win).toEqual(before);
+    }
+    const desktop = { _isDesktopBundledApp: true };
+    installDesktopSpeechRecognition(desktop);
+    expect(desktop.__alloLocalSRShim).toBe(true);
+    const recognition = new desktop.SpeechRecognition();
+    expect(recognition.start).toBeTypeOf('function');
+    expect(recognition._stream).toBeNull();
+  });
+
+  it('stops exactly once after speech and 750 ms of silence without opening a real mic', () => {
+    vi.useFakeTimers();
+    const desktop = { _isDesktopBundledApp: true };
+    installDesktopSpeechRecognition(desktop);
+    const recognition = new desktop.SpeechRecognition();
+    const events = [];
+    let level = 0.05;
+    const previous = window.AudioContext;
+    window.AudioContext = class {
+      createAnalyser() { return { getFloatTimeDomainData: samples => samples.fill(level), disconnect() {} }; }
+      createMediaStreamSource() { return { connect() {} }; }
+      close() {}
+    };
+    try {
+      recognition._stream = { getTracks: () => [] };
+      recognition._rec = { state: 'recording', stop: () => events.push('stop') };
+      recognition.onspeechstart = () => events.push('speech');
+      recognition.onspeechend = () => events.push('pause');
+      recognition._startTurnDetection();
+      vi.advanceTimersByTime(300);
+      level = 0;
+      vi.advanceTimersByTime(749);
+      expect(events).toEqual(['speech']);
+      vi.advanceTimersByTime(1);
+      expect(events).toEqual(['speech', 'pause', 'stop']);
+      vi.advanceTimersByTime(1000);
+      expect(events).toHaveLength(3);
+    } finally {
+      recognition._teardown();
+      if (previous === undefined) delete window.AudioContext;
+      else window.AudioContext = previous;
+    }
+  });
+
+  it('keeps turn detection and uncalibrated transcript handling in the desktop module', () => {
+    const shim = readFileSync('desktop/web-app/src/localSpeechRecognition.js', 'utf8');
     expect(shim).toContain('_startTurnDetection()');
     expect(shim).toContain('now - this._lastVoiceAt >= 750');
     expect(shim).toContain('this.onspeechstart');

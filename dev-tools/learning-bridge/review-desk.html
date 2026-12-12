@@ -1,0 +1,50 @@
+<dialog id="desk" aria-labelledby="desk-title" aria-describedby="desk-instructions">
+  <div class="dialog-head between">
+    <div><small>Math Intervention Studio · Teacher tools</small>
+      <h2 id="desk-title" tabindex="-1" autofocus>Returned worksheets</h2></div>
+    <button id="desk-close" aria-label="Close and go to the worksheet editor">×</button>
+  </div>
+  <div class="dialog-body" id="desk-body">
+    <p id="desk-instructions">Choose the latest <strong>My-math HTML</strong> file from each student. Studio checks the saved responses on this device. It never runs the files.</p>
+    <p id="desk-demo-note" hidden><strong>Fictional class</strong> · Two learners asked about 32 − 5. Review their saved steps or teach the problem together. End the example before adding your own files.</p>
+    <div class="desk-actions">
+      <button id="desk-choose" class="main">Choose saved work</button>
+      <input id="desk-files" type="file" accept=".html,.htm,text/html" multiple hidden aria-label="Returned math worksheets">
+      <button id="desk-setup">Add teacher setup</button>
+      <button id="desk-demo">Try a fictional class</button>
+      <input id="desk-json" type="file" accept=".json,application/json" multiple hidden aria-label="Original teacher setups">
+      <button id="desk-clear" hidden>Clear files</button>
+    </div>
+    <p id="desk-message" role="status" aria-live="polite" aria-atomic="true"></p>
+    <div id="desk-intro">
+      <div><h3>Ready-made worksheets</h3><p>Studio checks the worksheet code, version and supports. You can choose files from different sets together.</p></div>
+      <div><h3>Custom worksheets</h3><p>Use <strong>Add teacher setup</strong> to choose the original Worksheet JSON you saved. Keep that file private.</p></div>
+    </div>
+    <div id="desk-results" hidden>
+      <div id="desk-counts" aria-label="Worksheet summary"></div>
+      <div id="desk-copies" hidden></div>
+      <section id="desk-trends" aria-label="Common help requests" hidden></section>
+      <div class="between desk-options">
+        <label>Show
+          <select id="desk-filter">
+            <option value="all">All files</option>
+            <option value="help">Help requested</option>
+            <option value="blank">Unanswered problems</option>
+            <option value="started">Work without an answer</option>
+            <option value="copies">Possible copies</option>
+            <option value="setup">Need setup</option>
+            <option value="invalid">Could not read</option>
+            <option value="ready">Ready to review</option>
+            <option value="focus" hidden>Selected problem</option>
+          </select>
+        </label>
+        <label class="check"><input id="desk-names" type="checkbox" autocomplete="off"> Show file names</label>
+      </div>
+      <p id="desk-showing" role="status"></p>
+      <ol id="desk-list" aria-label="Selected files"></ol>
+    </div>
+    <p class="desk-fine">Counts refer to files. Remove earlier saves to count only the latest work. An identical file with the same name counts once. “Work without an answer” means a blank answer with writing, a partial response or a saved model.</p>
+    <p class="desk-fine">Up to 40 files at once, 8 MB each. Clear the list when finished. Reloading or leaving the page also clears it.</p>
+  </div>
+  <div class="dialog-foot between"><button id="desk-editor">Go to worksheet editor</button><span id="desk-custom"></span></div>
+</dialog>

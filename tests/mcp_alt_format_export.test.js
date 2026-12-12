@@ -180,6 +180,8 @@ describe('exportAltFormat (real Chromium, real builders)', () => {
     // fec534c0da transliterates → and © (" -> ", "(c)"), so they no longer drop; a CJK character still does.
     const r = await driver.exportAltFormat({ html: SAMPLE_HTML.replace('Findings', 'Findings → © 中'), title: 'S', format: 'brf' });
     expect(r.droppedCharacters).toBe(1);
+    expect(r).toMatchObject({ reviewRequired: true, deliveryStatus: 'review_required' });
+    expect(r.fileName).toMatch(/-REVIEW\.brf$/);
     expect(r.warnings.join(' ')).toMatch(/no uncontracted-braille equivalent/);
   });
 

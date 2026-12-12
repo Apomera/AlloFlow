@@ -726,10 +726,17 @@ function alloEnsureTeacherRosterIdentity(value) {
   });
   if (Object.keys(currentIds).length !== Object.keys(learnerIds).length) changed = true;
   if (Object.keys(currentPreferences).length !== Object.keys(learnerPreferences).length) changed = true;
+  const packetSettings = normalizeTeacherPacketSettings(value.packetSettings, groups, learnerIds);
+  if (Object.prototype.hasOwnProperty.call(value, 'packetSettings')) {
+    try { if (!packetSettings || JSON.stringify(value.packetSettings) !== JSON.stringify(packetSettings)) changed = true; }
+    catch (_) { changed = true; }
+  }
   if (!changed) return value;
   var safeValue = Object.assign({}, value);
   delete safeValue.displayNames;
   delete safeValue.importAliases;
+  if (packetSettings) safeValue.packetSettings = packetSettings;
+  else delete safeValue.packetSettings;
   if (hasSeating) {
     if (seating) safeValue.seating = seating;
     else delete safeValue.seating;
@@ -825,6 +832,140 @@ const alloRosterCodenameWordOptions = (value, fallback) => {
   return translated.length ? translated : sanitize(fallback);
 };
 const alloRosterPlainRecord = value => !!value && typeof value === 'object' && !Array.isArray(value);
+
+// Kept outside live group profiles and reading preferences. Student settings
+// follow the stable learner ID. Only selected codenames travel to Packets.
+const teacherPacketChoices = {
+  focus: {
+    isolation: 'Find individual sounds', blending: 'Blend sounds', segmentation: 'Break words into sounds',
+    rhyming: 'Find rhymes', syllable_counting: 'Count syllables', missing_letter: 'Fill in missing letters',
+    vocab_meaning: 'Match words to meanings', read_along: 'Read a passage', math_ccc: 'Practice math facts'
+  },
+  difficulty: { guided: 'Guided', easy: 'More support', medium: 'Standard', stretch: 'Stretch', all: 'Full challenge' },
+  language: {
+    en: 'English only', es: 'Spanish', fr: 'French', pt: 'Portuguese', zh: 'Chinese',
+    ar: 'Arabic', vi: 'Vietnamese', so: 'Somali', ht: 'Haitian Creole', sw: 'Swahili',
+    fa: 'Dari / Farsi', ln: 'Lingala', rw: 'Kinyarwanda', rn: 'Kirundi', ps: 'Pashto'
+  }
+};
+const teacherPacketSupports = {
+  largeText: 'Larger text', spacing: 'Extra spacing', contrast: 'High contrast', readingGuide: 'Reading ruler'
+};
+const teacherPacketDefaults = { focus: 'isolation', difficulty: 'medium', count: 5, language: 'en' };
+function normalizeTeacherPacketProfile(value) {
+  const profile = {};
+  if (!alloRosterPlainRecord(value)) return profile;
+  Object.entries(teacherPacketChoices).forEach(([key, options]) => {
+    if (typeof value[key] === 'string' && Object.prototype.hasOwnProperty.call(options, value[key])) profile[key] = value[key];
+  });
+  if (Number.isInteger(value.count) && value.count >= 1 && value.count <= 40) profile.count = value.count;
+  Object.keys(teacherPacketSupports).forEach(key => {
+    if (typeof value[key] === 'boolean') profile[key] = value[key];
+  });
+  return profile;
+}
+function normalizeTeacherPacketSettings(raw, groups, learnerIds) {
+  if (!alloRosterPlainRecord(raw)) return null;
+  const collect = (source, keys) => {
+    const result = Object.create(null);
+    if (alloRosterPlainRecord(source)) keys.forEach(key => {
+      if (!key || ALLO_ROSTER_RESERVED_KEYS.has(key) || !Object.prototype.hasOwnProperty.call(source, key)) return;
+      const profile = normalizeTeacherPacketProfile(source[key]);
+      if (Object.keys(profile).length) result[key] = profile;
+    });
+    return result;
+  };
+  const defaults = normalizeTeacherPacketProfile(raw.defaults);
+  const byGroup = collect(raw.groups, Object.keys(groups));
+  const learners = collect(raw.learners, Object.values(learnerIds));
+  if (!Object.keys(defaults).length && !Object.keys(byGroup).length && !Object.keys(learners).length) return null;
+  return { defaults, groups: byGroup, learners };
+}
+function teacherPacketClassFile(roster, names, codes) {
+  const safe = alloEnsureTeacherRosterIdentity(roster);
+  const settings = safe.packetSettings;
+  return {
+    kind: 'alloflow-packets-class', version: 1, defaults: settings?.defaults || {},
+    students: names.map((name, index) => ({
+      code: codes[index],
+      profile: {
+        ...settings?.groups[safe.students[name]],
+        ...settings?.learners[safe.learnerIds[name]]
+      }
+    }))
+  };
+}
+
+const teacherPacketCode = name => name.normalize('NFC').trim().replace(/ +/g, ' ');
+const teacherPacketCodeKey = name => name.normalize('NFKC').toLowerCase().replace(/[^\p{L}\p{N}]/gu, '');
+const teacherPacketCodeValid = name => typeof name === 'string' && name.length <= 40 && name === teacherPacketCode(name)
+  && !!teacherPacketCodeKey(name) && !/[^\p{L}\p{M}\p{N} ._-]/u.test(name) && !/^(?:\d{1,3}\.|-) /.test(name);
+const teacherPacketChangeFields = ['focus', 'difficulty'];
+function readTeacherPacketChanges(text) {
+  const invalid = () => { throw new Error('Invalid Packets changes file'); };
+  if (typeof text !== 'string' || text.length > 65536) invalid();
+  const file = JSON.parse(text.replace(/^\uFEFF/, ''), (key, value) => {
+    if (ALLO_ROSTER_RESERVED_KEYS.has(key)) invalid();
+    return value;
+  });
+  const exact = (value, names) => alloRosterPlainRecord(value) && Object.keys(value).length === names.length
+    && names.every(name => Object.prototype.hasOwnProperty.call(value, name));
+  const validPair = pair => exact(pair, teacherPacketChangeFields) && teacherPacketChangeFields.every(key =>
+    typeof pair[key] === 'string' && Object.prototype.hasOwnProperty.call(teacherPacketChoices[key], pair[key]));
+  if (!exact(file, ['kind', 'version', 'changes']) || file.kind !== 'alloflow-packets-changes' || file.version !== 1
+    || !Array.isArray(file.changes) || file.changes.length < 1 || file.changes.length > 40) invalid();
+  for (const change of file.changes) {
+    if (!exact(change, ['code', 'before', 'after']) || !teacherPacketCodeValid(change.code)
+      || !validPair(change.before) || !validPair(change.after)) invalid();
+  }
+  return file.changes;
+}
+
+// The file carries only code names. Bind them to local learner IDs for this
+// review and recheck those IDs against the latest roster inside the updater.
+function teacherPacketReviewRows(roster, changes) {
+  const names = new Map();
+  const ids = new Set(), duplicateIds = new Set();
+  Object.keys(roster?.students || {}).forEach(name => {
+    const key = teacherPacketCodeKey(name);
+    names.set(key, names.has(key) ? null : name);
+    const id = roster.learnerIds?.[name];
+    if (ids.has(id)) duplicateIds.add(id);
+    ids.add(id);
+  });
+  const keys = changes.map(row => teacherPacketCodeKey(row.code));
+  const settings = roster?.packetSettings;
+  return changes.map((row, index) => {
+    const key = keys[index], name = names.get(key);
+    const id = name && roster?.learnerIds?.[name];
+    const effective = { ...teacherPacketDefaults, ...settings?.defaults,
+      ...settings?.groups?.[roster?.students?.[name]], ...settings?.learners?.[id] };
+    let issue = '';
+    if (keys.indexOf(key) !== keys.lastIndexOf(key)) issue = 'duplicate';
+    else if (!name || teacherPacketCode(name) !== row.code || !id || duplicateIds.has(id)) issue = 'unmatched';
+    else if (row.learnerId && row.learnerId !== id) issue = 'replaced';
+    else if (teacherPacketChangeFields.every(field => effective[field] === row.after[field])) issue = 'applied';
+    else if (teacherPacketChangeFields.some(field => effective[field] !== row.before[field])) issue = 'changed';
+    return { ...row, learnerId: row.learnerId || id, issue: row.issue || issue };
+  });
+}
+
+function applyTeacherPacketChanges(roster, classId, selected) {
+  if (!classId || roster?.classId !== classId || window.__alloStudentView === true) return roster;
+  const ready = teacherPacketReviewRows(roster, selected).filter(row => !row.issue);
+  if (!ready.length) return roster;
+  const settings = roster.packetSettings || { defaults: {}, groups: {} };
+  const learners = { ...settings.learners };
+  ready.forEach(({ learnerId, before, after }) => {
+    const profile = { ...learners[learnerId] };
+    teacherPacketChangeFields.forEach(key => {
+      if (before[key] !== after[key]) profile[key] = after[key];
+    });
+    learners[learnerId] = profile;
+  });
+  return { ...roster, packetSettings: { ...settings, learners } };
+}
+
 const alloNormalizeTeacherRosterImport = data => {
   if (!alloRosterPlainRecord(data) || !alloRosterPlainRecord(data.groups) || !alloRosterPlainRecord(data.students)) throw new Error('A roster file must contain group and student records.');
   const groupEntries = Object.entries(data.groups);
@@ -905,6 +1046,7 @@ const alloNormalizeTeacherRosterImport = data => {
   const normalizedRoster = alloEnsureTeacherRosterIdentity({
     className: typeof data.className === 'string' ? data.className.slice(0, 120) : '', classId: importedClassId, groups, students,
     learnerIds: asRecord(data.learnerIds), learnerPreferences: asRecord(data.learnerPreferences), readingThemeDefault: alloNormalizeTeacherReadingTheme(data.readingThemeDefault, 'default'),
+    ...(alloRosterPlainRecord(data.packetSettings) ? { packetSettings: data.packetSettings } : {}),
     progressHistory: asRecord(data.progressHistory), sessionHistory: Array.isArray(data.sessionHistory) ? data.sessionHistory.slice(-30) : [],
     ...(alloRosterPlainRecord(data.seating) ? { seating: data.seating } : {}),
     ...(classGoals.length ? { classGoals } : {}), ...(classGoalLog.length ? { classGoalLog } : {})
@@ -980,7 +1122,7 @@ const alloBuildStoreRosterManifest = roster => {
 };
 const alloPlanTeacherRosterUpdate = (currentRoster, incomingRoster) => {
   if (!alloRosterPlainRecord(incomingRoster) || incomingRoster.exportVersion !== 4) throw new Error('Choose a codename-only AlloFlow version 4 roster backup for this class.');
-  const allowedFields = new Set(['className', 'classId', 'groups', 'students', 'learnerIds', 'learnerPreferences', 'readingThemeDefault', 'progressHistory', 'sessionHistory', 'seating', 'classGoals', 'classGoalLog', 'submissionKey', 'exportVersion', 'exportDate']);
+  const allowedFields = new Set(['className', 'classId', 'groups', 'students', 'learnerIds', 'learnerPreferences', 'readingThemeDefault', 'packetSettings', 'progressHistory', 'sessionHistory', 'seating', 'classGoals', 'classGoalLog', 'submissionKey', 'exportVersion', 'exportDate']);
   if (Object.keys(incomingRoster).some(key => !allowedFields.has(key))) throw new Error('The update contains unsupported fields. Use a codename-only AlloFlow roster export.');
   const prohibitedFields = new Set(['displaynames', 'importaliases', 'identitymap', 'mappings', 'googleid', 'sourceid', 'userid', 'courseid', 'email', 'emailaddress', 'fullname', 'givenname', 'familyname', 'accesstoken', 'refreshtoken', 'privatejwk']);
   const rejectIdentityFields = value => {
@@ -1540,12 +1682,174 @@ const filterRosterSessionHistory = (sessions, focusValue = 'all', activityKindVa
   });
 };
 
+function TeacherPacketReview({ roster, setRoster }) {
+  const [review, setReview] = useState(null);
+  const [message, setMessage] = useState('');
+  const sequence = useRef(0);
+  useEffect(() => () => { sequence.current++; }, []);
+  useEffect(() => {
+    if (!review?.submitted) return;
+    const checked = teacherPacketReviewRows(roster, review.submitted);
+    const matched = checked.filter(row => row.issue === 'applied').length;
+    setMessage(_alloW2DT('teacher.ui.packet_changes_done', 'Reviewed settings now match for {matched} of {total} selected.',
+      { matched, total: checked.length }) + (matched === checked.length ? '' :
+      _alloW2DT('teacher.ui.packet_changes_outdated', ' The roster changed. Reopen the file to review the others.')));
+    setReview(null);
+  }, [review, roster]);
+
+  const open = event => {
+    const file = event.currentTarget.files?.[0];
+    event.currentTarget.value = '';
+    if (!file || window.__alloStudentView === true) return;
+    const token = ++sequence.current;
+    setReview(null);
+    const failed = () => {
+      if (sequence.current === token) setMessage(_alloW2DT('teacher.ui.packet_changes_bad_file', 'Choose a Packets changes file for up to 40 students. No settings changed.'));
+    };
+    if (!file.size || file.size > 65536) { failed(); return; }
+    setMessage(_alloW2DT('teacher.ui.packet_changes_reading', 'Checking changes…'));
+    const reader = new FileReader();
+    reader.onload = result => {
+      if (sequence.current !== token || window.__alloStudentView === true) return;
+      try {
+        const rows = teacherPacketReviewRows(roster, readTeacherPacketChanges(result.target.result));
+        setReview({ rows, selected: [] });
+        setMessage('');
+      } catch (_) { failed(); }
+    };
+    reader.onerror = failed;
+    try { reader.readAsText(file); } catch (_) { failed(); }
+  };
+  const rows = review?.rows ? teacherPacketReviewRows(roster, review.rows) : [];
+  const ready = rows.filter(row => !row.issue);
+  const selected = ready.filter(row => review.selected.includes(row.code));
+  const apply = () => {
+    if (!selected.length || window.__alloStudentView === true) return;
+    setRoster(previous => applyTeacherPacketChanges(previous, roster.classId, selected));
+    setReview({ submitted: selected });
+  };
+  const issueLabels = {
+    duplicate: 'Duplicate code in the file', unmatched: 'No unique code match', replaced: 'Roster entry changed',
+    applied: 'Already set', changed: 'Current settings differ from the original'
+  };
+  return <details className="mt-2 rounded-lg bg-white px-3 py-1" data-packets-review="">
+    <summary className="min-h-9 cursor-pointer py-2 font-bold">{_alloW2DT('teacher.ui.packet_changes_title', 'Review changes from Packets')}</summary>
+    <p>{_alloW2DT('teacher.ui.packet_changes_help', 'Open the changes file for this class. Check each code name and select the changes to keep. Only practice focus and preferred difficulty can change.')}</p>
+    <label className="my-2 block font-bold">{_alloW2DT('teacher.ui.packet_changes_open', 'Open changes file')}
+      <input type="file" accept=".json,application/json" onChange={open} className="mt-1 block min-h-10 w-full max-w-full text-sm font-normal" />
+    </label>
+    <p role="status">{message || (rows.length ? _alloW2DT('teacher.ui.packet_changes_count', '{ready} ready · {skipped} skipped · {selected} selected',
+      { ready: ready.length, skipped: rows.length - ready.length, selected: selected.length }) : '')}</p>
+    {rows.length > 0 && <div className="my-2 space-y-2">
+      {ready.length > 1 && <label className="flex min-h-9 items-center gap-2 font-bold">
+        <input type="checkbox" checked={selected.length === ready.length}
+          onChange={event => setReview({ ...review, selected: event.target.checked ? ready.map(row => row.code) : [] })} />
+        {_alloW2DT('teacher.ui.packet_changes_all', 'Select all ready changes')}
+      </label>}
+      {rows.map((row, index) => <label key={index} className="flex min-h-10 items-center gap-2 border-t border-indigo-100 py-2">
+        <input type="checkbox" disabled={!!row.issue} checked={!row.issue && review.selected.includes(row.code)}
+          onChange={event => setReview({ ...review, selected: event.target.checked
+            ? [...review.selected, row.code] : review.selected.filter(code => code !== row.code) })} />
+        <span className="min-w-0 break-words"><strong>{row.code}</strong>
+          <span className="block">{teacherPacketChangeFields.map(field => {
+            const label = id => _alloW2DT('teacher.ui.packet_' + field + '_' + id, teacherPacketChoices[field][id]);
+            return row.before[field] === row.after[field] ? label(row.before[field]) : label(row.before[field]) + ' → ' + label(row.after[field]);
+          }).join(' · ')}</span>
+          {row.issue && <span className="block font-bold text-amber-900">{_alloW2DT('teacher.ui.packet_changes_' + row.issue, issueLabels[row.issue])}</span>}
+        </span>
+      </label>)}
+      <div className="flex flex-wrap gap-2">
+        <button type="button" data-packets-apply="" className="min-h-10 rounded-lg bg-indigo-700 px-3 font-bold text-white disabled:opacity-50"
+          disabled={!selected.length} onClick={apply}>{_alloW2DT('teacher.ui.packet_changes_apply', 'Apply selected changes')} ({selected.length})</button>
+        <button type="button" className="min-h-10 rounded-lg border border-indigo-300 bg-white px-3 font-bold text-indigo-900 hover:bg-indigo-100"
+          onClick={() => { setReview(null); setMessage(_alloW2DT('teacher.ui.packet_changes_cancelled', 'No settings changed.')); }}>
+          {_alloW2DT('teacher.ui.packet_changes_cancel', 'Cancel')}
+        </button>
+      </div>
+    </div>}
+  </details>;
+}
+
+function TeacherPacketLearningSettings({ roster, setRoster, codes, target, setTarget, targetRef }) {
+  const groupIds = Object.keys(roster.groups || {});
+  const student = target.startsWith('student:') && codes.includes(target.slice(8)) ? target.slice(8) : '';
+  const learnerId = student && roster.learnerIds?.[student];
+  const groupId = student ? roster.students[student] : target.startsWith('group:') && groupIds.includes(target.slice(6)) ? target.slice(6) : '';
+  const scope = student ? 'learners' : groupId ? 'groups' : 'defaults';
+  const key = student ? learnerId : groupId;
+  const settings = roster.packetSettings;
+  const profile = (scope === 'defaults' ? settings?.defaults : settings?.[scope]?.[key]) || {};
+  const inherited = {
+    ...teacherPacketDefaults,
+    ...(scope !== 'defaults' ? settings?.defaults : {}),
+    ...(student && groupId ? settings?.groups?.[groupId] : {})
+  };
+  const inheritedLabel = scope === 'defaults'
+    ? _alloW2DT('teacher.ui.packet_default', 'Default')
+    : student && groupId ? _alloW2DT('teacher.ui.packet_group_default', 'Group') : _alloW2DT('teacher.ui.packet_class_default', 'Class');
+  const update = (field, raw) => {
+    const value = raw === '' ? undefined : field === 'count' ? Number(raw)
+      : Object.prototype.hasOwnProperty.call(teacherPacketSupports, field) ? raw === 'true' : raw;
+    setRoster(previous => {
+      if (!previous || previous.classId !== roster.classId || (student && (!learnerId || previous.learnerIds?.[student] !== learnerId))
+        || (scope === 'groups' && !Object.prototype.hasOwnProperty.call(previous.groups, groupId))) return previous;
+      const current = previous.packetSettings || {};
+      const before = scope === 'defaults' ? current.defaults : current[scope]?.[key];
+      const after = normalizeTeacherPacketProfile({ ...before, [field]: value });
+      const packetSettings = { ...current, [scope]: scope === 'defaults' ? after : { ...current[scope], [key]: after } };
+      return alloEnsureTeacherRosterIdentity({ ...previous, packetSettings });
+    });
+  };
+  const control = 'mt-1 block w-full min-w-0 min-h-10 rounded-lg border border-indigo-300 bg-white px-2 text-sm font-normal text-slate-900 focus:ring-2 focus:ring-indigo-500';
+  const field = (name, label) => {
+    const options = teacherPacketChoices[name];
+    const entries = options ? Object.entries(options) : name === 'count'
+      ? Array.from({ length: 40 }, (_, i) => [String(i + 1), String(i + 1)])
+      : [['false', _alloW2DT('teacher.ui.packet_off', 'Off')], ['true', _alloW2DT('teacher.ui.packet_on', 'On')]];
+    const selected = String(inherited[name] ?? false);
+    const text = ([id, fallback]) => options ? _alloW2DT('teacher.ui.packet_' + name + '_' + id, fallback) : fallback;
+    return <label key={name} className="min-w-0 font-bold">{_alloW2DT('teacher.ui.packet_' + name, label)}
+      <select name={'packet-' + name} value={String(profile[name] ?? '')} onChange={event => update(name, event.target.value)} className={control}>
+        <option value="">{inheritedLabel} · {text(entries.find(([id]) => id === selected) || entries[0])}</option>
+        {entries.map(entry => <option key={entry[0]} value={entry[0]}>{text(entry)}</option>)}
+      </select>
+    </label>;
+  };
+  return <div data-packets-learning-settings="" className="mt-3 space-y-3">
+    <p>{_alloW2DT('teacher.ui.packet_inheritance', 'Start with the class. Change just what a group or student needs. Each choice stays with this roster.')}</p>
+    <label className="block font-bold">{_alloW2DT('teacher.ui.packet_target', 'Learning settings for')}
+      <select name="packet-target" ref={targetRef} value={scope === 'defaults' ? 'class' : target} onChange={event => setTarget(event.target.value)} className={control}>
+        <option value="class">{_alloW2DT('teacher.ui.packets_whole_class', 'Whole class')}</option>
+        {!!groupIds.length && <optgroup label={_alloW2DT('teacher.ui.packet_groups', 'Groups')}>
+          {groupIds.map(id => <option key={id} value={'group:' + id}>{roster.groups[id].name}</option>)}
+        </optgroup>}
+        <optgroup label={_alloW2DT('teacher.ui.packet_students', 'Students')}>
+          {codes.map(code => <option key={code} value={'student:' + code}>{code}</option>)}
+        </optgroup>
+      </select>
+    </label>
+    <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">
+      {field('focus', 'Practice focus')}{field('difficulty', 'Preferred difficulty')}
+      {field('count', 'Practice items, up to')}{field('language', 'Home language alongside English')}
+    </div>
+    <p>{_alloW2DT('teacher.ui.packet_options_note', 'Each activity uses the closest available difficulty. Some have a fixed length. Students can switch back to English.')}</p>
+    <details key={target}>
+      <summary className="min-h-9 cursor-pointer py-2 font-bold">{_alloW2DT('teacher.ui.packet_supports', 'Reading supports')}</summary>
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2">{Object.entries(teacherPacketSupports).map(([name, label]) => field(name, label))}</div>
+    </details>
+  </div>;
+}
+
 const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, onApplyGroup, onSyncToSession, onBatchGenerate, activeSessionCode, t, isParentMode, isIndependentMode, onOpenSubmissionInbox, onOpenSeatingChart, followUpResources = [], onOpenFollowUpResource, onPrepareFollowUpAssignment, onSendFollowUpToLiveSession, batchOpenRequest = 0, rosterStorageError = '' }) => { if (typeof t === 'function') _alloW2DTFn = t;
   const [newGroupName, setNewGroupName] = useState('');
   const [newGroupColor, setNewGroupColor] = useState('#4F46E5');
   const [groupNameError, setGroupNameError] = useState('');
   const [rosterNotice, setRosterNotice] = useState('');
   const [rosterNoticeTone, setRosterNoticeTone] = useState('info');
+  const [packetTarget, setPacketTarget] = useState('class');
+  const packetDetailsRef = useRef(null);
+  const packetTargetRef = useRef(null);
+  useEffect(() => { setPacketTarget('class'); }, [isOpen, rosterKey?.classId]);
   const [cicoOpen, setCicoOpen] = useState(false);
   const [rosterImportUndo, setRosterImportUndo] = useState(null);
   const privateLabelsAllowed = !isParentMode && !isIndependentMode;
@@ -2135,11 +2439,66 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
       }
     );
   };
+  // A portable teacher list for Packets. Never serialize the roster or private labels here.
+  const packetLists = [];
+  const addPacketList = (label, names) => {
+    for (let i = 0; i < names.length; i += 40) {
+      const codes = names.slice(i, i + 40);
+      const range = names.length > 40 ? (i + 1) + '–' + (i + codes.length) + ' of ' + names.length : codes.length;
+      packetLists.push({ label: label + ' (' + range + ')', codes });
+    }
+  };
+  const allowPacketSettings = !isParentMode && !isIndependentMode && !(typeof window !== 'undefined' && window.__alloStudentView === true);
+  if (allowPacketSettings && studentCodenames.length) {
+    addPacketList(_alloW2DT("teacher.ui.packets_whole_class", "Whole class"), sortCodenames(studentCodenames.slice()));
+    groupIds.forEach(id => addPacketList(groups[id].name, getStudentsInGroup(id)));
+  }
+  const packetSettingsButton = name => allowPacketSettings && (
+    <button type="button" className="min-h-9 rounded-lg border border-indigo-200 bg-white px-2 font-bold text-indigo-800 hover:bg-indigo-100"
+      aria-label={_alloW2DT('teacher.ui.packet_edit_student', 'Learning settings for {code}', { code: name })}
+      onClick={() => {
+        setPacketTarget('student:' + name);
+        packetDetailsRef.current.open = true;
+        packetTargetRef.current?.focus();
+      }}>{_alloW2DT('teacher.ui.packets_short', 'Packets')}</button>
+  );
+  const savePacketList = (event, withSettings = false) => {
+    event.preventDefault();
+    const form = event.currentTarget.form || event.currentTarget;
+    const list = packetLists[Number(form.elements.namedItem('packetGroup').value)];
+    if (!list || !allowPacketSettings || window.__alloStudentView === true) return;
+    const codes = list.codes.map(teacherPacketCode);
+    const keys = codes.map(teacherPacketCodeKey);
+    if (!codes.every(teacherPacketCodeValid) || new Set(keys).size !== codes.length) {
+      announceRoster('Check this group. Use distinct code names up to 40 characters with letters, numbers, spaces, dots, underscores or hyphens.', 'error');
+      return;
+    }
+    let url;
+    try {
+      const file = withSettings
+        ? new Blob([JSON.stringify(teacherPacketClassFile(rosterKey, list.codes, codes))], { type: 'application/json' })
+        : new Blob([codes.join('\r\n') + '\r\n'], { type: 'text/plain;charset=utf-8' });
+      url = URL.createObjectURL(file);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = withSettings ? 'Packets-class-settings.json' : 'Packets-class-list.txt';
+      document.body.appendChild(link);
+      try { link.click(); } finally { link.remove(); }
+      announceRoster(withSettings
+        ? 'Saved settings for ' + codes.length + '. Open Packets, choose Make for my class and open Packets-class-settings.json. Keep this file private.'
+        : 'Saved ' + codes.length + ' code names. In Packets, choose Open class list when making a file or checking returns.', 'success');
+    } catch (_) {
+      announceRoster('This browser could not save your class list. Try the download again.', 'error');
+    } finally {
+      if (url) window.setTimeout(() => URL.revokeObjectURL(url), 1000);
+    }
+  };
   const handleExport = () => {
     const safeRoster = alloEnsureTeacherRosterIdentity(rosterKey || { groups: {}, students: {} });
     const exportData = {
       className: safeRoster.className || '', classId: safeRoster.classId || '', groups: safeRoster.groups || {}, students: safeRoster.students || {},
       learnerIds: safeRoster.learnerIds || {}, learnerPreferences: safeRoster.learnerPreferences || {}, readingThemeDefault: safeRoster.readingThemeDefault || 'default',
+      ...(safeRoster.packetSettings ? { packetSettings: safeRoster.packetSettings } : {}),
       progressHistory: safeRoster.progressHistory || {}, sessionHistory: safeRoster.sessionHistory || [],
       ...(safeRoster.submissionKey?.publicJwk ? { submissionKey: safeRoster.submissionKey } : {}), ...(safeRoster.seating ? { seating: safeRoster.seating } : {}),
       ...(Array.isArray(safeRoster.classGoals) ? { classGoals: safeRoster.classGoals } : {}), ...(Array.isArray(safeRoster.classGoalLog) ? { classGoalLog: safeRoster.classGoalLog } : {}),
@@ -2443,7 +2802,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
           const seating = alloRemoveTeacherStudentReferences(prev.seating, name);
           const next = { ...prev, students: ns, learnerIds: ni, learnerPreferences: nr, progressHistory: np, sessionHistory: nh };
           if (seating !== prev.seating) next.seating = seating;
-          return next;
+          return alloEnsureTeacherRosterIdentity(next);
         });
         setPrivateLabels(store => alloDropTeacherPrivateLabel(store, privateLabelClassKey, name));
         announceRoster('Codename "' + name + '" deleted from the roster.', 'success');
@@ -2559,6 +2918,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
             <X size={20} className="text-slate-600" />
           </button>
         </div>
+        <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar">
         <div className="flex flex-wrap gap-2 px-4 sm:px-5 py-3 border-b border-slate-50 bg-slate-50/50">
           <button type="button" onClick={() => rosterUpdateFileRef.current?.click()} disabled={!rosterKey?.classId} className="px-3 py-1.5 bg-indigo-700 text-white rounded-lg text-xs font-bold hover:bg-indigo-800 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40">
             <Upload size={14} /> {_alloW2DT("teacher.ui.update_roster_safely", "Update roster safely")}</button>
@@ -2638,7 +2998,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
           <input ref={fileInputRef} type="file" accept=".json" onChange={handleImport} className="hidden" aria-label={t('roster.import') || 'Import roster JSON'} />
           <input ref={rosterUpdateFileRef} type="file" accept=".json,application/json" onChange={handleRosterUpdateFile} className="hidden" aria-label={_alloW2DT("teacher.ui.choose_same_class_roster_update_json", "Choose same-class roster update JSON")} />
         </div>
-        <div className="flex-1 overflow-y-auto overflow-x-hidden p-4 sm:p-5 space-y-3 custom-scrollbar min-w-0">
+        <div className="p-4 sm:p-5 space-y-3 min-w-0">
           <div className="grid grid-cols-1 gap-2 mb-2 sm:grid-cols-[1fr_auto]">
             <label className="flex items-center gap-2 text-xs font-bold text-slate-600 uppercase tracking-wider">
               <span className="shrink-0">{t('roster.class_name') || 'Class Name'}:</span>
@@ -2659,6 +3019,23 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               </select>
             </label>
           </div>
+          {!!packetLists.length && <details key={rosterKey.classId} ref={packetDetailsRef} className="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-950" data-packets-class-list="">
+            <summary className="min-h-9 cursor-pointer py-2 font-bold">{_alloW2DT("teacher.ui.packets_class_list", "Packets class list")} · {_alloW2DT('teacher.ui.packets_learning_settings', 'Learning settings')}</summary>
+            <TeacherPacketReview roster={rosterKey} setRoster={setRosterKey} />
+            <TeacherPacketLearningSettings roster={rosterKey} setRoster={setRosterKey} codes={sortCodenames(studentCodenames.slice())}
+              target={packetTarget} setTarget={setPacketTarget} targetRef={packetTargetRef} />
+            <form onSubmit={savePacketList} className="mt-2 flex flex-wrap items-center gap-2 border-t border-indigo-200 pt-3">
+              <label className="flex w-full flex-wrap items-center gap-2 font-bold">{_alloW2DT("teacher.ui.packets_save_for", "Save for")}
+                <select name="packetGroup" className="min-h-10 max-w-full rounded border border-indigo-300 bg-white px-2">
+                  {packetLists.map((list, index) => <option key={index} value={index}>{list.label}</option>)}
+                </select>
+              </label>
+              <p className="w-full">{_alloW2DT("teacher.ui.packets_list_hint", "Save up to 40 code names at a time for Packets. Check that they contain no real names. Keep the list with your teacher files.")}</p>
+              <button type="submit" className="min-h-10 rounded-lg border border-indigo-300 bg-white px-3 font-bold text-indigo-900 hover:bg-indigo-100">{_alloW2DT("teacher.ui.packets_save_list", "Save class list")} (.txt)</button>
+              <button type="button" data-packets-save-settings="" onClick={event => savePacketList(event, true)} className="min-h-10 rounded-lg bg-indigo-700 px-3 font-bold text-white hover:bg-indigo-800">{_alloW2DT('teacher.ui.packets_save_settings', 'Save with learning settings')} (.json)</button>
+              <p>{_alloW2DT('teacher.ui.packets_open_settings', 'For personalized practice, open the JSON file in Packets → Make for my class. The text file holds only code names. Both files are for teachers only.')}</p>
+            </form>
+          </details>}
           <details className="rounded-xl border border-indigo-100 bg-indigo-50/60 px-3 py-2 text-xs text-slate-700">
             <summary className="cursor-pointer font-bold text-indigo-800">{_alloW2DT("teacher.ui.how_does_this_roster_connect_to", "How does this roster connect to AlloFlow?")}</summary>
             <ul className="mt-2 ml-4 list-disc space-y-1">
@@ -2849,6 +3226,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                           <span key={name} className="inline-flex max-w-full flex-wrap items-center gap-1 px-2.5 py-1 bg-indigo-50 text-indigo-700 rounded-xl text-xs font-medium">
                             {name}
                             {renderPrivateLabel(name, 'indigo')}
+                            {packetSettingsButton(name)}
                             {rosterKey?.progressHistory?.[name]?.length > 0 && (
                               <span className="text-xs bg-indigo-100 text-indigo-600 px-1 py-0.5 rounded-full font-mono" title={_alloW2DT("teacher.ui.sessions", "{v1} sessions", { v1: rosterKey.progressHistory[name].length })}>
                                 {rosterKey.progressHistory[name].length}s
@@ -2953,6 +3331,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
                   <span key={name} className="inline-flex max-w-full flex-wrap items-center gap-1 px-2.5 py-1 bg-white text-amber-800 rounded-xl text-xs font-medium border border-amber-200">
                     {name}
                     {renderPrivateLabel(name, 'amber')}
+                    {packetSettingsButton(name)}
                     {rosterKey?.progressHistory?.[name]?.length > 0 && (
                       <span className="text-xs bg-amber-100 text-amber-800 px-1 py-0.5 rounded-full font-mono ml-0.5" title={_alloW2DT("teacher.ui.sessions", "{v1} sessions", { v1: rosterKey.progressHistory[name].length })}>
                         {rosterKey.progressHistory[name].length}s
@@ -3154,6 +3533,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               {rosterStorageError ? <span role="alert" className="sm:ml-auto flex items-center gap-1 font-bold text-red-700"><AlertTriangle size={12} /> {rosterStorageError}</span> : <span className="sm:ml-auto flex items-center gap-1"><ShieldCheck size={10} className="text-green-500" /> {_alloW2DT("teacher.ui.saved_on_this_device_codenames_only", "Saved on this device · codenames only")}</span>}
             </div>
           )}
+        </div>
         </div>
         {submissionDialog && (
           <div className="absolute inset-0 z-20 bg-slate-900/70 flex items-center justify-center p-4">
@@ -8407,6 +8787,18 @@ const TeacherCommentThread = React.memo(({ studentId, resourceId, comments, onAd
   );
 });
 
+// Subscribe inside each memoized review card so an open editor keeps its draft
+// when the language changes. Scores and notes never pass through the translator.
+function useTeacherGradeText() {
+  const language = useContext(LanguageContext);
+  const translate = language?.t || _alloW2DTFn || window.__alloT;
+  return React.useCallback((key, fallback, params) => {
+    const path = key.startsWith('common.') ? key : 'teacher.grade_review.' + key;
+    const value = typeof translate === 'function' ? translate(path, params) : null;
+    return typeof value === 'string' && value.trim() && value !== path ? value : fallback;
+  }, [translate]);
+}
+
 // ── SocraticMasteryReviewCard ────────────────────────────────────────────
 // Privacy-safe teacher review for learner-submitted Socratic Teach-Back
 // Mastery Check-Ins and Offline Study Notes inside Student Detail, with local
@@ -8414,6 +8806,7 @@ const TeacherCommentThread = React.memo(({ studentId, resourceId, comments, onAd
 const SocraticMasteryReviewCard = React.memo(({ item, studentName, studentId, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
 
   React.useEffect(() => {
@@ -8554,7 +8947,7 @@ const SocraticMasteryReviewCard = React.memo(({ item, studentName, studentId, te
             className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
             data-testid="teacher-socratic-override-toggle"
           >
-            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+            {teacherOverride?.score ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${teacherOverride.score}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
           </button>
           <button
             type="button"
@@ -8570,41 +8963,41 @@ const SocraticMasteryReviewCard = React.memo(({ item, studentName, studentId, te
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-socratic-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
-            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
             {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
-          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
       )}
 
       {showOverrideForm && (
         <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-socratic-override-form">
-          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official Teacher Grade Override (private to your dashboard)</div>
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">{gradeText('override', 'Teacher grade override')} · {gradeText('private', 'Private to your dashboard')}</div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input
               type="text"
               value={overrideScore}
               onChange={(e) => setOverrideScore(e.target.value)}
-              placeholder="e.g. Proficient or 90/100"
-              aria-label="Teacher socratic grade override"
+              placeholder={gradeText('example', 'e.g. Proficient or 90/100', { score: '90/100' })}
+              aria-label={gradeText('override', 'Teacher socratic grade override')}
               className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
             <input
               type="text"
               value={overrideNote}
               onChange={(e) => setOverrideNote(e.target.value)}
-              placeholder="Optional teacher rationale or accommodation note"
-              aria-label="Teacher socratic grade override rationale"
+              placeholder={gradeText('note', 'Optional teacher rationale or accommodation note')}
+              aria-label={gradeText('note', 'Teacher socratic grade override rationale')}
               className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
           </div>
           <div className="flex items-center gap-2">
-            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">{gradeText('save', 'Save Grade')}</button>
             {teacherOverride && (
-              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">{gradeText('clear', 'Clear Override')}</button>
             )}
-            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">{gradeText('common.cancel', 'Cancel')}</button>
           </div>
         </form>
       )}
@@ -8672,6 +9065,7 @@ const SocraticMasteryReviewCard = React.memo(({ item, studentName, studentId, te
 const DbqReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
 
   React.useEffect(() => {
@@ -8799,7 +9193,7 @@ const DbqReviewCard = React.memo(({ item, studentName, studentId, studentRespons
             className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
             data-testid="teacher-dbq-override-toggle"
           >
-            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+            {teacherOverride?.score ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${teacherOverride.score}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
           </button>
           <button
             type="button"
@@ -8815,41 +9209,41 @@ const DbqReviewCard = React.memo(({ item, studentName, studentId, studentRespons
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-dbq-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
-            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
             {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
-          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
       )}
 
       {showOverrideForm && (
         <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-dbq-override-form">
-          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official DBQ Teacher Grade Override (private to your dashboard)</div>
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">{gradeText('override', 'Teacher grade override')} · {gradeText('private', 'Private to your dashboard')}</div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input
               type="text"
               value={overrideScore}
               onChange={(e) => setOverrideScore(e.target.value)}
-              placeholder="e.g. 3.5/4 or Proficient"
-              aria-label="Teacher DBQ grade override"
+              placeholder={gradeText('example', 'e.g. 3.5/4 or Proficient', { score: '3.5/4' })}
+              aria-label={gradeText('override', 'Teacher DBQ grade override')}
               className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
             <input
               type="text"
               value={overrideNote}
               onChange={(e) => setOverrideNote(e.target.value)}
-              placeholder="Optional teacher rationale or UDL accommodation note"
-              aria-label="Teacher DBQ grade override rationale"
+              placeholder={gradeText('note', 'Optional teacher rationale or accommodation note') + ' (UDL)'}
+              aria-label={gradeText('note', 'Teacher DBQ grade override rationale')}
               className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
           </div>
           <div className="flex items-center gap-2">
-            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">{gradeText('save', 'Save Grade')}</button>
             {teacherOverride && (
-              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">{gradeText('clear', 'Clear Override')}</button>
             )}
-            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">{gradeText('common.cancel', 'Cancel')}</button>
           </div>
         </form>
       )}
@@ -9036,6 +9430,7 @@ const _tdAuditActivityFallback = (items, answers, sourceText) => {
 const ActivityReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
 
   React.useEffect(() => {
@@ -9130,7 +9525,7 @@ const ActivityReviewCard = React.memo(({ item, studentName, studentId, studentRe
             className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
             data-testid="teacher-activity-override-toggle"
           >
-            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+            {teacherOverride?.score ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${teacherOverride.score}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
           </button>
           <button
             type="button"
@@ -9146,41 +9541,41 @@ const ActivityReviewCard = React.memo(({ item, studentName, studentId, studentRe
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-activity-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
-            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
             {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
-          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
       )}
 
       {showOverrideForm && (
         <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-activity-override-form">
-          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official Activity Teacher Grade Override (private to your dashboard)</div>
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">{gradeText('override', 'Teacher grade override')} · {gradeText('private', 'Private to your dashboard')}</div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input
               type="text"
               value={overrideScore}
               onChange={(e) => setOverrideScore(e.target.value)}
-              placeholder="e.g. Proficient or 10/10"
-              aria-label="Teacher activity grade override"
+              placeholder={gradeText('example', 'e.g. Proficient or 10/10', { score: '10/10' })}
+              aria-label={gradeText('override', 'Teacher activity grade override')}
               className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
             <input
               type="text"
               value={overrideNote}
               onChange={(e) => setOverrideNote(e.target.value)}
-              placeholder="Optional teacher rationale or UDL accommodation note"
-              aria-label="Teacher activity grade override rationale"
+              placeholder={gradeText('note', 'Optional teacher rationale or accommodation note') + ' (UDL)'}
+              aria-label={gradeText('note', 'Teacher activity grade override rationale')}
               className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
           </div>
           <div className="flex items-center gap-2">
-            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">{gradeText('save', 'Save Grade')}</button>
             {teacherOverride && (
-              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">{gradeText('clear', 'Clear Override')}</button>
             )}
-            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">{gradeText('common.cancel', 'Cancel')}</button>
           </div>
         </form>
       )}
@@ -9657,6 +10052,7 @@ const _tdSummarizeMathAndScaffolds = (student) => {
 const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
 
   React.useEffect(() => {
@@ -9758,7 +10154,7 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
             className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
             data-testid="teacher-sentence-frames-override-toggle"
           >
-            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+            {teacherOverride?.score ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${teacherOverride.score}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
           </button>
           <button
             type="button"
@@ -9774,41 +10170,41 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-sentence-frames-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
-            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
             {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
-          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
       )}
 
       {showOverrideForm && (
         <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-sentence-frames-override-form">
-          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official Writing Scaffolds Grade Override (private to your dashboard)</div>
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">{gradeText('override', 'Teacher grade override')} · {gradeText('private', 'Private to your dashboard')}</div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input
               type="text"
               value={overrideScore}
               onChange={(e) => setOverrideScore(e.target.value)}
-              placeholder="e.g. Proficient or 92/100"
-              aria-label="Teacher writing scaffolds grade override"
+              placeholder={gradeText('example', 'e.g. Proficient or 92/100', { score: '92/100' })}
+              aria-label={gradeText('override', 'Teacher writing scaffolds grade override')}
               className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
             <input
               type="text"
               value={overrideNote}
               onChange={(e) => setOverrideNote(e.target.value)}
-              placeholder="Optional teacher rationale or UDL accommodation note"
-              aria-label="Teacher writing scaffolds grade override rationale"
+              placeholder={gradeText('note', 'Optional teacher rationale or accommodation note') + ' (UDL)'}
+              aria-label={gradeText('note', 'Teacher writing scaffolds grade override rationale')}
               className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
           </div>
           <div className="flex items-center gap-2">
-            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">{gradeText('save', 'Save Grade')}</button>
             {teacherOverride && (
-              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">{gradeText('clear', 'Clear Override')}</button>
             )}
-            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">{gradeText('common.cancel', 'Cancel')}</button>
           </div>
         </form>
       )}
@@ -9854,6 +10250,7 @@ const SentenceFramesReviewCard = React.memo(({ item, studentName, studentId, stu
 const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentResponses, mathCheckResults, mathHintData, mathAnswers, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
 
   React.useEffect(() => {
@@ -9951,7 +10348,7 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
             className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
             data-testid="teacher-math-override-toggle"
           >
-            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+            {teacherOverride?.score ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${teacherOverride.score}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
           </button>
           <button
             type="button"
@@ -9967,41 +10364,41 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-math-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
-            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
             {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
-          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
       )}
 
       {showOverrideForm && (
         <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-math-override-form">
-          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official Math Practice Grade Override (private to your dashboard)</div>
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">{gradeText('override', 'Teacher grade override')} · {gradeText('private', 'Private to your dashboard')}</div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input
               type="text"
               value={overrideScore}
               onChange={(e) => setOverrideScore(e.target.value)}
-              placeholder="e.g. 88% or Proficient"
-              aria-label="Teacher math grade override"
+              placeholder={gradeText('example', 'e.g. 88% or Proficient', { score: '88%' })}
+              aria-label={gradeText('override', 'Teacher math grade override')}
               className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
             <input
               type="text"
               value={overrideNote}
               onChange={(e) => setOverrideNote(e.target.value)}
-              placeholder="Optional teacher rationale or UDL accommodation note"
-              aria-label="Teacher math grade override rationale"
+              placeholder={gradeText('note', 'Optional teacher rationale or accommodation note') + ' (UDL)'}
+              aria-label={gradeText('note', 'Teacher math grade override rationale')}
               className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
           </div>
           <div className="flex items-center gap-2">
-            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">{gradeText('save', 'Save Grade')}</button>
             {teacherOverride && (
-              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">{gradeText('clear', 'Clear Override')}</button>
             )}
-            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">{gradeText('common.cancel', 'Cancel')}</button>
           </div>
         </form>
       )}
@@ -10080,6 +10477,7 @@ const MathWorkReviewCard = React.memo(({ item, studentName, studentId, studentRe
 const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studentResponses, gameCompletions, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
 
   React.useEffect(() => {
@@ -10184,7 +10582,7 @@ const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studen
             className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
             data-testid="teacher-concept-sort-override-toggle"
           >
-            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+            {teacherOverride?.score ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${teacherOverride.score}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
           </button>
           <button
             type="button"
@@ -10200,41 +10598,41 @@ const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studen
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-concept-sort-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
-            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
             {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
-          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
       )}
 
       {showOverrideForm && (
         <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-concept-sort-override-form">
-          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official Concept Sort Grade Override (private to your dashboard)</div>
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">{gradeText('override', 'Teacher grade override')} · {gradeText('private', 'Private to your dashboard')}</div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input
               type="text"
               value={overrideScore}
               onChange={(e) => setOverrideScore(e.target.value)}
-              placeholder="e.g. Meets Standard or 4/4"
-              aria-label="Teacher concept sort grade override"
+              placeholder={gradeText('example', 'e.g. Meets Standard or 4/4', { score: '4/4' })}
+              aria-label={gradeText('override', 'Teacher concept sort grade override')}
               className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
             <input
               type="text"
               value={overrideNote}
               onChange={(e) => setOverrideNote(e.target.value)}
-              placeholder="Optional teacher rationale or UDL accommodation note"
-              aria-label="Teacher concept sort grade override rationale"
+              placeholder={gradeText('note', 'Optional teacher rationale or accommodation note') + ' (UDL)'}
+              aria-label={gradeText('note', 'Teacher concept sort grade override rationale')}
               className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
           </div>
           <div className="flex items-center gap-2">
-            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">{gradeText('save', 'Save Grade')}</button>
             {teacherOverride && (
-              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">{gradeText('clear', 'Clear Override')}</button>
             )}
-            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">{gradeText('common.cancel', 'Cancel')}</button>
           </div>
         </form>
       )}
@@ -10292,6 +10690,7 @@ const ConceptSortReviewCard = React.memo(({ item, studentName, studentId, studen
 const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
 
   React.useEffect(() => {
@@ -10395,7 +10794,7 @@ const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentRe
             className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
             data-testid="teacher-timeline-override-toggle"
           >
-            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+            {teacherOverride?.score ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${teacherOverride.score}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
           </button>
           <button
             type="button"
@@ -10411,41 +10810,41 @@ const TimelineReviewCard = React.memo(({ item, studentName, studentId, studentRe
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-timeline-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
-            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
             {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
-          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
       )}
 
       {showOverrideForm && (
         <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-timeline-override-form">
-          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official Timeline Grade Override (private to your dashboard)</div>
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">{gradeText('override', 'Teacher grade override')} · {gradeText('private', 'Private to your dashboard')}</div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input
               type="text"
               value={overrideScore}
               onChange={(e) => setOverrideScore(e.target.value)}
-              placeholder="e.g. Proficient or 10/10"
-              aria-label="Teacher timeline grade override"
+              placeholder={gradeText('example', 'e.g. Proficient or 10/10', { score: '10/10' })}
+              aria-label={gradeText('override', 'Teacher timeline grade override')}
               className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
             <input
               type="text"
               value={overrideNote}
               onChange={(e) => setOverrideNote(e.target.value)}
-              placeholder="Optional teacher rationale or UDL accommodation note"
-              aria-label="Teacher timeline grade override rationale"
+              placeholder={gradeText('note', 'Optional teacher rationale or accommodation note') + ' (UDL)'}
+              aria-label={gradeText('note', 'Teacher timeline grade override rationale')}
               className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
           </div>
           <div className="flex items-center gap-2">
-            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">{gradeText('save', 'Save Grade')}</button>
             {teacherOverride && (
-              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">{gradeText('clear', 'Clear Override')}</button>
             )}
-            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">{gradeText('common.cancel', 'Cancel')}</button>
           </div>
         </form>
       )}
@@ -11244,6 +11643,7 @@ const _tdBuildClassTriageSummaryHtml = (students, opts) => {
 const QuizReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
 
   React.useEffect(() => {
@@ -11323,7 +11723,7 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
             className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
             data-testid="teacher-quiz-override-toggle"
           >
-            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+            {teacherOverride?.score ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${teacherOverride.score}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
           </button>
           <button
             type="button"
@@ -11339,41 +11739,41 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-quiz-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
-            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
             {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
-          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
       )}
 
       {showOverrideForm && (
         <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-quiz-override-form">
-          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official Quiz Grade Override (private to your dashboard)</div>
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">{gradeText('override', 'Teacher grade override')} · {gradeText('private', 'Private to your dashboard')}</div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input
               type="text"
               value={overrideScore}
               onChange={(e) => setOverrideScore(e.target.value)}
-              placeholder="e.g. 92% or Proficient"
-              aria-label="Teacher quiz grade override"
+              placeholder={gradeText('example', 'e.g. 92% or Proficient', { score: '92%' })}
+              aria-label={gradeText('override', 'Teacher quiz grade override')}
               className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
             <input
               type="text"
               value={overrideNote}
               onChange={(e) => setOverrideNote(e.target.value)}
-              placeholder="Optional teacher rationale or UDL accommodation note"
-              aria-label="Teacher quiz grade override rationale"
+              placeholder={gradeText('note', 'Optional teacher rationale or accommodation note') + ' (UDL)'}
+              aria-label={gradeText('note', 'Teacher quiz grade override rationale')}
               className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
           </div>
           <div className="flex items-center gap-2">
-            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">{gradeText('save', 'Save Grade')}</button>
             {teacherOverride && (
-              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">{gradeText('clear', 'Clear Override')}</button>
             )}
-            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">{gradeText('common.cancel', 'Cancel')}</button>
           </div>
         </form>
       )}
@@ -11417,6 +11817,7 @@ const QuizReviewCard = React.memo(({ item, studentName, studentId, studentRespon
 const OutlineReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
 
   React.useEffect(() => {
@@ -11498,7 +11899,7 @@ const OutlineReviewCard = React.memo(({ item, studentName, studentId, studentRes
             className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
             data-testid="teacher-outline-override-toggle"
           >
-            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+            {teacherOverride?.score ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${teacherOverride.score}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
           </button>
           <button
             type="button"
@@ -11514,41 +11915,41 @@ const OutlineReviewCard = React.memo(({ item, studentName, studentId, studentRes
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-outline-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
-            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
             {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
-          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
       )}
 
       {showOverrideForm && (
         <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-outline-override-form">
-          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official Outline Grade Override (private to your dashboard)</div>
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">{gradeText('override', 'Teacher grade override')} · {gradeText('private', 'Private to your dashboard')}</div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input
               type="text"
               value={overrideScore}
               onChange={(e) => setOverrideScore(e.target.value)}
-              placeholder="e.g. Complete or 4/4"
-              aria-label="Teacher outline grade override"
+              placeholder={gradeText('example', 'e.g. Complete or 4/4', { score: '4/4' })}
+              aria-label={gradeText('override', 'Teacher outline grade override')}
               className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
             <input
               type="text"
               value={overrideNote}
               onChange={(e) => setOverrideNote(e.target.value)}
-              placeholder="Optional teacher rationale or UDL accommodation note"
-              aria-label="Teacher outline grade override rationale"
+              placeholder={gradeText('note', 'Optional teacher rationale or accommodation note') + ' (UDL)'}
+              aria-label={gradeText('note', 'Teacher outline grade override rationale')}
               className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
           </div>
           <div className="flex items-center gap-2">
-            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">{gradeText('save', 'Save Grade')}</button>
             {teacherOverride && (
-              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">{gradeText('clear', 'Clear Override')}</button>
             )}
-            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">{gradeText('common.cancel', 'Cancel')}</button>
           </div>
         </form>
       )}
@@ -11598,6 +11999,7 @@ const OutlineReviewCard = React.memo(({ item, studentName, studentId, studentRes
 const AppliedChallengeReviewCard = React.memo(({ item, studentName, studentId, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
 
   React.useEffect(() => {
@@ -11699,7 +12101,7 @@ const AppliedChallengeReviewCard = React.memo(({ item, studentName, studentId, t
             className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
             data-testid="teacher-applied-challenge-override-toggle"
           >
-            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+            {teacherOverride?.score ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${teacherOverride.score}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
           </button>
           <button
             type="button"
@@ -11715,41 +12117,41 @@ const AppliedChallengeReviewCard = React.memo(({ item, studentName, studentId, t
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-applied-challenge-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
-            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
             {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
-          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
       )}
 
       {showOverrideForm && (
         <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-applied-challenge-override-form">
-          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official Applied Challenge Grade Override (private to your dashboard)</div>
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">{gradeText('override', 'Teacher grade override')} · {gradeText('private', 'Private to your dashboard')}</div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input
               type="text"
               value={overrideScore}
               onChange={(e) => setOverrideScore(e.target.value)}
-              placeholder="e.g. Exemplary or 4/4"
-              aria-label="Teacher applied challenge grade override"
+              placeholder={gradeText('example', 'e.g. Exemplary or 4/4', { score: '4/4' })}
+              aria-label={gradeText('override', 'Teacher applied challenge grade override')}
               className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
             <input
               type="text"
               value={overrideNote}
               onChange={(e) => setOverrideNote(e.target.value)}
-              placeholder="Optional teacher rationale or UDL accommodation note"
-              aria-label="Teacher applied challenge grade override rationale"
+              placeholder={gradeText('note', 'Optional teacher rationale or accommodation note') + ' (UDL)'}
+              aria-label={gradeText('note', 'Teacher applied challenge grade override rationale')}
               className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
           </div>
           <div className="flex items-center gap-2">
-            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">{gradeText('save', 'Save Grade')}</button>
             {teacherOverride && (
-              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">{gradeText('clear', 'Clear Override')}</button>
             )}
-            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">{gradeText('common.cancel', 'Cancel')}</button>
           </div>
         </form>
       )}
@@ -11955,6 +12357,7 @@ const _tdAuditGlossaryFallback = (item, studentResponses) => {
 const NotebookReviewCard = React.memo(({ item, studentName, studentId, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
 
   React.useEffect(() => {
@@ -12046,7 +12449,7 @@ const NotebookReviewCard = React.memo(({ item, studentName, studentId, teacherOv
             className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
             data-testid="teacher-notebook-override-toggle"
           >
-            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+            {teacherOverride?.score ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${teacherOverride.score}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
           </button>
           <button
             type="button"
@@ -12062,24 +12465,24 @@ const NotebookReviewCard = React.memo(({ item, studentName, studentId, teacherOv
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-notebook-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
-            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
             {teacherOverride.note && <span className="ml-2 text-emerald-800">— {teacherOverride.note}</span>}
           </div>
-          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold underline text-emerald-800 hover:text-emerald-950">Edit</button>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold underline text-emerald-800 hover:text-emerald-950">{gradeText('common.edit', 'Edit')}</button>
         </div>
       )}
 
       {showOverrideForm && (
         <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2.5" data-testid="teacher-notebook-override-form">
-          <div className="text-xs font-bold text-emerald-900">Teacher Grade Override (saved locally on this device)</div>
+          <div className="text-xs font-bold text-emerald-900">{gradeText('override', 'Teacher grade override')} · {gradeText('local', 'Saved on this device')}</div>
           <div className="flex flex-wrap gap-2">
             <input
               type="text"
               value={overrideScore}
               onChange={(e) => setOverrideScore(e.target.value)}
-              placeholder="e.g. 4/4, 95%, Meets"
-              aria-label="Teacher grade override score"
+              placeholder={gradeText('example', 'e.g. 4/4, 95%, Meets', { score: '4/4' })}
+              aria-label={gradeText('override', 'Teacher grade override score')}
               className="flex-1 min-w-[140px] text-xs px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-slate-800"
               data-testid="teacher-notebook-override-score"
             />
@@ -12087,17 +12490,17 @@ const NotebookReviewCard = React.memo(({ item, studentName, studentId, teacherOv
               type="text"
               value={overrideNote}
               onChange={(e) => setOverrideNote(e.target.value)}
-              placeholder="Optional teacher feedback note"
-              aria-label="Teacher grade override note"
+              placeholder={gradeText('note', 'Optional teacher feedback note')}
+              aria-label={gradeText('note', 'Teacher grade override note')}
               className="flex-[2] min-w-[180px] text-xs px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-slate-800"
               data-testid="teacher-notebook-override-note"
             />
           </div>
           <div className="flex items-center gap-2">
-            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white" data-testid="teacher-notebook-override-save">Save Grade</button>
-            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700">Cancel</button>
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white" data-testid="teacher-notebook-override-save">{gradeText('save', 'Save Grade')}</button>
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700">{gradeText('common.cancel', 'Cancel')}</button>
             {(teacherOverride?.score || teacherOverride?.note) && (
-              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ml-auto">Clear Override</button>
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ml-auto">{gradeText('clear', 'Clear Override')}</button>
             )}
           </div>
         </form>
@@ -12198,6 +12601,7 @@ const _tdAuditMemoryAidFallback = (item) => {
 const MemoryAidReviewCard = React.memo(({ item, studentName, studentId, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
 
   React.useEffect(() => {
@@ -12278,7 +12682,7 @@ const MemoryAidReviewCard = React.memo(({ item, studentName, studentId, teacherO
             className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
             data-testid="teacher-memory-aid-override-toggle"
           >
-            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+            {teacherOverride?.score ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${teacherOverride.score}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
           </button>
           <button
             type="button"
@@ -12294,24 +12698,24 @@ const MemoryAidReviewCard = React.memo(({ item, studentName, studentId, teacherO
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-memory-aid-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
-            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
             {teacherOverride.note && <span className="ml-2 text-emerald-800">— {teacherOverride.note}</span>}
           </div>
-          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold underline text-emerald-800 hover:text-emerald-950">Edit</button>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold underline text-emerald-800 hover:text-emerald-950">{gradeText('common.edit', 'Edit')}</button>
         </div>
       )}
 
       {showOverrideForm && (
         <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2.5" data-testid="teacher-memory-aid-override-form">
-          <div className="text-xs font-bold text-emerald-900">Teacher Grade Override (saved locally on this device)</div>
+          <div className="text-xs font-bold text-emerald-900">{gradeText('override', 'Teacher grade override')} · {gradeText('local', 'Saved on this device')}</div>
           <div className="flex flex-wrap gap-2">
             <input
               type="text"
               value={overrideScore}
               onChange={(e) => setOverrideScore(e.target.value)}
-              placeholder="e.g. Proficient, 4/4"
-              aria-label="Teacher memory aid grade override"
+              placeholder={gradeText('example', 'e.g. Proficient, 4/4', { score: '4/4' })}
+              aria-label={gradeText('override', 'Teacher memory aid grade override')}
               className="flex-1 min-w-[140px] text-xs px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-slate-800"
               data-testid="teacher-memory-aid-override-score"
             />
@@ -12319,17 +12723,17 @@ const MemoryAidReviewCard = React.memo(({ item, studentName, studentId, teacherO
               type="text"
               value={overrideNote}
               onChange={(e) => setOverrideNote(e.target.value)}
-              placeholder="Optional teacher rationale or UDL note"
-              aria-label="Teacher memory aid grade override note"
+              placeholder={gradeText('note', 'Optional teacher rationale or note') + ' (UDL)'}
+              aria-label={gradeText('note', 'Teacher memory aid grade override note')}
               className="flex-[2] min-w-[180px] text-xs px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-slate-800"
               data-testid="teacher-memory-aid-override-note"
             />
           </div>
           <div className="flex items-center gap-2">
-            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white" data-testid="teacher-memory-aid-override-save">Save Grade</button>
-            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700">Cancel</button>
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white" data-testid="teacher-memory-aid-override-save">{gradeText('save', 'Save Grade')}</button>
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700">{gradeText('common.cancel', 'Cancel')}</button>
             {(teacherOverride?.score || teacherOverride?.note) && (
-              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ml-auto">Clear Override</button>
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ml-auto">{gradeText('clear', 'Clear Override')}</button>
             )}
           </div>
         </form>
@@ -12401,6 +12805,7 @@ const MemoryAidReviewCard = React.memo(({ item, studentName, studentId, teacherO
 const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
 
   React.useEffect(() => {
@@ -12469,7 +12874,7 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentRe
             className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
             data-testid="teacher-glossary-override-toggle"
           >
-            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+            {teacherOverride?.score ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${teacherOverride.score}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
           </button>
           <button
             type="button"
@@ -12485,24 +12890,24 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentRe
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-glossary-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
-            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
             {teacherOverride.note && <span className="ml-2 text-emerald-800">— {teacherOverride.note}</span>}
           </div>
-          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold underline text-emerald-800 hover:text-emerald-950">Edit</button>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold underline text-emerald-800 hover:text-emerald-950">{gradeText('common.edit', 'Edit')}</button>
         </div>
       )}
 
       {showOverrideForm && (
         <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2.5" data-testid="teacher-glossary-override-form">
-          <div className="text-xs font-bold text-emerald-900">Teacher Grade Override (saved locally on this device)</div>
+          <div className="text-xs font-bold text-emerald-900">{gradeText('override', 'Teacher grade override')} · {gradeText('local', 'Saved on this device')}</div>
           <div className="flex flex-wrap gap-2">
             <input
               type="text"
               value={overrideScore}
               onChange={(e) => setOverrideScore(e.target.value)}
-              placeholder="e.g. Mastered, 10/10"
-              aria-label="Teacher grade override score"
+              placeholder={gradeText('example', 'e.g. Mastered, 10/10', { score: '10/10' })}
+              aria-label={gradeText('override', 'Teacher grade override score')}
               className="flex-1 min-w-[140px] text-xs px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-slate-800"
               data-testid="teacher-glossary-override-score"
             />
@@ -12510,17 +12915,17 @@ const GlossaryReviewCard = React.memo(({ item, studentName, studentId, studentRe
               type="text"
               value={overrideNote}
               onChange={(e) => setOverrideNote(e.target.value)}
-              placeholder="Optional teacher feedback note"
-              aria-label="Teacher grade override note"
+              placeholder={gradeText('note', 'Optional teacher feedback note')}
+              aria-label={gradeText('note', 'Teacher grade override note')}
               className="flex-[2] min-w-[180px] text-xs px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-slate-800"
               data-testid="teacher-glossary-override-note"
             />
           </div>
           <div className="flex items-center gap-2">
-            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white" data-testid="teacher-glossary-override-save">Save Grade</button>
-            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700">Cancel</button>
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white" data-testid="teacher-glossary-override-save">{gradeText('save', 'Save Grade')}</button>
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700">{gradeText('common.cancel', 'Cancel')}</button>
             {(teacherOverride?.score || teacherOverride?.note) && (
-              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ml-auto">Clear Override</button>
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ml-auto">{gradeText('clear', 'Clear Override')}</button>
             )}
           </div>
         </form>
@@ -12678,6 +13083,7 @@ const _tdBuildBulkMasterPortfoliosHtml = (students, opts) => {
 const AdaptedReadingReviewCard = React.memo(({ item, studentName, studentId, studentResponses, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
 
   React.useEffect(() => {
@@ -12750,7 +13156,7 @@ const AdaptedReadingReviewCard = React.memo(({ item, studentName, studentId, stu
             className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
             data-testid="teacher-adapted-reading-override-toggle"
           >
-            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+            {teacherOverride?.score ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${teacherOverride.score}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
           </button>
           <button
             type="button"
@@ -12766,24 +13172,24 @@ const AdaptedReadingReviewCard = React.memo(({ item, studentName, studentId, stu
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-adapted-reading-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
-            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
             {teacherOverride.note && <span className="ml-2 text-emerald-800">— {teacherOverride.note}</span>}
           </div>
-          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold underline text-emerald-800 hover:text-emerald-950">Edit</button>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold underline text-emerald-800 hover:text-emerald-950">{gradeText('common.edit', 'Edit')}</button>
         </div>
       )}
 
       {showOverrideForm && (
         <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2.5" data-testid="teacher-adapted-reading-override-form">
-          <div className="text-xs font-bold text-emerald-900">Teacher Grade Override (saved locally on this device)</div>
+          <div className="text-xs font-bold text-emerald-900">{gradeText('override', 'Teacher grade override')} · {gradeText('local', 'Saved on this device')}</div>
           <div className="flex flex-wrap gap-2">
             <input
               type="text"
               value={overrideScore}
               onChange={(e) => setOverrideScore(e.target.value)}
-              placeholder="e.g. Complete, 4/4"
-              aria-label="Teacher grade override score"
+              placeholder={gradeText('example', 'e.g. Complete, 4/4', { score: '4/4' })}
+              aria-label={gradeText('override', 'Teacher grade override score')}
               className="flex-1 min-w-[140px] text-xs px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-slate-800"
               data-testid="teacher-adapted-reading-override-score"
             />
@@ -12791,17 +13197,17 @@ const AdaptedReadingReviewCard = React.memo(({ item, studentName, studentId, stu
               type="text"
               value={overrideNote}
               onChange={(e) => setOverrideNote(e.target.value)}
-              placeholder="Optional teacher feedback note"
-              aria-label="Teacher grade override note"
+              placeholder={gradeText('note', 'Optional teacher feedback note')}
+              aria-label={gradeText('note', 'Teacher grade override note')}
               className="flex-[2] min-w-[180px] text-xs px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-slate-800"
               data-testid="teacher-adapted-reading-override-note"
             />
           </div>
           <div className="flex items-center gap-2">
-            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white" data-testid="teacher-adapted-reading-override-save">Save Grade</button>
-            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700">Cancel</button>
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white" data-testid="teacher-adapted-reading-override-save">{gradeText('save', 'Save Grade')}</button>
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700">{gradeText('common.cancel', 'Cancel')}</button>
             {(teacherOverride?.score || teacherOverride?.note) && (
-              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ml-auto">Clear Override</button>
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ml-auto">{gradeText('clear', 'Clear Override')}</button>
             )}
           </div>
         </form>
@@ -12832,6 +13238,7 @@ const AdaptedReadingReviewCard = React.memo(({ item, studentName, studentId, stu
 const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
 
   React.useEffect(() => {
@@ -12904,7 +13311,7 @@ const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacher
             className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
             data-testid="teacher-directions-override-toggle"
           >
-            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+            {teacherOverride?.score ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${teacherOverride.score}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
           </button>
           <button
             type="button"
@@ -12920,24 +13327,24 @@ const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacher
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-directions-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
-            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
             {teacherOverride.note && <span className="ml-2 text-emerald-800">— {teacherOverride.note}</span>}
           </div>
-          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold underline text-emerald-800 hover:text-emerald-950">Edit</button>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold underline text-emerald-800 hover:text-emerald-950">{gradeText('common.edit', 'Edit')}</button>
         </div>
       )}
 
       {showOverrideForm && (
         <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2.5" data-testid="teacher-directions-override-form">
-          <div className="text-xs font-bold text-emerald-900">Teacher Grade Override (saved locally on this device)</div>
+          <div className="text-xs font-bold text-emerald-900">{gradeText('override', 'Teacher grade override')} · {gradeText('local', 'Saved on this device')}</div>
           <div className="flex flex-wrap gap-2">
             <input
               type="text"
               value={overrideScore}
               onChange={(e) => setOverrideScore(e.target.value)}
-              placeholder="e.g. Complete, 100%"
-              aria-label="Teacher grade override score"
+              placeholder={gradeText('example', 'e.g. Complete, 100%', { score: '100%' })}
+              aria-label={gradeText('override', 'Teacher grade override score')}
               className="flex-1 min-w-[140px] text-xs px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-slate-800"
               data-testid="teacher-directions-override-score"
             />
@@ -12945,17 +13352,17 @@ const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacher
               type="text"
               value={overrideNote}
               onChange={(e) => setOverrideNote(e.target.value)}
-              placeholder="Optional teacher feedback note"
-              aria-label="Teacher grade override note"
+              placeholder={gradeText('note', 'Optional teacher feedback note')}
+              aria-label={gradeText('note', 'Teacher grade override note')}
               className="flex-[2] min-w-[180px] text-xs px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-white text-slate-800"
               data-testid="teacher-directions-override-note"
             />
           </div>
           <div className="flex items-center gap-2">
-            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white" data-testid="teacher-directions-override-save">Save Grade</button>
-            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700">Cancel</button>
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-lg bg-emerald-700 hover:bg-emerald-800 text-white" data-testid="teacher-directions-override-save">{gradeText('save', 'Save Grade')}</button>
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-slate-300 bg-white text-slate-700">{gradeText('common.cancel', 'Cancel')}</button>
             {(teacherOverride?.score || teacherOverride?.note) && (
-              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ml-auto">Clear Override</button>
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-lg text-rose-700 hover:bg-rose-50 ml-auto">{gradeText('clear', 'Clear Override')}</button>
             )}
           </div>
         </form>
@@ -12984,6 +13391,7 @@ const DirectionsReviewCard = React.memo(({ item, studentName, studentId, teacher
 const StoryForgeReviewCard = React.memo(({ item, studentName, studentId, teacherOverride, onSaveOverride }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
 
   React.useEffect(() => {
@@ -13039,7 +13447,7 @@ const StoryForgeReviewCard = React.memo(({ item, studentName, studentId, teacher
           className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800"
           data-testid="teacher-storyforge-override-toggle"
         >
-          {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+          {teacherOverride?.score ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${teacherOverride.score}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
         </button>
       </div>
 
@@ -13050,41 +13458,41 @@ const StoryForgeReviewCard = React.memo(({ item, studentName, studentId, teacher
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-storyforge-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
-            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
             {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
-          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
       )}
 
       {showOverrideForm && (
         <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-storyforge-override-form">
-          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official Story Forge Grade Override</div>
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">{gradeText('override', 'Teacher grade override')}</div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input
               type="text"
               value={overrideScore}
               onChange={(e) => setOverrideScore(e.target.value)}
-              placeholder="e.g. 18/20 or Proficient"
-              aria-label="Teacher story forge grade override"
+              placeholder={gradeText('example', 'e.g. 18/20 or Proficient', { score: '18/20' })}
+              aria-label={gradeText('override', 'Teacher story forge grade override')}
               className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800"
             />
             <input
               type="text"
               value={overrideNote}
               onChange={(e) => setOverrideNote(e.target.value)}
-              placeholder="Optional teacher rationale or UDL accommodation note"
-              aria-label="Teacher story forge grade note"
+              placeholder={gradeText('note', 'Optional teacher rationale or accommodation note') + ' (UDL)'}
+              aria-label={gradeText('note', 'Teacher story forge grade note')}
               className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800"
             />
           </div>
           <div className="flex items-center gap-2">
-            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">{gradeText('save', 'Save Grade')}</button>
             {teacherOverride && (
-              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">{gradeText('clear', 'Clear Override')}</button>
             )}
-            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">{gradeText('common.cancel', 'Cancel')}</button>
           </div>
         </form>
       )}
@@ -13353,6 +13761,7 @@ const ClassCrossToolInsightsSection = React.memo(({ students, onJumpToNeedsSuppo
 const PersonaReflectionReviewCard = React.memo(({ item, studentName, studentId, teacherOverride, onSaveOverride, addToast }) => {
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
 
   React.useEffect(() => {
@@ -13507,7 +13916,7 @@ const PersonaReflectionReviewCard = React.memo(({ item, studentName, studentId, 
             className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
             data-testid="teacher-persona-override-toggle"
           >
-            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+            {teacherOverride?.score ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${teacherOverride.score}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
           </button>
           <button
             type="button"
@@ -13529,41 +13938,41 @@ const PersonaReflectionReviewCard = React.memo(({ item, studentName, studentId, 
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-persona-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
-            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
             {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
-          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
       )}
 
       {showOverrideForm && (
         <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-persona-override-form">
-          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official Teacher Grade Override (private to your dashboard)</div>
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">{gradeText('override', 'Teacher grade override')} · {gradeText('private', 'Private to your dashboard')}</div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input
               type="text"
               value={overrideScore}
               onChange={(e) => setOverrideScore(e.target.value)}
-              placeholder="e.g. 92/100, Proficient, or 4/4"
-              aria-label="Teacher persona grade override"
+              placeholder={gradeText('example', 'e.g. 92/100, Proficient, or 4/4', { score: '92/100' })}
+              aria-label={gradeText('override', 'Teacher persona grade override')}
               className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
             <input
               type="text"
               value={overrideNote}
               onChange={(e) => setOverrideNote(e.target.value)}
-              placeholder="Optional teacher rationale or accommodation note"
-              aria-label="Teacher persona grade override rationale"
+              placeholder={gradeText('note', 'Optional teacher rationale or accommodation note')}
+              aria-label={gradeText('note', 'Teacher persona grade override rationale')}
               className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
           </div>
           <div className="flex items-center gap-2">
-            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">{gradeText('save', 'Save Grade')}</button>
             {teacherOverride && (
-              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">{gradeText('clear', 'Clear Override')}</button>
             )}
-            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">{gradeText('common.cancel', 'Cancel')}</button>
           </div>
         </form>
       )}
@@ -13674,6 +14083,7 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
   const portfolio = React.useMemo(() => _tdExtractAdventurePortfolio(item), [item]);
   const [overrideScore, setOverrideScore] = React.useState(teacherOverride?.score || '');
   const [overrideNote, setOverrideNote] = React.useState(teacherOverride?.note || '');
+  const gradeText = useTeacherGradeText();
   const [showOverrideForm, setShowOverrideForm] = React.useState(false);
   const [expandedTurns, setExpandedTurns] = React.useState({});
   const [copiedBlurb, setCopiedBlurb] = React.useState(false);
@@ -13782,7 +14192,7 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
             className="text-xs font-bold px-2.5 py-1.5 rounded-lg border border-emerald-300 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 transition-colors motion-reduce:transition-none"
             data-testid="teacher-adv-override-toggle"
           >
-            {teacherOverride?.score ? `✏️ Teacher Grade: ${teacherOverride.score}` : '✏️ Set Teacher Grade'}
+            {teacherOverride?.score ? `✏️ ${gradeText('grade', 'Teacher Grade')}: ${teacherOverride.score}` : `✏️ ${gradeText('set', 'Set Teacher Grade')}`}
           </button>
           {onExportPortfolio && (
             <button
@@ -13804,41 +14214,41 @@ const AdventureWritingReviewCard = React.memo(({ item, studentName, studentId, t
       {(teacherOverride?.score || teacherOverride?.note) && !showOverrideForm && (
         <div className="p-3 rounded-lg bg-emerald-50 border border-emerald-300 text-xs text-emerald-950 flex flex-wrap items-center justify-between gap-2" data-testid="teacher-adv-override-banner">
           <div>
-            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">Teacher Final Grade:</span>
-            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || 'Reviewed'}</span>
+            <span className="font-bold uppercase tracking-wider text-emerald-800 mr-2">{gradeText('final', 'Teacher Final Grade')}:</span>
+            <span className="font-black text-sm text-emerald-900">{teacherOverride.score || gradeText('reviewed', 'Reviewed')}</span>
             {teacherOverride.note && <span className="ml-2 text-emerald-900">— {teacherOverride.note}</span>}
           </div>
-          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">Edit</button>
+          <button type="button" onClick={() => setShowOverrideForm(true)} className="text-xs font-bold text-emerald-800 underline">{gradeText('common.edit', 'Edit')}</button>
         </div>
       )}
 
       {showOverrideForm && (
         <form onSubmit={handleSave} className="p-3 rounded-lg bg-emerald-50/70 border border-emerald-300 space-y-2" data-testid="teacher-adv-override-form">
-          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">Record Official Teacher Grade Override (private to your dashboard)</div>
+          <div className="text-xs font-bold text-emerald-900 uppercase tracking-wider">{gradeText('override', 'Teacher grade override')} · {gradeText('private', 'Private to your dashboard')}</div>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input
               type="text"
               value={overrideScore}
               onChange={(e) => setOverrideScore(e.target.value)}
-              placeholder="e.g. 3.5/4, Proficient, or 90%"
-              aria-label="Teacher grade override"
+              placeholder={gradeText('example', 'e.g. 3.5/4, Proficient, or 90%', { score: '3.5/4' })}
+              aria-label={gradeText('override', 'Teacher grade override')}
               className="text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
             <input
               type="text"
               value={overrideNote}
               onChange={(e) => setOverrideNote(e.target.value)}
-              placeholder="Optional teacher rationale or IEP accommodation note"
-              aria-label="Teacher grade override rationale"
+              placeholder={gradeText('note', 'Optional teacher rationale or accommodation note') + ' (IEP)'}
+              aria-label={gradeText('note', 'Teacher grade override rationale')}
               className="sm:col-span-2 text-xs bg-white border border-emerald-300 rounded-md px-2.5 py-1.5 text-slate-800 outline-none focus:ring-2 focus:ring-emerald-400"
             />
           </div>
           <div className="flex items-center gap-2">
-            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">Save Grade</button>
+            <button type="submit" className="text-xs font-bold px-3 py-1.5 rounded-md bg-emerald-700 hover:bg-emerald-800 text-white">{gradeText('save', 'Save Grade')}</button>
             {teacherOverride && (
-              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">Clear Override</button>
+              <button type="button" onClick={handleClearOverride} className="text-xs font-bold px-2.5 py-1.5 rounded-md text-rose-700 hover:bg-rose-50 border border-rose-200">{gradeText('clear', 'Clear Override')}</button>
             )}
-            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">Cancel</button>
+            <button type="button" onClick={() => setShowOverrideForm(false)} className="text-xs font-bold px-2.5 py-1.5 text-slate-600">{gradeText('common.cancel', 'Cancel')}</button>
           </div>
         </form>
       )}
@@ -15248,6 +15658,7 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
   const getAdventureOverride = React.useCallback((studentId, resourceId) => {
       return adventureOverrides.get(_commentKey(studentId, resourceId)) || null;
   }, [adventureOverrides]);
+  const gradeText = useTeacherGradeText();
   const saveAdventureOverride = React.useCallback((studentId, resourceId, overrideData) => {
       setAdventureOverrides(prev => {
           const next = new Map(prev);
@@ -15263,8 +15674,10 @@ const TeacherDashboard = React.memo(({ onClose, dashboardData = [], setDashboard
           }
           return next;
       });
-      if (addToast) addToast(overrideData && (overrideData.score || overrideData.note) ? 'Teacher grade override saved.' : 'Teacher grade override cleared.', 'success');
-  }, [addToast]);
+      if (addToast) addToast(overrideData && (overrideData.score || overrideData.note)
+        ? gradeText('saved', 'Teacher grade override saved.')
+        : gradeText('cleared', 'Teacher grade override cleared.'), 'success');
+  }, [addToast, gradeText]);
   const [studentFilter, setStudentFilter] = useState('all');
   const [studentSearch, setStudentSearch] = useState('');
   const [studentSort, setStudentSort] = useState('default');

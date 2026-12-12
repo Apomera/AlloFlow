@@ -1,7 +1,7 @@
 // Daily check-in cards (Tier 2 CICO, 2026-10-13), run in the real Teacher roster panel.
 // Ratings stay in their own device key; the roster, its exports and the School Store
 // never see them. "Add to Store worksheet" writes one neutral row that the app's own
-// recognition worksheet (sliced from AlloFlowANTI.txt) picks up.
+// recognition worksheet (sliced from school_rewards_source.jsx) picks up.
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -10,9 +10,9 @@ import { loadAlloModule } from './setup.js';
 
 const require = createRequire(import.meta.url);
 let cico, identity, React, createRoot, act, root, container, currentRoster;
-const ANTI = readFileSync(resolve('AlloFlowANTI.txt'), 'utf8');
-const worksheetSource = ANTI.slice(ANTI.indexOf('const buildSchoolRewardsRecognitionWorksheet = '), ANTI.indexOf('const queueAlloHavenClassroomRewards = '));
-const buildWorksheet = new Function('normalizeAlloHavenClassroomReward', 'ALLOHAVEN_CLASSROOM_REWARD_REASONS', worksheetSource + '; return buildSchoolRewardsRecognitionWorksheet;')(() => null, []);
+const rewardsSource = readFileSync(resolve('school_rewards_source.jsx'), 'utf8');
+const worksheetSource = rewardsSource.slice(rewardsSource.indexOf('const buildSchoolRewardsRecognitionWorksheet = '), rewardsSource.indexOf('SchoolRewardsPanel.buildRecognition = '));
+const buildWorksheet = new Function(worksheetSource + '; return buildSchoolRewardsRecognitionWorksheet;')();
 const LOG_KEY = 'allo_school_rewards_recognition_log_v1';
 
 beforeAll(() => {

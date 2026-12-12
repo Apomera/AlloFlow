@@ -17,6 +17,7 @@ beforeAll(() => {
   window.AlloIcons = {};
   loadAlloModule('text_pipeline_helpers_module.js');
   loadAlloModule('view_sidebar_panels_module.js');
+  loadAlloModule('view_sidebar_practice_module.js');
   loadAlloModule('content_engine_module.js');
   loadAlloModule('generate_dispatcher_module.js');
   api = window.AlloModules.TextPipelineHelpers;
@@ -53,6 +54,20 @@ const selectOutput = value => {
 };
 
 describe('app language in Universal Settings', () => {
+  it('only submits a standards query through the enabled search button', () => {
+    const props = propsFor({ standardMode: 'ai', aiStandardQuery: 'plants', isFindingStandards: true, handleFindStandards: vi.fn() });
+    const render = mount(props);
+    const enter = () => act(() => {
+      host.querySelector('[aria-label="' + t('common.enter_ai_standard_query') + '"]').dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true }));
+    });
+    enter();
+    render({ ...props, isFindingStandards: false, aiStandardQuery: '  ' });
+    enter();
+    expect(props.handleFindStandards).not.toHaveBeenCalled();
+    render({ ...props, isFindingStandards: false });
+    enter();
+    expect(props.handleFindStandards).toHaveBeenCalledExactlyOnceWith('5th Grade');
+  });
   it('shows the automatic app choice and pill without adding stored languages', () => {
     const extras = Object.freeze([]), props = propsFor({ selectedLanguages: extras });
     mount(props);

@@ -2,7 +2,10 @@ import { beforeAll, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadAlloModule } from './setup.js';
 
-beforeAll(() => loadAlloModule('text_pipeline_helpers_module.js'));
+beforeAll(() => {
+  loadAlloModule('text_pipeline_helpers_module.js');
+  loadAlloModule('read_aloud_audio_service_module.js');
+});
 const files = ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx'];
 function between(source, first, last) {
   const start = source.indexOf(first), end = source.indexOf(last, start);

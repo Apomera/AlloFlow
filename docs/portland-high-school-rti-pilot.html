@@ -1,0 +1,220 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A proposal for a four-week independent reading practice trial in one Portland High School classroom. Progress monitoring is a separate question.">
+<title>Portland High School | Independent reading practice with Packets</title>
+<style>
+@page { size: Letter portrait; margin: 0; }
+:root { --ink:#172732; --pine:#13534f; --teal:#15665e; --muted:#425865; --wash:#ebf5f2; --rule:#c2d3d0; --sand:#fcf4e5; --amber:#895005; }
+* { box-sizing:border-box; }
+body { margin:0; color:var(--ink); background:#e5ebe9; font:11.3pt/1.37 "Segoe UI",Arial,sans-serif; font-variant-numeric:tabular-nums; }
+.page { margin:22px auto; padding:.48in .62in .39in; width:8.5in; min-height:11in; background:#fff; display:flex; flex-direction:column; box-shadow:0 2px 12px #142c3322; }
+header, footer { display:flex; justify-content:space-between; align-items:center; gap:.6em; color:var(--pine); font-size:9pt; }
+header { font-weight:700; text-transform:uppercase; letter-spacing:.095em; border-bottom:2.5px solid var(--pine); padding-bottom:.10in; }
+header span+span { color:var(--muted); font-size:8.4pt; letter-spacing:.065em; text-align:right; }
+footer { margin-top:auto; padding-top:.10in; border-top:1px solid var(--rule); color:var(--muted); }
+footer b { color:var(--pine); font-size:10pt; letter-spacing:.06em; white-space:nowrap; }
+.copy { padding:0 0 12px; }
+h1,h2,h3 { color:black; text-wrap:balance; }
+h1,h2 { margin:.20in 0 .13in; font:700 25.8pt/1.10 Georgia,serif; letter-spacing:-.025em; }
+h1 { font-size:32pt; margin:.10in 0 .14in; }
+h3 { margin:.17in 0 .05in; font-size:13pt; line-height:1.18; }
+p { margin:0 0 .093in; }
+a { text-underline-offset:.13em; color:#0a574f; }
+.intro { font-size:12.65pt; line-height:1.32; color:#243f47; margin-bottom:.15in; }
+.eyebrow { font-size:10pt; text-transform:uppercase; letter-spacing:.11em; color:var(--teal); font-weight:bold; margin:.26in 0 .12in; }
+.note,.alert { padding:12px 15px; border-left:4px solid var(--teal); background:var(--wash); margin:.14in 0 .10in; }
+.note p:last-child,.alert p:last-child { margin-bottom:0; }
+.alert { background:var(--sand); border-color:var(--amber); }
+.note b:first-child { color:var(--pine); }
+.alert b:first-child { color:#713e00; }
+.small,.sources { font-size:10pt; line-height:1.34; color:var(--muted); }
+.sources { margin:.15in 0 0; }
+ul,ol { padding:0 0 0 1.25em; margin:.07in 0 .13in; }
+li { margin:0 0 .065in; padding-left:.22em; }
+li::marker { color:var(--pine); font-weight:bold; }
+table { width:100%; border-collapse:collapse; margin:.11in 0 .14in; font-size:10.6pt; line-height:1.29; }
+td,th { text-align:left; vertical-align:top; padding:8px 9px; border-bottom:1px solid var(--rule); }
+thead th { background:var(--pine); color:white; font-weight:600; }
+tbody th { font-weight:650; color:#153939; }
+tbody tr:nth-child(even) { background:#f3f7f6; }
+tfoot th, tfoot td { font-weight:bold; background:var(--wash); }
+.num :is(td,th):not(:first-child),.right { text-align:right; }
+.compact td,.compact th { padding:6px 8px; }
+.facts { display:grid; grid-template-columns:1fr 1fr 1fr; margin:.20in 0; border-block:1px solid var(--rule); padding:.16in 0; }
+.facts>div { padding:0 .14in; border-left:1px solid var(--rule); font-size:10.3pt; line-height:1.30; }
+.facts>div:first-child { padding-left:0; border-left:0; }
+.facts b { display:block; margin-bottom:4px; font:700 20pt/1.13 Georgia,serif; color:var(--pine); }
+.sign { display:grid; grid-template-columns:1fr 1fr; gap:10px 24px; margin:.12in 0; }
+.sign div { font-size:10pt; padding-top:18px; border-bottom:1px solid #78918c; color:var(--muted); }
+.keep { white-space:nowrap; }
+@media print {
+  body { background:white; -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+  .page { margin:0; height:11in; box-shadow:none; break-after:page; }
+  .page:last-child { break-after:auto; }
+}
+@media screen and (max-width:830px) {
+  .page { margin:0 0 12px; width:100%; min-height:auto; padding:clamp(16px,4vw,42px); }
+  table { font-size:clamp(13px,2.25vw,14.5px); }
+  th,td { padding:6px; overflow-wrap:anywhere; }
+  .facts,.sign { grid-template-columns:1fr; gap:14px; }
+  .facts>div { padding:0; border:0; }
+  h1,h2 { font-size:clamp(25px,6vw,34px); }
+  .num th,.num td { padding:5px 3px; }
+  .sources { overflow-wrap:anywhere; }
+  .keep { white-space:normal; }
+}
+
+h1,h2 { color:#112a32; }
+h3 { color:var(--pine); }
+.note,.alert { border-radius:0 5px 5px 0; }
+.call { background:var(--pine); color:white; border-radius:5px; padding:.16in .19in; font-size:12pt; line-height:1.33; margin:.14in 0; }
+.call b { color:#fff; }
+.line { height:.38in; border-bottom:1px solid #829898; color:var(--muted); margin-top:.06in; font-size:10pt; }
+.mark { display:inline-block; border:1.2px solid var(--pine); width:.13in; height:.13in; vertical-align:baseline; }
+strong { color:#113e3c; }
+.tight .copy { font-size:11pt; }
+.small a,.sources a { text-underline-offset:.15em; }
+@media screen and (max-width:500px){ header { align-items:flex-start; } header span { max-width:55%; } .compact th,.compact td{padding:6px 4px;} }
+
+</style>
+</head>
+<body>
+<main>
+<section class="page" id="page-1" aria-label="Decision brief">
+<header><span>Portland High School &nbsp; / &nbsp; Maine</span><span>Decision brief</span></header>
+<div class="copy">
+<p class="eyebrow">Proposed for 2027-28 &nbsp; / &nbsp; December 12, 2026</p>
+<h1>After the lesson, can students<br>use what they learned?</h1>
+<p class="intro">After a teacher models how to use context clues, can a short reading activity help students practice on their own and use the strategy in a new text?</p>
+<div class="call"><b>Decision requested</b> &nbsp; Plan a four-week trial of AlloFlow Packets in one Grade 9 English class. Students choose a word that fits a passage, get feedback and can try again. Keep teacher-led instruction and current supports in place.</div>
+<div class="facts">
+<div><b>1 class</b>Invite the whole section. No minimum sample or schoolwide testing.</div>
+<div><b>10 minutes</b>End one lesson a week with eight minutes of practice and two to reflect.</div>
+<div><b>4 weeks</b>Start in class. Once ready, students may try one approved, staffed work period.</div>
+</div>
+<h3>Why this is worth trying at Portland High</h3>
+<p>Portland High School reports 26 languages. Portland Public Schools described using <a href="https://www.portlandschools.org/about/office-of-the-superintendent/portland-forecaster-column/interior-clone/~board/portland-forecaster-column/post/pps-taking-steps-to-strengthen-learning-for-all-students">mCLASS in earlier grades</a>. <a href="https://amplify.com/programs/mclass/">Amplify lists it for K-8</a>, leaving Grade 9 outside its published range. A student may understand an idea and still need time to work through its English vocabulary. A second try and a chance to explain the clue can reveal reasoning a first answer misses.</p>
+<h3>What would make the time worthwhile?</h3>
+<p>Compare the routine with an ordinary independent task. Can students work with their usual supports and less prompting? Can they point to a helpful clue in a different class text? What did the teacher learn that changed the next lesson? Ask students what helped and what got in the way.</p>
+<h3>A separate decision about progress monitoring</h3>
+<p>Retries support learning but blur what a student can do alone. Two optional five-minute checks on unfamiliar text could test whether the teacher gains useful information. Approve these separately or leave them for later.</p>
+<p class="small"><b>At the end</b> staff and students can recommend stopping, revising or trying two or three classes. This proposal does not authorize screening, placement decisions, a purchase or a grade-wide rollout.</p>
+<p class="sources"><a href="https://resources.finalsite.net/images/v1790696048/portlandschoolsorg/portlandschoolsorg/oqcosc4yohhriegchmwl/PHSSchoolProfile.pdf">PHS 2026-27 school profile</a> &nbsp; / &nbsp; <a href="https://ies.ed.gov/ncee/wwc/PracticeGuide/29">What Works Clearinghouse reading guide for grades 4-9</a>. The guide informs the lesson design. It has not evaluated this pilot.</p>
+</div>
+<footer><span>School and district discussion &nbsp; / &nbsp; Planning only</span><b>01 / 06</b></footer>
+</section>
+<section class="page" id="page-2" aria-label="Local context · Internal review">
+<header><span>Portland High School &nbsp; / &nbsp; Maine</span><span>Local context · Internal review</span></header>
+<div class="copy">
+<h2>Why a high school needs its own answer</h2>
+<p class="intro">In Response to Intervention (RTI), teachers try a specific support and check whether it helps. What would make that easier at Portland High School (PHS)?</p>
+<h3>What is available across grades?</h3>
+<p>Portland Public Schools (PPS) described using <a href="https://www.portlandschools.org/about/office-of-the-superintendent/portland-forecaster-column/interior-clone/~board/portland-forecaster-column/post/pps-taking-steps-to-strengthen-learning-for-all-students">mCLASS DIBELS in grades 2-5</a> to check reading skills and monitor progress. <a href="https://amplify.com/programs/mclass/">Amplify describes mCLASS DIBELS 8th Edition</a> as a K-8 literacy assessment. Grade 9 falls outside that published range.</p>
+<div class="alert" id="local-account"><p><b>Local account for PPS to confirm.</b> Staff report that PHS teachers lack broad access to a comparable high school tool for tracking response to reading support. According to a local account, PPS staff asked Amplify about mCLASS. Amplify reportedly advised that it was unsuitable for high school and declined to provide access to PHS.</p>
+<p class="small">Public sources do not verify the inquiry. Keep this page internal. Confirm the product, date, response and current access with PPS before any external attribution.</p></div>
+<p>Ask the PPS assessment lead which tools teachers can access today. Could an existing option meet the need? Where does preparing practice or reviewing progress take the most time?</p>
+<h3>Multilingualism changes the questions we ask</h3>
+<p>The <a href="https://resources.finalsite.net/images/v1790696048/portlandschoolsorg/portlandschoolsorg/oqcosc4yohhriegchmwl/PHSSchoolProfile.pdf">PHS profile</a> reports 26 languages. Multilingualism is an asset. A missed English word could reflect unfamiliar vocabulary, limited background knowledge, an unclear direction or difficulty using context. A single answer cannot distinguish these possibilities.</p>
+<p>Review texts with a multilingual educator. Let students point, annotate or explain in a familiar language. Consider classwork, prior instruction and family perspectives. Language background alone is never grounds for intervention.</p>
+<p><b>For example,</b> a student might point to the right evidence and explain it in Somali while still searching for an English word. That gives the teacher a reason to teach the word and preserve the challenge of the text.</p>
+<div class="note"><b>Longer-term value.</b> If the routine works, students could practice across subjects while teachers work with small groups. Teachers could reuse reviewed materials, cut preparation time and show families which strategies carry over. A later study could test whether common checks help teams notice sooner when support needs to change.</div>
+<p class="sources">Local guidance &nbsp; <a href="https://www.portlandschools.org/about/board-of-education/board-policies/policy/~board/book-i/post/ihbaa-r-referral-procedures-and-general-education-interventions">PPS general education interventions and referrals</a> &nbsp; / &nbsp; <a href="https://www.portlandschools.org/academic-programs/language-development/lau-plan/interior/~board/lau-plan/post/section-5-equitable-access-to-programs">PPS Lau Plan, equitable access</a></p>
+</div>
+<footer><span>Internal planning context &nbsp; / &nbsp; Verify the account before external use</span><b>02 / 06</b></footer>
+</section>
+<section class="page" id="page-3" aria-label="When students would use Packets">
+<header><span>Portland High School &nbsp; / &nbsp; Maine</span><span>When students would use Packets</span></header>
+<div class="copy">
+<h2>Start with the last ten minutes of class</h2>
+<p class="intro">The end of a lesson lets students try a skill while the model is fresh and help is close by. If dismissal keeps cutting practice short, move it just after guided work in the same class. Protect time for direct instruction.</p>
+<h3>Choose one routine students can take with them</h3>
+<p>The teacher models reading around a gap, trying a word and checking it against another sentence. After guided practice, students open a short passage in Packets. For each gap they choose one of three words, read the feedback and try again if needed. They finish by showing one clue from the passage. Use the same skill in an ordinary class text on another day.</p>
+<table class="compact">
+<thead><tr><th style="width:22%">When</th><th>What students and staff would do</th></tr></thead>
+<tbody>
+<tr><th>Before week 1</th><td>Observe an ordinary independent reading task of similar length. Note how many students can make two attempts and show a clue with their regular supports. Record teacher time and the next teaching step.</td></tr>
+<tr><th>Week 1<br>Learn the routine</th><td>Model how to open the activity, get language or access help, respond to feedback and close safely. Practice together before the end-of-class session.</td></tr>
+<tr><th>Week 2<br>Try it again</th><td>Repeat in the same class with new content. Ask what made it easier or harder to work without another prompt. Address barriers before changing settings.</td></tr>
+<tr><th>Week 3<br>Try another setting if ready</th><td>Keep class as the default. Ready students may swap ten minutes of independent work with a staffed block such as What I Need Now (WINN). For example, read in class and use Packets in the block. The host reports time, participation and barriers.</td></tr>
+<tr><th>Week 4<br>Return to class</th><td>Give everyone a new practice passage in class. Check for use of the strategy in normal coursework. Ask students which setting they prefer and why. Review the two pilot questions separately.</td></tr>
+</tbody></table>
+<h3>When is a student ready for a different block?</h3>
+<p>On two occasions, the student can open the right file, use the available supports, respond to feedback or demonstrate a retry, find help and close the activity safely. Required accommodations count as part of independent work. Readiness does not depend on a score.</p>
+<div class="note"><b>Keep access equal.</b> Confirm the block, host, device and supports first. Protect instruction, language services, tutoring, counseling and other commitments. Offer the in-class session if the block is unavailable or the student prefers it. No double session or homework.</div>
+<p class="sources">PHS describes <a href="https://phs.portlandschools.org/families/school-handbook/handbook-interior/~board/phs-family-handbook/post/phs-daily-schedule">alternating Blue and White days</a>. Its <a href="https://phs.portlandschools.org/news-calendars/newsletter/newsletter-interior/~board/newsletter-phs/post/august-letter-to-families">2024 family letter</a> explains WINN. Confirm the pilot year’s schedule and permitted uses locally. Neither a day nor a room is reserved.</p>
+</div>
+<footer><span>Packets &nbsp; / &nbsp; Grade 9 reading pilot &nbsp; / &nbsp; Proposed for 2027-28</span><b>03 / 06</b></footer>
+</section>
+<section class="page" id="page-4" aria-label="Two questions · Two decisions">
+<header><span>Portland High School &nbsp; / &nbsp; Maine</span><span>Two questions · Two decisions</span></header>
+<div class="copy">
+<h2>What would count as a good result?</h2>
+<p class="intro">Agree on the criteria before starting. Use them to judge the routine and the burden on the classroom. No individual student must reach a target.</p>
+<h3>1 &nbsp; Does practice add something after teaching?</h3>
+<p>At each session, count participants present who were offered the task, including those who could not start. Count who attempts at least two items and shows a supporting clue without an extra adult hint about the answer. Record access barriers, missing observations, teacher time and student feedback. Never withhold help to improve the count.</p>
+<div class="note"><b>Consider a repeat in two or three classrooms total</b> if at least three weeks fit ten minutes, the share working independently in week 4 matches or exceeds the usual task, and students and staff describe an added benefit. Look for a student example of using a clue in unrelated classwork and a concrete change the teacher would keep. Resolve access and workload concerns first.</div>
+<p>Keep a block option only if students want it, help is available and it fits without disruption. Students choose it once ready, so differences between groups cannot tell us which setting is better. Ask what students who struggled would change. If evidence is sparse or mixed, revise in one room or stop.</p>
+<h3>2 &nbsp; Could a separate check support progress monitoring?</h3>
+<p><b>Defer by default.</b> With separate approval, try an unfamiliar paper passage in weeks 2 and 4. Allow five minutes on a different class day from practice. Keep the setting, directions and response rules consistent. Give access supports. Collect one response per item before feedback. Keep the passages away from practice and out of WINN.</p>
+<p>Before reviewing each check, the teacher writes the next step suggested by ordinary work. Then ask whether the check confirms, changes or confuses that plan. Record preparation time, barriers and one reason. Continue using established measures for real decisions.</p>
+<div class="alert"><b>Decide separately.</b> Discuss a longer monitoring study only if both checks were manageable and revealed useful information worth investigating. Two different passages cannot establish growth. Strong practice results can justify repeating practice even if the checks are dropped.</div>
+<p class="small"><b>Later evidence.</b> A practice study would compare similar instruction with and without Packets and look for transfer to new work. A monitoring study would test repeated, fixed forms against independent measures for comparability, reliable change and fairness. Local norms and screening accuracy need a separate, representative sample.</p>
+<p class="sources">Method references &nbsp; <a href="https://intensiveintervention.org/data-based-individualization/progress-monitoring">NCII progress monitoring</a> &nbsp; / &nbsp; <a href="https://intensiveintervention.org/sites/default/files/2025-02/NCII_APM_RatingRubric_2025_508.pdf">NCII academic progress monitoring rubric</a>. No rating is claimed for Packets.</p>
+</div>
+<footer><span>Packets &nbsp; / &nbsp; Grade 9 reading pilot &nbsp; / &nbsp; Proposed for 2027-28</span><b>04 / 06</b></footer>
+</section>
+<section class="page" id="page-5" aria-label="Resources and approval">
+<header><span>Portland High School &nbsp; / &nbsp; Maine</span><span>Resources and approval</span></header>
+<div class="copy">
+<h2>What the school would commit</h2>
+<p class="intro">Choose one willing teacher and one intact Grade 9 section. Use existing devices and lesson time. The four sessions occupy 40 minutes of regular practice over four weeks. The optional checks would use another ten minutes in total.</p>
+<table class="compact">
+<thead><tr><th style="width:28%">Who</th><th>Illustrative staff time beyond regular instruction</th><th class="right">Minutes</th></tr></thead>
+<tbody>
+<tr><th>Classroom teacher</th><td>Review four activities and rehearse (30), record the usual task (5), tally four sessions (5 each) and review results (15).</td><td class="right">70</td></tr>
+<tr><th>Language and access partner</th><td>Check reading demands, student supports and family communication (20). Join the review (15).</td><td class="right">35</td></tr>
+<tr><th>School sponsor</th><td>Confirm timing, staffing and approvals (15). Join the review and document the decision (15).</td><td class="right">30</td></tr>
+<tr><th>Technology lead</th><td>Rehearse the files, device access and cleanup with fictional work on managed devices.</td><td class="right">15</td></tr>
+</tbody><tfoot><tr><th colspan="2">Core planning estimate across all roles</th><td class="right">150</td></tr></tfoot></table>
+<p class="small">Allow another 20 teacher minutes for two optional check reviews and 10 staff minutes to coordinate a block switch if used. Budget separately for coverage, translation, accessibility, privacy review, printing and extra preparation. These estimates assume ready materials and include no purchase request.</p>
+<h3>Before any student begins</h3>
+<ul>
+<li><b>School and district leads</b> confirm the purpose, any evaluation or research review, permissions, family notice and withdrawal process, access arrangements, alternatives, staffing and record retention. Disclose any developer interest. Name a school reviewer.</li>
+<li><b>Staff</b> provide translated directions or interpretation as needed. Test the files and assistive technology. Use only the preset generic label. Browser history and saved progress can remain on a device. Use separate managed profiles and verify cleanup.</li>
+<li><b>Keep the report small.</b> Record class counts and themes only. Avoid names, codes, student files, small group breakdowns and identifiable examples. Keep paper responses secure. Send no work to developers or AI services. Review disclosure risk before sharing.</li>
+</ul>
+<p><b>Pause immediately</b> for distress, inaccessible work, data loss or exposure, or a conflict with services. Notify the appropriate school lead and resolve the issue before resuming. Continue normal instruction and all intervention, referral and evaluation timelines.</p>
+<p class="small"><b>Planning decision</b> &nbsp; [ ] Approve planning &nbsp; [ ] Revise &nbsp; [ ] Decline &nbsp; &nbsp; Sponsor / date ____________________</p>
+<p class="small"><b>Separate launch decision</b> &nbsp; [ ] Hold &nbsp; [ ] Practice &nbsp; [ ] Block option &nbsp; [ ] Check option &nbsp; Lead / date __________</p>
+<p class="sources"><a href="https://www.portlandschools.org/about/board-of-education/board-policies/policy/~board/book-j/post/jra-student-education-records-information">PPS student records</a> &nbsp; / &nbsp; <a href="https://www.portlandschools.org/department/technology/tech-handbook">Technology handbook</a> &nbsp; / &nbsp; <a href="https://sites.ed.gov/idea/files/idea/policy/speced/guid/idea/memosdcltrs/osep11-07rtimemo.pdf">Federal RTI and evaluation guidance</a></p>
+</div>
+<footer><span>Packets &nbsp; / &nbsp; Grade 9 reading pilot &nbsp; / &nbsp; Proposed for 2027-28</span><b>05 / 06</b></footer>
+</section>
+<section class="page" id="page-6" aria-label="Family letter · Draft">
+<header><span>Portland High School &nbsp; / &nbsp; Maine</span><span>Family letter · Draft</span></header>
+<div class="copy">
+<p class="eyebrow">One Grade 9 classroom &nbsp; / &nbsp; Reading practice</p>
+<h2>Trying a new way to practice reading</h2>
+<p>Dear students and families,</p>
+<p>We are considering a four-week activity in one Portland High School class. We want to learn what helps students practice on their own after a teacher shows them a reading skill.</p>
+<h3>What would students do?</h3>
+<p>The teacher would show how nearby words can help us understand a sentence. Students would try an example together. Then they would use a school device to read a short passage in a program called Packets. They would choose a word that fits, get feedback and have a chance to try again.</p>
+<p>Once a week, we would use the last ten minutes of a lesson. Students would spend about eight minutes practicing and two minutes showing a clue they used or telling us what helped. Students can ask for help, use their usual supports and explain their thinking in a familiar language.</p>
+<h3>Where would practice happen?</h3>
+<p>We would start in class. If the school approves, students who know the routine could choose one session in a supervised school work period instead. They can always practice in class. No homework, personal device or home internet is needed.</p>
+<h3>Would there be a test?</h3>
+<p>We may also ask the class to try two short paper activities with new passages, about five minutes each. We would tell you first. We want to see if they give the teacher useful information. No pilot activity would determine grades, classes, extra help or eligibility for services.</p>
+<p>Usual lessons and supports would continue. An alternative activity would be available without penalty. You can ask to discuss progress or request an evaluation at any time.</p>
+<h3>What would the school keep?</h3>
+<p>The device can remember practice work. Staff would follow school rules for protecting and clearing it. The teacher would keep written answers private. We would share a short summary of what helped and what needs to change, without identifying students.</p>
+<p><b>Questions or language support?</b> Ask your teacher for an interpreter, a translated copy or another format. We will explain how to take part, decline or stop before the first activity.</p>
+<div class="note small"><b>For school review before sending.</b> Keep only approved activities. Insert dates, named contact, phone and email, participation and withdrawal instructions, records notice and when families will hear back. Arrange translation and accessibility review. This draft is not a consent form.</div>
+</div>
+<footer><span>Draft for language access and family review &nbsp; / &nbsp; Do not distribute as written</span><b>06 / 06</b></footer>
+</section>
+</main>
+</body>
+</html>

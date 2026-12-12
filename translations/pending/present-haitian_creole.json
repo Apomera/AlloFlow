@@ -1,0 +1,19 @@
+{
+  "session_modal.qr_ready": "Kòd QR la pare",
+  "session_modal.qr_loading": "N ap prepare kòd QR la…",
+  "session_modal.tab_personal_ai": "Elèv yo ka konekte pwòp founisè entèlijans atifisyèl yo pou onglet sa a.",
+  "session_modal.generation_off": "Kreyasyon kontni ak entèlijans atifisyèl ap rete dezaktive.",
+  "session_modal.poster_code": "Kòd klas pou itilize si sa nesesè",
+  "session_modal.poster_invite": "Eskane kòd QR la pou w antre. Envitasyon sa a mache sèlman pandan sesyon pwofesè a aktif.",
+  "session_modal.poster_downloaded": "Sistèm nan bloke fenèt siplemantè a. Afich QR pou enprime a telechaje kòm yon fichye HTML.",
+  "session_modal.use_direct": "Fini sesyon sa a epi louvri {method} pou pataje paj ak kòd QR, sèvi ak revèy epi fè ti verifikasyon rapid san lòt konfigirasyon.",
+  "session_modal.use_mailbox": "Fini sesyon sa a epi kòmanse yon sesyon ak {method}. Elèv yo ka eskane kòd la epi antre san kont.",
+  "session_modal.no_evidence": "Pa gen prèv aktivite ki anrejistre",
+  "session_modal.no_evidence_help": "Tcheke aksè a anvan, apre sa voye yon resous sipò ki pi piti oswa yon lòt resous.",
+  "session_modal.partial_evidence": "Patisipasyon nan yon pati nan aktivite a",
+  "session_modal.partial_evidence_help": "Voye yon resous swivi ki vize bezwen an oswa relouvri aktivite a ak plis tan.",
+  "session_modal.catch_up": "Gen travay pou ratrape",
+  "session_modal.catch_up_help": "Prepare oswa voye yon resous pou ratrape travay nan sesyon sa a oswa nan pwochen an.",
+  "session_modal.growth": "Gen pwogrè ki anrejistre apre revizyon",
+  "session_modal.growth_help": "Felisite elèv la pou revizyon ki pote rezilta epi kontinye ak menm metòd sipò ki mache a."
+}

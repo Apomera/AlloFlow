@@ -1,0 +1,6 @@
+{
+  "roles.voice_access_tip": "Navigatè ou oswa sistèm operasyon ou ka mande pou aktive mikwofòn nan yon sèl fwa. Apre otorizasyon an, ekout kontinyèl kòmand vokal yo kòmanse. Aksè pa Vwa pa obligatwa. Ou ka toujou sèvi ak ekran taktil, yon pwentè oswa yon klavye.",
+  "modals.entry.subtitle": "Pou kòmanse, antre non kòd ou itilize nan klas la oswa ti non jwèt ou.",
+  "speech_setup.ui.storage_available": "Espas ki disponib: {free} MB",
+  "speech_setup.ui.include_voice_clips": "Mete anrejistreman vwa mwen yo tou ({count})"
+}

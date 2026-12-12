@@ -1,0 +1,8 @@
+{
+  "resource_read_aloud.pause": "لوستل لنډمهاله ودروئ",
+  "resource_read_aloud.paused": "لوستل د لنډ وخت لپاره درېدلي دي. کله چې چمتو یئ دوام ورکړئ.",
+  "immersive_reader.ui.click_or_space_pauses_r_restarts": "کلیک یا Space لنډه دمه کوي · R له سره پیلوي · M شالید غلی کوي · Esc تړي",
+  "immersive_reader.ui.pause": "لنډه دمه",
+  "immersive_reader.ui.paused_click_to_resume": "⏸ لنډه دمه — د دوام لپاره کلیک وکړئ",
+  "immersive_reader.ui.space_play_pause_sentences_home_end": "Space چلول یا لنډه دمه · ← → جملې · Home/End پیل یا پای ته تګ · هرې جملې ته د تګ لپاره پرې کلیک وکړئ · Esc تړي"
+}

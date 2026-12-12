@@ -92,6 +92,19 @@ describe('the page', () => {
     expect(reachText).toContain('Guide for school IT');
   });
 
+  it.each(['packets-class','packets-lesson'])('opens feedback separately from %s without a lesson URL or automatic send', async name => {
+    const doc = new JSDOM(read(name + '.html')).window.document;
+    const link = doc.querySelector('footer a[href^="packets-feedback.html"]');
+    expect(link.target).toBe('_blank');
+    expect(link.relList.contains('noopener') && link.relList.contains('noreferrer')).toBe(true);
+    const url = new URL(link.getAttribute('href'),'https://packets.test/site/' + name + '.html?code=Fox#practice=private');
+    expect(url.href).toBe('https://packets.test/site/packets-feedback.html#from-' + name);
+    const p = await openPage(url.hash);
+    expect(p.$('fb-page').value).toBe('other');
+    expect(p.$('fb-message').value).toBe('');
+    expect(p.sent).toEqual([]);
+  });
+
   it('shows what will be sent, word for word, and sends exactly that after the box is ticked', async () => {
     const p = await openPage('#from-packets-make');
     expect(p.$('fb-page').value).toBe('packets-make');

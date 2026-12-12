@@ -1,0 +1,15 @@
+{
+  "speech_setup.engine_browser_help": "O seu navegador pode enviar a sua voz à empresa que o desenvolveu. No Chrome, trata-se do serviço de voz da Google, que pode não estar abrangido pelo acordo da escola com a Google.",
+  "roles.subtitle": "Como vai utilizar a aplicação hoje?",
+  "roles.voice_access_tip": "O navegador ou o sistema operativo poderá pedir que active o microfone uma vez. Assim que der permissão, começa a escuta contínua de comandos de voz. O acesso por voz é opcional. Pode continuar a usar o ecrã táctil, um ponteiro ou um teclado.",
+  "modals.entry.subtitle": "Para começar, introduza o nome de código que usa na turma ou a sua alcunha.",
+  "codenames.pick_adjective": "Escolha um adjectivo",
+  "codenames.pick_animal": "Escolha um animal",
+  "settings.immersive_options": "Opções de leitura imersiva",
+  "settings.adjectives": "Adjectivos",
+  "settings.text.font_preview": "Pré-visualização:",
+  "settings.text.bionic": "Estilo de leitura biónica",
+  "dictation.badge_local_ready": "Whisper Local pronto · {name}",
+  "speech_setup.ui.storage_available": "Espaço disponível: {free} MB",
+  "speech_setup.ui.include_voice_clips": "Incluir as gravações da minha voz ({count})"
+}

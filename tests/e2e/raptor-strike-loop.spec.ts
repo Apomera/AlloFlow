@@ -61,7 +61,14 @@ test.describe('Raptor strike timing and coaching',()=>{
     await expect(review).toHaveCount(0);
     await expect.poll(()=>page.evaluate(()=>{const c=document.querySelector('[data-raptor-canvas]') as any;return c?._rhSnapshot?.()?.missionCatches;})).toBe(0);
     expect(await page.evaluate(()=>{const old=(window as any).oldHuntCanvas;return !old.isConnected && old!==document.querySelector('[data-raptor-canvas]') && old._rhSnapshot===null;})).toBe(true);
-    const fresh=await page.locator('[data-raptor-canvas]').evaluate((c:any)=>{(window as any).advanceHunt(1600);return c._rhSnapshot();});expect(fresh.pendingHuntActions).toBe(0);expect(fresh.strikeReady).toBe(true);expect(fresh.preyCount).toBe(12);expect(fresh.missionCatches).toBe(0);
+    const {initialCount,fresh}=await page.locator('[data-raptor-canvas]').evaluate((c:any)=>{
+      const initialCount=c._rhSnapshot().preyCount;
+      (window as any).advanceHunt(1600);
+      return {initialCount,fresh:c._rhSnapshot()};
+    });
+    // Twelve fresh groups of one to three animals. No replacement from the old run may leak in.
+    expect(initialCount).toBeGreaterThanOrEqual(12);expect(initialCount).toBeLessThanOrEqual(36);
+    expect(fresh.pendingHuntActions).toBe(0);expect(fresh.strikeReady).toBe(true);expect(fresh.preyCount).toBe(initialCount);expect(fresh.missionCatches).toBe(0);
     await page.getByLabel('Open flight view and sound settings',{exact:true}).click();
     await page.getByLabel('Graphics quality',{exact:true}).selectOption('balanced');
     await expect.poll(()=>page.evaluate(()=>{const c=document.querySelector('[data-raptor-canvas]') as any;return c?._rhSnapshot?.()?.graphicsQuality;})).toBe('balanced');

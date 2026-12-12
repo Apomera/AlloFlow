@@ -58,7 +58,8 @@ function makeSavedFollowUpSender({ followResult = true, sessionStillCurrent = tr
 
 function loadHelpers() {
   const start = teacherSource.indexOf('const ROSTER_SESSION_FOLLOW_UP_FILTERS');
-  const end = teacherSource.indexOf('const RosterKeyPanel', start);
+  // Stop before the packet review component introduces JSX.
+  const end = teacherSource.indexOf('function TeacherPacketReview(', start);
   if (start < 0 || end < 0) throw new Error('Post-session planner helpers missing');
   // eslint-disable-next-line no-new-func
   return new Function(teacherSource.slice(start, end) + `

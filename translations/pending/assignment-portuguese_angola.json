@@ -1,0 +1,9 @@
+{
+  "directions.map_also_ready": "ou",
+  "feedback.level_up_title": "Subiste de nível!",
+  "feedback.level_reached": "Chegaste ao nível {level}",
+  "feedback.continue_learning": "Continuar a aprender",
+  "submission_inbox.ui.auto_score_objective": "⚡ Corrigir automaticamente as questões de resposta objetiva (",
+  "submission_inbox.ui.save_all_graded": "💾 Guardar todas as entregas avaliadas (",
+  "submission_inbox.ui.notes_ai_grading": "Incluir as notas de estudo digitadas na avaliação por IA (se desativar esta opção, revê as notas pessoalmente)"
+}

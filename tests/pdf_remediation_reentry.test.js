@@ -83,11 +83,11 @@ describe('host: result survives close and is re-openable in-session', () => {
     // Reload restoration must keep the original key; otherwise the persistence effect
     // would create an "unknown" duplicate and wrongly reveal the just-hidden shortcut.
     expect(host).toContain('restored._cacheStorageKey = latestKey;');
-    expect(host).toContain('const storageKey = restoredStorageKey || `allo.lastPdfAudit__${fname}__${fsize}__${fingerprint}`;');
+    expect(host).toContain('if (pdfFixResult._sessionRestored || ALLO_PDF_REMEDIATION_CACHE.sessionOnly()) return;');
 
     // Same extraction as above: the delete affordances live in the recovery-dialog view.
     expect(recoveryDialog).toContain("t('storage.remediation_delete') || 'Delete'");
-    expect(recoveryDialog).toContain("t('storage.remediation_delete_warning')");
+    expect(recoveryDialog).toContain('canvas_recovery.ui.clear_recent_explanation');
     expect(recoveryDialog).toContain('onClick={deleteCachedPdfRemediation}');
     expect(recoveryDialog).toContain('const safePdfCacheEntries = Array.isArray(pdfRemediationCacheEntries) ? pdfRemediationCacheEntries : [];');
     expect(recoveryDialog).toContain('safePdfCacheEntries.map(entry => {');
@@ -95,7 +95,7 @@ describe('host: result survives close and is re-openable in-session', () => {
     expect(recoveryDialog).toContain('deleteCachedPdfRemediationEntry(entry.storageKey)');
     const deleteStart = host.indexOf('const deleteCachedPdfRemediation = () => {');
     const deleteBody = host.slice(deleteStart, host.indexOf('\n  };', deleteStart));
-    expect(deleteBody).toContain('ALLO_PDF_REMEDIATION_CACHE.clear(localStorage)');
+    expect(deleteBody).toContain('ALLO_PDF_REMEDIATION_CACHE.clear(storage)');
     expect(deleteBody).toContain('startNewPdfAudit()');
     expect(deleteBody).toContain('refreshStorageManagerInventory()');
   });

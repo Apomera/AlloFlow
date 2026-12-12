@@ -18,7 +18,8 @@ test.describe('Raptor hold-control feedback',()=>{
     await expect(dive).toHaveAttribute('aria-pressed','true');await expect(dive).toHaveAttribute('data-active','true');
     await canvas.evaluate((c:any)=>{for(let i=0;i<6;i++)(window as any).stepControls(25);});
     await expect(page.locator('.rh-flight-state')).toHaveAttribute('data-flight-state','dive');
-    expect(await dive.evaluate(el=>getComputedStyle(el).backgroundColor)).toBe('rgb(14, 116, 144)');
+    // The CSS transition runs on the browser clock, independently of the flight clock.
+    await expect(dive).toHaveCSS('background-color','rgb(14, 116, 144)');
     for(const width of [880,320]){
       await page.setViewportSize({width:width+40,height:1100});await page.addStyleTag({content:'#wrap{width:'+width+'px}'});
       const controls=page.locator('.rh-flight-controls-flight');
@@ -40,6 +41,47 @@ test.describe('Raptor hold-control feedback',()=>{
         await canvas.evaluate((c:any)=>c._rhCommand('pause'));await expect(dive).toBeEnabled();
       }
     }
+    expect(await page.evaluate(()=>(window as any).__events.errors)).toEqual([]);
+  });
+
+  test('one-tap buttons switch moves without sticking after takeoff, pause, or focus loss',async({page})=>{
+    const controls=page.locator('.rh-flight-controls-flight'),canvas=page.locator('[data-raptor-canvas]');
+    const settings=page.locator('.rh-flight-settings summary');
+    await settings.click();
+    const toggle=page.getByRole('checkbox',{name:'One-tap flight buttons'});
+    await toggle.check();await settings.click();
+    const move=(name:string)=>controls.getByRole('button',{name,exact:true});
+    const active=controls.locator('[aria-pressed=true]');
+    await move('Dive').click();await expect(active).toHaveAccessibleName('Dive');
+    await move('Climb').click();await expect(active).toHaveAccessibleName('Climb');
+    await move('Climb').click();await expect(active).toHaveCount(0);
+    await move('Dive').click();
+    await page.keyboard.down('ArrowRight');await expect(active).toHaveAccessibleName('Dive');
+    await page.keyboard.up('ArrowRight');
+    await page.keyboard.down('Space');await expect(active).toHaveAccessibleName('Pull up');
+    await page.keyboard.up('Space');await expect(active).toHaveCount(0);
+    await move('Descend').click();
+    await canvas.evaluate((c:any)=>c._rhCommand('pause'));await expect(active).toHaveCount(0);
+    await canvas.evaluate((c:any)=>c._rhCommand('pause'));await expect(active).toHaveCount(0);
+    await move('Dive').focus();await page.keyboard.press('Space');
+    await expect(active).toHaveAccessibleName('Dive');
+    await settings.focus();await expect(active).toHaveCount(0);
+    await move('Dive').click();
+    await canvas.evaluate((c:any)=>{c._rhCommand('perchPractice');(window as any).stepControls(50);});
+    await expect(active).toHaveCount(0);
+    await expect(move('Dive')).toBeDisabled();
+    await expect(page.locator('.rh-perch-keys')).toContainText('Tap Take off to launch');
+    await move('Take off').click();
+    await canvas.evaluate(()=>{for(let i=0;i<5;i++)(window as any).stepControls(50);});
+    await expect(active).toHaveCount(0);
+    await expect(move('Pull up')).toBeEnabled();
+    expect(await canvas.evaluate((c:any)=>c._rhSnapshot().perched)).toBe(false);
+    await move('Dive').click();
+    await page.evaluate(()=>window.dispatchEvent(new Event('blur')));
+    await expect(active).toHaveCount(0);
+    await canvas.evaluate((c:any)=>c._rhCommand('pause'));
+    await settings.click();await toggle.uncheck();
+    await expect(controls.getByRole('button',{name:/^Hold to dive/})).toHaveAttribute('aria-pressed','false');
     expect(await page.evaluate(()=>(window as any).__events.errors)).toEqual([]);
   });
 

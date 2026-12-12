@@ -3230,8 +3230,9 @@ const createExport = (deps) => { if (deps && typeof deps.t === 'function') _allo
                 const sanFn = eh && (eh.sanitizeAssessmentStudentHtml || eh._alloSanitizeAssessmentStudentHtml);
                 if (isAssessmentSlides && typeof sanFn === 'function') liveSlideHtml = sanFn(liveSlideHtml);
                 let api = window.AlloModules?.AccessibleOfficeExport;
-                if (!api?.build && typeof window.__alloEnsurePdfAuditView === 'function') {
-                    await window.__alloEnsurePdfAuditView();
+                if (!api?.build) {
+                    const ensureOffice = window.__alloEnsureDocumentExporters || window.__alloEnsurePdfAuditView;
+                    if (typeof ensureOffice === 'function') await ensureOffice();
                     api = window.AlloModules?.AccessibleOfficeExport;
                 }
                 if (!api?.build) throw new Error('The document slide exporter is still loading. Please try again.');

@@ -579,7 +579,7 @@ kbd {
     }
     .navbar,
     .skip-link,
-    .manual-actions,
+    .manual-actions .manual-note,
     .manual-footer,
     .rtools,
     #rtools-ruler,
@@ -593,6 +593,20 @@ kbd {
     }
     .manual-block {
         page-break-inside: avoid;
+    }
+    .manual-page .manual-actions .manual-open {
+        display: block;
+        padding: 0;
+        min-height: 0;
+        color: #111 !important;
+        background: none !important;
+        box-shadow: none;
+        border: 0;
+    }
+    .manual-actions .manual-open::after {
+        content: " · " attr(href);
+        font-weight: normal;
+        overflow-wrap: anywhere;
     }
     .manual-callout {
         border: 1px solid #999;

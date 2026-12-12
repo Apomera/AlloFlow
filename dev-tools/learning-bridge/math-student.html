@@ -1,0 +1,37 @@
+<div id="lessonMatches" hidden></div>
+<div id="sheetMatches" hidden></div>
+<details id="mathLessons" class="mathLab" data-featured="">
+  <summary><span>Math lessons</span> <span class="mathT" data-math="lessons" hidden></span><span id="mathFeature"></span></summary>
+  <div class="mathChoose">
+    <label for="mathPick">Choose a lesson <span class="mathT" data-math="choose" hidden></span></label>
+    <select id="mathPick"></select>
+    <button id="mathFeaturedOpen" class="helpLink" hidden></button>
+  </div>
+  <div class="mathStudy">
+    <div class="mathPicture">
+      <h3 id="mathName" aria-live="polite"></h3>
+      <span id="mathTranslation" class="mathT" hidden></span>
+      <div id="mathDrawing"></div>
+    </div>
+    <div class="mathSequence">
+      <div>
+        <span aria-hidden="true" class="mathStep">1</span>
+        <div><a class="primary" id="mathLearn" target="_blank" rel="noopener">Start the lesson ↗<span class="mathT" data-math="learn" hidden></span></a>
+          <p>Watch, then try it. Nothing to send back.<span class="mathT" data-math="practice" hidden></span></p>
+        </div>
+      </div>
+      <div>
+        <span aria-hidden="true" class="mathStep">2</span>
+        <div><a class="outline" id="mathWork" target="_blank" rel="noopener">Open worksheet ↗<span class="mathT" data-math="work" hidden></span></a>
+          <p>Choose <strong>Save my work</strong>. Send the newest My-math file to your teacher.<span class="mathT" data-math="save" hidden></span></p>
+          <div class="mathActions"><a id="lessonPaperLink" target="_blank" rel="noopener">Print a copy ↗<span class="mathT" data-math="print" hidden></span></a>
+          <button class="helpLink" id="mathHelp" aria-haspopup="dialog">How to return work<span class="mathT" data-math="guide" hidden></span></button></div>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="mathExtra"><strong>More practice<span class="mathT" data-math="more" hidden></span></strong>
+    <a id="mathPairs" target="_blank" rel="noopener">Compare two problems ↗<span class="mathT" data-math="pairs" hidden></span></a>
+    <a id="mathStories" target="_blank" rel="noopener">Try a story problem ↗<span class="mathT" data-math="stories" hidden></span></a>
+  </div>
+</details>

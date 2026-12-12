@@ -1,0 +1,1692 @@
+// Local staff workspace. Never forward files to another page or remember a study.
+(function () {
+  'use strict';
+  const T = window.AlloRTI, F = window.AlloRTIForms, S = window.AlloRTIStats;
+  const practiceOnly = document.documentElement.hasAttribute('data-rehearsal-only');
+  const $ = id => document.getElementById(id);
+  const all = selector => Array.from(document.querySelectorAll(selector));
+  const val = id => $(id).value.trim();
+  const number = id => $(id).valueAsNumber;
+  const show = (id, visible) => { $(id).hidden = !visible; };
+  const put = (id, text) => { $(id).textContent = text; };
+  const fmt = n => n == null || !Number.isFinite(n) ? '—' : String(+n.toFixed(2));
+  const pct = (n, d) => d ? fmt(100 * n / d) + '%' : '—';
+  const interval = p => p ? pct(p.k, p.n) + ' (' + pct(p.lo, 1) + ' to ' + pct(p.hi, 1) + ')' : 'Insufficient cases';
+  const today = () => {
+    const now = new Date();
+    return new Date(now.getTime() - now.getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+  };
+  function el(tag, value, cls) {
+    const node = document.createElement(tag);
+    if (value != null) node.textContent = value;
+    if (cls) node.className = cls;
+    return node;
+  }
+  function options(id, values, selected) {
+    $(id).replaceChildren(...values.map(v => {
+      const [key, label] = Array.isArray(v) ? v : [v, v];
+      const opt = el('option', label);
+      opt.value = key;
+      return opt;
+    }));
+    if (selected && values.some(v => (Array.isArray(v) ? v[0] : v) === selected)) $(id).value = selected;
+  }
+  function table(label, columns, rows) {
+    const parent = el('div', null, 'table-box');
+    parent.tabIndex = 0;
+    parent.setAttribute('role', 'region');
+    parent.setAttribute('aria-label', label);
+    const t = el('table');
+    t.append(el('caption', label));
+    const h = t.createTHead().insertRow();
+    columns.forEach(s => { const th = el('th', s); th.scope = 'col'; h.append(th); });
+    const body = t.createTBody();
+    rows.forEach(cells => {
+      const tr = body.insertRow();
+      cells.forEach(v => {
+        const td = tr.insertCell();
+        // Create controls only on the visible page of a long private list.
+        if (typeof v === 'function') v = v();
+        if (v instanceof Node) td.append(v);
+        else td.textContent = v;
+      });
+    });
+    parent.append(t);
+    return parent;
+  }
+  function metrics(values) {
+    const grid = el('div', null, 'stat-grid');
+    for (const [label, value] of values) {
+      const item = el('div', label + ' ');
+      item.append(el('b', value));
+      grid.append(item);
+    }
+    return grid;
+  }
+  // Limit private lists to a page of DOM nodes even for district-size
+  // rosters. The matching restricted CSV still covers every row.
+  function privateList(label, columns, rows) {
+    if (rows.length <= 50) return table(label, columns, rows);
+    const parent = el('div'), pages = Math.ceil(rows.length / 50);
+    const draw = (index, focus = false) => {
+      const nav = el('div', null, 'rti-actions'), caption = label + ' · Page ' + (index + 1) + ' of ' + pages;
+      const area = table(caption, columns, rows.slice(index * 50, index * 50 + 50));
+      for (const delta of [-1, 1]) {
+        const b = el('button', delta < 0 ? 'Previous' : 'Next', 'btn btn-small');
+        b.type = 'button';
+        b.disabled = index + delta < 0 || index + delta >= pages;
+        b.setAttribute('aria-label', b.textContent + ' page of ' + label);
+        b.addEventListener('click', () => draw(index + delta, true));
+        nav.append(b);
+      }
+      parent.replaceChildren(area, nav);
+      if (focus) area.focus();
+    };
+    draw(0);
+    return parent;
+  }
+  let db = null, dirty = false, busy = false, refs = [], priorYears = [], selecting = null, copyState = '', paired = null;
+  const season = () => $('season').selectedIndex;
+  const studyLabel = () => [db.demo ? 'Sample only' : db.config.rehearsal ? 'Staff rehearsal only' : db.config.study, 'Grade ' + db.config.grade,
+    F.specs[db.config.measure].name, db.config.year + '–' + (db.config.year + 1)].join(' · ');
+  function notify(text, error = false) {
+    put('status', text);
+    $('status').classList.toggle('problem', error);
+    if (text && ($('status').getBoundingClientRect().top < 0 || error)) $('status').focus();
+  }
+  function guard(fn) {
+    return async function (event) {
+      if (busy && event?.type !== 'change') return;
+      try { await fn(event); }
+      catch (e) { notify(e.message || 'Could not complete that action. Check the file or settings.', true); }
+    };
+  }
+  function on(id, fn, type = 'click') { $(id).addEventListener(type, guard(fn)); }
+  function download(data, file, type = 'application/json') {
+    const a = el('a');
+    const url = URL.createObjectURL(new Blob([data], { type }));
+    a.download = file;
+    a.href = url;
+    document.body.append(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(url), 15000);
+  }
+  function choose(accept, callback, multiple = false) {
+    const input = $('pick-file');
+    input.value = '';
+    input.accept = accept;
+    input.multiple = multiple;
+    selecting = callback;
+    input.click();
+  }
+  on('pick-file', async () => {
+    const files = Array.from($('pick-file').files), callback = selecting;
+    selecting = null;
+    $('pick-file').value = '';
+    if (!files.length || !callback) return;
+    if (files.length > 500 || ($('pick-file').multiple && files.some(f => f.size > 16777216)) ||
+        files.reduce((n, f) => n + f.size, 0) > 67108864) throw new Error('Use up to 500 files and 64 MiB in total. Each results file must be at most 16 MiB.');
+    busy = true;
+    $('main').setAttribute('aria-busy', 'true');
+    try { await callback(files); }
+    finally { busy = false; $('main').removeAttribute('aria-busy'); }
+  }, 'change');
+  function chooseJson(callback) {
+    choose('.json', async ([file]) => {
+      let data;
+      try { data = JSON.parse((await file.text()).replace(/^\uFEFF/, '')); }
+      catch (_) { throw new Error('Choose a readable RTI JSON file.'); }
+      if (practiceOnly && data?.data?.config?.rehearsal !== true) throw new Error('This staff rehearsal opens fictional practice studies only.');
+      callback(data);
+    });
+  }
+  function needRoster() {
+    if (!db.roster.length) throw new Error('Load the coded roster under Study setup first.');
+  }
+  function top() {
+    put('scope', db ? studyLabel() : 'No study open');
+    put('state', !db ? 'Files stay on this device. Save before closing.' : db.demo ? 'Made-up data · Review only · Close study to start your own.'
+      : db.roster.length + ' eligible · ' + db.rows.length + (db.rows.length === 1 ? ' record · ' : ' records · ') +
+        (copyState || (dirty ? 'Unsaved changes' : 'Working in this tab')));
+    $('save-study').disabled = !db || db.demo;
+    show('verify-study', !!db && !db.demo);
+    show('partner-setup', !!db?.roster.length && !db.demo);
+    show('clear', !!db);
+    show('open', !db);
+    show('demo', !db);
+    show('rehearse', !db);
+    show('practice-info', !db);
+    show('training-note', !!db?.config.rehearsal);
+    show('create', !db && !practiceOnly);
+    $('config').disabled = !!db || practiceOnly;
+    $('roster').disabled = !db || db.demo || T.rosterLocked(db);
+    $('merge').disabled = !db || db.demo || !!db.config.rehearsal;
+    put('roster-result', db ? db.roster.length + ' eligible codes. The roster locks when data collection starts.' : 'Start a study to load a CSV with code and site columns.');
+    all('[data-step]').forEach(b => { b.disabled = !db && b.dataset.step !== 'setup'; });
+    for (const id of ['returns', 'record', 'miss', 'load-reference', 'export-scores', 'outcomes', 'outcome-template', 'log-plan', 'log-visit', 'visit-import', 'visit-template', 'log-review']) {
+      $(id).disabled = !db || db.demo || !db.roster.length;
+    }
+    $('print-progress').disabled = !db?.roster.length;
+    if (!db?.roster.length) $('next-probe').disabled = true;
+    if (db?.config.rehearsal) $('load-reference').disabled = true;
+  }
+  function changed(keepPair = false) {
+    dirty = true;
+    copyState = '';
+    if (!keepPair) {
+      paired = null;
+      $('pair-list').replaceChildren();
+      $('pilot-report').replaceChildren();
+    }
+    $('approval').checked = false;
+    $('research').replaceChildren();
+    show('linkage-save', false);
+    $('print-evidence').disabled = true;
+    top();
+  }
+  function step(id, focus = true) {
+    if (busy && !db) return;
+    if (!db && id !== 'setup') return;
+    if (timer && id !== 'checks') throw new Error('Finish or stop the active timer before switching sections.');
+    notify('');
+    all('[data-step]').forEach(b => {
+      const current = b.dataset.step === id;
+      show(b.dataset.step, current);
+      if (current) b.setAttribute('aria-current', 'step');
+      else b.removeAttribute('aria-current');
+    });
+    if (id === 'checks') drawForm();
+    if (id === 'norms') drawNorms();
+    if (id === 'support') drawProgress();
+    if (id === 'evidence') { resetEvidence(); drawOrder(); }
+    if (id === 'pilot') drawPilot();
+    if (focus) $(id + '-title').focus();
+  }
+  all('[data-step],[data-go]').forEach(b => b.addEventListener('click', guard(() => step(b.dataset.step || b.dataset.go))));
+  function listMeasures(selected) {
+    const grade = val('grade');
+    const choices = Object.entries(F.specs).filter(([, s]) => s.grades.includes(grade)).map(([id, s]) => [id, s.name]);
+    options('measure', choices, selected);
+    measureInfo();
+  }
+  function measureInfo() {
+    const key = val('measure'), s = F.specs[key];
+    put('measure-info', (s.digital ? 'Student file' : 'Adult scored') + ' · ' + s.unit + ' · 3 benchmarks and ' +
+      (F.list(key).length - 3) + ' candidate monitoring forms. ' +
+      (['orf', 'maze'].includes(key) ? 'Maze and oral reading share passages. Assign distinct texts if using both.'
+        : key === 'arithmetic' ? 'Whole-number fluency only. Use separate evidence for algebra.' : 'Form comparability requires local study.'));
+  }
+  function windows(dates) {
+    $('windows').replaceChildren(...F.seasons.map((s, i) => {
+      const row = el('div', null, 'window');
+      row.append(el('strong', s + ' · Form ' + 'ABC'[i]));
+      ['start', 'end'].forEach((label, j) => {
+        const wrap = el('label', s + ' ' + label);
+        const field = el('input');
+        field.type = 'date';
+        field.id = label + i;
+        field.value = dates[i][j];
+        wrap.append(field);
+        row.append(wrap);
+      });
+      return row;
+    }));
+  }
+  function rosterSelect() {
+    const ids = db?.roster.map(r => r.code) || [];
+    for (const id of ['student', 'oral-code', 'rotation', 'miss-code']) options(id, ids, val(id));
+    const choices = [['shared', 'Shared copy · type code on opening']];
+    if (db && !db.demo) {
+      for (let i = 0; i < ids.length; i += 50) {
+        const end = Math.min(i + 50, ids.length);
+        choices.push(['zip-' + i, 'Staff ZIP · ' + ids[i] + ' through ' + ids[end - 1]]);
+      }
+      choices.push(...ids);
+    }
+    options('recipient', choices);
+    options('partner-measure', db ? T.companionMeasures(db).map(m => [m, F.specs[m].name]) : []);
+    options('room-site', db ? [...new Set(db.roster.map(r => r.site))].sort() : []);
+    top();
+  }
+  function load(next, target = 'setup') {
+    if (practiceOnly && next && !next.demo && !next.config.rehearsal) throw new Error('Use a fictional rehearsal study in this edition.');
+    db = next;
+    refs = [];
+    priorYears = [];
+    dirty = false;
+    copyState = '';
+    paired = null;
+    delete $('criterion').dataset.season;
+    delete $('criterion').dataset.choices;
+    stopClock();
+    selecting = null;
+    $('scores').parentElement.ontoggle = null;
+    for (const id of ['scores', 'research', 'participation', 'progress', 'comparison', 'held', 'summary', 'import-report', 'printout',
+      'sample-result', 'follow-up', 'gates', 'held-count', 'norm-info', 'form-name', 'form-meta', 'directions', 'examiner',
+      'caution', 'rotation-note', 'risk-direction', 'letter', 'unscored', 'miss-form', 'criterion',
+      'pilot-report', 'partner-info', 'pair-list', 'room-log', 'room-id', 'schedule-list', 'order-list', 'alternate',
+      'delivery-report', 'delivery-list', 'allocation-info', 'rule-list', 'rule-state', 'rule-direction',
+      'landmarks', 'year-comparison', 'visit-student']) $(id).replaceChildren();
+    put('instruction-title', 'Check scheduled instruction and missing logs');
+    show('linkage-save', false);
+    delete $('cut').dataset.context;
+    all('.rti input:not([type=file]), .rti textarea').forEach(i => {
+      if (i.type === 'checkbox') i.checked = false;
+      else i.value = i.defaultValue;
+    });
+    all('.rti details').forEach(d => { d.open = false; });
+    all('.rti select').forEach(s => { s.selectedIndex = 0; });
+    const c = db?.config;
+    $('study').value = c?.study || '';
+    $('grade').value = c?.grade || '9';
+    $('year').value = c?.year || Number(today().slice(0, 4)) - (today().slice(5, 7) < '08' ? 1 : 0);
+    listMeasures(c?.measure);
+    windows(c?.windows || T.defaults(number('year')));
+    rosterSelect();
+    for (const id of ['oral-date', 'plan-date', 'visit-date', 'review-date', 'miss-date']) $(id).value = today();
+    if (db) {
+      const current = c.windows.findIndex(w => today() <= w[1]);
+      const index = current < 0 || db.demo ? 0 : current;
+      for (const id of ['purpose', 'season', 'research-season', 'pilot-season', 'rule-season']) $(id).selectedIndex = index;
+      $('pilot-through').value = db.demo ? c.windows[2][1] : today();
+      $('instruction-through').value = $('pilot-through').value;
+      const start = c.year + '-08-01', end = (c.year + 1) + '-07-31';
+      $('instruction-first').value = today() >= start && today() <= end ? today() : start;
+      $('instruction-last').value = end;
+      $('schedule-start').value = db.demo ? db.schedule[0].scheduled : today();
+      setForms();
+    }
+    step(target, !!db);
+  }
+  options('grade', F.grades);
+  options('condition', T.conditions);
+  options('miss-reason', T.noScoreReasons);
+  on('estimate', () => {
+    const area = $('sample-result');
+    area.replaceChildren();
+    const s = S.planSample(...['size', 'complete', 'match', 'risk', 'sens', 'spec', 'share'].map(k => number('sample-' + k)));
+    const roster = number('sample-size');
+    area.append(metrics([['Usable scores', s.n], ['Matched', s.paired], ['In analysis', s.evaluated], ['At risk in analysis', s.positive]]),
+      el('p', roster < 100 ? 'Even full participation would fall short of the 100-score minimum for a local reference. Consider additional comparable sites.'
+        : 'With this roster, the local reference count and coverage checks need at least ' + s.localMinimum + ' usable scores. ' +
+        (s.n < s.localMinimum ? 'Projected shortfall · ' + (s.localMinimum - s.n) + '.' : 'The projection meets those two checks only.')),
+      el('p', s.found ? 'If the check identifies ' + s.found.k + ' of ' + s.positive + ' independent cases, estimated sensitivity and its 95% Wilson interval would be ' +
+        interval(s.found) + '.' : 'With no independent cases, sensitivity cannot be estimated.'),
+      el('p', s.cleared ? 'Correctly excluding ' + s.cleared.k + ' of ' + s.negative + ' other students gives estimated specificity and its 95% Wilson interval of ' +
+        interval(s.cleared) + '.' : 'With no students outside the risk group, specificity cannot be estimated.'));
+    if (s.found && s.cleared) area.append(metrics([['Expected misses', s.positive - s.found.k], ['Expected false alarms', s.negative - s.cleared.k]]));
+    const targets = [s.targets, s.specificityTargets].flatMap((ts, i) => ts.map(t =>
+      [i ? 'Specificity' : 'Sensitivity', '±' + t.margin + ' points', t.cases + (i ? ' outside risk' : ' at risk'), t.matched, t.invite]));
+    if (targets.length) area.append(table('Approximate precision targets for the selected analysis share',
+      ['Estimate', '95% margin', 'Needed in analysis', 'Total matched', 'Students to invite'], targets),
+      el('p', 'Choose the larger invitation count for the desired margins. The same students contribute to the study. These normal approximations can be unreliable near 0% and 100%.', 'sub'));
+    area.append(el('p', 'Illustration only. Counts round at each step. Intervals assume independent students. Allow for clustering, missing results and separate groups. A larger sample cannot correct biased participation.', 'sub'));
+  });
+  for (const field of all('[id^="sample-"]')) if (field.tagName === 'INPUT') field.addEventListener('input', () => $('sample-result').replaceChildren());
+  on('generate', () => {
+    const site = val('site').toUpperCase();
+    const csv = T.makeRoster(number('roster-size'), site, val('prefix').toUpperCase());
+    download(csv, 'RTI-roster-' + site + '-' + today() + '.csv', 'text/csv');
+    notify('Coded roster prepared. Assign codes privately, then load this CSV in the study.');
+  });
+  on('year', () => { if (!db && $('year').checkValidity()) windows(T.defaults(number('year'))); }, 'change');
+  on('grade', () => listMeasures(val('measure')), 'change');
+  on('measure', measureInfo, 'change');
+  on('create', () => {
+    load(T.study({ study: val('study').toUpperCase(), grade: val('grade'), measure: val('measure'), year: number('year'),
+      windows: F.seasons.map((_, i) => [val('start' + i), val('end' + i)]) }));
+    changed();
+    notify('Study started. Load a coded roster before collecting scores.');
+  });
+  on('demo', () => load(T.demo(), 'norms'));
+  on('rehearse', () => {
+    load(T.rehearsal(today()));
+    changed();
+    notify('Training only. Use fictional codes. Save the second study under Eligible roster to practice both measures.');
+  });
+  on('clear', () => {
+    if (timer) throw new Error('Stop the timer before closing.');
+    if (dirty && !confirm(copyState ? 'The downloaded copy has not been verified. Close anyway?'
+      : 'Discard unsaved changes in this tab? Existing downloads will remain.')) return;
+    load(null);
+    notify('Study closed. Keep or remove downloads under school policy.');
+  });
+  window.addEventListener('beforeunload', e => {
+    if (dirty || timer) { e.preventDefault(); e.returnValue = ''; }
+  });
+  on('open', () => chooseJson(file => {
+    load(T.open(file));
+    notify(db.config.bindReturns ? 'Study opened. Verify the roster and window.'
+      : 'Earlier study format. This study uses the original check IDs. Verify each return belongs to this study before importing.');
+  }));
+  on('merge', () => chooseJson(file => {
+    const joined = T.merge(db, file);
+    load(joined);
+    changed();
+    notify('Combined matching studies. Review the roster and exclusions before saving.');
+  }));
+  function saveStaff(source, prefix = 'staff') {
+    const c = source.config;
+    download(JSON.stringify(T.save(source)), 'RTI-' + prefix + '-' + c.study + '-G' + c.grade + '-' + c.measure + '-' + today() + '.json');
+  }
+  on('save-study', () => {
+    saveStaff(db);
+    copyState = 'Download requested · Verify saved copy';
+    top();
+    notify('Download requested. Choose Verify saved copy and select the saved staff file before closing.');
+  });
+  on('verify-study', () => chooseJson(file => {
+    T.verifyCopy(db, file);
+    dirty = false;
+    copyState = 'Saved copy verified';
+    top();
+    notify('This copy reopens and matches the study in this tab. Keep it in restricted storage.');
+  }));
+  on('partner-save', () => {
+    const next = T.companion(db, val('partner-measure'));
+    saveStaff(next, 'blank');
+    notify('Separate ' + F.specs[next.config.measure].name + ' file requested with ' + next.roster.length +
+      ' codes and no results. The current study still needs its own saved copy.');
+  });
+  on('roster-template', () => download('code,site\r\nP001,EAST\r\nP002,EAST\r\n', 'RTI-roster-template.csv', 'text/csv'));
+  on('roster', () => choose('.csv', async ([file]) => {
+    T.setRoster(db, await file.text());
+    rosterSelect();
+    setForms();
+    changed();
+    notify('Loaded ' + db.roster.length + ' codes. Check the eligible count, then choose Give checks.');
+  }));
+
+  let timer = null;
+  function stopClock() {
+    clearInterval(timer);
+    timer = null;
+    put('clock', '');
+    put('timer', 'Start timer');
+    for (const id of ['purpose', 'letter', 'rotation', 'oral-code', 'print-probe']) $(id).disabled = false;
+    if (db) top();
+  }
+  function setForms() {
+    const i = $('purpose').selectedIndex;
+    const monitor = i === 3;
+    const letters = F.list(db.config.measure);
+    const rotation = monitor && val('rotation') ? T.rotation(db, val('rotation')) : null;
+    const candidates = rotation?.order || letters.slice(3);
+    options('letter', monitor ? candidates.map(l => [l, l + (rotation?.used.has(l) ? ' · used' :
+      rotation?.reserved.has(l) ? ' · form comparison' : '')]) : [letters[i]], rotation?.next);
+    show('rotation-label', monitor && !!db.roster.length);
+    if (monitor && val('rotation')) $('oral-code').value = val('rotation');
+    $('recipient').value = monitor && !db.demo && val('rotation') ? val('rotation') : 'shared';
+    $('recipient').disabled = monitor && !!val('rotation');
+    drawForm();
+  }
+  function drawForm() {
+    const f = T.canonical(db, val('letter'));
+    const digital = !!f.lesson;
+    show('digital', digital);
+    show('returns', digital);
+    for (const id of ['counts', 'adult', 'record']) show(id, !digital);
+    put('form-name', f.title);
+    put('miss-form', 'Recording for ' + f.purpose + ' · Form ' + f.letter);
+    if (f.purpose === 'Monitor') $('miss-code').value = val('rotation');
+    const window = db.config.windows[F.seasons.indexOf(f.purpose)];
+    put('form-meta', [f.purpose, 'Form ' + f.letter, window?.join(' through '), f.limit ? f.limit + ' seconds' : 'Stopwatch',
+      f.total + (f.measure === 'nwf' ? ' sounds' : f.measure === 'orf' ? ' words' : ' items'), f.unit, f.protocol + ' · ' + f.fp.slice(0, 10)].filter(Boolean).join(' / '));
+    put('directions', f.instructions);
+    put('examiner', digital ? 'Present the same instructions, examples and time limit. Give no answers, hints or extra practice during scoring.'
+      : f.lit.data.examinerDirections);
+    put('caution', f.caution);
+    const used = T.seenForms(db).filter(r => r.letter === f.letter);
+    const rotation = f.purpose === 'Monitor' && val('rotation') ? T.rotation(db, val('rotation')) : null;
+    const repeat = rotation?.used.has(f.letter);
+    $('download').disabled = !!repeat || !!db.demo;
+    put('rotation-note', repeat ? (rotation.next ? 'This student has already used this form. Next unused form • ' + rotation.next :
+      'No unused forms remain for this student. Consult the team before continuing.') :
+      rotation?.reserved.has(f.letter) ? 'Reserved for this student’s form comparison. Check the assigned order and dates. This result stays out of the intervention trend.' :
+      used.length ? 'This form has ' + used.length + ' prior record(s) here. Check prior exposure before assigning.' : '');
+    if (!digital) {
+      put('attempt-name', f.measure === 'nwf' ? 'Letter sounds attempted' : f.measure === 'orf' ? 'Words attempted' : 'Items attempted');
+      $('attempted').max = f.total;
+      $('attempted').value = f.lower ? f.total : '';
+      $('errors').value = '';
+      $('seconds').value = f.limit || '';
+    }
+    $('attest').checked = false;
+  }
+  on('purpose', setForms, 'change');
+  on('rotation', setForms, 'change');
+  on('oral-code', () => {
+    $('attest').checked = false;
+    if (val('purpose') === 'Monitor') {
+      $('rotation').value = val('oral-code');
+      setForms();
+    } else drawForm();
+  }, 'change');
+  on('letter', drawForm, 'change');
+  on('condition', () => { $('attest').checked = false; }, 'change');
+  function codedCopy(html, id) {
+    const page = window.AlloPacketChecks.withCodeName(html, T.code(id));
+    if (page === html) throw new Error('Could not attach a study code. Use a supervised shared copy.');
+    return page;
+  }
+  function teacherCode(id) {
+    const code = val(id);
+    if (code && code.length < 4) throw new Error('Use at least four characters for the optional teacher code.');
+    return code;
+  }
+  on('download', () => {
+    const f = T.canonical(db, val('letter'));
+    const html = F.packet(f, teacherCode('teacher-code'), db.config);
+    const stem = (db.config.rehearsal ? 'REHEARSAL-' : '') + 'Check-' + f.measure + '-' + f.letter + '-' + f.fp.slice(0, 6);
+    const who = val('recipient');
+    const used = new Set(T.seenForms(db).filter(r => r.letter === f.letter).map(r => r.code));
+    const assigned = id => {
+      if (used.has(id)) throw new Error('This code already has a record on this form. Check prior exposure.');
+      return codedCopy(html, id);
+    };
+    let omitted = 0;
+    if (who.startsWith('zip-')) {
+      const first = Number(who.slice(4)), zip = window.AlloPacketZip.create();
+      const group = db.roster.slice(first, first + 50);
+      for (const r of group) {
+        if (used.has(r.code)) omitted++;
+        else zip.add(stem + '-' + r.code + '.html', assigned(r.code));
+      }
+      if (omitted === group.length) throw new Error('Every code in this batch already has a record on this form.');
+      download(new Blob(zip.finish()), 'Staff-' + stem + '-' + (first + 1) + '.zip', 'application/zip');
+    } else {
+      download(who === 'shared' ? html : assigned(who), stem + '-' + who + '.html', 'text/html');
+    }
+    $('teacher-code').value = '';
+    notify(who.startsWith('zip-') ? 'Keep the ZIP with staff. Distribute each HTML file privately by code. Previously tested codes omitted • ' + omitted : 'Student file prepared. Return the original JSON or CSV for review.');
+  });
+  on('miss', () => {
+    if (timer) throw new Error('Stop the timer before recording a missed check.');
+    const item = { code: val('miss-code'), date: val('miss-date'), reason: val('miss-reason'), letter: val('letter') };
+    T.miss(db, item);
+    changed();
+    drawForm();
+    notify(item.code + ' · ' + item.letter + ' · ' + item.reason + '. See Participation and missing codes for the log.');
+  });
+  on('timer', () => {
+    const f = T.canonical(db, val('letter'));
+    if (timer) {
+      const time = parseFloat($('clock').textContent);
+      stopClock();
+      $('seconds').value = time;
+      put('clock', time + ' s');
+      return;
+    }
+    const start = performance.now();
+    put('timer', 'Stop timer');
+    for (const id of ['purpose', 'letter', 'rotation', 'oral-code', 'record', 'print-probe']) $(id).disabled = true;
+    put('clock', '0.0 s');
+    timer = setInterval(() => {
+      const t = (performance.now() - start) / 1000;
+      if (f.limit && t >= f.limit) {
+        stopClock();
+        $('seconds').value = f.limit;
+        put('clock', 'Stop · ' + f.limit + ' s');
+        put('status', 'Time is up. Mark the last item.');
+      } else put('clock', t.toFixed(1) + ' s');
+    }, 100);
+  });
+  document.addEventListener('visibilitychange', () => {
+    if (timer && document.hidden) {
+      stopClock();
+      $('seconds').value = '';
+      $('condition').value = 'Interrupted';
+      $('attest').checked = false;
+      notify('The timer was interrupted. Do not use this administration for norms.', true);
+    }
+  });
+  function attest() {
+    needRoster();
+    if (!$('attest').checked) throw new Error('Confirm the conditions for this administration before recording.');
+    $('attest').checked = false;
+    return val('condition');
+  }
+  on('record', () => {
+    const row = T.oralRecord(db, { code: val('oral-code'), date: val('oral-date'), letter: val('letter'), attempted: number('attempted'),
+      errors: number('errors'), seconds: number('seconds'), condition: attest() });
+    const result = T.append(db, [row]);
+    changed();
+    drawForm();
+    const held = T.audit(db).held.find(h => h.row.sid === row.sid);
+    notify(result.added ? row.code + ' · ' + row.score + ' ' + F.specs[db.config.measure].unit +
+      (held ? ' · Held for review • ' + held.why.join(', ') : ' · Recorded') : 'This score is already in the study.');
+  });
+  on('returns', () => {
+    const condition = attest();
+    choose('.csv,.json,.zip', async files => {
+      const records = [], rejected = [];
+      let count = 0, bytes = 0;
+      const read = async (text, name) => {
+        if (++count > 500 || (bytes += text.length) > 64000000) throw new Error('Split this import into smaller batches.');
+        try { records.push(await T.digitalRecord(db, text, condition)); }
+        catch (e) { rejected.push([name, e.message]); }
+        if (count % 20 === 0) {
+          put('status', 'Checking returns · ' + count);
+          await new Promise(resolve => setTimeout(resolve, 0));
+        }
+      };
+      for (const file of files) {
+        if (/\.zip$/i.test(file.name)) {
+          const zip = await window.AlloPacketResults.unpackZip(await file.arrayBuffer(), { maxFiles: 500 - count });
+          if (!zip.ok || zip.leftOut) throw new Error(zip.why || 'Some entries were left out. Split the folder into smaller batches.');
+          zip.skipped.forEach(e => rejected.push([e.name, e.why]));
+          for (const entry of zip.entries) await read(entry.text, entry.name);
+        } else await read(await file.text(), file.name);
+      }
+      const result = T.append(db, records);
+      if (result.added) { changed(); drawForm(); }
+      const held = new Map(T.audit(db).held.map(h => [h.row.sid, h.why.join(', ')]));
+      const report = $('import-report');
+      report.replaceChildren();
+      if (rejected.length) report.append(table('Files not imported', ['Local file', 'Reason'], rejected));
+      if (records.length) report.append(table('Checked returns', ['Code', 'Date', 'Form', 'Score', 'Status'],
+        records.map(r => [r.code, r.date, r.letter, r.score, held.get(r.sid) || rowPurpose(r)])));
+      notify(result.added + ' added · ' + result.copies + ' copies skipped · ' + rejected.length + ' not imported. See the import report below.');
+    }, true);
+  });
+
+  async function print(...nodes) {
+    const out = $('printout');
+    out.replaceChildren(...nodes.map(n => n.cloneNode(true)));
+    out.querySelectorAll('[id]').forEach(n => n.removeAttribute('id'));
+    await Promise.all(Array.from(out.querySelectorAll('img')).map(img => img.decode()));
+    document.body.classList.add('print-rti');
+    out.hidden = false;
+    window.print();
+  }
+  window.addEventListener('afterprint', () => {
+    document.body.classList.remove('print-rti');
+    show('printout', false);
+    $('printout').replaceChildren();
+  });
+  on('print-probe', () => {
+    const f = T.canonical(db, val('letter')), data = f.lit.data;
+    const student = el('div', null, 'paper'), teacher = el('div', null, 'paper');
+    const title = f.measure === 'orf' ? f.title + ' · Form ' + f.letter : f.title;
+    student.append(el('h2', title));
+    const grid = (words, examiner = false) => {
+      const line = el('div', null, 'gridline' + (f.measure === 'lnf' ? ' letters' : '') + (examiner ? ' scoring' : ''));
+      for (const word of words) {
+        if (!examiner && data.itemPictures?.[word]) {
+          const image = el('img');
+          image.src = data.itemPictures[word];
+          image.alt = word;
+          line.append(image);
+        } else line.append(el('span', word));
+      }
+      return line;
+    };
+    if (data.practiceItems?.length) student.append(el('p', 'Practice'), grid(data.practiceItems), el('p', 'Start here'));
+    if (f.measure === 'orf') student.append(el('p', data.lines.flatMap(line => line.items).join(' '), 'reading'));
+    else data.lines.forEach(line => student.append(grid(line.items)));
+    teacher.append(el('h2', 'Examiner · ' + title), el('p', 'Study code __________   Date __________   Form ID ' + f.fp.slice(0, 10)),
+      el('p', 'Read aloud • ' + f.instructions), el('p', data.examinerDirections));
+    if (f.measure === 'orf') teacher.append(el('p', 'Mark S for substitution, – for omission, ^ for insertion and T for a supplied word. Each counts as one error. Mark SC for self-correction without an error.'));
+    teacher.append(el('p', 'Right column shows cumulative ' + (f.measure === 'nwf' ? 'letter sounds.' : f.measure === 'orf' ? 'words.' : 'items.')));
+    data.lines.forEach(line => {
+      const p = el('div', null, 'guide-line');
+      p.append(f.measure === 'orf' ? el('span', line.items.join(' ')) : grid(line.items, true), el('b', line.cumulative));
+      teacher.append(p);
+    });
+    teacher.append(el('p', (f.measure === 'nwf' ? 'Sounds' : f.measure === 'orf' ? 'Words' : 'Items') + ' attempted ____    Errors ____    Seconds ____    Conditions __________'));
+    return print(student, teacher);
+  });
+
+  function rowPurpose(r) {
+    if ('ABC'.includes(r.letter)) return F.seasons['ABC'.indexOf(r.letter)];
+    return db.assignments.some(p => p.code === r.code && p.letter === r.letter) ? 'Form comparison' : 'Monitoring';
+  }
+  function drawLandmarks(s, form, index) {
+    const box = $('landmarks'), earlier = $('year-comparison'), pair = priorYears[index], ref = refs[index];
+    box.replaceChildren();
+    earlier.replaceChildren();
+    $('earlier-load').disabled = !ref;
+    show('earlier-clear', !!pair);
+    $('print-landmarks').disabled = s.n < 10 && !pair;
+    const sites = new Map(db.roster.map(r => [r.code, r.site]));
+    const a = S.landmarkReview(s.rows.map(r => ({ score: r.score, site: sites.get(r.code) })), s.sites.map(r => r.site), form.lower);
+    if (a) {
+      box.append(table('Current records · ' + s.n + ' usable scores · ' + form.unit,
+        ['Landmark', 'Score', 'Weaker', 'Equal', 'Weaker only', 'Weaker or equal'],
+        a.rows.map(r => [r.label, r.score, r.weaker, r.equal, pct(r.weaker, a.n), pct(r.inclusive, a.n)])),
+        el('p', 'Compare the last two columns to see how ties change the share included. An interpolated score may have no exact matches. Keep tied students together. These percentages cannot determine risk.'));
+      if (a.ranges) box.append(table('Recalculate after leaving out one site at a time', a.rows.map(r => r.label),
+        [a.ranges.map(range => range.map(fmt).join(' to '))]),
+        el('p', 'Ranges show the smallest and largest landmark across ' + a.sites + ' omissions. Wide changes suggest the mix of participating sites matters. These ranges measure neither individual change nor statistical confidence.', 'sub'));
+      else box.append(el('p', 'To check how much one site changes the results, include at least two sites with ten or more usable scores at each.', 'sub'));
+    } else box.append(el('p', 'Ten usable scores in this window are needed for the tie review.'));
+    if (!pair) {
+      if (!ref) earlier.append(el('p', 'No current frozen reference loaded for this window.', 'sub'));
+      return;
+    }
+    const rows = [pair.prior, pair.current], data = r => [r.year + ' · ' + r.study + ' · ' + r.version, r.window.join(' through '),
+      r.n + ' / ' + r.eligible, pct(r.n, r.eligible), r.date];
+    earlier.append(el('h3', 'Two frozen references · ' + form.unit),
+      table('Participation and dates', ['Year · Study · Version', 'Window', 'Usable / roster', 'Coverage', 'Release'], rows.map(data)),
+      table('Recorded landmarks', ['Starting year', 'P10', 'P25', 'P50', 'P75', 'P90'],
+        [...rows.map(r => [r.year, ...r.values.map(fmt)]), ['Current minus earlier', ...pair.changes.map(fmt)]]),
+      el('p', (form.lower ? 'Lower times are stronger.' : 'Higher scores are stronger.') +
+        ' Review changes in participation, administration dates, instruction and access. Differences between cohorts cannot establish individual growth, stability in future years or screening validity.'));
+    if (s.n !== ref.n || s.eligible !== ref.eligible || ref.marks.some((v, j) => v !== s.marks[j])) {
+      earlier.append(el('p', 'The open records differ from the current frozen reference. The year comparison uses only the two frozen files.', 'note'));
+    }
+  }
+  function drawNorms() {
+    const index = season(), form = T.canonical(db, 'ABC'[index]);
+    const a = T.audit(db), s = T.summary(db, index, a);
+    const profile = F.seasons[index] + ' · ' + db.config.windows[index].join(' through ') + ' · Form ' + form.letter +
+      ' · ' + form.unit + ' · ' + form.fp.slice(0, 10);
+    put('norm-info', profile);
+    const box = $('summary');
+    box.replaceChildren(metrics([['Eligible roster', s.eligible], ['Included', s.n], ['Coverage', pct(s.n, s.eligible)], ['Held records', s.held]]));
+    if (s.eligible && !db.demo && !db.config.rehearsal) {
+      const target = 'Count and coverage minimum · ' + s.minimum + ' usable scores. ';
+      if (s.shortfall) {
+        const detail = s.eligible < s.minimum ? 'This roster alone is too small for a reference.'
+          : today() > db.config.windows[index][1] ? 'The window has closed. Reconcile outstanding returns from the original testing dates.'
+          : s.makeup.length < s.shortfall ? 'Too few codes remain without known exposure. Do not repeat forms or drop students to meet the target.'
+          : 'Verify permission and exposure before any in-window makeup.';
+        box.append(el('p', target + 'Still needed · ' + s.shortfall + '. Without known exposure · ' + s.makeup.length + '. ' + detail, 'note'));
+      } else box.append(el('p', target + 'Check every site, score distribution and testing condition before coordinator review.', 'sub'));
+    }
+    const marks = ['P10', 'P25', 'P50', 'P75', 'P90'];
+    if (s.n >= 10) {
+      const title = s.n < 100 ? 'Descriptive group only' : 'Provisional local distribution';
+      box.append(table(title + ' · ' + form.unit, ['Mean', 'Sample SD', ...marks], [[s.mean, s.sd, ...s.marks].map(fmt)]),
+        el('p', 'P50 is the middle score. ' + (form.lower ? 'Fewer seconds indicate stronger performance. ' : 'Higher scores indicate stronger performance. ') +
+          'Landmarks interpolate between ordered scores. Ties can collapse several percentiles. Tail estimates are unstable in small groups.'),
+        el('p', 'Access conditions recorded for ' + s.access + ' included students. Zero scores • ' + s.floor + (form.lower ? '' : '. Finished the entire form • ' + s.ceiling) + '. Check coverage and unusual concentrations before use.', 'sub'));
+      box.append(table('95% intervals for percentile scores', marks, [s.ranges.map(pair => pair ? pair.map(fmt).join(' to ') : 'Unbounded')]),
+        el('p', 'Order-statistic intervals illustrate sampling uncertainty for a wider population under independent, representative sampling. They do not measure individual score error or correct for missing students. An unbounded interval has too little data at one end.', 'sub'));
+      if (s.missing.length) {
+        const x = S.missingScenarios(s.rows.map(r => r.score), s.eligible, form.lower);
+        const endpoint = v => v === null ? 'Unknown' : fmt(v);
+        box.append(table('Effect of missing results · ' + x.missing + ' without usable scores', ['Performance', ...marks], [
+          ['All weaker', ...x.weaker.map(endpoint)], ['All stronger', ...x.stronger.map(endpoint)]
+        ]), el('p', 'These two scenarios show how missing scores could shift the full roster’s percentiles. Unknown means a needed rank falls among unobserved scores. No substitute scores enter the study or reference.', 'sub'));
+      }
+    } else box.append(el('p', 'Group statistics appear with at least 10 eligible scores. Review individual results below.', 'note'));
+    const participation = $('participation');
+    participation.replaceChildren(table('Coverage by site', ['Site', 'Roster', 'Included', 'Coverage'],
+      s.sites.map(site => [site.site, site.eligible, site.n, pct(site.n, site.eligible)])),
+      el('p', s.missing.length ? 'Without an eligible benchmark • ' + s.missing.map(r => r.code).join(', ') : 'No missing codes.'),
+      el('p', s.makeup.length + ' without known exposure. Verify testing permission, outside exposure and window dates before offering a makeup.'));
+    if (s.suppressed) participation.append(el('p', 'Group comparison withheld because a group has fewer than ten roster members. Review participation privately with the school data lead.'));
+    if (s.groups.length) participation.append(table('Internal coverage by roster group', ['Group', 'Roster', 'Included', 'Coverage'],
+      s.groups.map(g => [g.id, g.eligible, g.n, pct(g.n, g.eligible)])),
+      el('p', 'Largest difference in coverage • ' + fmt(s.gap * 100) + ' percentage points. Check missing codes and barriers before interpreting the distribution.'));
+    if (s.gap != null && s.gap >= 0.1 - 1e-10) box.append(el('p', 'Coverage differs by at least 10 percentage points across roster groups. Review access and missing students before using this distribution.', 'note'));
+    $('makeup-list').disabled = db.demo || !s.makeup.length;
+    const unscored = $('unscored');
+    unscored.replaceChildren();
+    if (db.unscored.length) unscored.append(table('Missed checks across all forms', ['Code', 'Date', 'Form', 'Reason', 'Correction'],
+      db.unscored.map(r => {
+        const remove = el('button', 'Remove', 'btn btn-small');
+        remove.type = 'button';
+        remove.disabled = db.demo;
+        remove.setAttribute('aria-label', 'Remove missed check for ' + r.code + ' on ' + r.date + ' form ' + r.letter);
+        remove.addEventListener('click', guard(() => {
+          if (!confirm('Remove this entry error? Keep all actual exposures. Record any correction in the school log.')) return;
+          db.unscored = db.unscored.filter(v => v !== r);
+          changed();
+          drawNorms();
+          notify('Missed check entry removed. Check the revised counts.');
+        }));
+        return [r.code, r.date, r.letter, r.reason, remove];
+      })));
+    const held = $('held');
+    put('held-count', 'Review exclusions across all forms (' + a.held.length + ')');
+    held.replaceChildren(a.held.length ? table('Held records', ['Code', 'Date', 'Form', 'Reason'],
+      a.held.map(h => [h.row.code, h.row.date, h.row.letter, h.why.join(', ')])) : el('p', 'No flagged records.'));
+    const reason = new Map(a.held.map(h => [h.row.sid, h.why.join(', ')]));
+    const scores = $('scores');
+    scores.replaceChildren();
+    const drawRows = () => {
+      const view = db.rows.filter(r => r.letter === form.letter || !'ABC'.includes(r.letter) || reason.has(r.sid));
+      const labels = ['Code', 'Date', 'Form', 'Score', 'Condition', 'Use', 'Correction'];
+      const drawPage = (page = 0) => {
+        scores.replaceChildren(table('Selected window, all monitoring and exclusions', labels, view.slice(page * 50, page * 50 + 50).map(r => {
+          const button = el('button', 'Remove', 'btn btn-small');
+          button.type = 'button';
+          button.disabled = db.demo;
+          button.setAttribute('aria-label', 'Remove entry for ' + r.code + ' on ' + r.date + ' form ' + r.letter);
+          button.addEventListener('click', guard(() => {
+            if (!confirm('Remove this entry error from the study? Retain actual repeat administrations. The original return file remains on disk.')) return;
+            db.rows = db.rows.filter(v => v !== r);
+            changed();
+            drawNorms();
+            notify('Entry removed. Record the correction in your local log. Previously frozen references have not changed.');
+          }));
+          return [r.code, r.date, r.letter, r.score, r.condition, reason.get(r.sid) || rowPurpose(r), button];
+        })));
+        if (view.length > 50) {
+          const nav = el('div', null, 'rti-actions');
+          for (const delta of [-1, 1]) {
+            const btn = el('button', delta === -1 ? 'Previous' : 'Next', 'btn btn-small');
+            btn.type = 'button';
+            btn.disabled = page + delta < 0 || (page + delta) * 50 >= view.length;
+            btn.addEventListener('click', () => drawPage(page + delta));
+            nav.append(btn);
+          }
+          nav.append(el('span', 'Page ' + (page + 1) + ' of ' + Math.ceil(view.length / 50)));
+          scores.append(nav);
+        }
+      };
+      drawPage();
+    };
+    const fold = scores.parentElement;
+    fold.ontoggle = () => { if (fold.open) drawRows(); };
+    if (fold.open) drawRows();
+    $('approval').checked = false;
+    const holds = s.blocked.slice();
+    if (today() <= db.config.windows[index][1]) holds.push('Testing window is still open');
+    put('gates', holds.length ? 'On hold • ' + holds.join(' · ') : 'Ready for coordinator review.');
+    $('freeze').disabled = !!holds.length;
+    const ref = refs[index];
+    drawLandmarks(s, form, index);
+    const comparison = $('comparison');
+    comparison.replaceChildren();
+    if (ref) {
+      comparison.append(table('Frozen reference ' + ref.version + ' · ' + ref.date + ' · ' + ref.n + ' of ' + ref.eligible, marks, [ref.marks.map(fmt)]));
+      if (s.n !== ref.n || s.eligible !== ref.eligible || ref.marks.some((v, j) => v !== s.marks[j])) {
+        comparison.append(el('p', 'The current counts or landmarks differ from the frozen file. Bands still use the frozen version. Confirm that the difference is intended, such as a site using a district comparison. Review corrections before further use.', 'note'));
+      }
+      if (s.n) comparison.append(table('Internal student comparisons', ['Code', 'Score', 'Local band'],
+        s.rows.map(r => [r.code, r.score, T.band(ref, r)])));
+    }
+  }
+  on('season', drawNorms, 'change');
+  on('makeup-list', () => {
+    const s = T.summary(db, season());
+    const list = ['code,site', ...s.makeup.map(r => r.code + ',' + r.site)];
+    download(list.join('\r\n'), 'RTI-restricted-makeup-' + db.config.study + '-' + db.config.measure + '-' + F.seasons[season()] + '.csv', 'text/csv');
+    notify('Possible makeup codes only. Keep the full roster as the denominator and check local permission first.');
+  });
+  on('freeze', () => {
+    const i = season();
+    const file = T.freeze(db, i, val('version').toUpperCase(), today(), $('approval').checked);
+    refs[i] = T.reference(db, file, i);
+    priorYears[i] = null;
+    download(JSON.stringify(file), 'RTI-reference-' + db.config.study + '-' + db.config.measure + '-' + F.seasons[i] + '-' + refs[i].version + '.json');
+    drawNorms();
+    notify('Frozen comparison loaded. Keep the downloaded reference and its approval record together.');
+  });
+  on('load-reference', () => chooseJson(file => {
+    const i = season();
+    refs[i] = T.reference(db, file, i);
+    priorYears[i] = null;
+    drawNorms();
+    notify('Reference matched. Student bands appear only for eligible scores in this window.');
+  }));
+  on('earlier-load', () => {
+    const i = season();
+    chooseJson(file => {
+      if (i !== season()) throw new Error('Choose the matching window again.');
+      priorYears[i] = T.compareYears(db, i, refs[i], file);
+      drawNorms();
+      notify('Compared frozen references. Student bands and exports still use only this year’s approved file.');
+    });
+  });
+  on('earlier-clear', () => { priorYears[season()] = null; drawNorms(); });
+  on('print-landmarks', () => print(heading('Reference review'), $('norm-info'), $('landmarks'), $('year-comparison')));
+  on('export-scores', () => {
+    const a = T.audit(db), sites = new Map(db.roster.map(r => [r.code, r.site]));
+    const held = new Map(a.held.map(h => [h.row.sid, h.why.join(' | ')]));
+    const rows = [['study', 'site', 'code', 'grade', 'measure', 'unit', 'date', 'form', 'fingerprint', 'purpose', 'score', 'attempted',
+      'correct', 'seconds', 'condition', 'exclusion', 'reference', 'band']];
+    db.rows.forEach(r => {
+      const f = T.canonical(db, r.letter), ref = !held.has(r.sid) && refs['ABC'.indexOf(r.letter)];
+      rows.push([db.config.study, sites.get(r.code), r.code, f.grade, f.measure, f.unit, r.date, r.letter, r.fp, rowPurpose(r),
+        r.score, r.attempted, r.correct, r.seconds, r.condition, held.get(r.sid) || '', ref ? ref.version : '', ref ? T.band(ref, r) : '']);
+    });
+    const quote = v => '"' + String(v).replace(/"/g, '""') + '"';
+    download(rows.map(row => row.map(quote).join(',')).join('\r\n'), 'RTI-restricted-scores-' + db.config.study + '-' + db.config.measure + '.csv', 'text/csv');
+    notify('Staff export includes coded student data across all windows. Keep it restricted.');
+  });
+  function heading(title) {
+    const h = el('div');
+    h.append(el('h2', title), el('p', studyLabel()), el('p', 'Field study · ' + today() + ' · Internal review only. No screening or placement determinations.'));
+    return h;
+  }
+  on('print-summary', () => print(heading('Local participation and score summary'), $('norm-info'), $('summary'), $('gates')));
+  const pilotSeason = () => $('pilot-season').selectedIndex;
+  const pilotForm = () => 'ABC'[pilotSeason()];
+  function pilotCsv(name, source) {
+    const c = db.config;
+    download(source, ['RTI', name, c.study, 'G' + c.grade, c.measure, F.seasons[pilotSeason()]].join('-') + '.csv', 'text/csv');
+  }
+  function drawPilot() {
+    const i = pilotSeason(), window = db.config.windows[i], report = $('pilot-report');
+    if (paired && paired.season !== i) paired = null;
+    $('pilot-print').disabled = true;
+    $('partner-open').disabled = !db.roster.length;
+    show('partner-clear', !!paired && !db.demo);
+    show('partner-open', !db.demo);
+    show('room-fold', !!db.roster.length);
+    show('schedule-fold', !!db.roster.length);
+    show('pair-fold', false);
+    $('pair-list').replaceChildren();
+    $('schedule-list').replaceChildren();
+    report.replaceChildren();
+    if (!db.roster.length) {
+      put('partner-info', 'Load the full eligible roster under Study setup to start this review.');
+      return;
+    }
+    if (db.demo && !paired) paired = T.reconcile(db, null, i);
+    put('partner-info', db.demo ? 'Practice review with two made-up studies. The checklists and codes are examples.'
+      : paired ? 'Viewing a snapshot of ' + F.specs[paired.partner.measure].name + '. Scores remain separate. Reopen the second file after any changes.'
+      : 'Use a staff file with the identical roster, calendar and study code in another domain. Create it in Study setup. The comparison stays in this tab only.');
+    const checked = T.audit(db), main = T.coverage(db, i, checked), roster = main.eligible;
+    const name = c => F.specs[c.measure].name;
+    const list = paired ? [main, paired.partner] : [main];
+    const period = F.seasons[i] + ' · Form ' + pilotForm() + ' · ' + window.join(' through ');
+    report.append(el('h3', period),
+      table('Participation out of ' + roster + ' eligible students', ['Measure', 'Usable', 'Coverage', 'Held', 'Exposed only', 'Unresolved'],
+        list.map(c => [name(c), c.n, pct(c.n, roster), c.counts.Held, c.counts.Exposed, roster - c.n - c.counts.Held - c.counts.Exposed])),
+      el('p', 'Count each student once per measure. Unresolved includes absences, checks never given and missing records. Aim for 90% usable per measure. Review every missed class.', 'sub'));
+    for (const c of list) {
+      const action = [];
+      if (c.n * 10 < 9 * roster) action.push('below the 90% participation target');
+      if (c.missingSites) action.push('sites without a usable score · ' + c.missingSites);
+      if (c.suppressed) action.push('group comparison withheld for small groups');
+      else if (c.gap == null) action.push('no roster group comparison');
+      else action.push('group coverage gap ' + fmt(c.gap * 100) + ' percentage points' +
+        (c.gap >= .1 - 1e-10 ? ' · investigate barriers' : ''));
+      if (c.heldRecords) action.push('held records · ' + c.heldRecords + ' (' + c.reasons.map(([r, n]) => r + ' ' + n).join(', ') + ')');
+      report.append(el('p', name(c) + ' · ' + action.join(' · ') + '.'));
+    }
+    if (paired) {
+      const { both, first, second, neither, partner, pending } = paired;
+      if (paired.splitConflict) report.append(el('p', 'Sample assignments differ between the two studies for at least one code. Check the approved split before cross-measure research. Participation totals remain separate.', 'note'));
+      const sensitive = [both, first, second, neither].some(n => n > 0 && n < 10);
+      if (!sensitive) report.append(table('Usable checks across the two studies', ['Both', name(main) + ' only', name(partner) + ' only', 'Neither'],
+        [[both, first, second, neither]]));
+      else report.append(el('p', 'Combined counts withheld because at least one cell has fewer than ten students. Review missing codes privately.', 'sub'));
+      const box = $('pair-list');
+      box.append(metrics([['Both', both], [name(main) + ' only', first], [name(partner) + ' only', second], ['Neither', neither]]));
+      if (pending.length) box.append(privateList('Private follow-up · ' + pending.length + ' codes', ['Code', 'Site', name(main), name(partner)],
+        pending.map(r => [r.code, r.site, r.a, r.b])));
+      else box.append(el('p', 'All students have usable results on both measures.'));
+      $('pair-save').disabled = db.demo || !pending.length;
+      show('pair-fold', true);
+    }
+    drawRooms(report);
+    drawSchedule(report, checked);
+    report.append(el('p', 'Use the approved school calendar and independent evidence. Check access, privacy and scoring concerns immediately. Record the team’s action and next review separately.', 'sub'));
+    $('pilot-print').disabled = roster < 10;
+    if (roster < 10) report.append(el('p', 'Printing is withheld for rosters under ten. Review the records privately.'));
+  }
+  on('pilot-season', () => {
+    paired = null;
+    $('pair-fold').open = false;
+    drawPilot();
+  }, 'change');
+  on('pilot-through', drawPilot, 'change');
+  on('partner-open', () => {
+    const i = pilotSeason();
+    paired = null;
+    drawPilot();
+    chooseJson(file => {
+      if (i !== pilotSeason()) throw new Error('The window changed. Choose the comparison file again.');
+      paired = T.reconcile(db, file, i);
+      drawPilot();
+      notify('Rosters match. Review participation separately for each measure. The second study was not merged.');
+    });
+  });
+  on('partner-clear', () => { paired = null; drawPilot(); notify('Comparison removed from this tab.'); });
+  on('pair-save', () => {
+    if (!paired || db.demo || paired.season !== pilotSeason()) throw new Error('Compare the two staff files first.');
+    const rows = [['code', 'site', 'form', db.config.measure, paired.partner.measure],
+      ...paired.pending.map(r => [r.code, r.site, pilotForm(), r.a, r.b])];
+    pilotCsv('restricted-follow-up-' + paired.partner.measure, rows.map(r => r.join(',')).join('\r\n'));
+    notify('Keep the list restricted. A missing score does not establish that a student can repeat a form.');
+  });
+  on('pilot-print', () => print(heading('Pilot participation and delivery'), $('pilot-report')));
+  for (const [key, choices] of Object.entries(T.roomChoices)) {
+    options('room-' + key, key === 'status' ? choices : [['', 'Choose…'], ...choices]);
+  }
+  const currentRooms = () => db.rooms.filter(r => r.site === val('room-site') && r.form === pilotForm());
+  function drawRooms(report) {
+    const s = T.roomSummary(db, pilotSeason());
+    report.append(el('h3', 'Primary class periods'));
+    if (!s.planned) report.append(el('p', 'No room plan recorded here. If two measures share a period, check the lead study.'));
+    else {
+      const alerts = [];
+      if (s.unplannedSites) alerts.push('sites without a plan · ' + s.unplannedSites);
+      if (s.pending || s.missed) alerts.push('check outstanding logs and missed classes');
+      if (s.observed < 2) alerts.push('fewer than two periods observed');
+      if (s.onTime * 10 < s.planned * 9) alerts.push('below 90% confirmed within 20 minutes');
+      if (s.changed || s.review) alerts.push('review protocol changes and outstanding returns');
+      report.append(table('Checklists in the open study', ['Scheduled', 'Complete', 'Pending', 'Missed', 'Observed', 'Within 20 min'],
+        [[s.planned, s.complete, s.pending, s.missed, s.observed, s.onTime + ' of ' + s.planned + ' (' + pct(s.onTime, s.planned) + ')']]),
+        el('p', 'Protocol changes · ' + s.changed + ' · Return issues · ' + s.review +
+          (s.barriers.length ? ' · Main barriers · ' + s.barriers.map(([b, n]) => b + ' ' + n).join(', ') : '') + '.'));
+      if (alerts.length) report.append(el('p', 'Follow-up · ' + alerts.join(' · ') + '.'));
+    }
+    listRooms();
+  }
+  function listRooms() {
+    const rows = currentRooms();
+    $('room-count').value = rows.length || '';
+    $('room-count').max = db.roster.filter(r => r.site === val('room-site')).length;
+    $('room-count').disabled = $('room-plan').disabled = db.demo;
+    $('room-template').disabled = $('room-import').disabled = db.demo || !rows.length;
+    show('room-editor', !!rows.length);
+    $('room-log').replaceChildren();
+    const selected = val('room-id');
+    options('room-id', rows.map(r => r.room), selected);
+    if (!rows.length) return;
+    $('room-log').append(privateList('Periods at this site · ' + F.seasons[pilotSeason()], ['Room', 'Status', 'Date', 'Minutes', 'Observed', 'Protocol', 'Returns', 'Barrier'],
+      rows.map(r => T.roomColumns.slice(2).map(k => r[k] || '—'))));
+    editRoom();
+  }
+  function roomFields() {
+    show('room-details', val('room-status') !== 'Pending');
+    all('.room-complete').forEach(label => { label.hidden = val('room-status') !== 'Complete'; });
+  }
+  function editRoom() {
+    const r = currentRooms().find(r => r.room === val('room-id'));
+    if (!r) return;
+    for (const key of T.roomColumns.slice(3)) {
+      $('room-' + key).value = r[key];
+      $('room-' + key).disabled = db.demo;
+    }
+    const range = db.config.windows[pilotSeason()];
+    $('room-date').min = range[0];
+    $('room-date').max = range[1];
+    $('room-record').disabled = db.demo;
+    roomFields();
+  }
+  on('room-site', listRooms, 'change');
+  on('room-id', editRoom, 'change');
+  on('room-status', roomFields, 'change');
+  on('room-plan', () => {
+    const total = number('room-count');
+    if (!Number.isInteger(total) || total < 1 || total > Number($('room-count').max)) throw new Error('Enter a whole number up to the site roster count.');
+    if (total > currentRooms().length && !confirm('Plan ' + total + ' primary periods for ' + val('room-site') + ' in ' +
+      F.seasons[pilotSeason()] + '? Missing or canceled periods will remain in the total.')) return;
+    T.planRooms(db, pilotSeason(), val('room-site'), total);
+    changed(true);
+    drawPilot();
+    notify('Room plan recorded. Save the staff study and collect a checklist for each scheduled period.');
+  });
+  on('room-template', () => pilotCsv('room-log-' + val('room-site'), T.roomTemplate(db, pilotSeason(), val('room-site'))));
+  on('room-import', () => {
+    const i = pilotSeason(), site = val('room-site');
+    choose('.csv', async ([file]) => {
+      const result = T.importRooms(db, i, site, await file.text());
+      if (result.added) changed(true);
+      drawPilot();
+      notify(result.added + ' checklists added · ' + result.copies + ' unchanged. Review the room totals.');
+    });
+  });
+  on('room-record', () => {
+    const prior = currentRooms().find(r => r.room === val('room-id')), status = val('room-status');
+    const complete = status === 'Complete', pending = status === 'Pending';
+    const entry = { ...prior, status, date: pending ? '' : val('room-date'), minutes: complete ? number('room-minutes') : '',
+      barrier: pending ? '' : val('room-barrier'), observed: complete ? val('room-observed') : '',
+      protocol: complete ? val('room-protocol') : '', returns: complete ? val('room-returns') : '' };
+    if (prior.status !== 'Pending' && !confirm('Correct this checklist for ' + prior.room + '? Keep the original and log the change separately.')) return;
+    const result = T.recordRooms(db, pilotSeason(), prior.site, [entry], true);
+    if (result.added) changed(true);
+    drawPilot();
+    notify(prior.room + ' · ' + status + '. Save the study to retain changes.');
+  });
+  on('room-print', () => {
+    const i = pilotSeason(), f = pilotForm(), sheet = el('div', null, 'paper room-sheet');
+    const measures = [db.config.measure];
+    if (paired && paired.season === i) measures.push(paired.partner.measure);
+    // Keep the pilot's reading-first order regardless of which file is open.
+    if (measures.includes('maze') && measures.includes('arithmetic')) measures.sort(a => a === 'maze' ? -1 : 1);
+    sheet.append(el('h2', 'Proctor checklist · ' + F.seasons[i] + ' · Form ' + f),
+      el('p', [db.demo ? 'Practice only' : db.config.study, 'Grade ' + db.config.grade, val('room-site'), val('room-id'),
+        db.config.windows[i].join(' through ')].join(' · ')),
+      el('h3', 'Before students start'),
+      el('p', '□ Verify participation, private codes, assigned forms, prior exposure, devices and required supports. Prepare an alternative activity. Keep the class key separate.'),
+      el('p', '□ Explain that this pilot does not affect grades. Follow the approved directions. Stop for distress, an access failure, a privacy concern or a scoring problem.'));
+    for (const m of measures) {
+      const form = F.get(m, db.config.grade, f);
+      sheet.append(el('h3', F.specs[m].name + ' · ' + (form.limit ? form.limit + ' seconds' : 'Stopwatch') + ' · ' + form.fp.slice(0, 10)),
+        el('p', 'Read aloud · “' + form.instructions + '”'),
+        el('p', form.lesson ? '□ Complete the built-in examples, then begin together. Give no hints or extra practice. Save each original return privately.'
+          : '□ Use the separate student and examiner sheets. Follow the printed administration and scoring rules.'));
+    }
+    sheet.append(el('h3', 'At the end of the period'),
+      el('p', '□ Confirm receipts by code. Document missed checks, interruptions and individual changes separately. Do not repeat exposed material.'),
+      el('p', '□ Secure staff and student files. Follow the approved cleanup plan. Report unresolved issues to the coordinator.'),
+      el('p', 'Date ____________     □ Complete    □ Missed      Total minutes (round up) ______'),
+      el('p', 'Observed independently  □ Yes  □ No      Protocol  □ As planned  □ Changed'),
+      el('p', 'Returns  □ Reconciled  □ Review     For a missed class record only date and barrier.'),
+      el('p', 'Main barrier   ' + T.roomChoices.barrier.map(v => '□ ' + v).join('   ')),
+      el('p', 'Internal pilot · Return to the coordinator. Keep student details off this sheet.'));
+    return print(sheet);
+  });
+  function drawSchedule(report, checked) {
+    for (const id of ['schedule-draft', 'schedule-load', 'schedule-start', 'schedule-count', 'schedule-interval']) {
+      $(id).disabled = db.demo || !db.plans.length;
+    }
+    $('schedule-copy').disabled = $('schedule-export').disabled = db.demo || !db.schedule.length;
+    const list = $('schedule-list');
+    if (!db.plans.length) list.append(el('p', 'Start an intervention plan before preparing a schedule.'));
+    const s = T.monitoring(db, val('pilot-through'), checked);
+    report.append(el('h3', 'Monitoring through ' + s.through + ' · ' + F.specs[db.config.measure].name));
+    if (s.gaps.length) {
+      report.append(el('p', s.gaps.length + ' of ' + s.phases + ' started phases have no probe dates within the plan. Check the calendar before interpreting coverage.'));
+      list.append(privateList('Started phases with no scheduled probes · private', ['Code', 'Phase start'], s.gaps.map(r => [r.code, r.date])));
+    }
+    if (!s.rows.length) {
+      report.append(el('p', 'No monitoring schedule loaded. Instructional attendance alone cannot establish probe coverage.'));
+      return;
+    }
+    const c = s.counts;
+    report.append(table('Scheduled probes since the start of the study', ['Due', 'Usable', 'Coverage', 'Held or exposed', 'Absent or not given', 'No record', 'Upcoming'],
+      [[s.due, s.usable, pct(s.usable, s.due), c.Held + c.Exposed, c.Absent + c['Not given'], c['No record'], c.Upcoming]]),
+      el('p', s.moved + ' dates moved in this schedule. Count one usable monitoring result per code on the scheduled or rescheduled day. ' +
+        (s.due && s.usable * 5 < 4 * s.due ? 'Below 80% usable. Review barriers and scheduling.' : 'Check coverage against the full planned calendar.'), 'sub'));
+    const outside = s.rows.filter(r => r.check);
+    if (outside.length) {
+      report.append(el('p', outside.length + ' scheduled dates fall after a target or conclusion. The calendar retains those appointments. Check the phase dates before using the coverage figures.'));
+      list.append(privateList('Dates outside the plan · private', ['Code', 'Date', 'Status', 'Check'],
+        outside.map(r => [r.code, r.date, r.status, r.check])));
+    }
+    const missing = s.rows.filter(r => !['Usable', 'Upcoming'].includes(r.status));
+    list.append(missing.length ? privateList('Due without usable results · private follow-up', ['Code', 'Original date', 'Due date', 'Status'],
+      missing.map(r => [r.code, r.scheduled, r.date, r.status])) : el('p', 'No due checks lack a usable result through the selected date.'));
+  }
+  on('schedule-draft', () => {
+    const csv = T.scheduleTemplate(db, val('schedule-start'), number('schedule-count'), number('schedule-interval'));
+    pilotCsv('restricted-probe-draft', csv);
+    notify('Review the draft against actual plans and the school calendar before loading. No dates added yet.');
+  });
+  on('schedule-load', () => choose('.csv', async ([file]) => {
+    const batch = T.scheduleBatch(db, await file.text());
+    if (!batch.added && !batch.moved) { notify('All scheduled dates already match.'); return; }
+    if (!confirm('Add ' + batch.added + ' and change ' + batch.moved + ' scheduled checks? Verify the school calendar. Keep missed dates in the schedule.')) return;
+    db.schedule = batch.schedule;
+    changed(true);
+    drawPilot();
+    notify(batch.added + ' scheduled · ' + batch.moved + ' changed · ' + batch.copies + ' unchanged. Save this study.');
+  }));
+  function scheduleCsv(audit) {
+    const cols = audit ? T.scheduleColumns.concat('date', 'status', 'check') : T.scheduleColumns;
+    const rows = audit ? T.monitoring(db, val('pilot-through')).rows : db.schedule;
+    const csv = [cols.join(','), ...rows.map(r => cols.map(k => r[k]).join(','))].join('\r\n');
+    pilotCsv('restricted-probe-' + (audit ? 'status-' + val('pilot-through') : 'schedule'), csv);
+    notify('Keep coded schedules and reports in restricted storage.');
+  }
+  on('schedule-copy', () => scheduleCsv(false));
+  on('schedule-export', () => scheduleCsv(true));
+  function chart(label, coords, axes, goal) {
+    const svg = (tag, attrs) => {
+      const n = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      for (const [k, v] of Object.entries(attrs)) n.setAttribute(k, String(v));
+      return n;
+    };
+    const figure = svg('svg', { viewBox: '0 0 480 228', class: 'chart', role: 'img', 'aria-label': label });
+    const yMax = Math.max(1, ...coords.map(p => p[1]), goal[1], goal[2]);
+    const xMax = Math.max(1, ...coords.map(p => p[0]), goal[0]);
+    const x = v => 44 + 408 * v / xMax, y = v => 188 - 166 * v / yMax;
+    function line(x1, y1, x2, y2, dash = false) {
+      figure.append(svg('line', { x1, y1, x2, y2, stroke: 'currentColor', 'stroke-width': 1.6, 'stroke-dasharray': dash ? '6 4' : 'none' }));
+    }
+    function labelAt(text, px, py, anchor = 'middle') {
+      const t = svg('text', { x: px, y: py, 'text-anchor': anchor, fill: 'currentColor', 'font-size': 14 });
+      t.textContent = text;
+      figure.append(t);
+    }
+    line(x(0), y(0), x(xMax), y(0));
+    line(x(0), y(0), x(0), y(yMax));
+    line(x(0), y(goal[1]), x(goal[0]), y(goal[2]), true);
+    labelAt(fmt(yMax), 38, 26, 'end');
+    labelAt('0', 38, 194, 'end');
+    labelAt(fmt(xMax), 452, 208);
+    labelAt(axes, 240, 218);
+    figure.append(svg('polyline', { points: coords.map(([a, b]) => x(a) + ',' + y(b)).join(' '), stroke: 'currentColor', 'stroke-width': 2, fill: 'none' }));
+    if (coords.length <= 40) coords.forEach(([a, b]) => figure.append(svg('circle', { cx: x(a), cy: y(b), r: 4.5, class: 'mark' })));
+    return figure;
+  }
+
+  function drawFollowUp(checked) {
+    const list = $('follow-up'), current = today();
+    const latest = (map, row) => {
+      if (!map.has(row.code) || row.date > map.get(row.code).date) map.set(row.code, row);
+      return map;
+    };
+    const plans = db.plans.reduce(latest, new Map());
+    const reviews = db.reviews.reduce(latest, new Map());
+    const ended = new Set(db.reviews.filter(r => r.action === 'Conclude' && r.date >= plans.get(r.code)?.date).map(r => r.code));
+    const probes = checked.monitor.reduce(latest, new Map());
+    const bulk = !!F.specs[db.config.measure].digital && !!plans.size && !db.demo;
+    const headers = ['Code', 'Plan start', 'Last usable probe', 'Unused form', 'Follow-up'];
+    if (bulk) headers.push('Include');
+    show('probe-files', bulk);
+    const rows = [...plans.values()].map(plan => {
+      const id = plan.code, last = probes.get(id), review = reviews.get(id);
+      const due = review && review.date >= plan.date ? review.next : null;
+      const find = el('button', id, 'btn btn-small');
+      find.type = 'button';
+      find.addEventListener('click', guard(() => {
+        $('student').value = id;
+        resetEntry();
+        drawProgress();
+        $('student').focus();
+      }));
+      const next = ended.has(id) ? null : T.rotation(db, id).next;
+      const row = [find, plan.date, last && last.date >= plan.date ? last.date : 'None', ended.has(id) ? 'Concluded' : next || 'None left',
+        due ? due + (due <= current ? ' · Check now' : '') : 'Set with team'];
+      if (bulk) {
+        const pick = el('input');
+        pick.type = 'checkbox';
+        pick.value = id;
+        pick.disabled = !next;
+        pick.setAttribute('aria-label', 'Include a monitoring file for ' + id);
+        row.push(pick);
+      }
+      return row;
+    }).sort((a, b) => a[4].localeCompare(b[4]));
+    list.replaceChildren(rows.length ? table('Latest recorded phases', headers, rows)
+      : el('p', 'No intervention plans recorded yet.'));
+  }
+  on('probe-zip', () => {
+    const ids = all('#follow-up input:checked:enabled').map(node => node.value);
+    if (!ids.length || ids.length > 50) throw new Error('Select between one and 50 scheduled students.');
+    const password = teacherCode('probe-password'), zip = window.AlloPacketZip.create(), pages = new Map();
+    for (const id of ids) {
+      const letter = T.rotation(db, id).next;
+      if (!letter) throw new Error('No unused form remains for ' + id + '.');
+      const form = T.canonical(db, letter);
+      if (!pages.has(letter)) pages.set(letter, F.packet(form, password, db.config));
+      zip.add('Check-' + form.measure + '-' + letter + '-' + form.fp.slice(0, 6) + '-' + id + '.html', codedCopy(pages.get(letter), id));
+    }
+    download(new Blob(zip.finish()), 'Staff-monitor-' + db.config.study + '-' + db.config.measure + '-' + today() + '.zip', 'application/zip');
+    $('probe-password').value = '';
+    all('#follow-up input').forEach(node => { node.checked = false; });
+    notify('Prepared ' + ids.length + ' monitoring files. Give each student only their own HTML. Reconcile returns before issuing the next set.');
+  });
+  $('follow-up').parentElement.addEventListener('toggle', () => {
+    if (db && $('follow-up').parentElement.open) drawFollowUp(T.audit(db));
+  });
+  const deliveryColumns = ['code', 'date', 'planned', 'actual', 'status', 'fidelity', 'check'];
+  function enterDayButton(row) {
+    const b = el('button', 'Enter day', 'btn btn-small');
+    b.type = 'button';
+    b.setAttribute('aria-label', 'Enter day for ' + row.code + ' on ' + row.date);
+    b.addEventListener('click', guard(() => {
+      const switching = row.code !== val('student');
+      const hasDraft = val('visit-note') || val('delivered') || val('attendance') !== 'Present' ||
+        (switching && (val('review-note') || val('next-date') || ($('plan-fold').open &&
+          ['focus', 'strategy', 'baseline', 'goal', 'target', 'minutes', 'frequency', 'size'].some(id => val(id)))));
+      if (hasDraft && !confirm('Open this missing day? Any unfinished entries in the fields being reset will be cleared. Recorded entries stay in the study.')) return;
+      if (switching) {
+        $('student').value = row.code;
+        resetEntry();
+      }
+      $('visit-date').value = row.date;
+      $('visit-note').value = $('delivered').value = '';
+      $('attendance').selectedIndex = $('fidelity').selectedIndex = 0;
+      drawProgress();
+      $('visit-fold').open = true;
+      $('attendance').focus();
+    }));
+    return b;
+  }
+  function staffCsv(name, data) {
+    const c = db.config;
+    download(data, ['RTI-restricted', name, c.study, c.year, 'G' + c.grade, c.measure].join('-') + '.csv', 'text/csv');
+  }
+  function drawDelivery(id) {
+    const report = $('delivery-report'), list = $('delivery-list'), through = val('instruction-through');
+    report.replaceChildren();
+    list.replaceChildren();
+    show('instruction-editor', !db.demo);
+    for (const name of ['instruction-draft', 'instruction-load']) $(name).disabled = db.demo || !db.plans.length;
+    $('instruction-copy').disabled = db.demo || !db.instruction.length;
+    for (const name of ['instruction-status', 'instruction-missing', 'print-delivery']) $(name).disabled = true;
+    put('instruction-title', 'Check scheduled instruction and missing logs');
+    if (!T.validDate(through)) {
+      report.append(el('p', 'Choose a date to review scheduled instruction.'));
+      return;
+    }
+    if (!db.instruction.length) {
+      report.append(el('p', db.plans.length ? 'No instruction calendar loaded. Prepare one below to check for missing logs. Logged days alone cannot show the share of scheduled instruction delivered.' :
+        'Start a plan first. Then prepare a calendar for each group.'));
+      return;
+    }
+    const s = T.delivery(db, through);
+    put('instruction-title', 'Instruction calendar · ' + s.missing + ' missing logs through ' + through);
+    $('instruction-status').disabled = db.demo;
+    $('instruction-missing').disabled = db.demo || !s.missing;
+    $('print-delivery').disabled = false;
+    report.append(el('h3', 'Instruction through ' + through),
+      metrics([['Days due', s.due], ['Logged', s.logged], ['Missing logs', s.missing], ['Upcoming', s.upcoming]]),
+      el('p', 'One day means one scheduled student on a date. A missing log leaves delivery unknown. Check for holidays and missing calendar entries.'),
+      table('Scheduled days and implementation', ['With minutes', 'As planned¹', 'Absent', 'Canceled', 'Present with no minutes', 'Log coverage'],
+        [[s.delivered, s.asPlanned, s.absent, s.canceled, s.logged - s.delivered - s.absent - s.canceled, pct(s.logged, s.due)]]),
+      el('p', '¹ Counted when staff recorded As planned and met the scheduled minutes for that day.', 'sub'),
+      table('Instructional minutes on days due', ['Planned', 'Logged', 'Counted up to daily plan', 'Documented share', 'Planned without a log'],
+        [[s.plannedMinutes, s.actualMinutes, s.creditedMinutes, pct(s.creditedMinutes, s.plannedMinutes), s.missingMinutes]]),
+      el('p', 'The documented share counts up to the planned minutes each day. Longer sessions cannot fill gaps on other dates. Extra days are listed separately.'),
+      el('p', s.extra.length + ' logs outside the calendar · ' + s.check + ' scheduled days to check against the current plans · ' +
+        s.unscheduled.length + ' started phases without scheduled days. Verify the calendar before drawing conclusions.', 'delivery-note'));
+    const missing = s.rows.filter(r => r.status === 'Missing log' || r.check).concat(s.extra);
+    if (s.unscheduled.length) list.append(privateList('Started phases without a calendar · private', ['Code', 'Start date'],
+      s.unscheduled.map(r => [r.code, r.date])));
+    if (missing.length) {
+      const columns = ['Code', 'Date', 'Planned', 'Logged', 'Status', 'Check'];
+      const edit = !db.demo && s.missing;
+      if (edit) columns.push('Action');
+      list.append(privateList('Check these days · private', columns, missing.map(r => {
+        const cells = [r.code, r.date, r.planned ?? '—', r.actual ?? '—', r.status, r.check || '—'];
+        if (edit) cells.push(r.status === 'Missing log' ? () => enterDayButton(r) : '—');
+        return cells;
+      })));
+    }
+    if (s.missing) list.append(el('p', 'Complete the missing log template from source records. Omit unknown days. Load it under Log a scheduled day. Keep all coded lists private.'));
+    if (id) {
+      const a = T.delivery(db, through, id);
+      const parts = [a.logged + ' of ' + a.due + ' scheduled days logged', a.missing + ' missing', a.extra.length + ' outside the calendar'];
+      if (a.due) parts.push(a.creditedMinutes + ' of ' + a.plannedMinutes + ' minutes documented up to each day’s plan');
+      if (a.unscheduled.length) parts.push(a.unscheduled.length + ' started phases without a calendar');
+      if (a.check) parts.push(a.check + ' days to check against the plan');
+      $('progress').append(el('p', 'Instruction calendar through ' + through + ' · ' + parts.join(' · ') + '.', 'delivery-note'));
+    }
+  }
+  on('instruction-through', drawProgress, 'input');
+  on('instruction-draft', () => {
+    const days = all('#instruction-days input:checked').map(i => Number(i.value));
+    const codes = val('instruction-codes').split(/[\s,]+/).filter(Boolean);
+    const draft = T.instructionTemplate(db, val('instruction-first'), val('instruction-last'), days, codes);
+    staffCsv('instruction-draft', draft);
+    notify('Draft saved. Verify codes, minutes, holidays and closures before loading. No dates have been added yet.');
+  });
+  on('instruction-load', () => choose('.csv', async ([file]) => {
+    const batch = T.instructionBatch(db, await file.text());
+    if (!batch.added) { notify('Every submitted day is already scheduled.'); return; }
+    if (!confirm('Add ' + batch.added + ' scheduled student days and ' + batch.minutes + ' planned minutes? ' +
+      (batch.check ? batch.check + ' days are outside active dates or differ from plan minutes. Review those days first. ' : '') +
+      'Verify calendar, minutes and holidays. Later imports cannot silently remove or change these entries.')) return;
+    db.instruction = batch.instruction;
+    changed(true);
+    drawProgress();
+    notify(batch.added + ' instruction days added · ' + batch.copies + ' copies skipped. Save and verify the study.');
+  }));
+  on('instruction-copy', () => staffCsv('instruction-calendar', T.instructionCsv(db.instruction)));
+  on('instruction-missing', () => {
+    staffCsv('missing-logs-' + val('instruction-through'), T.missingLogs(db, val('instruction-through')));
+    notify('Enter only verified attendance, minutes and delivery. Load the completed file under Log a scheduled day.');
+  });
+  on('instruction-status', () => {
+    const s = T.delivery(db, val('instruction-through'));
+    staffCsv('instruction-status-' + s.through, [deliveryColumns.join(','), ...s.rows.concat(s.extra).map(r =>
+      deliveryColumns.map(k => r[k]).join(','))].join('\r\n'));
+    notify('Restricted day list includes all calendar and extra days. Keep it with authorized staff.');
+  });
+  on('print-delivery', () => print(heading('Instructional delivery'), $('delivery-report')));
+  function drawProgress() {
+    const id = val('student'), area = $('progress'), spec = F.specs[db.config.measure];
+    area.replaceChildren();
+    put('visit-student', id ? 'Recording for ' + id + '. Verify attendance, minutes and delivery from the original record.' : 'Select a student code first.');
+    drawDelivery(id);
+    if (!id) { area.append(el('p', 'Load the coded roster first.')); return; }
+    const checked = T.audit(db), phases = T.progress(db, id, checked);
+    $('next-probe').disabled = !!phases.at(-1)?.closed;
+    if ($('follow-up').parentElement.open) drawFollowUp(checked);
+    const first = phases[0]?.plan.date || '9999-12-31';
+    const earlier = checked.monitor.filter(r => r.code === id && r.date < first);
+    if (earlier.length) area.append(table('Monitoring before the first recorded plan', ['Date', 'Form', spec.unit],
+      earlier.map(r => [r.date, r.letter, r.score])));
+    if (!phases.length) area.append(el('p', 'No plan recorded yet. Select Start a plan below.', 'note'));
+    for (const g of phases.reverse()) {
+      const p = g.plan, start = S.day(p.date);
+      area.append(el('h3', p.date + ' · ' + p.focus), el('p', p.strategy),
+        el('p', 'Group of ' + p.size + ' · ' + p.minutes + ' minutes on ' + p.frequency + ' days per week. From ' +
+          p.baseline + ' to ' + p.goal + ' ' + spec.unit + ' by ' + p.target + '.'),
+        metrics([['Probes', g.n], ['Weeks observed', fmt(g.span)], ['Observed / week', fmt(g.fit?.slope)], ['Goal / week', fmt(g.weekly)]]));
+      if (g.n) {
+        const pts = g.points.map(r => [(S.day(r.date) - start) / 7, r.score]);
+        area.append(el('p', 'Solid line and dots show observed scores. Dashed line shows the goal. ' +
+          (spec.lower ? 'Lower times indicate stronger performance.' : 'Higher scores indicate stronger performance.')),
+          chart('Observed scores and goal for ' + id + '. Exact scores follow.', pts, 'Weeks since plan began', [(S.day(p.target) - start) / 7, p.baseline, p.goal]),
+          table('Monitoring observations', ['Date', 'Form', spec.unit, 'Goal on date'],
+            g.points.map((r, i) => [r.date, r.letter, r.score, r.date > p.target ? 'Past target' : fmt(p.baseline + pts[i][0] * g.weekly)])));
+      }
+      area.append(el('p', 'Descriptive only. Different forms may differ in difficulty. ' +
+        (g.fit ? 'Observed slope uses actual dates. Slope standard error ' + fmt(g.fit.slopeSE) + '. ' : 'A line needs six scores spanning at least four weeks. ') +
+        (g.regular ? 'At least ten regularly spaced observations span 20 weeks. Review comparability and missed visits.' :
+          'The longer study target is ten or more regular observations across 20 weeks.'), 'note'));
+      area.append(el('p', g.minutes + ' of ' + g.planned + ' minutes delivered over logged days. ' + g.delivered + ' of ' + g.visits.length +
+        ' days delivered, ' + g.asPlanned + ' as planned. Check the schedule for missing logs.'));
+      if (g.visits.length) area.append(table('Implementation log', ['Day', 'Attendance', 'Minutes', 'Delivery', 'Note'],
+        g.visits.map(r => [r.date, r.attendance, r.minutes, r.fidelity, r.note])));
+      if (g.reviews.length) area.append(table('Review decisions', ['Date', 'Team action', 'Basis', 'Follow-up'],
+        g.reviews.map(r => [r.date, r.action, r.note, r.next])));
+      if (g.closed) {
+        area.append(el('p', 'This phase ended on ' + g.closed + '. Later records stay outside its trend and delivery totals. If instruction resumed, record the new start date.', 'note'));
+        if (g.afterPoints.length) area.append(table('Monitoring after conclusion', ['Date', 'Form', spec.unit],
+          g.afterPoints.map(r => [r.date, r.letter, r.score])));
+        if (g.afterVisits.length) area.append(table('Instruction after conclusion', ['Day', 'Attendance', 'Minutes', 'Delivery', 'Note'],
+          g.afterVisits.map(r => [r.date, r.attendance, r.minutes, r.fidelity, r.note])));
+      }
+    }
+  }
+  function resetEntry() {
+    for (const id of ['focus', 'strategy', 'visit-note', 'review-note', 'baseline', 'goal', 'target', 'frequency', 'minutes', 'size', 'delivered', 'next-date']) $(id).value = '';
+    for (const id of ['attendance', 'fidelity', 'decision']) $(id).selectedIndex = 0;
+    for (const id of ['plan-date', 'visit-date', 'review-date']) $(id).value = today();
+  }
+  on('student', () => { resetEntry(); drawProgress(); }, 'change');
+  on('next-probe', () => {
+    $('purpose').value = 'Monitor';
+    $('rotation').value = val('student');
+    setForms();
+    step('checks');
+  });
+  on('print-progress', () => print(heading('Intervention review for ' + val('student')), $('progress')));
+  function record(kind, fields) {
+    T.log(db, kind, { code: val('student'), ...fields });
+    changed();
+    drawProgress();
+    notify('Added to ' + val('student') + '. Save the study to keep this entry.');
+  }
+  on('log-plan', () => {
+    record('plans', { date: val('plan-date'), focus: val('focus'), strategy: val('strategy'), minutes: number('minutes'),
+      frequency: number('frequency'), size: number('size'), baseline: number('baseline'), goal: number('goal'), target: val('target') });
+    $('plan-fold').open = false;
+  });
+  on('attendance', () => {
+    if (val('attendance') !== 'Present') {
+      $('delivered').value = 0;
+      $('fidelity').value = 'Not delivered';
+    } else {
+      $('delivered').value = '';
+      $('fidelity').value = 'As planned';
+    }
+  }, 'change');
+  on('log-visit', () => {
+    record('visits', { date: val('visit-date'), attendance: val('attendance'), minutes: number('delivered'), fidelity: val('fidelity'), note: val('visit-note') });
+    $('visit-note').value = $('delivered').value = '';
+    $('attendance').selectedIndex = $('fidelity').selectedIndex = 0;
+  });
+  on('visit-template', () => {
+    download(T.visitTemplate(db, val('visit-date')), 'RTI-restricted-log-' + db.config.study + '-' + val('visit-date') + '.csv', 'text/csv');
+    notify('Check the scheduled codes before entering attendance, minutes and implementation. Keep this list restricted.');
+  });
+  on('visit-import', () => choose('.csv', async ([file]) => {
+    const result = T.importVisits(db, await file.text());
+    if (result.added) { changed(); drawProgress(); }
+    notify(result.added + ' daily logs added · ' + result.copies + ' duplicates skipped. Check the totals and save the study.');
+  }));
+  on('log-review', () => {
+    record('reviews', { date: val('review-date'), action: val('decision'), next: val('next-date'), note: val('review-note') });
+    $('review-note').value = '';
+  });
+  const researchSeason = () => $('research-season').selectedIndex;
+  function drawOrder() {
+    const i = researchSeason(), s = T.comparisonStatus(db, i), letter = 'ABC'[i];
+    const box = $('order-list');
+    box.replaceChildren();
+    show('order-start', !s);
+    show('order-files', !!s && !db.demo);
+    show('alternate-files', !!F.specs[db.config.measure].digital);
+    $('order-import').disabled = db.demo || !db.roster.length;
+    options('alternate', F.list(db.config.measure).slice(3));
+    if (!s) return;
+    box.append(el('p', s.rows.length + ' assigned · ' + s.benchmarkFirst + ' benchmark first · ' +
+      (s.rows.length - s.benchmarkFirst) + ' extra form first. Check incomplete or reversed sequences with the coordinator.'),
+      privateList('Restricted volunteer list · Form ' + letter + ' and ' + s.letter, ['Code', 'First', 'Second', letter + ' date', s.letter + ' date', 'Status'],
+        s.rows.map(r => [r.code, r.first, r.second, r.anchor || '—', r.probe || '—', r.status])));
+  }
+  on('research-season', drawOrder, 'change');
+  on('order-import', () => {
+    const i = researchSeason(), extra = val('alternate');
+    choose('.csv', async ([file]) => {
+      const contents = await file.text();
+      if (i !== researchSeason() || extra !== val('alternate')) throw new Error('The selection changed. Choose the volunteer file again.');
+      if (!confirm('Assign the approved volunteers once to forms ' + 'ABC'[i] + ' and ' + extra +
+        '? Confirm that neither has been seen. Save and verify the study before testing.')) return;
+      T.assignForms(db, i, extra, contents);
+      changed(true);
+      drawOrder();
+      resetEvidence();
+      setForms();
+      notify('Order assigned. Save and verify this staff study now. Keep the order list restricted.');
+    });
+  });
+  on('order-save', () => {
+    const i = researchSeason(), s = T.comparisonStatus(db, i);
+    const site = new Map(db.roster.map(r => [r.code, r.site]));
+    const rows = [['code', 'site', 'first', 'second', 'date_' + 'ABC'[i], 'date_' + s.letter, 'status'],
+      ...s.rows.map(r => [r.code, site.get(r.code), r.first, r.second, r.anchor, r.probe, r.status])];
+    download(rows.map(r => r.join(',')).join('\r\n'), 'RTI-restricted-order-' + db.config.study + '-' + db.config.measure + '-' + F.seasons[i] + '.csv', 'text/csv');
+    notify('Order list prepared for staff. Keep it separate from student materials.');
+  });
+  on('alternate-zip', () => {
+    const i = researchSeason(), s = T.comparisonStatus(db, i), first = val('alternate-order') === 'probe';
+    const group = s.rows.filter(r => first ? r.first === s.letter && r.status === 'Waiting'
+      : r.second === s.letter && r.anchor && r.status === 'Incomplete');
+    if (!group.length || group.length > 50) throw new Error('This order needs 1–50 eligible codes. Review actual dates and prior exposure, or use Give checks for individual files.');
+    const f = T.canonical(db, s.letter), html = F.packet(f, teacherCode('alternate-password'), db.config);
+    const zip = window.AlloPacketZip.create();
+    for (const { code } of group) zip.add('Check-' + f.measure + '-' + f.letter + '-' + f.fp.slice(0, 6) + '-' + code + '.html', codedCopy(html, code));
+    download(new Blob(zip.finish()), 'Staff-' + db.config.study + '-' + f.measure + '-' + f.letter + '-' + val('alternate-order') + '-first.zip', 'application/zip');
+    $('alternate-password').value = '';
+    notify(group.length + ' extra files prepared. Check the dates and give each student their own file privately.');
+  });
+  function thresholdText(cut) {
+    const s = F.specs[db.config.measure];
+    return cut === null ? 'No classification' : (s.lower ? '≥ ' : '≤ ') + cut + ' ' + s.unit;
+  }
+  function drawAnalysisPlan() {
+    const info = $('allocation-info'), rules = $('rule-list');
+    info.replaceChildren();
+    rules.replaceChildren();
+    const ready = !db.demo && db.roster.length && !db.outcomes.length;
+    show('allocation-editor', !!ready && !db.splits.length);
+    show('allocation-save', !!db.allocation && !db.demo);
+    show('rule-editor', !!ready && !!db.allocation);
+    show('print-plan', !!db.allocation);
+    if (!db.allocation) {
+      info.append(el('p', !db.roster.length ? 'Load the full coded roster first.' : db.splits.length ?
+        'Assignments came from outcome files. An opening roster split was not saved. Retain your external records and treat these analyses as exploratory.' :
+        db.roster.length + ' eligible codes. Save the assignment before importing outcomes.'));
+    } else {
+      const held = db.splits.filter(r => r.split === 'holdout').length;
+      const how = db.allocation.method === 'draw' ? 'Assigned by site · ' + db.allocation.share + '% reserved' : 'Imported assignment list';
+      info.append(el('p', how + ' · ' + db.splits.length + ' assigned · ' + (db.splits.length - held) + ' development · ' + held + ' holdout.'));
+      if (held && held < 20) info.append(el('p', 'Fewer than 20 holdout students cannot supply ten cases in each outcome class.'));
+      info.append(el('p', 'Assignment stays the same across comparisons and windows. Review the proportion matched for each sample.', 'sub'));
+    }
+    put('rule-direction', 'Use the approved threshold in ' + F.specs[db.config.measure].unit + '. The analysis counts scores at or ' +
+      (F.specs[db.config.measure].lower ? 'above' : 'below') + ' the threshold. Save all rules before the first outcome import.');
+    if (db.rules.length) rules.append(table('Saved comparisons for this study', ['Plan', 'Benchmark', 'Dates', 'Outcome', 'Timing', 'Classification'],
+      db.rules.map(r => [r.plan, F.seasons[r.season] + ' · ' + 'ABC'[r.season], db.config.windows[r.season].join(' to '), r.criterion,
+        r.timing === 'near' ? 'Within 30 days either way' : '31–365 days later', thresholdText(r.cut)])));
+    else rules.append(el('p', 'No comparison rules recorded.'));
+    if (db.outcomes.length) rules.append(el('p', 'Outcome data have been loaded. New rules cannot be added to this study.'));
+    if (db.allocation) rules.append(el('p', 'Keep a dated external protocol, independent risk definition, planned exclusions, sampling method and review record. This file cannot certify independence or prior approval.', 'sub'));
+  }
+  function recordAllocation(source) {
+    T.allocate(db, source);
+    changed();
+    resetEvidence();
+    notify('Sample assignment saved in this tab. Save and verify the study. Reuse the split CSV for related measures.');
+  }
+  on('allocation-draw', () => {
+    const share = number('allocation-share'), count = Math.round(db.roster.length * share / 100);
+    if (!Number.isInteger(share) || share < 0 || share > 100) throw new Error('Choose a whole percentage from 0 through 100.');
+    if (confirm('Assign ' + (db.roster.length - count) + ' development and ' + count + ' holdout students across sites? ' +
+      'Verify the roster and approved sample design. You cannot redraw within this study.')) recordAllocation(share);
+  });
+  on('allocation-load', () => choose('.csv', async ([file]) => {
+    const source = await file.text();
+    if (confirm('Use this assignment file for all ' + db.roster.length + ' eligible students? Check it against the approved design. This saves one permanent split in this study.')) recordAllocation(source);
+  }));
+  on('allocation-save', () => staffCsv('split', T.allocationCsv(db)));
+  on('rule-add', () => {
+    if (!$('rule-cut').checkValidity()) throw new Error('Check the score threshold or leave it blank for a comparison without classification.');
+    const rule = { season: $('rule-season').selectedIndex, criterion: val('rule-name').toUpperCase(),
+      plan: val('rule-version').toUpperCase(), timing: val('rule-timing'), cut: val('rule-cut') ? number('rule-cut') : null };
+    if (!rule.criterion || !rule.plan) throw new Error('Enter an outcome code and a plan ID.');
+    if (!confirm('Record ' + F.seasons[rule.season] + ' with ' + rule.criterion + ' under ' + rule.plan + '? ' +
+      $('rule-timing').selectedOptions[0].textContent + '. ' + thresholdText(rule.cut) + '. The rule cannot be changed in this study.')) return;
+    T.registerRule(db, rule);
+    changed(true);
+    $('research-season').selectedIndex = rule.season;
+    resetEvidence();
+    $('criterion').value = rule.criterion;
+    resetEvidence();
+    $('rule-name').value = $('rule-cut').value = '';
+    notify('Rule recorded. Add any other planned comparisons before importing outcomes. Save and verify the study.');
+  });
+  on('print-plan', () => print(heading('Study sample and comparison plan'), $('allocation-info'), $('rule-list')));
+  function resetEvidence() {
+    drawAnalysisPlan();
+    show('linkage-save', false);
+    const index = $('research-season').selectedIndex, choices = T.criteria(db, index);
+    if ($('criterion').dataset.season !== String(index) || $('criterion').dataset.choices !== choices.join('|')) {
+      options('criterion', choices.length ? choices : [['', 'No comparison loaded']]);
+      $('criterion').dataset.season = String(index);
+      $('criterion').dataset.choices = choices.join('|');
+    }
+    $('criterion').disabled = !choices.length;
+    const n = db.outcomes.filter(r => r.season === index && r.criterion === val('criterion')).length;
+    const rule = T.ruleFor(db, index, val('criterion')), protectedSample = val('split') === 'holdout';
+    const context = [index, val('criterion'), val('split')].join('/');
+    if ($('cut').dataset.context !== context) {
+      $('cut').dataset.context = context;
+      $('timing').value = 'near';
+      $('cut').value = '';
+    }
+    if (rule) {
+      $('cut').value = rule.cut ?? '';
+      $('timing').value = rule.timing;
+    } else if (protectedSample) $('cut').value = '';
+    $('cut').disabled = !!rule || protectedSample;
+    $('timing').disabled = !!rule;
+    put('rule-state', rule ? 'Saved plan ' + rule.plan + ' · ' + thresholdText(rule.cut) + '. Timing and threshold are fixed for both samples.' :
+      protectedSample ? 'No saved rule for this comparison. Holdout classification is unavailable. Opening descriptive results can compromise an independent check.' :
+        'Exploratory comparison. For a planned analysis, assign the sample and save the rules before importing any outcomes.');
+    put('risk-direction', 'Study threshold in ' + F.specs[db.config.measure].unit + '. Flag scores at or ' +
+      (F.specs[db.config.measure].lower ? 'above' : 'below') + ' this value for analysis only. Leave blank for descriptive studies.');
+    $('research').replaceChildren(el('p', n + ' outcome rows for this comparison across both samples. Choose Run analysis to see matching, form checks and growth coverage.'));
+    $('print-evidence').disabled = true;
+  }
+  for (const id of ['research-season', 'criterion', 'split', 'timing', 'cut']) on(id, resetEvidence, 'input');
+  on('outcome-template', () => {
+    download(T.outcomeTemplate(db), 'RTI-restricted-outcomes-' + db.config.study + '-' + db.config.measure + '-' + F.seasons[researchSeason()] + '.csv', 'text/csv');
+    notify('Template includes roster codes and known study splits. Keep it private. Leave out students without an outcome.');
+  });
+  on('outcomes', () => {
+    const i = $('research-season').selectedIndex;
+    choose('.csv', async ([file]) => {
+      const batch = T.outcomeBatch(db, i, await file.text());
+      if (!db.outcomes.length && !confirm(db.rules.length ?
+        'First outcome import. Confirm all planned comparison rules are saved. This closes planning across every window.' :
+        'There are no saved comparison rules. Continuing closes planning across every window and limits this study to exploratory analysis. Cancel to save the sample and rules first. Continue?')) return;
+      if (db.rules.length && !T.ruleFor(db, i, batch.criterion) && !confirm('No saved rule for ' + batch.criterion + ' in ' + F.seasons[i] +
+        '. Check the exact outcome code and window. Import this as an exploratory comparison?')) return;
+      if (batch.replaced && !confirm('Replace ' + batch.replaced + ' rows for ' + batch.criterion + ' in ' + F.seasons[i] +
+        ' with ' + batch.added + ' rows? Other comparisons will stay in this study.')) return;
+      db.outcomes = batch.outcomes;
+      db.splits = batch.splits;
+      changed();
+      $('research-season').selectedIndex = i;
+      resetEvidence();
+      $('criterion').value = batch.criterion;
+      resetEvidence();
+      notify(batch.added + ' rows loaded for ' + F.seasons[i] + ' · ' + batch.criterion + '. Confirm timing and sample before running the planned analysis.');
+    });
+  });
+  function correlation(r) {
+    if (r?.r == null) return 'Insufficient variation';
+    return fmt(r.r) + (r.ci ? ' (' + r.ci.map(fmt).join(' to ') + ')' : ' (interval unavailable)');
+  }
+  function analyze() {
+    const index = $('research-season').selectedIndex, checked = T.audit(db);
+    const cut = val('cut') ? number('cut') : null;
+    if (!$('cut').checkValidity() || (cut !== null && !(cut >= 0))) throw new Error('Use a nonnegative numeric threshold.');
+    if (val('split') === 'holdout' && !db.demo && db.outcomes.some(r => r.split === 'holdout' && r.season === index && r.criterion === val('criterion')) &&
+        !confirm('Open holdout results now? Proceed only for the approved independent review. Do not revise a rule using these results.')) return;
+    const e = T.evidence(db, index, val('split'), cut, val('timing'), checked, val('criterion'));
+    const c = e.classification, box = $('research');
+    box.replaceChildren(el('h3', F.seasons[index] + ' · Form ' + 'ABC'[index] + ' · ' + val('split')),
+      el('p', (e.criterion || 'No criterion yet') + ' · ' + $('timing').selectedOptions[0].textContent +
+        ' · ' + e.n + ' matched · ' + e.unpaired + ' unmatched outcome rows in this sample.'),
+      el('p', e.rule ? 'Saved plan ' + e.rule.plan + ' · ' + thresholdText(e.rule.cut) + '. Confirm the external protocol and independence.' :
+        'No saved comparison rule. Treat results as exploratory.'));
+    show('linkage-save', !!e.linkage?.missing.length && !db.demo);
+    if (e.linkage) {
+      const l = e.linkage;
+      box.append(el('p', e.n + ' of ' + l.assigned + ' assigned students matched (' + pct(e.n, l.assigned) + '). ' +
+        l.missing.length + ' lacked a usable pair, including ' + l.unlinked + ' with a usable benchmark. Check for selective missingness.'));
+      if (l.matchedMedian !== null) box.append(el('p', 'Median benchmark score · ' + fmt(l.matchedMedian) + ' for matched students and ' +
+        fmt(l.unlinkedMedian) + ' for those with a usable benchmark but no timely match. Differences can indicate selection bias.', 'sub'));
+    }
+    if (e.criterion) box.append(
+      table('Matching audit for the selected sample', ['Outcome rows', 'No usable benchmark', 'Outside date range', 'Matched', 'Matched with risk label'],
+        [[e.available, e.noBenchmark, e.outside, e.n, e.n - e.unlabeled]]),
+      el('p', 'Across both samples, ' + e.withoutOutcome + ' of ' + e.totalEligible + ' usable benchmark scores have no row for this comparison. Check missing matches before interpreting results.', 'sub'));
+    if (e.n >= 10) {
+      box.append(el('p', 'Pearson correlation with independent scores and approximate 95% interval • ' + correlation(e.correlation)));
+      const agreement = [['Blind second score', e.second], ['Short retest', e.retest]].filter(([, a]) => a?.n >= 10);
+      if (agreement.length) box.append(table('Reliability checks', ['Comparison', 'Pairs', 'Pearson r (95%)', 'Concordance', 'Mean difference', 'Mean absolute difference'],
+        agreement.map(([label, a]) => [label, a.n, correlation(a.regression), fmt(a.concordance), fmt(a.shift), fmt(a.mad)])));
+      if (cut !== null && c.tp + c.fn >= 10 && c.tn + c.fp >= 10) {
+        box.append(el('h3', 'Risk analysis at ' + (F.specs[db.config.measure].lower ? '≥ ' : '≤ ') + cut),
+          metrics([['True positives', c.tp], ['False positives', c.fp], ['True negatives', c.tn], ['False negatives', c.fn]]),
+          table('Classification estimates and approximate 95% intervals', ['Group', 'Pairs', 'Sensitivity', 'Specificity', 'Positive predictive value', 'Negative predictive value', 'AUC'],
+            [{ ...c, group: 'All matched' }, ...e.groups].map(r => [r.group, r.n, interval(r.sensitivity), interval(r.specificity), interval(r.ppv), interval(r.npv),
+              fmt(r.auc) + (r.aucCI ? ' (' + r.aucCI.map(fmt).join(' to ') + ')' : ' (interval unavailable)')])),
+          el('p', 'Wilson intervals for proportions. The area under the curve (AUC) uses a DeLong normal interval when the estimated variance is positive. Small samples or near-perfect separation can give unreliable intervals.', 'sub'),
+          el('p', 'ROC curve • The vertical axis shows the true positive rate. The dashed diagonal represents chance ranking.'),
+          chart('Receiver operating characteristic. Area under the curve ' + fmt(c.auc), c.roc.map(p => [p.fpr, p.tpr]), 'False positive rate', [1, 0, 1]));
+      } else box.append(el('p', 'Classification needs a preset threshold and at least 10 independently identified cases in each outcome class. Groups use the same display rule.'));
+    } else box.append(el('p', 'External results require at least 10 matching scores. Development and holdout students stay separate.'));
+    const comparisons = el('section', null, 'form-comparisons');
+    box.append(comparisons);
+    comparisons.append(el('h3', 'Form and monitoring checks'));
+    if (e.planned) {
+      const p = e.planned;
+      comparisons.append(el('p', 'Planned comparison with ' + p.letter + ' · ' + p.benchmarkFirst + ' benchmark first and ' +
+        (p.rows.length - p.benchmarkFirst) + ' extra form first. Include both observed orders one to seven days apart. Review deviations before interpretation.'),
+        table('Volunteer follow-up', ['Assigned', 'As assigned', 'Reversed', 'Same day', 'Outside 7 days', 'Held or exposed', 'Missing'],
+          [[p.rows.length, p.asAssigned, p.reversed, p.sameDay, p.late, p.held, p.missing]]));
+    } else comparisons.append(el('p', 'Exploratory pairs only. No comparison plan was recorded. Nearby monitoring visits may differ systematically from the full sample.'));
+    comparisons.append(el('p', 'Pairs use this window’s benchmark and an extra form within seven days, regardless of external match. Shift means the extra score minus the benchmark score.'));
+    const pairs = e.forms.filter(f => f.n >= 10);
+    if (pairs.length) comparisons.append(table('Near-date form comparisons', ['Form', 'Pairs', 'Pearson r (95%)', 'Concordance', 'Mean shift', 'Mean absolute difference'],
+      pairs.map(({ letter, n, stats }) => [letter, n, correlation(stats.regression), fmt(stats.concordance), fmt(stats.shift), fmt(stats.mad)])));
+    else comparisons.append(el('p', 'No monitoring form has 10 pairs yet.'));
+    const ordered = pairs.filter(f => f.before?.n >= 10 && f.after?.n >= 10);
+    if (ordered.length) comparisons.append(table('Mean shift by administration order', ['Form', 'Probe first', 'Mean shift', 'Benchmark first', 'Mean shift'],
+      ordered.map(f => [f.letter, f.before.n, fmt(f.before.shift), f.after.n, fmt(f.after.shift)])));
+    if (pairs.length) comparisons.append(el('p', 'Order comparisons require ten pairs in each sequence and exclude same-day pairs. Verify how students were assigned. Differences can reflect the groups as well as the order.', 'sub'));
+    const ids = new Set(db.plans.map(p => p.code));
+    const latest = [...ids].map(id => T.progress(db, id, checked).at(-1));
+    const regular = latest.filter(p => p.regular && p.fit);
+    comparisons.append(el('p', 'Students with at least ten regular scores over 20 weeks in their latest phase • ' + regular.length + ' of ' + ids.size + ' with plans.'));
+    if (regular.length >= 10) {
+      const slopes = S.distribution(regular.map(p => p.fit.slope));
+      comparisons.append(el('p', 'Weekly slopes in this intervention sample • median ' + fmt(slopes.marks[2]) + ', middle half ' + fmt(slopes.marks[1]) + ' to ' + fmt(slopes.marks[3]) + '.'));
+    }
+    comparisons.append(el('p', 'Exploratory analysis. Intervals assume independent students and may be too narrow with clustered data. Small groups and incomplete matches can bias results. Review missingness, scoring, access and subgroup uncertainty before drawing conclusions. These estimates do not establish validity, equivalence or intervention effects.', 'note'));
+    $('print-evidence').disabled = false;
+  }
+  on('analyze', analyze);
+  on('linkage-save', () => {
+    const i = researchSeason();
+    const e = T.evidence(db, i, val('split'), val('cut') ? number('cut') : null, val('timing'), undefined, val('criterion'));
+    if (!e.linkage?.missing.length) throw new Error('Run the matching audit again.');
+    staffCsv('unmatched-' + F.seasons[i] + '-' + e.criterion + '-' + val('split'),
+      ['code,status', ...e.linkage.missing.map(r => r.code + ',' + r.status)].join('\r\n'));
+    notify('Saved unmatched codes and reasons only. Keep the file in restricted storage.');
+  });
+  on('print-evidence', () => print(heading('Evidence review'), $('research')));
+  load(null);
+})();

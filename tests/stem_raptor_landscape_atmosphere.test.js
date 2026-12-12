@@ -6,7 +6,7 @@ const {Color}=createRequire(import.meta.url)('../vendor/three-r128/three.min.js'
 
 const source=readFileSync('stem_lab/stem_tool_raptorhunt.js','utf8');
 const start=source.indexOf('        function atmosphereFogColor(');
-const end=source.indexOf('        function updateEnvironmentalLight(',start);
+const end=source.indexOf('        var noonAmbient =',start);
 const fogColor=Function(source.slice(start,end)+';return atmosphereFogColor;')();
 function color(day,twilight,cloud,elevation) {
   const target=new Color();

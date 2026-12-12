@@ -4,6 +4,7 @@
 //   located breaks, the two-lens wall (integrity summary carries no support
 //   fields), and no-verdict language anywhere in the module.
 // Design: docs/PROCESS_PROVENANCE_DESIGN_2026-08-04.md
+import { sidebarView } from './helpers/workspace_sidebar.js';
 import { describe, it, expect } from 'vitest';
 // Host files (ANTI, its mirror, App.jsx) come back with the code moved out of them (host_handlers_source.jsx,
 // allo_command_context_source.js, CDN view sources) put back; every other file reads unchanged.
@@ -400,7 +401,7 @@ describe('constraints in the module text itself', () => {
       // student-mode only
       expect(app, f).toMatch(/_alloEnsureLedger = \(\) => \{\s*if \(!isStudentLinkMode\) return null;/);
       // THE SURFACE — must exist wherever collection does
-      expect(app, f).toContain('window.AlloModules.WorkStoryPanel');
+      expect(sidebarView(app, 'WorkspaceStudentStatus'), f).toContain('window.AlloModules.WorkStoryPanel');
       // Constraint 2 AMENDED (2026-08-05): the student sees the log, they do
       // not gate it. The submit-time checkbox and the student-facing delete are
       // both gone — a pseudo-choice a minor cannot meaningfully make, whose
@@ -652,8 +653,10 @@ describe('AI attribution — the host declares the calling feature', () => {
   });
 
   it('labels the student translate/explain path', () => {
+    expect(anti('live_session_routing_source.js')).toContain("_alloDeclareAiSupport(bp.mode === 'translate' ? 'translate' : 'explain_content'");
     for (const p of COPIES) {
-      expect(anti(p), p).toContain("_alloDeclareAiSupport(bp.mode === 'translate' ? 'translate' : 'explain_content'");
+      const args = anti(p).split('return routing.routeStudent({')[1]?.split('});')[0];
+      expect(args, p).toContain('_alloDeclareAiSupport');
     }
   });
 
@@ -998,15 +1001,15 @@ describe('P3 wiring — checkpoints finally have a producer', () => {
       const src = anti(p);
       // §13.5 requires the escape hatches to be real. An escape hatch that
       // records as 'unavailable' is not an escape hatch.
-      expect(src, p).toContain("_alloRecordCheckpoint('deferred', '', 'text')");
-      expect(src, p).toContain("_alloRecordCheckpoint('skipped', '', 'text')");
+      expect(sidebarView(src, 'WorkspaceStudentStatus'), p).toContain("_alloRecordCheckpoint('deferred', '', 'text')");
+      expect(sidebarView(src, 'WorkspaceStudentStatus'), p).toContain("_alloRecordCheckpoint('skipped', '', 'text')");
     }
   });
 
   it('is a CARD in the sidebar and never blocks submission', () => {
     for (const p of COPIES) {
       const src = anti(p);
-      expect(src, p).toContain('window.AlloModules.CheckpointPanel');
+      expect(sidebarView(src, 'WorkspaceStudentStatus'), p).toContain('window.AlloModules.CheckpointPanel');
       // If submission consulted checkpoint state at all, it could block.
       // 2026-11-17: the filename line changed (String(...).normalize), so the old end anchor was missing and the
       // slice ran to the end of the file. Anchor on the line as it is now, and require both ends to exist.

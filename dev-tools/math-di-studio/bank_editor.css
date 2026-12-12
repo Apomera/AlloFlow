@@ -1,0 +1,51 @@
+#bank-dialog{width:min(950px,96%);overflow-wrap:anywhere;overflow:clip}
+#bank-body h3{font-size:1.1rem;margin:0 0 .4rem}
+.bank-from,#bank-editor{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:1rem 1.5rem}
+.bank-from{background:#edf5f1;border-radius:.8rem;padding:1rem}
+.bank-from>*,#bank-editor>*{min-width:0}
+#bank-source{align-self:center}
+#bank-body select{font-size:1rem;text-overflow:ellipsis;max-width:100%;padding-inline:.55rem}
+#bank-editor{margin-top:1.25rem}
+#bank-tools{display:flex;align-items:center;gap:.5rem;margin:.6rem 0}
+#bank-tools label{margin:0;flex:none}
+#bank-tools select{flex:1;min-width:0}
+#bank-list,#bank-result{display:grid;gap:.4rem;margin-top:.75rem;min-width:0}
+#bank-list .check,#bank-result>div{background:#fff;border:1px solid #bdd2c8;padding:.65rem;border-radius:.6rem;margin:0;align-items:start}
+#bank-list .check{cursor:pointer;min-height:48px}
+#bank-list .check:has(:checked){background:#edf7f3;border-color:#166251}
+#bank-list .check:has(:disabled){background:#f4f5f5;cursor:default}
+#bank-body .bank-prompt{display:block;font-size:1rem;font-weight:610;line-height:1.4}
+#bank-body .bank-meta{display:block;font-size:.91rem;color:#345e55;margin-top:.16rem}
+#bank-body .bank-note{padding:.7rem .85rem;background:#edf5f1;color:#154d42;border-left:3px solid #29705e}
+#bank-dialog #bank-error,#bank-dialog #bank-issue{color:#92241f;font-weight:610}
+#bank-dialog p:empty{display:none}
+#bank-status{font-size:.94rem;line-height:1.25}
+#bank-editor .line button{font-size:.94rem}
+#bank-list input{margin-top:.15rem}
+#bank-dialog .dialog-head h2{flex:1}
+@media(max-width:700px){
+ .bank-from,#bank-editor{grid-template-columns:minmax(0,1fr)}
+ #bank-list .check{padding:.55rem}
+ #bank-dialog .dialog-foot{gap:.45rem}
+ #bank-dialog .dialog-foot .line{justify-content:flex-end;width:100%;gap:.4rem}
+ #bank-dialog .dialog-foot button{font-size:.93rem;padding:.5rem .7rem}
+}
+@media(max-height:500px){
+ #bank-dialog .dialog-head,#bank-dialog .dialog-foot{padding:.3rem .8rem}
+ #bank-dialog .dialog-foot .line{width:auto}
+ #bank-dialog .dialog-head h2{font-size:1.15rem}
+}
+@media(max-height:235px){
+ #bank-dialog{display:block;overflow:auto}
+ #bank-dialog:not([open]){display:none}
+ #bank-body{overflow:visible}
+}
+#bank-dialog:has(#bank-editor[hidden]){width:min(540px,96%)}
+.bank-from:has(#bank-source[hidden]){grid-template-columns:minmax(0,1fr)}
+#bank-editor[inert]{opacity:.62}
+
+#bank-next,#bank-previous{background:transparent;font-size:.94rem;border-style:dashed}
+#bank-body .bank-query{display:block;max-width:100%;width:100%;border:1.5px solid #759488;border-radius:.55rem;padding:.62rem .7rem;font:inherit;background:white;color:#162f29;line-height:1.35}
+#bank-body .bank-query::placeholder{color:#4b655e;opacity:1}
+#bank-body h3[tabindex]{scroll-margin-top:1.5rem}
+#bank-dialog #bank-body{scroll-padding-block:1rem}

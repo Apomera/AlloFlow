@@ -5,7 +5,7 @@
     "chapter": "Start here: prepare your first student-ready resource",
     "level": 1,
     "url": "start-here.html#start-here-prepare-your-first-student-ready-resource",
-    "text": "Choose an entry route and prepare a first student-ready resource. AlloFlow is most useful when it helps you remove a specific barrier without changing the learning goal. Begin with one lesson you already teach, one trustworthy source, and one decision about what students need in order to participate. The platform can help create options; the teacher remains responsible for the content, rigor, accessibility, and way it is used. For a first attempt, pick whichever front door fits your goal today: Offline Packets (no AI, no account): Open Quick Practice & Checks (packets.html) to run an offline Adaptive Sound Skills Check, Adaptive Word Reading Check, 1-minute literacy CBM fluency sheet, or practice packet in a few minutes. Nothing leaves the room. Lesson Map (default for teachers): From the Launch Pad, choose Teacher to open Lesson Map. Click See a finished lesson (no AI needed) to preview a complete connected lesson right away, or start with one passage you already teach and add supports step by step. (Full Workspace and legacy Guided Mode remain available under More anytime.) The process below usually fits into a planning period once you have your source ready."
+    "text": "Choose an entry route and prepare a first student-ready resource. AlloFlow is most useful when it helps you remove a specific barrier without changing the learning goal. Begin with one lesson you already teach, one trustworthy source, and one decision about what students need in order to participate. The platform can help create options; the teacher remains responsible for the content, rigor, accessibility, and way it is used. Choose a first activity based on what you want to try. Try offline practice. Open Quick Practice & Checks to make a reading or math activity. Download it on a school device, disconnect and try it with a fictional name. A self-contained practice file can run without live AI or a student account. Progress may stay on the device. Check who can open the file or see returned results. Lesson Map (default for teachers): From the Launch Pad, choose Teacher to open Lesson Map. Click See a finished lesson (no AI needed) to preview a complete connected lesson right away, or start with one passage you already teach and add supports step by step. (Full Workspace and legacy Guided Mode remain available under More anytime.) The process below usually fits into a planning period once you have your source ready."
   },
   {
     "id": "start-here:choose-the-right-entry-route",
@@ -117,7 +117,7 @@
     "chapter": "Start here: prepare your first student-ready resource",
     "level": 2,
     "url": "start-here.html#the-smallest-possible-start-one-tool-one-link",
-    "text": "You do not have to begin with a lesson at all. Many STEAM Lab entries expose a focused link in the current catalog. Copy and test that link rather than guessing the address. The public standalone route may open without an AlloFlow account, while an LMS, district gateway, Gemini environment, or other surrounding platform may require its own sign-in. One verified link is a low-commitment way to try a tool, share it with a colleague, or give a family one good activity. When you are ready for more than one tool, come back to the fifteen-minute lesson above. The Water Cycle tool opened through its public standalone link A direct tool link, captured August 16, 2026. The \"AI extras: off\" note means no AI backend was set up on that device. The core simulation route shown remains usable, while AI-dependent extras do not. See Troubleshooting."
+    "text": "You do not have to begin with a lesson at all. Many STEAM Lab entries expose a focused link in the current catalog. Copy and test that link rather than guessing the address. The public standalone route may open without an AlloFlow account, while an LMS, district gateway, Gemini environment, or other surrounding platform may require its own sign-in. One verified link is a low-commitment way to try a tool, share it with a colleague, or give a family one good activity. When you are ready for more than one tool, come back to the fifteen-minute lesson above. The Water Cycle tool opened through its public standalone link A direct tool link, captured August 16, 2026. The \"AI extras: off\" note means no AI service was connected on that device. The core simulation route shown remains usable, while AI-dependent extras do not. See Troubleshooting."
   },
   {
     "id": "start-here:if-something-does-not-work",
@@ -253,7 +253,7 @@
     "chapter": "The workspace, part by part",
     "level": 2,
     "url": "the-workspace.html#when-no-ai-is-connected",
-    "text": "You will sometimes see a line on a tool panel reading Needs AI setup, offering to connect an AI or to use AlloFlow inside Gemini Canvas. Nothing is broken. AlloFlow separates the things that need a model from the things that do not. AI-dependent generation needs a configured backend. Browsing the catalog, Universal Settings, saving, exports, existing resources, and many core simulations remain available without one; an activity that generates content, calls a model, or performs an online lookup may not. Test the exact route you intend to use. For the connection routes available in the current deployment, see Troubleshooting; for what leaves the device when you use one, see Privacy and responsible AI."
+    "text": "You will sometimes see a line on a tool panel reading Needs AI setup, offering to connect an AI or to use AlloFlow inside Gemini Canvas. Nothing is broken. AlloFlow separates the things that need a model from the things that do not. Creating new material with AI requires an AI connection. Browsing the catalog, Universal Settings, saving, exports, existing resources, and many core simulations remain available without one; an activity that generates content, calls a model, or performs an online lookup may not. Test the exact route you intend to use. For the connection routes available in the current deployment, see Troubleshooting; for what leaves the device when you use one, see Privacy and responsible AI."
   },
   {
     "id": "the-workspace:where-to-go-next",
@@ -309,7 +309,7 @@
     "chapter": "Settings, help, and finding your way",
     "level": 3,
     "url": "settings-and-help.html#interface-language",
-    "text": "The expanded header, with the App Language selector, the custom-language field, and the Translate, Documents, AI, Tools, Learn and Bridge controls App Language changes the buttons, menus and labels. It sits in the expanded header under its own APP LANGUAGE label, with a dropdown for the listed languages and an Enter Language box beside it for one that is not listed. Changing it may offer to regenerate the content you already have so it matches, and it warns you first, because unsaved changes to the current text can be lost in that regeneration. Say no if you have unsaved work you care about, then change it again once you have saved. Remember the pairing: App Language for the language you read the interface in, Universal Settings for the language students receive. Setting one does not set the other."
+    "text": "The expanded header, with the App Language selector, the custom-language field, and the Translate, Documents, AI, Tools, Learn and Bridge controls App Language changes the buttons, menus and labels. It sits in the expanded header under its own APP LANGUAGE label, with a dropdown for the listed languages and an Enter Language box beside it for one that is not listed. Changing it may offer to regenerate the content you already have so it matches, and it warns you first, because unsaved changes to the current text can be lost in that regeneration. Say no if you have unsaved work you care about, then change it again once you have saved. App Language changes the menus you read. In Universal Settings, check Output language before creating student materials. With Use app language, new materials follow your interface language. Choose a specific language to keep it fixed. For example, you can keep English menus and create new readings in Spanish. Changing this setting does not translate a reading you already saved."
   },
   {
     "id": "settings-and-help:voice-and-device-setup",
@@ -389,7 +389,7 @@
     "chapter": "Saving, loading, and managing storage",
     "level": 1,
     "url": "saving-and-storage.html#saving-loading-and-managing-storage",
-    "text": "Where on-device work lives, Save Project and Load Project, exporting, storage presets, on-device speech models, and recovering a lost session. In the standalone browser and desktop workspace, AlloFlow keeps authoring work on the device by default rather than in an AlloFlow account. That local default is what makes many routes usable without an AlloFlow sign-in, and it is also the thing most likely to lose you a lesson if nobody explains it. Connected AI, live, LMS, share, portal, or school-owned service routes have their own data paths; this chapter covers the local authoring workspace. Read Privacy and responsible AI for why the design is this way. This chapter is the operating manual."
+    "text": "Where on-device work lives, Save Project and Load Project, exporting, storage presets, on-device speech models, and recovering a lost session. Your draft normally stays in the browser or desktop profile where you made it. Before moving to another computer, save a project file. Connected tools such as live sessions, shared links and online AI can send content elsewhere. Read Privacy and responsible AI for why the design is this way. This chapter is the operating manual."
   },
   {
     "id": "saving-and-storage:where-your-work-lives",
@@ -397,15 +397,15 @@
     "chapter": "Saving, loading, and managing storage",
     "level": 2,
     "url": "saving-and-storage.html#where-your-work-lives",
-    "text": "Unexported authoring state in the standalone workspace is held in the browser or desktop profile on the machine you are using. Unless you deliberately export, share, connect a service, or use a feature whose disclosure names an external destination, that local state has three practical consequences worth stating plainly: Your work does not follow you to another device. A lesson built on the classroom desktop is not on your laptop at home. Clearing browsing data erases it. \"Clear cookies and site data\" removes AlloFlow's work along with everything else. On a managed fleet, a device wipe or a profile reset does the same. There is no default central AlloFlow project copy to recover. Anyone who can access the same device profile may be able to access the local workspace, and exported or connected copies follow the access rules of their destination. The fix for all three is the same, and it is the next section."
+    "text": "Check these three things before you close a lesson. Your work does not follow you to another device. A lesson built on the classroom desktop is not on your laptop at home. Clearing browsing data erases it. \"Clear cookies and site data\" removes AlloFlow's work along with everything else. On a managed fleet, a device wipe or a profile reset does the same. There is no default central AlloFlow project copy to recover. Anyone who can access the same device profile may be able to access the local workspace, and exported or connected copies follow the access rules of their destination. Can’t find an older lesson? Use the same device, browser profile and site address where you made it. If you previously used the older browser app, open it there and save a project file before switching to the current browser app. Avoid clearing site data while you look."
   },
   {
-    "id": "saving-and-storage:save-project-the-file-that-survives-everything",
-    "title": "Save Project: the file that survives everything",
+    "id": "saving-and-storage:save-project-and-reopen-a-copy",
+    "title": "Save Project and reopen a copy",
     "chapter": "Saving, loading, and managing storage",
     "level": 2,
-    "url": "saving-and-storage.html#save-project-the-file-that-survives-everything",
-    "text": "Save Project writes your entire session to a single file: the source material, every resource you generated, and the settings that produced them. You give it a filename. AlloFlow adds the .json extension itself. The file lands in your normal downloads location, so it can go to a school drive, a shared folder, or a USB stick like any other file. Load Project reads it back. The button sits in the Source Material row in the left column, next to Upload, Link and Generate. This is the one habit worth building. If a lesson took you more than a few minutes to build, save the project. The file is device-independent, survives a browser wipe, and is how you move work between home and school. In Gemini Canvas, this matters even more. Canvas storage behavior can vary by host session and browser policy. Do not rely on the tab to preserve a lesson. Download a project file before closing it."
+    "url": "saving-and-storage.html#save-project-and-reopen-a-copy",
+    "text": "Choose Save Project. Give the file a recognizable name and keep the file extension AlloFlow supplies. Check your downloads or the folder you selected. Move the file to a school-approved location where only the right people have access. A copy left on the same device can disappear if the device is reset. Save any open work before testing Load Project. Select the file, then check the source text and one activity you created. Keep the original until you have verified the copy. Project files may contain notes, answers and source material. For students, prepare a student copy or preview a share link instead of sending the whole project. In Gemini Canvas, this matters even more. Canvas storage behavior can vary by host session and browser policy. Do not rely on the tab to preserve a lesson. Download a project file before closing it."
   },
   {
     "id": "saving-and-storage:getting-finished-work-out",
@@ -445,15 +445,15 @@
     "chapter": "Saving, loading, and managing storage",
     "level": 3,
     "url": "saving-and-storage.html#on-device-speech-models",
-    "text": "Voice features download their models once and then keep them on the device, so speech works without sending audio anywhere. Speech recognition (Whisper) understands what you say. Natural voice (Kokoro) reads text aloud in a natural voice. The panel shows each model's download size, whether it is already on this device, and the total model cache. These are the largest single thing AlloFlow stores, so if you need space back and you do not use voice features, this is the first place to look."
+    "text": "Download the voice you need while connected. Test it with the network off before class. Clearing stored data can remove a download. Online voices and AI conversations have separate connection and privacy settings. Speech recognition (Whisper) understands what you say. Natural English voice (Kokoro) reads English text aloud on the device. The initial download is about 88 MB. Offline voices (Piper) support several languages. In Voice Settings, download and preview the voice you need. Allow about 30 to 60 MB per voice. Check pronunciation with a fluent speaker. Check the storage panel for available downloads and the space they use. Before removing a voice, confirm that nobody using the device needs it offline."
   },
   {
-    "id": "saving-and-storage:cached-remediation-work",
-    "title": "Cached remediation work",
+    "id": "saving-and-storage:saved-document-repairs",
+    "title": "Saved document repairs",
     "chapter": "Saving, loading, and managing storage",
     "level": 3,
-    "url": "saving-and-storage.html#cached-remediation-work",
-    "text": "If you have run a document through the accessibility remediation pipeline, the result is held on the device so you can reopen and review it. The panel offers to open those results directly. See Make a document accessible for that workflow."
+    "url": "saving-and-storage.html#saved-document-repairs",
+    "text": "After a document repair, check this panel for copies saved on the device. Open a saved result to review it. See Make a document accessible for that workflow."
   },
   {
     "id": "saving-and-storage:a-storage-routine-that-prevents-the-common-losses",
@@ -469,52 +469,52 @@
     "chapter": "Saving, loading, and managing storage",
     "level": 2,
     "url": "saving-and-storage.html#if-work-has-gone-missing",
-    "text": "Check these in order: Is it a different device or a different browser profile? On-device means exactly that, and a different Chrome profile is a different device as far as storage is concerned. Was browsing data cleared? By you, by an IT policy, or by a \"clean up this device\" tool. Is there a project file? Load Project is the answer whenever there is one. Does the storage panel report a restorable workspace? If it says none was found, there is nothing on this device to recover. If none of those apply, Troubleshooting covers the wider recovery sequence. And if the answer turns out to be that no project file was ever saved, that is the habit worth changing rather than a fault to chase."
+    "text": "Lost work or a missing lesson? Leave the original tab open if you can. Avoid clearing site data or resetting the device while you look. Return to the original workspace. Check the device, browser profile and site address. A different profile on the same computer can show an empty workspace. If you switched sites, see the older browser address near the top of this chapter. Look for a file. Check Downloads and your approved school folder. Search for your lesson name or a recently saved .json file. Save anything currently open before choosing Load Project. Check device recovery. Look for Open saved work in AI settings. If there is a saved workspace, check the title and date before opening it. A message that no workspace was found applies to this browser profile and site. Check for separately saved files as well. Ask IT about changes. A profile reset or cleared site data can remove a draft. Ask whether the school keeps a backup of the folder where you saved the project. If the only copy was in cleared browser storage, recovery may be impossible. For the next class, look for a worksheet or printout you can still use. See Troubleshooting if you have a file that will not open."
   },
   {
-    "id": "quick-reference:quick-reference-the-one-page-to-keep-nearby",
-    "title": "Quick reference: the one page to keep nearby",
-    "chapter": "Quick reference: the one page to keep nearby",
+    "id": "quick-reference:quick-reference-for-classroom-use",
+    "title": "Quick reference for classroom use",
+    "chapter": "Quick reference for classroom use",
     "level": 1,
-    "url": "quick-reference.html#quick-reference-the-one-page-to-keep-nearby",
-    "text": "The printable one-pager: the fifteen-minute flow, the three keys, talking to AlloBot, and where things live. Everything on this page is a reminder, not a lesson. If a line raises a question, the linked chapter answers it. Print this one for pilot teachers."
+    "url": "quick-reference.html#quick-reference-for-classroom-use",
+    "text": "Printable reminders for preparing a lesson, using keyboard and voice controls, and reopening saved work. Use these reminders during class. Follow a chapter link for the full instructions."
   },
   {
-    "id": "quick-reference:the-fifteen-minute-lesson-condensed",
-    "title": "The fifteen-minute lesson, condensed",
-    "chapter": "Quick reference: the one page to keep nearby",
+    "id": "quick-reference:prepare-a-lesson",
+    "title": "Prepare a lesson",
+    "chapter": "Quick reference for classroom use",
     "level": 2,
-    "url": "quick-reference.html#the-fifteen-minute-lesson-condensed",
+    "url": "quick-reference.html#prepare-a-lesson",
     "text": "Open Source Material and paste, import, or generate a text (Prepare a lesson). Open Universal Settings once: grade, language, translations (Universal Settings). Generate two or three resources; review each before students see it. Preview, Package, Deliver, then test the student link yourself."
   },
   {
     "id": "quick-reference:keys-worth-knowing",
     "title": "Keys worth knowing",
-    "chapter": "Quick reference: the one page to keep nearby",
+    "chapter": "Quick reference for classroom use",
     "level": 2,
     "url": "quick-reference.html#keys-worth-knowing",
     "text": "Press What happens Ctrl+K (or Cmd+K) The command palette: type what you want (\"open the glossary\", \"math minute\") and it takes you there. Ctrl+Shift+P does the same. ? Help Mode on or off: click anything highlighted for a plain-language explanation. Esc Closes the palette, leaves Help Mode, backs out of most dialogs."
   },
   {
-    "id": "quick-reference:talking-to-allobot-condensed",
-    "title": "Talking to AlloBot, condensed",
-    "chapter": "Quick reference: the one page to keep nearby",
+    "id": "quick-reference:using-voice-controls",
+    "title": "Using voice controls",
+    "chapter": "Quick reference for classroom use",
     "level": 2,
-    "url": "quick-reference.html#talking-to-allobot-condensed",
-    "text": "Just talk. Ordinary speech gets a conversational answer; nothing you say is \"wrong.\" Anything that would change the screen is offered first; say yes to do it, or keep talking and the offer fades. Say \"command\" before a phrase to skip the offer and act immediately. \"Stop reading\" and the read-aloud controls are direct controls rather than proposed screen changes. If audio does not stop promptly, use the visible stop or mute control. The voice indicator names its state in words: Listening, Paused, Thinking, Speaking. A small meter shows your voice being heard. (AlloBot)"
+    "url": "quick-reference.html#using-voice-controls",
+    "text": "If your school permits voice features, try a short request with a sample lesson. Leave out student details. Listen for a suggested action and confirm it only if you want the screen to change. Say \"command\" before a phrase to skip the offer and act immediately. \"Stop reading\" and the read-aloud controls are direct controls rather than proposed screen changes. If audio does not stop promptly, use the visible stop or mute control. The voice indicator names its state in words: Listening, Paused, Thinking, Speaking. A small meter shows your voice being heard. (AlloBot)"
   },
   {
     "id": "quick-reference:where-things-live",
     "title": "Where things live",
-    "chapter": "Quick reference: the one page to keep nearby",
+    "chapter": "Quick reference for classroom use",
     "level": 2,
     "url": "quick-reference.html#where-things-live",
-    "text": "You want Go to Narrow the tool list Find a tool at the top of the sidebar (says in words when a filter is on) A message that vanished The header lightbulb → Messages Your saved work AI settings → Open saved work A finished copy vs a blank copy Export: Print / Save as PDF vs Worksheet (Documents and printing) One focused tool to share Copy and test its current catalog link; surrounding platforms may add sign-in (Start here) Timed math practice Math tool → Mode, or Ctrl+K then \"math minute\" (Math Fluency) Turn Adventure off for an assignment Project Settings → \"Include Adventure in this assignment\" (Adventure Mode) \"AI extras: off\" in the STEAM Lab Core non-AI routes may still work; AI-dependent options remain unavailable. Click the pill to review the connections offered by this deployment (Troubleshooting). Fix an inherited PDF The remediation workflow: audit, Make Accessible, review, export with evidence (Make a document accessible)"
+    "text": "You want Go to Narrow the tool list Find a tool at the top of the sidebar (says in words when a filter is on) A message that vanished The header lightbulb → Messages A saved lesson For a downloaded file, choose Load Project. For a draft on this device, check Open saved work in AI settings (Saving, loading, and managing storage). A finished copy vs a blank copy Export: Print / Save as PDF vs Worksheet (Documents and printing) One focused tool to share Copy and test its current catalog link; surrounding platforms may add sign-in (Start here) Timed math practice Math tool → Mode, or Ctrl+K then \"math minute\" (Math Fluency) Turn Adventure off for an assignment Project Settings → \"Include Adventure in this assignment\" (Adventure Mode) \"AI extras: off\" in the STEAM Lab Try the simulation first. If you need an AI feature, select AI extras: off to review connection options (Troubleshooting). Fix an inherited PDF Choose Make Accessible, compare the result with the original and check the exported file (Make a document accessible)"
   },
   {
     "id": "quick-reference:the-habits-that-prevent-the-common-problems",
     "title": "The habits that prevent the common problems",
-    "chapter": "Quick reference: the one page to keep nearby",
+    "chapter": "Quick reference for classroom use",
     "level": 2,
     "url": "quick-reference.html#the-habits-that-prevent-the-common-problems",
     "text": "Review before delivery, every time. A fluent answer can still be wrong (Privacy and responsible AI). Set Universal Settings before generating, not after: they apply to new work only. Test the student link as a student before class, and again after a meaningful revision. Save Project when a lesson matters: work lives on this device, and the project file is your backup."
@@ -1149,7 +1149,7 @@
     "chapter": "Family mode: AlloFlow for a parent at home",
     "level": 1,
     "url": "family-mode.html#family-mode-alloflow-for-a-parent-at-home",
-    "text": "What a parent authoring at home can reach, what stays school-only, and how teachers hand off cleanly. Family mode is the parent-facing way to use AlloFlow: a parent or caregiver authoring support for their own child. It was reviewed and tightened in the August 2026 update, so what a parent can reach is now a decision, not an accident. If you are a teacher sending work home instead, see Prepare a lesson; this chapter is about a family running AlloFlow themselves."
+    "text": "Open a school assignment, make a practice activity at home and choose how to save or return work. Did your school send an assignment? Start with the teacher’s link or practice file. You can skip Family Mode. If you see a request for payment, an AI key or an unfamiliar sign-in, check with the teacher before continuing. Class link or code. Open the latest link and use the code if the teacher provided one. If it no longer works, ask whether the session is still open. Offline practice file. Download the file and open the saved copy in a browser. If your device blocks it, ask for a paper activity or another format. Returning work. Check the instructions before closing the activity. Some activities send answers during class. Others ask you to save a results file. If you are unsure, ask the teacher what to return and how. Print the family handout in English or Spanish. Teachers can add the activity, return instructions and school contact before printing. For lesson planning, see Prepare a lesson."
   },
   {
     "id": "family-mode:what-a-parent-gets",
@@ -1157,7 +1157,7 @@
     "chapter": "Family mode: AlloFlow for a parent at home",
     "level": 2,
     "url": "family-mode.html#what-a-parent-gets",
-    "text": "Family mode is the authoring experience, with home-appropriate language. A parent can build adapted texts, glossaries, quizzes, visuals, and activities for their child, use the STEAM Lab and Learning Hub tools, and manage everything saved on their own device. Several tools introduce themselves in family terms: the glossary presents as a word helper, the lesson plan as a family guide, and the alignment tools in plain language. Two things are deliberately kept: Class Analytics stays available. A home-schooling parent tracking their own child's progress is the point of the panel. What changed in August 2026: inside it, a parent sees the practice and progress side only. Class roster import and the research-study suite are school surfaces and no longer render in family mode. The Adventure panel appears pre-expanded in the sidebar, since a family lesson often centers on it."
+    "text": "Choose the parent or caregiver role when you want to create an activity yourself. Family Mode includes reading supports, word lists, quizzes and simulations. Try a five-minute activity. Read a short passage together. Ask your child to pick one unfamiliar word. Use the sentence to guess its meaning, then compare your ideas with the word helper if available. Invite your child to draw an example or use the word in a new sentence. The Class Analytics panel can show practice and progress. The Adventure panel offers story activities. Preview an activity before your child begins, especially if it can generate new replies."
   },
   {
     "id": "family-mode:what-a-parent-cannot-do",
@@ -1165,7 +1165,7 @@
     "chapter": "Family mode: AlloFlow for a parent at home",
     "level": 2,
     "url": "family-mode.html#what-a-parent-cannot-do",
-    "text": "These are school-role surfaces, closed to family mode by design: starting a live class session (all entry points, including the one inside Guided Mode); class rosters, QTI and LMS exports, and the LMS integration section; Family Bridge sending and class-session tooling; the password-gated Educator Tools remain gated as everywhere else."
+    "text": "Family Mode leaves school administration to staff. It excludes live class hosting, class roster imports, research tools and exports to school learning platforms. For a school assignment, contact the teacher if you need a new link, a code or a different activity."
   },
   {
     "id": "family-mode:practical-guidance",
@@ -1173,7 +1173,7 @@
     "chapter": "Family mode: AlloFlow for a parent at home",
     "level": 2,
     "url": "family-mode.html#practical-guidance",
-    "text": "Standalone work is stored on the family's device by default. It does not automatically appear on another device. Save Project creates a portable file, which the family should protect like any other instructional record. Provider-hosted, LMS, shared-link, AI, or optional connected workflows can have different account and storage behavior, so follow the disclosure for the route actually used. AI setup is the family's choice: their own free Gemini key, running AlloFlow inside Gemini Canvas, or a local model. The setup screen walks through all three. See Troubleshooting. Teachers coordinating with families: the cleanest handoff is still a delivered assignment or a single-tool link, not asking a family to reproduce your setup. Family mode shines when the family is driving."
+    "text": "Save work you want to keep. A draft can stay in the browser profile on this device. Other people using the profile may see it. Use Save Project for a separate copy in a private folder. Keep that project file separate from any results file the teacher requested. Check before connecting AI. A service may require an account, receive what you send or charge for use. Do not enter a child’s private information. If you prefer a prepared activity, try practice without live AI. If something goes wrong, tell the teacher which step you reached and what the screen said. Leave out passwords, class codes and other children’s information. See Troubleshooting for more help."
   },
   {
     "id": "accessibility-and-udl:accessibility-and-udl-verify-the-learner-experience",
@@ -2309,7 +2309,7 @@
     "chapter": "Privacy and responsible AI",
     "level": 2,
     "url": "privacy-and-responsible-ai.html#ask-five-questions-before-adding-content",
-    "text": "Is the information necessary? If the task works with de-identified text or a fictional example, use that. Where will it be processed? Confirm whether the selected AI backend is local, district-managed, or an external service. Where will it be stored? Consider browser storage, cloud coordination, project files, exports, shared links, LMS copies, and backups. Who can receive it? Check the live-session target, group, share permissions, and whether students can see one another’s content. How will it be removed? Know the district retention rule and the deletion controls for that deployment before beginning. If you cannot answer these questions, pause and use non-identifying content."
+    "text": "Is the information necessary? If the task works with de-identified text or a fictional example, use that. Where will it be processed? Ask whether the AI runs on this computer, on a school server or at an outside company. The app calls this choice AI Backend Settings. Where will it be stored? Consider browser storage, cloud coordination, project files, exports, shared links, LMS copies, and backups. Who can receive it? Check the live-session target, group, share permissions, and whether students can see one another’s content. How will it be removed? Know the district retention rule and the deletion controls for that deployment before beginning. If you cannot answer these questions, pause and use non-identifying content."
   },
   {
     "id": "privacy-and-responsible-ai:understand-the-data-path",
@@ -2317,7 +2317,7 @@
     "chapter": "Privacy and responsible AI",
     "level": 2,
     "url": "privacy-and-responsible-ai.html#understand-the-data-path",
-    "text": "AlloFlow can run in more than one environment. Features and data handling differ. Workflow What to assume until verified Teacher action AI generation The prompt and source may be sent to the selected AI provider Use de-identified content and confirm the provider is district-approved Local or desktop generation Processing may stay on the teacher device, but browser storage, project files, and local logs can still contain content Use a managed device and approved storage; verify the actual backend status Live Session Session coordination, delivery, responses, or fallback data may use local peer connections or a configured backend Use the district-approved live deployment and the approved codename or roster practice Browser drafts and saved state Work may persist on that browser or device Do not use a shared profile for sensitive work; clear data according to policy AlloFlow project file The downloaded file can contain source material, generated resources, settings, notes, and other included state Use a neutral filename and protect the file as an instructional record Export, QR code, or share link A new copy or access path is created outside the authoring view Preview without teacher privileges, limit access, and remove the copy when no longer needed Microphone, image, or portrait feature Audio or images may be captured or sent to a provider depending on the feature and backend Obtain required approval, provide a non-recording alternative, and verify the destination LMS launch Course, role, or assignment context may be supplied by the LMS Use only the district-configured integration and follow LMS retention rules “Local” is not the same as “risk-free.” A lost laptop, shared Windows profile, synced Downloads folder, browser backup, or copied project file can expose local content."
+    "text": "AlloFlow can run in more than one environment. Features and data handling differ. Workflow What to assume until verified Teacher action AI generation The prompt and source may be sent to the selected AI provider Use de-identified content and confirm the provider is district-approved Local or desktop generation Processing may stay on the teacher device, but browser storage, project files, and local logs can still contain content Use a managed device and approved storage; verify the actual backend status Live Session Session coordination, delivery, responses, or fallback data may use local peer connections or a service your school has set up Use the district-approved live deployment and the approved codename or roster practice Browser drafts and saved state Work may persist on that browser or device Do not use a shared profile for sensitive work; clear data according to policy AlloFlow project file The downloaded file can contain source material, generated resources, settings, notes, and other included state Use a neutral filename and protect the file as an instructional record Export, QR code, or share link A new copy or access path is created outside the authoring view Preview without teacher privileges, limit access, and remove the copy when no longer needed Microphone, image, or portrait feature Audio or images may be captured or sent to a provider depending on the feature and AI service Obtain required approval, provide a non-recording alternative, and verify the destination LMS launch Course, role, or assignment context may be supplied by the LMS Use only the district-configured integration and follow LMS retention rules “Local” is not the same as “risk-free.” A lost laptop, shared Windows profile, synced Downloads folder, browser backup, or copied project file can expose local content."
   },
   {
     "id": "privacy-and-responsible-ai:confirm-the-deployment-before-a-live-lesson",
@@ -2325,7 +2325,7 @@
     "chapter": "Privacy and responsible AI",
     "level": 2,
     "url": "privacy-and-responsible-ai.html#confirm-the-deployment-before-a-live-lesson",
-    "text": "The main live-session paths have different operational boundaries: Desktop or local-network path: classroom traffic may remain on the local network, but devices must be able to reach the teacher host and the school must approve the local setup. District-owned web deployment: the district can configure hosting, authentication, backend rules, retention, and monitoring. Those controls still need to be deployed and tested. Provider-hosted or Canvas-style authoring environment: the surrounding platform controls important account, processing, and retention terms. Platform assurances do not automatically cover every app data flow or live-session design. LMS-integrated path: the LMS can add course and assignment context and may create its own records and copies. Do not infer that a feature is approved merely because it opens. Ask the district which URL, desktop package, AI backend, live-session mode, and storage location teachers should use. For student sessions: use codenames or the district-approved roster approach; do not put a student name in a session title, group name, broadcast, or free-text prompt; share the session code only with the intended class; verify recipients before targeted delivery; close the session when instruction is complete; and follow the deployment’s documented retention and deletion procedure."
+    "text": "The main live-session paths have different operational boundaries: Desktop or local-network path: classroom traffic may remain on the local network, but devices must be able to reach the teacher host and the school must approve the local setup. District-owned web deployment: the district can configure hosting, authentication, access rules, retention, and monitoring. Those controls still need to be deployed and tested. Provider-hosted or Canvas-style authoring environment: the surrounding platform controls important account, processing, and retention terms. Platform assurances do not automatically cover every app data flow or live-session design. LMS-integrated path: the LMS can add course and assignment context and may create its own records and copies. Do not infer that a feature is approved merely because it opens. Ask the district which URL, desktop app, AI service, live-session mode, and storage location teachers should use. For student sessions: use codenames or the district-approved roster approach; do not put a student name in a session title, group name, broadcast, or free-text prompt; share the session code only with the intended class; verify recipients before targeted delivery; close the session when instruction is complete; and follow the deployment’s documented retention and deletion procedure."
   },
   {
     "id": "privacy-and-responsible-ai:use-a-teacher-review-loop-for-every-ai-output",
@@ -2437,7 +2437,7 @@
     "chapter": "Privacy and responsible AI",
     "level": 2,
     "url": "privacy-and-responsible-ai.html#a-60-second-teacher-preflight",
-    "text": "Before generation or delivery, confirm: I am on the district-approved deployment and backend. My source is de-identified and permitted for this use. I know where drafts, responses, project files, and exports will be stored. I reviewed the generated content for accuracy, bias, safety, and accessibility. Students know the purpose, audience, data expectations, and alternative route. Live-session recipients and sharing permissions are correct. I have a non-AI or offline fallback. I know what to do if a student discloses a safety concern or if data is exposed. For a practical live-room routine, return to Live sessions. For safe interpretation of results, use Review evidence and plan next steps. If a deployment or connection problem occurs, continue to Troubleshooting."
+    "text": "Before generation or delivery, confirm: I am using the version of AlloFlow and the AI service my district approved. My source is de-identified and permitted for this use. I know where drafts, responses, project files, and exports will be stored. I reviewed the generated content for accuracy, bias, safety, and accessibility. Students know the purpose, audience, data expectations, and alternative route. Live-session recipients and sharing permissions are correct. I have a non-AI or offline fallback. I know what to do if a student discloses a safety concern or if data is exposed. For a practical live-room routine, return to Live sessions. For safe interpretation of results, use Review evidence and plan next steps. If a deployment or connection problem occurs, continue to Troubleshooting."
   },
   {
     "id": "allobot-assistant:allobot-the-assistant-that-talks-with-you",
@@ -2477,7 +2477,7 @@
     "chapter": "AlloBot: the assistant that talks with you",
     "level": 2,
     "url": "allobot-assistant.html#what-gets-sent-where",
-    "text": "A spoken question goes to the configured AI backend under the same provider settings used for generation. AlloBot does not listen when hands-free mode is off, and the microphone closes while it speaks or thinks (the indicator says so). If no AI backend is set up, AlloBot's AI conversation is unavailable; see Troubleshooting for the connection routes available in your deployment."
+    "text": "A spoken question goes to the selected AI service under the same provider settings used for generation. AlloBot does not listen when hands-free mode is off, and the microphone closes while it speaks or thinks (the indicator says so). If no AI backend is set up, AlloBot's AI conversation is unavailable; see Troubleshooting for the connection routes available in your deployment."
   },
   {
     "id": "allobot-assistant:practical-guidance",
@@ -2557,7 +2557,7 @@
     "chapter": "Make a document accessible: the remediation workflow",
     "level": 2,
     "url": "make-a-document-accessible.html#the-shape-of-the-workflow",
-    "text": "Upload the document. PDFs, including scanned or image-based ones, which are routed through text recognition. Word and PowerPoint files, photos and screenshots of a page, and text-family files (markdown, plain text, CSV or TSV, and spreadsheets) also work. Anything that is not already a PDF is rebuilt as accessible HTML plus the alternate formats, rather than being forced back into a page layout it never had. Read the audit. The tool checks the document against accessibility rules and shows what it found, before anything is changed. Run Make Accessible. The pipeline rebuilds the document as structured, accessible content, applying safe deterministic fixes first and AI-assisted repairs only where diagnosis is needed. Improvement is bounded: each change is kept only if fresh checks show it helped, rolled back if it made things worse, and the process stops when results stop improving. Review the result against the source. This step is yours and it is not optional. The comparison view exists so you can confirm nothing was dropped or distorted; a document can pass every automated check and still misrepresent the original. Export what you need: accessible HTML, a tagged PDF, and alternate formats including DOCX, ODT, EPUB 3, DAISY 3, and Grade-1 braille (BRF), each with its own stated validation boundary."
+    "text": "Upload the document. PDFs, including scanned or image-based ones, which are routed through text recognition. Word and PowerPoint files, photos and screenshots of a page, and text-family files (markdown, plain text, CSV or TSV, and spreadsheets) also work. Anything that is not already a PDF is rebuilt as accessible HTML plus the alternate formats, rather than being forced back into a page layout it never had. Read the audit. The tool checks the document against accessibility rules and shows what it found, before anything is changed. Run Make Accessible. AlloFlow applies built-in rules to repair the document structure. Some repairs may use AI. The tool checks each pass and can undo changes that lower the score. Compare the result with the original, especially headings, tables and image descriptions. Review the result against the source. This step is yours and it is not optional. The comparison view exists so you can confirm nothing was dropped or distorted; a document can pass every automated check and still misrepresent the original. Export what you need: accessible HTML, a tagged PDF, and alternate formats including DOCX, ODT, EPUB 3, DAISY 3, and Grade-1 braille (BRF), each with its own stated validation boundary."
   },
   {
     "id": "make-a-document-accessible:worked-example-keep-the-rainfall-data-improve-access",
@@ -2581,7 +2581,7 @@
     "chapter": "Make a document accessible: the remediation workflow",
     "level": 3,
     "url": "make-a-document-accessible.html#2-upload-and-choose-the-repair-route",
-    "text": "Open Full Platform, choose Teacher if the role prompt appears, and use Source Material → Upload to attach the practice PDF. Wait for file intake and the audit controls to finish loading before starting work. AlloFlow launch screen showing Guided Mode and Full Platform workspace choices, with Learning Tools and Educator Tools below and AI Backend Settings at the upper right. Local app capture, September 4, 2026. Choose Full Platform for this walkthrough. AI Backend Settings is available from the launch screen; your Canvas host may present setup differently. Use Make Accessible for the one-click workflow, or Run Audit if you want to inspect the opening findings first. If the app requests an AI connection, configure an approved backend before proceeding. A missing connection is a setup condition, not evidence that the document failed an accessibility check. Audit start controls with rainfall-practice-worksheet.pdf uploaded, showing Make Accessible, collapsed pipeline and output settings, an unchecked Run fresh box, Run Audit, and Skip to Text Extraction. Local app capture, September 4, 2026, focused on the audit choices after uploading the fictional worksheet. No audit or repair has run in this view. Check the filename before proceeding. Run Audit lets you review findings before choosing Fix & Verify; Make Accessible starts the combined workflow. Skip to Text Extraction supplies text for content generation and does not complete an accessibility repair. Leave the optional pipeline and output settings collapsed for this first walkthrough. Any remediation time shown by the app is an estimate, not a measured result for this example. For this first practice run, keep the tab visible. Use Run fresh only when you need to repeat the processing rather than reopen cached findings. This chapter does not supply a measured audit score or a precomputed repair result for the sample; review the evidence from your own run."
+    "text": "Open Full Platform, choose Teacher if the role prompt appears, and use Source Material → Upload to attach the practice PDF. Wait for file intake and the audit controls to finish loading before starting work. AlloFlow launch screen showing Guided Mode and Full Platform workspace choices, with Learning Tools and Educator Tools below and AI Backend Settings at the upper right. Local app capture, September 4, 2026. Choose Full Platform for this walkthrough. AI Backend Settings is available from the launch screen; your Canvas host may present setup differently. Use Make Accessible for the one-click workflow, or Run Audit if you want to inspect the opening findings first. If the app requests an AI connection, connect an approved AI service before proceeding. A missing connection is a setup condition, not evidence that the document failed an accessibility check. Audit start controls with rainfall-practice-worksheet.pdf uploaded, showing Make Accessible, collapsed pipeline and output settings, an unchecked Run fresh box, Run Audit, and Skip to Text Extraction. Local app capture, September 4, 2026, focused on the audit choices after uploading the fictional worksheet. No audit or repair has run in this view. Check the filename before proceeding. Run Audit lets you review findings before choosing Fix & Verify; Make Accessible starts the combined workflow. Skip to Text Extraction supplies text for content generation and does not complete an accessibility repair. Leave the optional pipeline and output settings collapsed for this first walkthrough. Any remediation time shown by the app is an estimate, not a measured result for this example. For this first practice run, keep the tab visible. Use Run fresh only when you need to repeat the processing rather than reopen cached findings. This chapter does not supply a measured audit score or a precomputed repair result for the sample; review the evidence from your own run."
   },
   {
     "id": "make-a-document-accessible:3-review-meaning-and-access-together",
@@ -2613,7 +2613,7 @@
     "chapter": "Make a document accessible: the remediation workflow",
     "level": 2,
     "url": "make-a-document-accessible.html#doing-this-without-the-app",
-    "text": "If you already use a compatible desktop MCP host, the optional local connector can run the pipeline on your computer. You install it once, then ask in plain language to audit a document, remediate it, or export a supported format. The connector reads the file from disk; deterministic processing does not require an AlloFlow upload, but the host, configured AI provider, logging, and export destination still need their own review. Two things make it worth knowing about. The deterministic tools (validation, text extraction, redaction, structure checks, exports) work with no AI key at all, and the AI-assisted repair runs on a key you supply yourself. Your IT department may prefer this path for exactly that reason. See For your IT department."
+    "text": "If your school approves a compatible desktop AI assistant, you can install a connector that lets the assistant work with documents on your computer. Ask it to check a file, repair it or export a copy. Review what the assistant, AI service and activity logs can retain before opening a private file. Built-in tools can extract text and check structure without an AI key. AI-assisted repairs may send the document to an outside service. Check with your technology team before connecting an account. See For your IT department."
   },
   {
     "id": "make-a-document-accessible:what-the-evidence-report-is-for",
@@ -2637,7 +2637,7 @@
     "chapter": "Make a document accessible: the remediation workflow",
     "level": 2,
     "url": "make-a-document-accessible.html#confidential-documents",
-    "text": "The workflow can use a local AI endpoint instead of a cloud provider, and its deterministic validation tools run locally. For sensitive documents, verify that the chosen endpoint is actually on the device, that the desktop host and model do not send telemetry or retain prompts, and that exports stay in an approved location before describing the route as no-egress. Set the endpoint in AI Backend Settings and see Privacy and responsible AI for the handling rules that still apply to the files themselves."
+    "text": "In AI Backend Settings, you can choose an AI model running on the same computer. Ask IT to confirm where the model runs, whether the assistant sends usage reports or saves requests, and where the repaired files go. See Privacy and responsible AI for handling guidance."
   },
   {
     "id": "make-a-document-accessible:where-this-connects",
@@ -2661,7 +2661,7 @@
     "chapter": "Troubleshooting",
     "level": 2,
     "url": "troubleshooting.html#use-the-first-90-seconds-well",
-    "text": "Keep the current tab open. Do not reload until you have protected work that exists only on screen. Move students to the fallback. Use the printed source, saved PDF, screenshot sequence, independent reading, partner explanation, or non-AI task you prepared. Name the scope. Is the problem one student, one group, the whole class, one tool, all AI features, or the entire site? Name the stage. Did it fail while opening, importing, generating, previewing, delivering, responding, saving, or exporting? Check visible status. Look for offline, sync, AI backend, microphone, loading, or retry indicators. Status messages appear at the top of the screen and fade. If one disappeared before you could read it, you can replay recent messages from the hints panel. Turn on Help Mode. Press ? to reveal contextual help. Use the help search when it is available. Try one controlled recovery. Repeated clicking can create duplicate jobs or make the state harder to interpret."
+    "text": "Keep the current tab open. Do not reload until you have protected work that exists only on screen. Move students to the fallback. Use the printed source, saved PDF, screenshot sequence, independent reading, partner explanation, or non-AI task you prepared. Name the scope. Is the problem one student, one group, the whole class, one tool, all AI features, or the entire site? Name the stage. Did it fail while opening, importing, generating, previewing, delivering, responding, saving, or exporting? Check visible status. Look for offline, sync, AI connection, microphone, loading, or retry indicators. Status messages appear at the top of the screen and fade. If one disappeared before you could read it, you can replay recent messages from the hints panel. Turn on Help Mode. Press ? to reveal contextual help. Use the help search when it is available. Try one controlled recovery. Repeated clicking can create duplicate jobs or make the state harder to interpret."
   },
   {
     "id": "troubleshooting:preserve-work-before-reloading",
@@ -2693,7 +2693,7 @@
     "chapter": "Troubleshooting",
     "level": 4,
     "url": "troubleshooting.html#district-hosted-browser-app",
-    "text": "Start from the district-approved URL and confirm the teacher and student roles. Test one harmless teacher preview before opening student access. If the shell opens but generation or a specialist tool fails, record the feature name and visible status; do not switch to a personal provider. If several users fail at once, check the district service notice and escalate with the approved URL and timestamp."
+    "text": "Start from the district-approved URL and confirm the teacher and student roles. Test one harmless teacher preview before opening student access. If AlloFlow opens but an AI or specialist tool fails, record the feature name and visible status; do not switch to a personal provider. If several users fail at once, check the district service notice and escalate with the approved URL and timestamp."
   },
   {
     "id": "troubleshooting:gemini-canvas-or-lms-launched-use",
@@ -2733,7 +2733,7 @@
     "chapter": "Troubleshooting",
     "level": 3,
     "url": "troubleshooting.html#what-to-check",
-    "text": "Confirm that the main AlloFlow shell loaded. Try Help Mode or Find a Tool to make sure you are using the current route. Wait for the visible loading state to finish. Some specialist and studio surfaces load on demand. Use the tool card’s Retry action if one appears. Check whether other tools in the same hub open. Save the project, then perform one normal browser reload. Reopen the project and return to the tool."
+    "text": "Check whether you can see the AlloFlow home screen or workspace. Try Help Mode or Find a Tool to make sure you are using the current route. Give the tool time to open. Some tools download extra files the first time you choose them. Use the tool card’s Retry action if one appears. Check whether other tools in the same hub open. Save the project, then perform one normal browser reload. Reopen the project and return to the tool."
   },
   {
     "id": "troubleshooting:what-the-pattern-means",
@@ -2741,7 +2741,7 @@
     "chapter": "Troubleshooting",
     "level": 3,
     "url": "troubleshooting.html#what-the-pattern-means",
-    "text": "One tool fails: likely a tool-specific loading or compatibility issue. A whole hub fails: likely a blocked or unavailable asset family. Everything except the shell fails: likely network, content-filter, CDN, or deployment configuration. Only one device fails: likely browser cache, extension, device policy, or local resource pressure. If a content filter or network rule is suspected, report the approved site URL, the visible tool name, the time, and the error. IT can inspect the request without receiving student content."
+    "text": "One tool fails: likely a tool-specific loading or compatibility issue. Several tools in one section fail. Ask IT whether a file those tools share is blocked. AlloFlow opens but no tools load. Try another approved school device. If the same thing happens, tell IT which site opened and which tools you tried. Only one device fails: likely browser cache, extension, device policy, or local resource pressure. If a content filter or network rule is suspected, report the approved site URL, the visible tool name, the time, and the error. IT can inspect the request without receiving student content."
   },
   {
     "id": "troubleshooting:ai-generation-is-unavailable-slow-or-wrong",
@@ -2757,7 +2757,7 @@
     "chapter": "Troubleshooting",
     "level": 3,
     "url": "troubleshooting.html#if-you-see-ai-extras-off-in-the-steam-lab-header",
-    "text": "That small sparkle pill means no AI backend is set up on this device: no API key, no reachable local model, and the app is not using the Gemini Canvas bridge. The catalog and many core simulations still work, while AI-dependent generation, hints, coaching, or individual drills remain unavailable. Click the pill to review the connection choices offered by the current deployment. If Gemini Canvas is one of them, its availability, account requirements, quotas, and school approval come from Google and the account being used; verify those terms rather than treating the route as automatically free or approved."
+    "text": "The lab has no active AI connection. Many simulations still work. Try the exact activity first, including hints and practice questions. If a step needs AI, select AI extras: off to review the available connections. Check school approval, account access and costs before choosing one."
   },
   {
     "id": "troubleshooting:if-a-message-disappeared-before-you-finished-reading-it",
@@ -2773,7 +2773,7 @@
     "chapter": "Troubleshooting",
     "level": 3,
     "url": "troubleshooting.html#if-generation-does-not-start",
-    "text": "Check AI Backend Settings on the Launch Pad or the backend/status area in your deployment. Confirm that the selected backend is approved and reports available. Try a short, de-identified test prompt such as “Create three questions about the water cycle.” If the test works, reduce the original source to one relevant section and retry once. If the test fails, switch only to another district-approved backend or use the non-AI fallback. Possible causes include provider availability, account or quota restrictions, local-engine status, a network interruption, an oversized or unsupported source, or a deployment configuration problem."
+    "text": "Open AI Backend Settings on the Launch Pad to see which AI service is selected. Confirm that the selected AI service is approved and reports available. Try a short, de-identified test prompt such as “Create three questions about the water cycle.” If the test works, reduce the original source to one relevant section and retry once. If the test fails, switch only to another district-approved AI service or use the non-AI fallback. Possible causes include provider availability, account or quota restrictions, local-engine status, a network interruption, an oversized or unsupported source, or a deployment configuration problem."
   },
   {
     "id": "troubleshooting:if-generation-finishes-but-is-low-quality",
@@ -2797,7 +2797,7 @@
     "chapter": "Troubleshooting",
     "level": 2,
     "url": "troubleshooting.html#students-cannot-join-a-live-session",
-    "text": "Check in this order: The teacher session is still active. Teacher and students are using the intended deployment, not two look-alike URLs or a mix of web and local environments. Students entered the current code without extra spaces and used the approved codename or roster flow. The teacher can see the connection or roster entry. The student browser is online and not stuck on an old session. A second student can join from another device."
+    "text": "Check in this order: The teacher session is still active. Students opened the link for this class. Ask one student to compare the site address with the one on your screen. Students entered the current code without spaces at either end and used the name or class list your school approved. The teacher can see the connection or roster entry. The student browser is online and not stuck on an old session. A second student can join from another device."
   },
   {
     "id": "troubleshooting:deployment-specific-checks",
@@ -2805,7 +2805,7 @@
     "chapter": "Troubleshooting",
     "level": 3,
     "url": "troubleshooting.html#deployment-specific-checks",
-    "text": "Desktop or local network: verify that the teacher runtime remains open, student devices are on the intended network, and district network isolation is not preventing device-to-host traffic. District-hosted live service: check the district service status, configured authentication, backend rules, and approved URL. Peer-connected live path: school firewalls, VPNs, filtering, or network address translation can affect peer connections. Ask IT to test the approved configuration. LMS launch: have the student return through the assigned LMS link so the correct course context is restored. If several students cannot join, stop cycling codes during instruction. Use the fallback and test a new session after class."
+    "text": "Desktop or local network: verify that the teacher’s app is still running, student devices are on the intended network, and district network isolation is not preventing device-to-host traffic. District-hosted live service: check the district service status, configured authentication, access rules, and approved URL. Peer-connected live path: school firewalls, VPNs, filtering, or network address translation can affect peer connections. Ask IT to test the approved configuration. LMS launch: have the student return through the assigned LMS link so the correct course context is restored. If several students cannot join, show the activity on a shared screen or hand out a paper copy. Test a new session after class."
   },
   {
     "id": "troubleshooting:students-joined-but-did-not-receive-the-resource",
@@ -2829,7 +2829,7 @@
     "chapter": "Troubleshooting",
     "level": 2,
     "url": "troubleshooting.html#audio-speech-or-microphone-features-do-not-work",
-    "text": "Check the Mute All Audio control in the header. Check the browser’s site permission for microphone or audio. Check the Windows or device-level input and output selection. Disconnect unused Bluetooth audio devices. Test with headphones to prevent feedback. Reload only after saving the project. Provide a typed, selected, or non-recording route. Microphone permission does not guarantee that a recording or speech service is available. Local browser speech support, the selected voice provider, and district network policy can differ by device. Never require a student to record a face or voice when the workflow, consent, or storage path is not approved."
+    "text": "No sound during read-aloud? Check playback first. If students can hear the reading but cannot record a reply, check the microphone separately. In the header, select Unmute all audio if you see it. If the button says Mute all audio, leave it alone. Check the device volume and whether the browser tab is muted. For an approved recording activity, also check the microphone permission for this site. Check which speakers, headphones or microphone the device is using. Disconnect unused Bluetooth audio devices. Test with headphones to prevent feedback. Reload only after saving the project. Offer a way to type, point or select an answer without recording. Microphone permission does not guarantee that a recording or speech service is available. Local browser speech support, the selected voice provider, and district network policy can differ by device. Never require a student to record a face or voice when the workflow, consent, or storage path is not approved."
   },
   {
     "id": "troubleshooting:save-project-or-load-project-fails",
@@ -2893,7 +2893,7 @@
     "chapter": "Troubleshooting",
     "level": 2,
     "url": "troubleshooting.html#know-when-to-stop-troubleshooting",
-    "text": "Move fully to the fallback and contact the appropriate school support when: multiple students are blocked from the learning target; a privacy, security, or safety concern is possible; the workaround would bypass district controls; a student needs an access method you cannot provide safely; the local runtime, backend, LMS, or district-hosted service repeatedly fails; or continued retries risk losing work. After class, reproduce the issue with fictional content and one controlled variable at a time. For routes and terminology that can help you describe the problem, see Specialist and product reference."
+    "text": "Move fully to the fallback and contact the appropriate school support when: multiple students are blocked from the learning target; a privacy, security, or safety concern is possible; the workaround would bypass district controls; a student needs an access method you cannot provide safely; the installed app, AI connection, learning platform or school service repeatedly fails; or continued retries risk losing work. After class, reproduce the issue with fictional content and one controlled variable at a time. For routes and terminology that can help you describe the problem, see Specialist and product reference."
   },
   {
     "id": "math-fluency:math-fluency-timed-practice-and-cbm-probes",
@@ -2989,7 +2989,7 @@
     "chapter": "Specialist and product reference",
     "level": 3,
     "url": "specialist-reference.html#report-writer",
-    "text": "Report Writer can help organize authorized evidence and draft prose. The responsible professional remains the author. Before a report leaves draft status: verify every score against the source protocol; verify descriptors, confidence intervals, dates, names, pronouns, and citations; distinguish observed fact, informant report, test result, and interpretation; remove unsupported causal or diagnostic language; check internal consistency across sections; apply district templates and required notices; and complete the normal professional and team review. Do not place identifiable records into an unapproved AI backend or deployment."
+    "text": "Report Writer can help organize authorized evidence and draft prose. The responsible professional remains the author. Before a report leaves draft status: verify every score against the source protocol; verify descriptors, confidence intervals, dates, names, pronouns, and citations; distinguish observed fact, informant report, test result, and interpretation; remove unsupported causal or diagnostic language; check internal consistency across sections; apply district templates and required notices; and complete the normal professional and team review. Do not place identifiable records into an app or AI service your district has not approved for those records."
   },
   {
     "id": "specialist-reference:symbol-studio-and-aac",
@@ -3061,7 +3061,7 @@
     "chapter": "Specialist and product reference",
     "level": 2,
     "url": "specialist-reference.html#if-you-cannot-find-a-feature",
-    "text": "Return to the Launch Pad and choose the route that matches the task. Press ? for Help Mode. Use the help search or Find a Tool. Check whether the feature requires Teacher or Educator mode. Check loading, AI backend, microphone, or network status. Confirm that the district deployment includes and approves the feature. Use the fallback and report the exact label and route if it remains unavailable. For recovery steps, see Troubleshooting. For safe interpretation of dashboard and live evidence, see Review evidence and plan next steps."
+    "text": "Return to the Launch Pad and choose the route that matches the task. Press ? for Help Mode. Use the help search or Find a Tool. Check whether the feature requires Teacher or Educator mode. Check whether the tool has loaded and whether the AI connection, microphone and network are available. Confirm that the district deployment includes and approves the feature. Use the fallback and report the exact label and route if it remains unavailable. For recovery steps, see Troubleshooting. For safe interpretation of dashboard and live evidence, see Review evidence and plan next steps."
   },
   {
     "id": "school-rollout-and-coaching:school-rollout-and-coaching",
@@ -3200,25 +3200,25 @@
     "text": "Every teacher should be able to answer these questions without opening a feature catalog: Goal. What are students meant to understand or be able to do in this lesson? Source. What material is this built from, and what must remain accurate in any adapted version? Review. Who read the student-facing version before students received it? Route. How does the material actually reach students, and has that route been tested from a student's position? Access. Which barrier was anticipated, and what usable alternative is ready? Privacy. What must never be entered, where does this content live, and who may see it? Recovery. What happens to the lesson if the provider, network, device, or module fails? Keep the answers on a single page and write them for this school, not for AlloFlow in general. Questions 1 through 5 belong to the teacher and change with each lesson. Questions 6 and 7 are school decisions and should be filled in once by leadership, in specific terms: the approved deployment and student link, the storage location, the named support contact, the escalation route, and the boundary on what may be entered or shared. Post the page where planning actually happens and revisit it whenever the deployment, provider, accounts, or approved routes change. A teacher who cannot answer question 6 or 7 has been handed a gap in the rollout, not a personal deficiency. Treat the page as an orientation aid rather than a compliance form. It exists so a teacher joining mid-year, a substitute, or a specialist supporting a single student can act confidently without reading this guide first. If answering all seven questions takes more than a few minutes, the routine is probably too elaborate to sustain, and the more useful response is to narrow the routine rather than expand the page."
   },
   {
-    "id": "for-your-it-department:for-your-it-department-the-one-page-technical-brief",
-    "title": "For your IT department: the one-page technical brief",
-    "chapter": "For your IT department: the one-page technical brief",
+    "id": "for-your-it-department:for-your-it-department-school-setup-and-review",
+    "title": "For your IT department: school setup and review",
+    "chapter": "For your IT department: school setup and review",
     "level": 1,
-    "url": "for-your-it-department.html#for-your-it-department-the-one-page-technical-brief",
-    "text": "The technical brief: the client-side core, deployment-specific accounts and data paths, AI backend choices, and what to verify. When a school pilots AlloFlow, the questions come from IT within a week. This chapter answers them in IT's own terms. It describes the public deployment; if your district self-hosts, verify each answer against your own instance, in the spirit of Privacy and responsible AI: assume nothing until verified."
+    "url": "for-your-it-department.html#for-your-it-department-school-setup-and-review",
+    "text": "The technical brief: the client-side core, deployment-specific accounts and data paths, AI backend choices, and what to verify. Use this checklist with a fictional lesson on a managed device. Start with the site your teachers open, then test each feature they plan to use. A district-hosted installation may differ from the public app. See Privacy and responsible AI for the classroom checklist."
   },
   {
     "id": "for-your-it-department:what-it-is-architecturally",
     "title": "What it is, architecturally",
-    "chapter": "For your IT department: the one-page technical brief",
+    "chapter": "For your IT department: school setup and review",
     "level": 2,
     "url": "for-your-it-department.html#what-it-is-architecturally",
-    "text": "The core teacher workspace is a client-side web application that can be served as static assets from a CDN or bundled in the desktop package. That does not make every AlloFlow workflow serverless: AI backends, live-session transport, LMS launches, online lookups, optional school-owned Apps Script services, and the optional evaluation portal have their own network, identity, and storage paths. The code is open source (AGPL) and publicly auditable on GitHub, so a security review can inspect the paths enabled in the deployment being approved."
+    "text": "The browser downloads AlloFlow and runs it on the device. Cloudflare Pages delivers the public app files. The desktop installer includes the workspace. AI requests, live sessions, learning platforms, online lookups and optional school services can each contact other systems. Check the account, data sent and retention settings for each enabled service."
   },
   {
     "id": "for-your-it-department:accounts-and-authentication",
     "title": "Accounts and authentication",
-    "chapter": "For your IT department: the one-page technical brief",
+    "chapter": "For your IT department: school setup and review",
     "level": 2,
     "url": "for-your-it-department.html#accounts-and-authentication",
     "text": "The standalone public and desktop workspace does not require users to create an AlloFlow vendor account. A surrounding Gemini or Canvas environment, LMS, district gateway, AI provider, optional Google Apps Script service, or evaluation portal may require its own account or identity. Review authentication per route; do not generalize the standalone behavior to every deployment."
@@ -3226,7 +3226,7 @@
   {
     "id": "for-your-it-department:where-data-lives",
     "title": "Where data lives",
-    "chapter": "For your IT department: the one-page technical brief",
+    "chapter": "For your IT department: school setup and review",
     "level": 2,
     "url": "for-your-it-department.html#where-data-lives",
     "text": "Authoring state is stored in the browser or desktop profile by default (localStorage, IndexedDB, and related device storage). Explicit actions and configured features can transmit or copy content to an AI provider, live-session service, LMS, share route, school-owned service, downloaded file, or synced folder. The practical consequences cut both ways: The default local workspace does not create a central AlloFlow roster or project store, but each connected route must be reviewed for its own records, retention, deletion, and access controls. A lost or wiped device loses its local work unless the user exported a project file. Treat exported project files as instructional records under your normal file-handling policy."
@@ -3234,15 +3234,15 @@
   {
     "id": "for-your-it-department:every-place-work-can-come-to-rest",
     "title": "Every place work can come to rest",
-    "chapter": "For your IT department: the one-page technical brief",
+    "chapter": "For your IT department: school setup and review",
     "level": 3,
     "url": "for-your-it-department.html#every-place-work-can-come-to-rest",
-    "text": "Browser storage is the default, not the only destination. These are the paths an audit should account for, in rough order of how often they are used: Destination Who owns the storage What lands there Browser storage on the device The device, under your fleet policy All working state: workspaces, drafts, settings, generated resources AlloFlow project file (Save Project) Wherever the user saves it A full snapshot: source material, generated resources, settings, notes Exports (PDF, print, accessible document, worksheet, teacher copy) Wherever the user saves it Finished copies, and the teacher copy also carries answer keys QR code or student share link No new storage; a new access path Whatever the shared route exposes Live session transport Local peer connections, a configured Firestore path, or a mailbox/service the school deploys Session coordination, delivery state, and student responses, according to that transport LMS launch Your LMS Course, role, and assignment context supplied by the LMS Optional Apps Script services Your school's own Google Drive Only what that specific service is for (below) On-device model and remediation caches The device Cached speech models and remediation working data Two consequences worth stating to a leadership team. Browser storage means a wiped device or a cleared profile destroys unexported work, so \"save the project file\" is an operational instruction, not a nicety. And \"local\" is not the same as \"safe\": a shared Windows profile, a synced Downloads folder, or a copied project file moves instructional content exactly as far as any other file would. The full teacher-facing data-path table is in Privacy and responsible AI; it is written to be reviewed line by line with a privacy officer. The teacher-side mechanics of saving, exporting, storage presets and recovery are in Saving, loading, and managing storage."
+    "text": "Browser storage is the default, not the only destination. These are the paths an audit should account for, in rough order of how often they are used: Destination Who owns the storage What lands there Browser storage on the device The device, under your fleet policy All working state: workspaces, drafts, settings, generated resources AlloFlow project file (Save Project) Wherever the user saves it A full snapshot: source material, generated resources, settings, notes Exports (PDF, print, accessible document, worksheet, teacher copy) Wherever the user saves it Finished copies, and the teacher copy also carries answer keys QR code or student share link Anyone who saves a copy may retain access A link may contain the lesson itself or open a hosted resource. Check what a recipient can view and forward. Live session transport Local peer connections, a configured Firestore path, or a mailbox/service the school deploys Session coordination, delivery state, and student responses, according to that transport LMS launch Your LMS Course, role, and assignment context supplied by the LMS Optional Apps Script services Your school's own Google Drive Only what that specific service is for (below) On-device model and remediation caches The device Cached speech models and remediation working data Two consequences worth stating to a leadership team. Browser storage means a wiped device or a cleared profile destroys unexported work, so \"save the project file\" is an operational instruction, not a nicety. And \"local\" is not the same as \"safe\": a shared Windows profile, a synced Downloads folder, or a copied project file moves instructional content exactly as far as any other file would. The full teacher-facing data-path table is in Privacy and responsible AI; it is written to be reviewed line by line with a privacy officer. The teacher-side mechanics of saving, exporting, storage presets and recovery are in Saving, loading, and managing storage."
   },
   {
     "id": "for-your-it-department:the-google-drive-option-services-you-deploy-in-your-own-tenant",
     "title": "The Google Drive option: services you deploy in your own tenant",
-    "chapter": "For your IT department: the one-page technical brief",
+    "chapter": "For your IT department: school setup and review",
     "level": 3,
     "url": "for-your-it-department.html#the-google-drive-option-services-you-deploy-in-your-own-tenant",
     "text": "The standalone workspace does not require a vendor-side application server. When a school chooses one of the repository's optional Apps Script integrations for shared or persistent storage, deploy it into a school-managed Google account under the district's approved Workspace terms, not a personal account. Each service is optional, has a different security model, and remains off until it is configured. The packages and their deployment READMEs are in apps_script/. They do not share one security model, and the differences are the part worth your attention: Service Deployed by Identity model Holds Educator Evaluation repository District administrator Google identity, locked to your domain; the server decides each person's role Personnel records, with a tamper-evident audit chain Walkthrough Records A principal, in their own account drive.file scope only; each file is Restricted and shared with one named teacher, so Google enforces the reader's identity Walkthrough feedback a human wrote and approved Class Mailbox A teacher, in their own account Capability tokens, no student accounts; possession of the link stands in for identity Live session and homework-pack traffic Leadership Hub backup A school leader, in their own account Capability token that can only touch files the script itself created; files created Restricted The Leadership Hub's own backup file The distinction that matters: a link-possession model is appropriate for anonymous class traffic and inappropriate for anything about a named staff member. The Class Mailbox is deliberately built the first way and the other three are not. Walkthrough Records is explicitly not a system of record and never scores anyone; if you need a district system of record with verified identity, assignments and an audit trail, that is the Educator Evaluation repository."
@@ -3250,7 +3250,7 @@
   {
     "id": "for-your-it-department:the-educator-evaluation-portal-in-one-paragraph",
     "title": "The educator evaluation portal, in one paragraph",
-    "chapter": "For your IT department: the one-page technical brief",
+    "chapter": "For your IT department: school setup and review",
     "level": 3,
     "url": "for-your-it-department.html#the-educator-evaluation-portal-in-one-paragraph",
     "text": "The one service that holds personnel records deserves a named pointer rather than a summary here. It is optional; without it the evaluation tool keeps records in the signed-in browser profile on one device like every other tool. When a district does deploy it, an administrator installs it into a district-owned Google account, never a personal one, and from there it runs in your tenant, makes no external network calls, fails closed to accounts on your domain, sets its storage private and verifies that it took effect, and sends notifications that carry no ratings or evidence. The legal frame is personnel law, your collective bargaining agreement and district retention policy, not FERPA. You can verify a deployment yourself with verifyDeploymentIdentity(), getPortalSetupHealth(), verifyAuditChain() and doGet?api=health. For the full treatment, read the Educator Growth & Evaluation user manual, which covers setup, roles, the audit chain and the release workflow in detail, and For school leaders for how it sits beside the rest of the suite."
@@ -3258,23 +3258,23 @@
   {
     "id": "for-your-it-department:the-ai-question-which-is-really-three-options",
     "title": "The AI question, which is really three options",
-    "chapter": "For your IT department: the one-page technical brief",
+    "chapter": "For your IT department: school setup and review",
     "level": 2,
     "url": "for-your-it-department.html#the-ai-question-which-is-really-three-options",
-    "text": "AI features only work when a backend is configured, and the district controls which: Option What leaves the device Fits when Gemini Canvas or a Gemini API key Prompts and source content go to Google under the account or key used The district already permits Google AI services A local model (LM Studio, Ollama, LocalAI on the device or a district server) Prompts go to the endpoint the district configured; content may stay on one device or inside the district network depending on that endpoint and its logging Contexts approved for that specific local or district-managed service No backend No AI-generation request is made; AI-dependent controls disable or explain the missing connection Evaluation phase, or a deliberate non-AI deployment Teachers are instructed throughout this guide to use de-identified content with any cloud backend. In the no-backend state, many non-AI tools, existing resources, settings, saving, and exports remain available. Verify the exact activity: an AI-dependent option or a feature that needs an external lookup will not become offline merely because generation is disabled."
+    "text": "Check AI Backend Settings and the account in use. Test which services are actually available on a school device. Option What leaves the device Fits when Online AI service The selected provider receives prompts and any source material included in the request. For Gemini Canvas or a Gemini API key, that provider is Google. The district has reviewed that service, account and use A local model (LM Studio, Ollama, LocalAI on the device or a district server) Prompts go to the endpoint the district configured; content may stay on one device or inside the district network depending on that endpoint and its logging Contexts approved for that specific local or district-managed service No AI connection No AI-generation request is made; AI-dependent controls disable or explain the missing connection Evaluation phase, or a deliberate non-AI deployment Use fictional material for testing. The public browser app can save an API key in browser storage without encryption. Keep keys off shared and student devices. Test a prepared activity with AI disconnected, then test it again with the network off. A web lookup or external video can still need internet access."
   },
   {
     "id": "for-your-it-department:network-requirements",
     "title": "Network requirements",
-    "chapter": "For your IT department: the one-page technical brief",
+    "chapter": "For your IT department: school setup and review",
     "level": 2,
     "url": "for-your-it-department.html#network-requirements",
-    "text": "Allow the application host (for the public deployment, alloflow-cdn.pages.dev). If a cloud AI backend is chosen, allow that provider's endpoint (for Gemini, Google's API hosts). If live sessions, an LMS, online lookups, or a school-owned service are enabled, allow only the documented endpoints for those approved features and confirm their retention and authentication settings. Exported HTML handouts are designed for offline use with their required lesson content embedded. Optional web fonts, external links or media, and connected interactions can add network dependencies; test the exported file offline before relying on it."
+    "text": "Start with https://alloflow.dev/app/ for the public browser app. The previous address, https://alloflow-cdn.pages.dev/app/, can help staff retrieve projects saved there. Check the actual requests before changing network rules. If an online AI service is approved, check which addresses it needs (for Gemini, Google's API hosts). If live sessions, an LMS, online lookups, or a school-owned service are enabled, allow only the documented endpoints for those approved features and confirm their retention and authentication settings. Exported HTML handouts are designed for offline use with their required lesson content embedded. Optional web fonts, external links or media, and connected interactions can add network dependencies; test the exported file offline before relying on it."
   },
   {
     "id": "for-your-it-department:what-to-verify-yourself-because-you-should-not-take-a-guides-word-for-it",
     "title": "What to verify yourself, because you should not take a guide's word for it",
-    "chapter": "For your IT department: the one-page technical brief",
+    "chapter": "For your IT department: school setup and review",
     "level": 2,
     "url": "for-your-it-department.html#what-to-verify-yourself-because-you-should-not-take-a-guides-word-for-it",
     "text": "Open the app on a managed device with your standard filtering and confirm it loads and a sample tool runs. Watch the network tab during generation, live delivery, exports, and any connected tool. Compare every destination with the deployment's approved allowlist and investigate unexpected traffic. Review the repository if your process requires code review; the license permits it and the build is reproducible from source. If you deploy the evaluation portal, inspect its Code.gs for network-capable services such as UrlFetchApp before approval. The source reviewed for this guide on 22 August 2026 contains zero UrlFetchApp references; repeat the check against the exact commit you deploy, and separately review Google services the script intentionally uses inside your tenant."
@@ -3282,7 +3282,7 @@
   {
     "id": "for-your-it-department:the-two-sentence-version-for-a-busy-director",
     "title": "The two-sentence version for a busy director",
-    "chapter": "For your IT department: the one-page technical brief",
+    "chapter": "For your IT department: school setup and review",
     "level": 2,
     "url": "for-your-it-department.html#the-two-sentence-version-for-a-busy-director",
     "text": "AlloFlow's core workspace is a client-side, open-source app whose authoring state stays on the device by default. Accounts, transmission, and storage change when the school enables Gemini or another AI provider, live-session transport, an LMS, online lookups, shared links, or optional school-owned services, so approve and test those routes individually rather than relying on one product-wide privacy sentence."
@@ -3429,7 +3429,7 @@
     "chapter": "For school leaders: the Leadership Hub",
     "level": 2,
     "url": "for-school-leaders.html#troubleshooting-and-support",
-    "text": "The hub tools are ordinary AlloFlow modules: if a card opens to a loading screen that never resolves, the recovery sequence in Troubleshooting applies. AI drafting and translation require a configured backend. Without one, local forms, calculations, saved records, and manual routes that do not call AI may remain available, but verify the exact tool and export path. For the rollout conversation with staff, pair this chapter with School rollout and coaching."
+    "text": "The hub tools are ordinary AlloFlow modules: if a card opens to a loading screen that never resolves, the recovery sequence in Troubleshooting applies. AI drafting and translation need an approved AI connection. Without one, local forms, calculations, saved records, and manual routes that do not call AI may remain available, but verify the exact tool and export path. For the rollout conversation with staff, pair this chapter with School rollout and coaching."
   },
   {
     "id": "steam-lab:the-steam-lab-find-and-share-the-right-tool",
@@ -3469,7 +3469,7 @@
     "chapter": "The STEAM Lab. Find and share the right tool",
     "level": 2,
     "url": "steam-lab.html#what-to-expect-from-any-tool",
-    "text": "The Number Line tool open inside the STEAM Lab. A breadcrumb reads All tools, then Number Line, with a note that Escape or Alt+B returns to all tools. The workspace is headed \"Explore: make magnitude visible\" and shows status chips for Range, Accuracy, and Badges, a dark number line canvas, and a list of modes down the right side: Explore, Challenge, Skip Count, Frac slash Dec, and Compare, each with its own short description. Most tools follow this shape: a named workspace, a set of modes rather than a single activity, and a clearly marked way back out. Note the keyboard route stated in the corner. The interface runs in the browser, but data paths are feature-specific. Many simulations compute locally. AI extras, online lookups, live coordination, camera or microphone features, imports, LMS launches, and configured school services can use a network or create records elsewhere. Check the tool's disclosure and the approved deployment before entering student-related content. AI is optional for many core simulations, not necessarily every feature. When no backend is connected, the lab can show an AI extras: off notice and AI-dependent hints, coaching, generation, or drills remain unavailable. Verify that the exact activity you plan to use has a complete non-AI path, and keep a fallback when it does not. They are instruments, not answer keys. The tools show what happens; the interpretation is the lesson. A simulation that produces a surprising result is usually the most valuable moment in the class, not a bug to be fixed. Fullscreen and accessibility vary by tool. Many visual tools provide a fullscreen control, and many expose keyboard or alternate interaction routes. Test the exact tool with keyboard, zoom, reduced motion, screen-reader or text alternatives, and the students' real devices. Do not infer conformance for the whole catalog from one tool."
+    "text": "The Number Line tool open inside the STEAM Lab. A breadcrumb reads All tools, then Number Line, with a note that Escape or Alt+B returns to all tools. The workspace is headed \"Explore: make magnitude visible\" and shows status chips for Range, Accuracy, and Badges, a dark number line canvas, and a list of modes down the right side: Explore, Challenge, Skip Count, Frac slash Dec, and Compare, each with its own short description. Most tools follow this shape: a named workspace, a set of modes rather than a single activity, and a clearly marked way back out. Note the keyboard route stated in the corner. The interface runs in the browser, but data paths are feature-specific. Many simulations compute locally. AI extras, online lookups, live coordination, camera or microphone features, imports, LMS launches, and configured school services can use a network or create records elsewhere. Check the tool's disclosure and the approved deployment before entering student-related content. AI is optional for many core simulations, not necessarily every feature. When no AI service is connected, the lab can show an AI extras: off notice and AI-dependent hints, coaching, generation, or drills remain unavailable. Verify that the exact activity you plan to use has a complete non-AI path, and keep a fallback when it does not. They are instruments, not answer keys. The tools show what happens; the interpretation is the lesson. A simulation that produces a surprising result is usually the most valuable moment in the class, not a bug to be fixed. Fullscreen and accessibility vary by tool. Many visual tools provide a fullscreen control, and many expose keyboard or alternate interaction routes. Test the exact tool with keyboard, zoom, reduced motion, screen-reader or text alternatives, and the students' real devices. Do not infer conformance for the whole catalog from one tool."
   },
   {
     "id": "steam-lab:three-ways-teachers-actually-use-them",
@@ -3485,7 +3485,7 @@
     "chapter": "The STEAM Lab. Find and share the right tool",
     "level": 2,
     "url": "steam-lab.html#when-something-does-not-work",
-    "text": "Common causes include a tool that did not finish loading, blocked assets or APIs, unavailable permissions, unsupported graphics, an AI-dependent option with no backend, or a stale direct link. Protect any local work, check the visible error and required permissions, retry the verified catalog route, then use the full recovery sequence in Troubleshooting."
+    "text": "Common causes include a tool that did not finish loading, blocked downloads or online services, unavailable permissions, unsupported graphics, a missing AI connection, or a stale direct link. Protect any local work, check the visible error and required permissions, retry the verified catalog route, then use the full recovery sequence in Troubleshooting."
   },
   {
     "id": "steam-lab:for-leaders-planning-wider-use",

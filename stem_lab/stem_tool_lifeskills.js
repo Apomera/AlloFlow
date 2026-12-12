@@ -9824,7 +9824,7 @@ window.StemLab = window.StemLab || {
     category: 'Life Skills',
     gradeRange: 'K-12',
     render: function(ctx) {
-      var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
+      var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === "function") ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (typeof v !== 'string' || !v || v === k) ? (fb != null ? fb : k) : v; };
       var __alloAriaFill = function (template, values) { return String(template).replace(/\{([A-Za-z0-9_]+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m; }); };
       var h = React.createElement;
       var d = (ctx.toolData && ctx.toolData.lifeSkills) || {};
@@ -10092,7 +10092,7 @@ window.StemLab = window.StemLab || {
         }
         if (/-targeted-replay-start$/.test(type)) {
           upd('lifeSkills3dStatus', label + ' targeted replay started with less support.');
-          announceToSR('Started a targeted 3D ' + label + ' replay with less support.');
+          announceToSR(__alloT('common.replay_less', 'Started a targeted 3D {activity} replay with less support.').replace('{activity}', function () { return label; }));
           setTimeout(function() { upd('lifeSkills3dStatus', null); }, 5000);
           return;
         }

@@ -1,0 +1,19 @@
+{
+  "session_modal.qr_ready": "QR 코드 준비 완료",
+  "session_modal.qr_loading": "QR 코드 준비 중…",
+  "session_modal.tab_personal_ai": "학생은 이 탭에서 자신의 AI 서비스 제공업체에 연결할 수 있습니다.",
+  "session_modal.generation_off": "AI 생성 기능은 계속 꺼져 있습니다.",
+  "session_modal.poster_code": "예비 학급 코드",
+  "session_modal.poster_invite": "QR 코드를 스캔해 참여하세요. 교사의 세션이 진행되는 동안에만 초대가 유효합니다.",
+  "session_modal.poster_downloaded": "팝업이 차단되어 인쇄용 QR 코드 포스터를 HTML 파일로 다운로드했습니다.",
+  "session_modal.use_direct": "이 세션을 종료하고 {method}을(를) 열면 추가 설정 없이 QR 코드로 페이지를 공유하고 타이머를 사용하며 이해도를 간단히 확인할 수 있습니다.",
+  "session_modal.use_mailbox": "이 세션을 종료하고 {method}을(를) 시작하세요. 학생은 계정 없이 코드를 스캔해 참여할 수 있습니다.",
+  "session_modal.no_evidence": "기록된 활동 근거 없음",
+  "session_modal.no_evidence_help": "먼저 접근 권한을 확인한 후 용량이 더 작은 보충 자료나 다른 자료를 보내세요.",
+  "session_modal.partial_evidence": "활동에 일부만 참여함",
+  "session_modal.partial_evidence_help": "학생에게 필요한 후속 자료를 보내거나 시간을 늘려 활동을 다시 여세요.",
+  "session_modal.catch_up": "진도 보충 필요",
+  "session_modal.catch_up_help": "이번 세션이나 다음 세션에서 진도를 따라잡을 수 있는 자료를 준비하거나 보내세요.",
+  "session_modal.growth": "수정으로 향상된 점이 기록됨",
+  "session_modal.growth_help": "수정으로 나아진 점을 인정하고 효과가 있었던 지원 방식을 유지하세요."
+}

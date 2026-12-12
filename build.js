@@ -721,6 +721,46 @@ const MODULES = [
         cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
     },
     {
+        name: 'VoiceCommandsView',
+        filename: 'view_voice_commands_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
+        name: 'KaraokeEncoder',
+        filename: 'karaoke_encoder_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
+        name: 'MailboxTransport',
+        filename: 'mailbox_transport_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
+        name: 'MailboxLiteCodec',
+        filename: 'mailbox_lite_codec_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
+        name: 'HubPluginLoader',
+        filename: 'hub_plugin_loader_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
+        name: 'PacketExports',
+        filename: 'packet_exports_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
+        name: 'LiveSessionRouting',
+        filename: 'live_session_routing_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
+        name: 'MailboxLive',
+        filename: 'mailbox_live_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
         name: 'MailboxScriptSource',
         filename: 'mailbox_script_source_module.js',
         cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
@@ -1095,6 +1135,11 @@ const MODULES = [
         cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
     },
     {
+        name: 'AlloCommands',
+        filename: 'allo_commands_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
         name: 'HostHandlers',
         filename: 'host_handlers_module.js',
         cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
@@ -1112,6 +1157,11 @@ const MODULES = [
     {
         name: 'ColdPathSurfaces',
         filename: 'view_cold_path_surfaces_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
+        name: 'ResourceContext',
+        filename: 'view_resource_context_module.js',
         cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
     },
     {
@@ -1255,6 +1305,11 @@ const MODULES = [
         cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
     },
     {
+        name: 'WordAudioShardClient',
+        filename: 'word_audio_shard_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
         name: 'VerificationPolicy',
         filename: 'verification_policy_module.js',
         cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
@@ -1277,6 +1332,11 @@ const MODULES = [
     {
         name: 'PdfAuditView',
         filename: 'view_pdf_audit_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
+        name: 'DocumentExportersModule',
+        filename: 'document_exporters_module.js',
         cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
     },
     {
@@ -1340,6 +1400,16 @@ const MODULES = [
         cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
     },
     {
+        name: 'SidebarActivities',
+        filename: 'view_sidebar_activities_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
+        name: 'SidebarPractice',
+        filename: 'view_sidebar_practice_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
         name: 'ImmersiveReaderModule',
         filename: 'immersive_reader_module.js',
         cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
@@ -1351,7 +1421,17 @@ const MODULES = [
     },
     {
         name: 'DocPipelineModule',
-        filename: 'doc_pipeline_module.js',
+        filename: 'doc_pipeline_browser_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
+        name: 'PdfTagging',
+        filename: 'pdf_tagging_module.js',
+        cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
+    },
+    {
+        name: 'PdfRemediation',
+        filename: 'pdf_remediation_module.js',
         cdnBase: 'https://cdn.jsdelivr.net/gh/Apomera/AlloFlow'
     },
     {
@@ -1837,6 +1917,69 @@ function simplePureCompilePair(name, fileBase, guardKey, opts = {}) {
 }
 
 const COMPILE_PAIRS = [
+    {
+        name: 'VoiceCommandsView',
+        srcPath: path.join(ROOT, 'view_voice_commands_source.jsx'),
+        modPath: path.join(ROOT, 'view_voice_commands_module.js'),
+        publicPath: path.join(ROOT, 'desktop/web-app/public/view_voice_commands_module.js'),
+        wrap(src) {
+            return getEsbuild().transformSync(src, { loader: 'jsx', minify: true, target: 'es2020', charset: 'utf8', legalComments: 'inline' }).code;
+        },
+    },
+    {
+        name: 'KaraokeEncoder',
+        srcPath: path.join(ROOT, 'karaoke_encoder_source.js'),
+        modPath: path.join(ROOT, 'karaoke_encoder_module.js'),
+        publicPath: path.join(ROOT, 'desktop/web-app/public/karaoke_encoder_module.js'),
+        wrap(src) {
+            return getEsbuild().transformSync(src, { minify: true, target: 'es2020', charset: 'utf8', legalComments: 'inline' }).code;
+        },
+    },
+    {
+        name: 'MailboxTransport',
+        srcPath: path.join(ROOT, 'mailbox_transport_source.js'),
+        modPath: path.join(ROOT, 'mailbox_transport_module.js'),
+        publicPath: path.join(ROOT, 'desktop/web-app/public/mailbox_transport_module.js'),
+        wrap(src) {
+            return getEsbuild().transformSync(src, { minify: true, target: 'es2020', charset: 'utf8', legalComments: 'inline' }).code;
+        },
+    },
+    {
+        name: 'MailboxLiteCodec',
+        srcPath: path.join(ROOT, 'mailbox_lite_codec_source.js'),
+        modPath: path.join(ROOT, 'mailbox_lite_codec_module.js'),
+        publicPath: path.join(ROOT, 'desktop/web-app/public/mailbox_lite_codec_module.js'),
+        wrap(src) {
+            return getEsbuild().transformSync(src, { minify: true, target: 'es2020', charset: 'utf8', legalComments: 'inline' }).code;
+        },
+    },
+    {
+        name: 'HubPluginLoader',
+        srcPath: path.join(ROOT, 'hub_plugin_loader_source.js'),
+        modPath: path.join(ROOT, 'hub_plugin_loader_module.js'),
+        publicPath: path.join(ROOT, 'desktop/web-app/public/hub_plugin_loader_module.js'),
+        wrap(src) {
+            return getEsbuild().transformSync(src, { minify: true, target: 'es2020', charset: 'utf8', legalComments: 'inline' }).code;
+        },
+    },
+    {
+        name: 'PacketExports',
+        srcPath: path.join(ROOT, 'packet_exports_source.js'),
+        modPath: path.join(ROOT, 'packet_exports_module.js'),
+        publicPath: path.join(ROOT, 'desktop/web-app/public/packet_exports_module.js'),
+        wrap(src) {
+            return getEsbuild().transformSync(src, { minify: true, target: 'es2020', charset: 'utf8', legalComments: 'inline' }).code;
+        },
+    },
+    {
+        name: 'LiveSessionRouting',
+        srcPath: path.join(ROOT, 'live_session_routing_source.js'),
+        modPath: path.join(ROOT, 'live_session_routing_module.js'),
+        publicPath: path.join(ROOT, 'desktop/web-app/public/live_session_routing_module.js'),
+        wrap(src) {
+            return getEsbuild().transformSync(src, { minify: true, target: 'es2020', charset: 'utf8', legalComments: 'inline' }).code;
+        },
+    },
     // Rebuild the shared recognition privacy guard with both command surfaces.
     ...['udl_chat', 'allo_commands'].map(name => ({
         name: name === 'udl_chat' ? 'UdlChat' : 'AlloCommands',
@@ -1874,6 +2017,20 @@ const COMPILE_PAIRS = [
         modPath: path.join(ROOT, 'view_sidebar_panels_module.js'),
         publicPath: path.join(ROOT, 'desktop/web-app/public/view_sidebar_panels_module.js'),
         wrap(src) { return require('./_build_view_sidebar_panels_module.js').buildSidebarPanelsModule(src); },
+    },
+    {
+        name: 'SidebarActivities',
+        srcPath: path.join(ROOT, 'view_sidebar_panels_source.jsx'),
+        modPath: path.join(ROOT, 'view_sidebar_activities_module.js'),
+        publicPath: path.join(ROOT, 'desktop/web-app/public/view_sidebar_activities_module.js'),
+        wrap(src) { return require('./_build_view_sidebar_panels_module.js').buildSidebarActivitiesModule(src); },
+    },
+    {
+        name: 'SidebarPractice',
+        srcPath: path.join(ROOT, 'view_sidebar_panels_source.jsx'),
+        modPath: path.join(ROOT, 'view_sidebar_practice_module.js'),
+        publicPath: path.join(ROOT, 'desktop/web-app/public/view_sidebar_practice_module.js'),
+        wrap(src) { return require('./_build_view_sidebar_panels_module.js').buildSidebarPracticeModule(src); },
     },
     {
         name: 'PersonaWorkspace',
@@ -2259,6 +2416,13 @@ const COMPILE_PAIRS = [
         wrap(src) { return require('./_build_first_wave_view_modules.js').buildFirstWaveModule('ColdPathSurfaces', src); },
     },
     {
+        name: 'ResourceContext',
+        srcPath: path.join(ROOT, 'resource_clarity_footer_source.jsx'),
+        modPath: path.join(ROOT, 'view_resource_context_module.js'),
+        publicPath: path.join(ROOT, 'desktop/web-app/public/view_resource_context_module.js'),
+        wrap(src) { return require('./_build_first_wave_view_modules.js').buildFirstWaveModule('ResourceContext', src); },
+    },
+    {
         name: 'ColdPathScreens',
         srcPath: path.join(ROOT, 'view_cold_path_screens_source.jsx'),
         modPath: path.join(ROOT, 'view_cold_path_screens_module.js'),
@@ -2344,7 +2508,34 @@ function reportUncompiledSources() {
         if (orphans.length > show.length) console.log('      · …and ' + (orphans.length - show.length) + ' more');
     } catch (_) { /* reporting must never break a build */ }
 }
+let _esbuild = null;
+function getEsbuild() {
+    if (_esbuild) return _esbuild;
+    try { _esbuild = require('esbuild'); }
+    catch (e) { console.error('❌ esbuild is required for --minify but is not installed.'); process.exit(1); }
+    return _esbuild;
+}
+
+function resolveMinifyMode() {
+    const arg = getArg('minify');
+    const raw = arg !== null ? arg : (hasFlag('minify') ? 'whitespace' : (process.env.ALLOFLOW_MINIFY_MODULES || ''));
+    const norm = String(raw || '').trim().toLowerCase();
+    if (!norm || norm === '0' || norm === 'false' || norm === 'off' || norm === 'none') return '';
+    if (norm === 'full' || norm === 'all') return 'full';
+    return 'whitespace';
+}
+
+function minifyCompiledJs(code, minifyMode) {
+    if (!minifyMode) return code;
+    const esbuild = getEsbuild();
+    const opts = minifyMode === 'full'
+        ? { loader: 'js', minify: true, legalComments: 'none' }
+        : { loader: 'js', minifyWhitespace: true, minifyIdentifiers: false, minifySyntax: false, legalComments: 'none' };
+    return esbuild.transformSync(code, opts).code;
+}
+
 function compileSources(onlyNames = null) {
+    const minifyMode = resolveMinifyMode();
     const results = [];
     for (const pair of COMPILE_PAIRS) {
         if (onlyNames && !onlyNames.has(pair.name.toLowerCase())) continue;
@@ -2356,6 +2547,7 @@ function compileSources(onlyNames = null) {
         let compiled;
         try {
             compiled = pair.wrap(src);
+            if (minifyMode) compiled = minifyCompiledJs(compiled, minifyMode);
         } catch (e) {
             results.push({ name: pair.name, status: 'error', reason: 'wrap failed: ' + e.message });
             continue;
@@ -2385,6 +2577,7 @@ function compileSources(onlyNames = null) {
                 writeWorkspaceFileAtomic(pair.publicPath, finalOutput, 'utf-8');
             }
         }
+        if (pair.name === 'DocPipeline') require('./dev-tools/build_doc_pipeline_browser.cjs').sync();
         results.push({ name: pair.name, status: changed ? 'compiled' : 'unchanged', bytes: compiled.length });
     }
     return results;
@@ -2422,6 +2615,9 @@ if (compileOnlyArg !== null) {
         console.error('Unknown or empty --compile-only target(s): ' + (unknown.join(', ') || '(none)'));
         process.exit(1);
     }
+    // Rebuild every sidebar output from the same JSX file.
+    const sidebar = ['sidebarpanels', 'sidebaractivities', 'sidebarpractice'];
+    if (sidebar.some(name => requested.includes(name))) requested.push(...sidebar);
     const results = compileSources(new Set(requested));
     let hadError = false;
     for (const r of results) {
@@ -2633,14 +2829,30 @@ let replacementCount = 0;
 
 // Contract modules pinned by content hash (see EXCEPTION note below).
 const CONTENT_HASH_PINNED = new Set([
+    'view_sidebar_tabs_nav_module.js',
+    'view_voice_commands_module.js',
+    'karaoke_encoder_module.js',
+    'mailbox_transport_module.js',
+    'mailbox_lite_codec_module.js',
+    'hub_plugin_loader_module.js',
+    'packet_exports_module.js',
+    'live_session_routing_module.js',
+    'mailbox_live_module.js',
+    'view_spotlight_tour_module.js',
+    'test_prep_hub_module.js',
+    'view_sidebar_panels_module.js',
+    'view_sidebar_activities_module.js',
+    'view_sidebar_practice_module.js',
     'studio_response_module.js',
     'maine_sld_practice_module.js',
     'admin_hub_module.js',
     'host_handlers_module.js',
+    'allo_commands_module.js',
     'allo_command_context_module.js',
     'view_canvas_recovery_dialog_module.js',
     'view_cold_path_surfaces_module.js',
     'view_cold_path_screens_module.js',
+    'view_resource_context_module.js',
     'student_interaction_module.js',
     'view_student_join_panel_module.js',
     'view_student_save_adventure_module.js',
@@ -2660,6 +2872,13 @@ const CONTENT_HASH_PINNED = new Set([
     'persona_rigor_module.js',
     'socratic_rigor_module.js',
     'export_module.js',
+    'view_export_preview_module.js',
+    'document_exporters_module.js',
+    'view_pdf_audit_module.js',
+    'doc_pipeline_browser_module.js',
+    'pdf_tagging_module.js',
+    'pdf_remediation_module.js',
+    'word_audio_shard_module.js',
     'view_storybook_export_modal_module.js',
     'personas_module.js',
     'view_persona_chat_module.js',
@@ -2786,6 +3005,10 @@ function finalizeBrowserDeliveryHost(writeOutput) {
     // Compilation and mirror synchronization happen earlier. Never approve
     // stale generated loaders merely because their old bytes can be hashed.
     assertPrivateLoaderCoverage({ root: ROOT });
+    if (dryRun || hasFlag('shell-only')) {
+        require('./dev-tools/build_word_sounds_shared.cjs').run(true);
+        require('./dev-tools/build_doc_pipeline_browser.cjs').sync(true);
+    }
     const manifest = buildBrowserDeliveryManifest({ root: ROOT, fallbackCommit: mode === 'prod' ? gitHash : null });
     content = replaceBrowserDeliveryHostBlock(content, buildBrowserDeliveryHostBlock(manifest));
     const vendors = assertVendorAssets({ root: ROOT });
@@ -2867,9 +3090,11 @@ if (dryRun) {
     // Both are derived from ui_strings.js, which stays the full source of truth.
     require('./dev-tools/build_ui_strings_split.cjs').run();
     const modulesToCopy = [
+        ...require('./dev-tools/build_word_sounds_shared.cjs').run(),
         // Root-level modules
         ...MODULES.map(m => m.filename),
         ...new Set(runtimePaths),
+        'doc_pipeline_module.js', // Standalone pipeline for the headless desktop runtime.
         'word_sounds_module.js',
         'teacher_module.js',
         'classroom-import.html',
@@ -2880,8 +3105,11 @@ if (dryRun) {
         'classroom_import_service.js',
         'classroom_import_app.js',
         'ui_strings.js',
+        'ui_strings_boot.js',
+        'ui_strings_studios.js',
         'ui_strings_core.js',
         'ui_strings_stem.js',
+        ...Array.from({ length: 12 }, (_, i) => `ui_strings_stem.p${i + 1}.js`),
         'qrcode.js',
         'concept_quest_engine.js',
         'escape_room_module.js',
@@ -2895,6 +3123,7 @@ if (dryRun) {
         'stem_lab/avian_woodland_birds.js',
         'stem_lab/stem_sim_assets.js',
         'stem_lab/stem_sim_meadow.js',
+        'stem_lab/stem_graph_access.js',
         'stem_lab/raptor_distance_model.js',
         'stem_lab/raptor_distance_evidence.js',
         'stem_lab/raptor_distance_investigations.js',

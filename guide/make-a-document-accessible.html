@@ -56,7 +56,7 @@
           <li><a href="the-workspace.html">The workspace, part by part</a></li>
           <li><a href="settings-and-help.html">Settings, help, and finding your way</a></li>
           <li><a href="saving-and-storage.html">Saving, loading, and managing storage</a></li>
-          <li><a href="quick-reference.html">Quick reference: the one page to keep nearby</a></li>
+          <li><a href="quick-reference.html">Quick reference for classroom use</a></li>
           <li><a href="prepare-a-lesson.html">Prepare a purposeful, differentiated lesson</a></li>
           <li><a href="universal-settings.html">Universal Settings: set it once, not per tool</a></li>
           <li><a href="live-sessions.html">Run a live lesson safely and calmly</a></li>
@@ -76,7 +76,7 @@
           <li><a href="math-fluency.html">Math Fluency: timed practice and CBM probes</a></li>
           <li><a href="specialist-reference.html">Specialist and product reference</a></li>
           <li><a href="school-rollout-and-coaching.html">School rollout and coaching</a></li>
-          <li><a href="for-your-it-department.html">For your IT department: the one-page technical brief</a></li>
+          <li><a href="for-your-it-department.html">For your IT department: school setup and review</a></li>
           <li><a href="for-school-leaders.html">For school leaders: the Leadership Hub</a></li>
           <li><a href="steam-lab.html">The STEAM Lab. Find and share the right tool</a></li>
         </ol>
@@ -135,7 +135,7 @@
               <li><a href="the-workspace.html">The workspace, part by part</a></li>
               <li><a href="settings-and-help.html">Settings, help, and finding your way</a></li>
               <li><a href="saving-and-storage.html">Saving, loading, and managing storage</a></li>
-              <li><a href="quick-reference.html">Quick reference: the one page to keep nearby</a></li>
+              <li><a href="quick-reference.html">Quick reference for classroom use</a></li>
               <li><a href="prepare-a-lesson.html">Prepare a purposeful, differentiated lesson</a></li>
               <li><a href="universal-settings.html">Universal Settings: set it once, not per tool</a></li>
               <li><a href="live-sessions.html">Run a live lesson safely and calmly</a></li>
@@ -155,7 +155,7 @@
               <li><a href="math-fluency.html">Math Fluency: timed practice and CBM probes</a></li>
               <li><a href="specialist-reference.html">Specialist and product reference</a></li>
               <li><a href="school-rollout-and-coaching.html">School rollout and coaching</a></li>
-              <li><a href="for-your-it-department.html">For your IT department: the one-page technical brief</a></li>
+              <li><a href="for-your-it-department.html">For your IT department: school setup and review</a></li>
               <li><a href="for-school-leaders.html">For school leaders: the Leadership Hub</a></li>
               <li><a href="steam-lab.html">The STEAM Lab. Find and share the right tool</a></li>
               </ul>
@@ -167,7 +167,7 @@
 <ol>
 <li><strong>Upload the document.</strong> PDFs, including scanned or image-based ones, which are routed through text recognition. Word and PowerPoint files, photos and screenshots of a page, and text-family files (markdown, plain text, CSV or TSV, and spreadsheets) also work. Anything that is not already a PDF is rebuilt as accessible HTML plus the alternate formats, rather than being forced back into a page layout it never had.</li>
 <li><strong>Read the audit.</strong> The tool checks the document against accessibility rules and shows what it found, before anything is changed.</li>
-<li><strong>Run Make Accessible.</strong> The pipeline rebuilds the document as structured, accessible content, applying safe deterministic fixes first and AI-assisted repairs only where diagnosis is needed. Improvement is bounded: each change is kept only if fresh checks show it helped, rolled back if it made things worse, and the process stops when results stop improving.</li>
+<li><strong>Run Make Accessible.</strong> AlloFlow applies built-in rules to repair the document structure. Some repairs may use AI. The tool checks each pass and can undo changes that lower the score. Compare the result with the original, especially headings, tables and image descriptions.</li>
 <li><strong>Review the result against the source.</strong> This step is yours and it is not optional. The comparison view exists so you can confirm nothing was dropped or distorted; a document can pass every automated check and still misrepresent the original.</li>
 <li><strong>Export what you need</strong>: accessible HTML, a tagged PDF, and alternate formats including DOCX, ODT, EPUB 3, DAISY 3, and Grade-1 braille (BRF), each with its own stated validation boundary.</li>
 </ol>
@@ -221,7 +221,7 @@
 <p>Open <strong>Full Platform</strong>, choose <strong>Teacher</strong> if the role prompt appears, and use <strong>Source Material → Upload</strong> to attach the practice PDF. Wait for file intake and the audit controls to finish loading before starting work.</p>
 <p><img src="../docs/teacher-guide/assets/document-practice/workspace-choice.png" alt="AlloFlow launch screen showing Guided Mode and Full Platform workspace choices, with Learning Tools and Educator Tools below and AI Backend Settings at the upper right."></p>
 <p><em>Local app capture, September 4, 2026. Choose Full Platform for this walkthrough. AI Backend Settings is available from the launch screen; your Canvas host may present setup differently.</em></p>
-<p>Use <strong>Make Accessible</strong> for the one-click workflow, or <strong>Run Audit</strong> if you want to inspect the opening findings first. If the app requests an AI connection, configure an approved backend before proceeding. A missing connection is a setup condition, not evidence that the document failed an accessibility check.</p>
+<p>Use <strong>Make Accessible</strong> for the one-click workflow, or <strong>Run Audit</strong> if you want to inspect the opening findings first. If the app requests an AI connection, connect an approved AI service before proceeding. A missing connection is a setup condition, not evidence that the document failed an accessibility check.</p>
 <p><img src="../docs/teacher-guide/assets/document-practice/audit-start-controls.png" alt="Audit start controls with rainfall-practice-worksheet.pdf uploaded, showing Make Accessible, collapsed pipeline and output settings, an unchecked Run fresh box, Run Audit, and Skip to Text Extraction."></p>
 <p><em>Local app capture, September 4, 2026, focused on the audit choices after uploading the fictional worksheet. No audit or repair has run in this view.</em></p>
 <p>Check the filename before proceeding. <strong>Run Audit</strong> lets you review findings before choosing <strong>Fix &amp; Verify</strong>; <strong>Make Accessible</strong> starts the combined workflow. <strong>Skip to Text Extraction</strong> supplies text for content generation and does not complete an accessibility repair. Leave the optional pipeline and output settings collapsed for this first walkthrough. Any remediation time shown by the app is an estimate, not a measured result for this example.</p>
@@ -284,8 +284,8 @@
 <li><strong>If something looks wrong, export the diagnostic bundle</strong> before you close the run. It captures what actually happened during processing, which is the difference between &quot;it seemed slow&quot; and a report someone can act on.</li>
 </ul>
 <h2 id="doing-this-without-the-app">Doing this without the app</h2>
-<p>If you already use a compatible desktop MCP host, the optional local connector can run the pipeline on your computer. You install it once, then ask in plain language to audit a document, remediate it, or export a supported format. The connector reads the file from disk; deterministic processing does not require an AlloFlow upload, but the host, configured AI provider, logging, and export destination still need their own review.</p>
-<p>Two things make it worth knowing about. The deterministic tools (validation, text extraction, redaction, structure checks, exports) work with no AI key at all, and the AI-assisted repair runs on a key you supply yourself. Your IT department may prefer this path for exactly that reason. See <a href="for-your-it-department.html">For your IT department</a>.</p>
+<p>If your school approves a compatible desktop AI assistant, you can install a connector that lets the assistant work with documents on your computer. Ask it to check a file, repair it or export a copy. Review what the assistant, AI service and activity logs can retain before opening a private file.</p>
+<p>Built-in tools can extract text and check structure without an AI key. AI-assisted repairs may send the document to an outside service. Check with your technology team before connecting an account. See <a href="for-your-it-department.html">For your IT department</a>.</p>
 <h2 id="what-the-evidence-report-is-for">What the evidence report is for</h2>
 <p>Every run produces a report bound to the exact files it describes: what was found, what was fixed, what remains, and which checkers said so at which versions. Keep it with the document. If anyone ever asks &quot;how do you know this version is accessible,&quot; the answer is a report, not a recollection.</p>
 <h2 id="honest-expectations">Honest expectations</h2>
@@ -295,7 +295,7 @@
 <li><strong>A finished run can be reopened.</strong> The results stay available on the device; the storage manager lists cached remediations, and the return pill brings you back to one you stepped away from.</li>
 </ul>
 <h2 id="confidential-documents">Confidential documents</h2>
-<p>The workflow can use a local AI endpoint instead of a cloud provider, and its deterministic validation tools run locally. For sensitive documents, verify that the chosen endpoint is actually on the device, that the desktop host and model do not send telemetry or retain prompts, and that exports stay in an approved location before describing the route as no-egress. Set the endpoint in AI Backend Settings and see <a href="privacy-and-responsible-ai.html">Privacy and responsible AI</a> for the handling rules that still apply to the files themselves.</p>
+<p>In <strong>AI Backend Settings</strong>, you can choose an AI model running on the same computer. Ask IT to confirm where the model runs, whether the assistant sends usage reports or saves requests, and where the repaired files go. See <a href="privacy-and-responsible-ai.html">Privacy and responsible AI</a> for handling guidance.</p>
 <h2 id="where-this-connects">Where this connects</h2>
 <ul>
 <li>Structural plain-language edits to documents you are <em>authoring</em> use the same engine via the Expert Workbench, covered in <a href="documents-and-printing.html">Documents and printing</a>.</li>

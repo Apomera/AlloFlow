@@ -37,8 +37,14 @@ describe('Behavior Lens destructive confirmations accessibility', () => {
       'Clear quick switch', 'Use cloud copy', 'Replace saved workspace', 'Replace graph data', 'Import consent template', 'Discard entry changes',
       // Pass 9: adding a report export's or share file's records to saved work.
       'Add records from file', 'Import other-tool references'];
-    for (const title of titles) expect(source).toContain(`title: '${title}'`);
-    expect(source.match(/await askBehaviorLensConfirmation\(/g)).toHaveLength(titles.length);
+    for (const title of titles) expect(source).toContain(title === 'Discard entry changes'
+      ? `title: __alloT('common.discard_entry', '${title}')` : `title: '${title}'`);
+    // Both online and offline drafts replace contract terms and escalation cycles.
+    for (const title of ['Replace contract terms', 'Replace escalation cycle']) {
+      expect(source.split(`title: '${title}'`).length - 1).toBe(2);
+    }
+    expect(source).toContain("options.cancelText || __alloT('common.cancel', 'Cancel')");
+    expect(source.match(/await askBehaviorLensConfirmation\(/g)).toHaveLength(titles.length + 2);
   });
 
   it('contains no native alert, confirm, or prompt calls', () => {

@@ -186,13 +186,27 @@ describe('the maker, run with the stand-in word list', () => {
     expect(p.row('habitat').querySelector('.v-meanings')).toBeNull();
 
     // Change meaning: the row follows, and the choice is kept for next time.
+    const review = cell.querySelector('.v-change');
+    expect(review.getAttribute('aria-expanded')).toBe('false');
+    expect(p.$(review.getAttribute('aria-controls')).hidden).toBe(true);
+    expect(cell.querySelector('.v-brief').textContent).toBe('The smallest living part of a plant or an animal');
+    review.click();
+    expect(review.getAttribute('aria-expanded')).toBe('true');
+    expect(p.$(review.getAttribute('aria-controls')).hidden).toBe(false);
+    expect(p.row('habitat').querySelector('.v-review').hidden).toBe(true);
+    cell.querySelector('.v-meanings').open = true;
     const jail = cell.querySelector('input[value="cell|n|2"]');
     jail.checked = true; p.fire(jail, 'change');
     expect(p.row('cell').querySelector('.v-right .v-text').textContent).toBe('Right answer A small room in a jail');
     expect(p.edits().words.cell.sense).toBe('cell|n|2');
     expect(p.d.activeElement.value).toBe('cell|n|2');
+    expect(p.row('cell').querySelector('.v-review').hidden).toBe(false);
+    p.row('cell').querySelector('.v-change').click();
+    expect(p.row('cell').querySelector('.v-brief').textContent).toBe('A small room in a jail');
+    expect(p.row('cell').querySelector('.v-brief').hidden).toBe(false);
 
     // Swap: the next candidate not on screen; the focus stays on the button.
+    p.row('habitat').querySelector('.v-change').click();
     const before = [...p.row('habitat').querySelectorAll('.v-word')].map((n) => n.textContent);
     p.d.querySelector('[data-swap="habitat|0"]').click();
     const after = [...p.row('habitat').querySelectorAll('.v-word')].map((n) => n.textContent);
@@ -203,6 +217,7 @@ describe('the maker, run with the stand-in word list', () => {
     expect(p.edits().words.habitat.wrong.map((c) => c.word)).toEqual(after);
 
     // Edit a wrong answer into another meaning of the word: a plain warning, and the teacher's text is kept.
+    p.row('bat').querySelector('.v-change').click();
     p.d.querySelector('[data-edit="bat|wrong|0"]').click();
     const box = p.row('bat').querySelector('.v-edit');
     const [word, def] = box.querySelectorAll('input, textarea');
@@ -214,6 +229,7 @@ describe('the maker, run with the stand-in word list', () => {
     expect(p.$('rows-line').textContent).toBe('7 words. 4 not checked yet. 1 word needs a look.');
 
     // Edit the right answer, then undo every change to that word.
+    p.row('prey').querySelector('.v-change').click();
     p.d.querySelector('[data-edit="prey|def|0"]').click();
     const ta = p.row('prey').querySelector('textarea');
     ta.value = 'An animal that other animals hunt for food';
@@ -226,8 +242,53 @@ describe('the maker, run with the stand-in word list', () => {
     // Kept for next time: a new visit starts from the changes.
     const again = await open({ storage: { [STORE_KEY]: p.w.localStorage.getItem(STORE_KEY), [EDITS_KEY]: p.w.localStorage.getItem(EDITS_KEY) } });
     again.$('next-1').click();
+    expect(again.row('bat').querySelector('.v-review').hidden).toBe(false);
     expect(again.row('cell').querySelector('.v-right .v-text').textContent).toBe('Right answer A small room in a jail');
     expect([...again.row('habitat').querySelectorAll('.v-word')].map((n) => n.textContent)).toEqual(after);
+  });
+
+  it('retains typed definitions through other saves and brings an unfinished change back into focus', async () => {
+    const p = await open();
+    await p.type(WORDS + ', photosynthesis, mitochondria');
+    p.$('next-1').click();
+    const editor = key => p.row(key).querySelector('textarea');
+    expect(p.row('photosynthesis').querySelector('.v-review').hidden).toBe(false);
+    editor('photosynthesis').value = 'How a plant makes food';
+    editor('mitochondria').value = 'Parts of a cell';
+    p.buttonIn(p.row('photosynthesis'), 'Save').click();
+    expect(editor('mitochondria').value).toBe('Parts of a cell');
+    p.row('mitochondria').querySelector('.v-change').click();
+    expect(p.row('mitochondria').querySelector('.v-review').hidden).toBe(false);
+    p.$('next-2').click();
+    expect(p.$('step-2').hidden).toBe(false);
+    expect(p.d.activeElement).toBe(editor('mitochondria'));
+    expect(p.row('mitochondria').querySelector('[role="alert"]').textContent).toContain('Save');
+    p.buttonIn(p.row('mitochondria'), 'Cancel').click();
+    expect(editor('mitochondria').value).toBe('');
+    p.$('next-2').click();
+    expect(p.$('step-3').hidden).toBe(false);
+    await p.built();
+  });
+
+  it('takes the teacher straight to question types if the last type was removed', async () => {
+    const p = await open();
+    await p.type(WORDS);
+    p.$('next-1').click();
+    p.$('next-2').click();
+    await p.built();
+    p.$('question-choices').open = true;
+    for (const box of p.$('types').querySelectorAll('input:checked')) box.click();
+    await wait(100);
+    expect(p.$('question-choices-now').textContent).toBe('Choose at least one');
+    expect(p.$('fix-rows').textContent).toBe('Choose question types');
+    p.$('question-choices').open = false;
+    p.$('fix-rows').click();
+    expect(p.$('question-choices').open).toBe(true);
+    expect(p.d.activeElement).toBe(p.$('types').querySelector('input'));
+    expect(p.$('step-3').hidden).toBe(false);
+    p.d.activeElement.click();
+    await wait(100);
+    expect(p.$('save').hidden).toBe(false);
   });
 
   it('a word that is not in the word list asks for its meaning; once typed, the file asks about it', async () => {
@@ -254,6 +315,9 @@ describe('the maker, run with the stand-in word list', () => {
     p.$('next-1').click();
     p.$('next-2').click();
     await wait(60);
+    expect(p.$('question-choices').open).toBe(false);
+    expect(p.$('question-choices-now').textContent).toBe('Word to meaning and Meaning to word');
+    p.$('question-choices').open = true;
     const boxes = [...p.$('types').querySelectorAll('input')];
     expect(boxes.map((b) => [b.value, b.checked])).toEqual([['meaning', true], ['word', true], ['blank', false]]);
     expect(p.$('blank-panel').hidden).toBe(true);
@@ -266,6 +330,7 @@ describe('the maker, run with the stand-in word list', () => {
 
     // Fill the blank: its own check, with Swap among the list's words.
     boxes[2].checked = true; p.fire(boxes[2], 'change');
+    expect(p.$('question-choices-now').textContent).toContain('Fill the blank');
     expect(p.$('blank-panel').hidden).toBe(false);
     const bat = p.d.querySelector('[data-blank-row="bat"]');
     expect(bat.querySelector('.v-text').textContent).toBe('A ___ sleeps in the cave all day.');
@@ -298,8 +363,12 @@ describe('the maker, run with the stand-in word list', () => {
     for (const row of asked) { expect(row.textContent).not.toContain('Left out: '); expect(row.querySelectorAll('.v-word').length).toBe(3); }
 
     // A check, with a teacher code that is never kept.
+    expect(p.$('mode-choices-now').textContent).toBe('Practice (2 tries)');
+    p.$('mode-choices').open = true;
     const check = p.d.querySelector('input[name="mode"][value="check"]');
     check.checked = true; p.fire(check, 'change');
+    expect(p.$('mode-choices-now').textContent).toBe('Check (1 try)');
+    p.$('mode-choices').open = false;
     expect(p.$('code-panel').hidden).toBe(false);
     p.$('f-code').value = 'ab'; p.fire(p.$('f-code'), 'input');
     await wait(450);

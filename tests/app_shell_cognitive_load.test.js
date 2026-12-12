@@ -6,6 +6,7 @@ import { sliceBetween } from './helpers/anchored_slice.js';
 
 const app = readFileSync('AlloFlowANTI.txt', 'utf8');
 const generatedApp = readFileSync('desktop/web-app/src/App.jsx', 'utf8');
+const tabs = readFileSync('view_sidebar_tabs_nav_source.jsx', 'utf8');
 const sidebarSource = readFileSync('view_sidebar_panels_source.jsx', 'utf8');
 
 describe('AlloFlow focused workspace shell', () => {
@@ -19,11 +20,12 @@ describe('AlloFlow focused workspace shell', () => {
 
   it('offers a touch-sized Create, Preview, and History switch on narrow screens', () => {
     // i18n'd in the 2026-08 workspace sweep; the English fallback keeps the pin honest.
-    expect(app).toContain("aria-label={t('a11y.choose_workspace_view') || 'Choose a workspace view'}");
+    expect(app).toContain('moduleKey="SidebarTabsNav.WorkspacePaneTabs"');
+    expect(tabs).toContain("aria-label={t('a11y.choose_workspace_view') || 'Choose a workspace view'}");
     for (const id of ['workspace-tab-create', 'workspace-tab-preview', 'workspace-tab-history']) {
-      expect(app).toContain(`id="${id}"`);
+      expect(tabs).toContain(`id="${id}"`);
     }
-    expect(app).toContain('min-h-[44px]');
+    expect(tabs).toContain('min-h-[44px]');
     expect(app).toContain('id="workspace-sidebar-pane"');
     expect(app).toContain('id="workspace-preview-pane"');
     expect(app).toContain("display: (!isWide && workspacePane !== 'preview'");
@@ -35,7 +37,7 @@ describe('AlloFlow focused workspace shell', () => {
     expect(app).toContain("window.requestAnimationFrame(() => window.requestAnimationFrame(focusTarget))");
     // 2026-10-16 onboarding integration (Tyler's 955d6d030, "Class & Materials in Guided Mode"):
     // the compact materials tab stays usable during Guided Mode instead of being locked.
-    const materialsTab = sliceBetween(app, 'id="workspace-tab-history"', '{materialsTabLabel}', { file: 'AlloFlowANTI.txt', label: 'materials tab' });
+    const materialsTab = sliceBetween(tabs, 'id="workspace-tab-history"', '{materialsTabLabel}', { file: 'view_sidebar_tabs_nav_source.jsx', label: 'materials tab' });
     expect(materialsTab).toContain("setWorkspacePane('history');");
     expect(materialsTab).not.toContain('disabled={guidedMode}');
     expect(app).toContain("const hiddenToolCatalogSelector = (guidedMode || runTour || !hasToolCatalogControls) ? ''");

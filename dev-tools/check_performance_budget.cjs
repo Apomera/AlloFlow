@@ -6,7 +6,9 @@ const path = require('path');
 const zlib = require('zlib');
 
 const root = path.resolve(__dirname, '..');
-const buildDir = path.join(root, 'desktop', 'app-build');
+// Allow a production build in scratch without replacing the shared desktop app.
+const buildOption = process.argv.slice(2).find(arg => arg.startsWith('--build-dir='));
+const buildDir = buildOption ? path.resolve(buildOption.slice('--build-dir='.length)) : path.join(root, 'desktop', 'app-build');
 const sourcePath = path.join(root, 'AlloFlowANTI.txt');
 const publicIndexPath = path.join(root, 'desktop', 'web-app', 'public', 'index.html');
 const swPath = path.join(root, 'desktop', 'web-app', 'public', 'sw.js');
@@ -29,7 +31,7 @@ const check = (condition, message) => condition ? pass(message) : fail(message);
 const kib = (bytes) => `${(bytes / 1024).toFixed(1)} KiB`;
 
 if (!fs.existsSync(manifestPath)) {
-  fail('desktop/app-build is missing; run node build.js before this check');
+  fail(`No asset manifest found in ${buildDir}`);
 } else {
   const manifest = JSON.parse(fs.readFileSync(manifestPath, 'utf8'));
   const files = manifest.files || {};
@@ -73,7 +75,8 @@ check(source.includes("classList.contains('alloflow-workspace-concealed')"), 'ba
 // is covered by tests/deferred_module_pump.test.js; retain legacy check too.
 const boundedAdaptivePump = source.includes('var PUMP_PARALLEL = 3;')
   && (source.includes('var budget = (blocked || slowBackground) ? 1 : PUMP_PARALLEL;')
-      || source.includes('var budget = (blocked || slowBackground) ? 1 : trickle ? (widen ? 2 : 1) : PUMP_PARALLEL;'))
+      || source.includes('var budget = (blocked || slowBackground) ? 1 : trickle ? (widen ? 2 : 1) : PUMP_PARALLEL;')
+      || source.includes('var budget = (blocked || slowBackground) ? 1 : trickle ? (widen ? (capableDevice ? PUMP_PARALLEL : 2) : 1) : PUMP_PARALLEL;'))
   && source.includes('Math.max(0, budget - inFlight)');
 check(boundedAdaptivePump || source.includes('Math.max(0, 1 - pendingCount)'),
   'background module concurrency is bounded (up to 3 normal, 1 constrained)');

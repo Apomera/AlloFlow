@@ -458,7 +458,8 @@ describe('the builder: pictures off', () => {
     // 2026-12-09: Fewer words on screen (owner): the reading tool and its styles, and no worked examples in a file that
     // hides letters (as this one does), +2222 bytes; same 134 items. The loader before still gives 45cf376c.../459824.
     // 2026-12-09 (owner): Find Sounds icons, and the help line of the end screen in For grown-ups, +354 bytes.
-    all: { sha256: '12073dc476cf38909ada6830ce563e755df08a0b4cc6c0c4f1f2ee04f1538b75', bytes: 462400, items: 134 },
+    // 2026-12-11: Find Sounds markers, help cancellation and replayable words at the finish (+7175 bytes). Same 134 items.
+    all: { sha256: 'e5c68e7c8272a4d1d1382f924aeb9b7d99bc058ebc288ed42f2210c5352541e3', bytes: 469575, items: 134 },
     // Re-pinned 2026-11-12 (evening), as "all" above; the loader before still gives b3221d74.../71353.
     // Re-pinned 2026-11-12 (night), as "all" above; the loader before still gives 202974c1.../79452.
     // Re-pinned 2026-11-13 (polish pass, as "all" above: the R key and the end screen's practice line, +977 bytes); the loader before still gives dc61bb4c.../84670.
@@ -482,7 +483,8 @@ describe('the builder: pictures off', () => {
     // Re-pinned 2026-12-09 (later, as "all"): only the shared drag cleanup (+135 bytes). Before: d0cfb4a7.../248084.
     // 2026-12-09: Fewer words on screen (owner), as "all", +2461 bytes. The loader before still gives c552ceb0.../248219.
     // 2026-12-09 (owner): as "all", +354 bytes.
-    isolation: { sha256: 'fd9e9354949a08cb7c9836d595e2bbc35d6e6a0d549fd4fd37fa98e9aad1bd30', bytes: 251034, items: 5 },
+    // 2026-12-11: same player changes as "all" (+7175 bytes). Same 5 items.
+    isolation: { sha256: '6355990c4d82a71a5967c54cc5804806c936c01692d0cf50840b49804b367df6', bytes: 258209, items: 5 },
   };
   const CASES = { all: {}, isolation: { words: CVC.slice(0, 5), activities: ['isolation'], title: undefined } };
 

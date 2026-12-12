@@ -18,7 +18,8 @@ const COMPILED = Object.freeze([
   { source: 'view_persona_chat_source.jsx', compiled: 'view_persona_chat_module.js', loaders: [['_ensureDeviceStorage', 1]] },
   { source: 'teacher_source.jsx', compiled: 'teacher_module.js', loaders: [['ConceptQuestTeacherControlsLoader', 2]] },
   { source: 'view_educator_hub_modal_source.jsx', compiled: 'view_educator_hub_modal_module.js', loaders: [['_loadEducatorAlloSheetBridge', 1]] },
-  { source: 'doc_pipeline_source.jsx', compiled: 'doc_pipeline_module.js', loaders: [['_configureTrustedDocumentScript', 1]], document: true },
+  { source: 'doc_pipeline_source.jsx', compiled: 'doc_pipeline_module.js', loaders: [['_configureTrustedDocumentScript', 1]], document: true,
+    browserParts: ['doc_pipeline_browser_module.js', 'pdf_tagging_module.js', 'pdf_remediation_module.js'] },
   { source: 'view_pdf_audit_source.jsx', compiled: 'view_pdf_audit_module.js', loaders: [], comparePdf: true },
 ]);
 const STEM = Object.freeze([
@@ -275,6 +276,19 @@ function checkPrivateLoaderCoverage({ root = ROOT, buildDir } = {}) {
   for (const item of COMPILED) {
     check(item.source, () => inspect(item.source, item.loaders, item.whisper, item.document, item));
     check(item.compiled, () => inspect(item.compiled, item.loaders, item.whisper, item.document, item));
+    if (item.browserParts) {
+      // These scripts together implement the same guarded PDF operations.
+      check(item.browserParts.join(' + '), () => {
+        const scripts = item.browserParts.map(file => parse(regular(root, file), file));
+        for (const [name, count] of item.loaders) inspectGuard(scripts, name, count);
+        inspectDocument(scripts);
+      });
+      for (const file of item.browserParts) {
+        const browserMirror = 'desktop/web-app/public/' + file;
+        check(browserMirror, () => parity(file, browserMirror));
+        if (buildDir) check(path.join(buildDir, file), () => parity(file, file, buildDir));
+      }
+    }
     const mirror = 'desktop/web-app/public/' + item.compiled;
     check(mirror, () => parity(item.compiled, mirror));
     if (buildDir) check(path.join(buildDir, item.compiled), () => parity(item.compiled, item.compiled, buildDir));

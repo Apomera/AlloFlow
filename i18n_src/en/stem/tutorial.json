@@ -1,0 +1,12 @@
+{
+  "tutorial": {
+    "region": "Tour",
+    "step_of": "Step {current} of {total}",
+    "skip": "Skip",
+    "back": "Back",
+    "next": "Next",
+    "finish": "Got it!",
+    "replay": "Tips",
+    "replay_aria": "Show tutorial"
+  }
+}

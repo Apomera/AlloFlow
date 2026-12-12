@@ -3767,7 +3767,87 @@ var require_stdin = __commonJS({
       };
     }
     window.AlloModules = window.AlloModules || {};
+    function WorkspaceLayers({
+      annotations,
+      mode,
+      isTeacher,
+      onSafetyFlag,
+      setAnnotations,
+      color,
+      width,
+      shape,
+      authorName,
+      playSound,
+      recording,
+      onStop,
+      onCancel,
+      showSidebar,
+      onClose,
+      onImport,
+      contentAreaRef,
+      onSidebarDelete
+    }) {
+      const remove = (id) => setAnnotations((prev) => removeAnnotation(prev, id));
+      const update = (id, patch) => setAnnotations((prev) => updateAnnotation(prev, id, patch));
+      const commit = (stroke) => {
+        const next = createDrawingFromStroke(stroke, { isTeacher, authorName });
+        if (!next) return;
+        setAnnotations((prev) => [...prev, next]);
+        playSound("click");
+      };
+      const focus = (id) => {
+        const target = (annotations || []).find((a) => a && a.id === id);
+        if (target && contentAreaRef.current) focusAnnotation(contentAreaRef.current, target);
+      };
+      return /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement(
+        Overlay,
+        {
+          annotations,
+          mode,
+          isTeacher,
+          onSafetyFlag,
+          onMove: (id, x, y) => update(id, { x: Math.max(0, x), y: Math.max(0, y) }),
+          onNoteChange: update,
+          onNoteDelete: remove,
+          onHighlightDelete: remove,
+          onVoiceDelete: remove,
+          onDrawDelete: remove
+        }
+      ), mode === "draw" && /* @__PURE__ */ React.createElement(
+        DrawingCapture,
+        {
+          active: true,
+          color,
+          width,
+          shape,
+          annotations,
+          isTeacher,
+          onCommit: commit,
+          onErase: remove
+        }
+      ), recording && /* @__PURE__ */ React.createElement(
+        RecordingOverlay,
+        {
+          x: recording.x,
+          y: recording.y,
+          elapsedSec: recording.elapsedSec,
+          onStop,
+          onCancel
+        }
+      ), showSidebar && /* @__PURE__ */ React.createElement(
+        Sidebar,
+        {
+          annotations,
+          isTeacher,
+          onClose,
+          onImport,
+          onFocus: focus,
+          onDelete: onSidebarDelete
+        }
+      ));
+    }
     window.AlloModules.AnnotationSuite = {
+      WorkspaceLayers,
       InquiryBridge: window.AlloFlowAnnotationInquiryBridge || null,
       STICKER_ICONS,
       STICKER_TYPES,

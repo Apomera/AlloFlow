@@ -1,3 +1,4 @@
+import { sidebarView } from './helpers/workspace_sidebar.js';
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { loadAlloModule } from './setup.js';
@@ -116,7 +117,7 @@ describe('Guided lesson to Document Builder handoff', () => {
   });
 
   it('wires the same selection into the guided button, renderer, download handler, and Builder view', () => {
-    expect(host).toContain("openGuidedDocumentBuilder={() => openExportPreview('print', guidedPackageIds)}");
+    expect(sidebarView(host, 'WorkspaceSidebarHeader')).toContain("openGuidedDocumentBuilder={() => openExportPreview('print', guidedPackageIds)}");
     expect(host).toContain('const exportableResources = getBuilderExportableHistory();');
     expect(host).toContain('return generateFullPackHTML(exportableResources, sourceTopic');
     expect(host).toContain('getExportableHistory: getBuilderExportableHistory, getSkippedResources: getBuilderSkippedResources');

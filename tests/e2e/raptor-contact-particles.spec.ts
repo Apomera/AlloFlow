@@ -56,16 +56,18 @@ test.describe('Raptor catch particles',()=>{
     },model.phase);
     if(model.kind==='fish')await canvas.evaluate((c:any)=>{
       const w=window as any;
-      // Reach the real lake using flight controls before catching a surface fish.
-      c._rhCommand('hold',{key:'d',pressed:true});
-      for(let i=0;i<100&&Math.cos(c._rhSnapshot().headingRadians)<.97;i++)w.stepContact(50);
-      c._rhCommand('hold',{key:'d',pressed:false});c._rhCommand('hold',{key:'q',pressed:true});
+      // Lake flights start facing the water. Descend along that heading.
+      c._rhCommand('hold',{key:'q',pressed:true});
       for(let i=0;i<240&&c._rhSnapshot().raptorPosition.y>1;i++)w.stepContact(50);
       c._rhCommand('hold',{key:'q',pressed:false});
     });
     const birth=await canvas.evaluate((c:any,kind)=>{
       const w=window as any;w.placeContactPrey(kind,kind==='fish');c._rhCommand('strike');return w.readContact();
     },model.kind);
+    if(model.kind==='fish'){
+      expect(birth.snapshot.waterDepth).toBeGreaterThan(0);
+      expect(birth.snapshot.landed).toBe(false);
+    }
     expect(birth.snapshot.missionCatches).toBe(1);
     expect(birth.styles.filter((_:number,i:number)=>i%4===0).every((n:number)=>n===0)).toBe(true);
     await canvas.evaluate((c:any)=>{(window as any).advanceContact(120);c._rhCommand('pause');});

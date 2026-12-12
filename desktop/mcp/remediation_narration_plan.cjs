@@ -111,6 +111,11 @@ function planDocument({html,mode,language='auto',labels={}}, helpers) {
     let el=node;
     if(node.nodeType===3){if(!node.textContent.trim())return;el=doc.createElement('p');node.replaceWith(el);el.textContent=node.textContent;}
     if(el.nodeType!==1)return;
+    // Give a standalone static control a block target just as for free text.
+    if (el.matches('input:not([type="hidden"]):not([type="password"]):not([type="file"]):not([type="submit"]):not([type="reset"]):not([type="button"]),textarea,select,sup,sub')
+        && !el.matches('[hidden],[aria-hidden="true"]') && el.style.display!=='none' && el.style.visibility!=='hidden') {
+      const block=doc.createElement('p'); el.replaceWith(block); block.appendChild(el); el=block;
+    }
     const reason=excluded(el);if(reason){contentCoverage.excluded[reason]=(contentCoverage.excluded[reason]||0)+1;return;}
     if(/^(MAIN|ARTICLE|SECTION|DIV|HEADER|FOOTER|ASIDE|NAV)$/.test(el.tagName)) {Array.from(el.childNodes).forEach(visit);return;}
     const blockLanguage=(el.closest('[lang]')?.lang||canonical);
@@ -120,7 +125,16 @@ function planDocument({html,mode,language='auto',labels={}}, helpers) {
     let runs=mode==='accessible'?A.accessibleText(el.outerHTML,blockLabels,options):A.naturalText(el.outerHTML,options);
     if(!runs.length&&mode==='accessible')runs=A.naturalText(el.outerHTML,options);
     if(!el.id){let id;do{id='narration-'+(++seq);}while(used.has(id));el.id=id;used.add(id);}
-    const units=[];inventory(el,units,el.id);const spoken=normalize(runs.map(run=>run.text).join(' '));let cursor=0;
+    // Check field states and spoken mathematical notation as well as prose.
+    // The visual target used for synchronized reading stays intact.
+    let expected=el;
+    if(el.querySelector('input,textarea,select,sup,sub')) {
+      expected=el.cloneNode(true);
+      if(typeof A.projectSpeech!=='function' || A.projectSpeech(expected,blockLanguage)>0) {
+        issue({code:'spoken_notation_needs_review',targetId:el.id});
+      }
+    }
+    const units=[];inventory(expected,units,el.id);const spoken=normalize(runs.map(run=>run.text).join(' '));let cursor=0;
     for(let index=0;index<units.length;index++){
       const unit=units[index],text=normalize(unit.text);contentCoverage.expectedUnits++;const found=spoken.indexOf(text,cursor);
       if(found>=0){contentCoverage.matchedUnits++;cursor=found+text.length;}
@@ -147,7 +161,7 @@ function kokoroVoiceIds(assetsRoot) {
 }
 // Runs in the existing remediation browser. This is a conservative lexical
 // retention check, not a semantic equivalence or accessibility certificate.
-function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,lowConfidencePages,pageRange,figureText,furniture,corrections}) {
+function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,lowConfidencePages,pageRange,figureText,furniture,corrections,numericReviewRequired=false}) {
   // (2026-11-07) Arabic vowel and tanween marks are optional and their order around a letter varies: the Portland letter
   // prints "مذهلاً", the HTML has "مذهلًا" (same on the page), but as word breaks the marks split them differently and the
   // word was listed as missing. Compare without them.
@@ -750,7 +764,9 @@ function assessSourceCoverage({sourceText,outputHtml,pages,method,pageErrors,low
   const pageList=Array.isArray(pages)?pages:null;
   const pageIds=items=>Array.isArray(items)?items.slice(0,100).map(item=>typeof item==='number'?item:item?.pageNum??item?.page??null).filter(value=>Number.isSafeInteger(value)&&value>0):[];
   const extraction={method:method||'unknown',pagesExamined:pageList?pageList.length:null,emptyPageCandidates:pageList?pageList.filter(page=>!String(page?.text||'').trim()).length:null,pageErrorCount:Array.isArray(pageErrors)?pageErrors.length:null,lowConfidencePageCount:Array.isArray(lowConfidencePages)?lowConfidencePages.length:null,errorPages:pageIds(pageErrors),lowConfidencePages:pageIds(lowConfidencePages)};
-  const reviewRequired=!source.length||missingTokens>0||(extraction.pageErrorCount||0)>0||(extraction.lowConfidencePageCount||0)>0;
-  return {status:!source.length?'unavailable':reviewRequired?'review_required':'matched',reviewRequired,method:'normalized-token-occurrence-check',sourceTokens:source.length,outputTokens:output.length+sourceMarkerCredits.size,matchedTokens:source.length-missingTokens,missingTokens,tokenRecall:source.length?Math.round((source.length-missingTokens)/source.length*10000)/10000:null,missingPassages,missingPassagesTruncated:Math.max(0,missingPassageCount-50),missingWords:[...missingWordCounts].map(([word,count])=>({word,count})),...(figureWordsCredited?{figureWordsCredited}:{}),...(furnitureWordsCredited?{furnitureWordsCredited}:{}),...(correctionWordsCredited?{correctionWordsCredited}:{}),...(preservedHrefUrlsCount?{preservedHrefUrlsCount}:{}),extraction,scope:{pageRange:pageRange||null,wholeDocument:!pageRange},note:'Compares extracted source token occurrences with HTML. Missing tokens can reflect omissions or rewording and require review. A match does not establish reading order, semantic fidelity, correct OCR or visual coverage. Empty page candidates may be intentionally blank.'};
+  // Word occurrences can all match after a sign moves. Keep the literal recall
+  // count intact while carrying the pipeline's numeric review into this status.
+  const reviewRequired=numericReviewRequired===true||!source.length||missingTokens>0||(extraction.pageErrorCount||0)>0||(extraction.lowConfidencePageCount||0)>0;
+  return {status:!source.length?'unavailable':reviewRequired?'review_required':'matched',reviewRequired,...(numericReviewRequired===true?{numericReviewRequired:true}:{}),method:'normalized-token-occurrence-check',sourceTokens:source.length,outputTokens:output.length+sourceMarkerCredits.size,matchedTokens:source.length-missingTokens,missingTokens,tokenRecall:source.length?Math.round((source.length-missingTokens)/source.length*10000)/10000:null,missingPassages,missingPassagesTruncated:Math.max(0,missingPassageCount-50),missingWords:[...missingWordCounts].map(([word,count])=>({word,count})),...(figureWordsCredited?{figureWordsCredited}:{}),...(furnitureWordsCredited?{furnitureWordsCredited}:{}),...(correctionWordsCredited?{correctionWordsCredited}:{}),...(preservedHrefUrlsCount?{preservedHrefUrlsCount}:{}),extraction,scope:{pageRange:pageRange||null,wholeDocument:!pageRange},note:'Compares extracted source token occurrences with HTML. Missing tokens can reflect omissions or rewording and require review. A match does not establish reading order, semantic fidelity, correct OCR or visual coverage. Empty page candidates may be intentionally blank.'};
 }
 module.exports={assessSourceCoverage,LABELS,normalizeLanguage,voiceCatalog,selectVoice,planDocument,routePlan,kokoroVoiceIds};

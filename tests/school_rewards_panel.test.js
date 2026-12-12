@@ -813,20 +813,22 @@ describe('recognition worksheet (2026-09-02)', () => {
 
   it('the host builds the worksheet from the live session roster and passes it to the panel', () => {
     const anti = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
-    expect(anti).toContain('const buildSchoolRewardsRecognitionWorksheet = (roster, sessionCode, log) => {');
-    expect(anti).toContain('buildSchoolRewardsRecognitionWorksheet(sessionData && sessionData.roster, activeSessionCode, readSchoolRewardsRecognitionLog())');
+    expect(anti).toContain('buildRecognition(rewards, activeSessionCode, readSchoolRewardsRecognitionLog()');
+    expect(anti).toContain('({ name: entry?.name, havenRewards: entry?.havenRewards })');
+    const rewards = readFileSync('school_rewards_source.jsx', 'utf8');
+    expect(rewards).toContain('SchoolRewardsPanel.buildRecognition = buildSchoolRewardsRecognitionWorksheet');
     // Past sessions are kept on the device by codename, pruned to forty sessions and ninety days, and never include a name or email.
     expect(anti).toContain("const ALLO_SCHOOL_REWARDS_RECOGNITION_LOG_KEY = 'allo_school_rewards_recognition_log_v1';");
     expect(anti).toContain('if (recordSchoolRewardsRecognition(sessionData && sessionData.roster, activeSessionCode)) setRecognitionLogVersion');
     const logStart = anti.indexOf('const recordSchoolRewardsRecognition');
-    const logBody = anti.slice(logStart, anti.indexOf('const buildSchoolRewardsRecognitionWorksheet', logStart));
+    const logBody = anti.slice(logStart, anti.indexOf('const queueAlloHavenClassroomRewards', logStart));
     expect(logBody).toContain('90 * 86400000');
     expect(logBody).toContain('.slice(40)');
     expect(logBody).not.toMatch(/email|displayName|rosterKey/);
-    expect(anti).toContain('recognition: schoolRewardsRecognition,');
+    expect(anti).toContain('recognition: getSchoolRewardsRecognition(SchoolRewardsPanel.buildRecognition),');
     // Codenames only: the helper reads entry.name (the session codename), never an identity map.
-    const start = anti.indexOf('const buildSchoolRewardsRecognitionWorksheet');
-    const body = anti.slice(start, anti.indexOf('const queueAlloHavenClassroomRewards', start));
+    const start = rewards.indexOf('const buildSchoolRewardsRecognitionWorksheet');
+    const body = rewards.slice(start, rewards.indexOf('SchoolRewardsPanel.buildRecognition =', start));
     expect(body).toContain("codename: String(entry.name || 'Student').slice(0, 80)");
     expect(body).not.toMatch(/email|displayName|rosterKey/);
   });

@@ -20,9 +20,19 @@ test.describe('Raptor resting tail',()=>{
       c._rhCommand('pause');step(60000);const paused=c._rhSnapshot();c._rhCommand('pause');
       return {flying,entering,resting,turning,paused};
     });
+    const posture=await page.evaluate(()=>{
+      const scene=(window as any).tailScene,torso=scene.getObjectByName('raptor-contour-body');
+      return {tilt:torso.rotation.x,rest:torso.morphTargetInfluences[0],
+        neck:scene.getObjectByName('raptor-head-rig').position.y-torso.position.y,
+        wing:scene.getObjectByName('raptor-left-wing').rotation.x};
+    });
+    expect(posture.tilt).toBeCloseTo(species==='greatHorned'?-1.02:-.81,3);
+    expect(posture.wing).toBeCloseTo(posture.tilt,6);
+    expect(posture.rest).toBeGreaterThan(.999);
+    expect(posture.neck).toBeGreaterThan(.35);
     const featherFinish=await page.evaluate(()=>{const w=window as any,bird=w.tailScene.getObjectByName('raptor-head-rig').parent,tail=bird.getObjectByName('fan-tail-silhouette'),primary=bird.getObjectByName('left-primary-0'),vanes=bird.getObjectByName('layered-flight-feathers--1');return {name:tail.material.map.name,shared:tail.material.map===vanes.material.map&&(!primary||tail.material.map===primary.material.map),primaryVertices:primary?primary.geometry.attributes.position.count:0,repeat:tail.material.map.repeat.toArray()};});
     expect(featherFinish).toEqual({name:'raptor-flight-vane',shared:true,primaryVertices:species==='redTail'?18:0,repeat:[1,1]});
-    const wingLayers=await page.evaluate(()=>{const bird=(window as any).tailScene.getObjectByName('raptor-head-rig').parent;return ['left-tapered-wing','right-tapered-wing'].flatMap(name=>bird.getObjectByName(name).parent.children).map(mesh=>({opaque:!mesh.material.transparent,folded:mesh.geometry.morphAttributes.position.length===1}));});
+    const wingLayers=await page.evaluate(()=>{const bird=(window as any).tailScene.getObjectByName('raptor-head-rig').parent;return ['left-tapered-wing','right-tapered-wing'].flatMap(name=>bird.getObjectByName(name).parent.children).map(mesh=>({opaque:!mesh.material.transparent,folded:mesh.geometry.morphAttributes.position.map(p=>p.name).join(',')==='folded-wing,recovery,power,dive'&&mesh.morphTargetInfluences[0]>.999}));});
     expect(wingLayers.every(layer=>layer.opaque&&layer.folded)).toBe(true);
     const bodyMarks=await page.evaluate(()=>{const material=(window as any).tailScene.getObjectByName('raptor-contour-body').material;return {compiled:!!material.userData.bodyMarkingsCompiled,kind:material.userData.bodyMarkingKind,torsoMap:material.map.name,repeat:material.map.repeat.toArray()};});
     expect(bodyMarks).toEqual({compiled:true,kind:species==='redTail'?'streaked-belly-band':'pale-throat-patch',torsoMap:'raptor-torso-plumage',repeat:[2,2]});
@@ -38,14 +48,14 @@ test.describe('Raptor resting tail',()=>{
     expect(result.entering.wingRestSpan).toBeGreaterThan(result.resting.wingRestSpan);
     expect(result.resting.wingSurfacePositionVersion).toBe(result.flying.wingSurfacePositionVersion);
     expect(result.resting.wingSurfaceMorphVersion).toBe(result.flying.wingSurfaceMorphVersion);
-    expect(result.resting.tailClosure).toBeGreaterThan(0.999);expect(result.resting.tailLift).toBeCloseTo(-0.08,3);expect(Math.abs(result.turning.tailYaw)).toBeLessThan(0.001);
+    expect(result.resting.tailClosure).toBeGreaterThan(0.999);expect(result.resting.tailLift).toBeCloseTo(species==='greatHorned'?-.21:-.125/.654,3);expect(Math.abs(result.turning.tailYaw)).toBeLessThan(0.001);
     expect(result.paused.tailClosure).toBe(result.turning.tailClosure);expect(result.paused.tailLift).toBe(result.turning.tailLift);expect(result.resting.tailPositionVersion).toBe(result.flying.tailPositionVersion);expect(result.resting.tailMorphVersion).toBe(result.flying.tailMorphVersion);expect(result.resting.drawCalls).toBeLessThan(170);
     await page.screenshot({clip:(await page.locator('[data-raptor-flight-stage]').boundingBox())!,path:'scratch/raptor-flight-review/perch-feet-'+species+'.png',timeout:90000});
     const portrait=await page.evaluate(()=>{
       const w=window as any,T=w.THREE,renderer=w.tailRenderer,scene=w.tailScene,bird=scene.getObjectByName('raptor-head-rig').parent;
       const study=new T.Scene();study.background=new T.Color(0x182f3b);study.add(new T.HemisphereLight(0xe2f2ff,0x5c5743,1.05));const light=new T.DirectionalLight(0xffe5bb,1.35);light.position.set(2,5,5);study.add(light);
       const copy=bird.clone(true);copy.position.set(0,0,0);copy.rotation.set(0,0,0);copy.scale.setScalar(1);study.add(copy);
-      const camera=new T.PerspectiveCamera(35,renderer.domElement.clientWidth/renderer.domElement.clientHeight,0.01,100);camera.position.set(1.9,0.3,2.5).multiplyScalar(Math.max(1,0.9/camera.aspect));camera.lookAt(0,-0.10,0.10);renderer.render(study,camera);return renderer.domElement.toDataURL('image/png');
+      const camera=new T.PerspectiveCamera(35,renderer.domElement.clientWidth/renderer.domElement.clientHeight,0.01,100);camera.position.set(1.9,0.3,2.5).multiplyScalar(Math.max(1,0.9/camera.aspect));camera.lookAt(0,0.21,0.10);renderer.render(study,camera);return renderer.domElement.toDataURL('image/png');
     });
     writeFileSync('scratch/raptor-flight-review/torso-flow-rest-'+species+'.png',Buffer.from(portrait.split(',')[1],'base64'));
     const launch=await page.locator('[data-raptor-canvas]').evaluate((c:any)=>{const step=(window as any).stepTail;c._rhCommand('hold',{key:' ',pressed:true});step(25);const first=c._rhSnapshot();for(let i=0;i<30;i++)step(25);c._rhCommand('hold',{key:' ',pressed:false});return {first,last:c._rhSnapshot()};});

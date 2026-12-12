@@ -27,6 +27,8 @@ const OUTPUT = path.join(ROOT, 'view_pdf_audit_module.js');
 const DEPLOY_OUT = path.join(ROOT, 'desktop/web-app', 'public', 'view_pdf_audit_module.js');
 const TEXT_OUTPUT = path.join(ROOT, 'document_narration_text_module.js');
 const TEXT_DEPLOY_OUT = path.join(ROOT, 'desktop', 'web-app', 'public', 'document_narration_text_module.js');
+const EXPORTERS_OUTPUT = path.join(ROOT, 'document_exporters_module.js');
+const EXPORTERS_DEPLOY_OUT = path.join(ROOT, 'desktop', 'web-app', 'public', 'document_exporters_module.js');
 const VIEW_MANIFEST_PATH = path.join(ROOT, 'remediation_modules', 'view_manifest.cjs');
 const IS_CHECK = process.argv.includes('--check');
 
@@ -158,6 +160,7 @@ window.AlloModules.AltFormatExports = {
 // Shared narration semantics for the app and the MCP adapter.
 window.AlloModules.DocumentNarrationExports = {
   naturalText: _audioReadyText, accessibleText: _srStyleTextFromHtml,
+  projectSpeech: _alloProjectSpeech,
   sanitize: _viewSanitizeMarkupForExport, concat: _concatAudioBlobs,
   epubAudio: _epubCoreAudioBlob, smil: _buildMoSmil, opf: _buildMoOpf, nav: _buildMoNavXhtml,
 };
@@ -173,6 +176,11 @@ new Script(outputCode, { filename: OUTPUT });
 const narrationCode = buildNarrationTextModule(source);
 new Script(narrationCode, { filename: TEXT_OUTPUT });
 
+// Tree-shaken React-free document exporters (DOCX/ODT, EPUB/DAISY/BRF, Narration):
+// ~8.5x smaller than view_pdf_audit_module.js and needs no React runtime or stub.
+const exportersCode = buildDocumentExportersModule(source);
+new Script(exportersCode, { filename: EXPORTERS_OUTPUT });
+
 // --check: verify source matches modular parts AND built modules + public mirrors
 // are fresh without writing anything to disk.
 if (IS_CHECK) {
@@ -182,6 +190,8 @@ if (IS_CHECK) {
         [DEPLOY_OUT, outputCode],
         [TEXT_OUTPUT, narrationCode],
         [TEXT_DEPLOY_OUT, narrationCode],
+        [EXPORTERS_OUTPUT, exportersCode],
+        [EXPORTERS_DEPLOY_OUT, exportersCode],
     ]) {
         try {
             if (fs.readFileSync(targetFile, 'utf-8') !== expected) {
@@ -195,7 +205,7 @@ if (IS_CHECK) {
         console.error('[ViewPdfAudit] STALE (rebuild with node _build_view_pdf_audit_module.js): ' + stale.join(', '));
         process.exit(1);
     }
-    console.log('[ViewPdfAudit] up to date: ' + path.relative(ROOT, SOURCE) + ', ' + path.relative(ROOT, OUTPUT) + ', ' + path.relative(ROOT, TEXT_OUTPUT) + ', and public mirrors match remediation_modules/view/*');
+    console.log('[ViewPdfAudit] up to date: ' + path.relative(ROOT, SOURCE) + ', ' + path.relative(ROOT, OUTPUT) + ', ' + path.relative(ROOT, TEXT_OUTPUT) + ', ' + path.relative(ROOT, EXPORTERS_OUTPUT) + ', and public mirrors match remediation_modules/view/*');
     process.exit(0);
 }
 
@@ -243,7 +253,19 @@ for (const narOut of [
 }
 console.log('[ViewPdfAudit] Built offline narration helpers');
 
-function buildNarrationTextModule(src) {
+writeBuildFileIfChanged(EXPORTERS_OUTPUT, exportersCode, 'utf-8');
+for (const expOut of [
+    EXPORTERS_DEPLOY_OUT,
+    path.join(ROOT, 'desktop', 'app-build', 'document_exporters_module.js'),
+    path.join(ROOT, 'desktop', 'web-app', 'build', 'document_exporters_module.js')
+]) {
+    if (fs.existsSync(path.dirname(expOut))) {
+        writeBuildFileIfChanged(expOut, exportersCode, 'utf-8');
+    }
+}
+console.log('[ViewPdfAudit] Built React-free document_exporters_module.js (' + (exportersCode.length / 1024).toFixed(1) + ' KB)');
+
+function _collectReachableSource(src, entryNames) {
     const ast = require('@babel/parser').parse(src, { sourceType: 'script', plugins: ['jsx'] });
     const declarations = new Map();
     for (const node of ast.program.body) {
@@ -271,11 +293,15 @@ function buildNarrationTextModule(src) {
         };
         walk(node);
     };
-    ['_audioReadyText', '_srStyleTextFromHtml', '_viewSanitizeMarkupForExport'].forEach(collect);
-    const helperSource = [...needed].sort((a, b) => a.start - b.start).map((node) => src.slice(node.start, node.end)).join('\n');
+    entryNames.forEach(collect);
+    return [...needed].sort((a, b) => a.start - b.start).map((node) => src.slice(node.start, node.end)).join('\n');
+}
+
+function buildNarrationTextModule(src) {
+    const helperSource = _collectReachableSource(src, ['_audioReadyText', '_srStyleTextFromHtml', '_viewSanitizeMarkupForExport']);
     const result = esbuild.buildSync({
         stdin: {
-            contents: helperSource + '\nexport { _audioReadyText as naturalText, _srStyleTextFromHtml as accessibleText, _viewSanitizeMarkupForExport as sanitize };\n',
+            contents: helperSource + '\nexport { _alloProjectSpeech as projectSpeech, _audioReadyText as naturalText, _srStyleTextFromHtml as accessibleText, _viewSanitizeMarkupForExport as sanitize };\n',
             loader: 'jsx',
             resolveDir: ROOT,
             sourcefile: '_tmp_narration_text.jsx',
@@ -290,6 +316,51 @@ function buildNarrationTextModule(src) {
         target: 'es2020',
     });
     return result.outputFiles[0].text;
+}
+
+function buildDocumentExportersModule(src) {
+    const helperSource = _collectReachableSource(src, [
+        '_buildAccessibleOfficeExport', '_mathmlToOmmlXml', '_rasterizeSvgToPngDataUrl', '_resolveActiveBrandForOffice', '_htmlToDocxSpec',
+        '_buildEpubPackageFiles', '_buildDaisyPackageFiles', '_buildBrailleBrf', '_altFmtHtmlToPlainText', 'validateEpubStructure',
+        '_audioReadyText', '_srStyleTextFromHtml', '_viewSanitizeMarkupForExport', '_concatAudioBlobs', '_epubCoreAudioBlob', '_buildMoSmil', '_buildMoOpf', '_buildMoNavXhtml',
+    ]);
+    const transformed = esbuild.transformSync(helperSource, {
+        loader: 'js',
+        format: 'esm',
+        target: 'es2020',
+        sourcefile: '_tmp_document_exporters.js',
+    }).code.trim();
+    return `(function() {
+'use strict';
+if (typeof window === 'undefined' || !window || typeof window !== 'object') return;
+if (window.AlloModules && window.AlloModules.DocumentExportersModule) return;
+var warnLog = (typeof window !== 'undefined' && window.warnLog) || console.warn.bind(console);
+var debugLog = (typeof window !== 'undefined' && (window.__alloDebugLog || window.debugLog)) || function(){};
+${transformed}
+window.AlloModules = window.AlloModules || {};
+window.AlloModules.AccessibleOfficeExport = {
+  build: _buildAccessibleOfficeExport,
+  mathmlToOmml: _mathmlToOmmlXml,
+  rasterizeSvgToPng: _rasterizeSvgToPngDataUrl,
+  resolveBrand: _resolveActiveBrandForOffice,
+  htmlToDocxSpec: _htmlToDocxSpec,
+};
+window.AlloModules.AltFormatExports = {
+  epub: _buildEpubPackageFiles,
+  daisy: _buildDaisyPackageFiles,
+  braille: _buildBrailleBrf,
+  plainText: _altFmtHtmlToPlainText,
+  validateEpub: validateEpubStructure,
+};
+window.AlloModules.DocumentNarrationExports = {
+  naturalText: _audioReadyText, accessibleText: _srStyleTextFromHtml,
+  projectSpeech: _alloProjectSpeech,
+  sanitize: _viewSanitizeMarkupForExport, concat: _concatAudioBlobs,
+  epubAudio: _epubCoreAudioBlob, smil: _buildMoSmil, opf: _buildMoOpf, nav: _buildMoNavXhtml,
+};
+window.AlloModules.DocumentExportersModule = true;
+})();
+`;
 }
 
 // Keep the previous generated module intact if a synced-folder write fails.

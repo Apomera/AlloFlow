@@ -1,0 +1,330 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phoneme Studio · Retakes</title>
+<style>
+*{box-sizing:border-box}body{margin:0 auto;padding:20px;max-width:1120px;background:#f5f5ef;color:#172f39;font:16px/1.5 system-ui}header,.row{display:flex;align-items:center;flex-wrap:wrap;gap:9px}header{justify-content:space-between;margin-bottom:16px}
+h1,h2,p{margin:0 0 10px}h1{font-size:26px;letter-spacing:-1px}h2{font-size:18px}small,summary,.muted{color:#48616b;font-size:14px}
+main{display:grid;grid-template-columns:minmax(260px, .95fr) minmax(340px,1.5fr);gap:16px;align-items:start}section,aside{background:white;border:1px solid #dde3dd;border-radius:16px;padding:18px;min-width:0}section+section{margin-top:14px}
+button,select,input,textarea{font:inherit;max-width:100%;accent-color:#09665c}button,select,textarea,input[type=text]{padding:9px;border:1px solid #b7c8c8;border-radius:9px;background:#fff;color:inherit}
+button,summary,select{cursor:pointer}button:hover:enabled{background:#e2f5eb;color:#10473c}button:disabled{opacity:.48;cursor:default}
+button.primary,[aria-pressed=true]{color:white;background:#08635a;border-color:#08635a}textarea,select,input[type=range]{width:100%}textarea{font-size:14px;min-height:120px}label{display:block;margin:10px 0 4px;font-weight:550;font-size:14px}
+#symbol{font:600 44px Georgia;color:#00655b}#cue{background:#f1f6f2;padding:12px;border-radius:10px}#status{margin:10px 0;padding:9px;background:#fff0d2;border-radius:8px;font-size:14px}
+#takes button{text-align:left;font-size:14px}canvas{display:block;width:100%;height:130px;background:#112f3c;border-radius:10px;margin:12px 0}
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}details{margin-top:12px}input[type=file]{font-size:13px}#outline{padding:12px 0;font-size:14px}#log{font-size:14px;overflow-wrap:anywhere}#takeInfo{overflow-wrap:anywhere}
+@media(max-width:710px){main{grid-template-columns:1fr}body{padding:10px}section,aside{padding:13px}}
+</style></head><body>
+<header><div><h1>Phoneme Studio <span class="muted">/ Retakes</span></h1><small>English · Listen, refine and compare</small></div><button id="stop">■ Stop audio</button></header>
+<main><aside>
+<h2>1 &nbsp; Choose a sound</h2>
+<div class="row" id="quick"></div>
+<label for="target">All 52 bank sounds</label><select id="target"></select>
+<div class="row"><span id="symbol"></span><b id="word"></b></div><p id="cue"></p>
+<label for="method">Recording approach</label><select id="method"><option value="focus">Isolated · articulation</option><option value="contrast">Isolated · listening cue</option><option value="initial">Word beginning · extract by hand</option><option value="word">Whole word · extract by hand</option></select>
+<label for="voice">Gemini voice</label><select id="voice"><option>Aoede</option><option>Kore</option><option>Puck</option><option>Fenrir</option></select>
+<details><summary>Edit recording instructions</summary><textarea aria-label="Recording instructions" id="prompt"></textarea><button id="resetPrompt">Reset instructions</button></details>
+<div style="margin-top:14px" class="row"><button class="primary" id="generate">Generate one take</button><button id="cancel" disabled>Cancel</button></div>
+<small>Use Gemini Canvas for generation. Each click sends one request with the prompt and voice. Imported audio stays local.</small>
+<div id="status" role="status">Ready. Generate a take or import audio.</div>
+<label for="bank">Originals · phonemes.json or review pack</label><input id="bank" type="file" accept=".json">
+<label for="file">Add a recording for the selected sound</label><input id="file" type="file" accept="audio/*">
+<details><summary>How to check a take</summary><p>Listen for one recognizable sound. Check the start, then the release. Slow down for inspection and return to normal speed to judge. Compare the sound with its partner and in a word. Reject a spoken example, an extra vowel or a missing consonant. A waveform alone cannot decide.</p></details>
+</aside><div><section>
+<h2>2 &nbsp; Listen and trim</h2>
+<div id="takes" class="row"></div><p id="takeInfo" class="muted"></p>
+<canvas id="wave" width="1100" height="240" aria-label="Waveform with selected audio in mint"></canvas>
+<div class="row"><button class="primary" id="play">▶ Selection</button><button id="raw">Full recording</button><button id="tail">Last 150 ms</button><button id="ab">Original → take</button><button id="compare">Previous → take</button></div>
+<div class="grid"><label>Start · <span id="startLabel"></span><input type="range" id="start" min="0" step="1"></label><label>End · <span id="endLabel"></span><input type="range" id="end" min="1" step="1"></label></div>
+<div class="row"><button id="suggest">Suggest quiet edges</button><button id="reset">Reset trim</button><label>Fade out <select id="fade"><option value="0">None</option><option selected value="6">6 ms</option><option value="15">15 ms</option><option value="35">35 ms</option></select></label><label>Listen at <select id="rate"><option value="1">1×</option><option value=".8">0.8×</option><option value=".65">0.65×</option></select></label></div>
+<p id="outline"></p><small>Use the arrow keys on a slider for 1 ms steps. For a final consonant, move Start past the vowel and listen for a complete release.</small>
+<div class="row"><button id="partner"></button><button id="blend">Play blend</button><label>Gap <select id="gap"><option>100</option><option selected>250</option><option>500</option></select> ms</label></div>
+<label for="sequence">Blend using bank keys · * means this selection</label><input id="sequence" type="text" style="width:100%">
+<small>Load phonemes.json for the other sounds. Playback speed never changes an export.</small>
+</section><section>
+<h2>3 &nbsp; Keep the best take</h2>
+<label><input type="checkbox" id="confirm"> I hear the intended sound with a clean ending at 1×.</label>
+<div class="row"><button id="keep" class="primary">Keep selection</button><button id="wav">Save selection WAV</button><button id="unkeep">Remove choice</button></div>
+<p id="log"></p><div class="row"><button id="pack">Export choices</button><button id="copy">Show copyable JSON</button></div>
+<textarea hidden readonly id="output" aria-label="Copyable review export"></textarea>
+<small>Keep saves a snapshot for this session. Keep again to replace it. Export before leaving. No production recordings are changed.</small>
+</section></div></main>
+<script>
+const apiKey = "";
+const $=id=>document.getElementById(id);
+const sounds={
+j:['dʒ','jam','One short voiced closure into a brief buzzing sh-like release. Stop on the friction before a vowel begins.','ch','* a m','edge'],
+dh:['ð','this','Rest the tongue tip lightly between the teeth. Keep the voice buzzing through gentle airflow for a third of a second. Keep the lower lip away from the teeth. End in place.','th','* i s','breathe'],
+th:['θ','thin','Tongue tip lightly between the teeth. Soft continuous air for a third of a second with the voice off. Avoid a sharp s whistle.','dh','* i n','teeth'],
+b:['b','bat','Close both lips and release once with brief voicing. Stop at the lip opening before any uh begins.','p','* a t','rub'],
+d:['d','dog','Touch the ridge behind the upper teeth with the tongue tip. Release once with voicing and stop immediately.','t','* o g','red'],
+g:['ɡ','go','Lift the back of the tongue against the soft palate. Give one compact voiced hard-g release, then silence.','k','* oa','bag'],
+ch:['tʃ','chip','A single crisp closure into short sh friction, voice off.','j','* i p','peach'],
+sh:['ʃ','ship','A soft steady hush with slightly rounded lips.','s','* i p','fish'],
+zh:['ʒ','vision','Sustain the voiced friction in the middle of vision. No initial closure.','sh','v i * schwa n','beige'],
+s:['s','sun','Thin steady hiss behind the teeth, voice off.','th','* u n','bus'],
+z:['z','zip','Steady voiced hiss behind the teeth.','s','* i p','buzz'],
+v:['v','van','Upper teeth lightly touch lower lip. Keep the air and voice on together.','dh','* a n','save'],
+f:['f','fan','Upper teeth lightly touch lower lip. Keep soft air flowing without voice.','v','* a n','leaf'],
+ph:['f','phone','Sustain voiceless friction between upper teeth and lower lip.','v','* oa n','graph'],
+p:['p','pat','Close both lips, then release one short puff with the voice off.','b','* a t','map'],
+t:['t','tap','One light unvoiced tongue-tip release from the ridge behind the teeth.','d','* a p','hat'],
+k:['k','kite','One brief voiceless release from the back of the tongue.','g','* ie t','bike'],
+c:['k','cat','A single hard voiceless release at the soft palate.','g','* a t','picnic'],
+ck:['k','back','One voiceless back-of-tongue release at the end of back.','g','b a *','back'],
+q:['kw','queen','One crisp k directly into a short rounded w glide. Stop before the vowel.','k','* ee n'],
+h:['h','hat','A short gentle breath through the open mouth with voicing off.','f','* a t'],
+m:['m','map','Lips stay closed throughout a short nasal hum. Stop voicing before opening the lips.','n','* a p','ham'],
+n:['n','net','Tongue tip stays behind the upper teeth during a nasal hum. Stop before releasing.','m','* e t','sun'],
+ng:['ŋ','sing','Sustain a back-of-mouth nasal hum. Finish without a hard g release.','n','s i *','sing'],
+r:['ɹ','run','Hold a smooth American English r briefly. Keep the tongue off the palate without tapping or rolling.','er','* u n'],
+l:['l','lip','Keep tongue tip on the ridge behind the teeth. Voice flows along the sides.','r','* i p'],
+w:['w','wet','Brief rounded-lip glide. Stop before the following vowel opens.','v','* e t'],
+wh:['w','when','Use a short voiced rounded glide as at the start of when.','h','* e n'],
+y:['j','yes','A short high front glide into silence. Avoid holding an ee vowel.','ee','* e s'],
+a:['æ','cat','Open front vowel with relaxed lips.','e','k * t'],
+e:['ɛ','bed','Relaxed mid-front vowel. Keep it open enough to distinguish it from the vowel in bid.','i','b * d'],
+i:['ɪ','sit','Short relaxed high front vowel. Keep it distinct from seat and set.','e','s * t'],
+o:['ɑ','hot','Open low vowel in American English hot.','aw','h * t'],
+u:['ʌ','cup','Clear stressed central vowel, lips unrounded.','oo_short','k * p'],
+schwa:['ə','about','Light unstressed central vowel at the start of about. Keep it very brief.','u','* b ow t'],
+oo_short:['ʊ','book','Relaxed short rounded vowel in book and foot.','oo','b * k'],
+oo:['u','moon','Steady high rounded vowel in moon.','oo_short','m * n'],
+ue:['ju','cue','A quick y glide directly into the rounded vowel in cue.','oo','k *'],
+ee:['i','see','Clear high front vowel with gently spread lips.','i','s *'],
+aw:['ɔ','saw','One open rounded vowel as in saw.','o','s *'],
+ar:['ɑɹ','car','Move smoothly from the open vowel into American r.','or','k *'],
+or:['ɔɹ','fork','Move smoothly from a rounded vowel into American r.','ar','f * k'],
+er:['ɝ','her','Steady stressed r-colored vowel.','r','h *'],
+ir:['ɝ','bird','Steady stressed r-colored vowel.','r','b * d'],
+ur:['ɝ','turn','Steady stressed r-colored vowel.','r','t * n'],
+air:['ɛɹ','hair','Smooth mid-front vowel into American r.','ear','h *'],
+ear:['ɪɹ','hear','Smooth high front vowel into American r.','air','h *'],
+ay:['eɪ','day','Keep both parts of the glide in one syllable.','e','d *'],
+ie:['aɪ','tie','Glide from open to high front in one syllable.','ay','t *'],
+oa:['oʊ','go','Smooth rounded glide in one syllable.','ow','g *'],
+ow:['aʊ','cow','Open vowel gliding toward rounded lips in one syllable.','oa','k *'],
+oy:['ɔɪ','boy','Rounded vowel gliding to high front in one syllable.','ay','b *']
+};
+const takes={},chosen={},originals={},buttons=['play','raw','tail','start','end','fade','reset','suggest','blend','confirm','wav'];
+let key='j',current=null,ctx,playing=null,job=null,serial=0;
+const status=t=>$('status').textContent=t;
+const ms=x=>Math.floor(x.pcm.length*1000/x.rate);
+const initialHints={
+ j:'Make the first consonant especially distinct with a little extra time on the buzzing release, then flow into the vowel.',
+ dh:'Gently stretch the very first voiced TH for half a second with your tongue tip touching the upper front teeth and steady voicing.',
+ th:'Hold the soft, breathy TH sound at the start for about half a second. Keep the tongue tip between your teeth.',
+ b:'Give the initial consonant a single clear voiced release, with no extra vowel.'
+};
+initialHints.g=initialHints.d=initialHints.b;
+function promptFor(k,m){
+ const [ipa,word,cue,other]=sounds[k], carrier=sounds[k][5]||word;
+ if(m==='initial')return 'Model just the word '+word+' once for a child in a clear, natural American English teaching voice. '+initialHints[k]+' Flow directly into the rest of the word. Say only this word:\n\n'+word+'.';
+ if(m==='word')return 'Record just the American English word "'+carrier+'" once, slowly and clearly in a quiet studio. '+(sounds[k][5]?'Make the final consonant distinct with an audible natural release, then silence.':'Keep every sound distinct and smoothly connected.')+' No commentary.';
+ const shared='Record exactly one isolated American English speech sound /'+ipa+'/ as heard in "'+word+'". ';
+ const end=' Only the target sound once. No spoken example, letter name, repetition, narration or added vowel. Finish in silence.';
+ return shared+(m==='focus'?cue:'Model the sound for a child blending words. Contrast it silently with /'+sounds[other][0]+'/ in "'+sounds[other][1]+'". '+cue.split('.')[0]+'.')+end;
+}
+function setPrompt(){
+ $('method').querySelector('[value="initial"]').disabled=!initialHints[key];
+ if(!initialHints[key]&&$('method').value==='initial')$('method').value='focus';
+ $('prompt').value=promptFor(key,$('method').value);
+}
+function select(k){
+ stop();key=k;$('target').value=k;
+ const [ipa,word,cue,other,seq]=sounds[k];
+ $('symbol').textContent='/'+ipa+'/';$('word').textContent=word+' · '+k;
+ $('cue').textContent=cue;$('sequence').value=seq;
+ $('partner').textContent='Compare with '+sounds[other][1]+' /'+sounds[other][0]+'/';
+ for(const b of $('quick').children)b.setAttribute('aria-pressed',b.textContent===k);
+ setPrompt();pick(takes[k]?.at(-1)||originals[k]||null);
+}
+function pick(t){
+ stop();current=t;$('takes').replaceChildren();
+ for(const x of [originals[key],...(takes[key]||[])].filter(Boolean)){
+  const b=document.createElement('button');b.textContent=x.name+' · '+ms(x)+' ms';b.setAttribute('aria-pressed',x===t);b.onclick=()=>pick(x);$('takes').append(b);
+ }
+ $('takeInfo').textContent=t?(t.carrier?'Whole word “'+t.carrier+'” · isolate the target '+(t.initial?'at the beginning by moving End before the vowel':sounds[key][5]?'at the end':'by ear')+' before keeping.':t.name+' · '+t.rate+' Hz'):'No takes yet. Choose a recording approach on the left.';
+ for(const id of buttons)$(id).disabled=!t;
+ $('ab').disabled=!t||!originals[key];
+ $('compare').disabled=!(takes[key]?.indexOf(t)>0);
+ $('start').max=t?ms(t)-1:1;$('end').max=t?ms(t):1;
+ $('start').value=t?.a||0;$('end').value=t?.b||1;$('fade').value=t?.fade??6;
+ draw();refresh()
+}
+function draw(){
+ const t=current,w=$('wave'),g=w.getContext('2d');
+ $('confirm').checked=false;$('keep').disabled=true;
+ g.clearRect(0,0,w.width,w.height);
+ $('startLabel').textContent=t?t.a+' ms':'—';$('endLabel').textContent=t?t.b+' ms':'—';
+ $('outline').textContent='';
+ if(!t)return;
+ let peak=0;
+ for(const v of t.pcm)peak=Math.max(peak,Math.abs(v));
+ for(let i=0;i<w.width;i++){
+  const start=Math.floor(i*t.pcm.length/w.width), end=Math.floor((i+1)*t.pcm.length/w.width);
+  let p=0;for(let n=start;n<end;n++)p=Math.max(p,Math.abs(t.pcm[n]));
+  let h=Math.max(1,108*p/(peak||1)),time=i*ms(t)/w.width;
+  g.fillStyle=time>=t.a&&time<t.b?'#86edc5':'#577180';g.fillRect(i,120-h,1,h*2);
+ }
+ const length=t.b-t.a;
+ $('outline').textContent=length+' ms selected · '+(length<60?'Very brief. Check the release.':length>800?'Check for extra speech or a long hold.':'Check the onset and ending by ear.')+(peak>=.999?' Signal reaches full scale.':'');
+}
+function trim(a,b){
+ stop();current.a=Math.max(0,Math.min(a,ms(current)-1));current.b=Math.min(ms(current),Math.max(current.a+1,b));
+ $('start').value=current.a;$('end').value=current.b;draw()
+}
+$('start').oninput=()=>trim(Math.min(+$('start').value,current.b-1),current.b);
+$('end').oninput=()=>trim(current.a,+$('end').value);
+$('reset').onclick=()=>{$('fade').value=current.fade=0;trim(0,ms(current))};
+$('fade').onchange=()=>{current.fade=+$('fade').value;stop();draw()};
+$('suggest').onclick=()=>{
+ const t=current,r=[],n=Math.round(t.rate*.005);
+ for(let i=0;i<t.pcm.length;i+=n){let sum=0;for(let j=i;j<Math.min(i+n,t.pcm.length);j++)sum+=t.pcm[j]**2;r.push(Math.sqrt(sum/n))}
+ const threshold=Math.max(...r)*.018,active=r.map(v=>v>threshold);
+ if(!active.includes(true))return status('No signal detected.');
+ trim(active.indexOf(true)*5-45,active.lastIndexOf(true)*5+65);t.edgeA=t.a;t.edgeB=t.b;status('Estimated quiet edges only. Check soft consonants before keeping.');
+};
+function slice(t,raw=false){
+ const pcm=raw?t.pcm.slice():t.pcm.slice(Math.round(t.a*t.rate/1000),t.b===ms(t)?undefined:Math.round(t.b*t.rate/1000));
+ if(!raw){
+  const n=Math.min(Math.round(t.fade*t.rate/1000),Math.floor(pcm.length/2));
+  for(let i=0;i<n;i++)pcm[pcm.length-1-i]*=Math.sin(Math.PI*i/(2*n))**2;
+  if(t.a>0){const l=Math.min(Math.round(t.rate*.002),Math.floor(pcm.length/2));for(let i=0;i<l;i++)pcm[i]*=i/l}
+ }
+ return {pcm,rate:t.rate}
+}
+function context(){return ctx||(ctx=new AudioContext())}
+function stop(){if(playing)playing.forEach(s=>{try{s.stop()}catch{}});playing=null}
+$('stop').onclick=stop;
+async function play(parts,gap=300){
+ stop();const list=playing=[],c=context();await c.resume();if(playing!==list)return;
+ let when=c.currentTime+.03;
+ for(const {pcm,rate} of parts){
+  const a=c.createBuffer(1,pcm.length,rate);a.copyToChannel(pcm,0);
+  const s=c.createBufferSource();s.buffer=a;s.playbackRate.value=+$('rate').value;
+  s.connect(c.destination);s.start(when);list.push(s);when+=a.duration/s.playbackRate.value+gap/1000;
+ }
+}
+$('play').onclick=()=>play([slice(current)]);
+$('raw').onclick=()=>play([slice(current,true)]);
+$('tail').onclick=()=>{const x=slice(current);x.pcm=x.pcm.slice(-Math.round(.15*x.rate));play([x])};
+$('ab').onclick=()=>play([originals[key],slice(current)]);
+$('compare').onclick=()=>play([slice(takes[key][takes[key].indexOf(current)-1]),slice(current)]);
+function sequence(keys,gap){
+ const clips=[];
+ for(const k of keys){
+  const t=k==='*'&&current?slice(current):(Object.hasOwn(sounds,k)?chosen[k]||originals[k]:null);
+  if(!t)return status('Missing '+k+'. Load phonemes.json or keep a take for that sound first.');
+  clips.push(t)
+ }
+ play(clips,gap)
+}
+$('partner').onclick=()=>sequence(current?['*',sounds[key][3]]:[sounds[key][3]],350);
+$('blend').onclick=()=>sequence($('sequence').value.trim().split(/\s+/),+$('gap').value);
+function make(pcm,rate,name,extra={}){
+ if(!Number.isFinite(rate)||rate<8000||rate>96000||pcm.length<rate*.02||pcm.length>rate*15||!pcm.some(v=>Math.abs(v)>.0001))throw Error('Expected audible audio between 20 ms and 15 seconds.');
+ return {pcm,rate,name,a:0,b:Math.floor(pcm.length*1000/rate),fade:6,...extra}
+}
+function add(k,t){
+ (takes[k]??=[]).push(t);
+ if(key===k)pick(t);status('Added '+t.name+' for '+k+'. Listen before keeping.');
+}
+async function decode(bytes,name){
+ const a=await context().decodeAudioData(bytes);
+ return make(a.getChannelData(0).slice(),a.sampleRate,name,{fade:0})
+}
+function binary(str){return Uint8Array.from(atob(str),s=>s.charCodeAt(0))}
+$('bank').onchange=async e=>{
+ const f=e.target.files[0];if(!f)return;e.target.value='';
+ try{
+  const bank=JSON.parse(await f.text()),src=Array.isArray(bank.items)?Object.fromEntries(bank.items.filter(x=>x.bank==='phonemes').map(x=>[x.key,x.audioUri])):bank.phonemes||bank;
+  let n=0;for(const k of Object.keys(sounds)){
+   if(typeof src[k]!=='string'||!src[k].startsWith('data:audio/'))continue;
+   try{originals[k]=await decode(binary(src[k].split(',')[1]).buffer,'Original');n++}catch{}
+  }
+  pick(current||originals[key]||null);status(n+' originals loaded. '+(n?'':'Check the file and browser audio support.'));
+ }catch{status('Could not read the bank JSON.')}
+};
+$('file').onchange=async e=>{
+ const f=e.target.files[0],k=key;if(!f)return;e.target.value='';
+ try{add(k,await decode(await f.arrayBuffer(),'Import '+(++serial)))}catch{status('Could not read this audio clip. Try a short WAV.')}
+};
+$('cancel').onclick=()=>job?.abort();
+$('generate').onclick=async()=>{
+ if(job)return;
+ const k=key,voice=$('voice').value,m=$('method').value,prompt=$('prompt').value.trim();
+ if(!prompt)return status('Enter recording instructions.');
+ if(location.protocol==='file:'&&!apiKey)return status('Open this app in Gemini Canvas for generation. You can still import and compare audio here.');
+ const ctrl=job=new AbortController(),timer=setTimeout(()=>ctrl.abort(),45000);
+ stop();$('generate').disabled=true;$('cancel').disabled=false;status('Recording '+k+' with '+voice+'…');
+ try{
+  const response=await fetch('https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-tts:generateContent?key='+apiKey,{
+   method:'POST',signal:ctrl.signal,headers:{'Content-Type':'application/json'},
+   body:JSON.stringify({contents:[{parts:[{text:prompt}]}],generationConfig:{responseModalities:['AUDIO'],speechConfig:{voiceConfig:{prebuiltVoiceConfig:{voiceName:voice}}}}})
+  });
+  if(response.status===401)throw Error('Canvas did not authorize this request. Earlier takes are safe. Try once more before reloading.');
+  if(!response.ok)throw Error('Gemini returned '+response.status+'. '+(response.status===429?'Wait before trying again.':'Check Canvas access or try another prompt.'));
+  const body=await response.json(),audio=body.candidates?.[0]?.content?.parts?.find(p=>p.inlineData?.data)?.inlineData;
+  if(!audio||!/^audio\/(L16|pcm)/i.test(audio.mimeType||''))throw Error('No PCM recording returned. Try extracting the sound from a word.');
+  const bytes=binary(audio.data),rate=Number(audio.mimeType.match(/rate=(\d+)/i)?.[1]||24000);
+  if(bytes.length%2)throw Error('Incomplete audio returned.');
+  const pcm=Float32Array.from(new Int16Array(bytes.buffer),v=>v/32768);
+  if(!ctrl.signal.aborted){const take=make(pcm,rate,'Take '+(++serial)+' · '+voice+' · '+m,{voice,prompt,initial:m==='initial',carrier:m==='initial'?sounds[k][1]:m==='word'?(sounds[k][5]||sounds[k][1]):''});add(k,take);if(key===k&&ms(take)>900){$('suggest').click();status('Quiet edges estimated for '+k+'. Check Full recording before keeping.');}}
+ }catch(e){status(ctrl.signal.aborted?'Request cancelled or timed out. Earlier takes are safe.':e instanceof TypeError?'Connection failed. Check Gemini Canvas access.':e.message)}
+ finally{clearTimeout(timer);job=null;$('generate').disabled=false;$('cancel').disabled=true}
+};
+function bytesFor(t){
+ const b=new Uint8Array(t.pcm.length*2),v=new DataView(b.buffer);
+ t.pcm.forEach((x,i)=>v.setInt16(i*2,Math.round(Math.max(-32768,Math.min(32767,x*32768))),true));return b
+}
+function wav(t){
+ const b=bytesFor(t),out=new Uint8Array(44+b.length),v=new DataView(out.buffer);
+ for(const [i,s] of [[0,'RIFF'],[8,'WAVEfmt '],[36,'data']])out.set(new TextEncoder().encode(s),i);
+ for(const [i,x] of [[4,36+b.length],[16,16],[24,t.rate],[28,2*t.rate],[40,b.length]])v.setUint32(i,x,true);
+ for(const [i,x] of [[20,1],[22,1],[32,2],[34,16]])v.setUint16(i,x,true);
+ out.set(b,44);return out
+}
+function save(bytes,type,name){
+ const link=document.createElement('a');link.href=URL.createObjectURL(new Blob([bytes],{type}));link.download=name;
+ document.body.append(link);link.click();link.remove();setTimeout(()=>URL.revokeObjectURL(link.href),30000);
+ status('Download requested. If Canvas blocks it, keep the selection and use Show copyable JSON.');
+}
+$('wav').onclick=()=>save(wav(slice(current)),'audio/wav',key+'.wav');
+function refresh(){
+ const keys=Object.keys(chosen);
+ $('log').textContent=keys.length?'Kept · '+keys.map(k=>k+' ('+ms(chosen[k])+' ms)').join(', '):'No choices saved yet.';
+ $('pack').disabled=$('copy').disabled=!keys.length;$('unkeep').disabled=!chosen[key];$('output').hidden=true;$('output').value='';
+}
+$('confirm').onchange=()=>{
+ if(current?.carrier&&(current.initial?current.b>=(current.edgeB??ms(current))-20:sounds[key][5]?current.a<=(current.edgeA??0)+20:current.a<=(current.edgeA??0)&&current.b>=(current.edgeB??ms(current)))){
+  $('confirm').checked=false;status('Isolate the target from the whole word first.');
+ }
+ $('keep').disabled=!$('confirm').checked
+};
+$('keep').onclick=()=>{
+ const clip=slice(current);
+ if(ms(clip)<20)return status('Select at least 20 ms to preserve an audible sound.');
+ if(!clip.pcm.some(v=>Math.abs(v)>.001))return status('Selection is silent. Move the trim points.');
+ chosen[key]={...clip,name:current.name,voice:current.voice||current.name,prompt:current.prompt};
+ refresh();status('Kept '+key+'. Export before leaving this session.');
+};
+$('unkeep').onclick=()=>{delete chosen[key];refresh()};
+function exportPack(){
+ const audio={},metadata={},decisions={};
+ for(const [k,t] of Object.entries(chosen)){
+  const id='phonemes:'+k,b=bytesFor(t);let s='';
+  for(let i=0;i<b.length;i+=8192)s+=String.fromCharCode(...b.subarray(i,i+8192));
+  audio[id]={base64:btoa(s),sampleRate:t.rate};decisions[id]='approved';
+  metadata[id]={bank:'phonemes',key:k,text:'/'+sounds[k][0]+'/',voice:t.voice,take:t.name,at:new Date().toISOString()};
+ }
+ return JSON.stringify({kind:'alloflow-audio-review-overrides',version:1,exportedAt:new Date().toISOString(),overrideCount:Object.keys(audio).length,audio,metadata,decisions})
+}
+$('pack').onclick=()=>save(exportPack(),'application/json','phoneme-retakes.json');
+$('copy').onclick=()=>{const o=$('output');o.value=exportPack();o.hidden=false;o.focus();o.select();status('Copy the selected JSON and save it as phoneme-retakes.json.')};
+for(const k of Object.keys(sounds).sort())$('target').add(new Option(k+' · /'+sounds[k][0]+'/ · '+sounds[k][1],k));
+for(const k of ['j','dh','th','b','d','g']){
+ const b=document.createElement('button');b.textContent=k;b.onclick=()=>select(k);$('quick').append(b)
+}
+$('target').onchange=e=>select(e.target.value);
+$('method').onchange=$('resetPrompt').onclick=setPrompt;
+select('j');
+</script></body></html>

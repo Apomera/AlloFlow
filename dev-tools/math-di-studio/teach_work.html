@@ -1,0 +1,92 @@
+<dialog id="teach-dialog" aria-labelledby="teach-heading">
+ <div class="teach-head between">
+  <div><small id="teach-private">Teacher controls · Private</small><h2 tabindex="-1" id="teach-heading">Teach this sheet</h2></div>
+  <button id="teach-close" aria-label="Close teaching view">Close</button>
+ </div>
+ <div class="teach-body">
+  <div class="teach-tools between">
+   <span id="teach-code"></span>
+   <div class="line">
+    <button id="teach-project">Open class window ↗</button>
+    <button id="teach-here">Use this screen</button>
+    <button id="teach-print">Print teaching guide</button>
+   </div>
+  </div>
+  <p id="teach-status" role="status"></p>
+  <div id="teach-run">
+   <div class="teach-layout">
+    <div class="teach-left">
+     <div class="class-space" id="teach-preview" role="region" aria-label="Class preview" aria-live="polite" aria-atomic="true"></div>
+     <div id="teach-panel"></div>
+    </div>
+    <div class="teach-right">
+     <label for="teach-jump">Go to</label>
+     <select id="teach-jump"></select>
+     <p id="teach-coach"></p>
+     <details id="teach-key">
+      <summary>Teacher cue and key</summary>
+      <div id="teach-lines"></div>
+     </details>
+     <div id="teach-record" hidden>
+      <div class="between"><h3 id="teach-note-label">First try</h3><button id="teach-clear">Clear mark</button></div>
+      <div id="teach-ratings" role="group" aria-labelledby="teach-note-label">
+       <button data-rating="ready" aria-pressed="false">Ready</button>
+       <button data-rating="guided" aria-pressed="false">With help</button>
+       <button data-rating="again" aria-pressed="false">Try again</button>
+      </div>
+      <label class="check" id="teach-repeat-label"><input type="checkbox" id="teach-repeat">Ask again later</label>
+      <p id="teach-later" role="status"></p>
+     </div>
+    </div>
+   </div>
+   <div class="teach-bottom between">
+    <span>Only share the class view. Closing clears these observations.</span>
+    <button id="teach-summary">Review the lesson</button>
+   </div>
+  </div>
+  <div id="teach-end" hidden>
+   <h3 tabindex="-1" id="teach-end-title">Plan another try</h3>
+   <p>Check the problems to revisit. A repeated question can show how the learner used a cue. Use new numbers to check the skill again.</p>
+   <div class="line"><button id="teach-choose-all">Select all</button><button id="teach-choose-marked">Use teaching marks</button><button id="teach-choose-none">Clear selection</button></div>
+   <ol id="teach-list"></ol>
+   <div class="between teach-footer">
+    <button id="teach-back">Back to teaching</button>
+    <span id="teach-total" role="status"></span>
+    <button class="main" id="teach-follow">Plan follow-up</button>
+   </div>
+  </div>
+ </div>
+</dialog>
+<dialog id="teach-here-view" aria-label="Class view">
+ <div class="class-screen">
+  <div id="teach-here-slide" class="class-space" role="region" aria-label="Current question" aria-live="polite" aria-atomic="true"></div>
+  <div id="teach-here-panel"></div>
+  <div id="teach-here-exit" hidden>
+   <p>Pause sharing before returning to the private controls.</p>
+   <button id="teach-here-return">Return to teacher</button>
+  </div>
+ </div>
+</dialog>
+<div id="teach-paper" hidden></div>
+<template id="teach-controls">
+ <div class="teach-controls">
+  <div class="line teach-progress">
+   <button data-teach="previous">Previous</button>
+   <button data-teach="signal" class="main">Signal to respond</button>
+   <button data-teach="more">Show hint</button>
+   <button data-teach="next">Next problem</button>
+  </div>
+  <div class="line teach-practice" role="group" aria-label="Guide and retry">
+   <button data-teach="less">Step back</button>
+   <button data-teach="model">Model it</button>
+   <button data-teach="together">Try together</button>
+   <button data-teach="retry">Try alone</button>
+  </div>
+  <div class="line teach-screen-actions">
+   <button data-teach="pictures" aria-pressed="true">Pictures</button>
+   <button data-teach="words" aria-pressed="false">Math in words</button>
+   <button data-teach="large" aria-pressed="false">Larger text</button>
+   <button class="pause" data-teach="pause">Blank screen</button>
+  </div>
+ </div>
+</template>

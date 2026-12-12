@@ -1,3 +1,4 @@
+import { mailboxLiveSource } from './helpers/mailbox_live.js';
 // SessionTransport stage 1 (2026-07-20): one student-safe candidate rule for
 // every live-session content channel + a dependency-injected Firebase adapter
 // (the mailbox adapter is an orchestration shell until stage 2 lifts the pack
@@ -10,7 +11,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 let ST;
-const anti = fs.readFileSync(path.join(ROOT, 'AlloFlowANTI.txt'), 'utf8');
+const anti = fs.readFileSync(path.join(ROOT, 'AlloFlowANTI.txt'), 'utf8') + '\n' + mailboxLiveSource;
 // The Live Dock was extracted from ANTI into its own CDN view module.
 const liveDock = fs.readFileSync(path.join(ROOT, 'view_live_session_dock_source.jsx'), 'utf8');
 

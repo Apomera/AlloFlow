@@ -1,0 +1,57 @@
+#digital-dialog{width:min(648px,96%);overflow-wrap:anywhere}
+#digital-dialog.with-test{width:min(1210px,97vw);height:94vh;height:94dvh}
+.digital-workspace{display:grid;grid-template-columns:minmax(0,1fr);grid-template-rows:minmax(0,1fr);min-height:0;overflow:hidden}
+#digital-dialog .dialog-head{gap:8px;flex-wrap:nowrap}
+#digital-dialog .dialog-head h2{flex:1}
+#digital-dialog .dialog-head button{flex:none}
+#digital-dialog #test-digital{width:auto;min-height:44px;font-size:.95rem;padding:.4em .77em;font-weight:660;line-height:1.3;background:#e8f5e8}
+#digital-dialog #test-digital[aria-expanded=true]{color:#fff;background:#17594d}
+#digital-dialog .student-start{padding:1rem 1.1rem}
+#digital-dialog fieldset{min-width:0;margin:1rem 0;padding:.42rem .9rem .8rem;border-radius:.7rem;background:#fff;border:1px solid #acbfb3}
+#digital-dialog legend{font-size:1rem;color:#104237;font-weight:730;padding:0 .25rem}
+#digital-dialog .start-display>label:first-of-type{margin-top:.1rem}
+#digital-dialog .start-display .start-colors{display:flex;flex-wrap:wrap;align-items:center;gap:.25rem 1rem;margin:.85rem 0 0;padding:0;border:0}
+#digital-dialog .start-colors legend{font-size:15px;padding:0}
+#digital-dialog .start-colors label{cursor:pointer;display:flex;gap:.45rem;align-items:center;min-height:38px;margin:0}
+#digital-dialog .start-colors input[type=radio]{min-height:0;flex:none;appearance:auto;margin:0;width:1.2rem;height:1.2rem;padding:0;accent-color:#155849}
+#digital-dialog .student-start .check{margin:.35rem 0;min-height:35px;align-items:center}
+#digital-dialog #reset-display{padding:.35rem .7rem;min-height:38px;font-size:.92rem}
+.with-test .digital-workspace{grid-template-columns:minmax(20rem,36%) minmax(0,1fr);flex:1}
+#digital-test{
+ min-width:0;min-height:0;display:flex;flex-direction:column;gap:.55rem;
+ padding:1rem 1.25rem;background:#eaf0e9;border-left:1px solid #c9d6cc
+}
+.test-controls{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem}
+.test-controls h3{flex:auto;font-size:1.1rem;margin:0}
+.test-controls label{display:flex;align-items:center;gap:.4rem}
+.test-controls select,.test-controls button{width:auto;min-height:40px;padding:.35rem .5rem;font-size:.94rem}
+#test-note{font-size:.9rem;line-height:1.34;color:#30564b;margin:0}
+#test-slot{display:flex;flex:1;justify-content:center;min-height:0;width:100%;min-width:0}
+#test-slot iframe{height:100%;background:white;min-width:0;width:100%;border:none;border-radius:.4rem;box-shadow:0 2px 6px #1a3c3129,0 0 0 1px #aec4b9}
+#test-slot[data-size=phone] iframe{width:min(100%,360px)}
+#test-slot[data-size=small] iframe{width:min(100%,320px)}
+#digital-dialog :focus-visible{outline:3px solid #9c400c;outline-offset:3px}
+@media(max-width:900px){
+ .with-test .digital-workspace{grid-template-columns:minmax(0,1fr)}
+ .with-test #digital-start{display:none}
+ #digital-test{border-left:none;padding:.7rem}
+}
+@media(max-width:540px){
+ #digital-dialog .student-start{padding:.8rem}
+ #digital-dialog .dialog-head h2{font-size:1.17rem}
+ #digital-dialog #test-digital{font-size:.91rem;padding:.26rem .44rem}
+ #digital-test{padding:.55rem;gap:.42rem}
+ .test-controls h3{flex-basis:100%;font-size:1rem}
+ #digital-dialog .dialog-foot{padding:.5rem .65rem}
+ #digital-dialog .dialog-foot>*{padding:.33rem;text-align:center;font-size:.93rem}
+ #digital-dialog #test-note{font-size:.87rem}
+}
+@media(max-height:530px){
+ #digital-dialog.with-test{height:99vh;max-height:99vh;height:99dvh;max-height:99dvh}
+ #digital-dialog .dialog-foot,#digital-dialog .dialog-head{padding:.32rem .7rem}
+ #digital-dialog.with-test .dialog-foot{display:none}
+ #digital-dialog.with-test .dialog-head h2{font-size:1rem}
+ #test-note{font-size:.8rem}
+ #digital-test{padding:.45rem;gap:.3rem;overflow:auto}
+ #test-slot{min-height:9rem}
+}

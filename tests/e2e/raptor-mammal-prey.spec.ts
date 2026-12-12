@@ -92,7 +92,17 @@ test.describe('Raptor mammal prey',()=>{
     const quiet=await canvas.evaluate((c:any)=>{const w=window as any,rest=c._rhSnapshot().groundPreyGaits,angles=w.mammalAngles();w.stepMammal(25);const whilePaused=c._rhSnapshot().groundPreyGaits;c._rhCommand('pause');for(let i=0;i<20;i++)w.stepMammal(25);const buffers:any[]=[];w.mammalVisual.traverse((o:any)=>{if(o.geometry)buffers.push(o.geometry.attributes.position);});return {rest,whilePaused,after:c._rhSnapshot().groundPreyGaits,angles,samePositions:buffers.every((b:any,i:number)=>b===w.mammalBuffers[i]),identity:w.mammalIdentity()};});
     expect(quiet.whilePaused).toEqual(quiet.rest);for(const p of quiet.after){expect(p.front).toBe(0);expect(p.hind).toBe(0);expect(p.bob).toBe(0);if(p.strides)expect(p.strides).toEqual([0,0,0,0]);}expect(quiet.angles.every((v:any)=>v[0]===0)).toBe(true);expect(quiet.after.map((p:any)=>p.phase)).toEqual(quiet.rest.map((p:any)=>p.phase));expect(quiet.samePositions).toBe(true);expect(quiet.identity).toEqual(review.identity);
     await page.emulateMedia({reducedMotion:'no-preference'});await expect.poll(()=>canvas.evaluate((c:any)=>c._rhSnapshot().reducedMotion)).toBe(false);
-    const resumed=await canvas.evaluate((c:any)=>{const w=window as any,before=c._rhSnapshot().groundPreyGaits;w.stepMammal(25);return {before,after:c._rhSnapshot().groundPreyGaits};});
+    const resumed=await canvas.evaluate((c:any)=>{
+      // Calm animals sometimes pause between strides. Compare adjacent frames
+      // at the first step so a stationary pose cannot masquerade as a smooth gait.
+      const w=window as any;
+      let before=c._rhSnapshot().groundPreyGaits,after=before;
+      for(let i=0;i<160;i++){
+        before=after;w.stepMammal(25);after=c._rhSnapshot().groundPreyGaits;
+        if(after.some((p:any,j:number)=>Math.abs(p.phase-before[j].phase)>.001))break;
+      }
+      return {before,after};
+    });
     expect(resumed.after.some((p:any,i:number)=>Math.abs(p.phase-resumed.before[i].phase)>.001)).toBe(true);
     for(let i=0;i<resumed.after.length;i++){const d=resumed.after[i].phase-resumed.before[i].phase;expect(Math.abs(Math.atan2(Math.sin(d),Math.cos(d)))).toBeLessThan(.41);}
     if(model.width===320){await page.emulateMedia({reducedMotion:'reduce'});await expect.poll(()=>canvas.evaluate((c:any)=>c._rhSnapshot().reducedMotion)).toBe(true);}
@@ -103,9 +113,16 @@ test.describe('Raptor mammal prey',()=>{
     });
     expect(caught.catchDelta).toBe(1);expect(caught.carried).toBeGreaterThan(0);expect(caught.label).toBe(model.name);for(const angles of caught.angles)expect(angles[0]).toBe(0);expect(caught.tail).toBe(0);expect(caught.sameIdentity).toBe(true);expect(caught.headPitch).toBeCloseTo(0,10);expect(caught.headRoll).toBeCloseTo(0,10);expect(caught.offset).toBe(0);
     await canvas.evaluate(()=>{const w=window as any;w.skipMammalRender=false;w.mammalRenderer.render(w.mammalScene,w.mammalCamera);});
-    if(model.width===320)await expect.poll(()=>stage.evaluate((s:any)=>{const cue=s.querySelector('.rh-flight-target-cue').getBoundingClientRect(),progress=s.querySelector('.rh-flight-mission-hud').getBoundingClientRect();return progress.top-cue.bottom;})).toBeGreaterThanOrEqual(7);
+    if(model.width===320)await expect.poll(()=>stage.evaluate((s:any)=>{const cue=s.querySelector('.rh-flight-target-cue').getBoundingClientRect(),progress=document.querySelector('.rh-flight-mission-hud')!.getBoundingClientRect();return progress.top-cue.bottom;})).toBeGreaterThanOrEqual(7);
     await stage.screenshot({path:resolve(output,model.label+'-mammal-catch.png'),timeout:90000});
-    const expired=await canvas.evaluate((c:any)=>{const w=window as any;w.skipMammalRender=true;for(let i=0;i<28;i++)w.stepMammal(50);return {remaining:c._rhSnapshot().carriedPreyMs,disposed:w.mammalDisposed};});expect(expired.remaining).toBe(0);expect(expired.disposed).toHaveLength(7);expect(new Set(expired.disposed).size).toBe(7);
+    const expired=await canvas.evaluate((c:any)=>{const w=window as any;w.skipMammalRender=true;
+      const initial=c._rhSnapshot().carriedPreyMs;
+      for(let i=0;i<83;i++)w.stepMammal(50);
+      const last=c._rhSnapshot().carriedPreyMs;
+      w.stepMammal(50);
+      return {initial,last,remaining:c._rhSnapshot().carriedPreyMs,disposed:w.mammalDisposed};
+    });
+    expect(expired.initial).toBe(4175);expect(expired.last).toBe(25);expect(expired.remaining).toBe(0);expect(expired.disposed).toHaveLength(7);expect(new Set(expired.disposed).size).toBe(7);
     await testInfo.attach('mammal-lifecycle',{body:JSON.stringify({models:review.poses.length,meshCount:review.identity.length,catchDelta:caught.catchDelta,sameIdentity:caught.sameIdentity,neutralCarry:true,disposed:expired.disposed.length,paused:true,reducedMotionWhilePaused:true,catchWithReducedMotion:model.width===320,smoothResume:true,reusedBuffers:quiet.samePositions}),contentType:'application/json'});
     expect(errors).toEqual([]);expect(await page.evaluate(()=>(window as any).__events.errors)).toEqual([]);
   });

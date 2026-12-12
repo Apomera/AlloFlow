@@ -1,27 +1,11 @@
-// The shared accessible-graph core (window.StemLab._graphAccess), carried as an
-// identical block in the Graphing Calculator and the Function Grapher. Pins the
-// byte-identity of both copies and unit-tests the pure functions against
-// features computed independently (x^2 - 4, sin x on [-2π, 2π], 1/x, ...).
+// Test the shared graph companion against independently computed features.
 import fs from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
-const GC = 'stem_lab/stem_tool_graphcalc.js';
-const FG = 'stem_lab/stem_tool_funcgrapher.js';
-const START = '  // == alloGraphAccess core v2 (keep byte-identical in graphcalc + funcgrapher) ==';
-const END = '  // == end alloGraphAccess core v2 ==';
-
-function block(file) {
-  const src = fs.readFileSync(file, 'utf8');
-  const a = src.indexOf(START);
-  const b = src.indexOf(END, a);
-  expect(a, file + ' start marker').toBeGreaterThan(-1);
-  expect(src.indexOf(START, a + 1), file + ' one start marker').toBe(-1);
-  expect(b, file + ' end marker').toBeGreaterThan(a);
-  return src.slice(a, b + END.length);
-}
+const core = fs.readFileSync('stem_lab/stem_graph_access.js', 'utf8');
 function install() {
   window.StemLab = { tools: {} };
-  new Function(block(GC))(); // eslint-disable-line no-new-func
+  new Function(core)(); // eslint-disable-line no-new-func
   return window.StemLab._graphAccess;
 }
 const t = (k, fb) => fb;
@@ -30,20 +14,24 @@ let GA;
 beforeEach(() => { GA = install(); delete window._alloGlobalMute; });
 afterEach(() => { vi.useRealTimers(); delete window.AudioContext; delete window._alloGlobalMute; });
 
-describe('one core, two copies', () => {
-  it('the block is byte-identical in both tools', () => {
-    expect(block(FG)).toBe(block(GC));
+describe('shared graph companion', () => {
+  it('keeps the analysis implementation in one place', () => {
+    for (const name of ['calculus', 'coordgrid', 'dataplot', 'funcgrapher', 'graphcalc']) {
+      const src = fs.readFileSync('stem_lab/stem_tool_' + name + '.js', 'utf8');
+      expect(src.includes('function sonifyPlan('), name).toBe(false);
+      expect(src.includes('window.__alloGraphAccess'), name).toBe(true);
+    }
   });
 
-  it('installs once: the first copy loaded wins', () => {
+  it('retains the same frozen API when the loader retries', () => {
     const first = window.StemLab._graphAccess;
-    new Function(block(FG))(); // eslint-disable-line no-new-func
+    new Function(core)(); // eslint-disable-line no-new-func
     expect(window.StemLab._graphAccess).toBe(first);
     expect(Object.isFrozen(first)).toBe(true);
   });
 
   it('translates every string through t() with literal stem.graph_access keys and never touches toolData', () => {
-    const src = block(GC);
+    const src = core;
     const keys = [...src.matchAll(/__alloT\('([^']+)'/g)].map((m) => m[1]);
     expect(keys.length).toBeGreaterThan(50);
     for (const k of keys) expect(k).toMatch(/^stem\.graph_access\.[a-z_]+$/);

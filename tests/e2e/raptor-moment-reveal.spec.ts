@@ -86,7 +86,7 @@ test.describe('Raptor saved-image reveal', () => {
     const panel = page.locator('#rh-moment-reveal-panel'), context = panel.locator('#rh-moment-reveal-context');
     await expect(context).toContainText('does not guarantee identical size or alignment');
     for (const [patch, text] of [
-      [{ lighting: 'rim' }, 'different studio lights'], [{ presentation: 'habitat' }, 'different lighting and backgrounds'], [{ focus: 'head' }, 'different regions'], [{ distance: 1.5 }, 'Camera settings differ'], [null, 'not recorded']
+      [{ lighting: 'rim' }, 'different studio renderings'], [{ presentation: 'habitat' }, 'different lighting and backgrounds'], [{ focus: 'head' }, 'different regions'], [{ distance: 1.5 }, 'Camera settings differ'], [null, 'not recorded']
     ] as const) {
       await page.evaluate(({ view, patch }) => { const w = window as any; w.__toolData.raptorHunt.flightStudyMoments[1].view = patch ? { ...view, ...patch } : null; w.__rerender(); }, { view: samples[1].view, patch });
       await expect(context).toContainText(text); await expect(context).toHaveAttribute('data-views-match', 'false');

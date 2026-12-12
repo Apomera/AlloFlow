@@ -4,6 +4,7 @@
 const crypto = require('crypto');
 const fs = require('fs');
 const path = require('path');
+const { assertBuiltDelivery } = require('../../dev-tools/build_browser_delivery_manifest.cjs');
 
 const DESKTOP_ROOT = path.resolve(__dirname, '..');
 const REPO_ROOT = path.resolve(DESKTOP_ROOT, '..');
@@ -360,8 +361,12 @@ function validateDesktopAppBuild(options = {}) {
     const detail = errors.map((error) => `  - ${error}`).join('\n');
     throw new Error(`Desktop app-build verification failed:\n${detail}`);
   }
+  // The root/public mirrors can match while compiled main.js still asks the
+  // browser to load yesterday's digests. Apply the packaging check here too.
+  const delivery = assertBuiltDelivery({ root: repoRoot, buildDir: appBuildDir });
   return {
     appBuildDir,
+    delivery,
     modules: (options.contracts || MODULE_CONTRACTS).map((contract) => contract.file),
   };
 }
@@ -372,6 +377,7 @@ function main() {
     '[AlloFlow Desktop] Verified source/public/app-build parity for '
     + result.modules.join(', ')
   );
+  console.log('[AlloFlow Desktop] Verified compiled loader and ' + result.delivery.assetCount + ' browser assets for ' + result.delivery.releaseId);
   console.log('[AlloFlow Desktop] Asset manifest and service-worker precache are internally consistent');
 }
 

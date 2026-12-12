@@ -89,15 +89,14 @@ describe('the guide for school IT and Find a picture say what is true of every p
     expect(read('word_sounds_take_home_loader.js')).toContain('localService === true');
   });
 
-  it('Find a picture no longer says that no other page can connect to another site: four can, and the guide names them', () => {
+  it('Find a picture and the guide account for every page that can contact another site, including class links', () => {
     const line = squash(parse('packets-pictures.html').getElementById('proof-reach').textContent);
     expect(line).not.toContain('The other pages cannot connect to any other website');
     // 2026-11-16: four, with the two pages that use the computer voice (each downloads the Kokoro voice from Hugging Face when asked).
-    // 2026-11-23: five, with Send feedback (packets-feedback.html), which reaches AlloFlow's feedback inbox when the teacher presses Send.
-    expect(line).toContain('the guide for school IT names the five that can, and what they send');
+    expect(line).toContain('The guide for school IT names the seven other Packets pages that can contact other websites and explains what they send');
     const others = readdirSync('.').filter((f) => /^packets[\w-]*\.html$/.test(f) && f !== 'packets-pictures.html')
       .filter((f) => /connect-src[^;]*https:\/\//.test(csp(parse(f))));
-    expect(others.sort()).toEqual(['packets-feedback.html', 'packets-open.html', 'packets-read-along.html', 'packets-vocab-lookup.html', 'packets-voice.html']);
+    expect(others.sort()).toEqual(['packets-class.html', 'packets-feedback.html', 'packets-lesson.html', 'packets-open.html', 'packets-read-along.html', 'packets-vocab-lookup.html', 'packets-voice.html']);
     const guide = squash(parse('packets-it.html').body.textContent);
     for (const f of others) expect(guide, f).toContain(f);
   });

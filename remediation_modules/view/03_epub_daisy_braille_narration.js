@@ -115,7 +115,7 @@ function _htmlToDtbookXml(html, lang, uid, publisher) {
       _lastTableCaption = '';
       ensureContentLevel();
       out.push(_buildNestedListXml(b.items,
-        (it) => '<list type="' + ((it && it.ordered !== undefined ? it.ordered : b.ordered) ? 'ol' : 'ul') + '">',
+        (it) => '<list type="' + ((it && it.ordered !== undefined ? it.ordered : b.ordered) ? 'ol' : 'ul') + '"' + (Number.isSafeInteger(it?.numberStart) && it.numberStart !== 1 ? ' start="' + it.numberStart + '"' : '') + '>',
         (it) => '<li>' + _expDtbookRuns(it.runs), '</li>', '</list>')); // nested by it.level & per-item ordered
     } else if (b.type === 'table') {
       ensureContentLevel();
@@ -391,9 +391,30 @@ function _alloDedupeVennActivityDom(root) {
     }
   });
 }
+// A static export cannot leave labels pointing at removed form controls.
+// Preserve language, IDs and the visible label text without retaining actions.
+function _alloStaticContainer(doc, element, tag) {
+  const container = doc.createElement(tag);
+  for (const name of ['id', 'lang', 'dir', 'class', 'hidden', 'aria-hidden']) {
+    if (element.hasAttribute(name)) container.setAttribute(name, element.getAttribute(name));
+  }
+  while (element.firstChild) container.appendChild(element.firstChild);
+  element.replaceWith(container);
+  return container;
+}
 function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, emitEmptyBlank) {
   if (!doc || !root || !root.querySelectorAll) return;
   const alloSel = 'input[data-allo-field],textarea[data-allo-field],select[data-allo-field],input[data-allo-response-key],textarea[data-allo-response-key],select[data-allo-response-key],.alloflow-response-input,.alloflow-response-select,.interactive-blank,.interactive-textarea,.alloflow-cs-response,.alloflow-venn-response';
+  const replaceText = (el, text) => {
+    if (alloFieldsOnly || !el.id) { el.replaceWith(doc.createTextNode(text)); return; }
+    const replacement = doc.createElement('span');
+    replacement.id = el.id;
+    if (el.lang) replacement.lang = el.lang;
+    if (el.dir) replacement.dir = el.dir;
+    replacement.textContent = text;
+    el.replaceWith(replacement);
+  };
+  if (!alloFieldsOnly) root.querySelectorAll('label').forEach(label => _alloStaticContainer(doc, label, 'span'));
   root.querySelectorAll('input,textarea,select').forEach((el) => {
     const tag = (el.tagName || '').toLowerCase();
     const isHidden = el.hasAttribute('hidden') || el.getAttribute('aria-hidden') === 'true' || (el.style && (el.style.display === 'none' || el.style.visibility === 'hidden'));
@@ -401,18 +422,18 @@ function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, 
     if (emitEmptyBlank === false && !isAlloField) { el.remove(); return; }
     if (tag === 'input') {
       const type = String(el.getAttribute('type') || 'text').toLowerCase();
-      if (type === 'hidden' || type === 'button' || type === 'submit' || type === 'reset') { el.remove(); return; }
+      if (type === 'hidden' || type === 'password' || type === 'file' || type === 'button' || type === 'submit' || type === 'reset') { el.remove(); return; }
       if (type === 'radio' || type === 'checkbox') {
         if (isHidden) { el.remove(); return; }
         const checked = el.checked || el.hasAttribute('checked');
-        if (!alloFieldsOnly) el.replaceWith(doc.createTextNode(checked ? '[x] ' : '[ ] '));
+        if (!alloFieldsOnly) replaceText(el, checked ? '[x] ' : '[ ] ');
         else el.remove();
         return;
       }
       if (isHidden) { el.remove(); return; }
       const val = String(el.value || el.getAttribute('value') || '').trim();
-      if (val) el.replaceWith(doc.createTextNode(val));
-      else if (emitEmptyBlank !== false && isAlloField) el.replaceWith(doc.createTextNode(blankToken));
+      if (val) replaceText(el, val);
+      else if (emitEmptyBlank !== false && isAlloField) replaceText(el, blankToken);
       else el.remove();
       return;
     }
@@ -422,9 +443,10 @@ function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, 
       const outTxt = val || (emitEmptyBlank !== false && isAlloField ? blankToken : '');
       if (!outTxt) { el.remove(); return; }
       if (el.closest && el.closest('p,h1,h2,h3,h4,h5,h6,li,blockquote,figcaption,caption,dt,dd,th,td')) {
-        el.replaceWith(doc.createTextNode(outTxt));
+        replaceText(el, outTxt);
       } else {
         const p = doc.createElement('p');
+        if (el.id) p.id = el.id;
         p.textContent = outTxt;
         el.replaceWith(p);
       }
@@ -434,14 +456,14 @@ function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, 
       const chosenTxt = _alloChosenSelectText(el);
       if (isHidden) {
         if (chosenTxt && typeof el.matches === 'function' && el.matches('select.alloflow-cs-response, select.alloflow-venn-response')) {
-          el.replaceWith(doc.createTextNode(' — ' + chosenTxt));
+          replaceText(el, ' — ' + chosenTxt);
         } else {
           el.remove();
         }
         return;
       }
-      if (chosenTxt) el.replaceWith(doc.createTextNode(chosenTxt));
-      else if (emitEmptyBlank !== false && isAlloField) el.replaceWith(doc.createTextNode(blankToken));
+      if (chosenTxt) replaceText(el, chosenTxt);
+      else if (emitEmptyBlank !== false && isAlloField) replaceText(el, blankToken);
       else el.remove();
     }
   });
@@ -726,6 +748,15 @@ function validateEpubStructure(files) {
     try {
       const d = new DOMParser().parseFromString(get(p), 'application/xml');
       const pe = d.getElementsByTagName('parsererror')[0];
+      if (!pe && /\.xhtml?$/i.test(p)) {
+        for (const label of d.querySelectorAll('label[for]')) {
+          const target = d.getElementById(label.getAttribute('for'));
+          if (!target || !/^(button|input|meter|output|progress|select|textarea)$/i.test(target.localName)
+              || (target.localName === 'input' && target.getAttribute('type') === 'hidden')) {
+            err('xhtml-label-target', p + ' contains a label without a matching form control.');
+          }
+        }
+      }
       return pe ? String(pe.textContent || 'XML parse error').replace(/\s+/g, ' ').trim().slice(0, 200) : null;
     } catch (_) { return null; }
   };
@@ -896,7 +927,8 @@ function _altFmtXhtmlFromHtml(html, opts) {
       d.querySelectorAll(_alloTeacherOnlySel()).forEach((el) => { try { el.remove(); } catch (_) {} });
     }
     _alloDedupeVennActivityDom(d);
-    d.querySelectorAll('.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-step-pager,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,#allo-builder-view-filter,#allo-builder-paper-css,.alloflow-inline-chart svg,annotation,annotation-xml,[data-allo-footnote-backlink],details.allo-math-source,script,iframe,object,embed,base,form,del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _ALLO_INTERACTIVE_CHROME_SEL).forEach((el) => el.remove());
+    d.querySelectorAll('form').forEach(form => _alloStaticContainer(d, form, 'div'));
+    d.querySelectorAll('.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-step-pager,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,#allo-builder-view-filter,#allo-builder-paper-css,.alloflow-inline-chart svg,annotation,annotation-xml,[data-allo-footnote-backlink],details.allo-math-source,script,iframe,object,embed,base,del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _ALLO_INTERACTIVE_CHROME_SEL).forEach((el) => el.remove());
     d.querySelectorAll('ins[data-allo-change-id]').forEach((ins) => { const p = ins.parentNode; if (p) { while (ins.firstChild) p.insertBefore(ins.firstChild, ins); p.removeChild(ins); } });
     _alloReplaceFormControlsForText(d, d.body || d, ' ___ ', false, true);
     _alloUnwrapInlineTermsToSpan(d, d);
@@ -1255,6 +1287,7 @@ function _altFmtHtmlToPlainText(html, opts) {
     d.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach((el) => { try { el.insertAdjacentText('beforebegin', '\n\n'); el.appendChild(d.createTextNode('\n')); } catch (_) {} });
     d.querySelectorAll('hr').forEach((el) => { try { el.replaceWith(d.createTextNode('\n---\n')); } catch (_) {} });
     d.querySelectorAll('pre').forEach((el) => { try { el.insertAdjacentText('beforebegin', '\n'); } catch (_) {} });
+    _alloPrefixPlainListNumbers(d);
     d.querySelectorAll('p,li,tr,caption,figcaption,blockquote,div,dt,dd,pre,br').forEach((el) => { try { el.appendChild(d.createTextNode('\n')); } catch (_) {} });
     return ((d.body && d.body.textContent) || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   } catch (_) {
@@ -1696,7 +1729,7 @@ async function _buildDocxBlobFromSpec(spec, d, mode) {
   const _officeBrand = typeof _resolveActiveBrandForOffice === 'function' ? _resolveActiveBrandForOffice(spec && spec.brand) : null;
   const children = [];
   const _lang = (spec.lang || 'en');
-  let _olCount = 0; // each <ol> gets its own numbering reference (allo-ol-N) so it restarts at 1
+  const _olStarts = []; // independent counters for lists, nested lists and explicit resets
   for (const b of spec.blocks) {
     if (b.type === 'heading') {
       const hp = { heading: HEADING[b.level] || d.HeadingLevel.HEADING_6, children: runsTo(b.runs) };
@@ -1745,8 +1778,9 @@ async function _buildDocxBlobFromSpec(spec, d, mode) {
         const _isOrd = it && it.ordered !== undefined ? !!it.ordered : !!b.ordered;
         const _lvl = it.level || 0;
         if (_isOrd) {
-          if (!_olRefs[_lvl] || _lvl > _prevLvl || (_lvl === _prevLvl && !_prevOrd)) {
-            _olRefs[_lvl] = 'allo-ol-' + (_olCount++);
+          if (!_olRefs[_lvl] || _lvl > _prevLvl || (_lvl === _prevLvl && !_prevOrd) || Number.isSafeInteger(it.numberStart)) {
+            _olRefs[_lvl] = 'allo-ol-' + _olStarts.length;
+            _olStarts.push(Number.isSafeInteger(it.numberStart) ? it.numberStart : 1);
           }
           for (const k of Object.keys(_olRefs)) {
             if (Number(k) > _lvl) delete _olRefs[k];
@@ -1867,9 +1901,12 @@ async function _buildDocxBlobFromSpec(spec, d, mode) {
   const _docOpts = {
     title: spec.title,
     creator: (_officeBrand && _officeBrand.name) ? _officeBrand.name + ' (via AlloFlow)' : 'AlloFlow',
-    // One numbering definition per ordered list so each <ol> restarts (see _olCount
-    // above); falls back to a single unused definition when there are no <ol>s.
-    numbering: { config: Array.from({ length: Math.max(_olCount, 1) }, (_v, _i) => ({ reference: 'allo-ol-' + _i, levels: [0, 1, 2, 3, 4].map((l) => ({ level: l, format: d.LevelFormat.DECIMAL, text: '%' + (l + 1) + '.', alignment: d.AlignmentType.START })) })) },
+    // The counter belongs to a list, independent of the paragraph's indentation.
+    numbering: { config: (_olStarts.length ? _olStarts : [1]).map((start, i) => ({
+      reference: 'allo-ol-' + i, levels: [0, 1, 2, 3, 4].map(l => ({
+        level: l, start, format: d.LevelFormat.DECIMAL, text: '%' + (l + 1) + '.', alignment: d.AlignmentType.START
+      }))
+    })) },
     // Document default language (w:lang in docDefaults) — Word's Accessibility
     // Checker flags a .docx with no document language. Follows the CONTENT language
     // (spec.lang, read from the source <html lang>), not the UI language.
@@ -2720,6 +2757,7 @@ function _audioReadyText(html, narrationOptions) {
     const alt = isPres ? '' : (img.getAttribute('alt') || '').trim();
     img.replaceWith(options.languageRuns ? imageText(img, null, alt) : doc.createTextNode(alt ? ('Image: ' + alt + '. ') : ''));
   });
+  _alloPrefixPlainListNumbers(root);
   root.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li, blockquote, pre, dd, dt, tr, caption, figcaption, summary, .alloflow-cs-strip, .alloflow-tl-strip').forEach((el) => { el.appendChild(doc.createTextNode('. ')); });
   root.querySelectorAll('tr').forEach((tr) => {
     const cells = Array.from(tr.children || []).filter((c) => {

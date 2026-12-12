@@ -147,7 +147,7 @@
         {
             "source": "chapters/18-quick-reference.md",
             "slug": "quick-reference",
-            "summary": "The printable one-pager: the fifteen-minute flow, the three keys, talking to AlloBot, and where things live.",
+            "summary": "Printable reminders for preparing a lesson, using keyboard and voice controls, and reopening saved work.",
             "audience": "Everyone",
             "time": "2 minutes"
         },
@@ -182,7 +182,7 @@
         {
             "source": "chapters/16-family-mode.md",
             "slug": "family-mode",
-            "summary": "What a parent authoring at home can reach, what stays school-only, and how teachers hand off cleanly.",
+            "summary": "Open a school assignment, make a practice activity at home and choose how to save or return work.",
             "audience": "Families and teachers who coordinate with them",
             "time": "5 minutes"
         },

@@ -10,18 +10,19 @@ import { sliceBetween } from './helpers/anchored_slice.js';
 
 const SRC = fs.readFileSync(process.env.ALLO_PIPELINE_SOURCE || path.resolve('doc_pipeline_source.jsx'), 'utf8');
 const opts = { file: 'doc_pipeline_source.jsx', includeEnd: true };
-const { losses, axis, repeated } = new Function(
-  sliceBetween(SRC, 'var _extractNumericTokens', '\n};', opts) + '\n'
-  + sliceBetween(SRC, 'var _alloAxisScaleNumbers = function', '\n};', opts) + '\n'
-  + sliceBetween(SRC, 'var _alloRepeatedRunNumbers = function', '\n};', opts) + '\n'
-  + sliceBetween(SRC, 'var _numericFidelityLosses = function', '\n};', opts)
-  + '\nreturn { losses: _numericFidelityLosses, axis: _alloAxisScaleNumbers, repeated: _alloRepeatedRunNumbers };')();
-const check = (pages, out) => losses(pages.join('\n\n'), out + ' ' + axis(pages.map((text) => ({ text })), pages.join('\n\n'), out));
+// Run the same measurement comparison as the two production paths. Omitting it
+// in a helper-only test used to hide false positives on signed and dollar scales.
+const { losses, repeated } = new Function(
+  ['_extractNumericTokens', '_alloReadingNotation', '_alloAxisScaleNumbers', '_alloRepeatedRunNumbers',
+    '_alloChangedMeasurements', '_numericFidelityLosses']
+    .map(name => sliceBetween(SRC, 'var ' + name + ' = function', '\n};', opts)).join('\n')
+  + '\nreturn { losses: _numericFidelityLosses, repeated: _alloRepeatedRunNumbers };')();
+const check = (pages, out) => losses(pages.join('\n\n'), out, null, out, new Map(), pages.map(text => ({ text })));
 
 const P11 = 'Town Valuation Total % Increase 14.5 14 13.5 13 12.5 12 11.5 11 10.5 10 9.5 9 8.5 8 7.5 7 6.5 6 5.5 5 4.5 4 3.5 3 2.5 2 1.5 1 0.5 0 FY19 FY20 FY21 FY22 10.5';
 const CAPTION = 'Line chart. Vertical axis from 0 to 14.5 in steps of 0.5. FY19 FY20 FY21 FY22 about 10.5';
 
-const withRepeats = (pages, out) => { const src = pages.join('\n\n'); return losses(src, out + ' ' + repeated(pages.map((text) => ({ text })), src, out)); };
+const withRepeats = check;
 describe('_alloRepeatedRunNumbers: numbers the source repeats page after page', () => {
   const FOOT = 'Hall, Orono, ME 04469-5754, 207.581.1226, TTY 711';
   it('activity4h: a footer address on both pages, kept once in the HTML, is not a loss', () => {
@@ -52,9 +53,13 @@ describe('_alloRepeatedRunNumbers: numbers the source repeats page after page', 
   it('a one-page document has nothing to credit', () => {
     expect(repeated([{ text: 'Fee 800 due' }], 'Fee 800 due Fee 800 due', 'Fee 800 due')).toBe('');
   });
-  it('both value-fidelity checks add the credit', () => {
-    expect(SRC.includes("+ ' ' + _alloRepeatedRunNumbers(typeof window !== 'undefined' ? window.__lastGroundTruthPageMap : null, _srcRaw, _outPlainV)"), 'primary').toBe(true);
-    expect(SRC.includes("+ ' ' + _alloRepeatedRunNumbers(typeof window !== 'undefined' ? window.__lastGroundTruthPageMap : null, sourceText, _outPlainR)"), 'recompute').toBe(true);
+  it('credits a repeated signed reading only if the original sign and unit survive', () => {
+    const pages = ['Morning reading −35 °C', 'Morning reading −35 °C'];
+    expect(check(pages, 'Morning reading -35 °C')).toEqual([]);
+    for (const output of ['Morning reading 35 °C', 'Morning reading -35 °F', 'Morning reading -35 °C and 35 °C']) {
+      expect(check(pages, output)).toContain('-35°c');
+    }
+    expect(check(['Morning -35 °C', 'Evening -35 °C'], 'Morning -35 °C')).toContain('-35°c');
   });
 });
 
@@ -79,8 +84,32 @@ describe('_alloAxisScaleNumbers', () => {
     // (single digits are not numeric tokens to this check; tens are)
     expect(check(['Scores 10 20 30 40 50 points'], 'Scores 10 and 50 points')).toEqual(['20', '30', '40']);
   });
-  it('both value-fidelity checks (primary pass and recompute) add the credit', () => {
-    expect(SRC.includes("+ ' ' + _alloAxisScaleNumbers(typeof window !== 'undefined' ? window.__lastGroundTruthPageMap : null, _srcRaw, _outPlainV));"), 'primary').toBe(true);
-    expect(SRC.includes("+ ' ' + _alloAxisScaleNumbers(typeof window !== 'undefined' ? window.__lastGroundTruthPageMap : null, sourceText, _outPlainR));"), 'recompute').toBe(true);
+  it('accepts signed and percentage bounds in either order without concealing a changed sign or unit', () => {
+    const readings = ['Temperature −5 −4 −3 −2 −1 0 1 2 3 4 5'];
+    expect(check(readings, 'Temperature from −5 to 5')).toEqual([]);
+    expect(check(readings, 'Temperature from 5 to −5')).toEqual([]);
+    expect(check(readings, 'Temperature from 5 to 5')).toContain('-5');
+    expect(check(readings, 'Temperature −5 −4 3 −2 −1 0 1 2 3 4 5')).toContain('-3');
+    const rates = ['Cost 45% 40% 35% 30% 25% 20% 15% 10% 5%'];
+    expect(check(rates, 'Cost 5% to 45%')).toEqual([]);
+    expect(check(rates, 'Cost 5 to 45')).toContain('45%');
+    expect(check(rates, 'Cost 5% to 45%. Additional value 25 kg')).toContain('25%');
+  });
+  it('spends each tick once and never double counts a boundary as another data point', () => {
+    const chart = 'Axis $10 $20 $30 $40 $50 $60';
+    const summary = 'Axis from $10 to $60.';
+    expect(check([chart], summary)).toEqual([]);
+    for (const price of ['$10', '$40', '$60']) {
+      const source = [chart + ' Actual ' + price];
+      expect(check(source, summary)).not.toEqual([]);
+      expect(check(source, summary + ' Actual ' + price)).toEqual([]);
+      expect(check(source, summary + ' Actual -' + price)).not.toEqual([]);
+    }
+    expect(check([chart], 'Axis $10 $20 $30 $45 $50 $60')).toContain('$40');
+  });
+  it('sends the original reading and page map to the shared check during repair and recompute', () => {
+    for (const name of ['_outPlainV', '_outPlainR']) {
+      expect(SRC).toContain('null, ' + name + ", _comparedValues, typeof window !== 'undefined' && window.__lastGroundTruthPageMap || null)");
+    }
   });
 });

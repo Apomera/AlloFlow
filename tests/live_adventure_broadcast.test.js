@@ -1,3 +1,4 @@
+import { withLiveRouting } from './helpers/live_session_routing.js';
 import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import path from 'node:path';
@@ -11,7 +12,7 @@ const shellCopies = [
   source,
   fs.readFileSync(path.join(ROOT, 'desktop', 'web-app', 'src', 'AlloFlowANTI.txt'), 'utf8'),
   fs.readFileSync(path.join(ROOT, 'desktop', 'web-app', 'src', 'App.jsx'), 'utf8'),
-];
+].map(withLiveRouting);
 
 function loadPayloadBuilder() {
   const start = source.indexOf('function _alloSanitizeLiveAdventureValue');

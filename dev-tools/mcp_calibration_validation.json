@@ -50,6 +50,7 @@
     "accessibility_evidence_module.js",
     "verification_policy_module.js",
     "view_pdf_validator_module.js",
+    "document_exporters_module.js",
     "view_pdf_audit_module.js",
     "document_narration_text_module.js",
     "piper_tts_loader.js",

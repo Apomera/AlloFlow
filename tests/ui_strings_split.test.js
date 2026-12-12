@@ -132,4 +132,36 @@ describe('strings loader', () => {
     expect(s.api.strings.stem.tool.name).toBe('Tool');
     expect(JSON.parse(idb.data.ui_strings_stem)).toEqual({ stem: JSON.parse(FULL).stem });
   });
+  it('ships 12 size-balanced English STEM shards (all < 2 MB) that reassemble identically to ui_strings_stem.js and matches i18n_src/en/', () => {
+    const fullStem = JSON.parse(readFileSync('ui_strings_stem.js', 'utf8')).stem;
+    const merged = {};
+    for (let i = 1; i <= 12; i++) {
+      const raw = readFileSync(`ui_strings_stem.p${i}.js`, 'utf8');
+      expect(Buffer.byteLength(raw), `ui_strings_stem.p${i}.js size`).toBeLessThan(2 * 1024 * 1024);
+      Object.assign(merged, JSON.parse(raw).stem);
+    }
+    expect(Object.keys(merged).sort()).toEqual(Object.keys(fullStem).sort());
+    const builder = require('../dev-tools/build_ui_strings.cjs');
+    expect(builder.checkMode(process.cwd())).toBe(0);
+  });
+  it('ships compact ui_strings_boot.js (< 2 MB) + ui_strings_studios.js that merge losslessly to ui_strings_core.js and lazy-loads studios cleanly', async () => {
+    const coreObj = JSON.parse(readFileSync('ui_strings_core.js', 'utf8'));
+    const bootRaw = readFileSync('ui_strings_boot.js', 'utf8');
+    const studiosRaw = readFileSync('ui_strings_studios.js', 'utf8');
+    expect(Buffer.byteLength(bootRaw)).toBeLessThan(2 * 1024 * 1024);
+    const merged = { ...JSON.parse(bootRaw), ...JSON.parse(studiosRaw) };
+    expect(Object.keys(merged).sort()).toEqual(Object.keys(coreObj).sort());
+    const idb = fakeIndexedDB();
+    const BOOT = JSON.stringify({ common: { save: 'Save' } });
+    const STUDIOS = JSON.stringify({ sel: { title: 'SEL Hub' } });
+    const s = makeLoader({ idb, files: { 'ui_strings_boot.js': BOOT, 'ui_strings_studios.js': STUDIOS, 'ui_strings_core.js': CORE } });
+    s.window.__alloIsStudentLinkBoot = true;
+    await s.api.refresh();
+    expect(s.api.strings.common.save).toBe('Save');
+    expect(s.api.strings.sel).toBeUndefined();
+    expect(idb.data.ui_strings_core).toBe(BOOT);
+    await s.window.__alloEnsureStudioStrings();
+    expect(s.api.strings.sel.title).toBe('SEL Hub');
+    expect(idb.data.ui_strings_studios).toBe(STUDIOS);
+  });
 });

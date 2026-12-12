@@ -34,6 +34,7 @@ const http = require('http');   // self-test loopback model (127.0.0.1, no liste
 const { zipFileMap } = require('./zip_writer.cjs'); // ePub/DAISY packaging, no CDN, works offline
 const {
   EXPORT_MODULE,
+  resolveExportModule,
   ALT_FORMATS: SHARED_ALT_FORMATS,
   OFFLINE_REACT_STUB,
   OFFLINE_JSZIP_SHIM,
@@ -2740,7 +2741,9 @@ function createDriver(options) {
         }
         const coverageExtraction = cur?._sourceCoverageExtraction || sourceCoverageExtraction();
         // figureText (2026-11-07): words printed inside described charts and maps, which the figures stand for.
-        const contentCoverage=(0,eval)('('+sourceCoverageFn+')')({sourceText:cur?.sourceText,outputHtml:cur?.accessibleHtml,pages:cur?.groundTruthPages,method:cur?.groundTruthMethod,pageErrors:coverageExtraction.pageErrors,lowConfidencePages:coverageExtraction.lowConfidencePages,pageRange,figureText:Array.isArray(window.__alloFigureText)?window.__alloFigureText:null,furniture:window.__alloPageFurniture&&Array.isArray(window.__alloPageFurniture.removed)?window.__alloPageFurniture.removed.map(x=>x&&x.text):null,corrections:Array.isArray(window.__alloProofreadCorrections)?window.__alloProofreadCorrections.slice(0,500):null});
+        const contentCoverage=(0,eval)('('+sourceCoverageFn+')')({
+          numericReviewRequired: Array.isArray(cur?.fidelityNotes) && cur.fidelityNotes.some(n => n?.kind === 'numeric'),
+          sourceText:cur?.sourceText,outputHtml:cur?.accessibleHtml,pages:cur?.groundTruthPages,method:cur?.groundTruthMethod,pageErrors:coverageExtraction.pageErrors,lowConfidencePages:coverageExtraction.lowConfidencePages,pageRange,figureText:Array.isArray(window.__alloFigureText)?window.__alloFigureText:null,furniture:window.__alloPageFurniture&&Array.isArray(window.__alloPageFurniture.removed)?window.__alloPageFurniture.removed.map(x=>x&&x.text):null,corrections:Array.isArray(window.__alloProofreadCorrections)?window.__alloProofreadCorrections.slice(0,500):null});
         let verdict = null;
         let textLayerCaution = null; // set after tagging a scan (scanLayerCaution); read when the verdict is final
         let taggedPdfB64 = null, taggedPdfError = null, taggedPdfDelivery = null, taggedPdfExportMode = null, taggedPdfReadingNotes = [];
@@ -2939,7 +2942,7 @@ function createDriver(options) {
                 const ev = [];
                 if (g.id === 'changed-numbers') {
                   const note = ((cur && cur.fidelityNotes) || []).find((n) => n && n.kind === 'numeric');
-                  for (const e of ((note && note.evidence) || []).slice(0, 8)) ev.push({ label: String(e.value), where: e.where || [] });
+                  for (const e of ((note && note.evidence) || []).slice(0, 8)) ev.push({ label: String(e.value), observed: e.observed, where: e.where || [] });
                 } else if (g.id === 'missing-words') {
                   for (const w of ((contentCoverage && contentCoverage.missingWords) || []).slice(0, 8)) ev.push({ label: String(w.word), where: ctx(w.word) });
                 } else {
@@ -3712,8 +3715,9 @@ function createDriver(options) {
     const format = String(o.format || '').toLowerCase();
     if (format !== 'docx' && format !== 'odt') throw new Error("format must be 'docx' or 'odt'");
     if (!o.html || typeof o.html !== 'string') throw new Error('html is required');
-    const modulePath = path.join(ASSETS_ROOT, EXPORT_MODULE);
-    if (!fs.existsSync(modulePath)) {
+    const resolvedExport = resolveExportModule(ASSETS_ROOT);
+    const modulePath = resolvedExport.modulePath;
+    if (resolvedExport.missing || !fs.existsSync(modulePath)) {
       throw new Error(EXPORT_MODULE + ' is missing from ' + ASSETS_ROOT + ' — this connector build cannot export Office formats.');
     }
     if (NodeExporters && typeof NodeExporters.exportAccessibleOfficeNode === 'function' && o.preferChromium !== true && o.disableNodeFastPath !== true) {
@@ -3757,8 +3761,8 @@ function createDriver(options) {
       });
       await installOfflineZipBridge(page);
       await page.goto('about:blank');
-      rlog('office export: loading offline React/JSZip/DOCX shims + export module');
-      await page.addScriptTag({ content: OFFLINE_REACT_STUB });
+      rlog('office export: loading offline JSZip/DOCX shims + ' + resolvedExport.fileName);
+      if (resolvedExport.needsReactStub) await page.addScriptTag({ content: OFFLINE_REACT_STUB });
       await page.addScriptTag({ content: OFFLINE_JSZIP_SHIM });
       if (format === 'docx') await page.addScriptTag({ content: OFFLINE_DOCX_SHIM });
       await page.addScriptTag({ path: modulePath });
@@ -3791,8 +3795,9 @@ function createDriver(options) {
   const ALT_FORMATS = { epub: 'epub', daisy: 'daisy', brf: 'brf', braille: 'brf' };
 
   async function loadViewModulePage(context, rlog, what) {
-    const modulePath = path.join(ASSETS_ROOT, EXPORT_MODULE);
-    if (!fs.existsSync(modulePath)) {
+    const resolvedExport = resolveExportModule(ASSETS_ROOT);
+    const modulePath = resolvedExport.modulePath;
+    if (resolvedExport.missing || !fs.existsSync(modulePath)) {
       throw new Error(EXPORT_MODULE + ' is missing from ' + ASSETS_ROOT + ' — this connector build cannot produce ' + what + '.');
     }
     const page = await context.newPage();
@@ -3804,8 +3809,8 @@ function createDriver(options) {
       return route.abort();
     });
     await page.goto('about:blank');
-    rlog(what + ': loading offline React shim + view module');
-    await page.addScriptTag({ content: OFFLINE_REACT_STUB });
+    rlog(what + ': loading ' + resolvedExport.fileName + (resolvedExport.needsReactStub ? ' (with offline React shim)' : ' (React-free)'));
+    if (resolvedExport.needsReactStub) await page.addScriptTag({ content: OFFLINE_REACT_STUB });
     await page.addScriptTag({ path: modulePath });
     await page.waitForFunction(
       () => !!(window.AlloModules && window.AlloModules.AltFormatExports && typeof window.AlloModules.AltFormatExports.epub === 'function'),
@@ -3846,6 +3851,8 @@ function createDriver(options) {
               grade: nodeOut.grade,
               code: nodeOut.code,
               droppedCharacters: nodeOut.droppedCharacters,
+              reviewRequired: nodeOut.reviewRequired,
+              deliveryStatus: nodeOut.deliveryStatus,
               sourceCharacters: nodeOut.sourceCharacters,
               modelFree: true,
               warnings: nodeOut.warnings,
@@ -3924,7 +3931,9 @@ function createDriver(options) {
         const buf = Buffer.from(built.brf, 'ascii');
         rlog('brf: ' + buf.length + ' bytes, grade ' + built.grade + ', ' + built.dropped + ' character(s) dropped');
         return {
-          format: 'brf', fileName: fileStem + '.brf', b64: buf.toString('base64'), bytes: buf.length,
+          format: 'brf', fileName: fileStem + (built.dropped > 0 ? '-REVIEW.brf' : '.brf'), b64: buf.toString('base64'), bytes: buf.length,
+          reviewRequired: built.dropped > 0,
+          deliveryStatus: built.dropped > 0 ? 'review_required' : 'generated',
           grade: built.grade, code: built.code, droppedCharacters: built.dropped,
           sourceCharacters: built.chars, modelFree: true,
           // Surfaced rather than swallowed: characters with no Grade-1 equivalent are gone from

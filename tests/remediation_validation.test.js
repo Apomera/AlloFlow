@@ -7,6 +7,26 @@ describe('maintained remediation validation', () => {
   it('selects existing suites and runs the same command from a blocking CI job', () => {
     expect(() => validateManifest()).not.toThrow();
     expect(manifest.unit).toContain('tests/doc_pipeline_build_parity.test.js');
+    expect(manifest.unit).toContain('tests/remediation_delivery_contract.test.js');
+    expect(manifest.unit).toContain('tests/remediation_export_semantics.test.js');
+    expect(manifest.unit).toContain('tests/pdf_remediation_cache_manager.test.js');
+    expect(manifest.identityInputs).toContain('desktop/mcp/offline_export_shims.cjs');
+    expect(manifest.unit).toContain('tests/doc_pipeline_browser.test.js');
+    expect(manifest.unit).toEqual(expect.arrayContaining([
+      'tests/numeric_fidelity_axis_scale.test.js', 'tests/remediation_structure_chunk_slices.test.js',
+      'tests/remediation_wave11_url_fidelity.test.js',
+    ]));
+    // These support files affect the result even when the selected tests do not change.
+    expect(manifest.identityInputs).toEqual(expect.arrayContaining([
+      'pure_helpers_module.js', 'document_runtime_integrity.json', 'runtime_assets/document',
+      'desktop/mcp/remediation_narration.cjs', 'piper_tts_loader.js', 'kokoro_tts_loader.js',
+      'desktop/web-app/src/App.jsx', 'desktop/web-app/postbuild.js', 'browser_delivery_policy.js',
+      'catalog/pd/approved/accessible-documents-judgment-calls.json',
+    ]));
+    for (const file of ['doc_pipeline_browser_module.js', 'pdf_remediation_module.js', 'pdf_tagging_module.js']) {
+      expect(manifest.identityInputs).toContain(file);
+      expect(manifest.identityInputs).toContain('desktop/web-app/public/' + file);
+    }
     expect(manifest.unit).toContain('tests/remediation_form_context.test.js');
     expect(manifest.browser).toContain('tests/e2e/remediation_form_context.spec.ts');
     // Detect new relevant browser suites that were not added to the shared list.

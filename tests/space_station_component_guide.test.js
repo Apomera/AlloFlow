@@ -18,9 +18,9 @@ const modulesMatch = source.match(/  var MODULES = ([\s\S]*?\n  \]);/);
 if (guideStart < 0 || guideEnd < guideStart || !modulesMatch) {
   throw new Error('Space Station component guide or module inventory is missing from the source');
 }
-const { entries, Guide, modules } = runInNewContext(
+const { entries, Guide, modules, MapInvestigation, jobs, progress } = runInNewContext(
   `var MODULES = ${modulesMatch[1]};\n` + source.slice(guideStart, guideEnd) +
-  '\n({entries:ISS_COMPONENT_GUIDE,Guide:IssComponentGuide,modules:MODULES});',
+  '\n({entries:ISS_COMPONENT_GUIDE,Guide:IssComponentGuide,modules:MODULES,MapInvestigation:IssMapInvestigation,jobs:ISS_MAP_JOBS,progress:issPartsExplored});',
   { document, ISS_TRUSS_Y: 0, __alloT: (key, fallback) => fallback }, { filename: 'space-station-component-guide.js' }
 );
 const byId = Object.fromEntries(entries.map(entry => [entry.id, entry]));
@@ -168,7 +168,113 @@ describe('Space Station component guide evidence', () => {
   });
 });
 
+describe('Map investigations', () => {
+  it('ties every clue to one modeled part and counts only current discoveries', () => {
+    const targets = jobs.flatMap(job => job.parts.map(part => part[0]));
+    expect(targets.slice().sort()).toEqual(moduleIds.slice().sort());
+    expect(progress({zarya:true, truss:false, old:true})).toBe(1);
+    expect(progress(null)).toBe(0);
+    expect(progress(Object.fromEntries(targets.map(id => [id,true])))).toBe(13);
+    for (const id of targets) expect(byId[id].moduleId).toBe(id);
+  });
+
+  it('supports all four jobs without WebGL and keeps a student’s place through retries and changes of job', () => {
+    const host = document.createElement('div');
+    host.setAttribute('data-iss-map','');
+    document.body.appendChild(host);
+    const root = ReactDOMClient.createRoot(host);
+    fixtures.push({root,host});
+    const select=vi.fn(), readGuide=vi.fn();
+    function Harness(){
+      const [id,setId]=React.useState('quest');
+      return React.createElement(MapInvestigation,{React, module:modules.find(m=>m.id===id),
+        select:key=>{select(key);setId(key);},readGuide});
+    }
+    act(()=>root.render(React.createElement(Harness)));
+    const q = key => host.querySelector('['+key+']');
+    const click = key => act(()=>q(key).click());
+    click('data-map-center');
+    expect(host.textContent).toContain('3D is unavailable');
+    click('data-map-investigate');
+    click('data-map-check');
+    expect(q('data-map-feedback').textContent).toContain('Quest');
+    click('data-map-hint');
+    expect(q('data-map-feedback').textContent).toContain('sunrise');
+    click('data-map-job="walk"');
+    click('data-map-job="core"');
+    expect(q('data-map-hint').getAttribute('aria-expanded')).toBe('true');
+    expect(select).not.toHaveBeenCalled();
+    const answers = {core:0,supplies:1,science:0,walk:1};
+    for(const job of jobs){
+      click('data-map-job="'+job.id+'"');
+      for(const [id] of job.parts){
+        act(()=>{
+          const picker=q('data-map-part');
+          picker.value=id;
+          picker.dispatchEvent(new Event('change',{bubbles:true}));
+        });
+        click('data-map-check');
+        expect(document.activeElement).toBe(q('data-map-prompt'));
+        expect(q('data-map-prompt').textContent).toBe(byId[id].name);
+        expect(host.querySelector('.iss-part-stat').textContent).toContain(byId[id].metric.value);
+        click('data-map-next');
+      }
+      const right=answers[job.id];
+      click('data-map-reason="'+(1-right)+'"');
+      expect(q('data-map-feedback').textContent).toContain('Try again');
+      click('data-map-reason="'+right+'"');
+      expect(q('data-map-feedback').textContent).toContain('That fits the evidence');
+      expect(q('data-map-job="'+job.id+'"').textContent).toContain('✓');
+      click('data-map-practice="'+job.id+'"');
+      expect(readGuide).toHaveBeenLastCalledWith(job.id);
+    }
+    click('data-map-investigate');
+    click('data-map-investigate');
+    expect(q('data-map-again')).toBeTruthy();
+    click('data-map-again');
+    expect(q('data-map-check')).toBeTruthy();
+    expect(q('data-map-job="core"').textContent).toContain('✓');
+    expect(q('data-map-job="walk"').textContent).not.toContain('✓');
+  });
+});
+
 describe('Space Station component guide controls', () => {
+  it.each([
+    ['core','comms','comms-hop','relay','ground'],
+    ['supplies','canadarm2','capture-stage','1','2'],
+    ['science','kibo','kibo-environment','outside','airlock'],
+    ['walk','quest','quest-chamber','bulkhead','crew']
+  ])('checks the live %s diagram and returns focus to the investigation', (practice,id,control,match,other) => {
+    const view=mountGuide(), back=document.createElement('button');
+    back.setAttribute('data-map-practice',practice);
+    view.host.appendChild(back);
+    const request={ practice };
+    view.render({ readRequest: request });
+    expect(view.topic()).toBe(id);
+    const panel=view.host.querySelector('[data-map-evidence="'+practice+'"]');
+    expect(document.activeElement).toBe(panel.querySelector('h5'));
+    const result=()=>panel.querySelector('[data-map-result]').getAttribute('data-map-result');
+    const pick=value=>view.click('[data-iss-'+control+'="'+value+'"]');
+    expect(result()).toBe('');
+    view.click('[data-map-verify]');
+    expect(result()).toBe('retry');
+    pick(match);
+    expect(result()).toBe('');
+    view.click('[data-map-verify]');
+    expect(result()).toBe('correct');
+    expect(panel.querySelector('[role=status]').textContent.length).toBeGreaterThan(60);
+    pick(other);
+    expect(result()).toBe('');
+    view.click('[data-map-return]');
+    expect(document.activeElement).toBe(back);
+    expect(view.onModuleSelect).not.toHaveBeenCalled();
+    view.render({moduleId:'destiny',readRequest:request});
+    expect(view.topic()).toBe('destiny');
+    expect(view.host.querySelector('[data-map-evidence]')).toBeNull();
+    view.choose(id);
+    expect(view.host.querySelector('[data-map-evidence]')).toBeNull();
+  });
+
   it('renders a labeled native selector and keeps hardware reading local to the guide', () => {
     const view = mountGuide();
     const select = view.host.querySelector('select');

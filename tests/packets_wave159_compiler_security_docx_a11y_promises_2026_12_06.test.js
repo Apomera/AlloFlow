@@ -7,6 +7,7 @@
 // Print Cards 8s ensureDocx & Syllable Check Guard, Results Tab/Filter/MTSS, Sound Check/CAT Timing & Reset,
 // Voice Error Recovery, Starter Packs Check/pagehide, & Disabled Primary Button Contrast.
 import { describe, it, expect, afterAll } from 'vitest';
+import { PACKETS_SITE_PLAN } from './fixtures/packets_site_pages.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -483,7 +484,7 @@ describe('Wave 159 — Workstream C: DOCX OOXML & Check Hygiene, Curtain, Print 
     expect(css).toContain('.btn-primary:disabled:hover { background: var(--accent); border-color: var(--accent); color: var(--on-accent); }');
   });
 
-  it('C3: All 34 Wave 159 browser deliverables match SHA-256 across all 3 desktop roots (102/102), site plan passes (33 pages), and Starter Packs stay 64/44', () => {
+  it('C3: All 34 Wave 159 browser deliverables match SHA-256 across all 3 desktop roots (102/102), site plan passes, and Starter Packs stay 64/44', () => {
     const deliverables = [
       'packets_main_app_compiler.js', 'packets_followup.js', 'packet_check_builder.js',
       'packets-literacy-cbm.js', 'packets_handoff.js', 'packets-open.js', 'packets_reopen.js',
@@ -507,7 +508,7 @@ describe('Wave 159 — Workstream C: DOCX OOXML & Check Hygiene, Curtain, Print 
       }
     }
     const planOut = execFileSync(process.execPath, ['dev-tools/build_packets_site.cjs', '--plan'], { encoding: 'utf8' });
-    expect(planOut).toContain('Packets site plan OK (33 pages)');
+    expect(planOut).toContain(PACKETS_SITE_PLAN);
 
     const spG = loadGlobals(['packets_starter_packs.js']);
     const packs = spG.AlloPacketStarterPacks.PACKS;

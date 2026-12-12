@@ -14,9 +14,9 @@ const require = createRequire(import.meta.url);
 const { createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/client'));
 const { act } = React;
 const LOG_KEY = 'allo_school_rewards_recognition_log_v1';
-const ANTI = readFileSync(resolve('AlloFlowANTI.txt'), 'utf8');
-const worksheetSource = ANTI.slice(ANTI.indexOf('const buildSchoolRewardsRecognitionWorksheet = '), ANTI.indexOf('const queueAlloHavenClassroomRewards = '));
-const buildWorksheet = new Function('normalizeAlloHavenClassroomReward', 'ALLOHAVEN_CLASSROOM_REWARD_REASONS', worksheetSource + '; return buildSchoolRewardsRecognitionWorksheet;')(() => null, []);
+const rewardsSource = readFileSync(resolve('school_rewards_source.jsx'), 'utf8');
+const worksheetSource = rewardsSource.slice(rewardsSource.indexOf('const buildSchoolRewardsRecognitionWorksheet = '), rewardsSource.indexOf('SchoolRewardsPanel.buildRecognition = '));
+const buildWorksheet = new Function(worksheetSource + '; return buildSchoolRewardsRecognitionWorksheet;')();
 let TB, root;
 
 beforeAll(() => {

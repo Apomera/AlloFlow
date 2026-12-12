@@ -623,8 +623,15 @@ describe('the look', () => {
     expect(css).toContain('[data-feedback].ok:not(:empty)::before{content:"\\2713";content:"\\2713"/""');
     expect(css).toContain('[data-feedback].warn:not(:empty)::before{content:"\\21bb";content:"\\21bb"/""');
     expect(css).toMatch(/@media \(forced-colors:active\)\{[^\n]*\.choice\.right::after,\.progress span\{forced-color-adjust:none;background:Highlight;color:HighlightText\}/);
-    // 2026-11-13 (Aaron): the right-answer tick pops in, only without reduced motion; nothing else moves.
-    for (const html of Object.values(FILES)) { const css = /<style>([\s\S]*?)<\/style>/.exec(html)[1]; expect(css).toContain("@media (prefers-reduced-motion:no-preference){.choice.right::after{animation:lt-pop .25s ease-out}}@keyframes lt-pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}"); expect(css.replace("@media (prefers-reduced-motion:no-preference){.choice.right::after{animation:lt-pop .25s ease-out}}@keyframes lt-pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}", '')).not.toMatch(/@keyframes|animation:(?!none)|transition:(?!none)/); }
+    const tick = '@media (prefers-reduced-motion:no-preference){.choice.right::after{animation:lt-pop .25s ease-out}}@keyframes lt-pop{from{transform:scale(.3);opacity:0}to{transform:none;opacity:1}}';
+    const stars = '@media (prefers-reduced-motion:no-preference){.done-stars i{animation:lt-pop .35s ease-out both}}';
+    for (const html of Object.values(FILES)) {
+      const css = /<style>([\s\S]*?)<\/style>/.exec(html)[1];
+      expect(css).toContain(tick);
+      if (html === FILES.check) expect(css).not.toContain(stars);
+      if (html === FILES.practice) expect(css).toContain(stars);
+      expect(css.replace(tick, '').replace(stars, '')).not.toMatch(/@keyframes|animation:(?!none)|transition:(?!none)/);
+    }
   });
 
   it('the end screen: a star for finishing, the student\'s own results, and each activity\'s when there are several', () => {
@@ -632,11 +639,23 @@ describe('the look', () => {
     one.d.getElementById('learner-name').value = 'Ana';
     one.button('Start').click();
     one.key('1', one.d.body); one.button('Next').click(); one.key('3', one.d.body); one.button('See my results').click();
-    // Drawn by two style rules (clip-path), so the file names no address and carries no image.
-    const star = one.q('#app .hero .done-star');
-    expect([star.tagName, star.getAttribute('aria-hidden'), star.textContent]).toEqual(['SPAN', 'true', '']);
-    expect(one.q('#app .hero p.letters').textContent).toBe('Right on the first try: 2 of 2.');
+    expect(one.q('#app .hero .done-star')).toBeNull();
+    expect(one.q('#app .hero .done-stars').getAttribute('aria-hidden')).toBe('true');
+    const words = (t) => [...t.d.querySelectorAll('[data-done-words] bdi')].map((b) => b.textContent);
+    expect(one.q('#app .hero p.letters').textContent).toBe('Words you got right');
+    expect(words(one)).toEqual(['cat', 'map']);
+    expect(one.q('[data-done-count]')).toBeNull();
+    expect(one.q('[data-done-words] button').getAttribute('aria-label')).toBe('Hear cat');
+    expect(one.q('#app .hero .done-cheer').textContent).toBe('Great work!');
+    expect(one.q('#app [data-grown-ups] [data-done-ratio]').textContent).toBe('Right on the first try: 2 of 2.');
     expect(one.q('#app .tally')).toBeNull();
+    const retry = open(FILES.practice);
+    retry.d.getElementById('learner-name').value = 'Ana';
+    retry.button('Start').click();
+    retry.key('2', retry.d.body); retry.key('1', retry.d.body); retry.button('Next').click();
+    retry.key('3', retry.d.body); retry.button('See my results').click();
+    expect(words(retry)).toEqual(['cat', 'map']);
+    expect(retry.q('[data-done-ratio]').textContent).toBe('Right on the first try: 1 of 2. Right after trying again: 1.');
     const t = open(FILES.reading);
     t.d.getElementById('learner-name').value = 'Ana';
     t.button('Start').click();
@@ -647,8 +666,28 @@ describe('the look', () => {
     t.button('See my results').click();
     const rows = [...t.q('#app .tally').children].map((li) => li.firstElementChild.textContent + ' | ' + li.lastElementChild.textContent);
     expect(rows).toHaveLength(3);
-    // 2026-11-14 (T1/P2): per-activity tally rows use the shorter done_activity '{first} of {total}' string.
+    expect(t.q('[data-grown-ups] .tally')).toBeTruthy();
     for (const row of rows) expect(row).toMatch(/^.+ \| \d of \d$/);
+  });
+
+  it('shows each successful word once, excludes missed-only words, and keeps long lists expandable', () => {
+    const lesson = practiceLesson();
+    const [cat, map] = lesson.blocks[0].items;
+    const names = ['cat', 'cat', 'CAT', 'hat', 'mat', 'rat', 'sat', 'pat', 'flat'];
+    lesson.blocks[0].items = [map, ...names.map((word, i) => ({ ...structuredClone(cat), id: 'q' + i, word }))];
+    const t = open(TH.buildHtml(lesson, { core }));
+    t.d.getElementById('learner-name').value = 'Ana';
+    t.button('Start').click();
+    lesson.blocks[0].items.forEach((it, i) => {
+      const choose = (n) => t.d.querySelectorAll('li.choice button.primary')[n].click();
+      if (i === 0 || i === 2) { choose(1); choose(3); } else choose(0);
+      expect(t.q('[data-next]').hidden).toBe(false);
+      t.q('[data-next]').click();
+    });
+    expect([...t.d.querySelectorAll('.done-word bdi')].map((b) => b.textContent)).toEqual(['cat', ...names.slice(3)]);
+    expect(t.q('.done-more').open).toBe(false);
+    expect(t.q('.done-more bdi').textContent).toBe('flat');
+    expect(t.q('[data-done-words]').textContent).toContain('at least one question right');
   });
 
   it('universal Bold start (Bionic reading) in Reading tools bolds word starts across non-Read-Along activities, skips buttons, persists, and restores cleanly on Off', () => {

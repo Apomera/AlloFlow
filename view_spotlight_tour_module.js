@@ -996,6 +996,596 @@ function SpotlightTourView(props) {
   }));
 }
 
+// The host owns React state, keyboard commands and synchronous click capture.
+function describeHelpClick(target, {
+  DOM_TO_TOOL_ID_MAP,
+  setExpandedTools,
+  showSpotlight,
+  t,
+  _helpLookup,
+  isTeacherMode,
+  currentUiLanguage,
+  tourSteps,
+  warnLog
+}, schedule) {
+  const expandAndShow = (element, key, title, text) => {
+    const toolId = DOM_TO_TOOL_ID_MAP[key];
+    if (toolId) {
+      setExpandedTools(prev => {
+        if (!prev.includes(toolId)) return [...prev, toolId];
+        return prev;
+      });
+      schedule(() => {
+        showSpotlight(element, title, text);
+      }, 400);
+    } else {
+      showSpotlight(element, title, text);
+    }
+  };
+  const INTERACTIVE_HELP_SELECTOR = 'button, a, input, select, textarea, label, [role="button"], [role="link"], [role="checkbox"], [role="tab"], [role="switch"], [tabindex]';
+  const describeInteractiveControl = (element, labelText = '') => {
+    const tag = element && element.tagName ? element.tagName.toLowerCase() : '';
+    const role = element && element.getAttribute && element.getAttribute('role') || '';
+    const type = element && element.getAttribute && element.getAttribute('type') || '';
+    const label = String(labelText || '').replace(/\s+/g, ' ').trim();
+    const name = label ? `"${label}"` : 'this control';
+    if (tag === 'select') return `This menu is labeled ${name}. Open it to choose from the available options.`;
+    if (tag === 'textarea') return `This writing area is labeled ${name}. Enter, revise, or review longer text here.`;
+    if (tag === 'input') {
+      if (/checkbox|radio/i.test(type) || role === 'checkbox' || role === 'switch') return `This option is labeled ${name}. Select it to change that setting.`;
+      if (/range/i.test(type)) return `This slider is labeled ${name}. Adjust it to change the related value.`;
+      return `This field is labeled ${name}. Enter or edit information here.`;
+    }
+    if (role === 'switch' || role === 'checkbox') return `This toggle is labeled ${name}. Use it to turn the related setting on or off.`;
+    if (role === 'tab') return `This tab is labeled ${name}. Open it to switch the visible panel.`;
+    if (tag === 'a' || role === 'link') return `This link is labeled ${name}. Open it to navigate to the related resource or view.`;
+    return `This control is labeled ${name}. Use it to run the action named by its label.`;
+  };
+  const describeHelpArea = (title = 'this area') => {
+    const cleanTitle = String(title || 'this area').replace(/\s+/g, ' ').trim();
+    return `This area is ${cleanTitle}. Use the controls inside it to review, configure, or act on that part of AlloFlow.`;
+  };
+  const describeHelpTarget = (element, title) => {
+    try {
+      if (element && element.matches && element.matches(INTERACTIVE_HELP_SELECTOR)) return describeInteractiveControl(element, title);
+    } catch (_) {}
+    return describeHelpArea(title);
+  };
+  const deriveTitle = k => {
+    if (!k) return 'This control';
+    const _rawTitle = t('help_mode.' + k + '_title', {
+      defaultValue: ''
+    });
+    if (_rawTitle && _rawTitle !== 'help_mode.' + k + '_title') return _rawTitle;
+    let title = k.replace(/^(header_|tool_|export_|sidebar_|chat_|bot_|glossary_|quiz_|math_|word_sounds_|xp_|persona_|brainstorm_|dashboard_|outline_|faq_|timeline_|lesson_plan_|simplified_|scaffolds_|concept_sort_|adventure_|alignment_|source_|educator_hub_|pdf_audit_|ws_)/, '').replace(/_/g, ' ').replace(/\b\w/g, c => c.toUpperCase()).replace(/\b(Udl|Xp|Tts|Dok|Qti|Faq|Pdf|Csv|Ai|Url|Ipa|Ell|Iep|Sel|Rti|Api|Ocr)\b/g, m => m.toUpperCase()).replace(/\bBtn\b/g, 'Button').replace(/\bChk\b/g, 'Check').replace(/\bDesc\b/g, '').replace(/\bLbl\b/g, '').replace(/\bAria\b/g, '');
+    return (title || 'Help').replace(/\s{2,}/g, ' ').trim();
+  };
+  const explicitHelp = target.closest('[data-help-key]');
+  if (explicitHelp) {
+    const key = explicitHelp.getAttribute('data-help-key');
+    const _rawHelp = t('help_mode.' + key, {
+      defaultValue: ''
+    });
+    const localizedHelp = _rawHelp && _rawHelp !== 'help_mode.' + key ? _rawHelp : '';
+    let helpText = localizedHelp || _helpLookup(key);
+    let helpTitle = deriveTitle(key);
+    if (helpText) {
+      // Translation-feedback hook: offer a "suggest a better translation" pill for
+      // this string when help-mode is on. Fully guarded — no-op if the module isn't loaded.
+      try {
+        if (isTeacherMode && !window.__alloStudentView && !window._isDesktopBundledApp && currentUiLanguage && currentUiLanguage !== 'English' && window.AlloModules && window.AlloModules.TranslationFeedback) {
+          window.AlloModules.TranslationFeedback.offerFor({
+            key: 'help_mode.' + key,
+            current: helpText,
+            language: currentUiLanguage
+          });
+        }
+      } catch (_) {}
+    } else {
+      const idx = tourSteps.findIndex(s => s.id === key);
+      if (idx !== -1) {
+        helpText = tourSteps[idx].text;
+        helpTitle = tourSteps[idx].title;
+      } else {
+        // Graceful fallback: a documented element with no exact string still gets contextual help.
+        warnLog(`[Help Mode] No help text for key: ${key} - showing contextual fallback`);
+        helpText = describeHelpTarget(explicitHelp, helpTitle);
+      }
+    }
+    schedule(() => expandAndShow(explicitHelp, key, helpTitle, helpText), 100);
+    return;
+  }
+  // No data-help-key ancestor: if an interactive control was clicked, still show contextual help. Plain background is left alone.
+  const interactive = target.closest(INTERACTIVE_HELP_SELECTOR);
+  if (interactive) {
+    const label = interactive.getAttribute && (interactive.getAttribute('aria-label') || interactive.getAttribute('title')) || (interactive.textContent || '').replace(/\s+/g, ' ').trim().slice(0, 48);
+    showSpotlight(interactive, label || 'This control', describeInteractiveControl(interactive, label));
+  }
+}
+function installHelpStyles(theme) {
+  document.body.classList.add('help-mode-active');
+  const style = document.createElement('style');
+  style.id = 'help-mode-styles';
+  const isContrast = theme === 'contrast';
+  const isDark = theme === 'dark';
+  const popoverBg = isContrast ? '#000000' : isDark ? 'rgba(15, 23, 42, 0.95)' : 'rgba(255, 255, 255, 0.95)';
+  const popoverText = isContrast ? '#FFFF00' : isDark ? '#ffffff' : '#1e293b';
+  const popoverBorder = isContrast ? '4px solid #FFFF00' : isDark ? '1px solid rgba(255,255,255,0.1)' : '1px solid rgba(0,0,0,0.1)';
+  style.innerHTML = `
+    .help-mode-active {
+        cursor: help !important;
+    }
+    .help-mode-active #tour-header-utils button {
+        pointer-events: auto !important;
+        cursor: pointer !important;
+        z-index: 200 !important; /* Ensure on top */
+    }
+    .help-mode-active #tour-header-settings button,
+    .help-mode-active #tour-header-settings select,
+    .help-mode-active #tour-header-settings [data-help-key] {
+        pointer-events: auto !important;
+        cursor: pointer !important;
+        z-index: 200 !important;
+    }
+    .help-mode-active #tour-header-tools button,
+    .help-mode-active #tour-header-tools [data-help-key] {
+        pointer-events: auto !important;
+        cursor: pointer !important;
+        z-index: 200 !important;
+    }
+    .help-mode-active #tour-header-actions button,
+    .help-mode-active #tour-header-actions a,
+    .help-mode-active #tour-header-actions [data-help-key] {
+        pointer-events: auto !important;
+        cursor: pointer !important;
+        z-index: 200 !important;
+    }
+    .help-mode-active header button,
+    .help-mode-active header [data-help-key],
+    .help-mode-active [class*="tour-header"] button,
+    .help-mode-active [class*="tour-header"] [data-help-key] {
+        pointer-events: auto !important;
+        cursor: pointer !important;
+    }
+    .help-mode-active [data-help-key="bot_avatar"] {
+        z-index: 11055 !important; /* Above spotlight beam (11050) & glow ring (11051), below popup (11060) */
+        pointer-events: none !important; /* Container is transparent to clicks */
+    }
+    .help-mode-active [data-help-key="bot_avatar"] > div > div:last-child {
+        pointer-events: auto !important;
+        cursor: help !important;
+        border-radius: 50%;
+    }
+    .help-mode-active [data-help-key="bot_avatar"] button[data-help-key] {
+        pointer-events: auto !important;
+        cursor: help !important;
+    }
+    .help-mode-active [role="dialog"]:not(#spotlight-message-panel) [data-help-key]:not([data-help-ignore="true"]),
+    .help-mode-active [role="dialog"]:not(#spotlight-message-panel) button:not([data-help-ignore="true"]),
+    .help-mode-active [role="dialog"]:not(#spotlight-message-panel) select:not([data-help-ignore="true"]),
+    .help-mode-active [role="dialog"]:not(#spotlight-message-panel) input:not([data-help-ignore="true"]) {
+        pointer-events: auto !important;
+        cursor: help !important;
+        z-index: 201 !important;
+    }
+    .help-mode-active [data-help-key] {
+      cursor: help !important;
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+      position: relative; /* Ensure z-index works */
+    }
+    .help-mode-active [data-help-key]:hover {
+      z-index: 50;
+      box-shadow: 0 0 0 2px #8b5cf6, 0 0 15px rgba(139, 92, 246, 0.6) !important; /* Violet-500 Glow */
+      background-color: rgba(139, 92, 246, 0.1) !important;
+      transform: scale(1.02);
+    }
+    .help-mode-active button.rounded-full[data-help-key]:hover {
+      border-radius: 9999px;
+    }
+    .help-mode-active #tour-history-panel {
+      background-color: rgb(79, 70, 229) !important; /* Brighter indigo */
+      box-shadow: 0 0 0 3px rgba(139, 92, 246, 0.5), 0 0 20px rgba(139, 92, 246, 0.3) !important;
+    }
+    .help-mode-active button:not([data-help-ignore]),
+    .help-mode-active a:not([data-help-ignore]),
+    .help-mode-active input:not([data-help-ignore]),
+    .help-mode-active select:not([data-help-ignore]),
+    .help-mode-active [role="button"]:not([data-help-ignore]) {
+      pointer-events: none !important;
+    }
+    .help-mode-active :is(button, input, textarea, select):disabled,
+    .help-mode-active button[aria-disabled="true"] {
+         pointer-events: auto !important;
+         cursor: help !important;
+         opacity: 0.8 !important;
+    }
+    .help-mode-active [data-help-ignore],
+    .help-mode-active [data-help-toggle] {
+      pointer-events: auto !important;
+      cursor: pointer !important;
+    }
+    .help-mode-active [data-help-key] {
+      pointer-events: auto !important;
+      cursor: help !important;
+    }
+    .help-mode-active button[data-help-key],
+    .help-mode-active a[data-help-key],
+    .help-mode-active [role="button"][data-help-key] {
+      pointer-events: auto !important;
+      cursor: help !important;
+    }
+    .help-mode-active [data-help-key="bot_avatar"]:hover {
+      box-shadow: none !important;
+      background-color: transparent !important;
+      transform: none !important;
+    }
+    .help-mode-active [data-help-key="bot_avatar"] > div > div:last-child:hover {
+      box-shadow: 0 0 0 3px #8b5cf6, 0 0 20px rgba(139, 92, 246, 0.6) !important;
+      border-radius: 50%;
+    }
+    @media (prefers-reduced-motion: reduce) {
+      .help-mode-active [data-help-key] { transition: none !important; }
+      .help-mode-active [data-help-key]:hover { transform: none !important; }
+    }
+  `;
+  document.head.appendChild(style);
+  return () => {
+    document.body.classList.remove('help-mode-active');
+    const style = document.getElementById('help-mode-styles');
+    if (style) style.remove();
+  };
+}
+function measureTour(navigate, {
+  runTour,
+  spotlightMessage,
+  customTourSteps,
+  tourSteps,
+  tourStep,
+  _tourRunContextRef,
+  _resolveTourEl,
+  setTourRect,
+  alloBotRef,
+  setBotSpotlightPos,
+  _findTourStepIndex,
+  _tourTravelDirectionRef,
+  _tourInSection,
+  setTourStep,
+  setRunTour,
+  setCustomTourSteps
+}) {
+  if (!runTour) return;
+  if (spotlightMessage) return;
+  const step = (customTourSteps || tourSteps)[tourStep];
+  if (!step) return;
+  const requestContext = _tourRunContextRef.current;
+  if (navigate) {
+    try {
+      if (step.onEnter) step.onEnter();
+    } catch (_) {}
+  }
+  const measure = () => {
+    if (requestContext !== _tourRunContextRef.current) return;
+    const el = _resolveTourEl(step);
+    if (el) {
+      const tallPanels = ['ui-tool-simplified', 'tour-tool-adventure', 'ui-tool-quiz', 'tour-tool-visual', 'ui-tool-glossary', 'tour-tool-wordsounds'];
+      const scrollBlock = tallPanels.includes(step.id) ? 'start' : 'center';
+      if (navigate) el.scrollIntoView({
+        behavior: window.__alloReduceMotion ? 'auto' : 'smooth',
+        block: scrollBlock,
+        inline: 'center'
+      });
+      const rect = el.getBoundingClientRect();
+      let padding = 0;
+      if (step.id === 'tour-tool-adventure') {
+        padding = 40;
+      }
+      const clampLine = rect.bottom + padding - 60 >= 24 ? 60 : 0;
+      const clampedTop = Math.max(clampLine, rect.top - padding);
+      const heightAdjustment = rect.top - padding < clampLine ? clampLine - (rect.top - padding) : 0;
+      const nextRect = {
+        top: clampedTop,
+        left: rect.left - padding,
+        width: rect.width + padding * 2,
+        height: rect.height + padding * 2 - heightAdjustment,
+        bottom: rect.bottom + padding,
+        right: rect.right + padding
+      };
+      setTourRect(previous => previous && previous.top === nextRect.top && previous.left === nextRect.left && previous.width === nextRect.width && previous.height === nextRect.height && previous.bottom === nextRect.bottom && previous.right === nextRect.right ? previous : nextRect);
+      if (alloBotRef.current) {
+        const vw = window.innerWidth || 1280;
+        const vh = window.innerHeight || 800;
+        const drawerW = !customTourSteps && vw > 600 ? vw <= 1120 ? Math.min(436, Math.round(vw * 0.44) + 16) : 516 : 0;
+        const drawerOnLeft = drawerW > 0 && rect.left > vw - rect.right;
+        const openMinX = drawerOnLeft ? drawerW + 40 : 48;
+        const openMaxX = drawerOnLeft ? vw - 64 : Math.max(openMinX, vw - drawerW - 56);
+        let targetX = drawerOnLeft ? rect.left - 88 : rect.right + 100;
+        let targetY = Math.max(72, Math.min(vh - 150, rect.top + Math.min(80, rect.height * 0.25) - 60));
+        // Keep AlloBot inside the visible open lane between target and TourOverlay drawer.
+        if (targetX < openMinX || targetX > openMaxX) {
+          targetX = Math.max(openMinX, Math.min(openMaxX, rect.left + rect.width / 2));
+          const spaceAbove = rect.top;
+          const spaceBelow = vh - rect.bottom;
+          targetY = spaceAbove >= 140 ? Math.max(24, rect.top - 120) : spaceBelow >= 140 ? Math.min(vh - 120, rect.bottom + 36) : Math.max(64, Math.min(vh - 140, rect.top));
+        }
+        // Compact/modal tours dock horizontally at top or bottom (~40vh); keep AlloBot clear of that strip.
+        if (customTourSteps) {
+          const compactAtTop = rect.top + rect.height / 2 > vh / 2;
+          const stripEdge = Math.round(vh * 0.42);
+          if (compactAtTop && targetY < stripEdge) targetY = Math.min(vh - 120, stripEdge + 16);
+          if (!compactAtTop && targetY > vh - stripEdge - 96) targetY = Math.max(24, vh - stripEdge - 116);
+        }
+        alloBotRef.current.moveTo(targetX, targetY);
+        setBotSpotlightPos(previous => previous && previous.x === targetX && previous.y === targetY ? previous : {
+          x: targetX,
+          y: targetY
+        });
+      }
+    } else if (navigate) {
+      // Auto-skip steps whose targets are not on screen right now
+      // (state-dependent anchors — e.g. the what-now strip hides
+      // while auto-continue runs; user report 2026-06-12: the tour
+      // kept the PREVIOUS step's highlight, looking broken).
+      // Bounded: ends the tour rather than looping.
+      const _stepsArr = customTourSteps || tourSteps;
+      const _next = _findTourStepIndex(_stepsArr, tourStep, _tourTravelDirectionRef.current, typeof _tourInSection === 'function' ? _tourInSection : undefined);
+      if (_next >= 0) setTourStep(_next);else {
+        setRunTour(false);
+        setCustomTourSteps(null);
+      }
+    }
+  };
+  if (!navigate) {
+    measure();
+    return;
+  }
+  const timer = setTimeout(measure, 600);
+  return () => clearTimeout(timer);
+}
+function trackSpotlight(spotlightTargetElRef, setTourRect) {
+  const el = spotlightTargetElRef.current;
+  if (!el || !el.isConnected) return undefined;
+  let frame = null;
+  const syncSpotlightRect = () => {
+    if (frame !== null) return;
+    frame = window.requestAnimationFrame(() => {
+      frame = null;
+      if (!el.isConnected) return;
+      const rect = el.getBoundingClientRect();
+      if (!rect || !rect.width && !rect.height) return;
+      const isBotAvatar = el.getAttribute && el.getAttribute('data-help-key') === 'bot_avatar';
+      const next = isBotAvatar ? {
+        top: rect.bottom - 120,
+        left: rect.right - 100,
+        bottom: rect.bottom - 20,
+        right: rect.right,
+        width: 100,
+        height: 100,
+        x: rect.right - 100,
+        y: rect.bottom - 120
+      } : {
+        top: rect.top,
+        left: rect.left,
+        bottom: rect.bottom,
+        right: rect.right,
+        width: rect.width,
+        height: rect.height
+      };
+      setTourRect(prev => prev && prev.top === next.top && prev.left === next.left && prev.width === next.width && prev.height === next.height ? prev : next);
+    });
+  };
+  window.addEventListener('resize', syncSpotlightRect);
+  window.addEventListener('scroll', syncSpotlightRect, true);
+  return () => {
+    window.removeEventListener('resize', syncSpotlightRect);
+    window.removeEventListener('scroll', syncSpotlightRect, true);
+    if (frame !== null) window.cancelAnimationFrame(frame);
+  };
+}
+function buildTourNavigator({
+  TOUR_SECTIONS,
+  tourSteps,
+  tourSection,
+  tourStep,
+  tourSkipped,
+  t,
+  handleJumpToTourStep,
+  handleToggleTourSection,
+  tourVisited
+}) {
+  const stripSummary = raw => String(raw || '').split(/\r?\n/).find(line => line.trim() && !line.trim().startsWith('###'))?.replace(/^[\s•\-*]+/, '').replace(/\*\*([^*]+)\*\*/g, '$1').replace(/\*([^*]+)\*/g, '$1').trim() || '';
+  const sections = TOUR_SECTIONS.map(section => ({
+    id: section.id,
+    label: section.label,
+    steps: tourSteps.map((step, index) => ({
+      index,
+      id: step.id,
+      title: step.title,
+      summary: stripSummary(step.text)
+    })).filter(item => section.ids.includes(tourSteps[item.index].id))
+  }));
+  const active = tourSection ? sections.find(section => section.id === tourSection) : null;
+  const position = active ? active.steps.findIndex(item => item.index === tourStep) : -1;
+  const skippedTitles = tourSkipped.map(index => tourSteps[index]?.title).filter(Boolean).join(', ');
+  return {
+    sections,
+    activeSection: tourSection,
+    onJump: handleJumpToTourStep,
+    onToggleSection: handleToggleTourSection,
+    visited: tourVisited,
+    progress: active && position >= 0 ? {
+      current: position + 1,
+      total: active.steps.length,
+      label: active.label
+    } : null,
+    notice: skippedTitles ? t('tour.skipped_unavailable', {
+      steps: skippedTitles
+    }) || 'Skipped, not available in this view: ' + skippedTitles : ''
+  };
+}
+function trackTourGeometry({
+  updateTourMetrics,
+  runTour,
+  spotlightMessage,
+  _resolveTourEl,
+  customTourSteps,
+  tourSteps,
+  tourStep
+}) {
+  const cancelEntryMeasurement = updateTourMetrics();
+  if (!runTour || spotlightMessage) return cancelEntryMeasurement;
+  let frame = null;
+  const scheduleMetrics = () => {
+    if (frame !== null) return;
+    frame = window.requestAnimationFrame(() => {
+      frame = null;
+      updateTourMetrics(false);
+    });
+  };
+  window.addEventListener('resize', scheduleMetrics);
+  window.addEventListener('scroll', scheduleMetrics, true);
+  let resizeObserver = null;
+  try {
+    if (typeof ResizeObserver === 'function') {
+      const targetEl = _resolveTourEl((customTourSteps || tourSteps)[tourStep]);
+      if (targetEl) {
+        resizeObserver = new ResizeObserver(scheduleMetrics);
+        resizeObserver.observe(targetEl);
+      }
+    }
+  } catch (_) {}
+  return () => {
+    window.removeEventListener('resize', scheduleMetrics);
+    window.removeEventListener('scroll', scheduleMetrics, true);
+    if (resizeObserver) {
+      try {
+        resizeObserver.disconnect();
+      } catch (_) {}
+    }
+    if (frame !== null) window.cancelAnimationFrame(frame);
+    if (cancelEntryMeasurement) cancelEntryMeasurement();
+  };
+}
+
+// Park AlloBot clear of the clicked control and Help popup.
+function placeHelpBot(rect, moveTo) {
+  try {
+    const vw = window.innerWidth || 1280;
+    const vh = window.innerHeight || 800;
+    const popupW = Math.min(380, vw - 32);
+    const popupOnLeft = rect.left > vw / 2;
+    const popupLeft = Math.max(16, Math.min(vw - popupW - 16, popupOnLeft ? rect.left - popupW - 24 : rect.right + 24));
+    const popupRight = popupLeft + popupW;
+    // Prefer parking AlloBot vertically above/below the target on its own side, away from the popup column.
+    let botX = Math.max(64, Math.min(vw - 64, rect.left + rect.width / 2));
+    if (botX >= popupLeft - 48 && botX <= popupRight + 48) {
+      botX = popupOnLeft ? Math.min(vw - 64, rect.right + 72) : Math.max(64, rect.left - 72);
+    }
+    const spaceBelow = vh - rect.bottom;
+    const spaceAbove = rect.top;
+    let botY = spaceBelow >= 135 ? Math.min(vh - 96, rect.bottom + 72) : spaceAbove >= 150 ? Math.max(84, rect.top - 92) : Math.max(84, Math.min(vh - 110, rect.top + rect.height / 2));
+    moveTo(botX, botY);
+  } catch (_) {}
+}
+window.AlloModules = window.AlloModules || {};
+function HelpModeBanner({
+  t,
+  theme,
+  setIsHelpMode,
+  setSpotlightMessage,
+  isTeacherMode,
+  isIndependentMode,
+  setCustomTourSteps,
+  setTourSection,
+  setTourStep,
+  tourResumeStep,
+  setRunTour,
+  onExit
+}) {
+  return /*#__PURE__*/React.createElement("div", {
+    role: "region",
+    "aria-label": t('help_mode.active_banner_aria') || 'Help Mode active',
+    "data-help-mode-banner": "true",
+    "data-help-ignore": "true",
+    style: {
+      zIndex: 11045
+    },
+    className: "fixed top-3 left-1/2 -translate-x-1/2 max-w-[calc(100vw-24px)] pointer-events-none no-print"
+  }, /*#__PURE__*/React.createElement("div", {
+    "data-help-ignore": "true",
+    style: {
+      backgroundColor: theme === 'contrast' ? '#000000' : theme === 'dark' ? 'rgba(15, 23, 42, 0.96)' : 'rgba(255, 255, 255, 0.97)',
+      color: theme === 'contrast' ? '#fde047' : theme === 'dark' ? '#f8fafc' : '#1e1b4b'
+    },
+    className: `pointer-events-auto flex flex-wrap items-center justify-center gap-2 rounded-2xl border-2 px-3.5 py-2 shadow-2xl text-xs font-bold ${theme === 'contrast' ? 'border-yellow-400' : theme === 'dark' ? 'border-amber-400' : 'border-amber-400'}`
+  }, /*#__PURE__*/React.createElement("span", {
+    className: "inline-flex items-center gap-1.5"
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true",
+    className: `inline-flex h-5 w-5 items-center justify-center rounded-full text-[11px] font-black ${theme === 'contrast' ? 'bg-yellow-400 text-black' : 'bg-amber-400 text-slate-950'}`
+  }, "?"), /*#__PURE__*/React.createElement("span", null, t('help_mode.banner_text') || 'Help Mode — click any control to see what it does')), /*#__PURE__*/React.createElement("div", {
+    className: "flex items-center gap-1.5"
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-help-ignore": "true",
+    "data-help-banner-tour": "true",
+    onClick: e => {
+      e.preventDefault();
+      e.stopPropagation();
+      setIsHelpMode(false);
+      setSpotlightMessage('');
+      if (!isTeacherMode && !isIndependentMode) {
+        setCustomTourSteps([{
+          helpKey: 'read_this_page_toggle',
+          title: t('header.read_this_page') || 'Read This Page',
+          text: t('tour.student_step_read_page') || 'Tap **Read This Page** anytime to hear the lesson read aloud with synchronized highlighting so you can follow along at your own pace.'
+        }, {
+          helpKey: 'header_settings_text',
+          title: t('header.text_settings') || 'Reading & Display Settings',
+          text: t('tour.student_step_display_settings') || 'Adjust **font size**, **dyslexia-friendly fonts**, **line spacing**, **color themes**, and **reading voice speed** to make text comfortable for your eyes.'
+        }, {
+          helpKey: 'fab_toggle',
+          title: t('fab.reading_tools') || 'Reading Tools',
+          text: t('tour.student_step_reading_tools') || 'Open the **Reading Tools** button for a Reading Ruler, Line Focus, distraction-free Focus Mode, Study Timer, and Dictation.'
+        }, {
+          helpKey: 'socratic_toggle',
+          title: t('socratic.title') || 'Study Helper',
+          text: t('tour.student_step_study_helper') || 'Ask for hints and guiding questions without giving away the answer whenever you feel stuck.'
+        }, {
+          helpKey: 'header_student_actions',
+          title: t('header.save_work') || 'Save & Share Your Work',
+          text: t('tour.student_step_save_work') || 'Save your work file when you finish so you can reopen it later or turn it in to your teacher.'
+        }]);
+        setTourSection(null);
+        setTourStep(0);
+      } else {
+        setCustomTourSteps(null);
+        setTourSection(null);
+        setTourStep(tourResumeStep > 0 ? tourResumeStep : 0);
+      }
+      setRunTour(true);
+    },
+    className: `min-h-9 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 ${theme === 'contrast' ? 'border-yellow-400 bg-yellow-400 text-black hover:bg-yellow-300 focus-visible:ring-yellow-300' : theme === 'dark' ? 'border-indigo-400 bg-indigo-600 text-white hover:bg-indigo-500 focus-visible:ring-indigo-300' : 'border-indigo-700 bg-indigo-700 text-white hover:bg-indigo-800 focus-visible:ring-indigo-700'}`
+  }, (isTeacherMode || isIndependentMode) && tourResumeStep > 0 ? t('tour.resume_tour_step', {
+    step: tourResumeStep + 1
+  }) || `Resume Tour (${tourResumeStep + 1})` : t('tour.start_tour') || 'Start Tour'), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-help-ignore": "true",
+    "data-help-banner-exit": "true",
+    onClick: onExit,
+    className: `min-h-9 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors focus-visible:outline-none focus-visible:ring-2 ${theme === 'contrast' ? 'border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400/15 focus-visible:ring-yellow-300' : theme === 'dark' ? 'border-slate-600 bg-slate-800 text-slate-200 hover:bg-slate-700 focus-visible:ring-white' : 'border-slate-300 bg-slate-100 text-slate-800 hover:bg-slate-200 focus-visible:ring-indigo-700'}`
+  }, t('help_mode.exit_esc') || 'Exit (Esc)'))));
+}
+window.AlloModules.TourRuntime = {
+  HelpModeBanner,
+  describeHelpClick,
+  installHelpStyles,
+  measureTour,
+  trackSpotlight,
+  buildTourNavigator,
+  trackTourGeometry,
+  placeHelpBot
+};
+
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.SpotlightTourView = SpotlightTourView;
   window.AlloModules.ViewSpotlightTourModule = true;

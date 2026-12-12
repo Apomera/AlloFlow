@@ -6,6 +6,7 @@ import traverseModule from '@babel/traverse';
 
 const pipeline = readFileSync(resolve(process.cwd(), 'doc_pipeline_source.jsx'), 'utf8');
 const view = readFileSync(resolve(process.cwd(), 'view_pdf_audit_source.jsx'), 'utf8');
+const monitorSource = readFileSync('remediation_modules/pipeline/07_pdf_repair_monitor.js', 'utf8');
 const host = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
 const traverse = typeof traverseModule === 'function' ? traverseModule : traverseModule.default;
 const OWNED_CHUNK_EVENT = /^alloflow:chunk-(?:session-start|start|progress|fixed|session-complete|refixed|resume-available|resume-accept|resume-decline|resume-settled)$/;
@@ -219,9 +220,9 @@ describe('remediation ownership and lifecycle regressions', () => {
     expect(pipeline).toContain('const _controlRunId = _controlOwner && _controlOwner.runId;');
 
     expect(host).toContain('const liveChunkSessionOwnerRef = useRef');
-    expect(host).toContain('owner.runId === next.runId');
-    expect(host).toContain('owner.runSequence === next.runSequence');
-    expect(host).toContain('if (!chunkEventIsCurrent(e)) return;');
+    expect(monitorSource).toContain('owner.runId === next.runId');
+    expect(monitorSource).toContain('owner.runSequence === next.runSequence');
+    expect(monitorSource).toContain('if (!chunkEventIsCurrent(e)) return;');
     expect(view).toContain('const chunkTraceOwnerRef = useRef');
     expect(view).toContain('if (!_chunkEventIsForActiveSession(e)) return;');
     expect(view).toContain('alloflow:chunk-resume-accept');
@@ -246,8 +247,8 @@ describe('remediation ownership and lifecycle regressions', () => {
     expect(statePublish).toBeGreaterThan(postCleanup);
     expect(progressClear).toBeGreaterThan(statePublish);
     expect(completion).toBeGreaterThan(progressClear);
-    expect(host).toContain('const onResumeSettled = (e) =>');
-    expect(host).toContain('chunk-resume-settled');
+    expect(monitorSource).toContain('const onResumeSettled = (e) =>');
+    expect(monitorSource).toContain('chunk-resume-settled');
 
     const traceReset = view.indexOf('chunkTraceOwnerRef.current = { documentEpoch: pdfDocumentEpoch');
     expect(view.slice(traceReset, traceReset + 260)).toContain('setLiveChunkTrace({});');
@@ -305,9 +306,9 @@ describe('remediation ownership and lifecycle regressions', () => {
   });
 
   it('filters watchdog heartbeats and aborts the owned primary controller', () => {
-    expect(host).toContain('detail.documentEpoch !== watchdogEpoch || !detail.runId');
-    expect(host).toContain('if (detail.runId !== watchdogRunId) return;');
-    expect(host).toContain('window.__alloPdfFixAbortCtrl.abort();');
+    expect(monitorSource).toContain('detail.documentEpoch !== watchdogEpoch || !detail.runId');
+    expect(monitorSource).toContain('if (detail.runId !== watchdogRunId) return;');
+    expect(monitorSource).toContain('window.__alloPdfFixAbortCtrl.abort();');
     expect(pipeline).toContain('window.__alloPdfFixAbortOwner = { runId: _runId, documentEpoch: _runDocumentEpoch };');
   });
 });

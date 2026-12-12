@@ -43,6 +43,26 @@
   var mine = 'blob:' + origin + '/';
   if (!origin || origin === 'null' || address.indexOf(mine) !== 0 || typeof window.fetch !== 'function') { fail(); return; }
 
+  // A class presentation may still be open when the teacher personalizes a
+  // later copy. Check the actual file before displaying any live replacement.
+  var classView = window.location.search === '?present=1';
+  function canDisplay(html) {
+    if (!classView) return true;
+    var block = /<script type="application\/json" id="packet-manifest">([\s\S]*?)<\/script>/.exec(html);
+    try {
+      var manifest = block && JSON.parse(block[1]);
+      if (manifest && manifest.kind === 'alloflow-packet-manifest' && !manifest.learner) return true;
+    } catch (_) {}
+    if (presenting) setPresent(false);
+    fail();
+    var problem = doc.getElementById('try-problem');
+    if (problem) {
+      problem.querySelector('h2').textContent = 'Use a shared file to present';
+      problem.querySelector('p').textContent = 'Go back to the maker and choose one shared file without a student code name.';
+    }
+    return false;
+  }
+
   var barHost = doc.getElementById('try-edit');
   var frame = null;
   var blobUrl = '';
@@ -321,6 +341,15 @@
       else if (doc.activeElement.hasAttribute('data-preview-hide')) activeControl = 'hide';
     }
     lastBar = bar;
+    // Mirror only the position in the collapsed teacher menu, never the word or answer.
+    if (menuProgress) {
+      var position = bar && !bar.hidden && bar.nav;
+      menuProgress.hidden = !position || !(position.total > 0);
+      if (!menuProgress.hidden) {
+        menuProgress.max = position.total;
+        menuProgress.value = position.finished ? position.total : position.started ? position.index + 1 : 0;
+      }
+    }
     barHost.textContent = '';
     if (!bar || bar.hidden) { clearBusyTimer(); busyBar = false; barHost.hidden = true; return; }
     busyBar = !!bar.busy;
@@ -515,6 +544,14 @@
     tabLabel.textContent = 'Menu';
     tab.insertBefore(tabLabel, tab.firstChild);
   }
+  var menuProgress = null;
+  if (tab) {
+    menuProgress = doc.createElement('progress');
+    menuProgress.className = 'try-menu-progress';
+    menuProgress.hidden = true;
+    menuProgress.setAttribute('aria-hidden', 'true');
+    tab.appendChild(menuProgress);
+  }
   var presenting = false;
   var wentFull = false;
   var answersByPresent = false;
@@ -523,7 +560,7 @@
     doc.body.classList.toggle('try-open', !!open);
     tab.setAttribute('aria-expanded', String(!!open));
   }
-  function setPresent(on) {
+  function setPresent(on, startInTab) {
     if (!!on === presenting) return;
     presenting = !!on;
     doc.body.classList.toggle('try-present', presenting);
@@ -545,7 +582,7 @@
         tab.setAttribute('aria-label', 'Top bar (press Escape to exit)');
         try { tab.focus(); } catch (_) {}
       };
-      if (ask && !fullNow()) {
+      if (!startInTab && ask && !fullNow()) {
         wentFull = true;
         try {
           var asked = ask.call(root);
@@ -590,6 +627,7 @@
       if (msg.type === 'preview-bar') { renderBar(msg.bar || msg); return; }
       if (msg.type === 'preview-reload') {
         if (typeof msg.html !== 'string' || msg.html.length > MAX_HTML_CHARS || !/^<!doctype html>/i.test(msg.html) || msg.html.indexOf('id="packet-manifest"') < 0) return;
+        if (!canDisplay(msg.html)) return;
         clearBusyTimer();
         navAnnounced = false;
         if (msg.snapshot && typeof msg.snapshot === 'object' && !Array.isArray(msg.snapshot)) {
@@ -628,6 +666,7 @@
     clearFetchTimer();
     if (closed) return;
     if (typeof html !== 'string' || html.length > MAX_HTML_CHARS || !/^<!doctype html>/i.test(html) || html.indexOf('id="packet-manifest"') < 0) throw new Error('not a file from a maker');
+    if (!canDisplay(html)) return;
     var mainEl = doc.getElementById('try-main');
     if (!mainEl) throw new Error('missing host');
     frame = doc.createElement('iframe');
@@ -639,6 +678,8 @@
     if (waitEl) waitEl.hidden = true;
     mainEl.appendChild(frame);
     if (presentBtn) presentBtn.hidden = false;
+    // A new tab has no fullscreen gesture. The teacher can opt in from its menu.
+    if (classView && presentBtn && tab) setPresent(true, true);
     wireChannel();
   }).catch(function () {
     clearFetchTimer();

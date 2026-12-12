@@ -47,6 +47,12 @@
     'district-server': 'District Server',
     'byo-firebase': 'Bring Your Own Firebase',
   };
+  const LIVE_SESSION_GUIDANCE = {
+    'schoolbox-lan': 'For nearby devices that can reach this computer. Save the mode, start LAN Share and keep Desktop running. Use the class code below to create a QR or link, then share the PIN privately.',
+    'local-preview': 'For rehearsing on this computer. Students on other devices cannot join. Choose LAN or a configured Firebase project to run a shared Standard session.',
+    'district-server': 'Planned feature. This mode cannot host a class yet. Use Desktop LAN or an approved Firebase project instead.',
+    'byo-firebase': 'For students on different networks with internet access. IT must configure an approved school Firebase project and access rules. Selecting this mode alone does not create a project. Share the invitation from the lesson in AlloFlow.',
+  };
 
   let appFocusIdleTimer = null;
 
@@ -818,7 +824,7 @@
     }
     if (liveSession.mode === 'local-preview') return 'This device only';
     if (liveSession.mode === 'district-server') return 'Future district mode';
-    if (liveSession.mode === 'byo-firebase') return 'Shared through school Firebase';
+    if (liveSession.mode === 'byo-firebase') return liveSession.firestoreAllowed ? 'Use the Firebase class invitation' : 'School Firebase setup needed';
     return '-';
   }
 
@@ -839,6 +845,7 @@
     if (stopLanShare) stopLanShare.disabled = !lanShare.active;
     const modeSelect = $('#live-session-mode-select');
     if (modeSelect) modeSelect.value = mode;
+    setText('#live-session-mode-help', LIVE_SESSION_GUIDANCE[mode] || '');
     renderList('#live-session-next-actions', [
       ...(liveSession.warnings || []),
       ...(liveSession.nextActions || []),
@@ -3035,6 +3042,9 @@
       $('#provider-result').textContent = JSON.stringify(result.provider, null, 2);
     });
 
+    $('#live-session-mode-select').addEventListener('change', (event) => {
+      setText('#live-session-mode-help', LIVE_SESSION_GUIDANCE[event.target.value] || '');
+    });
     $('#save-live-session').addEventListener('click', async () => {
       const mode = $('#live-session-mode-select').value || 'schoolbox-lan';
       await saveConfig({

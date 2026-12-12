@@ -1,10 +1,10 @@
-# For your IT department: the one-page technical brief
+# For your IT department: school setup and review
 
-When a school pilots AlloFlow, the questions come from IT within a week. This chapter answers them in IT's own terms. It describes the public deployment; if your district self-hosts, verify each answer against your own instance, in the spirit of [Privacy and responsible AI](07-privacy-and-responsible-ai.md): assume nothing until verified.
+Use this checklist with a fictional lesson on a managed device. Start with the site your teachers open, then test each feature they plan to use. A district-hosted installation may differ from the public app. See [Privacy and responsible AI](07-privacy-and-responsible-ai.md) for the classroom checklist.
 
 ## What it is, architecturally
 
-The core teacher workspace is a client-side web application that can be served as static assets from a CDN or bundled in the desktop package. That does **not** make every AlloFlow workflow serverless: AI backends, live-session transport, LMS launches, online lookups, optional school-owned Apps Script services, and the optional evaluation portal have their own network, identity, and storage paths. The code is open source (AGPL) and publicly auditable on GitHub, so a security review can inspect the paths enabled in the deployment being approved.
+The browser downloads AlloFlow and runs it on the device. Cloudflare Pages delivers the public app files. The desktop installer includes the workspace. AI requests, live sessions, learning platforms, online lookups and optional school services can each contact other systems. Check the account, data sent and retention settings for each enabled service.
 
 ## Accounts and authentication
 
@@ -26,7 +26,7 @@ Browser storage is the default, not the only destination. These are the paths an
 | Browser storage on the device | The device, under your fleet policy | All working state: workspaces, drafts, settings, generated resources |
 | AlloFlow project file (`Save Project`) | Wherever the user saves it | A full snapshot: source material, generated resources, settings, notes |
 | Exports (PDF, print, accessible document, worksheet, teacher copy) | Wherever the user saves it | Finished copies, and the teacher copy also carries answer keys |
-| QR code or student share link | No new storage; a new access path | Whatever the shared route exposes |
+| QR code or student share link | Anyone who saves a copy may retain access | A link may contain the lesson itself or open a hosted resource. Check what a recipient can view and forward. |
 | Live session transport | Local peer connections, a configured Firestore path, or a mailbox/service the school deploys | Session coordination, delivery state, and student responses, according to that transport |
 | LMS launch | Your LMS | Course, role, and assignment context supplied by the LMS |
 | Optional Apps Script services | **Your school's own Google Drive** | Only what that specific service is for (below) |
@@ -59,20 +59,20 @@ For the full treatment, read the [Educator Growth & Evaluation user manual](http
 
 ## The AI question, which is really three options
 
-AI features only work when a backend is configured, and the district controls which:
+Check **AI Backend Settings** and the account in use. Test which services are actually available on a school device.
 
 | Option | What leaves the device | Fits when |
 | --- | --- | --- |
-| **Gemini Canvas or a Gemini API key** | Prompts and source content go to Google under the account or key used | The district already permits Google AI services |
+| **Online AI service** | The selected provider receives prompts and any source material included in the request. For Gemini Canvas or a Gemini API key, that provider is Google. | The district has reviewed that service, account and use |
 | **A local model** (LM Studio, Ollama, LocalAI on the device or a district server) | Prompts go to the endpoint the district configured; content may stay on one device or inside the district network depending on that endpoint and its logging | Contexts approved for that specific local or district-managed service |
-| **No backend** | No AI-generation request is made; AI-dependent controls disable or explain the missing connection | Evaluation phase, or a deliberate non-AI deployment |
+| **No AI connection** | No AI-generation request is made; AI-dependent controls disable or explain the missing connection | Evaluation phase, or a deliberate non-AI deployment |
 
-Teachers are instructed throughout this guide to use de-identified content with any cloud backend. In the no-backend state, many non-AI tools, existing resources, settings, saving, and exports remain available. Verify the exact activity: an AI-dependent option or a feature that needs an external lookup will not become offline merely because generation is disabled.
+Use fictional material for testing. The public browser app can save an API key in browser storage without encryption. Keep keys off shared and student devices. Test a prepared activity with AI disconnected, then test it again with the network off. A web lookup or external video can still need internet access.
 
 ## Network requirements
 
-- Allow the application host (for the public deployment, `alloflow-cdn.pages.dev`).
-- If a cloud AI backend is chosen, allow that provider's endpoint (for Gemini, Google's API hosts).
+- Start with `https://alloflow.dev/app/` for the public browser app. The previous address, `https://alloflow-cdn.pages.dev/app/`, can help staff retrieve projects saved there. Check the actual requests before changing network rules.
+- If an online AI service is approved, check which addresses it needs (for Gemini, Google's API hosts).
 - If live sessions, an LMS, online lookups, or a school-owned service are enabled, allow only the documented endpoints for those approved features and confirm their retention and authentication settings.
 - Exported HTML handouts are designed for offline use with their required lesson content embedded. Optional web fonts, external links or media, and connected interactions can add network dependencies; test the exported file offline before relying on it.
 

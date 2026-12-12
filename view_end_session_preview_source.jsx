@@ -59,6 +59,7 @@ _ensureEndSessionPreviewA11yCss();
 
 function EndSessionPreview({
   preview,
+  t,
   note = '',
   dialogRef,
   canSaveSummary,
@@ -71,22 +72,27 @@ function EndSessionPreview({
   onKeepOpen,
   onComplete,
 }) {
-  // This module is loaded independently from the host bundle. Resolve the
-  // current shell translator lazily so language changes apply without a
-  // reload, while keeping the English copy as a safe pre-host fallback.
+  // The host supplies the translator for this render. Older shells expose only
+  // the global lookup, so retain that fallback for mixed-version clients.
+  const translate = typeof t === 'function' ? t : (typeof window !== 'undefined' && window.__alloT);
+  const formatCount = value => {
+    try { return Number(value).toLocaleString(document.documentElement.lang || 'en', { useGrouping: false }); }
+    catch (_) { return String(value); }
+  };
   const tx = (key, fallback, params) => {
+    let text;
     try {
-      const translated = typeof window !== 'undefined' && typeof window.__alloT === 'function'
-        ? window.__alloT(key, params)
-        : undefined;
-      let value = translated && translated !== key ? translated : fallback;
-      if (params && typeof params === 'object') {
-        Object.keys(params).forEach(name => {
-          value = String(value || '').split('{' + name + '}').join(String(params[name]));
-        });
-      }
-      return value;
-    } catch (_) { return String(fallback || ''); }
+      if (typeof translate === 'function') text = translate(key);
+    } catch (_) {}
+    const tokens = value => (value.match(/\{\w+\}/g) || []).sort().join(' ');
+    const template = typeof text === 'string' && text.trim() && text.trim() !== key &&
+      tokens(text) === tokens(fallback) && !/[{}]/.test(text.replace(/\{\w+\}/g, '')) ? text : fallback;
+    if (!params) return template;
+    return template.replace(/\{(\w+)\}/g, (token, name) => {
+      if (!Object.hasOwn(params, name)) return token;
+      const value = params[name];
+      return typeof value === 'number' ? formatCount(value) : String(value);
+    });
   };
   const fallbackDialogRef = React.useRef(null);
   const effectiveDialogRef = dialogRef || fallbackDialogRef;
@@ -364,7 +370,11 @@ function EndSessionPreview({
   };
   const canOpenEspReadingSettings = rsReady || (typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable())));
   if (!endSessionPreview) return null;
-  const summary = endSessionPreview.summary && typeof endSessionPreview.summary === 'object' ? endSessionPreview.summary : {};
+  const rawSummary = endSessionPreview.summary && typeof endSessionPreview.summary === 'object' ? endSessionPreview.summary : {};
+  const localizeBrief = typeof window !== 'undefined' && window.AlloModules?.PureHelpers?.localizeSessionInsightBrief;
+  const summary = rawSummary.insightBrief && typeof localizeBrief === 'function'
+    ? { ...rawSummary, insightBrief: localizeBrief(rawSummary.insightBrief, translate) }
+    : rawSummary;
   const toggleEspSpeech = () => {
     if (speakingRef.current) { stopEspSpeech(); return; }
     if (isEspGlobalMuted()) return;
@@ -383,6 +393,7 @@ function EndSessionPreview({
     try {
       if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
         const p = window.AlloSpeechPlayer.speak(text, {
+          language: window.__alloAppLanguage || undefined,
           onEnd: () => { speakingRef.current = false; if (briefMountedRef.current) setIsSpeaking(false); },
           onError: () => { speakingRef.current = false; if (briefMountedRef.current) setIsSpeaking(false); },
         });
@@ -392,6 +403,7 @@ function EndSessionPreview({
       if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
         window.speechSynthesis.cancel();
         const u = new window.SpeechSynthesisUtterance(text);
+        if (typeof document !== 'undefined' && document.documentElement?.lang) u.lang = document.documentElement.lang;
         u.onend = () => { speakingRef.current = false; if (briefMountedRef.current) setIsSpeaking(false); };
         u.onerror = () => { speakingRef.current = false; if (briefMountedRef.current) setIsSpeaking(false); };
         (function(_u){try{if(typeof window!=="undefined"){if((typeof window.__alloIsGlobalMuted==="function"&&window.__alloIsGlobalMuted())||window._alloGlobalMute===true||window._alloGlobalMuted===true||window.__alloFlowMuted===true||window.__alloSoundMuted===true||(typeof window.__alloIsTtsOff==="function"&&window.__alloIsTtsOff())||(typeof window.__alloIsTtsDisabled==="function"&&window.__alloIsTtsDisabled())){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}try{var _rc=window.localStorage&&window.localStorage.getItem("alloflow_ai_config");if(_rc){var _pc=JSON.parse(_rc,function(k,v){return(k==="__proto__"||k==="constructor"||k==="prototype")?undefined:v;});if(_pc&&_pc.ttsProvider==="off"){try{if(_u&&typeof _u.onend==="function")_u.onend();}catch(_){}return;}}}catch(_){}if(_u){if(!_u.lang||!/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(String(_u.lang))){var _dl=(typeof document!=="undefined"&&document.documentElement&&document.documentElement.lang)||"en";_u.lang=/^[a-z]{2,3}(?:-[a-z0-9]{2,8})*$/i.test(_dl)?_dl:"en";}if(typeof window.__alloVoiceVolume==="number"&&isFinite(window.__alloVoiceVolume))_u.volume=Math.max(0,Math.min(1,window.__alloVoiceVolume));if(typeof window.__alloPlaybackRate==="number"&&isFinite(window.__alloPlaybackRate)&&window.__alloPlaybackRate>0)_u.rate=Math.max(0.5,Math.min(2,window.__alloPlaybackRate));}}}catch(_){}window.speechSynthesis.speak(_u);})(u);
@@ -408,9 +420,9 @@ function EndSessionPreview({
         <h2 id="end-session-summary-title" className="text-xl font-black text-slate-800">{tx('end_session.title', 'End session')}</h2>
         <p id="end-session-summary-description" className="text-sm text-slate-600 mt-1">{bt(tx('end_session.review_summary', 'Review the privacy-limited roster summary before temporary live-session data is deleted.'))}</p>
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 my-4">
-          <div className="rounded-xl bg-emerald-50 p-3 text-center"><div className="text-2xl font-black text-emerald-700">{Object.keys(summary.participants || {}).length}</div><div className="text-xs font-bold text-emerald-800">{tx('end_session.roster_matched', 'Roster matched')}</div></div>
-          <div className="rounded-xl bg-amber-50 p-3 text-center"><div className="text-2xl font-black text-amber-700">{(summary.absentCodenames || []).length}</div><div className="text-xs font-bold text-amber-800">{tx('end_session.not_present', 'Not present')}</div></div>
-          <div className="rounded-xl bg-rose-50 p-3 text-center"><div className="text-2xl font-black text-rose-700">{(summary.unmatchedCodenames || []).length}</div><div className="text-xs font-bold text-rose-800">{tx('end_session.unmatched', 'Unmatched')}</div></div>
+          <div className="rounded-xl bg-emerald-50 p-3 text-center"><div className="text-2xl font-black text-emerald-700">{formatCount(Object.keys(summary.participants || {}).length)}</div><div className="text-xs font-bold text-emerald-800">{tx('end_session.roster_matched', 'Roster matched')}</div></div>
+          <div className="rounded-xl bg-amber-50 p-3 text-center"><div className="text-2xl font-black text-amber-700">{formatCount((summary.absentCodenames || []).length)}</div><div className="text-xs font-bold text-amber-800">{tx('end_session.not_present', 'Not present')}</div></div>
+          <div className="rounded-xl bg-rose-50 p-3 text-center"><div className="text-2xl font-black text-rose-700">{formatCount((summary.unmatchedCodenames || []).length)}</div><div className="text-xs font-bold text-rose-800">{tx('end_session.unmatched', 'Unmatched')}</div></div>
         </div>
         {summary.organizerActivity && (() => {
           const organizer = summary.organizerActivity;
@@ -424,12 +436,12 @@ function EndSessionPreview({
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <h3 id="end-session-organizer-title" className="text-sm font-black text-fuchsia-950">{tx('end_session.organizer_evidence', 'Visual organizer evidence')}</h3>
-                  <p className="mt-0.5 text-xs text-fuchsia-800">{tx('end_session.organizer_activity_summary', '{type} activity · {count} matched learner{plural}', { type: String(organizer.type || 'organizer').replace(/3d$/i, ' 3D').replace(/_/g, ' '), count: organizer.participantCount || 0, plural: organizer.participantCount === 1 ? '' : 's' })}</p>
+                  <p className="mt-0.5 text-xs text-fuchsia-800">{tx('end_session.organizer_matches', '{type} · Matched learners: {count}', { type: organizer.type ? String(organizer.type).replace(/3d$/i, ' 3D').replace(/_/g, ' ') : tx('live_dock.visual_organizer', 'Visual organizer'), count: organizer.participantCount || 0 })}</p>
                 </div>
                 {(organizer.followUpCodenames || []).length > 0 && <span className="rounded-full border border-amber-300 bg-amber-100 px-2 py-1 text-xs font-black text-amber-900">{tx('end_session.may_need_launch_support', '{count} may need launch support', { count: organizer.followUpCodenames.length })}</span>}
               </div>
               <div role="group" className="mt-2 flex flex-wrap gap-1.5" aria-label={tx('end_session.organizer_activity_outcomes', 'Visual organizer activity outcomes')}>
-                {labels.map(([status, label]) => <span key={status} className="rounded-full border border-fuchsia-200 bg-white px-2 py-1 text-xs font-bold text-fuchsia-900">{counts[status]} {label}</span>)}
+                {labels.map(([status, label]) => <span key={status} className="rounded-full border border-fuchsia-200 bg-white px-2 py-1 text-xs font-bold text-fuchsia-900">{formatCount(counts[status])} {label}</span>)}
               </div>
               <p className="mt-2 text-xs text-slate-600">{tx('end_session.organizer_evidence_privacy', 'Saved evidence contains bounded status and score totals only—not card text, answers, account IDs, or resource IDs.')}</p>
             </section>
@@ -445,19 +457,19 @@ function EndSessionPreview({
               <button type="button" data-end-session-copy-brief="true" onClick={() => handleCopyBrief([
                 tx('end_session.brief_heading', 'Live session insight brief'),
                 tx('end_session.brief_counts', '{activities} activities · {submissions} submissions · {revisions} revisions', { activities: summary.insightBrief.activityCount || 0, submissions: summary.insightBrief.submissions || 0, revisions: summary.insightBrief.revisions || 0 }),
-                ...(summary.insightBrief.nextMoves || []).map(move => `${move.count}: ${move.label}`),
+                ...(summary.insightBrief.nextMoves || []).map(move => `${formatCount(move.count)}: ${move.label}`),
                 tx('end_session.brief_privacy', 'Privacy: aggregate participation evidence only; no raw answers or account IDs.'),
               ].join('\n'))} className="min-h-11 rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-100 focus-visible:ring-2 focus-visible:ring-indigo-600">{briefCopied ? tx('end_session.brief_copied', '✓ Brief copied') : tx('end_session.copy_brief', 'Copy brief')}</button>
             </div>
             <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3">
-              <div className="rounded-lg bg-white p-2 text-center"><div className="text-lg font-black text-indigo-800">{summary.insightBrief.activityCount || 0}</div><div className="text-xs font-bold text-slate-600">{tx('end_session.activities', 'Activities')}</div></div>
-              <div className="rounded-lg bg-white p-2 text-center"><div className="text-lg font-black text-indigo-800">{summary.insightBrief.submissions || 0}</div><div className="text-xs font-bold text-slate-600">{tx('end_session.submissions', 'Submissions')}</div></div>
-              <div className="rounded-lg bg-white p-2 text-center"><div className="text-lg font-black text-indigo-800">{summary.insightBrief.revisions || 0}</div><div className="text-xs font-bold text-slate-600">{tx('end_session.revisions', 'Revisions')}</div></div>
-              <div className="rounded-lg bg-white p-2 text-center"><div className="text-lg font-black text-indigo-800">{(summary.insightBrief.followUpCodenames || []).length}</div><div className="text-xs font-bold text-slate-600">{tx('end_session.follow_up', 'Follow-up')}</div></div>
+              <div className="rounded-lg bg-white p-2 text-center"><div className="text-lg font-black text-indigo-800">{formatCount(summary.insightBrief.activityCount || 0)}</div><div className="text-xs font-bold text-slate-600">{tx('end_session.activities', 'Activities')}</div></div>
+              <div className="rounded-lg bg-white p-2 text-center"><div className="text-lg font-black text-indigo-800">{formatCount(summary.insightBrief.submissions || 0)}</div><div className="text-xs font-bold text-slate-600">{tx('end_session.submissions', 'Submissions')}</div></div>
+              <div className="rounded-lg bg-white p-2 text-center"><div className="text-lg font-black text-indigo-800">{formatCount(summary.insightBrief.revisions || 0)}</div><div className="text-xs font-bold text-slate-600">{tx('end_session.revisions', 'Revisions')}</div></div>
+              <div className="rounded-lg bg-white p-2 text-center"><div className="text-lg font-black text-indigo-800">{formatCount((summary.insightBrief.followUpCodenames || []).length)}</div><div className="text-xs font-bold text-slate-600">{tx('end_session.follow_up', 'Follow-up')}</div></div>
             </div>
             {(summary.insightBrief.byKind || []).length > 0 && (
               <div role="group" className="mt-3 flex flex-wrap gap-1.5" aria-label={tx('end_session.activity_participation_by_type', 'Activity participation by type')}>
-                {summary.insightBrief.byKind.filter(item => item && typeof item === 'object').map((item, kIdx) => { const safeKind = String(item.kind || 'activity'); return <span key={safeKind + '-' + kIdx} className="rounded-full border border-indigo-200 bg-white px-2 py-1 text-xs font-bold text-indigo-800">{tx('end_session.kind_' + safeKind, safeKind.replace(/_/g, ' ').replace(/^./, first => first.toUpperCase()))} · {item.submitted}/{item.invited}</span>; })}
+                {summary.insightBrief.byKind.filter(item => item && typeof item === 'object').map((item, kIdx) => { const safeKind = String(item.kind || 'activity'); return <span key={safeKind + '-' + kIdx} className="rounded-full border border-indigo-200 bg-white px-2 py-1 text-xs font-bold text-indigo-800">{tx('end_session.kind_' + safeKind, safeKind.replace(/_/g, ' ').replace(/^./, first => first.toUpperCase()))} · {formatCount(item.submitted)}/{formatCount(item.invited)}</span>; })}
               </div>
             )}
             {(summary.insightBrief.evidenceCohorts || []).length > 0 && (
@@ -478,7 +490,7 @@ function EndSessionPreview({
                   </label>
                 )}
                 <div className="mt-2 space-y-2">
-                  {summary.insightBrief.evidenceCohorts.map(cohort => {
+                  {summary.insightBrief.evidenceCohorts.map((cohort, index) => {
                     const connectedCount = resolveEndSessionCohortUids(cohort.codenames).length;
                     const supportCohort = cohort.intent === 'support';
                     const sending = endSessionPreview.followUpBusy === cohort.code;
@@ -490,14 +502,14 @@ function EndSessionPreview({
                       <div key={cohort.code} className={'rounded-lg border p-2 ' + (supportCohort ? 'border-amber-200 bg-amber-50' : 'border-emerald-200 bg-emerald-50')}>
                         <div className="flex items-start gap-2">
                           <div className="min-w-0 flex-1">
-                            <div className={'text-xs font-black ' + (supportCohort ? 'text-amber-900' : 'text-emerald-900')}>{cohort.label} - {cohort.count}</div>
+                            <div className={'text-xs font-black ' + (supportCohort ? 'text-amber-900' : 'text-emerald-900')}>{cohort.label} - {formatCount(cohort.count)}</div>
                             <div className="mt-0.5 text-xs text-slate-600">{cohort.recommendedAction}</div>
                           </div>
                           {supportCohort && connectedCount > 0 && (endSessionPreview.followUpResources || []).length > 0 && (
                             <button
                               type="button"
                               disabled={!!endSessionPreview.followUpBusy || endSessionPreview.busy}
-                              onClick={() => { if (typeof sendEndSessionEvidenceCohort === 'function') sendEndSessionEvidenceCohort(cohort); }}
+                              onClick={() => { if (typeof sendEndSessionEvidenceCohort === 'function') sendEndSessionEvidenceCohort(rawSummary.insightBrief.evidenceCohorts[index]); }}
                               aria-label={sendActionLabel + '. ' + sendActionDescription}
                               className="min-h-11 shrink-0 rounded-lg bg-violet-700 px-2.5 py-1.5 text-xs font-black text-white hover:bg-violet-800 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-2"
                             >
@@ -531,7 +543,7 @@ function EndSessionPreview({
               <div className="mt-3">
                 <div className="text-xs font-black uppercase tracking-wide text-indigo-900">{tx('end_session.suggested_next_moves', 'Suggested next moves')}</div>
                 <ul className="mt-1 space-y-1 text-xs text-slate-700">
-                  {summary.insightBrief.nextMoves.map(move => <li key={move.code} className="flex gap-2"><span className="font-black text-indigo-700">{move.count}</span><span>{move.label}</span></li>)}
+                  {summary.insightBrief.nextMoves.map(move => <li key={move.code} className="flex gap-2"><span className="font-black text-indigo-700">{formatCount(move.count)}</span><span>{move.label}</span></li>)}
                 </ul>
               </div>
             )}
@@ -542,7 +554,7 @@ function EndSessionPreview({
         {endSessionPreview.deliverySummary?.pending > 0 && (
           <div role="alert" className="rounded-xl border border-amber-300 bg-amber-50 p-3 mb-4">
             <div className="text-xs font-black text-amber-900">{tx('end_session.resource_delivery_status', 'Resource delivery status')}</div>
-            <p className="mt-1 text-xs text-amber-800">{tx('end_session.delivery_summary', '{opened} of {assigned} targeted resources have been opened. {pending} remain unconfirmed{loadingText}{failedText}.', { opened: endSessionPreview.deliverySummary.opened, assigned: endSessionPreview.deliverySummary.assigned, pending: endSessionPreview.deliverySummary.pending, loadingText: endSessionPreview.deliverySummary.loading ? `; ${endSessionPreview.deliverySummary.loading} still loading` : '', failedText: endSessionPreview.deliverySummary.failed ? `; ${endSessionPreview.deliverySummary.failed} reported a load failure` : '' })}</p>
+            <p className="mt-1 text-xs text-amber-800">{tx('end_session.delivery_summary', '{opened} of {assigned} targeted resources have been opened. {pending} remain unconfirmed{loadingText}{failedText}.', { opened: endSessionPreview.deliverySummary.opened, assigned: endSessionPreview.deliverySummary.assigned, pending: endSessionPreview.deliverySummary.pending, loadingText: endSessionPreview.deliverySummary.loading ? ' · ' + tx('end_session.status_loading', 'loading') + ' ' + formatCount(endSessionPreview.deliverySummary.loading) : '', failedText: endSessionPreview.deliverySummary.failed ? ' · ' + tx('end_session.status_failed', 'failed') + ' ' + formatCount(endSessionPreview.deliverySummary.failed) : '' })}</p>
             <p className="mt-1 text-xs text-amber-800">{tx('end_session.delivery_keep_open', 'The session can stay open while learners receive the resource. Ending removes temporary connections.')}</p>
           </div>
         )}

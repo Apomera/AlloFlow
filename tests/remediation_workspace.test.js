@@ -81,6 +81,12 @@ describe('batch queue presentation', () => {
     expect(workspace.batchModel([verified, partial, expert, unknown], 'review').rows).toEqual([partial, expert, unknown]);
     expect(workspace.state({ batchMode: true, batchSummary: { status: 'complete' }, queue: [unknown] }).tone).toBe('attention');
   });
+  it('honors the current pipeline decision and retains stored manual holds on older hosts', () => {
+    const current = { ...verified, batchVerification: { verificationState: 'review-required', requiresManualReview: true } };
+    const manual = { ...verified, result: { ...verified.result, requiresManualReview: true } };
+    const numeric = { ...verified, result: { ...verified.result, fidelityNotes: [{ kind: 'numeric' }] } };
+    expect(workspace.batchModel([verified, current, manual, numeric], 'review').rows).toEqual([current, manual, numeric]);
+  });
   it('handles empty or sparse saved queues without an invalid percentage', () => {
     expect(workspace.batchModel(null)).toMatchObject({ rows: [], percent: 0 });
     const queue = [null, undefined, , { id: 'legacy' }, verified];

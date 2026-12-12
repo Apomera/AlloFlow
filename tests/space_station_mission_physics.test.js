@@ -1,5 +1,6 @@
 import { describe, it, expect, vi, afterEach } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { createRequire } from 'node:module';
 
 const source = readFileSync('stem_lab/stem_tool_spacestation.js', 'utf8');
 const reactionSource = source.slice(source.indexOf('  function issEvaReaction('), source.indexOf('  function issMomentumTrial('));
@@ -9,7 +10,7 @@ const end = source.indexOf('      // ── EVA repair minigame', begin);
 const buildSimulator = new Function('d', 'upd', 'addToast', 'awardXP', 'announceToSR', '__alloT', '__alloFill', '_prefersReducedMotion', source.slice(begin, end) + '\nreturn dockingCanvasRef;');
 let cleanups = [];
 
-function flight({ orbital = false, timeScale = 1 } = {}) {
+function flight({ orbital = false, timeScale = 1, startPaused = false } = {}) {
   let callback;
   vi.stubGlobal('requestAnimationFrame', (fn) => { callback = fn; return 1; });
   vi.stubGlobal('cancelAnimationFrame', () => {});
@@ -23,11 +24,16 @@ function flight({ orbital = false, timeScale = 1 } = {}) {
     getBoundingClientRect: () => ({ left: 13, top: 23, width: 640, height: 360 }),
     addEventListener(type, callback) { if (!listeners.has(type)) listeners.set(type, new Set()); listeners.get(type).add(callback); },
     removeEventListener(type, callback) { listeners.get(type)?.delete(callback); },
+    dispatchEvent(event) {
+      for (const listener of listeners.get(event.type) || []) listener.call(this, event);
+      return !event.defaultPrevented;
+    },
     _dockRealMode: orbital,
   };
   const initialize = buildSimulator({}, (report) => reports.push(report), null, null, (message) => announcements.push(message), (key, fallback) => fallback, (str, values) => str.replace(/\{(\w+)\}/g, (match, key) => values?.[key] ?? match), false);
   initialize(canvas);
   canvas._dockSetTimeScale(timeScale);
+  if (!startPaused) canvas._dockTogglePause();
   let clock = 0;
   callback(clock);
   cleanups.push(() => canvas._dockCleanup());
@@ -60,6 +66,77 @@ function rangePointerFixture(sim, rect = { left: 17, top: 23, width: 640, height
 }
 
 afterEach(() => { cleanups.forEach((fn) => fn()); cleanups = []; vi.unstubAllGlobals(); });
+
+describe('docking chase-camera geometry', () => {
+  const THREE = createRequire(import.meta.url)('../vendor/three-r128/three.min.js');
+  const pose = new Function(source.slice(source.indexOf('  function issDockChasePose('), source.indexOf('  function issExteriorScene(')) +
+    '\nreturn issDockChasePose;')();
+  const V = THREE.Vector3;
+  it('keeps the target, nose, service trunk and aft cap inside the frame through camera turns and the range transition', () => {
+    let maxX = 0, maxY = 0, minZ = 1, maxZ = -1;
+    const samples = [[0,0,0],[3.15,.3,13],[0,.6,20],[0,85,50],[0,26,185],[-24,-57,330]];
+    for (let gap = 22; gap <= 71; gap+=3) samples.push([1,4,gap]);
+    for (const coordinates of samples) for (const aspect of [.66,1,1.6,2.15,3.2]) {
+      const nose = new V(...coordinates), before = nose.clone();
+      for (const [yaw,tilt] of [[0,0],[-.4,.1],[.35,.24],[-2.45,-.73],[1.43,1.12]]) {
+        const p = pose(THREE,nose,aspect,yaw,tilt), camera = new THREE.PerspectiveCamera(p.fov,aspect,.08,52000);
+        camera.position.copy(p.eye); camera.lookAt(p.aim); camera.updateMatrixWorld();
+        for (const [center, radius] of [[new V(),2.7],[nose,1.1],[nose.clone().add(new V(0,0,3.3)),1.95],[nose.clone().add(new V(0,0,6.48)),1.95]]) {
+          for(let i=0;i<24;i++){
+            const q = center.clone().add(new V().setFromSphericalCoords(radius,Math.acos((i+.5)/12-1),i*2.39996)).project(camera);
+            maxX=Math.max(maxX,Math.abs(q.x)); maxY=Math.max(maxY,Math.abs(q.y));
+            minZ=Math.min(minZ,q.z); maxZ=Math.max(maxZ,q.z);
+          }
+        }
+      }
+      expect(nose.equals(before)).toBe(true);
+    }
+    expect(maxX).toBeLessThan(.871);expect(maxY).toBeLessThan(.821);
+    expect(minZ).toBeGreaterThan(-1);expect(maxZ).toBeLessThan(1);
+  });
+
+  it('keeps the capsule readable from the initial rendezvous distance', () => {
+    const nose = new V(0,26,185), p = pose(THREE,nose,2.15,0,0);
+    const camera = new THREE.PerspectiveCamera(p.fov,2.15,.08,52000);
+    camera.position.copy(p.eye); camera.lookAt(p.aim); camera.updateMatrixWorld();
+    const length = nose.clone().project(camera).distanceTo(nose.clone().add(new V(0,0,6.48)).project(camera));
+    expect(length/2).toBeGreaterThan(.15);
+  });
+});
+
+describe('docking orbit windows', () => {
+  const sun = new Function(
+    source.slice(source.indexOf('  var ISS_GM ='), source.indexOf('  function issTransferPlan(')) +
+    source.slice(source.indexOf('  function issDockLightWindow('), source.indexOf('  function issExteriorScene(')) +
+    '\nreturn issDockLightWindow;'
+  )();
+
+  it.each(['sunset', 'sunrise'])('crosses the physical shadow edge at 15 simulated seconds for %s', kind => {
+    const start = sun(kind, 0), before = sun(kind, 14.999), after = sun(kind, 15.001);
+    expect(start.nextEvent).toBe(kind);
+    expect(start.untilEventSeconds).toBeCloseTo(15, 9);
+    expect(before.eclipse).toBe(kind === 'sunrise');
+    expect(after.eclipse).toBe(kind === 'sunset');
+    const edge = sun(kind, 15);
+    expect(edge.sun[1]).toBeLessThan(0);
+    expect(6791 * Math.hypot(edge.sun[0], edge.sun[2])).toBeCloseTo(6371, 8);
+    const repeat = sun(kind, start.periodSeconds + 15.001);
+    expect(repeat.eclipse).toBe(after.eclipse);
+    expect(repeat.phase).toBeCloseTo(after.phase, 9);
+  });
+
+  it('keeps daylight, midnight and high beta distinct without advancing a viewing clock', () => {
+    expect(sun('day', 0).eclipse).toBe(false);
+    expect(sun('night', 0).eclipse).toBe(true);
+    const high = sun('high', 0);
+    for (let i = 0; i <= 100; i++) {
+      const now = sun('high', high.periodSeconds * i / 100);
+      expect(now.eclipse).toBe(false);
+      expect(now.untilEventSeconds).toBeNull();
+    }
+    expect(sun('sunrise', NaN)).toEqual(sun('sunrise', 0));
+  });
+});
 
 describe('space station docking physics', () => {
   it('preserves inertial coasting without consuming propellant', () => {
@@ -322,6 +399,351 @@ describe('space station docking physics', () => {
     expect(sim.canvas._dockForecast().capture).toBe(false);
   });
 
+  it('matches free cross-track oscillation in the flight, forecast and inspected telemetry', () => {
+    const sim = flight({ orbital: true });
+    Object.assign(sim.state, { x: 0, y: -25, vx: 0, vy: 0, z: 4, vz: -.075 });
+    const n = Math.sqrt(3.986004418e14 / 6791000 ** 3);
+    const z = t => 4 * Math.cos(n * t) - .075 * Math.sin(n * t) / n;
+    const vz = t => -4 * n * Math.sin(n * t) - .075 * Math.cos(n * t);
+    for (const time of [0, .01, 1.75, 11, 39.5, 60]) {
+      const point = sim.canvas._dockForecastSample(time);
+      expect(point.z).toBeCloseTo(z(time), 10);
+      expect(point.vz).toBeCloseTo(vz(time), 10);
+      expect(point.offset).toBeCloseTo(Math.abs(z(time)), 10);
+      expect(point.range).toBeCloseTo(Math.hypot(25, z(time)), 10);
+      expect(point.speed).toBeCloseTo(Math.abs(vz(time)), 10);
+      expect(point.closing).toBeCloseTo(-z(time) * vz(time) / point.range, 10);
+    }
+    expect(sim.canvas._dockClosestApproach().time).toBeCloseTo(Math.atan(4 * n / .075) / n, 7);
+    sim.advance(11);
+    expect(sim.state.z).toBeCloseTo(z(11), 9);
+    expect(sim.state.vz).toBeCloseTo(vz(11), 10);
+    expect(sim.state.propellant).toBe(80);
+  });
+
+  it('uses the circular port and three-component speed even for a centered side projection', () => {
+    const { canvas, state, reports } = flight();
+    canvas._dockSetScenario('final');
+    Object.assign(state, { x: 0, y: -6, z: 0, vx: 0, vy: .5, vz: 0 });
+    expect(canvas._dockForecast().capture).toBe(true);
+    state.vz = .4;
+    expect(canvas._dockForecast().capture).toBe(false);
+    expect(canvas._dockForecast().speed).toBeCloseTo(Math.hypot(.5, .4), 10);
+    state.vz = 0; state.z = 2.5;
+    expect(canvas._dockForecast().capture).toBe(false);
+    state.z = 2; state.x = 2;
+    expect(canvas._dockForecast().capture).toBe(false);
+    expect(canvas._dockCoastToContact(canvas._dockSceneFrame().key)).toBe(true);
+    expect(reports[0].dockResult).toBe('bonk');
+    expect(reports[0].dockDebrief.offset).toBeCloseTo(Math.sqrt(8), 10);
+    expect(reports[0].dockDebrief.crossTrack).toBe(2);
+    expect(state.t).toBeCloseTo(2, 9);
+    expect(state.propellant).toBe(80);
+  });
+
+  it.each([true, false])('flies the rehearsed side correction once with exact contact and fuel accounting (orbital %s)', orbital => {
+    const { canvas, state, reports } = flight({ orbital });
+    canvas._dockSetScenario('slip');
+    const before = JSON.stringify(state);
+    const opposite = canvas._dockSidePlan('right', 2);
+    const plan = canvas._dockSidePlan('left', 2);
+    expect(plan.coast.terminal).toBe('miss');
+    expect(plan.burn.terminal).toBe('capture');
+    expect(opposite.burn.end.offset).toBeGreaterThan(plan.coast.end.offset);
+    expect(plan.burn.end.offset).toBeLessThan(1);
+    expect(plan.burn.end.seconds).toBeCloseTo(plan.coast.end.seconds, 8);
+    expect(plan.burn.pulseEnd.fuel).toBeCloseTo(800 / (220 * 9.80665), 9);
+    expect(JSON.stringify(state)).toBe(before);
+    expect(canvas._dockApplySide(plan)).toBe(true);
+    expect(canvas._dockApplySide(plan)).toBe(false);
+    expect(canvas._dockCoastToContact(plan.key)).toBe(false);
+    expect(state.z).toBeCloseTo(plan.burn.pulseEnd.z, 10);
+    expect(state.vz).toBeCloseTo(plan.burn.pulseEnd.vz, 10);
+    expect(state.lastManeuver.dvz).toBeCloseTo(state.vz - .032, 10);
+    const frame = canvas._dockSceneFrame();
+    expect(frame.forecast.capture).toBe(true);
+    expect(frame.forecast.offset).toBeCloseTo(plan.burn.end.offset, 6);
+    expect(canvas._dockCoastToContact(frame.key)).toBe(true);
+    expect(canvas._dockCoastToContact(frame.key)).toBe(false);
+    expect(state.t).toBeCloseTo(plan.burn.end.seconds, 8);
+    expect(state.propellant).toBeCloseTo(80 - plan.burn.end.fuel, 9);
+    expect(state.z).toBeCloseTo(plan.burn.end.z, 8);
+    expect(state.y).toBe(-5);
+    expect(reports).toHaveLength(1);
+    expect(reports[0].dockResult).toBe('docked');
+    expect(reports[0].dockDebrief.offset).toBeCloseTo(plan.burn.end.offset, 8);
+    canvas._dockSetScenario('rendezvous');
+    expect(state).toMatchObject({ z: 0, vz: 0, fuel: 100, over: false });
+  });
+
+  it('agrees with all 33 fine-step trials and distinguishes least fuel from best centering', () => {
+    const { canvas, state, reports } = flight({ orbital: true });
+    canvas._dockSetScenario('slip');
+    const before = JSON.stringify(state);
+    const key = canvas._dockSceneFrame().key;
+    const survey = canvas._dockSideSurvey(key);
+    expect(survey.rows).toHaveLength(33);
+    expect(survey.lightest.direction).toBe('left');
+    expect(survey.lightest.duration).toBe(1.25);
+    expect(survey.closest.direction).toBe('left');
+    expect(survey.closest.duration).toBe(2.5);
+    expect(survey.lightest.fuel).toBeLessThan(survey.closest.fuel);
+    expect(survey.lightest.offset).toBeGreaterThan(survey.closest.offset);
+    for (const point of survey.rows) {
+      const full = point.step === 0 ? canvas._dockSidePlan('left', 1).coast :
+        canvas._dockSidePlan(point.direction, point.duration).burn;
+      expect(full.terminal).toBe(point.terminal);
+      for (const prop of ['x','y','z','vx','vy','vz','fuel','offset','speed','seconds']) {
+        expect(point[prop]).toBeCloseTo(full.end[prop], 8);
+      }
+    }
+    expect(JSON.stringify(state)).toBe(before);
+    expect(reports).toHaveLength(0);
+    canvas._dockSetPrecision();
+    expect(canvas._dockSideSurvey(key)).toBeNull();
+    const fine = canvas._dockSideSurvey(canvas._dockSceneFrame().key);
+    expect(fine.lightest).toBeNull();
+    expect(fine.closest).toBeNull();
+  });
+
+  it('counts zero fuel for an already aligned coast and excludes non-contacts and exits from the survey', () => {
+    const { canvas, state } = flight();
+    canvas._dockSetScenario('final');
+    const survey = () => canvas._dockSideSurvey(canvas._dockSceneFrame().key);
+    expect(survey().lightest.step).toBe(0);
+    state.vy = 0;
+    expect(survey().lightest).toBeNull();
+    canvas._dockSetScenario('flyby');
+    expect(survey().closest).toBeNull();
+    canvas._dockSetScenario('slip');
+    state.y = -5.006;
+    state.x = 0; state.z = .25;
+    const brief = survey();
+    expect(brief.lightest.step).toBe(0);
+    expect(brief.rows[0].seconds).toBeLessThan(.02);
+    expect(brief.rows[0].fuel).toBeCloseTo(brief.rows[0].seconds * 400 / (220 * 9.80665), 9);
+  });
+
+  it('rejects invalid and obsolete previews and stops a lateral burn at fuel exhaustion', () => {
+    const { canvas, state } = flight();
+    expect(canvas._dockSidePlan('left', 1)).toBeNull();
+    canvas._dockSetScenario('slip');
+    expect(canvas._dockSidePlan('up', 1)).toBeNull();
+    for (const time of [NaN, Infinity, -.25, .02, 6]) expect(canvas._dockSidePlan('left', time)).toBeNull();
+    const full = canvas._dockSidePlan('left', 2);
+    canvas._dockSetPrecision();
+    expect(canvas._dockApplySide(full)).toBe(false);
+    const fine = canvas._dockSidePlan('left', 2);
+    expect(fine.burn.terminal).toBe('miss');
+    expect(fine.burn.end.fuel).toBeCloseTo(full.burn.end.fuel / 4, 10);
+    state.propellant = .0001;
+    expect(canvas._dockApplySide(fine)).toBe(false);
+    const emptying = canvas._dockSidePlan('right', 2);
+    expect(canvas._dockApplySide(emptying)).toBe(true);
+    expect(state.propellant).toBe(0);
+    expect(state.lastManeuver.thrustDeltaV).toBeCloseTo(220 * 9.80665 * Math.log1p(.0001 / 8000), 11);
+    expect(state.z).toBeCloseTo(emptying.burn.pulseEnd.z, 10);
+    expect(canvas._dockApplySide(canvas._dockSidePlan('left', .5))).toBe(false);
+  });
+
+  it('compares only simultaneous rehearsal points and preserves each fractional contact', () => {
+    const atTime = new Function(source.slice(source.indexOf('  function issDockPairedSample('),
+      source.indexOf('  function issDockFlightDeck(')) + ';return issDockPairedSample;')();
+    const {canvas, state} = flight({ orbital: true });
+    canvas._dockSetScenario('double');
+    const start = JSON.stringify(state);
+    const left = canvas._dockPulsePlan('left',1.25);
+    const brake = canvas._dockPulsePlan('back',3);
+    const early = canvas._dockPulsePlan('back',3,left).burn;
+    const late = canvas._dockPulsePlan('left',1.25,brake).burn;
+    expect(early.terminal).toBe('capture');
+    expect(late.terminal).toBe('miss');
+    const atCut = early.samples.find(p => Math.abs(p.seconds - 4.25) < 1e-9);
+    const pair = atTime({burn:early, coast:late},atCut);
+    expect(pair.reference.fuel).toBe(atCut.fuel);
+    // For the same impulse, the earlier impulse has the duration
+    // of the other command to act. Small corrections come from HCW
+    // coupling and propellant consumption during these 4.25 s.
+    const shift = (400 / 8080) * 1.25 * 3;
+    expect(pair.reference.z - atCut.z).toBeCloseTo(shift,5);
+    expect(pair.reference.gap - atCut.gap).toBeCloseTo(shift,5);
+    expect(pair.shared.seconds).toBeCloseTo(24,8);
+    for (const plan of [{burn:early, coast:late}, {burn:late, coast:early}, brake]) {
+      const last = atTime(plan,plan.burn.samples.at(-1));
+      expect(last.reference).toBeNull();
+      expect(atTime(plan,last.shared).reference.seconds).toBeCloseTo(last.shared.seconds,10);
+      for (const p of plan.burn.samples) {
+        const q = atTime(plan,p).reference;
+        if (q) expect(q.seconds).toBeCloseTo(p.seconds,9);
+      }
+    }
+    expect(atTime(left,left.burn.samples.at(-1)).reference.seconds).toBeCloseTo(left.burn.end.seconds,10);
+    expect(JSON.stringify(state)).toBe(start);
+  });
+
+  it.each([true,false])('isolates both cuts, compares one variable and flies a two-command correction with one outcome (orbital %s)', orbital => {
+    const { canvas, state, reports } = flight({ orbital });
+    canvas._dockSetScenario('double');
+    const start = JSON.stringify(state), key = canvas._dockSceneFrame().key;
+    const first = canvas._dockPulsePlan('back', 2);
+    expect(first.coast.end.speed).toBeGreaterThan(.6);
+    expect(first.burn.end.speed).toBeLessThan(.6);
+    expect(first.burn.end.offset).toBeGreaterThan(first.coast.end.offset);
+    for (const axis of ['side', 'along', 'radial']) {
+      const solo = canvas._dockPulseSurvey(key, axis);
+      expect(solo.rows).toHaveLength(33);
+      expect(solo.lightest).toBeNull();
+      expect(solo.closest).toBeNull();
+    }
+    const trials = canvas._dockPulseSurvey(key, 'side', first);
+    expect(trials.lightest.direction).toBe('left');
+    expect(trials.lightest.duration).toBe(1.5);
+    expect(trials.closest.duration).toBe(4);
+    expect(trials.rows[16].fuel).toBeCloseTo(first.burn.end.fuel, 10);
+    expect(trials.rows[16].offset).toBeCloseTo(first.burn.end.offset, 8);
+    const both = canvas._dockPulsePlan('left', 2, first);
+    expect(both.coast.end).toEqual(first.burn.end);
+    expect(both.burn.terminal).toBe('capture');
+    expect(both.burn.firstEnd).toEqual(first.burn.pulseEnd);
+    expect(both.burn.pulseEnd.seconds).toBeCloseTo(4, 10);
+    expect(both.burn.end.fuel).toBeCloseTo(1600 / (220 * 9.80665), 9);
+    expect(both.burn.end.offset).toBeCloseTo(trials.rows[8].offset, 8);
+    expect(JSON.stringify(state)).toBe(start);
+    expect(canvas._dockFlyPulses(both)).toBe(true);
+    expect(canvas._dockFlyPulses(both)).toBe(false);
+    expect(state.paused).toBe(true);
+    expect(state.t).toBeCloseTo(4, 10);
+    for (const field of ['x','y','z','vx','vy','vz']) expect(state[field]).toBe(both.burn.pulseEnd[field]);
+    expect(canvas._dockCoastToContact(canvas._dockSceneFrame().key)).toBe(true);
+    expect(reports).toHaveLength(1);
+    expect(reports[0].dockResult).toBe('docked');
+    expect(reports[0].dockDebrief.offset).toBeCloseTo(both.burn.end.offset, 9);
+    expect(reports[0].dockDebrief.speed).toBeCloseTo(both.burn.end.speed, 9);
+    expect(canvas._dockFlightRecord().cutoff.time).toBeCloseTo(2, 9);
+    const log = canvas._dockFlightRecord();
+    expect(log.lastCutoff.time).toBeCloseTo(4, 9);
+    expect(log.lastCutoff.propellant).toBe(log.end.propellant);
+    expect(log.lastCutoff.z).toBe(both.burn.pulseEnd.z);
+    expect(log.samples).toContain(log.lastCutoff);
+  });
+
+  it('discards stale, malformed, exhausted and interrupted pulse sequences before any live burn', () => {
+    const { canvas, state } = flight();
+    canvas._dockSetScenario('double');
+    const start = canvas._dockPulsePlan('back', 2);
+    const both = canvas._dockPulsePlan('left', 2, start);
+    expect(canvas._dockPulsePlan('back', 1, both)).toBeNull();
+    for (const value of [null, '2', Infinity, NaN, 0, 5, .3]) expect(canvas._dockPulsePlan('left', value)).toBeNull();
+    expect(canvas._dockPulsePlan('coast', 1)).toBeNull();
+    expect(canvas._dockPulseSurvey(start.key, 'bad')).toBeNull();
+    expect(canvas._dockFlyPulses({ ...both, direction: 'bad' })).toBe(false);
+    expect(canvas._dockFlyPulses({ ...both, lead: { ...start, duration: -1 } })).toBe(false);
+    canvas._dockSetScenario('double');
+    expect(canvas._dockFlyPulses(both)).toBe(false);
+    expect(canvas._dockPulsePlan('left', 2, start)).toBeNull();
+    const newPlan = canvas._dockPulsePlan('down', .25);
+    canvas._dockSetPrecision();canvas._dockSetPrecision();
+    expect(canvas._dockFlyPulses(newPlan)).toBe(false);
+    expect(state.t).toBe(0);expect(state.propellant).toBe(80);
+    state.propellant=.001;
+    expect(canvas._dockPulsePlan('left', 1, canvas._dockPulsePlan('back', 2))).toBeNull();
+    state.propellant=80;state.y=-5.01;
+    expect(canvas._dockPulsePlan('left', 1, canvas._dockPulsePlan('back', 2))).toBeNull();
+    expect(state.t).toBe(0);expect(state.propellant).toBe(80);
+  });
+
+  it.each(['up','down','fwd','back','left','right'])('matches the live three-axis state at the end of a %s pulse', direction => {
+    const { canvas, state } = flight({ orbital: true });
+    canvas._dockSetScenario('drift');
+    const plan = canvas._dockPulsePlan(direction, .75);
+    expect(canvas._dockFlyPulses(plan)).toBe(true);
+    for (const name of ['x','y','z','vx','vy','vz']) expect(state[name]).toBe(plan.burn.pulseEnd[name]);
+  });
+
+  it('keeps measured samples separate from the initial unpowered comparison and clears the recording on restart', () => {
+    const { canvas, state, reports } = flight({ orbital: true });
+    canvas._dockSetScenario('slip');
+    const plan = canvas._dockSidePlan('left', 2);
+    canvas._dockApplySide(plan);
+    expect(canvas._dockFlightRecord()).toBeNull();
+    canvas._dockCoastToContact(canvas._dockSceneFrame().key);
+    const before = JSON.stringify(state), run = canvas._dockFlightRecord();
+    expect(run.samples[0]).toBe(run.first);
+    expect(run.first.time).toBe(0);
+    expect(run.first.propellant).toBe(80);
+    expect(run.samples.at(-1)).toBe(run.end);
+    expect(run.end.time).toBe(state.t);
+    expect(run.end.gap).toBe(0);
+    expect(run.end.vz).toBe(state.vz);
+    expect(run.end.offset).toBe(reports[0].dockDebrief.offset);
+    expect(run.end.propellant).toBe(run.cutoff.propellant);
+    expect(run.cutoff.time).toBeCloseTo(2, 9);
+    expect(run.cutoff.vz).toBeCloseTo(plan.burn.pulseEnd.vz, 10);
+    expect(run.cutoff.firing.left).toBe(true);
+    expect(run.lastCutoff).toBe(run.cutoff);
+    expect(run.coast.end.offset).toBeCloseTo(plan.coast.end.offset, 8);
+    expect(run.coast.terminal).toBe('miss');
+    expect(run.outcome).toBe('docked');
+    expect(run.samples.every((p, i, a) => !i || p.time > a[i - 1].time)).toBe(true);
+    expect(canvas._dockFlightRecord()).toBe(run);
+    expect(() => { run.end.propellant = 200; }).toThrow();
+    expect(() => { run.first.firing.left = true; }).toThrow();
+    expect(() => { run.coast.samples.pop(); }).toThrow();
+    expect(JSON.stringify(state)).toBe(before);
+    expect(reports).toHaveLength(1);
+    canvas._dockSetScenario('slip');
+    expect(canvas._dockFlightRecord()).toBeNull();
+    canvas._dockCoastToContact(canvas._dockSceneFrame().key);
+    const again = canvas._dockFlightRecord();
+    expect(again.cutoff).toBeNull();
+    expect(again.lastCutoff).toBeNull();
+    expect(again.coast.end.offset).toBeCloseTo(again.end.offset, 8);
+    expect(again.outcome).toBe('bonk');
+    expect(reports).toHaveLength(2);
+  });
+
+  it('bounds the recorder on long runs while preserving the first burn and the fractional terminal event', () => {
+    const { canvas, state } = flight({ orbital: false });
+    canvas._dockSetScenario('final');
+    Object.assign(state, { y: -62.003, vy: .2, x: 0, vx: 0 });
+    canvas._dockManeuver('left', .25);
+    canvas._dockManeuver('left', .5);
+    canvas._dockManeuver('coast', 300);
+    const run = canvas._dockFlightRecord();
+    expect(run.samples.length).toBeLessThanOrEqual(960);
+    expect(run.samples.includes(run.cutoff)).toBe(true);
+    expect(run.cutoff.time).toBeCloseTo(.25, 9);
+    expect(run.lastCutoff.time).toBeCloseTo(.75, 9);
+    expect(run.samples.includes(run.lastCutoff)).toBe(true);
+    expect(run.first.time).toBe(0);
+    expect(run.end.time).toBeCloseTo(57.003 / .2, 7);
+    expect(run.end.time).toBe(state.t);
+    expect(run.coast.end.seconds).toBeCloseTo(run.end.time, 7);
+    expect(run.coast.terminal).toBe('capture');
+    expect(run.outcome).toBe('bonk');
+  });
+
+  it('charges each powered axis, respects keyboard release and damps sideways drift with fuel', () => {
+    const sim = flight();
+    const { state, canvas } = sim;
+    sim.emit('keydown', { key: 'e' });
+    sim.emit('keydown', { key: 'ArrowUp' });
+    sim.advance(1);
+    expect(state.vx).toBeCloseTo(state.vz, 10);
+    expect(state.vz).toBeGreaterThan(0);
+    expect(state.propellant).toBeCloseTo(80 - 800 / (220 * 9.80665), 10);
+    sim.emit('keyup', { key: 'e' });
+    sim.emit('keyup', { key: 'ArrowUp' });
+    const drift = state.vz, fuel = state.propellant;
+    sim.advance(1);
+    expect(state.vz).toBe(drift);
+    canvas._dockSetDamp();
+    sim.advance(5);
+    expect(Math.abs(state.vz)).toBeLessThan(.003);
+    expect(state.propellant).toBeLessThan(fuel);
+    expect(state.z).toBeGreaterThan(0);
+  });
+
   it('opens a practice start paused with full fuel and clear controls', () => {
     const sim = flight();
     sim.canvas._dockSetThrust('fwd', true);
@@ -337,8 +759,78 @@ describe('space station docking physics', () => {
     expect(sim.state).toMatchObject({ scenario: 'drift', x: 8, y: -50, paused: false });
   });
 
-  it('announces the actual practice range, then only gates crossed during flight', () => {
+  it('reports the inclusive 40 m speed target only when crossing the gate', () => {
     const sim = flight();
+    Object.assign(sim.state, { x: 0, y: -40.1, z: 0, vx: 0, vy: .6, vz: 0 });
+    sim.advance(2);
+    const cues = sim.announcements.filter(message => message.includes('Final approach, 40 meters'));
+    expect(cues).toHaveLength(1);
+    expect(cues[0]).toContain('Speed 0.600 meters per second');
+    expect(cues[0]).toContain('0.6 meters per second or slower');
+    expect(cues[0]).toContain('offset under 2.5 meters');
+  });
+
+  it('reads all three axes once on demand without changing a paused or moving flight', () => {
+    const sim = flight();
+    sim.canvas._dockSetScenario('slip');
+    Object.assign(sim.state, { x: -1.5, y: -20, z: 2, vx: -.05, vy: .58, vz: .02 });
+    sim.canvas._dockSetTimeScale(1);
+    const expected = JSON.stringify(sim.state), saved = sim.announcements.length;
+    const preventDefault = vi.fn();
+    for (const ev of [{ repeat: true }, { isComposing: true }, { keyCode: 229 }, { ctrlKey: true }, { metaKey: true }, { altKey: true }])
+      sim.emit('keydown', { key: 'r', preventDefault, ...ev });
+    sim.emit('keyup', { key: 'r', preventDefault });
+    expect(preventDefault).not.toHaveBeenCalled();
+    expect(sim.announcements).toHaveLength(saved);
+    sim.emit('keydown', { key: 'R', preventDefault });
+    expect(preventDefault).toHaveBeenCalledOnce();
+    expect(sim.announcements).toHaveLength(saved + 1);
+    const message = sim.announcements.at(-1);
+    expect(message).toContain('Flight snapshot at 0.00 seconds');
+    expect(message).toContain('Gap 15.00 meters');
+    expect(message).toContain('Offset 2.500 meters, outside');
+    expect(message).toContain('Speed 0.582 meters per second, within');
+    expect(message).toContain('Radial -1.500');
+    expect(message).toContain('Sideways 2.000');
+    expect(message).toContain('Along-track 0.580');
+    expect(JSON.stringify(sim.state)).toBe(expected);
+    expect(sim.hud.textContent.match(/sideways|cross-track/g)).toHaveLength(1);
+    expect(sim.hud.textContent).toContain('along-track 0.580 m/s');
+    expect(sim.hud.textContent).toContain('total offset 2.500 m');
+    sim.canvas._dockTogglePause();
+    sim.advance(.5);
+    const running = JSON.stringify(sim.state);
+    sim.emit('keydown', { key: 'r' });
+    expect(sim.announcements.at(-1)).toContain('Flight snapshot at ' + sim.state.t.toFixed(2) + ' seconds');
+    expect(JSON.stringify(sim.state)).toBe(running);
+    expect(sim.reports).toHaveLength(0);
+  });
+
+  it('holds the initial flight at the first frame, with its preview in the visible plot', () => {
+    const sim = flight({ orbital: true, startPaused: true, timeScale: 4 });
+    expect(sim.state).toMatchObject({ t: 0, y: -190, x: 26, paused: true, propellant: 80 });
+    const before = JSON.stringify(sim.state), view = sim.canvas._dockViewSnapshot();
+    for (const p of sim.canvas._dockForecast().points) {
+      const x = view.ox + p.y * view.scale, y = view.oy - p.x * view.scale;
+      expect(x).toBeGreaterThanOrEqual(40);
+      expect(x).toBeLessThanOrEqual(614);
+      expect(y).toBeGreaterThanOrEqual(144);
+      expect(y).toBeLessThanOrEqual(306);
+    }
+    sim.advance(45, 30);
+    expect(JSON.stringify(sim.state)).toBe(before);
+    expect(sim.reports).toHaveLength(0);
+    sim.emit('keydown', { key: 'p' });
+    sim.advance(1);
+    expect(sim.state.t).toBeGreaterThan(3.8);
+    sim.emit('keydown', { key: 'p' });
+    const held = JSON.stringify(sim.state);
+    sim.advance(2);
+    expect(JSON.stringify(sim.state)).toBe(held);
+  });
+
+  it('announces the actual practice range, then only gates crossed during flight', () => {
+    const sim = flight({ startPaused: true });
     sim.canvas._dockSetScenario('final');
     expect(sim.announcements).toHaveLength(1);
     expect(sim.announcements[0]).toContain('Final approach. Range 25.0 meters');
@@ -923,6 +1415,140 @@ describe('space station docking physics', () => {
     sim.canvas._dockInspectClosest(); expect(JSON.stringify(sim.state)).toBe(ended); expect(sim.canvas._dockForecastInspection()).toEqual(selected);
   });
 
+  it('separates alignment from station range and preserves the inspected time between plots', () => {
+    const { canvas, state, reports } = flight({ startPaused: true });
+    canvas._dockSetScenario('overshoot');
+    const fixed = JSON.stringify(state);
+    expect(canvas._dockTimelineMetric()).toBe('offset');
+    for (const width of [240, 390, 818, 1600]) {
+      const view = canvas._dockRangeTimeline(width);
+      // In linear motion this capsule moves down the (4,3) line at
+      // 0.20 m/s across the axis. The gap closes separately at 0.40 m/s.
+      expect(view.aligned.time).toBeCloseTo(12.5, 8);
+      expect(view.aligned.value).toBeCloseTo(0, 9);
+      expect(view.aligned.boundary).toBe('interior');
+      expect(view.closest.time).toBeCloseTo(28.75, 7);
+      expect(view.closest.offset).toBeCloseTo(3.25, 7);
+      expect(view.closest.time).toBe(view.duration);
+      expect(view.offsetLine).toBeCloseTo(view.bottom - 2.5 / view.valueMax * (view.bottom - view.top), 10);
+      expect(view.valueMin).toBe(0);
+      expect(view.points.some(p => p.time === view.aligned.time)).toBe(true);
+      for (const p of view.points) {
+        expect(p.value).toBeCloseTo(Math.abs(2.5 - .2 * p.time), 8);
+        expect(p.py).toBeCloseTo(view.bottom - p.value / view.valueMax * (view.bottom - view.top), 10);
+      }
+    }
+    canvas._dockInspectMinimum('offset');
+    const best = canvas._dockForecastInspection();
+    expect(best.time).toBeCloseTo(12.5, 8);
+    expect(best.range).toBeCloseTo(11.5, 8);
+    for (const name of ['range', 'closing', 'offset']) {
+      canvas._dockSetTimelineMetric(name);
+      expect(canvas._dockForecastInspection()).toEqual(best);
+      expect(canvas._dockRangeTimeline(390).selected.value).toBeCloseTo(best[name], 10);
+    }
+    canvas._dockInspectMinimum('wrong');
+    expect(canvas._dockForecastInspection()).toEqual(best);
+    canvas._dockInspectMinimum('range');
+    expect(canvas._dockForecastInspection().offset).toBeCloseTo(3.25, 8);
+    expect(JSON.stringify(state)).toBe(fixed);
+    expect(reports).toEqual([]);
+  });
+
+  it('compares offset only at shared times and reproduces the overshoot and correction in both models', () => {
+    for (const orbital of [true, false]) {
+      const { canvas, state, reports } = flight({ orbital, startPaused: true });
+      canvas._dockSetScenario('overshoot');
+      const coast = canvas._dockForecast(), initial = canvas._dockRangeTimeline(380);
+      expect(coast.terminal).toBe('contact');
+      expect(coast.offset).toBeGreaterThan(2.5);
+      expect(coast.speed).toBeLessThan(.6);
+      expect(initial.aligned.offset).toBeLessThan(.05);
+      expect(initial.aligned.time).toBeLessThan(initial.closest.time);
+      expect(initial.aligned.x * initial.aligned.vx + initial.aligned.z * initial.aligned.vz).toBeCloseTo(0, 9);
+      expect(canvas._dockCoastToContact(canvas._dockSceneFrame().key)).toBe(true);
+      expect(reports[0].dockResult).toBe('bonk');
+      expect(reports[0].dockDebrief.offset).toBeCloseTo(coast.offset, 6);
+      const end = canvas._dockRangeTimeline(320);
+      expect(end.duration).toBe(0);
+      expect(end.aligned.time).toBe(0);
+      expect(Number.isFinite(end.offsetLine)).toBe(true);
+      canvas._dockSetScenario('overshoot');
+      canvas._dockSaveCoast();
+      const trial = canvas._dockPulseSurvey(canvas._dockSceneFrame().key, 'radial').lightest;
+      expect(trial.direction).toBe('up');
+      expect(trial.duration).toBe(orbital ? .5 : .75);
+      expect(canvas._dockFlyPulses(canvas._dockPulsePlan('up', trial.duration))).toBe(true);
+      const reference = canvas._dockCoastReference();
+      canvas._dockInspectSharedCoast();
+      const comparison = canvas._dockCoastComparison(), paired = canvas._dockRangeTimeline(320);
+      expect(paired.referencePoints.some(p => Math.abs(p.time + trial.duration - initial.aligned.time) < 1e-7)).toBe(true);
+      expect(paired.referenceSelected.value).toBeCloseTo(coast.offset, 6);
+      expect(comparison.deltaOffset).toBeCloseTo(paired.selected.value - paired.referenceSelected.value, 9);
+      expect(comparison.deltaOffset).toBeLessThan(0);
+      canvas._dockSetForecastTime('end');
+      if (orbital) {
+        expect(canvas._dockRangeTimeline(320).referenceSelected).toBeNull();
+        expect(canvas._dockCoastComparison().deltaOffset).toBeNull();
+      }
+      expect(canvas._dockCoastReference()).toEqual(reference);
+      expect(canvas._dockCoastToContact(canvas._dockSceneFrame().key)).toBe(true);
+      expect(reports[1].dockResult).toBe('docked');
+      expect(reports[1].dockDebrief.offset).toBeCloseTo(trial.offset, 6);
+      expect(state.propellant).toBeCloseTo(80 - trial.fuel, 8);
+    }
+  });
+
+  it('samples a parked 3D preview on the same path as the range and velocity plots, up to the first event', () => {
+    const { canvas, state, reports } = flight({ orbital: true });
+    expect(canvas._dockPreviewCoast()).toBeNull();
+    for (const scenario of ['overshoot', 'slip', 'drift', 'flyby', 'rendezvous', 'final']) {
+      canvas._dockSetScenario(scenario);
+      canvas._dockSetHorizon(120);
+      canvas._dockSetForecastTime(6.125);
+      canvas._dockSaveCoast();
+      const before = JSON.stringify(state), ref = canvas._dockCoastReference();
+      const preview = canvas._dockPreviewCoast();
+      expect(preview.selection).toBe(6.125);
+      expect(preview.end).toBe(canvas._dockForecast().endpoint.time);
+      expect(preview.closest).toBe(canvas._dockClosestApproach().time);
+      expect(preview.aligned).toBe(canvas._dockRangeTimeline(310).aligned.time);
+      const times = [0, 4.235, preview.selection, preview.aligned, preview.closest, preview.end / 2, preview.end];
+      for (const time of times) {
+        const sample = preview.sample(time), readout = canvas._dockForecastSample(time);
+        expect(sample).toEqual(readout);
+        expect(sample.offset).toBeCloseTo(Math.hypot(sample.x, sample.z), 10);
+        expect(sample.speed).toBeCloseTo(Math.hypot(sample.vx, sample.vy, sample.vz), 10);
+        sample.z = 2026;
+        expect(preview.sample(time)).toEqual(readout);
+      }
+      expect(preview.sample(-1)).toEqual(preview.sample(0));
+      expect(preview.sample(preview.end + 1)).toEqual(preview.sample(preview.end));
+      expect(JSON.stringify(state)).toBe(before);
+      expect(canvas._dockForecastInspection().time).toBe(6.125);
+      expect(canvas._dockCoastReference()).toEqual(ref);
+    }
+    expect(reports).toHaveLength(0);
+    canvas._dockSetScenario('slip');
+    expect(canvas._dockCoastToContact(canvas._dockSceneFrame().key)).toBe(true);
+    expect(canvas._dockPreviewCoast()).toBeNull();
+  });
+
+  it('keeps the alignment band in view for tiny, flat and almost entirely sideways trajectories', () => {
+    const { canvas, state } = flight({ startPaused: true });
+    canvas._dockSetTimelineMetric('offset');
+    for (const z of [0, 2.5, 2.499999, 190]) {
+      Object.assign(state, { x: 0, y: -40, z, vx: 0, vy: .2, vz: 0 });
+      const view = canvas._dockRangeTimeline(284);
+      expect(view.aligned.time).toBe(0);
+      expect(view.aligned.offset).toBe(z);
+      expect(view.offsetLine).toBeGreaterThan(view.top);
+      expect(view.offsetLine).toBeLessThan(view.bottom);
+      expect(view.aligned.py > view.offsetLine).toBe(z < 2.5);
+      expect(view.points.every(p => p.value === z)).toBe(true);
+    }
+  });
+
   it('plots range against exact forecast time on stable zero-anchored axes with the selected and closest samples included', () => {
     const sim = flight({ orbital: true }); sim.canvas._dockSetScenario('flyby'); sim.canvas._dockSetHorizon(120); sim.canvas._dockSetForecastTime(17.125);
     const before = JSON.stringify(sim.state), forecast = sim.canvas._dockForecast(), closest = sim.canvas._dockClosestApproach();
@@ -1175,6 +1801,26 @@ describe('space station docking physics', () => {
     expect(JSON.stringify(sim.state)).toBe(before);
   });
 
+  it('projects sideways motion into the right contact-speed allowance on the 2D plot', () => {
+    const { canvas, state } = flight({ orbital: false });
+    canvas._dockSetScenario('final');
+    Object.assign(state, { x: 0, y: -5.2, z: 0, vx: .3, vy: .4, vz: .4 });
+    const vector = () => canvas._dockVelocityMap(400).selected;
+    expect(vector().planarSpeed).toBeCloseTo(.5, 12);
+    expect(vector().planarLimit).toBeCloseTo(Math.sqrt(.36 - .16), 12);
+    expect(vector().planarSpeed).toBeGreaterThan(vector().planarLimit);
+    expect(canvas._dockForecast().capture).toBe(false);
+    state.vz = -.6;
+    expect(vector().planarLimit).toBe(0);
+    state.vz = .601;
+    expect(vector().planarLimit).toBeNull();
+    state.vz = 0;
+    state.vx = 0;
+    state.vy = .6;
+    expect(vector().planarLimit).toBe(.6);
+    expect(canvas._dockForecast().capture).toBe(true);
+  });
+
   it('maps radial and along-track velocity onto equal physical axes with exact selected and closest samples', () => {
     const sim = flight({ orbital: true }); sim.canvas._dockSetScenario('flyby'); sim.canvas._dockSetHorizon(120); sim.canvas._dockSetForecastTime(17.125);
     const before = JSON.stringify(sim.state), forecast = sim.canvas._dockForecast(), closest = sim.canvas._dockClosestApproach();
@@ -1345,6 +1991,24 @@ describe('space station EVA mechanics and resource budget', () => {
     expect(sim.state.failMsg).toContain('exhausted');
     expect(sim.state.bolts).toBe(3);
     expect(sim.reward).not.toHaveBeenCalled();
+  });
+
+  it('charges once per clip and ignores travel commands at the pump', () => {
+    const sim = eva({ pos: 0, tetherA: 0, tetherB: 0, o2: 100 });
+    for (let leg = 0; leg < 6; leg++) {
+      sim.act('clip');
+      sim.act('clip');
+      expect(sim.state.o2).toBe(98 - leg * 6);
+      sim.act('move');
+      expect(sim.state.pos).toBe(leg + 1);
+      expect(sim.state.o2).toBe(94 - leg * 6);
+    }
+    sim.act('clip');
+    sim.act('move');
+    expect(sim.state.o2).toBe(64);
+    for (let bolt = 0; bolt < 4; bolt++) sim.act('torque');
+    expect(sim.state.o2).toBe(44);
+    expect(sim.reward).toHaveBeenCalledTimes(1);
   });
 
   it('aborts resource exhaustion during a tether action as well as worksite actions', () => {

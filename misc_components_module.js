@@ -2426,11 +2426,137 @@ window.AlloModules.DictationButton = DictationButton;
 window.WordSoundsReviewPanel = WordSoundsReviewPanel;
 window.AlloDictationButton = DictationButton;
 console.log("[MiscComponentsModule] 4 components registered.");
+function installReadingRulerInput(setRulerY, setRulerSuspended) {
+  let disposed = false;
+  let positionFrame = null;
+  let focusFrame = null;
+  let pendingY = null;
+  let suspendedRegion = null;
+  const viewportHeight = () => {
+    const height = Number(window.innerHeight);
+    return Number.isFinite(height) && height > 0 ? height : 600;
+  };
+  const clampY = (value) => {
+    const height = viewportHeight();
+    const half = Math.min(50, height / 2);
+    return Math.min(height - half, Math.max(half, Number.isFinite(value) ? value : height / 2));
+  };
+  const requestFrame = typeof window.requestAnimationFrame === "function" ? (callback) => window.requestAnimationFrame(callback) : (callback) => window.setTimeout(callback, 16);
+  const cancelFrame = typeof window.cancelAnimationFrame === "function" ? (frame) => window.cancelAnimationFrame(frame) : (frame) => window.clearTimeout(frame);
+  const exemptSelector = 'header, [role="banner"], [role="toolbar"], [data-immersive-toolbar], [data-allo-reading-settings], [role="dialog"]:not([data-allow-reading-ruler="true"]), [role="alertdialog"], #tour-header-settings, #tour-header-utils';
+  const isOpenRegion = (region) => region && region.isConnected && !region.closest('[hidden], [aria-hidden="true"], dialog:not([open])');
+  const findExemptRegion = (target) => {
+    const region = target && typeof target.closest === "function" ? target.closest(exemptSelector) : null;
+    return isOpenRegion(region) ? region : null;
+  };
+  const queuePosition = (value) => {
+    if (!Number.isFinite(value) || disposed) return;
+    pendingY = value;
+    if (positionFrame !== null) return;
+    positionFrame = requestFrame(() => {
+      positionFrame = null;
+      if (disposed) return;
+      const next = pendingY;
+      pendingY = null;
+      setRulerY(clampY(next));
+    });
+  };
+  const syncTarget = (target, clientY) => {
+    if (disposed) return;
+    const activeModal = document.activeElement && typeof document.activeElement.closest === "function" ? document.activeElement.closest('[role="dialog"]:not([data-allow-reading-ruler="true"]), [role="alertdialog"], [data-allo-reading-settings]') : null;
+    suspendedRegion = findExemptRegion(target) || (isOpenRegion(activeModal) ? activeModal : null);
+    setRulerSuspended(!!suspendedRegion);
+    if (suspendedRegion) {
+      if (positionFrame !== null) {
+        cancelFrame(positionFrame);
+        positionFrame = null;
+        pendingY = null;
+      }
+      if (pauseObserver && document.body) pauseObserver.observe(document.body, {
+        childList: true,
+        subtree: true,
+        attributes: true,
+        attributeFilter: ["hidden", "aria-hidden", "role", "open"]
+      });
+      return;
+    }
+    if (pauseObserver) pauseObserver.disconnect();
+    if (Number.isFinite(clientY)) {
+      queuePosition(clientY);
+      return;
+    }
+    if (target && target !== document.body && target !== document.documentElement && typeof target.getBoundingClientRect === "function") {
+      const rect = target.getBoundingClientRect();
+      if (Number.isFinite(rect.top) && Number.isFinite(rect.height) && rect.height > 0) queuePosition(rect.top + rect.height / 2);
+    }
+  };
+  const syncFocusedElement = () => {
+    if (focusFrame !== null || disposed) return;
+    focusFrame = requestFrame(() => {
+      focusFrame = null;
+      if (!disposed) syncTarget(document.activeElement);
+    });
+  };
+  const pauseObserver = typeof window.MutationObserver === "function" ? new window.MutationObserver(() => {
+    if (suspendedRegion && (!suspendedRegion.isConnected || !suspendedRegion.matches(exemptSelector) || suspendedRegion.closest('[hidden], [aria-hidden="true"], dialog:not([open])'))) syncFocusedElement();
+  }) : null;
+  const handlePointer = (event) => {
+    if (event.isPrimary === false) return;
+    syncTarget(event.target, event.clientY);
+  };
+  const handleTouch = (event) => {
+    if (event.touches && event.touches.length === 1) syncTarget(event.target, event.touches[0].clientY);
+  };
+  const handleFocus = (event) => syncTarget(event.target);
+  const handleKeyDown = (event) => {
+    if (!event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+    if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
+    const tag = event.target && event.target.tagName ? String(event.target.tagName).toUpperCase() : "";
+    if (tag === "INPUT" || tag === "TEXTAREA" || tag === "SELECT" || event.target && event.target.isContentEditable) return;
+    if (findExemptRegion(event.target)) return;
+    event.preventDefault();
+    const s = readingSettingsRef.current || {};
+    const step = Math.max(18, Math.round((Number(s.baseFontSize) || 16) * (Number(s.lineHeight) || 1.6)));
+    const dir = event.key === "ArrowDown" ? 1 : -1;
+    setRulerSuspended(false);
+    setRulerY((current) => clampY((Number.isFinite(current) ? current : viewportHeight() / 2) + step * dir));
+  };
+  const handleResize = () => setRulerY((current) => clampY(current));
+  const pointerSupported = typeof window.PointerEvent === "function";
+  const moveEvent = pointerSupported ? "pointermove" : "mousemove";
+  const downEvent = pointerSupported ? "pointerdown" : "mousedown";
+  const passive = { passive: true };
+  setRulerY((current) => clampY(current));
+  syncTarget(document.activeElement);
+  window.addEventListener(moveEvent, handlePointer, passive);
+  window.addEventListener(downEvent, handlePointer, passive);
+  window.addEventListener("touchstart", handleTouch, passive);
+  window.addEventListener("touchmove", handleTouch, passive);
+  window.addEventListener("focusin", handleFocus);
+  window.addEventListener("focusout", syncFocusedElement);
+  window.addEventListener("keydown", handleKeyDown);
+  window.addEventListener("resize", handleResize);
+  return () => {
+    disposed = true;
+    window.removeEventListener(moveEvent, handlePointer);
+    window.removeEventListener(downEvent, handlePointer);
+    window.removeEventListener("touchstart", handleTouch);
+    window.removeEventListener("touchmove", handleTouch);
+    window.removeEventListener("focusin", handleFocus);
+    window.removeEventListener("focusout", syncFocusedElement);
+    window.removeEventListener("keydown", handleKeyDown);
+    window.removeEventListener("resize", handleResize);
+    if (positionFrame !== null) cancelFrame(positionFrame);
+    if (focusFrame !== null) cancelFrame(focusFrame);
+    if (pauseObserver) pauseObserver.disconnect();
+  };
+}
 window.AlloModules = window.AlloModules || {};
 window.AlloModules.AnimatedNumber = (typeof AnimatedNumber !== 'undefined') ? AnimatedNumber : null;
 window.AlloModules.ClozeInput = (typeof ClozeInput !== 'undefined') ? ClozeInput : null;
 window.AlloModules.WordSoundsReviewPanel = (typeof WordSoundsReviewPanel !== 'undefined') ? WordSoundsReviewPanel : null;
 window.WordSoundsReviewPanel = (typeof WordSoundsReviewPanel !== 'undefined') ? WordSoundsReviewPanel : null;
+window.AlloModules.installReadingRulerInput = installReadingRulerInput;
 window.AlloModules.MiscComponents = true;  // satisfies loadModule('MiscComponents', ...) registration check
 window.AlloModules.MiscComponentsModule = true;
 console.log('[MiscComponentsModule] 3 components registered (incl. WordSoundsReviewPanel with Sound Swap)');

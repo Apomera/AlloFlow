@@ -152,8 +152,8 @@ describe('STEM tool reachability — all five wiring points agree', () => {
     const want = ids.filter((id) => !skip.has(id));
     expect(want.filter((id) => !indexed.has(id)), 'tool_index.json — registered but not indexed (rebuild it)').toEqual([]);
     for (const rel of ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx']) {
-      const seg = block(read(rel), /const _ALLO_STEM_DEEP_LINK_MAP = \{([\s\S]*?)\n\};/, '_ALLO_STEM_DEEP_LINK_MAP in ' + rel);
-      const keys = new Set([...seg.matchAll(/'([a-z0-9]+)':\s*'([A-Za-z0-9_$]+)'/g)].map((m) => m[1]));
+      const seg = block(read(rel), /const _ALLO_STEM_DEEP_LINK_MAP = Object\.fromEntries\('([A-Za-z0-9_ -]+)'\.split/, '_ALLO_STEM_DEEP_LINK_MAP in ' + rel);
+      const keys = new Set(seg.split(' ').map(norm));
       expect(want.filter((id) => !keys.has(norm(id))), rel + ' — ?tool= deep link resolves to null').toEqual([]);
     }
     for (const rel of ['_redirects', 'desktop/web-app/public/_redirects']) {

@@ -3320,14 +3320,20 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
     selectedOwnSourceIds, setSelectedOwnSourceIds, documentsOnly, setDocumentsOnly, generationStep,
     inputText, setUniversalGrade
   } = props;
-  // Writing a passage replaces the source text. When there already is one, say
-  // so and wait for an explicit choice; Keep my text is the default.
+  // Change source already asked. In that flow the engine offers the draft for
+  // review. Direct entry still requires confirmation before replacing text.
   const aiTextAvailable = typeof window === 'undefined' || typeof window.__alloAiAvailable !== 'function' || window.__alloAiAvailable('text') !== false;
   const aiDisabledTitle = !aiTextAvailable ? _mpCopy(t, 'sidebar.needs_ai_setup', 'Needs AI setup') : undefined;
   const [confirmReplace, setConfirmReplace] = React.useState(false);
   const replaceKeepRef = React.useRef(null);
   const writeButtonRef = React.useRef(null);
-  React.useEffect(() => { if (confirmReplace && replaceKeepRef.current) replaceKeepRef.current.focus(); }, [confirmReplace]);
+  const standardsSearchButton = React.useRef(null);
+  const restoreWriteFocus = React.useRef(false);
+  React.useEffect(() => {
+    if (confirmReplace) replaceKeepRef.current?.focus();
+    else if (restoreWriteFocus.current) writeButtonRef.current?.focus();
+    restoreWriteFocus.current = false;
+  }, [confirmReplace]);
   const existingSourceWords = typeof inputText === 'string' && inputText.trim() ? inputText.trim().split(/\s+/).length : 0;
   // Own-source grounding is only useful once the teacher has imported documents,
   // so the panel asks Lumen how many there are. A control that is always on but
@@ -3406,9 +3412,9 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
     if (!aiTextAvailable) return;
     if (reviewBeforeWriting) { setReviewOpen(true); return; }
     if (!canGenerateSource) return;
-    if (existingSourceWords > 0 && confirmed !== true) { setConfirmReplace(true); return; }
+    if (existingSourceWords > 0 && !props.reviewNewDraft && confirmed !== true) { setConfirmReplace(true); return; }
     setConfirmReplace(false);
-    const result = await handleGenerateSource({ researchConfig, selectedOwnSourceIds: selectedIds, replaceConfirmed: existingSourceWords > 0,
+    const result = await handleGenerateSource({ researchConfig, selectedOwnSourceIds: selectedIds, replaceConfirmed: existingSourceWords > 0 && confirmed === true,
       ...(researchConfig.enabled && reviewPacket?.topic === sourceTopic.trim() ? { researchPacket: reviewPacket } : {}) });
     if (researchConfig.enabled && result?.packet) setReviewPacket(result.packet);
     return result;
@@ -3634,7 +3640,9 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                   <div data-source-writer data-misc-panel="true" className="p-4 bg-violet-50/60 border-b border-violet-200 animate-in motion-reduce:animate-none slide-in-from-top-2 space-y-3">
                       <div>
                         <h3 className="text-sm font-bold text-violet-950">{sourceText('input.write_source_heading', 'Write a new source passage with AI')}</h3>
-                        <p data-source-writer-intro className="mt-1 text-xs text-violet-900">{existingSourceWords > 0
+                        <p data-source-writer-intro className="mt-1 text-xs text-violet-900">{props.reviewNewDraft
+                          ? sourceText('input.write_source_review_draft', 'AI writes a new draft from your topic. Review it before deciding whether to replace your current source.')
+                          : existingSourceWords > 0
                           ? sourceText('input.write_source_intro_existing', 'This writes new text from the topic below. It does not use your current source. To make resources from your own text, close this and open your source.')
                           : sourceText('input.write_source_intro', 'AI writes a new passage from the topic below. To use your own text instead, choose Paste or type your own text.')}</p>
                       </div>
@@ -3782,12 +3790,17 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                                             type="text"
                                             value={aiStandardQuery}
                                             onChange={(e) => setAiStandardQuery(e.target.value)}
-                                            onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; if (e.key === 'Enter' && aiTextAvailable) handleFindStandards(finderGrade); }}
+                                            onKeyDown={(e) => {
+                                              if (e.key !== 'Enter' || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+                                              e.preventDefault();
+                                              if (!e.repeat) standardsSearchButton.current?.click();
+                                            }}
                                             placeholder={t('standards.finder_placeholder')}
                                             className="flex-grow text-xs border border-slate-400 rounded p-1.5 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/30 outline-none transition-shadow duration-300"
                                         />
                                         <button type="button"
                                             aria-label={t('standards.search_button_title') || 'Find relevant standards'}
+                                            ref={standardsSearchButton}
                                             onClick={() => handleFindStandards(finderGrade)}
                                             disabled={!aiStandardQuery.trim() || isFindingStandards || !aiTextAvailable}
                                             className="bg-indigo-600 hover:bg-indigo-700 text-white p-1.5 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors"
@@ -4122,7 +4135,7 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                       {confirmReplace && (() => {
                         const fill = (text, values) => String(text).replace(/\{(\w+)\}/g, (match, name) => values[name] == null ? match : String(values[name]));
                         const values = { words: existingSourceWords, topic: sourceTopic.trim() || sourceText('input.replace_source_standards', 'your attached standards') };
-                        const keepText = () => { setConfirmReplace(false); if (writeButtonRef.current) writeButtonRef.current.focus(); };
+                        const keepText = () => { restoreWriteFocus.current = true; setConfirmReplace(false); };
                         return (
                           <div data-source-replace-confirm role="alertdialog" aria-modal="false" aria-labelledby="allo-source-replace-title" aria-describedby="allo-source-replace-desc"
                             onKeyDown={(e) => { if (e.key === 'Escape') { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return; e.preventDefault(); e.stopPropagation(); keepText(); } }}
@@ -4130,17 +4143,18 @@ function SourceGenPanel(props) { if (props && typeof props.t === 'function') _al
                             <h4 id="allo-source-replace-title" className="text-sm font-bold text-amber-950">{sourceText('input.replace_source_title', 'Replace your source text?')}</h4>
                             <p id="allo-source-replace-desc" className="mt-1 text-xs text-amber-950">{fill(sourceText('input.replace_source_body', 'Your source has {words} words. A new passage about “{topic}” will replace them. You can undo this afterwards.', values), values)}</p>
                             <div className="mt-2 flex flex-wrap gap-2">
-                              <button type="button" ref={replaceKeepRef} data-source-replace-keep onClick={keepText} className="min-h-11 rounded-md border border-slate-400 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-50">{sourceText('input.replace_source_keep', 'Keep my text')}</button>
-                              <button type="button" data-source-replace-confirm-button onClick={() => submitSource(true)} className="min-h-11 rounded-md bg-amber-800 px-3 text-sm font-bold text-white hover:bg-amber-900">{sourceText('input.replace_source_confirm', 'Replace with a new passage')}</button>
+                              <button type="button" ref={replaceKeepRef} data-source-replace-keep onClick={keepText} className="min-h-11 rounded-md border border-slate-400 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-50">{sourceText('sidebar.source_change_cancel', 'Keep my source')}</button>
+                              <button type="button" data-source-replace-confirm-button onClick={() => submitSource(true)} disabled={!canGenerateSource || !aiTextAvailable} className="min-h-11 rounded-md bg-amber-800 px-3 text-sm font-bold text-white hover:bg-amber-900 disabled:opacity-50">{sourceText('input.replace_source_confirm', 'Replace with a new passage')}</button>
                             </div>
                           </div>
                         );
                       })()}
                       <button type="button"
                         ref={writeButtonRef}
+                        hidden={confirmReplace} style={confirmReplace ? { display: 'none' } : undefined}
                         data-help-key="source_generate_button"
                         onClick={submitSource}
-                        disabled={!aiTextAvailable || (reviewBeforeWriting ? ownSourceControlsBusy || !sourceTopic.trim() : !canGenerateSource)} aria-busy={isGeneratingSource}
+                        disabled={confirmReplace || !aiTextAvailable || (reviewBeforeWriting ? ownSourceControlsBusy || !sourceTopic.trim() : !canGenerateSource)} aria-busy={isGeneratingSource}
                         title={aiDisabledTitle}
                         className="w-full bg-violet-700 text-white text-sm font-medium py-2 rounded-md hover:bg-violet-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"
                       >

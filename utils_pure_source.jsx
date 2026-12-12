@@ -2545,9 +2545,139 @@ if (typeof window !== 'undefined') {
   window.AlloExportPrimitives = AlloExportPrimitives;
 }
 
+const chunkText = (value, maxLength) => {
+    const text = String(value || '');
+    const limitSize = Math.max(1, Number(maxLength) || 1);
+    if (text.length <= limitSize) return [text];
+
+    // Ranges that must remain atomic across model calls: fenced/inline code,
+    // Markdown links (including citation links), and bare URLs. Sentence
+    // punctuation inside any of these ranges is never a chunk boundary.
+    const ranges = [];
+    const addRange = (start, end) => {
+        if (Number.isInteger(start) && Number.isInteger(end) && end > start) {
+            ranges.push({ start, end });
+        }
+    };
+    const rangeContaining = (index) => ranges.find(range => index > range.start && index < range.end);
+    const rangeStartingAtOrContaining = (index) => ranges.find(range => index >= range.start && index < range.end);
+
+    // Protect fenced code first so link-like text inside code is ignored.
+    let fenceCursor = 0;
+    while (fenceCursor < text.length) {
+        const tickStart = text.indexOf('```', fenceCursor);
+        const tildeStart = text.indexOf('~~~', fenceCursor);
+        let start = tickStart < 0 ? tildeStart : (tildeStart < 0 ? tickStart : Math.min(tickStart, tildeStart));
+        if (start < 0) break;
+        const fenceChar = text[start];
+        let fenceLength = 0;
+        while (text[start + fenceLength] === fenceChar) fenceLength++;
+        const marker = fenceChar.repeat(fenceLength);
+        const close = text.indexOf(marker, start + fenceLength);
+        const end = close < 0 ? text.length : close + fenceLength;
+        addRange(start, end);
+        fenceCursor = end;
+    }
+
+    const isAlreadyProtected = (index) => rangeStartingAtOrContaining(index);
+    const readBalanced = (start, openChar, closeChar) => {
+        if (text[start] !== openChar) return -1;
+        let depth = 0;
+        let escaped = false;
+        for (let i = start; i < text.length; i++) {
+            if (escaped) {
+                escaped = false;
+                continue;
+            }
+            if (text[i] === '\\') {
+                escaped = true;
+                continue;
+            }
+            if (text[i] === openChar) depth++;
+            else if (text[i] === closeChar && --depth === 0) return i + 1;
+        }
+        return -1;
+    };
+
+    for (let i = 0; i < text.length; i++) {
+        const protectedRange = isAlreadyProtected(i);
+        if (protectedRange) {
+            i = protectedRange.end - 1;
+            continue;
+        }
+        if (text[i] === '[') {
+            const labelEnd = readBalanced(i, '[', ']');
+            if (labelEnd > 0 && text[labelEnd] === '(') {
+                const linkEnd = readBalanced(labelEnd, '(', ')');
+                if (linkEnd > 0) {
+                    addRange(i, linkEnd);
+                    i = linkEnd - 1;
+                    continue;
+                }
+            }
+        }
+        if (text[i] === '`') {
+            const close = text.indexOf('`', i + 1);
+            if (close > i) {
+                addRange(i, close + 1);
+                i = close;
+            }
+        }
+    }
+
+    const urlRe = /https?:\/\/[^\s<>"']+/gi;
+    let urlMatch;
+    while ((urlMatch = urlRe.exec(text)) !== null) {
+        if (!isAlreadyProtected(urlMatch.index)) addRange(urlMatch.index, urlMatch.index + urlMatch[0].length);
+    }
+    ranges.sort((a, b) => a.start - b.start || a.end - b.end);
+
+    const isSafeCut = (index) => !rangeContaining(index);
+    const lastBoundary = (regex, start, end) => {
+        regex.lastIndex = start;
+        let best = -1;
+        let match;
+        while ((match = regex.exec(text)) !== null && match.index < end) {
+            const candidate = match.index + match[0].length;
+            if (candidate <= end && candidate > start && isSafeCut(candidate)) best = candidate;
+            if (match[0].length === 0) regex.lastIndex++;
+        }
+        return best;
+    };
+
+    const chunks = [];
+    let start = 0;
+    while (start < text.length) {
+        if (text.length - start <= limitSize) {
+            const tail = text.slice(start).trim();
+            if (tail) chunks.push(tail);
+            break;
+        }
+        let target = Math.min(text.length, start + limitSize);
+        const protectedAtTarget = rangeContaining(target);
+        if (protectedAtTarget) target = protectedAtTarget.end;
+
+        let cut = lastBoundary(/\r?\n[ \t]*\r?\n/g, start, target);
+        if (cut < 0) cut = lastBoundary(/[.!?](?:["'”’)\]]*)[ \t]*(?=\s|$)/g, start, target);
+        if (cut < 0) cut = lastBoundary(/\r?\n/g, start, target);
+        if (cut < 0) cut = lastBoundary(/[ \t]+/g, start, target);
+        if (cut < 0) cut = target;
+        const protectedAtCut = rangeContaining(cut);
+        if (protectedAtCut) cut = protectedAtCut.end;
+        if (cut <= start) cut = Math.min(text.length, start + limitSize);
+
+        const chunk = text.slice(start, cut).trim();
+        if (chunk) chunks.push(chunk);
+        start = cut;
+        while (start < text.length && /[ \t\r\n]/.test(text[start])) start++;
+    }
+    return chunks.length > 0 ? chunks : [text];
+};
+
 // ─── Registration ───────────────────────────────────────────────────────────
 window.AlloModules = window.AlloModules || {};
 window.AlloModules.UtilsPure = {
+  chunkText,
   ExportPrimitives: AlloExportPrimitives,
   safeJsonParse,
   cleanJson,

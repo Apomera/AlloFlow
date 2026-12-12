@@ -1,0 +1,6 @@
+{
+  "voice_engine.kokoro_preparing": "در حال آماده‌سازی مدل صدای Kokoro (اگر از قبل ذخیره نباشد حدود 88 MB دانلود می‌شود)...",
+  "voice_engine.kokoro_ready": "مدل صدای Kokoro آماده است. قطعات جملات جداگانه آماده و ذخیره می‌شوند.",
+  "read_this_page.focus_narration_label": "خواندن گزینه‌ای که با صفحه‌کلید روی آن می‌روید",
+  "immersive_reader.ui.paused_click_to_resume": "⏸ خواندن مکث شده است — برای ادامه کلیک کنید"
+}

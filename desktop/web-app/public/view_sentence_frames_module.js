@@ -1645,6 +1645,7 @@ function SentenceFramesView(props) {
     }), bt(item.text_en)), /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-scaffolds-listen-translation": idx,
+      "data-help-key": "scaffolds_listen_translation",
       "aria-pressed": speakingTranslationKey === 'item:' + idx,
       onClick: () => handleListenTranslation('item:' + idx, item.text_en),
       "aria-label": (speakingTranslationKey === 'item:' + idx ? label('common.stop', 'Stop') : label('common.listen', 'Listen')) + ' ' + _scaffoldTranslationTarget(generatedContent) + ' ' + visibleItemNumbers[idx],
@@ -1657,6 +1658,7 @@ function SentenceFramesView(props) {
     }, sfAudio && frameStartIdx !== undefined && /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-scaffolds-listen-frame": idx,
+      "data-help-key": "scaffolds_listen_frame",
       "aria-pressed": isFrameActive,
       onClick: () => isFrameActive ? sfAudio.stop() : sfAudio.playFrom(frameStartIdx),
       "aria-label": (isFrameActive ? label('common.stop', 'Stop') : label('common.listen', 'Listen')) + ' ' + visibleItemNumbers[idx],
@@ -1758,6 +1760,7 @@ function SentenceFramesView(props) {
   }), bt(generatedContent?.data?.text_en)), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-scaffolds-listen-translation": "paragraph",
+    "data-help-key": "scaffolds_listen_translation",
     "aria-pressed": speakingTranslationKey === 'paragraph',
     onClick: () => handleListenTranslation('paragraph', generatedContent?.data?.text_en),
     "aria-label": (speakingTranslationKey === 'paragraph' ? label('common.stop', 'Stop') : label('common.listen', 'Listen')) + ' ' + _scaffoldTranslationTarget(generatedContent),

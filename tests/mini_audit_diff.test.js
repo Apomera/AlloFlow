@@ -108,7 +108,7 @@ describe('anti-drift: the mini-audit is wired into the manual paths + UI', () =>
 
   it('shares one neutralized iframe across paired axe + Equal Access runs via _withSharedAuditFrame', async () => {
     const startAxe = src.indexOf('  const runAxeAudit = async (htmlContent) => {');
-    const endAxe = src.indexOf('  // ── Export-time HTML sanitization', startAxe);
+    const endAxe = src.indexOf('  // ── DOMPurify (lazy-loaded)', startAxe);
     const startEa = src.indexOf('  const runEqualAccessAudit = async (htmlContent) => {');
     const endEa = src.indexOf('  // ── Deterministic color-contrast fixer', startEa);
     expect(startAxe).toBeGreaterThan(0);
@@ -147,7 +147,7 @@ describe('anti-drift: the mini-audit is wired into the manual paths + UI', () =>
             contentDocument: iDoc,
             contentWindow: {
               document: iDoc,
-              axe: { run: async () => ({ violations: [], passes: [{ id: 'html-has-lang' }], incomplete: [] }) },
+              axe: { run: async () => ({ violations: [], passes: [{ id: 'html-has-lang', nodes: [] }], incomplete: [] }) },
             },
           };
         }
@@ -178,6 +178,8 @@ describe('anti-drift: the mini-audit is wired into the manual paths + UI', () =>
       let _axeSourcePromise = null;
       const _AXE_CDN_URLS = [];
       const _AXE_CDN_URL = '';
+      const SEVERITY_WEIGHTS = { critical: 15, serious: 10, moderate: 5, minor: 2 };
+      const _alloWcagScFromTags = () => [];
       ${src.slice(startAxe, endAxe)}
       ${src.slice(startEa, endEa)}
       return { runAxeAudit, runEqualAccessAudit, _withSharedAuditFrame };

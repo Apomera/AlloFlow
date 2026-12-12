@@ -1,0 +1,67 @@
+/* Keep the current page and search available. Leave the larger set of
+   file and editing controls at the start of the preview. */
+#work>.controls{position:static;box-shadow:none}
+#sheet-nav{
+ display:flex;align-items:center;flex-wrap:wrap;gap:.55rem;position:sticky;top:0;z-index:2;
+ background:#f3f5ee;padding:8px 0;border-bottom:1px solid #ceded5
+}
+#sheet-nav button,#sheet-page{
+ font-size:.93rem;font-weight:650;min-height:40px;padding:.38rem .68rem;line-height:1.32
+}
+#sheet-nav #jump-search{color:#fff;background:#17594d;border-color:#17594d}
+#sheet-nav #jump-search:hover{background:#0e443a}
+.sheet-progress{display:flex;gap:.36rem;min-width:0;flex:1 1 14rem;max-width:24rem}
+#sheet-page{font-weight:500;min-width:0;width:100%;flex:1 1 8rem}
+#sheet-nav .sheet-progress button{font-size:1.38rem;line-height:1;min-width:40px;font-family:system-ui,sans-serif}
+#sheet-nav [aria-disabled=true]{cursor:default;color:#50685e;border-style:dashed;background:transparent}
+#sheet-mode{font-size:.89rem;line-height:1.25;font-weight:650;flex:1 0 auto;text-align:right;color:#365b4e}
+.private #sheet-mode{color:#783409}
+#preview :is(.ws-page,.ws-item){scroll-margin-top:69px}
+#preview :is(.ws-page,.ws-item)[tabindex]:focus{outline:3px solid #a14409;outline-offset:4px}
+#preview .ws-edit button,#preview .edit-demo{scroll-margin-top:78px}
+#find-on-sheet{width:min(820px,95vw);margin:5vh auto;max-height:90vh;margin:5dvh auto;max-height:90dvh;overflow-wrap:anywhere}
+.find-landed:focus{outline:3px solid #a14409;outline-offset:4px}
+#find-on-sheet :focus-visible,#sheet-nav :focus-visible,.mobile-jump :focus-visible{outline:3px solid #a14409;outline-offset:3px}
+#find-on-sheet .find-fields{display:grid;grid-template-columns:minmax(0,3fr) minmax(11rem,1.2fr);gap:.85rem;align-items:end}
+#find-on-sheet label{font-weight:650;display:block;min-width:0;margin:0}
+#find-on-sheet input,#find-on-sheet select{display:block;margin-top:.24rem;min-width:0;color:#103e34;background:#fff;border:1px solid #739383;padding:.5rem .65rem;border-radius:.52rem;font:400 1rem/1.4 system-ui,sans-serif;min-height:44px;width:100%}
+#find-on-sheet .find-help{font-size:.9rem;margin:.36rem 0 .7rem}
+#find-count{font-weight:650;margin:.5rem 0;color:#285247}
+#find-list h3{font-size:1.05rem;line-height:1.3;margin:1.1rem 0 .55rem}
+#find-list ul{list-style:none;padding:0;margin:0}
+#find-list :is(button,span){min-width:0;text-align:left}
+#find-list button{line-height:1.35}
+.find-tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:.54rem}
+.find-tool{display:flex;flex-flow:column;gap:.16rem;justify-content:center;width:100%;height:100%}
+.find-result{display:flex;align-items:center;gap:.6rem;border-top:1px solid #d2e0da;padding:.34rem .22rem}
+.find-rows .find-view{display:flex;gap:.65rem;align-items:flex-start;flex:1;min-width:0;border-color:transparent;padding:.48rem .35rem}
+.find-rows .find-view strong{
+ min-width:2rem;min-height:2rem;color:#154e42;background:#e5f2ea;border-radius:50%;
+ display:flex;align-items:center;justify-content:center;font-size:.92rem;font-variant-numeric:tabular-nums
+}
+.find-title,.find-tags{display:block}
+.find-tags{font-size:.87rem;color:#406258;font-weight:500;margin-top:.14rem}
+.find-rows .find-edit{padding:.45rem .72rem;flex:none;text-align:center}
+.find-rows .find-edit:hover,.find-rows .find-view:hover,.find-tools button:hover{background:#ecf5ec;border-color:#759d85}
+@media(max-width:920px){
+ .mobile-jump{grid-template-columns:1fr 1fr .87fr 1.08fr;gap:.3rem}
+ #sheet-nav #jump-search{display:none}
+ #sheet-nav{position:static}
+ #sheet-nav.short:not(.private){display:none}
+ #sheet-nav .sheet-progress{max-width:none;flex:1 1 19rem}
+ #sheet-nav #sheet-mode{text-align:left}
+ #sheet-nav:not(.private) #sheet-mode,#sheet-nav:not(.private) #jump-tools{display:none}
+ #preview :is(.ws-page,.ws-item),#settings :is(input,select,summary,button,textarea){scroll-margin-top:65px}
+}
+@media(max-width:560px){
+ #find-on-sheet{margin-block:2vh;max-height:96vh;margin-block:2dvh;max-height:96dvh}
+ #find-on-sheet .find-fields,.find-tools{grid-template-columns:minmax(0,1fr)}
+ .find-result{gap:.28rem}
+ .find-rows .find-view{gap:.4rem;padding-inline:0}
+ .find-rows .find-view strong{min-width:1.7rem;min-height:1.7rem}
+}
+@media(min-width:921px) and (max-width:1000px){
+ #sheet-nav{gap:.35rem}#sheet-nav #sheet-mode{font-size:.82rem}#sheet-nav button{padding-inline:.45rem}
+}
+@media(max-height:390px){#sheet-nav,.mobile-jump{position:static}}
+@media print{#sheet-nav,#find-on-sheet{display:none!important}}

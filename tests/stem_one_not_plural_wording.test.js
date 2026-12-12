@@ -6,7 +6,6 @@ import { readdirSync, readFileSync } from 'node:fs';
 const DIR = process.env.STEM_ONE_DIR || 'stem_lab';
 const FILLERS = {
   multtable: ['function fmt(s, vals)'],
-  // The plain fill in dataplot and coordgrid belongs to the alloGraphAccess block, which must stay byte-identical to Graphing Calculator.
   dataplot: ['function fillT(s, map)'],
   arithmetic: ['function fill(str, vals)'],
   numberline: ['function fill(s, map)'],
@@ -104,15 +103,9 @@ describe('every tool that carries the helper', () => {
     }
   });
   it('the shared graph block reads a count of one correctly, the same in all five tools', () => {
-    const blocks = ['coordgrid', 'dataplot', 'calculus', 'graphcalc', 'funcgrapher'].map((t) => {
-      const s = readFileSync(DIR + '/stem_tool_' + t + '.js', 'utf8');
-      return s.slice(s.indexOf('== alloGraphAccess core v2'), s.indexOf('== end alloGraphAccess core v2'));
-    });
-    expect(blocks[0].length).toBeGreaterThan(1000);
-    for (const b of blocks) expect(b === blocks[0]).toBe(true);
-    const a = blocks[0].indexOf('function __alloOneWord('), helper = blocks[0].slice(a, blocks[0].indexOf('\n', a));
-    const head = 'function fill(s, map)', c = blocks[0].indexOf(head), fill = blocks[0].slice(c, blocks[0].indexOf('\n', c));
-    const f = new Function(helper + ';' + fill + ';return fill;')();
+    const host = { StemLab: {} };
+    new Function('window', readFileSync(DIR + '/stem_graph_access.js', 'utf8'))(host);
+    const f = host.StemLab._graphAccess.fill;
     expect(f('the graph moves {dir} {n} units.', { dir: 'up', n: 1 })).toBe('the graph moves up 1 unit.');
     expect(f('(and again every {p} units along x)', { p: 1 })).toBe('(and again every 1 unit along x)');
     expect(f('the graph moves {dir} {n} units.', { dir: 'up', n: 2 })).toBe('the graph moves up 2 units.');

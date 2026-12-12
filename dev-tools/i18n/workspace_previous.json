@@ -1,0 +1,641 @@
+{
+  "acholi": {
+    "header.engine_image_gemini_cloud": "Gemini (i pol)",
+    "student.actions_search": "Tem “kwan cik”, “ngi wot anyim mamega”, onyo “gwok tic mamega”…",
+    "student.voice_control_on": "Lo ki dwan oyabbe. Wac cik calo “coc madit” onyo “kwan cik”. Wac “juk winyo” me tyeko.",
+    "project_settings.unlock_xp_desc": "Require XP ki bot okene activities (e.g. Matching, Quiz) i cak.",
+    "project_settings.perm_lock_all": "Lock ducu Adventure Settings",
+    "project_settings.allow_student_byok_ai_adults_desc": "Kub me QR ki Bok Kwena me Kilaci dong labongo AI macon. Cik me Google Gemini API mito lutic gubed mwaka 18 onyo makato, dok lumii mukene keto cikgi kengi pi lutino matino, mumiyo AlloFlow gengo man pi pwony pa jo madongo ki kilaci me kolij. Lutino kwan myero gumok lagony kare-keken magi kengi; lagony API mamegi pe kinywako matwal.",
+    "cmd.voice_start_done": "Loc ki dwan otye. Tit cik calo “coc madit” onyo “yab educator hub”. Tit “cung winyo” me tyeko."
+  },
+  "amharic": {
+    "student.adventure_saved": "ጀብዱ እድገት ተካቷል ውስጥ አስቀምጥ",
+    "project_settings.enable_socratic": "አንቃ Socratic Tutor",
+    "project_settings.socratic_desc": "Allow ተማሪ ወደ ask AI ለ ፍንጭ.",
+    "project_settings.enable_free_response": "Allow ጀብዱ ነፃ ምላሽ",
+    "project_settings.enable_persona_free": "Allow Interview ነፃ ምላሽ",
+    "project_settings.unlock_xp_desc": "Require XP ከ ሌላ ተግባራት (e.g. Matching, ጥያቄ) ወደ ጀምር.",
+    "project_settings.base_xp": "Base XP Per ደረጃ",
+    "project_settings.permissions_header": "ጀብዱ Permissions",
+    "project_settings.perm_mode": "Allow ሁነታ Switching",
+    "project_settings.perm_visuals": "Allow እይታ ቀይር",
+    "project_settings.perm_lock_all": "Lock ሁሉም ጀብዱ ቅንብሮች",
+    "project_settings.nickname_desc": "ተማሪን የሚለይ መረጃ በፕሮጀክት ፋይሎች ውስጥ መታየት በማይኖርበት ጊዜ ሚስጥራዊ ስም (codename) ይጠቀሙ።",
+    "cmd.voice_start_done": "የድምፅ ቁጥጥር በርቷል። እንደ “ትልቅ ጽሑፍ” ወይም “Educator Hub ክፈት” ያለ ትዕዛዝ ይናገሩ። ለመጨረስ “ማዳመጥ አቁም” ይበሉ።"
+  },
+  "arabic": {
+    "cmd.voice_start_done": "التحكّم الصوتي مفعّل. قل أمراً مثل “نص أكبر” أو “افتح مركز المعلّم”. قل “توقف عن الاستماع” للإنهاء."
+  },
+  "bengali": {
+    "student.save_banner_title": "সংরক্ষণ আপনার অগ্রগতি",
+    "student.save_drive": "সংরক্ষণ ফাইল",
+    "project_settings.enable_socratic": "সক্রিয় করুন Socratic Tutor",
+    "project_settings.enable_free_response": "Allow অ্যাডভেঞ্চার বিনামূল্যে প্রতিক্রিয়া",
+    "project_settings.enable_persona_free": "Allow Interview বিনামূল্যে প্রতিক্রিয়া",
+    "project_settings.unlock_xp_desc": "শুরু করতে অন্যান্য কার্যকলাপ (যেমন Matching, কুইজ) থেকে XP প্রয়োজন।",
+    "project_settings.base_xp": "Base XP Per স্তর",
+    "project_settings.permissions_header": "অ্যাডভেঞ্চার Permissions",
+    "project_settings.perm_mode": "Allow মোড Switching",
+    "project_settings.perm_visuals": "Allow Visuals টগল",
+    "cmd.voice_start_done": "ভয়েস নিয়ন্ত্রণ চালু। “বড় লেখা” বা “educator hub খুলুন”-এর মতো একটি কমান্ড বলুন। শেষ করতে “শোনা বন্ধ করুন” বলুন।"
+  },
+  "burmese": {
+    "header.browser_tts_fallback_label": "Browser-အသံ အရန်",
+    "sidebar.tool_alignment_parent": "ဘာ ၎င်းတို့ ဖြစ်ကြသည် သင်ယူခြင်း",
+    "student.save_banner_title": "သိမ်းပါ သင်၏ တိုးတက်မှု",
+    "student.save_banner_desc": "နောက်ပြန် up သင်၏ အရင်းအမြစ်များ သို့ keep ကူးပါ ၏ သင်၏ အလုပ်.",
+    "student.save_drive": "သိမ်းပါ ဖိုင်",
+    "student.adventure_saved": "ခရီး တိုးတက်မှု ပါဝင် တွင် သိမ်းပါ",
+    "project_settings.enable_socratic": "ဖွင့်ပါ Socratic Tutor",
+    "project_settings.enable_free_response": "Allow ခရီး အခမဲ့ တုံ့ပြန်ချက်",
+    "project_settings.enable_persona_free": "Allow Interview အခမဲ့ တုံ့ပြန်ချက်",
+    "project_settings.unlock_xp_desc": "Require XP မှ အခြား လှုပ်ရှားမှုများ (e.g. Matching, စစ်ဆေးခြင်း) သို့ စတင်ပါ.",
+    "project_settings.base_xp": "Base XP Per အဆင့်",
+    "project_settings.permissions_header": "ခရီး Permissions",
+    "project_settings.perm_mode": "Allow မုဒ် Switching",
+    "project_settings.perm_custom": "စိတ်ကြိုက် Prompt ပေးခွင့်ပြုပါ",
+    "project_settings.perm_visuals": "Allow အမြင် ပြောင်းပါ",
+    "project_settings.perm_lock_all": "Lock အားလုံး ခရီး ဆက်တင်များ",
+    "cmd.voice_start_done": "အသံ ထိန်းချုပ်မှု ဖွင့်ထားသည်။ “စာသားကြီးအောင်” သို့မဟုတ် “educator hub ဖွင့်ပါ” ကဲ့သို့ အမိန့်တစ်ခု ပြောပါ။ ပြီးဆုံးရန် “နားထောင်ခြင်း ရပ်ပါ” ဟု ပြောပါ။"
+  },
+  "chin_falam": {
+    "header.browser_tts_fallback_aria": "Gemini TTS nih a refuse asilo a fail tikah browser voice fallback hman",
+    "header.browser_tts_fallback_desc": "Refuse mi/fail mi biacheo cu skip lo in system voice in rel.",
+    "header.browser_tts_fallback_label": "Browser aw bawmhnak",
+    "header.kokoro_english_only": "Kokoro voice cu English content lawng ah a apply",
+    "header.nav_documents": "Cazin",
+    "header.reading_theme_warm": "Lum Rong",
+    "header.voice_volume": "Awn khauh",
+    "header.engine_image_gemini_cloud": "Gemini (online cloud)",
+    "sidebar.ai_guide_welcome": "Aw lawi! Kei cu na AI Guide ka si. UDL lam hruainak he, app chungah lam ka hruaih khawh, asilo na cawnnak setting kha amah te in ka serh khawh. Na hal lawng law!",
+    "sidebar.tool_alignment_parent": "An Cawnnak Awk",
+    "project_settings.enable_socratic": "Socratic Tutor Enable",
+    "project_settings.socratic_desc": "Sianginn ngakchia nih hint ti'ah AI hal khawhter.",
+    "project_settings.enable_free_response": "Adventure Free Response Allow",
+    "project_settings.free_response_desc": "Multiple Choice lawng si lo in action type khawhter.",
+    "project_settings.enable_persona_free": "Interview Free Response Allow",
+    "project_settings.persona_free_desc": "Option select lawng si lo in biahalnak type khawhter.",
+    "project_settings.unlock_xp_desc": "Activity dang (e.g. Matching, Quiz) in XP hman hmasa lai.",
+    "project_settings.base_xp": "Level khat ti'ah Base XP",
+    "project_settings.base_xp_desc": "Difficulty curve set (Default: 100 XP)",
+    "project_settings.storybook_xp_desc": "Adventure *chungah* hmu mi XP export hmasa hman.",
+    "project_settings.permissions_header": "Adventure Permission hna",
+    "project_settings.perm_mode": "Mode Switch Allow",
+    "project_settings.perm_custom": "Custom Prompt Allow",
+    "project_settings.perm_visuals": "Visual Toggle Allow",
+    "project_settings.perm_lock_all": "Adventure Setting Vialte Lock",
+    "cmd.voice_start_done": "Aw uknak a on. “ca tampi” asiloah “educator hub hung” bantukin command chim. Dinh awkah “ngaihnak dinh” chim."
+  },
+  "chin_hakha": {
+    "header.accessible": "I ngeih khawh",
+    "header.browser_tts_fallback_desc": "Rel refused/failed biacheo he system voice instead i skipping.",
+    "header.nav_documents": "Cazin",
+    "header.engine_image_gemini_cloud": "Gemini (online cloud)",
+    "sidebar.ai_guide_welcome": "Halo! Kei cu nangmah AI Guide ka si. UDL strategies he ka in bawmh khawh, nangmah caah app ka hruai khawh, asilole nangmah cawnnak settings auto-setup ka tuah khawh. Hal hmanh!",
+    "student.save_banner_title": "Khoh nangmah Progress",
+    "student.save_banner_desc": "A hnu up nangmah resources ah keep copy i nangmah work.",
+    "student.save_drive": "Khoh file",
+    "student.load_file": "Load file",
+    "project_settings.socratic_desc": "Allow sianginn caa ah ask AI caah hints.",
+    "project_settings.free_response_desc": "Let sianginn caa type actions instead i just Multiple Choice.",
+    "project_settings.persona_free_desc": "Let sianginn caa type biahalnak instead i just selecting options.",
+    "project_settings.base_xp_desc": "Sets difficulty curve. (Default: 100 XP)",
+    "project_settings.perm_lock_all": "Lock dihlak Adventure Settings"
+  },
+  "chinese_simplified": {
+    "project_settings.storybook_xp_desc": "在冒险*内部*获得的导出所需 XP。",
+    "cmd.voice_start_done": "语音控制已开启。说出命令，例如“放大文字”或“打开教育者中心”。说“停止聆听”以结束。"
+  },
+  "chinese_traditional": {
+    "sidebar.tool_alignment_parent": "他們學到了什么",
+    "project_settings.enable_socratic": "啟用蘇格拉底辅導員",
+    "project_settings.storybook_xp_desc": "在冒險*內部*獲得的導出所需 XP。",
+    "cmd.voice_start_done": "語音控制已開啟。說出指令，例如「放大文字」或「開啟教育者中心」。說「停止聆聽」以結束。"
+  },
+  "dari": {
+    "cmd.voice_start_done": "کنترل صوتی روشن. فرمانی مانند «متن بزرگ‌تر» یا «باز کردن مرکز آموزگار» بگویید. برای پایان «گوش دادن را متوقف کن» بگویید."
+  },
+  "dutch": {
+    "cmd.voice_start_done": "Spraakbesturing aan. Zeg een opdracht zoals “grotere tekst” of “open de educator hub”. Zeg “stop met luisteren” om te stoppen."
+  },
+  "esperanto": {
+    "sidebar.ai_setup_name": "AI-agordon",
+    "project_settings.base_xp_desc": "Difinas la malfaclec-kurbon. (Defaŭlte: 100 XP)",
+    "cmd.voice_start_done": "Voĉregado ŝaltita. Diru komandon kiel “pli granda teksto” aŭ “malfermu la edukantan centron”. Diru “ĉesu aŭskulti” por fini."
+  },
+  "farsi": {
+    "cmd.voice_start_done": "کنترل صوتی روشن است. فرمانی مانند «متن بزرگ‌تر» یا «باز کردن مرکز مربیان» بگویید. برای پایان «شنیدن را متوقف کن» را بگویید."
+  },
+  "french": {
+    "cmd.voice_start_done": "Commande vocale activée. Dites une commande comme « texte plus grand » ou « ouvrir l’espace enseignant ». Dites « arrêter d’écouter » pour terminer."
+  },
+  "french_canadian": {
+    "cmd.voice_start_done": "Commande vocale activée. Dites une commande comme « plus gros texte » ou « ouvrir le carrefour de l’enseignant ». Dites « arrêter l’écoute » pour terminer."
+  },
+  "german": {
+    "sidebar.tool_alignment_parent": "was Sie sind Lernen",
+    "student.save_banner_title": "Speichern Dein Fortschritt",
+    "student.save_drive": "Speichern Datei",
+    "project_settings.enable_socratic": "Aktivieren Socratic Tutor",
+    "project_settings.persona_free_desc": "Let Schülers Typ Frages instead von nur auswählening Optionen.",
+    "project_settings.base_xp": "Base XP Pro Stufe",
+    "project_settings.permissions_header": "Abenteuer Permissions",
+    "project_settings.perm_visuals": "Visuals-Umschalter erlauben",
+    "project_settings.perm_lock_all": "Lock alle Abenteuer Einstellungen",
+    "cmd.voice_start_done": "Sprachsteuerung an. Sag einen Befehl wie „größerer Text“ oder „Educator Hub öffnen“. Sag „aufhören zuzuhören“, um zu beenden."
+  },
+  "greek": {
+    "sidebar.tool_alignment_parent": "τι Αυτοί είναι Μάθηση",
+    "sidebar.ai_setup_name": "της ρύθμισης AI",
+    "student.save_banner_title": "Αποθήκευση σας πρόοδος",
+    "student.save_banner_desc": "Πίσω up σας πόροι σε keep αντιγραφή του σας εργασία.",
+    "student.save_drive": "Αποθήκευση αρχείο",
+    "student.adventure_saved": "Περιπέτεια πρόοδος συμπεριλήφθηκε σε αποθήκευση",
+    "project_settings.enable_socratic": "Ενεργοποίηση Socratic Tutor",
+    "project_settings.socratic_desc": "Επιτρέπω μαθητής σε ask AI για υπόδειξη.",
+    "project_settings.enable_free_response": "Επιτρέπω Περιπέτεια Δωρεάν Απάντηση",
+    "project_settings.enable_persona_free": "Επιτρέπω Interview Δωρεάν Απάντηση",
+    "project_settings.unlock_xp_desc": "Require XP από άλλος δραστηριότητες (e.g. Αντιστοίχιση, κουίζ) σε έναρξη.",
+    "project_settings.base_xp": "Base XP Ανά επίπεδο",
+    "project_settings.storybook_xp_desc": "XP που κερδίζονται *μέσα* στο Adventure Mode και απαιτούνται για εξαγωγή.",
+    "project_settings.permissions_header": "Περιπέτεια Permissions",
+    "project_settings.perm_mode": "Επιτρέπω λειτουργία Switching",
+    "project_settings.perm_custom": "Επιτρέπω Custom Prompting",
+    "project_settings.perm_visuals": "Επιτρέπω οπτικός Εναλλαγή",
+    "project_settings.perm_lock_all": "Lock όλα Περιπέτεια ρυθμίσεις",
+    "cmd.voice_start_done": "Ο φωνητικός έλεγχος είναι ενεργός. Πείτε μια εντολή όπως «μεγαλύτερο κείμενο» ή «άνοιξε το educator hub». Πείτε «σταμάτα την ακρόαση» για να τελειώσετε."
+  },
+  "gujarati": {
+    "project_settings.enable_free_response": "Adventure ફ્રી રિસ્પોન્સ માટે પરવાનગી આપો",
+    "project_settings.enable_persona_free": "ઇન્ટરવ્યૂ ફ્રી રિસ્પોન્સ માટે પરવાનગી આપો",
+    "project_settings.storybook_xp_desc": "નિકાસ કરવા માટે Adventure *અંદર* કમાયેલ XP જરૂરી.",
+    "project_settings.permissions_header": "Adventure પરવાનગીઓ",
+    "project_settings.perm_lock_all": "બધી Adventure સેટિંગ્સ લૉક કરો",
+    "cmd.voice_start_done": "વૉઇસ નિયંત્રણ ચાલુ. “મોટું લખાણ” કે “એજ્યુકેટર હબ ખોલો” જેવો આદેશ બોલો. પૂરું કરવા “સાંભળવાનું બંધ કરો” કહો."
+  },
+  "haitian_creole": {
+    "project_settings.base_xp_desc": "Defini koub difikilte a. (Default: 100 XP)",
+    "project_settings.perm_lock_all": "Lock Tout Paramèt Avanti yo",
+    "cmd.voice_start_done": "Kontwòl pa vwa aktive. Di yon kòmand tankou “pi gwo tèks” oswa “louvri sant edikatè a”. Di “sispann koute” pou fini."
+  },
+  "hausa": {
+    "header.overlay_peach": "Launin peach",
+    "student.adventure_saved": "Bincike ci gaba haɗ ajiye",
+    "project_settings.enable_socratic": "Kunna Socratic Tutor",
+    "project_settings.socratic_desc": "Allow ɗalibi zuwa ask AI don shawara.",
+    "project_settings.enable_free_response": "Allow Bincike Free Response",
+    "project_settings.enable_persona_free": "Bada Damar Amsa ta 'Yanci ga Persona",
+    "project_settings.unlock_xp_desc": "Require XP daga other activities (e.g. Matching, gwaji) zuwa fara.",
+    "project_settings.base_xp": "Base XP Per matakin",
+    "project_settings.permissions_header": "Bincike Permissions",
+    "project_settings.perm_mode": "Allow yanayi Switching",
+    "project_settings.perm_visuals": "Allow gani Canza",
+    "project_settings.perm_lock_all": "Lock duka Bincike saiti",
+    "cmd.voice_start_done": "An kunna sarrafawa ta murya. Faɗa umarni kamar “babban rubutu” ko “buɗe cibiyar malamai”. Faɗa “daina saurara” don ƙarewa."
+  },
+  "hebrew": {
+    "cmd.voice_start_done": "שליטה קולית פעילה. אמרו פקודה כמו „טקסט גדול יותר” או „פתח את מרכז המחנכים”. אמרו „הפסק להאזין” כדי לסיים."
+  },
+  "hindi": {
+    "sidebar.tool_alignment_parent": "क्या वे हैं सीखना",
+    "student.save_banner_title": "सहेजें आपका प्रगति",
+    "student.save_banner_desc": "वापस up आपका संसाधन को keep एक कॉपी करें का आपका काम.",
+    "student.save_drive": "सहेजें फ़ाइल",
+    "student.adventure_saved": "साहसिक प्रगति शामिल में सहेजें",
+    "student.actions_search": "आज़माएँ: “read directions”, “check my progress” या “save my work”…",
+    "student.voice_control_on": "आवाज़ नियंत्रण चालू है। “bigger text” या “read directions” जैसा कोई आदेश बोलें। खत्म करने के लिए “stop listening” कहें।",
+    "project_settings.enable_socratic": "सक्षम करें Socratic Tutor",
+    "project_settings.socratic_desc": "अनुमति छात्र को ask AI के लिए संकेत.",
+    "project_settings.enable_free_response": "अनुमति साहसिक मुफ्त प्रतिक्रिया",
+    "project_settings.enable_persona_free": "अनुमति Interview मुफ्त प्रतिक्रिया",
+    "project_settings.base_xp": "Base XP प्रति स्तर",
+    "project_settings.storybook_xp_desc": "XP अर्जित करें *inside* साहसिक आवश्यक को निर्यात करें.",
+    "project_settings.permissions_header": "साहसिक Permissions",
+    "project_settings.perm_mode": "अनुमति मोड Switching",
+    "project_settings.perm_custom": "अनुमति कस्टम Prompting",
+    "project_settings.perm_visuals": "अनुमति दृश्य टॉगल करें",
+    "project_settings.perm_lock_all": "Lock सभी साहसिक सेटिंग्स",
+    "cmd.voice_start_done": "वॉइस नियंत्रण चालू। “बड़ा टेक्स्ट” या “educator hub खोलें” जैसा कोई आदेश बोलें। समाप्त करने के लिए “सुनना बंद करें” कहें।"
+  },
+  "hmong": {
+    "student.save_banner_desc": "Rov qab up koj kev pab cuam mus keep theej ntawm koj work.",
+    "student.adventure_restored": "Kev mus ncig kev nce qib restored!",
+    "student.adventure_saved": "Kev mus ncig kev nce qib suav nrog hauv khaws",
+    "project_settings.enable_socratic": "Qhib Socratic Tutor",
+    "project_settings.socratic_desc": "Allow tub ntxhais kawm mus ask AI rau cov lus qhia.",
+    "project_settings.enable_free_response": "Allow Kev mus ncig Free Response",
+    "project_settings.enable_persona_free": "Tso Cai Persona Teb Dawb",
+    "project_settings.unlock_xp_desc": "Require XP los ntawm lwm activities (e.g. Matching, kev sim) mus pib.",
+    "project_settings.base_xp": "Base XP Per theem",
+    "project_settings.base_xp_desc": "Sets kev nyuaj curve. (default: 100 XP)",
+    "project_settings.permissions_header": "Kev mus ncig Permissions",
+    "project_settings.perm_mode": "Allow hom Switching",
+    "project_settings.perm_visuals": "Allow kev pom Hloov",
+    "project_settings.perm_lock_all": "Lock tag nrho Kev mus ncig kev teeb tsa",
+    "cmd.voice_start_done": "Tswj suab qhib lawm. Hais ib qho lus xws li “ntawv loj dua” lossis “qhib educator hub”. Hais “tsum mloog” los xaus."
+  },
+  "igbo": {
+    "student.adventure_saved": "Njem nlere ọganihu gụnyere na chekwaa",
+    "project_settings.enable_socratic": "Kwado Socratic Tutor",
+    "project_settings.socratic_desc": "Allow nwa akwụkwọ na ask AI maka ihe ngosi.",
+    "project_settings.enable_free_response": "Allow Njem nlere Free Response",
+    "project_settings.enable_persona_free": "Kwe ka Azịza Efu nke Ajụjụ Ọnụ",
+    "project_settings.unlock_xp_desc": "Require XP site na other activities (e.g. Matching, ajụjụ ọnụ) na bido.",
+    "project_settings.base_xp": "Base XP Per ọkwa",
+    "project_settings.base_xp_desc": "Sets ihe isi ike curve. (ndabara: 100 XP)",
+    "project_settings.permissions_header": "Njem nlere Permissions",
+    "project_settings.perm_mode": "Allow ọnọdụ Switching",
+    "project_settings.perm_visuals": "Allow ihu Gbanwee",
+    "project_settings.perm_lock_all": "Lock niile Njem nlere ntọala",
+    "cmd.voice_start_done": "Njikwa olu agbanyela. Kwuo iwu dịka “ederede buru ibu” ma ọ bụ “mepee ebe nzukọ onye nkuzi”. Kwuo “kwụsị ige ntị” iji kwụsị."
+  },
+  "indonesian": {
+    "sidebar.tool_alignment_parent": "apa Mereka adalah Pembelajaran",
+    "student.save_banner_title": "Simpan Anda kemajuan",
+    "student.save_banner_desc": "Kembali up Anda sumber daya ke keep sebuah salin Anda kerja.",
+    "student.adventure_saved": "Petualangan kemajuan disertakan di simpan",
+    "project_settings.enable_socratic": "Aktifkan Socratic Tutor",
+    "project_settings.socratic_desc": "Izinkan siswa ke ask AI untuk petunjuk.",
+    "project_settings.enable_free_response": "Izinkan Petualangan Bebas Tanggapan",
+    "project_settings.free_response_desc": "Let siswa tulis tindakan instead baru saja Banyak Pilihan.",
+    "project_settings.enable_persona_free": "Izinkan Interview Bebas Tanggapan",
+    "project_settings.unlock_xp_desc": "Require XP dari lainnya aktivitas (misal Matching, kuis) ke mulai.",
+    "project_settings.base_xp": "Base XP Per tingkat",
+    "project_settings.permissions_header": "Petualangan Permissions",
+    "project_settings.perm_mode": "Izinkan mode Switching",
+    "project_settings.perm_custom": "Izinkan Custom Prompting",
+    "project_settings.perm_visuals": "Izinkan visual Alihkan",
+    "project_settings.perm_lock_all": "Lock semua Petualangan pengaturan",
+    "cmd.voice_start_done": "Kontrol suara aktif. Ucapkan perintah seperti “perbesar teks” atau “buka educator hub”. Ucapkan “berhenti mendengarkan” untuk selesai."
+  },
+  "italian": {
+    "sidebar.tool_alignment_parent": "cosa Essi sono Apprendimento",
+    "student.save_banner_title": "Salva tuo progresso",
+    "student.save_banner_desc": "Indietro up tuo risorse un keep un copia di tuo lavoro.",
+    "student.adventure_saved": "Avventura progresso incluso in salva",
+    "project_settings.enable_socratic": "Abilita Socratic Tutor",
+    "project_settings.socratic_desc": "Permettere studenti un ask AI per suggerimenti.",
+    "project_settings.enable_free_response": "Permettere Avventura Gratuito Risposta",
+    "project_settings.enable_persona_free": "Permettere Intervisualizza Gratuito Risposta",
+    "project_settings.unlock_xp_desc": "Require XP da altro attività (es. Matching, quiz) un inizia.",
+    "project_settings.base_xp": "Base XP Per livelli",
+    "project_settings.base_xp_desc": "Sets il difficoltà curve. (predefinito: 100 XP)",
+    "project_settings.permissions_header": "Avventura Permissions",
+    "project_settings.perm_mode": "Permettere modalità Switching",
+    "project_settings.perm_custom": "Permettere Custom Prompting",
+    "project_settings.perm_visuals": "Permettere visivo Attiva/Disattiva",
+    "project_settings.perm_lock_all": "Lock tutti Avventura impostazioni",
+    "cmd.voice_start_done": "Controllo vocale attivo. Pronuncia un comando come “ingrandisci il testo” o “apri l'educator hub”. Di' “smetti di ascoltare” per terminare."
+  },
+  "japanese": {
+    "project_settings.unlock_xp_desc": "他のアクティビティ (マッチング、クイズなど) からのXPを開始に必要にします。",
+    "cmd.voice_start_done": "音声操作がオンになりました。「文字を大きく」や「Educator Hub を開く」のように話してください。終了するには「聞き取りを止めて」と言ってください。"
+  },
+  "kannada": {
+    "cmd.voice_start_done": "ಧ್ವನಿ ನಿಯಂತ್ರಣ ಆನ್. “ದೊಡ್ಡ ಪಠ್ಯ” ಅಥವಾ “Educator Hub ತೆರೆಯಿರಿ” ನಂತಹ ಆದೇಶವನ್ನು ಹೇಳಿ. ಮುಗಿಸಲು “ಆಲಿಸುವುದನ್ನು ನಿಲ್ಲಿಸಿ” ಎಂದು ಹೇಳಿ."
+  },
+  "karen": {
+    "header.browser_tts_fallback_desc": "ဖးတၢ် refused/failed တၢ်ကတိၤထူ ဒီး system voice instead အ skipping.",
+    "header.browser_tts_fallback_label": "ဘရီၣ်စၢၣ်ကလုၢ်တၢ်မၤစၢၤ",
+    "header.reading_theme_rose": "နှင်းဆီ",
+    "header.reading_theme_warm": "နွေးထွေး",
+    "header.voice_volume": "တၢ်အါအစှၤ",
+    "header.voice_browser_group": "Browser / ပီးအလီ",
+    "student.save_banner_title": "ပာ်ဖျါ နၤအ Progress",
+    "student.save_banner_desc": "ကဒါက္ၤ up နၤအ resources ဆူ keep copy အ နၤအ work.",
+    "student.save_drive": "ပာ်ဖျါ File",
+    "project_settings.socratic_desc": "Allow ဖိသၣ်ကၠိ ဆူ ask AI လ၁် hints.",
+    "project_settings.free_response_desc": "Let ဖိသၣ်ကၠိ type actions instead အ just Multiple Choice.",
+    "project_settings.persona_free_desc": "Let ဖိသၣ်ကၠိ type တၢ်သံကွၢ် instead အ just selecting options.",
+    "project_settings.base_xp_desc": "Sets difficulty curve. (Default: 100 XP)",
+    "cmd.voice_start_done": "ကလုၢ်တၢ်ပၢ ထၢၣ်ထီၣ်လံ. တဲတၢ်ပၢဒ်အမ့ၢ် “လံာ်မဲာ်ဒိၣ်ထီၣ်” မ့တမ့ၢ် “အိးထီၣ် educator hub”. တဲ “ပတုာ်ဒိကနၣ်” ဒ်သိးကဝံၤ."
+  },
+  "khmer": {
+    "sidebar.tool_alignment_parent": "អ្វី ពួកគេ គឺ ការរៀន",
+    "student.save_banner_title": "រក្សាទុក របស់អ្នក វឌ្ឍនភាព",
+    "student.save_banner_desc": "ត្រឡប់ up របស់អ្នក ធនធាន ទៅ keep ចម្លង នៃ របស់អ្នក ការងារ.",
+    "student.adventure_saved": "ដំណើរផ្សងព្រេង វឌ្ឍនភាព បានរួមបញ្ចូល ក្នុង រក្សាទុក",
+    "project_settings.enable_socratic": "បើកដំណើរការ Socratic Tutor",
+    "project_settings.enable_free_response": "Allow ដំណើរផ្សងព្រេង ឥតគិតថ្លៃ ការឆ្លើយតប",
+    "project_settings.enable_persona_free": "Allow Interview ឥតគិតថ្លៃ ការឆ្លើយតប",
+    "project_settings.base_xp": "Base XP Per កម្រិត",
+    "project_settings.permissions_header": "ដំណើរផ្សងព្រេង Permissions",
+    "project_settings.perm_mode": "Allow របៀប Switching",
+    "project_settings.perm_custom": "អនុញ្ញាតការសរសេរ Prompt ផ្ទាល់ខ្លួន",
+    "project_settings.perm_visuals": "Allow រូបភាព បិទបើក",
+    "project_settings.perm_lock_all": "Lock ទាំងអស់ ដំណើរផ្សងព្រេង ការកំណត់",
+    "cmd.voice_start_done": "ការបញ្ជាដោយសំឡេងបើក។ និយាយពាក្យបញ្ជាដូចជា “អក្សរធំជាងមុន” ឬ “បើកមជ្ឈមណ្ឌលគ្រូបង្រៀន”។ និយាយ “ឈប់ស្តាប់” ដើម្បីបញ្ចប់។"
+  },
+  "kinyarwanda": {
+    "student.adventure_saved": "Iterambere ry'urugendo ryongeyemo muri save",
+    "project_settings.socratic_desc": "Emerera abanyeshuri kubaza AI ibyifuzo.",
+    "project_settings.enable_free_response": "Emerera Igisubizo Cyemewe cy'Urugendo",
+    "project_settings.free_response_desc": "Emerera abanyeshuri kwandika ibikorwa aho gutoranya gusa mu Bibazo byinshi.",
+    "project_settings.enable_persona_free": "Emerera Igisubizo Cyemewe cy'Ikibazo",
+    "project_settings.base_xp_desc": "Ishyiraho urutonde rw'ubukana. (Default: 100 XP)",
+    "cmd.voice_start_done": "Igenzura ry’ijwi ryafunguwe. Vuga itegeko nka “inyandiko nini” cyangwa “fungura ihuriro ry’abarezi”. Vuga “hagarika kumva” kugira ngo urangize."
+  },
+  "kirundi": {
+    "header.kokoro_english_only": "Kokoro ijwi applies ku English ibirimwo",
+    "student.adventure_saved": "Ingendo iterambere vyashizwemo muri bika",
+    "project_settings.enable_socratic": "Emerera Socratic Tutor",
+    "project_settings.socratic_desc": "Allow umunyeshure ku ask AI kuri impanuro.",
+    "project_settings.enable_free_response": "Allow Ingendo Free Response",
+    "project_settings.enable_persona_free": "Emerera Inyishu z'Umwidegemvyo mu Bibazo",
+    "project_settings.unlock_xp_desc": "Require XP kuva ikindi activities (e.g. Matching, ikizamini) ku tangura.",
+    "project_settings.base_xp": "Base XP Per urwego",
+    "project_settings.perm_mode": "Allow uburyo Switching",
+    "project_settings.perm_custom": "Emerera Ibibazo Bisanzwe",
+    "project_settings.perm_visuals": "Allow ibibonwa Hindura",
+    "project_settings.perm_lock_all": "Lock vyose Ingendo ihirahirwa",
+    "cmd.voice_start_done": "Igenzura ry'ijwi rikora. Vuga itegeko nk'iri “inyandiko nini” canke “fungura ihuriro ry'abigisha”. Vuga “hagarika kwumviriza” kugira urangize."
+  },
+  "korean": {
+    "student.save_banner_title": "저장 당신의 진행 상황",
+    "student.save_banner_desc": "뒤로 up 당신의 리소스 에 keep 복사 의 당신의 작업.",
+    "student.save_drive": "저장 파일",
+    "student.adventure_saved": "모험 진행 상황 포함됨 안에 저장",
+    "student.actions_search": "“read directions”, “check my progress”, “save my work” 같은 명령을 입력해 보세요…",
+    "student.voice_control_on": "음성 제어가 켜졌습니다. “bigger text” 또는 “read directions” 같은 명령을 말하세요. 끝내려면 “stop listening”이라고 말하세요.",
+    "project_settings.enable_socratic": "활성화 Socratic Tutor",
+    "project_settings.socratic_desc": "허용 학생 에 ask AI 위한 힌트.",
+    "project_settings.enable_free_response": "허용 모험 무료 응답",
+    "project_settings.enable_persona_free": "허용 Interview 무료 응답",
+    "project_settings.unlock_xp_desc": "Require XP 에서 다른 활동 (e.g. Matching, 퀴즈) 에 시작.",
+    "project_settings.base_xp": "Base XP 당 수준",
+    "project_settings.permissions_header": "모험 Permissions",
+    "project_settings.perm_mode": "허용 모드 Switching",
+    "project_settings.perm_custom": "허용 사용자 정의 Prompting",
+    "project_settings.perm_visuals": "허용 시각 전환",
+    "project_settings.perm_lock_all": "Lock 모든 모험 설정",
+    "cmd.voice_start_done": "음성 제어가 켜졌습니다. “글자 크게”나 “Educator Hub 열기” 같은 명령을 말하세요. 끝내려면 “듣기 중지”라고 말하세요."
+  },
+  "lao": {
+    "project_settings.unlock_xp_desc": "ຕ້ອງການ XP ຈາກກິດຈະກຳອື່ນ (ເຊັ່ນ Matching, Quiz) ກ່ອນເລີ່ມ",
+    "cmd.voice_start_done": "ເປີດການຄວບຄຸມດ້ວຍສຽງແລ້ວ. ເວົ້າຄຳສັ່ງເຊັ່ນ “ຕົວໜັງສືໃຫຍ່ຂຶ້ນ” ຫຼື “ເປີດສູນຄູສອນ”. ເວົ້າ “ຢຸດຟັງ” ເພື່ອສິ້ນສຸດ."
+  },
+  "latin": {
+    "sidebar.ai_setup_name": "apparatum AI",
+    "student.save_banner_title": "Servā tuus prōgressus",
+    "student.save_banner_desc": "Retrō up tuus subsidia ad keep trānscrībe tuus work.",
+    "student.save_drive": "Servā tabula",
+    "student.load_file": "Onerā tabulam",
+    "student.adventure_saved": "Adventure prōgressus inclūsumma in servā",
+    "project_settings.enable_socratic": "Permitte Socratic Tutor",
+    "project_settings.socratic_desc": "Allow discipulus ad ask AI prō indicium.",
+    "project_settings.enable_free_response": "Permitte Responsum Liberum in Adventure",
+    "project_settings.unlock_xp_desc": "Require XP ā alius activities (e.g. Matching, quaestiōnārium) ad incipe.",
+    "project_settings.base_xp": "Base XP Per gradus",
+    "project_settings.storybook_xp_desc": "XP *intra* Adventure parta ad exportandum requiruntur.",
+    "project_settings.permissions_header": "Permissiones Adventure",
+    "project_settings.perm_mode": "Allow modus Switching",
+    "project_settings.perm_visuals": "Allow vīsuālis Mūtā",
+    "project_settings.perm_lock_all": "Lock omnia Adventure cōnstitūtiōnēs",
+    "cmd.voice_start_done": "Moderatio vocis activa. Dic mandatum ut “textus maior” vel “aperi centrum educatoris”. Dic “desine auscultare” ut finias."
+  },
+  "lingala": {
+    "student.adventure_saved": "Mobembo bokoli bakisami na bombá",
+    "student.actions_search": "Meká “tángá malako”, “talá bokoli na ngai”, to “bombá mosala na ngai”…",
+    "student.voice_control_on": "Botambwisi na mongongo efungwami. Lobá motindo lokola “makomi minene” to “tángá malako”. Lobá “stop listening” mpo na kosilisa.",
+    "project_settings.enable_socratic": "Fungolá Socratic Tutor",
+    "project_settings.socratic_desc": "Allow moyekoli na ask AI mpo na elembo.",
+    "project_settings.enable_free_response": "Allow Mobembo Free Response",
+    "project_settings.unlock_xp_desc": "Require XP uta mosusu activities (e.g. Matching, momekano) na bandá.",
+    "project_settings.base_xp": "Base XP Per niveau",
+    "project_settings.base_xp_desc": "Sets mpasi curve. (ya ebandeli: 100 XP)",
+    "project_settings.permissions_header": "Mobembo Permissions",
+    "project_settings.perm_mode": "Allow lolenge Switching",
+    "project_settings.perm_custom": "Pesa Nzela na Mituna na Mposa na Yo",
+    "project_settings.perm_visuals": "Allow elilingi Bongolá",
+    "project_settings.perm_lock_all": "Lock nyonso Mobembo bobongisi",
+    "cmd.voice_start_done": "Bokambi na mongongo epɛlisami. Loba liloba lokola “makomi minene” to “fungola educator hub”. Loba “tika koyoka” mpo na kosilisa."
+  },
+  "malayalam": {
+    "project_settings.enable_free_response": "അഡ്വഞ്ചർ ഫ്രീ റെസ്പോൺസ് അനുവദിക്കുക",
+    "project_settings.enable_persona_free": "ഇന്റർവ്യൂ ഫ്രീ റെസ്പോൺസ് അനുവദിക്കുക",
+    "cmd.voice_start_done": "വോയ്സ് നിയന്ത്രണം ഓൺ. “bigger text” അല്ലെങ്കിൽ “open the educator hub” പോലുള്ള ഒരു കമാൻഡ് പറയുക. പൂർത്തിയാക്കാൻ “stop listening” പറയുക."
+  },
+  "marathi": {
+    "project_settings.enable_free_response": "Adventure मुक्त प्रतिसादास परवानगी द्या",
+    "project_settings.storybook_xp_desc": "निर्यात करण्यासाठी Adventure *च्या आत* कमावलेले XP आवश्यक.",
+    "project_settings.permissions_header": "Adventure परवानग्या",
+    "project_settings.perm_lock_all": "सर्व Adventure सेटिंग्ज लॉक करा",
+    "cmd.voice_start_done": "व्हॉइस नियंत्रण चालू. “मोठा मजकूर” किंवा “एज्युकेटर हब उघडा” यासारखी आज्ञा सांगा. संपवण्यासाठी “ऐकणे थांबवा” म्हणा."
+  },
+  "marshallese": {
+    "header.browser_tts_fallback_aria": "Kōjerbal browser voice as fallback ñe Gemini TTS refuses ak fails",
+    "header.browser_tts_fallback_desc": "Riit refused/failed sentences ippan eo system voice instead in skipping.",
+    "sidebar.ai_guide_welcome": "Iọkwe! Ña am AI Guide. I maroñ jipañ ippaṃ kōn UDL strategies, tōl eok ilo app eo, ak make-kōṃṃan settings ko an katak eo am. Bar kajjitōk wōt!",
+    "student.save_banner_title": "Kōjparok eo am Progress",
+    "student.save_banner_desc": "Back up eo am resources ñan keep a copy in eo am work.",
+    "student.load_file": "Load fail",
+    "project_settings.socratic_desc": "Allow rūkkatak ñan ask AI ñan hints.",
+    "project_settings.persona_free_desc": "Let rūkkatak type kajjitōk instead in just selecting options.",
+    "project_settings.base_xp_desc": "Sets eo difficulty curve. (Default: 100 XP)",
+    "project_settings.perm_lock_all": "Lock aolep Adventure Settings",
+    "cmd.voice_start_done": "Kein kōllaajrak kōn ainikien epeḷḷọk. Ba juon command āinwōt “leta eḷapḷọk” ak “kapeḷḷọk educator hub”. Ba “bōjrak roñjake” ñan kaṃōjḷọk."
+  },
+  "nepali": {
+    "sidebar.tool_alignment_parent": "के उनीहरू छन् सिकाइ",
+    "student.save_banner_title": "सुरक्षित गर्नुहोस् तपाईंको प्रगति",
+    "student.save_banner_desc": "फर्केर up तपाईंको स्रोतहरू मा keep एक प्रतिलिपि गर्नुहोस् को तपाईंको काम.",
+    "student.save_drive": "सुरक्षित गर्नुहोस् फाइल",
+    "student.adventure_saved": "साहसिक प्रगति समावेश मा सुरक्षित गर्नुहोस्",
+    "project_settings.enable_socratic": "सक्षम गर्नुहोस् Socratic Tutor",
+    "project_settings.enable_free_response": "Allow साहसिक नि:शुल्क प्रतिक्रिया",
+    "project_settings.enable_persona_free": "Allow Interview नि:शुल्क प्रतिक्रिया",
+    "project_settings.base_xp": "Base XP Per स्तर",
+    "project_settings.permissions_header": "साहसिक Permissions",
+    "project_settings.perm_mode": "Allow मोड Switching",
+    "project_settings.perm_visuals": "Allow दृश्य टगल गर्नुहोस्",
+    "project_settings.perm_lock_all": "Lock सबै साहसिक सेटिङहरू",
+    "cmd.voice_start_done": "आवाज नियन्त्रण चालु। “ठूलो पाठ” वा “educator hub खोल” जस्ता आदेश भन्नुहोस्। समाप्त गर्न “सुन्न रोक” भन्नुहोस्।"
+  },
+  "pashto": {
+    "project_settings.perm_lock_all": "قفل ټول تنظیمات مهم",
+    "cmd.voice_start_done": "د غږ کنټرول فعال دی. یو امر ووایه لکه “لوی متن” یا “د ښوونکي مرکز پرانیزه”. د پای لپاره “اوریدل ودروه” ووایه."
+  },
+  "polish": {
+    "header.browser_tts_fallback_desc": "Czytaj odrzucone/niepowodzone zdania głosem systemowym zamiast je pomijać.",
+    "sidebar.ai_setup_name": "konfiguracji AI",
+    "project_settings.enable_socratic": "Włącz Tutor Sokratejski",
+    "project_settings.enable_free_response": "Zezwól na swobodne odpowiedzi w Adventure Mode",
+    "project_settings.perm_mode": "Zezwól przełączanie trybu",
+    "project_settings.perm_custom": "Zezwól użytkownika wskazówki",
+    "project_settings.perm_visuals": "Zezwól przełączanie wizualizacji",
+    "cmd.voice_start_done": "Sterowanie głosem włączone. Powiedz polecenie, np. „większy tekst” lub „otwórz centrum nauczyciela”. Powiedz „przestań słuchać”, aby zakończyć."
+  },
+  "portuguese_angola": {
+    "student.adventure_saved": "Progresso da aventura incluído no salvamento",
+    "cmd.voice_start_done": "Controlo por voz ativado. Diga um comando como “texto maior” ou “abrir o centro do educador”. Diga “parar de ouvir” para terminar."
+  },
+  "portuguese_brazil": {
+    "cmd.voice_start_done": "Controle por voz ativado. Diga um comando como “texto maior” ou “abrir o hub do educador”. Diga “parar de ouvir” para finalizar."
+  },
+  "portuguese_portugal": {
+    "student.save_banner_title": "Salve Seu Progresso",
+    "student.save_banner_desc": "Faça backup dos seus recursos para guardar uma cópia do seu trabalho.",
+    "student.adventure_saved": "Progresso da aventura incluído no salvamento",
+    "cmd.voice_start_done": "Controlo por voz ativado. Diga um comando como “texto maior” ou “abrir o centro do educador”. Diga “parar de escutar” para terminar."
+  },
+  "punjabi": {
+    "sidebar.tool_alignment_parent": "ਕੀ ਉਹ ਹਨ ਸਿੱਖਣਾ",
+    "student.save_banner_title": "ਸੰਭਾਲੋ ਤੁਹਾਡਾ ਤਰੱਕੀ",
+    "student.save_banner_desc": "ਵਾਪਸ up ਤੁਹਾਡਾ ਸਰੋਤ ਨੂੰ keep ਇੱਕ ਨਕਲ ਕਰੋ ਦਾ ਤੁਹਾਡਾ ਕੰਮ.",
+    "student.save_drive": "ਸੰਭਾਲੋ ਫਾਈਲ",
+    "student.adventure_saved": "ਸਾਹਸ ਤਰੱਕੀ ਸ਼ਾਮਲ ਵਿੱਚ ਸੰਭਾਲੋ",
+    "project_settings.enable_socratic": "ਯੋਗ ਕਰੋ Socratic Tutor",
+    "project_settings.enable_free_response": "Allow ਸਾਹਸ ਮੁਫ਼ਤ ਜਵਾਬ",
+    "project_settings.enable_persona_free": "Allow Interview ਮੁਫ਼ਤ ਜਵਾਬ",
+    "project_settings.unlock_xp_desc": "Require XP ਤੋਂ ਹੋਰ ਗਤੀਵਿਧੀਆਂ (e.g. Matching, ਕਵਿਜ਼) ਨੂੰ ਸ਼ੁਰੂ ਕਰੋ.",
+    "project_settings.base_xp": "Base XP Per ਪੱਧਰ",
+    "project_settings.permissions_header": "ਸਾਹਸ Permissions",
+    "project_settings.perm_mode": "Allow ਮੋਡ Switching",
+    "project_settings.perm_visuals": "Allow ਦ੍ਰਿਸ਼ਟੀ ਟੌਗਲ ਕਰੋ",
+    "project_settings.perm_lock_all": "Lock ਸਾਰੇ ਸਾਹਸ ਸੈਟਿੰਗਾਂ",
+    "cmd.voice_start_done": "ਆਵਾਜ਼ ਕੰਟ੍ਰੋਲ ਚਾਲੂ। ਕੋਈ ਕਮਾਂਡ ਕਹੋ ਜਿਵੇਂ “ਟੈਕਸਟ ਵੱਡਾ” ਜਾਂ “ਐਜੂਕੇਟਰ ਹੱਬ ਖੋਲ੍ਹੋ”। ਖ਼ਤਮ ਕਰਨ ਲਈ “ਸੁਣਨਾ ਬੰਦ ਕਰੋ” ਕਹੋ।"
+  },
+  "romanian": {
+    "sidebar.tool_alignment_parent": "ce They sunt Învățare",
+    "student.save_banner_title": "Salvează tău progres",
+    "student.adventure_saved": "Aventură progres inclus în salvează",
+    "project_settings.enable_socratic": "Activează Socratic Tutor",
+    "project_settings.socratic_desc": "Allow elev la ask AI pentru indiciu.",
+    "project_settings.enable_free_response": "Allow Aventură Free Response",
+    "project_settings.enable_persona_free": "Permite răspuns liber la Persona",
+    "project_settings.unlock_xp_desc": "Require XP din other activities (e.g. Potrivire, test) la începe.",
+    "project_settings.base_xp": "Base XP Per nivel",
+    "project_settings.permissions_header": "Aventură Permissions",
+    "project_settings.perm_mode": "Allow mod Switching",
+    "project_settings.perm_visuals": "Allow vizual Comută",
+    "project_settings.perm_lock_all": "Lock toate Aventură setări",
+    "cmd.voice_start_done": "Controlul vocal este activat. Spune o comandă precum „text mai mare” sau „deschide centrul pentru educatori”. Spune „oprește ascultarea” pentru a încheia."
+  },
+  "russian": {
+    "cmd.voice_start_done": "Голосовое управление включено. Скажите команду, например «крупнее текст» или «открыть центр педагога». Скажите «прекратить слушать», чтобы завершить."
+  },
+  "somali": {
+    "cmd.voice_start_done": "Xakamaynta codka waa shidan. Sheeg amar sida “qoraal weyn” ama “fur xarunta macallinka”. Dheh “jooji dhegaysiga” si aad u dhammayso."
+  },
+  "spanish_castilian": {
+    "cmd.voice_start_done": "Control por voz activado. Di un comando como “texto más grande” o “abre el centro del educador”. Di “deja de escuchar” para terminar."
+  },
+  "spanish_latin_america": {
+    "cmd.voice_start_done": "Control por voz activado. Di un comando como “texto más grande” o “abre el centro del educador”. Di “deja de escuchar” para terminar."
+  },
+  "swahili": {
+    "project_settings.enable_socratic": "Wezesha Socratic Tutor",
+    "project_settings.enable_free_response": "Ruhusu Safari Bure Jibu",
+    "project_settings.enable_persona_free": "Ruhusu Interview Bure Jibu",
+    "project_settings.base_xp": "Base XP Kwa kiwango",
+    "project_settings.permissions_header": "Safari Permissions",
+    "project_settings.perm_mode": "Ruhusu hali Switching",
+    "project_settings.perm_custom": "Ruhusu Custom Prompting",
+    "project_settings.perm_visuals": "Ruhusu kuona Geuza",
+    "project_settings.perm_lock_all": "Lock yote Safari mipangilio",
+    "cmd.voice_start_done": "Udhibiti kwa sauti umewashwa. Sema amri kama “maandishi makubwa” au “fungua kitovu cha mwalimu”. Sema “acha kusikiliza” ili kumaliza."
+  },
+  "tagalog": {
+    "sidebar.tool_alignment_parent": "ano Sila ay Pag-aaral",
+    "student.save_banner_title": "I-save iyong pag-unlad",
+    "project_settings.enable_socratic": "Paganahin Socratic Tutor",
+    "project_settings.enable_free_response": "Payagan Pakikipagsapalaran Libre Tugon",
+    "project_settings.enable_persona_free": "Payagan Interview Libre Tugon",
+    "project_settings.base_xp": "Base XP Bawat antas",
+    "project_settings.permissions_header": "Pakikipagsapalaran Permissions",
+    "project_settings.perm_mode": "Payagan mode Switching",
+    "project_settings.perm_custom": "Payagan Custom Prompting",
+    "project_settings.perm_visuals": "Payagan biswal I-toggle",
+    "project_settings.perm_lock_all": "Lock lahat Pakikipagsapalaran mga setting",
+    "cmd.voice_start_done": "Naka-on ang kontrol sa boses. Magsabi ng utos tulad ng “mas malaking teksto” o “buksan ang educator hub”. Sabihin ang “tumigil sa pakikinig” para matapos."
+  },
+  "tamil": {
+    "header.nav_ai": "செயற்கை",
+    "student.save_banner_title": "சேமி உங்கள் முன்னேற்றம்",
+    "student.save_drive": "சேமி கோப்பு",
+    "student.adventure_saved": "சாகசம் முன்னேற்றம் சேர்க்கப்பட்டது இல் சேமி",
+    "project_settings.enable_socratic": "இயக்கு Socratic Tutor",
+    "project_settings.enable_free_response": "Allow சாகசம் Free Response",
+    "project_settings.unlock_xp_desc": "Require XP இருந்து other activities (e.g. Matching, வினாடி வினா) க்கு தொடங்கு.",
+    "project_settings.base_xp": "Base XP Per நிலை",
+    "project_settings.permissions_header": "சாகசம் Permissions",
+    "project_settings.perm_mode": "Allow பயன்முறை Switching",
+    "project_settings.perm_visuals": "Allow காட்சி மாற்று",
+    "project_settings.perm_lock_all": "Lock எல்லாம் சாகசம் அமைப்புகள்",
+    "cmd.voice_start_done": "குரல் கட்டுப்பாடு இயக்கத்தில். “பெரிய உரை” அல்லது “கல்வியாளர் மையத்தைத் திற” போன்ற கட்டளையைச் சொல்லுங்கள். முடிக்க “கேட்பதை நிறுத்து” எனச் சொல்லுங்கள்."
+  },
+  "telugu": {
+    "student.save_banner_title": "సేవ్ చేయి మీ పురోగతి",
+    "student.save_drive": "సేవ్ చేయి ఫైల్",
+    "student.adventure_saved": "సాహసం పురోగతి చేర్చబడింది లో సేవ్ చేయి",
+    "project_settings.enable_socratic": "ప్రారంభించు Socratic Tutor",
+    "project_settings.enable_free_response": "Allow సాహసం Free Response",
+    "project_settings.unlock_xp_desc": "Require XP నుండి other activities (e.g. Matching, క్విజ్) కు ప్రారంభించు.",
+    "project_settings.base_xp": "Base XP Per స్థాయి",
+    "project_settings.permissions_header": "సాహసం Permissions",
+    "project_settings.perm_mode": "Allow మోడ్ Switching",
+    "project_settings.perm_visuals": "Allow దృశ్య మార్చు",
+    "project_settings.perm_lock_all": "Lock అన్నీ సాహసం సెట్టింగులు",
+    "cmd.voice_start_done": "వాయిస్ నియంత్రణ ఆన్‌లో ఉంది. “పెద్ద టెక్స్ట్” లేదా “educator hub తెరవండి” వంటి ఆదేశాన్ని చెప్పండి. ముగించడానికి “వినడం ఆపు” అని చెప్పండి."
+  },
+  "thai": {
+    "project_settings.unlock_xp_desc": "ต้องการ XP จากกิจกรรมอื่น (เช่น Matching, Quiz) ก่อนเริ่ม",
+    "cmd.voice_start_done": "เปิดการควบคุมด้วยเสียงแล้ว พูดคำสั่ง เช่น “ขยายตัวอักษร” หรือ “เปิด educator hub” พูด “หยุดฟัง” เพื่อจบ"
+  },
+  "tigrinya": {
+    "student.adventure_saved": "ናይ ኣድቨንቸር ዕቤት ኣጠቓሊሉ ኣብ ኣቐምጥ",
+    "project_settings.enable_socratic": "ኣንቅሕ Socratic Tutor",
+    "project_settings.enable_free_response": "Allow ናይ ኣድቨንቸር ናጻ መልሲ",
+    "project_settings.enable_persona_free": "Allow Interview ናጻ መልሲ",
+    "project_settings.unlock_xp_desc": "Require XP ካብ ካልእ ንጥፈታት (e.g. Matching, ፈተና) ናብ ጀምር.",
+    "project_settings.base_xp": "Base XP Per ደረጃ",
+    "project_settings.base_xp_desc": "Sets ኣጸጋሚ curve. (ቀዳማይ ምርጫ: 100 XP)",
+    "project_settings.permissions_header": "ናይ ኣድቨንቸር Permissions",
+    "project_settings.perm_mode": "Allow ኣገባብ Switching",
+    "project_settings.perm_custom": "ናይ ባዕሊ ምንቅስቓስ ፍቐድ",
+    "project_settings.perm_visuals": "Allow ምርኢት ቀይር",
+    "project_settings.perm_lock_all": "Lock ኩሉ ናይ ኣድቨንቸር ስርዓታት",
+    "project_settings.student_byok_adults_confirmed": "ነዚ ፕሮጀክት ዝጥቀም ነፍሲ ወከፍ ተማሃራይ 18 ዓመት ወይ ካብኡ ንላዕሊ ምዃኑ ኣረጋግጽ",
+    "cmd.voice_start_done": "ናይ ድምጺ ቍጽጽር ተኸፊቱ። ከም “ዓቢ ጽሑፍ” ወይ “ናይ educator hub ክፈት” ዝበለ ትእዛዝ በል። ንምውዳእ “ምስማዕ ኣቋርጽ” በል።"
+  },
+  "turkish": {
+    "cmd.voice_start_done": "Sesli denetim açık. \"daha büyük metin\" veya \"eğitimci merkezini aç\" gibi bir komut söyleyin. Bitirmek için \"dinlemeyi durdur\" deyin."
+  },
+  "ukrainian": {
+    "sidebar.tool_alignment_parent": "що Вони є Навчання",
+    "student.save_banner_desc": "Назад up ваш ресурси до keep копіювати ваш робота.",
+    "student.save_drive": "Зберегти файли",
+    "student.adventure_saved": "Пригода прогрес включено в зберегти",
+    "project_settings.enable_socratic": "Увімкнути Socratic Tutor",
+    "project_settings.socratic_desc": "Дозволити учні до ask AI для підказки.",
+    "project_settings.enable_free_response": "Дозволити Пригода Безкоштовно Відповідь",
+    "project_settings.enable_persona_free": "Дозволити Interview Безкоштовно Відповідь",
+    "project_settings.base_xp": "Base XP За рівні",
+    "project_settings.storybook_xp_desc": "XP, зароблений *усередині* Adventure, необхідний для експорту.",
+    "project_settings.permissions_header": "Пригода Permissions",
+    "project_settings.perm_mode": "Дозволити режим Switching",
+    "project_settings.perm_custom": "Дозволити Custom Prompting",
+    "project_settings.perm_visuals": "Дозволити візуальний Перемкнути",
+    "project_settings.perm_lock_all": "Lock всі Пригода налаштування",
+    "cmd.voice_start_done": "Голосове керування ввімкнено. Скажіть команду, як-от «більший текст» чи «відкрити центр педагога». Скажіть «припинити слухати», щоб завершити."
+  },
+  "urdu": {
+    "cmd.voice_start_done": "صوتی کنٹرول آن۔ کوئی کمانڈ بولیں جیسے “بڑا متن” یا “educator hub کھولیں”۔ ختم کرنے کے لیے کہیں “سننا بند کریں”۔"
+  },
+  "vietnamese": {
+    "cmd.voice_start_done": "Điều khiển bằng giọng nói đã bật. Hãy nói một lệnh như “chữ to hơn” hoặc “mở trung tâm giáo viên”. Nói “ngừng lắng nghe” để kết thúc."
+  },
+  "yoruba": {
+    "student.adventure_saved": "Ìrìnàjò ilọsiwaju wa ninu ninu pamọ",
+    "project_settings.enable_socratic": "Mu ṣiṣẹ Socratic Tutor",
+    "project_settings.socratic_desc": "Allow akẹkọọ si ask AI fun imọran.",
+    "project_settings.enable_free_response": "Allow Ìrìnàjò Free Response",
+    "project_settings.unlock_xp_desc": "Require XP lati other activities (e.g. Matching, idanwo) si bẹrẹ.",
+    "project_settings.base_xp": "Base XP Per ipele",
+    "project_settings.permissions_header": "Ìrìnàjò Permissions",
+    "project_settings.perm_mode": "Allow ọna Switching",
+    "project_settings.perm_visuals": "Allow oju Yipada",
+    "project_settings.perm_lock_all": "Lock gbogbo Ìrìnàjò eto",
+    "cmd.voice_start_done": "Ìdarí ohùn ti tàn. Sọ àṣẹ kan bíi “ọ̀rọ̀ títóbi” tàbí “ṣí ibùdó olùkọ́”. Sọ “dáwọ́ gbígbọ́” láti parí."
+  }
+}

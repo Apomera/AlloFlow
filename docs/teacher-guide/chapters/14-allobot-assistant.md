@@ -28,7 +28,7 @@ The X on the bot and the header toggle do the same thing: they hide AlloBot and 
 
 ## What gets sent where
 
-A spoken question goes to the configured AI backend under the same provider settings used for generation. AlloBot does not listen when hands-free mode is off, and the microphone closes while it speaks or thinks (the indicator says so). If no AI backend is set up, AlloBot's AI conversation is unavailable; see [Troubleshooting](08-troubleshooting.md) for the connection routes available in your deployment.
+A spoken question goes to the selected AI service under the same provider settings used for generation. AlloBot does not listen when hands-free mode is off, and the microphone closes while it speaks or thinks (the indicator says so). If no AI backend is set up, AlloBot's AI conversation is unavailable; see [Troubleshooting](08-troubleshooting.md) for the connection routes available in your deployment.
 
 ## Practical guidance
 

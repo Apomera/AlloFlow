@@ -574,6 +574,14 @@
     rw: 'Kinyarwanda',
     rn: 'Kirundi',
     ps: 'Pashto',
+    uk: 'Ukrainian',
+    ru: 'Russian',
+    hi: 'Hindi',
+    bn: 'Bengali',
+    ur: 'Urdu',
+    ne: 'Nepali',
+    ko: 'Korean',
+    tl: 'Tagalog',
   };
 
   // What kind of file it is, from its two JSON blocks (as packets_reopen.js tells them apart).

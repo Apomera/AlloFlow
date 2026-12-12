@@ -33,8 +33,15 @@ const MANIFEST = 'packets-site-manifest.json';
 
 // Files the pages load while they run. `from` writes each address in `files` as a quoted string.
 const RUNTIME = [
-  { from: 'packets-make.js', how: 'fetch (sound banks, word store index)', files: ['audio_bank/phonemes.json', 'audio_bank/isolation.json', 'audio_bank/instructions.json', 'word_audio_kokoro_bank.json', 'audio_bank_kokoro.json', 'audio_bank_teach.json', 'audio_bank_nonwords.json', 'audio_bank_directions_pt_br.json', 'audio_bank_directions_es.json', 'audio_bank_directions_fr.json', 'audio_bank_directions_ar.json', 'audio_bank_directions_so.json', 'audio_bank_directions_ln.json', 'audio_bank_directions_rw.json', 'word_audio_shards/index.json'] },
+  { from: 'packets-make.js', how: 'fetch (sound banks, word store index)', files: ['audio_bank/phonemes.json', 'audio_bank/isolation.json', 'audio_bank/instructions.json', 'word_audio_kokoro_bank.json', 'audio_bank_kokoro.json', 'audio_bank_teach.json', 'audio_bank_nonwords.json', 'audio_bank_directions_pt_br.json', 'audio_bank_directions_es.json', 'audio_bank_directions_fr.json', 'audio_bank_directions_ar.json', 'audio_bank_directions_so.json', 'audio_bank_directions_ln.json', 'audio_bank_directions_rw.json', 'audio_bank_directions_zh.json', 'audio_bank_directions_vi.json', 'audio_bank_directions_ps.json', 'audio_bank_directions_fa.json', 'audio_bank_directions_ht.json', 'audio_bank_directions_sw.json', 'audio_bank_directions_rn.json',
+    'audio_bank_directions_uk.json', 'audio_bank_directions_ru.json', 'audio_bank_directions_hi.json', 'audio_bank_directions_bn.json', 'audio_bank_directions_ur.json', 'audio_bank_directions_ne.json', 'audio_bank_directions_ko.json', 'audio_bank_directions_tl.json', 'word_audio_shards/index.json'] },
   { from: 'packets-make.js', how: 'adds a script', files: ['packets_audio_kit.js', 'word_picture_matcher.js'] },
+  { from: 'packets_class_build.js', how: 'fetch (class practice sound banks)', files: [
+    'audio_bank/phonemes.json', 'audio_bank/isolation.json', 'audio_bank/instructions.json', 'word_audio_kokoro_bank.json', 'audio_bank_kokoro.json'] },
+  { from: 'packets_class_build.js', how: 'adds scripts for English sound activities', files: [
+    'word_sounds_phonemes_en.js', 'word_sounds_pronunciations.js', 'word_sounds_wordlist_en.js'] },
+  { from: 'packets_class_reading.js', how: 'reads an optional saved Read-Along file', files: ['packets_verify_core.js'] },
+  { from: 'packets_class_scan.js', how: 'renders a private student link locally on request', files: ['qrcode.js'] },
   { from: 'packets-symbol-runner.js', how: 'fetch / adds a script (sound banks, word store index, Word export)', files: ['audio_bank/phonemes.json', 'audio_bank/letters.json', 'audio_bank/words.json', 'word_audio_shards/index.json', 'packets_docx.js'] },
   { from: 'packets-present-export.js', how: 'fetch / adds a script', files: ['audio_bank/phonemes.json', 'vendor/pptxgenjs-3.12.0.bundle.js', 'packets_zip.js', 'packets_docx.js'] },
   { from: 'packets_vocab_media.js', how: 'fetch / adds a script', files: ['word_audio_shards/index.json', 'packets_audio_kit.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js'] },
@@ -45,7 +52,7 @@ const RUNTIME = [
   { from: 'packets-pictures.js', how: 'adds a script', files: ['word_picture_matcher.js', 'packets_zip.js', 'packets_docx.js'] },
   { from: 'packets_audio_kit.js', how: 'adds a script (MP3 encoder)', files: ['lame.min.js'] },
   { from: 'word_sounds_core.js', how: 'adds a script', files: ['word_sounds_pronunciations.js', 'word_sounds_phonemes_en.js'] },
-  { from: 'packets_voice_engine.js', how: 'adds a script / fetch (computer voice)', files: ['packets_audio_kit.js', 'runtime_graph_delivery_policy.js', 'runtime_graph_host.js', 'engine_runtime_integrity.json', 'kokoro_tts_loader.js'] },
+  { from: 'packets_voice_engine.js', how: 'adds a script / fetch (computer voice)', files: ['packets_audio_kit.js', 'runtime_graph_delivery_policy.js', 'runtime_graph_host.js', 'engine_runtime_integrity.json', 'kokoro_tts_loader.js', 'piper_tts_loader.js'] },
   { from: 'packets_handoff.js', how: 'adds a script (one-toggle sealed QR)', files: ['packets_qr_crypto.js'] },
   { from: 'packets-cat.js', how: 'fetch / adds a script (CAT audio pool index, Word export)', files: ['packets_cat_pools/index.json', 'packets_docx.js'] },
   { from: 'packets-packs.js', how: 'adds a script (pre-recorded Read aloud clips and Word export on demand)', files: ['packets_read_aloud_manipulatives.js', 'packets_read_aloud_stem_lab.js', 'packets_read_aloud_life_skills.js', 'packets_docx.js'] },
@@ -70,6 +77,7 @@ const INDEXES = [
   { from: 'word_sounds_symbols_en.js', how: 'picture shards ("url" in its shard list), fetched by packets-make.js, packets-read-along.js, packets_vocab_media.js', kind: 'url-list' },
   { from: 'packets_vocab_bank_en.js', how: 'vocabulary bank shards ("url"), fetched by its load()/loadLetter()', kind: 'url-list' },
   { from: 'reading_symbols_ext_en.js', how: 'more picture shards ("url"), fetched through its fetchFn', kind: 'url-list' },
+  { from: 'packets_voice_engine.js', list: 'engine_runtime_integrity.json', graph: 'piper', how: 'verified Piper runtime for non-English Read-along recordings', kind: 'runtime-graph' },
   { from: 'packets_voice_engine.js', list: 'engine_runtime_integrity.json', graph: 'kokoro', how: 'the checked voice runtime (graph "kokoro") that kokoro_tts_loader.js starts with __alloCreateVerifiedWorker; fetched from this site first (runtime_graph_delivery_policy.js)', kind: 'runtime-graph' },
 ];
 // Quoted addresses of files in this repository that a copied script names but the Packets pages never load.
@@ -84,11 +92,11 @@ const NOT_LOADED = {
 };
 // Other sites the pages may contact (never copied). For the report and docs/packets-own-site.md.
 const OTHER_SITES = [
-  { site: 'huggingface.co (and its *.hf.co file servers)', pages: ['packets-voice.html', 'packets-read-along.html'], when: 'the voice model (about 88 MB), after the teacher presses "Get the voice" (kokoro_tts_loader.js)' },
+  { site: 'huggingface.co (and its *.hf.co file servers)', pages: ['packets-voice.html', 'packets-read-along.html'], when: 'the selected Kokoro or Piper model after the teacher presses "Get the voice"' },
   { site: 'alloflow-cdn.pages.dev', pages: ['packets-voice.html', 'packets-read-along.html'], when: 'only if this site\'s copy of the voice runtime does not arrive (runtime_graph_delivery_policy.js tries this site first)' },
   { site: 'globalsymbols.com, api.openverse.org, commons/thumb/upload.wikimedia.org', pages: ['packets-pictures.html'], when: 'a picture search the teacher starts (packets-pictures.js, word_picture_matcher.js)' },
   { site: 'api.dictionaryapi.dev', pages: ['packets-vocab-lookup.html'], when: 'a word the teacher looks up (packets-vocab-lookup.js)' },
-  { site: 'script.google.com, script.googleusercontent.com', pages: ['packets-open.html'], when: 'a student file made with a Class Mailbox sends its results (word_sounds_take_home_loader.js takeHomeMailbox)' },
+  { site: 'script.google.com, script.googleusercontent.com', pages: ['packets-open.html', 'packets-class.html', 'packets-lesson.html'], when: 'a student file made with a Class Mailbox sends its results, or a teacher uses private links to deliver practice and collect results automatically' },
   { site: 'api.alloflow.dev', pages: ['packets-feedback.html'], when: 'a teacher ticks the confirmation box and presses Send on Send feedback (packets-feedback.js)' },
   { site: 'github.com', pages: ['packets.html', 'packets-about.html', 'packets-it.html'], when: 'plain links, followed only when pressed' },
 ];
@@ -200,7 +208,7 @@ function plan(options) {
       const walk = (id) => { if (ids.has(id)) return; const a = cat.assets[id]; if (!a) fail(idx.list + ' names no asset ' + id); ids.add(id); (a.parts || []).concat(a.dependencies || []).forEach(walk); };
       graph.assets.forEach(walk);
       for (const id of ids) { const a = cat.assets[id]; if (a.path) want(a.path, idx.list + ' graph ' + idx.graph + ' (' + idx.how + ')'); }
-      runtime.push({ file: [...ids].map((id) => cat.assets[id].path).filter(Boolean).join(', '), from: 'kokoro_tts_loader.js:' + lineOf(read('kokoro_tts_loader.js'), "__alloCreateVerifiedWorker('kokoro'"), how: idx.how });
+      runtime.push({ file: [...ids].map((id) => cat.assets[id].path).filter(Boolean).join(', '), from: idx.graph + '_tts_loader.js:' + lineOf(read(idx.graph + '_tts_loader.js'), idx.graph === 'piper' ? "__alloLoadVerifiedRuntime('piper'" : "__alloCreateVerifiedWorker('kokoro'"), how: idx.how });
     }
   }
   for (const f of LICENSES) want(f, 'license');
@@ -344,7 +352,9 @@ function build(options) {
     const st = fs.statSync(from);
     if (st.size > MAX_FILE_BYTES) fail(src + ' is ' + st.size + ' bytes; Cloudflare Pages takes at most 25 MiB (' + MAX_FILE_BYTES + ') for one file.');
     fs.mkdirSync(path.dirname(to), { recursive: true });
-    fs.copyFileSync(from, to);
+    // An optional local Lab build may reuse immutable media from a prior test
+    // release. Always compare against the current source, including linked files.
+    if (!opt.reuseMedia || !opt.reuseMedia(src, from, to)) fs.copyFileSync(from, to);
     const a = fs.readFileSync(from), b = fs.readFileSync(to);
     if (!a.equals(b)) fail('The copy of ' + src + ' differs from the file.');
     entries.push({ path: dest, bytes: b.length, sha256: sha256(b) });

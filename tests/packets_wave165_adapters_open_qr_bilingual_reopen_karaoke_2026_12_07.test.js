@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { PACKETS_SITE_PLAN } from './fixtures/packets_site_pages.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -843,7 +844,8 @@ describe('Wave 165 — Workstream B: Handoff, Reopen, QR Crypto, Bilingual, Open
 
     // loadLocalScript removes failed script tags & pictureExtras resets loadingPictureExtras
     const mediaSrc = read('packets_vocab_media.js');
-    expect(mediaSrc).toContain('if (!loaded[0] || !loaded[1]) { loadingPictureExtras = null; return false; }');
+    // A word-specific request must not clear a separate whole-library load.
+    expect(mediaSrc).toContain('if (!loaded[0] || !loaded[1]) { if (!hasFilter) loadingPictureExtras = null; return false; }');
     expect(mediaSrc).toContain('if (remove) { try { if (script.parentNode) script.parentNode.removeChild(script); } catch (_) {} }');
 
     // 2. packets-voice.js: sync play(), hearSample catch/Escape abort, and pagehide cleanup
@@ -950,12 +952,12 @@ describe('Wave 165 — Workstream C: Life Skills Reopen, Playlist Print & Build/
     expect(plSrc).toContain('if (built) { doPrint(); return; }');
   });
 
-  it('passes canonical take-home check, 33-page site plan, 64/44 Starter Pack cap, and 100% SHA-256 desktop mirror parity', () => {
+  it('passes canonical take-home check, site plan, 64/44 Starter Pack cap, and 100% SHA-256 desktop mirror parity', () => {
     const checkOut = execFileSync(process.execPath, ['dev-tools/build_word_sounds_take_home.cjs', '--check'], { encoding: 'utf8' });
     expect(checkOut).toContain('take-home loader is current');
 
     const planOut = execFileSync(process.execPath, ['dev-tools/build_packets_site.cjs', '--plan'], { encoding: 'utf8' });
-    expect(planOut).toContain('Packets site plan OK (33 pages)');
+    expect(planOut).toContain(PACKETS_SITE_PLAN);
 
     const packsMod = loadCjs('packets_starter_packs.js');
     const allPacks = Array.isArray(packsMod.PACKS) ? packsMod.PACKS : (typeof packsMod.list === 'function' ? packsMod.list() : []);

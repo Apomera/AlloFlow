@@ -414,7 +414,9 @@ function _lessonPlanKeptAll() {
   if (_lessonPlanKeptMemory) return _lessonPlanKeptMemory;
   let rows = [];
   try {
-    rows = JSON.parse(localStorage.getItem(_LESSON_PLAN_KEPT_STORE) || '[]');
+    rows = JSON.parse(localStorage.getItem(_LESSON_PLAN_KEPT_STORE) || '[]', function (k, v) {
+      return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
+    });
   } catch (_) {}
   _lessonPlanKeptMemory = (Array.isArray(rows) ? rows : []).filter(row => Array.isArray(row) && typeof row[0] === 'string' && Array.isArray(row[1]));
   return _lessonPlanKeptMemory;
@@ -1475,6 +1477,27 @@ function LessonPlanView(props) {
   var lpGroupRing = function (groupKey) {
     return lpAudio && lpAudio.isPlaying && lpAudio.activeGroupKey === groupKey ? ' ring-2 ring-amber-400 bg-amber-50/40' : '';
   };
+  var lpSectionListenBtn = function (groupKey, sectionLabel) {
+    if (isEditingLessonPlan || !lpAudio) return null;
+    var idx = lpAudioData.firstIndexByGroup[groupKey];
+    if (idx === undefined) return null;
+    var active = Boolean(lpAudio.isPlaying && lpAudio.activeGroupKey === groupKey);
+    var listenLabel = (t('common.listen') || 'Listen') + (sectionLabel ? ': ' + sectionLabel : '');
+    return /*#__PURE__*/React.createElement("button", {
+      type: "button",
+      "data-lesson-plan-section-listen": groupKey,
+      "aria-pressed": active,
+      "aria-label": listenLabel,
+      title: listenLabel,
+      onClick: e => {
+        e.stopPropagation();
+        lpAudio.playFrom(idx);
+      },
+      className: "no-print ml-auto shrink-0 inline-flex items-center gap-1 rounded-md border border-slate-200 bg-slate-50 px-2 py-0.5 text-[11px] font-semibold normal-case tracking-normal text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
+    }, /*#__PURE__*/React.createElement("span", {
+      "aria-hidden": "true"
+    }, "🔊"), /*#__PURE__*/React.createElement("span", null, t('common.listen') || 'Listen'));
+  };
   var materialsStorageKey = 'alloflow:lesson-materials:' + String(generatedContent && generatedContent.id || 'default');
   var readCheckedMaterials = function (key) {
     try {
@@ -1860,8 +1883,9 @@ function LessonPlanView(props) {
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(Lightbulb, {
-    size: 14
-  }), " ", t(`lesson_headers.${headerMode}.essentialQuestion`)), isEditingLessonPlan ? /*#__PURE__*/React.createElement("textarea", {
+    size: 14,
+    "aria-hidden": "true"
+  }), " ", t(`lesson_headers.${headerMode}.essentialQuestion`), lpSectionListenBtn('eq', t(`lesson_headers.${headerMode}.essentialQuestion`))), isEditingLessonPlan ? /*#__PURE__*/React.createElement("textarea", {
     "aria-label": t('lesson_plan.edit_essential_question') || 'Edit essential question',
     placeholder: tl('lesson_plan.placeholder_essential_question', 'Write the big question students will explore...'),
     value: _lessonPlanText(generatedContent.data.essentialQuestion),
@@ -1906,8 +1930,9 @@ function LessonPlanView(props) {
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(Sparkles, {
-    size: 14
-  }), " ", t(`lesson_headers.${headerMode}.hook`)), isEditingLessonPlan ? /*#__PURE__*/React.createElement("textarea", {
+    size: 14,
+    "aria-hidden": "true"
+  }), " ", t(`lesson_headers.${headerMode}.hook`), lpSectionListenBtn('hook', t(`lesson_headers.${headerMode}.hook`))), isEditingLessonPlan ? /*#__PURE__*/React.createElement("textarea", {
     "aria-label": t('lesson_plan.edit_hook') || 'Edit hook or opener',
     placeholder: tl('lesson_plan.placeholder_hook', 'How will you open the lesson and spark curiosity?'),
     value: _lessonPlanText(generatedContent.data.hook),
@@ -2006,8 +2031,9 @@ function LessonPlanView(props) {
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(BookOpen, {
-    size: 14
-  }), " ", t(`lesson_headers.${headerMode}.directInstruction`)), isEditingLessonPlan ? /*#__PURE__*/React.createElement("textarea", {
+    size: 14,
+    "aria-hidden": "true"
+  }), " ", t(`lesson_headers.${headerMode}.directInstruction`), lpSectionListenBtn('directInstruction', t(`lesson_headers.${headerMode}.directInstruction`))), isEditingLessonPlan ? /*#__PURE__*/React.createElement("textarea", {
     "aria-label": t('lesson_plan.edit_direct_instruction') || 'Edit direct instruction',
     placeholder: tl('lesson_plan.placeholder_direct_instruction', 'Outline the core modeling, mini-lesson, or key concept...'),
     value: _lessonPlanText(generatedContent.data.directInstruction),
@@ -2033,8 +2059,9 @@ function LessonPlanView(props) {
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(Users, {
-    size: 14
-  }), " ", t(`lesson_headers.${headerMode}.guidedPractice`)), isEditingLessonPlan ? /*#__PURE__*/React.createElement("textarea", {
+    size: 14,
+    "aria-hidden": "true"
+  }), " ", t(`lesson_headers.${headerMode}.guidedPractice`), lpSectionListenBtn('guidedPractice', t(`lesson_headers.${headerMode}.guidedPractice`))), isEditingLessonPlan ? /*#__PURE__*/React.createElement("textarea", {
     "aria-label": t('lesson_plan.edit_guided_practice') || 'Edit guided practice',
     placeholder: tl('lesson_plan.placeholder_guided_practice', 'Describe how students will practice together with support...'),
     value: _lessonPlanText(generatedContent.data.guidedPractice),
@@ -2056,8 +2083,9 @@ function LessonPlanView(props) {
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(PenTool, {
-    size: 14
-  }), " ", t(`lesson_headers.${headerMode}.independentPractice`)), isEditingLessonPlan ? /*#__PURE__*/React.createElement("textarea", {
+    size: 14,
+    "aria-hidden": "true"
+  }), " ", t(`lesson_headers.${headerMode}.independentPractice`), lpSectionListenBtn('independentPractice', t(`lesson_headers.${headerMode}.independentPractice`))), isEditingLessonPlan ? /*#__PURE__*/React.createElement("textarea", {
     "aria-label": t('lesson_plan.edit_independent_practice') || 'Edit independent practice',
     placeholder: tl('lesson_plan.placeholder_independent_practice', 'Describe what students will create or practice independently...'),
     value: _lessonPlanText(generatedContent.data.independentPractice),
@@ -2080,8 +2108,9 @@ function LessonPlanView(props) {
   }, /*#__PURE__*/React.createElement("h3", {
     className: "text-xs font-black text-indigo-600 uppercase tracking-widest mb-2 flex items-center gap-2"
   }, /*#__PURE__*/React.createElement(CheckCircle2, {
-    size: 14
-  }), " ", t(`lesson_headers.${headerMode}.closure`)), isEditingLessonPlan ? /*#__PURE__*/React.createElement("textarea", {
+    size: 14,
+    "aria-hidden": "true"
+  }), " ", t(`lesson_headers.${headerMode}.closure`), lpSectionListenBtn('closure', t(`lesson_headers.${headerMode}.closure`))), isEditingLessonPlan ? /*#__PURE__*/React.createElement("textarea", {
     "aria-label": t('lesson_plan.edit_closure') || 'Edit closure',
     placeholder: tl('lesson_plan.placeholder_closure', 'How will students reflect, share, or check understanding?'),
     value: _lessonPlanText(generatedContent.data.closure),
@@ -2401,6 +2430,49 @@ LessonPlanView.helpers = Object.freeze({
   buildSummaryHtml: _lessonPlanSummaryHtml,
   buildStudyHtml: _lessonPlanStudyHtml
 });
+
+// Bundled with Analysis and Lesson Plan so direction and labels work before TextPipelineHelpers loads.
+window.AlloModules = window.AlloModules || {};
+window.AlloModules.renderBilingualField = function renderBilingualField({
+  text,
+  className,
+  artifact,
+  translationLanguage,
+  renderFormattedText,
+  getSpeechLangCode,
+  getContentDirection,
+  currentUiLanguage,
+  t
+}) {
+  const str = String(text);
+  const delimiter = "--- ENGLISH TRANSLATION ---";
+  if (str.includes(delimiter)) {
+    const [targetText, translatedText] = str.split(delimiter).map(s => s.trim());
+    // Saved content keeps its language when app or generation settings change.
+    // The fixed delimiter also occurs in legacy packs without target metadata.
+    const savedTarget = [translationLanguage, artifact?.config?.translationPolicy?.target, artifact?.translationPolicy?.target, artifact?.translationTarget, artifact?.config?.translationTarget, artifact?.config?.attachedTranslationTarget].find(value => typeof value === 'string' && value.trim() && !/^(auto|off)$/i.test(value.trim()));
+    const companionLanguage = savedTarget?.trim() || window.AlloModules?.TextPipelineHelpers?.getArtifactTranslationTarget?.(artifact) || 'English';
+    const companionDirection = getContentDirection(companionLanguage);
+    return /*#__PURE__*/React.createElement("div", {
+      className: `flex flex-col gap-3 ${className}`
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "leading-relaxed"
+    }, renderFormattedText(targetText)), /*#__PURE__*/React.createElement("div", {
+      lang: getSpeechLangCode(companionLanguage),
+      dir: companionDirection,
+      className: `relative mt-2 ps-4 border-s-4 border-indigo-300 bg-slate-50 p-4 rounded-e-xl ${companionDirection === 'rtl' ? 'text-right' : 'text-left'}`
+    }, /*#__PURE__*/React.createElement("div", {
+      lang: getSpeechLangCode(currentUiLanguage),
+      dir: getContentDirection(currentUiLanguage),
+      className: "text-xs font-black text-indigo-700 uppercase tracking-widest mb-2 border-b border-indigo-100 pb-1 inline-block"
+    }, companionLanguage.toLowerCase() === 'english' ? t('output.english_translation') || 'English Translation' : (t('output.translation_into') || 'Translation ({language})').replace('{language}', companionLanguage)), /*#__PURE__*/React.createElement("div", {
+      className: "text-slate-700 leading-relaxed"
+    }, renderFormattedText(translatedText))));
+  }
+  return /*#__PURE__*/React.createElement("div", {
+    className: `leading-relaxed ${className}`
+  }, renderFormattedText(str));
+};
 
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.LessonPlanView = LessonPlanView;

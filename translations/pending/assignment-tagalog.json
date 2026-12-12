@@ -1,0 +1,18 @@
+{
+  "directions.map_also_ready": "o",
+  "directions.station_tchart": "Tsart na hugis T",
+  "directions.choiceBoard": "Lupon ng mga pagpipilian",
+  "directions.insert_bullet": "Tuldok sa listahan",
+  "feedback.level_up_title": "Tumaas ang antas mo!",
+  "feedback.next_milestone": "Susunod na mahalagang layunin",
+  "feedback.continue_learning": "Ipagpatuloy ang pag-aaral",
+  "share_surfaces.ui.exit_ticket": "maikling tanong bago matapos ang klase",
+  "shared_activity.ui.n_mean_min_max": "bilang {v1} · karaniwan {v2} · pinakamababa {v3} · pinakamataas {v4}",
+  "submission_inbox.ui.role_swap": "Palitan ng tungkulin",
+  "submission_inbox.ui.set_a": "Pangkat A",
+  "submission_inbox.ui.set_b": "Pangkat B",
+  "submission_inbox.ui.set_c": "Pangkat C",
+  "submission_inbox.ui.notes_ai_grading": "Isama ang mga na-type na tala sa pag-aaral sa pagmamarka ng AI (kapag naka-off, ikaw mismo ang susuri ng mga tala)",
+  "submission_inbox.grading_error": "May problema sa pagmamarka",
+  "submission_inbox.role_swap": "Palitan ng tungkulin"
+}

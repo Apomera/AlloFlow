@@ -1,0 +1,23 @@
+{
+  "roles.title": "AlloFlow मा स्वागत छ",
+  "roles.subtitle": "आज तपाईं एप कसरी प्रयोग गर्नुहुन्छ?",
+  "roles.mic_setup": "ऐच्छिक सेटअप",
+  "roles.mic_denied": "अनुमति अस्वीकार भयो (ब्राउजरको सेटिङ जाँच्नुहोस्)",
+  "roles.mic_requesting": "अनुमति मागिँदै छ…",
+  "roles.mic_enable": "माइक्रोफोन प्रयोग गर्ने अनुमति दिनुहोस्",
+  "roles.voice_access_tip": "तपाईंको ब्राउजर वा अपरेटिङ सिस्टमले एक पटक माइक्रोफोन सक्रियता माग्न सक्छ। अनुमति पछि निरन्तर आवाज आदेश सुन्ने सुविधा चालु हुनेछ। आवाज पहुँच प्रयोग गर्नु ऐच्छिक हो। तपाईं अझै पनि स्पर्श, पोइन्टर वा किबोर्ड प्रयोग गर्न सक्नुहुन्छ।",
+  "modals.entry.subtitle": "सुरु गर्न कक्षामा प्रयोग गर्ने आफ्नो गोप्य नाम वा उपनाम लेख्नुहोस्।",
+  "modals.entry.warning": "आफ्नो वास्तविक नाम प्रयोग नगर्नुहोस्।",
+  "modals.entry.start": "नयाँ रोमाञ्चक यात्रा सुरु गर्नुहोस्",
+  "modals.entry.load": "सेभ गरिएको फाइल खोल्नुहोस्",
+  "settings.text_size": "अक्षरको आकार",
+  "settings.line_height": "हरफको उचाइ",
+  "settings.word_spacing": "शब्दहरूबीचको दूरी",
+  "settings.syllables": "उच्चारण खण्डहरू",
+  "settings.overlay": "स्क्रिनमाथि रङको तह",
+  "settings.text.line_height": "हरफको उचाइ",
+  "settings.text.modern": "आधुनिक फन्ट",
+  "settings.reading_theme_desc": "सबै सामग्री देखाउँदा प्रयोग हुने पृष्ठभूमि र पाठको रङ",
+  "speech_setup.ui.storage_available": "खाली ठाउँ: {free} MB",
+  "speech_setup.ui.include_voice_clips": "मैले रेकर्ड गरेका आवाजका क्लिपहरू समावेश गर्नुहोस् ({count})"
+}

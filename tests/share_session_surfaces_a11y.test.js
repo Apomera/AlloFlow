@@ -54,8 +54,9 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 
-async function render(Component, props) {
+async function render(Component, props, direction) {
   host = document.createElement('div');
+  if (direction) host.dir = direction;
   document.body.appendChild(host);
   root = ReactDOMClient.createRoot(host);
   await act(async () => {
@@ -203,6 +204,86 @@ describe('Share Session surfaces accessibility', () => {
     const resource = host.querySelector('li');
     expect(resource.className).toContain('break-words');
     expect(resource.className).not.toContain('truncate');
+  });
+
+  it('renders translated Lite choices and instructions with an English fallback', async () => {
+    const messages = { 'mailbox.lite_option': 'Buzón Lite', 'mailbox.lite_secret': 'Mantén el enlace en privado.' };
+    await render(ClassMailboxSetupView, mailboxProps({
+      mbConfig: null, mbLive: null, t: key => messages[key] || ''
+    }));
+    const choice = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('Buzón Lite'));
+    await act(async () => choice.click());
+    expect(host.textContent).toContain('Mantén el enlace en privado.');
+    expect(host.textContent).toContain('Copy private Lite script');
+  });
+
+  it.each(['somali', 'arabic', 'french', 'telugu', 'karen'])('keeps the Lite privacy instructions visible with the %s pack', async slug => {
+    const pack = JSON.parse(readFileSync(resolve('desktop/web-app/public/lang', slug + '.js'), 'utf8'));
+    const english = JSON.parse(readFileSync(resolve('ui_strings_boot.js'), 'utf8'));
+    const t = key => key.split('.').reduce((value, part) => value?.[part], pack);
+    await render(ClassMailboxSetupView, mailboxProps({ mbConfig: null, mbLive: null, t }));
+    const choice = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes(pack.mailbox.lite_option));
+    await act(async () => choice.click());
+    for (const key of ['lite_privacy', 'lite_secret', 'lite_resume_help', 'lite_deploy']) {
+      const text = pack.mailbox[key] || english.mailbox[key];
+      if (slug !== 'karen') expect(text).not.toBe(english.mailbox[key]);
+      expect(host.textContent).toContain(text);
+    }
+  });
+
+  it('copies a private live-only script and fills the matching key', async () => {
+    const original = window.alloCopyText;
+    const setMbAdminInput = vi.fn();
+    window.alloCopyText = vi.fn(async () => true);
+    try {
+      await render(ClassMailboxSetupView, mailboxProps({ mbConfig: null, mbLive: null, setMbAdminInput }));
+      const button = label => Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes(label));
+      await act(async () => button('Mailbox Lite').click());
+      await act(async () => button('Copy private Lite script').click());
+      const key = setMbAdminInput.mock.calls.at(-1)[0];
+      expect(key).toMatch(/^lite1_[a-f0-9]{64}$/);
+      const script = window.alloCopyText.mock.calls[0][0];
+      expect(script).toContain("var PRECONFIGURED_ADMIN_TOKEN = '" + key + "';");
+      expect(script).not.toMatch(/DriveApp|UrlFetchApp|saveTokenNote/);
+      expect(host.textContent).not.toContain(key);
+    } finally { window.alloCopyText = original; }
+  });
+
+  it('copies an encrypted update without the existing admin credential', async () => {
+    const original = window.alloCopyText;
+    window.alloCopyText = vi.fn(async () => true);
+    const admin = 'lite1_' + 'e'.repeat(64);
+    try {
+      await render(ClassMailboxSetupView, mailboxProps({ mbConfig: { admin, v: 34 }, mbLive: null }));
+      const update = Array.from(host.querySelectorAll('button')).find(b => b.textContent.includes('Copy encrypted Lite update'));
+      await act(async () => update.click());
+      const script = window.alloCopyText.mock.calls[0][0];
+      expect(script).toContain('liteCrypto: 1');
+      expect(script).toContain("var PRECONFIGURED_ADMIN_TOKEN = '';");
+      expect(script).not.toContain(admin);
+    } finally { window.alloCopyText = original; }
+  });
+
+  it('keeps QR controls but omits Drive features for a restored Lite connection', async () => {
+    await render(ClassMailboxSetupView, mailboxProps({
+      mbConfig: { url: 'https://example.edu/exec', admin: 'lite1_' + 'c'.repeat(64), v: 34 },
+      mbStatus: 'Connected — Ready for live sessions and hosted homework QR.'
+    }));
+    expect(host.textContent).toContain('ABC123');
+    expect(host.textContent).toContain('Mailbox Lite connected');
+    expect(host.textContent).not.toMatch(/Send home|Ready for live sessions and hosted homework|Submission Inbox/);
+  });
+
+  it('isolates mixed-direction class details without adding control characters to the link', async () => {
+    const pack = JSON.parse(readFileSync(resolve('lang/arabic.js'), 'utf8'));
+    const t = key => key.split('.').reduce((value, part) => value?.[part], pack);
+    const props = mailboxProps({ t });
+    await render(ClassMailboxSetupView, props, 'rtl');
+    const link = host.querySelector('input[readonly]');
+    expect(link.dir).toBe('ltr');
+    expect(link.value).toBe(props.mbLive.joinUrl);
+    expect(Array.from(host.querySelectorAll('[dir="ltr"]')).some(node => node.textContent === props.mbLive.code)).toBe(true);
+    expect(host.querySelector('li bdi')?.textContent).toBe(props.mbRoster.first.name);
   });
 
   it('makes class-code copying a native keyboard action and exposes live updates', async () => {

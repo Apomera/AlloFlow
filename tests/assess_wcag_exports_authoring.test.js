@@ -16,6 +16,7 @@ beforeAll(() => {
   loadAlloModule('text_pipeline_helpers_module.js');
   loadAlloModule('quiz_mode_strategies.js');
   loadAlloModule('view_sidebar_panels_module.js');
+  loadAlloModule('view_sidebar_practice_module.js');
   new Function(readFileSync('doc_pipeline_source.jsx', 'utf8'))();
   pipeline = window.AlloModules.createDocPipeline({
     callGemini: async () => { throw new Error('This export must be local.'); },

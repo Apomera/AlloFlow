@@ -49,6 +49,45 @@ test.describe('Raptor grounded strike and takeoff controls',()=>{
     expect(await page.evaluate(()=>(window as any).__events.errors)).toEqual([]);
   });
 
+  test.describe('Touch lookout',()=>{
+    test.use({hasTouch:true});
+    test('keeps the finger guide clear and puts the perch lesson below the target on narrow screens',async({page})=>{
+      const stage=page.locator('[data-raptor-flight-stage]'),canvas=page.locator('[data-raptor-canvas]');
+      await page.addStyleTag({content:'#wrap{width:100%}'});
+      for(const width of [320,390,540]){
+        await page.setViewportSize({width,height:815});
+        await expect(page.locator('.rh-flight-touch-hint')).toBeVisible();
+        const gap=await stage.evaluate(el=>{
+          const hint=el.querySelector('.rh-flight-touch-hint')!.getBoundingClientRect();
+          const toggle=el.querySelector('.rh-scenic-toggle')!.getBoundingClientRect();
+          return Math.min(hint.left-toggle.right,el.getBoundingClientRect().right-hint.right);
+        });
+        expect(gap).toBeGreaterThan(4);
+      }
+      await page.setViewportSize({width:320,height:720});
+      await canvas.evaluate((c:any)=>{c._rhCommand('perchPractice');(window as any).advanceHunt(300);});
+      const dock=page.locator('[data-raptor-mission-dock]');
+      await expect(dock.locator('.rh-perch-hud')).toBeVisible();
+      await expect(dock.locator('.rh-perch-keys')).toHaveText('Drag to scan / look \u00b7 Hold Take off to launch');
+      await expect(dock.locator('.rh-flight-mission-hud')).toBeHidden();
+      await expect(page.locator('.rh-flight-touch-hint')).toBeHidden();
+      expect(await dock.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);
+      expect((await dock.boundingBox())!.y).toBeGreaterThanOrEqual(await stage.evaluate(el=>el.getBoundingClientRect().bottom)-1);
+      await page.setViewportSize({width:968,height:900});
+      await expect(stage.locator('.rh-perch-hud')).toBeVisible();
+      await expect(dock).toBeHidden();
+      await page.setViewportSize({width:390,height:844});
+      await expect(dock.locator('.rh-perch-hud')).toBeVisible();
+      await canvas.evaluate((c:any)=>{
+        c._rhCommand('hold',{key:' ',pressed:true});(window as any).advanceHunt(200);
+        c._rhCommand('hold',{key:' ',pressed:false});
+      });
+      await expect(dock.locator('.rh-perch-hud')).toBeHidden();
+      await expect(dock.locator('.rh-flight-mission-hud')).toBeVisible();
+      expect(await page.evaluate(()=>(window as any).__events.errors)).toEqual([]);
+    });
+  });
+
   test('immediately explains launch from a perch and keeps controls readable on a phone',async({page})=>{
     const canvas=page.locator('[data-raptor-canvas]'),strike=page.locator('.rh-flight-btn-strike');
     await page.locator('[data-raptor-canvas]').evaluate((c:any)=>c._rhCommand('perchPractice'));

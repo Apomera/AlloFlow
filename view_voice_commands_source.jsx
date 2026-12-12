@@ -1,0 +1,374 @@
+// Presentation only. Screen selection and command dispatch stay in the host.
+(function () {
+  'use strict';
+  window.AlloModules = window.AlloModules || {};
+  if (window.AlloModules.VoiceCommandsView) return;
+  const React = window.React;
+  const screens = {
+    'confirm': { chips: ['Read dialog', 'Confirm', 'Cancel'],
+      hint: 'Confirmation dialog active. Say read dialog, confirm, or cancel.' },
+    'prompt': { chips: ['Read prompt', 'Accept', 'Cancel'],
+      hint: 'Input prompt active. Say read prompt, enter followed by your answer, or cancel.' },
+    'audit-close': { chips: ['Save and close', 'Discard and close', 'Cancel'],
+      hint: 'Unsaved PDF audit close guard active. Say save and close, discard and close, or cancel.' },
+    'voice-help': { chips: ['Read commands', 'Scroll down', 'Close'],
+      hint: 'Voice Commands guide active. Say read commands, scroll down, or close.' },
+    'end-session-preview': { chips: ['Read summary', 'Keep session open', 'End session now'],
+      hint: 'End Live Session review active. Say read summary, keep session open, or end session now.' },
+    'save': { chips: ['Read filename', 'Save lesson only', 'Save now', 'Cancel'],
+      hint: 'Save dialog active. Say read filename, set filename to, save now, or cancel.' },
+    'student-submit': { chips: ['Where am I', 'Submit now', 'Cancel'],
+      hint: 'Submit Work dialog active. Say where am I, submit now, or cancel.' },
+    'voice-settings': { chips: ['Read voice settings', 'Faster', 'Louder', 'Patient listening mode', 'Close'],
+      hint: 'Voice Settings active. Say use Whisper, faster, louder, patient listening mode, or close.' },
+    'text-settings': { chips: ['Read text settings', 'Bigger text', 'Warm theme', 'High contrast theme', 'Reading ruler', 'Close'],
+      hint: 'Text Settings active. Say bigger text, warm theme, high contrast theme, dyslexia font, reading ruler, or close.' },
+    'translate': { chips: ['Translate to Spanish', 'Current resource only', 'Whole workspace', 'Translate now', 'Cancel'],
+      hint: 'Translation dialog active. Say translate to Spanish, current resource only, whole workspace, translate now, or cancel.' },
+    'delivery': { chips: ['Prepare live lesson', 'Preview walkthrough', 'Share by QR', 'Print or export', 'Cancel'],
+      hint: 'Delivery review active — nothing shared with students yet.' },
+    'timer': { chips: ['Start timer', 'Pause timer', 'Set timer to 15 minutes', 'Add 5 minutes', 'How much time is left', 'Close timer'],
+      hint: 'Study Timer active. Say start timer, pause timer, set timer to 15 minutes, add 5 minutes, or close timer.' },
+    'notebook': { chips: ['List entries', 'Open entry 1', 'Describe notebook', 'Close notebook'],
+      hint: 'Notebook active. Say list entries, open entry 1, or close notebook.' },
+    'directions': { chips: ['Read directions', 'Auto draft goals', 'Save directions', 'Cancel'],
+      hint: 'Assignment Directions active. Say set title to, dictate directions, add goal, save directions, or cancel.' },
+    'source-gen': { chips: ['Describe source generator', 'Set length to short', 'Set tone to narrative', 'Generate passage', 'Close'],
+      hint: 'Source Generator active. Say set topic to, set level to, set length to, set tone to, generate passage, or close.' },
+    'export': { chips: ['Switch to worksheet', 'Include answer key', 'High contrast theme', 'Print now', 'Close export'],
+      hint: 'Print and Export review active. Say switch to worksheet, include answer key, print now, or close export.' },
+    'export-menu': { chips: ['Print', 'Worksheet', 'HTML', 'Slides', 'Close'],
+      hint: 'Export Menu active. Say print, worksheet, HTML, slides, export QTI, or close.' },
+    'url-source': { chips: ['Where am I', 'Run search', 'Import url', 'Close'],
+      hint: 'Online Resource Finder active. Say search for a topic, set url to an address, import url, or close.' },
+    'read-this-page': { chips: ['Read', 'Pause', 'Next', 'Previous', 'Repeat', 'Close reader'],
+      hint: 'Read This Page active. Say read, pause, resume, next, previous, repeat, or close reader.' },
+    'student-signals': { chips: ["I'm stuck", 'Slow down', 'Repeat that', "I'm ready", 'Close'],
+      hint: "Teacher Signal panel active. Say I'm stuck, slow down, repeat that, I'm ready, or close." },
+    'project-settings': { chips: ['Read project settings', 'Toggle dictation', 'Guided preset', 'Balanced preset', 'Close'],
+      hint: 'Project Settings active. Say read project settings, turn on or turn off dictation or socratic tutor, guided preset, or close.' },
+    'ai-setup': { chips: ['Read AI status', 'Close AI settings'],
+      hint: 'AI Setup active. Say read AI status or close AI settings. API keys are entered manually for privacy.' },
+    'hints-modal': { chips: ['Read messages', 'Read hints', 'Clear messages', 'Close'],
+      hint: 'Hints and Messages active. Say read messages, read hints, apply hint 1, clear messages, or close.' },
+    'info-modal': { chips: ['About', 'Features', 'Privacy', 'Open source', 'Close'],
+      hint: 'AlloFlow Info active. Say about, features, privacy, atlas, open source, or close.' },
+    'visual-supports': { chips: ['First then boards', 'Visual schedules', 'Close visual supports'],
+      hint: 'Visual Supports active. Say first then boards, visual schedules, or close visual supports.' },
+    'student-entry': { chips: ['Different codename', 'Start new work', 'Go back'],
+      hint: 'Student setup active. Say different codename, start new work, or go back.' },
+    'xp-modal': { chips: ['Read progress', 'Read history', 'Close'],
+      hint: 'XP and Level Progress active. Say read progress, read history, or close.' },
+    'udl-guide': { chips: ['Read last reply', 'Expand', 'Save chat', 'Close guide'],
+      hint: 'UDL Guide active. Say read last reply, ask followed by your question, expand, save chat, or close.' },
+    'class-session': { chips: ['Session status', 'Open groups', 'End session', 'Close'],
+      hint: 'Live Class Session dialog active. Say session status, open groups, switch pacing mode, end session, or close.' },
+    'learning-hub': { chips: ['List tools', 'Reading library', 'Test prep', 'SEL hub', 'Close'],
+      hint: 'Learning Hub active. Say list tools, reading library, test prep, SEL hub, STEAM lab, or close.' },
+    'educator-hub': { chips: ['List tools', 'Accessibility lab', 'Community catalog', 'Close'],
+      hint: 'Educator Hub active. Say list tools, accessibility lab, community catalog, class analytics, or close.' },
+    'group-session': { chips: ['List groups', 'Close groups'],
+      hint: 'Class Groups active. Say list groups, create group followed by a name, or close groups.' },
+    'storybook-export': { chips: ['Export storybook', 'Export text only', 'Close'],
+      hint: 'Adventure Storybook Export active. Say export storybook, export with pictures, export text only, or close.' },
+  };
+
+  const listeningPhrases = ['Patient listening mode', 'Voice status', 'What did you hear', 'Use on-device Whisper', 'Use auto voice', 'Pause voice', 'Stop listening', 'Yes / Sí', 'Cancel / Cancelar'];
+  const readingPhrases = ['Read this page', 'Speak faster', 'Speak slower', 'Normal voice speed', 'Louder', 'Quieter', 'Scroll down', 'Scroll up', 'Scroll to top'];
+  const studyPhrases = ['Where am I', 'Open text settings', 'Open voice settings', 'Command study timer', 'Command open my notebook', 'Open recent messages', 'Open my XP', 'About AlloFlow', 'Command translate', 'Open project settings'];
+  // The app dispatches a known phrase. Its translated description is display
+  // text only, so importing a language file cannot change a voice command.
+  const phraseKeys = Object.freeze({
+    "Confirm": "common.confirm",
+    "Cancel": "common.cancel",
+    "Close": "common.close",
+    "Print": "common.print",
+    "Pause": "common.pause",
+    "Next": "common.next",
+    "Previous": "common.previous",
+    "Expand": "common.expand",
+    "Repeat": "voice.repeat_button",
+    "Read filename": "save_dialog.cmd_read_filename",
+    "Reading ruler": "reading_settings.ruler",
+    "Different codename": "modals.entry.cmd_randomize_codename",
+    "Start new work": "modals.entry.cmd_start_new_work",
+    "Go back": "common.back",
+    "Yes / Sí": "common.activity_controls.yes",
+    "Cancel / Cancelar": "common.cancel",
+    "HTML": ""
+  });
+  const listedPhrases = new Map([
+    ...Object.values(screens).flatMap(screen => screen.chips),
+    ...listeningPhrases, ...readingPhrases, ...studyPhrases
+  ].map(phrase => [phrase.toLowerCase(), phrase]));
+  const dockStyle = { maxHeight: '55vh', overflowY: 'auto', overflowWrap: 'anywhere' };
+
+  window.AlloModules.VoiceCommandsView = function VoiceCommandsView({
+    showVoiceHelpModal, setShowVoiceHelpModal, screenActions, handleVoiceQuickCommand,
+    reviewKind, showDock, voiceInterimText, alloVoiceSessionStatus, disableAnimations,
+    lastVoiceNarration, hasSelectedMode, t, stopAudio, stopVoice
+  }) {
+    const tr = (key, fallback, params) => {
+      const label = typeof t === 'function' ? t(key) : undefined;
+      const text = typeof label === 'string' && label.trim() && label !== key ? label : fallback;
+      return params ? text.replace(/\{(\w+)\}/g, (token, name) =>
+        Object.hasOwn(params, name) ? String(params[name]) : token) : text;
+    };
+    const shownPhrase = (command) => {
+      const phrase = listedPhrases.get(String(command).toLowerCase());
+      if (!phrase) return <bdi>“{command}”</bdi>;
+      const key = Object.hasOwn(phraseKeys, phrase) ? phraseKeys[phrase]
+        : 'voice.actions.' + phrase.toLowerCase().replace(/[^a-z0-9]+/g, '_').replace(/^_|_$/g, '');
+      const label = key ? tr(key, phrase) : phrase;
+      const [en, es] = phrase.split(' / ');
+      const showLabel = label.toLowerCase() !== phrase.toLowerCase();
+      return <span className="inline-flex max-w-full flex-col items-center gap-0.5" style={{ overflowWrap: 'anywhere' }}>
+        {showLabel && <span>{label}</span>}
+        <span dir="ltr" className={showLabel ? 'font-normal opacity-90' : ''}>
+          <bdi lang="en">“{en}”</bdi>{es && <> / <bdi lang="es">“{es}”</bdi></>}
+        </span>
+      </span>;
+    };
+    const hear = text => tr('voice.hearing', 'Hearing: “{text}”', { text: '\u2068' + text + '\u2069' });
+    const statusLabel = (paused, speaking) => {
+      if (paused) return tr('voice.paused_badge', 'Paused');
+      if (speaking) return tr('voice.speaking_badge', 'Speaking');
+      const state = alloVoiceSessionStatus?.state;
+      if (state === 'starting') return tr('voice.starting_badge', 'Starting');
+      if (state === 'processing' || state === 'transcribing' || state === 'recovering') return tr('voice.processing_badge', 'Processing');
+      return tr('voice.listening_badge', 'Listening');
+    };
+    const reviewHint = screen => {
+      if (reviewKind === 'delivery') return tr('voice.review_delivery', screen.hint);
+      if (reviewKind === 'ai-setup') return tr('voice.review_ai', screen.hint);
+      const title = tr('voice.screen.' + reviewKind.replace(/-/g, '_'), '');
+      return title ? tr('voice.review_hint', screen.hint, { screen: title }) : screen.hint;
+    };
+    return (
+      <>
+        {showVoiceHelpModal && (() => {
+          const _vhActions = [...new Set((Array.isArray(screenActions) ? screenActions : []).filter(item => typeof item === 'string' && item.trim()))];
+          const _vhRun = (phrase) => { setShowVoiceHelpModal(false); handleVoiceQuickCommand(phrase); };
+          return (
+            <div
+              data-voice-help-modal="true"
+              role="dialog"
+              aria-modal="true"
+              aria-labelledby="allo-voice-help-title"
+              className="no-print fixed inset-0 z-[2147483058] flex items-center justify-center bg-slate-950/75 p-4 backdrop-blur-sm"
+              onMouseDown={(ev) => { if (ev.target === ev.currentTarget) setShowVoiceHelpModal(false); }}
+            >
+              <div className="max-h-[85vh] w-full max-w-2xl overflow-y-auto rounded-2xl border-2 border-indigo-400/70 bg-slate-900 p-5 text-slate-50 shadow-2xl">
+                <div className="mb-4 flex flex-wrap items-center justify-between gap-3 border-b border-slate-700 pb-3">
+                  <div>
+                    <h2 id="allo-voice-help-title" className="text-lg font-black text-white">{tr('voice.help_title', "Voice Commands Quick Reference")}</h2>
+                    <p className="text-xs text-slate-300">{tr('voice.help_intro', "Choose an action or say a phrase in quotation marks. Press {toggle} to turn Voice Access on or off. Press {space} to stop spoken replies.", { toggle: '\u2066Alt+Shift+V\u2069', space: tr('voice.space_key', 'Space') })}</p>
+                  </div>
+                  <button
+                    type="button"
+                    data-voice-help-close="true"
+                    onClick={() => setShowVoiceHelpModal(false)}
+                    className="min-h-11 rounded-full border border-slate-600 bg-slate-800 px-4 py-2 text-xs font-bold text-white hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  >
+                    {tr('common.close', "Close")}
+                  </button>
+                </div>
+                <div className="space-y-4 text-xs">
+                  {_vhActions.length > 0 && (
+                    <div>
+                      <h3 className="mb-2 text-[11px] font-black uppercase tracking-wider text-emerald-300">{tr('voice.help_here', "On this screen")}</h3>
+                      <div className="flex flex-wrap gap-1.5">
+                        {_vhActions.map((act) => (
+                          <button
+                            key={act}
+                            type="button"
+                            onClick={() => _vhRun(act)}
+                            className="min-h-11 rounded-full border border-emerald-400/60 bg-emerald-950/70 px-3 py-1 font-bold text-emerald-100 hover:bg-emerald-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                          >
+                            {shownPhrase(act)}
+                          </button>
+                        ))}
+                      </div>
+                    </div>
+                  )}
+                  <div>
+                    <h3 className="mb-2 text-[11px] font-black uppercase tracking-wider text-indigo-300">{tr('voice.help_listening', "Listening and safety")}</h3>
+                    <div className="flex flex-wrap gap-1.5">
+                      {listeningPhrases.map((item) => (
+                        <span key={item} className="inline-flex min-h-9 items-center rounded-full border border-slate-700 bg-slate-800 px-3 py-1 font-semibold text-slate-100">{shownPhrase(item)}</span>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <h3 className="mb-2 text-[11px] font-black uppercase tracking-wider text-indigo-300">{tr('voice.help_reading', "Reading, voice and scrolling")}</h3>
+                    <div className="flex flex-wrap gap-1.5">
+                      {readingPhrases.map((item) => (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => _vhRun(item)}
+                          className="min-h-11 rounded-full border border-indigo-400/50 bg-indigo-950/70 px-3 py-1 font-bold text-indigo-100 hover:bg-indigo-900 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        >
+                          {shownPhrase(item)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                  <div>
+                    <h3 className="mb-2 text-[11px] font-black uppercase tracking-wider text-indigo-300">{tr('voice.help_settings', "Accessibility and study tools")}</h3>
+                    <div className="flex flex-wrap gap-1.5">
+                      {studyPhrases.map((item) => (
+                        <button
+                          key={item}
+                          type="button"
+                          onClick={() => _vhRun(item)}
+                          className="min-h-11 rounded-full border border-slate-600 bg-slate-800 px-3 py-1 font-bold text-slate-100 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                        >
+                          {shownPhrase(item)}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          );
+        })()}
+        {Object.hasOwn(screens, reviewKind) && (() => {
+          const { chips: _rvChips } = screens[reviewKind];
+          const _rvFallback = reviewHint(screens[reviewKind]);
+          const _rvInterim = String(voiceInterimText || '').trim();
+          const _rvLoop = typeof window !== 'undefined' && window.__alloVoiceLoop && typeof window.__alloVoiceLoop.getState === 'function' ? window.__alloVoiceLoop.getState() : null;
+          const _rvSpeaking = !!(_rvLoop && _rvLoop.speaking) || (alloVoiceSessionStatus && alloVoiceSessionStatus.state === 'speaking');
+          const _rvPaused = !!(_rvLoop && _rvLoop.paused) || (alloVoiceSessionStatus && alloVoiceSessionStatus.state === 'paused');
+          const _rvMicMeter = (window.AlloModules && window.AlloModules.AlloMicMeter) || null;
+          return (
+            <div
+              data-voice-review-strip="true"
+              role="region"
+              aria-label={tr('voice.review_strip_aria', "Active voice review controls")}
+              style={dockStyle}
+              className="no-print fixed bottom-3 left-1/2 z-[2147483050] flex w-[min(95vw,52rem)] -translate-x-1/2 flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-indigo-400 bg-indigo-950/95 px-3.5 py-2 text-xs text-white shadow-2xl backdrop-blur"
+            >
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                <span className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-full bg-indigo-700 px-2.5 py-0.5 text-[11px] font-black text-indigo-100">
+                  <span aria-hidden="true">{_rvPaused ? '⏸️' : _rvSpeaking ? '🔊' : '🎙️'}</span>
+                  {statusLabel(_rvPaused, _rvSpeaking)}
+                </span>
+                {_rvMicMeter && !_rvPaused && !_rvSpeaking && <_rvMicMeter active placement="inline" motionDisabled={disableAnimations} />}
+                <span role="status" aria-live="polite" style={{ flexBasis: '12rem', overflowWrap: 'anywhere' }} data-voice-interim={_rvInterim ? 'true' : undefined} className={`break-words font-semibold ${_rvInterim ? 'italic text-amber-200' : 'text-indigo-50'}`}>
+                  {_rvInterim ? hear(_rvInterim) : (String(lastVoiceNarration || '').trim() || _rvFallback)}
+                </span>
+              </div>
+              <div className="flex flex-wrap items-center gap-1.5">
+              {_rvSpeaking && stopAudio}
+                {_rvChips.map((chip) => (
+                  <button
+                    key={chip}
+                    type="button"
+                    data-review-voice-chip={chip}
+                    title={tr('voice.click_or_say', "Choose this action or say “{command}”.", { command: chip })}
+                    onClick={() => handleVoiceQuickCommand(chip)}
+                    className="min-h-11 rounded-full border border-indigo-300/70 bg-indigo-900 px-3 py-1 text-[11px] font-bold text-indigo-100 hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                  >
+                    {shownPhrase(chip)}
+                  </button>
+                ))}
+              </div>
+            </div>
+          );
+        })()}
+        {showDock && (() => {
+          const _gdLoop = typeof window !== 'undefined' && window.__alloVoiceLoop && typeof window.__alloVoiceLoop.getState === 'function' ? window.__alloVoiceLoop.getState() : null;
+          const _gdPaused = !!(_gdLoop && _gdLoop.paused) || (alloVoiceSessionStatus && alloVoiceSessionStatus.state === 'paused');
+          const _gdSpeaking = !!(_gdLoop && _gdLoop.speaking) || (alloVoiceSessionStatus && alloVoiceSessionStatus.state === 'speaking');
+          const _gdPatient = !!(_gdLoop && _gdLoop.patientMode);
+          const _gdInterim = String(voiceInterimText || '').trim();
+          const _gdMicMeter = (window.AlloModules && window.AlloModules.AlloMicMeter) || null;
+          const engine = alloVoiceSessionStatus?.owner === 'agent-command' ? alloVoiceSessionStatus : null;
+          const engineKey = ({ 'local-whisper': 'engine_whisper', 'browser-whisper': 'engine_whisper',
+            'gemini-audio': 'engine_gemini', 'web-speech': 'engine_browser', off: 'engine_off' })[engine?.engine];
+          const engineLabel = engine ? String(alloVoiceSessionStatus.engineLabel || '') : '';
+          const _vEngineLabel = engineKey ? tr('voice.' + engineKey, engineLabel) : engineLabel;
+          const _gdFallback = !hasSelectedMode
+            ? tr('voice.dock_start', "Voice Access is on. Choose your role or open Commands for examples.")
+            : tr('voice.dock_general', "Voice Access is on. Choose Commands for examples or press {toggle} to turn it off.", { toggle: '\u2066Alt+Shift+V\u2069' });
+          return (
+            <div
+              data-voice-global-dock="true"
+              role="region"
+              aria-label={tr('voice.global_dock_aria', "Live Voice Access dock")}
+              style={dockStyle}
+              className="no-print fixed bottom-3 left-1/2 z-[2147483050] flex w-[min(95vw,52rem)] -translate-x-1/2 flex-wrap items-center justify-between gap-2 rounded-2xl border-2 border-emerald-400/80 bg-slate-950/95 px-3.5 py-2 text-xs text-white shadow-2xl backdrop-blur"
+            >
+              <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                <span className="inline-flex max-w-full flex-wrap items-center gap-1 rounded-full bg-emerald-500/20 border border-emerald-400/60 px-2.5 py-0.5 text-[11px] font-black text-emerald-200">
+                  <span aria-hidden="true">{_gdPaused ? '⏸️' : _gdSpeaking ? '🔊' : '🎙️'}</span>
+                  {statusLabel(_gdPaused, _gdSpeaking)}{_vEngineLabel ? <span className="opacity-90"> · {_vEngineLabel}</span> : null}
+                </span>
+                {_gdMicMeter && !_gdPaused && !_gdSpeaking && <_gdMicMeter active placement="inline" motionDisabled={disableAnimations} />}
+                {_gdPatient && (
+                  <span data-voice-patient-badge="true" className="inline-flex shrink-0 items-center rounded-full bg-amber-400/20 border border-amber-300/60 px-2 py-0.5 text-[10px] font-black text-amber-200">
+                    {tr('voice.patient_badge', "Longer pauses")}
+                  </span>
+                )}
+                <span role="status" aria-live="polite" style={{ flexBasis: '12rem', overflowWrap: 'anywhere' }} data-voice-interim={_gdInterim ? 'true' : undefined} className={`min-w-0 flex-1 break-words font-semibold ${_gdInterim ? 'italic text-amber-200' : 'text-slate-100'}`}>
+                  {_gdInterim ? hear(_gdInterim) : (String(lastVoiceNarration || '').trim() || _gdFallback)}
+                </span>
+              </div>
+              <div className="flex min-w-0 flex-wrap items-center gap-1.5">
+              {_gdSpeaking && stopAudio}
+                <button
+                  type="button"
+                  data-voice-dock-patient="true"
+                  aria-pressed={_gdPatient}
+                  onClick={() => handleVoiceQuickCommand('patient listening mode')}
+                  className={`min-h-11 rounded-full border px-3 py-1 text-[11px] font-bold focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white ${_gdPatient ? 'border-amber-300 bg-amber-400 text-amber-950' : 'border-slate-600 bg-slate-800 text-slate-100 hover:bg-slate-700'}`}
+                >
+                  {_gdPatient ? tr('voice.patient_on', "Longer pauses on") : tr('voice.patient_mode', "Allow longer pauses")}
+                </button>
+                <button
+                  type="button"
+                  data-voice-dock-help="true"
+                  onClick={() => handleVoiceQuickCommand('what can I say')}
+                  className="min-h-11 rounded-full border border-slate-600 bg-slate-800 px-3 py-1 text-[11px] font-bold text-slate-100 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  {tr('voice.help_ask', "What can I say?")}
+                </button>
+                <button
+                  type="button"
+                  data-voice-dock-commands="true"
+                  onClick={() => setShowVoiceHelpModal(true)}
+                  className="min-h-11 rounded-full border border-indigo-400/70 bg-indigo-900/80 px-3 py-1 text-[11px] font-bold text-indigo-100 hover:bg-indigo-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  {tr('voice.help_open', "Commands")}
+                </button>
+                <button
+                  type="button"
+                  data-voice-dock-pause="true"
+                  onClick={() => {
+                    const lp = typeof window !== 'undefined' ? window.__alloVoiceLoop : null;
+                    if (!lp) return;
+                    if (_gdPaused) lp.resume?.();
+                    else lp.pause?.();
+                  }}
+                  className="min-h-11 rounded-full border border-slate-600 bg-slate-800 px-3 py-1 text-[11px] font-bold text-slate-100 hover:bg-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  {_gdPaused ? tr('common.activity_controls.resume', 'Resume') : tr('common.pause', 'Pause')}
+                </button>
+                <button
+                  type="button"
+                  data-voice-dock-stop="true"
+                onClick={stopVoice}
+                  className="min-h-11 rounded-full border border-rose-400/70 bg-rose-900/80 px-3 py-1 text-[11px] font-bold text-rose-100 hover:bg-rose-800 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-white"
+                >
+                  {tr('common.stop', "Stop")}
+                </button>
+              </div>
+            </div>
+          );
+        })()}
+      </>
+    );
+  };
+})();

@@ -2,6 +2,7 @@
 // learner's view. It never changes the saved assessment, and the editing boxes always stay.
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import { loadAlloModule } from './setup.js';
 
 const require = createRequire(import.meta.url);
@@ -43,6 +44,30 @@ afterEach(async () => {
 });
 
 describe('Assess: hide translations', () => {
+  it.each([
+    ['arabic', false], ['french_canadian', true], ['chin_falam', false],
+    ['karen', true], ['japanese', false], ['portuguese_brazil', true]
+  ])('uses the %s controls without changing the saved bilingual questions', async (slug, isTeacherMode) => {
+    const pack = JSON.parse(readFileSync('lang/' + slug + '.js', 'utf8'));
+    const props = base({
+      isTeacherMode,
+      t: (key, opts) => key.split('.').reduce((value, part) => value?.[part], pack) ?? t(key, opts)
+    });
+    const before = JSON.stringify(props.generatedContent);
+    await render(props);
+    expect(toggles()[0].textContent).toBe(pack.quiz.hide_translations);
+    if (!isTeacherMode) {
+      expect(host.querySelector('[data-quiz-learner-portfolio] button').textContent).toContain(pack.quiz.download_my_portfolio);
+    }
+    await click(toggles()[0]);
+    expect(toggles()[0].textContent).toBe(pack.quiz.show_translations);
+    expect(host.textContent).toContain(translated[0].question);
+    expect(host.textContent).not.toContain(translated[0].question_en);
+    await click(toggles()[0]);
+    expect(host.textContent).toContain(translated[0].question_en);
+    expect(JSON.stringify(props.generatedContent)).toBe(before);
+  });
+
   it('hides and shows every translation in the question list, starting shown, without changing the assessment', async () => {
     const props = base(), before = JSON.stringify(props.generatedContent);
     await render(props);

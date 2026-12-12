@@ -9,7 +9,8 @@ import { resolve } from 'node:path';
 import { sliceBetween } from './helpers/anchored_slice.js';
 
 const pipe =readFileSync(resolve(process.cwd(), 'doc_pipeline_source.jsx'), 'utf8');
-const host = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
+const monitorSource = readFileSync('remediation_modules/pipeline/07_pdf_repair_monitor.js', 'utf8');
+
 const misc = readFileSync(resolve(process.cwd(), 'misc_handlers_source.jsx'), 'utf8');
 
 const gateStart = pipe.indexOf('var _GEMINI_MAX_CONCURRENT = 3;');
@@ -78,8 +79,8 @@ describe('the retry path pulses the dead-man watchdog (fix A)', () => {
     expect(pipe).toMatch(/_pulsePipelineWatchdog\(owner\); \/\/ a retry is activity \(fix A\)/);
   });
   it('the watchdog still re-arms on alloflow:pipeline-warn (the heartbeat it listens to)', () => {
-    expect(host).toMatch(/addEventListener\('alloflow:pipeline-warn', onActivity\)/);
-    expect(host).toContain('const dueAt = Math.max(lastAcceptedActivityAt + IDLE_LIMIT, wakeGraceUntil);');
+    expect(monitorSource).toMatch(/addEventListener\('alloflow:pipeline-warn', onActivity\)/);
+    expect(monitorSource).toContain('const dueAt = Math.max(lastAcceptedActivityAt + IDLE_LIMIT, wakeGraceUntil);');
   });
 });
 
@@ -174,11 +175,11 @@ describe('queued Gemini calls keep their owning remediation lease alive', () => 
 
 describe('watchdogs tolerate browser suspension before destructive reset', () => {
   it('pauses while hidden and grants a pageshow/visibility wake grace in both watchdogs', () => {
-    expect((host.match(/addEventListener\('visibilitychange', onVisibilityOrPageShow\)/g) || [])).toHaveLength(2);
-    expect((host.match(/addEventListener\('pageshow', onVisibilityOrPageShow\)/g) || [])).toHaveLength(2);
-    expect(host).toContain('firedAt - timerDueAt > LATE_TIMER_GRACE_THRESHOLD_MS');
-    expect(host).toContain('firedAt - timerDueAt > AUTO_LATE_TIMER_GRACE_THRESHOLD_MS');
-    expect(host).toContain('firedAt + WAKE_GRACE_MS');
-    expect(host).toContain('firedAt + AUTO_WAKE_GRACE_MS');
+    expect((monitorSource.match(/addEventListener\('visibilitychange', onVisibilityOrPageShow\)/g) || [])).toHaveLength(2);
+    expect((monitorSource.match(/addEventListener\('pageshow', onVisibilityOrPageShow\)/g) || [])).toHaveLength(2);
+    expect(monitorSource).toContain('firedAt - timerDueAt > LATE_TIMER_GRACE_THRESHOLD_MS');
+    expect(monitorSource).toContain('firedAt - timerDueAt > AUTO_LATE_TIMER_GRACE_THRESHOLD_MS');
+    expect(monitorSource).toContain('firedAt + WAKE_GRACE_MS');
+    expect(monitorSource).toContain('firedAt + AUTO_WAKE_GRACE_MS');
   });
 });

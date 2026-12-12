@@ -32,6 +32,7 @@ function _ensureEndSessionPreviewA11yCss() {
 _ensureEndSessionPreviewA11yCss();
 function EndSessionPreview({
   preview,
+  t,
   note = '',
   dialogRef,
   canSaveSummary,
@@ -44,22 +45,31 @@ function EndSessionPreview({
   onKeepOpen,
   onComplete
 }) {
-  // This module is loaded independently from the host bundle. Resolve the
-  // current shell translator lazily so language changes apply without a
-  // reload, while keeping the English copy as a safe pre-host fallback.
-  const tx = (key, fallback, params) => {
+  // The host supplies the translator for this render. Older shells expose only
+  // the global lookup, so retain that fallback for mixed-version clients.
+  const translate = typeof t === 'function' ? t : typeof window !== 'undefined' && window.__alloT;
+  const formatCount = value => {
     try {
-      const translated = typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT(key, params) : undefined;
-      let value = translated && translated !== key ? translated : fallback;
-      if (params && typeof params === 'object') {
-        Object.keys(params).forEach(name => {
-          value = String(value || '').split('{' + name + '}').join(String(params[name]));
-        });
-      }
-      return value;
+      return Number(value).toLocaleString(document.documentElement.lang || 'en', {
+        useGrouping: false
+      });
     } catch (_) {
-      return String(fallback || '');
+      return String(value);
     }
+  };
+  const tx = (key, fallback, params) => {
+    let text;
+    try {
+      if (typeof translate === 'function') text = translate(key);
+    } catch (_) {}
+    const tokens = value => (value.match(/\{\w+\}/g) || []).sort().join(' ');
+    const template = typeof text === 'string' && text.trim() && text.trim() !== key && tokens(text) === tokens(fallback) && !/[{}]/.test(text.replace(/\{\w+\}/g, '')) ? text : fallback;
+    if (!params) return template;
+    return template.replace(/\{(\w+)\}/g, (token, name) => {
+      if (!Object.hasOwn(params, name)) return token;
+      const value = params[name];
+      return typeof value === 'number' ? formatCount(value) : String(value);
+    });
   };
   const fallbackDialogRef = React.useRef(null);
   const effectiveDialogRef = dialogRef || fallbackDialogRef;
@@ -419,7 +429,12 @@ function EndSessionPreview({
   };
   const canOpenEspReadingSettings = rsReady || typeof window !== 'undefined' && (typeof window.__alloOpenReadingSettings === 'function' || !!(window.AlloModules && window.AlloModules.UIFontLibrary && typeof window.AlloModules.UIFontLibrary.readingSettingsAvailable === 'function' && window.AlloModules.UIFontLibrary.readingSettingsAvailable()));
   if (!endSessionPreview) return null;
-  const summary = endSessionPreview.summary && typeof endSessionPreview.summary === 'object' ? endSessionPreview.summary : {};
+  const rawSummary = endSessionPreview.summary && typeof endSessionPreview.summary === 'object' ? endSessionPreview.summary : {};
+  const localizeBrief = typeof window !== 'undefined' && window.AlloModules?.PureHelpers?.localizeSessionInsightBrief;
+  const summary = rawSummary.insightBrief && typeof localizeBrief === 'function' ? {
+    ...rawSummary,
+    insightBrief: localizeBrief(rawSummary.insightBrief, translate)
+  } : rawSummary;
   const toggleEspSpeech = () => {
     if (speakingRef.current) {
       stopEspSpeech();
@@ -440,6 +455,7 @@ function EndSessionPreview({
     try {
       if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
         const p = window.AlloSpeechPlayer.speak(text, {
+          language: window.__alloAppLanguage || undefined,
           onEnd: () => {
             speakingRef.current = false;
             if (briefMountedRef.current) setIsSpeaking(false);
@@ -461,6 +477,7 @@ function EndSessionPreview({
       if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
         window.speechSynthesis.cancel();
         const u = new window.SpeechSynthesisUtterance(text);
+        if (typeof document !== 'undefined' && document.documentElement?.lang) u.lang = document.documentElement.lang;
         u.onend = () => {
           speakingRef.current = false;
           if (briefMountedRef.current) setIsSpeaking(false);
@@ -536,19 +553,19 @@ function EndSessionPreview({
     className: "rounded-xl bg-emerald-50 p-3 text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-black text-emerald-700"
-  }, Object.keys(summary.participants || {}).length), /*#__PURE__*/React.createElement("div", {
+  }, formatCount(Object.keys(summary.participants || {}).length)), /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-bold text-emerald-800"
   }, tx('end_session.roster_matched', 'Roster matched'))), /*#__PURE__*/React.createElement("div", {
     className: "rounded-xl bg-amber-50 p-3 text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-black text-amber-700"
-  }, (summary.absentCodenames || []).length), /*#__PURE__*/React.createElement("div", {
+  }, formatCount((summary.absentCodenames || []).length)), /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-bold text-amber-800"
   }, tx('end_session.not_present', 'Not present'))), /*#__PURE__*/React.createElement("div", {
     className: "rounded-xl bg-rose-50 p-3 text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-2xl font-black text-rose-700"
-  }, (summary.unmatchedCodenames || []).length), /*#__PURE__*/React.createElement("div", {
+  }, formatCount((summary.unmatchedCodenames || []).length)), /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-bold text-rose-800"
   }, tx('end_session.unmatched', 'Unmatched')))), summary.organizerActivity && (() => {
     const organizer = summary.organizerActivity;
@@ -564,10 +581,9 @@ function EndSessionPreview({
       className: "text-sm font-black text-fuchsia-950"
     }, tx('end_session.organizer_evidence', 'Visual organizer evidence')), /*#__PURE__*/React.createElement("p", {
       className: "mt-0.5 text-xs text-fuchsia-800"
-    }, tx('end_session.organizer_activity_summary', '{type} activity · {count} matched learner{plural}', {
-      type: String(organizer.type || 'organizer').replace(/3d$/i, ' 3D').replace(/_/g, ' '),
-      count: organizer.participantCount || 0,
-      plural: organizer.participantCount === 1 ? '' : 's'
+    }, tx('end_session.organizer_matches', '{type} · Matched learners: {count}', {
+      type: organizer.type ? String(organizer.type).replace(/3d$/i, ' 3D').replace(/_/g, ' ') : tx('live_dock.visual_organizer', 'Visual organizer'),
+      count: organizer.participantCount || 0
     }))), (organizer.followUpCodenames || []).length > 0 && /*#__PURE__*/React.createElement("span", {
       className: "rounded-full border border-amber-300 bg-amber-100 px-2 py-1 text-xs font-black text-amber-900"
     }, tx('end_session.may_need_launch_support', '{count} may need launch support', {
@@ -579,7 +595,7 @@ function EndSessionPreview({
     }, labels.map(([status, label]) => /*#__PURE__*/React.createElement("span", {
       key: status,
       className: "rounded-full border border-fuchsia-200 bg-white px-2 py-1 text-xs font-bold text-fuchsia-900"
-    }, counts[status], " ", label))), /*#__PURE__*/React.createElement("p", {
+    }, formatCount(counts[status]), " ", label))), /*#__PURE__*/React.createElement("p", {
       className: "mt-2 text-xs text-slate-600"
     }, tx('end_session.organizer_evidence_privacy', 'Saved evidence contains bounded status and score totals only—not card text, answers, account IDs, or resource IDs.')));
   })(), summary.insightBrief && /*#__PURE__*/React.createElement("section", {
@@ -599,7 +615,7 @@ function EndSessionPreview({
       activities: summary.insightBrief.activityCount || 0,
       submissions: summary.insightBrief.submissions || 0,
       revisions: summary.insightBrief.revisions || 0
-    }), ...(summary.insightBrief.nextMoves || []).map(move => `${move.count}: ${move.label}`), tx('end_session.brief_privacy', 'Privacy: aggregate participation evidence only; no raw answers or account IDs.')].join('\n')),
+    }), ...(summary.insightBrief.nextMoves || []).map(move => `${formatCount(move.count)}: ${move.label}`), tx('end_session.brief_privacy', 'Privacy: aggregate participation evidence only; no raw answers or account IDs.')].join('\n')),
     className: "min-h-11 rounded-lg border border-indigo-300 bg-white px-3 py-1.5 text-xs font-bold text-indigo-800 hover:bg-indigo-100 focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, briefCopied ? tx('end_session.brief_copied', '✓ Brief copied') : tx('end_session.copy_brief', 'Copy brief'))), /*#__PURE__*/React.createElement("div", {
     className: "grid grid-cols-2 sm:grid-cols-4 gap-2 mt-3"
@@ -607,25 +623,25 @@ function EndSessionPreview({
     className: "rounded-lg bg-white p-2 text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-lg font-black text-indigo-800"
-  }, summary.insightBrief.activityCount || 0), /*#__PURE__*/React.createElement("div", {
+  }, formatCount(summary.insightBrief.activityCount || 0)), /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-bold text-slate-600"
   }, tx('end_session.activities', 'Activities'))), /*#__PURE__*/React.createElement("div", {
     className: "rounded-lg bg-white p-2 text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-lg font-black text-indigo-800"
-  }, summary.insightBrief.submissions || 0), /*#__PURE__*/React.createElement("div", {
+  }, formatCount(summary.insightBrief.submissions || 0)), /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-bold text-slate-600"
   }, tx('end_session.submissions', 'Submissions'))), /*#__PURE__*/React.createElement("div", {
     className: "rounded-lg bg-white p-2 text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-lg font-black text-indigo-800"
-  }, summary.insightBrief.revisions || 0), /*#__PURE__*/React.createElement("div", {
+  }, formatCount(summary.insightBrief.revisions || 0)), /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-bold text-slate-600"
   }, tx('end_session.revisions', 'Revisions'))), /*#__PURE__*/React.createElement("div", {
     className: "rounded-lg bg-white p-2 text-center"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-lg font-black text-indigo-800"
-  }, (summary.insightBrief.followUpCodenames || []).length), /*#__PURE__*/React.createElement("div", {
+  }, formatCount((summary.insightBrief.followUpCodenames || []).length)), /*#__PURE__*/React.createElement("div", {
     className: "text-xs font-bold text-slate-600"
   }, tx('end_session.follow_up', 'Follow-up')))), (summary.insightBrief.byKind || []).length > 0 && /*#__PURE__*/React.createElement("div", {
     role: "group",
@@ -636,7 +652,7 @@ function EndSessionPreview({
     return /*#__PURE__*/React.createElement("span", {
       key: safeKind + '-' + kIdx,
       className: "rounded-full border border-indigo-200 bg-white px-2 py-1 text-xs font-bold text-indigo-800"
-    }, tx('end_session.kind_' + safeKind, safeKind.replace(/_/g, ' ').replace(/^./, first => first.toUpperCase())), " \xB7 ", item.submitted, "/", item.invited);
+    }, tx('end_session.kind_' + safeKind, safeKind.replace(/_/g, ' ').replace(/^./, first => first.toUpperCase())), " \xB7 ", formatCount(item.submitted), "/", formatCount(item.invited));
   })), (summary.insightBrief.evidenceCohorts || []).length > 0 && /*#__PURE__*/React.createElement("div", {
     role: "group",
     className: "mt-3 rounded-xl border border-violet-200 bg-white p-3",
@@ -661,7 +677,7 @@ function EndSessionPreview({
     value: resource.id
   }, resource.title)))), /*#__PURE__*/React.createElement("div", {
     className: "mt-2 space-y-2"
-  }, summary.insightBrief.evidenceCohorts.map(cohort => {
+  }, summary.insightBrief.evidenceCohorts.map((cohort, index) => {
     const connectedCount = resolveEndSessionCohortUids(cohort.codenames).length;
     const supportCohort = cohort.intent === 'support';
     const sending = endSessionPreview.followUpBusy === cohort.code;
@@ -681,13 +697,13 @@ function EndSessionPreview({
       className: "min-w-0 flex-1"
     }, /*#__PURE__*/React.createElement("div", {
       className: 'text-xs font-black ' + (supportCohort ? 'text-amber-900' : 'text-emerald-900')
-    }, cohort.label, " - ", cohort.count), /*#__PURE__*/React.createElement("div", {
+    }, cohort.label, " - ", formatCount(cohort.count)), /*#__PURE__*/React.createElement("div", {
       className: "mt-0.5 text-xs text-slate-600"
     }, cohort.recommendedAction)), supportCohort && connectedCount > 0 && (endSessionPreview.followUpResources || []).length > 0 && /*#__PURE__*/React.createElement("button", {
       type: "button",
       disabled: !!endSessionPreview.followUpBusy || endSessionPreview.busy,
       onClick: () => {
-        if (typeof sendEndSessionEvidenceCohort === 'function') sendEndSessionEvidenceCohort(cohort);
+        if (typeof sendEndSessionEvidenceCohort === 'function') sendEndSessionEvidenceCohort(rawSummary.insightBrief.evidenceCohorts[index]);
       },
       "aria-label": sendActionLabel + '. ' + sendActionDescription,
       className: "min-h-11 shrink-0 rounded-lg bg-violet-700 px-2.5 py-1.5 text-xs font-black text-white hover:bg-violet-800 disabled:opacity-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-2"
@@ -729,7 +745,7 @@ function EndSessionPreview({
     className: "flex gap-2"
   }, /*#__PURE__*/React.createElement("span", {
     className: "font-black text-indigo-700"
-  }, move.count), /*#__PURE__*/React.createElement("span", null, move.label))))), (summary.insightBrief.followUpCodenames || []).length > 0 && /*#__PURE__*/React.createElement("p", {
+  }, formatCount(move.count)), /*#__PURE__*/React.createElement("span", null, move.label))))), (summary.insightBrief.followUpCodenames || []).length > 0 && /*#__PURE__*/React.createElement("p", {
     className: "mt-3 rounded-lg border border-amber-200 bg-amber-50 p-2 text-xs font-semibold text-amber-900"
   }, tx('end_session.connections_active_disclaimer', 'Connections remain active during this review. Use the cohort controls above or the companion view before ending; ending removes temporary student connections.'))), (summary.unmatchedCodenames || []).length > 0 && /*#__PURE__*/React.createElement("div", {
     className: "rounded-xl border border-rose-200 bg-rose-50 p-3 mb-4"
@@ -748,8 +764,8 @@ function EndSessionPreview({
     opened: endSessionPreview.deliverySummary.opened,
     assigned: endSessionPreview.deliverySummary.assigned,
     pending: endSessionPreview.deliverySummary.pending,
-    loadingText: endSessionPreview.deliverySummary.loading ? `; ${endSessionPreview.deliverySummary.loading} still loading` : '',
-    failedText: endSessionPreview.deliverySummary.failed ? `; ${endSessionPreview.deliverySummary.failed} reported a load failure` : ''
+    loadingText: endSessionPreview.deliverySummary.loading ? ' · ' + tx('end_session.status_loading', 'loading') + ' ' + formatCount(endSessionPreview.deliverySummary.loading) : '',
+    failedText: endSessionPreview.deliverySummary.failed ? ' · ' + tx('end_session.status_failed', 'failed') + ' ' + formatCount(endSessionPreview.deliverySummary.failed) : ''
   })), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 text-xs text-amber-800"
   }, tx('end_session.delivery_keep_open', 'The session can stay open while learners receive the resource. Ending removes temporary connections.'))), /*#__PURE__*/React.createElement("details", {

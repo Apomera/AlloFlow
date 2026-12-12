@@ -1,0 +1,13 @@
+<dialog id="find-on-sheet" aria-labelledby="find-on-sheet-title">
+ <div class="dialog-head between"><h2 id="find-on-sheet-title">Go to</h2><button id="find-close" aria-label="Close worksheet search">×</button></div>
+ <div class="dialog-body">
+  <div class="find-fields">
+   <label>Find on this sheet<input id="find-query" type="search" maxlength="120" autocomplete="off" placeholder="Problem number, math or setting" aria-describedby="find-help"></label>
+   <label>Look in<select id="find-area">
+    <option value="all">Everything</option><option value="questions">Problems</option><option value="settings">Settings and tools</option></select></label>
+  </div>
+  <p class="find-help" id="find-help">Try #3, 8 + 5, page 2 or a setting like grid. Enter opens the first match.</p>
+  <p id="find-count" role="status"></p>
+  <div id="find-list"></div>
+ </div>
+</dialog>

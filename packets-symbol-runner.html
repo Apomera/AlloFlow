@@ -381,14 +381,14 @@
       <details class="batch" id="sr-batch">
         <summary>Put student code names in the file</summary>
         <div class="batch-body">
-          <p class="hint">Type 1 code name to put it into the file above, or 2 to 40 (one per line) to save one file per student in a .zip. In Google Classroom, where one assignment gives every student the same file, leave this empty and each student types a code name at the start.</p>
+          <p class="hint">Open a saved list or type code names. One name fills in the file above. For a group, unzip the download and send each student only their own file. Leave the list empty for one shared file.</p>
           <div class="field">
             <label for="sr-learners">Code names, one on each line</label>
             <span class="hint" id="sr-learners-hint">Use code names or first names only, never full names. At most 40 at a time.</span>
             <textarea id="sr-learners" rows="5" maxlength="2400" spellcheck="false" autocapitalize="none" autocomplete="off" placeholder="BlueHeron7&#10;RedFox3" aria-describedby="sr-learners-hint sr-batch-said"></textarea>
           </div>
           <p class="row">
-            <button type="button" class="btn btn-small" id="sr-batch-load">Load list from a .txt file</button>
+            <button type="button" class="btn btn-small" id="sr-batch-load">Open class list</button>
             <input type="file" id="sr-batch-file" accept=".txt,text/plain" aria-label="A text file of code names" hidden>
           </p>
           <p id="sr-batch-said" class="result-sub" role="status"></p>

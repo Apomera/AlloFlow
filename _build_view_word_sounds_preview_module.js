@@ -6,7 +6,7 @@
 const babel = require('@babel/core');
 const fs = require('fs');
 
-const source = fs.readFileSync('word_sounds_readiness_contract.js', 'utf-8') + '\n' + fs.readFileSync('view_word_sounds_preview_source.jsx', 'utf-8');
+const source = fs.readFileSync('view_word_sounds_preview_source.jsx', 'utf-8');
 
 const result = babel.transformSync(source, {
   plugins: [['@babel/plugin-transform-react-jsx', { useBuiltIns: false }]],

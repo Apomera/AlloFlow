@@ -93,9 +93,9 @@
   <div class="wrap wrap-narrow proof-body">
     <ul>
       <li>This is one of the two Packets pages that use AI. The other is Make recordings with a computer voice. The other pages do not, and nothing on them changes.</li>
-      <li>The voice is Kokoro, a computer voice made with AI. It runs inside this browser tab. The passage you type is turned into sound on this device and is not sent anywhere.</li>
+      <li>The computer voice uses Kokoro for English and Piper for supported passage languages. It runs inside this browser tab. The passage you type is turned into sound on this device and is not sent anywhere.</li>
       <li>The words are yours. This page does not write, shorten or change the passage.</li>
-      <li>Nothing is downloaded until you press Get the voice. Then the page downloads the voice, about 88 MB, one time, from Hugging Face (huggingface.co). Hugging Face can see that your browser asked for the voice. It does not receive your passage.</li>
+      <li>Nothing is downloaded until you press Get the voice. Then the page downloads the selected voice (about 88 MB for Kokoro, size varies for Piper) from Hugging Face (huggingface.co). Hugging Face can see that your browser asked for the voice. It does not receive your passage.</li>
       <li>The program that runs the voice comes from this site (or AlloFlow's CDN at alloflow-cdn.pages.dev when hosted on a mirror without the engine files), and the page checks it before running it.</li>
       <li>If you press Record on a sentence, this page asks for this device's microphone to record your voice inside this tab. Your recording stays on this device, is not stored and is not uploaded.</li>
       <li>The passage and the recordings stay on this page only while it is open. They are not stored and not uploaded. They go only into the file you save.</li>
@@ -123,46 +123,81 @@
 </details>
 </header>
 
-<main id="main" tabindex="-1" class="maker">
+<main id="main" tabindex="-1" class="maker" data-guided-maker>
   <div class="wrap wrap-narrow">
     <h1>Make a read-along</h1>
-    <p class="scope">Type or paste a passage. A computer voice records it one sentence at a time, and you save one file that reads it to a student with each sentence highlighted as it is read. Listening and reading practice, with optional comprehension check-in questions.</p>
-    <p class="standards-tag">Practices CCSS RF.1.4–RF.5.4 (reading fluency).</p>
-
+    <details id="class-passage" class="note" hidden>
+      <summary id="class-passage-title">Class passage</summary>
+      <p dir="auto" id="class-passage-text"></p>
+    </details>
+    <div id="class-voice-choice" role="group" aria-label="Reading voice" hidden>
+      <button type="button" id="class-computer" class="btn" aria-pressed="true">Computer voice</button>
+      <button type="button" id="class-mic" class="btn" aria-pressed="false">My voice</button>
+    </div>
     <noscript><p class="note note-problem">This page needs JavaScript. Nothing is sent anywhere.</p></noscript>
 
     <div id="no-parts" class="note note-problem" hidden>
       <p>A part of this page did not arrive, so it cannot make a file. Load the page again.</p>
     </div>
-
-    <div id="reopen" class="reopen" hidden>
-      <div class="reopen-row">
-        <button type="button" class="btn btn-text btn-small" id="reopen-choose" aria-describedby="reopen-hint">Open a file I made</button>
-        <span class="hint" id="reopen-hint">Bring back a read-along file to fix a typo or change code names.<span class="reopen-more"> Unchanged sentences keep their recordings. You can also drop the file here.</span></span>
-        <input type="file" id="reopen-file" accept=".html,.htm,text/html" aria-label="A read-along file made on this page" hidden>
-      </div>
-      <div id="reopen-note" class="note reopen-note" tabindex="-1" hidden>
-        <p id="reopen-line" class="reopen-line" role="status"></p>
-        <p class="row reopen-actions">
-          <a id="reopen-page" class="btn btn-small" href="packets.html" hidden>Open that page</a>
-          <button type="button" class="btn btn-text btn-small" id="reopen-close">Close this note</button>
-        </p>
+    <div class="maker-tools">
+      <details class="maker-info">
+        <summary>Teaching notes</summary>
+        <p class="scope">Type or paste a passage. A computer voice records it one sentence at a time, and you save one file that reads it to a student with each sentence highlighted as it is read. Listening and reading practice, with optional comprehension check-in questions.</p>
+        <p class="standards-tag">Practices CCSS RF.1.4–RF.5.4 (reading fluency).</p>
+      </details>
+      <div id="reopen" class="reopen" hidden>
+        <div class="reopen-row">
+          <button type="button" class="btn btn-text btn-small" id="reopen-choose" aria-describedby="reopen-hint">Open a file I made</button>
+          <span class="hint" id="reopen-hint">Bring back a read-along file to fix a typo or change code names.<span class="reopen-more"> Unchanged sentences keep their recordings. You can also drop the file here.</span></span>
+          <input type="file" id="reopen-file" accept=".html,.htm,text/html" aria-label="A read-along file made on this page" hidden>
+        </div>
+        <div id="reopen-note" class="note reopen-note" tabindex="-1" hidden>
+          <p id="reopen-line" class="reopen-line" role="status"></p>
+          <p class="row reopen-actions">
+            <a id="reopen-page" class="btn btn-small" href="packets.html" hidden>Open that page</a>
+            <button type="button" class="btn btn-text btn-small" id="reopen-close">Close this note</button>
+          </p>
+        </div>
       </div>
     </div>
 
     <section class="sheet" aria-labelledby="text-title">
       <p class="kicker">Step 1</p>
       <h2 id="text-title">Your passage</h2>
-      <div class="field block">
-        <label for="f-title">Title</label>
-        <span class="hint" id="title-hint">The student sees it at the top of the file. Left empty, it is "Read along".</span>
-        <input type="text" id="f-title" maxlength="80" autocomplete="off" aria-describedby="title-hint">
+      <div class="field passage-language">
+        <label for="f-lang">Passage language</label>
+        <select id="f-lang" aria-describedby="lang-hint">
+          <option value="en">English</option>
+          <option value="es">Spanish (Español)</option>
+          <option value="pt">Portuguese (Brasil)</option>
+          <option value="sw">Swahili (Kiswahili)</option>
+          <option value="fr">French (Français)</option>
+          <option value="de">German (Deutsch)</option>
+          <option value="ar">Arabic (العربية, right-to-left)</option>
+          <option value="he">Hebrew (עברית, right-to-left)</option>
+          <option value="fa">Farsi (فارسی, right-to-left)</option>
+          <option value="ur">Urdu (اردو, right-to-left)</option>
+          <option value="zh">Chinese (中文)</option>
+          <option value="ja">Japanese (日本語)</option>
+          <option value="vi">Vietnamese (Tiếng Việt)</option>
+          <option value="so">Somali (Soomaali)</option>
+          <option value="ht">Haitian Creole (Kreyòl ayisyen)</option>
+          <option value="ln">Lingala (Lingála)</option>
+          <option value="rw">Kinyarwanda</option>
+          <option value="rn">Kirundi</option>
+          <option value="ps">Pashto (پښتو, right-to-left)</option>
+        </select>
+        <span class="hint" id="lang-hint">This sets the reading direction and the computer voice, if available.</span>
       </div>
       <div class="field block">
         <label for="f-text">The passage</label>
-        <span class="hint" id="text-hint">Up to 6,000 letters and 120 sentences. Each sentence can have its own recording, or you can save a reading file with Syllables and Reading tools without recordings. To choose the breaks yourself, put each sentence on its own line. An empty line starts a new paragraph.</span>
-        <textarea id="f-text" rows="8" maxlength="6000" aria-describedby="text-hint text-said"></textarea>
+        <span class="hint" id="text-hint">Type or paste up to 6,000 characters and 120 sentences.</span>
+        <textarea id="f-text" rows="6" maxlength="6000" aria-describedby="text-hint text-said"></textarea>
         <span class="hint" id="text-said" role="status"></span>
+        <details class="passage-tips">
+          <summary>How do I choose the sentence breaks?</summary>
+          <p class="hint">Put each sentence on its own line. Leave a blank line between paragraphs. You can record one sentence at a time or save a reading file without recordings.</p>
+        </details>
         <span class="ra-stats" id="passage-stats" hidden></span>
         <details class="ra-readability" id="passage-readability" hidden>
           <summary id="passage-readability-summary">Reading level check (teacher only)</summary>
@@ -178,31 +213,21 @@
         </p>
         <span class="hint" id="passage-problem" role="alert"></span>
       </div>
-      <div class="field">
-        <label for="f-page-mode">Pages</label>
-        <select id="f-page-mode" aria-describedby="page-mode-hint">
-          <option value="auto">Separate pages (automatic)</option>
-          <option value="scroll">All on one page (scroll down)</option>
-          <option value="custom">Separate pages where I split them</option>
-        </select>
-        <span class="hint" id="page-mode-hint">Show the whole passage on one scrollable page, split automatically into pages, or choose your own page breaks (put --- on its own line, or use Split page in step 3). Start a line with # for a heading.</span>
-      </div>
-      <div class="field">
-        <label for="f-lang">Passage language</label>
-        <select id="f-lang" aria-describedby="lang-hint">
-          <option value="en">English</option>
-          <option value="es">Spanish (Español)</option>
-          <option value="fr">French (Français)</option>
-          <option value="de">German (Deutsch)</option>
-          <option value="ar">Arabic (العربية, right-to-left)</option>
-          <option value="he">Hebrew (עברית, right-to-left)</option>
-          <option value="fa">Farsi (فارسی, right-to-left)</option>
-          <option value="ur">Urdu (اردو, right-to-left)</option>
-          <option value="zh">Chinese (中文)</option>
-          <option value="ja">Japanese (日本語)</option>
-          <option value="vi">Vietnamese (Tiếng Việt)</option>
-        </select>
-        <span class="hint" id="lang-hint">Right-to-left languages set the file direction automatically. Record non-English passages with your microphone in step 3.</span>
+      <div class="fields passage-layout">
+        <div class="field">
+          <label for="f-title">Title (optional)</label>
+          <input type="text" id="f-title" maxlength="80" autocomplete="off" aria-describedby="title-hint">
+          <span class="hint" id="title-hint">Leave blank to use “Read along”.</span>
+        </div>
+        <div class="field">
+          <label for="f-page-mode">Pages</label>
+          <select id="f-page-mode" aria-describedby="page-mode-hint">
+            <option value="auto">Separate pages (automatic)</option>
+            <option value="scroll">All on one page (scroll down)</option>
+            <option value="custom">Separate pages where I split them</option>
+          </select>
+          <span class="hint" id="page-mode-hint">For your own page breaks, put --- on a line by itself or use Split page in step 3. Start a heading with #.</span>
+        </div>
       </div>
     </section>
 
@@ -211,8 +236,9 @@
       <h2 id="voice-title">The voice (optional)</h2>
       <p class="sheet-intro">Use a computer voice here, record your own voice in step 3 with this device's microphone, or skip recordings to make a reading file with Reading tools and Syllables.</p>
       <div class="field">
-        <label for="f-voice">Which voice</label>
+        <label id="english-voice-label" for="f-voice">Which voice</label>
         <div class="ra-voice-row">
+          <strong id="passage-voice" hidden></strong>
           <select id="f-voice" aria-describedby="voice-hint">
             <optgroup label="Recommended">
               <option value="af_heart">Heart, a warm woman's voice (US English)</option>
@@ -248,7 +274,7 @@
           </select>
           <button type="button" class="btn btn-small" id="hear-sample" disabled>Hear sample</button>
         </div>
-        <span class="hint" id="voice-hint">The voice reads English. A recording keeps the voice it was made with.</span>
+        <span class="hint" id="voice-hint">Kokoro reads English. A recording keeps the voice it was made with.</span>
         <span class="hint" id="sample-said" role="status"></span>
       </div>
       <p class="row voice-get">
@@ -276,6 +302,14 @@
       </p>
       <p id="make-said" class="result-sub" role="status">Type a passage in step 1 first.</p>
       <p id="make-problem" class="actions-note" role="alert"></p>
+      <div id="class-recording" class="note" hidden>
+        <p id="class-recording-help">Only the passage and sentence recordings go back to the class tab.</p>
+        <p class="row">
+          <button type="button" id="class-use" class="btn btn-primary" disabled>Use in class</button>
+          <button type="button" id="class-save" class="btn btn-text" disabled>Save an HTML copy</button>
+        </p>
+        <p role="status" id="class-reply"></p>
+      </div>
       <ol id="line-rows" class="voice-rows ra-rows" aria-label="The sentences and their recordings"></ol>
       <details class="more ra-custom-supports" id="custom-supports-panel">
         <summary><span class="more-name">Custom notes &amp; supports (optional)</span><span class="more-now" id="custom-supports-now">None added</span></summary>
@@ -626,14 +660,14 @@
       <details class="batch" id="batch">
         <summary>Put student code names in the file</summary>
         <div class="batch-body">
-          <p class="hint">Type 1 code name to put it into the file above, or 2 to 40 (one per line) to save one file per student in a .zip. In Google Classroom, where one assignment gives every student the same file, leave this empty and each student types a code name at the start.</p>
+          <p class="hint">Open a saved list or type code names. One name fills in the file above. For a group, unzip the download and send each student only their own file. Leave the list empty for one shared file.</p>
           <div class="field">
             <label for="f-batch-names">Code names, one on each line</label>
             <span class="hint" id="batch-names-hint">Use code names or first names only, never full names. At most 40 at a time.</span>
             <textarea id="f-batch-names" aria-label="Code names, one on each line" rows="5" maxlength="2400" spellcheck="false" autocapitalize="none" autocomplete="off" aria-describedby="batch-names-hint batch-said"></textarea>
           </div>
           <p class="row">
-            <button type="button" class="btn btn-small" id="batch-load">Load list from a .txt file</button>
+            <button type="button" class="btn btn-small" id="batch-load">Open class list</button>
             <input type="file" id="batch-file" accept=".txt,text/plain" aria-label="A text file of code names" hidden>
           </p>
           <p id="batch-said" class="result-sub" role="status"></p>

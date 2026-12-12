@@ -21,6 +21,26 @@
     line-height: 1.7;
 }
 
+.manual-shortcuts {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin: 22px auto 0;
+}
+.manual-shortcuts a {
+    padding: 12px 16px;
+    border-radius: 12px;
+    border: 1px solid #a5b4fc;
+    background: white;
+    color: #3730a3;
+    font-weight: 700;
+    text-underline-offset: 3px;
+}
+.manual-shortcuts a:hover, .manual-shortcuts a:focus-visible {
+    background: #3730a3;
+    color: white;
+}
 .manuals-discovery {
     padding: 34px 20px 0;
     background: #fff;
@@ -186,6 +206,24 @@
 .manual-card[hidden],
 [data-manual-group][hidden] {
     display: none;
+}
+
+#quick-help { padding-block: 28px; }
+.quick-help-header { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px; margin-bottom: 16px; }
+.quick-help-header h2 { margin: 0; }
+.manual-print-sheet { display: none; }
+#quick-help .manuals-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: start; gap: 12px; }
+#quick-help details { display: block; padding: 0 16px; }
+#quick-help details[hidden] { display: none; }
+#quick-help summary { padding: 16px 0; cursor: pointer; font-weight: 750; color: inherit; }
+#quick-help summary::marker { color: #4f46e5; }
+#quick-help summary:focus-visible { outline: 3px solid currentColor; outline-offset: 2px; }
+#quick-help a { margin: 4px 0 10px; }
+@media (max-width: 950px) {
+    #quick-help .manuals-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 640px) {
+    #quick-help .manuals-grid { grid-template-columns: minmax(0, 1fr); }
 }
 
 .manual-card--featured {
@@ -475,4 +513,10 @@ main .manuals-roadmap p a:not(.btn-primary):not(.btn-secondary) {
         page-break-inside: avoid;
     }
     a { color: #0f172a !important; text-decoration: underline; }
+    body:has(> .manual-print-sheet) > :not(.manual-print-sheet) { display: none !important; }
+    body > .manual-print-sheet { display: block; font: 11pt/1.4 system-ui, sans-serif; color: #111827; }
+    .manual-print-sheet h1 { font-size: 19pt; line-height: 1.2; margin: 0 0 12pt; }
+    .manual-print-sheet h2 { font-size: 13pt; margin: 10pt 0 3pt; padding-top: 6pt; border-top: 1px solid #94a3b8; }
+    .manual-print-sheet p { margin: 0; }
+    .manual-print-sheet footer { padding: 10pt 0 0; margin: 12pt 0 0; border-top: 2px solid #334155; font-size: 10pt; }
 }

@@ -3,7 +3,81 @@
 
   if (typeof window !== 'object' || !window) return;
 
+  var feedback = {
+    tables: {
+      accepted: ['toasts.allosheet_opened_tables', 'AlloSheet opened the selected tables.'],
+      cancelled: ['toasts.allosheet_table_review_canceled', 'AlloSheet table review was canceled. No destination data changed.'],
+      failed: ['toasts.allosheet_table_review_failed', 'AlloSheet could not finish the table review.']
+    },
+    fluency: {
+      accepted: ['toasts.allosheet_opened_fluency', 'AlloSheet opened the selected Fluency summaries.'],
+      cancelled: ['toasts.allosheet_fluency_canceled', 'Fluency summary review was canceled. No destination data changed.'],
+      failed: ['toasts.allosheet_fluency_failed', 'AlloSheet could not finish the Fluency summary review.']
+    },
+    polling: {
+      accepted: ['toasts.allosheet_opened_polling', 'AlloSheet opened the selected Live Polling aggregates.'],
+      cancelled: ['toasts.allosheet_polling_canceled', 'Live Polling aggregate review was canceled. No destination data changed.'],
+      failed: ['toasts.allosheet_polling_failed', 'AlloSheet could not finish the aggregate review.']
+    },
+    inbox: {
+      accepted: ['toasts.allosheet_opened_inbox', 'AlloSheet opened the selected Submission Inbox summaries.'],
+      cancelled: ['toasts.allosheet_summary_canceled', 'AlloSheet summary review was canceled. No destination data changed.'],
+      failed: ['toasts.allosheet_summary_failed', 'AlloSheet could not finish the summary review.']
+    },
+    analytics: {
+      accepted: ['toasts.allosheet_opened_analytics', 'AlloSheet opened the selected Student Analytics tables.'],
+      cancelled: ['toasts.allosheet_table_review_canceled', 'AlloSheet table review was canceled. No destination data changed.'],
+      failed: ['toasts.allosheet_table_review_failed', 'AlloSheet could not finish the table review.']
+    },
+    a11y: {
+      accepted: ['toasts.allosheet_opened_a11y', 'AlloSheet opened the selected Accessibility Lab summaries.'],
+      cancelled: ['toasts.allosheet_a11y_canceled', 'Accessibility summary review was canceled. No destination data changed.'],
+      failed: ['toasts.allosheet_a11y_failed', 'AlloSheet could not finish the Accessibility Lab review.']
+    },
+    research: {
+      accepted: ['toasts.allosheet_opened_research', 'AlloSheet opened the selected Research Hub summaries.'],
+      cancelled: ['toasts.allosheet_research_canceled', 'Research Hub summary review was canceled. No destination data changed.'],
+      failed: ['toasts.allosheet_research_failed', 'AlloSheet could not finish the Research Hub review.']
+    }
+  };
+
+  // Open synchronously inside the user gesture. Delivery and review are separate.
+  function openWithFeedback(artifact, source, t, addToast) {
+    var bridge = window.AlloSheetHostBridge;
+    var messages = feedback[source];
+    function text(pair) { return t(pair[0]) || pair[1]; }
+    function blocked() {
+      addToast(t('toasts.allosheet_popup_blocked') || 'AlloSheet could not open. Allow pop-ups and try again.', 'error');
+      return false;
+    }
+    var root = document.documentElement;
+    var body = document.body;
+    function hasTheme(name) {
+      return (root && root.classList.contains(name)) || (body && body.classList.contains(name));
+    }
+    var theme = hasTheme('theme-contrast') ? 'contrast' : hasTheme('theme-light') ? 'light' : 'dark';
+    if (typeof bridge.openTransfer !== 'function') {
+      return !!bridge.open({ theme, artifact }) || blocked();
+    }
+    var transfer = bridge.openTransfer({ theme, artifact });
+    if (!transfer) return blocked();
+    var receiptConfirmed = false;
+    transfer.decision.then(function (decision) {
+      if (decision && decision.status === 'accepted') addToast(text(messages.accepted), 'success');
+      else if (decision && decision.status === 'cancelled') addToast(text(messages.cancelled), 'info');
+    }).catch(function (error) {
+      if (receiptConfirmed) addToast(error && error.message ? error.message : text(messages.failed), 'error');
+    });
+    return transfer.delivered.then(function () {
+      receiptConfirmed = true;
+      return true;
+    });
+  }
+
   if (window.AlloSheetHostBridge) {
+    if (!window.AlloSheetHostBridge.openWithFeedback && Object.isExtensible(window.AlloSheetHostBridge)) {
+      window.AlloSheetHostBridge.openWithFeedback = openWithFeedback;
+    }
     if (!window.AlloModules || typeof window.AlloModules !== 'object') window.AlloModules = {};
     window.AlloModules.AlloSheetHostBridge = window.AlloSheetHostBridge;
     return;
@@ -906,6 +980,7 @@
     transferControlVersion: 1,
     open: open,
     openTransfer: openTransfer,
+    openWithFeedback: openWithFeedback,
     isOpen: function () { return !!(popup && !popup.closed); },
     getPairingStatus: function () {
       return {

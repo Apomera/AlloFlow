@@ -1531,8 +1531,104 @@ function _builderDispatchTrackedInput(doc, inputType) {
   } catch (_) {}
 }
 
-function _builderReplaceRangeWithTrackedNodes(doc, range, markers, focusMode) {
+// Replace All changes several disjoint ranges. Record only the touched DOM
+// nodes so undo preserves the iframe, form state, listeners and inline styles.
+const _builderBatchHistories = new WeakMap();
+function _builderCaptureBatch(doc, edit) {
+  const observer = new doc.defaultView.MutationObserver(() => {});
+  observer.observe(doc.body, { subtree: true, childList: true, characterDataOldValue: true });
+  let records;
+  try { edit(); }
+  finally {
+    records = observer.takeRecords();
+    observer.disconnect();
+  }
+  if (!records.length) return null;
+  const values = new Map(), children = new Map();
+  for (const change of records) {
+    const node = change.target;
+    if (change.type === 'characterData') {
+      if (!values.has(node)) values.set(node, node.data);
+    } else if (!children.has(node)) children.set(node, Array.from(node.childNodes));
+  }
+  const expectedText = doc.body.textContent;
+  // Native formatting can wrap untouched nodes or restyle a paragraph without
+  // changing its text. Leave those steps to browser history until it matches.
+  // Avoid serializing embedded images or temporary selection attributes.
+  const formatting = () => {
+    const nodes = doc.createTreeWalker(doc.body, 1 | 4); // elements and text
+    const parts = [];
+    for (let el = nodes.nextNode(); el; el = nodes.nextNode()) {
+      if (el.nodeType === 3) { parts.push(el.length); continue; }
+      parts.push(el.localName, el.childNodes.length, el.getAttribute('style'), el.getAttribute('align'));
+      if (el.localName === 'font') parts.push(el.color, el.face, el.size);
+    }
+    return JSON.stringify(parts);
+  };
+  const expectedFormatting = formatting();
+  return {
+    matches() {
+      if (doc.body.textContent !== expectedText || formatting() !== expectedFormatting) return false;
+      for (const [node, value] of values) if (!node.isConnected || node.data !== value) return false;
+      for (const [node, list] of children) {
+        if (!node.isConnected || node.childNodes.length !== list.length || list.some((child, i) => child !== node.childNodes[i])) return false;
+      }
+      return true;
+    },
+    reverse() {
+      for (let i = records.length - 1; i >= 0; i--) {
+        const change = records[i], node = change.target;
+        if (change.type === 'characterData') node.data = change.oldValue;
+        else {
+          for (const added of change.addedNodes) node.removeChild(added);
+          for (const removed of change.removedNodes) node.insertBefore(removed, change.nextSibling);
+        }
+      }
+    }
+  };
+}
+
+function _builderRunReplaceBatch(doc, edit) {
+  const entry = _builderCaptureBatch(doc, edit);
+  if (!entry) return;
+  let history = _builderBatchHistories.get(doc);
+  if (!history) {
+    history = { undo: [], redo: [] };
+    _builderBatchHistories.set(doc, history);
+    doc.addEventListener('input', event => {
+      if (!['historyUndo', 'historyRedo'].includes(event.inputType)) history.redo.length = 0;
+    }, true);
+  }
+  history.redo.length = 0;
+  history.undo.push(entry);
+  if (history.undo.length > 20) history.undo.shift();
+  _builderDispatchTrackedInput(doc, 'insertReplacementText');
+}
+
+function _builderReplayBatch(doc, command) {
+  if (command !== 'undo' && command !== 'redo') return false;
+  const history = _builderBatchHistories.get(doc);
+  const entry = history?.[command].at(-1);
+  // A later native edit takes precedence. Let the browser undo it first.
+  if (!entry?.matches()) return false;
+  const inverse = _builderCaptureBatch(doc, entry.reverse);
+  history[command].pop();
+  if (inverse) history[command === 'undo' ? 'redo' : 'undo'].push(inverse);
+  _builderDispatchTrackedInput(doc, command === 'undo' ? 'historyUndo' : 'historyRedo');
+  return true;
+}
+
+function _builderReplaceRangeWithTrackedNodes(doc, range, markers, focusMode, batch = false) {
   if (!doc || !range || !markers?.length) return [];
+  // Chrome's insertHTML can merge adjacent nodes and move every pending
+  // range to the same caret. Direct DOM edits keep earlier offsets intact.
+  if (batch) {
+    const fragment = doc.createDocumentFragment();
+    markers.forEach(marker => fragment.appendChild(marker));
+    range.deleteContents();
+    range.insertNode(fragment);
+    return markers;
+  }
   const ids = markers.map((marker) => marker.getAttribute('data-allo-change-id'));
   _builderSetTrackedSelection(doc, range);
   let inserted = [];
@@ -1572,7 +1668,7 @@ function _builderReplaceRangeWithTrackedNodes(doc, range, markers, focusMode) {
   return inserted;
 }
 
-function _builderTrackTextInsertion(doc, text, suppliedRange) {
+function _builderTrackTextInsertion(doc, text, suppliedRange, batch = false) {
   const value = String(text ?? '');
   if (!doc?.body || !value) return { ok: false, error: 'There is no text to insert.' };
   const selection = doc.getSelection?.();
@@ -1586,9 +1682,9 @@ function _builderTrackTextInsertion(doc, text, suppliedRange) {
       range.insertNode(marker);
       range.setStartAfter(marker);
       range.collapse(true);
-      _builderSetTrackedSelection(doc, range);
+      if (!batch) _builderSetTrackedSelection(doc, range);
       _builderPrepareTrackedChangeMarker(existingInsertion, 'insert');
-      _builderDispatchTrackedInput(doc, 'insertTrackedChange');
+      if (!batch) _builderDispatchTrackedInput(doc, 'insertTrackedChange');
       return { ok: true, id: existingInsertion.getAttribute('data-allo-change-id'), marker: existingInsertion };
     } catch (_) { return { ok: false, error: 'The insertion could not be tracked.' }; }
   }
@@ -1598,12 +1694,12 @@ function _builderTrackTextInsertion(doc, text, suppliedRange) {
   if (!range.collapsed) markers.push(_builderCreateTrackedChange(doc, 'delete', range.cloneContents()));
   const insertion = _builderCreateTrackedChange(doc, 'insert', value);
   markers.push(insertion);
-  const live = _builderReplaceRangeWithTrackedNodes(doc, range, markers, 'insert');
+  const live = _builderReplaceRangeWithTrackedNodes(doc, range, markers, 'insert', batch);
   const marker = live.find((item) => _builderTrackedChangeType(item) === 'insert') || null;
   return marker ? { ok: true, id: marker.getAttribute('data-allo-change-id'), marker } : { ok: false, error: 'The insertion could not be tracked.' };
 }
 
-function _builderTrackTextDeletion(doc, direction = 'backward', suppliedRange) {
+function _builderTrackTextDeletion(doc, direction = 'backward', suppliedRange, batch = false) {
   if (!doc?.body) return { ok: false, error: 'The editable document is not ready.' };
   const selection = doc.getSelection?.();
   let range = suppliedRange?.cloneRange ? suppliedRange.cloneRange() : (selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null);
@@ -1614,15 +1710,17 @@ function _builderTrackTextDeletion(doc, direction = 'backward', suppliedRange) {
   if (existingInsertion) {
     try {
       range.deleteContents();
-      _builderSetTrackedSelection(doc, range);
-      _builderDispatchTrackedInput(doc, 'deleteTrackedInsertion');
+      if (!batch) {
+        _builderSetTrackedSelection(doc, range);
+        _builderDispatchTrackedInput(doc, 'deleteTrackedInsertion');
+      }
       return { ok: true, revertedInsertion: true, id: existingInsertion.getAttribute('data-allo-change-id') || '' };
     } catch (_) { return { ok: false, error: 'The inserted text could not be removed.' }; }
   }
   if (!_builderTrackedRangeBlock(range)) return { ok: false, blocked: true, error: 'Track Changes handles deletions within one paragraph at a time.' };
   if (_builderRangeContainsTrackedChange(range)) return { ok: false, blocked: true, error: 'Accept or reject the selected revision before deleting it.' };
   const deletion = _builderCreateTrackedChange(doc, 'delete', range.cloneContents());
-  const live = _builderReplaceRangeWithTrackedNodes(doc, range, [deletion], 'delete');
+  const live = _builderReplaceRangeWithTrackedNodes(doc, range, [deletion], 'delete', batch);
   const marker = live[0] || null;
   return marker ? { ok: true, id: marker.getAttribute('data-allo-change-id'), marker } : { ok: false, error: 'The deletion could not be tracked.' };
 }
@@ -6282,7 +6380,7 @@ function ExportPreviewView(props) {
   const expertRunRef = React.useRef(0);
   const exportActionLockRef = React.useRef(false);
   const mountedRef = React.useRef(true);
-  const findCursorRef = React.useRef({ node: null, offset: 0 });
+  const findCursorRef = React.useRef(null);
   const editorSelectionRangeRef = React.useRef(null);
   const formatPainterRef = React.useRef(null);
   const rulerRef = React.useRef(null);
@@ -7311,7 +7409,7 @@ function ExportPreviewView(props) {
         _builderRecordInsertedStructure(rule, 'Inserted horizontal rule');
         doc.execCommand('insertHTML', false, rule.outerHTML);
         _builderDispatchTrackedInput(doc, 'structureTrackedChange');
-      } else doc.execCommand(command, false, value);
+      } else if (!_builderReplayBatch(doc, command)) doc.execCommand(command, false, value);
       exportPreviewRef.current?.contentWindow?.focus();
       refreshFormattingState();
       refreshDocumentStats();
@@ -9330,157 +9428,123 @@ function ExportPreviewView(props) {
     return result;
   }, [exportPreviewRef, exportPreviewMode, addToast, exportConfig, builderViewFilter, builderResourceIds]);
 
-  const collectFindTextNodes = React.useCallback((doc) => {
-    if (!doc?.body) return [];
-    const win = doc.defaultView;
-    const NF = win?.NodeFilter || NodeFilter;
-    const walker = doc.createTreeWalker(doc.body, NF.SHOW_TEXT, {
-      acceptNode(node) {
-        const parent = node.parentElement;
-        return parent && !parent.closest('script,style,.allo-block-controls,.allo-block-remove,[data-allo-crop-ui],[data-allo-page-element],[data-allo-citation],[data-allo-bibliography],del[data-allo-change-id]') && node.nodeValue
-          ? NF.FILTER_ACCEPT : NF.FILTER_REJECT;
+  // Search the original text across inline formatting. DOM offsets are UTF-16
+  // offsets, so never derive them from a lowercased copy that can change length.
+  const findRanges = React.useCallback((doc, needle) => {
+    if (!doc?.body || !needle) return [];
+    // Chrome alternates normal and nonbreaking spaces when typing runs of spaces.
+    // Keep single spaces literal so an intentional nonbreaking space stays distinct.
+    const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
+      .replace(/ {2,}/g, spaces => '[ \\u00a0]{' + spaces.length + '}');
+    const pattern = new RegExp(escaped, findOptions.matchCase ? 'gu' : 'giu');
+    const ranges = [];
+    const excluded = 'script,style,template,button,input,select,textarea,br,hr,img,svg,canvas,iframe,[hidden],[contenteditable="false"],.allo-block-controls,.allo-block-remove,[data-allo-crop-ui],[data-allo-page-element],[data-allo-citation],[data-allo-bibliography],del[data-allo-change-id]';
+    const blocks = 'address,article,aside,blockquote,caption,dd,div,dl,dt,fieldset,figcaption,figure,footer,form,h1,h2,h3,h4,h5,h6,header,li,main,nav,ol,p,pre,section,table,td,th,tr,ul';
+    const parts = [];
+    let text = '';
+    const flush = () => {
+      if (!text) return;
+      let first = 0;
+      for (const hit of text.matchAll(pattern)) {
+        const start = hit.index, end = start + hit[0].length;
+        if (findOptions.wholeWord && (
+          (!/^\s/u.test(needle) && /[\p{L}\p{M}\p{N}_]$/u.test(text.slice(Math.max(0, start - 2), start))) ||
+          (!/\s$/u.test(needle) && /^[\p{L}\p{M}\p{N}_]/u.test(text.slice(end, end + 2)))
+        )) continue;
+        while (first + 1 < parts.length && parts[first + 1].start <= start) first++;
+        let last = first;
+        while (last + 1 < parts.length && parts[last + 1].start < end) last++;
+        const range = doc.createRange();
+        range.setStart(parts[first].node, start - parts[first].start);
+        range.setEnd(parts[last].node, end - parts[last].start);
+        ranges.push(range);
       }
-    });
-    const nodes = [];
-    while (walker.nextNode()) nodes.push(walker.currentNode);
-    return nodes;
-  }, []);
-
-  const findMatchesInText = React.useCallback((textValue, needleValue) => {
-    const text = String(textValue || '');
-    const needle = String(needleValue || '');
-    if (!needle) return [];
-    const searchableText = findOptions.matchCase ? text : text.toLocaleLowerCase();
-    const searchableNeedle = findOptions.matchCase ? needle : needle.toLocaleLowerCase();
-    const isWordCharacter = (value) => value ? /[\p{L}\p{M}\p{N}_]/u.test(value) : false;
-    const matches = [];
-    let at = 0;
-    while ((at = searchableText.indexOf(searchableNeedle, at)) >= 0) {
-      const end = at + searchableNeedle.length;
-      if (!findOptions.wholeWord || (!isWordCharacter(text[at - 1]) && !isWordCharacter(text[end]))) matches.push(at);
-      at += Math.max(1, searchableNeedle.length);
-    }
-    return matches;
+      parts.length = 0;
+      text = '';
+    };
+    const visit = node => {
+      if (node.nodeType === 3 && node.nodeValue) {
+        parts.push({ node, start: text.length });
+        text += node.nodeValue;
+      } else if (node.nodeType === 1) {
+        const style = doc.defaultView?.getComputedStyle(node);
+        if (node.matches(excluded) || style?.display === 'none' || style?.visibility === 'hidden'
+            || style?.visibility === 'collapse' || style?.contentVisibility === 'hidden') { flush(); return; }
+        const separate = node.matches(blocks);
+        if (separate) flush();
+        for (const child of node.childNodes) visit(child);
+        if (separate) flush();
+      }
+    };
+    visit(doc.body);
+    flush();
+    return ranges;
   }, [findOptions.matchCase, findOptions.wholeWord]);
 
-  const countFindMatches = React.useCallback((doc, needle) => collectFindTextNodes(doc)
-    .reduce((total, node) => total + findMatchesInText(node.nodeValue, needle).length, 0), [collectFindTextNodes, findMatchesInText]);
-
-  const clearFindHighlights = React.useCallback((doc) => {
-    try { doc?.defaultView?.CSS?.highlights?.delete('allo-builder-find'); } catch (_) {}
-  }, []);
-
-  const refreshFindHighlights = React.useCallback((doc, needle) => {
-    clearFindHighlights(doc);
-    if (!findOptions.highlightAll || !doc || !needle) return;
-    const win = doc.defaultView;
-    const registry = win?.CSS?.highlights;
-    if (!registry || typeof win.Highlight !== 'function') return;
-    const ranges = [];
-    collectFindTextNodes(doc).forEach((node) => {
-      findMatchesInText(node.nodeValue, needle).forEach((at) => {
-        const range = doc.createRange();
-        range.setStart(node, at);
-        range.setEnd(node, at + needle.length);
-        ranges.push(range);
-      });
-    });
-    if (ranges.length) registry.set('allo-builder-find', new win.Highlight(...ranges));
-  }, [clearFindHighlights, collectFindTextNodes, findMatchesInText, findOptions.highlightAll]);
+  const countFindMatches = React.useCallback((doc, needle) => findRanges(doc, needle).length, [findRanges]);
 
   React.useEffect(() => {
     const doc = exportPreviewRef.current?.contentDocument;
-    const needle = findQuery.trim();
-    const count = needle ? countFindMatches(doc, needle) : 0;
-    findCursorRef.current = { node: null, offset: 0 };
-    setFindMatchState({ count, current: 0 });
-    refreshFindHighlights(doc, needle);
-    return () => clearFindHighlights(doc);
-  }, [findQuery, findDocumentRevision, exportPreviewRef, countFindMatches, refreshFindHighlights, clearFindHighlights]);
+    const ranges = findRanges(doc, findQuery);
+    findCursorRef.current = null;
+    setFindMatchState({ count: ranges.length, current: 0 });
+    const win = doc?.defaultView;
+    const registry = win?.CSS?.highlights;
+    if (registry && typeof win.Highlight === 'function' && findOptions.highlightAll && ranges.length) {
+      const highlight = new win.Highlight();
+      ranges.forEach(range => highlight.add(range));
+      registry.set('allo-builder-find', highlight);
+      return () => win.CSS?.highlights?.delete('allo-builder-find');
+    }
+  }, [findQuery, findDocumentRevision, exportPreviewRef, findRanges, findOptions.highlightAll, builderViewFilter, exportConfig?.includeTeacherKey]);
 
   const findInPreview = React.useCallback((direction = 1) => {
-    const needle = findQuery.trim();
+    const needle = findQuery;
     const doc = exportPreviewRef.current?.contentDocument;
     if (!doc || !needle) return;
-    const win = doc.defaultView;
-    const selection = win?.getSelection();
-    const nodes = collectFindTextNodes(doc);
-    const totalMatches = countFindMatches(doc, needle);
-    if (!selection || !nodes.length || !totalMatches) {
+    const selection = doc.defaultView?.getSelection();
+    const ranges = findRanges(doc, needle);
+    if (!selection || !ranges.length) {
       addToast && addToast('“' + needle + builderText("export_preview.ui.was_not_found", "” was not found."), 'info');
       return;
     }
-    let startIndex = nodes.indexOf(findCursorRef.current.node);
-    let startOffset = Number(findCursorRef.current.offset) || 0;
-    if (startIndex < 0) {
-      startIndex = selection.anchorNode ? nodes.indexOf(selection.anchorNode) : -1;
-      startOffset = startIndex >= 0 ? Math.max(selection.anchorOffset || 0, selection.focusOffset || 0) : (direction > 0 ? 0 : Number.MAX_SAFE_INTEGER);
-    }
-    let foundNode = null;
-    let foundAt = -1;
-    if (direction > 0) {
-      for (let pass = 0; pass < 2 && !foundNode; pass += 1) {
-        const first = pass ? 0 : Math.max(0, startIndex);
-        for (let i = first; i < nodes.length; i += 1) {
-          const from = !pass && i === startIndex ? startOffset : 0;
-          const at = findMatchesInText(nodes[i].nodeValue, needle).find((matchAt) => matchAt >= from) ?? -1;
-          if (at >= 0) { foundNode = nodes[i]; foundAt = at; break; }
-        }
-      }
-    } else {
-      for (let pass = 0; pass < 2 && !foundNode; pass += 1) {
-        const first = pass ? nodes.length - 1 : (startIndex >= 0 ? Math.min(nodes.length - 1, startIndex) : nodes.length - 1);
-        for (let i = first; i >= 0; i -= 1) {
-          const text = String(nodes[i].nodeValue || '');
-          const limit = !pass && i === startIndex ? Math.min(text.length, Math.max(0, startOffset - needle.length)) : text.length;
-          const candidates = findMatchesInText(text, needle).filter((matchAt) => matchAt < limit);
-          const at = candidates.length ? candidates[candidates.length - 1] : -1;
-          if (at >= 0) { foundNode = nodes[i]; foundAt = at; break; }
+    const cursor = findCursorRef.current || (selection.rangeCount ? selection.getRangeAt(0) : null);
+    let index = direction > 0 ? 0 : ranges.length - 1;
+    if (cursor?.startContainer?.ownerDocument === doc && cursor.startContainer.isConnected) {
+      const point = cursor.cloneRange();
+      point.collapse(direction < 0);
+      if (direction > 0) {
+        const next = ranges.findIndex(range => range.compareBoundaryPoints(0, point) >= 0);
+        if (next !== -1) index = next;
+      } else {
+        for (let i = ranges.length - 1; i >= 0; i--) {
+          if (ranges[i].compareBoundaryPoints(2, point) <= 0) { index = i; break; }
         }
       }
     }
-    if (!foundNode) {
-      addToast && addToast('“' + needle + builderText("export_preview.ui.was_not_found", "” was not found."), 'info');
-      return;
-    }
-    const range = doc.createRange();
-    range.setStart(foundNode, foundAt);
-    range.setEnd(foundNode, foundAt + needle.length);
+    const range = ranges[index];
     selection.removeAllRanges();
     selection.addRange(range);
-    const prefersReducedMotion = _builderPrefersReducedMotion();
-    foundNode.parentElement?.scrollIntoView({ behavior: prefersReducedMotion ? 'instant' : 'smooth', block: 'center' });
-    findCursorRef.current = { node: foundNode, offset: foundAt + needle.length };
-    let exactCurrent = 1;
-    let runningMatches = 0;
-    for (let i = 0; i < nodes.length; i += 1) {
-      const nodeHits = findMatchesInText(nodes[i].nodeValue, needle);
-      if (nodes[i] === foundNode) {
-        const hitIdx = nodeHits.indexOf(foundAt);
-        exactCurrent = runningMatches + (hitIdx >= 0 ? hitIdx + 1 : 1);
-        break;
-      }
-      runningMatches += nodeHits.length;
-    }
-    setFindMatchState({ count: totalMatches, current: exactCurrent });
-  }, [findQuery, exportPreviewRef, addToast, collectFindTextNodes, countFindMatches, findMatchesInText]);
+    range.startContainer.parentElement?.scrollIntoView?.({ behavior: _builderPrefersReducedMotion() ? 'instant' : 'smooth', block: 'center' });
+    findCursorRef.current = range.cloneRange();
+    setFindMatchState({ count: ranges.length, current: index + 1 });
+  }, [findQuery, exportPreviewRef, addToast, findRanges]);
 
   const findNextInPreview = React.useCallback(() => findInPreview(1), [findInPreview]);
   const findPreviousInPreview = React.useCallback(() => findInPreview(-1), [findInPreview]);
 
   const replaceCurrentInPreview = React.useCallback(() => {
-    const needle = findQuery.trim();
+    const needle = findQuery;
     const doc = exportPreviewRef.current?.contentDocument;
     const win = doc?.defaultView;
     if (!doc || !needle || !win) return;
     resumeTrackedEditingView(true);
     let selection = win.getSelection();
+    const ranges = findRanges(doc, needle);
     const selectionIsMatch = () => {
       if (!selection || selection.rangeCount !== 1 || selection.isCollapsed) return false;
-      const range = selection.getRangeAt(0);
-      if (range.startContainer !== range.endContainer || range.startContainer.nodeType !== 3) return false;
-      return range.endOffset - range.startOffset === needle.length
-        && findMatchesInText(range.startContainer.nodeValue, needle).includes(range.startOffset);
+      const selected = selection.getRangeAt(0);
+      return ranges.some(range => range.compareBoundaryPoints(0, selected) === 0 && range.compareBoundaryPoints(2, selected) === 0);
     };
     if (!selectionIsMatch()) {
       findInPreview(1);
@@ -9491,17 +9555,28 @@ function ExportPreviewView(props) {
     let replaced = false;
     if (tracking) {
       const selectedRange = selection.getRangeAt(0).cloneRange();
-      const result = replaceQuery
-        ? _builderTrackTextInsertion(doc, replaceQuery, selectedRange)
-        : _builderTrackTextDeletion(doc, 'backward', selectedRange);
+      // Chrome can strip the insertion marker from an insertHTML replacement.
+      // Keep both revisions intact and undo them as a single edit.
+      let result;
+      _builderRunReplaceBatch(doc, () => {
+        result = replaceQuery
+          ? _builderTrackTextInsertion(doc, replaceQuery, selectedRange, true)
+          : _builderTrackTextDeletion(doc, 'backward', selectedRange, true);
+      });
       if (!result.ok) {
         if (result.error) addToast && addToast(result.error, result.blocked ? 'info' : 'error');
         return;
       }
+      if (result.marker?.isConnected) {
+        const caret = doc.createRange();
+        caret.setStartAfter(result.marker);
+        caret.collapse(true);
+        _builderSetTrackedSelection(doc, caret);
+      }
       replaced = true;
       refreshTrackedChanges();
     } else {
-      replaced = doc.execCommand('insertText', false, replaceQuery);
+      replaced = typeof doc.execCommand === 'function' && doc.execCommand('insertText', false, replaceQuery);
       if (!replaced) {
         const range = selection.getRangeAt(0);
         range.deleteContents();
@@ -9516,56 +9591,47 @@ function ExportPreviewView(props) {
       try { doc.body.dispatchEvent(new win.Event('input', { bubbles: true })); } catch (_) {}
     }
     if (!replaced) return;
-    selection = win.getSelection();
-    findCursorRef.current = { node: selection?.anchorNode || null, offset: selection?.anchorOffset || 0 };
+    findCursorRef.current = null;
     setFindDocumentRevision((value) => value + 1);
     addToast && addToast(tracking ? builderText("export_preview.ui.replacement_recorded_as_a_tracked_change", "Replacement recorded as a tracked change.") : builderText("export_preview.ui.replaced_the_current_match", "Replaced the current match."), 'success');
-  }, [findQuery, replaceQuery, exportPreviewRef, resumeTrackedEditingView, addToast, findInPreview, findMatchesInText, refreshTrackedChanges]);
+  }, [findQuery, replaceQuery, exportPreviewRef, resumeTrackedEditingView, addToast, findInPreview, findRanges, refreshTrackedChanges]);
 
   const replaceAllInPreview = React.useCallback(() => {
-    const needle = findQuery.trim();
+    const needle = findQuery;
     const doc = exportPreviewRef.current?.contentDocument;
     if (!doc || !needle) return;
     resumeTrackedEditingView(true);
-    const win = doc.defaultView;
     const tracking = doc.body?.getAttribute('data-allo-track-changes') === '1';
     let count = 0;
-    collectFindTextNodes(doc).forEach((node) => {
-      const before = node.nodeValue || '';
-      const matches = findMatchesInText(before, needle);
-      if (!matches.length) return;
+    // Work backwards so earlier matches keep their exact offsets, even when
+    // the replacement changes length or spans several formatting elements.
+    const ranges = findRanges(doc, needle);
+    let blocked = '';
+    _builderRunReplaceBatch(doc, () => ranges.reverse().forEach(range => {
       if (tracking) {
-        matches.slice().reverse().forEach((at) => {
-          if (!node.isConnected || at + needle.length > String(node.nodeValue || '').length) return;
-          const range = doc.createRange();
-          range.setStart(node, at);
-          range.setEnd(node, at + needle.length);
-          const result = replaceQuery
-            ? _builderTrackTextInsertion(doc, replaceQuery, range)
-            : _builderTrackTextDeletion(doc, 'backward', range);
-          if (result.ok) count += 1;
-        });
+        const result = replaceQuery
+          ? _builderTrackTextInsertion(doc, replaceQuery, range, true)
+          : _builderTrackTextDeletion(doc, 'backward', range, true);
+        if (!result.ok) { blocked = result.error || 'A tracked change prevented replacement.'; return; }
       } else {
-        let after = before;
-        matches.slice().reverse().forEach((at) => {
-          after = after.slice(0, at) + replaceQuery + after.slice(at + needle.length);
-          count += 1;
-        });
-        node.nodeValue = after;
+        const start = range.startContainer;
+        const offset = range.startOffset;
+        range.deleteContents();
+        if (replaceQuery) start.insertData(offset, replaceQuery);
       }
-    });
+      count++;
+    }));
     if (count) {
-      if (!tracking) {
-        try { doc.body.dispatchEvent(new (win?.Event || Event)('input', { bubbles: true })); } catch (_) {}
-      } else refreshTrackedChanges();
-      findCursorRef.current = { node: null, offset: 0 };
+      if (tracking) refreshTrackedChanges();
+      findCursorRef.current = null;
       setFindDocumentRevision((value) => value + 1);
       setFindMatchState({ count: countFindMatches(doc, needle), current: 0 });
       addToast && addToast(tracking
         ? (builderText("export_preview.ui.recorded", "Recorded") + " ") + count + (" " + builderText("export_preview.ui.replacement", "replacement")) + (count === 1 ? '' : 's') + (" " + builderText("export_preview.ui.as_tracked_changes", "as tracked changes."))
         : (builderText("export_preview.ui.replaced", "Replaced") + " ") + count + (" " + builderText("export_preview.ui.occurrence", "occurrence")) + (count === 1 ? '' : 's') + '.', 'success');
-    } else addToast && addToast('“' + needle + builderText("export_preview.ui.was_not_found", "” was not found."), 'info');
-  }, [findQuery, replaceQuery, exportPreviewRef, resumeTrackedEditingView, addToast, collectFindTextNodes, countFindMatches, findMatchesInText, refreshTrackedChanges]);
+    } else if (!blocked) addToast && addToast('“' + needle + builderText("export_preview.ui.was_not_found", "” was not found."), 'info');
+    if (blocked && addToast) addToast(blocked, 'info');
+  }, [findQuery, replaceQuery, exportPreviewRef, resumeTrackedEditingView, addToast, countFindMatches, findRanges, refreshTrackedChanges]);
   const getCleanBuilderDocument = React.useCallback((options = {}) => {
     const doc = exportPreviewRef.current?.contentDocument;
     if (!doc?.documentElement) return null;
@@ -10403,9 +10469,8 @@ function ExportPreviewView(props) {
     try {
       let api = window.AlloModules?.AccessibleOfficeExport;
       if (!api || typeof api.build !== 'function') {
-        if (typeof window.__alloEnsurePdfAuditView === 'function') {
-          await window.__alloEnsurePdfAuditView();
-        }
+        const ensureOffice = window.__alloEnsureDocumentExporters || window.__alloEnsurePdfAuditView;
+        if (typeof ensureOffice === 'function') await ensureOffice();
         api = window.AlloModules?.AccessibleOfficeExport;
       }
       if (!api || typeof api.build !== 'function') {
@@ -14541,16 +14606,16 @@ const _downloadBRF = (brf) => {
                     <div className="space-y-2">
                       <div className="flex flex-wrap items-center gap-1">
                         <label htmlFor="builder-find" className="sr-only">{builderText("export_preview.ui.find_text", "Find text")}</label>
-                        <input id="builder-find" value={findQuery} onChange={(e) => { setFindQuery(e.target.value); findCursorRef.current = { node: null, offset: 0 }; }} onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') { e.preventDefault(); e.shiftKey ? findPreviousInPreview() : findNextInPreview(); } }} placeholder={builderText("export_preview.ui.find", "Find")} className="min-w-32 flex-1 rounded border border-slate-400 px-2 py-1 text-xs" />
-                        <button type="button" onClick={findPreviousInPreview} disabled={!findQuery.trim()} className="rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40" aria-label={t("export_preview.accessibility.find_previous_match") || "Find previous match"}>{builderText("export_preview.ui.prev", "Prev")}</button>
-                        <button type="button" onClick={findNextInPreview} disabled={!findQuery.trim()} className="rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40" aria-label={t("export_preview.accessibility.find_next_match") || "Find next match"}>{builderText("export_preview.ui.next", "Next")}</button>
+                        <input id="builder-find" value={findQuery} onChange={(e) => { setFindQuery(e.target.value); findCursorRef.current = null; }} onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') { e.preventDefault(); e.shiftKey ? findPreviousInPreview() : findNextInPreview(); } }} placeholder={builderText("export_preview.ui.find", "Find")} className="min-w-32 flex-1 rounded border border-slate-400 px-2 py-1 text-xs" />
+                        <button type="button" onClick={findPreviousInPreview} disabled={!findQuery} className="rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40" aria-label={t("export_preview.accessibility.find_previous_match") || "Find previous match"}>{builderText("export_preview.ui.prev", "Prev")}</button>
+                        <button type="button" onClick={findNextInPreview} disabled={!findQuery} className="rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40" aria-label={t("export_preview.accessibility.find_next_match") || "Find next match"}>{builderText("export_preview.ui.next", "Next")}</button>
                         <span className="min-w-16 px-1 text-[10px] font-semibold text-slate-500" role="status" aria-live="polite">{findMatchState.count ? `${findMatchState.current || 0} of ${findMatchState.count}` : builderText("export_preview.ui.0_matches", "0 matches")}</span>
                       </div>
                       <div className="flex flex-wrap items-center gap-1">
                         <label htmlFor="builder-replace" className="sr-only">{builderText("export_preview.replace_with", "Replace with")}</label>
                         <input id="builder-replace" value={replaceQuery} onChange={(e) => setReplaceQuery(e.target.value)} onKeyDown={(e) => { if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return; if (e.key === 'Enter') { e.preventDefault(); replaceCurrentInPreview(); } }} placeholder={t("export_preview.accessibility.replace_with") || "Replace with"} className="min-w-32 flex-1 rounded border border-slate-400 px-2 py-1 text-xs" />
-                        <button type="button" onClick={replaceCurrentInPreview} disabled={!findQuery.trim() || !findMatchState.count} className="rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40">{builderText("export_preview.ui.replace_current", "Replace current")}</button>
-                        <button type="button" onClick={replaceAllInPreview} disabled={!findQuery.trim() || !findMatchState.count} className="rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40">{builderText("export_preview.ui.replace_all", "Replace all")}</button>
+                        <button type="button" onClick={replaceCurrentInPreview} disabled={!findQuery || !findMatchState.count} className="rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40">{builderText("export_preview.ui.replace_current", "Replace current")}</button>
+                        <button type="button" onClick={replaceAllInPreview} disabled={!findQuery || !findMatchState.count} className="rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40">{builderText("export_preview.ui.replace_all", "Replace all")}</button>
                       </div>
                       <fieldset className="flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-medium text-slate-600" aria-label={t("export_preview.accessibility.find_options") || "Find options"}>
                         <label className="inline-flex cursor-pointer items-center gap-1"><input type="checkbox" checked={findOptions.matchCase} onChange={(e) => setFindOptions((options) => ({ ...options, matchCase: e.target.checked }))} className="accent-indigo-700" />{builderText("export_preview.ui.match_case", "Match case")}</label>
@@ -15971,6 +16036,11 @@ const _downloadBRF = (brf) => {
                         doc.addEventListener('drop', (e) => { try { _insertSanitized(e, e.dataTransfer); } catch (_) {} }, true);
                         doc.addEventListener('beforeinput', (event) => {
                           try {
+                            if (event.cancelable && !event.defaultPrevented && (event.inputType === 'historyUndo' || event.inputType === 'historyRedo')
+                                && _builderReplayBatch(doc, event.inputType === 'historyUndo' ? 'undo' : 'redo')) {
+                              event.preventDefault();
+                              return;
+                            }
                             if (doc.body?.getAttribute('data-allo-tracked-view') === 'original') {
                               _builderSetTrackedMarkupView(doc, 'all');
                               const hostDoc = window.parent && window.parent.document;
@@ -16782,8 +16852,12 @@ async function updateExportPreview(deps) {
             e.preventDefault();
             try { window.parent.document.dispatchEvent(new window.parent.CustomEvent('alloflow-builder-save-snapshot')); } catch (_) {}
           }
-          else if (!e.altKey && (e.key === 'z' || e.key === 'Z')) { e.preventDefault(); doc.execCommand(e.shiftKey ? 'redo' : 'undo'); }
-          else if (!e.altKey && (e.key === 'y' || e.key === 'Y')) { e.preventDefault(); doc.execCommand('redo'); }
+          else if (!e.altKey && (e.key === 'z' || e.key === 'Z' || e.key === 'y' || e.key === 'Y')) {
+            e.preventDefault();
+            _resumeKeyboardReviewView();
+            const command = e.key.toLowerCase() === 'y' || e.shiftKey ? 'redo' : 'undo';
+            if (!_builderReplayBatch(doc, command)) doc.execCommand(command);
+          }
           else if (!e.altKey && !e.shiftKey && (e.key === 'b' || e.key === 'B')) { e.preventDefault(); _runKeyboardFormat('bold', null, 'Bold formatting', 'inline'); }
           else if (!e.altKey && !e.shiftKey && (e.key === 'i' || e.key === 'I')) { e.preventDefault(); _runKeyboardFormat('italic', null, 'Italic formatting', 'inline'); }
           else if (!e.altKey && !e.shiftKey && (e.key === 'u' || e.key === 'U')) { e.preventDefault(); _runKeyboardFormat('underline', null, 'Underline formatting', 'inline'); }

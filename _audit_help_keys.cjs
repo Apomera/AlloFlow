@@ -70,6 +70,9 @@ const refRe = /['"]?data-help-key['"]?\s*[=:]\s*(?:\{?\s*['"]([a-z][\w-]*)['"]\s
 const dynamicFamilies = {
   pdf_audit_view_mode_: ['single', 'batch', 'web'].map(mode => `pdf_audit_view_mode_${mode}_btn`),
   schoolrewards_step_: ['approval', 'project', 'code', 'portal', 'index', 'manifest', 'setup', 'deployed', 'connected', 'verified'].map(step => `schoolrewards_step_${step}`),
+  adventure_permission_: ['allowCloudImageStorage', 'allowCustomInstructions', 'allowDifficultySwitch', 'allowLanguageSwitch', 'allowModeSwitch', 'allowVisualsToggle', 'lockAllSettings'].map(k => `adventure_permission_${k}`),
+  adventure_setting_: ['art_style', 'difficulty', 'input_mode', 'language', 'protagonist_age', 'adventureChanceMode', 'adventureConsistentCharacters', 'adventureFluencyEnabled', 'adventureTypingPaceEnabled', 'isAdventureStoryMode', 'isSocialStoryMode', 'useLowQualityVisuals'].map(k => `adventure_setting_${k}`),
+  dbq_mode_: ['standard', 'perspectives', 'search', 'links', 'custom'].map(mode => `dbq_mode_${mode}`),
 };
 
 const refsByKey = new Map();   // key -> { count, files: Set }

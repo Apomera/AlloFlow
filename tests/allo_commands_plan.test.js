@@ -824,8 +824,8 @@ describe('voice loop spoken replies and language', () => {
     // audible playback. Internal output-turn ownership (including barge-in)
     // starts while the response is being prepared so the mic stays released.
     expect(speak).toContain('u.onstart = () =>');
-    expect(speak).toMatch(/u\.onstart = \(\) => \{[\s\S]{0,240}?updateVoiceSession\("speaking", "Speaking a response\."\)/);
-    expect(speak).toContain('updateVoiceSession("processing", "Preparing the spoken response.")');
+    expect(speak).toMatch(/u\.onstart = \(\) => \{[\s\S]{0,240}?updateVoiceSession\("speaking", tx\(getCtx\(\), 'voice\.speaking_reply', "Speaking a response\."\)\)/);
+    expect(speak).toContain(`updateVoiceSession("processing", tx(getCtx(), 'voice.preparing_reply', "Preparing the spoken response."))`);
     expect(speak).toContain('startBargeWatch();');
     expect(speak).toContain('u.onend = resume');
     expect(speak).toContain('setTimeout(resume, replyCeilingMs)'); // adaptive ceiling; mic never left dead
@@ -1072,7 +1072,7 @@ describe('model cache', () => {
     expect(speak).toContain('a.onended = resume');
     expect(speak).toContain('setTimeout(resume, replyCeilingMs)');
     expect(speak).toContain('Promise.resolve(a.play()).catch(fallbackToBrowser)');
-    expect(mod).toContain('updateVoiceSession("processing", String(meta.preparingMessage || "Preparing spoken content."))');
+    expect(mod).toContain(`updateVoiceSession("processing", String(meta.preparingMessage || tx(getCtx(), 'voice.preparing_content', "Preparing spoken content.")))`);
     expect(mod).toContain('start,\n      end,');
     // A superseded reply can never resume the mic mid-new-speech.
     expect(speak).toContain('if (speakSerial !== my) return; // superseded while synthesizing');

@@ -122,8 +122,15 @@
 .pdf-workspace .pdf-workspace-pacing span span, .pdf-workspace .pdf-workspace-pacing small { display:block; margin-top:5px; font-size:13px; line-height:1.5; color:var(--pw-muted); }
 .pdf-workspace .pdf-workspace-window-actions { gap:6px; }
 .pdf-workspace .pdf-workspace-log-button { min-width:44px; min-height:44px; }
+.pdf-workspace .pdf-workspace-help { border:1px solid var(--pw-line); border-radius:50%; font-size:18px; font-weight:800; }
+.pdf-workspace .pdf-workspace-help[aria-pressed=true] { background:var(--pw-active); color:var(--pw-accent); border:2px solid currentColor; }
 .pdf-workspace .pdf-workspace-log-button > span:last-child:not(:nth-child(2)) { display:none; }
 .pdf-workspace .pdf-workspace-identity { flex:1; }
+@media(max-width:379px) {
+ .pdf-workspace .pdf-workspace-topline { flex-wrap:wrap; row-gap:8px; }
+ .pdf-workspace .pdf-workspace-identity { flex:1 0 100%; }
+ .pdf-workspace .pdf-workspace-window-actions { flex:1 0 100%; justify-content:space-between; }
+}
 .pdf-workspace .pdf-workspace-outcome { border-color:var(--pw-line); background:var(--pw-bg); }
 .pdf-workspace .pdf-workspace-outcome[data-tone=attention] { border-color:#b45309; }
 .pdf-workspace .pdf-workspace-outcome[data-tone=ready] { border-color:#15803d; }

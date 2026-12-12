@@ -1,0 +1,71 @@
+<section id="teacherMath" class="mathLab" aria-labelledby="mathPlanTitle">
+  <div class="mathChoose">
+    <h3 id="mathPlanTitle"><label for="teachPick">Teach one skill</label></h3>
+    <select id="teachPick"></select>
+  </div>
+  <div class="mathStudy">
+    <div class="mathPicture"><h3 id="teachName" aria-live="polite"></h3><div id="teachDrawing"></div>
+      <p id="mathAim"></p>
+      <button class="helpLink" id="printTeachingGuide">Print teaching guide</button></div>
+    <div class="mathSequence">
+      <div><span aria-hidden="true" class="mathStep">1</span><div>
+        <a class="primary" id="lessonProject" target="_blank" rel="noopener">Open class display ↗</a>
+        <p>Project this display. Keep the lesson notes and answers on your own screen.</p>
+        <div class="mathActions"><a id="mathGroup" target="_blank" rel="noopener">Small group ↗</a>
+          <a id="mathPractice" target="_blank" rel="noopener">Try the student lesson ↗</a></div>
+      </div></div>
+      <div><span aria-hidden="true" class="mathStep">2</span><div>
+        <button class="outline" id="mathSend" aria-haspopup="dialog">Send lesson home</button>
+        <p id="mathTell"></p>
+        <div class="mathActions"><a id="teachPreview" target="_blank" rel="noopener">Try worksheet ↗</a>
+          <a id="teachPrint" target="_blank" rel="noopener">Print for students ↗</a>
+          <button class="helpLink" id="lessonFeature">Feature this lesson →</button></div>
+      </div></div>
+      <div><span aria-hidden="true" class="mathStep">3</span><div>
+        <a id="mathReview" href="studio-review.html" target="_blank" rel="noopener">Review saved work ↗</a>
+        <p>Choose one saved HTML or answers JSON per student. The original lesson matches automatically.</p>
+        <a id="lessonReviewDemo" href="studio-review.html#demo" target="_blank" rel="noopener" hidden>Try a fictional class for M15 ↗</a>
+      </div></div>
+    </div>
+  </div>
+  <details id="mathNotes">
+    <summary>Teaching notes and prompts</summary>
+    <p>Use these examples for the live lesson. The worksheet repeats the model and then gives students five new problems.</p>
+    <div class="mathNotesGrid">
+      <div><h4>Model it</h4><p id="mathScript"></p></div>
+      <div><h4>Work together</h4><strong id="mathGuided"></strong>
+        <p>Pause after each question. Open a prompt for the expected response and a way to help.</p>
+        <div id="mathPrompts"></div>
+      </div>
+      <div><h4>Try it independently</h4><strong id="lessonSoloPrompt"></strong>
+        <details><summary>Check the response</summary>
+          <p id="mathAnswer"></p><p id="lessonRepair"></p><p id="lessonLater"></p></details>
+        <button class="helpLink" id="mathPrior"></button>
+      </div>
+    </div>
+  </details>
+  <details id="worksheetPlan">
+    <summary>See the five worksheet problems</summary>
+    <p>Work together on 1 and 2. Give students time to try 3 and 4 independently. Use 5 to see how they apply the skill in a new situation.</p>
+    <ol id="worksheetSteps"></ol>
+  </details>
+  <details id="mathFollow">
+    <summary>Choose follow-up practice</summary>
+    <p id="mathWatch"></p>
+    <ul id="mathFollowList"></ul>
+    <div class="mathActions">
+      <a id="repeatLesson" target="_blank" rel="noopener">Practice this skill in a small group ↗</a>
+      <a id="newProblems" target="_blank" rel="noopener">Plan fresh problems for this skill ↗</a>
+    </div>
+  </details>
+  <details id="mathPrivate">
+    <summary>Teacher files and worksheet options</summary>
+    <p>Keep these files private. To change the five problems or the supports, edit this worksheet and save a new teacher setup with your changes.</p>
+    <div class="mathActions"><a id="mathEdit" target="_blank" rel="noopener">Edit this worksheet ↗</a>
+      <a id="mathKey" target="_blank" rel="noopener">Answer key ↗</a>
+      <a id="mathSetup" download>Download teacher setup ↓</a>
+      <a id="mathPlan" target="_blank" rel="noopener">Plan another set ↗</a>
+      <button class="helpLink" id="printTeachingSet">Print all 18 teaching guides</button>
+    </div>
+  </details>
+</section>

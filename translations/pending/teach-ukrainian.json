@@ -1,0 +1,20 @@
+{
+  "teacher.local_only": "Лише на цьому пристрої",
+  "teacher.quiz_routing.when_answer_label": "Коли відповідь",
+  "teacher.quiz_routing.answer_option_aria": "Варіант відповіді",
+  "teacher.quiz_routing.target_group_aria": "Цільова група",
+  "teacher.research.report_title": "Платформа AlloFlow UDL — звіт про дані дослідження",
+  "teacher.research.table1_heading": "Таблиця 1. Описова статистика конструктів опитування TAM",
+  "teacher.research.table2_heading": "Таблиця 2. Описова статистика проб на швидкість і плавність читання вголос",
+  "teacher.research.measure_dcpm": "Правильних цифр за хвилину (DCPM)",
+  "teacher.research.table3_heading": "Таблиця 3. Підсумок дотримання методики впровадження",
+  "teacher.research.appendix_a_heading": "Додаток A. Індивідуальні дані учнів",
+  "teacher.research.probe_history_wcpm_label": "Історія проб (WCPM):",
+  "teacher.research.quiz_scores_label": "Бали за тести:",
+  "teacher.research.export_footer": "Створено на платформі AlloFlow UDL — модуль експорту дослідницьких даних",
+  "teacher.research.export_btn_aria": "Експортувати звіт про дослідження",
+  "teacher.stem_stations.section_title": "🔬 Активність на станції STEM",
+  "teacher.stem_stations.unique_tools_used": "Використано різних інструментів",
+  "teacher.stem_stations.station_xp_events": "Події нарахування XP на станціях",
+  "teacher.ui.activit": "активність"
+}

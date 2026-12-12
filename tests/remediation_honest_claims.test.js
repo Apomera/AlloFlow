@@ -318,7 +318,7 @@ describe('5. shipped strings and cached translations carry no claim', () => {
     }
     const host = read('AlloFlowANTI.txt');
     const body = sliceBetween(host, '  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {',
-      '  return { t, isTranslating, progress, statusMessage, regenerateLanguage, exportLanguagePack, importLanguagePack };',
+      '  return { t, isTranslating,',
       { file: 'AlloFlowANTI.txt', label: 'live translation resolver' });
     translator = new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS', 'window',
       'const useCallback = fn => fn; ' + body + '\nreturn t;');

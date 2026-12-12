@@ -1,16 +1,3 @@
-var _alloE2PropT = null;
-function _alloE2T(key, fallback, params) {
-  var fn = (typeof _alloE2PropT === 'function' ? _alloE2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
-  var val = null;
-  if (fn) {
-    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
-  }
-  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
-  if (params && typeof params === 'object' && typeof out === 'string') {
-    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
-  }
-  return out;
-}
 // Speech setup: one place to choose how speech becomes text, download the on-device
 // model, and test the microphone. Opened by 'alloflow:open-speech-setup' or
 // 'alloflow:speech-setup-needed'; the host owns the open state and focus trap.
@@ -67,16 +54,53 @@ function _ssScreenCrisis(text) {
   return null;
 }
 
-function fillText(text, params) {
-  var out = String(text == null ? '' : text);
-  Object.keys(params || {}).forEach(function(name) {
-    out = out.split('{' + name + '}').join(String(params[name]));
+function fillText(text, params, formatter) {
+  return String(text == null ? '' : text).replace(/\{(\w+)\}/g, function(token, name) {
+    if (!params || !_SS_HAS_OWN.call(params, name)) return token;
+    var value = params[name];
+    return formatter && Number.isFinite(value) ? formatter.format(value) : String(value);
   });
-  return out;
 }
-function say(translated, fallback, params) {
-  var usable = translated && !/^speech_setup\./.test(String(translated));
-  return fillText(usable ? translated : fallback, params);
+function say(translated, fallback, params, formatter) {
+  var usable = typeof translated === 'string' && translated.trim() && !/^[\w-]+(\.[\w-]+)+$/.test(translated);
+  return fillText(usable ? translated : fallback, params, formatter);
+}
+// UI language belongs to the panel. It can differ from the recording language.
+// Keep a translated result or an error code in the current render, never a
+// shared translator from another mounted studio.
+function useSpeechStrings(props) {
+  var context = (typeof window !== 'undefined' && window.AlloLanguageContext) || EMPTY_LANG_CONTEXT;
+  var ui = context && typeof React.useContext === 'function' ? React.useContext(context) : null;
+  var language = ui && (ui.appliedUiLanguage || ui.currentUiLanguage);
+  var lookup = ui && typeof ui.t === 'function' ? ui.t : (typeof props.t === 'function' ? props.t : window.__alloT);
+  var tag = '';
+  try { if (language) tag = window.AlloFlowLang?.bcp47Full?.(language) || ''; } catch (_) {}
+  var number, percent;
+  if (tag) {
+    try {
+      number = new Intl.NumberFormat(tag, { maximumFractionDigits: 2 });
+      percent = new Intl.NumberFormat(tag, { style: 'percent' });
+    } catch (_) {}
+  }
+  function t(key) {
+    try {
+      var text = typeof lookup === 'function' && lookup(key);
+      return typeof text === 'string' && text !== key ? text : '';
+    } catch (_) { return ''; }
+  }
+  return {
+    t: t, tag: tag, language: language,
+    percent: function(n) { return percent ? percent.format(n / 100) : n + '%'; },
+    say: function(value, fallback, params) { return say(value, fallback, params, number); },
+    copy: function(key, fallback, params) { return say(t(key), fallback, params, number); }
+  };
+}
+function microphoneIssue(t, kind) {
+  if (kind === 'blocked') return say(t('speech_setup.mic_blocked'), 'The browser is blocking the microphone. Allow it from the icon beside the web address, then test again.');
+  if (kind === 'missing') return say(t('speech_setup.mic_missing'), 'No microphone was found on this device.');
+  if (kind === 'busy') return say(t('speech_setup.mic_busy'), 'Another app may be using the microphone. Close it and test again.');
+  if (!kind || kind === 'ignore') return '';
+  return say(t('speech_setup.mic_failed'), 'The test did not finish. Try again.');
 }
 // Files report separately and appear one at a time, so measure against the known
 // download size. Otherwise the bar jumps backwards as each new file starts.
@@ -268,22 +292,16 @@ function useSpeechBionic() {
 }
 var EMPTY_LANG_CONTEXT = typeof React !== 'undefined' && typeof React.createContext === 'function' ? React.createContext(null) : null;
 
-function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
+function SpeechSetupPanel(props) {
   props = props && typeof props === 'object' ? props : {};
-  var t = props.t || function() { return ''; };
+  var speech = useSpeechStrings(props);
+  var t = speech.t, dsay = speech.copy, say = speech.say;
   var onClose = props.onClose || function() {};
   var theme = props.theme === 'dark' || props.theme === 'contrast' ? props.theme : 'light';
   var voiceNow = function() { return (typeof window !== 'undefined' && window.AlloFlowVoice) || null; };
   var V = voiceNow();
-  var activeLangCtx = (typeof window !== 'undefined' && window.AlloLanguageContext) || EMPTY_LANG_CONTEXT;
-  var languageContext = (activeLangCtx && typeof React.useContext === 'function' ? React.useContext(activeLangCtx) : null) || {};
   var backdropDownRef = React.useRef(false);
-  var uiLanguageTag = '';
-  try {
-    if (languageContext.currentUiLanguage && typeof window !== 'undefined' && window.AlloFlowLang && typeof window.AlloFlowLang.bcp47Full === 'function') {
-      uiLanguageTag = window.AlloFlowLang.bcp47Full(languageContext.currentUiLanguage) || '';
-    }
-  } catch (_) {}
+  var uiLanguageTag = speech.tag;
   var loadedPref = (V && typeof V.loadPreference === 'function' ? V.loadPreference() : null) || {};
   var lang = props.lang || uiLanguageTag || loadedPref.lang || 'en-US';
 
@@ -307,7 +325,7 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
   var downloadError = _downloadError[0]; var setDownloadError = _downloadError[1];
   var _freeMb = React.useState(null);
   var freeMb = _freeMb[0]; var setFreeMb = _freeMb[1];
-  var _note = React.useState('');
+  var _note = React.useState(false);
   var engineNote = _note[0]; var setEngineNote = _note[1];
   var _check = React.useState({ phase: 'idle', level: 0, report: null, error: '', stoppedOther: false });
   var check = _check[0]; var setCheck = _check[1];
@@ -326,6 +344,11 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
     if (mountedRef.current) setIsSpeaking(false);
     _ssStopExternalTts();
   }
+  var lastSpeechLanguage = React.useRef(speech.language);
+  React.useEffect(function() {
+    if (lastSpeechLanguage.current !== speech.language && speakingRef.current) stopSetupSpeech();
+    lastSpeechLanguage.current = speech.language;
+  }, [speech.language]);
   function closePanel() {
     stopSetupSpeech();
     if (typeof onCloseRef.current === 'function') onCloseRef.current();
@@ -595,9 +618,9 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
     var listening = !!(loop && loop.isActive && loop.isActive());
     if (next === 'off') {
       if (typeof V.stopActiveVoiceSession === 'function') V.stopActiveVoiceSession('voice-input-off');
-      setEngineNote('');
+      setEngineNote(false);
     } else {
-      setEngineNote(listening ? say(t('speech_setup.applies_next_start'), 'This change applies the next time listening starts.') : '');
+      setEngineNote(!!listening);
     }
   }
   function chooseTier(next) {
@@ -687,7 +710,7 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
           ta.value = value;
           ta.setAttribute('readonly', '');
           ta.setAttribute('aria-hidden', 'true');
-          ta.setAttribute('aria-label', 'Clipboard copy helper');
+          ta.setAttribute('aria-label', dsay('speech_setup.ui.copy', 'Copy'));
           ta.style.position = 'fixed';
           ta.style.opacity = '0';
           document.body.appendChild(ta);
@@ -704,7 +727,7 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
       ta.value = value;
       ta.setAttribute('readonly', '');
       ta.setAttribute('aria-hidden', 'true');
-      ta.setAttribute('aria-label', 'Clipboard copy helper');
+      ta.setAttribute('aria-label', dsay('speech_setup.ui.copy', 'Copy'));
       ta.style.position = 'fixed';
       ta.style.opacity = '0';
       document.body.appendChild(ta);
@@ -765,6 +788,7 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
     try {
       if (typeof window !== 'undefined' && window.AlloSpeechPlayer && typeof window.AlloSpeechPlayer.speak === 'function') {
         var p = window.AlloSpeechPlayer.speak(text, {
+          language: speech.language || lang,
           onEnd: function() { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); },
           onError: function() { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); }
         });
@@ -776,6 +800,7 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
       if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
         window.speechSynthesis.cancel();
         var u = new window.SpeechSynthesisUtterance(text);
+        u.lang = speech.tag || lang;
         u.onend = function() { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); };
         u.onerror = function() { speakingRef.current = false; if (mountedRef.current) setIsSpeaking(false); };
         window.speechSynthesis.speak(u);
@@ -792,10 +817,10 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
         <h2 id="allo-ss-title">{say(t('speech_setup.title'), 'Speech setup')}</h2>
         <div className="allo-ss-head-actions">
           {canOpenReadingSettings && (
-            <button type="button" className="allo-ss-button" data-quiet="true" data-speech-setup-reading-settings="true" data-help-key="speech_setup_reading_settings" aria-haspopup="dialog" onClick={openSpeechReadingSettings} aria-label={_alloE2T("speech_setup.ui.reading_settings", "Reading settings")} title={_alloE2T("speech_setup.ui.reading_settings", "Reading settings")}>Aa</button>
+            <button type="button" className="allo-ss-button" data-quiet="true" data-speech-setup-reading-settings="true" data-help-key="speech_setup_reading_settings" aria-haspopup="dialog" onClick={openSpeechReadingSettings} aria-label={dsay("reading_settings.title", "Reading settings")} title={dsay("reading_settings.title", "Reading settings")}>Aa</button>
           )}
           <button type="button" className="allo-ss-button" data-quiet="true" data-speech-setup-listen="true" data-help-key="speech_setup_listen" aria-pressed={isSpeaking} disabled={testBusy} onClick={toggleSetupSpeech}>
-            {isSpeaking ? _alloE2T("speech_setup.ui.stop", "Stop") : _alloE2T("speech_setup.ui.listen", "Listen")}
+            {isSpeaking ? dsay("common.stop", "Stop") : dsay("common.listen", "Listen")}
           </button>
           <button type="button" className="allo-ss-close" onClick={closePanel} aria-label={say(t('speech_setup.close'), 'Close speech setup')}>&times;</button>
         </div>
@@ -810,7 +835,7 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
               : say(t('speech_setup.tier_line'), '{name} ({size} MB)', { name: tierLabels[tier], size: tierSize })}
           </span>
         )}
-        {freeMb != null && <span className="allo-ss-pill" data-tone={lowStorage ? 'warn' : 'neutral'}>{freeMb} {_alloE2T("speech_setup.ui.mb_free", "MB free")}</span>}
+        {freeMb != null && <span className="allo-ss-pill" data-tone={lowStorage ? 'warn' : 'neutral'}>{dsay('speech_setup.ui.storage_available', 'Available space: {free} MB', { free: freeMb })}</span>}
       </div>
       {props.automatic && <p className="allo-ss-note">{say(t('speech_setup.opened_from_mic'), 'The microphone button needs this setup first. After the download, press it again.')}</p>}
       {kind === 'needs-model' && canUseOnDevice && profile.supported && !downloading && <div style={{ marginTop: '10px' }}>
@@ -818,8 +843,8 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
         <p className="allo-ss-soft" style={{ marginTop: '4px' }}>{say(t('speech_setup.quick_download_note'), 'It only downloads once on this device. You can change the size below.')}</p>
       </div>}
       {download && <div style={{ marginTop: '10px' }}>
-        <p className="allo-ss-soft" role="status">{say(t('speech_setup.download_progress'), 'Downloaded {loaded} of {total} MB. You can keep working while this finishes.', { loaded: download.loadedMb, total: TIER_SIZES_MB[download.tier] || 0 })}{' '}({download.percent}%)</p>
-        <div className="allo-ss-track" role="progressbar" aria-label={say(t('speech_setup.download_label'), 'Speech model download')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={download.percent}>
+        <p className="allo-ss-soft" role="status">{say(t('speech_setup.download_progress'), 'Downloaded {loaded} of {total} MB. You can keep working while this finishes.', { loaded: download.loadedMb, total: TIER_SIZES_MB[download.tier] || 0 })}{' '}({speech.percent(download.percent)})</p>
+        <div className="allo-ss-track" role="progressbar" aria-label={say(t('speech_setup.download_label'), 'Speech model download')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={download.percent} aria-valuetext={speech.percent(download.percent)}>
           <div className="allo-ss-fill" style={{ width: download.percent + '%' }} />
         </div>
       </div>}
@@ -837,7 +862,7 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
             </label>;
           })}
         </div>
-        {engineNote && <p className="allo-ss-note" role="status">{engineNote}</p>}
+        {engineNote && <p className="allo-ss-note" role="status">{say(t('speech_setup.applies_next_start'), 'This change applies the next time listening starts.')}</p>}
       </fieldset>
 
       {caps.desktopWhisper
@@ -903,7 +928,7 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
                 <span data-testid="speech-setup-transcript">{report.transcript || say(t('speech_setup.result_no_words'), 'No words came through. Try again.')}</span>
               </div>
               {report.transcript && <button type="button" className="allo-ss-button" data-quiet="true" data-testid="speech-setup-copy-transcript" onClick={function() { copyTestTranscript(report.transcript); }}>
-                {copiedTranscript ? _alloE2T("speech_setup.ui.copied", "✓ Copied") : _alloE2T("speech_setup.ui.copy", "Copy")}
+                {copiedTranscript ? dsay("speech_setup.ui.copied", "✓ Copied") : dsay("speech_setup.ui.copy", "Copy")}
               </button>}
             </div>
           </div>}
@@ -921,10 +946,7 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
             {assessment.biggerTier && <span>{' '}{say(t('speech_setup.result_try_bigger'), 'This device may handle the {name} size too, which makes fewer mistakes. Download it and test again to be sure.', { name: tierLabels[assessment.biggerTier] })}</span>}
           </p>}
         </div>}
-        {check.error === 'blocked' && <p className="allo-ss-error" role="alert">{say(t('speech_setup.mic_blocked'), 'The browser is blocking the microphone. Allow it from the icon beside the web address, then test again.')}</p>}
-        {check.error === 'missing' && <p className="allo-ss-error" role="alert">{say(t('speech_setup.mic_missing'), 'No microphone was found on this device.')}</p>}
-        {check.error === 'busy' && <p className="allo-ss-error" role="alert">{say(t('speech_setup.mic_busy'), 'Another app may be using the microphone. Close it and test again.')}</p>}
-        {check.error === 'failed' && <p className="allo-ss-error" role="alert">{say(t('speech_setup.mic_failed'), 'The test did not finish. Try again.')}</p>}
+        {check.error && <p className="allo-ss-error" role="alert">{microphoneIssue(t, check.error)}</p>}
       </div>
 
       <div className="allo-ss-foot">
@@ -937,18 +959,14 @@ function SpeechSetupPanel(props) { if (props && typeof props.t === 'function') _
 // Inline embeddable readiness card used by Dictation Studio (QuickStart & SourceView).
 // Defaults to Local Whisper with an explicit first-time download warning, live progress,
 // and an inline microphone test — keeping the full SpeechSetupPanel modal unchanged.
-function SpeechReadinessCard(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
-  var t = props.t || function() { return ''; };
-  var dsay = function(key, fallback, params) {
-    var v = '';
-    try { v = t(key); } catch (_) { v = ''; }
-    var usable = v && v !== key && !/^[\w-]+(\.[\w-]+)+$/.test(String(v));
-    return fillText(usable ? v : fallback, params);
-  };
+function SpeechReadinessCard(props) {
+  props = props && typeof props === 'object' ? props : {};
+  var speech = useSpeechStrings(props);
+  var t = speech.t, dsay = speech.copy, say = speech.say;
   var voiceNow = function() { return (typeof window !== 'undefined' && window.AlloFlowVoice) || null; };
   var V = voiceNow();
   var rcPref = (V && typeof V.loadPreference === 'function' ? V.loadPreference() : null) || {};
-  var lang = props.lang || rcPref.lang || 'en-US';
+  var lang = props.lang || speech.tag || rcPref.lang || 'en-US';
   var mountedRef = React.useRef(true);
   var filesRef = React.useRef(Object.create(null));
   var checkRef = React.useRef(null);
@@ -1191,7 +1209,7 @@ function SpeechReadinessCard(props) { if (props && typeof props.t === 'function'
           {TIERS.map(function(id) {
             var active = tier === id;
             return <button key={id} type="button" aria-pressed={active} disabled={!!download} onClick={function() { setTier(id); setDownloadError(''); }} className={'min-h-11 rounded-lg border px-2.5 text-xs font-bold ' + (active ? 'border-indigo-700 bg-indigo-700 text-white' : 'border-slate-300 bg-white text-slate-800 hover:bg-slate-50')}>
-              {tierLabels[id]} ({TIER_SIZES_MB[id]} MB)
+              {say(t('speech_setup.tier_line'), '{name} ({size} MB)', { name: tierLabels[id], size: TIER_SIZES_MB[id] })}
             </button>;
           })}
         </div>
@@ -1206,9 +1224,9 @@ function SpeechReadinessCard(props) { if (props && typeof props.t === 'function'
     {download && (
       <div className="space-y-1" role="status" aria-live="polite">
         <p className="text-xs font-semibold text-slate-700">
-          {say(t('speech_setup.download_progress'), 'Downloaded {loaded} of {total} MB. You can keep working while this finishes.', { loaded: download.loadedMb, total: TIER_SIZES_MB[download.tier] || tierSize })} ({download.percent}%)
+          {say(t('speech_setup.download_progress'), 'Downloaded {loaded} of {total} MB. You can keep working while this finishes.', { loaded: download.loadedMb, total: TIER_SIZES_MB[download.tier] || tierSize })} ({speech.percent(download.percent)})
         </p>
-        <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label={say(t('speech_setup.download_label'), 'Speech model download')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={download.percent}>
+        <div className="h-2.5 w-full overflow-hidden rounded-full bg-slate-200" role="progressbar" aria-label={say(t('speech_setup.download_label'), 'Speech model download')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={download.percent} aria-valuetext={speech.percent(download.percent)}>
           <div className="h-full bg-emerald-600 transition-all motion-reduce:transition-none" style={{ width: download.percent + '%' }} />
         </div>
       </div>
@@ -1237,7 +1255,7 @@ function SpeechReadinessCard(props) { if (props && typeof props.t === 'function'
               : <span className="font-semibold text-emerald-800">{say(t('speech_setup.result_level_ok'), 'Your microphone works.')}</span>}
       </div>
     )}
-    {check.error && <p className="text-xs font-bold text-amber-900" role="alert">{check.error === 'blocked' ? say(t('speech_setup.mic_blocked'), 'The browser is blocking the microphone. Allow it from the icon beside the web address, then test again.') : say(t('speech_setup.mic_failed'), 'The test did not finish. Try again.')}</p>}
+    {check.error && <p className="text-xs font-bold text-amber-900" role="alert">{microphoneIssue(t, check.error)}</p>}
   </div>;
 }
 
@@ -1543,17 +1561,13 @@ function alignSegmentsToSentences(text, segments) {
 // Defaults to Local Whisper (private, offline after one-time download) with clear download
 // warning, strengths comparison, opt-in text-only AI cleanup, and explicit opt-in Gemini
 // audio cross-triangulation with 5-second local audio slice replay.
-function DictationSourceStudio(props) { if (props && typeof props.t === 'function') _alloE2PropT = props.t; 
-  var t = props.t || function() { return ''; };
-  var dsay = function(key, fallback, params) {
-    var v = '';
-    try { v = t(key); } catch (_) { v = ''; }
-    var usable = v && v !== key && !/^[\w-]+(\.[\w-]+)+$/.test(String(v));
-    return fillText(usable ? v : fallback, params);
-  };
+function DictationSourceStudio(props) {
+  props = props && typeof props === 'object' ? props : {};
+  var speech = useSpeechStrings(props);
+  var t = speech.t, dsay = speech.copy, say = speech.say;
   var voiceNow = function() { return (typeof window !== 'undefined' && window.AlloFlowVoice) || null; };
   var V = voiceNow();
-  var lang = props.lang || (V && typeof V.loadPreference === 'function' ? V.loadPreference().lang : 'en-US') || 'en-US';
+  var lang = props.lang || speech.tag || (V && typeof V.loadPreference === 'function' && V.loadPreference()?.lang) || 'en-US';
   var value = typeof props.value === 'string' ? props.value : '';
   var onChange = typeof props.onChange === 'function' ? props.onChange : function() {};
 
@@ -1574,6 +1588,26 @@ function DictationSourceStudio(props) { if (props && typeof props.t === 'functio
   var audioBytes = _audioBytes[0]; var setAudioBytes = _audioBytes[1];
   var _recError = React.useState('');
   var recError = _recError[0]; var setRecError = _recError[1];
+  // Store error kinds, not raw provider messages or strings captured in an
+  // old language. Keep the editable transcript independent from the notice.
+  function dictationNotice(kind) {
+    switch (kind) {
+      case 'ios': return dsay('dictation.ios_canvas_blocked', 'Local Whisper is paused on iPhone/iPad inside Gemini Canvas. Type directly below or open AlloFlow in a desktop browser.');
+      case 'loading': return dsay('dictation.voice_unavailable', 'Voice recorder is still loading. Please try again in a moment.');
+      case 'start': return dsay('dictation.mic_start_failed', 'Could not start the microphone. Check browser permissions.');
+      case 'recording': return dsay('dictation.unavailable', 'Dictation is unavailable.');
+      case 'cleanup_unavailable': return dsay('dictation.cleanup_unavailable', 'AI text cleanup is unavailable right now.');
+      case 'cleanup_no_changes': return dsay('dictation.cleanup_no_changes', 'No changes were suggested for this draft.');
+      case 'cleanup_failed': return dsay('dictation.cleanup_failed', 'Could not clean up the text right now.');
+      case 'crosscheck_unavailable': return dsay('dictation.crosscheck_unavailable', 'Gemini audio cross-triangulation is unavailable right now.');
+      case 'crosscheck_failed': return dsay('dictation.crosscheck_failed', 'Gemini audio check did not finish. Your local transcript is untouched.');
+      default: return microphoneIssue(t, kind);
+    }
+  }
+  function recordFailure(error, fallback) {
+    var kind = classifyMicError(error);
+    setRecError(kind === 'ignore' ? '' : kind === 'failed' ? fallback : kind);
+  }
 
   // Text-only AI cleanup state (non-destructive review + Undo)
   var _cleaning = React.useState('');
@@ -1707,8 +1741,7 @@ function DictationSourceStudio(props) { if (props && typeof props.t === 'functio
       },
       onError: function(err) {
         if (!mountedRef.current) return;
-        var msg = (err && err.message) ? err.message : 'Microphone or transcription error.';
-        setRecError(msg);
+        recordFailure(err, 'recording');
       }
     });
     recorderRef.current = rec;
@@ -1718,17 +1751,17 @@ function DictationSourceStudio(props) { if (props && typeof props.t === 'functio
   function handleStart() { _ssStopExternalTts();
     setRecError('');
     if (readyInfo.iosCanvas) {
-      setRecError(dsay('dictation.ios_canvas_blocked', 'Local Whisper is paused on iPhone/iPad inside Gemini Canvas. Type directly below or open AlloFlow in a desktop browser.'));
+      setRecError('ios');
       return;
     }
     var rec = ensureRecorder();
     if (!rec) {
-      setRecError(dsay('dictation.voice_unavailable', 'Voice recorder is still loading. Please try again in a moment.'));
+      setRecError('loading');
       return;
     }
     rec.setDraft(latestValueRef.current);
     rec.start().catch(function(err) {
-      if (mountedRef.current) setRecError((err && err.message) || dsay('dictation.mic_start_failed', 'Could not start the microphone. Check browser permissions.'));
+      if (mountedRef.current) recordFailure(err, 'start');
     });
   }
 
@@ -1741,7 +1774,7 @@ function DictationSourceStudio(props) { if (props && typeof props.t === 'functio
     if (recorderRef.current) {
       recorderRef.current.setDraft(latestValueRef.current);
       recorderRef.current.resume().catch(function(err) {
-        if (mountedRef.current) setRecError((err && err.message) || dsay('dictation.mic_start_failed', 'Could not resume the microphone.'));
+        if (mountedRef.current) recordFailure(err, 'start');
       });
     }
   }
@@ -1790,7 +1823,7 @@ function DictationSourceStudio(props) { if (props && typeof props.t === 'functio
       ? props.onCleanupText
       : (typeof window !== 'undefined' && typeof window.__alloRunDictationTextCleanup === 'function' ? window.__alloRunDictationTextCleanup : null);
     if (!handler) {
-      setCleanupError(dsay('dictation.cleanup_unavailable', 'AI text cleanup is unavailable right now.'));
+      setCleanupError('cleanup_unavailable');
       return;
     }
     setCleanupError('');
@@ -1802,10 +1835,10 @@ function DictationSourceStudio(props) { if (props && typeof props.t === 'functio
       if (clean && clean !== base.trim()) {
         setCleanupReview({ preset: preset, suggested: clean, previous: base });
       } else {
-        setCleanupError(dsay('dictation.cleanup_no_changes', 'No changes were suggested for this draft.'));
+        setCleanupError('cleanup_no_changes');
       }
     }).catch(function(err) {
-      if (mountedRef.current) setCleanupError((err && err.message) || dsay('dictation.cleanup_failed', 'Could not clean up the text right now.'));
+      if (mountedRef.current) setCleanupError('cleanup_failed');
     }).finally(function() {
       if (mountedRef.current) setCleaning('');
     });
@@ -1834,7 +1867,7 @@ function DictationSourceStudio(props) { if (props && typeof props.t === 'functio
       ? props.onCrossCheckAudio
       : (typeof window !== 'undefined' && typeof window.__alloRunGeminiAudioCrossCheck === 'function' ? window.__alloRunGeminiAudioCrossCheck : null);
     if (!handler) {
-      setCheckError(dsay('dictation.crosscheck_unavailable', 'Gemini audio cross-triangulation is unavailable right now.'));
+      setCheckError('crosscheck_unavailable');
       return;
     }
     setCheckError('');
@@ -1857,7 +1890,7 @@ function DictationSourceStudio(props) { if (props && typeof props.t === 'functio
       setDiscrepancies(list);
       setCheckDone(true);
     }).catch(function(err) {
-      if (mountedRef.current) setCheckError((err && err.message) || dsay('dictation.crosscheck_failed', 'Gemini audio check did not finish. Your local transcript is untouched.'));
+      if (mountedRef.current) setCheckError('crosscheck_failed');
     }).finally(function() {
       if (mountedRef.current) setChecking(false);
     });
@@ -2046,7 +2079,7 @@ function DictationSourceStudio(props) { if (props && typeof props.t === 'functio
         </div>
       )}
       {recState === 'paused' && <p className="text-xs font-semibold text-amber-900" role="status">{dsay('dictation.paused_note', 'Paused. You can edit the transcript below or press Resume to keep dictating.')}</p>}
-      {recError && <p className="text-xs font-bold text-amber-900" role="alert">{recError}</p>}
+      {recError && <p className="text-xs font-bold text-amber-900" role="alert">{dictationNotice(recError)}</p>}
       {crisisBanner && <div className="rounded-xl border-2 border-rose-500 bg-rose-50 p-3 text-xs font-semibold text-rose-950" role="alert">{crisisBanner}</div>}
 
       <div>
@@ -2092,7 +2125,7 @@ function DictationSourceStudio(props) { if (props && typeof props.t === 'functio
               </button>
             )}
           </div>
-          {cleanupError && <p className="text-xs font-semibold text-amber-900" role="alert">{cleanupError}</p>}
+          {cleanupError && <p className="text-xs font-semibold text-amber-900" role="alert">{dictationNotice(cleanupError)}</p>}
           {cleanupReview && (
             <div data-testid="dictation-cleanup-review" className="rounded-xl border-2 border-indigo-300 bg-white p-3 space-y-2">
               <div className="text-xs font-bold text-indigo-900">{dsay('dictation.cleanup_review_title', 'Suggested cleanup ready — your draft has not changed yet')}</div>
@@ -2126,7 +2159,7 @@ function DictationSourceStudio(props) { if (props && typeof props.t === 'functio
             {checking ? dsay('dictation.crosscheck_running', 'Checking against audio…') : dsay('dictation.crosscheck_btn', 'Verify against audio with Gemini')}
           </button>
         </div>
-        {checkError && <p className="text-xs font-bold text-amber-900" role="alert">{checkError}</p>}
+        {checkError && <p className="text-xs font-bold text-amber-900" role="alert">{dictationNotice(checkError)}</p>}
         {checkDone && discrepancies.length === 0 && (
           <p className="rounded-lg border border-emerald-200 bg-emerald-50 px-3 py-2 text-xs font-semibold text-emerald-900" role="status" data-testid="dictation-crosscheck-clean">
             {dsay('dictation.crosscheck_none', 'No substantive discrepancies found between Local Whisper and Gemini Audio.')}
@@ -2147,32 +2180,32 @@ function DictationSourceStudio(props) { if (props && typeof props.t === 'functio
                   {item.reason && <span className="text-slate-600">{item.reason}</span>}
                 </div>
                 <div className="grid grid-cols-1 gap-1.5 sm:grid-cols-2">
-                  <div className="rounded border border-slate-200 bg-slate-50 p-2"><strong className="block text-slate-700">{_alloE2T("speech_setup.ui.local_whisper", "Local Whisper:")}</strong> {item.whisperText || '—'}</div>
-                  <div className="rounded border border-indigo-200 bg-indigo-50/50 p-2"><strong className="block text-indigo-900">{_alloE2T("speech_setup.ui.gemini_audio", "Gemini Audio:")}</strong> {item.geminiText || '—'}</div>
+                  <div className="rounded border border-slate-200 bg-slate-50 p-2"><strong className="block text-slate-700">{dsay("speech_setup.ui.local_whisper", "Local Whisper:")}</strong> {item.whisperText || '—'}</div>
+                  <div className="rounded border border-indigo-200 bg-indigo-50/50 p-2"><strong className="block text-indigo-900">{dsay("speech_setup.ui.gemini_audio", "Gemini Audio:")}</strong> {item.geminiText || '—'}</div>
                 </div>
                 {editingId === item.id ? (
                   <div className="flex flex-wrap gap-2">
-                    <input type="text" value={editDraft} onChange={function(e) { setEditDraft(e.target.value); }} aria-label={_alloE2T("speech_setup.ui.edited_phrase", "Edited phrase")} className="min-h-11 flex-1 rounded-lg border border-slate-300 px-2.5 text-xs" />
-                    <button type="button" onClick={function() { resolveDiscrepancy(item.id, 'edit', editDraft); }} className="min-h-11 rounded-lg bg-emerald-700 px-3 font-bold text-white">{_alloE2T("speech_setup.ui.save_edit", "Save edit")}</button>
-                    <button type="button" onClick={function() { setEditingId(null); setEditDraft(''); }} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-bold text-slate-700">{_alloE2T("speech_setup.ui.cancel", "Cancel")}</button>
+                    <input type="text" value={editDraft} onChange={function(e) { setEditDraft(e.target.value); }} aria-label={dsay("speech_setup.ui.edited_phrase", "Edited phrase")} className="min-h-11 flex-1 rounded-lg border border-slate-300 px-2.5 text-xs" />
+                    <button type="button" onClick={function() { resolveDiscrepancy(item.id, 'edit', editDraft); }} className="min-h-11 rounded-lg bg-emerald-700 px-3 font-bold text-white">{dsay("speech_setup.ui.save_edit", "Save edit")}</button>
+                    <button type="button" onClick={function() { setEditingId(null); setEditDraft(''); }} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-bold text-slate-700">{dsay("speech_setup.ui.cancel", "Cancel")}</button>
                   </div>
                 ) : (
                   <div className="flex flex-wrap gap-1.5">
                     {audioSegCount > 0 && (
                       <button type="button" data-testid="dictation-play-slice" onClick={function() { playDiscrepancySlice(item); }} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-bold text-slate-800 hover:bg-slate-100">
-                        {playingId === item.id ? _alloE2T("speech_setup.ui.stop_clip", "Stop clip") : _alloE2T("speech_setup.ui.play_5s_clip", "Play 5s clip")}
+                        {playingId === item.id ? dsay("speech_setup.ui.stop_clip", "Stop clip") : dsay("speech_setup.ui.play_5s_clip", "Play 5s clip")}
                       </button>
                     )}
                     {!resolved && item.geminiText && (
-                      <button type="button" data-testid={'dictation-accept-' + item.id} onClick={function() { resolveDiscrepancy(item.id, 'accept'); }} className="min-h-11 rounded-lg bg-indigo-700 px-3 font-bold text-white hover:bg-indigo-800">{_alloE2T("speech_setup.ui.accept_gemini", "Accept Gemini")}</button>
+                      <button type="button" data-testid={'dictation-accept-' + item.id} onClick={function() { resolveDiscrepancy(item.id, 'accept'); }} className="min-h-11 rounded-lg bg-indigo-700 px-3 font-bold text-white hover:bg-indigo-800">{dsay("speech_setup.ui.accept_gemini", "Accept Gemini")}</button>
                     )}
                     {!resolved && (
-                      <button type="button" data-testid={'dictation-keep-' + item.id} onClick={function() { resolveDiscrepancy(item.id, 'keep'); }} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-bold text-slate-700 hover:bg-slate-100">{_alloE2T("speech_setup.ui.keep_whisper", "Keep Whisper")}</button>
+                      <button type="button" data-testid={'dictation-keep-' + item.id} onClick={function() { resolveDiscrepancy(item.id, 'keep'); }} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-bold text-slate-700 hover:bg-slate-100">{dsay("speech_setup.ui.keep_whisper", "Keep Whisper")}</button>
                     )}
                     {!resolved && (
-                      <button type="button" onClick={function() { setEditingId(item.id); setEditDraft(item.geminiText || item.whisperText); }} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-bold text-slate-700 hover:bg-slate-100">{_alloE2T("speech_setup.ui.edit", "Edit")}</button>
+                      <button type="button" onClick={function() { setEditingId(item.id); setEditDraft(item.geminiText || item.whisperText); }} className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 font-bold text-slate-700 hover:bg-slate-100">{dsay("speech_setup.ui.edit", "Edit")}</button>
                     )}
-                    {resolved && <span className="inline-flex items-center font-semibold text-emerald-800">{item.status === 'accept' ? _alloE2T("speech_setup.ui.accepted_gemini", "✓ Accepted Gemini") : item.status === 'edit' ? _alloE2T("speech_setup.ui.edited", "✓ Edited") : _alloE2T("speech_setup.ui.kept_whisper", "✓ Kept Whisper")}</span>}
+                    {resolved && <span className="inline-flex items-center font-semibold text-emerald-800">{item.status === 'accept' ? dsay("speech_setup.ui.accepted_gemini", "✓ Accepted Gemini") : item.status === 'edit' ? dsay("speech_setup.ui.edited", "✓ Edited") : dsay("speech_setup.ui.kept_whisper", "✓ Kept Whisper")}</span>}
                   </div>
                 )}
               </div>;
@@ -2192,7 +2225,7 @@ function DictationSourceStudio(props) { if (props && typeof props.t === 'functio
                 onChange={function(e) { setIncludeVoiceClips(!!e.target.checked); }}
                 className="h-4 w-4 rounded border-slate-400 accent-indigo-700 focus-visible:ring-2 focus-visible:ring-indigo-600"
               />
-              <span>{_alloE2T("speech_setup.ui.include_my_recorded_voice_clips", "Include my recorded voice clips (") + audioSegCount + ')'}</span>
+              <span>{dsay('speech_setup.ui.include_voice_clips', 'Include my recorded voice clips ({count})', { count: audioSegCount })}</span>
             </label>
           )}
           {sendToReadAlongFn && value.trim() && (

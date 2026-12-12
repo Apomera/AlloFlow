@@ -237,7 +237,9 @@ describe('the finished-resource bar has a Documents button', () => {
     expect(line).toContain("aria-label={t('header.documents_menu_aria') || 'Documents menu'}");
     expect(line).toContain('<FileText size={18} aria-hidden="true" />');
     expect(line).toContain(`<span className="hidden lg:inline">{t('header.nav_documents') || 'Documents'}</span>`);
-    expect(at).toBeGreaterThan(anti.indexOf('data-annotate-toggle'));
+    const annotationTools = anti.indexOf('moduleKey="SidebarPanels.OutputAnnotationTools"');
+    expect(annotationTools).toBeGreaterThan(-1);
+    expect(at).toBeGreaterThan(annotationTools);
     const maximize = anti.indexOf("t('common.maximize_view')", at);
     expect(maximize - at, 'right before Maximize').toBeLessThan(1400);
     // 21b28ef641 lengthened the Maximize gate (Lesson Map clause + comment), so pin adjacency directly:

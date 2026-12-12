@@ -84,7 +84,7 @@ describe('Wave 116: Packs RTL Badges & Vocab Quick-Print, 17/17 Copy Summary Par
     // 10-language kit card shows compact multi-language RTL badge
     const multiLangCue = d.querySelector('[data-pack-id="oer_multilingual_family_kit"] [data-pack-langs-cue]');
     expect(multiLangCue).not.toBeNull();
-    expect(multiLangCue.textContent).toBe('10 home languages (RTL)');
+    expect(multiLangCue.textContent).toBe('14 home languages (RTL)');
     expect(multiLangCue.getAttribute('data-pack-rtl')).toBe('1');
 
     // Pinned Spanish-only kit shows ES without RTL attribute

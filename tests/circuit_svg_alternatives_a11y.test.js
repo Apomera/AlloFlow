@@ -65,7 +65,7 @@ describe('Circuit Lab SVG alternatives', () => {
         else if (child?.type) stack.push(child);
       }
     }
-    let informativeCount = 0;
+    let informativeCount = 0, constructionCount = 0;
     for (const declaration of declarations) {
       expect(declaration.type).toBe('ObjectExpression');
       const property = key => declaration.properties.find(entry => (entry.key?.name || entry.key?.value) === key)?.value;
@@ -81,10 +81,19 @@ describe('Circuit Lab SVG alternatives', () => {
       const label = property('aria-label');
       expect(label).toBeDefined();
       if (label.type === 'Literal') expect(label.value.trim()).not.toBe('');
-      const interactive = source.slice(label.start, label.end).includes("'Interactive ' + mode");
+      const construction = property('className')?.value === 'cf-board';
+      if (construction) {
+        constructionCount++;
+        expect(property('tabIndex')?.value).toBe(0);
+        expect(property('onPointerDown')).toBeDefined();
+        expect(property('onPointerUp')).toBeDefined();
+        expect(label.value).toContain('connections list');
+      }
+      const interactive = construction || source.slice(label.start, label.end).includes("'Interactive ' + mode");
       expect(property('role')?.value).toBe(interactive ? 'group' : 'img');
     }
     expect(informativeCount).toBeGreaterThanOrEqual(20);
+    expect(constructionCount).toBe(1);
   });
 
   it('keeps the source and deploy copies identical', () => {

@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Packets RTI | Optional coordinator simulation</title>
+<style>
+@page { size:Letter portrait; margin:0; }
+:root { --ink:#172930; --pine:#104f49; --rule:#b6cdca; --soft:#eaf4f1; --muted:#405866; }
+* { box-sizing:border-box; }
+body { margin:0; color:var(--ink); font:11pt/1.36 "Segoe UI",Arial,sans-serif; background:#e5ebe9; font-variant-numeric:tabular-nums; }
+.page { background:white; width:8.5in; min-height:11in; margin:20px auto; padding:.46in .61in .4in; display:flex; flex-direction:column; box-shadow:0 4px 18px #1836321c; }
+header,footer { display:flex; justify-content:space-between; gap:1em; align-items:center; font-size:9pt; color:var(--muted); }
+header { border-bottom:2.5px solid var(--pine); padding-bottom:.1in; font-weight:700; letter-spacing:.08em; text-transform:uppercase; }
+header span:first-child,footer b { color:var(--pine); }
+header span:last-child { text-align:right; }
+footer { margin-top:auto; border-top:1px solid var(--rule); padding-top:.11in; }
+footer b { white-space:nowrap; }
+h1,h2,h3,p,table,ol { margin:0; }
+h1,h2 { font:700 27pt/1.1 Georgia,serif; letter-spacing:-.025em; color:#12242b; margin:.19in 0 .1in; }
+h3,h2.step { font:700 13.3pt/1.2 "Segoe UI",Arial,sans-serif; letter-spacing:normal; color:var(--pine); margin:.16in 0 .06in; }
+p { margin-bottom:.085in; }
+.lead { color:#25434b; font-size:12.1pt; line-height:1.35; margin-bottom:.13in; }
+.small { color:var(--muted); font-size:10pt; }
+.note { margin:.11in 0; padding:.105in .14in; border-left:4px solid var(--pine); background:var(--soft); }
+.warning { border-left-color:#92510b; background:#fff4df; }
+.line { border-bottom:1px solid #6d8588; padding:.03in 0 .105in; color:var(--muted); font-size:10pt; }
+table { border-collapse:collapse; width:100%; margin:.11in 0 .13in; font-size:10.65pt; line-height:1.29; }
+th,td { padding:6px 9px; vertical-align:top; text-align:left; border-bottom:1px solid var(--rule); }
+thead th { background:var(--pine); color:white; font-weight:600; }
+tbody th { color:#143a38; font-weight:650; }
+tbody tr:nth-child(even) { background:#f3f7f6; }
+.tiles { display:grid; grid-template-columns:repeat(3,1fr); border-block:1px solid var(--rule); margin:.115in 0; padding:.12in 0; }
+.tiles div { border-left:1px solid var(--rule); padding:0 .14in; font-size:10.3pt; }
+.tiles div:first-child { border:0; padding-left:0; }
+.tiles b { display:block; font:700 20pt/1.1 Georgia,serif; color:var(--pine); margin-bottom:.04in; }
+@media screen and (max-width:830px) {
+  .page { width:100%; margin:0 0 12px; padding:clamp(16px,4vw,42px); min-height:auto; overflow-wrap:anywhere; }
+  h1,h2 { font-size:clamp(25px,6vw,34px); }
+  th,td { padding:5px; font-size:13px; }
+  .tiles { grid-template-columns:1fr; gap:10px; }
+  .tiles div { padding:0; border:0; }
+}
+@media print {
+  body { background:white; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+  .page { height:11in; margin:0; box-shadow:none; break-after:page; }
+  .page:last-child { break-after:auto; }
+}
+</style>
+</head>
+<body>
+<main>
+<section class="page" aria-label="Coordinator exercise">
+<header><span>Packets &nbsp; / &nbsp; Grade 9 RTI</span><span>Coordinator exercise &nbsp; / &nbsp; 20 minutes</span></header>
+<article>
+<h1>Can you reconcile the records?</h1>
+<p class="lead">This optional simulation is separate from the four-week classroom trial. Review fall records for 12 fictional students in reading and arithmetic. Identify follow-up needs and documented instruction. Then practice a spring analysis.</p>
+<p class="note"><b>Set up.</b> Extract the entire staff rehearsal ZIP. Open <b>Start-here.html</b> in a browser. Select <b>Open study</b> and choose <b>01-reading.json</b> in the Practice folder. Leave that study open. Use only the supplied fictional records. No student needs to take a check.</p>
+<h2 class="step">1 &nbsp; Find the three unresolved cases</h2>
+<p>In <b>Pilot review</b>, choose <b>Fall</b> and review monitoring through <b>October 20, 2027</b>. Use <b>Compare a second study</b> to open <b>02-arithmetic.json</b>. Expand the private follow-up list. Identify the students with only one usable result and the student absent for both checks.</p>
+<p>Which student could be considered for a makeup after the team verifies the conditions? Check the room log and the monitoring schedule. How many probes were due?</p>
+<div class="line">Makeup to investigate, room follow-up and probe count</div>
+<h2 class="step">2 &nbsp; Reconcile the instruction log</h2>
+<p>In <b>Interventions</b>, open the instruction calendar. Set the same review date, <b>October 20, 2027</b>. Record the missing day and the documented share of planned minutes. Explain why one extra session stays separate.</p>
+<p>Assume a teacher has now verified the missing entry. Under <b>Log a scheduled day</b>, choose <b>Load completed log</b> and load <b>03-late-log.csv</b>. Read the calendar again.</p>
+<div class="line">Missing code and date, documented share before and after</div>
+<h2 class="step">3 &nbsp; Compare two independent outcomes</h2>
+<p>In <b>Evidence</b>, expand <b>Assign the sample and save comparison rules</b>. Choose <b>0%</b> holdout and <b>Assign by site</b>. Under plan ID <b>LAB01</b>, save both rules below before loading either CSV. Keep both score thresholds blank.</p>
+<table>
+<thead><tr><th>Benchmark</th><th>Outcome code</th><th>Timing</th><th>Practice file</th></tr></thead>
+<tbody>
+<tr><th>Fall</th><td>READ_FALL</td><td>Within 30 days either way</td><td>04-fall-outcomes.csv</td></tr>
+<tr><th>Fall</th><td>READ_SPRING</td><td>31-365 days later</td><td>05-spring-outcomes.csv</td></tr>
+</tbody></table>
+<p>Keep <b>Fall</b> and <b>Development</b> selected. Use <b>Load outcomes</b> and <b>Run analysis</b> for each file. Inspect the unmatched codes for the first comparison. Save the study, then choose <b>Verify saved copy</b> and select that download.</p>
+<p class="small">Use the answer key on page 2. Keep the original practice files intact so the next group can start over.</p>
+</article>
+<footer><span>Staff simulation &nbsp; / &nbsp; Fictional study only</span><b>01 / 02</b></footer>
+</section>
+<section class="page" aria-label="Answer key">
+<header><span>Packets &nbsp; / &nbsp; Grade 9 RTI</span><span>Facilitator answer key &nbsp; / &nbsp; Fictional case</span></header>
+<article>
+<h2>What the records support</h2>
+<p class="lead">Ten students have usable reading scores and ten have usable arithmetic scores. Only nine have both. Use the private list to reconcile small counts withheld from the report.</p>
+<table>
+<thead><tr><th>Code</th><th>Reading</th><th>Arithmetic</th><th>What to do</th></tr></thead>
+<tbody>
+<tr><th>H010</th><td>Included</td><td>Exposed</td><td>Look for the original arithmetic return. Preserve the exposure if it is lost. Do not repeat the form.</td></tr>
+<tr><th>H011</th><td>Held</td><td>Included</td><td>Review the interruption. Keep the held record and protect the student from repeat exposure.</td></tr>
+<tr><th>H012</th><td>Absent</td><td>Absent</td><td>Check for prior exposure, participation approval, access and an open window before offering a makeup.</td></tr>
+</tbody></table>
+<p><b>Rooms and monitoring.</b> The first room finished in 19 minutes. The second checklist is missing. Seven of eight due probes were usable. H003 saw a probe on October 18 without a score. Reconcile it separately from the missing instruction log.</p>
+<h3>Where did the minutes go?</h3>
+<div class="tiles">
+<div><b>24 days</b>Four students each had six scheduled days of 20 minutes.</div>
+<div><b>430 / 480</b>Staff initially documented 89.58% of planned minutes.</div>
+<div><b>450 / 480</b>The verified entry brings the documented share to 93.75%.</div>
+</div>
+<p>The missing log was <b>H003 on October 13</b>. After recovery, all 24 days have a log. H002 missed 20 minutes and H004 missed 10. H001 received 10 extra minutes, bringing scheduled-day logs to 460 minutes. H004’s extra 15 minutes on October 19 stay separate.</p>
+<h3>Which outcomes could be matched?</h3>
+<p><b>READ_FALL.</b> Eight of 12 students match. H009 lacks an outcome. H010 has one outside the date range. H011 lacks a usable benchmark. H012 lacks both. The eight pairs fall below the display minimum for correlation. Leave those gaps visible.</p>
+<p><b>READ_SPRING.</b> Ten of 12 students match. A descriptive correlation can appear. All students are in development, and neither comparison has a score threshold. These results cannot establish classification accuracy or justify a screening decision.</p>
+<p class="note warning"><b>Close the exercise.</b> Verify the saved copy and close the study. Follow local procedures for cleaning up downloads and browser profiles. Keep test content with authorized staff.</p>
+<p class="small">This fictional exercise provides no evidence about Portland students or local norms.</p>
+</article>
+<footer><span>Staff simulation &nbsp; / &nbsp; Fictional study only</span><b>02 / 02</b></footer>
+</section>
+</main>
+</body>
+</html>

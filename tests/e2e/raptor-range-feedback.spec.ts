@@ -32,10 +32,21 @@ test.describe('Raptor consistent target feedback',()=>{
 
   test('keeps target readouts consistent at the strike boundary and shows real recovery readiness',async({page})=>{
     const range=page.locator('[data-raptor-metric="target"] .rh-flight-metric-value'),name=page.locator('.rh-target-name'),status=page.locator('.rh-target-status'),guidance=page.locator('[data-raptor-target-guidance]');
-    for(const [distance,expected,state] of [[5.2,'5.2 m','CLOSE'],[5.2001,'5.3 m','CLOSE'],[4.8,'4.8 m','READY'],[30,'30 m','CLOSE'],[30.0001,'31 m','CLOSE'],[65,'~65 m','CLOSE']] as const){
+    // A positive closing speed opens a strike window just outside direct reach.
+    for(const [distance,expected,state] of [[5.2,'5.2 m','STRIKE WINDOW'],[5.2001,'5.3 m','STRIKE WINDOW'],[4.8,'4.8 m','READY'],[30,'30 m','CLOSE'],[30.0001,'31 m','CLOSE'],[65,'~65 m','CLOSE']] as const){
       await page.evaluate(distance=>{const w=window as any;w.placeHuntPrey(distance);w.refreshHuntTarget();},distance);
       await expect(range).toHaveText(expected);await expect(name).toContainText(expected);await expect(guidance).toContainText(state);
-      if(state==='CLOSE')await expect(guidance).toContainText(expected+' (need 5 m)');
+      if(state==='STRIKE WINDOW'){
+        await expect(status).toHaveText('STRIKE WINDOW');
+        const snapshot=await page.locator('[data-raptor-canvas]').evaluate((c:any)=>c._rhSnapshot());
+        expect(snapshot.targetCanStrike).toBe(false);
+        expect(snapshot.strikeWindowOpen).toBe(true);
+        await expect(page.locator('[data-raptor-target-announcement]')).toHaveText('Target ready. Press Strike.');
+      }
+      if(state==='CLOSE'){
+        await expect(guidance).toHaveText('CLOSE IN - '+expected+' (need 5 m)');
+        await expect(status).toHaveText('CLOSE IN');
+      }
     }
     await page.evaluate(()=>{const w=window as any,c=document.querySelector('[data-raptor-canvas]') as any;w.placeHuntPrey(30);c._rhCommand('strike');w.placeHuntPrey(3);w.refreshHuntTarget();});
     await expect(status).toHaveText('RECOVERING');

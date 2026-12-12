@@ -122,9 +122,11 @@
     <div id="reopen" class="reopen" hidden>
       <p class="reopen-row">
         <button type="button" class="btn btn-text btn-small" id="reopen-choose" aria-describedby="reopen-hint">Open a file I made</button>
-        <span class="hint" id="reopen-hint">Start from an AAC board file you saved before, or drop one here.<span class="reopen-more"> Then change what you want. It is read on this device only.</span></span>
+        <button type="button" class="btn btn-text btn-small" id="obf-import-btn">Import .obf board</button>
+        <span class="hint" id="reopen-hint">Start from an AAC board file you saved before, import an Open Board Format (.obf) file from Symbol Studio, or drop one here.<span class="reopen-more"> Then change what you want. It is read on this device only.</span></span>
       </p>
       <input type="file" id="reopen-file" accept=".html,.htm,text/html" hidden aria-label="An AAC board file you made before">
+      <input type="file" id="obf-import-file" accept=".obf,application/json" hidden aria-label="Import an Open Board Format (.obf) board">
       <div id="reopen-note" class="note reopen-note" tabindex="-1" hidden>
         <p id="reopen-line" class="reopen-line"></p>
         <ul id="reopen-list"></ul>
@@ -143,7 +145,7 @@
     <noscript><p class="note note-problem">This page needs JavaScript to put the file together. Nothing is sent anywhere.</p></noscript>
 
     <div id="loading" class="sheet">
-      <p class="count-line" role="status">Getting the parts of the page, about 2.3 MB.</p>
+      <p class="count-line" role="status">Getting the parts of the page, about 2.5 MB.</p>
       <p class="hint">If this line is still here after a minute, load the page again.</p>
     </div>
 
@@ -319,7 +321,9 @@
                   <label for="t-sym-query" class="sr-only">Search offline symbols</label>
                   <input type="search" id="t-sym-query" placeholder="Type a word (e.g., water, eat, help, happy)" autocomplete="off">
                   <button type="button" class="btn btn-small" id="t-sym-go">Search</button>
+                  <button type="button" class="btn btn-text btn-small" id="t-sym-pack-btn">Import offline pack (.json)</button>
                 </div>
+                <input type="file" id="t-sym-pack-file" accept=".json,application/json" hidden aria-label="Import an offline symbol pack JSON file">
                 <p id="t-sym-status" class="hint" role="status"></p>
                 <div id="t-sym-results" class="aac-sym-grid" role="group" aria-label="Symbol search results"></div>
               </div>

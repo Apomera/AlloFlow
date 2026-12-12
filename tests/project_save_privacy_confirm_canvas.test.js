@@ -9,11 +9,18 @@
 
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
+import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
 
 const require = createRequire(import.meta.url);
 const React = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react'));
+
+function projectLanguage(slug) {
+  const pack = JSON.parse(readFileSync(resolve('lang', slug + '.js'), 'utf8'));
+  const t = key => key.split('.').reduce((obj, part) => obj?.[part], pack);
+  return { t, labels: pack.save_dialog, buttons: pack.modals.save_project };
+}
 
 let PhaseKHelpers;
 let downloads;
@@ -128,7 +135,48 @@ describe('privacy confirm survives the Canvas sandbox', () => {
 
     expect(result).toMatchObject({ ok: false, cancelled: true, reason: 'privacy-declined', dialogRoute: 'in-app', privacyKind: 'sel-data' });
     expect(downloads).toEqual([]);
-    expect(toasts).toEqual([{ message: 'toasts.save_cancelled', type: 'info' }]);
+    expect(toasts).toEqual([{ message: 'Save cancelled. The project remains open.', type: 'info' }]);
+  });
+
+  it('shows both kinds of protected content and localized controls in Arabic', async () => {
+    const { t, labels, buttons } = projectLanguage('arabic');
+    window.__alloflowSelToolData = { 'check-in': { recording: 'data:audio/wav;base64,AAAA' } };
+    window.AlloFlowUX = { confirm: vi.fn(async () => false) };
+    const result = await PhaseKHelpers.executeSaveFile(makeSaveDeps({ t }));
+    expect(window.AlloFlowUX.confirm).toHaveBeenCalledWith(
+      [labels.privacy_recording, labels.privacy_activity, labels.privacy_storage, labels.privacy_confirm].join('\n\n'),
+      { title: buttons.title, confirmText: labels.privacy_confirm, cancelText: buttons.cancel_btn, tone: 'warning' }
+    );
+    expect(result).toMatchObject({ reason: 'privacy-declined', narration: t('student_interaction.ui.voice_cancelled') });
+    expect(downloads).toEqual([]);
+    expect(toasts).toEqual([{ message: result.narration, type: 'info' }]);
+  });
+
+  it('uses the French activity warning and keeps the private filename out of feedback', async () => {
+    const { t, labels } = projectLanguage('french_canadian');
+    window.confirm = vi.fn(() => true);
+    const result = await PhaseKHelpers.executeSaveFile(makeSaveDeps({ t }));
+    expect(window.confirm).toHaveBeenCalledWith(
+      [labels.privacy_activity, labels.privacy_storage, labels.privacy_confirm].join('\n\n')
+    );
+    expect(downloads).toEqual([{ name: 'student-project_CONFIDENTIAL.json' }]);
+    expect(result.narration).toBe(labels.download_started);
+    expect(toasts).toEqual([{ message: labels.download_started, type: 'success' }]);
+  });
+
+  it('uses the Japanese recording warning and reports a blocked dialog without saving', async () => {
+    const { t, labels } = projectLanguage('japanese');
+    window.__alloflowSelToolData = null;
+    window.confirm = vi.fn(() => false);
+    const result = await PhaseKHelpers.executeSaveFile(makeSaveDeps({
+      t, fluencyAssessments: [{ audioRecording: 'data:audio/wav;base64,AAAA' }]
+    }));
+    expect(window.confirm).toHaveBeenCalledWith(
+      [labels.privacy_recording, labels.privacy_storage, labels.privacy_confirm].join('\n\n')
+    );
+    expect(result).toMatchObject({ reason: 'privacy-dialog-suppressed', narration: labels.privacy_blocked });
+    expect(downloads).toEqual([]);
+    expect(toasts).toEqual([{ message: labels.privacy_blocked, type: 'error' }]);
   });
 
   it('a native confirm that returns false instantly is reported as SUPPRESSED, not as the user cancelling', async () => {
@@ -161,16 +209,15 @@ describe('privacy confirm survives the Canvas sandbox', () => {
     expect(result).toMatchObject({ ok: false, reason: 'download-blocked' });
     expect(toasts.at(-1).type).toBe('error');
     expect(toasts.at(-1).message).toMatch(/sandbox refused download/);
-    expect(toasts.some((x) => /Project saved as/.test(x.message))).toBe(false);
+    expect(toasts.some((x) => x.type === 'success')).toBe(false);
   });
 });
 
 describe('source pins (module and .jsx source agree)', () => {
-  const { readFileSync } = require('node:fs');
   for (const name of ['phase_k_helpers_module.js', 'phase_k_helpers_source.jsx']) {
     it(`${name} routes the privacy prompt through AlloFlowUX.confirm and classifies a suppressed native dialog`, () => {
       const text = readFileSync(resolve(process.cwd(), name), 'utf8');
-      const fn = text.slice(text.indexOf('executeSaveFile = async (deps'), text.indexOf('Project saved as'));
+      const fn = text.slice(text.indexOf('executeSaveFile = async (deps'), text.indexOf('const formatInlineText ='));
       expect(fn).toContain('_ux.confirm(_msg');
       expect(fn).toMatch(/suppressed: !_native && _ms < 50/);
       expect(fn).toMatch(/privacy-dialog-suppressed/);

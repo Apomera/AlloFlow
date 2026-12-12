@@ -132,6 +132,34 @@ describe('open_it_coach command', () => {
     expect(find({}).length).toBe(1);
   });
 
+  it('leaves a pending handle only when the studio opener is unavailable', () => {
+    const modules = window.AlloModules;
+    const prior = modules.VideoStudio;
+    const previousHandle = window.__alloPendingCoachWin;
+    const previousPosture = window.__alloPendingCoachPosture;
+    const handle = { closed: false };
+    const open = vi.spyOn(window, 'open').mockReturnValue(handle);
+    try {
+      delete modules.VideoStudio;
+      find({})[0].run({});
+      expect(window.__alloPendingCoachWin).toBe(handle);
+      expect(window.__alloPendingCoachPosture).toBe('learner');
+      window.__alloPendingCoachWin = window.__alloPendingCoachPosture = null;
+      const openCoachWindow = vi.fn(() => ({ closed: false }));
+      modules.VideoStudio = { openCoachWindow };
+      find({})[0].run({});
+      expect(openCoachWindow).toHaveBeenCalledWith('learner');
+      expect(open).toHaveBeenCalledOnce();
+      expect(window.__alloPendingCoachWin).toBeNull();
+      expect(window.__alloPendingCoachPosture).toBeNull();
+    } finally {
+      open.mockRestore();
+      modules.VideoStudio = prior;
+      window.__alloPendingCoachWin = previousHandle;
+      window.__alloPendingCoachPosture = previousPosture;
+    }
+  });
+
   it('hands the app session a posture, and only a teacher gets educator mode', () => {
     const opened = [];
     const openSpy = vi.spyOn(window, 'open').mockImplementation((url) => { opened.push(url); return { closed: false }; });
@@ -167,7 +195,7 @@ describe('open_it_coach command', () => {
     expect(src).toContain('it_coach/it_coach.html?posture=');
     // Generated module and its deploy mirror agree with source.
     const built = readFileSync(resolve(process.cwd(), 'allo_commands_module.js'), 'utf-8');
-    expect(built).toContain('id: "open_it_coach"');
+    expect(built).toMatch(/\bid:\s*"open_it_coach"/);
     expect(readFileSync(resolve(process.cwd(), 'desktop/web-app/public/allo_commands_module.js'), 'utf-8')).toBe(built);
   });
 
@@ -487,14 +515,7 @@ describe('canvas hardening', () => {
 // work at all. The module adopts the window when it loads and pings it, and the
 // ping already carries the token, so no new message type was needed.
 describe('token handoff', () => {
-  it('leaves the window handle for the module to adopt', () => {
-    const cmd = readFileSync(resolve(process.cwd(), 'allo_commands_module.js'), 'utf-8');
-    expect(cmd).toContain('window.__alloPendingCoachWin = win');
-    expect(cmd).toContain('window.__alloPendingCoachPosture = posture');
-    // Only on the unbridged branch: when the module is already loaded its own
-    // opener registers the window itself.
-    const run = cmd.slice(cmd.indexOf('id: "open_it_coach"'), cmd.indexOf('id: "print_page"'));
-    expect(run.indexOf('VS.openCoachWindow(posture)')).toBeLessThan(run.indexOf('__alloPendingCoachWin'));
+  it('leaves the Learning Hub window handle for the module to adopt', () => {
     const hub = readFileSync(resolve(process.cwd(), 'view_learning_hub_modal_module.js'), 'utf-8');
     expect(hub).toContain('__alloPendingCoachWin');
     expect(hub).toContain('window.__alloPendingCoachPosture = "learner"');

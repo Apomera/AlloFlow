@@ -213,9 +213,11 @@ describe('source-level anti-drift wiring', () => {
     expect(src).toContain("new CustomEvent('alloflow:remediation-pass-complete'");
     expect(src).toContain('if (_stormActive && _rePartial)');
     expect(src).not.toContain('if (_stormActive && _reAxeUsable && newAxeViolations === 0 && _rePartial)');
-    expect(appSrc).toContain("status: 'deferred'");
-    expect(antiSrc).toContain("status: 'deferred'");
-    expect(appSrc).not.toContain("status: 'complete', usedOriginal: true, aiVerified: false, integrityPassed: false, incomplete: true, score:");
+    for (const host of [appSrc, antiSrc]) {
+      expect(host).toContain('withPdfRepairMonitor(monitor => monitor.observeProgress(');
+    }
+    expect(src).toContain("status: 'deferred', usedOriginal: true, aiVerified: false, integrityPassed: false, incomplete: true");
+    expect(src).not.toContain("status: 'complete', usedOriginal: true, aiVerified: false, integrityPassed: false, incomplete: true, score:");
     expect(viewSrc).toContain("const _liveChunkCompleteCount = liveChunkStream.filter(c => c.status === 'complete').length;");
     expect(viewSrc).toContain('AI verification pending');
   });

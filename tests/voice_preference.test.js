@@ -12,7 +12,7 @@ const COPIES = ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt'];
 const read = (f) => readFileSync(f, 'utf-8');
 const header = read('view_header_source.jsx');
 const voiceHelpers = header.slice(header.indexOf('const _hdrVoiceSamples'), header.indexOf('function _hdrHardAiPolicyBlocked'));
-const previewCode = header.slice(header.indexOf('  const requestVoicePreviewAudio'), header.indexOf('  // Student AI off: a Kokoro voice'));
+const previewCode = header.slice(header.indexOf('  const requestVoicePreviewAudio'), header.indexOf('  const piperIsSaved ='));
 
 function previewHarness(overrides = {}) {
   const speechSynthesis = { speak: vi.fn(), getVoices: () => [] };
@@ -92,7 +92,7 @@ describe('saved narration voice survives a refresh', () => {
     for (const f of COPIES) {
       const app = read(f);
       expect(app, f).toContain('const _isIOSCanvasEnv = (() => {');
-      const loader = app.slice(app.indexOf('window.__loadKokoroTTS = async'), app.indexOf('// â”€â”€ Local SpeechRecognition shim'));
+      const loader = app.slice(app.indexOf('window.__loadKokoroTTS = async'), app.indexOf('window.__loadPiperTTS = async'));
       expect(loader, f).toContain("window.__kokoroTTSUnavailableReason = 'ios-canvas'");
       expect(loader.indexOf('if (_isIOSCanvasEnv)')).toBeLessThan(loader.indexOf('window._kokoroTTS?.ready'));
     }

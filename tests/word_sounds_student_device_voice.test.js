@@ -71,7 +71,7 @@ describe('Word Sounds device voice for student AI-off learners', () => {
   });
   const studentLeg = () => {
     const body = between('          let onDeviceFailed = false;', '          if (playImmediately && !playbackStale()) {\n            if (!isPhoneme) {');
-    return new Function('deps', 'const { playImmediately, callTTS, voiceForTts, isPhoneme, ttsWholeWord, wsStudentDeviceVoiceOnly, playbackStale, waitForFeedback, text, wordSoundsLanguage, ttsSpeed, loadAndPlay, wsSpeakDeviceVoice, warnLog, clearAudioNotice } = deps;\n'
+    return new Function('deps', 'const { requestedInput, playImmediately, callTTS, voiceForTts, isPhoneme, ttsWholeWord, wsStudentDeviceVoiceOnly, playbackStale, waitForFeedback, text, wordSoundsLanguage, ttsSpeed, loadAndPlay, wsSpeakDeviceVoice, warnLog, clearAudioNotice } = deps;\n'
       + 'return (async () => {\n' + body + '\nreturn "fell-through";\n})();');
   };
   const legDeps = (over = {}) => ({ playImmediately: true, voiceForTts: 'af_heart', isPhoneme: false, ttsWholeWord: true, text: 'ship', wordSoundsLanguage: 'English', ttsSpeed: 1,
@@ -84,6 +84,11 @@ describe('Word Sounds device voice for student AI-off learners', () => {
     expect(deps.loadAndPlay).toHaveBeenCalledWith('blob:kokoro');
     expect(deps.wsSpeakDeviceVoice).not.toHaveBeenCalled();
     expect(between('          let onDeviceFailed = false;', '          if (playImmediately && !isPhoneme && ttsWholeWord && wsStudentDeviceVoiceOnly()')).not.toContain('saveAudioToStorage');
+  });
+  it('honors the temporary replay rate on the device voice', async () => {
+    const deps = legDeps({requestedInput:{word:'ship',playbackRate:0.68},callTTS:vi.fn(async()=>null)});
+    await studentLeg()(deps);
+    expect(deps.wsSpeakDeviceVoice).toHaveBeenCalledWith('ship','English',0.68);
   });
   it.each([
     ['no on-device voice', { callTTS: vi.fn(async () => null) }, false],
@@ -113,6 +118,6 @@ describe('Word Sounds device voice for student AI-off learners', () => {
   });
   it('reads the isolation instruction on the device voice when no clip exists', () => {
     const instruction = between('      const playIsolationInstruction = React.useCallback(', '      const playSyllables = React.useCallback(');
-    expect(instruction).toContain('if (wsStudentDeviceVoiceOnly() && await wsSpeakDeviceVoice(instruction, "en-US", 0.9)) return;');
+    expect(instruction).toContain('if (wsStudentDeviceVoiceOnly() && await wsSpeakDeviceVoice(instruction, "en-US", instructionRate)) return;');
   });
 });

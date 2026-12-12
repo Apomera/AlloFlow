@@ -16,21 +16,20 @@ const runtime = new Function(
   PARSER + '\n' + HELPERS + '\nreturn { shardUrls: _alloLanguageStemShardUrls, shardIndexUrls: _alloLanguageStemShardIndexUrls, resolveShardIndices: _alloResolveStemShardIndices, loadShardIndex: _alloLoadLanguageStemShardIndex, fetchShards: _alloFetchLanguageStemShards, shardCount: ALLO_LANG_STEM_SHARD_COUNT };'
 )();
 
-describe('language pack sharding (core + 3 lazy stem shards)', () => {
-  it('computes a deterministic balanced 3-shard index covering every stem tool subtree', () => {
+describe('language pack sharding (core + 12 lazy stem shards)', () => {
+  it('computes a deterministic balanced 12-shard index covering every stem tool subtree', () => {
     const ui = JSON.parse(readFileSync('ui_strings.js', 'utf8'));
     const idx1 = io.computeShardIndex(ui);
     const idx2 = io.computeShardIndex(ui);
     expect(idx1).toEqual(idx2);
-    expect(idx1.shardCount).toBe(3);
-    expect(idx1.shards).toEqual(['p1', 'p2', 'p3']);
+    expect(idx1.shardCount).toBe(12);
+    expect(idx1.shards).toEqual(Array.from({ length: 12 }, (_, i) => `p${i + 1}`));
+    expect(idx1.tools.anatomy).toBe(1);
     const expectedTools = Object.keys(ui.stem).sort();
     expect(Object.keys(idx1.tools).sort()).toEqual(expectedTools);
-    const counts = { 1: 0, 2: 0, 3: 0 };
+    const counts = Object.fromEntries(Array.from({ length: 12 }, (_, i) => [i + 1, 0]));
     for (const v of Object.values(idx1.tools)) counts[v]++;
-    expect(counts[1]).toBeGreaterThan(20);
-    expect(counts[2]).toBeGreaterThan(20);
-    expect(counts[3]).toBeGreaterThan(20);
+    for (let i = 1; i <= 12; i++) expect(counts[i], `shard ${i}`).toBeGreaterThanOrEqual(1);
   });
 
   it('split + merge round-trips losslessly while keeping shared stem keys in core', () => {
@@ -57,10 +56,10 @@ describe('language pack sharding (core + 3 lazy stem shards)', () => {
     expect(isDeepStrictEqual(merged, sample)).toBe(true);
   });
 
-  it('ships valid core + 3 stem shards for every language pack, all safely under 20 MiB', () => {
+  it('ships valid core + 12 stem shards for every language pack, all safely under 20 MiB', () => {
     const index = io.readShardIndex();
     expect(index).toBeTruthy();
-    expect(index.shardCount).toBe(3);
+    expect(index.shardCount).toBe(12);
     const slugs = readdirSync('lang').filter((f) => f.endsWith('.js')).map((f) => f.replace(/\.js$/, '')).sort();
     expect(slugs.length).toBeGreaterThanOrEqual(63);
     const limit = 20 * 1024 * 1024;
@@ -89,10 +88,10 @@ describe('runtime lazy stem shard loader', () => {
     const urls = runtime.shardUrls('spanish_latin_america', 2);
     expect(urls).toContain('https://alloflow-cdn.pages.dev/lang/stem/spanish_latin_america.p2.js');
     expect(urls).toContain('https://raw.githubusercontent.com/Apomera/AlloFlow/main/lang/stem/spanish_latin_america.p2.js');
-    expect(runtime.shardCount).toBe(3);
+    expect(runtime.shardCount).toBe(12);
   });
 
-  it('fetches 3 shards in parallel, parses safely without eval, rejects HTML 200 fallbacks, and merges cleanly', async () => {
+  it('fetches shards in parallel, parses safely without eval, rejects HTML 200 fallbacks, and merges cleanly', async () => {
     const fetched = [];
     const responses = {
       p1: { ok: true, status: 200, text: async () => JSON.stringify({ stem: { anatomy: { title: 'Anatomia' } } }) },
@@ -101,6 +100,7 @@ describe('runtime lazy stem shard loader', () => {
     };
     const res = await runtime.fetchShards({
       slug: 'spanish_latin_america',
+      shardCount: 3,
       signal: new AbortController().signal,
       fetchPack: async (url) => {
         fetched.push(url);

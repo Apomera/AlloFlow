@@ -13,8 +13,10 @@ describe('main-app Voice Access host integration', () => {
     expect(source).toContain('enableVoiceAccess: enableGlobalVoiceAccess');
     expect(source).toContain('voiceAccessActive: alloVoiceAccessListening');
     expect(source).toContain('onStartVoiceAccess={enableGlobalVoiceAccess}');
-    expect(source).toContain("String(alloVoiceSessionStatus.engineLabel || '')");
-    expect(source).toContain('· {_vEngineLabel}');
+    expect(source).toContain('alloVoiceSessionStatus={alloVoiceSessionStatus}');
+    const commands = fs.readFileSync('view_voice_commands_source.jsx', 'utf8');
+    expect(commands).toContain("String(alloVoiceSessionStatus.engineLabel || '')");
+    expect(commands).toContain('· {_vEngineLabel}');
   });
 
   it('preserves protected-role validation and exposes semantic navigation', () => {

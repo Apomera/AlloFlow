@@ -1,0 +1,48 @@
+#sound .soundChoice{display:flex;flex-wrap:wrap;padding:4px;border-radius:14px;background:#eff4f2;gap:4px}
+#sound .soundChoice button{flex:1 1 9rem;line-height:1.25}
+#sound [aria-pressed=true]{background:var(--sea);color:white}
+#voiceCard{padding:14px 18px;margin:14px 0 8px;background:var(--sky);border-radius:14px;overflow-wrap:anywhere}
+#voiceCard p{margin:0;line-height:1.6}
+#voiceCard #translation{font-size:1.55rem;margin-top:4px}
+#voiceCard.voiceLarge #voicePrompt{font-size:1.35rem}
+#voiceCard.voiceLarge #translation{font-size:2rem}
+#voiceCard #rhymeNote{margin-top:10px;font-size:1rem}
+#sound .launch{gap:10px 14px}
+#sound .launch>*{max-width:100%;overflow-wrap:anywhere}
+#sound .voiceChoices button{flex:auto}
+.labLarge #strategyText{font-size:1.55rem}
+#strategyText{overflow-wrap:anywhere}
+.classKit{margin-top:18px;border-top:1px solid var(--line);padding-top:17px}
+.classKit p{margin:8px 0;overflow-wrap:anywhere}
+.classKit summary{cursor:pointer;font-weight:650;color:var(--sea);padding:10px 0}
+.classKit button{max-width:100%;white-space:normal;min-height:44px}
+.soundLanguages{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,155px),1fr));gap:6px;margin:10px 0}
+.soundLanguages label{display:flex;align-items:center;gap:10px;padding:10px;background:var(--sky);border-radius:10px;overflow-wrap:anywhere;min-height:48px;cursor:pointer;margin:0}
+.soundLanguages input[type=checkbox]{width:20px;height:20px;flex-shrink:0;accent-color:var(--sea);margin:0}
+.soundLanguages small{display:block;font-weight:400;font-size:.95rem}
+#sound select{max-width:100%}
+/* Educator printouts use the same type, school colors and masthead as the overview. */
+@media print{
+  .staffPage{break-before:page}
+  .pilotMast>div{min-width:0;overflow-wrap:anywhere}
+  .pilotMast>b{flex:none}
+  #sheet .staffPage .pilotQuestion h1{width:76%}
+  .staffFields{display:grid;grid-template-columns:1.5fr 1fr;gap:20pt;margin:11pt 0 13pt}
+  .staffFields strong{display:flex;gap:8pt;align-items:baseline;font-size:11pt}
+  .staffFields strong::after{content:"";border-bottom:1px solid #648380;flex:auto}
+  .staffMinutes{grid-template-columns:1fr 1fr}
+  .staffCounts{width:100%;margin:8pt 0;border-collapse:collapse;table-layout:fixed;font-size:10.6pt}
+  .staffCounts th,.staffCounts td{border:1px solid #8da9a7;padding:4pt 2pt}
+  .staffCounts thead th{background:#edf5f3}
+  .staffCounts thead tr:first-child th:first-child{width:24%}
+  .staffCounts thead tr:first-child th{background:var(--sky);color:var(--sea);font-size:11pt}
+  .staffCounts thead tr:first-child th:last-child,.staffCounts th:nth-child(4),.staffCounts td:nth-child(5){border-left:1.5pt solid var(--sea)}
+  .staffCounts tbody th{text-align:left;padding:6pt 5pt}
+  .staffCounts td{height:25pt}
+  .staffHint{font-size:10.6pt}
+  .staffAnswer{border-bottom:1px solid #8da9a7;padding:4pt 0 17pt;font-size:11pt}
+  .staffAnswer strong{color:var(--sea);padding-right:4pt}
+  .staffChoice{margin-top:10pt}
+  .staffUpdate{font-size:11pt}
+  .staffUpdate strong{display:inline}
+}

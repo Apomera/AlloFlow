@@ -121,12 +121,14 @@ describe('inbound: a completed standardized probe reaches probe history', () => 
     // Probe history carries no validity flag, so an interrupted or early run
     // would be read as a real CBM by the tier calculation.
     expect(h).toContain('r.validForComparison === false');
-    expect(h).toContain("activity: 'math_dcpm'");
+    expect(h).toContain('saveProbeResult(r.student, MathFluencyComponent.formatProbeRecord(r, dcpm, entry.timestamp))');
+    expect(panel).toContain("activity: 'math_dcpm'");
   });
 
   it('a rejected run is announced, not dropped silently', () => {
     const h = anti.slice(anti.indexOf('onProbeComplete={(entry) => {'), anti.indexOf('onProbeComplete={(entry) => {') + 5000);
-    expect(h).toContain("t('math_fluency.probe_not_recorded')");
+    expect(h).toContain('MathFluencyComponent.probeWarning(r, t)');
+    expect(panel).toContain("t('math_fluency.probe_not_recorded')");
     expect(h).toContain("'warning'");
   });
 
@@ -137,7 +139,7 @@ describe('inbound: a completed standardized probe reaches probe history', () => 
     const h = anti.slice(anti.indexOf('onProbeComplete={(entry) => {'), anti.indexOf('onProbeComplete={(entry) => {') + 5000);
     // Regex, not a newline-anchored substring: this tree is CRLF on disk.
     expect(h).toMatch(/\bdcpm,\s/);
-    expect(h).toContain('itemsPerMin: dcpm,');
+    expect(panel).toContain('itemsPerMin: dcpm,');
     // The raw value is validated before coercion; Number(null) is 0, which would
     // otherwise record a missing score as a genuine 0 DCPM.
     expect(h).toContain('rawDcpm');

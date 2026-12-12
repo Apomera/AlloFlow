@@ -68,6 +68,18 @@ describe('manuals and guides hub', () => {
     expect(script).toContain('queryTokens.every');
   });
 
+  it('links each classroom answer to an existing page and section even without scripts', () => {
+    const answers = hub.match(/<section id="quick-help"[\s\S]*?<\/section>/)[0];
+    const links = Array.from(answers.matchAll(/<a href="([^"]+)"/g));
+    expect(links.length).toBeGreaterThanOrEqual(6);
+    expect(answers.match(/<summary>/g).length).toBe(links.length);
+    for (const [, href] of links) {
+      const [file, fragment] = href.split('#');
+      const content = read(file);
+      if (fragment) expect(content, href).toContain('id="' + fragment + '"');
+    }
+  });
+
   it('has valid collection structured data and sitemap discovery', () => {
     const block = hub.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/);
     expect(block).toBeTruthy();
@@ -126,6 +138,12 @@ describe('STEM tool manuals are catalogued, not hand-placed', () => {
       expect(page, item.id + ' canonical').toContain('rel="canonical"');
       expect(item.tryItHref, item.id + ' tryItHref').toMatch(/^https:\/\//);
       expect(cardMarkup(item.id), item.id + ' card offers the tool').toContain(item.tryItHref);
+      expect(page, item.id + ' manual opens the same activity').toContain('href="' + item.tryItHref + '"');
+      const address = new URL(item.tryItHref);
+      expect(address.origin).toBe('https://alloflow.dev');
+      expect(read('_redirects').split(/\r?\n/).some(line =>
+        line.startsWith(address.pathname + ' /app/?tool=') && line.endsWith(' 302')
+      ), item.id + ' activity route').toBe(true);
     }
   });
 });

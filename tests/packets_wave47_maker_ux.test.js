@@ -238,8 +238,8 @@ describe('Wave 47 Goal 1: One-click missing pictures queue button', () => {
     const $ = (id) => d.getElementById(id);
     const fire = (node, type) => node.dispatchEvent(new w.Event(type, { bubbles: true }));
 
-    // habitat and predator lack pictures in SYMBOLS; bat, nest, owl, cat have pictures
-    $('f-words').value = 'bat, nest, owl, cat, habitat, predator';
+    // The expanded picture bank now covers habitat and predator. Prey and adapt still lack pictures.
+    $('f-words').value = 'bat, nest, owl, cat, prey, adapt';
     fire($('f-words'), 'input');
     await WAIT(300);
 
@@ -248,12 +248,15 @@ describe('Wave 47 Goal 1: One-click missing pictures queue button', () => {
     await WAIT(60);
 
     const link = $('vocab-find-missing-pics');
+    expect($('picture-more-now').textContent).toBe('2 words without a picture');
+    expect($('picture-more').contains(link)).toBe(true);
+    $('picture-more').open = true;
     expect(link).toBeTruthy();
     expect(link.hidden).toBe(false);
     expect(link.target).toBe('_blank');
     expect(link.rel).toBe('noopener');
     expect(link.textContent).toContain('Find pictures for the 2 missing words');
-    expect(link.getAttribute('href')).toBe('packets-pictures.html#word=habitat&more=predator');
+    expect(link.getAttribute('href')).toBe('packets-pictures.html#word=prey&more=adapt');
 
     // Now use only words that all have pictures
     $('back-3').click();
@@ -266,6 +269,7 @@ describe('Wave 47 Goal 1: One-click missing pictures queue button', () => {
     await WAIT(60);
 
     expect(link.hidden).toBe(true);
+    expect($('picture-more-now').textContent).toBe('');
   }, 20000);
 });
 

@@ -1,0 +1,106 @@
+<dialog id="batch-dialog" aria-labelledby="batch-title">
+ <div class="dialog-head between"><h2 id="batch-title">Edit several problems</h2><button id="batch-close" aria-label="Close group edit">×</button></div>
+ <div class="dialog-body" id="batch-body">
+  <section aria-labelledby="batch-choose">
+   <div class="between"><h3 id="batch-choose"><span>1</span>Choose problems</h3><button class="batch-jump" id="batch-next">Go to changes ↓</button></div>
+   <label for="batch-filter">Show</label>
+   <select id="batch-filter" autofocus></select>
+   <div class="line batch-buttons"><button id="batch-all">Select shown</button><button id="batch-clear">Clear all</button>
+    <button id="batch-range" aria-expanded="false" aria-controls="batch-range-box">Range</button></div>
+   <div id="batch-range-box" hidden>
+    <label>From<select id="batch-from"></select></label>
+    <label>Through<select id="batch-to"></select></label>
+    <button id="batch-add-range">Select</button>
+   </div>
+   <p id="batch-count" role="status"></p>
+   <div id="batch-list" role="group" aria-label="Problems to edit"></div>
+  </section>
+  <section aria-labelledby="batch-changes">
+   <div class="between"><h3 id="batch-changes"><span>2</span>Choose a change</h3><button class="batch-jump" id="batch-back">Problems ↑</button></div>
+   <label for="batch-action">Apply to selected problems</label>
+   <select id="batch-action">
+    <option value="">Choose an action</option>
+    <optgroup label="Teaching and practice">
+     <option value="guide">Work together</option>
+     <option value="turn">Try independently</option>
+     <option value="review">Label as review</option>
+     <option value="exit">Make an exit check</option>
+     <option value="hide">Hide help</option>
+     <option value="show">Restore saved help</option>
+     <option value="adjust">Customize settings…</option>
+     <option value="room">Writing space…</option>
+     <option value="sections">Sections and page breaks…</option>
+     <option value="share">Reuse a work mat…</option>
+    </optgroup>
+    <optgroup label="Numbers">
+     <option value="fresh">Change flexible numbers now</option>
+     <option value="keep">Keep these numbers</option>
+     <option value="release">Allow new numbers</option>
+    </optgroup>
+    <optgroup label="Order and length">
+     <option value="parallel">Add similar practice…</option>
+     <option value="copy">Copy together…</option>
+     <option value="move">Move together…</option>
+     <option value="remove">Remove selected problems</option>
+    </optgroup>
+   </select>
+   <p id="batch-explain"></p>
+   <label id="batch-place" hidden>Put the group<select id="batch-before"></select></label>
+   <label id="batch-mat" hidden>Use the mat from<select id="batch-source"></select></label>
+   <div id="batch-room" hidden><!--SPACE-batch--></div>
+   <div id="batch-sections" hidden>
+    <label for="batch-section">Section</label>
+    <select id="batch-section">
+     <option value="new">Write a heading</option>
+     <option value="labels">Use practice labels</option>
+     <option value="same">Keep current headings</option>
+     <option value="clear">Clear headings</option>
+    </select>
+    <div id="batch-writing">
+     <label for="batch-heading">Heading</label>
+     <input id="batch-heading" type="text" maxlength="42" placeholder="For example, Make equal groups">
+     <label for="batch-directions">Section directions <span>Optional</span></label>
+     <textarea id="batch-directions" rows="2" maxlength="88"></textarea>
+    </div>
+    <label for="batch-page">Print and key</label>
+    <select id="batch-page">
+     <option value="same">Keep page breaks</option>
+     <option value="first">New page before each group</option>
+     <option value="each">New page for each section</option>
+     <option value="clear">Clear manual breaks</option>
+    </select>
+   </div>
+   <div id="batch-options" hidden>
+    <label>Practice label<select id="batch-phase">
+     <option value="same">Leave as is</option><option value="together">Together</option><option value="turn">Your turn</option>
+     <option value="review">Review</option><option value="exit">Exit check</option><option value="none">No label</option>
+    </select></label>
+    <label>Help<select id="batch-help">
+     <option value="same">Leave as is</option><option value="hide">Hide help</option>
+     <option value="show">Restore saved help</option><option value="guide">Add guided help</option>
+    </select></label>
+    <label>Number answers<select id="batch-choices">
+     <option value="same">Leave as is</option><option value="default">Follow worksheet</option>
+     <option value="0">Write an answer</option><option value="2">2 choices</option><option value="3">3 choices</option><option value="4">4 choices</option>
+    </select></label>
+    <label>Studio steps<select id="batch-steps">
+     <option value="same">Leave as is</option><option value="default">Follow worksheet</option>
+     <option value="decision">Ask for a first move</option>
+     <option value="skill">Use skill steps</option><option value="off">No skill steps</option>
+    </select></label>
+    <label>Studio question<select id="batch-style">
+     <option value="same">Leave as is</option><option value="0">Math only</option>
+     <option value="1">First story</option><option value="2">Second story</option><option value="3">Tile story</option>
+    </select></label>
+   </div>
+   <div id="batch-impact" role="status"></div>
+   <div id="batch-notes"></div>
+   <div id="batch-after"></div>
+   <p id="batch-versions"></p>
+  </section>
+ </div>
+ <div class="dialog-foot between">
+  <span id="batch-summary">Undo restores the whole edit.</span>
+  <div class="line"><button id="batch-cancel">Cancel</button><button class="main" id="batch-apply" disabled>Apply changes</button></div>
+ </div>
+</dialog>

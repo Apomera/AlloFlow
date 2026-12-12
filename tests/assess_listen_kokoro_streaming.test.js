@@ -1,15 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { sliceTopLevelBlock } from './helpers/host_source.js';
+import { playerSource } from './helpers/speech_player.js';
 import { React, ReactDOMClient, act } from './helpers/games_live_harness.js';
 
 globalThis.IS_REACT_ACT_ENVIRONMENT = true;
 
-const playerSource = sliceTopLevelBlock(
-  readFileSync('AlloFlowANTI.txt', 'utf8'),
-  "if (typeof window !== 'undefined' && !window.AlloSpeechPlayer)",
-  { file: 'AlloFlowANTI.txt' }
-);
 const kokoroSource = readFileSync('kokoro_tts_loader.js', 'utf8');
 
 const cleanups = [];

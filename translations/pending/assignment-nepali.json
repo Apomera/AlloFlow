@@ -1,0 +1,8 @@
+{
+  "directions.map_also_ready": "वा",
+  "feedback.level_up_title": "स्तर बढ्यो!",
+  "feedback.level_reached": "तपाईं स्तर {level} मा पुग्नुभयो",
+  "feedback.next_milestone": "अर्को कोसेढुङ्गा",
+  "feedback.continue_learning": "सिकाइ जारी राख्नुहोस्",
+  "submission_inbox.ui.notes_ai_grading": "AI बाट अङ्क दिँदा टाइप गरिएका अध्ययन नोटहरू समावेश गर्नुहोस् (बन्द भएमा नोटहरू आफैँ जाँच्नुहोस्)"
+}

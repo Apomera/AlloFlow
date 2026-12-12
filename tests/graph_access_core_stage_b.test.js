@@ -4,15 +4,7 @@
 import fs from 'node:fs';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
-const GC = 'stem_lab/stem_tool_graphcalc.js';
-const START = '  // == alloGraphAccess core v2 (keep byte-identical in graphcalc + funcgrapher) ==';
-const END = '  // == end alloGraphAccess core v2 ==';
-function block() {
-  const src = fs.readFileSync(GC, 'utf8');
-  const a = src.indexOf(START), b = src.indexOf(END, a);
-  expect(a).toBeGreaterThan(-1);
-  return src.slice(a, b + END.length);
-}
+function block() { return fs.readFileSync('stem_lab/stem_graph_access.js', 'utf8'); }
 let GA;
 beforeEach(() => { window.StemLab = { tools: {} }; new Function(block())(); GA = window.StemLab._graphAccess; }); // eslint-disable-line no-new-func
 const PI = Math.PI;

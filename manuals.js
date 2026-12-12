@@ -26,12 +26,16 @@
         return String(value || '').toLocaleLowerCase().replace(/\s+/g, ' ').trim();
     }
 
+    function searchWords(value) {
+        return normalize(value).replace(/['’]/g, '').replace(/[^a-z0-9\u00c0-\uffff]+/gi, ' ').trim();
+    }
+
     function syncUrl() {
         if (!window.history || typeof window.history.replaceState !== 'function' || typeof URLSearchParams !== 'function') return;
         try {
             const params = new URLSearchParams(window.location.search || '');
-            const q = search.value.trim();
-            if (q) params.set('q', q); else params.delete('q');
+            // Accept old links, but keep newly typed questions out of the address bar.
+            params.delete('q');
             if (activeAudience && activeAudience !== 'all') params.set('audience', activeAudience); else params.delete('audience');
             const qs = params.toString();
             window.history.replaceState(null, '', window.location.pathname + (qs ? '?' + qs : '') + (window.location.hash || ''));
@@ -57,16 +61,31 @@
 
     function update(skipUrlSync) {
         const query = normalize(search.value);
-        const queryTokens = query.split(' ').filter(Boolean);
+        const words = searchWords(query).split(' ').filter(Boolean);
+        const topics = words.filter(function (word) {
+            return !/^(a|an|the|i|my|we|do|did|how|is|are|where|why|can|to|in|there|it)$/.test(word);
+        });
+        const queryTokens = topics.length ? topics : words;
         let visibleCount = 0;
+        let otherMatches = 0;
 
         cards.forEach(function (card) {
             const audiences = normalize(card.dataset.audience).split(' ');
-            const searchable = normalize(card.textContent + ' ' + (card.dataset.keywords || ''));
+            const searchable = searchWords(card.textContent + ' ' + (card.dataset.keywords || ''));
             const audienceMatch = activeAudience === 'all' || audiences.includes(activeAudience);
             const queryMatch = queryTokens.every(function (token) { return searchable.includes(token); });
             const visible = audienceMatch && queryMatch;
+            if (!audienceMatch && queryMatch) otherMatches += 1;
             card.hidden = !visible;
+            if (card.tagName === 'DETAILS' && card.matches('#quick-help details')) {
+                if (visible && query && !card.open) {
+                    card.open = true;
+                    card.dataset.searchOpened = 'true';
+                } else if ((!visible || !query) && card.dataset.searchOpened) {
+                    card.open = false;
+                    delete card.dataset.searchOpened;
+                }
+            }
             if (visible) visibleCount += 1;
         });
 
@@ -79,9 +98,11 @@
         const audienceLabel = activeAudience === 'all'
             ? 'all audiences'
             : filters.find(function (button) { return button.dataset.manualFilter === activeAudience; }).textContent;
-        status.textContent = visibleCount === 0
-            ? 'No guides match that search. Use Reset search & filters or choose another audience.'
-            : 'Showing ' + visibleCount + ' of ' + cards.length + ' guides for ' + audienceLabel + '.';
+        status.textContent = visibleCount
+            ? 'Showing ' + visibleCount + ' of ' + cards.length + ' guides and answers for ' + audienceLabel + '.'
+            : otherMatches
+                ? 'Choose All guides to see matches for other audiences.'
+                : 'No matches. Try one or two words, such as “sound” or “lesson”, or search inside the Teacher Guide.';
         if (!skipUrlSync) syncUrl();
     }
 
@@ -117,6 +138,36 @@
     controls.hidden = false;
     applyInitialQuery();
     update(true);
+
+    const printAnswers = document.querySelector('[data-print-answers]');
+    if (printAnswers && typeof window.print === 'function') {
+        printAnswers.hidden = false;
+        printAnswers.addEventListener('click', function () {
+            // Use the same answers even when the visitor has filtered or collapsed them.
+            const sheet = document.createElement('div');
+            sheet.className = 'manual-print-sheet';
+            function line(tag, text) {
+                const element = document.createElement(tag);
+                element.textContent = text;
+                sheet.appendChild(element);
+            }
+            line('h1', 'AlloFlow · Quick answers for class');
+            document.querySelectorAll('#quick-help details').forEach(function (item) {
+                line('h2', item.querySelector('summary').textContent);
+                line('p', item.querySelector('p').textContent);
+            });
+            line('footer', 'More help at ' + document.querySelector('link[rel="canonical"]').href + '#quick-help');
+            document.body.appendChild(sheet);
+            const clearSheet = function () { sheet.remove(); };
+            window.addEventListener('afterprint', clearSheet, { once: true });
+            try {
+                window.print();
+            } catch (error) {
+                clearSheet();
+                throw error;
+            }
+        });
+    }
 
     const backBtn = document.querySelector('.back-to-top');
     if (backBtn) {

@@ -2486,8 +2486,8 @@ const StudentEntryModal = React.memo(({
   const {
     t
   } = _useLang();
-  const [selectedAdj, setSelectedAdj] = useState('');
-  const [selectedAnimal, setSelectedAnimal] = useState('');
+  const [adjIndex, setAdjIndex] = useState(0);
+  const [animalIndex, setAnimalIndex] = useState(0);
   const entryRef = useRef(null);
   const safeOnClose = useCallback(() => {
     if (typeof onClose === 'function') onClose();
@@ -2499,21 +2499,24 @@ const StudentEntryModal = React.memo(({
   const rawAnimals = t('codenames.animals', {
     returnObjects: true
   });
-  const adjectives = Array.isArray(rawAdjectives) ? rawAdjectives : [];
-  const animals = Array.isArray(rawAnimals) ? rawAnimals : [];
+  const choices = raw => Array.isArray(raw) ? [...new Set(raw.filter(word => typeof word === 'string').map(word => word.trim()).filter(Boolean))] : [];
+  const adjectives = useMemo(() => choices(rawAdjectives), [rawAdjectives]);
+  const animals = useMemo(() => choices(rawAnimals), [rawAnimals]);
+  const selectedAdj = adjectives[adjIndex] || adjectives[0] || '';
+  const selectedAnimal = animals[animalIndex] || animals[0] || '';
   const randomizeName = useCallback(() => {
-    if (adjectives.length > 0 && animals.length > 0) {
-      const adj = adjectives[Math.floor(Math.random() * adjectives.length)];
-      const animal = animals[Math.floor(Math.random() * animals.length)];
-      setSelectedAdj(adj);
-      setSelectedAnimal(animal);
+    if (adjectives.length && animals.length) {
+      setAdjIndex(Math.floor(Math.random() * adjectives.length));
+      setAnimalIndex(Math.floor(Math.random() * animals.length));
     }
-  }, [adjectives, animals]);
+  }, [adjectives.length, animals.length]);
+  const initialized = useRef(false);
   useEffect(() => {
-    if (isOpen && (!selectedAdj || !selectedAnimal)) {
+    if (isOpen && !initialized.current && adjectives.length && animals.length) {
+      initialized.current = true;
       randomizeName();
     }
-  }, [isOpen, randomizeName]);
+  }, [isOpen, randomizeName, adjectives.length, animals.length]);
   const getFullName = () => `${selectedAdj} ${selectedAnimal}`;
   const handleConfirm = mode => {
     if (selectedAdj && selectedAnimal && typeof onConfirm === 'function') {
@@ -2708,7 +2711,7 @@ const StudentEntryModal = React.memo(({
   }, t('modals.entry.select_adjective') || 'Select adjective'), /*#__PURE__*/React.createElement("select", {
     value: selectedAdj,
     "data-autofocus": "true",
-    onChange: e => setSelectedAdj(e.target.value),
+    onChange: e => setAdjIndex(e.target.selectedIndex),
     className: "w-full min-h-11 p-2 rounded-lg border border-indigo-200 text-indigo-900 font-bold text-sm cursor-pointer",
     "aria-label": t('modals.entry.select_adjective') || 'Select adjective',
     "data-help-key": "entry_adjective"
@@ -2721,7 +2724,7 @@ const StudentEntryModal = React.memo(({
     className: "mb-1 block"
   }, t('modals.entry.select_animal') || 'Select animal'), /*#__PURE__*/React.createElement("select", {
     value: selectedAnimal,
-    onChange: e => setSelectedAnimal(e.target.value),
+    onChange: e => setAnimalIndex(e.target.selectedIndex),
     className: "w-full min-h-11 p-2 rounded-lg border border-indigo-200 text-indigo-900 font-bold text-sm cursor-pointer",
     "aria-label": t('modals.entry.select_animal') || 'Select animal',
     "data-help-key": "entry_animal"

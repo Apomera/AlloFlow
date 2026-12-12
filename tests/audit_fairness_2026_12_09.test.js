@@ -305,7 +305,7 @@ describe('finding and measuring the main reading', () => {
     const pack = JSON.parse(read('allopacks/current/photosynthesis_grade7.allopack.json'));
     // Teacher material, so it stays out of the shared lesson; "See a finished lesson" adds it.
     expect(pack.history.some((item) => item.type === 'analysis')).toBe(false);
-    expect(read('AlloFlowANTI.txt').includes('[loadedPack.sampleSourceCheck, ...loadedPack.history]')).toBe(true);
+    expect(read('view_lesson_map_source.jsx').includes('[loadedPack.sampleSourceCheck, ...loadedPack.history]')).toBe(true);
     const items = [pack.sampleSourceCheck, ...pack.history];
     const picked = h.selectCurriculumArtifacts(items, {}).artifacts;
     expect(picked).toHaveLength(items.length);

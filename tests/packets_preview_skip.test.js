@@ -339,6 +339,8 @@ describe('Preview-only item skipping (Component 1)', () => {
     expect(p.whereText()).toBe('Question 2 of 3: Find Sounds \u2014 map');
     expect(p.prevBtn().disabled).toBe(false);
     expect(p.jumpSel().value).toBe('1');
+    expect(p.pd.querySelector('#try-tab progress').value).toBe(2);
+    expect(p.pd.querySelector('#try-tab').textContent).not.toContain('map');
     expect(p.pd.activeElement).toBe(p.skipBtn());
 
     // Skip Q2 -> Q3

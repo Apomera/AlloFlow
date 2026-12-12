@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
+    <meta name="description" content="Answer six questions for a suggested starting point and a printable checklist. Your choices stay in this tab. No names or contact details are needed.">
+    <link rel="canonical" href="https://apomera.github.io/AlloFlow/readiness.html">
+    <title>Choose a pilot setup | AlloFlow</title>
+    <link rel="stylesheet" href="promo-discover.css">
+    <script defer src="promo-readiness.js"></script>
+</head>
+<body>
+    <a class="skip" href="#main">Skip to content</a>
+    <nav aria-label="Explore AlloFlow">
+        <a href="./" class="brand">AlloFlow</a>
+        <a href="try.html">Try it</a>
+        <a href="classrooms.html">Classroom gallery</a>
+        <a href="without-ai.html">Without live AI</a>
+        <a href="readiness.html" aria-current="page">Plan a pilot</a>
+    </nav>
+    <main id="main" tabindex="-1">
+        <header>
+            <strong>District readiness assessment</strong>
+            <h1>Choose a pilot setup</h1>
+            <p>Answer six questions for a suggested starting point and a printable checklist. Your choices stay in this tab. No names or contact details are needed.</p>
+        </header>
+        <noscript><section class="pane"><h2>Plan without JavaScript</h2><p>Start with the <a href="water-cycle-lesson.html">paper lesson</a> and fictional examples. Use the <a href="pilot.html">printable checklist</a> to review technology, privacy and access with your school.</p></section></noscript>
+        <form class="pane" id="questions" hidden autocomplete="off">
+            <fieldset>
+                <legend>What fits your school?</legend>
+                <label for="devices">1. What equipment can the class use?</label>
+                <select id="devices" required>
+                    <option value="">Choose one</option>
+                    <option value="paper">Paper or a teacher display only</option>
+                    <option value="shared">Shared student devices</option>
+                    <option value="individual">Individual school devices</option>
+                    <option value="managed">District-managed computers and servers</option>
+                </select>
+                <label for="ai">2. What does school policy allow?</label>
+                <select id="ai" required>
+                    <option value="">Choose one</option>
+                    <option value="unknown">We need to check</option>
+                    <option value="none">No AI-assisted content or live AI</option>
+                    <option value="offline">Prepared materials only, no live AI</option>
+                    <option value="teacher">Teacher AI for preparation only</option>
+                    <option value="approved">Approved student AI activities</option>
+                </select>
+                <label for="internet">3. How reliable is internet access?</label>
+                <select id="internet" required>
+                    <option value="">Choose one</option>
+                    <option value="off">Unavailable during lessons</option>
+                    <option value="limited">Intermittent or limited at home</option>
+                    <option value="online">Reliable at school and at home</option>
+                </select>
+                <label for="storage">4. Where may work be kept?</label>
+                <select id="storage" required>
+                    <option value="">Choose one</option>
+                    <option value="review">Storage is under review</option>
+                    <option value="paper">No saved digital student work</option>
+                    <option value="local">On approved devices</option>
+                    <option value="school">Only in district-managed systems</option>
+                </select>
+                <label for="access">5. What should you test first?</label>
+                <select id="access" required>
+                    <option value="">Choose one</option>
+                    <option value="reading">Reading, language and audio</option>
+                    <option value="keys">Keyboard or switch access</option>
+                    <option value="vision">Magnification and screen readers</option>
+                    <option value="choice">Choices for communication and response</option>
+                </select>
+                <label for="support">6. Who can help with setup?</label>
+                <select id="support" required>
+                    <option value="">Choose one</option>
+                    <option value="teacher">A teacher working independently</option>
+                    <option value="team">A school technology contact</option>
+                    <option value="it">District IT with hosting capacity</option>
+                </select>
+            </fieldset>
+            <p class="note">This page calculates your plan in the browser. It does not send or save answers. Printed copies and saved PDFs include your choices. Your district decides what to approve.</p>
+            <div class="actions"><button type="submit">Build my plan</button><button class="secondary" type="reset">Clear choices</button></div>
+        </form>
+        <section id="result" hidden class="pane" aria-labelledby="plan-heading">
+            <h2 id="plan-heading" tabindex="-1"></h2>
+            <p id="reason"></p>
+            <p class="note" id="summary"></p>
+            <h3>Before anyone uses real information</h3>
+            <div id="steps"></div>
+            <p><a id="start" href="without-ai.html">Check material origins</a> · <a href="trust.html">Review privacy and access</a></p>
+            <div class="actions">
+                <button id="print" type="button">Print or save PDF</button>
+                <button id="edit" class="secondary" type="button">Change answers</button>
+                <button id="clear" class="secondary" type="button">Start over</button>
+            </div>
+        </section>
+        <div class="actions jump"><a href="pilot.html">Get a blank pilot checklist</a><a href="without-ai.html">Explore options without live AI</a></div>
+    </main>
+    <footer><a href="why-alloflow.html">Why AlloFlow?</a><a href="trust.html">Trust center</a><a href="project-health.html">Project health</a><a href="for-districts.html">For districts</a><a href="families.html">For families</a><a href="es.html" lang="es">Español</a></footer>
+</body>
+</html>

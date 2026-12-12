@@ -1,0 +1,19 @@
+{
+  "teacher.local_only": "Kaka na aparɛyi oyo",
+  "teacher.quiz_routing.no_groups_warning": "Salá ata etuluku moko na etanda ya bituluku na likoló liboso ya kobakisa mibeko ya kokabola bayekoli na bituluku.",
+  "teacher.quiz_routing.answer_option_aria": "Eyano ya kopona",
+  "teacher.quiz_routing.target_group_aria": "Etuluku ya kokɔtisa bayekoli",
+  "teacher.research.report_title": "Esika ya mosala AlloFlow UDL — Lapolo ya bansango ya bolukiluki",
+  "teacher.research.table1_heading": "Etanda 1. Mitángo oyo elimboli makambo oyo batuni na ankɛti TAM",
+  "teacher.research.table2_heading": "Etanda 2. Mitángo ya momekano mokuse mpo na kotánga polele na mongongo",
+  "teacher.research.measure_wcpm": "Maloba oyo etángami malamu na miniti moko (WCPM)",
+  "teacher.research.measure_dcpm": "Bilembo ya mitángo oyo ezali malamu na miniti moko (DCPM)",
+  "teacher.research.table3_heading": "Etanda 3. Bokuse ya ndenge basaleli mwango ndenge ebongisamaki",
+  "teacher.research.appendix_a_heading": "Mobakisi A. Bansango ya moyekoli mokomoko",
+  "teacher.research.probe_history_wcpm_label": "Lisolo ya mimekano mikuse (WCPM):",
+  "teacher.research.quiz_scores_label": "Bapwɛ ya mimekano mikuse:",
+  "teacher.research.export_footer": "Esalemi na eteni ya kobimisa bolukiluki ya AlloFlow UDL",
+  "teacher.research.export_btn_aria": "Bimisá lapolo ya bolukiluki",
+  "teacher.stem_stations.section_title": "🔬 Mosala ya esika ya boyekoli STEM",
+  "teacher.stem_stations.unique_tools_used": "Bisaleli ndenge na ndenge oyo basalelaki"
+}

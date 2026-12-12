@@ -8,7 +8,7 @@ function extractImportLanguagePack(filePath) {
   const src = fs.readFileSync(path.join(ROOT, filePath), 'utf8');
   const start = src.indexOf('const importLanguagePack = useCallback((file) => {');
   if (start < 0) throw new Error(`importLanguagePack not found in ${filePath}`);
-  const end = src.indexOf('}, []);', start);
+  const end = src.indexOf('}, [languagePack, targetLanguage]);', start);
   if (end < 0) throw new Error(`importLanguagePack closing not found in ${filePath}`);
   const body = src.slice(start + 'const importLanguagePack = useCallback('.length, end + 1);
   return body;

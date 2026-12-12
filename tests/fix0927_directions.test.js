@@ -194,7 +194,8 @@ describe("the student's choice is kept and reported", () => {
     expect((await report(item, { ...first.progress, choice: 'res-a' })).sent[0].choice).toEqual({ resourceId: 'res-a', label: 'Glossary' });
   });
   it('the teacher side keeps the reported choice', () => {
-    const source = host.slice(host.indexOf('      const applyHwEvidence = (v) => {'), host.indexOf('      const answerRtcOffer = async'));
+    const live = read('mailbox_live_module.js');
+    const source = live.slice(live.indexOf('const applyHwEvidence = (v) => {'), live.indexOf('const answerRtcOffer = async'));
     let state = {};
     new Function('setMbHwEvidence', 'cancelled', source + ';return applyHwEvidence;')(update => { state = update(state); }, false)(
       { kind: 'hw-evidence', uid: 'u1', directionsId: 'dir-1', doneCount: 0, total: 0, objectives: [], choice: { resourceId: 'res-b', label: 'Quiz' } });

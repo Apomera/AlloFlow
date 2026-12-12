@@ -52,6 +52,8 @@ beforeAll(() => {
   loadAlloModule('generate_dispatcher_module.js');
   dispatcher = window.AlloModules.GenDispatcher;
   loadAlloModule('view_sidebar_panels_module.js');
+  loadAlloModule('view_sidebar_practice_module.js');
+  loadAlloModule('view_sidebar_activities_module.js');
   sidebarMod = window.AlloModules;
   loadAlloModule('view_lesson_map_module.js');
   lessonMapMod = window.AlloModules.LessonMapView;

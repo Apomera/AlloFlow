@@ -1,0 +1,17 @@
+{
+  "chem_balance": {
+    "ud83cudfb2_random": "🎲 Random: ",
+    "water": "Water",
+    "table_salt": "Table Salt",
+    "magnesium_oxide": "Magnesium Oxide",
+    "iron_oxide": "Iron Oxide",
+    "combustion": "Combustion",
+    "photosynthesis": "Photosynthesis",
+    "acid_base": "Acid + Base",
+    "ammonia": "Ammonia",
+    "thermite": "Thermite",
+    "ethanol_combustion": "Ethanol Combustion",
+    "calcium_carbonate": "Calcium Carbonate",
+    "glucose_combustion": "Glucose Combustion"
+  }
+}

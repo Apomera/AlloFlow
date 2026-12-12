@@ -116,7 +116,7 @@ function mountWithSeed(seed) {
   }
 }
 
-function mountLiveWithSeed(seed) {
+function mountLiveWithSeed(seed, translator) {
   const cfg = window.StemLab._registry.spaceStation;
   const host = document.createElement('div');
   document.body.appendChild(host);
@@ -125,7 +125,9 @@ function mountLiveWithSeed(seed) {
   function Harness() {
     const [toolData, setToolData] = React.useState({ spaceStation: seed });
     latestData = toolData.spaceStation;
-    return cfg.render(mountCtx(toolData, setToolData));
+    const context = mountCtx(toolData, setToolData);
+    if (translator) context.t = translator;
+    return cfg.render(context);
   }
   renderTool(root, React.createElement(Harness));
   return {
@@ -634,9 +636,20 @@ describe('space station tool', () => {
       expect(source).toIncludeText("transferMode: persistedTransferComplete ? 'docked' : 'staged'");
       expect(source).toIncludeText('transferPreviousZ: persistedTransferComplete ? transferDockPoint.z : transferStagingPoint.z');
       expect(source).toIncludeText("transferBag.name = 'iss-bulky-transfer-bag'");
-      expect(source).toIncludeText('new THREE.BoxGeometry(0.78, 0.52, 0.58)');
-      expect(source).toIncludeText('new THREE.TorusGeometry(0.47, 0.018');
-      expect(source).toIncludeText('new THREE.TorusGeometry(transferSafeRadius, 0.035');
+      expect(source).toIncludeText('paddedBox(.78,.52,.58,.102), transferBagMaterial');
+      expect(source).toIncludeText('sightBrackets(.47,.011)');
+      expect(source).toIncludeText('sightBrackets(transferSafeRadius,.014)');
+      const THREE = require(resolve('vendor/three-r128/three.min.js'));
+      const geometryCode = source.slice(source.indexOf('function paddedBox('), source.indexOf('var guideMat =', source.indexOf('function paddedBox(')));
+      const shapes = runInNewContext(geometryCode + '\n({paddedBox,sightBrackets})', { THREE });
+      const bag = shapes.paddedBox(.78,.52,.58,.102);
+      bag.computeBoundingBox();
+      bag.boundingBox.getSize(new THREE.Vector3()).toArray().forEach((dimension,i) => {
+        expect(dimension).toBeCloseTo([.78,.52,.58][i],6);
+      });
+      const cue = shapes.sightBrackets(.7,.014);
+      expect(cue.parameters.radius).toBe(.7);
+      expect(cue.index.count).toBe(4 * 8 * 6 * 6);
       expect(source).toIncludeText("transferTether.name = 'iss-bulky-transfer-tether'");
       expect(source).toIncludeText("transferClearanceCue.name = 'iss-hatch-transfer-clearance-cue'");
       expect(source).toIncludeText('transferTetherGeometry.attributes.position.needsUpdate = true');
@@ -923,7 +936,8 @@ describe('space station tool', () => {
       expect(source).toIncludeText('data-iss-lowg-sim');
       expect(source).toIncludeText('data-iss-lowg-trajectory');
       expect(source).toIncludeText('HANDRAIL CATCH WINDOW');
-      expect(source).toIncludeText('var speed = impulse / 70');
+      expect(source).toIncludeText('speed = impulse / mass');
+      expect(source).toIncludeText('mass = issFlightNumber(load, 70, 50, 110)');
       expect(source).toIncludeText('Learning guidance level');
       expect(source).toIncludeText('interiorInspected');
       expect(source).toIncludeText('data-iss-research-procedure');
@@ -1717,6 +1731,28 @@ describe('space station tool', () => {
         expect(observationChallenge.textContent).toContain('all seven pressure-window shutters secured');
         expect(live.host.querySelector('[data-observation-state]').getAttribute('data-observation-state')).toBe('secured');
         expect(live.host.textContent).toIncludeText('1 / 5 jobs');
+      } finally {
+        live.cleanup();
+      }
+    });
+
+    it('retains consecutive map discoveries and opens the selected part in the full guide', () => {
+      const live = mountLiveWithSeed({ ...BASE, tab:'map', seenModules:{retired:true,zarya:false} });
+      try {
+        const q=selector=>live.host.querySelector(selector);
+        expect(q('[data-map-explored]').textContent).toBe('0/13');
+        const picks=live.host.querySelectorAll('.iss-module-picker button');
+        act(()=>{picks[0].click();picks[1].click();picks[2].click();});
+        expect(q('[data-map-explored]').textContent).toBe('3/13');
+        expect(live.getData().seenModules).toMatchObject({zarya:true,unity:true,zvezda:true});
+        expect(q('[data-map-part]').value).toBe('zvezda');
+        const guide=q('#iss-component-topic');
+        act(()=>{guide.value='cmgs';guide.dispatchEvent(new Event('change',{bubbles:true}));});
+        expect(guide.value).toBe('cmgs');
+        act(()=>q('[data-map-read]').click());
+        expect(guide.value).toBe('zvezda');
+        expect(document.activeElement).toBe(guide);
+        expect(q('[data-map-explored]').textContent).toBe('3/13');
       } finally {
         live.cleanup();
       }
@@ -3856,6 +3892,425 @@ describe('space station tool', () => {
       expect(html).toIncludeText('Torque bolt');
     });
 
+    it('pauses docking for the rotation rig and restores its timing trial without resetting the parked flight', () => {
+      const live=mountLiveWithSeed({...BASE,tab:'missions'});
+      try {
+        const q=selector=>live.host.querySelector(selector);
+        const click=selector=>act(()=>q(selector).click());
+        const cv=q('[data-dock-canvas]');
+        click('[data-dock-scenario="final"]');
+        click('[data-dock-pause]');
+        expect(cv._dockState.paused).toBe(false);
+        click('[data-mission-pick="spin"]');
+        expect(cv._dockState.paused).toBe(true);
+        const before=JSON.stringify(cv._dockState);
+        expect(document.activeElement).toBe(q('#iss-spin-lab'));
+        expect(q('[data-spin-stat="angle"]').textContent).toContain('30.00°');
+        click('[data-spin-save]');
+        click('[data-spin-check]');
+        expect(q('[data-spin-result]').dataset.spinResult).toBe('adjust');
+        expect(q('[data-spin-proof]').textContent).toContain('12.81°');
+        const set=(key,value)=>act(()=>{
+          const el=q('[data-spin-duration="'+key+'"]');
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,String(value));
+          el.dispatchEvent(new Event('input',{bubbles:true}));
+        });
+        set('coast',4.2);
+        expect(q('[data-spin-result]').dataset.spinResult).toBe('held');
+        expect(q('[data-spin-held="yes"]')).toBeTruthy();
+        expect(q('[data-spin-minimum]').dataset.spinMinimum).toBe('360');
+        expect(q('[data-spin-saved-reading]').textContent).toContain('Trial ended');
+        set('push',.45);set('brake',.45);set('coast',11.2);
+        expect(q('[data-spin-impulse]').dataset.spinImpulse).toBe('360');
+        expect(q('[data-spin-optimal]')).toBeTruthy();
+        click('[data-spin-answer="0"]');
+        expect(q('[data-spin-feedback]').dataset.spinFeedback).toBe('retry');
+        click('[data-spin-answer="1"]');
+        expect(q('[data-spin-feedback]').dataset.spinFeedback).toBe('correct');
+        click('[data-spin-close]');
+        expect(q('[data-spin-scene]')).toBeNull();
+        expect(document.activeElement).toBe(q('[data-mission-pick="spin"]'));
+        click('[data-mission-pick="spin"]');
+        expect(q('[data-spin-duration="coast"]').value).toBe('11.2');
+        expect(q('[data-spin-saved-reading]')).toBeTruthy();
+        expect(q('[data-spin-mode-pick="stop"]').textContent).toContain('✓');
+        click('[data-spin-restore]');
+        expect(q('[data-spin-duration="coast"]').value).toBe('2');
+        click('[data-spin-clear]');
+        expect(q('[data-spin-saved-reading]')).toBeNull();
+        expect(q('[data-dock-canvas]')).toBe(cv);
+        expect(JSON.stringify(cv._dockState)).toBe(before);
+        expect(live.getData().dockRuns).toBeUndefined();
+      } finally { live.cleanup(); }
+    });
+
+    it('takes a timed brake from the displayed frame, preserves typed readings and bounds the saved trace', () => {
+      const pack={
+        'stem.spacestation.spin_readout':'{jets} / {impulse} N s / {time} s / {speed} deg/s / {error} deg / {tilt}',
+        'stem.spacestation.spin_if_brake':'Test {angle}',
+      };
+      const live=mountLiveWithSeed({...BASE,tab:'missions'},(k,fb)=>pack[k]??fb);
+      try{
+        const q=selector=>live.host.querySelector(selector);
+        const click=selector=>act(()=>q(selector).click());
+        const set=time=>act(()=>{
+          const el=q('[data-spin-seek]');
+          Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,'value').set.call(el,String(time));
+          el.dispatchEvent(new Event('input',{bubbles:true}));
+        });
+        click('[data-mission-pick="spin"]');
+        click('[data-spin-mode-pick="follow"]');
+        click('[data-spin-guides]');
+        expect(q('[data-spin-guides]').getAttribute('aria-pressed')).toBe('false');
+        click('[data-spin-live]');
+        expect(q('[data-spin-guides]').getAttribute('aria-pressed')).toBe('true');
+        expect(q('[data-spin-track]')).toBeNull();
+        expect(q('[data-spin-seek]').min).toBe('1');
+        expect(q('[data-spin-seek]').max).toBe('11');
+        expect(document.activeElement).toBe(q('[data-spin-play]'));
+        click('[data-spin-assist]');
+        set(7.283);
+        expect(q('[data-spin-if]').textContent).toBe('Test 0.04');
+        click('[data-spin-read]');
+        expect(q('[data-spin-speech]').textContent).toContain('400.0 N s / 7.28 s / 4.30 deg/s');
+        expect(q('[data-spin-speech]').textContent).not.toContain('{');
+        const scene=q('[data-spin-scene]');
+        const key=repeat=>act(()=>{scene.dispatchEvent(new KeyboardEvent('keydown',{bubbles:true,key:' ',repeat}));});
+        key(true);
+        expect(q('[data-spin-fire]')).toBeTruthy();
+        key(false);
+        expect(q('[data-spin-fire]')).toBeNull();
+        expect(q('[data-spin-seek]').valueAsNumber).toBeCloseTo(7.283,9);
+        expect(q('[data-spin-jets]').dataset.spinJets).toBe('3');
+        click('[data-spin-finish]');
+        expect(q('[data-spin-result]').dataset.spinResult).toBe('held');
+        expect(q('[data-spin-stat="angle"]').textContent).toContain('0.04°');
+        click('[data-spin-compare]');
+        expect(q('[data-spin-guides]').getAttribute('aria-pressed')).toBe('false');
+        expect(q('[data-spin-duration="coast"]').value).toBe('4.2');
+        expect(q('.iss-spin-saved').textContent).toContain('6.283 s');
+        expect(q('[data-spin-restore]').textContent).toContain('0.05 s');
+        click('[data-spin-restore]');
+        expect(q('[data-spin-duration="coast"]').value).toBe('6.3');
+        click('[data-spin-check]');
+        expect(q('[data-spin-result]').dataset.spinResult).toBe('held');
+        expect(q('[data-spin-saved-reading]').textContent).toContain('Trial ended');
+        click('[data-spin-live]');
+        click('[data-spin-fire]');
+        click('[data-spin-finish]');
+        expect(q('[data-spin-result]').dataset.spinResult).toBe('adjust');
+        click('[data-spin-retry]');
+        expect(q('[data-spin-seek]').valueAsNumber).toBe(1);
+        click('[data-spin-leave]');
+        expect(q('[data-spin-duration="coast"]').value).toBe('6.3');
+        expect(q('[data-spin-seek]').valueAsNumber).toBeCloseTo(11.05,10);
+      }finally{live.cleanup();}
+    });
+
+    it('compares one angular momentum in two frames at the same time and reads the selected axes', () => {
+      const pack={
+        'stem.spacestation.spin_read_turn':'Body {body}, lab {lab}.',
+        'stem.spacestation.spin_read_components':'{frame} / {z} / {y} / {x}'
+      };
+      const live=mountLiveWithSeed({...BASE,tab:'missions'},(k,fb)=>pack[k]??fb);
+      try{
+        const q=selector=>live.host.querySelector(selector);
+        const click=selector=>act(()=>q(selector).click());
+        const stat=id=>q('[data-spin-stat="'+id+'"] b').textContent;
+        const time=()=>q('[data-spin-seek]').valueAsNumber;
+        click('[data-mission-pick="spin"]');
+        expect(q('[data-spin-frames]')).toBeNull();
+        click('[data-spin-mode-pick="free"]');
+        click('[data-spin-frames]');
+        expect(time()).toBe(5);
+        expect(document.activeElement).toBe(q('[data-spin-scene]'));
+        expect(q('[data-spin-scene="labH"]')).toBeTruthy();
+        expect(stat('magnitude')).toBe('2034.77');
+        expect(stat('bodyH')).toBe('0.00°');
+        const before=q('.iss-spin-legend').textContent;
+        click('[data-spin-jump="end"]');
+        expect(q('.iss-spin-legend').textContent).toBe(before);
+        expect(stat('labH')).toBe('0.00°');
+        expect(stat('bodyH')).toBe('57.58°');
+        click('[data-spin-metric="bodyH"]');
+        expect(q('[data-spin-scene="bodyH"]')).toBeTruthy();
+        expect(time()).toBe(20);
+        expect(q('.iss-spin-legend').textContent).not.toBe(before);
+        click('[data-spin-read]');
+        expect(q('[data-spin-speech]').textContent).toContain('Body axes / 1440.00 / -1436.99 / -41.98');
+        expect(q('[data-spin-speech]').textContent).toContain('Body 57.58, lab 0.00.');
+        click('[data-spin-camera="labH"]');
+        expect(q('[data-spin-track="labH"]')).toBeTruthy();
+        expect(time()).toBe(20);
+        click('[data-spin-jump="start"]');
+        expect(stat('labH')).toBe('—');
+        expect(stat('bodyH')).toBe('—');
+        click('[data-spin-read]');
+        expect(q('[data-spin-speech]').textContent).toContain('Zero momentum has no direction.');
+        click('[data-spin-mode-pick="stop"]');
+        expect(q('[data-spin-scene="outside"]')).toBeTruthy();
+        expect(q('[data-spin-track="angle"]')).toBeTruthy();
+        expect(q('[data-spin-frames]')).toBeNull();
+      }finally{live.cleanup();}
+    });
+
+    it('compares two resting turns on the same clock and keeps different tilt targets separate', () => {
+      const live=mountLiveWithSeed({...BASE,tab:'missions'});
+      try {
+        const q=selector=>live.host.querySelector(selector);
+        const click=selector=>act(()=>q(selector).click());
+        click('[data-mission-pick="spin"]');
+        click('[data-spin-mode-pick="order"]');
+        click('[data-spin-check]');
+        expect(q('[data-spin-proof]').textContent).toContain('29.74°');
+        click('[data-spin-reverse]');
+        click('[data-spin-check]');
+        expect(q('[data-spin-result]').dataset.spinResult).toBe('held');
+        expect(q('[data-spin-proof]').textContent).toContain('0.00°');
+        expect(q('[data-spin-saved-reading]').textContent).toContain('29.74°');
+        expect(q('[data-spin-notch]')).toBeTruthy();
+        click('[data-spin-tilt="2"]');
+        expect(q('[data-spin-saved-reading]')).toBeNull();
+        click('[data-spin-tilt="1"]');
+        expect(q('[data-spin-saved-reading]')).toBeTruthy();
+        click('[data-spin-mode-pick="free"]');
+        expect(q('[data-spin-track="components"]')).toBeTruthy();
+        expect(q('[data-spin-check]').textContent).toContain('Inspect drift');
+        click('[data-spin-check]');
+        expect(q('[data-spin-stat="speed"]').textContent).toContain('12.81°/s');
+        expect(q('.iss-spin-math').textContent).toContain('215.76 J');
+      } finally { live.cleanup(); }
+    });
+
+
+    it('keeps the measured docking offsets in translated descriptions when the word order changes', () => {
+      const pack = {
+        'stem.spacestation.dock_front_aria': '{comparison} Radial {radial}. Lateral {side}. Sin impulso {offset}.',
+        'stem.spacestation.dock_test_offset': 'Prueba {offset}.',
+        'stem.spacestation.dock_flown_offset': 'Resultado {offset}.',
+      };
+      const live = mountLiveWithSeed({ ...BASE, tab: 'missions' }, (key, fallback) => pack[key] ?? fallback);
+      try {
+        const click = (selector) => act(() => live.host.querySelector(selector).click());
+        const sight = () => live.host.querySelector('[data-flight-sight]').getAttribute('aria-label');
+        click('[data-dock-scenario="slip"]');
+        expect(sight()).toContain('Radial 0.30. Lateral 3.15. Sin impulso 4.38.');
+        click('[data-flight-test]');
+        expect(sight()).toContain('Prueba 2.52. Radial 0.30.');
+        click('[data-flight-apply]');
+        click('[data-flight-finish]');
+        click('[data-flight-replay]');
+        expect(sight()).toContain('Resultado 2.52. Radial 0.30. Lateral 3.15.');
+      } finally {
+        live.cleanup();
+      }
+    });
+
+    it('moves a selected instant between the plot and the 3D coast preview without applying it to the flight', () => {
+      const live = mountLiveWithSeed({ ...BASE, tab: 'missions' });
+      try {
+        const q = selector => live.host.querySelector(selector);
+        const click = selector => act(() => q(selector).click());
+        const cv = q('[data-dock-canvas]');
+        click('[data-dock-scenario="overshoot"]');
+        click('[data-dock-inspect-min="offset"]');
+        const initial = JSON.stringify(cv._dockState);
+        const original = cv._dockForecastInspection();
+        click('[data-dock-watch]');
+        expect(q('[data-coast-stamp]').textContent).toContain('+12.79 s');
+        expect(q('[data-coast-seek]').getAttribute('aria-valuetext')).toContain('Offset 0.045 meters');
+        expect(q('[data-flight-metrics]').textContent).toContain('0.045');
+        expect(q('[data-flight-clock]')).toBeNull();
+        expect(q('[data-flight-finish]')).toBeNull();
+        expect(q('[data-flight-step]')).toBeNull();
+        click('[data-dock-read]');
+        expect(q('[data-dock-reading]').textContent).toContain('Coast preview, 12.79 seconds ahead.');
+        click('[data-coast-point="range"]');
+        expect(q('[data-flight-metrics]').textContent).toContain('2.895');
+        expect(cv._dockForecastInspection()).toEqual(original);
+        click('[data-coast-graph]');
+        expect(q('[data-flight-coast]')).toBeNull();
+        expect(document.activeElement).toBe(q('[data-dock-range-panel]'));
+        expect(cv._dockForecastInspection().time).toBeCloseTo(28.40553, 4);
+        expect(q('[data-dock-axis-selected]').textContent).toContain('2.895 m');
+        click('[data-dock-range-panel] [data-dock-return]');
+        click('[data-flight-watch]');
+        expect(q('[data-coast-stamp]').textContent).toContain('+0.00 s');
+        click('[data-coast-close]');
+        expect(document.activeElement).toBe(q('[data-flight-watch]'));
+        click('[data-flight-test]');
+        const pulse = q('[data-flight-compare]').textContent;
+        click('[data-dock-jump="range"]');
+        click('[data-dock-watch]');
+        expect(q('[data-flight-apply]')).toBeNull();
+        click('[data-coast-close]');
+        expect(q('[data-flight-compare]').textContent).toBe(pulse);
+        expect(q('[data-flight-apply]')).toBeTruthy();
+        expect(JSON.stringify(cv._dockState)).toBe(initial);
+        click('[data-flight-clear]');
+        click('[data-flight-watch]');
+        click('[data-dock-scenario="braking"]');
+        expect(q('[data-flight-coast]')).toBeNull();
+        expect(q('[data-flight-clock]')).toBeTruthy();
+        expect(cv._dockState.scenario).toBe('braking');
+      } finally {
+        live.cleanup();
+      }
+    });
+
+    it('explains the two minima and offset change with measured values in the rendered graph', () => {
+      const live = mountLiveWithSeed({ ...BASE, tab: 'missions' });
+      try {
+        const q = selector => live.host.querySelector(selector);
+        const click = selector => act(() => q(selector).click());
+        const cv = q('[data-dock-canvas]'), graph = q('[data-dock-range-timeline]');
+        click('[data-dock-scenario="overshoot"]');
+        expect(q('[data-dock-axis-inspector]').hidden).toBe(false);
+        expect(q('[data-dock-axis-markers]').getAttribute('visibility')).toBe('visible');
+        expect(graph.getAttribute('aria-label')).toContain('alignment');
+        expect(q('[data-dock-axis-selected]').textContent).toContain('2.895 m');
+        expect(q('[data-dock-axis-result]').textContent).toContain('At or beyond');
+        click('[data-dock-inspect-min="offset"]');
+        expect(graph.getAttribute('aria-valuetext')).toContain('0.045 meters');
+        expect(q('[data-dock-axis-result]').textContent).toContain('Inside');
+        click('[data-dock-reference-save]');
+        click('[data-dock-inspect-min="range"]');
+        expect(q('[data-dock-axis-result]').textContent).toContain('Speed within limit');
+        expect(cv._dockState.t).toBe(0);
+        click('[data-dock-maneuver="up"]');
+        click('[data-dock-reference-shared]');
+        expect(q('[data-dock-reference-label="range"]').textContent).toBe('Saved offset');
+        expect(q('[data-dock-reference-label="delta"]').textContent).toBe('Offset change');
+        expect(q('[data-dock-reference-reading="range"]').textContent).toBe('2.895 m');
+        expect(Number(q('[data-dock-reference-reading="delta"]').getAttribute('data-value'))).toBeLessThan(0);
+        click('[data-dock-timeline-metric="range"]');
+        expect(q('[data-dock-axis-inspector]').hidden).toBe(true);
+        expect(q('[data-dock-axis-markers]').getAttribute('visibility')).toBe('hidden');
+        expect(q('[data-dock-reference-label="range"]').textContent).toBe('Saved range');
+        click('[data-dock-timeline-metric="offset"]');
+        click('[data-dock-inspect-min="range"]');
+        expect(q('[data-dock-reference-reading="range"]').textContent).toBe('—');
+        expect(q('[data-dock-axis-selected]').textContent).toContain('2.424 m');
+        click('[data-dock-scenario="overshoot"]');
+        expect(q('[data-dock-axis-selected]').textContent).toContain('2.895 m');
+        expect(cv._dockState.propellant).toBe(80);
+      } finally {
+        live.cleanup();
+      }
+    });
+
+    it('keeps the inspection time and saved prediction while opening, closing and switching flight tools', () => {
+      const live = mountLiveWithSeed({ ...BASE, tab: 'missions' });
+      try {
+        const q = selector => live.host.querySelector(selector);
+        const click = selector => act(() => q(selector).click());
+        const cv = q('[data-dock-canvas]'), graph = q('[data-dock-range-timeline]');
+        const visible = () => q('[data-dock-tools]').getAttribute('data-dock-tools');
+        expect(visible()).toBe('open');
+        expect(q('[data-dock-pause]').textContent).toBe('Start flight');
+        expect(cv._dockState).toMatchObject({ paused: true, t: 0 });
+        click('[data-dock-scenario="double"]');
+        expect(visible()).toBe('closed');
+        const original = JSON.stringify(cv._dockState);
+        click('[data-dock-jump="range"]');
+        expect(document.activeElement).toBe(q('[data-dock-range-panel]'));
+        expect(visible()).toBe('open');
+        act(() => { cv._dockSetForecastTime(5); });
+        click('[data-dock-reference-save]');
+        const saved = cv._dockCoastReference();
+        expect(saved.epoch).toBe(0);
+        click('[data-dock-range-panel] [data-dock-return]');
+        expect(visible()).toBe('closed');
+        expect(document.activeElement.closest('[data-iss-flight]')).toBeTruthy();
+        // Closed panels must not redraw. Their values refresh when reopened.
+        act(() => { cv._dockSetForecastTime(8); });
+        expect(Number(graph.getAttribute('aria-valuenow'))).toBe(5);
+        click('[data-dock-jump="velocity"]');
+        expect(document.activeElement).toBe(q('[data-dock-velocity-panel]'));
+        expect(Number(graph.getAttribute('aria-valuenow'))).toBe(8);
+        expect(q('[data-dock-velocity-map]').getAttribute('aria-valuenow')).toBe(graph.getAttribute('aria-valuenow'));
+        click('[data-dock-deck]');
+        expect(visible()).toBe('open');
+        expect(q('[data-dock-range-timeline]')).toBe(graph);
+        expect(q('[data-dock-canvas]')).toBe(cv);
+        expect(cv._dockForecastInspection().time).toBe(8);
+        expect(cv._dockCoastReference()).toEqual(saved);
+        expect(JSON.stringify(cv._dockState)).toBe(original);
+        click('[data-dock-jump="step"]');
+        click('[data-dock-maneuver-panel] [data-dock-return]');
+        expect(document.activeElement).toBe(cv);
+        click('[data-dock-deck]');
+        expect(visible()).toBe('closed');
+        click('[data-dock-jump="brake"]');
+        click('[data-dock-scenario="slip"]');
+        expect(visible()).toBe('closed');
+        expect(cv._dockCoastReference()).toBeNull();
+      } finally {
+        live.cleanup();
+      }
+    });
+
+    it('lets a student predict, reverse and fly the same-fuel order challenge once', () => {
+      const live = mountLiveWithSeed({ ...BASE, tab:'missions' });
+      try {
+        const q = selector => live.host.querySelector(selector);
+        const click = selector => act(() => q(selector).click());
+        click('[data-dock-scenario="double"]');
+        const craft = q('[data-dock-canvas]'), before = JSON.stringify(craft._dockState);
+        expect(q('[data-flight-order]')).toBeTruthy();
+        click('[data-order-guess="same"]');
+        const comparison = () => q('[data-flight-compare]').textContent;
+        expect(comparison()).toContain('Brake first   Off axis · 2.658 m');
+        expect(comparison()).toContain('Left first   Soft capture · 2.485 m');
+        expect(q('[data-flight-result]').textContent).toContain('Off axis');
+        expect(q('[data-flight-sight]').getAttribute('aria-label')).toContain('Left first ends at');
+        expect(q('.iss-flight-note').textContent).toContain('Compare the offsets');
+        click('[data-flight-swap]');
+        expect(q('[data-flight-result]').textContent).toContain('Soft capture');
+        expect(q('[data-flight-match]').dataset.flightMatch).toBe('paired');
+        expect(q('[data-trial-column="z"]').textContent).toContain('3.062 m');
+        expect(q('[data-trial-column="z"]').textContent).toContain('3.247 m');
+        click('[data-flight-end]');
+        expect(q('[data-flight-match]').dataset.flightMatch).toBe('single');
+        click('[data-flight-share]');
+        expect(q('[data-flight-match]').textContent).toContain('24.00 s');
+        expect(JSON.stringify(craft._dockState)).toBe(before);
+        click('[data-flight-apply]');
+        expect(craft._dockState.t).toBeCloseTo(4.25, 9);
+        expect(q('[data-flight-apply]')).toBeNull();
+        click('[data-flight-finish]');
+        const completed = JSON.stringify(craft._dockState);
+        expect(live.getData().dockRuns).toBe(1);
+        expect(live.getData().dockResult).toBe('docked');
+        expect(live.getData().dockDebrief.propellantUsed).toBeCloseTo(.788, 3);
+        click('[data-flight-replay]');
+        click('[data-review-cutoff]');
+        expect(q('[data-review-time]').textContent).toContain('1.25');
+        click('[data-review-last-cutoff]');
+        expect(q('[data-review-time]').textContent).toContain('4.25');
+        expect(q('[data-review-position]').textContent).toContain('Fuel 79.212 kg');
+        expect(q('[data-flight-review]').textContent).toContain('After the last cutoff');
+        click('[data-review-answer="1"]');
+        expect(q('[data-review-feedback]').textContent).toContain('Propellant stayed at 79.212 kg');
+        click('[data-review-end]');
+        click('[data-review-close]');
+        expect(JSON.stringify(craft._dockState)).toBe(completed);
+        expect(live.getData().dockRuns).toBe(1);
+        click('[data-flight-reset]');
+        click('[data-order-guess="left"]');
+        expect(q('.iss-flight-note').textContent).toContain('prediction matches');
+        click('[data-flight-strength]');
+        expect(q('[data-flight-first]')).toBeNull();
+        expect(q('[data-flight-apply]')).toBeNull();
+        expect(q('[data-flight-order]')).toBeNull();
+        click('[data-flight-strength]');
+        expect(q('[data-flight-order]')).toBeTruthy();
+        expect(craft._dockState.propellant).toBe(80);
+      } finally {
+        live.cleanup();
+      }
+    });
+
     it('supports keyboard-held docking thrusters and exposes textual telemetry', () => {
       const live = mountLiveWithSeed({ ...BASE, tab: 'missions' });
       try {
@@ -3869,6 +4324,19 @@ describe('space station tool', () => {
         describedBy.forEach((id) => expect(live.host.querySelector('#' + id), id).not.toBeNull());
         expect(canvas.getAttribute('aria-keyshortcuts')).toContain('ArrowRight');
         expect(status.textContent).toContain('relative speed');
+        expect(status.getAttribute('aria-live')).toBe('off');
+        expect(canvas.getAttribute('aria-keyshortcuts').split(' ')).toContain('R');
+        const report = live.host.querySelector('[data-dock-reading]');
+        expect(report.getAttribute('aria-live')).toBe('polite');
+        expect(report.textContent).toBe('');
+        const flight = JSON.stringify(canvas._dockState);
+        act(() => { canvas.dispatchEvent(new KeyboardEvent('keydown', { key: 'r', bubbles: true })); });
+        expect(report.textContent).toContain('Flight snapshot at');
+        expect(report.textContent).toContain('Along-track');
+        expect(JSON.stringify(canvas._dockState)).toBe(flight);
+        act(() => { live.host.querySelector('[data-dock-dismiss]').click(); });
+        expect(report.textContent).toBe('');
+        expect(document.activeElement).toBe(live.host.querySelector('[data-dock-read]'));
         expect(forward).toBeTruthy();
 
         act(() => { forward.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true })); });

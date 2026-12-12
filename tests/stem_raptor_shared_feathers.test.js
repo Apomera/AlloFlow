@@ -75,29 +75,33 @@ describe('Raptor shared feather detail composition', () => {
       keys.push(material.customProgramCacheKey());
       expect(keys.at(-1)).toContain(primary ? 'osprey-underwing-v1-primary' : 'osprey-underwing-v1-wing');
       expect(keys.at(-1)).toContain(api.vaneGrainCacheKey({ variants: 1, contourFeather: false }));
-      expect(keys.at(-1)).toContain('plumage-contrast-v1');
+      expect(keys.at(-1)).toContain('plumage-contrast-v4');
+      expect(shader.fragmentShader).toContain('rhLowLight*rhSkylight');
     }
     expect(new Set(keys).size).toBe(2);
   });
 
-  it('preserves barred tail pigmentation and its authored feather coordinate through both finishes', () => {
+  for(const snowTailBands of [false,true])it('preserves '+(snowTailBands?'snowy':'barred')+' tail pigmentation and its authored feather coordinate through both finishes', () => {
     const material = new THREE.MeshStandardMaterial(), tail = { material };
     const start = source.indexOf('        if (plumageProfile.tailBands) {');
     const end = source.indexOf('        // These vanes have one feather per UV square', start);
     if (start < 0 || end < start) throw new Error('Missing tail band material hook');
-    new Function('tail', 'plumageProfile', source.slice(start, end))(tail, { tailBands: true });
+    new Function('tail', 'plumageProfile', source.slice(start, end))(tail, { tailBands: true, snowTailBands });
     const before = shaderFixture(); material.onBeforeCompile(before);
-    const band = before.fragmentShader.match(/float rhBandDistance=[\s\S]*?diffuseColor\.rgb\*=[^\n]+/)[0];
+    const startBand = snowTailBands ? 'float rhShaft=' : 'float rhBandDistance=';
+    const band = before.fragmentShader.match(/float (?:rhShaft|rhBandDistance)=[\s\S]*?diffuseColor\.rgb\*=[^\n]+/)[0];
+    expect(band.startsWith(startBand)).toBe(true);
+    if(snowTailBands)expect(band).toContain('vUv.x');
     finishGrain(material); finishContrast()(material);
     const shader = shaderFixture(); material.onBeforeCompile(shader, {});
     expect(shader.fragmentShader).toContain(band);
     expect(shader.vertexShader.match(/attribute float rhTailAlong;/g)).toHaveLength(1);
     expect(shader.vertexShader).toContain('vRhTailAlong=rhTailAlong;');
-    expect(shader.fragmentShader.indexOf('float rhBandDistance='))
+    expect(shader.fragmentShader.indexOf(startBand))
       .toBeLessThan(shader.fragmentShader.indexOf('float blFiber='));
     expect(shader.fragmentShader.indexOf('float blFiber='))
       .toBeLessThan(shader.fragmentShader.indexOf('float rhPlumageEdge='));
-    expect(material.customProgramCacheKey()).toContain('raptor-tail-bands-v1');
+    expect(material.customProgramCacheKey()).toContain(snowTailBands?'raptor-snow-tail-v1':'raptor-tail-bands-v1');
     expect(shader.fragmentShader.match(/avian-vane-grain:/g)).toHaveLength(1);
   });
 });

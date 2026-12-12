@@ -2,6 +2,7 @@
 // Wave 154: P0 Makers, Adaptive CAT Resume, Check-Mode Security & SVG Sanitization,
 // Present/Read-Along/DOCX Parity, CSP-Safe Live Print CSS, Compile Batch ZIP & IT Guide Sync.
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { PACKETS_SITE_PAGES } from './fixtures/packets_site_pages.js';
 import { createHash, webcrypto } from 'node:crypto';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
@@ -867,7 +868,7 @@ describe('Wave 154: P0 Makers, Adaptive CAT Resume, Check Security, Print/DOCX, 
     expect(htmlTexts.some((h) => h.includes('A_1'))).toBe(true);
   });
 
-  it('Workstream D: IT Privacy Guide & About page accuracy, 33-page + 32 subset site plans, and 100% SHA-256 desktop mirror parity across all 22 Wave 154 deliverables', () => {
+  it('Workstream D: IT Privacy Guide & About page accuracy, full and subset site plans, and 100% SHA-256 desktop mirror parity across all 22 Wave 154 deliverables', () => {
     // 1. packets-it.html & packets-about.html factual alignment
     const itHtml = read('packets-it.html');
     expect(itHtml).toContain('14 days');
@@ -881,9 +882,9 @@ describe('Wave 154: P0 Makers, Adaptive CAT Resume, Check Security, Print/DOCX, 
     // 2026-12-07: the About page gained "Dynamic practice and the Teacher script", so its date moved.
     expect(aboutHtml).toContain('2026-12-07');
 
-    // 2. Full 33-page Packets site plan & all 32 per-page subset plans
+    // 2. Full Packets site plan and all per-page subset plans
     const fullPlan = SITE_BUILD.plan();
-    expect(fullPlan.pages.length).toBe(33);
+    expect(fullPlan.pages).toEqual(PACKETS_SITE_PAGES);
     expect(fullPlan.files.size).toBeGreaterThan(500);
     for (const p of fullPlan.pages) {
       if (p === 'packets.html') continue;

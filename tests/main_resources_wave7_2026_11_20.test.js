@@ -121,7 +121,8 @@ describe('Wave 7 — AI-Off Parity & Teacher Manual Authoring Completeness', () 
       const sbSrc = fs.readFileSync(path.join(ROOT, 'view_sidebar_panels_source.jsx'), 'utf8');
       expect(sbSrc).toContain("aria-label={t('common.find_relevant_standards') || 'Find relevant standards'}");
       expect(sbSrc).toContain('disabled={!aiStandardQuery.trim() || isFindingStandards || !aiTextAvailable}');
-      expect(sbSrc).toContain('disabled={!urlSearchQuery.trim() || isExtracting || !aiTextAvailable}');
+      expect(sbSrc).toContain('const canFind = !!urlSearchQuery?.trim() && !isExtracting && aiTextAvailable');
+      expect(sbSrc).toContain('disabled={!canFind}');
       expect(sbSrc).toContain('disabled={!hasSourceOrAnalysis || isProcessing || !aiTextAvailable}');
       expect(sbSrc).toContain('disabled={!hasSourceOrAnalysis || isGeneratingPersona || isProcessing || !aiTextAvailable}');
       expect(sbSrc).toContain('disabled={isProcessing || !aiTextAvailable}');
@@ -129,7 +130,7 @@ describe('Wave 7 — AI-Off Parity & Teacher Manual Authoring Completeness', () 
       const mpSrc = fs.readFileSync(path.join(ROOT, 'view_misc_panels_source.jsx'), 'utf8');
       expect(mpSrc).toContain("aria-label={t('standards.search_button_title') || 'Find relevant standards'}");
       expect(mpSrc).toContain('disabled={!aiStandardQuery.trim() || isFindingStandards || !aiTextAvailable}');
-      expect(mpSrc).toContain('disabled={!aiTextAvailable || (reviewBeforeWriting ? ownSourceControlsBusy || !sourceTopic.trim() : !canGenerateSource)}');
+      expect(mpSrc).toContain('disabled={confirmReplace || !aiTextAvailable || (reviewBeforeWriting ? ownSourceControlsBusy || !sourceTopic.trim() : !canGenerateSource)}');
     });
 
     it('gates SubmissionInbox AI grading and localization when text AI is off', () => {

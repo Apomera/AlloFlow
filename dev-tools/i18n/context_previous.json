@@ -1,0 +1,69 @@
+{
+  "amharic": {
+    "cmd_context.ui.lingua_practice_is_open_for_language": "ሊንጓ ልምምድ ለቋንቋ መማር እና ልምምድ ተከፍቷል።",
+    "cmd_context.ui.poet_tree_is_open_for_guided": "የግጥም ዛፍ ለተመራ የግጥም አጻጻፍ ተከፍቷል።"
+  },
+  "arabic": {
+    "cmd_context.ui.lingua_practice_is_open_for_language": "تدريب اللغات مفتوح لتعلّم اللغات والتدرب عليها.",
+    "cmd_context.ui.open_the_reading_tools_button_for": "افتح زر **أدوات القراءة** للحصول على مسطرة القراءة والتركيز على السطر ووضع التركيز الخالي من التشتيت ومؤقت الدراسة والإملاء الصوتي."
+  },
+  "chinese_simplified": {
+    "cmd_context.ui.open_the_reading_tools_button_for": "打开**阅读工具**按钮，可使用阅读标尺、逐行聚焦、无干扰专注模式、学习计时器和语音听写。"
+  },
+  "dari": {
+    "cmd_context.ui.lingua_practice_is_open_for_language": "تمرین زبان برای یادگیری و تمرین زبان باز است.",
+    "cmd_context.ui.open_groove_studio_is_open_for": "استودیوی Open Groove برای ساخت موسیقی باز است.",
+    "cmd_context.ui.poet_tree_is_open_for_guided": "درخت شعر برای شعرنویسی رهنمایی‌شده باز است.",
+    "cmd_context.ui.storyforge_is_open_for_creating_and": "داستان‌ساز برای ساختن و بررسی یک داستان باز است."
+  },
+  "farsi": {
+    "cmd_context.ui.lingua_practice_is_open_for_language": "تمرین زبان Lingua برای یادگیری و تمرین زبان باز است.",
+    "cmd_context.ui.open_groove_studio_is_open_for": "استودیوی Open Groove برای ساخت موسیقی باز است.",
+    "cmd_context.ui.poet_tree_is_open_for_guided": "درخت شعر برای سرودن هدایت‌شدهٔ شعر باز است."
+  },
+  "french": {
+    "cmd_context.ui.open_the_reading_tools_button_for": "Ouvrez le bouton **Outils de lecture** pour accéder à la Règle de lecture, au Focus ligne, au Mode concentration sans distraction, au Minuteur d’étude et à la Dictée.",
+    "cmd_context.ui.undo_is_unavailable": "Annuler est indisponible."
+  },
+  "haitian_creole": {
+    "cmd_context.ui.lingua_practice_is_open_for_language": "Pratik Lang louvri pou aprann ak pratike lang.",
+    "cmd_context.ui.open_groove_studio_is_open_for": "Estidyo Mizik Open Groove louvri pou kreyasyon mizik.",
+    "cmd_context.ui.open_the_reading_tools_button_for": "Louvri bouton **Zouti Lekti** pou jwenn Règ Lekti, Konsantrasyon Liy, Mòd Konsantrasyon san distraksyon, Revèy Etid ak Dikte.",
+    "cmd_context.ui.poet_tree_is_open_for_guided": "Pyebwa Pwezi louvri pou ekriti pwezi gide."
+  },
+  "japanese": {
+    "cmd_context.ui.adjust_font_size_dyslexia_friendly_fonts": "**文字サイズ**、**読みやすいフォント**、**行間**、**カラーテーマ**、**読み上げ速度**を調整して、目にとって読みやすい表示にできます。"
+  },
+  "kinyarwanda": {
+    "cmd_context.ui.poet_tree_is_open_for_guided": "PoetTree irafunguye ku kwandika ibisigo biyobowe."
+  },
+  "pashto": {
+    "cmd_context.ui.lingua_practice_is_open_for_language": "د ژبې تمرین د ژبې زده کړې او تمرین لپاره پرانیستی دی.",
+    "cmd_context.ui.poet_tree_is_open_for_guided": "د شعر ونه د لارښوود شوي شعر لیکلو لپاره پرانیستې ده."
+  },
+  "portuguese_brazil": {
+    "cmd_context.ui.open_the_reading_tools_button_for": "Abra o botão **Ferramentas de Leitura** para usar a Régua de Leitura, o Foco de Linha, o Modo Foco sem distrações, o Cronômetro de Estudo e o Ditado."
+  },
+  "russian": {
+    "cmd_context.ui.open_the_reading_tools_button_for": "Откройте кнопку **Инструменты чтения**, чтобы воспользоваться Линейкой чтения, Фокусом строки, режимом без отвлечений, Таймером учёбы и Диктовкой.",
+    "cmd_context.ui.undo_is_unavailable": "Отмена недоступна."
+  },
+  "somali": {
+    "cmd_context.ui.lingua_practice_is_open_for_language": "Tababarka Luqaddu wuu furan yahay barashada iyo tababarka luqadda.",
+    "cmd_context.ui.open_the_reading_tools_button_for": "Fur badhanka **Qalabka Akhriska** si aad u hesho Xariiq-cabiraha Akhriska, Diiradda Sadarka, Habka Diiradda ee aan mashquulka lahayn, Saacadda Waxbarashada, iyo Cod-qorista."
+  },
+  "spanish_latin_america": {
+    "cmd_context.ui.open_the_reading_tools_button_for": "Abre el botón **Herramientas de lectura** para usar la Regla de Lectura, el Enfoque de Línea, el Modo Enfoque sin distracciones, el Temporizador de Estudio y el Dictado."
+  },
+  "ukrainian": {
+    "cmd_context.ui.undo_is_unavailable": "Скасування недоступне."
+  },
+  "urdu": {
+    "cmd_context.ui.lingua_practice_is_open_for_language": "لنگوا مشق زبان سیکھنے اور مشق کے لیے کھلی ہے۔",
+    "cmd_context.ui.open_groove_studio_is_open_for": "اوپن گروو اسٹوڈیو موسیقی تخلیق کرنے کے لیے کھلا ہے۔",
+    "cmd_context.ui.poet_tree_is_open_for_guided": "پوئٹ ٹری رہنمائی شدہ شاعری لکھنے کے لیے کھلا ہے۔"
+  },
+  "vietnamese": {
+    "cmd_context.ui.open_the_reading_tools_button_for": "Mở nút **Công cụ Đọc** để dùng Thước đọc, Tập trung dòng, Chế độ Tập trung không xao nhãng, Đồng hồ học tập và Đọc chính tả."
+  }
+}

@@ -1,0 +1,8 @@
+{
+  "listen": {
+    "button": "Listen",
+    "hint": "Listen: click or tap text in a tool to hear it. Alt+R reads the selection or the focused item. Press Alt+R again or Esc to stop.",
+    "no_voice": "No voice for this language on this device",
+    "sr_note": "Using a screen reader? Leave Listen off."
+  }
+}

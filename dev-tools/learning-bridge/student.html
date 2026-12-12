@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>{{school-name}} · Practice at home</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="lab.css"><link rel="stylesheet" href="school.css">
+<script defer src="packets_station_bilingual.js"></script>
+<script defer src="library-text.js"></script>
+<script defer src="home-guide.js"></script>
+<script defer src="practice-catalog.js"></script>
+<script defer src="library.js"></script>
+</head><body data-student-library data-view="students">
+<a class="skip" href="#main">Skip to main content</a>
+<header><div class="wrap row">
+<div class="identity"><img src="mark.svg" alt="" width="52" height="52"><div><strong id="product-name">{{school-name}}</strong><small id="organization">{{school-organization}}</small></div></div>
+<div id="studentOptions"><button id="openGuide" class="helpLink" aria-haspopup="dialog">Save and return work</button></div>
+</div></header>
+<main class="wrap" id="main">
+<section class="hero"><div class="intro">
+<div class="eyebrow"><i></i><span>{{school-place}}</span></div>
+<h1>What will you<br>learn today?</h1>
+<p>Pick an activity or search for a topic. You can choose a language to help you.</p>
+<div class="launch"><a href="#libraryTitle" class="primary" id="browseLibrary">Choose an activity ↓</a><button class="helpLink" id="studentStudioOpen">Math worksheets ↓</button></div>
+</div><img class="coast" src="coast.svg" alt=""></section>
+</main>
+<footer class="wrap"><span>Practice is saved on your device when you choose Save my work. Nothing is sent automatically.</span></footer>
+<article id="sheet" hidden></article>
+</body></html>

@@ -126,25 +126,33 @@ try { _ensureUiLanguageSelectorA11yCss(); } catch (_) {}
 
 const UiLanguageSelector = (props = {}) => {
   const _langCtx = (typeof window !== 'undefined' && window.AlloLanguageContext) || LanguageContext;
-  const { t, currentUiLanguage, setUiLanguage, isTranslating, progress, statusMessage, regenerateLanguage, exportLanguagePack, importLanguagePack } = (_langCtx ? useContext(_langCtx) : null) || {};
+  const { t, currentUiLanguage, appliedUiLanguage, languageLoadState, setUiLanguage, isTranslating, progress, statusMessage, regenerateLanguage, exportLanguagePack, importLanguagePack } = (_langCtx ? useContext(_langCtx) : null) || {};
   const [manualInput, setManualInput] = useState('');
+  const [unavailableLanguage, setUnavailableLanguage] = useState('');
+  const displayedLanguage = appliedUiLanguage || currentUiLanguage;
+  const languageTag = (name) => {
+    try {
+      const code = window.AlloFlowLang?.bcp47Full?.(name);
+      return code === 'en-US' && name !== 'English' ? undefined : code;
+    } catch (_) { return undefined; }
+  };
   const languageCopy = (key, fallback) => {
     try {
       const value = typeof t === 'function' ? t(key) : '';
-      return value && value !== key ? value : fallback;
+      return typeof value === 'string' && value.trim() && value !== key ? value : fallback;
     } catch (_) {
       return fallback;
     }
   };
 const FALLBACK_LANGUAGE_OPTIONS = [
   { value: "English", endonym: "English" },
-  { value: "Acholi", endonym: "Leb Acholi", provenance: "english-passthrough" },
+  { value: "Acholi", endonym: "Leb Acholi", provenance: "partial-draft" },
   { value: "Amharic", endonym: "\u12a0\u121b\u122d\u129b", provenance: "ai-drafted" },
   { value: "Arabic", endonym: "\u0627\u0644\u0639\u0631\u0628\u064a\u0629", provenance: "ai-drafted" },
   { value: "Bengali", endonym: "\u09ac\u09be\u0982\u09b2\u09be", provenance: "ai-drafted" },
   { value: "Burmese", endonym: "\u1019\u103c\u1014\u103a\u1019\u102c", provenance: "ai-drafted" },
-  { value: "Chin (Falam)", endonym: "Laiholh (Falam)", provenance: "english-passthrough" },
-  { value: "Chin (Hakha)", endonym: "Laiholh (Hakha)", provenance: "english-passthrough" },
+  { value: "Chin (Falam)", endonym: "Laiholh (Falam)", provenance: "partial-draft" },
+  { value: "Chin (Hakha)", endonym: "Laiholh (Hakha)", provenance: "partial-draft" },
   { value: "Chinese (Simplified)", endonym: "\u7b80\u4f53\u4e2d\u6587", provenance: "ai-drafted" },
   { value: "Chinese (Traditional)", endonym: "\u7e41\u9ad4\u4e2d\u6587", provenance: "ai-drafted" },
   { value: "Dari", endonym: "\u062f\u0631\u06cc", provenance: "ai-drafted" },
@@ -173,7 +181,7 @@ const FALLBACK_LANGUAGE_OPTIONS = [
   { value: "Korean", endonym: "\ud55c\uad6d\uc5b4", provenance: "ai-drafted" },
   { value: "Lao", endonym: "\u0e9e\u0eb2\u0eaa\u0eb2\u0ea5\u0eb2\u0ea7", provenance: "ai-drafted" },
   { value: "Latin", endonym: "Latina", provenance: "ai-drafted" },
-  { value: "Lingala", endonym: "Ling\u00e1la", provenance: "ai-drafted" },
+  { value: "Lingala", endonym: "Ling\u00e1la", provenance: "partial-draft" },
   { value: "Maay Maay", endonym: "Af-Maay", provenance: "english-passthrough" },
   { value: "Malayalam", endonym: "\u0d2e\u0d32\u0d2f\u0d3e\u0d33\u0d02", provenance: "ai-drafted" },
   { value: "Marathi", endonym: "\u092e\u0930\u093e\u0920\u0940", provenance: "ai-drafted" },
@@ -238,15 +246,26 @@ const FALLBACK_LANGUAGE_OPTIONS = [
             // Keep the endonym alongside the English display name. The VALUE
             // stays the English display (that is what setUiLanguage and the
             // pack lookup expect); only the LABEL changes.
-            const displays = m.available
-              .filter(e => e && typeof e.display === 'string' && e.display.trim())
-              .map(e => {
-                const display = e.display.trim().slice(0, 200);
-                const endonym = (typeof e.endonym === 'string' && e.endonym.trim()) ? e.endonym.trim().slice(0, 200) : display;
-                const provenance = typeof e.provenance === 'string' ? e.provenance : 'ai-drafted';
-                return { value: display, endonym, provenance };
-              })
-              .sort((a, b) => a.value.localeCompare(b.value));
+            // A stale or filtered manifest must not remove languages bundled
+            // with the app. Review warnings apply to this UI, including offline.
+            const options = new Map(FALLBACK_LANGUAGE_OPTIONS.map(entry => [entry.value.toLowerCase(), entry]));
+            const seen = new Set();
+            for (const entry of m.available) {
+              if (typeof entry?.display !== 'string') continue;
+              const display = entry.display.trim().slice(0, 200);
+              const id = display.toLowerCase();
+              if (!id || id === 'english' || id === 'custom' || seen.has(id)) continue;
+              seen.add(id);
+              const known = options.get(id);
+              const endonym = typeof entry.endonym === 'string' && entry.endonym.trim().slice(0, 200);
+              const provenance = entry.provenance === 'needs-repair' ? entry.provenance
+                : known && known.provenance !== 'ai-drafted' ? known.provenance
+                : typeof entry.provenance === 'string' ? entry.provenance : 'ai-drafted';
+              options.set(id, { value: known?.value || display, endonym: endonym || known?.endonym || display, provenance });
+            }
+            if (!seen.size) continue;
+            options.delete('english');
+            const displays = Array.from(options.values()).sort((a, b) => a.value.localeCompare(b.value, 'en'));
             if (!cancelled) setDeployedLanguages(displays);
             return;
           }
@@ -256,7 +275,7 @@ const FALLBACK_LANGUAGE_OPTIONS = [
           if (activeCtrl === ctrl) activeCtrl = null;
         }
       }
-      // Silent fallback — picker still works with English + Custom only.
+      // The bundled language choices stay available if the manifest cannot load.
     })();
     return () => {
       cancelled = true;
@@ -325,6 +344,7 @@ const FALLBACK_LANGUAGE_OPTIONS = [
   const aiTranslationAllowed = _langAiUsable();
   const handleChange = (e) => {
     const val = e.target.value;
+    setUnavailableLanguage('');
     if (val === "Custom") {
         manualInputRef.current?.focus();
     } else {
@@ -339,11 +359,15 @@ const FALLBACK_LANGUAGE_OPTIONS = [
       .trim()
       .slice(0, 60);
     if (!cleaned) return;
-    const lower = cleaned.toLowerCase();
+    const lower = cleaned.normalize('NFC').toLowerCase();
     const matched = commonLanguages.find((l) =>
-      l.value.toLowerCase() === lower || String(l.endonym || '').toLowerCase() === lower
+      l.value.normalize('NFC').toLowerCase() === lower || String(l.endonym || '').normalize('NFC').toLowerCase() === lower
     );
-    if (!matched && !_langAiUsable()) return;
+    if (!matched && !_langAiUsable()) {
+      setUnavailableLanguage(cleaned);
+      return;
+    }
+    setUnavailableLanguage('');
     if (typeof setUiLanguage === 'function') setUiLanguage(matched ? matched.value : cleaned);
     setManualInput('');
   };
@@ -351,21 +375,26 @@ const FALLBACK_LANGUAGE_OPTIONS = [
       if (!_langAiUsable()) return;
       const _setConfirm = typeof props.setConfirmDialog === 'function' ? props.setConfirmDialog
         : (typeof window !== 'undefined' ? window.setConfirmDialog : null);
-      const message = languageCopy('language_selector.confirm_regenerate', 'Regenerate language pack?');
+      const message = languageCopy('language_selector.confirm_refresh', 'Regenerate language pack?');
       if (typeof _setConfirm === 'function') {
         _setConfirm({ message, onConfirm: () => { if (typeof regenerateLanguage === 'function') regenerateLanguage(); } });
       } else if (typeof window !== 'undefined' && typeof window.confirm === 'function' && window.confirm(message)) {
         if (typeof regenerateLanguage === 'function') regenerateLanguage();
       }
   };
-  if (isTranslating) {
+  if (isTranslating && languageLoadState !== 'checking') {
       const _rawProgress = Number(progress);
       const clampedProgress = Number.isFinite(_rawProgress) ? Math.max(0, Math.min(100, Math.round(_rawProgress))) : 0;
+    let progressLabel = clampedProgress + '%';
+    try {
+      const tag = languageTag(displayedLanguage);
+      if (tag) progressLabel = new Intl.NumberFormat(tag, { style: 'percent' }).format(clampedProgress / 100);
+    } catch (_) {}
       return (
           <div data-ui-language-selector="true" className="flex flex-col justify-center min-w-[260px] px-4 py-3 select-none bg-white rounded-lg border border-indigo-100 shadow-md animate-in motion-reduce:animate-none fade-in zoom-in-95" role="status" aria-live="polite">
               <div className="flex justify-between text-xs font-black text-indigo-800 mb-3 uppercase tracking-wider items-center">
-                  <span className="truncate max-w-[180px]">{statusMessage || languageCopy('language_selector.translating', 'Translating...')}</span>
-                  <span className="shrink-0 ml-2">{clampedProgress}%</span>
+                  <span className="break-words max-w-[180px]">{statusMessage || languageCopy('language_selector.translating', 'Translating...')}</span>
+                  <bdi className="shrink-0 ms-2">{progressLabel}</bdi>
               </div>
               <div
                   role="progressbar"
@@ -373,7 +402,7 @@ const FALLBACK_LANGUAGE_OPTIONS = [
                   aria-valuemin={0}
                   aria-valuemax={100}
                   aria-valuenow={clampedProgress}
-                  aria-valuetext={`${clampedProgress}%`}
+                  aria-valuetext={progressLabel}
                   className="w-full bg-slate-100 rounded-full h-4 overflow-hidden border border-slate-400 inner-shadow mb-2"
                   dir="ltr"
               >
@@ -390,6 +419,12 @@ const FALLBACK_LANGUAGE_OPTIONS = [
   }
   const activeLanguageEntry = commonLanguages.find((l) => l.value === currentUiLanguage) || null;
   const activeLanguageTitle = activeLanguageEntry ? optionLabel(activeLanguageEntry) : String(currentUiLanguage || 'English');
+  const displayedEntry = commonLanguages.find(l => l.value === displayedLanguage);
+  const notice = unavailableLanguage
+    ? languageCopy('language_selector.status_no_ai_custom', 'No prebuilt language pack for {lang}, and AI translation is not set up.')
+        .replace('{lang}', () => unavailableLanguage)
+    : statusMessage;
+  const canRetry = !unavailableLanguage && !isTranslating && (languageLoadState === 'error' || languageLoadState == null);
   return (
     <div data-ui-language-selector="true" className="relative group z-50 pointer-events-auto flex flex-col gap-1.5 items-end">
         <div className="bg-white/90 backdrop-blur-sm border border-indigo-100 rounded-xl shadow-sm p-1 flex items-center gap-1 transition-all motion-reduce:transition-none hover:shadow-md hover:border-indigo-300">
@@ -405,7 +440,7 @@ const FALLBACK_LANGUAGE_OPTIONS = [
                 data-help-key="ui_language_select"
             >
                 {commonLanguages.map(lang => (
-                    <option key={lang.value} value={lang.value}>{optionLabel(lang)}</option>
+                    <option key={lang.value} value={lang.value} lang={languageTag(lang.value)} dir="auto">{optionLabel(lang)}</option>
                 ))}
                 <option value="Custom">{languageCopy('language_selector.custom_option', 'Custom...')}</option>
             </select>
@@ -445,7 +480,7 @@ const FALLBACK_LANGUAGE_OPTIONS = [
                 >
                     <FolderOpen size={12} aria-hidden="true" />
                 </button>
-                {currentUiLanguage !== 'English' && (
+                {displayedLanguage !== 'English' && (
                     <button type="button"
                         onClick={() => { if (typeof exportLanguagePack === 'function') exportLanguagePack(); }}
                         className="min-h-11 min-w-11 inline-flex items-center justify-center p-1.5 text-indigo-700 hover:bg-indigo-50 rounded transition-colors motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-500"
@@ -461,16 +496,18 @@ const FALLBACK_LANGUAGE_OPTIONS = [
                 <input
                     type="text"
                     ref={manualInputRef}
+                    dir="auto"
                     value={manualInput}
                     maxLength={60}
-                    onChange={(e) => setManualInput(e.target.value.slice(0, 60))}
+                    onChange={(e) => { setUnavailableLanguage(''); setManualInput(e.target.value.slice(0, 60)); }}
                     onKeyDown={(e) => {
                       if (e.nativeEvent?.isComposing || e.isComposing || e.keyCode === 229) return;
                       if (e.altKey || e.ctrlKey || e.metaKey) return;
-                      if (e.key === 'Enter' && !e.shiftKey) handleManualSubmit();
+                      if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); handleManualSubmit(); }
                       else if (e.key === 'Escape' && manualInput) {
                         e.preventDefault();
                         e.stopPropagation();
+                        setUnavailableLanguage('');
                         setManualInput('');
                       }
                     }}
@@ -491,22 +528,28 @@ const FALLBACK_LANGUAGE_OPTIONS = [
                 </button>
             </div>
         </div>
-        {currentUiLanguage && currentUiLanguage !== 'English' && statusMessage && (
-            <div data-ui-lang-status-notice="" role="status" aria-live="polite" className="flex items-center justify-end gap-2 text-[11px] font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-2.5 py-1.5 text-right max-w-[20rem] leading-snug shadow-sm">
-                <span>{statusMessage}</span>
-                {typeof regenerateLanguage === 'function' && (
+        {notice && (
+            <div data-ui-lang-status-notice="" role="status" aria-live="polite" className="flex items-center flex-wrap gap-2 text-xs font-semibold text-amber-900 bg-amber-50 border border-amber-300 rounded-md px-2.5 py-1.5 text-start max-w-[20rem] leading-snug shadow-sm">
+                <span style={{ overflowWrap: 'anywhere' }}>
+                  {notice}
+                  {!unavailableLanguage && displayedLanguage !== currentUiLanguage && <>
+                    {' '}{languageCopy('language_selector.current_language', 'Current Language')}{' '}
+                    <bdi lang={languageTag(displayedLanguage)}>{displayedEntry?.endonym || displayedLanguage}</bdi>
+                  </>}
+                </span>
+                {canRetry && typeof regenerateLanguage === 'function' && (
                     <button
                         type="button"
                         data-ui-lang-retry=""
                         onClick={() => regenerateLanguage()}
                         className="shrink-0 min-h-8 px-2 py-0.5 rounded bg-amber-200 hover:bg-amber-300 text-amber-950 font-bold text-[11px] focus-visible:ring-2 focus-visible:ring-amber-600"
                     >
-                        {languageCopy('common.retry', 'Retry')}
+                        {languageCopy('live_share.try_again', 'Try again')}
                     </button>
                 )}
             </div>
         )}
-        {currentUiLanguage && currentUiLanguage !== 'English' && (
+        {displayedLanguage && displayedLanguage !== 'English' && languageLoadState !== 'imported' && (
             <p data-ui-lang-ai-note="" className="text-[11px] font-medium text-slate-700 bg-white/90 border border-indigo-100 rounded-md px-2 py-0.5 text-right max-w-[18rem] leading-tight">
                 {languageCopy('language_selector.ai_translation_note', 'Interface translated by AI; some screens are still in English.')}
             </p>

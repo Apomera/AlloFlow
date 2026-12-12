@@ -44,7 +44,7 @@ function extractHandler() {
   const body = src.slice(open + 1, end);
   // The handler closes over these; supply them as parameters.
   // eslint-disable-next-line no-new-func
-  return new Function('entry', 'setHistory', 'saveProbeResult', 'addToast', 't', body);
+  return new Function('MathFluencyComponent', 'entry', 'setHistory', 'saveProbeResult', 'addToast', 't', body).bind(null, window.AlloModules.MathFluency);
 }
 
 // Run the shipped handler and report what it did.
@@ -67,6 +67,7 @@ beforeAll(() => {
   const ReactDOMServer = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react-dom/server'));
   globalThis.React = window.React = React;
   try { window.ReactDOM = require(resolve(process.cwd(), 'desktop/web-app/node_modules/react-dom')); } catch (e) {}
+  loadAlloModule('math_fluency_module.js');
   loadAlloModule('student_analytics_module.js');
   const Panel = window.AlloModules.StudentAnalytics;
   try {

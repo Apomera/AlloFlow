@@ -1878,7 +1878,148 @@ const ALLOBOT_HELD_ITEM_SUPPORT_GRIP = Object.freeze({
   clipboard: { x: 79, y: 69 },
   book: { x: 77, y: 70 }
 });
-const AlloBot = React.memo(React.forwardRef(({ mood = "idle", accessory = null, holdingPointer = false, onReadMore, onClick, onVoiceSettingsClick, onMicClick, onToggleMute, onHide, isListening, isIdleDisabled = false, disableAnimations = false, stemLabTool = null, showStemLab = false, soundEnabled = false, selectedVoice, voiceSpeed = 1, voiceVolume = 1, onGenerateAudio, theme = "light", colorOverlay = "none", onSpeechEnd, onSpeechStart, activeView, generationType = null, generationProgress = null, generationError = null, generationStep = "", generationStage: generationStageSignal = null, generationBatchType = null, isFlying = false, isSystemAudioActive = false, history = ALLOBOT_EMPTY_HISTORY, generatedContent = null, isParentMode = false, isStudentMode = false, isIndependentMode = false, isEducatorMode = false, hasSeenBotIntro = true, onBotIntroSeen, topic, canPlayIntro = true, suppressProactiveTips = false, aimAt = null, idleSleepMs = 18e4 }, ref) => {
+function getBotAccessoryInternal({
+  activeView,
+  generatedContent,
+  isBlueprintMode,
+  isTestPrepHubOpen,
+  isInteractiveFlashcards,
+  isReadingLibraryOpen
+}) {
+  if (isBlueprintMode) return "hard-hat";
+  if (isTestPrepHubOpen) return "test-prep-kit";
+  if (isInteractiveFlashcards) return "grad-cap";
+  if (isReadingLibraryOpen) return "librarian-kit";
+  if (activeView === "output" && generatedContent?.type === "word-sounds") return "phoneme-headset";
+  switch (activeView) {
+    case "dashboard":
+      return "progress-orbit";
+    case "input":
+      return "source-inbox";
+    case "output":
+      return "resource-folder";
+    case "quiz":
+      return "grad-cap";
+    case "memory-aid":
+    case "applied-challenge":
+      return "thinking-cap";
+    case "adventure":
+    case "timeline":
+      return "explorer-hat";
+    case "image":
+      return "artist";
+    case "math":
+    case "stem":
+      return "microscope";
+    case "math-fluency-maze":
+      return "maze-scroll";
+    case "dbq":
+    case "history":
+      return "historian";
+    case "lesson-plan":
+      return "teacher-stack";
+    case "glossary":
+      return "scholar-specs";
+    case "brainstorm":
+    case "gemini-bridge":
+      return "thinking-cap";
+    case "concept-sort":
+      return "sorting-cubes";
+    case "simplified":
+      return "clarity-crown";
+    case "analysis":
+      return "deerstalker";
+    case "persona":
+      return "persona-masks";
+    case "sentence-frames":
+      return "sentence-frames";
+    case "outline":
+      return "outline-doc";
+    case "note-taking":
+      return "sticky-notes";
+    case "anchor-chart":
+      return "anchor-easel";
+    case "behavior-lens":
+      return "behavior-watch";
+    case "storyforge-config":
+    case "storyforge-submission":
+      return "bard-cap";
+    case "word-sounds":
+    case "word-sounds-generator":
+    case "ui-tool-wordsounds":
+      return "phoneme-headset";
+    case "udl-advice":
+      return "choice-fan";
+    case "alignment-report":
+      return "alignment-target";
+    case "directions":
+      return "wayfinder-sign";
+    case "faq":
+      return "question-cards";
+    default:
+      return null;
+  }
+}
+const AlloBot = React.memo(React.forwardRef(({
+  mood = "idle",
+  accessory: suppliedAccessory = null,
+  accessoryFromView = false,
+  isBlueprintMode,
+  isTestPrepHubOpen,
+  isInteractiveFlashcards,
+  isReadingLibraryOpen,
+  holdingPointer = false,
+  onReadMore,
+  onClick,
+  onVoiceSettingsClick,
+  onMicClick,
+  onToggleMute,
+  onHide,
+  isListening,
+  isIdleDisabled = false,
+  disableAnimations = false,
+  stemLabTool = null,
+  showStemLab = false,
+  soundEnabled = false,
+  selectedVoice,
+  voiceSpeed = 1,
+  voiceVolume = 1,
+  onGenerateAudio,
+  theme = "light",
+  colorOverlay = "none",
+  onSpeechEnd,
+  onSpeechStart,
+  activeView,
+  generationType = null,
+  generationProgress = null,
+  generationError = null,
+  generationStep = "",
+  generationStage: generationStageSignal = null,
+  generationBatchType = null,
+  isFlying = false,
+  isSystemAudioActive = false,
+  history = ALLOBOT_EMPTY_HISTORY,
+  generatedContent = null,
+  isParentMode = false,
+  isStudentMode = false,
+  isIndependentMode = false,
+  isEducatorMode = false,
+  hasSeenBotIntro = true,
+  onBotIntroSeen,
+  topic,
+  canPlayIntro = true,
+  suppressProactiveTips = false,
+  aimAt = null,
+  idleSleepMs = 18e4
+}, ref) => {
+  const accessory = accessoryFromView ? getBotAccessoryInternal({
+    activeView,
+    generatedContent,
+    isBlueprintMode,
+    isTestPrepHubOpen,
+    isInteractiveFlashcards,
+    isReadingLibraryOpen
+  }) : suppliedAccessory;
   const motionDisabled = useAlloMotionDisabled(disableAnimations);
   const coarsePointer = useAlloCoarsePointer();
   const [touchControlsOpen, setTouchControlsOpen] = useState(false);

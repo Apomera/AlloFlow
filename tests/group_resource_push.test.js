@@ -1,3 +1,4 @@
+import { withLiveRouting } from './helpers/live_session_routing.js';
 // Group resource push semantics (2026-07-01) — source pins on AlloFlowANTI.txt.
 //
 // The bug these pins guard against: in student-paced (async) mode, the group
@@ -16,7 +17,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from './helpers/host_source.js';
 import { resolve } from 'node:path';
 
-const src = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
+const src = withLiveRouting(readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8'));
 
 describe('group resource push is consume-once in student-paced mode', () => {
   it('teacher push writes a resourceAt nonce alongside resourceId', () => {

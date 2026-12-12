@@ -115,10 +115,14 @@ test.describe('Raptor cinematic simulator rendering', () => {
       await expect(page.locator('.rh-flight-pause')).toBeVisible();
       await page.locator('[data-raptor-canvas]').evaluate((c: any) => { c._rhCommand('pause'); (window as any).advanceScenery(25); });
       if(scene.label==='cliffs'||scene.label==='lake'){
+        // The browser delivers MediaQueryList changes separately from our simulated clock.
+        const motionPreference=()=>page.locator('[data-raptor-canvas]').evaluate((c:any)=>c._rhSnapshot().reducedMotion);
         await page.emulateMedia({reducedMotion:'reduce'});
+        await expect.poll(motionPreference).toBe(true);
         const reduced=await page.locator('[data-raptor-canvas]').evaluate((c:any)=>{(window as any).advanceScenery(25);return c._rhSnapshot();});
         expect(reduced.vegetationWindX).toBe(0);expect(reduced.vegetationWindZ).toBe(0);expect(reduced.sceneryTime).toBe(0);expect(reduced.primaryFlex).toBe(0);
         await page.emulateMedia({reducedMotion:'no-preference'});
+        await expect.poll(motionPreference).toBe(false);
         const resumed=await page.locator('[data-raptor-canvas]').evaluate((c:any)=>{(window as any).advanceScenery(25);return c._rhSnapshot();});
         expect(resumed.vegetationWindX).toBeGreaterThan(0);expect(resumed.vegetationWindX).toBeLessThan(0.1);expect(resumed.drawCalls).toBeLessThan(150);
       }

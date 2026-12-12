@@ -33,25 +33,30 @@ const DEFAULT_BASELINE = path.join(__dirname, 'voice_command_coverage_baseline.j
 
 
 // ── 1. Registry inventory ───────────────────────────────────────────────────
-const reg = read('allo_commands_module.js');
+// Read the delivered command objects without relying on printer spacing,
+// translated identifiers or the distance from an id to the run callback.
+const { parse } = require('@babel/parser');
+const { types: { traverseFast } } = require('@babel/core');
 const commands = [];
-// Entries are single-object literals: { id: "...", ... label: t("...", "..."), aliases: [...] }
-const idRe = /\{ id: "([a-z_0-9]+)",([\s\S]{0,600}?)(?=run|runAsync)/g;
-let m;
-while ((m = idRe.exec(reg))) {
-  const id = m[1];
-  const head = m[2];
-  const words = new Set(id.split('_'));
-  const label = /label: t\("[^"]*", "([^"]+)"\)/.exec(head);
-  if (label) label[1].toLowerCase().split(/[^a-z0-9]+/).forEach((w) => w && words.add(w));
-  const aliases = /aliases: \[([^\]]*)\]/.exec(head);
-  if (aliases) {
-    for (const a of aliases[1].matchAll(/"([^"]+)"/g)) {
-      a[1].toLowerCase().split(/[^a-z0-9]+/).forEach((w) => w && words.add(w));
-    }
+const wordsOf = text => String(text || '').toLowerCase().split(/[^a-z0-9]+/).filter(Boolean);
+const registry = parse(read('allo_commands_module.js'), { sourceType: 'script' });
+traverseFast(registry, object => {
+  if (object.type !== 'ObjectExpression') return;
+  const props = new Map(object.properties.filter(p => p.key && !p.computed)
+    .map(p => [p.key.name || p.key.value, p.value || p]));
+  const id = props.get('id')?.value;
+  const global = props.has('run') || props.has('runAsync');
+  const scoped = props.has('label') && props.has('risk') && props.has('confirmation');
+  if (typeof id !== 'string' || (!global && !scoped)) return;
+  const words = new Set(wordsOf(id));
+  const label = props.get('label');
+  const fallback = label?.type === 'CallExpression' ? label.arguments[1] : label;
+  if (fallback?.type === 'StringLiteral') wordsOf(fallback.value).forEach(w => words.add(w));
+  for (const alias of props.get('aliases')?.elements || []) {
+    if (alias?.type === 'StringLiteral') wordsOf(alias.value).forEach(w => words.add(w));
   }
-  commands.push({ id, words });
-}
+  commands.push({ id, words, global });
+});
 
 // ── 2. Surface inventory ────────────────────────────────────────────────────
 const SURFACE_FILES = [
@@ -65,8 +70,8 @@ for (const f of SURFACE_FILES) {
   for (const k of text.matchAll(/data-help-key="([a-z0-9_]+)"/g)) {
     if (!helpKeys.has(k[1])) helpKeys.set(k[1], f);
   }
-  // JSX-compiled form: "data-help-key": "..."
-  for (const k of text.matchAll(/"data-help-key": "([a-z0-9_]+)"/g)) {
+  // JSX-compiled form with optional minification.
+  for (const k of text.matchAll(/"data-help-key":\s*"([a-z0-9_]+)"/g)) {
     if (!helpKeys.has(k[1])) helpKeys.set(k[1], f);
   }
 }
@@ -86,7 +91,8 @@ for (const [key, file] of helpKeys) {
 // ── 4. Report ───────────────────────────────────────────────────────────────
 const pct = helpKeys.size ? Math.round((covered.length / helpKeys.size) * 100) : 0;
 const report = {
-  registryCommands: commands.length,
+  registryCommands: commands.filter(c => c.global).length,
+  scopedCommands: commands.filter(c => !c.global).length,
   helpKeySurfaces: helpKeys.size,
   filesScanned: SURFACE_FILES.length,
   coveredCount: covered.length,
@@ -144,7 +150,8 @@ if (hasArg('--json')) {
   }
 } else {
 console.log('Command coverage audit');
-console.log('  registry commands : ' + commands.length);
+console.log('  registry commands : ' + report.registryCommands);
+console.log('  scoped commands   : ' + report.scopedCommands);
 console.log('  help-key surfaces : ' + helpKeys.size + ' (across ' + SURFACE_FILES.length + ' files scanned)');
 console.log('  covered (fuzzy)   : ' + covered.length + ' (' + pct + '%)');
 console.log('  uncovered         : ' + uncovered.length);

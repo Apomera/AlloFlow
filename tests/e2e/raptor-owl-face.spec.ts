@@ -26,7 +26,8 @@ test.describe('Owl facial feather surfaces', () => {
   }
   for (const model of [
     { species: 'greatHorned', quality: 'low' }, { species: 'greatHorned', quality: 'high' },
-    { species: 'snowyOwl', quality: 'low' }, { species: 'snowyOwl', quality: 'high' }
+    { species: 'snowyOwl', quality: 'low' }, { species: 'snowyOwl', quality: 'high' },
+    { species: 'barred', quality: 'low' }, { species: 'barred', quality: 'high' }
   ]) test(`keeps the feathered face visible and attached: ${model.species} ${model.quality}`, async ({ page }) => {
     const errors: string[] = [], label = model.species + '-' + model.quality;
     page.on('pageerror', e => errors.push(e.message)); page.on('console', m => { if (m.type() === 'error') errors.push(m.text()); });
@@ -36,7 +37,7 @@ test.describe('Owl facial feather surfaces', () => {
     await page.locator('[data-raptor-canvas]').evaluate((c: any) => { c._rhCommand('environment', { windSpeed: 0, dayPhase: 0.44, cloudCover: 0.15 }); for (let i = 0; i < 8; i++) (window as any).owlStep(25); });
     const flight = await snapshot(page);
     await page.locator('[data-raptor-study-button]').click(); await page.getByRole('combobox', { name: 'Inspect', exact: true }).selectOption('head');
-    await expect(page.locator('#rh-study-observation-copy')).toContainText(model.species === 'snowyOwl' ? 'white facial feathers' : 'darker rim');
+    await expect(page.locator('#rh-study-observation-copy')).toContainText(model.species === 'snowyOwl' ? 'white facial feathers' : model.species === 'barred' ? 'dark brown eyes' : 'darker rim');
     const structure = await page.evaluate(() => {
       const w = window as any, T = w.THREE, rig = w.owlScene.getObjectByName('raptor-head-rig'), disc = rig.getObjectByName('field-mark-owl-facial-disc'), head = rig.getObjectByName('raptor-head');
       w.owlDisc = disc; w.owlHead = head; w.owlDisposed = { geometry: 0, material: 0, texture: 0 };
@@ -48,6 +49,12 @@ test.describe('Owl facial feather surfaces', () => {
       return { vertices: p.count, triangles: ids.length / 3, headVertices: head.geometry.attributes.position.count, clearance, area, minColor, maxColor, chroma,
         finite: [p, n, color, disc.geometry.attributes.uv].every(attr => Array.from(attr.array).every(Number.isFinite)),
         attached: disc.parent === rig && ['left-eye', 'right-eye', 'hooked-beak'].every(name => rig.getObjectByName(name).parent === rig),
+        eyeColor: rig.getObjectByName('left-eye').material.color.clone().convertLinearToSRGB().getHex(),
+        billColor: rig.getObjectByName('hooked-beak').material.color.clone().convertLinearToSRGB().getHex(),
+        glints: rig.getObjectByName('right-pupil').material.userData.ocularLightCompiled,
+        forward: rig.getObjectByName('left-eye').getWorldDirection(new T.Vector3()).dot(rig.getWorldDirection(new T.Vector3())),
+        cheekMapWidth: disc.material.map.image.width,
+        independentCrown: head.material.map.image !== w.owlScene.getObjectByName('raptor-contour-body').material.map.image,
         eyeClearance: Math.min(...['left-eye', 'right-eye'].map(name => rig.getObjectByName(name).position.length() - 0.224)),
         plumage: disc.userData.raptorFacialPlumage, meshes: rig.children.filter(o => o.isMesh).length,
         texture: disc.material.map.uuid, geometry: disc.geometry.uuid, version: p.version, bytes: Object.values(disc.geometry.attributes).reduce((sum: number, attr: any) => sum + attr.array.byteLength, 0) + ids.byteLength,
@@ -55,7 +62,13 @@ test.describe('Owl facial feather surfaces', () => {
     });
     expect(structure.finite).toBe(true); expect(structure.attached).toBe(true); expect(structure.clearance).toBeGreaterThan(0.0005); expect(structure.area).toBeGreaterThan(1e-8); expect(structure.eyeClearance).toBeGreaterThan(0.001);
     expect(structure.vertices).toBeLessThanOrEqual(1800); expect(structure.headVertices).toBe(model.quality === 'low' ? 425 : 825); expect(structure.meshes).toBe(model.species === 'greatHorned' ? 10 : 9);
-    if (model.species === 'snowyOwl') { expect(structure.minColor).toBeGreaterThan(0.75); expect(structure.chroma).toBeLessThan(0.06); expect(structure.plumage).toBe('white-facial-feathers'); }
+    expect(structure.glints).toBe(true); expect(structure.forward).toBeGreaterThan(.95);
+    expect(structure.eyeColor).toBe(model.species === 'barred' ? 0x40291b : 0xf4bf33);
+    expect(structure.billColor).toBe(model.species === 'barred' ? 0xf2c05f : 0x302c29);
+    expect(structure.cheekMapWidth).toBe(model.quality === 'low' ? 256 : 512);
+    expect(structure.independentCrown).toBe(true);
+    if (model.species === 'barred') expect(structure.plumage).toBe('barred-face-rings');
+    else if (model.species === 'snowyOwl') { expect(structure.minColor).toBeGreaterThan(0.75); expect(structure.chroma).toBeLessThan(0.06); expect(structure.plumage).toBe('white-facial-feathers'); }
     else { expect(structure.maxColor - structure.minColor).toBeGreaterThan(0.3); expect(structure.plumage).toBe('buff-disc-dark-rim'); }
     const pixelChecks: any[] = [];
     for (const view of ['front', 'side']) {

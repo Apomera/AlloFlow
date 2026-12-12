@@ -34,6 +34,45 @@ test.describe('Raptor compact flight instruments',()=>{
     await page.getByRole('button',{name:'Scenic view',exact:true}).click();expect(await hud.evaluate(el=>el.scrollWidth-el.clientWidth)).toBeLessThanOrEqual(1);await expect(hud.locator('.rh-practice-feedback')).toBeVisible();
     expect(await page.evaluate(()=>(window as any).__events.errors)).toEqual([]);
   });
+  test('matches the two scoring boundaries and leaves room for the approach on compact screens',async({page})=>{
+    const canvas=page.locator('[data-raptor-canvas]'),lock=page.locator('.rh-flight-readout-lock');
+    await page.addStyleTag({content:'#wrap{width:100%!important}'});
+    const sizes=await canvas.evaluate((c:any)=>{
+      const w=window as any;
+      c._rhCommand('trail');w.advanceHunt(150);
+      const gate=w.huntScene.getObjectByName('raptor-practice-gate-0');
+      const center=gate.getObjectByName('trail-center'),positions=center.geometry.attributes.position;
+      const radii=Array.from({length:positions.count},(_,i)=>Math.hypot(positions.getX(i),positions.getY(i)));
+      return {visible:gate.visible&&center.visible,outer:gate.getObjectByName('trail-rim').geometry.parameters.radius,
+        min:Math.min(...radii),max:Math.max(...radii),badge:gate.getObjectByName('trail-number').material.map.image.width,
+        shared:gate.getObjectByName('trail-rim').geometry===w.huntScene.getObjectByName('raptor-practice-gate-1').getObjectByName('trail-rim').geometry};
+    });
+    expect(sizes).toMatchObject({visible:true,outer:11,badge:96,shared:true});
+    expect(sizes.min).toBeCloseTo(4.1);expect(sizes.max).toBeCloseTo(4.7);
+    expect((sizes.min+sizes.max)/2).toBeCloseTo(sizes.outer*.4);
+    await expect(page.locator('[data-readout-kind=route]')).toContainText('Ring 1');
+    await expect(page.locator('[data-readout-kind=points]')).toContainText('0 / 10');
+    await expect(lock).toHaveCount(0);await expect(page.locator('.rh-flight-btn-strike')).toHaveCount(0);
+    for(const [width,height] of [[320,568],[375,667],[568,320]]){
+      await page.setViewportSize({width,height});
+      await page.waitForFunction(()=>{const c=document.querySelector<HTMLCanvasElement>('[data-raptor-canvas]')!;return Math.abs(c.width-c.clientWidth)<2;},null,{polling:50});
+      const readings=await canvas.evaluate((c:any)=>{
+        const w=window as any;w.stepHunt(40);
+        const b=c.getBoundingClientRect(),point=w.huntScene.getObjectByName('raptor-practice-gate-0').position.clone().project(w.huntCamera);
+        const x=b.left+(1+point.x)*b.width/2,y=b.top+(1-point.y)*b.height/2;
+        const boxes=Array.from(document.querySelectorAll('.rh-practice-hud,.rh-practice-feedback,.rh-flight-telemetry-strip')).map(n=>n.getBoundingClientRect());
+        return {inView:x>b.left&&x<b.right&&y>b.top&&y<b.bottom,
+          clear:boxes.every(r=>x<r.left-10||x>r.right+10||y<r.top-10||y>r.bottom+10),
+          height:Math.round(b.height)};
+      });
+      expect(readings,width+'px wide').toMatchObject({inView:true,clear:true});
+      expect(readings.height).toBeGreaterThan(200);
+    }
+    await canvas.evaluate((c:any)=>{c._rhCommand('trail');(window as any).advanceHunt(150);});
+    await expect(lock).toBeVisible();await expect(page.locator('.rh-flight-btn-strike')).toBeVisible();
+    await expect(page.locator('[data-readout-kind=route]')).toHaveCount(0);
+    expect(await page.evaluate(()=>(window as any).__events.errors)).toEqual([]);
+  });
   test('fits strong wind and ground speed on phones without crowding nearby instruments',async({page})=>{
     const canvas=page.locator('[data-raptor-canvas]'),wind=page.locator('.rh-flight-wind'),detail=wind.locator('.rh-flight-wind-detail');
     await canvas.evaluate((c:any)=>{c._rhCommand('environment',{windSpeed:20,windDir:3*Math.PI/4});(window as any).advanceHunt(200);});await expect(wind).toContainText('WIND TO SE 20.0 m/s');await expect(detail).toHaveText(/GS \d+ mph/);

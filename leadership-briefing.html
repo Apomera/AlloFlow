@@ -1,0 +1,98 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="description" content="Five slides for a school team considering a classroom pilot with AlloFlow.">
+    <link rel="canonical" href="https://apomera.github.io/AlloFlow/leadership-briefing.html">
+    <title>Classroom pilot briefing | AlloFlow</title>
+    <link rel="stylesheet" href="promo-guides.css">
+    <style>
+        body { background:#111b39 }
+        nav, main { max-width:72rem }
+        nav a, nav a:first-child { color:white }
+        main { padding:0; overflow:hidden }
+        section { padding:clamp(24px,6vw,76px); margin:0; min-height:min(68vh,40rem); display:flex; flex-direction:column; justify-content:center; gap:1.4rem }
+        section[hidden], footer[hidden] { display:none }
+        section:nth-of-type(even) { background:#e7f7f6 }
+        h1,h2 { font-size:clamp(2rem,4.8vw,4rem); color:#232060; margin:0; line-height:1.12; letter-spacing:-.025em }
+        p { font-size:clamp(1.12rem,2.3vw,1.8rem); max-width:53ch }
+        img { width:min(100%,32rem); height:auto; border-radius:14px }
+        footer { display:flex; align-items:center; justify-content:space-between; padding:16px; margin:0; gap:8px }
+        button:disabled { color:#475569; background:#e2e8f0; cursor:default }
+        @page { size:landscape; margin:0.5in }
+        @media print {
+            body,main { background:white; max-width:none; overflow:visible }
+            section,section[hidden] { display:flex; padding:0; min-height:6in; break-after:page; background:white }
+            section:last-of-type { break-after:auto }
+            h1,h2 { font-size:32pt }
+            p { font-size:17pt }
+            img { max-width:4.7in }
+            footer { display:none }
+        }
+    </style>
+</head>
+<body>
+    <nav aria-label="Leadership resources"><a href="advocacy.html">AlloFlow · Leadership kit</a><button type="button" onclick="window.print()">Print all slides</button></nav>
+    <main aria-label="Five-slide pilot briefing">
+        <section>
+            <h1>One science lesson with AlloFlow</h1>
+            <p>Could a picture help more students explain where a puddle goes?</p>
+            <img src="assets/examples/water-cycle.svg" alt="A path from a sunlit lake to a cloud and back as rain.">
+        </section>
+        <section>
+            <h2>What counts as understanding?</h2>
+            <p>A student might draw an arrow rising from a puddle. Ask what the arrow means.</p>
+            <p>Whether students speak, write or draw, listen for the same idea. Sunlight warms the water, and liquid water changes into vapor.</p>
+        </section>
+        <section>
+            <h2>What would the teacher change?</h2>
+            <p>Keep the original passage. Offer a picture, a shorter reading or a glossary. Check the science before sharing.</p>
+            <p>Try the <a href="./#classroom-example">water-cycle example</a> together. Which support would you keep?</p>
+        </section>
+        <section>
+            <h2>What would the school review?</h2>
+            <p>The printed activity needs no sign-in or live AI. For digital delivery, test accessibility and trace who receives student work.</p>
+            <p>AlloFlow has no license fee. Budget for staff time, support, equipment and optional services.</p>
+        </section>
+        <section>
+            <h2>Can we set aside ten minutes?</h2>
+            <p>Rehearse with sample content at a staff meeting. Choose a lead and review date before trying it in class.</p>
+            <p>Compare student explanations, access barriers and preparation time. Decide whether to continue, adjust or stop.</p>
+            <p><a href="pilot.html">Open the pilot checklist</a></p>
+        </section>
+        <footer hidden>
+            <button type="button" id="previous">Back</button>
+            <span role="status" aria-live="polite"></span>
+            <button type="button" id="next">Next</button>
+        </footer>
+    </main>
+    <script>
+        const slides = [...document.querySelectorAll('section')];
+        const previous = document.querySelector('#previous');
+        const next = document.querySelector('#next');
+        let current = 0;
+        function show(index) {
+            current = Math.max(0, Math.min(index, slides.length - 1));
+            slides.forEach((slide, i) => { slide.hidden = i !== current; });
+            document.querySelector('[role=status]').textContent = 'Slide ' + (current + 1) + ' of ' + slides.length;
+            previous.disabled = current === 0;
+            next.disabled = current === slides.length - 1;
+            if (index !== 0 || document.activeElement !== document.body) {
+                const heading = slides[current].firstElementChild;
+                heading.tabIndex = -1;
+                heading.focus();
+            }
+        }
+        previous.onclick = () => show(current - 1);
+        next.onclick = () => show(current + 1);
+        document.addEventListener('keydown', event => {
+            if (event.altKey || event.ctrlKey || event.metaKey) return;
+            if (event.key === 'ArrowRight') show(current + 1);
+            if (event.key === 'ArrowLeft') show(current - 1);
+        });
+        show(0);
+        document.querySelector('footer').hidden = false;
+    </script>
+</body>
+</html>

@@ -39,3 +39,8 @@ require('./_build_simple_iife_module.js').build({
   guardKey: 'DocPipelineModule',
   logTag: 'DocPipeline'
 });
+
+// Source-only compatibility fixtures build just the standalone IIFE.
+if (fs.existsSync(PIPELINE_MANIFEST)) {
+  require('./dev-tools/build_doc_pipeline_browser.cjs').sync(IS_CHECK);
+}

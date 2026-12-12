@@ -1,0 +1,19 @@
+{
+  "session_modal.qr_ready": "د QR کوډ چمتو دی",
+  "session_modal.qr_loading": "د QR کوډ چمتو کېږي…",
+  "session_modal.tab_personal_ai": "زده کوونکي کولای شي د دې ټب لپاره خپل د مصنوعي ځیرکتیا خدمت ورکوونکی ونښلوي.",
+  "session_modal.generation_off": "د مصنوعي ځیرکتیا له لارې د منځپانګې جوړول بند پاتې کېږي.",
+  "session_modal.poster_code": "د ټولګي بدیل کوډ",
+  "session_modal.poster_invite": "د ګډون لپاره د QR کوډ سکین کړئ. دا بلنه یوازې هغه وخت کار کوي چې د ښوونکي ناسته روانه وي.",
+  "session_modal.poster_downloaded": "پاپ‌اپ کړکۍ بنده شوه. د چاپ وړ QR پوسټر د HTML فایل په بڼه ډاونلوډ شو.",
+  "session_modal.use_direct": "دا ناسته پای ته ورسوئ او {method} پرانیزئ، څو له نورو تنظیماتو پرته د QR کوډ په وسیله پاڼې شریکې کړئ، وخت‌سنجونه وکاروئ او چټکې ارزونې وکړئ.",
+  "session_modal.use_mailbox": "دا ناسته پای ته ورسوئ او د {method} له لارې نوې ناسته پیل کړئ. زده کوونکي له حساب پرته کوډ سکین او ګډون کولی شي.",
+  "session_modal.no_evidence": "د فعالیت هېڅ شواهد نه دي ثبت شوي",
+  "session_modal.no_evidence_help": "لومړی لاسرسی وګورئ، بیا کوچنۍ یا بدیله مرستندویه سرچینه ولېږئ.",
+  "session_modal.partial_evidence": "په فعالیت کې نیمګړی ګډون",
+  "session_modal.partial_evidence_help": "د اړتیا سره سمه تعقیبي سرچینه ولېږئ یا فعالیت په زیات وخت سره بیا پرانیزئ.",
+  "session_modal.catch_up": "پاتې کار باید بشپړ شي",
+  "session_modal.catch_up_help": "په روانه یا راتلونکې ناسته کې د پاتې کار د بشپړولو لپاره سرچینه چمتو یا ولېږئ.",
+  "session_modal.growth": "د بیاکتنې په پایله کې پرمختګ ثبت شو",
+  "session_modal.growth_help": "ګټوره بیاکتنه وستایئ او د مرستې بریالۍ لاره وساتئ."
+}

@@ -44,6 +44,34 @@ describe('Spoken Lesson Walkthrough sequence & transition helpers (LiveLessonRun
   ];
   const studentSafeFilter = items => items.filter(it => it.type !== 'lesson-plan');
 
+  it('binds navigation, teacher controls and auto-preview to the latest host state', () => {
+    const hostSource = readSourceFile('AlloFlowANTI.txt', 'utf8');
+    expect(hostSource).toContain('React.createElement(StageBar, StageBar.createHostProps({');
+    const steps = LiveRun.buildWalkthroughSequence(sampleHistory, studentSafeFilter);
+    const state = {
+      _getWalkthroughSteps: all => all ? sampleHistory.map(s => ({ ...s, studentSafe: s.type !== 'lesson-plan' })) : steps,
+      walkthroughIndex: 1, isTeacherMode: true, alloVoiceActive: false,
+      navigateWalkthrough: vi.fn(), walkthroughAutoPlayRef: { current: false },
+      setWalkthroughAutoPlay: vi.fn(), scheduleWalkthroughAutoAdvance: vi.fn(),
+      exitLessonWalkthrough: vi.fn(), setShowSessionStartOptions: vi.fn(),
+    };
+    const controls = LiveRun.LessonWalkthroughStageBar.createHostProps(state);
+    expect(controls.hasTeacherOnlySteps).toBe(true);
+    controls.onNext();
+    expect(state.navigateWalkthrough).toHaveBeenCalledWith(2, { stepsOverride: steps, speakViaLoop: false });
+    controls.onToggleAutoPlay();
+    expect(state.walkthroughAutoPlayRef.current).toBe(true);
+    expect(state.setWalkthroughAutoPlay).toHaveBeenCalledWith(true);
+    expect(state.scheduleWalkthroughAutoAdvance).toHaveBeenCalledWith(2500);
+    controls.onTeachLive();
+    expect(state.exitLessonWalkthrough).toHaveBeenCalledWith({ returnToMap: false });
+    expect(state.setShowSessionStartOptions).toHaveBeenCalledWith(true);
+    const learner = LiveRun.LessonWalkthroughStageBar.createHostProps({ ...state, isIndependentMode: true, walkthroughIndex: 99 });
+    expect(learner.currentIndex).toBe(steps.length - 1);
+    expect(learner.onTeachLive).toBeNull();
+    expect(learner.onToggleStudentViewOnly).toBeNull();
+  });
+
   it('builds student-safe sequence by default and tags teacher-only items privately when requested', () => {
     const safeOnly = LiveRun.buildWalkthroughSequence(sampleHistory, studentSafeFilter);
     expect(safeOnly.map(s => s.id)).toEqual(['r-read', 'r-gloss', 'r-quiz']);

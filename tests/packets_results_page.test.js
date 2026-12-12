@@ -990,10 +990,10 @@ describe('the page as files', () => {
     expect([...proof.querySelectorAll('summary span')].map((node) => node.textContent)).toEqual([PROOF_LINE, 'See the details', 'Hide the details']);
     const items = [...proof.querySelectorAll('li')].map((item) => item.textContent);
     expect(items.slice(0, 5)).toEqual([
-      'Your files are read with the browser\'s own file reader. What is in them stays in this tab.',
+      'Your browser reads the files on this device. If you open follow-up practice, the maker gets the practice items and selected code names in a new tab. It clears the temporary draft as soon as it reads it.',
       'Nothing is sent. This page cannot connect to anything: the rule below tells the browser to refuse every connection, and the browser enforces it.',
-      'This page runs without AI. It counts, sorts and draws what is in your files, and nothing else.',
-      'Nothing is kept on this device unless you turn on Keep these results on this device. When it is on, the results shown on this page are kept in this browser\'s storage for this site (local storage), on this device only. Remove them from this device deletes them. On a shared computer, leave it off.',
+      'This page runs without AI. It can suggest practice from the items students missed or tried again.',
+      'Results history is optional. Nothing is kept on this device unless you turn on Keep these results on this device. When it is on, the results shown on this page are kept in this browser\'s storage for this site (local storage), on this device only. Remove them from this device deletes them. On a shared computer, leave it off.',
       'The files you save from this page are made in this tab and saved to this device by your browser.']);
     expect(items).toContain('There are no cookies and nothing to sign in to.');
     expect(proof.querySelector('[data-show-rule]')).toBeTruthy();
@@ -1093,7 +1093,8 @@ describe('the page as files', () => {
     expect(doc.getElementById('state-empty').hidden).toBe(false);
     expect(doc.getElementById('state-check').hidden && doc.getElementById('state-results').hidden).toBe(true);
     expect([...doc.querySelectorAll('#state-empty button')].map((node) => node.textContent)).toEqual(['Choose files', 'Try with sample results']);
-    expect(doc.getElementById('files').getAttribute('accept')).toBe('.csv,.json,.zip,text/csv,application/json,application/zip');
+    expect(doc.getElementById('files').getAttribute('accept')).toBe('.csv,.json,.zip,.txt,text/csv,application/json,application/zip,text/plain');
+    expect(doc.querySelector('details.drop-tip').open).toBe(false);
     const css = read('packets-results.css');
     // A table scrolls inside its own box. The box is the frame for the hidden screen-reader text in its cells:
     // without position: relative that text escaped the box and made a phone-width page scroll sideways (seen in a real browser).
@@ -1197,6 +1198,435 @@ const EIGHT = (page) => [
   page.file(jsonOf(A1), nameOf(A1, 'json')),
   page.file('<!doctype html><html><body><h1>Short vowels</h1></body></html>', 'Short-vowels.html'),
 ];
+
+describe('teacher return list', () => {
+  it('takes a Packets list first, keeps the result chooser in view and counts only submitted work', async () => {
+    const page = openPage(), { $ } = page;
+    await page.drop([page.file('Blue Heron7\nQuiet Owl', 'Packets-class-list (1).txt')]);
+    expect(page.state()).toBe('state-empty');
+    expect(page.seen('choose')).toBe(true);
+    expect(page.seen('class-returns')).toBe(true);
+    expect($('returns-total').textContent).toContain('2 students');
+    expect(page.stored()).toEqual({local: 0, session: 0, cookie: ''});
+    await page.drop([page.file(csvOf(A1), nameOf(A1))]);
+    expect(page.state()).toBe('state-results');
+    expect($('results-line').textContent).toContain('1 result from 1 student');
+    expect($('class-returns').open).toBe(true);
+    expect($('returns-total').textContent).toBe('1 of 2 received');
+    await page.drop([page.file('Other Class', 'Packets-class-list.txt')]);
+    expect($('returns-error').textContent).toContain('Clear it');
+    expect($('returns-breakdown').textContent).toContain('Quiet Owl');
+    expect($('returns-breakdown').textContent).not.toContain('Other Class');
+    $('start-over').click();
+    $('start-over-yes').click();
+    expect(page.seen('class-returns')).toBe(false);
+    expect(page.seen('samples')).toBe(true);
+    page.dom.window.close();
+  });
+  it('takes one waiting list with results and keeps its names out of saved data', async () => {
+    const page = openPage(), { $, w } = page;
+    await page.drop([page.file(csvOf(A1), nameOf(A1)), page.file('BlueHeron7\nSecret Finch', 'Packets-waiting.txt')]);
+    expect(page.state()).toBe('state-results');
+    expect($('returns-total').textContent).toBe('1 of 2 received');
+    expect($('returns-breakdown').textContent).toContain('Secret Finch');
+    $('keep').click();
+    expect(JSON.stringify(w.localStorage)).not.toContain('Secret Finch');
+    expect(page.reached).toEqual([]);
+    page.dom.window.close();
+  });
+  it('keeps the work when lists conflict and accepts one corrected list later', async () => {
+    const page = openPage(), { $ } = page;
+    const list = page.file('BlueHeron7', 'Packets-class-list.txt');
+    await page.drop([list, page.file('Other Class', 'Packets-waiting.txt'), page.file(csvOf(A1), nameOf(A1))]);
+    expect(page.state()).toBe('state-results');
+    expect(page.seen('returns-report')).toBe(false);
+    expect($('returns-error').textContent).toContain('one class list');
+    await page.drop([list]);
+    expect($('returns-total').textContent).toBe('1 of 1 received');
+    expect(page.seen('returns-error')).toBe(false);
+    expect($('results-line').textContent).toContain('1 result from 1 student');
+    page.dom.window.close();
+  });
+  it('asks again before counting a new assignment alongside previously combined versions', async () => {
+    const page = openPage(), { $, w } = page;
+    await page.drop([page.file('BlueHeron7\nRedFox3', 'Packets-class-list.txt'),
+      page.file(csvOf(A1), nameOf(A1)), page.file(csvOf(A3), nameOf(A3))]);
+    const pick = $('returns-packet');
+    pick.value = '*';
+    pick.dispatchEvent(new w.Event('change'));
+    expect($('returns-total').textContent).toBe('1 of 2 received');
+    const newWork = practice({ sid: 'next-week', packetId: 'unrelated-assignment', learner: 'RedFox3', title: 'A new activity' });
+    await page.drop([page.file(csvOf(newWork), nameOf(newWork))]);
+    expect($('returns-total').textContent).toBe('Choose an activity');
+    expect(pick.value).toBe('');
+    page.dom.window.close();
+  });
+  it('matches codes by activity, counts a student once, flags repeats, and keeps the waiting list out of storage', async () => {
+    const page = openPage(), { $, w } = page;
+    await page.drop(EIGHT(page));
+    $('show-results').click();
+    $('class-returns').open = true;
+    $('returns-type').click();
+    page.type($('returns-codes'), 'Blue Heron7\nBlue-Heron7');
+    $('returns-use').click();
+    expect($('returns-error').textContent).toContain('same student');
+    page.type($('returns-codes'), 'Blue Heron7\nQuiet Owl');
+    $('returns-use').click();
+    expect($('returns-total').textContent).toBe('Choose an activity');
+    const select = $('returns-packet');
+    select.selectedIndex = 1;
+    select.dispatchEvent(new w.Event('change'));
+    expect($('returns-total').textContent).toBe('1 of 2 received');
+    expect($('returns-breakdown').textContent).toContain('1 duplicate copy ignored');
+    expect($('returns-breakdown').textContent).toContain('Code names outside this list (1)RedFox3');
+    $('returns-breakdown').querySelector('button').click();
+    expect(page.downloads.at(-1)).toMatchObject({ name: 'Packets-waiting.txt', body: 'Quiet Owl\r\n' });
+    select.value = '*';
+    select.dispatchEvent(new w.Event('change'));
+    expect($('returns-total').textContent).toBe('1 of 2 received');
+    expect($('returns-breakdown').textContent).toContain('More than one result (1)');
+    expect($('returns-breakdown').textContent).toContain('Changed files left out of the count');
+    $('keep').click();
+    expect(JSON.stringify(w.localStorage)).not.toContain('Quiet Owl');
+    expect(page.reached).toEqual([]);
+    $('start-over').click();
+    $('start-over-yes').click();
+    expect($('class-returns').textContent).not.toContain('Quiet Owl');
+    expect($('returns-codes').value).toBe('');
+    page.dom.window.close();
+  });
+
+  it('reads a local class file, refreshes after more returns and honors the selected date', async () => {
+    const page = openPage(), { $, w } = page;
+    await page.drop([page.file(csvOf(A1), nameOf(A1))]);
+    const attach = (text, name) => {
+      Object.defineProperty($('returns-file'), 'files', { configurable: true, value: [page.file(text, name)] });
+      $('returns-file').dispatchEvent(new w.Event('change'));
+    };
+    attach('{"students":{}}', 'roster_key.json');
+    expect($('returns-error').textContent).toContain('.txt');
+    attach('\uFEFFBlue Heron7\r\nRedFox3\r\n', 'Packets-class-list.txt');
+    await page.until(() => $('returns-total').textContent === '1 of 2 received', 'reading the teacher list');
+    await page.drop([page.file(csvOf(B1), nameOf(B1)), page.file(csvOf(A2), nameOf(A2))]);
+    expect($('returns-total').textContent).toBe('2 of 2 received');
+    $('returns-from').value = '2026-11-10';
+    $('returns-from').dispatchEvent(new w.Event('change'));
+    expect($('returns-total').textContent).toBe('1 of 2 received');
+    expect($('returns-breakdown').textContent).toContain('Still waiting (1)RedFox3');
+    $('returns-clear').click();
+    expect($('returns-total').textContent).toBe('');
+    expect($('returns-report').hidden).toBe(true);
+    expect(page.stored()).toEqual({local: 0, session: 0, cookie: ''});
+    page.dom.window.close();
+  });
+});
+
+describe('practice from matched class returns', () => {
+  const openPlan = ({ d, w }) => {
+    const fold = d.querySelector('.return-practice');
+    fold.open = true;
+    fold.dispatchEvent(new w.Event('toggle'));
+    return fold;
+  };
+  const change = (page, select, value) => {
+    select.value = value;
+    select.dispatchEvent(new page.w.Event('change', { bubbles: true }));
+  };
+  const codes = (fold) => [...fold.querySelectorAll('.class-list-grid label')].map(el => el.textContent);
+  const preview = (fold) => [...fold.querySelectorAll('.return-preview li')].map(el => el.textContent);
+  const files = (page, results) => results.map(result => page.file(csvOf(result), nameOf(result)));
+
+  it('uses the latest counted work, updates the items as students change, and transfers only the selected group once', async () => {
+    const page = openPage(), { $, w } = page;
+    const later = practice({ sid: 'later', day: '2026-11-11', answers: [
+      pick('isolation', 'cat', 'k', ['z', 'k']), pick('isolation', 'map', 'p', ['p'])] });
+    const owl = practice({ sid: 'owl', learner: 'Quiet Owl', answers: [pick('isolation', 'sun', 's', ['n'], true)] });
+    const finch = practice({ sid: 'finch', learner: 'Star Finch', answers: [pick('isolation', 'cup', 'k', ['k'])] });
+    const changed = practice({ sid: 'changed', learner: 'Gray Bear' });
+    await page.drop([page.file('Blue Heron7\nQuiet Owl\nStar Finch\nGray Bear\nMoss Cat', 'Packets-class-list.txt'),
+      ...files(page, [later, owl, A1, finch, B1]), page.file(csvOf(changed).replace('"2400"', '"2401"'), nameOf(changed))]);
+    if (page.state() === 'state-check') $('show-results').click();
+    expect($('returns-total').textContent).toBe('3 of 5 received');
+    expect(page.d.querySelector('.return-practice').open).toBe(false);
+    const fold = openPlan(page);
+    expect(codes(fold)).toEqual(['Blue Heron7', 'Quiet Owl']);
+    expect(preview(fold).sort()).toEqual(['cat', 'map', 'sun']);
+    const [heron, owlBox] = fold.querySelectorAll('input');
+    const launch = fold.querySelector('button');
+    owlBox.click();
+    expect(preview(fold)).toEqual(['cat', 'map']);
+    heron.click();
+    expect(launch.disabled).toBe(true);
+    expect(preview(fold)).toEqual([]);
+    heron.click();
+    w.open = () => null;
+    launch.click();
+    expect(fold.querySelector('[role=status]').textContent).toContain('Allow a new tab');
+    expect(page.state()).toBe('state-results');
+    const url = 'packets-make.html?from=returns#import-draft';
+    const receiver = new JSDOM('', { url: new URL(url, w.location.href).href, runScripts: 'outside-only' });
+    const storage = receiver.window.sessionStorage;
+    let dest;
+    const tab = { opener: w, sessionStorage: storage, location: { replace(next) { dest = next; } } };
+    w.open = () => tab;
+    launch.click();
+    expect(dest).toBe(url);
+    expect(tab.opener).toBeNull();
+    expect(page.stored()).toEqual({ local: 0, session: 0, cookie: '' });
+    expect(JSON.stringify(storage)).not.toMatch(/Quiet Owl|Star Finch|Moss Cat|Gray Bear|RedFox3|focusSummary|sessionId/);
+    receiver.window.eval(read('packets_handoff.js'));
+    const draft = await receiver.window.AlloPacketHandoff.takeDraft();
+    expect(draft).toMatchObject({ title: 'Phonics practice', studentCodes: ['Blue Heron7'], words: ['cat', 'map'] });
+    expect(storage.length).toBe(0);
+    expect(await receiver.window.AlloPacketHandoff.takeDraft()).toBeNull();
+    change(page, $('returns-from'), '2026-11-11');
+    expect(codes(openPlan(page))).toEqual(['Blue Heron7']);
+    launch.click();
+    expect(storage.length).toBe(0);
+    expect(page.reached).toEqual([]);
+    receiver.window.close();
+    page.dom.window.close();
+  });
+
+  it('asks for an activity first, separates the groups by subject and skips work that needed no retries', async () => {
+    const page = openPage(), { $, d, w } = page;
+    const vocab = practice({ sid: 'words', packetId: 'vocab-biology', title: 'Vocabulary', learner: 'Quiet Owl',
+      answers: [pick('vocab_meaning', 'habitat', 'habitat', ['lake', 'habitat'])] });
+    const math = mathPractice('ccc', [0, 1, 2, 3]);
+    const correct = practice({ sid: 'right', answers: [pick('isolation', 'cat', 'k', ['k'])] });
+    await page.drop([page.file('Blue Heron7\nQuiet Owl', 'Packets-class-list.txt'), ...files(page, [vocab, correct, math])]);
+    if (page.state() === 'state-check') $('show-results').click();
+    const activity = $('returns-packet');
+    expect(d.querySelector('.return-practice')).toBeNull();
+    change(page, activity, [...activity.options].find(o => o.textContent === 'Short vowels').value);
+    expect($('returns-total').textContent).toBe('1 of 2 received');
+    expect(d.querySelector('.return-practice')).toBeNull();
+    change(page, activity, '*');
+    const fold = openPlan(page), select = fold.querySelector('select');
+    expect([...select.options].map(o => o.value)).toEqual(['vocab', 'math_practice']);
+    expect(codes(fold)).toEqual(['Quiet Owl']);
+    expect(preview(fold)).toEqual(['habitat']);
+    expect(fold.textContent).toContain('Add words');
+    fold.querySelector('input').click();
+    change(page, select, 'math_practice');
+    expect(codes(fold)).toEqual(['Blue Heron7']);
+    expect(preview(fold)).not.toContain('habitat');
+    const targets = preview(fold);
+    let sent;
+    w.open = () => ({ sessionStorage: { setItem(_, data) { sent = JSON.parse(data).draft; } }, location: { replace() {} } });
+    fold.querySelector('button').click();
+    expect(sent).toMatchObject({ method: 'ccc', studentCodes: ['Blue Heron7'] });
+    expect(sent.missedFacts).toHaveLength(4);
+    expect(sent.missedFacts.concat(sent.reviewFacts)).toEqual(targets);
+    change(page, select, 'vocab');
+    expect(fold.querySelector('input').checked).toBe(false);
+    expect(fold.querySelector('button').disabled).toBe(true);
+    change(page, select, 'math_practice');
+    expect(preview(fold)).toEqual(targets);
+    let closed = false;
+    w.open = () => ({ get sessionStorage() { throw new Error('Unavailable'); }, close() { closed = true; } });
+    fold.querySelector('button').click();
+    expect(closed).toBe(true);
+    expect(fold.textContent).toContain('Your results are still here');
+    page.dom.window.close();
+  });
+
+  it('suggests sets by shared retries, keeps review separate and opens only the chosen set', async () => {
+    const page = openPage(), { d, w, $ } = page;
+    try {
+      const result = (learner, focus, review) => practice({ learner, sid: learner + '-new', day: '2026-11-12', answers: [
+        pick('blending', 'bed', 'bed', ['bug'], true),
+        pick('blending', focus, focus, ['wrong', focus]),
+        pick('blending', review, review, [review]),
+      ] });
+      const results = [result('Amber', 'cat', 'hat'), result('Blue', 'cat', 'hat'),
+        result('Cyan', 'sun', 'pig'), result('Dove', 'sun', 'pig'),
+        result('Outside', 'sun', 'hat'), practice({ sid: 'old', learner: 'Amber', day: '2026-11-01' }),
+        practice({ sid: 'first', learner: 'Elm', answers: [pick('blending', 'sun', 'sun', ['sun'])] })];
+      await page.drop([page.file('Amber\nBlue\nCyan\nDove\nElm\nFern\n', 'Packets-class-list.txt'), ...files(page, results)]);
+      if (page.state() === 'state-check') $('show-results').click();
+      const fold = openPlan(page);
+      const sets = fold.querySelector('.return-sets');
+      const launch = fold.querySelector('.return-actions .btn-primary');
+      const next = fold.querySelector('.return-next');
+      expect([...sets.options].map(o => o.textContent)).toEqual(['One practice set', 'Group 1 · cat (2)', 'Group 2 · sun (2)']);
+      expect(codes(fold)).toEqual(['Amber', 'Blue', 'Cyan', 'Dove']);
+      expect(sets.value).toBe('0');
+      fold.querySelector('input').click();
+      change(page, sets, '1');
+      expect(fold.querySelector('.return-editor').open).toBe(false);
+      expect(fold.querySelector('.return-members').textContent).toBe('Amber, Blue');
+      expect(preview(fold).sort()).toEqual(['bed', 'cat', 'hat']);
+      expect(next.hidden).toBe(true);
+      w.open = () => null;
+      launch.click();
+      expect(fold.textContent).toContain('Allow a new tab');
+      expect(next.hidden).toBe(true);
+      expect(sets.options[1].textContent).not.toContain('opened');
+
+      const outgoing = [];
+      w.open = () => ({
+        sessionStorage: { setItem(_, data) { outgoing.push(JSON.parse(data).draft); } },
+        location: { replace() {} },
+      });
+      launch.click();
+      expect(sets.options[1].textContent).toContain('opened');
+      expect(next.hidden).toBe(false);
+      next.click();
+      expect(sets.value).toBe('2');
+      expect(d.activeElement).toBe(sets);
+      expect(outgoing).toHaveLength(1);
+      expect(fold.querySelector('.return-members').textContent).toBe('Cyan, Dove');
+      expect(preview(fold).sort()).toEqual(['bed', 'pig', 'sun']);
+      launch.click();
+      expect(next.hidden).toBe(true);
+      expect(outgoing[0]).toMatchObject({ title: 'Phonics practice - Set 1', studentCodes: ['Amber', 'Blue'] });
+      expect(outgoing[1]).toMatchObject({ title: 'Phonics practice - Set 2', studentCodes: ['Cyan', 'Dove'] });
+      expect(outgoing[0].words.slice().sort()).toEqual(['bed', 'cat', 'hat']);
+      expect(outgoing[1].words.slice().sort()).toEqual(['bed', 'pig', 'sun']);
+      expect(JSON.stringify(outgoing[0])).not.toMatch(/Cyan|Dove|Outside|Elm|Fern|sessionId|focusSummary/);
+      expect(JSON.stringify(outgoing[1])).not.toMatch(/Amber|Blue|Outside|Elm|Fern|sessionId|focusSummary/);
+
+      // Moving a student updates the source and destination. Previously opened tabs are separate copies.
+      const boxes = [...fold.querySelectorAll('.return-editor input')];
+      boxes[1].click();
+      expect(fold.querySelector('.return-members').textContent).toBe('Blue, Cyan, Dove');
+      expect(preview(fold)).toContain('cat');
+      expect(sets.options[2].textContent).toBe('Group 2 (3)');
+      expect(fold.querySelector('.return-changed').textContent).toContain('Groups 1, 2 changed');
+      change(page, sets, '1');
+      expect(fold.querySelector('.return-members').textContent).toBe('Amber');
+      expect(sets.options[1].textContent).not.toContain('opened');
+      boxes[0].click();
+      expect(launch.disabled).toBe(true);
+      expect(preview(fold)).toEqual([]);
+      expect(fold.querySelector('.return-unassigned').textContent).toContain('Amber');
+      fold.querySelector('.return-editor > button').click();
+      expect(fold.querySelector('.return-members').textContent).toBe('Amber, Blue');
+      expect(fold.querySelector('.return-unassigned').hidden).toBe(true);
+      expect(fold.querySelector('.return-changed').hidden).toBe(true);
+      expect(sets.options[1].textContent).toContain('opened');
+      boxes[1].click();
+      launch.click();
+      expect(outgoing[2].studentCodes).toEqual(['Amber']);
+      fold.querySelector('.return-editor > button').click();
+      expect(fold.querySelector('.return-changed').textContent).toContain('Group 1 changed');
+      expect(sets.options[1].textContent).not.toContain('opened');
+      expect(sets.options[2].textContent).toContain('opened');
+      change(page, sets, '0');
+      expect(boxes.map(box => box.checked)).toEqual([false, true, true, true]);
+      change(page, sets, '2');
+      change(page, $('returns-from'), '2026-11-12');
+      launch.click();
+      expect(outgoing).toHaveLength(3);
+      expect(openPlan(page).querySelector('.return-sets').value).toBe('0');
+      expect(page.stored()).toEqual({ local: 0, session: 0, cookie: '' });
+      expect(page.reached).toEqual([]);
+    } finally { w.close(); }
+  });
+
+  it('keeps a student in just one group per subject and restores separate group choices across subjects', async () => {
+    const page = openPage(), { w, $ } = page;
+    try {
+      const names = ['April', 'Birch', 'Comet', 'Delta', 'Echo'];
+      const data = [];
+      names.forEach((learner, i) => {
+        // Comet shares a word with both groups. Echo has an individual word.
+        const words = [['fern'], ['fern'], ['fern', 'moss'], ['moss'], ['tree']][i];
+        data.push(practice({ sid: 'word-' + i, learner, title: 'Biology', packetId: 'vocab-biology',
+          answers: words.map(word => pick('vocab_meaning', word, word, ['no', word])) }));
+        data.push(mathPractice('ccc', [i < 2 ? 0 : 2], { sid: 'math-' + i, learner }));
+      });
+      await page.drop([page.file(names.join('\n'), 'Packets-class-list.txt'), ...files(page, data)]);
+      if (page.state() === 'state-check') $('show-results').click();
+      change(page, $('returns-packet'), '*');
+      const fold = openPlan(page), subject = fold.querySelector('select:not(.return-sets)');
+      const picker = () => fold.querySelector('.return-sets');
+      const choose = value => change(page, picker(), value);
+      const members = () => fold.querySelector('.return-members').textContent;
+      const drafts = [];
+      w.open = () => ({ sessionStorage: { setItem(_, data) { drafts.push(JSON.parse(data).draft); } }, location: { replace() {} } });
+      const launch = () => fold.querySelector('.return-actions .btn-primary').click();
+      expect(subject.value).toBe('vocab');
+      const partition = [];
+      for (const opt of [...picker().options].slice(1)) {
+        choose(opt.value);
+        partition.push(...members().split(', '));
+      }
+      expect(partition.sort()).toEqual(names);
+      expect(members()).toBe('Echo');
+      expect(fold.textContent).toContain('Add words');
+      launch();
+      expect(drafts[0].entries.map(item => item.word)).toEqual(['tree']);
+      expect(drafts[0].studentCodes).toEqual(['Echo']);
+      change(page, subject, 'math_practice');
+      expect(picker().value).toBe('0');
+      choose('1');
+      expect(members()).toBe('Comet, Delta, Echo');
+      const mathItems = preview(fold);
+      launch();
+      expect(drafts[1]).toMatchObject({ method: 'ccc', title: 'Math fact practice - Set 1', studentCodes: ['Comet', 'Delta', 'Echo'] });
+      expect(drafts[1].missedFacts.concat(drafts[1].reviewFacts)).toEqual(mathItems);
+      change(page, subject, 'vocab');
+      expect(picker().value).toBe('3');
+      expect(members()).toBe('Echo');
+      expect(preview(fold)).toEqual(['tree']);
+      expect(picker().options[3].textContent).toContain('opened');
+      $('returns-clear').click();
+      expect(page.d.querySelector('.return-practice')).toBeNull();
+    } finally { w.close(); }
+  });
+
+  it('lets a teacher start a small group from a longer list without unchecking each student', async () => {
+    const page = openPage();
+    const results = Array.from({ length: 6 }, (_, i) => practice({ learner: 'Owl ' + i, sid: 'owl-' + i }));
+    await page.drop([page.file(results.map(r => r.learner).join('\n'), 'Packets-class-list.txt'), ...files(page, results)]);
+    const fold = openPlan(page), bulk = fold.querySelector('fieldset button'), launch = fold.querySelector('.btn-primary');
+    expect(bulk.textContent).toBe('Clear selection');
+    expect(fold.querySelector('.return-sets')).toBeNull();
+    bulk.click();
+    expect(launch.disabled).toBe(true);
+    expect(bulk.textContent).toBe('Select all');
+    bulk.click();
+    expect(fold.querySelectorAll('input:checked')).toHaveLength(6);
+    bulk.click();
+    fold.querySelector('input').click();
+    expect(launch.disabled).toBe(false);
+    expect(fold.querySelector('[role=status]').textContent).toBe('1 student selected.');
+    page.dom.window.close();
+  });
+
+  it('asks the teacher to choose when more than 40 students qualify and never trims a group silently', async () => {
+    const page = openPage();
+    const results = Array.from({ length: 41 }, (_, i) => practice({ learner: 'Bee ' + i, sid: 'bee-' + i }));
+    await page.drop([page.file(results.map(r => r.learner).join('\n'), 'Packets-class-list.txt'), ...files(page, results)]);
+    const fold = openPlan(page), launch = fold.querySelector('.btn-primary');
+    const boxes = [...fold.querySelectorAll('input')];
+    expect(boxes).toHaveLength(41);
+    expect(fold.querySelectorAll('input:checked')).toHaveLength(0);
+    expect(fold.textContent).toContain('Choose 1 to 40 students');
+    expect(launch.disabled).toBe(true);
+    boxes.slice(0, 39).forEach(box => { box.checked = true; });
+    boxes[39].click();
+    expect(launch.disabled).toBe(false);
+    boxes[40].click();
+    expect(launch.disabled).toBe(true);
+    expect(preview(fold)).toEqual([]);
+    const sets = fold.querySelector('.return-sets');
+    change(page, sets, '1');
+    expect(fold.querySelectorAll('input:checked')).toHaveLength(21);
+    change(page, sets, '2');
+    expect(fold.querySelectorAll('input:checked')).toHaveLength(20);
+    expect(launch.disabled).toBe(false);
+    boxes.slice(0, 20).forEach(box => box.click());
+    expect(boxes[20].disabled).toBe(true);
+    expect(fold.querySelectorAll('input:checked')).toHaveLength(40);
+    change(page, sets, '1');
+    expect(fold.querySelectorAll('input:checked')).toHaveLength(1);
+    expect(boxes[20].checked).toBe(true);
+    page.dom.window.close();
+  });
+});
 
 describe('the page: from files to results', () => {
   it('starts empty, keeps nothing, and reads eight dropped files into "check what was read", then the results', async () => {

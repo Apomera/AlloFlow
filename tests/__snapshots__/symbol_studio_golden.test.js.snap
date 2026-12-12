@@ -205,26 +205,32 @@ exports[`Symbol Studio — per-tab renders (snapshot) > tab "board" renders iden
 <div style="flex-shrink:0">
 <div style="font-size:11px;font-weight:600;color:#6b7280;text-transform:uppercase;letter-spacing:0.05em;margin-bottom:6px">Quick Templates</div>
 <div style="display:flex;gap:6px;flex-wrap:wrap">
-<button class="ss-hover-chip" aria-label="Apply template: Core Vocab" style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px;color:#374151;font-weight:500;white-space:nowrap;transition:background 0.1s">
+<button class="ss-hover-chip" aria-label="Apply template: Core Vocab" style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#ffffff;font-size:11px;font-weight:600;color:#374151;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all 0.15s">
 <span>💬</span>Core Vocab</button>
-<button class="ss-hover-chip" aria-label="Apply template: Feelings" style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px;color:#374151;font-weight:500;white-space:nowrap;transition:background 0.1s">
+<button class="ss-hover-chip" aria-label="Apply template: Feelings" style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#ffffff;font-size:11px;font-weight:600;color:#374151;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all 0.15s">
 <span>😊</span>Feelings</button>
-<button class="ss-hover-chip" aria-label="Apply template: Classroom" style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px;color:#374151;font-weight:500;white-space:nowrap;transition:background 0.1s">
+<button class="ss-hover-chip" aria-label="Apply template: Classroom" style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#ffffff;font-size:11px;font-weight:600;color:#374151;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all 0.15s">
 <span>🏫</span>Classroom</button>
-<button class="ss-hover-chip" aria-label="Apply template: Mealtime" style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px;color:#374151;font-weight:500;white-space:nowrap;transition:background 0.1s">
+<button class="ss-hover-chip" aria-label="Apply template: Mealtime" style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#ffffff;font-size:11px;font-weight:600;color:#374151;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all 0.15s">
 <span>🍽️</span>Mealtime</button>
-<button class="ss-hover-chip" aria-label="Apply template: Playground" style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px;color:#374151;font-weight:500;white-space:nowrap;transition:background 0.1s">
+<button class="ss-hover-chip" aria-label="Apply template: Playground" style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#ffffff;font-size:11px;font-weight:600;color:#374151;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all 0.15s">
 <span>🛝</span>Playground</button>
-<button class="ss-hover-chip" aria-label="Apply template: Morning Routine" style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px;color:#374151;font-weight:500;white-space:nowrap;transition:background 0.1s">
+<button class="ss-hover-chip" aria-label="Apply template: Morning Routine" style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#ffffff;font-size:11px;font-weight:600;color:#374151;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all 0.15s">
 <span>🌅</span>Morning Routine</button>
-<button class="ss-hover-chip" aria-label="Apply template: Hygiene" style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px;color:#374151;font-weight:500;white-space:nowrap;transition:background 0.1s">
+<button class="ss-hover-chip" aria-label="Apply template: Hygiene" style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#ffffff;font-size:11px;font-weight:600;color:#374151;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all 0.15s">
 <span>🪥</span>Hygiene</button>
-<button class="ss-hover-chip" aria-label="Apply template: Community" style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px;color:#374151;font-weight:500;white-space:nowrap;transition:background 0.1s">
+<button class="ss-hover-chip" aria-label="Apply template: Community" style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#ffffff;font-size:11px;font-weight:600;color:#374151;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all 0.15s">
 <span>🏘️</span>Community</button>
-<button class="ss-hover-chip" aria-label="Apply template: Medical / Health" style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px;color:#374151;font-weight:500;white-space:nowrap;transition:background 0.1s">
+<button class="ss-hover-chip" aria-label="Apply template: Medical / Health" style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#ffffff;font-size:11px;font-weight:600;color:#374151;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all 0.15s">
 <span>🏥</span>Medical / Health</button>
-<button class="ss-hover-chip" aria-label="Apply template: Bedtime" style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#fff;font-size:11px;cursor:pointer;display:flex;align-items:center;gap:4px;color:#374151;font-weight:500;white-space:nowrap;transition:background 0.1s">
+<button class="ss-hover-chip" aria-label="Apply template: Bedtime" style="padding:5px 10px;border:1px solid #e5e7eb;border-radius:20px;background:#ffffff;font-size:11px;font-weight:600;color:#374151;cursor:pointer;display:flex;align-items:center;gap:4px;transition:all 0.15s">
 <span>🌙</span>Bedtime</button>
+<button type="button" class="ss-hover-chip" aria-label="Load multi-page starter: Core 16 + Folders" title="Core 16 + Folders (4 linked pages, Pinned Core Row)" style="padding:5px 10px;border:1px solid #818cf8;border-radius:20px;background:#eef2ff;font-size:11px;font-weight:700;color:#3730a3;cursor:pointer;display:flex;align-items:center;gap:4px">
+<span>⭐</span>Core 16 + Folders</button>
+<button type="button" class="ss-hover-chip" aria-label="Load multi-page starter: Core 24 LAMP-Style" title="Core 24 LAMP-Style (3 linked pages, Pinned Core Row)" style="padding:5px 10px;border:1px solid #818cf8;border-radius:20px;background:#eef2ff;font-size:11px;font-weight:700;color:#3730a3;cursor:pointer;display:flex;align-items:center;gap:4px">
+<span>🧭</span>Core 24 LAMP-Style</button>
+<button type="button" class="ss-hover-chip" aria-label="Load multi-page starter: Early 2×2 High-Contrast" title="Early 2×2 High-Contrast (2 linked pages)" style="padding:5px 10px;border:1px solid #818cf8;border-radius:20px;background:#eef2ff;font-size:11px;font-weight:700;color:#3730a3;cursor:pointer;display:flex;align-items:center;gap:4px">
+<span>👁️</span>Early 2×2 High-Contrast</button>
 </div>
 </div>
 <div style="display:flex;gap:10px;align-items:flex-end;flex-wrap:wrap;flex-shrink:0">
@@ -1177,6 +1183,8 @@ exports[`Symbol Studio — per-tab renders (snapshot) > tab "garden" renders ide
 <button aria-label="Print practice report" style="padding:8px 14px;background:#f3f4f6;color:#374151;border:none;border-radius:8px;font-weight:600;font-size:11px;cursor:pointer;white-space:nowrap">📊 Practice Report</button>
 <button aria-label="Print home note for family" style="padding:8px 14px;background:#dcfce7;color:#15803d;border:none;border-radius:8px;font-weight:600;font-size:11px;cursor:pointer;white-space:nowrap">🏠 Home Note</button>
 <button aria-label="Export research CSV" style="padding:8px 14px;background:#dbeafe;color:#1d4ed8;border:none;border-radius:8px;font-weight:600;font-size:11px;cursor:pointer;white-space:nowrap">🔬 Research CSV</button>
+<button type="button" aria-label="Print IEP progress summary report" style="padding:8px 14px;background:#eef2ff;color:#3730a3;border:none;border-radius:8px;font-weight:600;font-size:11px;cursor:pointer;white-space:nowrap">📄 IEP Summary</button>
+<button type="button" aria-label="Build practice communication board from developing garden words" style="padding:8px 14px;background:#ecfdf5;color:#065f46;border:none;border-radius:8px;font-weight:600;font-size:11px;cursor:pointer;white-space:nowrap">🌱 Growth Board</button>
 </div>
 </div>
 </div>
@@ -1741,6 +1749,7 @@ exports[`Symbol Studio — per-tab renders (snapshot) > tab "quickboards" render
 <button type="button" aria-label="Save Quick Board" style="padding:8px 14px;background:#7c3aed;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap">💾 Save</button>
 </div>
 <div style="display:flex;gap:8px;flex-wrap:wrap">
+<button type="button" aria-label="Present Quick Board full screen for student" style="padding:8px 14px;background:#4f46e5;color:#fff;border:none;border-radius:8px;font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap">▶ Present</button>
 <button aria-label="Export First-Then board as accessible HTML" style="padding:8px 14px;background:#fef9c3;color:#92400e;border:none;border-radius:8px;font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap">🌐 Export HTML</button>
 <button aria-label="Print board" style="padding:8px 14px;background:#f3f4f6;color:#374151;border:none;border-radius:8px;font-weight:600;font-size:12px;cursor:pointer;white-space:nowrap">🖨️ Print Board</button>
 </div>
@@ -2786,9 +2795,13 @@ exports[`Symbol Studio — render under each host theme (snapshot) > Canvas / FE
 <option value="" selected="">All topics</option>
 </select>
 <button aria-pressed="true" aria-label="Filter by All" style="padding:2px 8px;border:1px solid #7c3aed;border-radius:10px;background:#ede9fe;color:#7c3aed;font-size:10px;cursor:pointer;font-weight:700">All</button>
-<button aria-pressed="false" aria-label="Filter by Nouns" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Nouns</button>
+<button aria-pressed="false" aria-label="Filter by Pronouns" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Pronouns</button>
 <button aria-pressed="false" aria-label="Filter by Verbs" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Verbs</button>
-<button aria-pressed="false" aria-label="Filter by Adjectives" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Adjectives</button>
+<button aria-pressed="false" aria-label="Filter by Adj" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Adj</button>
+<button aria-pressed="false" aria-label="Filter by Nouns" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Nouns</button>
+<button aria-pressed="false" aria-label="Filter by Social" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Social</button>
+<button aria-pressed="false" aria-label="Filter by Wh-" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Wh-</button>
+<button aria-pressed="false" aria-label="Filter by Prep" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Prep</button>
 <button aria-pressed="false" aria-label="Filter by Other" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Other</button>
 </div>
 <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">
@@ -3077,9 +3090,13 @@ exports[`Symbol Studio — render under each host theme (snapshot) > dark theme 
 <option value="" selected="">All topics</option>
 </select>
 <button aria-pressed="true" aria-label="Filter by All" style="padding:2px 8px;border:1px solid #7c3aed;border-radius:10px;background:#ede9fe;color:#7c3aed;font-size:10px;cursor:pointer;font-weight:700">All</button>
-<button aria-pressed="false" aria-label="Filter by Nouns" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Nouns</button>
+<button aria-pressed="false" aria-label="Filter by Pronouns" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Pronouns</button>
 <button aria-pressed="false" aria-label="Filter by Verbs" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Verbs</button>
-<button aria-pressed="false" aria-label="Filter by Adjectives" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Adjectives</button>
+<button aria-pressed="false" aria-label="Filter by Adj" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Adj</button>
+<button aria-pressed="false" aria-label="Filter by Nouns" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Nouns</button>
+<button aria-pressed="false" aria-label="Filter by Social" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Social</button>
+<button aria-pressed="false" aria-label="Filter by Wh-" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Wh-</button>
+<button aria-pressed="false" aria-label="Filter by Prep" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Prep</button>
 <button aria-pressed="false" aria-label="Filter by Other" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Other</button>
 </div>
 <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">
@@ -3368,9 +3385,13 @@ exports[`Symbol Studio — render under each host theme (snapshot) > default (li
 <option value="" selected="">All topics</option>
 </select>
 <button aria-pressed="true" aria-label="Filter by All" style="padding:2px 8px;border:1px solid #7c3aed;border-radius:10px;background:#ede9fe;color:#7c3aed;font-size:10px;cursor:pointer;font-weight:700">All</button>
-<button aria-pressed="false" aria-label="Filter by Nouns" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Nouns</button>
+<button aria-pressed="false" aria-label="Filter by Pronouns" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Pronouns</button>
 <button aria-pressed="false" aria-label="Filter by Verbs" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Verbs</button>
-<button aria-pressed="false" aria-label="Filter by Adjectives" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Adjectives</button>
+<button aria-pressed="false" aria-label="Filter by Adj" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Adj</button>
+<button aria-pressed="false" aria-label="Filter by Nouns" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Nouns</button>
+<button aria-pressed="false" aria-label="Filter by Social" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Social</button>
+<button aria-pressed="false" aria-label="Filter by Wh-" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Wh-</button>
+<button aria-pressed="false" aria-label="Filter by Prep" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Prep</button>
 <button aria-pressed="false" aria-label="Filter by Other" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Other</button>
 </div>
 <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">
@@ -3659,9 +3680,13 @@ exports[`Symbol Studio — render under each host theme (snapshot) > high-contra
 <option value="" selected="">All topics</option>
 </select>
 <button aria-pressed="true" aria-label="Filter by All" style="padding:2px 8px;border:1px solid #7c3aed;border-radius:10px;background:#ede9fe;color:#7c3aed;font-size:10px;cursor:pointer;font-weight:700">All</button>
-<button aria-pressed="false" aria-label="Filter by Nouns" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Nouns</button>
+<button aria-pressed="false" aria-label="Filter by Pronouns" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Pronouns</button>
 <button aria-pressed="false" aria-label="Filter by Verbs" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Verbs</button>
-<button aria-pressed="false" aria-label="Filter by Adjectives" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Adjectives</button>
+<button aria-pressed="false" aria-label="Filter by Adj" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Adj</button>
+<button aria-pressed="false" aria-label="Filter by Nouns" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Nouns</button>
+<button aria-pressed="false" aria-label="Filter by Social" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Social</button>
+<button aria-pressed="false" aria-label="Filter by Wh-" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Wh-</button>
+<button aria-pressed="false" aria-label="Filter by Prep" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Prep</button>
 <button aria-pressed="false" aria-label="Filter by Other" style="padding:2px 8px;border:1px solid #e5e7eb;border-radius:10px;background:#f9fafb;color:#6b7280;font-size:10px;cursor:pointer;font-weight:400">Other</button>
 </div>
 <div style="display:flex;gap:4px;flex-wrap:wrap;align-items:center">

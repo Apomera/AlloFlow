@@ -449,7 +449,7 @@
       var note = fuller && have.integrity === 'ok' ? ' The copy collected by QR code left some details out, so this one is used.'
         : swap && have.integrity === 'changed' ? ' That copy was changed after it was saved, so this one is counted.'
         : !swap && s.integrity === 'changed' && have.integrity === 'ok' ? ' This copy was changed after it was saved; the one that was not is counted.' : '';
-      if (fromFile) { state.duplicates.push({ file: s.sourceFile, first: have.sourceFile, note: note }); drop.look++; }
+      if (fromFile) { state.duplicates.push({ file: s.sourceFile, first: have.sourceFile, note: note, sessionId: s.sessionId }); drop.look++; }
       if (swap) {
         state.sessions[state.sessions.indexOf(have)] = s; state.byId[s.sessionId] = s;
         // 2026-11-13: the changed copy was counted as "needs a look" when it came in; now it is listed only once, as a copy.
@@ -505,7 +505,7 @@
     result.sessions.forEach(function (s) { addSession(s, drop, true); });
   }
   function startDrop() {
-    if (state.sample) { var keep = state.keep; state = fresh(); state.keep = keep; }
+    if (state.sample) { var keep = state.keep; resetReturns(); state = fresh(); state.keep = keep; }
     return { read: 0, look: 0, changed: Object.create(null), had: state.sessions.length };
   }
   function finishDrop(drop) {
@@ -526,9 +526,36 @@
     busy = true;
     var finishActive = null;
     activeReadPromise = new Promise(function (resolve) { finishActive = resolve; });
-    lastRemoved = null;
     var drop = startDrop();
     try {
+      // Recognize our own teacher downloads, including browser-numbered copies.
+      // Keep them out of the result reader, the ZIP budget and saved bundles.
+      if (window.AlloPacketHandoff && window.AlloPacketHandoff.classList && $('class-returns')) {
+        var lists = [];
+        all = all.filter(function (item) {
+          if (!/^Packets-(?:class-list|waiting)(?: ?\(\d+\)|-\d+)?\.txt$/i.test(item.name)) return true;
+          lists.push(item);
+          return false;
+        });
+        if (lists.length) {
+          say('Reading the class list.');
+          if (lists.length > 1) listProblem('Choose one class list at a time. No lists were combined.');
+          else if (expectedCodes.length) listProblem('The current list is still in use. Clear it before adding a different list.');
+          else await openReturnList(lists[0]);
+          $('class-returns').open = true;
+          if (!all.length) {
+            if (state.screen === 'empty') go('empty', false);
+            else placeReturns();
+            var ready = !!expectedCodes.length && $('returns-error').hidden;
+            if (ready && state.screen === 'empty') $('choose').focus();
+            else if (!ready && $('returns-error').scrollIntoView) $('returns-error').scrollIntoView({ block: 'center' });
+            else $('class-returns').querySelector('summary').focus();
+            say(ready ? 'Class list read. ' + $('returns-total').textContent + '.' : 'No new list was read.');
+            return { ok: ready, read: 0, look: 0 };
+          }
+        }
+      }
+      lastRemoved = null;
       var files = all.slice(0, reader.MAX_FILES);
       state.leftOut += all.length - files.length;
       say('Reading ' + count(files.length, 'file') + '.');
@@ -589,6 +616,7 @@
     activeReadPromise = new Promise(function (resolve) { finishActive = resolve; });
     lastRemoved = null;
     unsavedEdits = false;
+    resetReturns();
     state = fresh();
     state.sample = true;
     say('Reading the sample files.');
@@ -665,6 +693,478 @@
   function changed() {
     model = reader.addUp(state.sessions, { merges: state.merges, apart: state.apart });
     persist();
+    if (expectedCodes.length) drawReturns();
+  }
+
+  // The teacher's comparison list never goes into state, bundles, reports or browser storage.
+  var expectedCodes = [], listRead = 0, returnScope = '', returnFrom = '';
+  function placeReturns() {
+    var box = $('class-returns');
+    if (!box || box.hidden) return;
+    var active = expectedCodes.length || !$('returns-error').hidden;
+    var waiting = active && state.screen === 'empty';
+    var before = waiting ? $('state-empty').querySelector('.drop-foot')
+      : active && state.screen === 'check' ? $('check-body') : $('save-nudge');
+    if (box.nextElementSibling !== before) before.parentNode.insertBefore(box, before);
+    $('state-empty').querySelector('.drop-foot').hidden = !!waiting && !!expectedCodes.length;
+    setText('drop-sub', waiting && expectedCodes.length
+      ? 'List ready for ' + count(expectedCodes.length, 'student') + '. Choose the files your students turned in.'
+      : defaultDropHint);
+  }
+  var defaultDropHint = $('drop-sub') && $('drop-sub').textContent;
+  function resetReturns() {
+    listRead++;
+    expectedCodes = [];
+    returnScope = returnFrom = '';
+    if (!$('class-returns')) return;
+    $('returns-codes').value = $('returns-file').value = '';
+    $('returns-type').setAttribute('aria-expanded', 'false');
+    show('returns-manual', false);
+    show('returns-entry', true);
+    show('returns-report', false);
+    show('returns-error', false);
+    ['returns-only', 'returns-packet', 'returns-from', 'returns-breakdown', 'returns-total', 'returns-error', 'returns-said'].forEach(function (id) { setText(id, ''); });
+  }
+  function returnActivity(s) {
+    return JSON.stringify([s.mode, s.packetId, s.title, s.form]);
+  }
+  function drawReturns() {
+    var body = $('returns-breakdown'), pick = $('returns-packet'), from = $('returns-from');
+    // A teacher who combined several versions has not chosen to include a later assignment.
+    var combined = returnScope === '*' && new Set(Array.from(pick.options, function (item) { return item.value; }));
+    body.textContent = pick.textContent = from.textContent = '';
+    var activities = new Map(), labels = new Map();
+    state.sessions.forEach(function (s) {
+      var key = returnActivity(s);
+      if (activities.has(key)) return;
+      var title = (s.title || s.packetId || 'Untitled') + (formText(s.form) ? ' · ' + s.form : '');
+      activities.set(key, { title: title, id: s.packetId });
+      labels.set(title, (labels.get(title) || 0) + 1);
+    });
+    function option(control, key, label) {
+      var item = el('option', '', label);
+      item.value = key;
+      control.appendChild(item);
+    }
+    if (activities.size > 1) option(pick, '', 'Choose an activity');
+    activities.forEach(function (a, key) {
+      if (combined && !combined.has(key)) returnScope = '';
+      option(pick, key, a.title + (labels.get(a.title) > 1 ? ' · ' + a.id : ''));
+    });
+    if (activities.size > 1) option(pick, '*', 'Count all these activities together');
+    show('returns-activity', activities.size > 1);
+    show('returns-only', activities.size === 1);
+    setText('returns-only', activities.size === 1 ? pick.options[0].textContent : '');
+    if (returnScope !== '*' && !activities.has(returnScope)) returnScope = '';
+    if (activities.size === 1) returnScope = pick.value;
+    pick.value = returnScope;
+    var sessions = state.sessions.filter(function (s) { return returnScope === '*' || returnActivity(s) === returnScope; });
+    var days = Array.from(new Set(sessions.map(function (s) { return s.date; }).filter(Boolean))).sort();
+    show('returns-dates', days.length > 1 || (days.length === 1 && sessions.some(function (s) { return !s.date; })));
+    option(from, '', 'All dates');
+    days.forEach(function (day) { option(from, day, showDate(day) + ' onward'); });
+    if (days.indexOf(returnFrom) < 0) returnFrom = '';
+    from.value = returnFrom;
+    show('returns-entry', false);
+    show('returns-report', true);
+    function report(text) {
+      setText('returns-total', text);
+      setText('returns-said', text);
+    }
+    if (!activities.size) {
+      report(count(expectedCodes.length, 'student') + ' on the list');
+      add(body, el('p', 'hint', 'Add student results to see who has turned in their work. This list stays in this tab only.'));
+      return;
+    }
+    if (!returnScope) {
+      report('Choose an activity');
+      add(body, el('p', 'hint', 'Select one activity. Count all together only if these files belong to the same assignment, such as different versions of a check.'));
+      return;
+    }
+    var counts = new Map(), included = new Set(), outside = new Set(), changedFiles = new Set();
+    var latest = new Map();
+    function keyOf(name) { return canonKey(reader.labelKey(name)); }
+    expectedCodes.forEach(function (name) { counts.set(keyOf(name), 0); });
+    if (counts.size !== expectedCodes.length) {
+      report('Check combined code names');
+      add(body, el('p', 'hint', 'Two listed students are combined in these results. Review the combined names under Check what was read or correct the list.'));
+      return;
+    }
+    sessions.forEach(function (s) {
+      if (returnFrom && (!s.date || s.date < returnFrom)) return;
+      included.add(s.sessionId);
+      var key = keyOf(s.learner);
+      if (s.integrity === 'changed') changedFiles.add(s.learner || 'No code name');
+      else if (!counts.has(key)) outside.add(s.learner || 'No code name');
+      else {
+        counts.set(key, counts.get(key) + 1);
+        if (!latest.has(key)) latest.set(key, new Map());
+        var activity = returnActivity(s), byActivity = latest.get(key), prior = byActivity.get(activity);
+        if (!prior || s.start > prior.start || (s.start === prior.start && s.sessionId > prior.sessionId)) byActivity.set(activity, s);
+      }
+    });
+    var waiting = [], received = [], multiple = [];
+    expectedCodes.forEach(function (code) {
+      var n = counts.get(keyOf(code));
+      (n ? received : waiting).push(code);
+      if (n > 1) multiple.push(code + ' (' + n + ')');
+    });
+    var repeats = state.duplicates.filter(function (d) { return included.has(d.sessionId); }).length;
+    report(received.length + ' of ' + expectedCodes.length + ' received');
+    var progress = el('progress', 'class-progress');
+    progress.max = expectedCodes.length;
+    progress.value = received.length;
+    progress.setAttribute('aria-label', 'Students with a matching result');
+    add(body, progress, el('p', 'hint', 'Counts each student once using the files on this page. A match means a result was received, even if the student stopped early.'));
+    function group(title, codes, expand) {
+      if (!codes.length) return;
+      var details = el('details', 'return-group'), list = el('ul');
+      details.open = !!expand;
+      codes.forEach(function (name) { add(list, el('li', '', name)); });
+      add(body, add(details, el('summary', '', title + ' (' + codes.length + ')'), list));
+      return details;
+    }
+    var missing = group('Still waiting', waiting, waiting.length <= 8);
+    if (missing) {
+      var save = button('btn btn-small', 'Save waiting list');
+      save.addEventListener('click', function () {
+        var ok = window.AlloPacketHandoff.startDownload(doc, waiting.join('\r\n') + '\r\n', 'Packets-waiting.txt', 'text/plain;charset=utf-8');
+        setText('returns-said', ok ? 'Waiting list saved.' : 'This browser could not save the list.');
+      });
+      add(missing, save);
+    }
+    group('Received', received);
+    group('More than one result', multiple);
+    group('Code names outside this list', Array.from(outside), true);
+    group('Changed files left out of the count', Array.from(changedFiles), true);
+    if (repeats) add(body, el('p', 'hint', count(repeats, 'duplicate copy', 'duplicate copies') + ' ignored. See Check what was read for details.'));
+    if (received.length && !state.sample) addReturnPractice(body, received.map(function (code) {
+      var key = keyOf(code);
+      return { label: code, key: key, sessions: Array.from(latest.get(key).values()) };
+    }));
+  }
+
+  // Use each student's Try again items, never their review items or total score.
+  // Prefer shared items that distinguish a smaller group. Count each student
+  // once, even when multiple items match. Ties follow class list and item order.
+  function suggestPracticeGroups(candidates) {
+    var byItem = new Map(), assigned = new Set(), suggestions = [];
+    candidates.forEach(function (candidate) {
+      candidate.missed.forEach(function (word) {
+        var key = word.toLowerCase();
+        if (!byItem.has(key)) byItem.set(key, { focus: word, rows: [] });
+        byItem.get(key).rows.push(candidate);
+      });
+    });
+    function priority(item) { return item.rows.length === candidates.length ? 1 : item.rows.length; }
+    function assign(rows, focus) {
+      // When one focus exceeds the maker limit, keep both sets a similar size.
+      var size = Math.ceil(rows.length / Math.ceil(rows.length / 40));
+      for (var start = 0; start < rows.length; start += size) {
+        var members = rows.slice(start, start + size);
+        members.forEach(function (row) { assigned.add(row); });
+        suggestions.push({ members: new Set(members), focus: focus, opened: false });
+      }
+    }
+    Array.from(byItem.values()).filter(function (item) { return item.rows.length > 1; })
+      .sort(function (a, b) { return priority(b) - priority(a); })
+      .forEach(function (item) {
+        var remaining = item.rows.filter(function (row) { return !assigned.has(row); });
+        if (remaining.length > 1) assign(remaining, item.focus);
+      });
+    candidates.forEach(function (row) { if (!assigned.has(row)) assign([row], row.missed[0]); });
+    return suggestions;
+  }
+
+  // Keep this review independent of the group table and its search. A teacher
+  // can combine versions, but only the returns counted above enter the draft.
+  function addReturnPractice(host, learners) {
+    var kit = window.AlloPacketHandoff;
+    if (!kit || !kit.openReturnPractice || !followupKit || !followupKit.analyzeFollowup) return;
+    var titles = { word_sounds: 'Phonics practice', vocab: 'Vocabulary practice', math_practice: 'Math fact practice' };
+    function plan(rows) {
+      return followupKit.analyzeFollowup({ scope: 'group', learners: rows }, { reader: reader }).targets;
+    }
+    var all = plan(learners);
+    var kinds = Object.keys(titles).filter(function (kind) { return !!all[kind]; });
+    if (!kinds.length) return;
+    var fold = el('details', 'return-practice');
+    add(host, add(fold, el('summary', '', 'Plan follow-up practice')));
+    fold.addEventListener('toggle', function build() {
+      if (!fold.open) return;
+      fold.removeEventListener('toggle', build);
+      var groups = {}, selections = {};
+      kinds.forEach(function (kind) { groups[kind] = []; });
+      learners.forEach(function (learner) {
+        var targets = plan([learner]);
+        kinds.forEach(function (kind) {
+          if (targets[kind]) groups[kind].push({ learner: learner, missed: targets[kind].missedItems });
+        });
+      });
+      var review = el('div', 'return-review');
+      if (kinds.length > 1) {
+        var select = el('select');
+        kinds.forEach(function (id) {
+          var option = el('option', '', titles[id]);
+          option.value = id;
+          select.appendChild(option);
+        });
+        select.addEventListener('change', function () { showGroup(select.value); });
+        add(fold, add(el('label', '', 'What would you like to practice?'), select));
+      }
+      fold.appendChild(review);
+      function showGroup(kind) {
+        review.textContent = '';
+        var candidates = groups[kind];
+        var saved = selections[kind];
+        if (!saved) {
+          var suggestions = suggestPracticeGroups(candidates);
+          saved = selections[kind] = {
+            current: 0, edited: false, lastOpened: [],
+            sets: [{ members: new Set(candidates.length <= 40 ? candidates : []) }].concat(suggestions.length > 1 ? suggestions : [])
+          };
+        }
+        var sets = saved.sets;
+        var picker, editor, members, unassigned, restore, next, warning;
+        var group = el('fieldset', 'class-list-picker');
+        var legend = el('legend', '', 'Who will practice?');
+        var grid = el('div', 'class-list-grid');
+        var checks = candidates.map(function (row) {
+          var box = el('input');
+          box.type = 'checkbox';
+          add(grid, add(el('label'), box, el('span', '', row.learner.label)));
+          return box;
+        });
+        add(group, legend, grid);
+        var bulk;
+        if (candidates.length > 4) {
+          bulk = button('btn btn-small btn-text', 'Clear selection');
+          bulk.addEventListener('click', function () {
+            var selectAll = sets[0].members.size === 0;
+            checks.forEach(function (box) { box.checked = selectAll; });
+            update();
+          });
+          group.appendChild(bulk);
+        }
+        if (sets.length > 1) {
+          picker = el('select', 'return-sets');
+          sets.forEach(function (_, i) {
+            var option = el('option', '', i ? '' : 'One practice set');
+            option.value = String(i);
+            picker.appendChild(option);
+          });
+          picker.addEventListener('change', function () { pickSet(picker.selectedIndex); });
+          var prompt = el('label', 'return-set-label', 'One set or ' + (sets.length - 1) + ' suggested groups?');
+          var basis = kind === 'math_practice' ? 'facts' : 'words';
+          add(review, add(prompt, picker), el('p', 'hint', 'Groups are based on ' + basis + ' students missed or retried in their latest work.'));
+          members = el('p', 'return-members');
+          unassigned = el('p', 'hint return-unassigned');
+          warning = el('p', 'hint return-changed');
+          warning.setAttribute('role', 'status');
+          editor = el('details', 'return-editor');
+          restore = button('btn btn-text btn-small', 'Restore suggested groups');
+          restore.addEventListener('click', function () {
+            sets = saved.sets = [sets[0]].concat(suggestPracticeGroups(candidates));
+            saved.edited = false;
+            pickSet(1);
+            picker.focus();
+          });
+          add(editor, el('summary', '', 'Change students'),
+            el('p', 'hint', 'Select a student to move them here. Clear their box to leave them out.'), group, restore);
+          next = button('btn btn-small return-next', 'Next group');
+          next.addEventListener('click', function () {
+            var index = nextSet();
+            if (index) { pickSet(index); picker.focus(); }
+          });
+        } else {
+          add(review, el('p', 'hint', 'These students missed an item or tried again in their latest work.'));
+        }
+        var preview = el('div', 'return-preview');
+        var msg = el('p', 'hint');
+        msg.setAttribute('role', 'status');
+        var launch = button('btn btn-primary btn-small', 'Open ' + titles[kind].toLowerCase());
+        var draft;
+        function items(label, values) {
+          if (!values.length) return;
+          var list = el('ul');
+          values.forEach(function (word) { add(list, el('li', '', word)); });
+          add(preview, el('strong', '', label), list);
+        }
+        function pickSet(index) {
+          saved.current = index;
+          if (picker) {
+            picker.selectedIndex = index;
+            editor.open = false;
+            [members, unassigned, editor, warning].forEach(function (node) {
+              if (index) review.insertBefore(node, preview);
+              else node.remove();
+            });
+          }
+          if (index) editor.insertBefore(group, restore);
+          else review.insertBefore(group, preview);
+          checks.forEach(function (box, i) { box.checked = sets[index].members.has(candidates[i]); });
+          update();
+        }
+        function nextSet() {
+          for (var step = 1; step < sets.length - 1; step++) {
+            var index = 1 + (saved.current - 1 + step) % (sets.length - 1);
+            if (sets[index].members.size && !sets[index].opened) return index;
+          }
+          return 0;
+        }
+        function describeSets(chosen) {
+          if (!picker) return;
+          var owners = new Map(), changed = [];
+          sets.forEach(function (set, i) {
+            if (!i) return;
+            var rows = Array.from(set.members);
+            // A previous tab keeps its original students, including after Restore.
+            var prior = saved.lastOpened[i];
+            set.opened = !!prior && prior.size === rows.length && rows.every(function (row) { return prior.has(row); });
+            if (prior && !set.opened) changed.push(i);
+            rows.forEach(function (row) { owners.set(row, i); });
+            var shared = rows.length && rows.every(function (row) {
+              return row.missed.some(function (word) { return word.toLowerCase() === set.focus.toLowerCase(); });
+            }) && set.focus;
+            picker.options[i].textContent = 'Group ' + i + (shared ? ' · ' + shared : '') +
+              ' (' + rows.length + ')' + (set.opened ? ' · opened' : '');
+          });
+          var left = candidates.filter(function (row) { return !owners.has(row); });
+          unassigned.hidden = !saved.current || !left.length;
+          unassigned.textContent = unassigned.hidden ? '' : 'Outside the groups · ' + left.map(function (row) { return row.learner.label; }).join(', ');
+          members.textContent = saved.current ? chosen.map(function (row) { return row.learner.label; }).join(', ') || 'No students selected' : '';
+          warning.hidden = !changed.length;
+          warning.textContent = !changed.length ? '' : (changed.length === 1 ? 'Group ' : 'Groups ') + changed.join(', ') +
+            ' changed. Earlier tabs still have the old lists. Reopen changed groups before saving.';
+          restore.hidden = !saved.edited;
+          next.hidden = !saved.current || !sets[saved.current].opened || !nextSet();
+          checks.forEach(function (box, i) {
+            var row = candidates[i], owner = owners.get(row);
+            box.disabled = !!saved.current && chosen.length >= 40 && !box.checked;
+            var label = box.nextElementSibling;
+            label.textContent = row.learner.label;
+            if (saved.current) {
+              var source = !owner ? 'Outside groups' : owner !== saved.current ? 'Group ' + owner : '';
+              add(label, el('small', '', (source ? source + ' · ' : '') + row.missed.slice(0, 2).join(', ')));
+            }
+          });
+          legend.textContent = saved.current && chosen.length === 40 ? 'Group full. Clear a box to add someone.' : 'Who will practice?';
+        }
+        function update() {
+          draft = null;
+          launch.disabled = true;
+          preview.textContent = '';
+          var chosen = candidates.filter(function (_, i) { return checks[i].checked; });
+          sets[saved.current].members = new Set(chosen);
+          describeSets(chosen);
+          if (bulk) {
+            bulk.textContent = chosen.length ? 'Clear selection' : 'Select all';
+            bulk.hidden = !!saved.current || (!chosen.length && candidates.length > 40);
+          }
+          if (!chosen.length || chosen.length > 40) {
+            msg.textContent = candidates.length > 40 ? 'Choose 1 to 40 students for this group.' : 'Choose at least one student.';
+            if (saved.current) editor.open = true;
+            return;
+          }
+          var students = chosen.map(function (row) { return row.learner; });
+          var spec = plan(students)[kind];
+          if (!spec) { msg.textContent = 'There are no practice items for this selection.'; return; }
+          draft = Object.assign({}, spec.draft, {
+            title: titles[kind] + (saved.current ? ' - Set ' + saved.current : ''),
+            studentCodes: students.map(function (learner) { return learner.label; })
+          });
+          // The teaching summary can include scores. Only the practice settings are needed.
+          delete draft.focusSummary;
+          // Rehearsal teaches at most three new facts and assumes everyone knows
+          // the review facts. Cover, copy, compare includes the whole preview.
+          if (kind === 'math_practice') draft.method = 'ccc';
+          items('Try again', spec.missedItems);
+          items('Review', spec.reviewItems);
+          if (kind === 'vocab' && spec.items.length < 4) {
+            add(preview, el('p', 'hint', 'Add words in the maker to reach four choices for each question.'));
+          }
+          msg.textContent = count(chosen.length, 'student') + (chosen.length === 1 ? ' selected.' : ' will practice the same set.');
+          launch.disabled = false;
+        }
+        grid.addEventListener('change', function (event) {
+          if (saved.current) {
+            var row = candidates[checks.indexOf(event.target)];
+            saved.edited = true;
+            sets.forEach(function (set, i) {
+              if (i && i !== saved.current) set.members.delete(row);
+            });
+          }
+          update();
+        });
+        launch.addEventListener('click', function () {
+          if (!draft || !launch.isConnected) return;
+          try {
+            kit.openReturnPractice(draft);
+            if (saved.current) {
+              saved.lastOpened[saved.current] = new Set(sets[saved.current].members);
+              describeSets(Array.from(sets[saved.current].members));
+            }
+            msg.textContent = 'Draft opened. Review the activity in the new tab before saving.';
+          } catch (error) { msg.textContent = error.message || 'Could not open practice. Please try again.'; }
+        });
+        add(review, preview, msg, add(el('div', 'return-actions'), launch, next),
+          el('p', 'hint', 'Opens a new tab with these items and the selected code names. Nothing is sent to students.'));
+        pickSet(saved.current);
+      }
+      showGroup(kinds[0]);
+    });
+  }
+  function listProblem(text) { setText('returns-error', text); show('returns-error', !!text); }
+  function useReturnList(raw) {
+    var parsed = window.AlloPacketHandoff.classList(raw, 500);
+    if (parsed.error) { listProblem(parsed.error); return; }
+    resetReturns();
+    expectedCodes = parsed.names;
+    drawReturns();
+    placeReturns();
+    if ($('returns-activity').hidden) $('class-returns').querySelector('summary').focus();
+    else $('returns-packet').focus();
+  }
+  async function openReturnList(file) {
+    if (!file) return;
+    var read = ++listRead;
+    if (file.size > 65536 || !/\.txt$/i.test(file.name)) {
+      listProblem('Choose a small .txt file of code names, such as Packets-class-list.txt.');
+      return;
+    }
+    var raw;
+    try { raw = await readText(file); }
+    catch (_) {
+      if (read === listRead) listProblem('Could not read the list. Try pasting the code names instead.');
+      return;
+    }
+    if (read === listRead) useReturnList(raw);
+  }
+  function setupReturns() {
+    var kit = window.AlloPacketHandoff;
+    if (!$('class-returns') || !kit || !kit.classList) return;
+    show('class-returns', true);
+    $('returns-type').addEventListener('click', function () {
+      var on = $('returns-manual').hidden;
+      show('returns-manual', on);
+      this.setAttribute('aria-expanded', String(on));
+      if (on) $('returns-codes').focus();
+    });
+    $('returns-use').addEventListener('click', function () { listRead++; useReturnList($('returns-codes').value); });
+    $('returns-codes').addEventListener('input', function () { listRead++; listProblem(''); });
+    $('returns-open').addEventListener('click', function () { $('returns-file').click(); });
+    $('returns-file').addEventListener('change', function () {
+      var file = this.files && this.files[0];
+      this.value = '';
+      openReturnList(file);
+    });
+    $('returns-clear').addEventListener('click', function () {
+      resetReturns();
+      placeReturns();
+      $(state.screen === 'empty' ? 'choose' : state.screen === 'check' ? 'check-more' : 'returns-open').focus();
+    });
+    $('returns-packet').addEventListener('change', function () { returnScope = this.value; returnFrom = ''; drawReturns(); });
+    $('returns-from').addEventListener('change', function () { returnFrom = this.value; drawReturns(); });
   }
   // 2026-11-27 (Item 2.5): flag when two distinct results share the same two-word code name on the same day for the same packet.
   function duplicateCodeNames() {
@@ -689,6 +1189,7 @@
   function lookCount() { return state.notResults.length + state.duplicates.length + model.changed.length + model.suggestions.length + duplicateCodeNames().length; }
   function go(screen, focus) {
     state.screen = screen;
+    placeReturns();
     show('state-empty', screen === 'empty');
     show('state-check', screen === 'check');
     show('state-results', screen === 'results');
@@ -5315,7 +5816,7 @@
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: '',
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa') ? bi : '',
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa' || bi === 'ln' || bi === 'rw' || bi === 'rn' || bi === 'ps') ? bi : '',
       };
     } catch (_) {
       return empty;
@@ -6666,6 +7167,8 @@
   }
   function startOver() {
     clearOnePagePrint();
+    resetReturns();
+    if ($('class-returns')) $('class-returns').open = false;
     forgetStored();
     state = fresh();
     model = null;
@@ -6712,6 +7215,7 @@
       $('samples').hidden = true;
       return;
     }
+    setupReturns();
     var pickFiles = function () { $('files').click(); };
     $('choose').addEventListener('click', pickFiles);
     $('add-more').addEventListener('click', pickFiles);

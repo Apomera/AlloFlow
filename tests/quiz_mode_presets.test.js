@@ -70,7 +70,7 @@ describe('quiz modes as customizable presets', () => {
     expect(source).toContain('Customize questions');
     expect(source).toContain('Closing reflection');
     expect(source).toContain('(unscored)');
-    expect(source).toContain('[0, 1, 2].map');
+    expect(source).toContain('[0, 1, 2, 3, 4, 5].map');
     // Localised: the group headings and format labels must still exist, now as
     // key + English fallback.
     expect(source).toContain("qzText('group_core', 'Core formats')");

@@ -41,7 +41,7 @@ test.describe('Osprey plumage surfaces', () => {
       w.ospreyMeshes = w.ospreyWings.flatMap(group => group.children); w.ospreyOriginalMaterials = w.ospreyMeshes.map(mesh => mesh.material);
       const c = body.geometry.attributes.color, p = body.geometry.attributes.position;
       let top = 0, bottom = 0; for (let i = 0; i < p.count; i++) { if (p.getY(i) > p.getY(top)) top = i; if (p.getY(i) < p.getY(bottom)) bottom = i; }
-      return { torso: { top: c.getX(top), bottom: c.getX(bottom), vertices: p.count },
+      return { torso: { top: c.getX(top), bottom: c.getX(bottom), feathers: body.geometry.userData.neckPlumes, vertices: p.count },
         meshes: w.ospreyMeshes.map(mesh => ({ vertices: mesh.geometry.attributes.position.count,
           finite: [mesh.geometry.attributes.position, mesh.geometry.attributes.normal, mesh.geometry.attributes.rhOspreyWing, mesh.geometry.morphAttributes.position[0], mesh.geometry.morphAttributes.normal[0]].every(attr => Array.from(attr.array).every(Number.isFinite)),
           coords: mesh.geometry.attributes.rhOspreyWing.count, compiled: !!mesh.material.userData.ospreyUnderwingCompiled,
@@ -49,7 +49,8 @@ test.describe('Osprey plumage surfaces', () => {
           texture: mesh.material.map.uuid, normal: mesh.material.normalMap?.uuid || '' })) };
     });
     expect(structure.torso.top).toBeLessThan(0.10); expect(structure.torso.bottom).toBeGreaterThan(0.9);
-    expect(structure.torso.vertices).toBe(quality === 'low' ? 425 : 925);
+    expect(structure.torso.feathers).toBe(quality === 'low' ? 26 : 76);
+    expect(structure.torso.vertices).toBe((quality === 'low' ? 425 : 925) + 15 * structure.torso.feathers);
     structure.meshes.forEach(mesh => { expect(mesh.finite).toBe(true); expect(mesh.compiled).toBe(true); expect(mesh.coords).toBe(mesh.vertices); });
     const flying = await snapshot(page);
     expect(structure.meshes.length).toBe(4 + flying.leftPrimaryFeatherCount + flying.rightPrimaryFeatherCount);

@@ -668,6 +668,91 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     });
     return { horizonSeconds: horizon, sampleSeconds: 15, base: base, samples: samples, sunlight: sunlight };
   }
+  function issSunriseShift() {
+    var orbit = issMapLighting({ beta: 20 });
+    return { phase: orbit.eclipseEnd - 420 * 360 / orbit.periodSeconds, beta: 20, tracking: true, motorEnabled: false };
+  }
+  // The drive forecast splits the orbit at shadow edges. Integrate linear
+  // solar segments, splitting at load changes and charge/discharge reversals.
+  function issShiftEnergy(forecast, racks, late) {
+    var count = Math.round(issFlightNumber(racks, 3, 0, 3)), stored = 24, min = 24, lowTime = 0;
+    var solar = 0, demand = 0, losses = 0, spilled = 0, points = [{ time: 0, charge: 60 }];
+    function integrate(start, end, a, b, load) {
+      if ((a < load && b > load) || (a > load && b < load)) {
+        var split = start + (end - start) * (load - a) / (b - a);
+        integrate(start, split, a, load, load);
+        integrate(split, end, load, b, load);
+        return;
+      }
+      var hours = (end - start) / 3600, generated = hours * (a + b) / 2, net = generated - hours * load;
+      solar += generated; demand += load * hours;
+      // Even at maximum demand, 24 kWh covers the full ten-minute exercise.
+      var used = Math.min(net, (40 - stored) / .95);
+      var change = used >= 0 ? used * .95 : used / .95;
+      spilled += net - used; losses += used - change;
+      stored = Math.min(40, stored + change);
+      if (stored < min) { min = stored; lowTime = end; }
+      points.push({ time: end, charge: stored * 2.5 });
+    }
+    forecast.sunlight.intervals.forEach(function (interval) {
+      interval.points.forEach(function (p, i, values) {
+        if (!i) return;
+        var prev = values[i - 1], from = prev.seconds, to = p.seconds;
+        var a = 160 * prev.generation, b = 160 * p.generation;
+        function loadAt(t) { return 75 + ((t >= 300) === !!late ? count * 25 : 0); }
+        if (from < 300 && to > 300) {
+          var middle = a + (b - a) * (300 - from) / (to - from);
+          integrate(from, 300, a, middle, loadAt(from));
+          integrate(300, to, middle, b, loadAt(300));
+        } else integrate(from, to, a, b, loadAt(from));
+      });
+    });
+    return { points: points, minimum: min * 2.5, lowTime: lowTime, final: stored * 2.5,
+      generated: solar, demand: demand, losses: losses, spilled: spilled, pass: min >= 10 - 1e-9 };
+  }
+  // Orbit the moving point of interest instead of flying a straight chord
+  // through it. Pick a clear approach once, when the user requests a view.
+  // The bounding boxes describe the visible model, not spacecraft dynamics.
+  function issMapCameraPath(THREE, eye, aim, destination, target, obstacles) {
+    var a = new THREE.Spherical().setFromVector3(eye.clone().sub(aim));
+    var b = new THREE.Spherical().setFromVector3(destination.clone().sub(target));
+    var from = aim.clone(), to = target.clone(), span = from.distanceTo(to);
+    if (a.radius < .01 || b.radius < .01 || (span < .001 && eye.distanceTo(destination) < .001)) return null;
+    var yaw = Math.atan2(Math.sin(b.theta - a.theta), Math.cos(b.theta - a.theta));
+    var sweep = Math.abs(yaw) + Math.abs(b.phi - a.phi);
+    var back = Math.min(3.5, .23 * span + .56 * sweep);
+    var lift = 0, options = { minDistance: .35, maxDistance: 40, closeInspection: true, outwardNormal: null };
+    function sample(t, position, center) {
+      center.lerpVectors(from, to, t);
+      var arch = Math.sin(Math.PI * t);
+      var r = Math.min(40, a.radius + (b.radius - a.radius) * t + back * arch);
+      var phi = a.phi + (b.phi - a.phi) * t - lift * arch;
+      position.setFromSphericalCoords(r, Math.max(.06, Math.min(Math.PI - .06, phi)), a.theta + yaw * t).add(center);
+      // The planet fills the lower part of the scene. Respect the same
+      // floor the orbit and zoom controls use, including on a wide swing.
+      if (position.y < -3.8) position.fromArray(issMapCameraPose(position.toArray(), center.toArray(), options).position);
+    }
+    var p = new THREE.Vector3(), q = new THREE.Vector3(), look = new THREE.Vector3(), segment = new THREE.Box3();
+    function clear() {
+      p.copy(eye);
+      for (var i = 1; i <= 48; i++) {
+        sample(i / 48, q, look);
+        segment.makeEmpty().expandByPoint(p).expandByPoint(q);
+        for (var j = 0; j < obstacles.length; j++) if (segment.intersectsBox(obstacles[j])) return false;
+        p.copy(q);
+      }
+      return true;
+    }
+    var arcs = [0, .48, -.48, .95, -.95];
+    for (var k = 0; k < arcs.length; k++) {
+      lift = arcs[k];
+      if (clear()) return { progress: 0, sample: sample, options: options,
+        duration: Math.min(1.2, .55 + sweep * .11 + span * .032 + Math.abs(lift) * .17) };
+    }
+    // A clean cut is preferable to clipping through an opaque structure.
+    return null;
+  }
+
   // Inspection coordinates are schematic scene units, separate from orbital state.
   // The camera floor keeps the whole target-to-camera segment above Earth's limb.
   function issMapCameraPose(position, target, options) {
@@ -2044,6 +2129,31 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       phase: time === 0 ? 'ready' : time < pulse ? 'pulse' : postureActive ? 'posture' : counterActive ? 'counterpulse' : time < 2.5 ? 'coast' : 'complete' };
   }
 
+  // Earth-centred axes fixed at release. Positive y points toward Earth's centre.
+  function issFreefall(altitude, seconds) {
+    var orbit = issOrbit(issFlightNumber(altitude, ISS_REF_ALT, 200, 2000));
+    var time = issFlightNumber(seconds, 0, 0, 600);
+    var angle = orbit.v * time / orbit.r;
+    return { time: time, angle: angle, radius: orbit.r, gravity: 1000 * ISS_GM / (orbit.r * orbit.r),
+      tangent: orbit.v * time, x: orbit.r * Math.sin(angle), drop: 2 * orbit.r * Math.pow(Math.sin(angle / 2), 2) };
+  }
+
+  // Unity exercise. An instantaneous push, free coast and constant opposing
+  // rail force. The pouch has negligible mass and is waiting at the rail.
+  function issRailTrial(push, load, seconds) {
+    var mass = issFlightNumber(load, 70, 50, 110), impulse = issFlightNumber(push, 10, 2, 22);
+    var force = 8, reach = .25, speed = impulse / mass, coast = 2.5 / speed;
+    var stopDistance = impulse * speed / (2 * force);
+    var overspeed = stopDistance > reach;
+    var residual = Math.sqrt(Math.max(0, speed * speed - 2 * force * reach / mass));
+    var duration = coast + (overspeed ? (speed - residual) * mass / force : impulse / force);
+    var time = issFlightNumber(seconds, 0, 0, duration), brake = Math.max(0, time - coast);
+    return { mass: mass, impulse: impulse, speed: speed, coast: coast, stopDistance: stopDistance,
+      status: overspeed ? 'OVERSPEED' : coast > 25 ? 'TOO SLOW' : 'CONTROLLED',
+      time: time, duration: duration, velocity: Math.max(0, speed - force * brake / mass),
+      position: time * speed - .5 * force * brake * brake / mass };
+  }
+
   // Ideal one-dimensional free flight and contact, in SI units. The initial
   // rail impulse is external; momentum is conserved during the later contact.
   // NASA Glenn: www1.grc.nasa.gov/beginners-guide-to-aeronautics/conservation-of-momentum-2/
@@ -2679,6 +2789,3869 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       });
     });
     return rows.join('\r\n') + '\r\n';
+  }
+
+  function issDockRehearsal(props) {
+    var React = props.React, h = React.createElement, root = React.useRef(null);
+    var duration = React.useState(1), saved = React.useState(null), plan = saved[0], message = React.useState('');
+    function canvas() { return root.current.closest('.iss-root').querySelector('[data-dock-canvas]'); }
+    React.useEffect(function () {
+      var cv = canvas();
+      function reset() { saved[1](null); message[1](''); }
+      if (!cv) return;
+      cv.addEventListener('iss-dock-reset', reset);
+      return function () { cv.removeEventListener('iss-dock-reset', reset); };
+    }, []);
+    function preview() {
+      var cv = canvas(), result = cv && cv._dockRehearse && cv._dockRehearse(duration[0]);
+      saved[1](result);
+      message[1](result ? '' : 'Start a new approach to rehearse a pulse.');
+    }
+    function fly() {
+      var cv = canvas();
+      if (!cv || !cv._dockFlyRehearsal || !cv._dockFlyRehearsal(plan)) {
+        message[1]('Flight conditions changed. Pause and compare again before flying.');
+      } else {
+        var actual = cv._dockState;
+        message[1]('Pulse flown. Predicted along-track velocity ' + plan.brake.pulseEnd.along.toFixed(3) +
+          ' m/s. Measured ' + actual.vy.toFixed(3) + ' m/s. The forecast coast was not flown.');
+      }
+      saved[1](null);
+    }
+    function chart() {
+      var a = plan.coast, b = plan.brake, cyan = '#67e8f9', amber = '#fcd34d';
+      var total = Math.max(.01, a.end.seconds, b.end.seconds), min = 0, max = .01;
+      a.samples.concat(b.samples).forEach(function (p) { min = Math.min(min,p.gap); max = Math.max(max,p.gap); });
+      function x(p) { return 54 + p.seconds / total * 282; }
+      function y(gap) { return 150 - (gap - min) / (max - min) * 116; }
+      function line(run, color, dashed) {
+        return h('g', null,
+          h('polyline', { points: run.samples.map(function (p) { return x(p) + ',' + y(p.gap); }).join(' '),
+            fill: 'none', stroke: color, strokeWidth: 2.6, strokeDasharray: dashed ? '6 5' : null }),
+          h('circle', { cx: x(run.end), cy: y(run.end.gap), r: 4, stroke: color, strokeWidth: 2, fill: '#061425' }));
+      }
+      function reading(run, label, color) {
+        var p = run.end;
+        var event = run.terminal === 'capture' ? 'Soft capture' : run.terminal === 'exit' ? 'Left the zone' :
+          run.terminal === 'miss' ? (Math.abs(p.offset) >= 2.5 ? p.speed > .6 ? 'Fast and off axis' : 'Off axis' : 'Too fast') : 'No contact';
+        return h('div', { style: { padding: 9, borderLeft: '3px solid ' + color, background: '#07182a', borderRadius: 6 } },
+          h('strong', { style: { color: color } }, label + ' · ' + event),
+          h('div',null,'+' + p.seconds.toFixed(2) + ' s · ' + p.speed.toFixed(3) + ' m/s'),
+          h('div',null,'Offset ' + p.offset.toFixed(2) + ' m · Gap ' + p.gap.toFixed(2) + ' m'));
+      }
+      var end = b.pulseEnd;
+      return h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,290px),1fr))', alignItems: 'center', gap: 12, marginTop: 10 } },
+        h('div', { style: { minWidth: 0 } },
+          h('svg', { viewBox: '0 0 356 186', role: 'img', 'aria-label':__alloT('stem.spacestation.brake_chart_aria', 'Along-track gap to the contact plane over time. Solid cyan shows the brake plan and dashed gold shows coasting. Both end at contact, exit or 120 seconds.'),
+            style: { width: '100%', display: 'block', background: '#04101f', borderRadius: 10, fill: '#dbeafe', fontSize: 11 } },
+            h('text', { x: 12, y: 18, fontWeight: 700 }, 'Gap to contact plane (m)'),
+            h('text', { x: 337, y: 18, textAnchor: 'end', fill: '#93c5fd' }, 'Time ahead (s)'),
+            [0,.5,1].map(function (f) {
+              var gap = min + f * (max-min), t = f * total, px = 54 + f * 282;
+              return h('g', { key: f },
+                h('path', { d: 'M54 '+y(gap)+'H336M'+px+' 34V150', stroke: '#274158', fill: 'none' }),
+                h('text', { x: 48, y: y(gap)+4, textAnchor: 'end' }, gap.toFixed(max-min<1?3:1)),
+                h('text', { x: px, y: 171, textAnchor: 'middle' }, t.toFixed(total<1?3:1)));
+            }),
+            h('path',{d:'M54 '+y(0)+'H336',stroke:'#fda4af',strokeDasharray:'3 3'}),
+            line(b,cyan,false),line(a,amber,true)),
+          h('div', { style: { marginTop: 6, color: '#cbd5e1' } }, 'Zero gap marks the contact plane. Check offset too. A soft capture needs less than 2.5 m of offset and speed at or below 0.6 m/s.')),
+        h('div', { style: { display:'grid', gap:7, fontVariantNumeric:'tabular-nums' } },
+          h('strong',null,'Snapshot at ' + plan.time.toFixed(2) + ' s · ' + (plan.precision?'Precision':'Full thrust') + ' · ' + (plan.mode?'Orbital drift':'Straight-line model')),
+          reading(a,'Coast (dashed)',amber), reading(b,'Brake (solid)',cyan),
+          h('div',null,'After ' + end.seconds.toFixed(2) + ' s of the plan, along-track velocity changes from ' +
+            b.samples[0].along.toFixed(3) + ' to ' + end.along.toFixed(3) + ' m/s. Propellant used ' + end.fuel.toFixed(4) + ' kg.'),
+          h('div', { style: { color:'#a5f3fc' } }, !end.fuel ? 'No propellant remains. Both paths are unpowered.' :
+            end.along < 0 ? 'Along-track velocity is now negative. A sustained brake command can reverse motion.' :
+            b.terminal === 'capture' ? 'Try a different pulse length. Can you capture with less propellant?' :
+            Math.abs(b.end.offset)>=2.5 ? 'Check the sideways offset. Slowing the approach alone may leave the capsule off axis.' :
+            'Compare the speed and gap at each endpoint. Does a slower approach still reach the port in time?'),
+          h('div',{className:'iss-experiment-actions'},
+            h('button',{type:'button',disabled:!end.fuel,onClick:fly,'data-dock-fly-rehearsal':''},'Fly brake pulse only'))));
+    }
+    return h('section',{ref:root,tabIndex:-1,'data-dock-rehearsal':'','aria-label':__alloT('stem.spacestation.brake_practice_aria', 'Brake rehearsal'),
+      style:{margin:'12px 0',padding:12,border:'1px solid #365874',borderRadius:12,background:'#10263b',color:'#e2e8f0',fontSize:13,lineHeight:1.55}},
+      h('div',{className:'iss-dock-range-heading'},props.back(),h('strong',{style:{fontSize:15,color:'#a5f3fc'}},'Brake rehearsal')),
+      h('div',null,'Will braking change when you arrive, where you arrive, or both? Compare 120 seconds of coasting with one brake pulse followed by coasting. Rate hold is off in both predictions.'),
+      h('div',{className:'iss-experiment-actions'},
+        h('label',null,'Brake duration ',h('select',{value:duration[0],style:{padding:8,background:'#07182a',color:'#e2e8f0',border:'1px solid #58748a',borderRadius:6},
+          onChange:function(e){duration[1](Number(e.target.value)); saved[1](null); message[1]('');}},
+          [.25,.5,1,2].map(function(t){return h('option',{key:t,value:t},t+' s');}))),
+        h('button',{type:'button',onClick:preview,'data-dock-rehearse':''},'Pause and compare')),
+      h('div',{role:'status'},plan ? 'Snapshot saved without spending fuel. ' + (plan.brake.terminal==='capture'?'Brake plan predicts a soft capture.':'Review both endpoints below.') : message[0]),
+      plan ? chart() : null);
+  }
+
+  // Capture only on request. A student can compare schedules while the
+  // live 3-D scene continues to move independently of this frozen forecast.
+  function issPowerShift(props) {
+    var React = props.React, h = React.createElement, root = React.useRef(null);
+    var setup = React.useState(null), scene = setup[0];
+    var slots = React.useState(3), count = slots[0], timing = React.useState(false), late = timing[0];
+    var tested = React.useState(false), show = tested[0], notice = React.useState('');
+    function canvas() { return root.current.closest('.iss-root').querySelector('.iss-station-stage canvas'); }
+    function load(live) {
+      var cv = canvas(), state = live && cv && cv._issLightingState && cv._issLightingState();
+      if (live && !state) { notice[1]('The 3-D view is unavailable. Try the sunrise case.'); return; }
+      var start = live ? Object.assign({}, state, { actualAlpha: state.arrayAlpha, actualFeather: state.arrayFeather,
+        arrayAlpha: state.commandAlpha, arrayFeather: state.commandFeather }) : issSunriseShift();
+      setup[1]({ live: live, forecast: issMapDriveForecast(start, 600) });
+      tested[1](false); notice[1](live ? 'Snapshot captured. Capture again after changing the orbit or panels.' : '');
+    }
+    function action(label, handler, selected, key) {
+      return h('button', { key: key || label, type: 'button', onClick: handler, 'aria-pressed': selected }, label);
+    }
+    function controls() { return h('div', { className: 'iss-experiment-actions' }, Array.prototype.slice.call(arguments)); }
+    function experiment() {
+      var forecast = scene.forecast, light = forecast.sunlight, plan = show && issShiftEnergy(forecast, count, late);
+      var other = show && issShiftEnergy(forecast, count, !late);
+      var x = function (t) { return 39 + t * .5; }, y = function (pct) { return 161 - 1.22 * pct; };
+      function trace(run, compare) {
+        return h('polyline', { points: run.points.map(function (p) { return x(p.time) + ',' + y(p.charge); }).join(' '),
+          stroke: compare ? '#c4b5fd' : '#67e8f9', fill: 'none', strokeWidth: compare ? 2 : 3, strokeDasharray: compare ? '4 4' : null });
+      }
+      function pct(v) { return v.toFixed(1) + '%'; }
+      var verdict = !show ? '' : !plan.pass ? other.pass ? 'Reserve breached. Switch the time slot to protect the battery.' :
+        'Both slots fall below reserve. Try fewer racks or capture a brighter orbit.' :
+        count === 3 ? 'Mission complete. All three racks ran without crossing the reserve line.' :
+        'Reserve protected. Can you run more racks by changing the start time?';
+      var evidence = show ? __alloAriaFill(__alloT('stem.spacestation.eclipse_evidence', 'Lowest charge {minimum} at {time} min. Final charge {final}. The other slot reaches a low of {other}.'),
+      {minimum:pct(plan.minimum), time:(plan.lowTime/60).toFixed(2), final:pct(plan.final), other:pct(other.minimum)}) : __alloT('stem.spacestation.eclipse_try', 'Choose a time slot and test your plan to reveal battery charge.');
+      return h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,310px),1fr))', gap: 16, padding: '0 14px 14px' } },
+        h('div', null,
+          h('p', null, 'Run as many research racks as possible for five minutes. Keep at least 25% charge throughout the ten-minute shift. When should the crew start?'),
+          controls(action('Sunrise case', function () { load(false); }, !scene.live), action('Capture 3-D conditions', function () { load(true); })),
+          h('div', { style: { color: '#fde68a' } }, scene.live ? 'Frozen snapshot · phase ' + forecast.base.phase.toFixed(1) + '° · β ' + forecast.base.beta.toFixed(1) + '°' : 'Sunrise case · 7 minutes of shadow, then 3 minutes of Sun'),
+          h('div', { role: 'status' }, notice[0]),
+          h('strong', null, 'Research load'),
+          h('div', { className: 'iss-experiment-actions' }, [0,1,2,3].map(function (n) {
+            return action(n ? n + (n === 1 ? ' rack' : ' racks') : 'Off', function () { slots[1](n); tested[1](false); }, n === count);
+          })),
+          controls(action('First 5 min', function () { timing[1](false); tested[1](false); }, !late),
+            action('Last 5 min', function () { timing[1](true); tested[1](false); }, late),
+            action('Test plan', function () { tested[1](true); })),
+          h('div', { style: { color: '#cbd5e1', marginTop: 6 } }, 'Classroom model · 40 kWh battery starts at 60%. Base load 75 kW plus 25 kW per rack. Panels supply up to 160 kW. Charging and discharging are each 95% efficient.')),
+        h('div', { style: { minWidth: 0, alignSelf: 'center' } },
+          h('svg', { viewBox: '0 0 356 192', role: 'img', 'aria-label': __alloAriaFill(__alloT('stem.spacestation.eclipse_chart_aria','Battery charge. Shadow lasts {time} minutes. {evidence}'),{time:(light.shadowSeconds/60).toFixed(2),evidence:evidence}),
+            style: { display:'block', width:'100%', background:'#061324', borderRadius: 10, fontSize: 11, fill:'#e2e8f0' } },
+            light.intervals.map(function (part,i) {
+              var width = (part.endSeconds-part.startSeconds)/2;
+              return h('g', { key:i }, h('rect', { x:x(part.startSeconds), y:5, width:width, height:156, fill:part.eclipse?'#182844':'#4b3b19' }),
+                width>56 ? h('text',{x:x(part.startSeconds)+width/2,y:19,textAnchor:'middle',fill:part.eclipse?'#c7d2fe':'#fde68a'},part.eclipse?'Shadow':'Sunlight') : null);
+            }),
+            h('rect',{x:39,y:y(25),width:300,height:30.5,fill:'#be123c',opacity:.23}),
+            [100,60,25,0].map(function (n) { return h('g',{key:n},
+              h('text',{x:35,y:y(n)+4,textAnchor:'end'},n+'%'),
+              h('path',{d:'M39 '+y(n)+'h300',stroke:n===25?'#fda4af':'#475569',strokeDasharray:n===25?'6 3':null})); }),
+            count ? h('rect',{x:late?189:39,y:25,width:150,height:5,rx:2,fill:'#34d399'}) : null,
+            [0,5,10].map(function (n) { return h('text',{key:n,x:39+30*n,y:180,textAnchor:n===0?'start':n===10?'end':'middle'},n+' min'); }),
+            show ? trace(other,true) : null, show ? trace(plan,false) : h('circle',{cx:39,cy:y(60),r:4,fill:'#67e8f9'}),
+            show ? h('circle',{cx:x(plan.lowTime),cy:y(plan.minimum),r:4,fill:plan.pass?'#6ee7b7':'#fda4af',stroke:'#061324'}) : null),
+          h('div',{style:{marginTop:6,color:'#a7f3d0'}},count ? 'Green bar · research on' : 'Research off'),
+          show ? h('div',null,'Solid · your plan   /   Dashed · other slot') : null,
+          h('div',{role:'status','data-iss-shift-result':show ? plan.pass?'pass':'retry':'ready'},
+            h('strong',{style:{color:show && !plan.pass?'#fecdd3':'#99f6e4'}},verdict), ' ', evidence),
+          show ? h('div',{style:{marginTop:6}}, 'Generated ' + plan.generated.toFixed(2) + ' kWh · Used by equipment ' + plan.demand.toFixed(2) + ' kWh · Conversion loss ' + plan.losses.toFixed(2) + ' kWh · Surplus discarded ' + plan.spilled.toFixed(2) + ' kWh.') : null,
+          show && count ? h('details',{key: [scene.live, count, late].join('-'),style:{marginTop:10}},
+            h('summary',{style:{cursor:'pointer',color:'#bae6fd',fontWeight:700}},'Explain it · Does timing change how much energy the equipment uses?'),
+            h('p',null,'Both schedules use ' + plan.demand.toFixed(2) + ' kWh. The racks draw ' + count * 25 + ' kW for 5/60 of an hour either way. ' +
+              (!scene.live ? 'Starting later moves three minutes of work into sunlight. The panels can power the racks directly during those minutes, so the battery gives up less energy before sunrise.' :
+              light.shadowSeconds >= 599.99 ? 'The entire shift is dark. The battery supplies everything, so both slots finish at the same low point.' :
+              'Check where the green bar overlaps sunlight. Panel pointing determines how much of the load sunlight can cover. The battery supplies the difference.') +
+              (!plan.pass && plan.final >= 25 ? ' The final reading hides an earlier dip below reserve.' : ''))) : null));
+    }
+    return h('details', { ref: root, 'data-iss-power-shift': '', onToggle: function (e) { if (e.currentTarget.open && !scene) load(false); },
+      style: { margin:'0 0 12px', borderRadius:12, background:'linear-gradient(110deg,#10263b,#09192a)', border:'1px solid #365874', color:'#e2e8f0', fontSize:13, lineHeight:1.55 } },
+      h('summary',{style:{cursor:'pointer',padding:'12px 14px',fontWeight:800,color:'#a5f3fc'}},'Eclipse challenge · When should three research racks run?'),
+      scene ? experiment() : null);
+  }
+
+  // Compare positions at the same elapsed time. Keep the reference angle
+  // unwrapped: the circular craft can pass 180 degrees before arrival.
+  function issTransferComparison(plan, flight) {
+    var reference = plan.startSpeed * flight.elapsedSeconds / plan.r1;
+    var lead = Math.atan2(flight.y,flight.x) - reference;
+    return { angle:reference, degrees:lead*180/Math.PI,
+      separation:Math.hypot(flight.x-plan.r1*Math.cos(reference),flight.y-plan.r1*Math.sin(reference)) };
+  }
+  function issTransferLeadCurve(plan) {
+    function gap(t){ return issTransferComparison(plan,issTransferState(plan,t)).degrees; }
+    // The departing craft first gains angle for a raise (loses for a
+    // descent). Its angular speed then crosses the reference speed once.
+    // Bisect the later alignment, excluding the shared departure point.
+    var lo=.001,hi=1,sign=plan.r2>plan.r1?1:-1;
+    for(var n=0;n<36;n++){
+      var mid=(lo+hi)/2;
+      if(sign*gap(mid)>0) lo=mid; else hi=mid;
+    }
+    var samples=[];
+    for(var i=0;i<=96;i++) samples.push(gap(i/96));
+    var high=Math.max.apply(null,samples), low=Math.min.apply(null,samples);
+    function y(value){return 10+74*(high-value)/(high-low);}
+    return {alignment:(lo+hi)/2, y:y, path:samples.map(function(a,index){
+      return (index?'L':'M')+(64+index*3)+' '+y(a).toFixed(2);
+    }).join(' ')};
+  }
+  // Apply a fraction of the signed circularization delta-v at the apsis.
+  // Vis-viva fixes the new ellipse. Its opposite radius is 2a - r2.
+  function issBurnOrbit(plan,percent) {
+    var speed=plan.arrivalSpeed+(plan.targetSpeed-plan.arrivalSpeed)*percent/100;
+    var a=percent===0?plan.a:percent===100?plan.r2:1/(2/plan.r2-speed*speed/ISS_GM);
+    return {a:a,signedEccentricity:plan.r2/a-1,coastSeconds:Math.PI*Math.sqrt(a*a*a/ISS_GM),
+      opposite:2*a-plan.r2-ISS_R_EARTH};
+  }
+  function issSecondBurnTrial(plan,fraction,percent) {
+    percent=issFlightNumber(percent,0,0,100);
+    var orbit=issBurnOrbit(plan,percent);
+    var t=issFlightNumber(fraction,0,0,1);
+    // Reverse time and reflect across the apsides to continue in the same direction.
+    var f=issTransferState(orbit,1-t);
+    f.y=-f.y;
+    f.vx=-f.vx;
+    var seconds=t*orbit.coastSeconds;
+    f.elapsedSeconds=plan.coastSeconds+seconds;
+    var factor=-ISS_GM/Math.pow(f.radius,3);
+    f.ax=f.x*factor; f.ay=f.y*factor;
+    f.gravity=-factor*f.radius*1000;
+    var angle=Math.PI+seconds*plan.targetSpeed/plan.r2;
+    return {flight:f,seconds:seconds,angle:angle,orbit:orbit,percent:percent,
+      separation:Math.hypot(f.x-plan.r2*Math.cos(angle),f.y-plan.r2*Math.sin(angle))};
+  }
+  function issSecondBurnPanel(props) {
+    var h=props.React.createElement,plan=props.plan,trial=props.trial;
+    var f=trial.flight,minutes=(trial.seconds/60).toFixed(1);
+    var range=plan.targetAltitude-plan.startAltitude;
+    var pct=trial.percent, duration=trial.orbit.coastSeconds;
+    var tolerance=Math.abs(range)/4;
+    var miss=Math.abs(trial.orbit.opposite-plan.targetAltitude);
+    var within=miss<=tolerance+1e-8;
+    var optimal=within && Math.abs(issBurnOrbit(plan,pct-5).opposite-plan.targetAltitude)>tolerance+1e-8;
+    function height(alt){return 14+65*(Math.max(plan.startAltitude,plan.targetAltitude)-alt)/Math.abs(range);}
+    var path=props.React.useMemo(function(){
+      var points=[];
+      for(var i=0;i<=80;i++)points.push((i?'L':'M')+(60+i*3.6)+' '+height(issTransferState(trial.orbit,1-i/80).altitude).toFixed(2));
+      return points.join(' ');
+    },[plan.r1,plan.r2,pct]);
+    var cursor=60+288*props.fraction, targetY=height(plan.targetAltitude);
+    return h('div',{'data-iss-second-trial':'',style:{fontVariantNumeric:'tabular-nums'}},
+      h('div',{style:{background:'#102539',borderRadius:10,padding:10,margin:'6px 0 10px'}},
+        h('strong',{style:{color:'#99f6e4'}},'How small can the burn be?'),
+        h('div',null,'Find the smallest burn in 5% steps that keeps the whole orbit within '+Number(tolerance.toFixed(2))+' km of the target. The shaded band shows the goal.'),
+        h('label',{style:{display:'flex',justifyContent:'space-between',gap:8,flexWrap:'wrap',marginTop:6}},
+          h('span',null,'Second burn · '+pct+'%'),
+          h('strong',{style:{color:'#fcd34d'}},(pct && plan.burn2>0?'+':'')+(plan.burn2*pct/100).toFixed(2)+' m/s'),
+          h('input',{'data-iss-burn-percent':'',type:'range',min:0,max:100,step:5,value:pct,style:{width:'100%',accentColor:'#fbbf24'},
+            'aria-label':__alloT('stem.spacestation.second_burn_aria','Second burn percentage'),'aria-valuetext':__alloAriaFill(__alloT('stem.spacestation.second_burn_value','{percent} percent of the circularization burn'),{percent:pct}),
+            onChange:function(e){props.changeBurn(+e.target.value);}})),
+        h('div',{role:'status','data-iss-burn-result':optimal?'minimum':within?'inside':'outside',style:{color:within?'#99f6e4':'#fde68a'}},
+          'Maximum altitude error '+miss.toFixed(2)+' km. '+(optimal?'Smallest successful burn. Try one step less to test the boundary.':within?'Inside the band. Can you use less?':'Outside the band. Increase the burn.'))),
+      h('strong',null,minutes+' min after arrival · '+trial.separation.toFixed(1)+' km apart'),
+      h('div',{style:{display:'flex',flexWrap:'wrap',gap:'2px 18px'}},
+        h('span',{'data-iss-skip-alt':f.altitude,style:{color:'#ffce69'}},'Trial · '+f.altitude.toFixed(1)+' km · '+f.speed.toFixed(3)+' km/s'),
+        h('span',{style:{color:'#53edff'}},'Full burn · '+plan.targetAltitude.toFixed(1)+' km · '+plan.targetSpeed.toFixed(3)+' km/s')),
+      h('div',{style:{maxWidth:540,margin:'8px auto'}},
+        h('svg',{viewBox:'0 0 365 104',role:'img','aria-label':__alloAriaFill(__alloT('stem.spacestation.second_apogee_aria','Altitude over time. The trial starts at {start} km and reaches {end} km after half an orbit.'),{start:plan.targetAltitude,end:trial.orbit.opposite.toFixed(2)}),style:{display:'block',width:'100%',background:'#020c1b',borderRadius:8}},
+          h('rect',{x:60,y:range>0?14:62.75,width:288,height:16.25,fill:'#14b8a6',opacity:.28}),
+          h('path',{d:'M60 '+(range>0?30.25:62.75)+'H348',stroke:'#5eead4',strokeDasharray:'2 3'}),
+          h('path',{d:'M60 '+targetY+'H348',stroke:'#53edff',strokeDasharray:'5 3',strokeWidth:2}),
+          h('path',{d:path,stroke:'#ffc65d',strokeWidth:2.5,fill:'none'}),
+          h('path',{d:'M'+cursor+' 8V84',stroke:'#b5d4f4',opacity:.55}),
+          h('circle',{cx:cursor,cy:targetY,r:5,fill:'none',stroke:'#53edff',strokeWidth:2}),
+          h('circle',{cx:cursor,cy:height(f.altitude),r:3.5,fill:'#ffce69'}),
+          h('g',{fill:'#c4d8ee',fontSize:10},[plan.startAltitude,plan.targetAltitude].map(function(alt){
+            return h('text',{key:alt,x:52,y:height(alt)+3,textAnchor:'end'},Math.round(alt)+' km');
+          }),h('text',{x:60,y:98},'Arrival'),h('text',{x:348,y:98,textAnchor:'end'},(duration/60).toFixed(1)+' min later'))),
+        h('input',{type:'range',min:0,max:1000,value:Math.round(props.fraction*1000),'aria-label':__alloT('stem.spacestation.second_arrival_aria', 'Minutes after arrival'),'aria-valuetext':minutes+' min',
+          style:{width:'100%',accentColor:'#fbbf24'},onChange:function(e){props.seek(+e.target.value/1000);}})),
+      h('div',{className:'iss-experiment-actions'},['Arrival','¼ orbit','½ orbit'].map(function(label,i){
+        return h('button',{key:i,type:'button','data-iss-return-step':i,'aria-pressed':props.fraction===i/2,onClick:function(){props.seek(i/2);}},label);
+      })),
+      h(issExperimentPlayback,{React:props.React,id:'second-burn',value:trial.seconds,max:duration,speeds:[120,300,600],resetKey:props.resetKey,onAdvance:function(seconds){props.seek(seconds/duration,true);}}),
+      h('p',{style:{margin:'6px 0'}},pct===100?'The two craft now have the same position and velocity. They follow the same circle.':
+        props.fraction===0?'The burn changes speed instantly. Why do both craft still show the same altitude?':
+        props.fraction===1?'At the opposite side the trial reaches '+trial.orbit.opposite.toFixed(2)+' km. Adjust the burn and watch how the time to get here changes.':
+        'The amber craft is moving too '+(range>0?'slowly':'fast')+' at arrival for a circle. A full burn '+(range>0?'adds':'removes')+' '+Math.abs(plan.burn2).toFixed(2)+' m/s.'),
+      h('div',{className:'iss-experiment-actions'},h('button',{type:'button',onClick:props.close,'data-iss-return-close':''},'Back to flight deck')),
+      h('small',{style:{display:'block',marginTop:6,color:'#abc3dc'}},'This preview leaves the flight readings below at the selected burn stage.'));
+  }
+  // Earth-fixed coordinates match the UVs of the globe: +Y north, +X at
+  // Greenwich, -Z at 90 E. The map starts on the equator at 60 W.
+  function issGroundSample(inclination,period,turns,frozen) {
+    var rad=Math.PI/180, u=turns*2*Math.PI, inc=inclination*rad;
+    var node=-60*rad-(frozen?0:u*period/ISS_SIDEREAL_DAY_S);
+    var a=Math.cos(u), b=Math.sin(u)*Math.cos(inc);
+    var x=a*Math.cos(node)-b*Math.sin(node), y=Math.sin(u)*Math.sin(inc);
+    var z=-a*Math.sin(node)-b*Math.cos(node);
+    return {x:x,y:y,z:z,lat:Math.asin(y)/rad,lon:Math.atan2(-z,x)/rad,node:node};
+  }
+  function issPassStudy(alt,inc,site,frozen,cutoff) {
+    var rad=Math.PI/180, orbit=issOrbit(alt), period=orbit.minutes*60;
+    var lat=site.lat*rad, lon=site.lon*rad, c=Math.cos(lat);
+    var base={x:c*Math.cos(lon),y:Math.sin(lat),z:-c*Math.sin(lon)};
+    var east={x:-Math.sin(lon),y:0,z:-Math.cos(lon)};
+    var north={x:-Math.sin(lat)*Math.cos(lon),y:c,z:Math.sin(lat)*Math.sin(lon)};
+    var radius=orbit.r/ISS_R_EARTH;
+    // Elevation uses the local horizontal at the observer, not at the spacecraft.
+    function at(t) {
+      var p=issGroundSample(inc,period,t,frozen);
+      var dot=Math.min(1,Math.max(-1,base.x*p.x+base.y*p.y+base.z*p.z));
+      var e=orbit.r*(east.x*p.x+east.z*p.z);
+      var n=orbit.r*(north.x*p.x+north.y*p.y+north.z*p.z);
+      var up=orbit.r*dot-ISS_R_EARTH, across=Math.hypot(e,n);
+      p.elevation=Math.atan2(up,across)/rad;
+      p.distance=Math.hypot(up,across);
+      p.azimuth=across<1e-7?null:(Math.atan2(e,n)/rad+360)%360;
+      p.look=[e/p.distance,n/p.distance,up/p.distance];
+      p.t=t;
+      return p;
+    }
+    var peaks=[],samples=[],n=360;
+    for(var j=0;j<=3*n;j++)samples.push(at(j/n));
+    for(var k=0;k<3;k++){
+      var best=samples[k*n];
+      for(var m=k*n+1;m<=(k+1)*n;m++)if(samples[m].elevation>best.elevation)best=samples[m];
+      // Refine the highest sampled pass, retaining exact boundary maxima.
+      var left=Math.max(k,best.t-1/n),right=Math.min(k+1,best.t+1/n);
+      for(var q=0;q<28;q++){
+        var step=(right-left)/3;
+        if(at(left+step).elevation<at(right-step).elevation)left+=step;
+        else right-=step;
+      }
+      var top=at((left+right)/2);
+      peaks.push(top.elevation>best.elevation?top:best);
+    }
+    // Bracket each edge from the peak, then bisect to the in-range side.
+    // A pass can straddle the arbitrary boundary between two revolutions.
+    function crossing(peak,dir){
+      var inside=peak.t, bound=dir<0?0:3;
+      while(inside!==bound){
+        var outside=Math.min(3,Math.max(0,inside+dir/n));
+        if(at(outside).elevation<cutoff){
+          for(var i=0;i<32;i++){
+            var middle=(inside+outside)/2;
+            if(at(middle).elevation>=cutoff)inside=middle;else outside=middle;
+          }
+          break;
+        }
+        inside=outside;
+      }
+      return inside;
+    }
+    peaks.forEach(function(peak){
+      if(peak.elevation<cutoff)return;
+      peak.start=crossing(peak,-1);
+      peak.end=crossing(peak,1);
+    });
+    var limit=cutoff*rad;
+    return {at:at,period:period,base:base,radius:radius,peaks:peaks,samples:samples,speed:orbit.v,
+      key:[alt,inc,site.name,frozen,cutoff].join('/'),inc:inc,frozen:frozen,cutoff:cutoff,
+      cap:Math.acos(Math.cos(limit)/radius)-limit};
+  }
+
+  function issSkyPoint(p){
+    // Azimuthal equidistant projection. North is up and east is right.
+    var a=(p.azimuth||0)*Math.PI/180, r=144*(1-p.elevation/90);
+    return {x:180+r*Math.sin(a),y:180-r*Math.cos(a),t:p.t};
+  }
+  function issSkyMotion(study,t){
+    // Chord between unit sight lines over one second. This remains smooth
+    // across north and straight overhead, where azimuth itself is undefined.
+    var a=study.at(t-.5/study.period),b=study.at(t+.5/study.period);
+    var chord=Math.hypot(b.look[0]-a.look[0],b.look[1]-a.look[1],b.look[2]-a.look[2]);
+    return {degrees:2*Math.asin(Math.min(1,chord/2))*180/Math.PI,rangeRate:b.distance-a.distance};
+  }
+  function issSkyBearing(p){
+    if(p.azimuth===null)return p.elevation>0?'Overhead':'Directly below';
+    return ['N','NE','E','SE','S','SW','W','NW'][Math.round(p.azimuth/45)%8]+' '+(Math.round(p.azimuth)%360)+'°';
+  }
+
+  function issPassScene(THREE,scene,camera,renderer,planet,paths,ship,sun,mesh,flat,disposeTree,dispose) {
+    var V=THREE.Vector3, lastKey='', axis=new V(0,1,0), face=new V(0,0,1);
+    function vector(p){return new V(p.x,p.y,p.z);}
+    var sight=mesh(scene,new THREE.CylinderGeometry(.006,.006,1,8),flat(0x6affba));
+    var pin=mesh(scene,new THREE.SphereGeometry(.022,16,12),flat(0xfff6e3));
+    var ground=mesh(scene,new THREE.SphereGeometry(.016,12,8),flat(0xffc24d));
+    var region=mesh(scene,new THREE.TorusGeometry(1,.014,6,108),flat(0x6affba));
+    var ring=mesh(scene,new THREE.TorusGeometry(1,.0035,6,192),flat(0xffc24d));
+    var marker=mesh(scene,new THREE.TorusGeometry(.046,.009,6,32),flat(0xe879f9));
+    ship.scale.setScalar(.66);
+    function rebuild(s) {
+      disposeTree(paths); paths.clear();
+      var base=vector(s.base);
+      pin.position.copy(base).multiplyScalar(1.008);
+      marker.position.copy(base).multiplyScalar(1.011);
+      marker.quaternion.setFromUnitVectors(face,base);
+      region.quaternion.copy(marker.quaternion);
+      region.position.copy(base).multiplyScalar(1.009*Math.cos(s.cap));
+      region.scale.setScalar(1.009*Math.sin(s.cap));
+      ring.scale.setScalar(s.radius);
+      // Equal-time samples are projected onto the surface. They remain
+      // continuous through both poles and the international date line.
+      for(var pass=0;pass<(s.frozen?1:3);pass++){
+        var points=[];
+        for(var i=0;i<=360;i+=2)points.push(vector(s.samples[pass*360+i]).multiplyScalar(1.006));
+        mesh(paths,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),240,.005,5,false),
+          flat([0x72dafa,0xb6a0ff,0xff87b9][pass]));
+      }
+      mesh(paths,new THREE.TorusGeometry(1.004,.002,5,144),flat(0x8499b0)).rotation.x=Math.PI/2;
+    }
+    function draw(p){
+      var s=p.study,pos=p.current,w=renderer.domElement.clientWidth,h=renderer.domElement.clientHeight;
+      if(!w||!h)return;
+      if(lastKey!==s.key){rebuild(s);lastKey=s.key;}
+      var dpr=renderer.getPixelRatio();
+      if(renderer.domElement.width!==Math.floor(w*dpr)||renderer.domElement.height!==Math.floor(h*dpr))renderer.setSize(w,h,false);
+      var r=vector(pos),base=vector(s.base),inc=s.inc*Math.PI/180;
+      var normal=new V(Math.sin(pos.node)*Math.sin(inc),Math.cos(inc),Math.cos(pos.node)*Math.sin(inc));
+      ring.quaternion.setFromUnitVectors(face,normal);
+      ship.position.copy(r).multiplyScalar(s.radius);
+      ship.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(new V().crossVectors(normal,r),normal,r));
+      ground.position.copy(r).multiplyScalar(1.006);
+      var link=ship.position.clone().sub(pin.position);
+      sight.visible=pos.elevation>=s.cutoff;
+      sight.position.copy(pin.position).lerp(ship.position,.5);
+      sight.scale.y=link.length();
+      sight.quaternion.setFromUnitVectors(axis,link.normalize());
+      var aspect=w/h,extent=(s.radius+.15)*Math.max(1,1/aspect);
+      camera.left=-extent*aspect;camera.right=extent*aspect;camera.top=extent;camera.bottom=-extent;
+      var eye=p.follow?r.clone().multiplyScalar(.84).addScaledVector(normal,.54).normalize():
+        base.clone().applyAxisAngle(axis,p.bearing*Math.PI/180);
+      camera.position.copy(eye).multiplyScalar(5);
+      camera.up.copy(p.follow?normal:axis);
+      camera.lookAt(0,0,0);camera.updateProjectionMatrix();
+      sun.position.copy(eye).multiplyScalar(3).add(new V(-1,2,1));
+      renderer.render(scene,camera);
+      renderer.domElement.setAttribute('data-iss-pass-scene','ready');
+    }
+    return {draw:draw,dispose:dispose};
+  }
+  // Training anchors in the exterior map frame. One map unit represents four
+  // metres for this exercise. The handrail layout is illustrative.
+  var ISS_EVA_ANCHORS = [
+    [1.28,.47,.41],[.53,.58,.05],[.55,.54,-.77],[.73,1.17,-1.37],
+    [1.37,1.17,-1.37],[1.99,1.17,-1.37],[2.54,1.17,-1.37]
+  ];
+  function issEvaTransit(index, impulse, cargo, elapsed) {
+    var a = ISS_EVA_ANCHORS[index], b = ISS_EVA_ANCHORS[index+1];
+    if (!a || !b) return null;
+    var distance = 4 * Math.hypot(b[0]-a[0], b[1]-a[1], b[2]-a[2]);
+    var mass = 180 + Math.max(0, Math.min(60, Number(cargo) || 0));
+    var push = Math.max(12, Math.min(60, Number(impulse) || 36)), ramp = .5;
+    var peak = push / mass, duration = distance / peak + ramp;
+    var t = Math.max(0, Math.min(duration, Number(elapsed) || 0)), left = duration - t;
+    // Constant forces during push and catch. Integrate the final ramp
+    // backwards from rest so even a scrub straight to the end lands exactly.
+    var travel = t < ramp ? peak*t*t/(2*ramp) : left < ramp ?
+      distance-peak*left*left/(2*ramp) : peak*(t-ramp/2);
+    return { distance: distance, fraction: travel/distance, mass: mass, impulse: push,
+      force: push/ramp, peak: peak, duration: duration, time: t,
+      speed: peak*Math.min(1,t/ramp,left/ramp), remaining: distance-travel,
+      phase: !t ? 'Ready' : !left ? 'Stopped' : t<ramp ? 'Push' : left<=ramp ? 'Catch' : 'Coast' };
+  }
+
+  function issEvaScene(THREE,canvas) {
+    return issExteriorScene(THREE,canvas,false);
+  }
+  // Phase is a viewing condition. Neither a rehearsal nor a change of
+  // lighting advances mission time. Use the same 420 km shadow cylinder
+  // as the station map, including the high-beta no-eclipse case.
+  function issDockLightWindow(kind, seconds) {
+    var beta = kind === 'high' ? 75 : 30;
+    var reference = issMapLighting({beta:beta, phase:0});
+    var rate = 360 / reference.periodSeconds;
+    var phase = kind === 'sunset' ? reference.eclipseStart - 15 * rate :
+      kind === 'sunrise' ? reference.eclipseEnd - 15 * rate :
+      kind === 'night' || kind === 'high' ? 180 : 34;
+    var t = Number.isFinite(seconds) ? Math.max(0,seconds) : 0;
+    var light = issMapLighting({beta:beta,phase:phase + t * rate});
+    light.elapsedPhase = t * rate * Math.PI / 180;
+    return light;
+  }
+
+  function issDockChasePose(THREE, nose, aspect, turn, tilt) {
+    var V=THREE.Vector3,up=new V(0,1,0),port=new V(),fov=39;
+    var aft=nose.clone().add(new V(0,0,6.48)),middle=nose.clone().add(new V(0,0,3.3));
+    var center=middle.clone().multiplyScalar(.58);
+    var yaw=.98+turn,pitch=.265+tilt;
+    var back=new V(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+    var f=Math.tan(fov*Math.PI/360),hx=.87*f*aspect,hy=.82*f;
+    var side=new V(),vertical=new V();
+    // Push the eye back just enough for each bounding sphere to clear all
+    // four frustum planes, including the oblique edges on wide screens.
+    function fit(position,axis) {
+      side.crossVectors(up,axis).normalize();vertical.crossVectors(axis,side);
+      function required(p,r) {
+        var v=p.clone().sub(position);
+        return axis.dot(v)+Math.max((Math.abs(side.dot(v))+r*Math.hypot(1,hx))/hx,
+          (Math.abs(vertical.dot(v))+r*Math.hypot(1,hy))/hy);
+      }
+      return Math.max(0,required(port,2.72),required(nose,1.16),required(aft,1.96),required(middle,1.97));
+    }
+    var eye=center.clone().addScaledVector(back,fit(center,back));
+    function blend(t){t=Math.min(1,Math.max(0,t));return t*t*(3-2*t);}
+    // A symmetrical two-object shot makes a 6 m vehicle tiny from far
+    // away. Approach from just behind the vehicle, blending continuously
+    // into the joint close-up. Dragging away from home widens the view.
+    var chase=blend((nose.z-22)/48)*(1-blend((Math.hypot(turn,tilt)-.07)/.84));
+    if(chase>0){
+      var axis=middle.clone().normalize();
+      side.crossVectors(up,axis).normalize();vertical.crossVectors(axis,side);
+      var angle=Math.min(1.04,2*Math.atan(.47*f*aspect))*(1+14/middle.length())+turn;
+      var lift=.23+tilt;
+      var offset=axis.clone().multiplyScalar(Math.cos(lift)*Math.cos(angle))
+        .addScaledVector(side,Math.sin(angle)*Math.cos(lift)).addScaledVector(vertical,Math.sin(lift));
+      eye.lerp(middle.clone().addScaledVector(offset,Math.max(17.8,20/aspect)),chase);
+      var bisector=eye.clone().normalize().lerp(eye.clone().sub(middle).normalize(),.48).normalize();
+      back.copy(eye).sub(center).normalize().lerp(bisector,chase).normalize();
+      eye.addScaledVector(back,fit(eye,back));
+    }
+    return {eye:eye,aim:eye.clone().sub(back),fov:fov};
+  }
+
+  // The practice rig fixes the mass centre and lets attitude evolve freely.
+  // A unit quaternion [x,y,z,w] rotates body vectors into the lab. The pilot
+  // faces -Z, +X points right and +Y points up. All integration uses SI units.
+  function issSpinProduct(a,b) {
+    return [
+      a[3]*b[0]+a[0]*b[3]+a[1]*b[2]-a[2]*b[1],
+      a[3]*b[1]+a[1]*b[3]+a[2]*b[0]-a[0]*b[2],
+      a[3]*b[2]+a[2]*b[3]+a[0]*b[1]-a[1]*b[0],
+      a[3]*b[3]-a[0]*b[0]-a[1]*b[1]-a[2]*b[2]
+    ];
+  }
+  function issSpinTurn(axis,angle) {
+    var norm=Math.hypot(axis[0],axis[1],axis[2]), s=norm?Math.sin(angle/2)/norm:0;
+    return norm?[s*axis[0],s*axis[1],s*axis[2],Math.cos(angle/2)]:[0,0,0,1];
+  }
+  function issSpinRotate(q,v) {
+    return issSpinProduct(issSpinProduct(q,[v[0],v[1],v[2],0]),[-q[0],-q[1],-q[2],q[3]]).slice(0,3);
+  }
+  function issSpinJets(control) {
+    // Each jet's exhaust points opposite the force it exerts. Offsets
+    // parallel to its force let a nozzle sit on the model hull.
+    var axis=Math.abs(control), sign=control<0?-1:1;
+    if(axis!==1&&axis!==2&&axis!==3)return [];
+    return [-1,1].map(function(side) {
+      var d=sign*side, r=side>0?1.93:1.44;
+      if(axis===1)return {arm:[0,d*r,side*1.8],force:[0,-d*200,0]};
+      if(axis===2)return {arm:[-d*r,0,side*1.8],force:[d*200,0,0]};
+      return {arm:[side*1.8,-d*.52,0],force:[0,d*200,0]};
+    });
+  }
+  function issSpinTorque(control) {
+    return issSpinJets(control).reduce(function(sum,jet){
+      var r=jet.arm,f=jet.force;
+      return [sum[0]+r[1]*f[2]-r[2]*f[1],sum[1]+r[2]*f[0]-r[0]*f[2],sum[2]+r[0]*f[1]-r[1]*f[0]];
+    },[0,0,0]);
+  }
+  function issSpinAdvance(body,torque,dt) {
+    if(!(dt>0))return body;
+    var q=body.q,w=body.w,I=body.I,axis=torque[0]?0:torque[1]?1:torque[2]?2:-1;
+    var next,nextW;
+    if(axis<0){
+      // Exact torque-free motion of an axisymmetric body. Precess about
+      // constant lab angular momentum, then spin about the symmetry axis.
+      var k=w[2]*(1-I[2]/I[0]),a=k*dt,c=Math.cos(a),s=Math.sin(a);
+      var momentum=issSpinRotate(q,[I[0]*w[0],I[1]*w[1],I[2]*w[2]]);
+      var precess=issSpinTurn(momentum,Math.hypot.apply(Math,momentum)*dt/I[0]);
+      next=issSpinProduct(issSpinProduct(precess,q),issSpinTurn([0,0,1],a));
+      nextW=[c*w[0]+s*w[1],c*w[1]-s*w[0],w[2]];
+    }else if(w[(axis+1)%3]===0&&w[(axis+2)%3]===0){
+      // Collinear impulse, including reversal through zero speed.
+      var unit=[0,0,0];unit[axis]=1;
+      nextW=w.slice();nextW[axis]+=torque[axis]*dt/I[axis];
+      next=issSpinProduct(q,issSpinTurn(unit,.5*(w[axis]+nextW[axis])*dt));
+    }else{
+      // Mixed-axis pulses. Euler equations in principal axes and
+      // dq/dt = q * (omega,0)/2, advanced on the same RK4 stages.
+      var steps=Math.ceil(dt*60),step=dt/steps,u=q.concat(w);
+      function rates(v) {
+        var x=v[4],y=v[5],z=v[6];
+        var dq=issSpinProduct(v,[x/2,y/2,z/2,0]);
+        return dq.concat([(torque[0]+(I[1]-I[2])*y*z)/I[0],
+          (torque[1]+(I[2]-I[0])*z*x)/I[1],(torque[2]+(I[0]-I[1])*x*y)/I[2]]);
+      }
+      function shift(k,h){return u.map(function(x,i){return x+h*k[i];});}
+      for(var j=0;j<steps;j++){
+        var a1=rates(u),a2=rates(shift(a1,step/2)),a3=rates(shift(a2,step/2)),a4=rates(shift(a3,step));
+        u=u.map(function(v,i){return v+step*(a1[i]+2*a2[i]+2*a3[i]+a4[i])/6;});
+      }
+      next=u.slice(0,4);nextW=u.slice(4);
+    }
+    var length=Math.hypot.apply(Math,next);
+    return {q:next.map(function(x){return x/length;}),w:nextW,I:I};
+  }
+  function issSpinRun(input) {
+    input=input||{};
+    var mode=['stop','follow','order','free'].indexOf(input.mode)<0?'stop':input.mode;
+    var order=mode==='order',free=mode==='free',guided=!free&&!order;
+    var reverse=!!input.reverse,tilt=input.tilt===2?2:1;
+    var D=180/Math.PI,forward=[0,0,-1],top=[0,1,0],z=[0,0,1];
+    var targetRate=mode==='follow'?-.025:0;
+    var inertia=[14400,14400,7200],turnTilt=issSpinTurn(tilt===1?[1,0,0]:top,Math.PI/6);
+    var turnRoll=issSpinTurn(z,Math.PI/3);
+    var goal=issSpinProduct(turnTilt,turnRoll);
+    var initial=order?[-goal[0],-goal[1],-goal[2],goal[3]]:issSpinTurn(z,free?0:Math.PI/6);
+    var body={q:initial,w:[0,0,0],I:inertia};
+    var sections=[],events=[],t=0,impulse=0;
+    function seconds(value,limit,fallback){
+      return value==null||!isFinite(+value)?fallback:Math.max(0,Math.min(limit,+value));
+    }
+    function axis(value,fallback){return [1,2,3,-1,-2,-3].indexOf(value)>=0?value:fallback;}
+    var first=free?axis(input.first,3):-3,second=free?axis(input.second,1):3;
+    function add(control,duration,name) {
+      if(duration<=0)return;
+      var torque=issSpinTorque(control);
+      sections.push({start:t,end:t+duration,name:name,control:control,torque:torque,body:body,impulse:impulse});
+      body=issSpinAdvance(body,torque,duration);
+      t+=duration;
+      if(control)impulse+=400*duration;
+    }
+    function mark(id){events.push({key:id,time:t});}
+    mark('start');
+    if(order){
+      // Two rest-to-rest turns with the same pulse schedule. Their angles
+      // differ by a factor of two because the moments of inertia do.
+      [reverse?tilt:3,reverse?3:tilt].forEach(function(control,i){
+        add(control,2,'push');mark(i?'push2':'push');
+        add(0,Math.PI/.6-2,'coast');mark(i?'coast2':'coast');
+        add(-control,2,'brake');mark(i?'release':'turn');
+      });
+    }else{
+      add(first,seconds(input.push,2,free?2:1),'push');mark('push');
+      add(0,seconds(input.coast,12,free?1:2),'coast');mark('coast');
+      add(second,seconds(input.brake,2,free?2:1),free?'turn':'brake');mark('release');
+    }
+    var release=t,hold=free?15:3;
+    add(0,hold,free?'drift':'hold');mark('end');
+    function sample(time) {
+      time=seconds(time,t,0);
+      var i=0;
+      while(i+1<sections.length&&time>=sections[i].end)i++;
+      var part=sections[i],dt=time-part.start;
+      var at=issSpinAdvance(part.body,part.torque,dt),q=at.q,w=at.w;
+      var target=issSpinTurn(z,-targetRate*time);
+      var residual=issSpinProduct(target,q);
+      var angle=2*Math.atan2(Math.hypot(residual[0],residual[1],residual[2]),Math.abs(residual[3]));
+      var worldW=issSpinRotate(q,w),h=issSpinRotate(q,[w[0]*inertia[0],w[1]*inertia[1],w[2]*inertia[2]]);
+      var relative=Math.hypot(worldW[0],worldW[1],worldW[2]-targetRate);
+      var nose=issSpinRotate(q,forward),key=issSpinRotate(q,top);
+      var torque=part.torque;
+      return {time:time,phase:time>=t?'end':part.name,control:time>=t?0:part.control,
+        q:q,w:w,worldW:worldW,momentum:h,energy:.5*(w[0]*w[0]*inertia[0]+w[1]*w[1]*inertia[1]+w[2]*w[2]*inertia[2]),
+        impulse:part.impulse+(part.control?400*dt:0),torque:torque,
+        nose:nose,top:key,noseError:D*Math.atan2(Math.hypot(nose[0],nose[1]),-nose[2]),
+        target:targetRate*time,angle:angle*D,speed:relative*D,rate:w[2]*D,
+        error:guided?D*Math.atan2(2*residual[2]*residual[3],1-2*residual[2]*residual[2]):null,
+        aligned:angle*D<=1+1e-10,steady:relative*D<=.2+1e-10};
+    }
+    var atRelease=sample(release),end=sample(t);
+    // Roll has constant relative speed from cutoff through the hold.
+    // A speed inside the band can cover at most 0.6 degrees, so checking
+    // both ends proves the whole interval. Both turn orders end at rest.
+    var success=!free&&atRelease.aligned&&end.aligned&&atRelease.steady;
+    return {mode:mode,reverse:reverse,tilt:tilt,first:first,second:second,sections:sections,events:events,
+      duration:t,release:release,hold:hold,atRelease:atRelease,end:end,success:success,impulse:impulse,
+      guided:guided,inertia:inertia,targetRate:targetRate*D,sample:sample};
+  }
+  // A training run begins at t = 1 s, just after a right roll pulse.
+  // Both braking profiles exactly cancel the relative rate. Shifting the
+  // brake therefore changes only the remaining roll gap after cutoff.
+  function issSpinCatch(mode,time) {
+    var at=Number(time);
+    if(!isFinite(at))at=1;
+    at=Math.max(1,Math.min(11,at));
+    var follow=mode==='follow';
+    var cfg={mode:follow?'follow':'stop',push:1,brake:follow? .75:1,coast:at-1};
+    var lab=issSpinRun(cfg);
+    var closing=lab.targetRate-lab.sample(1).rate;
+    return {config:cfg,time:at,run:lab,adjust:lab.end.error/closing,tolerance:1/closing};
+  }
+
+  // Project a single angular momentum into either basis. A zero vector
+  // has no direction, and there is no drift comparison before cutoff.
+  function issSpinAxes(run,s,body) {
+    if(!body)return s.momentum;
+    return s.w.map(function(v,i){return v*run.inertia[i];});
+  }
+  function issSpinDirection(run,s,body) {
+    var a=issSpinAxes(run,run.atRelease,body),b=issSpinAxes(run,s,body);
+    if(s.time<run.release||Math.hypot.apply(Math,a)<1e-8||Math.hypot.apply(Math,b)<1e-8)return null;
+    var x=a[1]*b[2]-a[2]*b[1],y=a[2]*b[0]-a[0]*b[2],z=a[0]*b[1]-a[1]*b[0];
+    return Math.atan2(Math.hypot(x,y,z),a[0]*b[0]+a[1]*b[1]+a[2]*b[2])*180/Math.PI;
+  }
+
+  function issSpinForceAxis(run,time){
+    var axis=0,q=[0,0,0,1];
+    if(!run.guided)run.sections.forEach(function(s){
+      var next=Math.abs(s.control);
+      if(next&&next!==axis&&s.start<=time){axis=next;q=s.body.q;}
+    });
+    return {axis:axis||3,q:q};
+  }
+
+  // At a fixed pair of pulse lengths the signed gap is affine in coast
+  // time. Intersect the two tolerances at cutoff and at the hold endpoint
+  // before snapping inward to the 0.05 s control grid.
+  function issSpinWindow(lab) {
+    if(!lab.guided||!lab.atRelease.steady)return null;
+    var push=lab.events[1].time,coast=lab.events[2].time-push;
+    var closing=lab.targetRate-lab.sample(push).rate;
+    if(closing<=1e-10)return null;
+    var a=lab.atRelease.error,b=lab.end.error;
+    var first=Math.max(0,Math.ceil((coast+(Math.max(a,b)-1)/closing)*20-1e-9));
+    var last=Math.min(240,Math.floor((coast+(Math.min(a,b)+1)/closing)*20+1e-9));
+    if(first>last)return null;
+    return {min:first/20,max:last/20};
+  }
+  function issSpinMinimum(mode) {
+    if(mode!=='stop'&&mode!=='follow')return null;
+    // A single 0.05 s rate increment is already 0.286 degrees/s. Hence
+    // only a rate-matched pair on this grid can satisfy the 0.20 limit.
+    var lead=mode==='follow'?5:0,shorter=null;
+    for(var n=lead;n<=40;n++){
+      var run=issSpinRun({mode:mode,push:n/20,brake:(n-lead)/20,coast:12});
+      var span=issSpinWindow(run);
+      if(span)return {push:n/20,brake:(n-lead)/20,impulse:Math.round(run.impulse),span:span,shorter:shorter};
+      shorter={push:n/20,brake:(n-lead)/20,angle:run.end.angle};
+    }
+    return null;
+  }
+
+  function issSpinCrossings(run) {
+    if(!run.guided)return [];
+    // At most 2 s of thrust, 12 s of drift and 2 s of counterthrust
+    // keep the signed roll gap inside one turn. Resolve the quadratic
+    // within each powered segment, including just touching the mark.
+    var times=[];
+    run.sections.forEach(function(part){
+      var point=run.sample(part.start),a=part.torque[2]/run.inertia[2]/2;
+      var b=(point.rate-run.targetRate)*Math.PI/180,c=point.error*Math.PI/180;
+      var duration=part.end-part.start;
+      function include(dt){
+        if(!isFinite(dt)||dt<-1e-9||dt>duration+1e-9)return;
+        var t=part.start+Math.max(0,Math.min(duration,dt));
+        if(!times.some(function(v){return Math.abs(v-t)<1e-7;}))times.push(t);
+      }
+      if(Math.abs(c)<1e-12)include(0);
+      if(!a){if(Math.abs(b)>1e-12)include(-c/b);return;}
+      var disc=b*b-4*a*c;
+      if(disc<-1e-12)return;
+      var root=Math.sqrt(Math.max(0,disc));
+      include((-b-root)/(2*a));include((-b+root)/(2*a));
+    });
+    return times.sort(function(a,b){return a-b;});
+  }
+
+  // Close-up views share the exterior map's geometry, hull skins, wing
+  // artwork and distant Earth. Each renders on demand from its own physics.
+  function issExteriorScene(THREE,canvas,flight) {
+    var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:false});
+    var scene=new THREE.Scene(), camera=new THREE.PerspectiveCamera(39,1,.012,140);
+    var PI=Math.PI, V=THREE.Vector3, up=new V(0,1,0);
+    renderer.setPixelRatio(Math.min(1.5,window.devicePixelRatio||1));
+    renderer.setClearColor(0x020914);
+    function material(color,options) {
+      return new THREE.MeshPhongMaterial(Object.assign({color:color,shininess:22,specular:0x172336},options));
+    }
+    function solid(color) { return new THREE.MeshBasicMaterial({color:color}); }
+    function place(parent,obj,x,y,z) {
+      obj.position.set(x||0,y||0,z||0); parent.add(obj); return obj;
+    }
+    function group(parent,x,y,z){return place(parent,new THREE.Group(),x,y,z);}
+    function mesh(parent,g,m,x,y,z) {return place(parent,new THREE.Mesh(g,m),x,y,z);}
+    function texture(c){var t=new THREE.CanvasTexture(c);t.anisotropy=2;return t;}
+    var block=new THREE.BoxGeometry(1,1,1), ball=new THREE.SphereGeometry(1,24,16);
+    var rod=new THREE.CylinderGeometry(1,1,1,16);
+    function box(p,m,x,y,z,w,h,d){var o=mesh(p,block,m,x,y,z);o.scale.set(w,h,d);return o;}
+    function oval(p,m,x,y,z,w,h,d){var o=mesh(p,ball,m,x,y,z);o.scale.set(w,h,d);return o;}
+    function tube(p,m,x,y,z,r,h) {var o=mesh(p,rod,m,x,y,z);o.scale.set(r,h,r);return o;}
+    function ring(p,m,x,y,z,r,t) {return mesh(p,new THREE.TorusGeometry(r,t,8,40),m,x,y,z);}
+    function between(o,a,b) {
+      var span=b.clone().sub(a);
+      o.position.copy(a).lerp(b,.5);o.scale.y=span.length();
+      o.quaternion.setFromUnitVectors(up,span.normalize());
+    }
+    var white=material(0xe2e8eb), steel=material(0x8fa5bb), graphite=material(0x22354b);
+    var dark=material(0x0d182a), red=material(0xc32b20), gold=material(0xf8aa30), foil=material(0xb17c32);
+    var blue=solid(0x29daff), amber=solid(0xffbf28), green=solid(0x46ffba), lamp=solid(0xfffbe8);
+    var bounce=new THREE.HemisphereLight(0xe5f2ff,0x709ddf,.45);
+    var direct=new THREE.DirectionalLight(0xfff1d9,.79),rim=new THREE.DirectionalLight(0x82cdff,.47);
+    scene.add(bounce);
+    place(scene,direct,-6,7,5);place(scene,rim,4,1,-6);
+    // Inert stars, and a world-space limb that responds to changes in view.
+    var stars=[], starColors=[], seed=2337;
+    function random(){seed=seed*16807%2147483647;return seed/2147483647;}
+    for(var i=0;i<6700;i++){
+      var az=random()*PI*2, y=2*random()-1, r=Math.sqrt(1-y*y);
+      stars.push(92*r*Math.sin(az),92*y,92*r*Math.cos(az));
+      var luma=.25+.75*Math.pow(random(),3),warmth=random();
+      starColors.push(luma*(.68+.32*warmth),luma*.9,luma*(1-.29*warmth));
+    }
+    var starGeo=new THREE.BufferGeometry();
+    starGeo.setAttribute('position',new THREE.Float32BufferAttribute(stars,3));
+    starGeo.setAttribute('color',new THREE.Float32BufferAttribute(starColors,3));
+    var skyRig=group(scene),station=group(scene);
+    skyRig.add(new THREE.Points(starGeo,new THREE.PointsMaterial({size:1.35,sizeAttenuation:false,vertexColors:true})));
+    var sky=issEarthCanvases(navigator.deviceMemory && navigator.deviceMemory<=2?256:512);
+    // Keep the angular horizon consistent with the reference orbit.
+    var globe=group(skyRig,0,flight?-34*(1+ISS_REF_ALT/ISS_R_EARTH):-37,0), ocean=new THREE.SphereGeometry(34,144,96);
+    // Illustrative starting ground track over the western Mediterranean.
+    // Positive X rotation carries features aft as the vehicle moves forward.
+    if(flight)globe.rotation.set(.08896,-.813825,1.128363);
+    else globe.rotation.set(1.48,-1.29,.12);
+    var initialRoll=globe.rotation.x;
+    var day=texture(sky.day),cloud=texture(sky.cloud),night=texture(sky.night);
+    var exposure={value:1},sunView={value:new V(0,1,0)};
+    cloud.wrapS=cloud.wrapT=THREE.RepeatWrapping;
+    day.wrapS=night.wrapS=THREE.RepeatWrapping;
+    var groundVertex='varying vec2 st; varying vec3 n,v; void main(){vec4 p=modelViewMatrix*vec4(position,1.);st=uv;n=normalMatrix*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}';
+    mesh(globe,ocean,new THREE.ShaderMaterial({
+      uniforms:{land:{value:day},cloud:{value:cloud},cities:{value:night},exposure:exposure,sunView:sunView},
+      vertexShader:groundVertex,
+      fragmentShader:[
+        'uniform sampler2D land,cloud,cities; uniform float exposure; uniform vec3 sunView;',
+        'varying vec2 st; varying vec3 n,v; void main(){',
+        'vec3 N=normalize(n); float mu=clamp(dot(N,normalize(v)),0.,1.);',
+        flight?'float elev=dot(N,sunView);':'float elev=.7;',
+        'float light=smoothstep(-.12,.21,elev);',
+        'vec3 sea=texture2D(land,st).rgb*vec3(.74,1.24,1.55);',
+        'float haze=texture2D(cloud,st*2.).r; vec2 u=st*9.+.07*haze;',
+        'float field=texture2D(cloud,u).r; float fine=texture2D(cloud,st*38.+.09*field).r;',
+        'float vapour=texture2D(cloud,st*94.+.08*fine).r;',
+        'float cover=smoothstep(.22,.73,field*.54+fine*.32+haze*.25+vapour*.18);',
+        'float cloudsBelow=texture2D(cloud,u+vec2(.004,-.003)).r;',
+        'sea*=1.-.31*smoothstep(.33,.77,cloudsBelow);',
+        'vec3 col=mix(sea,vec3(.84,.94,1.)*(.64+.25*fine+.17*vapour),cover);',
+        'col=mix(col,vec3(.16,.6,.95),.62*pow(1.-mu,3.));',
+        'col=mix(col,vec3(.79,.97,1.),pow(1.-mu,18.));',
+        'vec3 dark=vec3(.008,.025,.067)+cover*vec3(.044,.077,.119);',
+        'vec3 metro=texture2D(cities,st).rgb;',
+        // Subpixel street lights break up the low-resolution city-light map.
+        // The map sets their location. Local texture supplies only detail.
+        'vec2 town=st*vec2(32768.,16384.); vec2 block=floor(town);',
+        'float seed=fract(52.982*fract(dot(block,vec2(.06711056,.00583715))));',
+        'float point=1.-smoothstep(.01,.57,length(fract(town)-.5));',
+        'float density=smoothstep(.10,.61,metro.r);',
+        'float sparkle=(.45+1.65*point)*smoothstep(.96-.42*density,1.,seed);',
+        'dark+=metro*vec3(1.4,.94,.51)*(.21+sparkle*3.4)*(1.-.78*cover);',
+        'dark+=vec3(.018,.156,.35)*pow(1.-mu,9.);',
+        'float dusk=(1.-smoothstep(0.,.22,abs(elev)))*(.25+.75*pow(1.-mu,2.));',
+        'col=mix(dark,col*mix(vec3(1.,.71,.53),vec3(1.),smoothstep(.04,.45,elev)),light);',
+        'gl_FragColor=vec4(exposure*(col+dusk*vec3(.35,.126,.038)),1.);}'
+      ].join('\n')
+    }));
+    // One continuous atmospheric falloff replaces concentric opaque bands.
+    var air=mesh(globe,ocean,new THREE.ShaderMaterial({
+      side:THREE.BackSide,transparent:true,depthWrite:false,vertexShader:groundVertex,
+      uniforms:{sunView:sunView,exposure:exposure},
+      fragmentShader:[
+        'uniform vec3 sunView; uniform float exposure; varying vec3 n,v; void main(){',
+        'vec3 N=normalize(n); float r=clamp(-dot(N,normalize(v))/.143,0.,1.);',
+        flight?'float elev=dot(N,sunView);':'float elev=.7;',
+        'float lit=smoothstep(-.35,.3,elev);',
+        'vec3 col=mix(vec3(.07,.29,.8),vec3(.31,.78,1.),lit);',
+        'float twilight=1.-smoothstep(.02,.3,abs(elev));',
+        'col=mix(col,vec3(1.,.39,.12),twilight*r*r);',
+        'gl_FragColor=vec4(col,exposure*(.45+.55*lit)*pow(r,2.2));}'
+      ].join('\n')
+    }));
+    air.scale.setScalar(1.0104);
+    var vertex=material(0xffffff,{vertexColors:true,side:THREE.DoubleSide});
+    var caps=material(0xcbd4df,{map:texture(issModuleEndcapCanvas())});
+    MODULES.forEach(function(m){
+      if(['unity','destiny','harmony','quest','zarya','columbus','kibo','tranquility','truss'].indexOf(m.id)<0)return;
+      var g=group(station),rad=m.size[0],len=m.size[1];g.position.fromArray(m.pos);
+      if(m.id==='truss'){
+        mesh(g,issOpenTrussGeometry(THREE,len,rad*2),steel);
+        mesh(g,issTrussHardwareGeometry(THREE,ISS_TRUSS_Y),vertex);
+        return;
+      }
+      if(m.axis==='z')g.rotation.x=PI/2;
+      if(m.axis==='x')g.rotation.z=PI/2;
+      var skin=texture(issHullCanvas(m.id==='zarya'?'mli':'panel'));
+      skin.wrapT=THREE.RepeatWrapping;skin.repeat.y=Math.max(1,Math.round(len/(rad*2)));
+      var paint=material(m.color,{map:skin,specular:0x080e16});
+      paint.color.multiplyScalar(.86);
+      if(m.id==='quest'){
+        var quest=issQuestGeometry(THREE,rad,len);
+        mesh(g,quest.hull,paint);mesh(g,quest.hardware,vertex);
+      }else{
+        mesh(g,new THREE.CylinderGeometry(rad,rad,len,40,1,true),paint);
+        var trim=issModuleHardwareGeometry(THREE,rad,len);
+        mesh(g,trim.caps,caps);mesh(g,trim.rails,foil);
+      }
+    });
+    var array=material(0xc2d8ff,{map:texture(issStationSurfaceCanvases().front)});
+    [-5.15,-3.82,3.82,5.15].forEach(function(x){
+      var pivot=group(station,x,ISS_TRUSS_Y,-1.6);pivot.rotation.x=-.47;
+      [-1,1].forEach(function(s){
+        box(pivot,steel,0,s*1.67,0,.03,3.34,.03);
+        [-1,1].forEach(function(k){
+          box(pivot,foil,k*.277,s*1.84,0,.494,3.13,.03);
+          box(pivot,array,k*.277,s*1.84,flight?-.017:.017,.47,3.09,.012);
+        });
+      });
+    });
+    function dockingView(){
+      // Local metres. The pilot looks along -Z toward the flange at Z=0,
+      // with radial out up the screen and positive cross-track to the right.
+      station.scale.setScalar(5);station.rotation.y=PI;station.position.z=-23.6;
+      skyRig.scale.setScalar(520);
+      camera.near=.08;camera.far=52000;
+      var frost=material(0xf4f5f5,{specular:0x294051,shininess:40});
+      var navy=material(0x132c46,{specular:0x436a8d,shininess:48});
+      var obsidian=material(0x080e18,{specular:0x172534,shininess:60});
+      var titanium=material(0x8a9db0,{specular:0x597485,shininess:50});
+      var aqua=material(0x0c9eba,{emissive:0x033848});
+      var vermilion=solid(0xfd655c);
+      var port=group(scene),ship=group(scene);
+      var workLamp=place(port,new THREE.PointLight(0xdaf3ff,0,17,1.5),0,1.6,1.8);
+      var flareMap=document.createElement('canvas');flareMap.width=flareMap.height=64;
+      var brush=flareMap.getContext('2d'),gradient=brush.createRadialGradient(32,32,0,32,32,32);
+      gradient.addColorStop(0,'rgba(255,255,255,.95)');gradient.addColorStop(.16,'rgba(213,249,255,.50)');
+      gradient.addColorStop(.5,'rgba(91,194,255,.11)');gradient.addColorStop(1,'rgba(63,150,255,0)');
+      brush.fillStyle=gradient;brush.fillRect(0,0,64,64);
+      var flareMaterial=new THREE.SpriteMaterial({map:texture(flareMap),transparent:true,depthWrite:false,blending:THREE.AdditiveBlending});
+      function glow(parent,x,y,z,r){
+        var o=place(parent,new THREE.Sprite(flareMaterial),x,y,z);
+        o.scale.set(r,r,1);
+      }
+      function drum(parent,m,z,r,h,segments){
+        var body=mesh(parent,new THREE.CylinderGeometry(r,r,h,segments||48),m,0,0,z);
+        body.rotation.x=PI/2;return body;
+      }
+      function radial(parent,angle,r,z){
+        var o=group(parent,r*Math.cos(angle),r*Math.sin(angle),z);
+        o.rotation.z=angle;return o;
+      }
+      // Raised seal, guide pins, alignment chevrons and three illuminated
+      // latches. The cyan ring is the exercise limit for the nose centre.
+      drum(port,steel,-2.18,2.68,1.12);
+      drum(port,graphite,-1.68,2.52,.18);
+      drum(port,titanium,-1.31,2.29,.66);
+      drum(port,navy,-.92,2.18,.2);
+      drum(port,white,-.78,1.96,.14);
+      drum(port,graphite,-.59,1.67,.37);
+      drum(port,foil,-.32,1.43,.18);
+      drum(port,titanium,-.17,1.29,.17);
+      drum(port,obsidian,-.071,1.04,.021);
+      ring(port,steel,0,0,-.071,1.145,.069);
+      ring(port,graphite,0,0,-.039,1.028,.029);
+      ring(port,blue,0,0,.008,2.5,.022);
+      ring(port,blue,0,0,-.022,.848,.014);
+      ring(port,steel,0,0,-.055,.58,.01);
+      ring(port,lamp,0,0,-.033,.195,.014);
+      for(var j=0;j<4;j++){
+        var quadrant=radial(port,j*PI/2,0,0);
+        box(quadrant,lamp,.41,0,-.026,.35,.02,.022);
+        box(quadrant,j===1&&flight!=='spin'?amber:blue,2.48,0,0,.45,.07,.045);
+        box(quadrant,steel,2.21,0,-1.06,.43,.56,.34);
+        box(quadrant,graphite,2.21,0,-.842,.28,.42,.11);
+        glow(quadrant,2.21,0,-.60,1.48);
+        for(var side=-1;side<=1;side+=2){
+          box(quadrant,lamp,2.21,side*.103,-.774,.122,.133,.029);
+          box(quadrant,amber,1.81,side*.086,-.656,.237,.053,.077).rotation.z=side*.65;
+        }
+      }
+      for(j=0;j<24;j++){
+        var latch=radial(port,PI*j/12,0,0);
+        box(latch,steel,1.62,0,-.546,.2,.112,.203);
+        box(latch,j%6===0?lamp:blue,2.498,0,.014,j%3===0? .21:.096,.035,.036);
+        if(j%8===2){
+          box(latch,titanium,1.463,0,-.282,.38,.347,.46);
+          box(latch,graphite,1.45,0,-.041,.283,.235,.062);
+          box(latch,amber,1.45,0,-.005,.15,.064,.04);
+        }
+      }
+      // Fairing faces the station. The orbital service section, heat shield
+      // and electronics stay behind the physical nose throughout the flight.
+      var shellPaint=material(0xf4f8ff,{map:texture(issHullCanvas('panel')),specular:0x263546});
+      var fairing=mesh(ship,issDragonCapsuleGeometry(THREE),shellPaint,0,0,2.225);
+      fairing.rotation.x=-PI/2;fairing.scale.set(6.04,4.64,6.04);
+      drum(ship,steel,.31,.99,.39);
+      drum(ship,graphite,.178,.91,.31);
+      ring(ship,titanium,0,0,.06,.87,.06);
+      drum(ship,navy,.569,1.04,.16);
+      drum(ship,foil,.673,.963,.058);
+      drum(ship,graphite,3.89,1.833,.29);
+      drum(ship,steel,4.05,1.842,.115);
+      var cellPaint=material(0xe0ebff,{map:texture(issDragonSolarCanvas()),specular:0x304254,shininess:40});
+      drum(ship,cellPaint,5.205,1.76,2.25);
+      drum(ship,titanium,6.34,1.791,.14);
+      drum(ship,obsidian,6.43,1.712,.086);
+      ring(ship,graphite,0,0,6.475,1.43,.055);
+      drum(ship,material(0xc2cbd7,{map:texture(issModuleEndcapCanvas())}),6.475,1.23,.078);
+      ring(ship,titanium,0,0,6.518,1.11,.028);
+      drum(ship,graphite,6.56,.49,.098);
+      ring(ship,foil,0,0,6.623,.388,.068);
+      drum(ship,dark,6.61,.28,.043);
+      for(j=0;j<12;j++){
+        var rib=radial(ship,j*PI/6,0,0);
+        box(rib,steel,1.759,0,5.21,.05,.036,2.2);
+        if(j%3===0){
+          box(rib,white,1.829,0,5.09,.205,.16,2.56);
+          box(rib,graphite,1.935,0,5.77,.032,.18,.28);
+          box(rib,j===0?green:j===6?vermilion:lamp,1.948,0,5.8,.04,.12,.11);
+        }
+      }
+      // Recessed black glazing, raised frames and white service pods.
+      for(j=0;j<4;j++){
+        var pod=radial(ship,PI/4+j*PI/2,0,0);
+        oval(pod,frost,1.612,0,3.125,.243,.43,.765).rotation.y=.23;
+        oval(pod,graphite,1.765,0,3.046,.11,.348,.441).rotation.y=.23;
+        [-1,1].forEach(function(s){
+          oval(pod,dark,1.858,s*.128,3.14,.055,.084,.096);
+          oval(pod,steel,1.812,s*.124,2.94,.064,.069,.074);
+        });
+        var visor=radial(ship,j*PI/2,0,0);
+        var pane=group(visor,1.35,0,2.252);
+        pane.rotation.y=.372;
+        oval(pane,graphite,0,0,0,.135,.443,.359);
+        oval(pane,titanium,.053,0,0,.103,.387,.298);
+        oval(pane,navy,.09,0,0,.08,.347,.255);
+        oval(pane,blue,.145,.017,-.109,.02,.197,.025);
+        box(visor,frost,1.705,0,3.39,.181,.71,.606).rotation.y=.176;
+        box(visor,aqua,1.789,0,3.42,.065,.575,.178).rotation.y=.176;
+      }
+      // Exhaust points opposite to the commanded acceleration. No plume
+      // survives a key release, a spent tank or a time-step boundary.
+      var jets=[];
+      var hot=new THREE.MeshBasicMaterial({color:0x77dfff,transparent:true,opacity:.57,depthWrite:false,blending:THREE.AdditiveBlending});
+      function nozzle(key,base,dir){
+        var mount=group(ship);mount.position.copy(base);
+        mount.quaternion.setFromUnitVectors(up,dir);
+        mesh(mount,new THREE.CylinderGeometry(.141,.087,.157,14),graphite,0,.07,0);
+        var plume=group(mount,0,.14,0);
+        mesh(plume,new THREE.ConeGeometry(.118,1.21,10),hot,0,.604,0);
+        mesh(plume,new THREE.ConeGeometry(.057,.55,9),lamp,0,.275,0);
+        jets.push({key:key,body:plume});
+      }
+      // A keyed practice ring uses the same ship and station as approach.
+      // A separate pivot holds the mass centre still as the cabin changes
+      // orientation. Both force geometry and dynamics use issSpinJets().
+      function spinView(){
+        var center=new V(0,0,9.6),pivot=group(scene,0,0,center.z);
+        pivot.add(ship);ship.position.z=-3.35;
+        var wheel=group(port,0,0,.28),goldLight=solid(0xffc542),ice=solid(0x6efff2);
+        var trim=material(0x2a4764,{specular:0x7aa1c0,shininess:55});
+        var lens=material(0x122137,{shininess:25});
+        var casing=mesh(wheel,new THREE.RingGeometry(2.67,3.69,96),lens);
+        casing.material.side=THREE.DoubleSide;
+        ring(wheel,titanium,0,0,0,3.69,.079);
+        ring(wheel,trim,0,0,0,3.53,.127);
+        ring(wheel,blue,0,0,.122,3.53,.013);
+        ring(wheel,titanium,0,0,.01,2.69,.043);
+        for(var n=0;n<60;n++){
+          var tick=radial(wheel,n*PI/30,0,0),major=n%5===0;
+          box(tick,major?lamp:steel,major?3.13:3.28,0,.027,major? .46:.15,major? .051:.026,.044);
+          if(major){
+            box(tick,graphite,3.54,0,.118,.394,.35,.15);
+            box(tick,n===15?goldLight:blue,3.57,0,.203,.156,.229,.02);
+            box(tick,trim,2.66,0,-.396,.334,.256,.71);
+          }
+        }
+        [-1,1].forEach(function(d){
+          box(wheel,graphite,d*.267,3.57,.17,.19,1.05,.19);
+          box(wheel,goldLight,d*.267,3.57,.277,.123,1,.058);
+          box(wheel,goldLight,d*.143,3.048,.277,.104,.365,.058).rotation.z=d*-.825;
+        });
+        box(wheel,goldLight,0,4.04,.273,.63,.124,.054);
+        glow(wheel,0,3.65,.34,.97);
+        // A painted ridge and a split chevron make the ship's top visible
+        // end-on and in profile, including on the dark side.
+        box(ship,graphite,0,1.905,5.02,.409,.134,2.342);
+        box(ship,ice,0,1.978,5.02,.217,.025,2.295);
+        box(ship,trim,0,1.29,6.57,.426,1.68,.124);
+        box(ship,ice,0,1.244,6.641,.132,1.187,.028);
+        [-1,1].forEach(function(d){
+          box(ship,ice,d*.154,1.918,6.648,.124,.568,.042).rotation.z=d*.655;
+          box(ship,ice,d*.138,1.993,3.737,.107,.035,.442).rotation.y=d*.7;
+        });
+        ring(ship,ice,0,0,6.692,.562,.025);
+        for(var sign=-1;sign<=1;sign+=2){
+          [1,2,3].forEach(function(axis){
+            var control=axis*sign;
+            issSpinJets(control).forEach(function(jet){
+              var base=new V().fromArray(jet.arm);
+              base.z+=3.35;
+              var exhaust=new V().fromArray(jet.force).normalize().negate();
+              var socket=tube(ship,steel,0,0,0,.166,1);
+              between(socket,base.clone().addScaledVector(exhaust,-.39),base);
+              nozzle(control,base,exhaust);
+            });
+          });
+        }
+        var pointerMaterial=solid(0x69ffe9);
+        function arrow(parent,color,len) {
+          var a=group(parent);
+          tube(a,color,0,len/2,0,.037,len);
+          mesh(a,new THREE.ConeGeometry(.164,.41,14),color,0,len+.2,0);
+          return a;
+        }
+        // Isolate the capsule and look down the positive torque axis.
+        // Freeze the basis at the start of each pulse, including its coast,
+        // so the capsule can visibly turn relative to the camera.
+        var forceCamera=new THREE.OrthographicCamera(-6,6,5,-5,.05,120);
+        var ink=new THREE.MeshBasicMaterial({color:0x061421,transparent:true,depthTest:false,depthWrite:false});
+        var vectorPaint=ink.clone(),rulerPaint=ink.clone();
+        vectorPaint.color.set(0xffcf58);rulerPaint.color.set(0x92eaff);
+        var forceParts=group(pivot);
+        var forceFace=group(forceParts);
+        var halo=ring(forceFace,ink,0,0,0,.167,.081);
+        halo.renderOrder=9;
+        ring(forceFace,rulerPaint,0,0,0,.167,.031).renderOrder=10;
+        var ruler=tube(forceParts,rulerPaint,0,0,0,.021,1);
+        ruler.renderOrder=8;
+        var rulerEdge=tube(forceParts,ink,0,0,0,.048,1);
+        rulerEdge.renderOrder=7;
+        var pair=[-1,1].map(function(){
+          var mark=group(forceParts);
+          tube(mark,ink,0,.587,0,.107,1.246).renderOrder=11;
+          mesh(mark,new THREE.ConeGeometry(.30,.53,18),ink,0,1.373,0).renderOrder=11;
+          tube(mark,vectorPaint,0,.587,0,.062,1.21).renderOrder=12;
+          mesh(mark,new THREE.ConeGeometry(.204,.419,18),vectorPaint,0,1.32,0).renderOrder=12;
+          var centerMark=oval(mark,vectorPaint,0,0,0,.102,.102,.102);
+          centerMark.renderOrder=12;
+          return mark;
+        });
+        var background=group(pivot),guide=solid(0x1c4053);
+        [.9,1.8,2.7,3.6].forEach(function(r){ring(background,guide,0,0,0,r,.012);});
+        for(var tickIndex=0;tickIndex<36;tickIndex++){
+          var m=radial(background,PI*tickIndex/18,0,0);
+          box(m,guide,3.72,0,0,tickIndex%3===0? .38:.19,.028,.02);
+        }
+        function forces(p,state){
+          var view=issSpinForceAxis(p.run,state.time),axis=view.axis,basis=new THREE.Quaternion().fromArray(view.q);
+          var dir=new V(axis===1?1:0,axis===2?1:0,axis===3?1:0).applyQuaternion(basis);
+          var half=Math.max(4.45,4.33/camera.aspect);
+          forceCamera.left=-half*camera.aspect;forceCamera.right=half*camera.aspect;
+          forceCamera.top=half;forceCamera.bottom=-half;
+          forceCamera.position.copy(center).addScaledVector(dir,20);
+          forceCamera.up.set(0,axis===2?0:1,axis===2?-1:0).applyQuaternion(basis);
+          forceCamera.lookAt(center);forceCamera.updateProjectionMatrix();
+          forceFace.quaternion.copy(forceCamera.quaternion);
+          background.quaternion.copy(forceCamera.quaternion);
+          background.position.copy(dir).multiplyScalar(-8);
+          var active=issSpinJets(state.control),span=[];
+          pair.forEach(function(o,i){
+            var jet=active[i];o.visible=!!jet;
+            if(!jet)return;
+            var u=new V().fromArray(jet.force).normalize().applyQuaternion(ship.quaternion);
+            o.position.fromArray(jet.arm).applyQuaternion(ship.quaternion);
+            o.quaternion.setFromUnitVectors(up,u);
+            span.push(o.position.clone().addScaledVector(u,-o.position.dot(u)));
+          });
+          ruler.visible=rulerEdge.visible=!!active.length&&p.guides;
+          if(active.length){between(ruler,span[0],span[1]);between(rulerEdge,span[0],span[1]);}
+          canvas.setAttribute('data-spin-pair',active.length);
+        }
+
+        // Reuse the flight camera's renderer and capsule. In the body
+        // basis the capsule is fixed and H = I w. In the lab basis
+        // both the capsule and H are transformed by the same quaternion.
+        // Build the instrument only when a learner asks for it.
+        var scope=null;
+        function makeScope(){
+          var room=group(pivot),grid=group(room),layers=group(room);
+          var equator=solid(0x43839c),plane=solid(0x22556d);
+          var shell=mesh(grid,new THREE.SphereGeometry(4.97,72,48),new THREE.ShaderMaterial({
+            transparent:true,depthWrite:false,
+            vertexShader:'varying float face; void main(){face=abs((normalMatrix*normal).z); gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.0);}',
+            fragmentShader:'varying float face; void main(){float rim=pow(1.0-clamp(face,0.0,1.0),2.5); gl_FragColor=vec4(0.11,0.59,0.78,0.065+rim*0.43);}'
+          }));
+          shell.renderOrder=1;
+          var axes=[new V(1,0,0),new V(0,1,0),new V(0,0,1)];
+          var labels=[],axisInk=solid(0x3f7897);
+          function billboard(i,d){
+            var page=document.createElement('canvas');page.width=page.height=96;
+            var brush=page.getContext('2d');
+            brush.fillStyle='#071829';brush.strokeStyle='#4a829c';brush.lineWidth=4;
+            brush.beginPath();brush.arc(48,48,43,0,2*PI);brush.fill();brush.stroke();
+            brush.fillStyle='#dbf4ff';brush.font='bold 57px sans-serif';
+            brush.textAlign='center';brush.textBaseline='middle';brush.fillText('XYZ'[i],48,51);
+            var m=new THREE.SpriteMaterial({map:texture(page),transparent:true,depthWrite:false,depthTest:false});
+            var a=place(grid,new THREE.Sprite(m));
+            a.position.copy(d).multiplyScalar(5.77);a.renderOrder=6;labels.push(a);
+          }
+          axes.forEach(function(d,i){
+            var circle=mesh(grid,new THREE.TorusGeometry(5,i===1 ? .027 : .021,6,128),i===1?equator:plane);
+            circle.quaternion.setFromUnitVectors(axes[2],d);
+            var axis=tube(grid,axisInk,0,0,0,.018,10.6);
+            axis.quaternion.setFromUnitVectors(up,d);
+            var tip=mesh(grid,new THREE.ConeGeometry(.108,.31,12),blue);
+            tip.position.copy(d).multiplyScalar(5.16);tip.quaternion.copy(axis.quaternion);
+            billboard(i,d);
+          });
+          // Three circles and the graduations are fixed in the chosen axes.
+          var marks=[];
+          for(var i=0;i<48;i++){
+            var c=Math.cos(i*PI/24),s=Math.sin(i*PI/24),inner=i%4===0?4.74:4.89;
+            marks.push(new V(5*c,0,5*s),new V(inner*c,0,inner*s));
+          }
+          place(grid,new THREE.LineSegments(new THREE.BufferGeometry().setFromPoints(marks),
+            new THREE.LineBasicMaterial({color:0x4683a3})));
+          function ink(color,opacity){
+            return new THREE.MeshBasicMaterial({color:color,transparent:true,depthTest:false,
+              depthWrite:false,opacity:opacity});
+          }
+          var pink=ink(0xff9fe8,1),edge=ink(0x071124,.84);
+          var shaft=group(room),pin=group(layers),porcelain=ink(0xfff4f9,1);
+          tube(shaft,edge,0,2.30,0,.105,4.60).renderOrder=10;
+          tube(shaft,pink,0,2.30,0,.057,4.60).renderOrder=11;
+          mesh(shaft,new THREE.ConeGeometry(.32,.68,24),edge,0,4.73,0).renderOrder=10;
+          mesh(shaft,new THREE.ConeGeometry(.238,.595,24),pink,0,4.7,0).renderOrder=12;
+          oval(shaft,pink,0,0,0,.165,.165,.165).renderOrder=12;
+          oval(shaft,porcelain,0,0,0,.08,.08,.08).renderOrder=13;
+          var origin=ring(pin,porcelain,0,0,0,.18,.042);origin.renderOrder=14;
+          var path=new THREE.BufferGeometry(),points=new THREE.BufferAttribute(new Float32Array(97*3),3);
+          path.setAttribute('position',points);
+          var curve=place(layers,new THREE.Line(path,new THREE.LineBasicMaterial({color:0xffc4eb,
+            depthWrite:false,depthTest:false,transparent:true})));
+          curve.frustumCulled=false;curve.renderOrder=8;
+          var stamps=[];
+          for(var j=1;j<=5;j++){
+            var dot=oval(layers,pink,0,0,0,.088,.088,.088);
+            dot.renderOrder=9;stamps.push(dot);
+          }
+          var last=null,basis=null,from=new V(),dir=new V();
+          function arrange(p,state){
+            var body=p.camera==='bodyH';
+            if(last!==p.run||basis!==body){
+              last=p.run;basis=body;
+              function position(at) {
+                return new V().fromArray(issSpinAxes(last,last.sample(last.release+at*last.hold),body)).normalize().multiplyScalar(5);
+              }
+              from.copy(position(0));pin.position.copy(from);
+              for(var i=0;i<=96;i++){
+                var pt=position(i/96);
+                points.setXYZ(i,pt.x,pt.y,pt.z);
+              }
+              points.needsUpdate=true;
+              stamps.forEach(function(o,k){o.position.copy(position((k+1)/5));});
+            }
+            var fraction=Math.max(0,Math.min(1,(state.time-last.release)/last.hold));
+            var v=new V().fromArray(issSpinAxes(last,state,body));
+            shaft.visible=v.length()>1e-8;
+            if(shaft.visible)shaft.quaternion.setFromUnitVectors(up,v.normalize());
+            grid.visible=p.guides;
+            layers.visible=p.guides&&state.time>=last.release&&from.length()>1;
+            stamps.forEach(function(o,k){o.visible=fraction>=(k+1)/5&&o.position.distanceToSquared(from)>.04;});
+            path.setDrawRange(0,1+Math.floor(96*fraction));
+            var pitch=.76+p.pitch,yaw=-1.27+p.yaw;
+            dir.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+            var half=Math.max(6.7,6.85/camera.aspect),size=Math.max(.79,44*half/Math.max(1,canvas.clientHeight));
+            forceCamera.left=-half*camera.aspect;forceCamera.right=half*camera.aspect;
+            forceCamera.top=half;forceCamera.bottom=-half;
+            forceCamera.position.copy(center).addScaledVector(dir,22);
+            forceCamera.up.set(0,1,0);forceCamera.lookAt(center);
+            origin.quaternion.copy(forceCamera.quaternion);
+            // Keep letters legible when a momentum direction projects
+            // across a positive axis, including the white cutoff mark.
+            function flatten(d){return d.clone().addScaledVector(dir,-dir.dot(d));}
+            var head=flatten(v).multiplyScalar(5),pinPoint=flatten(from);
+            labels.forEach(function(a,k){
+              a.visible=Math.abs(dir.dot(axes[k]))<.91;
+              a.scale.setScalar(size);
+              a.position.copy(axes[k]).multiplyScalar(5.77);
+              if(!a.visible||!shaft.visible)return;
+              var loc=flatten(a.position),t=Math.max(0,Math.min(1,loc.dot(head)/Math.max(1e-9,head.lengthSq())));
+              var near=head.clone().multiplyScalar(t);
+              if(layers.visible&&loc.distanceToSquared(pinPoint)<loc.distanceToSquared(near))near=pinPoint;
+              if(loc.distanceTo(near)<size*.79){
+                var side=new V().crossVectors(dir,axes[k]).normalize();
+                a.position.addScaledVector(side,(side.dot(near)>0?-1:1)*size);
+              }
+            });
+          }
+          return {room:room,arrange:arrange};
+        }
+        var omega=arrow(pivot,pointerMaterial,4.23),moment=arrow(pivot,solid(0xffaeed),4.65);
+        var path=new THREE.BufferGeometry(),dots=new THREE.BufferAttribute(new Float32Array(193*3),3);
+        path.setAttribute('position',dots);path.setDrawRange(0,0);
+        var trail=place(scene,new THREE.Line(path,new THREE.LineBasicMaterial({color:0x67fff0,transparent:true,opacity:.82,depthWrite:false})));
+        trail.frustumCulled=false;
+        var lastRun=null;
+        function vector(a,d,on){
+          var v=new V().fromArray(d);
+          a.visible=on&&v.length()>1e-9;
+          if(a.visible)a.quaternion.setFromUnitVectors(up,v.normalize());
+        }
+        var sizeKey='';
+        function drawSpin(p){
+          var w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight),state=p.now;
+          if(sizeKey!==w+'x'+h){
+            sizeKey=w+'x'+h;renderer.setSize(w,h,false);camera.aspect=w/h;
+          }
+          var pilot=p.camera==='pilot',tail=p.camera==='tail',close=p.camera==='forces';
+          var axes=p.camera==='labH'||p.camera==='bodyH';
+          if(axes&&!scope)scope=makeScope();
+          if(scope)scope.room.visible=axes;
+          forceParts.visible=background.visible=close;
+          skyRig.visible=station.visible=port.visible=!close&&!axes;
+          renderer.setClearColor(close||axes?0x081829:0x020914);
+          if(p.camera==='bodyH')ship.quaternion.identity();
+          else ship.quaternion.fromArray(state.q);
+          ship.scale.setScalar(axes ? .64 : 1);
+          ship.position.set(0,0,-3.35*ship.scale.x).applyQuaternion(ship.quaternion);
+          ship.visible=!pilot;
+          wheel.rotation.z=state.target;
+          jets.forEach(function(j){
+            j.body.visible=state.control===j.key;
+            j.body.scale.y=1.2+.078*Math.sin(33*state.time);
+          });
+          trail.visible=!pilot&&!close&&!axes&&p.guides;
+          if(trail.visible&&lastRun!==p.run){
+            lastRun=p.run;
+            var v=new V(),q=new THREE.Quaternion();
+            for(var k=0;k<=192;k++){
+              q.fromArray(lastRun.sample(k*lastRun.duration/192).q);
+              v.set(0,2.134,3.3).applyQuaternion(q).add(center);
+              dots.setXYZ(k,v.x,v.y,v.z);
+            }
+            dots.needsUpdate=true;
+          }
+          path.setDrawRange(0,1+Math.floor(state.time/p.run.duration*192));
+          var vectors=!pilot&&!close&&!axes&&p.guides&&p.run.mode==='free';
+          vector(omega,state.worldW,vectors);
+          vector(moment,state.momentum,vectors);
+          var light=p.light,dim=light.eclipse;
+          direct.position.set(-light.sun[0],light.sun[1],light.sun[2]);
+          direct.intensity=dim?0:.86;
+          direct.color.set(light.sun[1]<.02?0xffce9d:0xfff1da);
+          bounce.intensity=dim? .19:.44;
+          rim.intensity=dim? .31:.46;
+          workLamp.intensity=dim?1.75:.24;
+          flareMaterial.opacity=dim? .85:.31;
+          globe.rotation.x=initialRoll+light.elapsedPhase;
+          camera.up.set(0,1,0);
+          var aspect=camera.aspect;
+          if(axes){
+            scope.arrange(p,state);
+          }else if(close){
+            forces(p,state);
+          }else if(pilot) {
+            camera.position.copy(center);camera.quaternion.copy(ship.quaternion);
+            camera.fov=2*Math.atan(.55/Math.min(1,aspect))*180/PI;
+          }else if(tail){
+            // A long lens frames both index marks without rotating the
+            // camera with the capsule. Positive roll looks anticlockwise.
+            camera.position.set(0,0,35.5);camera.lookAt(center);
+            camera.fov=2*Math.atan((p.run.guided?5.13:6.72)/35.5/Math.min(1,aspect))*180/PI;
+          }else{
+            var yaw=1.09+p.yaw,pitch=Math.max(-.79,Math.min(1.31,.27+p.pitch));
+            var focus=new V(0,0,5.55);
+            var distance=Math.max(16.75,25.5/aspect)*(p.run.guided?1:1.12);
+            camera.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+            camera.position.multiplyScalar(distance).add(focus);camera.lookAt(focus);camera.fov=39;
+            // Peel away station hardware if the free camera moves behind
+            // it. Never put the observer inside an opaque module.
+            if(camera.position.z<1)station.visible=port.visible=false;
+          }
+          var eye=close||axes?forceCamera:camera;
+          if(!close)canvas.removeAttribute('data-spin-pair');
+          skyRig.position.copy(eye.position);
+          eye.updateMatrixWorld();
+          sunView.value.copy(direct.position).transformDirection(eye.matrixWorldInverse);
+          eye.updateProjectionMatrix();
+          renderer.render(scene,eye);
+          canvas.setAttribute('data-iss-spin-gl','ready');
+        }
+        return {draw:drawSpin,dispose:dispose};
+      }
+      if(flight==='spin')return spinView();
+
+      [['right',-1,0],['left',1,0],['up',0,-1],['down',0,1]].forEach(function(part){
+        var dir=new V(part[1],part[2],0);
+        nozzle(part[0],dir.clone().multiplyScalar(1.793).add(new V(0,0,3.625)),dir);
+      });
+      [-1,1].forEach(function(s){
+        nozzle('fwd',new V(1.45*s,0,6.472),new V(0,0,1));
+        nozzle('back',new V(1.21*s,0,2.15),new V(.415*s,0,-.91).normalize());
+      });
+      // The paths are sampled in metres, including the exact final point.
+      // Update the same GPU buffers during flight, even when time is scrubbed.
+      function track(color,dashed){
+        var path=new THREE.BufferGeometry(),array=new Float32Array(1024*3);
+        var attr=new THREE.BufferAttribute(array,3);
+        path.setAttribute('position',attr);path.setDrawRange(0,0);
+        var line=new THREE.Line(path,dashed?
+          new THREE.LineDashedMaterial({color:color,transparent:true,opacity:.96,dashSize:.36,gapSize:.15,depthWrite:false}):
+          new THREE.LineBasicMaterial({color:color,transparent:true,opacity:.87,depthTest:true,depthWrite:false}));
+        var lengths=dashed?new THREE.BufferAttribute(new Float32Array(1024),1):null;
+        if(lengths)path.setAttribute('lineDistance',lengths);
+        line.frustumCulled=false;line.renderOrder=5;scene.add(line);
+        var tickMaterial=solid(color),dots=[];
+        for(var k=0;k<11;k++)dots.push(oval(scene,tickMaterial,0,0,0,.062,.062,.062));
+        var marker=group(scene);
+        if(dashed)ring(marker,tickMaterial,0,0,0,.43,.048);
+        else [-1,1].forEach(function(k){
+          box(marker,tickMaterial,0,k*.33,0,.71,.055,.05);
+          box(marker,tickMaterial,k*.33,0,0,.055,.71,.05);
+        });
+        var ghost=group(scene);
+        var wire=new THREE.MeshBasicMaterial({color:color,transparent:true,opacity:.3,wireframe:true,depthWrite:false});
+        var silhouette=mesh(ghost,new THREE.CylinderGeometry(.65,1.76,3.28,15,2,true),wire,0,0,2.17);
+        silhouette.rotation.x=-PI/2;
+        var noseGuide=ring(ghost,tickMaterial,0,0,.13,.85,.024);
+        var last;
+        return function(points,at,showGhost,topView,referenceOnly){
+          marker.rotation.x=topView?-PI/2:0;
+          // Keep the second trajectory legible even when the hulls overlap.
+          silhouette.visible=!referenceOnly;
+          noseGuide.rotation.x=topView?-PI/2:0;
+          noseGuide.scale.setScalar(referenceOnly? .64:1);
+          if(points!==last){
+            last=points;
+            var count=points?points.length:0;
+            var distance=0;
+            for(var i=0;i<count;i++){
+              var pt=points[i],prior=points[i-1];
+              attr.setXYZ(i,pt.z,pt.x,-5-pt.y);
+              if(lengths){
+                if(prior)distance+=Math.hypot(pt.z-prior.z,pt.x-prior.x,pt.y-prior.y);
+                lengths.setX(i,distance);
+              }
+            }
+            if(lengths){lengths.needsUpdate=true;line.material.scale=Math.min(1,36/Math.max(1,distance));}
+            attr.needsUpdate=true;path.setDrawRange(0,count);
+            dots.forEach(function(o,j){
+              var index=Math.round((j+1)*(count-1)/12);
+              o.visible=index>0&&index<count-1&&(!dashed||j%2===0);
+              if(o.visible)o.position.fromBufferAttribute(attr,index);
+            });
+            marker.visible=count>0;
+            if(count)marker.position.fromBufferAttribute(attr,count-1);
+          }
+          ghost.visible=!!(at&&showGhost);
+          if(ghost.visible)ghost.position.set(at.z,at.x,-5-at.y);
+        };
+      }
+      var coastLine=track(0xf2a6ff,true),burnLine=track(0x4affcf,false);
+      var corridor=group(scene);
+      [5,10,20,40,80,160].forEach(function(d){
+        var r=2.5+d*.085;
+        var gate=ring(corridor,new THREE.MeshBasicMaterial({color:0x65caff,transparent:true,opacity:.38,depthWrite:false}),0,0,d,r,.014+.0009*d);
+        gate.userData.gap=d;
+      });
+      // A true overhead projection keeps metres on the grid independent of
+      // radial height. A 2.5 m half-width line shows the projected port.
+      var overhead=new THREE.OrthographicCamera(-1,1,1,-1,.1,20000);
+      overhead.up.set(0,0,-1);
+      var grid=new THREE.GridHelper(80,40,0x5290bc,0x49799b);
+      grid.material.transparent=true;grid.material.opacity=.45;grid.material.depthWrite=false;
+      scene.add(grid);
+      var gateBar=group(scene);
+      box(gateBar,green,0,0,0,5,.055,.081);
+      [-1,1].forEach(function(sign){box(gateBar,lamp,sign*2.5,0,0,.071,.05,.43);});
+      var sizeKey='';
+      function drawFlight(p){
+        var s=p.frame,plan=p.plan,replay=p.replay;
+        var w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
+        if(sizeKey!==w+'x'+h){
+          sizeKey=w+'x'+h;renderer.setSize(w,h,false);camera.aspect=w/h;
+        }
+        var pilot=p.camera==='Pilot',above=p.camera==='Above';
+        ship.position.set(s.z,s.x,s.gap);
+        ship.visible=!pilot;
+        jets.forEach(function(j){
+          j.body.visible=!!(s.firing[j.key]&&(replay||(!s.over&&!s.paused)));
+          j.body.scale.y=(s.precision? .49:1)*(.94+.06*Math.cos(s.time*33));
+        });
+        coastLine(!p.guides?null:replay?replay.coast.samples:plan?plan.coast.samples:s.over?null:s.forecast.points,
+          p.comparison||s.inspected,p.guides&&!replay&&!s.over&&!pilot&&(plan?!!p.comparison:s.inspected.time>0&&s.inspected.time<s.forecast.endpoint.time-.001),above,!!p.comparison);
+        burnLine(!p.guides?null:replay?replay.samples:plan?plan.burn.samples:null,p.preview,p.guides&&!pilot,above);
+        corridor.visible=p.guides&&!s.over&&!above;
+        corridor.children.forEach(function(o){o.visible=o.userData.gap<s.gap-.35;});
+        var light=p.light,dim=light.eclipse;
+        // In the vehicle frame +Y points away from Earth, -Z forward
+        // along track and +X to the pilot's right.
+        direct.position.set(-light.sun[0],light.sun[1],light.sun[2]);
+        direct.intensity=dim?0:.91;
+        direct.color.set(light.sun[1]<.02?0xffce9d:0xfff1da);
+        rim.intensity=dim? .28:.44;
+        bounce.intensity=dim? .155:.45;
+        workLamp.intensity=dim?1.42:.28;
+        flareMaterial.opacity=dim? .94:.25;
+        globe.rotation.x=initialRoll+light.elapsedPhase;
+        skyRig.visible=!above;
+        renderer.setClearColor(above?0x102538:0x020914);
+        grid.visible=gateBar.visible=above&&p.guides;
+        camera.up.set(0,1,0);
+        if(above){
+          // Hold the overhead scale steady during replay so an apparent
+          // change in speed is not produced by the camera moving closer.
+            var bounds=replay?replay.bounds:p.coastBounds;
+          var depth=bounds?Math.max(bounds.depth,bounds.width/camera.aspect):Math.max(15,Math.abs(s.gap)+15,(Math.abs(s.z)+14)/camera.aspect);
+          var centerZ=bounds?bounds.centerZ:(s.gap+3.5)*.5,centerX=bounds?bounds.centerX:s.z*.5;
+          overhead.left=-depth*camera.aspect/2;overhead.right=-overhead.left;
+          overhead.top=depth/2;overhead.bottom=-overhead.top;
+          overhead.position.set(centerX,Math.max(s.x,0)+80,centerZ);
+          overhead.lookAt(centerX,0,centerZ);overhead.updateProjectionMatrix();
+          grid.position.y=Math.min(-5,s.x-4);
+          grid.scale.setScalar(depth>135?10:depth>55?3:1);
+          gateBar.position.y=Math.max(3,s.x+.25);
+        }else if(pilot){
+          // A fixed optical axis exposes lateral errors. Looking at the port
+          // instead would centre it even on a course that cannot dock.
+          camera.position.copy(ship.position);camera.position.z+=3.8;
+          camera.lookAt(s.z,s.x,s.gap-1);camera.fov=52;
+        }else{
+          var pose=issDockChasePose(THREE,ship.position,camera.aspect,p.yaw,p.tilt);
+          camera.position.copy(pose.eye);camera.lookAt(pose.aim);camera.fov=pose.fov;
+        }
+        skyRig.position.copy(camera.position);
+        camera.updateMatrixWorld();
+        sunView.value.copy(direct.position).transformDirection(camera.matrixWorldInverse);
+        camera.updateProjectionMatrix();
+        renderer.render(scene,above?overhead:camera);
+        canvas.setAttribute('data-iss-flight-gl','ready');
+      }
+      return {draw:drawFlight,dispose:dispose};
+    }
+
+    if(flight)return dockingView();
+    var anchors=ISS_EVA_ANCHORS.map(function(a){return new V().fromArray(a);});
+    var beacons=anchors.map(function(a,j){
+      var rail=group(scene);rail.position.copy(a);
+      [-1,1].forEach(function(s){
+        var foot=new V(s*.086,-.081,-.041);
+        if(j===0)foot.set(s*.086,-.254,-.102);
+        if(j===1||j===2)foot.set(s*.063-.185,-.204,0);
+        between(tube(rail,steel,0,0,0,.012,1),new V(s*.086,0,0),foot);
+        tube(rail,graphite,s*.086,-.014,0,.013,.026);
+      });
+      tube(rail,gold,0,0,0,.011,.196).rotation.z=PI/2;
+      return ring(rail,green,0,.015,.018,.083,.006);
+    });
+    var route=new THREE.Line(new THREE.BufferGeometry().setFromPoints(anchors),
+      new THREE.LineDashedMaterial({color:0x69eaff,dashSize:.04,gapSize:.025}));
+    route.computeLineDistances();scene.add(route);
+    // A socket, segmented latch strip and four recessed hex heads make the
+    // actual fixture change with each accepted bolt.
+    var pump=group(scene,2.79,1.414,-1.327),bolts=[];
+    box(pump,graphite,0,0,0,.356,.344,.164);
+    box(pump,steel,0,0,.085,.326,.316,.03);
+    box(pump,graphite,0,0,.105,.303,.194,.012);
+    for(i=0;i<11;i++)box(pump,steel,(i-5)*.026,0,.119,.009,.176,.027);
+    tube(pump,graphite,0,0,.135,.086,.042).rotation.x=PI/2;
+    ring(pump,foil,0,0,.16,.066,.012);
+    tube(pump,steel,0,0,.163,.046,.016).rotation.x=PI/2;
+    for(i=0;i<4;i++){
+      var lug=group(pump,i%2 ? .127:-.127,i<2 ? .122:-.122,.112);
+      var socket=mesh(lug,new THREE.CylinderGeometry(.022,.022,.019,6),gold,0,0,.009);
+      socket.rotation.x=PI/2;
+      tube(lug,dark,0,0,.019,.009,.004).rotation.x=PI/2;
+      bolts.push({head:socket,led:box(pump,amber,(i-1.5)*.038,.125,.113,.03,.012,.009)});
+    }
+    [-1,1].forEach(function(s){
+      tube(pump,steel,.188,0,s*.05,.018,.4);
+      tube(pump,s===1?blue:red,.188,.095,s*.05,.02,.031);
+    });
+    var brace=group(scene,2.54,1.199,-1.212);
+    box(scene,steel,2.54,1.142,-1.325,.048,.103,.25);
+    box(brace,graphite,0,0,0,.195,.021,.139);
+    [-1,1].forEach(function(s){box(brace,green,.035*s,.025,.029,.065,.009,.018);});
+    // Articulated suit. Dimensions here are metres, local origin at the belt.
+    var crew=group(scene);crew.scale.setScalar(.245);
+    var satchel=group(crew,0,.315,-.251);
+    box(satchel,steel,0,0,0,.476,.706,.27);
+    box(satchel,white,0,.02,-.046,.489,.632,.238);
+    box(satchel,graphite,0,.01,-.172,.355,.175,.024);
+    for(i=0;i<5;i++)box(satchel,steel,0,-.04+i*.026,-.187,.306,.012,.009);
+    tube(satchel,graphite,-.202,.46,0,.009,.29);
+    oval(satchel,amber,-.202,.608,0,.013,.014,.013);
+    var pack=group(satchel,.329,-.09,.036);
+    box(pack,foil,0,0,0,.194,.302,.238);
+    [-1,1].forEach(function(s){box(pack,graphite,0,.094*s,0,.204,.034,.248);});
+    oval(crew,white,0,.257,0,.284,.398,.201);
+    oval(crew,steel,0,-.016,0,.256,.157,.186);
+    tube(crew,graphite,0,.026,0,.251,.072).scale.z=.19;
+    box(crew,steel,0,.022,.192,.122,.058,.035);
+    box(crew,white,0,.34,.176,.344,.238,.109);
+    box(crew,graphite,0,.368,.239,.284,.114,.02);
+    box(crew,blue,-.045,.374,.252,.128,.047,.009);
+    for(i=0;i<4;i++){
+      box(crew,i===0?red:graphite,-.111+i*.074,.264,.236,.036,.032,.03);
+      box(crew,i===3?green:lamp,.047+i*.022,.386,.252,.012,.022,.006);
+    }
+    tube(crew,steel,0,.564,0,.245,.079);
+    tube(crew,graphite,0,.603,0,.236,.036);
+    var head=group(crew,0,.814,0);
+    oval(head,white,0,0,0,.269,.282,.259);
+    oval(head,graphite,0,-.009,.097,.255,.25,.195);
+    oval(head,foil,0,-.008,.113,.246,.232,.188);
+    // Curved solar visor with a procedural horizon and specular glint.
+    var glass=new THREE.ShaderMaterial({
+      vertexShader:'varying vec3 n; varying vec3 v; void main(){vec4 p=modelViewMatrix*vec4(position,1.); n=normalMatrix*normal;v=-p.xyz;gl_Position=projectionMatrix*p;}',
+      fragmentShader:[
+        'varying vec3 n; varying vec3 v; void main(){vec3 N=normalize(n),V=normalize(v),r=reflect(-V,N);',
+        'float h=r.y+.32*r.x+.19; float rim=pow(1.-max(dot(N,V),0.),2.);',
+        'vec3 c=mix(vec3(.08,.033,.016),vec3(.98,.48,.07),smoothstep(-1.25,-.04,h));',
+        'c=mix(c,vec3(.086,.041,.018)+vec3(.69,.32,.035)*h*h,smoothstep(-.035,.03,h));',
+        'c+=vec3(1.,.88,.52)*exp(-abs(h)*23.)+vec3(1.,.94,.81)*pow(max(dot(r,normalize(vec3(-.66,.62,.44))),0.),65.);',
+        'gl_FragColor=vec4(c+rim*vec3(.96,.55,.09),1.);}'
+      ].join('\n')
+    });
+    oval(head,glass,0,-.009,.132,.234,.218,.185);
+    var limbs=[];
+    [-1,1].forEach(function(s){
+      box(head,steel,.234*s,.065,.036,.082,.145,.147);
+      tube(head,graphite,.238*s,.104,.119,.042,.046).rotation.x=PI/2;
+      tube(head,lamp,.238*s,.104,.143,.031,.006).rotation.x=PI/2;
+      var shoulder=group(crew,s*.265,.444,0),elbow=group(shoulder,0,-.312,0);
+      oval(shoulder,white,0,-.1,0,.136,.221,.141);
+      tube(shoulder,red,0,-.18,0,.129,.053);
+      tube(shoulder,steel,0,-.274,0,.111,.064);
+      oval(elbow,graphite,0,0,0,.106,.107,.103);
+      oval(elbow,white,0,-.14,0,.116,.17,.12);
+      for(var j=0;j<3;j++)tube(elbow,j===1?graphite:steel,0,-.253-.019*j,0,.094,.019);
+      oval(elbow,white,0,-.355,.009,.094,.112,.088);
+      oval(elbow,steel,-s*.075,-.349,.059,.038,.059,.037);
+      for(j=0;j<4;j++)oval(elbow,j===3?steel:white,(j-1.5)*.035,-.419,.039,.023,.055,.04);
+      var thigh=group(crew,s*.125,-.076,0),knee=group(thigh,0,-.391,0);
+      oval(thigh,white,0,-.154,0,.148,.27,.158);
+      box(thigh,steel,.082*s,-.181,.093,.119,.152,.08);
+      box(thigh,white,.082*s,-.144,.14,.124,.067,.022);
+      tube(thigh,red,0,-.287,0,.132,.048);
+      oval(knee,graphite,0,0,0,.126,.119,.129);
+      oval(knee,white,0,-.19,0,.129,.218,.137);
+      for(j=0;j<3;j++)tube(knee,steel,0,-.298-j*.024,0,.119,.014);
+      oval(knee,white,0,-.411,.065,.122,.136,.207);
+      box(knee,graphite,0,-.495,.067,.228,.053,.347);
+      for(j=0;j<4;j++)box(knee,steel,0,-.524,-.063+j*.086,.223,.014,.039);
+      var hose=new THREE.CatmullRomCurve3([new V(s*.15,.223,.219),new V(s*.24,.077,.249),new V(s*.291,-.023,.059),new V(s*.218,.083,-.213)]);
+      mesh(crew,new THREE.TubeGeometry(hose,18,.021,8,false),graphite);
+      limbs.push({side:s,arm:shoulder,elbow:elbow,leg:thigh,knee:knee});
+    });
+    var cables=[blue,amber].map(function(m,j){
+      return {hook:ring(scene,m,0,0,0,.023,.0055),wire:null,color:m,side:j===0?-1:1};
+    });
+    // The ratchet head seats on the selected hex. Its extension runs back
+    // to the glove as the elbow changes angle for the lower two fasteners.
+    var wrench=group(scene),handle=tube(scene,steel,0,0,0,.009,1);
+    tube(wrench,graphite,0,0,.034,.026,.066).rotation.x=PI/2;
+    tube(wrench,foil,0,0,.073,.031,.017).rotation.x=PI/2;
+    ring(wrench,amber,0,0,.085,.023,.004);
+    box(wrench,white,0,.01,.086,.006,.022,.005);
+    function crewCamera(index){
+      var aim=anchors[index].clone().add(new V(0,.278,.158)),aspect=camera.aspect;
+      if(index===anchors.length-1){
+        aim.x+=.108;
+        return {focus:aim,distance:1.01*Math.max(1,.98/aspect),yaw:.29,pitch:.22};
+      }
+      var narrow=aspect<1.55;
+      var yaw=index===0?(narrow? .39:-.31):index<=2?(narrow? .62:.98):-.41;
+      var pitch=index===0? .32:index<=2? .37:.415;
+      // Frame both the suit and the next handrail in camera coordinates.
+      // Reserve the top of the frame for the projected action button.
+      var eye=new V(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch));
+      var right=new V().crossVectors(up,eye).normalize(),top=new V().crossVectors(eye,right);
+      var leg=anchors[index+1].clone().sub(aim);
+      var weight=(index===2? .29:index<2? .2:.15)+(narrow? .1:0);
+      var x=leg.dot(right),y=leg.dot(top),z=leg.dot(eye);
+      var dx=weight*x,dy=weight*y;
+      aim.addScaledVector(right,dx).addScaledVector(top,dy);
+      var half=Math.tan(camera.fov*PI/360);
+      var distance=Math.max(1,1.05/aspect,z+Math.abs(x-dx)/(.79*half*aspect),
+        z+Math.abs(y-dy)/(.66*half),.22+Math.abs(dx)/(.7*half*aspect),(Math.abs(dy)+.26)/(.92*half));
+      return {focus:aim,distance:distance,yaw:yaw,pitch:pitch};
+    }
+    var last=null,frame=0,start=null;
+    function paint(p,fraction,inTransit) {
+      var w=Math.max(1,canvas.clientWidth),h=Math.max(1,canvas.clientHeight);
+      if(camera.aspect!==w/h||canvas.getAttribute('data-iss-eva-size')!==w+'x'+h){
+        renderer.setSize(w,h,false);camera.aspect=w/h;camera.updateProjectionMatrix();
+        canvas.setAttribute('data-iss-eva-size',w+'x'+h);
+      }
+      var at=p.pos,work=at===anchors.length-1,wide=p.view==='Route',inspect=p.view==='Pump';
+      var point=anchors[at].clone().lerp(anchors[work?at:at+1],fraction);
+      var body=work?p.reaction:null,locked=body && body.braced;
+      var reach=Math.sin(fraction*PI),swing=Math.sin(fraction*4*PI)*reach;
+      crew.position.copy(point).add(new V(0,.278,.158));
+      crew.rotation.set(0,work? .38:.21,work?body.angle:-.08+.21*swing,'ZXY');
+      head.rotation.y=work? .28:-.26+reach*.36;
+      pack.visible=!work && p.cargo>0;
+      pack.scale.y=.5+p.cargo/120;
+      brace.visible=!work||locked;
+      handle.visible=wrench.visible=!!locked && p.bolts<4;
+      limbs.forEach(function(l){
+        var s=l.side;
+        l.arm.rotation.z=s*(work && s>0?(p.bolts<2?1.24:.56):.41+.21*reach);
+        l.arm.rotation.x=work && s>0?-.42:-.32+s*swing*.68;
+        l.elbow.rotation.x=work && s>0?-1.14:-.79-.28*s*swing;
+        l.leg.rotation.z=s*(locked? .025:.146+.12*reach);
+        l.leg.rotation.x=locked?0:-.37+.2*s+.24*s*swing;
+        l.knee.rotation.x=locked?0:.68-.17*s;
+      });
+      crew.updateMatrixWorld(true);
+      if(wrench.visible){
+        wrench.position.copy(pump.position).add(bolts[p.bolts].head.parent.position);
+        wrench.rotation.z=-Math.min(.5,body.time)*PI;
+        between(handle,limbs[1].elbow.localToWorld(new V(0,-.375,.034)),wrench.position.clone().add(new V(0,0,.068)));
+      }
+      cables.forEach(function(c,j){
+        var anchor=anchors[p.clips[j]].clone();anchor.x+=c.side*.039;
+        c.hook.position.copy(anchor);c.hook.rotation.y=PI/2;
+        var belt=crew.localToWorld(new V(c.side*.207,.035,.133));
+        var bow=anchor.clone().lerp(belt,.49).add(new V(c.side*.115,.025,.163));
+        var spline=new THREE.QuadraticBezierCurve3(anchor,bow,belt);
+        var geo=new THREE.TubeGeometry(spline,22,.005,7,false);
+        if(c.wire){c.wire.geometry.dispose();c.wire.geometry=geo;}
+        else c.wire=mesh(scene,geo,c.color);
+      });
+      bolts.forEach(function(b,i){
+        b.led.material=b.head.material=i<p.bolts?green:i===p.bolts?amber:steel;
+        b.head.position.z=i<p.bolts? .003:.009;
+      });
+      route.visible=wide;
+      beacons.forEach(function(b,j){
+        b.visible=j===at+1 || wide;
+        b.material=j===at+1?(p.clips.indexOf(j)>=0?green:amber):j<=at?blue:steel;
+      });
+      var focus=new V(),dist,yaw,pitch;
+      if(wide){
+        focus.set(1.46,1.02,-.67);dist=3.73*Math.max(1,1.36/camera.aspect);yaw=.72;pitch=.66;
+      }else if(inspect){
+        focus.set(2.72,1.443,-1.22);dist=.94*Math.max(1,1.23/camera.aspect);yaw=.1;pitch=.13;
+      }else{
+        var from=crewCamera(at),to=fraction?crewCamera(at+1):from;
+        focus.copy(from.focus).lerp(to.focus,fraction);
+        dist=from.distance+(to.distance-from.distance)*fraction;
+        yaw=from.yaw+(to.yaw-from.yaw)*fraction;
+        pitch=from.pitch+(to.pitch-from.pitch)*fraction;
+      }
+      yaw+=p.yaw;pitch=Math.max(.03,Math.min(1.45,pitch+p.pitch));
+      camera.position.set(Math.sin(yaw)*Math.cos(pitch),Math.sin(pitch),Math.cos(yaw)*Math.cos(pitch)).multiplyScalar(dist).add(focus);
+      camera.lookAt(focus);
+      beacons.forEach(function(b){b.quaternion.copy(camera.quaternion);});
+      renderer.render(scene,camera);
+      // A native button follows the next physical anchor. Hide it during
+      // replays or outside the frame, leaving the text controls active.
+      var tag=p.target.current;
+      if(tag){
+        var pin=work&&p.bolts<4?bolts[p.bolts].head.getWorldPosition(new V()):anchors[at+1];
+        var ndc=pin&&pin.clone().project(camera);
+        var show=p.actionable&&!inTransit&&ndc&&Math.abs(ndc.z)<1&&Math.abs(ndc.x)<.94&&Math.abs(ndc.y)<.88;
+        tag.style.visibility=show?'visible':'hidden';
+        if(show){
+          var px=(ndc.x+1)*w/2,py=(1-ndc.y)*h/2;
+          tag.style.left=Math.max(55,Math.min(w-55,px))+'px';
+          tag.style.top=Math.max(px<140?90:48,py-22)+'px';
+        }
+      }
+      canvas.setAttribute('data-iss-eva-gl','ready');
+      canvas.setAttribute('data-iss-eva-motion',inTransit?'replay':fraction?'preview':'idle');
+    }
+    function draw(p) {
+      if(frame)cancelAnimationFrame(frame);
+      frame=0;
+      var prior=last;last=p;
+      // Only replay an actual, accepted move. Never delay the mission update
+      // or animate a saved position, a seek, or a reduced-motion transition.
+      if(prior && prior.pos+1===p.pos && prior.view!=='Pump' && !prior.fraction &&
+          !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
+        start=null;
+        function tick(now){
+          if(start===null)start=now;
+          var leg=issEvaTransit(prior.pos,prior.impulse,prior.cargo,(now-start)*prior.duration/1500);
+          if(leg.fraction>=1 || document.hidden){frame=0;paint(p,0);return;}
+          paint(prior,leg.fraction,true);
+          frame=requestAnimationFrame(tick);
+        }
+        frame=requestAnimationFrame(tick);
+      }else paint(p,p.fraction);
+    }
+    function dispose(){
+      if(frame)cancelAnimationFrame(frame);
+      var resources=new Set([day,cloud,night,amber,green,blue]);
+      scene.traverse(function(o){
+        if(o.geometry)resources.add(o.geometry);
+        if(o.material){
+          resources.add(o.material);
+          if(o.material.map)resources.add(o.material.map);
+          if(o.material.alphaMap)resources.add(o.material.alphaMap);
+        }
+      });
+      resources.forEach(function(item){item.dispose();});renderer.dispose();
+    }
+    return {draw:draw,dispose:dispose};
+  }
+
+  function issTransferGlobe(THREE,canvas,passMode) {
+    var scene=new THREE.Scene(), camera=new THREE.OrthographicCamera(-1,1,1,-1,.1,20);
+    var renderer=new THREE.WebGLRenderer({canvas:canvas,antialias:true,alpha:true});
+    renderer.setPixelRatio(Math.min(2,window.devicePixelRatio||1));
+    var textures=[], paths=new THREE.Group(), planet=new THREE.Group();
+    scene.add(paths,planet);
+    function texture(c) { var t=new THREE.CanvasTexture(c); textures.push(t); return t; }
+    function mesh(parent,geo,material) {
+      var m=new THREE.Mesh(geo,material); parent.add(m); return m;
+    }
+    function flat(color) { return new THREE.MeshBasicMaterial({color:color}); }
+    function disposeTree(root) {
+      root.traverse(function(node){
+        if(node.geometry) node.geometry.dispose();
+        if(node.material) node.material.dispose();
+      });
+    }
+    function dispose(){
+      disposeTree(scene);
+      textures.forEach(function(t){t.dispose();});
+      renderer.dispose();
+    }
+    try {
+      var skin=issEarthCanvases(navigator.deviceMemory && navigator.deviceMemory<=2?256:512);
+      var surface=new THREE.MeshPhongMaterial({map:texture(skin.day),specularMap:texture(skin.spec),
+        shininess:38,specular:0x060d16,emissive:0xffffff,emissiveMap:texture(skin.night),emissiveIntensity:1.25});
+      mesh(planet,new THREE.SphereGeometry(1,96,64),surface);
+      mesh(planet,new THREE.SphereGeometry(1.002,96,64),new THREE.MeshLambertMaterial({
+        alphaMap:texture(skin.cloud),transparent:true,opacity:.42,depthWrite:false}));
+      mesh(planet,new THREE.SphereGeometry(1.012,96,64),new THREE.MeshBasicMaterial({
+        color:0x44adff,side:THREE.BackSide,transparent:true,opacity:.4,depthWrite:false}));
+      var sun=new THREE.DirectionalLight(0xfff9ec,1.24);
+      sun.position.set(-3,4,1.8);
+      scene.add(sun,new THREE.AmbientLight(0xaacfff,.32));
+      var stars=[];
+      // Camera is five Earth radii from the origin. Keep stars beyond the far limb.
+      for(var i=1;i<=750;i++) stars.push(4*Math.sin(i*718.23),2*Math.sin(i*3.711),-8);
+      var sky=new THREE.BufferGeometry();
+      sky.setAttribute('position',new THREE.Float32BufferAttribute(stars,3));
+      camera.add(new THREE.Points(sky,new THREE.PointsMaterial({color:0xbcdcff,size:1.25,sizeAttenuation:false})));
+      scene.add(camera);
+      var ship=new THREE.Group();
+      scene.add(ship);
+      mesh(ship,new THREE.BoxGeometry(.026,.209,.019),flat(0xcedcef));
+      mesh(ship,new THREE.CylinderGeometry(.025,.025,.125,12),flat(0xffce69)).rotation.z=Math.PI/2;
+      [-1,1].forEach(function(side){
+        [-1,1].forEach(function(end){
+          var panel=mesh(ship,new THREE.BoxGeometry(.09,.034,.01),flat(0x719dff));
+          panel.position.set(end*.047,side*.083,0);
+          var edge=mesh(ship,new THREE.BoxGeometry(.09,.006,.013),flat(0xffcc74));
+          edge.position.set(end*.047,side*.101,0);
+        });
+      });
+      if(passMode)return issPassScene(THREE,scene,camera,renderer,planet,paths,ship,sun,mesh,flat,disposeTree,dispose);
+      var twin=mesh(scene,new THREE.TorusGeometry(.059,.009,8,32),flat(0x53edff));
+      function arrow(color) {
+        var a=new THREE.Group();
+        var stem=mesh(a,new THREE.CylinderGeometry(.007,.007,1,6),flat(color));
+        var tip=mesh(a,new THREE.ConeGeometry(.029,.07,10),flat(color));
+        a.children.forEach(function(m){m.material.depthTest=false;m.renderOrder=6;});
+        scene.add(a);
+        return function(f,x,y,length,visible){
+          a.visible=visible;
+          a.position.set(f.x/ISS_R_EARTH,f.y/ISS_R_EARTH,0);
+          a.rotation.z=Math.atan2(-x,y);
+          stem.scale.y=length-.07; stem.position.y=stem.scale.y/2;
+          tip.position.y=length-.035;
+        };
+      }
+      var velocity=arrow(0x76ffae), gravity=arrow(0xff94d4), lastPlan='', marks;
+      function rebuild(plan,returning,orbit) {
+        disposeTree(paths); paths.clear();
+        [plan.r1,plan.r2].forEach(function(r,index){
+          mesh(paths,new THREE.TorusGeometry(r/ISS_R_EARTH,.004,6,192),flat(returning?(index?0x53edff:0x54647b):(index?0xb49aff:0x3ac4ed)));
+        });
+        marks=new THREE.Group(); paths.add(marks);
+        if(!plan.coastSeconds) return;
+        var points=[];
+        for(var i=0;i<=120;i++){
+          var f=issTransferState(orbit||plan,i/120);
+          var point=new THREE.Vector3(f.x/ISS_R_EARTH,(returning?-1:1)*f.y/ISS_R_EARTH,0);
+          points.push(point);
+          if(i%15===0) mesh(marks,new THREE.SphereGeometry(.018,10,8),flat(0xfff4cb)).position.copy(point);
+        }
+        mesh(paths,new THREE.TubeGeometry(new THREE.CatmullRomCurve3(points),144,.008,6,false),flat(0xffb845));
+      }
+      function draw(p) {
+        var plan=p.plan, f=p.flight, key=plan.r1+'/'+plan.r2+'/'+p.returning+'/'+p.comparison.percent;
+        if(key!==lastPlan){rebuild(plan,p.returning,p.comparison.orbit); lastPlan=key;}
+        marks.visible=p.marks;
+        var w=canvas.clientWidth,h=canvas.clientHeight;
+        if(!w || !h) return;
+        if(canvas.width!==Math.floor(w*renderer.getPixelRatio()) || canvas.height!==Math.floor(h*renderer.getPixelRatio())) renderer.setSize(w,h,false);
+        var tilt=p.tilt*Math.PI/180, aspect=w/h;
+        // Keep the illustrative light on the near hemisphere for either view.
+        sun.position.y=p.returning?-4:4;
+        var radius=Math.max(plan.r1,plan.r2)/ISS_R_EARTH;
+        var half=Math.max(1.12,radius*1.42/aspect,radius*Math.cos(tilt)*1.38);
+        camera.left=-half*aspect; camera.right=half*aspect; camera.top=half; camera.bottom=-half;
+        camera.position.set(0,(p.returning?-5:5)*Math.sin(tilt),5*Math.cos(tilt));
+        camera.lookAt(0,0,0); camera.updateProjectionMatrix();
+        planet.rotation.y=2.25+f.elapsedSeconds*2*Math.PI/86164;
+        ship.position.set(f.x/ISS_R_EARTH,f.y/ISS_R_EARTH,0);
+        ship.rotation.z=Math.atan2(f.vy,f.vx);
+        var ref=p.comparison.angle, refRadius=p.returning?plan.r2:plan.r1;
+        twin.position.set(refRadius*Math.cos(ref)/ISS_R_EARTH,refRadius*Math.sin(ref)/ISS_R_EARTH,0);
+        twin.quaternion.copy(camera.quaternion);
+        velocity(f,f.vx,f.vy,f.speed*.04,p.vectors);
+        gravity(f,f.ax,f.ay,f.gravity*.032,p.vectors);
+        renderer.render(scene,camera);
+        canvas.setAttribute('data-iss-globe','ready');
+      }
+      return {draw:draw,dispose:dispose};
+    } catch(e) { dispose(); throw e; }
+  }
+
+  function useIssOrbitCanvas(React,enabled,passMode,model,onFailure,deps) {
+    var canvas=React.useRef(null),view=React.useRef(null),latest=React.useRef(null);
+    latest.current=model;
+    React.useEffect(function(){
+      if(!enabled) return;
+      var cv=canvas.current,closed=false,observer;
+      function fallback(){if(!closed)onFailure();}
+      function draw(){if(!closed && view.current) view.current.draw(latest.current);}
+      function init(){
+        if(closed) return;
+        view.current=passMode==='eva'?issEvaScene(window.THREE,cv):passMode==='dock'||passMode==='spin'?
+          issExteriorScene(window.THREE,cv,passMode==='spin'?'spin':true):issTransferGlobe(window.THREE,cv,passMode);
+        draw();
+        if(window.ResizeObserver){observer=new ResizeObserver(draw);observer.observe(cv);}
+        else window.addEventListener('resize',draw);
+      }
+      cv.addEventListener('webglcontextlost',fallback);
+      Promise.resolve().then(function(){
+        if(!window.THREE) return window.StemLab.ensureThree({orbit:false});
+      }).then(init).catch(fallback);
+      return function(){
+        closed=true;cv.removeEventListener('webglcontextlost',fallback);
+        if(observer) observer.disconnect();
+        window.removeEventListener('resize',draw);
+        if(view.current) view.current.dispose();
+        view.current=null;
+      };
+    },[enabled]);
+    React.useEffect(function(){if(view.current)view.current.draw(latest.current);},deps);
+    return canvas;
+  }
+  // The sight is a front projection, so it remains useful when the 3-D
+  // approach is viewed from the side or hardware acceleration is unavailable.
+  function issDockSight(props) {
+    var h=props.React.createElement,s=props.frame,c=props.coast,b=props.burn;
+    var extent=Math.max(3.3,props.extent||0,s.offset,c.offset||Math.hypot(c.x,c.z),b?b.offset:0);
+    var sc=49/extent;
+    function x(p){return 67+sc*p.z;}
+    function y(p){return 65-sc*p.x;}
+    function marker(p,color,shape){
+      return h('g',{transform:'translate('+x(p)+' '+y(p)+')',stroke:color,strokeWidth:2,fill:'#07182b'},
+        shape==='now'?h('path',{d:'M0 -4.5 L4.5 0 L0 4.5 L-4.5 0Z'}):
+        shape==='plan'?h('rect',{x:-4,y:-4,width:8,height:8}):h('circle',{r:5,fill:'none'}));
+    }
+    return h('svg',{viewBox:'0 0 134 132',className:'iss-flight-sight',role:'img','data-flight-sight':'',
+      'aria-label':__alloAriaFill(__alloT('stem.spacestation.dock_front_aria','Port alignment, looking forward. Capsule {side} m cross-track, {radial} m radial. Positive is right or up. {reference} ends at {offset} m offset. {comparison}'),{reference:props.reference,side:s.z.toFixed(2),radial:s.x.toFixed(2),offset:Math.hypot(c.x,c.z).toFixed(2),
+        comparison:b?__alloAriaFill(props.replay?__alloT('stem.spacestation.dock_flown_offset','Flown offset {offset} m.'):__alloT('stem.spacestation.dock_test_offset','Tested offset {offset} m.'),{offset:b.offset.toFixed(2)}):''})},
+      h('circle',{cx:67,cy:65,r:53,fill:'#061528',stroke:'#537e9b'}),
+      h('path',{d:'M12 65H122 M67 10V120',stroke:'#7495af',strokeWidth:.7,strokeDasharray:'3 3'}),
+      h('circle',{cx:67,cy:65,r:2.5*sc,fill:'#14b8a61c',stroke:'#74ede1',strokeWidth:1.6}),
+      h('path',{d:'M62 65h10 M67 60v10',stroke:'#b6f7ff',strokeWidth:1.5}),
+      h('line',{x1:x(s),y1:y(s),x2:x(c),y2:y(c),stroke:'#e8a9ff',strokeDasharray:'2 3'}),
+      b?h('line',{x1:x(s),y1:y(s),x2:x(b),y2:y(b),stroke:'#62ffcb'}):null,
+      marker(c,'#efa9ff','coast'),b?marker(b,'#62ffcb','plan'):null,marker(s,'#ffffff','now'),
+      [['OUT',67,9],['IN',67,129],['L',6,68],['R',128,68]].map(function(t){
+        return h('text',{key:t[0],x:t[1],y:t[2],fill:'#bfd8e6',fontSize:9,fontWeight:750,textAnchor:'middle'},t[0]);
+      }));
+  }
+  function issDockFallback(props){
+    var h=props.React.createElement,s=props.frame,p=props.plan;
+    var a=props.replay?props.replay.coast.samples:p?p.coast.samples:s.forecast.points;
+    var b=props.replay?props.replay.samples:p?p.burn.samples:[];
+    var all=a.concat(b);
+    var start=Math.max.apply(null,[6,s.gap].concat(all.map(function(v){return -5-v.y;})));
+    var end=Math.min(-1,Math.min.apply(null,all.map(function(v){return -5-v.y;})));
+    var extent=Math.max.apply(null,[4].concat(all.map(function(v){return Math.abs(v.z);})));
+    function x(v){return 36+450*((v.y+5)+start)/(start-end);}
+    function y(v){return 136+85*v.z/extent;}
+    function path(points){return points.map(function(v,i){return (i?'L':'M')+x(v)+' '+y(v);}).join(' ');}
+    var port=x({y:-5}),r=85*2.5/extent;
+    return h('svg',{viewBox:'0 0 560 260',className:'iss-flight-diagram',role:'img','aria-label':__alloAriaFill(__alloT('stem.spacestation.dock_diagram_aria','Overhead diagram. Gap {gap} metres. Cross-track offset {offset} metres.'),{gap:s.gap.toFixed(2),offset:s.z.toFixed(2)})},
+      h('text',{x:24,y:28,fill:'#bae6fd',fontSize:14,fontWeight:800},'OVERHEAD   /   FORWARD →'),
+      h('text',{x:port+12,y:51,fill:'#67e8f9',fontSize:13},'Port'),
+      h('path',{d:'M24 136 H526',stroke:'#71869c',strokeDasharray:'4 4'}),
+      h('path',{d:'M'+port+' 50V222',stroke:'#7296ac',strokeWidth:3}),
+      h('rect',{x:port-4,y:136-r,width:8,height:2*r,fill:'#5eead4'}),
+      h('path',{d:path(a),fill:'none',stroke:'#efa9ff',strokeWidth:3,strokeDasharray:'6 4'}),
+      b.length?h('path',{d:path(b),fill:'none',stroke:'#62ffcb',strokeWidth:2}):null,
+      h('path',{d:'M-26 -10 L0 0 L-26 10Z',transform:'translate('+x(s)+' '+y(s)+')',fill:'#f8fafc'}),
+      props.comparison?h('circle',{cx:x(props.comparison),cy:y(props.comparison),r:7,stroke:'#efa9ff',fill:'none',strokeWidth:2}):null,
+      props.preview?h('rect',{x:x(props.preview)-4,y:y(props.preview)-4,width:8,height:8,stroke:'#62ffcb',fill:'#12453a',strokeWidth:2}):null,
+      h('text',{x:24,y:249,fontSize:13,fill:'#cbd5e1'},'Diagram active · sideways motion appears vertically'));
+  }
+  // Use the signed step only to lay out the selector. A duration itself
+  // is always positive, and a selection never operates a live thruster.
+  function issDockPulsePlot(props) {
+    var React=props.React,h=React.createElement,survey=props.survey,rows=survey.rows;
+    var names=props.names,negative=names[rows[0].direction],positive=names[rows[32].direction];
+    var zero=survey.lead?'First only':'Coast';
+    var selected=React.useState(props.start),velocity=React.useState(false);
+    var row=rows[selected[0]+16],metric=velocity[0]?'speed':'offset',limit=velocity[0]? .6:2.5;
+    function arrives(r){return r.terminal==='miss'||r.terminal==='capture';}
+    function label(r){return !r.step?zero:names[r.direction]+' '+r.duration.toFixed(2)+' s';}
+    function outcome(r){return !arrives(r)?r.terminal==='exit'?'Zone exit':'No contact':r.terminal==='capture'?'Capture':'Miss';}
+    function summary(r){return label(r)+', '+outcome(r)+', '+r.offset.toFixed(3)+' m offset, '+r.speed.toFixed(3)+' m/s, '+r.fuel.toFixed(3)+' kg';}
+    var max=Math.max.apply(null,[limit*1.1].concat(rows.map(function(r){return arrives(r)?r[metric]:0;})));
+    var top=Math.ceil(max*(velocity[0]?10:1))/(velocity[0]?10:1);
+    function x(step){return 43+(step+16)*14;}
+    function y(value){return 166-127*value/top;}
+    function pickPulseSetting(ev){
+      var r=ev.currentTarget.getBoundingClientRect();
+      if(r.width>0)selected[1](Math.max(-16,Math.min(16,Math.round(((ev.clientX-r.left)*518/r.width-43)/14)-16)));
+    }
+    function shortcut(title,r){
+      if(!r)return null;
+      return h('button',{type:'button','data-survey-best':title,onClick:function(){selected[1](r.step);},'aria-pressed':selected[0]===r.step},
+        title+' · '+label(r));
+    }
+    var passed=rows.filter(function(r){return r.terminal==='capture';}).length;
+    return h('section',{className:'iss-dock-survey','data-flight-survey':survey.axis,'aria-label':__alloT('stem.spacestation.dock_pulse_survey_aria', 'Compare pulses on the selected axis')},
+      h('div',{className:'iss-flight-heading'},
+        h('strong',null,survey.lead?'Which second pulse is worth the fuel?':'Which pulse is worth the fuel?'),
+        h('button',{type:'button',onClick:props.close},'Close comparison')),
+      h('div',{className:'iss-survey-grid'},
+        h('div',null,
+          h('div',{className:'iss-experiment-actions'},
+            ['Offset','Speed'].map(function(v,i){
+              return h('button',{key:v,type:'button','data-survey-metric':v,onClick:function(){velocity[1](!!i);},'aria-pressed':velocity[0]===!!i},v);
+            }),h('span',null,passed+' of 33 inside both limits')),
+          h('svg',{viewBox:'0 0 518 201',preserveAspectRatio:'none',onClick:pickPulseSetting,role:'img','data-survey-plot':metric,
+            'aria-label':__alloAriaFill(__alloT('stem.spacestation.dock_survey_axis_curve','{metric} at contact versus pulse duration. From left to right, {negative}, {zero}, {positive}. {selection}. Use the slider below to inspect values.'),{metric:velocity[0]?__alloT('stem.spacestation.dock_survey_speed','Speed'):__alloT('stem.spacestation.dock_survey_offset','Offset'),negative:negative,zero:zero,positive:positive,selection:summary(row)})},
+            h('rect',{x:37,y:y(limit),width:461,height:166-y(limit),fill:'#0d353e'}),
+            [0,top/2,top].map(function(value,i){return h('g',{key:i},
+              h('line',{x1:37,x2:498,y1:y(value),y2:y(value),stroke:'#375870',strokeDasharray:i?'3 4':null}),
+              h('text',{x:31,y:y(value)+4,fill:'#b8cedd',fontSize:12,textAnchor:'end'},Number(value.toFixed(2))));}),
+            h('text',{x:37,y:18,fill:'#cde5f8',fontSize:13,fontWeight:800},velocity[0]?'Contact speed (m/s)':'Contact offset (m)'),
+            h('text',{x:498,y:18,fill:'#9cf8df',fontSize:13,textAnchor:'end'},velocity[0]?'Limit ≤ 0.60 m/s':'Limit < 2.5 m'),
+            h('line',{x1:37,x2:498,y1:y(limit),y2:y(limit),stroke:'#7ae9ce',strokeWidth:1.4,strokeDasharray:'5 4'}),
+            h('line',{x1:267,x2:267,y1:30,y2:166,stroke:'#cba4fb',strokeDasharray:'3 3'}),
+            [-16,-8,0,8,16].map(function(v){return h('text',{key:v,x:x(v),y:188,fontSize:12,fontWeight:700,fill:'#c5d8f0',textAnchor:'middle'},
+              v===0?zero:(v<0?negative+' ':'')+Math.abs(v/4)+' s'+(v>0?' '+positive:''));}),
+            h('line',{x1:x(row.step),x2:x(row.step),y1:31,y2:166,stroke:'#fff',strokeWidth:1.3}),
+            rows.map(function(r){
+              var active=r.step===row.step;
+              return h('circle',{key:r.step,cx:x(r.step),cy:arrives(r)?y(r[metric]):30,r:active?6:4,
+                fill:r.terminal==='capture'?'#58f6c1':arrives(r)?'#ffc374':'#8a9db8',stroke:active?'#fff':'#122334',strokeWidth:active?2.4:1},
+                h('title',null,summary(r)));
+            })),
+          h('label',{htmlFor:'iss-side-survey',className:'iss-experiment-control'},
+            h('span',null,'Inspect setting',h('strong',null,label(row))),
+            h('input',{id:'iss-side-survey',type:'range',min:-16,max:16,step:1,value:row.step,'aria-valuetext':summary(row),
+              onChange:function(ev){selected[1](Number(ev.target.value));}})),
+          h('p',null,'Green meets both limits. Gold misses at least one. Gray means no contact in 120 s.')),
+        h('div',null,
+          h('strong',{'data-survey-value':''},label(row)+' · '+outcome(row)),
+          h('p',null,(arrives(row)?'At contact':'At endpoint')+' · '+row.offset.toFixed(3)+' m offset · '+row.speed.toFixed(3)+' m/s · '+row.fuel.toFixed(3)+' kg used'),
+          h('div',{className:'iss-experiment-actions'},
+            shortcut('Least fuel',survey.lightest),shortcut('Most centered',survey.closest)),
+          !survey.lightest?h('p',null,survey.lead?'No second pulse on this axis meets both limits. Try another axis or change the first pulse.':'No single pulse on this axis meets both limits. Try adding a pulse on another axis.'):
+            survey.lightest.step===survey.closest.step?h('p',null,'The same setting wins on fuel and centering among these trials.'):
+            h('p',null,'Centering more closely costs '+(survey.closest.fuel-survey.lightest.fuel).toFixed(3)+' kg extra for '+
+              (survey.lightest.offset-survey.closest.offset).toFixed(3)+' m less offset. Which would you choose?'),
+          h('div',{className:'iss-experiment-actions'},
+            h('button',{type:'button','data-survey-load':'',onClick:function(){props.load(row);}},row.step?'Preview this pulse':survey.lead?'Keep first only':'Return to coast')),
+          h('p',null,'All 33 trials share the same starting point, thrust strength and 120 s window. Selecting a trial uses no fuel.'))));
+  }
+
+  function issDockRecordedPoint(run,time) {
+    var rows=run.samples,lo=0,hi=rows.length-1;
+    while(lo<hi){
+      var mid=Math.ceil((lo+hi)/2);
+      if(rows[mid].time<=time+1e-9)lo=mid;
+      else hi=mid-1;
+    }
+    return rows[lo];
+  }
+
+  function issDockReplayBounds(log) {
+    var minX=0,maxX=0,minZ=0,maxZ=0;
+    log.samples.concat(log.coast.samples).forEach(function(p){
+      minX=Math.min(minX,p.z);maxX=Math.max(maxX,p.z);
+      minZ=Math.min(minZ,p.gap);maxZ=Math.max(maxZ,p.gap);
+    });
+    return {centerX:(minX+maxX)/2,centerZ:(minZ+maxZ+3.5)/2,width:maxX-minX+14,depth:maxZ-minZ+15};
+  }
+
+  function issDockRecorderCsv(log) {
+    var lines=['path,model,elapsed_s,radial_m,along_track_m,cross_track_m,radial_m_s,along_track_m_s,cross_track_m_s,gap_to_plane_m,axis_offset_m,total_speed_m_s,propellant_kg,thrust_delta_v_m_s'];
+    function add(path,rows){
+      rows.forEach(function(p){
+        var flown=path==='flown';
+        var values=[flown?p.time-log.first.time:p.seconds,p.x,p.y,p.z,p.vx,p.vy,p.vz,p.gap,p.offset,p.speed,
+          flown?p.propellant:log.first.propellant,flown?p.deltaV-log.first.deltaV:0];
+        lines.push([path,log.mode].concat(values.map(function(n){return n.toFixed(8);})).join(','));
+      });
+    }
+    add('flown',log.samples);add('unpowered',log.coast.samples);
+    return lines.join('\r\n')+'\r\n';
+  }
+
+  function issDockReview(props) {
+    var React=props.React,h=React.createElement,log=props.log,point=props.point,go=props.go;
+    var metric=React.useState('offset'),answer=React.useState(null),download=React.useState('');
+    var cut=log.cutoff,release=log.lastCutoff||cut,last=log.end,first=log.first,base=log.coast,speed=metric[0]==='speed';
+    var distinct=release&&cut&&release.time>cut.time;
+    var rows=log.samples,limit=speed? .6:2.5,units=speed?'m/s':'m',span=last.time-first.time;
+    var dt=Math.max(.0001,span,base.end.seconds);
+    var max=Math.ceil(Math.max.apply(null,[limit*1.08].concat(rows,base.samples).map(function(p){
+      return typeof p==='number'?p:p[metric[0]];
+    }))*(speed?10:1))/(speed?10:1);
+    function x(t){return 48+405*t/dt;}
+    function y(v){return 150-118*v/max;}
+    function time(p){return p.time===undefined?p.seconds:p.time-first.time;}
+    function d(points){return points.map(function(p,i){return (i?'L':'M')+x(time(p)).toFixed(2)+' '+y(p[metric[0]]).toFixed(2);}).join(' ');}
+    function jump(e){
+      var rect=e.currentTarget.getBoundingClientRect();
+      if(rect.width>0)go(first.time+Math.max(0,Math.min(span,((e.clientX-rect.left)*478/rect.width-48)*dt/405)));
+    }
+    function act(label,fn,attrs){return h('button',Object.assign({type:'button',onClick:fn},attrs),label);}
+    function save(){
+      var url=null,a=null;
+      try{
+        url=URL.createObjectURL(new Blob([issDockRecorderCsv(log)],{type:'text/csv;charset=utf-8'}));
+        a=document.createElement('a');a.href=url;a.download='docking-flight-and-coast.csv';a.style.display='none';
+        document.body.appendChild(a);a.click();download[1]('CSV requested for both paths.');
+      }catch(e){download[1]('Download unavailable in this view. The graph and readings are still available.');}
+      finally{
+        if(a&&a.parentNode)a.parentNode.removeChild(a);
+        if(url)setTimeout(function(){URL.revokeObjectURL(url);},2000);
+      }
+    }
+    var question,options,correct,explanation;
+    if(release&&last.time-release.time>.5&&last.propellant===release.propellant&&Math.abs(last.gap-release.gap)>.1){
+      question=distinct?'After the last cutoff, how did the gap change?':'After the first cutoff, how did the gap change?';
+      var moved=last.gap<release.gap?'shrank':'grew';
+      options=['It stayed fixed','It '+moved+' without more fuel','It '+moved+' with more fuel'];correct=1;
+      explanation='The gap '+moved+' from '+release.gap.toFixed(2)+' to '+last.gap.toFixed(2)+' m. The capsule was moving at '+release.speed.toFixed(3)+' m/s at cutoff. Propellant stayed at '+release.propellant.toFixed(3)+' kg.';
+    }else if(log.outcome==='drift'){
+      question='Why did this attempt end?';options=['It reached the port','It left the approach zone'];correct=1;
+      explanation='The capsule crossed the zone boundary with '+last.gap.toFixed(2)+' m still to the contact plane.';
+    }else{
+      question='Which contact limit did the capsule miss?';
+      options=['Neither','Offset only','Speed only','Both'];correct=(last.offset>=2.5?1:0)+(last.speed>.6?2:0);
+      explanation='Offset '+last.offset.toFixed(3)+' m must be below 2.5 m. Speed '+last.speed.toFixed(3)+' m/s may be at most 0.60 m/s.';
+    }
+    var contact=base.terminal==='capture'||base.terminal==='miss';
+    function describe(end){
+      return end.offset.toFixed(3)+' m offset · '+end.speed.toFixed(3)+' m/s';
+    }
+    var label=speed?'Total speed':'Axis offset',now=x(time(point));
+    var coastLabel=contact?(base.terminal==='capture'?'Capture':'Miss'):base.terminal==='exit'?'Exit':'No contact';
+    var endLabel=log.outcome==='docked'?'Capture':log.outcome==='drift'?'Exit':'Miss';
+    return h('section',{className:'iss-dock-survey iss-dock-review','data-flight-review':'','aria-label':__alloT('stem.spacestation.dock_record_aria', 'Review the recorded flight')},
+      h('div',{className:'iss-flight-heading'},
+        h('strong',null,'Flight recorder · ',log.mode),
+        h('div',{className:'iss-experiment-actions'},
+          act('Download CSV',save,{'data-review-csv':''}),act('End replay',props.close,{'data-review-close':''}))),
+      h('div',{className:'iss-review-seek'},
+        h('label',{className:'iss-experiment-control',htmlFor:'iss-review-time'},
+          h('span',null,'Recorded time',h('strong',{'data-review-time':''},point.time.toFixed(2)+' / '+last.time.toFixed(2)+' s')),
+          h('input',{id:'iss-review-time',type:'range',min:0,max:rows.length-1,step:1,value:rows.indexOf(point),
+            'aria-valuetext':point.time.toFixed(2)+' seconds, '+point.gap.toFixed(2)+' metres to the plane',
+            onChange:function(e){go(rows[Number(e.target.value)].time);}})),
+        h('div',{className:'iss-experiment-actions'},
+          act('Start',function(){go(first.time);},{'data-review-start':''}),
+          cut?act('First cutoff',function(){go(cut.time);},{'data-review-cutoff':''}):null,
+          distinct?act('Last cutoff',function(){go(release.time);},{'data-review-last-cutoff':''}):null,
+          act('Outcome',function(){go(last.time);},{'data-review-end':''})),
+        h(issExperimentPlayback,{React:React,id:'dock-replay',value:props.time,max:last.time,speeds:[1,4,10,30],
+          resetKey:log,onAdvance:go})),
+      h('div',{className:'iss-survey-grid'},
+        h('div',null,
+          h('div',{className:'iss-experiment-actions'},
+            ['offset','speed'].map(function(key){
+              return act(key==='speed'?'Speed':'Offset',function(){metric[1](key);},{key:key,'data-review-metric':key,'aria-pressed':metric[0]===key});
+            }),
+            h('span',null,h('b',{style:{color:'#69f5ce'}},'━ Flown   '),h('b',{style:{color:'#efb2ff'}},'┄ Unpowered'))),
+          h('svg',{viewBox:'0 0 478 188',role:'img',onClick:jump,'data-review-graph':'',
+            'aria-label':__alloAriaFill(__alloT('stem.spacestation.dock_replay_graph','{label} over time. At {time} seconds, {value} {units}. Use the recorded time slider to inspect samples.'),{label:label,time:point.time.toFixed(2),value:point[metric[0]].toFixed(3),units:units})},
+            h('text',{x:48,y:18,fill:'#d0e8fc',fontWeight:800,fontSize:13},label+' ('+units+')'),
+            h('text',{x:454,y:18,textAnchor:'end',fill:'#99efdb',fontSize:13},'Contact '+(speed?'≤ 0.60 m/s':'< 2.5 m')),
+            h('rect',{x:48,y:y(limit),width:405,height:150-y(limit),fill:'#103843'}),
+            [0,.5,1].map(function(k){return h('g',{key:k},
+              h('path',{d:'M48 '+y(max*k)+'H453',stroke:'#47667e',strokeDasharray:'4 4'}),
+              h('text',{x:41,y:y(max*k)+4,textAnchor:'end',fill:'#c7ddef',fontSize:12},String(+(max*k).toFixed(2))),
+              h('text',{x:x(dt*k),y:170,fontSize:12,textAnchor:k===0?'start':k===1?'end':'middle',fill:'#c7ddef'},(dt*k).toFixed(1)+' s'));}),
+            h('path',{d:'M48 '+y(limit)+'H453',stroke:'#8ad9bd',strokeDasharray:'4 4'}),
+            cut?h('path',{d:'M'+x(time(cut))+' 32V150',stroke:'#fbc76b',strokeDasharray:'3 3'}):null,
+            distinct?h('path',{d:'M'+x(time(release))+' 32V150',stroke:'#fbc76b',strokeDasharray:'3 3'}):null,
+            h('path',{d:d(base.samples),fill:'none',stroke:'#edafff',strokeWidth:3,strokeDasharray:'6 4'}),
+            h('path',{d:d(rows),fill:'none',stroke:'#62f4ca',strokeWidth:2.5}),
+            h('path',{d:'M'+now+' 32V150',stroke:'#e2f6ff'}),
+            h('circle',{cx:now,cy:y(point[metric[0]]),r:5,fill:'#122132',stroke:'#f8fafc',strokeWidth:2.5})),
+          h('strong',{'data-review-reading':''},point.time.toFixed(2)+' s · '+describe(point)),
+          h('p',{'data-review-position':''},'Gap '+point.gap.toFixed(2)+' m · Sideways '+point.z.toFixed(3)+' m · Fuel '+point.propellant.toFixed(3)+' kg'),
+          h('p',null,distinct?'Gold marks the first and last cutoffs at '+cut.time.toFixed(2)+' and '+release.time.toFixed(2)+' s. ':cut?'Gold marks the first cutoff at '+cut.time.toFixed(2)+' s. ':'','Each path stops at its own outcome or time limit. The traces overlap when the values match.'),
+          h('small',{role:'status'},download[0])),
+        h('div',{className:'iss-review-evidence'},
+          h('b',{style:{color:'#74f6d3'}},'Flown · '+endLabel+' at '+span.toFixed(2)+' s'),
+          h('p',null,describe(last)+' · '+(first.propellant-last.propellant).toFixed(3)+' kg used'),
+          h('b',{style:{color:'#efb2ff'}},'Unpowered · '+coastLabel+' at '+base.end.seconds.toFixed(2)+' s'),
+          h('p',null,describe(base.end)+' · 0 kg used'),
+          h('div',{className:'iss-flight-task'},
+            h('strong',null,question),
+            h('div',{className:'iss-experiment-actions'},options.map(function(o,i){
+              return act(o,function(){answer[1](i);},{key:i,'aria-pressed':answer[0]===i,'data-review-answer':i});
+            })),
+            h('div',{role:'status','data-review-feedback':''},answer[0]===null?'Use the recorded values to support your answer.':
+              (answer[0]===correct?'That fits the measurements. ':'Check the readings and try again. ')+explanation)))));
+  }
+
+  // Both trajectories have quarter-second samples plus an exact outcome.
+  // Never compare a fractional contact with a later sample on the other
+  // trajectory or silently extend a shorter path beyond its last point.
+  function issDockPairedSample(plan,shown) {
+    if(!plan||!shown)return null;
+    var a=plan.burn.samples,b=plan.coast.samples;
+    var last=Math.min(a.length,b.length)-1;
+    while(last>=0&&Math.abs(a[last].seconds-b[last].seconds)>1e-8)last--;
+    var index=a.indexOf(shown);
+    return {reference:index>=0&&index<=last?b[index]:null,shared:last>=0?a[last]:null};
+  }
+
+  // Keep the plots mounted so that changing the camera or moving between
+  // instruments cannot erase the selected coast sample or a brake rehearsal.
+  function issDockWorkspace(props) {
+    var React = props.React, h = React.createElement, root = React.useRef(null);
+    var request = React.useState(null), last = request[0];
+    var open = !props.deck || !!(last && last.deck && last.name !== 'flight');
+    var destinations = {
+      range: ['[data-dock-range-panel]', __alloT('stem.spacestation.dock_jump_range', 'Range graph')],
+      brake: ['[data-dock-rehearsal]', __alloT('stem.spacestation.dock_jump_brake', 'Brake rehearsal')],
+      coast: ['[data-dock-forecast-panel]', __alloT('stem.spacestation.dock_jump_coast', 'Coast forecast')],
+      velocity: ['[data-dock-velocity-panel]', __alloT('stem.spacestation.dock_jump_velocity', 'Velocity map')],
+      step: ['[data-dock-maneuver-panel]', __alloT('stem.spacestation.dock_jump_step', 'Step controls')]
+    };
+    React.useEffect(function () {
+      var canvas = root.current.querySelector('[data-dock-canvas]');
+      function reset() { request[1](null); }
+      canvas.addEventListener('iss-dock-reset', reset);
+      return function () { canvas.removeEventListener('iss-dock-reset', reset); };
+    }, []);
+    React.useEffect(function () { request[1](null); }, [props.deck]);
+    React.useEffect(function () {
+      var el = root.current, canvas = el.querySelector('[data-dock-canvas]');
+      if (open && canvas._dockRefreshInstruments) canvas._dockRefreshInstruments();
+      if (!last || last.deck !== props.deck) return;
+      var flight = last.name === 'flight';
+      var target = flight ? el.querySelector('[data-iss-flight-gl="ready"]') || el.querySelector('[data-iss-flight]') || canvas
+        : el.querySelector(destinations[last.name][0]);
+      if (!target) return;
+      target.focus({ preventScroll: true });
+      var top = flight ? el.closest('[data-iss-dock-panel]').querySelector('.iss-dock-camera-controls') : target;
+      if (top.scrollIntoView) top.scrollIntoView({ block: 'start' });
+    }, [last, props.deck]);
+    function jump(name) { return function () { request[1]({ name: name, deck: props.deck }); }; }
+    function back() {
+      return h('button', { type: 'button', className: 'iss-dock-return', onClick: jump('flight'), 'data-dock-return': '' },
+        __alloT('stem.spacestation.dock_nav_back', 'Back to flight'));
+    }
+    var nav = h('nav', { className: 'iss-dock-links', 'aria-label': __alloT('stem.spacestation.dock_tools_nav', 'Flight analysis tools') },
+      Object.keys(destinations).map(function (key) {
+        return h('button', { type: 'button', key: key, 'data-dock-jump': key, onClick: jump(key) }, destinations[key][1]);
+      }), props.deck && open ? back() : null);
+    return h('div', { ref: root, className: 'iss-dock-workspace', 'data-dock-tools': open ? 'open' : 'closed' },
+      props.children(nav, back));
+  }
+
+  function issDockReading(h) {
+    return h('div',{className:'iss-dock-reading'},
+      h('div',{id:'iss-dock-reading','data-dock-reading':'',role:'status','aria-live':'polite','aria-atomic':true}),
+      h('button',{type:'button','data-dock-dismiss':'',onClick:function(e){
+        var panel=e.currentTarget.closest('[data-iss-dock-panel]');
+        panel.querySelector('[data-dock-read]').focus({preventScroll:true});
+        panel.querySelector('[data-dock-reading]').textContent='';
+      }},__alloT('stem.spacestation.dock_read_clear','Clear reading')));
+  }
+
+  function issDockCoastPanel(props) {
+    var React=props.React,h=React.createElement,run=props.run,p=props.point;
+    var t=p.ahead,span=run.end;
+    function go(value){props.seek(Math.max(0,Math.min(span,value)));}
+    function choose(name,label,value){
+      return h('button',{type:'button','data-coast-point':name,onClick:function(){go(value);},
+        'aria-pressed':Math.abs(value-t)<1e-7},label,h('b',null,' +',value.toFixed(2),' s'));
+    }
+    function move(e){
+      if(e.ctrlKey||e.altKey||e.metaKey)return;
+      var next={ArrowLeft:t-.5,ArrowDown:t-.5,ArrowRight:t+.5,ArrowUp:t+.5,
+        Home:0,End:span,PageUp:t+5,PageDown:t-5};
+      if(Object.prototype.hasOwnProperty.call(next,e.key)){e.preventDefault();go(next[e.key]);}
+    }
+    var timeText=__alloAriaFill(__alloT('stem.spacestation.dock_coast_cursor','{time} seconds ahead. Offset {offset} meters. Gap {gap} meters.'),
+      {time:t.toFixed(2),offset:p.offset.toFixed(3),gap:p.gap.toFixed(2)});
+    return h('section',{className:'iss-coast-watch','data-flight-coast':'','aria-labelledby':'iss-coast-heading'},
+      h('div',{className:'iss-flight-bar'},
+        h('strong',{id:'iss-coast-heading'},__alloT('stem.spacestation.dock_watch_title','Coast preview')),
+        h('b',{'data-coast-stamp':'','aria-live':'off'},'+',t.toFixed(2),' s  /  ',span.toFixed(2),' s')),
+      h('div',{className:'iss-coast-controls'},
+        h('input',{type:'range',min:0,max:span,step:'any',value:t,'data-coast-seek':'',
+          'aria-label':__alloT('stem.spacestation.dock_watch_scrub','Inspect the predicted coast'),
+          'aria-valuetext':timeText,onChange:function(e){go(Number(e.target.value));},onKeyDown:move}),
+        h('div',{className:'iss-experiment-actions'},
+          choose('start',__alloT('stem.spacestation.dock_watch_start','Start'),0),
+          choose('offset',__alloT('stem.spacestation.dock_axis_minimum','Smallest offset'),run.aligned),
+          choose('range',__alloT('stem.spacestation.dock_range_minimum','Closest range'),run.closest),
+          Math.abs(run.closest-span)>.00001?choose('end',__alloT('stem.spacestation.dock_watch_end','End'),span):null),
+        h(issExperimentPlayback,{React:React,id:'dock-coast',value:t,max:span,speeds:[1,4,10],t:__alloT,resetKey:run,onAdvance:go}),
+        h('p',{id:'iss-coast-note'},__alloT('stem.spacestation.dock_watch_explain','The diamond follows the predicted nose. The circle marks the end of the coast. Flight time and propellant stay fixed.'))));
+  }
+
+  function issDockFlightDeck(props) {
+    var React=props.React,h=React.createElement,root=React.useRef(null),engine=React.useRef(null);
+    var snapshot=React.useState(null),failed=React.useState(false),cam=React.useState('Chase'),turn=React.useState([0,0]);
+    var guides=React.useState(true),drag=React.useRef(null),history=React.useState(null),receipt=React.useState(null);
+    var choice=React.useState('left'),seconds=React.useState(1),time=React.useState(0),msg=React.useState('');
+    var pinned=React.useState(null),axisSelect=React.useRef(null);
+    var axes={along:['back','fwd'],side:['left','right'],radial:['down','up']};
+    var names={left:'Left',right:'Right',back:'Brake',fwd:'Forward',down:'In',up:'Out'};
+    var axis=axes.along.indexOf(choice[0])>=0?'along':axes.radial.indexOf(choice[0])>=0?'radial':'side';
+    var speeds={along:'vy',side:'vz',radial:'vx'},axisNames={along:'Along-track',side:'Sideways',radial:'Radial'};
+    var survey=React.useState(null),compareButton=React.useRef(null);
+    var lighting=React.useState('day');
+    var record=React.useState(null),seek=React.useState(0),reviewButton=React.useRef(null);
+    var coastRun=React.useState(null),coastAt=React.useState(0),coastButton=React.useRef(null),restoreCoast=React.useRef(false);
+    var s=snapshot[0],saved=history[0];
+    var lead=s&&s.paused&&pinned[0]&&pinned[0].key===s.key?pinned[0]:null;
+    var replay=s&&s.over?record[0]:null;
+    var displayed=replay?issDockRecordedPoint(replay,seek[0]):s;
+    var watch=s&&s.paused&&!s.over&&coastRun[0]&&coastRun[0].key===s.key&&coastRun[0].forecast===s.forecast?coastRun[0]:null;
+    var storedPlan=s&&saved&&saved.key===s.key&&s.paused?saved:null;
+    var plan=watch?null:storedPlan;
+    if(watch){
+      var future=watch.sample(coastAt[0]);
+      displayed=Object.assign({},s,future,{time:s.time+future.time,ahead:future.time,gap:-5-future.y,
+        firing:{},damp:false,inspected:{time:0}});
+    }
+    var trial=s&&receipt[0]&&receipt[0].key===s.key?receipt[0]:null;
+    var shown=plan?plan.burn.samples[time[0]>=plan.burn.end.seconds?plan.burn.samples.length-1:
+      Math.min(plan.burn.samples.length-1,Math.floor(time[0]*4+1e-6))]:null;
+    var pair=issDockPairedSample(plan,shown);
+    function previewCoast(fromGraph){
+      var run=engine.current._dockPreviewCoast();
+      if(!run)return;
+      var pts=run.forecast.points.map(function(point){return {z:point.z,gap:-5-point.y};});
+      run.bounds=issDockReplayBounds({samples:pts,coast:{samples:[]}});
+      run.extent=run.forecast.points.reduce(function(max,p){return Math.max(max,Math.hypot(p.x,p.z));},3.3);
+      coastAt[1](fromGraph?run.selection:0);
+      coastRun[1](run);
+    }
+    function closeCoast(){
+      restoreCoast.current=true;
+      coastRun[1](null);
+    }
+    React.useEffect(function(){
+      var cv=root.current.closest('[data-iss-dock-panel]').querySelector('[data-dock-canvas]'),last='';
+      engine.current=cv;
+      function sync(){
+        var frame=cv._dockSceneFrame();
+        var key=[frame.key,frame.paused,frame.damp,frame.scale,frame.forecast.horizon,frame.inspected.time].join('/');
+        if(!last)choice[1](frame.scenario==='slip'?'left':frame.scenario==='overshoot'?'up':frame.scenario==='drift'?'down':'back');
+        if(last!==key){last=key;snapshot[1](frame);}
+      }
+      function reset(){
+        history[1](null);receipt[1](null);survey[1](null);msg[1]('');time[1](0);last='';
+        record[1](null);seek[1](0);
+        coastRun[1](null);coastAt[1](0);
+        turn[1]([0,0]);seconds[1](1);pinned[1](null);
+      }
+      function openGraph(){previewCoast(true);}
+      cv._dockScenePush=sync;
+      cv.addEventListener('iss-dock-reset',reset);
+      cv.addEventListener('iss-dock-preview',openGraph);
+      sync();
+      if(cv._dockPreviewOnMount){delete cv._dockPreviewOnMount;openGraph();}
+      return function(){
+        cv.removeEventListener('iss-dock-reset',reset);
+        cv.removeEventListener('iss-dock-preview',openGraph);
+        if(cv._dockScenePush===sync)delete cv._dockScenePush;
+        cv._dockClearThrust();engine.current=null;
+      };
+    },[]);
+    React.useEffect(function(){
+      if((saved&&!storedPlan)||(pinned[0]&&!lead)){
+        history[1](null);pinned[1](null);survey[1](null);msg[1]('Flight conditions changed. Test a pulse from the new state.');
+      }
+      if(receipt[0]&&!trial)receipt[1](null);
+    },[saved,storedPlan,pinned[0],lead,receipt[0],trial]);
+    React.useEffect(function(){
+      if(coastRun[0]&&!watch)coastRun[1](null);
+      if(watch){
+        var stage=root.current.querySelector('canvas')||root.current;
+        stage.focus({preventScroll:true});
+        if(root.current.scrollIntoView)root.current.scrollIntoView({block:'start'});
+      }else if(restoreCoast.current){
+        restoreCoast.current=false;
+        var back=coastButton.current||root.current.querySelector('[data-flight-clock]')||root.current;
+        back.focus({preventScroll:true});
+      }
+    },[watch]);
+    var interactive=!!s&&!failed[0];
+    var clockAt=displayed?displayed.time+(shown?shown.seconds:0):0;
+    var light=issDockLightWindow(lighting[0],clockAt);
+    var canvas=useIssOrbitCanvas(React,interactive,'dock',
+      {frame:displayed,camera:cam[0],yaw:turn[0][0],tilt:turn[0][1],guides:guides[0],plan:plan,preview:shown,comparison:pair&&pair.reference,replay:replay,coastBounds:watch&&watch.bounds,light:light},
+      function(){failed[1](true);},[displayed,cam[0],turn[0],guides[0],plan,shown,replay,lighting[0]]);
+    if(!s)return h('div',{ref:root},'Connecting to flight controls…');
+    function setView(name){cam[1](name);turn[1]([0,0]);}
+    function orient(yaw,pitch){
+      turn[1]([Math.max(-2.45,Math.min(1.43,yaw)),Math.max(-.73,Math.min(1.12,pitch))]);
+    }
+    function readInstruments(){
+      if(shown)engine.current._dockReadInstruments(shown,'trial',planLabel,pair.reference,referenceLabel);
+      else engine.current._dockReadInstruments(displayed,watch?'coast':replay?'replay':'flight');
+    }
+    function key(ev,on){
+      if(ev.isComposing||ev.keyCode===229||ev.ctrlKey||ev.metaKey||ev.altKey)return;
+      var k=ev.key.toLowerCase();
+      if(k==='r'){
+        if(on&&!ev.repeat){ev.preventDefault();readInstruments();}
+        return;
+      }
+      if(watch&&k==='escape'){if(on){ev.preventDefault();closeCoast();}return;}
+      if(watch&&(k==='arrowleft'||k==='arrowright')){
+        ev.preventDefault();
+        if(on)coastAt[1](Math.max(0,Math.min(watch.end,displayed.ahead+(k==='arrowleft'?-.5:.5))));
+        return;
+      }
+      if(on&&cam[0]==='Chase'&&['i','j','k','l','home'].indexOf(k)>=0){
+        ev.preventDefault();
+        if(k==='home')orient(0,0);
+        else orient(turn[0][0]+(k==='j'?-.15:k==='l'? .15:0),turn[0][1]+(k==='i'? .12:k==='k'?-.12:0));
+      }else if(!s.over&&!watch)engine.current._dockKey(ev,on);
+    }
+    function button(label,action,params){
+      return h('button',Object.assign({type:'button',onClick:action},params),label);
+    }
+    function prepare(direction,duration,first){
+      var cv=engine.current;
+      survey[1](null);
+      if(!cv._dockState.paused)cv._dockTogglePause();
+      var result=cv._dockPulsePlan(direction,duration,first);
+      history[1](result);time[1](result?result.burn.end.seconds:0);
+      msg[1](result?'Preview only. Flight time and propellant are unchanged.':'Start a new approach to rehearse.');
+      guides[1](true);
+    }
+    function rehearse(){prepare(choice[0],seconds[0],lead);}
+    function addPulse(){
+      pinned[1](plan);history[1](null);survey[1](null);
+      choice[1](axis==='along'?'left':'back');seconds[1](1);
+      msg[1]('First pulse saved for this preview. Choose the next axis and test both together.');
+      if(axisSelect.current)axisSelect.current.focus();
+    }
+    function compareOrder(a,b,prediction){
+      var cv=engine.current;
+      var first=cv._dockPulsePlan(a.direction,a.duration),second=cv._dockPulsePlan(b.direction,b.duration);
+      if(!first||!second||first.key!==s.key)return;
+      var ab=cv._dockPulsePlan(b.direction,b.duration,first),ba=cv._dockPulsePlan(a.direction,a.duration,second);
+      if(!ab||!ba){
+        msg[1]('One order runs out of fuel or reaches the endpoint before the second pulse. Try shorter pulses.');
+        return;
+      }
+      // Two independent copies of the same initial state. Keep phase and
+      // fuel identical, and change just the order of the two commands.
+      var pair=Object.assign({},ab,{coast:ba.burn,reversed:true,prediction:prediction});
+      history[1](pair);survey[1](null);pinned[1](first);guides[1](true);
+      choice[1](b.direction);seconds[1](b.duration);time[1](pair.burn.pulseEnd.seconds);
+      var firstName=names[a.direction],secondName=names[b.direction];
+      var feedback='The square follows '+firstName+' then '+secondName+'. The circle shows the reverse order.';
+      if(prediction){
+        var winner=ab.burn.end.offset<ba.burn.end.offset?a.direction:b.direction;
+        feedback=(prediction===winner?'Your prediction matches the measurements. ':'Compare the offsets at contact. ')+
+          'Pushing left first gives the new sideways velocity longer to move the nose toward the center. The same thrust time uses the same fuel.';
+      }
+      msg[1](feedback+' No fuel spent in preview.');
+      if(axisSelect.current)axisSelect.current.focus();
+    }
+    function orderDrill(){
+      return h('div',{'data-flight-order':'',className:'iss-order-task'},
+        h('strong',null,'Same fuel, different order'),
+        h('p',null,'Use 3.00 s of braking and 1.25 s left. Which first pulse will bring the nose closer to the center?'),
+        h('div',{className:'iss-experiment-actions'},['back','left','same'].map(function(prediction){
+          return button(prediction==='same'?'Same offset':names[prediction]+' first',function(){
+            var a={direction:'back',duration:3},b={direction:'left',duration:1.25};
+            if(prediction==='left')compareOrder(b,a,prediction);
+            else compareOrder(a,b,prediction);
+          },{key:prediction,'data-order-guess':prediction});
+        })),
+        h('small',null,'Make a prediction to preview both paths.'));
+    }
+
+    function keepFirst(){
+      if(!lead)return;
+      pinned[1](null);choice[1](lead.direction);seconds[1](lead.duration);
+      prepare(lead.direction,lead.duration,null);
+    }
+    function closeSurvey(){
+      survey[1](null);
+      if(compareButton.current)compareButton.current.focus();
+    }
+    function loadTrial(row){
+      closeSurvey();
+      if(!row.step&&lead)keepFirst();
+      else if(!row.step){history[1](null);msg[1]('Showing the unpowered coast.');}
+      else{choice[1](row.direction);seconds[1](row.duration);prepare(row.direction,row.duration,lead);}
+      if(canvas.current)canvas.current.focus();
+    }
+    function apply(){
+      var cv=engine.current;
+      if(!cv._dockFlyPulses(plan)){msg[1]('The flight changed. Pause and test a new pulse.');return;}
+      var after=cv._dockSceneFrame(),field=speeds[axis];
+      receipt[1]({key:after.key,end:plan.burn.end,axis:axisNames[axis],change:after[field]-plan.burn.samples[0][field]});
+      history[1](null);survey[1](null);pinned[1](null);
+      msg[1]((lead?'Both pulses flown. ':'Pulse flown. ')+'Predicted '+axisNames[axis].toLowerCase()+' velocity '+plan.burn.pulseEnd[field].toFixed(3)+' m/s, measured '+after[field].toFixed(3)+' m/s.');
+    }
+    function finish(){
+      var cv=engine.current,future=s.forecast;
+      if(!cv._dockCoastToContact(s.key)){msg[1]('The approach changed. Inspect the coast forecast again.');return;}
+      var actual=cv._dockSceneFrame(),expected=trial?trial.end.offset:future.offset;
+      msg[1]('Contact at '+actual.time.toFixed(2)+' s. Predicted offset '+expected.toFixed(3)+' m, measured '+actual.offset.toFixed(3)+' m.');
+    }
+    function edit(){
+      if(saved){history[1](null);survey[1](null);msg[1]('Test the new setting to see its path.');}
+    }
+    function review(){
+      if(replay){
+        record[1](null);
+        if(reviewButton.current)reviewButton.current.focus();
+        return;
+      }
+      var log=engine.current._dockFlightRecord();
+      if(!log){msg[1]('No recording available for this attempt.');return;}
+      record[1](Object.assign({bounds:issDockReplayBounds(log)},log));
+      guides[1](true);seek[1](log.first.time);
+    }
+    function trialMetrics(){
+      var ref=pair.reference,position=axis==='radial'&&!order?'x':'z';
+      var side=position==='z',label=side?'Sideways':'Radial';
+      function cell(title,key,unit,places){
+        return h('div',{'data-trial-column':key},
+          h('span',null,title),
+          h('strong',null,h('span',{className:'iss-pair-id'},planLabel+' '),'□ ',shown[key].toFixed(places),' ',h('small',null,unit)),
+          ref?h('strong',null,h('span',{className:'iss-pair-id'},referenceLabel+' '),'○ ',ref[key].toFixed(places),' ',h('small',null,unit)):null);
+      }
+      return h('div',{className:'iss-trial-metrics','data-flight-match':ref?'paired':'single'},
+        h('div',{className:'iss-trial-time'},
+          h('b',null,'Preview  +',shown.seconds.toFixed(2),' s'),
+          h('b',null,'□ ',planLabel),
+          ref?h('b',null,'○ ',referenceLabel):
+            h('span',null,referenceLabel+' endpoint +'+plan.coast.end.seconds.toFixed(2)+' s.'),
+          !ref&&pair.shared?button('Last shared time',function(){time[1](pair.shared.seconds);},{'data-flight-share':''}):null),
+        h('div',{className:'iss-flight-metrics'},
+          cell('Gap to plane','gap','m',2),cell(label+' ('+(side?'+ right':'+ out')+')',position,'m',3),
+          cell('Axis offset','offset','m',3),cell('Total speed','speed','m/s',3)));
+    }
+    function metric(title,value,units,color){
+      return h('div',null,h('span',null,title),h('strong',{style:{color:color||'#eff6ff'}},value,' ',h('small',null,units)));
+    }
+    function status(end){
+      return end.terminal==='capture'?'Soft capture':end.terminal==='exit'?'Zone exit':!end.terminal?'No contact in 120 s':
+        end.end.offset>=2.5?(end.end.speed>.6?'Fast and off axis':'Off axis'):'Too fast';
+    }
+    var forecast=s.forecast,coast=replay?replay.coast.end:plan?plan.coast.end:forecast.endpoint;
+    var order=!!(plan&&plan.reversed&&lead);
+    var hasOrderTask=s.scenario==='double'&&!s.over&&s.paused&&!s.precision&&s.time===0&&!lead&&!plan;
+    var referenceLabel=watch?'Coast':order?names[plan.direction]+' first':lead&&plan?'First only':'Coast';
+    var planLabel=order?names[lead.direction]+' first':lead?'Both':'Pulse';
+    var capture=forecast.capture,contact=forecast.terminal==='contact';
+    var label=s.over?(s.outcome==='docked'?'Soft capture':s.outcome==='drift'?'Zone exit':'Contact missed'):
+      capture?'Soft capture':contact?(forecast.offset>=2.5?'Outside port':'Too fast'):forecast.terminal==='exit'?'Zone exit':'Coast forecast';
+    var hint=s.over?s.outcome==='docked'?'Nose inside the ring and speed within the limit.':s.outcome==='drift'?'The capsule left the approach zone.':
+      s.offset>=2.5?'The nose missed the 2.5 m ring. Check both sideways and radial drift.':'Contact speed exceeded 0.60 m/s. Try a brake pulse.':
+      order?'Fly the square path or swap the order. Compare the time each pulse has to change position.':
+      lead?'The first pulse stays fixed. Which second pulse corrects the remaining error?':
+      s.scenario==='double'?'The capsule is fast and off axis. Can one pulse fix both? Test a pulse, then add a second.':
+      s.scenario==='braking'?'The capsule is centered but fast. Find the shortest pulse that brings it inside the speed limit.':
+      s.scenario==='overshoot'?'The capsule passes near the axis before reaching the port. Which pulse can slow the drift without reversing it?':
+      s.scenario==='slip'?'The side path looks centered. Which pulse brings the nose inside the ring?':
+      'The white diamond is your nose, the violet circle the coast endpoint. Switch views to check all three axes.';
+    var guideText=cam[0]==='Chase'?__alloT('stem.spacestation.dock_orbit_guide','Drag or use I J K L to orbit. Home resets.'):cam[0]==='Pilot'?__alloT('stem.spacestation.dock_pilot_guide','The sight line stays parallel to the docking axis.'):__alloT('stem.spacestation.dock_top_guide','Forward is up. Right is positive cross-track.');
+    var clock=watch?'PREVIEW':replay?'REPLAY':s.over?'COMPLETE':s.paused?'PAUSED':'LIVE '+s.scale+'×';
+    var jets=Object.keys(displayed.firing).filter(function(k){return displayed.firing[k];});
+    var edge=lighting[0]==='sunset'||lighting[0]==='sunrise';
+    var next=light.untilEventSeconds;
+    var until=next===null?'No eclipse this orbit':light.nextEvent+' in '+(next<60?next.toFixed(1)+' s':(next/60).toFixed(1)+' min');
+    return h('section',{ref:root,tabIndex:-1,className:'iss-flight-deck','data-iss-flight':'','aria-label':__alloT('stem.spacestation.dock_lab_aria', 'Three-axis docking lab')},
+      h('div',{className:'iss-flight-heading'},
+        h('div',{className:'iss-experiment-actions','aria-label':__alloT('stem.spacestation.dock_camera_aria', '3D flight camera'),role:'group'},
+          failed[0]?h('strong',null,'3D unavailable · overhead diagram'):
+          ['Chase','Pilot','Above'].map(function(v){
+            return button(v,function(){setView(v);},{key:v,'data-flight-camera':v,'aria-pressed':cam[0]===v});
+          }),
+          interactive?button('Guides',function(){guides[1](!guides[0]);},{'data-flight-guides':'','aria-pressed':guides[0]}):null),
+        h('label',{className:'iss-flight-light-select'},__alloT('stem.spacestation.dock_light_start','Orbit at start'),
+          h('select',{value:lighting[0],'data-flight-light':'',onChange:function(e){lighting[1](e.target.value);}},
+            [['day','Daylight'],['sunset','Sunset at 15 s'],['night','Eclipse'],['sunrise','Sunrise at 15 s'],['high','High Sun angle']].map(function(opt){
+              return h('option',{value:opt[0],key:opt[0]},__alloT('stem.spacestation.dock_light_'+opt[0],opt[1]));
+            }))),
+        h('span',{className:'iss-flight-stamp'},clock,'   ·   ',watch?'+'+displayed.ahead.toFixed(2):displayed.time.toFixed(replay?2:1),' s')),
+      h('div',{className:'iss-flight-window'+(interactive?'':' iss-flight-fallback')},
+        interactive?h('canvas',{ref:canvas,tabIndex:0,role:'application','aria-label':__alloAriaFill(watch?__alloT('stem.spacestation.dock_watch_canvas','Coast preview, {camera} view. Left or right arrow seeks half a second. R reads this moment. Escape closes the preview. {guide}'):__alloT('stem.spacestation.dock_3d_aria','Cargo capsule, {camera} view. W S radial, A D brake and forward, Q E left and right. P pauses. R reads the instruments. {guide}'),{camera:cam[0],guide:guideText}),
+          'aria-describedby':watch?'iss-coast-note':'iss-dock-status','aria-keyshortcuts':watch?'ArrowLeft ArrowRight R Escape':'ArrowUp ArrowDown ArrowLeft ArrowRight W A S D Q E R P Space',
+          onKeyDown:function(e){key(e,true);},onKeyUp:function(e){key(e,false);},onBlur:function(){engine.current._dockClearThrust();},
+          onPointerDown:function(e){
+            if(cam[0]!=='Chase')return;
+            drag.current=[e.clientX,e.clientY,turn[0][0],turn[0][1]];e.currentTarget.setPointerCapture(e.pointerId);
+          },onPointerMove:function(e){
+            var a=drag.current;if(a)orient(a[2]-(e.clientX-a[0])*.008,a[3]+(e.clientY-a[1])*.007);
+          },onLostPointerCapture:function(){drag.current=null;}}):
+          h(issDockFallback,{React:React,frame:displayed,plan:plan,preview:shown,comparison:pair&&pair.reference,replay:replay}),
+        interactive&&cam[0]==='Pilot'?h('div',{className:'iss-flight-reticle','aria-hidden':true}):null,
+        interactive?h('div',{className:'iss-flight-overlay'},
+          h('b',null,watch?'PREVIEW  +'+displayed.ahead.toFixed(2)+' s':replay?'RECORDED  '+displayed.time.toFixed(2)+' s':plan?'REHEARSAL  +'+shown.seconds.toFixed(2)+' s':s.realMode?'ORBITAL  /  '+cam[0].toUpperCase():'LINEAR  /  '+cam[0].toUpperCase()),
+          h('b',{className:'iss-sky-tag',style:{color:light.eclipse?'#a8ccff':'#ffdf94'}},light.eclipse?'◐  ECLIPSE':'☀  SUNLIT'),
+          h('span',null,watch?'UNPOWERED':replay?(jets.length?jets.join(' + ').toUpperCase():'COAST'):s.precision?'¼ THRUST':s.damp?'RATE HOLD':'MANUAL')):null,
+        h('div',{className:'iss-flight-scope'},
+          h(issDockSight,{React:React,frame:displayed,extent:watch&&watch.extent,coast:coast,burn:replay?replay.end:plan?plan.burn.end:null,replay:!!replay,reference:referenceLabel}),
+          h('span',null,'PORT ALIGNMENT'))),
+      plan?trialMetrics():h('div',{className:'iss-flight-metrics','data-flight-metrics':''},
+        metric('Gap to plane',displayed.gap.toFixed(2),'m'),metric('Axis offset',displayed.offset.toFixed(watch?3:2),'m',displayed.offset<2.5?'#71f6ce':'#ffd78a'),
+        metric('Total speed',displayed.speed.toFixed(3),'m/s',displayed.speed<=.6?'#71f6ce':'#ffd78a'),metric('Propellant',displayed.propellant.toFixed(2),'kg')),
+      watch?h(issDockCoastPanel,{React:React,run:watch,point:displayed,seek:coastAt[1]}):null,
+      plan?h('div',{className:'iss-flight-seek'},
+        h('label',{className:'iss-experiment-control',htmlFor:'iss-flight-look'},
+          h('span',null,'Inspect pulse and coast',h('strong',null,'+'+shown.seconds.toFixed(2)+' s  ·  '+shown.gap.toFixed(2)+' m gap')),
+          h('input',{id:'iss-flight-look',type:'range',min:0,max:plan.burn.samples.length-1,step:1,value:plan.burn.samples.indexOf(shown),
+            'aria-valuetext':shown.seconds.toFixed(2)+' seconds ahead, offset '+shown.offset.toFixed(3)+' metres'+(pair.reference?', comparison '+pair.reference.offset.toFixed(3)+' metres':''),onChange:function(e){time[1](plan.burn.samples[Number(e.target.value)].seconds);}})),
+        h('div',{className:'iss-experiment-actions'},
+          button('Start',function(){time[1](0);},{'data-flight-rewind':''}),
+          lead?button('Pulse 1 end',function(){time[1](plan.burn.firstEnd.seconds);},{'data-flight-first-end':''}):null,
+          button(lead?'Pulse 2 end':'Pulse end',function(){time[1](plan.burn.pulseEnd.seconds);},{'data-flight-cutoff':''}),
+          button('Endpoint',function(){time[1](plan.burn.end.seconds);},{'data-flight-end':''})),
+        h(issExperimentPlayback,{React:React,id:'dock-side',value:time[0],max:plan.burn.end.seconds,speeds:[1,4,10],
+          resetKey:plan,onAdvance:time[1]})):null,
+      h('div',{className:'iss-flight-bar'},
+        h('strong',{'data-flight-result':'',style:{color:(s.over?s.outcome==='docked':plan?plan.burn.terminal==='capture':capture)?'#67f4be':'#ffe4a9'}},
+          replay?'Replay · ◇ Nose   □ Flown end   ○ Unpowered end':plan?(order?'□ '+planLabel+' · ':lead?'Two pulses · ':'Test pulse · ')+status(plan.burn)+' · '+plan.burn.end.offset.toFixed(3)+' m offset':
+            watch?'End of coast · '+label+' · '+forecast.offset.toFixed(3)+' m offset':s.over?label:label+'   ·   +'+coast.time.toFixed(1)+' s   ·   '+Math.hypot(coast.z,coast.x).toFixed(2)+' m offset'),
+        shown?h('span',null,'Preview · ',shown.fuel.toFixed(3),' kg used   /   ',(axis==='radial'&&!order?'Radial  '+shown.vx.toFixed(3):'Sideways  '+shown.vz.toFixed(3)),' m/s'):
+        h('span',null,'Sideways  ',displayed.z.toFixed(2),' m   /   ',displayed.vz.toFixed(3),' m/s')),
+      h('div',{className:'iss-flight-actions iss-experiment-actions'},
+        watch?button(__alloT('stem.spacestation.dock_watch_close','Close preview'),closeCoast,{'data-coast-close':''}):
+        s.over?button(replay?'Back to result':'Review approach',review,{ref:reviewButton,'data-flight-replay':'','aria-expanded':!!replay}):
+          button(s.paused?'Run flight':'Pause flight',function(){engine.current._dockTogglePause();},{'data-flight-clock':''}),
+        !watch&&!s.over&&s.paused&&!plan&&!lead?button(__alloT('stem.spacestation.dock_watch_button','Preview coast'),function(){previewCoast(false);},{ref:coastButton,'data-flight-watch':''}):null,
+        watch?button(__alloT('stem.spacestation.dock_watch_graph','Inspect on graph'),function(){
+          var cv=engine.current;
+          cv._dockSetTimelineMetric('offset');cv._dockSetForecastTime(displayed.ahead);
+          coastRun[1](null);
+          cv.closest('[data-iss-dock-panel]').querySelector('[data-dock-jump="range"]').click();
+        },{'data-coast-graph':''}):null,
+        !watch&&!s.over?button('Step 5 s',function(){engine.current._dockManeuver('coast');},{'data-flight-step':''}):null,
+        !watch&&!s.over&&s.paused&&contact&&!plan&&!lead?button(capture||trial?'Coast to contact':'Fly uncorrected',finish,{'data-flight-finish':'','data-capture':String(capture)}):null,
+        button(__alloT('stem.spacestation.dock_read_button','Read instruments'),readInstruments,{'data-dock-read':'','aria-controls':'iss-dock-reading'}),
+        !watch?button('Restart approach',props.restart,{'data-flight-reset':''}):null,
+        h('span',null,watch?'← / →  0.5 s   ·   R reads instruments':s.over?'Restart clears this recording.':'Q / E move left or right   ·   P pauses')),
+      issDockReading(h),
+      !s.paused&&!s.over?props.renderThrusters(s):null,
+      lighting[0]!=='day'?h('div',{className:'iss-flight-light-readout','data-flight-sun':light.eclipse?'shadow':'sunlit'},
+        h('div',null,h('b',null,watch?'Forecast at ':shown?'Trial at ':'Flight at ',clockAt.toFixed(1),' s · ',light.eclipse?'Earth shadow':'Direct sunlight',' · ',until),
+          h('p',null,lighting[0]==='high'?'The Sun is 75° above the orbital plane. At 420 km, the station passes clear of Earth’s shadow.':
+            edge?'Compare 14 s with 16 s. The light changes at the shadow edge. No extra thrust acts on the capsule.':
+            'Earth blocks the direct Sun. The illuminated ring, port lamps and instrument readings still show the target.')),
+        edge&&replay&&replay.end.time>=16?h('div',{className:'iss-experiment-actions'},
+          [14,16].map(function(t){return button('At '+t+' s',function(){seek[1](t);},{key:t,'data-review-light':t});})):null):null,
+      watch?null:replay?h(issDockReview,{React:React,log:replay,point:displayed,go:seek[1],time:seek[0],close:review}):
+        h('div',{className:'iss-flight-plan'},
+        h('div',{className:'iss-flight-task'},
+          h('strong',null,s.over?'Flight debrief':lead?'Plan pulse 2':s.scenario==='double'?'Two burns · Plan pulse 1':'Plan a correction'),
+          !s.over?h('span',{className:'iss-axis-speed'},axisNames[axis]+' '+(lead?lead.burn.pulseEnd:s)[speeds[axis]].toFixed(3)+' m/s'):null,
+          h('p',null,hint),
+          lead?h('div',{className:'iss-experiment-actions iss-fixed-pulse'},
+            h('b',{'data-flight-first':''},'1 · '+names[lead.direction]+' '+lead.duration.toFixed(2)+' s · '+lead.burn.pulseEnd.speed.toFixed(3)+' m/s'),
+            button('Edit first',keepFirst,{'data-flight-first-edit':''})):null,
+          !s.over?h('div',{className:'iss-axis-pick'},
+            h('label',null,'Axis ',h('select',{value:axis,ref:axisSelect,'data-flight-axis':'',onChange:function(e){
+              choice[1](axes[e.target.value][0]);edit();
+            }},['along','side','radial'].map(function(a){return h('option',{key:a,value:a},axisNames[a]);}))),
+            h('label',null,h('input',{type:'checkbox','data-flight-strength':'',checked:s.precision,
+              onChange:function(){engine.current._dockSetPrecision();}}),'¼ thrust')):null,
+          !s.over?h('div',{className:'iss-flight-input'},
+            h('div',{className:'iss-experiment-actions'},axes[axis].map(function(d){
+              return button(names[d],function(){choice[1](d);edit();},{'aria-pressed':choice[0]===d,key:d,'data-flight-direction':d});
+            })),
+            h('label',{className:'iss-experiment-control',htmlFor:'iss-flight-pulse'},
+              h('span',null,'Pulse',h('strong',null,seconds[0].toFixed(2)+' s')),
+              h('input',{type:'range',min:.25,max:4,step:.25,value:seconds[0],id:'iss-flight-pulse',
+                'aria-valuetext':seconds[0].toFixed(2)+' seconds',onChange:function(e){seconds[1](Number(e.target.value));edit();}})),
+            h('div',{className:'iss-experiment-actions'},button(lead?'Test both':s.paused?'Test pulse':'Pause & test',rehearse,{'data-flight-test':'',disabled:s.propellant<=0}))):null),
+        plan?h('div',{className:'iss-flight-comparison','data-flight-compare':''},
+          h('div',null,h('b',{style:{color:'#efa9ff'}},'○ '+referenceLabel+'   '),status(plan.coast),' · ',plan.coast.end.offset.toFixed(3),' m · ',plan.coast.end.speed.toFixed(3),' m/s'),
+          h('div',null,h('b',{style:{color:'#62ffcb'}},'□ '+planLabel+'   '),status(plan.burn),' · ',plan.burn.end.offset.toFixed(3),' m · ',plan.burn.end.speed.toFixed(3),' m/s'),
+          h('small',null,plan.burn.end.fuel.toFixed(3),' kg used · ',plan.burn.end.seconds.toFixed(2),' s to endpoint'),
+          h('p',null,order?(Math.abs(plan.burn.end.fuel-plan.coast.end.fuel)<1e-8?
+            'Same fuel. The endpoint offsets differ by '+Math.abs(plan.burn.end.offset-plan.coast.end.offset).toFixed(3)+' m. The ring requires less than 2.500 m.':
+            'The other order ends with '+plan.coast.end.fuel.toFixed(3)+' kg used. A path can finish before both pulses are complete.'):
+            plan.burn.terminal==='capture'?'Both limits met. Can a shorter pulse also work?':
+            plan.burn.terminal==='exit'?'The capsule leaves the zone. Check the radial and sideways speeds.':
+            !plan.burn.terminal?'No contact in the preview window. Check the gap and along-track velocity.':
+            plan.burn.end.speed<=.6&&plan.coast.end.speed>.6?'Speed is within the limit. Check the front sight. Which axis still needs a correction?':
+            plan.burn.end.offset>plan.coast.end.offset?'That pulse increases the miss. Try the other direction or less impulse.':
+            plan.burn.end.speed>.6?'Check total speed. Side thrust also counts toward the speed limit.':
+            'Check the stop point from above. Try a different pulse length.'),
+          h('div',{className:'iss-experiment-actions'},
+            button(lead?'Fly both pulses':'Fly pulse only',apply,{'data-flight-apply':''}),
+            lead&&lead.direction!==plan.direction?button(order?'Swap order':'Compare order',function(){
+              compareOrder(order?plan:lead,order?lead:plan,null);
+            },{'data-flight-swap':''}):null,
+            !lead&&plan.burn.end.seconds>plan.duration+1e-6&&plan.burn.pulseEnd.fuel<s.propellant?
+              button('Add pulse 2',addPulse,{'data-flight-add':''}):null,
+            button('Compare 33 settings',function(){survey[1](survey[0]?null:engine.current._dockPulseSurvey(plan.key,axis,lead));},
+              {'data-flight-compare-all':'',ref:compareButton,'aria-expanded':!!survey[0]&&survey[0].key===s.key}),
+            button('Clear preview',function(){history[1](null);survey[1](null);pinned[1](null);msg[1]('');},{'data-flight-clear':''}))):
+          h('div',{className:'iss-flight-key'},
+            hasOrderTask?orderDrill():null,
+            h('b',null,'◇ Nose    ',h('span',{style:{color:'#efa9ff'}},'○ Coast end')),
+            h('p',null,'Aim for less than 2.5 m offset and at most 0.60 m/s at contact. The ring tests the nose centre.'),
+            !s.over&&trial?h('div',null,trial.axis+' velocity change '+trial.change.toFixed(3)+' m/s. Inspect the updated coast before advancing.'):null)),
+      plan&&survey[0]&&survey[0].key===s.key?h(issDockPulsePlot,{React:React,survey:survey[0],names:names,
+        start:plan.duration*(plan.direction===axes[axis][0]?-4:4),load:loadTrial,close:closeSurvey}):null,
+      h('div',{className:'iss-flight-note',role:'status'},watch?'':replay?'Review only. Fuel, score and the completed attempt stay unchanged.':msg[0]),
+      h('p',{className:'iss-flight-foot'},interactive?guideText+' ':'','Schematic hardware. The contact test uses the nose position and speed only. Each preview covers up to 120 s including pulses.'));
+  }
+
+  // Keep rehearsal time local so a practice run cannot charge consumables,
+  // award a bolt, or change a student's committed handrail.
+  function spinText(key, fallback) { return __alloT('stem.spacestation.spin_' + key, fallback); }
+  function issSpinLabel(control){
+    return ({'1':spinText('pitch_up','Pitch up'),'-1':spinText('pitch_down','Pitch down'),
+      '2':spinText('yaw_left','Yaw left'),'-2':spinText('yaw_right','Yaw right'),
+      '3':spinText('ccw','Roll left'),'-3':spinText('cw','Roll right')})[control]||spinText('off','Jets off');
+  }
+  function issSpinFormat(value,precision) {
+    return (Math.abs(value)<.5*Math.pow(10,-precision)?0:value).toFixed(precision);
+  }
+  function issSpinDial(h,state,large,compare) {
+    var marks=[],key=state.top,face=state.nose,roll=Math.atan2(-key[0],key[1]);
+    var length=46*Math.hypot(key[0],key[1]),degree=180/Math.PI;
+    for(var k=0;k<36;k++){
+      marks.push(h('path',{key:k,d:k%3===0?'M0 -49V-42':'M0 -49V-46',
+        transform:'rotate('+10*k+')',stroke:k%3===0?'#9db5c9':'#4b6579',strokeWidth:k%3===0?1.45:1}));
+    }
+    return h('svg',{className:'iss-spin-dial'+(large?' is-large':''),viewBox:'-60 -60 120 120',
+      'aria-hidden':true,focusable:'false',fill:'none',strokeLinecap:'round',strokeLinejoin:'round'},
+      h('circle',{r:58,fill:'#05152af2',stroke:'#426283'}),
+      h('circle',{r:50,stroke:'#55738c'}),h('circle',{r:31,stroke:'#284966'}),
+      h('path',{d:'M-39 0H39M0 -39V39',stroke:'#325471',strokeDasharray:'3 2'}),marks,
+      h('g',{transform:'rotate('+(-state.target*degree)+')',stroke:'#ffca64',strokeWidth:3},
+        h('path',{d:'M-5 -42V-54H5V-42'})),
+      compare&&Math.hypot(compare.top[0],compare.top[1])>1e-7?h('path',{
+        transform:'rotate('+Math.atan2(compare.top[0],compare.top[1])*degree+')',stroke:'#ff9bec',strokeWidth:2.8,
+        'data-spin-notch':'',d:'M-4 -53L0 -47L4 -53'}):null,
+      h('g',{transform:'rotate('+(-roll*degree)+')',stroke:'#68fff1',strokeWidth:2.8},
+        h('path',{d:'M0 0V'+(-length)}),
+        length>=8?h('path',{transform:'translate(0 '+(-length)+')',d:'M-4 6L0 0L4 6'}):null),
+      h('circle',{r:4,stroke:'#e4eff7',strokeWidth:1.1}),
+      h('path',{transform:'translate('+face[0]*38+' '+(-face[1]*38)+')',d:'M0 -4L4 0L0 4L-4 0Z',
+        fill:face[2]<0?'#fff':'#ef93ff',stroke:'#031025',strokeWidth:1}));
+  }
+
+  // Two orthogonal direction projections keep all three components
+  // observable even after graphics context loss.
+  function issSpinFlatAxes(h,lab,now,body,guides){
+    var v=issSpinAxes(lab,now,body),start=issSpinAxes(lab,lab.atRelease,body);
+    var n=Math.hypot.apply(Math,v),initial=Math.hypot.apply(Math,start);
+    var dots=[];
+    if(guides&&body&&initial>1e-8)for(var t=lab.release+3;t<=now.time+1e-9;t+=3){
+      var next=issSpinAxes(lab,lab.sample(t),true);
+      if(Math.hypot(next[0]-start[0],next[1]-start[1],next[2]-start[2])>initial*.04)dots.push(next);
+    }
+    return h('svg',{className:'iss-spin-projection',viewBox:'0 0 320 176','aria-hidden':true,focusable:'false'},
+      [0,2].map(function(i){
+        var x=n>1e-8?59*v[i]/n:0,y=n>1e-8?-59*v[1]/n:0;
+        return h('g',{key:i,transform:'translate('+(i?240:80)+' 87)'},
+          h('circle',{r:60,fill:'#061424',stroke:'#4694ac'}),
+          h('circle',{r:30,fill:'none',stroke:'#21435f'}),
+          h('path',{d:'M-65 0H65 M0 -65V65',stroke:'#6591aa'}),
+          h('text',{fill:'#d7f6ff',textAnchor:'middle',x:71,y:4},i?'Z':'X'),
+          h('text',{fill:'#d7f6ff',textAnchor:'middle',y:-71},'Y'),
+          dots.map(function(point,k){
+            return h('circle',{key:k,r:2,fill:'#ffabe7',cx:59*point[i]/initial,cy:-59*point[1]/initial});
+          }),
+          n>1e-8?h('g',null,
+            h('path',{stroke:'#ffabe7',strokeWidth:3,d:'M0 0L'+x+' '+y}),
+            h('circle',{r:4,fill:'#ffabe7',cx:x,cy:y})):null,
+          guides&&now.time>=lab.release&&initial>1e-8?h('circle',{r:5,fill:'none',stroke:'#fff',strokeWidth:1.5,
+            cx:59*start[i]/initial,cy:-59*start[1]/initial}):null);
+      }));
+  }
+
+  function issSpinStage(props) {
+    var React=props.React,h=React.createElement,view=props.camera,now=props.now,lab=props.lab;
+    var exterior=React.useState([0,0]),instrument=React.useState([0,0]),drag=React.useRef(null),failed=React.useState(false);
+    var axes=view==='labH'||view==='bodyH',angle=axes?instrument:exterior;
+    var outside=view==='outside'||axes,yaw=angle[0][0],pitch=angle[0][1];
+    var model={camera:view,guides:props.guides,light:issDockLightWindow(props.dark?'night':'day',now.time),
+      now:now,run:lab,yaw:yaw,pitch:pitch};
+    var canvas=useIssOrbitCanvas(React,!failed[0],'spin',model,function(){failed[1](true);},
+      [lab,now.time,view,props.guides,props.dark,yaw,pitch]);
+    function turn(x,y){angle[1]([x,axes?Math.max(-2.04,Math.min(.52,y)):Math.max(-1.06,Math.min(1.04,y))]);}
+    function cancel(e){
+      if(drag.current&&drag.current.id===e.pointerId)drag.current=null;
+    }
+    function key(e){
+      if(e.ctrlKey||e.metaKey||e.altKey)return;
+      if(props.fire&&e.key===' '){if(!e.repeat)props.fire();}
+      else if(e.key.toLowerCase()==='r'){if(!e.repeat)props.read();}
+      else if(e.key.toLowerCase()==='p'){if(!e.repeat)props.play();}
+      else if(e.key==='Home')turn(0,0);
+      else if(e.key==='ArrowLeft')outside&&!failed[0]?turn(yaw-.12,pitch):props.seek(now.time-.1);
+      else if(e.key==='ArrowRight')outside&&!failed[0]?turn(yaw+.12,pitch):props.seek(now.time+.1);
+      else if(e.key==='ArrowUp'&&outside)turn(yaw,pitch+.12);
+      else if(e.key==='ArrowDown'&&outside)turn(yaw,pitch-.12);
+      else return;
+      e.preventDefault();e.stopPropagation();
+    }
+    var note=axes?(Math.hypot.apply(Math,now.momentum)<1e-8?spinText('no_direction','Zero momentum has no direction.'):
+      failed[0]?spinText('direction_planes','3D unavailable. Two views show the same direction.'):
+      view==='labH'?spinText('axes_lab','Lab axes stay fixed. Drag to orbit.'):spinText('axes_body','Body axes turn with the capsule. Drag to orbit.')):
+      failed[0]?spinText('diagram','3D unavailable. The dial shows the view from behind.'):
+      view==='forces'?now.control?spinText('arrows','Gold arrows show force on the capsule. Exhaust goes the other way.'):
+        spinText('arrows_off','The jets are off. Check whether rotation continues.'):
+      outside?spinText('orbit','Drag or use arrows to orbit. Home centers the view.'):
+      view==='tail'?spinText('aft_hint','Look forward from behind the capsule. The camera stays level.'):
+      spinText('pilot_hint','The camera turns with the capsule. Watch the ring move past the sight.');
+    var during=lab.mode!=='free'&&now.time>=lab.release;
+    var status=lab.mode==='free'?'':during&&lab.success&&now.time>=lab.duration?
+      spinText('locked','3 s hold ✓'):during&&now.aligned&&now.steady&&lab.atRelease.aligned?
+        __alloAriaFill(spinText('holding','Hold {time} s'),{time:(now.time-lab.release).toFixed(1)}):
+        now.aligned&&!now.steady?spinText('passing','Passing fast'):during?spinText('outside_limit','Outside limit'):'';
+    return h('div',{'data-spin-scene':view,className:'iss-spin-scene',tabIndex:0,onKeyDown:key,
+        role:'group','aria-label':spinText('viewer','Rotation viewer. P plays or pauses. R reads the instruments.'),
+        'aria-describedby':'iss-spin-camera-note','aria-keyshortcuts':props.fire?'P R Space':'P R',
+        onPointerDown:function(e){
+          if(!outside||e.button!==0||drag.current||failed[0])return;
+          drag.current={id:e.pointerId,x:e.clientX,y:e.clientY,yaw:yaw,pitch:pitch};
+          e.currentTarget.setPointerCapture(e.pointerId);e.currentTarget.focus({preventScroll:true});
+        },
+        onPointerMove:function(e){
+          var d=drag.current;if(!d||d.id!==e.pointerId||!outside)return;
+          turn(d.yaw-(e.clientX-d.x)*.01,d.pitch+(e.clientY-d.y)*.01);
+        },onPointerUp:cancel,onPointerCancel:cancel,onLostPointerCapture:cancel},
+      !failed[0]?h('canvas',{ref:canvas,'aria-hidden':true,'data-spin-canvas':''}):null,
+      h('div',{className:'iss-spin-stamp','data-spin-jets':now.control},
+        h('span',null,issSpinLabel(now.control)),h('b',null,now.time.toFixed(2)+' s')),
+      status?h('div',{className:'iss-spin-state','data-spin-held':now.time>=lab.duration&&lab.success?'yes':'no'},status):null,
+      axes?(failed[0]?issSpinFlatAxes(h,lab,now,view==='bodyH',props.guides):null):
+        failed[0]||props.guides||props.assist?issSpinDial(h,now,failed[0],props.compare):null,
+      !failed[0]&&view==='pilot'&&props.guides?h('svg',{viewBox:'-100 -100 200 200',className:'iss-spin-hair',
+        'aria-hidden':true,focusable:'false',fill:'none',stroke:'#6ffaf1',strokeWidth:1.4},
+        h('circle',{r:11,strokeDasharray:'1 2'}),h('path',{d:'M-20 0H-4M4 0H20M0 -20V-4M0 4V20M0 -47V-66M-4 -60L0 -66L4 -60'})):null,
+      h('span',{id:'iss-spin-camera-note',className:'iss-spin-camera-note'},note));
+  }
+
+
+  function issSpinTrack(run,reference,metric) {
+    var momentum=metric==='labH'||metric==='bodyH',peak=0;
+    function read(s){
+      if(momentum)return issSpinAxes(run,s,metric==='bodyH');
+      if(metric==='components')return s.w.map(function(rad){return rad*180/Math.PI;});
+      if(metric==='spin')return [run.guided?s.rate-run.targetRate:s.speed];
+      return [run.guided?s.error:s.angle];
+    }
+    var bound=metric==='angle'?1:.2,min=-bound,max=bound;
+    function line(trial){
+      var length=Math.min(run.duration,trial.duration);
+      var points=trial.events.map(function(e){return e.time;}).filter(function(t){return t<length;});
+      for(var j=0;j<=144;j++)points.push(j*length/144);
+      return points.sort(function(a,b){return a-b;}).map(function(t){
+        var snapshot=trial.sample(t),values=read(snapshot);
+        if(momentum)peak=Math.max(peak,Math.hypot.apply(Math,snapshot.momentum));
+        else values.forEach(function(v){max=Math.max(max,v);min=Math.min(min,v);});
+        return {t:t,v:values};
+      });
+    }
+    var primary=line(run),second=reference&&line(reference);
+    var range=max-min;
+    // Identical symmetric axes in both frames keep a scale change
+    // from looking like a change in the vector's magnitude.
+    if(momentum){max=Math.max(1,Math.ceil(peak*1.08-1e-9));min=-max;}
+    else{max=Math.ceil((max+.085*range)*10)/10;min=Math.floor((min-.085*range)*10)/10;}
+    function y(v){return 100*(max-v)/(max-min);}
+    function x(t){return 600*t/run.duration;}
+    function paths(arr){
+      return arr[0].v.map(function(_,i){return arr.map(function(p,k){
+        return (k?'L':'M')+x(p.t).toFixed(3)+' '+y(p.v[i]).toFixed(3);
+      }).join(' ');});
+    }
+    return {x:x,y:y,read:read,band:bound,min:min,max:max,paths:paths(primary),saved:second&&paths(second)};
+  }
+
+  function issSpinPlot(props){
+    var React=props.React,h=React.createElement,lab=props.lab,now=props.now,metric=props.metric,ref=props.reference;
+    var series=React.useMemo(function(){return issSpinTrack(lab,ref,metric);},[lab,ref,metric]);
+    var momentum=metric==='labH'||metric==='bodyH';
+    var current=series.read(now),units=momentum?' kg·m²/s':metric==='angle'?'°':'°/s',x=series.x,y=series.y;
+    var colors=['#65f5e3','#ffd378','#eb9eff'],labels=[spinText('pitch','Pitch'),spinText('yaw','Yaw'),spinText('roll','Roll')];
+    if(momentum)labels=['X','Y','Z'];
+    var saved=ref&&now.time<=ref.duration+1e-9?series.read(ref.sample(now.time)):null;
+    var drag=React.useRef(null);
+    function points(values){
+      return values.map(function(value,i){return (values.length>1?labels[i]+' ':'')+issSpinFormat(value,2)+units;}).join(' · ');
+    }
+    function inspect(e) {
+      var box=e.currentTarget.getBoundingClientRect();
+      props.seek((e.clientX-box.left)*lab.duration/Math.max(1,box.width));
+    }
+    function release(e){if(drag.current===e.pointerId)drag.current=null;}
+    function key(e) {
+      var step=e.shiftKey? .5:.05,at=now.time;
+      if(e.key==='Home')at=0;
+      else if(e.key==='End')at=lab.duration;
+      else if(e.key==='PageUp')at+=1;
+      else if(e.key==='PageDown')at-=1;
+      else if(e.key==='ArrowLeft'||e.key==='ArrowDown')at-=step;
+      else if(e.key==='ArrowRight'||e.key==='ArrowUp')at+=step;
+      else return;
+      e.preventDefault();e.stopPropagation();props.seek(at);
+    }
+    var reading=__alloAriaFill(spinText('plot_read','{time} s. {name} {reading}.'),{time:now.time.toFixed(2),name:props.name,reading:points(current)});
+    return h('div',{className:'iss-spin-plot'},
+      h('div',{className:'iss-spin-legend'},
+        current.map(function(value,i){return h('strong',{key:i,style:{color:colors[i]}},current.length>1?labels[i]+' ':props.name+' ',issSpinFormat(value,2)+units);}),
+        ref?h('span',{'data-spin-saved-reading':'',style:{color:'#ffb6ef'}},spinText('dashed','Saved · dashed')+' ',
+          saved?points(saved):spinText('ended','Trial ended')):null),
+      h('div',{className:'iss-spin-line'},
+        h('div',{'aria-hidden':true,className:'iss-spin-scale'},
+          h('span',null,series.max),h('span',null,series.min)),
+        h('div',{className:'iss-spin-scrub',role:'slider',tabIndex:0,'data-spin-track':metric,
+            'aria-label':spinText('plot','Inspect the rotation timeline'),
+            'aria-valuemin':0,'aria-valuemax':lab.duration,'aria-valuenow':now.time,'aria-valuetext':reading,onKeyDown:key,
+            onPointerDown:function(e){
+              if(e.button!==0||drag.current!==null)return;
+              drag.current=e.pointerId;e.currentTarget.setPointerCapture(e.pointerId);
+              e.currentTarget.focus({preventScroll:true});inspect(e);
+            },
+            onPointerMove:function(e){if(drag.current===e.pointerId)inspect(e);},
+            onPointerUp:release,onPointerCancel:release,onLostPointerCapture:release},
+          h('svg',{viewBox:'0 0 600 100',preserveAspectRatio:'none',focusable:'false','aria-hidden':true},
+            lab.sections.map(function(s,i){
+              return h('rect',{key:i,x:x(s.start),width:x(s.end-s.start),y:0,height:100,
+                fill:s.control?'#b37325':s.start===lab.release?'#39538d':'#152a41',opacity:s.control? .23:.45});
+            }),
+        !momentum&&metric!=='components'?h('rect',{x:0,width:600,y:y(series.band),height:y(-series.band)-y(series.band),fill:'#3fdab2',opacity:.19}):null,
+            h('path',{d:'M0 '+y(0)+'h600',stroke:'#8fa9c0',strokeDasharray:'3 3'}),
+            lab.sections.map(function(s,i){return h('path',{key:i,d:'M'+x(s.start)+' 0v100',stroke:'#849bb588'});}),
+            series.saved?series.saved.map(function(d,i){return h('path',{key:i,d:d,stroke:'#ffb6ef',fill:'none',strokeWidth:2,
+              vectorEffect:'non-scaling-stroke',strokeDasharray:'5 5'});}):null,
+            series.paths.map(function(d,i){return h('path',{key:i,d:d,stroke:colors[i],fill:'none',strokeWidth:2.25,
+              vectorEffect:'non-scaling-stroke',strokeDasharray:i===1?'7 3':i===2?'2 3':undefined});}),
+            h('path',{d:'M'+x(now.time)+' 0v100',stroke:'#fff',strokeWidth:1.6,vectorEffect:'non-scaling-stroke'})),
+          current.map(function(v,i){return h('b',{key:i,style:{left:x(now.time)/6+'%',top:y(v)+'%',background:colors[i]}});}))),
+      h('div',{className:'iss-spin-span'},h('span',null,'0 s'),h('span',null,spinText('gold','Gold bands show jet pulses')),h('span',null,lab.duration.toFixed(2)+' s')));
+  }
+
+  // Local playback leaves the live translation recorder untouched. A seek
+  // (even to the current frame) stops the clock before writing its new time.
+  function useIssSpinClock(React,lab,waiting){
+    var clock=React.useState(0),playing=React.useState(false),rate=React.useState(1);
+    var last=React.useRef(0),active=React.useRef(false);
+    var start=waiting?1:0,limit=waiting?11:lab.duration;
+    function pause(){active.current=false;playing[1](false);}
+    function seek(time,max){
+      pause();
+      last.current=Math.max(max==null?start:0,Math.min(time,max==null?limit:max));clock[1](last.current);
+    }
+    function toggle(){
+      if(active.current){pause();return;}
+      if(last.current>=limit){last.current=start;clock[1](start);}
+      active.current=true;playing[1](true);
+    }
+    React.useEffect(function(){
+      if(!playing[0])return;
+      var id,previous=null;
+      function hide(){if(document.hidden)pause();}
+      function tick(now){
+        if(document.hidden){pause();return;}
+        if(!active.current)return;
+        if(previous==null)previous=now;
+        if(now-previous>=1000/30-1){
+          last.current=Math.min(limit,last.current+Math.min(.2,(now-previous)/1000)*rate[0]);previous=now;
+          clock[1](last.current);
+          if(last.current>=limit){pause();return;}
+        }
+        id=requestAnimationFrame(tick);
+      }
+      document.addEventListener('visibilitychange',hide);id=requestAnimationFrame(tick);
+      return function(){cancelAnimationFrame(id);document.removeEventListener('visibilitychange',hide);};
+    },[playing[0],lab,rate[0],limit]);
+    return {time:clock[0],seek:seek,toggle:toggle,pause:pause,running:playing[0],rate:rate,start:start,limit:limit};
+  }
+
+
+  function issSpinDefaults(mode) {
+    return {mode:mode,push:mode==='free'?2:1,coast:mode==='follow'?4.2:mode==='free'?1:2,
+      brake:mode==='free'?2:1,reverse:false,tilt:1,first:3,second:1};
+  }
+
+  function issSpinAdvice(lab) {
+    var t=spinText,s=lab.atRelease;
+    if(lab.mode==='free')return t('drift_tip','Watch the two arrows after the jets cut off. The pink angular momentum arrow holds its direction in space. The mint arrow shows the spin axis.');
+    if(lab.mode==='order')return lab.success?
+      t('order_hit','Both turns finish at rest. Now reverse them and compare where the nose points.'):
+      t('order_miss','The capsule stopped with its nose tilted. Each turn moves the axis used by the next turn. Try the other order.');
+    if(lab.success)return lab.mode==='follow'?
+      t('follow_hit','The capsule is still turning. Its rate matches the ring closely enough to stay aligned for three seconds.'):
+      t('stop_hit','The two impulses nearly cancel. The time between them sets how far the capsule turns.');
+    if(!s.steady){
+      if(lab.mode==='follow'&&lab.sections[0].name!=='push')return t('start_first','Use a right roll to catch the moving ring. Start with a longer first pulse.');
+      return s.rate<lab.targetRate?
+        t('brake_longer','The capsule rolls right too quickly. Lengthen the left pulse or shorten the right one.'):
+        t('brake_less','The capsule rolls too far toward the left per second. Shorten the left pulse or lengthen the right one.');
+    }
+    if(s.aligned)return t('slipped','The marks are close at cutoff but drift apart during the hold. Match the rates more closely.');
+    if(lab.sections[0].name!=='push')return t('push_before','First use a right pulse to start the turn. Waiting at rest cannot close this gap.');
+    if(!issSpinWindow(lab))return t('too_weak','Even 12 seconds of coasting is too short. Lengthen both pulses equally, then tune the coast.');
+    return s.error>0?t('short','The speed is close. The arrow stops short of the mark. Coast longer before the left pulse.'):
+      t('long','The speed is close. The arrow passes the mark. Shorten the coast before the left pulse.');
+  }
+
+  function issSpinControls(props) {
+    var h=props.React.createElement,t=spinText,lab=props.lab,s=props.settings,order=lab.mode==='order',free=lab.mode==='free';
+    var at=lab.atRelease,end=lab.end,action=props.button;
+    var target=props.minimum,record=props.reference;
+    var savedDelay=record?record.events[2].time-record.events[1].time:0;
+    var offGrid=lab.guided&&record&&Math.abs(Math.round(savedDelay*20)-savedDelay*20)>1e-8;
+    function change(key,value){var patch={};patch[key]=value;props.change(patch);}
+    function selectAxis(key,name) {
+      return h('select',{'aria-label':name,'data-spin-axis':key,value:s[key],onChange:function(e){change(key,+e.target.value);}},
+        [3,-3,1,-1,2,-2].map(function(code){return h('option',{key:code,value:code},issSpinLabel(code));}));
+    }
+    function slide(key,name,max,axis) {
+      var start=s[key],id='iss-spin-'+key;
+      function step(amount){change(key,Math.max(0,Math.min(max,Math.round((start+amount)*100)/100)));}
+      return h('div',{className:'iss-spin-dial-row'},
+        h('div',{className:'iss-spin-split'},h('label',{htmlFor:id},name),axis?selectAxis(axis,name):null,h('strong',null,start.toFixed(2)+' s')),
+        h('div',{className:'iss-spin-slider'},
+          action('−',function(){step(-.05);},{'aria-label':__alloAriaFill(t('less','Shorten {name} by 0.05 s'),{name:name}),
+            disabled:start<=0,'data-spin-less':key}),
+          h('input',{id:id,type:'range',min:0,max:max,step:.05,value:start,'data-spin-duration':key,
+            'aria-valuetext':start.toFixed(2)+' s',onChange:function(e){change(key,+e.target.value);}}),
+          action('+',function(){step(.05);},{'aria-label':__alloAriaFill(t('more','Lengthen {name} by 0.05 s'),{name:name}),
+            disabled:start>=max,'data-spin-more':key})));
+    }
+    var names=[s.tilt===1?t('pitch','Pitch'):t('yaw','Yaw'),t('roll','Roll')];
+    var word=lab.success?t('matched','Held for 3 s'):at.aligned?t('lost','Alignment lost'):t('missed','Off the mark');
+    if(!at.steady)word=t('speed_miss','Spin mismatch');
+    return h('div',{className:'iss-spin-plan',role:'group','aria-label':spinText('plan','Plan the rotation')},
+      h('div',{className:'iss-spin-split'},h('strong',{className:'iss-spin-caption'},order?t('test_order','Test the order'):t('time_jets','Time the jets')),
+        action(t('reset','Reset'),props.reset,{'data-spin-reset':''})),
+      order?h('div',{className:'iss-spin-order'},
+        h('div',{className:'iss-spin-row'},[1,2].map(function(a){
+          return action(a===1?t('tilt_up','Pitch up 30°'):t('tilt_side','Yaw left 30°'),function(){change('tilt',a);},
+            {key:a,'data-spin-tilt':a,'aria-pressed':a===s.tilt});
+        })),
+        h('ol',null,(s.reverse?[0,1]:[1,0]).map(function(i){
+          return h('li',{key:i},h('b',null,names[i]+' '+(i===1?'60°':'30°')),
+            h('span',null,t('turn_length','2 s push · 3.24 s coast · 2 s brake')));
+        })),
+        h('p',null,t('order_goal','Each move starts and ends at rest. The jets turn with the capsule. Predict which order will point the nose at the ring.')),
+        action(t('reverse','Reverse turns and compare'),props.reverse,{'data-spin-reverse':''})):
+        h('div',null,
+          slide('push',free?t('pair_one','First pair'):t('right','1 · Roll right'),2,free?'first':null),
+          slide('coast',t('coast','2 · Coast'),12),
+          slide('brake',free?t('pair_two','Second pair'):t('left','3 · Roll left'),2,free?'second':null)),
+      h('div',{className:'iss-spin-split iss-spin-effort'},h('span',null,t('total','Total jet impulse')),
+        h('b',{'data-spin-impulse':lab.impulse},Math.round(lab.impulse)+' N·s')),
+      h('div',{className:'iss-spin-row'},
+        action(free?t('drift','Inspect drift'):t('check','Check hold'),props.check,{'data-spin-check':'',className:'is-main'}),
+        action(props.reference?t('replace','Replace trial'):t('save','Save trial'),props.save,{'data-spin-save':''})),
+      lab.guided?action(t('live_start','Catch the mark · Time the brake'),props.live,{'data-spin-live':''}):null,
+      free?action(t('compare_axes','Compare frames at cutoff'),props.frames,{'data-spin-frames':''}):null,
+      record?h('div',{className:'iss-spin-saved'},
+        h('b',null,t('saved','Saved')+' · '+record.duration.toFixed(2)+' s · '+Math.round(record.impulse)+' N·s'),
+        lab.guided?h('div',null,__alloAriaFill(t('saved_profile','Right {push} s · coast {delay} s · left {brake} s'),
+          {push:record.events[1].time.toFixed(2),delay:savedDelay.toFixed(offGrid?3:2),brake:(record.release-record.events[2].time).toFixed(2)})):null,
+        h('div',null,t('final_error','Final error')+' '+issSpinFormat(record.end.angle,2)+'°'),
+        h('div',{className:'iss-spin-row'},action(offGrid?t('round','Load nearest 0.05 s'):t('restore','Restore'),props.restore,{'data-spin-restore':''}),
+          action(t('clear','Clear'),props.clear,{'data-spin-clear':''}))):null,
+      h('div',{className:'iss-spin-finding','data-spin-result':free?'free':props.checked?(lab.success?'held':'adjust'):'preview',role:'status'},
+        h('strong',null,props.axes?t('same_vector','One vector, two observers'):free?t('directions','Free rotation'):props.checked?word:t('prediction','Make a prediction')),
+        props.checked&&!free?h('div',{'data-spin-proof':''},__alloAriaFill(t('proof','Cutoff {start}° · 3 s later {end}° · relative spin {speed}°/s'),
+          {start:issSpinFormat(at.angle,2),end:issSpinFormat(end.angle,2),speed:issSpinFormat(at.speed,2)})):null,
+        h('p',null,props.axes?
+          (Math.hypot.apply(Math,lab.end.momentum)<1e-8?t('axes_zero','The pulses leave no spin. Shorten one pulse or change its axis.'):
+          issSpinDirection(lab,lab.end,true)<.005?
+          t('axes_aligned','A turn about a principal axis can look steady in both frames. Try Roll left followed by Pitch up.'):
+          t('axes_test','Switch between Lab axes and Body axes at final cutoff and at drift end. Which observer sees the arrow move? Check the X, Y and Z traces.')):
+          free||props.checked?issSpinAdvice(lab):order?t('which_order','Which body axis will move with the first turn?'):
+          lab.mode==='follow'?t('predict_follow','If you stop the capsule exactly on the mark, will it stay there?'):
+          t('predict_stop','If the left pulse cancels the right pulse, where will the arrow stop?'))),
+      target&&props.earned?h('div',{className:'iss-spin-opt','data-spin-minimum':target.impulse},
+        h('strong',null,__alloAriaFill(t('challenge','Bonus · Hold with {limit} N·s'),{limit:target.impulse})),
+        props.checked&&lab.success&&Math.round(lab.impulse)===target.impulse?
+          h('p',{'data-spin-optimal':''},t('optimal','You matched the ring at the lowest available impulse. Compare the longer coast to a faster approach.')):
+          h('p',null,t('less_impulse','Keep the same rate change. Shorten each pulse by the same amount and allow more coast time.')),
+        h('details',null,h('summary',null,t('why_minimum','Check the lower limit')),
+          h('p',null,t('rate_step','One 0.05 s change shifts the final rate by 0.286°/s, larger than the 0.20°/s limit. Only exactly matched rates pass on this grid.')),
+          h('p',null,__alloAriaFill(t('lower_bound','The next smaller pair ({push} s right and {brake} s left) still misses by {angle}° after the longest coast of 12 s.'),
+            {push:target.shorter.push.toFixed(2),brake:target.shorter.brake.toFixed(2),angle:target.shorter.angle.toFixed(2)})))):null,
+      props.checked&&lab.success? action(lab.mode==='stop'?t('try_follow','Next · Moving ring'):
+        order?t('try_free','Next · Free spin'):t('try_order','Next · Turn order'),props.next,{'data-spin-next':''}):null);
+  }
+
+  function issSpinTiming(props) {
+    var h=props.React.createElement,t=spinText,b=props.button,lab=props.lab;
+    var outcome=props.attempt.fired,show=outcome&&props.checked;
+    var next=outcome||props.preview,change=Math.abs(next.adjust).toFixed(2)+' s';
+    var example=next.run;
+    var advice=example.success?t('lateral_hit','You allowed enough room for the capsule to finish turning.'):
+      __alloAriaFill(next.adjust>0?t('later','Brake about {time} later to center the arrow.'):
+        t('earlier','Brake about {time} earlier to center the arrow.'),{time:change});
+    return h('div',{className:'iss-spin-plan iss-spin-timing',role:'group','aria-label':spinText('timing','Brake timing challenge')},
+      h('strong',{className:'iss-spin-caption'},t('live','Catch the mark')),
+      h('p',null,t('start_live','A 1 s right pulse has started the roll. Play or step through the coast. Fire the left jets before the arrow reaches the slot.')),
+      h('div',{className:'iss-spin-facts'},
+        h('div',{className:'iss-spin-split'},h('span',null,t('auto_brake','Left pulse')),h('b',null,next.config.brake.toFixed(2)+' s')),
+        h('div',{className:'iss-spin-split'},h('span',null,t('target_rate','Ring rate')),h('b',null,issSpinFormat(example.targetRate,2)+'°/s'))),
+      h('p',null,lab.mode==='follow'?t('live_follow','The shorter pulse leaves a little right roll so the capsule can follow the ring.'):
+        t('live_fixed','The opposite pulse brings the capsule to rest, but it still rotates during braking.')),
+      !outcome?h('div',null,
+        b(t('assist','Preview braking'),props.toggleHelp,{'data-spin-assist':'','aria-pressed':props.assist}),
+        props.assist?h('p',null,t('assist_hint','The pink notch shows the gap that would remain after braking now. It follows the gold mark if the ring moves.')):null):
+        h('div',{className:'iss-spin-finding','data-spin-result':!show?'braking':example.success?'held':'adjust',role:'status'},
+          h('strong',null,__alloAriaFill(t('braked','Brake at {time} s'),{time:next.time.toFixed(3)})),
+          show?h('p',null,advice):h('p',null,t('inspect_brake','Watch the brake pulse and the three-second hold.')),
+          show?h('p',null,__alloAriaFill(t('timing_proof','Held gap {gap}° · total jet impulse {impulse} N·s'),
+            {gap:issSpinFormat(example.end.angle,3),impulse:example.impulse.toFixed(0)})):null,
+          show?h('p',null,__alloAriaFill(t('window','The brake can start up to {seconds} s either side of perfect timing.'),
+            {seconds:next.tolerance.toFixed(3)})):null),
+      h('div',{className:'iss-spin-row'},
+        outcome?b(t('save_exit','Compare with plan'),props.compare,{'data-spin-compare':''}):null,
+        b(t('leave','Return to plan'),props.leave,{'data-spin-leave':''})),
+      h('p',{className:'iss-spin-small'},t('assist_note','The challenge keeps your planned times. Compare replaces the saved trial with your timed run.')));
+  }
+
+
+  function issSpinLab(props) {
+    var React=props.React,h=React.createElement,t=spinText;
+    var memory=props.memory.current;
+    var configs=React.useState(memory.configs||{}),stage=React.useState(memory.mode||'stop'),mode=stage[0];
+    var minimum=React.useMemo(function(){return issSpinMinimum(mode);},[mode]);
+    var defaults=React.useMemo(function(){return issSpinDefaults(mode);},[mode]);
+    var timing=React.useState(null),assist=React.useState(false),pendingFocus=React.useRef('');
+    var attempt=timing[0],waiting=!!attempt&&!attempt.fired,plan=configs[0][mode]||defaults;
+    var cfg=attempt?attempt.config:plan;
+    var lab=React.useMemo(function(){return issSpinRun(cfg);},[cfg]);
+    var order=mode==='order',free=mode==='free',slot=order?mode+cfg.tilt:mode;
+    var clock=useIssSpinClock(React,lab,waiting),now=lab.sample(clock.time);
+    var forecast=waiting?issSpinCatch(mode,clock.time):null;
+    var mark=React.useMemo(function(){return issSpinCrossings(lab);},[lab]);
+    var saved=React.useState(memory.saved||{}),refCfg=saved[0][slot];
+    var reference=React.useMemo(function(){return refCfg?issSpinRun(refCfg):null;},[refCfg]);
+    var view=React.useState('outside'),guides=React.useState(true),dark=React.useState(false);
+    var axes=free&&(view[0]==='labH'||view[0]==='bodyH');
+    var labTurn=axes?issSpinDirection(lab,now,false):null,bodyTurn=axes?issSpinDirection(lab,now,true):null;
+    var amount=axes?Math.hypot.apply(Math,now.momentum):0;
+    var chart=React.useState(free?'components':'angle'),metric=chart[0],seen=React.useState(null),progress=React.useState(memory.progress||{});
+    React.useEffect(function(){
+      props.memory.current={configs:configs[0],mode:mode,saved:saved[0],progress:progress[0]};
+    },[mode,configs[0],saved[0],progress[0]]);
+    var announcement=React.useState(''),canvasBox=React.useRef(null),root=React.useRef(null);
+    var done=clock.time>=lab.duration,checked=seen[0]===cfg||done;
+    var savedPoint=!attempt&&reference&&now.time<=reference.duration+1e-9?reference.sample(now.time):null;
+    var compare=waiting&&assist[0]?{top:issSpinRotate(issSpinTurn([0,0,1],
+      now.target+forecast.run.end.error*Math.PI/180),[0,1,0])}:savedPoint;
+    var steps=['stop','follow','order','free'],labels=[t('stop','Stop on the mark'),t('follow','Moving ring'),t('order','Turn order'),t('free','Free spin')];
+    var directions=[t('stop_task','Turn the mint arrow into the gold slot. Keep it there for three seconds.'),
+      t('follow_task','The gold slot rolls right at 1.43°/s. Stay with it for three seconds.'),
+      t('order_task','Line up both the nose and the top of the capsule. Try the same two turns in each order.'),
+      t('free_task','Fire two jet pairs, then follow the spin for 15 seconds with the jets off.')];
+    function button(label,action,attrs){
+      return h('button',Object.assign({type:'button',onClick:action},attrs||{}),label);
+    }
+    function focus(el){
+      if(!el)return;
+      el.focus({preventScroll:true});
+      if(el.scrollIntoView)el.scrollIntoView({block:'start'});
+    }
+    React.useEffect(function(){focus(root.current);},[]);
+    React.useEffect(function(){
+      if(!pendingFocus.current)return;
+      var el=root.current.querySelector(pendingFocus.current);
+      pendingFocus.current='';
+      if(!el)return;
+      el.focus({preventScroll:true});
+      if(canvasBox.current.scrollIntoView)canvasBox.current.scrollIntoView({block:'start'});
+    },[attempt]);
+    React.useEffect(function(){
+      if(!done)return;
+      seen[1](cfg);
+      if(lab.success&&!progress[0][mode])progress[1](function(p){var n=Object.assign({},p);n[mode]=true;return n;});
+    },[done,cfg]);
+    function select(name){
+      if(mode===name)return;
+      clock.seek(0,0);timing[1](null);stage[1](name);seen[1](null);announcement[1]('');
+      chart[1](name==='free'?'components':'angle');
+      if(name==='free'||axes)view[1]('outside');
+    }
+    function pointCamera(name) {
+      view[1](name);
+      if(name==='labH'||name==='bodyH')chart[1](name);
+      else if(axes&&metric===view[0])chart[1]('components');
+    }
+    function compareAxes(){
+      pointCamera('labH');guides[1](true);jump('release');
+      focus(canvasBox.current.querySelector('[data-spin-scene]'));
+    }
+    function update(patch,reset){
+      var chosen=Object.assign({},cfg,patch),map=Object.assign({},configs[0]);
+      map[mode]=chosen;configs[1](map);
+      var after=issSpinRun(chosen);
+      var cursor=reset?0:done?after.duration:clock.time===lab.release?after.release:Math.min(clock.time,after.duration);
+      clock.seek(cursor,after.duration);
+      seen[1](null);announcement[1]('');
+    }
+    function save(value){
+      var map=Object.assign({},saved[0]);map[slot]=value;saved[1](map);
+    }
+    function reverse(){
+      save(cfg);update({reverse:!cfg.reverse},true);
+    }
+    function startTiming(){
+      var before=attempt?attempt.before:{time:clock.time,camera:view[0],rate:clock.rate[0],guides:guides[0]};
+      pendingFocus.current='[data-spin-play]';
+      clock.seek(1,11);
+      if(!attempt)clock.rate[1](1);
+      view[1]('tail');guides[1](true);announcement[1]('');
+      timing[1]({before:before,config:{mode:mode,push:1,coast:12,brake:0},fired:null});
+    }
+    function fire(){
+      if(!waiting)return;
+      // Apply the pulse at the last displayed simulation time, including
+      // when a slow renderer or a deliberate pause separates two frames.
+      var resume=clock.running;
+      clock.seek(now.time);if(resume)clock.toggle();
+      pendingFocus.current='[data-spin-finish]';
+      timing[1]({before:attempt.before,config:forecast.config,fired:forecast});
+      announcement[1]('');
+    }
+    function leaveTiming(keep){
+      if(keep&&attempt.fired)save(attempt.fired.config);
+      var before=attempt.before;
+      clock.seek(before.time,issSpinRun(plan).duration);clock.rate[1](before.rate);view[1](before.camera);guides[1](before.guides);
+      pendingFocus.current='[data-spin-live]';
+      timing[1](null);announcement[1]('');
+    }
+    function jump(key){
+      var event=lab.events.find(function(e){return e.key===key;});
+      if(event)clock.seek(event.time);
+    }
+    function read(){
+      var data=__alloAriaFill(t('readout','{time} s. {jets}. Angle error {error} degrees. Relative spin {speed} degrees per second. Tilt {tilt} degrees. Total jet impulse {impulse} newton seconds.'),
+        {time:now.time.toFixed(2),jets:issSpinLabel(now.control),error:issSpinFormat(now.angle,2),speed:issSpinFormat(now.speed,2),
+          tilt:issSpinFormat(now.noseError,2),impulse:now.impulse.toFixed(1)});
+      if(lab.guided)data+=' '+__alloAriaFill(t('read_roll','Signed roll {roll}. Ring {ring}. Positive means left.'),
+        {roll:issSpinFormat(now.rate,2)+'°/s',ring:issSpinFormat(lab.targetRate,2)+'°/s'});
+      else if(free)data+=' '+__alloAriaFill(t('read_axes','Body rates in degrees per second. Pitch {x}, yaw {y}, roll {z}.'),
+        {x:issSpinFormat(now.w[0]*180/Math.PI,2),y:issSpinFormat(now.w[1]*180/Math.PI,2),z:issSpinFormat(now.w[2]*180/Math.PI,2)});
+      if(axes){
+        var v=issSpinAxes(lab,now,view[0]==='bodyH');
+        data+=' '+__alloAriaFill(t('read_components','{frame}. Angular momentum in kilogram meters squared per second. X {x}, Y {y}, Z {z}.'),
+          {frame:axisName(view[0]),x:issSpinFormat(v[0],2),y:issSpinFormat(v[1],2),z:issSpinFormat(v[2],2)});
+        if(labTurn!==null)data+=' '+__alloAriaFill(t('read_turn','Direction change since cutoff. Lab {lab} degrees. Body {body} degrees.'),
+          {lab:issSpinFormat(labTurn,2),body:issSpinFormat(bodyTurn,2)});
+        else if(amount<1e-8)data+=' '+t('no_direction','Zero momentum has no direction.');
+      }
+      if(waiting&&assist[0])data+=' '+__alloAriaFill(t('brake_read','Braking now would leave {angle} degrees of error.'),{angle:issSpinFormat(forecast.run.end.angle,2)});
+      announcement[1](data);
+    }
+    function stat(name,value,color,id){
+      return h('div',{'data-spin-stat':id},h('span',null,name),h('b',{style:{color:color}},value));
+    }
+    var success='#80f5d4',amber='#ffcf80';
+    function axisName(name){return name==='labH'?t('lab_frame','Lab axes'):t('body_frame','Body axes');}
+    var measuring=metric==='labH'||metric==='bodyH';
+    var metricName=measuring?t('h_heading','Angular momentum')+' · '+axisName(metric):metric==='components'?t('rates','Body rates'):
+      metric==='angle'?lab.guided?t('gap','Roll gap'):t('orient','Angle error'):
+      lab.guided?t('relative','Relative roll'):t('relative_spin','Relative spin');
+    var reading=lab.guided?issSpinFormat(now.rate,2)+'°/s':issSpinFormat(now.noseError,2)+'°';
+    var presets=[['outside',t('outside','Outside')],['tail',t('tail','Tail')],['pilot',t('pilot','Pilot')],['forces',t('forces','Forces')]];
+    if(free)presets.push(['labH',axisName('labH')],['bodyH',axisName('bodyH')]);
+    var shortcuts=order?[['start',t('start','Start')],['turn',t('turn_one','First turn')],['release',t('turn_two','Second turn')]]:
+      [['start',t('start','Start')],['push',t('first_off','First cutoff')],['coast',free?t('pair_two','Second pair'):t('brake','Brake starts')],['release',t('cutoff','Final cutoff')]];
+    var legend=axes?t('compare_legend','Pink shows the direction of angular momentum. Both angles measure its change since cutoff.')+
+      (guides[0]&&labTurn!==null?' '+t('start_mark','The white circle marks the cutoff direction. Dots are three seconds apart.'): ''):
+      free?t('arrow_guide','With guides on, mint shows the spin axis and pink shows angular momentum. Arrow lengths show direction only.'):
+      t('legend','The small dial looks from behind. The arrow shows the top of the capsule. The diamond shows where the nose points.');
+    return h('section',{className:'iss-spin',ref:root,id:'iss-spin-lab',tabIndex:-1,
+        'aria-labelledby':'iss-spin-heading','data-spin-mode':mode,'data-spin-flight':waiting?'waiting':attempt?'brake':'plan'},
+      h('div',{className:'iss-spin-split iss-spin-heading'},
+        h('h3',{id:'iss-spin-heading'},t('title','Rotation lab')),
+        h('div',{className:'iss-spin-row',role:'group','aria-label':spinText('task','Rotation challenge')},
+          steps.map(function(name,i){
+            return button((progress[0][name]?'✓ ':'')+labels[i],function(){select(name);},
+              {key:name,'data-spin-mode-pick':name,'aria-pressed':mode===name});
+          })),
+        button(t('close','Back to missions'),props.close,{'data-spin-close':''})),
+      h('div',{className:'iss-spin-task'},h('strong',null,directions[steps.indexOf(mode)]),
+        !free?h('span',null,t('limits','Angle ≤ 1° · relative spin ≤ 0.20°/s')):null),
+      h('div',{className:'iss-spin-layout'},
+        h('div',{className:'iss-spin-view',ref:canvasBox},
+          h('div',{className:'iss-spin-row iss-spin-cameras'},
+            presets.map(function(pair){
+              return button(pair[1],function(){pointCamera(pair[0]);},{key:pair[0],'data-spin-camera':pair[0],'aria-pressed':view[0]===pair[0]});
+            }),
+            button(t('guides','Guides'),function(){guides[1](!guides[0]);},{'aria-pressed':guides[0],'data-spin-guides':''}),
+            button(t('dark','Eclipse'),function(){dark[1](!dark[0]);},{'aria-pressed':dark[0],'data-spin-dark':''})),
+          h(issSpinStage,{React:React,now:now,lab:lab,camera:view[0],guides:guides[0],dark:dark[0],read:read,play:clock.toggle,seek:clock.seek,
+            fire:waiting?fire:null,compare:compare,assist:waiting&&assist[0]}),
+          axes?h('div',{className:'iss-spin-readings','data-spin-reference':view[0]},
+            stat(t('h_value','Size (kg·m²/s)'),issSpinFormat(amount,2),'#ffb1ed','magnitude'),
+            stat(t('lab_change','Lab change'),labTurn===null?'—':issSpinFormat(labTurn,2)+'°',success,'labH'),
+            stat(t('body_change','Body change'),bodyTurn===null?'—':issSpinFormat(bodyTurn,2)+'°',amber,'bodyH')):
+          h('div',{className:'iss-spin-readings'},
+            stat(t('orient','Angle error'),issSpinFormat(now.angle,2)+'°',free?'#f8fafc':now.aligned?success:amber,'angle'),
+            stat(lab.guided?t('roll_rate','Roll rate'):t('nose','Nose tilt'),reading,'#f3faff','rate'),
+            stat(free?t('spin_rate','Spin speed'):t('relative_spin','Relative spin'),issSpinFormat(now.speed,2)+'°/s',free?'#f8fafc':now.steady?success:amber,'speed')),
+          attempt?h('div',{className:'iss-spin-command'},
+            h('div',{className:'iss-spin-row'},waiting?
+              button(t('fire','Fire left jets'),fire,{'data-spin-fire':'',className:'is-main'}):
+              button(t('check','Check hold'),function(){jump('end');},{'data-spin-finish':'',className:'is-main'}),
+              waiting?button('−0.10 s',function(){clock.seek(now.time-.1);},{'data-spin-step':'back',disabled:now.time<=1}):null,
+              waiting?button('+0.10 s',function(){clock.seek(now.time+.1);},{'data-spin-step':'forward',disabled:now.time>=11}):null,
+              !waiting?button(t('try_again','Try again'),startTiming,{'data-spin-retry':''}):null),
+            h('strong',{'data-spin-live-status':'',role:'status'},waiting?(now.time>=11?t('expired','End of coast. Rewind to try an earlier brake.'):
+              t('waiting','Coast or step, then fire before the marks meet.')):checked?lab.success?t('matched','Held for 3 s'):t('missed','Off the mark'):
+              t('braking','Brake set. Play or check the hold.')),
+            waiting&&assist[0]?h('span',{'data-spin-if':''},__alloAriaFill(t('if_brake','Brake now · {angle}° final error'),{angle:forecast.run.end.angle.toFixed(2)})):null):null,
+          h('div',{className:'iss-spin-row iss-spin-clock'},
+            button(clock.running?t('pause','Pause'):clock.time>=clock.limit?t('again','Replay'):t('play','Play'),clock.toggle,
+              {className:'is-main','aria-pressed':clock.running,'data-spin-play':''}),
+            h('select',{'aria-label':spinText('speed','Rotation playback speed'),value:clock.rate[0],'data-spin-speed':'',
+              onChange:function(e){clock.rate[1](+e.target.value);}},
+              [.25,.5,1,2,4].map(function(n){return h('option',{key:n,value:n},n+'×');})),
+            h('input',{type:'range',min:clock.start,max:clock.limit,step:'any',value:now.time,'data-spin-seek':'',
+              'aria-label':spinText('seek','Rotation time'),'aria-valuetext':now.time.toFixed(2)+' s',
+              onChange:function(e){clock.seek(+e.target.value);}}),
+            h('b',null,now.time.toFixed(2)+' / '+clock.limit.toFixed(2)+' s'),
+            button(t('read','Read instruments'),read,{'data-spin-read':''})),
+          h('div',{role:'status','data-spin-speech':'',className:'iss-spin-speech'},announcement[0]),
+          waiting?null:h('div',{className:'iss-spin-row iss-spin-moments'},
+            shortcuts.map(function(pair){return button(pair[1],function(){jump(pair[0]);},{key:pair[0],'data-spin-jump':pair[0]});}),
+            mark.length?button(t('on_mark','On mark'),function(){clock.seek(mark[0]);},{'data-spin-mark':''}):null,
+            button(free?t('end_free','Drift end'):t('end_hold','Hold end'),function(){jump('end');},{'data-spin-jump':'end'})),
+          h('p',{className:'iss-spin-small'},view[0]==='forces'?(now.control?
+            t('arms','Two opposite 200 N forces. Each acts 1.8 m from the center. Net force 0 N · torque 720 N·m.'):
+            t('no_power','Net force 0 N · torque 0 N·m. Select a gold band on the graph to inspect the jet pair.')):legend,
+            savedPoint&&guides[0]?' '+t('compare_arrow','The pink notch marks the saved top at the same time.'):null)),
+        attempt?h(issSpinTiming,{React:React,button:button,attempt:attempt,lab:lab,checked:checked,assist:assist[0],
+          preview:forecast,toggleHelp:function(){assist[1](!assist[0]);guides[1](true);},
+          leave:function(){leaveTiming(false);},compare:function(){leaveTiming(true);}}):
+        h(issSpinControls,{React:React,lab:lab,settings:cfg,button:button,reference:reference,checked:checked,live:startTiming,
+          axes:axes,frames:compareAxes,
+          change:update,reverse:reverse,check:function(){jump('end');},reset:function(){update(defaults,true);},
+          minimum:minimum,earned:progress[0][mode],save:function(){save(cfg);},
+          restore:function(){update(Object.assign({},refCfg,{coast:Math.round(refCfg.coast*20)/20}),true);},clear:function(){save(null);},
+          next:function(){select(steps[steps.indexOf(mode)+1]);focus(root.current);}})),
+      waiting?null:h('div',{className:'iss-spin-data'},
+        h('div',{className:'iss-spin-split'},
+          h('strong',{className:'iss-spin-caption'},measuring?metricName:t('chart','Follow the motion')),
+          h('div',{className:'iss-spin-row'},
+            (free?['components','angle','labH','bodyH']:['angle','spin']).map(function(key){
+              var frame=key==='labH'||key==='bodyH';
+              var text=frame?axisName(key):key==='components'?t('rates','Body rates'):key==='angle'?t('angle','Angle'):t('speed_metric','Speed');
+              return button(text,function(){if(frame)pointCamera(key);else chart[1](key);},{key:key,'aria-pressed':metric===key,'data-spin-metric':key});
+            }),
+            button(t('back_view','Back to view'),function(){focus(canvasBox.current.querySelector('[data-spin-scene]'));},{'data-spin-view':''}))),
+        h(issSpinPlot,{React:React,lab:lab,now:now,reference:reference,metric:metric,name:metricName,seek:clock.seek}),
+        h('p',{className:'iss-spin-small'},lab.guided?
+          t('sign','Left is positive as seen from behind. The dotted line means an exact match. Drag the graph or use the arrow keys to inspect.'):
+          measuring?t('frame_traces','The graph resolves the pink arrow into X, Y and Z components. The lab and body plots use the same scale. Only the body axes turn with the capsule.'):
+          free&&metric==='components'?t('body_axes','Read the rates along the rotating axes of the capsule. Positive means pitch up, yaw left or roll left.'):
+          t('rotation_distance','Angle error is the shortest turn that would line up the complete capsule, including its top.')),
+        reference?h('p',{className:'iss-spin-small'},t('reference_note','The dashed trial shares the same elapsed time. Its trace stops at its own endpoint.')):null),
+      h(issSpinEvidence,{key:mode,React:React,lab:lab,now:now,button:button}));
+  }
+
+  function issSpinEvidence(props) {
+    var React=props.React,h=React.createElement,lab=props.lab,now=props.now,t=spinText;
+    var free=lab.mode==='free',order=lab.mode==='order',pick=React.useState(-1);
+    var q=lab.mode==='stop'?[t('q_stop','After equal and opposite pulses, what must return to its starting value?'),
+      [t('option_both','Angle and rate'),t('option_rate','Roll rate only'),t('option_angle','Angle only')],1,
+      t('answer_stop','The pulses cancel the change in angular momentum. The capsule still turns while it has a nonzero rate. Test two different coast times with equal pulses.')]:
+      lab.mode==='follow'?[t('q_follow','What keeps the two marks together after cutoff?'),
+        [t('option_still','Stop turning'),t('option_faster','Roll faster than the ring'),t('option_match','Match the ring’s rate and direction')],2,
+        t('answer_follow','Once aligned, the marks stay together if they turn at the same rate in the same direction. A stationary capsule loses about 4.30° in three seconds.')]:
+      order?[t('q_order','Why do the two orders finish differently?'),
+        [t('option_axes','The second axis moves with the capsule'),t('option_fuel','One order uses more impulse'),t('option_time','One order takes longer')],0,
+        t('answer_order','Both orders spend 3,200 N·s of total jet impulse and finish at rest. The first turn changes the direction of the next body axis.')]:
+        [t('q_free','With the jets off, which vector must stay fixed in space?'),
+          [t('option_nose','The nose direction'),t('option_h','Angular momentum'),t('option_up','The top of the capsule')],1,
+          t('answer_free','Without external torque the angular momentum vector is constant. The body can keep turning about it. Check the three lab readings below.')];
+    var D=180/Math.PI;
+    function format(v){return issSpinFormat(v,2);}
+    function values(a){return a.map(format).join(' · ');}
+    function row(label,value){return h('div',{className:'iss-spin-split'},h('span',null,label),h('b',null,value));}
+    var magnitude=Math.hypot.apply(Math,now.momentum);
+    return h('div',{className:'iss-spin-evidence'},
+      h('div',{className:'iss-spin-question'},
+        h('strong',null,q[0]),
+        h('div',{className:'iss-spin-row',role:'group','aria-label':q[0]},
+          q[1].map(function(choice,i){
+            return props.button(choice,function(){pick[1](i);},{key:i,'data-spin-answer':i,'aria-pressed':pick[0]===i});
+          })),
+        h('div',{role:'status','data-spin-feedback':pick[0]<0?'waiting':pick[0]===q[2]?'correct':'retry'},
+          pick[0]>=0?h('p',null,h('strong',null,(pick[0]===q[2]?t('correct','Correct.'):t('again_hint','Check the evidence.'))+' '),q[3]):null)),
+      h('details',{className:'iss-spin-math',open:free||undefined},
+        h('summary',null,t('measure','Show the physics at this instant')),
+        h('div',{className:'iss-spin-facts'},
+          row(t('axis','Active pair'),issSpinLabel(now.control)),
+          row(t('moment','Torque magnitude'),(now.control?'720':'0')+' N·m'),
+          row(t('spent','Jet impulse so far'),format(now.impulse)+' N·s'),
+          lab.guided?row(t('target_rate','Ring rate'),format(lab.targetRate)+'°/s'):null,
+          lab.guided?row(t('roll_change','Angular acceleration'),format(now.torque[2]/lab.inertia[2]*D)+'°/s²'):null,
+          row(t('momentum','Angular momentum magnitude'),format(magnitude)+' kg·m²/s'),
+          row(t('energy','Rotational kinetic energy'),format(now.energy)+' J'),
+          !lab.guided?row(t('world','Lab momentum X · Y · Z'),values(now.momentum)+' kg·m²/s'):null,
+          !lab.guided?row(t('rates_body','Body rates X · Y · Z'),values(now.w.map(function(v){return v*D;}))+'°/s'):null),
+        h('p',null,t('couple','Each jet pushes with 200 N. The forces cancel but their torques add. Two jets at 1.8 m from the axis produce 2 × 200 × 1.8 = 720 N·m.')),
+        h('p',null,t('inertia','For one axis, angular acceleration equals torque divided by inertia. Roll inertia is 7,200 kg·m². Pitch and yaw each have twice that inertia. The same pulse changes roll rate twice as much.')),
+        lab.guided?h('p',null,t('equation','Right roll gives −0.10 rad/s². Left roll gives +0.10 rad/s². Multiply each by its pulse duration and add to find the final rate. Coasting changes the angle while preserving the rate.')):
+          h('p',null,t('euler','For combined turns the model solves Euler’s rigid body equations. Body rates can change during a coast even when the momentum vector stays fixed in the lab.'))),
+      h('p',{className:'iss-spin-small'},t('model','Classroom rig with a fixed center, ideal paired jets and constant inertia. The test ring, loads and goals are illustrative. The docking flight and its fuel stay separate.')));
+  }
+
+  function issMissionChoices(props){
+    var React=props.React,h=React.createElement,open=React.useState(false),root=React.useRef(null),memory=React.useRef({});
+    function close(){
+      open[1](false);
+      var button=root.current.querySelector('[data-mission-pick="spin"]');
+      if(button){button.focus({preventScroll:true});if(button.scrollIntoView)button.scrollIntoView({block:'nearest'});}
+    }
+    function toggle(){
+      if(open[0]){close();return;}
+      var dock=root.current.closest('[data-iss-missions]').querySelector('[data-dock-canvas]');
+      if(dock&&dock._dockState&&!dock._dockState.paused&&!dock._dockState.over)dock._dockTogglePause();
+      open[1](true);
+    }
+    return h('div',{ref:root,className:'iss-mission-choices'},
+      props.children(open[0],toggle,function(){open[1](false);}),
+      open[0]?h(issSpinLab,{React:React,close:close,memory:memory}):null);
+  }
+
+
+  function issEvaWorkbench(props){
+    var React=props.React,h=React.createElement,e=props.state,rails=props.rails;
+    function rail(i){return Math.max(0,Math.min(rails.length-1,Math.floor(Number(i)||0)));}
+    var pos=rail(e.pos),work=pos===rails.length-1,clipped=!work&&(e.tetherA===pos+1||e.tetherB===pos+1);
+    var angle=React.useState([0,0]),preset=React.useState('Crew'),drag=React.useRef(null);
+    var failed=React.useState(false),cargo=React.useState(0),push=React.useState(36),clock=React.useState(null);
+    var prediction=React.useState(''),enabled=props.enabled&&!failed[0],target=React.useRef(null);
+    var saved=React.useState(null),baseline=saved[0]&&saved[0].pos===pos?saved[0].trial:null;
+    var key=[pos,e.o2,e.started,push[0],cargo[0]].join(':');
+    var preview=clock[0]&&clock[0].key===key?clock[0].time:0;
+    function seek(time){clock[1]({key:key,time:time});}
+    var leg=issEvaTransit(pos,push[0],cargo[0],preview);
+    var body=issEvaReaction({torque:e.toolTorque,inertia:e.bodyInertia,targetInertia:e.postureChange?e.postureInertia:e.bodyInertia,
+      counterRatio:e.counterRatio,braced:e.footRestraint!==false},props.pulse);
+    var clips=[rail(e.tetherA),rail(e.tetherB)];
+    if(leg&&preview>0)clips[e.freeTether==='A'?0:1]=pos+1;
+    var view=preset[0],yaw=angle[0][0],pitch=angle[0][1];
+    var canBolt=body.braced&&body.torque>=16&&body.torque<=22&&e.o2>5;
+    var actionable=e.started&&!e.done&&!preview&&(work?canBolt:view!=='Pump');
+    var model={pos:pos,clips:clips,bolts:e.bolts,view:view,yaw:yaw,pitch:pitch,reaction:body,
+      actionable:actionable,target:target,
+      fraction:leg?leg.fraction:0,impulse:push[0],cargo:cargo[0],duration:leg?leg.duration:0};
+    var canvas=useIssOrbitCanvas(React,enabled,'eva',model,function(){failed[1](true);},
+      [enabled,pos,clips[0],clips[1],e.bolts,view,yaw,pitch,body.angle,body.time,body.braced,push[0],cargo[0],preview,actionable]);
+    function aim(a,b){angle[1]([Math.max(-1.6,Math.min(1.6,a)),Math.max(-.35,Math.min(.85,b))]);}
+    function choose(v){preset[1](v);aim(0,0);}
+    function button(name,fn,pressed,attr){
+      return h('button',Object.assign({type:'button',onClick:fn,'aria-pressed':pressed},attr),name);
+    }
+    function slider(id,name,min,max,step,value,unit,set){
+      return h('label',{className:'iss-experiment-control',htmlFor:'iss-walk-'+id},
+        h('span',null,name,h('strong',null,Number(value).toFixed(step<1?2:0)+' '+unit)),
+        h('input',{id:'iss-walk-'+id,type:'range',min:min,max:max,step:step,value:value,
+          'aria-valuetext':Number(value).toFixed(step<1?2:0)+' '+unit,onChange:function(ev){set(Number(ev.target.value));}}));
+    }
+    var next=e.done?(e.failMsg?'EVA ended':'Pump secured'):!e.started?'Open the hatch to begin':work?
+      (!body.braced?'Secure your boots before tightening':body.torque<16||body.torque>22?'Set 16–22 N·m':'Tighten bolt '+(e.bolts+1)+' of 4'):
+      clipped?'Move to '+rails[pos+1]:'Clip '+e.freeTether+' to '+rails[pos+1];
+    var status=work?body.time.toFixed(2)+' s  ·  '+(body.angle*180/Math.PI).toFixed(1)+'°  ·  '+(body.omega*180/Math.PI).toFixed(1)+'°/s':
+      leg.phase+'  ·  '+leg.speed.toFixed(2)+' m/s  ·  '+leg.remaining.toFixed(2)+' m left';
+    var check=leg&&leg.duration<=20&&leg.force<=88;
+    function delta(v,places){return (v>0?'+':'')+v.toFixed(places);}
+    var row={display:'flex',alignItems:'center',gap:8,flexWrap:'wrap',justifyContent:'space-between'};
+    var tile={border:'1px solid #365971',borderRadius:12,padding:12,background:'#0a1b2c',minWidth:0};
+    var badge={display:'inline-block',padding:'5px 9px',background:'rgba(3,14,28,.88)',border:'1px solid #537083',borderRadius:6};
+    return h('section',{'aria-label':__alloT('stem.spacestation.walk_aria', 'Spacewalk training'),'data-iss-walk':'',style:{color:'#dbeafe',fontSize:13,lineHeight:1.5,marginBottom:12}},
+      h('div',{'data-iss-walk-stage':'',style:{borderRadius:14,border:'1px solid #385976',background:'#071627',overflow:'hidden',marginBottom:10}},
+        h('div',{style:Object.assign({padding:'10px 12px',background:'linear-gradient(110deg,#113246,#0b1c33)'},row)},
+          h('strong',{style:{fontSize:15,color:'#f0f9ff'}},'0'+(pos+1)+' / 07   ·   '+rails[pos]),
+          h('span',{style:{fontWeight:700,color:e.o2<20?'#ff9c8f':'#99f6e4'}},e.o2+'% suit budget   ·   '+e.bolts+'/4 bolts')),
+        enabled?h('div',{style:{position:'relative',background:'#020914'}},
+          h('canvas',{ref:canvas,tabIndex:0,role:'img','aria-label':__alloAriaFill(__alloT('stem.spacestation.walk_3d_aria','3D {view} view. {rail}. {status}. Drag or use arrow keys to orbit. Home resets the view.'),{view:view,rail:rails[pos],status:status}),
+            style:{display:'block',width:'100%',height:'clamp(310px,45vw,460px)',cursor:'grab',touchAction:'pan-y',outlineOffset:-3},
+            onPointerDown:function(ev){drag.current=[ev.clientX,ev.clientY,yaw,pitch];ev.currentTarget.setPointerCapture(ev.pointerId);},
+            onPointerMove:function(ev){var a=drag.current;if(a)aim(a[2]-(ev.clientX-a[0])*.008,a[3]+(ev.clientY-a[1])*.006);},
+            onLostPointerCapture:function(){drag.current=null;},
+            onKeyDown:function(ev){
+              var dirs={ArrowRight:[.16,0],ArrowLeft:[-.16,0],ArrowUp:[0,.12],ArrowDown:[0,-.12]},delta=dirs[ev.key];
+              if(ev.key==='Home'){ev.preventDefault();aim(0,0);}
+              else if(delta){ev.preventDefault();aim(yaw+delta[0],pitch+delta[1]);}
+            }}),
+          h('button',{type:'button',ref:target,'data-eva-target':'',disabled:!actionable,
+            onClick:work?props.bolt:clipped?props.move:props.clip,
+            style:{position:'absolute',visibility:'hidden',transform:'translate(-50%,-100%)',padding:'7px 10px',borderRadius:8,
+              border:'2px solid '+(clipped?'#51eebd':'#fcd34d'),background:'#07182b',boxShadow:'0 3px 12px #00132799',
+              color:clipped?'#99f6e4':'#fde68a',fontSize:12,fontWeight:800,cursor:'pointer',whiteSpace:'nowrap'}},
+            work?'Bolt '+(e.bolts+1)+' · 5%':clipped?'Move · 4%':'Clip '+e.freeTether+' · 2%',
+            h('span',{'aria-hidden':true,style:{position:'absolute',top:'100%',left:'50%',height:19,borderLeft:'2px solid currentColor',pointerEvents:'none'}})),
+          h('div',{style:{position:'absolute',left:10,top:10,pointerEvents:'none',fontSize:11,fontWeight:800,letterSpacing:1.2}},
+            h('span',{style:badge},preview>0?'REHEARSAL':view.toUpperCase()+' CAM')),
+          h('div',{style:{position:'absolute',left:10,bottom:10,pointerEvents:'none',fontVariantNumeric:'tabular-nums',fontSize:12}},
+            h('span',{style:badge},h('span',{className:'iss-walk-static'},status),
+              h('span',{className:'iss-walk-replay'},'Accelerated crossing replay')))):null,
+        h('div',{style:Object.assign({padding:'8px 12px'},row)},
+          h('div',{className:'iss-experiment-actions'},
+            enabled?['Crew','Route','Pump'].map(function(v){return button(v,function(){choose(v);},v===view,{key:v,'data-eva-camera':v});}):null,
+            failed[0]?h('span',null,'3D unavailable. Use the route diagram and motion controls below.'):
+              button(enabled?'Hide 3D':'Explore in 3D',props.toggle,props.enabled,{'data-eva-view':''})),
+          enabled?h('span',{style:{fontSize:12,color:'#cbd5e1'}},'Drag or use arrows  ·  ',h('b',{style:{color:'#38dbff'}},'A'), ' + ',h('b',{style:{color:'#ffc343'}},'B'),' tethers'):null),
+        props.enabled&&!e.done?h('div',{style:{padding:'0 12px 7px'}},
+          work?slider('turn','Rehearse pulse and drift',0,2.5,.01,body.time,'s',props.turn):
+            slider('time','Rehearse crossing · no cost',0,Math.ceil(leg.duration*100)/100,.01,leg.time,'s',seek)):null,
+        h('div',{style:{padding:'10px 12px 12px',borderTop:'1px solid #284960',background:'#0b2134'}},
+          h('div',{'data-iss-walk-next':'',style:{marginBottom:7,color:'#fde68a',fontWeight:800}},next),
+          props.children)),
+      props.enabled&&!e.done?h('div',{'data-eva-rehearsal':'',style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,330px),1fr))',gap:10}},
+        work?h('div',{style:tile},
+          h('strong',{style:{color:'#99f6e4',fontSize:15}},'Why brace your boots?'),
+          h('p',{style:{margin:'4px 0 9px'}},'Compare the same half-second tool pulse with and without the restraint. Look for a change in rotation after the motor stops.'),
+          slider('tool','Fixture torque',6,30,1,body.torque,'N·m',function(v){props.setup({toolTorque:v});}),
+          h('div',{className:'iss-experiment-actions'},
+            button(body.braced?'Boots secured':'Boots free',function(){props.setup({footRestraint:!body.braced});},body.braced,{'data-walk-boots':''})),
+          h('small',null,'The classroom fixture accepts 16–22 N·m. A completed bolt uses 5% of the suit budget.')):
+        h('div',{style:tile},
+          h('strong',{style:{color:'#99f6e4',fontSize:15}},'Can you cross in 20 s with a catch of 88 N or less?'),
+          h('p',{style:{margin:'4px 0 8px'}},'Tune a push across the next '+leg.distance.toFixed(2)+' m. Try it again carrying a full pack.'),
+          slider('impulse','Push impulse',12,60,1,push[0],'N·s',function(v){push[1](v);seek(0);}),
+          slider('cargo','Extra cargo',0,60,5,cargo[0],'kg',function(v){cargo[1](v);seek(0);}),
+          h('div',{'data-eva-goal':check?'met':'adjust',style:{padding:8,borderRadius:7,background:'#172f43',color:check?'#99f6e4':'#fde68a'}},
+            h('strong',null,leg.duration.toFixed(2)+' s  ·  '+leg.force+' N  ·  '+leg.peak.toFixed(3)+' m/s at coast'),
+            h('div',null,check?'Both targets met. How little impulse can you use?':leg.force>88?'Soften the push to reduce the catch force.':'Add impulse to shorten the crossing time.')),
+          h('div',{className:'iss-experiment-actions'},
+            button(baseline?'Replace trial':'Save trial',function(){saved[1]({pos:pos,trial:leg});},undefined,{'data-eva-save':''}),
+            baseline?button('Restore',function(){push[1](baseline.impulse);cargo[1](baseline.mass-180);seek(0);}):null),
+          baseline?h('div',{'data-eva-compare':'',style:{fontSize:12,color:'#bae6fd'}},
+            'Saved '+baseline.impulse+' N·s at '+baseline.mass+' kg. Change from that trial ',
+            h('strong',null,delta(leg.duration-baseline.duration,2)+' s  ·  '+delta(leg.force-baseline.force,0)+' N  ·  '+delta(leg.peak-baseline.peak,3)+' m/s')):null),
+        h('div',{style:tile},
+          h('strong',{style:{color:'#bae6fd',fontSize:15}},work?'Rehearse the tool pulse':'Rehearse the crossing'),
+          h('div',{style:{marginBottom:6,color:'#cbd5e1'}},work?'Scrub the pulse here or use the full rotation lab below.':'This preview assumes a clip ahead. Your position and budget stay put.'),
+          work?h('div',{className:'iss-experiment-actions'},
+            button('Start',function(){props.turn(0);}),button('Motor off',function(){props.turn(.5);}),button('After drift',function(){props.turn(2.5);})):
+          h('div',null,
+            h('div',{style:{height:7,borderRadius:6,background:'#304c64',margin:'4px 0 9px'}},
+              h('div',{style:{height:'100%',borderRadius:6,background:'#67e8f9',width:100*leg.fraction+'%'}})),
+            h(issExperimentPlayback,{React:React,id:'eva-crossing',value:leg.time,max:leg.duration,speeds:[1,4,10],resetKey:key,onAdvance:seek}),
+            h('div',{className:'iss-experiment-actions'},
+              button('Rewind',function(){seek(0);}),button('Coast',function(){seek(leg.duration/2);}),button('Catch',function(){seek(leg.duration-.25);}))),
+          h('div',{'data-eva-motion':'',style:{fontWeight:800,color:'#e0f2fe',margin:'7px 0'}},status),
+          h('div',{style:{fontSize:12}},work?
+            (body.braced?'The restraint transfers the reaction torque to the station.':'With boots free, a tool pulse changes angular momentum. Turning continues until an opposing torque acts.'):
+            'Speed = impulse ÷ '+leg.mass+' kg. The catch cancels the push with equal and opposite impulse. Both last 0.5 s.')),
+        !work?h('div',{style:{gridColumn:'1 / -1'}},
+          h('div',{style:row},h('strong',null,'Same push, 60 kg more cargo. What changes?'),
+            h('div',{className:'iss-experiment-actions'},['Faster','Same speed','Slower'].map(function(answer){
+              return button(answer,function(){prediction[1](answer);},prediction[0]===answer,{key:answer,'data-walk-answer':answer});
+            }))),
+          prediction[0]?h('div',{role:'status',style:{color:'#99f6e4'}},(prediction[0]==='Slower'?'Correct. ':'Compare the two speeds. ')+
+            'At '+push[0]+' N·s, 180 kg coasts at '+(push[0]/180).toFixed(3)+' m/s and 240 kg at '+(push[0]/240).toFixed(3)+' m/s. Both catches still take '+leg.force+' N.'):null,
+          h('small',{style:{color:'#aac4d8'}},'Training model with a 180 kg suited crew member, straight spans and slack tethers. Route, limits and budget costs are illustrative.')):null):null);
+  }
+  function issPassExplorer(props) {
+    var React=props.React,h=React.createElement,open=React.useState(false);
+    return h('div',{style:{margin:'10px 0 14px'}},
+      h('div',{className:'iss-experiment-actions'},
+        h('button',{type:'button','data-iss-open-passes':'','aria-expanded':open[0],onClick:function(){open[1](!open[0]);}},
+          open[0]?'Close pass explorer':'Explore three passes in 3-D')),
+      open[0]?h(issPassLab,props):null);
+  }
+  function issSkyCompass(props){
+    var React=props.React,h=React.createElement,s=props.study,p=props.current;
+    var visible=p.elevation>=0,point=issSkyPoint(p),motion=issSkyMotion(s,p.t);
+    var ahead=issSkyPoint(s.at(p.t+1/s.period)),behind=issSkyPoint(s.at(p.t-1/s.period));
+    var heading=Math.atan2(ahead.y-behind.y,ahead.x-behind.x)*180/Math.PI;
+    var forward=Math.min(props.end,p.t+30/s.period),back=Math.max(props.start,p.t-30/s.period);
+    var future=s.at(forward),delta=future.look.map(function(v,i){return v-p.look[i];});
+    var sweep=2*Math.asin(Math.min(1,Math.hypot(delta[0],delta[1],delta[2])/2))*180/Math.PI;
+    var range=144*(1-s.cutoff/90);
+    var paths=React.useMemo(function(){
+      var segments=[],segment=null,dots=[],points=[];
+      var first=props.start*s.period,last=props.end*s.period;
+      function add(sample){
+        if(sample.elevation<0){segment=null;return;}
+        var index=Math.min(2,Math.floor(sample.t));
+        var q=issSkyPoint(sample);
+        if(!segment||segment.index!==index){
+          segment={index:index,coords:[]};
+          segments.push(segment);
+        }
+        segment.coords.push(q.x.toFixed(2)+','+q.y.toFixed(2));
+        points.push(q);
+      }
+      // Two seconds per sample, plus refined extrema for short grazing passes.
+      for(var sec=first;sec<last;sec+=2){
+        add(s.at(sec/s.period));
+        for(var i=0;i<s.peaks.length;i++){
+          var time=s.peaks[i].t*s.period;
+          if(time>sec && time<Math.min(last,sec+2))add(s.peaks[i]);
+        }
+      }
+      add(s.at(props.end));
+      for(var j=Math.ceil(first/30)*30;j<=last;j+=30){
+        var tick=s.at(j/s.period);
+        if(tick.elevation>=0)dots.push(issSkyPoint(tick));
+      }
+      return {segments:segments,dots:dots,points:points};
+    },[s,props.start,props.end]);
+    function pickSkyPosition(e){
+      var svg=e.currentTarget,matrix=svg.getScreenCTM();
+      if(!matrix)return;
+      var mouse=svg.createSVGPoint();
+      mouse.x=e.clientX;mouse.y=e.clientY;
+      var local=mouse.matrixTransform(matrix.inverse()),best=18,chosen=null;
+      paths.points.forEach(function(q){
+        var distance=Math.hypot(q.x-local.x,q.y-local.y);
+        if(distance<best-.01 || (chosen && Math.abs(distance-best)<=.01 && Math.abs(q.t-p.t)<Math.abs(chosen.t-p.t))){
+          best=distance;chosen=q;
+        }
+      });
+      if(chosen)props.seek(chosen.t);
+    }
+    var label=visible?issSkyBearing(p)+' · '+p.elevation.toFixed(1)+'° above horizon':'Station below horizon';
+    var grid=React.useMemo(function(){
+      var ticks=[];
+      for(var a=0;a<360;a+=5){
+        var bold=a%45===0;
+        ticks.push(h('line',{key:a,x1:180,x2:180,y1:36,y2:bold?324:a%15===0?45:40,transform:'rotate('+a+' 180 180)',stroke:bold?'#365674':'#6082a2',strokeWidth:bold?.65:1}));
+      }
+      return h('g',null,
+        h('circle',{cx:180,cy:180,r:144,fill:'#081b31',stroke:'#6286a8',strokeWidth:1.2}),
+        ticks,
+        [30,60].map(function(el){return h('circle',{key:el,cx:180,cy:180,r:144-el*1.6,fill:'none',stroke:'#53738d',strokeDasharray:'2 4'});}),
+        h('circle',{cx:180,cy:180,r:range,fill:'#14b8a6',fillOpacity:.09,stroke:'#61e6b5',strokeDasharray:'6 4'}),
+        ['N','NE','E','SE','S','SW','W','NW'].map(function(name,i){
+          return h('text',{key:name,x:180+161*Math.sin(i*Math.PI/4),y:184-161*Math.cos(i*Math.PI/4),textAnchor:'middle',fontWeight:800,fontSize:i%2?11:14,fill:i===0?'#fde68a':'#c3e0f5'},name);
+        }),
+        [0,30,60,90].map(function(el){
+          return h('text',{key:el,x:186,y:48+el*1.6-(el?14:0),fontSize:10,fill:'#aac6de'},el+'°');
+        }));
+    },[range]);
+    return h('div',{'data-iss-sky-compass':'',style:{background:'radial-gradient(ellipse at center,#112b47,#020917)',padding:'0 10px 10px'}},
+      h('svg',{role:'img','aria-label':__alloAriaFill(__alloT('stem.spacestation.pass_compass_aria','Compass with north up and east right. The rim is the horizon. The center is overhead. {bearing}'),{bearing:label}),
+        viewBox:'0 0 360 360',onClick:pickSkyPosition,style:{display:'block',maxWidth:390,width:'100%',margin:'0 auto',cursor:paths.points.length?'crosshair':'default'}},
+        grid,
+        paths.segments.map(function(seg,i){return h('polyline',{key:i,points:seg.coords.join(' '),stroke:props.colors[seg.index],strokeWidth:2.5,strokeLinejoin:'round',fill:'none'});}),
+        paths.dots.map(function(q,i){return h('circle',{key:i,cx:q.x,cy:q.y,r:2.6,fill:'#f1f5f9',stroke:'#0e263b',strokeWidth:.8});}),
+        visible?h('g',{'data-iss-sky-marker':''},
+          h('line',{x1:180,y1:180,x2:point.x,y2:point.y,stroke:'#ffe598',strokeDasharray:'4 3'}),
+          h('path',{transform:'translate('+point.x+' '+point.y+') rotate('+heading+')',d:'M10 -5 L22 0 L10 5 L13 0Z',fill:'#ffce69',stroke:'#081b31',strokeWidth:1}),
+          h('circle',{cx:point.x,cy:point.y,r:11,fill:'#fbbf24',fillOpacity:.2,stroke:'#ffda77'}),
+          h('circle',{cx:point.x,cy:point.y,r:5,fill:'#ffca52',stroke:'#121c33',strokeWidth:1.5})):null),
+      h('strong',{'data-iss-bearing':visible?p.azimuth:null,style:{color:'#fde68a'}},label),
+      h('div',null,visible?motion.degrees.toFixed(2)+'°/s across the sky · '+(Math.abs(motion.rangeRate)<.005?'Nearest approach':(motion.rangeRate<0?'Approaching at ':'Receding at ')+Math.abs(motion.rangeRate).toFixed(2)+' km/s'):'Pick a higher pass or move the time slider.'),
+      h('div',{className:'iss-experiment-actions'},
+        h('button',{type:'button','data-iss-sky-back':'',disabled:p.t<=props.start,onClick:function(){props.seek(back);}},'−30 s'),
+        h('button',{type:'button','data-iss-sky-forward':'',disabled:p.t>=props.end,onClick:function(){props.seek(forward);}},'+30 s'),
+        visible && future.elevation>=0 && forward>p.t?h('span',{'data-iss-sweep':sweep,style:{color:'#fcd34d'}},
+          sweep.toFixed(1)+'° in the next '+Math.ceil((forward-p.t)*s.period-1e-8)+' s'):null),
+      h('div',{style:{color:'#b5d4f4',marginTop:5}},'North up, east right. The rim is the horizon and the center is overhead. The green circle marks the elevation limit.'),
+      h('div',{style:{marginTop:5}},paths.points.length?'Tap a trail or move the time slider. White dots are 30 seconds apart.':'No above-horizon trail in this interval.'),
+      h('details',{style:{marginTop:6}},h('summary',{style:{color:'#a5f3fc',cursor:'pointer'}},'Why does the apparent speed change?'),
+        'Orbital speed stays at '+s.speed.toFixed(2)+' km/s. At close range, a given sideways distance covers a larger angle in the sky. Compare the dot spacing at the start and peak of a high pass.'));
+  }
+  function issPassLab(props) {
+    var React=props.React,h=React.createElement;
+    var observer=React.useState(2),frozen=React.useState(false),mask=React.useState(10);
+    var follow=React.useState(false),bearing=React.useState(25),failed=React.useState(false);
+    var sky=React.useState(false),showSky=sky[0]||failed[0];
+    var site=props.sites[observer[0]];
+    var study=React.useMemo(function(){
+      return issPassStudy(props.altitude,props.inclination,site,frozen[0],mask[0]);
+    },[props.altitude,props.inclination,observer[0],frozen[0],mask[0]]);
+    var clock=React.useState({t:study.peaks[0].t,token:0}),t=clock[0].t;
+    var guess=React.useState(null),zoom=React.useState(false);
+    var picked=guess[0] && guess[0].key===study.key?guess[0].index:null;
+    var selected=picked===null?null:study.peaks[picked];
+    var windowPass=selected && selected.start!=null?selected:null;
+    var detail=!!windowPass && zoom[0];
+    var start=detail?Math.max(0,windowPass.start-60/study.period):0;
+    var end=detail?Math.min(3,windowPass.end+60/study.period):3;
+    React.useEffect(function(){guess[1](null);zoom[1](false);},[study.key]);
+    var p=study.at(t),clear=p.elevation>=study.cutoff;
+    var canvas=useIssOrbitCanvas(React,!failed[0],true,{study:study,current:p,follow:follow[0],bearing:bearing[0]},
+      function(){failed[1](true);},[study,t,follow[0],bearing[0],showSky]);
+    function seek(value,continuous){
+      clock[1](function(prev){return {t:Math.max(0,Math.min(3,value)),token:prev.token+(continuous?0:1)};});
+    }
+    var colors=['#72dafa','#b6a0ff','#ff87b9'];
+    var highest=Math.max.apply(null,study.peaks.map(function(peak){return peak.elevation;}));
+    function angle(a,pos,neg){return Math.abs(a).toFixed(1)+'°'+(Math.abs(a)<.05?'':a>0?pos:neg);}
+    function elevation(a){return a.toFixed(1)+'°';}
+    var readout=site.name+' · '+elevation(p.elevation)+' elevation · '+Math.round(p.distance)+' km away';
+    function y(e){return 12+(90-Math.max(-15,e))*.78;}
+    function x(u){return 34+378*(u-start)/(end-start);}
+    function stamp(u){
+      var seconds=Math.round(u*study.period);
+      return Math.floor(seconds/60)+'m '+String(seconds%60).padStart(2,'0')+'s';
+    }
+    var chart=React.useMemo(function(){
+      if(detail){
+        var closePoints=[];
+        for(var j=0;j<=240;j++){
+          var sample=study.at(start+(end-start)*j/240);
+          closePoints.push(x(sample.t).toFixed(2)+','+y(sample.elevation).toFixed(2));
+        }
+        return h('polyline',{points:closePoints.join(' '),stroke:colors[picked],strokeWidth:2,fill:'none'});
+      }
+      return colors.map(function(color,index){
+        var pts=study.samples.slice(index*360,index*360+361).map(function(sample){
+          return (34+sample.t*126).toFixed(2)+','+y(sample.elevation).toFixed(2);
+        });
+        return h('polyline',{key:index,points:pts.join(' '),stroke:color,strokeWidth:2,fill:'none'});
+      });
+    },[study,detail,picked]);
+    var message='Which orbit takes the station highest in this observer’s sky? Pick an orbit to inspect its peak.';
+    if(picked!==null){
+      var result=study.peaks[picked];
+      message=(frozen[0]?'Earth is fixed. All three paths repeat. ':highest-result.elevation<.00001?'Highest pass. ':'A different pass rises higher. ')+
+        'Orbit '+(picked+1)+' peaks at '+elevation(result.elevation)+'. '+
+        (result.elevation<0?'Earth blocks the view.':result.elevation<study.cutoff?'Above the horizon, but below the chosen limit.':'It reaches the chosen elevation limit.');
+    }
+    var selectStyle={padding:7,borderRadius:7,background:'#102538',color:'#e2e8f0',border:'1px solid #58748a',maxWidth:'100%'};
+    return h('section',{'data-iss-pass-lab':'','aria-label':__alloT('stem.spacestation.pass_explorer_aria', 'Three-orbit pass explorer'),style:{border:'1px solid #315073',borderRadius:14,overflow:'hidden',color:'#dceaff',background:'#061324',fontSize:13,lineHeight:1.5,fontVariantNumeric:'tabular-nums'}},
+      h('div',{style:{padding:'12px 14px 6px'}},
+        h('strong',{style:{fontSize:16,color:'#a5f3fc'}},'When does the station clear the horizon?'),
+        h('div',{style:{display:'flex',flexWrap:'wrap',gap:10,margin:'8px 0'}},
+          h('label',null,'Observer ',h('select',{'data-iss-observer':'',style:selectStyle,value:observer[0],onChange:function(e){observer[1](+e.target.value);}},
+            props.sites.map(function(s,i){return h('option',{key:s.name,value:i},s.name);}))),
+          h('label',null,'Minimum elevation ',h('select',{'data-iss-minimum':'',style:selectStyle,value:mask[0],onChange:function(e){mask[1](+e.target.value);}},
+            [0,10,30,60].map(function(a){return h('option',{key:a,value:a},a+'°');})))),
+        h('div',{role:'status',style:{minHeight:38}},message),
+        h('div',{className:'iss-experiment-actions'},
+          study.peaks.map(function(peak,i){return h('button',{key:i,type:'button','data-iss-peak':i,'aria-pressed':picked===i,
+            style:{borderBottom:'3px solid '+(frozen[0]?colors[0]:colors[i])},onClick:function(){guess[1]({key:study.key,index:i});zoom[1](false);seek(peak.t);}},
+            'Orbit '+(i+1)+(picked===null?'':' · '+elevation(peak.elevation)));}))),
+      h('div',{style:{display:'grid',gridTemplateColumns:'repeat(auto-fit,minmax(min(100%,385px),1fr))'}},
+      h('div',{style:{minWidth:0}},
+      failed[0]?h('p',{role:'status',style:{padding:12}},'3-D unavailable. The sky compass, graph and pass controls still work.'):
+        h('div',{className:'iss-experiment-actions',style:{padding:'0 14px'}},
+          h('button',{type:'button','data-iss-pass-globe':'','aria-pressed':!showSky,onClick:function(){sky[1](false);}},'3-D globe'),
+          h('button',{type:'button','data-iss-pass-sky':'','aria-pressed':showSky,onClick:function(){sky[1](true);}},'Sky compass')),
+      !failed[0]?h('canvas',{ref:canvas,role:'img','aria-label':readout,style:{display:showSky?'none':'block',width:'100%',height:'clamp(264px,40vw,400px)',background:'radial-gradient(ellipse at 45% 25%,#0e284b,#020713 76%)'}}):null,
+      showSky?h(issSkyCompass,{React:React,study:study,current:p,start:start,end:end,seek:seek,colors:colors}):null,
+      h('div',{style:{padding:'8px 14px 14px'}},
+        !showSky?h('div',null,
+          h('div',{style:{display:'flex',flexWrap:'wrap',gap:'2px 14px'}},
+            h('span',{style:{color:'#fcd34d'}},'━━ Orbit in space'),h('span',{style:{color:'#f0abfc'}},'◉ Observer'),
+            h('span',{style:{color:'#6affba'}},'◯ Within limit')),
+          h('div',{className:'iss-experiment-actions'},
+            h('button',{type:'button','data-iss-follow-pass':'','aria-pressed':follow[0],onClick:function(){follow[1](!follow[0]);}},follow[0]?'View from observer side':'Follow station'),
+            !follow[0]?h('label',{style:{display:'flex',gap:6,alignItems:'center',flex:'1 1 160px'}},'Rotate view',h('input',{type:'range',min:-180,max:180,value:bearing[0],style:{width:'100%',minWidth:0,flex:1},'aria-valuetext':bearing[0]+'°',onChange:function(e){bearing[1](+e.target.value);}})):null)):null,
+        h('strong',{'data-iss-elevation':p.elevation,'data-iss-clear':String(clear),style:{color:clear?'#86efac':'#fde68a'}},
+          p.elevation<0?'Below horizon':clear?'In range':'Below limit'),
+        h('div',null,readout),
+        h('div',{style:{color:'#b5d4f4'}},'Below the station · '+angle(p.lat,'N','S')+' · '+(Math.abs(p.lat)>89.99999?'at pole':angle(p.lon,'E','W'))))),
+      h('div',{style:{minWidth:0,padding:'0 14px 14px'}},
+        windowPass?h('div',{style:{marginTop:8,padding:'7px 10px',background:'#0b2937',borderRadius:9}},
+          h('strong',{'data-iss-pass-seconds':(windowPass.end-windowPass.start)*study.period,style:{color:'#99f6e4'}},
+            'Orbit '+(picked+1)+' · '+stamp(windowPass.end-windowPass.start)+' in range'+
+            (windowPass.start===0||windowPass.end===3?' within this simulation':'')),
+          h('div',{className:'iss-experiment-actions'},
+            h('button',{type:'button','data-iss-pass-zoom':'','aria-pressed':detail,onClick:function(){zoom[1](!detail);seek(detail?t:windowPass.t);}},detail?'All three orbits':'Zoom to pass'),
+            [windowPass.start,windowPass.t,windowPass.end].map(function(u,i){
+              return h('button',{type:'button',key:i,'data-iss-pass-event':i,onClick:function(){seek(u);}},['Start','Peak','End'][i]+' · '+stamp(u));
+            }))):null,
+        h('svg',{viewBox:'0 0 424 118',role:'img','aria-label':__alloAriaFill(__alloT('stem.spacestation.pass_elevation_aria','{span} Clipped below minus 15 degrees. Green shading begins at {angle} degrees.'),{span:detail?__alloT('stem.spacestation.pass_selected','Selected pass.'):__alloT('stem.spacestation.pass_three','Elevation over three orbits.'),angle:study.cutoff}),
+          style:{display:'block',background:'#020c1b',borderRadius:8,width:'100%',maxWidth:670,margin:'10px auto 0'}},
+          h('rect',{x:34,y:12,width:378,height:y(study.cutoff)-12,fill:'#0b463f',opacity:.7}),
+          h('path',{d:'M34 '+y(0)+'H412'+(detail?'':' M160 12V94 M286 12V94'),stroke:'#56768f',strokeDasharray:'3 3'}),
+          h('path',{d:'M34 '+y(study.cutoff)+'H412',stroke:'#6affba',strokeDasharray:'5 3'}),
+          chart,
+          h('path',{d:'M'+x(t)+' 8V97',stroke:'#fff',opacity:.75}),
+          h('circle',{cx:x(t),cy:y(p.elevation),r:3.7,fill:'#fff',stroke:'#048bc7'}),
+          h('g',{fill:'#c4d8ee',fontSize:11},h('text',{x:6,y:16},'90°'),h('text',{x:12,y:y(0)+3},'0°'),
+            detail?[start,end].map(function(u,i){return h('text',{key:i,x:x(u),y:110,textAnchor:i?'end':'start'},stamp(u));}):
+            colors.map(function(color,i){return h('text',{key:i,x:97+126*i,y:110,textAnchor:'middle',fill:color},'Orbit '+(i+1));}))),
+        h('label',{style:{display:'block',marginTop:5}},'Elapsed time · '+stamp(t),
+          h('input',{type:'range','data-iss-pass-time':'',min:0,max:3000,value:Math.round((t-start)*3000/(end-start)),'aria-valuetext':stamp(t),style:{width:'100%',accentColor:'#38bdf8'},onChange:function(e){seek(start+(end-start)*+e.target.value/3000);}})),
+        h(issExperimentPlayback,{key:detail?'detail':'all',React:React,id:'passes',value:(t-start)*study.period,max:(end-start)*study.period,speeds:detail?[10,30,60]:[60,300,900],resetKey:study.key+'/'+clock[0].token,onAdvance:function(seconds){seek(Math.min(end,start+seconds/study.period),true);}}),
+        h('div',{className:'iss-experiment-actions'},
+          h('button',{type:'button','data-iss-freeze-earth':'','aria-pressed':frozen[0],onClick:function(){frozen[1](!frozen[0]);}},frozen[0]?'Restore Earth rotation':'Freeze Earth rotation'),
+          h('button',{type:'button',onClick:function(){seek(0);guess[1](null);zoom[1](false);}},'Restart')),
+        h('div',{'data-iss-pass-shift':frozen[0]?0:360*study.period/ISS_SIDEREAL_DAY_S},
+          frozen[0]?'Rotation off for comparison. Each orbit traces the same path.':'Earth turns east. Each ground track starts '+(360*study.period/ISS_SIDEREAL_DAY_S).toFixed(1)+'° farther west.'),
+        h('details',{style:{marginTop:6}},h('summary',{style:{color:'#a5f3fc',cursor:'pointer'}},'How to read the passes'),
+          'The three colored trails are points directly below the station. The green ring encloses points where the station clears the observer’s chosen elevation. At 0° it just clears the horizon. The graph clips values below −15°. This is a circular orbit over a spherical Earth starting at 60°W. Lighting is illustrative. Terrain, weather and daylight are omitted. These are simulated passes.'))));
+  }
+  function issTransferView(props){
+    var React=props.React,h=React.createElement;
+    var open=React.useState(false), tilt=React.useState(46), failed=React.useState(false);
+    var plan=props.plan, preview=React.useState(null);
+    var available=!!plan.coastSeconds && props.progress===1;
+    var returning=available && !!preview[0], fraction=returning?preview[0].fraction:0;
+    var percent=returning?preview[0].percent:0;
+    var trial=returning?issSecondBurnTrial(plan,fraction,percent):null;
+    var f=trial?trial.flight:props.flight, compare=issTransferComparison(plan,props.flight);
+    function closeTrial(){preview[1](null);}
+    function seekTrial(value,continuous){
+      preview[1](function(prev){return {fraction:value,percent:prev?prev.percent:0,token:(prev?prev.token:0)+(continuous?0:1)};});
+    }
+    function changeBurn(value){
+      preview[1](function(prev){return {fraction:prev.fraction,percent:value,token:prev.token+1};});
+    }
+    React.useEffect(closeTrial,[plan.r1,plan.r2,props.stage,props.progress,open[0]]);
+    var canvas=useIssOrbitCanvas(React,open[0],false,
+      {flight:f,plan:plan,comparison:trial||compare,returning:returning,tilt:tilt[0],vectors:props.vectors,marks:props.marks},
+      function(){failed[1](true);open[1](false);},
+      [plan.r1,plan.r2,props.stage,props.progress,tilt[0],props.marks,props.vectors,returning,fraction,percent]);
+    var difference=Math.abs(compare.degrees);
+    var phase=difference<1e-8?'Same angle':(difference<.005?'<0.005':difference.toFixed(2))+'° '+(compare.degrees>0?'ahead':'behind');
+    var transfer=!!plan.coastSeconds;
+    var curve=React.useMemo(function(){
+      return open[0] && transfer ? issTransferLeadCurve(plan) : null;
+    },[open[0],plan.r1,plan.r2]);
+    var aligned=curve && Math.abs(props.progress-curve.alignment)<1e-8;
+    return h('div',null,
+      h('div',{className:'iss-experiment-actions'},
+        h('button',{type:'button','data-iss-globe-toggle':'','aria-pressed':open[0],onClick:function(){failed[1](false);open[1](!open[0]);}},open[0]?'Show flat diagram':'Compare in 3-D')),
+      failed[0]?h('p',{role:'status'},'3-D is unavailable. Continue with the orbital diagram.'):null,
+      !open[0]?props.children:h('section',{'data-iss-transfer-globe':'',style:{color:'#dceaff',background:'#061324',border:'1px solid #315073',borderRadius:14,overflow:'hidden',fontSize:13,lineHeight:1.5}},
+        h('div',{style:{padding:'10px 14px',display:'flex',justifyContent:'space-between',gap:6,flexWrap:'wrap'}},
+          h('strong',{style:{color:'#ffce69'}},returning?'Second burn · '+percent+'%':'Transfer vs. circular orbit'),
+          h('span',null,(f.elapsedSeconds/60).toFixed(1)+(returning?' min total · ':' min · ')+f.altitude.toFixed(1)+' km')),
+        h('canvas',{ref:canvas,role:'img','aria-label':returning?__alloAriaFill(__alloT('stem.spacestation.transfer_burn_aria','At {percent} percent burn the craft is at {altitude} km. With a full burn it stays at {target} km.'),{percent:percent,altitude:f.altitude.toFixed(1),target:plan.targetAltitude}):__alloAriaFill(__alloT('stem.spacestation.transfer_twin_aria','Transfer craft {phase} relative to its circular twin. Separation {gap} km.'),{phase:phase,gap:compare.separation.toFixed(1)}),style:{display:'block',width:'100%',height:'clamp(265px,39vw,410px)',background:'radial-gradient(ellipse at 45% 25%,#0e284b,#020713 76%)'}}),
+        h('div',{style:{padding:'10px 14px'}},
+          h('div',{style:{display:'flex',flexWrap:'wrap',gap:'4px 14px'}},
+            h('span',{style:{color:'#ffce69'}},returning?'━━ Trial':'━━ Transfer'),h('span',{style:{color:'#53edff'}},returning?'◯ Full burn':'◯ Original orbit'),returning?null:h('span',{style:{color:'#c4b5fd'}},'━━ Target'),
+            props.vectors?h('span',{style:{color:'#76ffae'}},'→ Velocity'):null,props.vectors?h('span',{style:{color:'#ff94d4'}},'→ Gravity'):null),
+          h('label',{style:{display:'flex',alignItems:'center',gap:10}},'View tilt '+tilt[0]+'°',h('input',{type:'range',min:0,max:70,value:tilt[0],style:{flex:1,minWidth:0},onChange:function(e){tilt[1](+e.target.value);}})),
+          returning?h(issSecondBurnPanel,{React:React,plan:plan,trial:trial,fraction:fraction,seek:seekTrial,changeBurn:changeBurn,close:closeTrial,resetKey:preview[0].token}):h('div',null,
+          h('strong',{'data-iss-phase-gap':compare.degrees,style:{fontVariantNumeric:'tabular-nums'}},phase+' · '+compare.separation.toFixed(1)+' km apart'),
+          h('div',null,!transfer?'Choose a different target altitude to separate the two paths.':props.stage===0?'The cyan ring tracks a second craft in the original circle. Which craft will be ahead at arrival?':
+            aligned?'Both craft lie along the same line from Earth’s center. The transfer craft is '+Math.abs(f.altitude-plan.startAltitude).toFixed(1)+' km '+(plan.r2>plan.r1?'higher':'lower')+', so they do not meet.':
+            props.stage===2?'The second burn changes speed immediately. The distance between the craft stays the same at that instant.':
+            'Compare early coast with arrival. Angular speed is sideways speed divided by distance from Earth’s center.'),
+          curve && props.stage>0?h('div',{style:{maxWidth:560,margin:'8px auto'}},
+            h('svg',{viewBox:'0 0 365 106',style:{display:'block',width:'100%',background:'#020c1b',borderRadius:8},role:'img',
+              'aria-label':__alloAriaFill(__alloT('stem.spacestation.transfer_angle_aria','Transfer angle relative to the circular craft. {order} Angles match again at {time} minutes.'),{order:plan.r2>plan.r1?__alloT('stem.spacestation.transfer_first','Ahead then behind.'):__alloT('stem.spacestation.transfer_last','Behind then ahead.'),time:(curve.alignment*plan.coastSeconds/60).toFixed(1)})},
+              h('path',{d:'M64 8V86 M64 '+curve.y(0)+'H352',stroke:'#59849b',fill:'none',strokeDasharray:'3 3'}),
+              h('path',{d:curve.path,stroke:'#ffc65d',strokeWidth:2,fill:'none'}),
+              h('circle',{cx:64+288*curve.alignment,cy:curve.y(0),r:3,fill:'#58e7ff'}),
+              h('circle',{cx:64+288*props.progress,cy:curve.y(compare.degrees),r:4,fill:'#fff',stroke:'#0284c7'}),
+              h('g',{fill:'#b5d4f4',fontSize:10},h('text',{x:9,y:12},'Ahead'),h('text',{x:9,y:86},'Behind'),
+                h('text',{x:50,y:curve.y(0)+3},'0°'),h('text',{x:64,y:100},'First burn'),h('text',{x:352,y:100,textAnchor:'end'},'Arrival'))),
+            h('input',{type:'range',min:0,max:1000,step:1,value:Math.round(props.progress*1000),style:{width:'100%',accentColor:'#fbbf24'},
+              'aria-label':__alloT('stem.spacestation.transfer_coast_aria', 'Explore coast time in 3-D'),'aria-valuetext':(f.elapsedSeconds/60).toFixed(1)+' min, '+phase,
+              onChange:function(e){props.seek(+e.target.value/1000,1);}})):null,
+          transfer?h('div',{className:'iss-experiment-actions'},
+            [['Departure',0,0],['First burn',0,1],['Early coast',.2,1],['Same angle',curve.alignment,1],['Arrival',1,1],['Second burn',1,2]].map(function(step,i){
+              return h('button',{key:i,type:'button','data-iss-globe-step':i,'aria-pressed':props.stage===step[2] && props.progress===step[1],onClick:function(){props.seek(step[1],step[2]);}},step[0]);
+            })):null,
+          available?h('div',{className:'iss-experiment-actions'},h('button',{type:'button','data-iss-try-skip':'',onClick:function(){seekTrial(0);}},'What if we skip the second burn?')):null),
+          h('small',{style:{color:'#abc3dc'}},'Orbit radii share Earth’s scale. Craft and arrows are enlarged. Earth’s surface is illustrative. Tilt changes the view only.'))));
   }
 
   // User-started clocks stay local to the mounted experiment. Saved projects
@@ -4286,11 +8259,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     ];
     var active=hops.filter(function(hop){return hop.id===selected;})[0];
     function inspect(event){var owner=event.currentTarget.closest('[data-iss-map]'),cv=owner&&owner.querySelector('.iss-station-stage canvas');if(!cv||!cv._issFitCamera)return;cv._issFitCamera('comms');cv.focus({preventScroll:true});cv.closest('.iss-station-stage').scrollIntoView({block:'center',behavior:'auto'});}
+    var choices=h('div',{className:'iss-comms-hops',role:'group','aria-label':__alloT('stem.iss.radioRelayRoute','Radio relay route')},hops.map(function(hop){return h('button',{key:hop.id,type:'button','data-iss-comms-hop':hop.id,'aria-pressed':selected===hop.id,onClick:function(){select(hop.id);}},hop.title);}));
     return h('section',{className:'iss-comms-study','data-iss-comms-study':selected,'aria-label':__alloT('stem.iss.radioRelayPath','Station radio relay path and Z1 assembly history')},
       h('style',null,'.iss-comms-study{margin-top:18px;padding:14px;border:1px solid #557083;border-radius:12px;background:#0b1a29;min-width:0}.iss-comms-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.iss-comms-study h4{font-size:13px!important;line-height:1.5!important;color:#c5e5f6!important;margin:0 0 8px!important}.iss-comms-hops{display:flex;gap:8px;margin:14px 0}.iss-comms-hops button{flex:1;min-width:0}.iss-comms-hops button[aria-pressed="true"]{border-color:#fbbf24;background:#3a321c;color:#fff0bb}.iss-comms-study svg{display:block;width:100%;height:auto;background:#06101c;border:1px solid #334c63;border-radius:10px}.iss-comms-study p{font-size:12px!important}.iss-comms-copy{padding:11px 12px;margin:11px 0!important;border-left:3px solid #fbbf24;background:#1a2939;min-height:100px}.iss-comms-physics{padding:10px 12px;background:#142638;border:1px solid #405b70;border-radius:8px}.iss-comms-history{margin:16px 0;padding-top:13px;border-top:1px solid #3e566c}.iss-comms-history dl{display:grid;grid-template-columns:125px 1fr;gap:10px 14px;margin:0;font-size:12px;line-height:1.7}.iss-comms-history dt{font-weight:750;color:#f8d789}.iss-comms-history dd{margin:0}.iss-comms-limit{color:#c1d1df}.iss-comms-study :is(button,a):focus-visible{outline:3px solid #fbbf24;outline-offset:3px}@media(max-width:520px){.iss-comms-hops{flex-direction:column}.iss-comms-history dl{grid-template-columns:1fr;gap:4px}.iss-comms-history dd{margin-bottom:8px}.iss-comms-study{padding:11px}}@media(forced-colors:active){.iss-comms-study svg{forced-color-adjust:none}}'),
       h('div',{className:'iss-comms-heading'},h('h4',null,'How does a signal get home?'),h('button',{type:'button','data-iss-comms-inspect':'',onClick:inspect},'Inspect Z1 antenna ↗')),
       h('p',null,'Follow one example route between the station and Earth. Radio waves cross vacuum without air or a physical cable. Select a node to examine its job; the arrows represent traffic in both directions.'),
-      h('div',{className:'iss-comms-hops',role:'group','aria-label':__alloT('stem.iss.radioRelayRoute','Radio relay route')},hops.map(function(hop){return h('button',{key:hop.id,type:'button','data-iss-comms-hop':hop.id,'aria-pressed':selected===hop.id,onClick:function(){select(hop.id);}},hop.title);})),
+      props.exercise ? h(IssMapEvidence,{React:React,request:props.exercise,choice:selected},choices) : choices,
       h('svg',{viewBox:'0 0 600 245',role:'img','aria-label':__alloT('stem.iss.relayPathDiagramAria','Schematic two-way radio path: station to a higher relay satellite, then to an Earth terminal. Highlighted: {part}. Distances, positions and antennas are not to scale.').replace('{part}',active.title)},
         h('path',{d:'M25 213Q300 164 575 213',fill:'none',stroke:'#517e9d',strokeWidth:5}),
         h('path',{d:'M139 130L269 72M331 72L461 130',fill:'none',stroke:'#e5c474',strokeWidth:3,strokeDasharray:'7 5'}),
@@ -4319,11 +8293,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     ];
     var active=zones.filter(function(zone){return zone.id===selected;})[0];
     function inspect(event){var owner=event.currentTarget.closest('[data-iss-map]'),cv=owner&&owner.querySelector('.iss-station-stage canvas');if(!cv||!cv._issFitCamera)return;cv._issFitCamera('quest-exterior');cv.focus({preventScroll:true});cv.closest('.iss-station-stage').scrollIntoView({block:'center',behavior:'auto'});}
+    var choices=h('div',{className:'iss-quest-zones',role:'group','aria-label':__alloT('stem.iss.questAirlockRegion','Quest airlock region')},zones.map(function(zone){return h('button',{key:zone.id,type:'button','data-iss-quest-chamber':zone.id,'aria-pressed':selected===zone.id,onClick:function(){select(zone.id);}},zone.title);}));
     return h('section',{className:'iss-quest-study','data-iss-quest-study':selected,'aria-label':__alloT('stem.iss.questChambers','Quest chambers, pressure boundary and assembly history')},
       h('style',null,'.iss-quest-study{margin-top:18px;padding:14px;border:1px solid #557083;border-radius:12px;background:#0b1a29;min-width:0}.iss-quest-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.iss-quest-study h4{font-size:12px!important;line-height:1.5!important;color:#c5e5f6!important;margin:0 0 8px!important}.iss-quest-zones{display:flex;gap:8px;margin:14px 0}.iss-quest-zones button{flex:1;min-width:0}.iss-quest-zones button[aria-pressed="true"]{border-color:#fbbf24;background:#3a321c;color:#fff0bb}.iss-quest-study svg{display:block;width:100%;height:auto;background:#06101c;border:1px solid #334c63;border-radius:10px}.iss-quest-study p{font-size:12px!important}.iss-quest-copy{padding:11px 12px;margin:11px 0!important;border-left:3px solid #fbbf24;background:#1a2939;min-height:90px}.iss-quest-physics{padding:10px 12px;background:#142638;border:1px solid #405b70;border-radius:8px}.iss-quest-physics code{color:#fde68a}.iss-quest-history{margin:16px 0;padding-top:13px;border-top:1px solid #3e566c}.iss-quest-history dl{display:grid;grid-template-columns:140px 1fr;gap:10px;margin:0;font-size:12px;line-height:1.7}.iss-quest-history dt{color:#fde68a;font-weight:800}.iss-quest-history dd{margin:0;color:#d8e4ed}.iss-quest-limit{padding:10px 12px;border-left:3px solid #7f96ab;background:#15273a}.iss-quest-links{display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:12px}.iss-quest-links a{color:#bae6fd;font-size:12px;text-underline-offset:3px}@media(max-width:680px){.iss-quest-study{padding:11px}.iss-quest-heading>button{width:100%}.iss-quest-history dl{grid-template-columns:1fr;gap:4px}.iss-quest-history dd{margin-bottom:10px}.iss-quest-zones button{padding:8px 5px;font-size:12px}}@media(forced-colors:active){.iss-quest-study,.iss-quest-limit,.iss-quest-copy,.iss-quest-physics{background:Canvas;color:CanvasText;border-color:CanvasText}.iss-quest-study :is(p,h4,strong,dt,dd,a,code){color:CanvasText!important}.iss-quest-study svg{forced-color-adjust:none}}'),
       h('div',{className:'iss-quest-heading'},h('h4',null,'Why two chambers?'),h('button',{type:'button','data-iss-quest-inspect':'',onClick:inspect},'Inspect Quest exterior ↗')),
       h('p',null,'Quest combines a larger equipment lock with a smaller crew lock. An internal hatch and bulkhead provide a pressure boundary between them. Select a region to examine its role.'),
-      h('div',{className:'iss-quest-zones',role:'group','aria-label':__alloT('stem.iss.questAirlockRegion','Quest airlock region')},zones.map(function(zone){return h('button',{key:zone.id,type:'button','data-iss-quest-chamber':zone.id,'aria-pressed':selected===zone.id,onClick:function(){select(zone.id);}},zone.title);})),
+      props.exercise ? h(IssMapEvidence,{React:React,request:props.exercise,choice:selected},choices) : choices,
       h('svg',{viewBox:'0 0 600 245',role:'img','aria-label':__alloT('stem.iss.questAirlockDiagramAria','Schematic Quest cross-section: Unity connects to the larger equipment lock; an internal hatch separates the smaller crew lock, with its exterior hatch on the Earth-facing side. Highlighted: {part}. Chambers and openings are not to scale.').replace('{part}',active.title)},
         h('text',{x:26,y:39,fill:'#c5dce9',fontSize:14},'Unity side'),h('text',{x:574,y:39,textAnchor:'end',fill:'#c5dce9',fontSize:14},'Crew exit side'),
         h('path',{d:'M10 115H35M10 145H35M265 88L340 108M265 172L340 152',stroke:'#7796ac',strokeWidth:5,fill:'none'}),
@@ -4363,11 +8338,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       if (!cv || !cv._issFitCamera) return;
       cv._issFitCamera('kibo-ef'); cv.focus({ preventScroll: true }); cv.closest('.iss-station-stage').scrollIntoView({ block: 'center', behavior: 'auto' });
     }
+    var choices=h('div', { className: 'iss-kibo-zones', role: 'group', 'aria-label': __alloT('stem.iss.kiboWorkingEnvironment', 'Kibo working environment') }, zones.map(function (zone) { return h('button', { key: zone.id, type: 'button', 'data-iss-kibo-environment': zone.id, 'aria-pressed': selected === zone.id, onClick: function () { select(zone.id); } }, zone.title); }));
     return h('section', { className: 'iss-kibo-study', 'data-iss-kibo-study': selected, 'aria-label': __alloT('stem.iss.kiboEnvironments', 'Kibo laboratory environments and assembly history') },
       h('style', null, '.iss-kibo-study{margin-top:18px;padding:14px;border:1px solid #557083;border-radius:12px;background:#0b1a29;min-width:0}.iss-kibo-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.iss-kibo-study h4{font-size:12px!important;line-height:1.5!important;color:#c5e5f6!important;margin:0 0 8px!important}.iss-kibo-zones{display:flex;gap:8px;margin:14px 0}.iss-kibo-zones button{flex:1}.iss-kibo-zones button[aria-pressed="true"]{border-color:#fbbf24;background:#3a321c;color:#fff0bb}.iss-kibo-study svg{display:block;width:100%;height:auto;background:#06101c;border:1px solid #334c63;border-radius:10px}.iss-kibo-study p{font-size:12px!important}.iss-kibo-copy{padding:11px 12px;margin:11px 0!important;border-left:3px solid #fbbf24;background:#1a2939;min-height:90px}.iss-kibo-history{margin:16px 0;padding-top:13px;border-top:1px solid #3e566c}.iss-kibo-history dl{display:grid;grid-template-columns:140px 1fr;gap:10px;margin:0;font-size:12px;line-height:1.7}.iss-kibo-history dt{color:#fde68a;font-weight:800}.iss-kibo-history dd{margin:0;color:#d8e4ed}.iss-kibo-limit{padding:10px 12px;border-left:3px solid #7f96ab;background:#15273a}.iss-kibo-links{display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:12px}.iss-kibo-links a{color:#bae6fd;font-size:12px;text-underline-offset:3px}@media(max-width:680px){.iss-kibo-study{padding:11px}.iss-kibo-heading>button{width:100%}.iss-kibo-history dl{grid-template-columns:1fr;gap:4px}.iss-kibo-history dd{margin-bottom:10px}.iss-kibo-zones button{padding:8px 5px}}@media(forced-colors:active){.iss-kibo-study,.iss-kibo-limit,.iss-kibo-copy{background:Canvas;color:CanvasText;border-color:CanvasText}.iss-kibo-study :is(p,h4,strong,dt,dd,a){color:CanvasText!important}.iss-kibo-study svg{forced-color-adjust:none}}'),
       h('div', { className: 'iss-kibo-heading' }, h('h4', null, 'One laboratory, two environments'), h('button', { type: 'button', 'data-iss-kibo-inspect': '', onClick: inspect }, 'Inspect Kibo platform ↗')),
       h('p', null, 'Kibo combines a pressurized laboratory and an external experiment platform. An equipment airlock and a separate robotic system help suitable small payloads cross that boundary. Select a zone to compare the working environments.'),
-      h('div', { className: 'iss-kibo-zones', role: 'group', 'aria-label': __alloT('stem.iss.kiboWorkingEnvironment', 'Kibo working environment') }, zones.map(function (zone) { return h('button', { key: zone.id, type: 'button', 'data-iss-kibo-environment': zone.id, 'aria-pressed': selected === zone.id, onClick: function () { select(zone.id); } }, zone.title); })),
+      props.exercise ? h(IssMapEvidence,{React:React,request:props.exercise,choice:selected},choices) : choices,
       h('svg', { viewBox: '0 0 600 245', role: 'img', 'aria-label': __alloT('stem.iss.kiboRouteDiagramAria', 'Schematic equipment route from the pressurized laboratory through its equipment airlock to the exposed platform. Highlighted: {part}. Kibo’s robotic arm handles suitable equipment outside. Separate service connections carry power, data and coolant. Not to scale.').replace('{part}', active.title) },
         zones.map(function (zone, i) { var x = [24,236,382][i], width = [190,124,194][i], on = zone.id === selected; return h('g', { key: zone.id, 'data-iss-kibo-zone': zone.id, 'data-selected': String(on) },
           h('rect', { x: x, y: 66, width: width, height: 104, rx: i === 0 ? 18 : 5, fill: on ? '#24465a' : '#15283a', stroke: on ? '#f6cf76' : '#7796ac', strokeWidth: on ? 4 : 2 }),
@@ -4458,11 +8434,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       canvas._issFitCamera('grapple'); canvas.focus({ preventScroll: true });
       canvas.closest('.iss-station-stage').scrollIntoView({ block: 'center', behavior: 'auto' });
     }
+    var choices=h('div', { className: 'iss-grapple-stages', role: 'group', 'aria-label': __alloT('stem.iss.conceptualCaptureStep', 'Conceptual capture step') }, stages.map(function (entry, index) { return h('button', { key: index, type: 'button', 'data-iss-capture-stage': index, 'aria-pressed': index === stage, onClick: function () { setStage(index); } }, (index + 1) + ' · ' + entry[0]); }));
     return h('section', { className: 'iss-grapple-study', 'data-iss-grapple-study': model.id, 'aria-label': __alloT('stem.iss.roboticGrappleCapture', 'Robotic grapple capture and history') },
       h('style', null, '.iss-grapple-study{margin-top:18px;padding:14px;border:1px solid #557083;border-radius:12px;background:#0b1a29;min-width:0}.iss-grapple-heading{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap}.iss-grapple-study h4{font-size:12px!important;line-height:1.5!important;color:#c5e5f6!important;margin:0 0 8px!important}.iss-grapple-stages{display:flex;gap:8px;margin:14px 0}.iss-grapple-stages button{flex:1}.iss-grapple-stages button[aria-pressed="true"]{border-color:#fbbf24;background:#3a321c;color:#fff0bb}.iss-grapple-study svg{display:block;width:100%;height:auto;background:#06101c;border:1px solid #334c63;border-radius:10px}.iss-grapple-study p{font-size:12px!important}.iss-grapple-stage-copy{padding:11px 12px;margin:11px 0!important;border-left:3px solid #fbbf24;background:#1a2939;min-height:84px}.iss-grapple-history{margin:16px 0;padding-top:13px;border-top:1px solid #3e566c}.iss-grapple-history dl{display:grid;grid-template-columns:140px 1fr;gap:10px;margin:0;font-size:12px;line-height:1.7}.iss-grapple-history dt{color:#fde68a;font-weight:800}.iss-grapple-history dd{margin:0;color:#d8e4ed}.iss-grapple-limit{padding:10px 12px;border-left:3px solid #7f96ab;background:#15273a}.iss-grapple-links{display:flex;gap:8px 14px;flex-wrap:wrap;margin-top:12px}.iss-grapple-links a{color:#bae6fd;font-size:12px;text-underline-offset:3px}@media(max-width:680px){.iss-grapple-study{padding:11px}.iss-grapple-heading>button{width:100%}.iss-grapple-history dl{grid-template-columns:1fr;gap:4px}.iss-grapple-history dd{margin-bottom:10px}.iss-grapple-stages button{padding:8px 5px;font-size:12px}}@media(forced-colors:active){.iss-grapple-study,.iss-grapple-limit,.iss-grapple-stage-copy{background:Canvas;color:CanvasText;border-color:CanvasText}.iss-grapple-study :is(p,h4,strong,dt,dd,a){color:CanvasText!important}.iss-grapple-study svg{forced-color-adjust:none}}'),
       h('div', { className: 'iss-grapple-heading' }, h('h4', null, 'Three cables, then a rigid connection'), h('button', { type: 'button', 'data-iss-grapple-inspect': '', onClick: inspect }, 'Inspect grapple hand ↗')),
       h('p', null, 'Canadarm2’s Latching End Effector is a mechanical hand. Three internal snare cables capture a purpose-built grapple shaft; seating and latching complete the connection. Select a step to examine the sequence.'),
-      h('div', { className: 'iss-grapple-stages', role: 'group', 'aria-label': __alloT('stem.iss.conceptualCaptureStep', 'Conceptual capture step') }, stages.map(function (entry, index) { return h('button', { key: index, type: 'button', 'data-iss-capture-stage': index, 'aria-pressed': index === stage, onClick: function () { setStage(index); } }, (index + 1) + ' · ' + entry[0]); })),
+      props.exercise ? h(IssMapEvidence,{React:React,request:props.exercise,choice:model.id},choices) : choices,
       h('svg', { viewBox: '0 0 640 250', role: 'img', 'aria-label': __alloT('stem.iss.captureStageDiagramAria', '{stage} conceptual capture. Front view shows three cables {cables}. Side view shows {side}. Not to scale.').replace('{stage}', stages[stage][0]).replace('{cables}', stage === 0 ? __alloT('stem.iss.captureCablesOpen', 'open around the intended shaft position') : __alloT('stem.iss.captureCablesClosed', 'closed around the shaft with clearance')).replace('{side}', stage === 2 ? __alloT('stem.iss.captureSideSeated', 'the fixture seated against the hand') : stage === 1 ? __alloT('stem.iss.captureSideInside', 'the head inside the hand before seating') : __alloT('stem.iss.captureSideApproach', 'the probe approaching the opening')) },
         h('text', { x: 18, y: 24, fill: '#a8c9dc', fontSize: 11, fontFamily: 'monospace' }, 'CAPTURE CONCEPT · NOT FLIGHT GEOMETRY'),
         h('circle', { cx: 145, cy: 135, r: 78, fill: '#192b3a', stroke: '#a6b9c8', strokeWidth: 9 }),
@@ -4499,12 +8476,22 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     var React = props.React, h = React.createElement;
     var guideRef = React.useRef(null);
     var state = React.useState(props.moduleId || 'zarya'), topicId = state[0], setTopicId = state[1];
-    React.useEffect(function () { setTopicId(props.moduleId || 'zarya'); }, [props.moduleId, props.readRequest]);
+    var lastRequest = React.useRef(props.readRequest), exercise = React.useState(null);
+    React.useEffect(function () {
+      // A new request may open a diagram task. Ordinary picks, manual
+      // reading and returning to the map never reopen an old task.
+      var request = props.readRequest !== lastRequest.current ? props.readRequest : null;
+      lastRequest.current = props.readRequest;
+      var task = request && request.practice && ISS_MAP_PRACTICE[request.practice];
+      exercise[1](task ? request : null);
+      setTopicId(task ? task.topic : props.moduleId || 'zarya');
+    }, [props.moduleId, props.readRequest]);
     var topic = ISS_COMPONENT_GUIDE.filter(function (entry) { return entry.id === topicId; })[0] || ISS_COMPONENT_GUIDE[0];
     var index = ISS_COMPONENT_GUIDE.indexOf(topic);
     function choose(id) {
       var next = ISS_COMPONENT_GUIDE.filter(function (entry) { return entry.id === id; })[0];
       if (!next) return;
+      exercise[1](null);
       setTopicId(next.id);
       if (next.moduleId) props.onModuleSelect(next.moduleId);
     }
@@ -4542,11 +8529,11 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       h('div', { className: 'iss-guide-model' }, h('h4', null, 'Reading this model'), h('p', null, topic.model)),
       h('div', { className: 'iss-guide-source-block' }, h('h4', null, 'Primary sources'), h('ul', { className: 'iss-guide-sources' }, topic.sources.map(function (source) { return h('li', { key: source.url }, h('a', { href: source.url, target: '_blank', rel: 'noopener noreferrer' }, source.label + ' ↗')); }))),
       topic.id === 'ams02' ? h(IssAmsStudy, { React: React }) : null,
-      topic.id === 'canadarm2' ? h(IssGrappleStudy, { React: React }) : null,
+      topic.id === 'canadarm2' ? h(IssGrappleStudy, { React: React, exercise: exercise[0] }) : null,
       topic.id === 'cupola' ? h(IssCupolaStudy, { React: React }) : null,
-      topic.id === 'kibo' ? h(IssKiboStudy, { React: React }) : null,
-      topic.id === 'quest' ? h(IssQuestStudy, { React: React }) : null,
-      topic.id === 'comms' ? h(IssCommsStudy, { React: React }) : null,
+      topic.id === 'kibo' ? h(IssKiboStudy, { React: React, exercise: exercise[0] }) : null,
+      topic.id === 'quest' ? h(IssQuestStudy, { React: React, exercise: exercise[0] }) : null,
+      topic.id === 'comms' ? h(IssCommsStudy, { React: React, exercise: exercise[0] }) : null,
       h('p', { className: 'iss-guide-scope' }, 'Historical component guide · illustrative station arrangement, not a live vehicle manifest. Measurements describe real hardware; sketches and 3D geometry are simplified.'));
   }
 
@@ -4606,6 +8593,224 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     return h('figure', { className: 'iss-guide-sketch' }, h('svg', { viewBox: '0 0 640 196', role: 'img', 'aria-label': __alloT('stem.spacestation.a11y_functional_sketch_not_to_scale', '{name} functional sketch; not to scale').replace('{name}', function () { return topic.name; }) },
       h('text', { x: 18, y: 22, fill: '#7dd3fc', fontSize: 10, fontFamily: 'monospace', letterSpacing: 1.3 }, 'HARDWARE STUDY // ' + topic.id.toUpperCase()), art),
       h('figcaption', null, 'Functional sketch · not to scale; details omitted'));
+  }
+
+  function issPartsExplored(seen) {
+    // A save may contain retired ids or explicitly false flags.
+    return MODULES.reduce(function(count,part){
+      return count + (seen && Object.prototype.hasOwnProperty.call(seen,part.id) && seen[part.id] ? 1 : 0);
+    },0);
+  }
+
+  // Every clue refers to the same source-linked entry as the field guide.
+  // These are investigations of systems, not routes through physical hatches.
+  var ISS_MAP_JOBS = [
+    {id:'core',title:'Build a home',parts:[
+      ['zarya','The first station element needs electricity and a way to control its orientation. Find it.','Its name means sunrise. It flew in 1998.','Early power and attitude control kept the growing station operating during assembly.'],
+      ['unity','The two sections need a joint that can carry gases and liquids. Which connecting node joined them?','Look for the first U.S. module. It has six berthing ports.','Bolts secure the structure. Utility lines let fluids, gases and electrical power cross the joint.'],
+      ['zvezda','Find the service module that made it possible for a crew to live aboard permanently.','Look for living quarters and life support in the Russian segment.','A crew needs breathable air and a place to eat and sleep. Zvezda made extended stays possible.']
+    ],question:'Two sections are bolted together, but the air supply is interrupted. What would you examine first?',
+      options:['The utility lines at Unity','The observation windows'],correct:0,
+      why:'The joint has two jobs. The bolts secure the connection and the utility lines carry services such as gases.'},
+    {id:'supplies',title:'Supply the crew',parts:[
+      ['leonardo','A shipment of supplies needs permanent, pressurized storage. Where can it go?','This Italian-built cargo carrier once traveled on the space shuttle.','Converting a cargo carrier into permanent storage required extra protection from debris.'],
+      ['tranquility','Find the node where systems recover water and clean cabin air alongside exercise equipment.','Its large windowed neighbor faces Earth. Look for Node 3.','The water recovery system reduces the mass of fresh water the crew needs delivered.'],
+      ['harmony','Three international laboratories need water, power and air. Which node distributes those services?','This junction, Node 2, connects Destiny, Columbus and Kibo.','A passageway also has to carry utilities. A working lab needs those connections.']
+    ],question:'Use the demonstrated recovery rate of 98%. If 100 kg of water enters the system, how much needs replacing after one cycle?',
+      options:['98 kg','2 kg'],correct:1,
+      why:'98 kg returns to the supply. Subtract that from 100 kg to get 2 kg lost in this example. Recovery varies in operation.'},
+    {id:'science',title:'Run an experiment',parts:[
+      ['destiny','Locate the U.S. laboratory with a glovebox for handling samples in microgravity.','Look for a lab with 24 rack positions.','The glovebox provides a contained space where astronauts can work with samples.'],
+      ['columbus','Researchers want to study fluids with less buoyancy-driven mixing. Find the European laboratory.','Look for the lab with the Fluid Science Laboratory.','In orbit, much weaker buoyancy effects reveal fluid behavior that mixing can mask on Earth.'],
+      ['kibo','Move an experiment outside without sending a crew member out. Find the Japanese lab with an equipment airlock.','Look for a platform attached to a pressurized laboratory.','An equipment airlock and robotic arm transfer suitable payloads to the exposed platform.'],
+      ['nauka','Find the home base of the European Robotic Arm. It can change which end is attached.','Look for the Russian laboratory whose name means science.','Changing which end is anchored lets the arm move from one work site to another.']
+    ],question:'Why might a liquid experiment reveal a pattern in orbit that is hard to see on Earth?',
+      options:['Buoyancy mixes the liquid less','Liquid particles stop moving'],correct:0,
+      why:'Free fall reduces buoyancy-driven mixing. The liquid can still flow and its molecules still move.'},
+    {id:'walk',title:'Prepare a spacewalk',parts:[
+      ['quest','The crew needs an exit chamber that can lose pressure while the cabin keeps its air. Find the U.S. airlock.','There are two chambers, one for equipment and one for the crew.','An internal hatch isolates the crew lock. Its pressure can change while the rest of the station stays pressurized.'],
+      ['truss','Find the structure that carries the large solar wings, cooling panels and servicing rails.','Look for the long beam across the station.','The truss supports equipment and carries electrical and cooling lines. Its rails help move a robot base.'],
+      ['cupola','Which seven-window workstation lets a crewmate observe exterior operations and control the station arm?','Look on the Earth-facing side of the station.','Windows and a robotics workstation let the crew watch the arm move. Shutters protect the windows.']
+    ],question:'Why close the internal hatch before lowering pressure in the crew lock?',
+      options:['To make gravity stronger','To isolate the air in the cabin'],correct:1,
+      why:'A sealed hatch separates the air volumes. Pumping down the small crew lock leaves the main cabin pressurized.'}
+  ];
+
+  // A completed investigation can lead directly into one of the existing
+  // field-guide diagrams. The learner checks the live diagram selection.
+  var ISS_MAP_PRACTICE = {
+    core: { topic:'comms', label:'Trace a radio signal', answer:'relay',
+      ask:'The station is beyond the local ground antenna’s horizon. Select the point in the diagram that can pass the signal between them.',
+      hint:'Which point can see both ends of the link from a higher orbit?',
+      why:'The relay satellite receives the station signal and sends it on to an Earth terminal. The return path can carry commands.' },
+    supplies: { topic:'canadarm2', label:'Capture a supply craft', answer:'snare',
+      ask:'Select the first step where three cables hold the grapple shaft, before the connection becomes rigid.',
+      hint:'Compare the gap between the round head and the hand in all three side views.',
+      why:'The cables close around the narrow shaft. The wider head keeps it from slipping through. Seating comes later.' },
+    science: { topic:'kibo', label:'Place an experiment', answer:'outside',
+      ask:'A material needs exposure to the low pressure of space during the experiment. Select the place where it should stay for the trial.',
+      hint:'Microgravity is present inside and outside. Which location exposes the sample to the space environment for the entire test?',
+      why:'The exposed platform provides low pressure. The airlock transfers equipment. The cabin also has microgravity, but it contains air.' },
+    walk: { topic:'quest', label:'Find the pressure boundary', answer:'bulkhead',
+      ask:'One chamber still has cabin air while the other is at lower pressure. Select the structure between them that carries the pressure difference.',
+      hint:'Look for the dividing wall and its internal hatch between the chambers.',
+      why:'The bulkhead and its sealed hatch carry the load. A larger pressure difference across the same area produces a larger force.' }
+  };
+
+  function IssMapEvidence(props) {
+    var React=props.React,h=React.createElement,card=React.useRef(null),attempt=React.useState(null);
+    var key=props.request.practice,trial=ISS_MAP_PRACTICE[key];
+    function t(id,text){return __alloT('stem.spacestation.map_evidence_'+id,text);}
+    React.useEffect(function(){
+      var el=card.current;
+      if(!el)return;
+      el.querySelector('h5').focus({preventScroll:true});
+      if(el.scrollIntoView)el.scrollIntoView({block:'start'});
+    },[props.request]);
+    React.useEffect(function(){attempt[1](null);},[props.choice,props.request]);
+    function returnToJob(){
+      var map=card.current.closest('[data-iss-map]');
+      if(!map)return;
+      var back=map.querySelector('[data-map-practice="'+key+'"]')||map.querySelector('[data-map-investigate]');
+      if(!back)return;
+      back.focus({preventScroll:true});
+      if(back.scrollIntoView)back.scrollIntoView({block:'center'});
+    }
+    var checked=attempt[0]===props.choice,correct=trial.answer===props.choice;
+    return h('div',{className:'iss-map-evidence',ref:card,'data-map-evidence':key},
+      h('small',null,t('instruction','Try the diagram')),
+      h('h5',{tabIndex:-1},t(key+'_ask',trial.ask)),
+      props.children,
+      h('div',{className:'iss-part-actions'},
+        h('button',{type:'button','data-map-verify':'',onClick:function(){attempt[1](props.choice);}},t('check','Check evidence')),
+        h('button',{type:'button','data-map-return':'',onClick:returnToJob},t('return','Back to clues'))),
+      h('div',{role:'status','data-map-result':checked?(correct?'correct':'retry'):''},
+        checked?h('p',null,correct?t('match','Yes. '):t('again','Look again. '),
+          correct?t(key+'_why',trial.why):t(key+'_hint',trial.hint)):null));
+  }
+
+  function IssMapInvestigation(props) {
+    var React=props.React,h=React.createElement,box=React.useRef(null),focusAfter=React.useRef(false);
+    var open=React.useState(false),active=React.useState(0),book=React.useState({}),notice=React.useState('');
+    var job=ISS_MAP_JOBS[active[0]],record=book[0][job.id]||{},step=record.step||0;
+    var part=job.parts[step],matched=!!record.matched,solved=record.answer===job.correct;
+    var current=props.module,topic=entry(current.id),count=job.parts.length;
+    function entry(id){return ISS_COMPONENT_GUIDE.find(function(item){return item.moduleId===id;});}
+    function t(key,fallback){return __alloT('stem.spacestation.map_task_'+key,fallback);}
+    function jobText(key,fallback){return t(job.id+'_'+key,fallback);}
+    function clueText(key,index){return t(part[0]+'_'+key,part[index]);}
+    function stage(){return box.current.closest('[data-iss-map]').querySelector('.iss-station-stage canvas');}
+    function toView(el,field) {
+      if(!el)return;
+      if(field)field.focus({preventScroll:true});
+      if(el.scrollIntoView)el.scrollIntoView({block:'nearest'});
+    }
+    function centerSelectedPart() {
+      var cv=stage();
+      if(!cv||typeof cv._issFocusModule!=='function'){
+        notice[1](t('unavailable','Use the part list and field guide while 3D is unavailable.'));
+        return;
+      }
+      notice[1]('');
+      cv._issFocusModule(current.id);
+      toView(cv,cv);
+    }
+    function guide(){
+      props.readGuide();
+      var target=box.current.closest('[data-iss-map]').querySelector('[data-iss-component-guide]');
+      if(!target)return;
+      var select=target.querySelector('select');
+      if(select)select.focus({preventScroll:true});
+      if(target.scrollIntoView)target.scrollIntoView({block:'start'});
+    }
+    function update(next,focus) {
+      var copy=Object.assign({},book[0]);copy[job.id]=next;
+      focusAfter.current=!!focus;book[1](copy);
+    }
+    function checkSelection() {
+      if(!part||matched)return;
+      if(current.id===part[0]){
+        props.select(current.id);
+        update({step:step,matched:true},true);
+      }else update({step:step,attempt:current.id,hint:record.hint});
+    }
+    function act(label,fn,attrs){
+      return h('button',Object.assign({type:'button',onClick:fn},attrs),label);
+    }
+    React.useEffect(function(){
+      if(!open[0]||!box.current)return;
+      var target=box.current.querySelector('[data-map-prompt]');
+      if(focusAfter.current&&target)toView(box.current,target);
+      else toView(box.current);
+      focusAfter.current=false;
+    },[open[0],active[0],book[0]]);
+    function header() {
+      return h('div',{className:'iss-part-head'},
+        h('label',{className:'iss-part-choice'},
+          h('span',null,t('chosen','Selected part')),
+          h('select',{'data-map-part':'',value:current.id,onChange:function(event){notice[1]('');props.select(event.target.value);}},
+            MODULES.map(function(m){
+              return h('option',{value:m.id,key:m.id},m.id==='truss'?t('beam','Truss and arrays'):m.name.split(' (')[0]);
+            }))),
+        h('div',{className:'iss-part-tag'},
+          h('strong',null,topic.tag),h('span',null,topic.metric.value,' ',topic.metric.label)),
+        h('div',{className:'iss-part-actions'},
+          act(t('center','Center in 3D'),centerSelectedPart,{'data-map-center':''}),
+          act(t('read','Field guide'),guide,{'data-map-read':''}),
+          act(open[0]?t('hide','Hide clues'):t('start','Find a part'),function(){open[1](!open[0]);},
+            {'data-map-investigate':'','aria-expanded':open[0],'aria-controls':'iss-inspection-tasks'})));
+    }
+    function partPrompt() {
+      var wrong=record.attempt===current.id;
+      var answer=matched?entry(part[0]):null;
+      return h('div',{className:'iss-part-problem'},
+        h('div',{className:'iss-part-challenge'},
+          h('small',null,t('clue','Clue'),' ',step+1,' / ',count),
+          h('h4',{'data-map-prompt':'',tabIndex:-1},matched?answer.name:clueText('clue',1)),
+          matched?h('p',null,clueText('evidence',3)):h('p',null,t('how','Select a part on the station or in the list, then check your choice.'))),
+        h('div',{className:'iss-part-response'},
+          matched?h('div',{className:'iss-part-stat'},h('b',null,answer.metric.value),h('span',null,answer.metric.label)):
+            h('div',{role:'status','data-map-feedback':''},
+              wrong?h('p',null,current.name.split(' (')[0],' · ',topic.tag,'. ',t('retry','Look for another part that fits the clue.')):null,
+              record.hint?h('p',null,clueText('hint',2)):null),
+          h('div',{className:'iss-part-actions'},matched?
+            act(step===count-1?t('reason','Explain the system'):t('next','Next clue'),function(){update({step:step+1},true);},{'data-map-next':''}):
+            [act(t('check','Check selection'),checkSelection,{key:'check','data-map-check':''}),
+              act(record.hint?t('hide_hint','Hide hint'):t('hint','Hint'),function(){update(Object.assign({},record,{hint:!record.hint}));},{key:'hint','data-map-hint':'','aria-expanded':!!record.hint})])));
+    }
+    function reasoning(){
+      var answered=record.answer!=null,practice=ISS_MAP_PRACTICE[job.id];
+      function testDiagram(){
+        var related=ISS_COMPONENT_GUIDE.find(function(item){return item.id===practice.topic;});
+        if(related.moduleId&&related.moduleId!==current.id)props.select(related.moduleId);
+        props.readGuide(job.id);
+      }
+      return h('div',{className:'iss-part-problem'},
+        h('div',{className:'iss-part-challenge'},
+          h('small',null,solved?t('complete','Investigation complete'):t('apply','Use what you found')),
+          h('h4',{'data-map-prompt':'',tabIndex:-1},jobText('question',job.question)),
+          solved?h('p',null,job.parts.map(function(p){return entry(p[0]).name.split(' (')[0];}).join(' · ')):null),
+        h('div',{className:'iss-part-response'},
+          solved?null:h('div',{className:'iss-part-actions'},job.options.map(function(label,i){
+            return act(jobText('answer_'+i,label),function(){update({step:step,answer:i},i===job.correct);},
+              {key:i,'data-map-reason':i,'aria-pressed':record.answer===i});
+          })),
+          h('div',{role:'status','data-map-feedback':''},answered?
+            h('p',null,solved?t('correct','That fits the evidence. '):t('rethink','Try again. '),jobText('why',job.why)):null),
+          solved?h('div',{className:'iss-part-actions'},
+            act(jobText('practice',practice.label),testDiagram,{'data-map-practice':job.id}),
+            act(t('again','Try again'),function(){update({},true);},{'data-map-again':''})):null));
+    }
+    return h('section',{ref:box,className:'iss-map-find','data-iss-map-find':'','aria-label':__alloT('stem.spacestation.map_task_aria','Inspect the station and solve clues')},
+      header(),notice[0]?h('p',{role:'status'},notice[0]):null,
+      h('div',{id:'iss-inspection-tasks',hidden:!open[0]},open[0]?h(React.Fragment,null,
+        h('div',{className:'iss-part-jobs',role:'group','aria-label':__alloT('stem.spacestation.map_inquiries','Station investigations')},
+          ISS_MAP_JOBS.map(function(j,i){
+            var done=book[0][j.id]&&book[0][j.id].answer===j.correct;
+            return act((done?'✓ ':'')+t(j.id+'_title',j.title),function(){active[1](i);},
+              {key:j.id,'data-map-job':j.id,'aria-pressed':i===active[0]});
+          })),
+        part?partPrompt():reasoning()):null));
   }
 
   // ── Inside the station: a playable, room-to-room crew shift ──
@@ -6070,6 +10275,66 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       for (c = 0; c <= cols; c++) { g.beginPath(); g.moveTo(c * pw, 0); g.lineTo(c * pw, H); g.stroke(); }
       for (r = 0; r <= rows; r++) { g.beginPath(); g.moveTo(0, r * ph); g.lineTo(W, r * ph); g.stroke(); }
       g.setLineDash([]);
+    } else if (kind === 'freight') {
+      // Schematic thermal blankets, recessed service panels and registration
+      // stripes wrap continuously around the cargo cylinder.
+      for (var bayIndex=0;bayIndex<12;bayIndex++) {
+        var x0=bayIndex*W/12, span=W/12;
+        var foil=g.createLinearGradient(x0,0,x0+span,0);
+        foil.addColorStop(0,'#93a4b3'); foil.addColorStop(.09,'#f5f4ed');
+        foil.addColorStop(.8,'#dae0e4'); foil.addColorStop(1,'#a6afb4');
+        g.fillStyle=foil; g.fillRect(x0,0,span+1,H);
+        for (var thread=0;thread<80;thread++) {
+          g.fillStyle=rnd()>.5?'rgba(255,255,255,.28)':'rgba(52,74,88,.12)';
+          g.fillRect(x0+rnd()*span,rnd()*H,1+rnd()*7,1);
+        }
+        if (bayIndex%3===1) {
+          g.fillStyle='#546b7a'; g.fillRect(x0+5,82,span-10,57);
+          g.fillStyle='#bac5c9'; g.fillRect(x0+7,84,span-14,53);
+          g.fillStyle='#273849'; g.fillRect(x0+10,89,span-20,15);
+          for (var slit=0;slit<6;slit++) g.fillRect(x0+11,110+slit*4,span-22,1.5);
+          g.fillStyle='#af5320'; g.fillRect(x0+7,173,span-14,7);
+        }
+      }
+      [18,63,192,236].forEach(function (y) {
+        g.fillStyle='#697f8e'; g.fillRect(0,y-1,W,3);
+        g.fillStyle='#fff'; g.fillRect(0,y+2,W,1);
+      });
+      g.fillStyle='#1c405e'; g.fillRect(0,25,W,12);
+      g.fillStyle='#d59138'; g.fillRect(0,39,W,3);
+    } else if (kind === 'hatch-band') {
+      // Torus UVs run around the hatch in u and across its tubing in v.
+      g.fillStyle = '#afbfce'; g.fillRect(0,0,W,H);
+      for (var bay=0;bay<16;bay++) {
+        var bx = bay*32;
+        g.fillStyle = bay%4===0 ? '#26394d' : '#d7e2ec'; g.fillRect(bx+1,0,30,H);
+        g.fillStyle = '#516274'; g.fillRect(bx,0,2,H);
+        [64,192].forEach(function (v) {
+          if (bay%4===0) {
+            g.fillStyle = '#ffb43b'; g.fillRect(bx+4,v-29,24,58);
+            g.fillStyle = '#26394d'; g.fillRect(bx+4,v-6,24,12);
+          } else {
+            g.fillStyle = '#62788b'; g.fillRect(bx+12,v-10,8,20);
+            g.fillStyle = '#eef6fa'; g.fillRect(bx+13,v-8,6,10);
+          }
+        });
+      }
+    } else if (kind === 'cabin-deck') {
+      g.fillStyle = '#263748'; g.fillRect(0,0,W,H);
+      for (var plate=0;plate<4;plate++) {
+        var px=plate*128;
+        g.fillStyle='#91a1af'; g.fillRect(px+2,3,124,250);
+        g.fillStyle='#cbd6db'; g.fillRect(px+5,7,118,242);
+        g.fillStyle='#7e909f'; g.fillRect(px+14,26,100,204);
+        g.fillStyle='#b9c8d1'; g.fillRect(px+16,29,96,200);
+        [12,244].forEach(function (y) {
+          g.fillStyle='#41546a';
+          for(var vent=0;vent<16;vent++) g.fillRect(px+19+vent*6,y-4,3,8);
+        });
+        g.fillStyle='#5b6b77'; g.fillRect(px+44,111,40,30);
+        g.fillStyle='#213345'; g.fillRect(px+48,116,32,20);
+        g.fillStyle='#e4edf4'; g.fillRect(px+47,121,34,6);
+      }
     } else if (kind === 'cargo') {
       // Crew transfer bag: woven fabric, black webbing straps, a white content
       // label. Painted light so the material colour still tints it.
@@ -6085,8 +10350,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       g.fillStyle = '#f8fafc'; g.fillRect(W * 0.36, H * 0.14, W * 0.28, H * 0.26);
       g.strokeStyle = '#334155'; g.lineWidth = 2; g.strokeRect(W * 0.36, H * 0.14, W * 0.28, H * 0.26);
       g.fillStyle = '#0f172a';
-      for (k = 0; k < 4; k++) g.fillRect(W * 0.38, H * 0.17 + k * 12, W * 0.24 * (0.5 + rnd() * 0.5), 4);
+      g.font = 'bold 25px sans-serif'; g.textAlign = 'center';
+      g.fillText('CTB  04', W/2, 66);
       for (k = 0; k < 18; k++) g.fillRect(W * 0.38 + k * 7, H * 0.31, rnd() > 0.5 ? 2 : 4, 12);
+      g.strokeStyle='#716759'; g.setLineDash([6,4]); g.strokeRect(11,11,W-22,H-22); g.setLineDash([]);
+      g.fillStyle='#23354e'; g.fillRect(167,160,178,52);
+      g.fillStyle='#f8fafc'; g.font='bold 27px sans-serif'; g.fillText('TRANSFER',256,196);
+      g.fillStyle='#ffd059'; g.fillRect(175,204,162,3);
     } else if (kind === 'cupola') {
       // Seven-window dome: the round nadir window sits at the sphere's pole
       // (top strip of the map, u wraps around it) and six trapezoids ring it.
@@ -6412,12 +10682,35 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       var fs = shader && shader.fragmentShader;
       var chunks = ['#include <alphamap_pars_fragment>', '#include <alphamap_fragment>', '#include <emissivemap_fragment>', '#include <lights_fragment_end>', '#include <envmap_fragment>'];
       if (typeof fs !== 'string' || chunks.some(function (chunk) { return fs.indexOf(chunk) < 0; })) return;
-      if (cloud) {
+      if (kind === 'surface' || cloud) {
         fs = fs.replace(chunks[0], [chunks[0],
           // Periodic in x (720 cells round the globe) so there is no seam.
           'float issHash(vec2 p) { p.x = mod(p.x, 720.0); return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
           'float issNoise(vec2 p) { vec2 i = floor(p), f = fract(p), u = f * f * (3.0 - 2.0 * f);',
           '  return mix(mix(issHash(i), issHash(i + vec2(1.0, 0.0)), u.x), mix(issHash(i + vec2(0.0, 1.0)), issHash(i + vec2(1.0, 1.0)), u.x), u.y); }'].join('\n'));
+      }
+      if (kind === 'surface') {
+        // Sub-texel relief in geographic coordinates. Keep the coast and the
+        // specular water mask registered even on the small texture tier.
+        fs = fs.replace('#include <map_fragment>', [
+          '#ifdef USE_MAP',
+          'vec2 issGeo = vUv * vec2(720.,360.);',
+          'vec2 issBend = vec2(issNoise(issGeo*2.),issNoise(issGeo*2.+38.)) - .5;',
+          'float issRock = issNoise(issGeo*5.+issBend*2.)-.5;',
+          'vec2 issCoastUV = vUv + (issBend + vec2(issRock,-issRock)*.4) / vec2(1300.,650.);',
+          'vec4 issGround = mapTexelToLinear(texture2D(map,issCoastUV));',
+          'diffuseColor *= issGround;',
+          '#endif'].join('\n'));
+        fs = fs.replace('#include <specularmap_fragment>', [
+          '#if defined(USE_SPECULARMAP) && defined(USE_MAP)',
+          'float specularStrength = texture2D(specularMap,issCoastUV).r;',
+          'float issSea = smoothstep(.075,.29,specularStrength);',
+          'float issShelf = 4.*issSea*(1.-issSea);',
+          'diffuseColor.rgb *= mix(vec3(.93,1.,.88)*(1.+.38*issRock+.24*issBend.x),vec3(.53,.83,1.04)*(1.+.08*issRock),issSea);',
+          'diffuseColor.rgb += vec3(.0,.034,.038)*issShelf;',
+          '#else', '#include <specularmap_fragment>', '#endif'].join('\n'));
+      }
+      if (cloud) {
         // 'veil' keeps the soft deck a distant planet was tuned for.
         if (!lit) fs = fs.replace(chunks[1], ['#ifdef USE_ALPHAMAP',
           'float issVeil = clamp((texture2D(alphaMap, vUv).g - 0.5) * 1.44 + 0.046, 0.0, 1.0);',
@@ -6426,9 +10719,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         else fs = fs.replace(chunks[1], ['#ifdef USE_ALPHAMAP',
           'float issField = texture2D(alphaMap, vUv).g;',
           'vec2 issCell = vUv * vec2(720.0, 360.0);',
-          'issField += (issNoise(issCell) * 0.62 + issNoise(issCell * 2.0) * 0.38 - 0.5) * 0.14;',
+          'vec2 issWind = vec2(issNoise(issCell),issNoise(issCell + 42.)) - .5;',
+          'float issVapor = issNoise(issCell*vec2(2.,4.)+issWind*2.);',
+          'float issTuft = issNoise(issCell*vec2(6.,9.)+issWind*3.);',
+          'issField += .055 + issWind.x*.17 + (issVapor-.5)*.23 + (issTuft-.5)*.13;',
           'diffuseColor.a *= max(smoothstep(0.5, 0.6, issField), smoothstep(0.38, 0.52, issField) * 0.36);',
-          'diffuseColor.rgb *= mix(0.78, 1.0, smoothstep(0.52, 0.8, issField));',
+          'diffuseColor.rgb *= mix(0.66, 1.0, smoothstep(0.46, 0.78, issField)) * (.89+.2*issTuft);',
           '#endif'].join('\n'));
       }
       if (!lit) { shader.fragmentShader = fs; return; }
@@ -6453,6 +10749,97 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       shader.fragmentShader = fs;
     };
     material.customProgramCacheKey = function () { return 'iss-planet-' + kind; };
+    return material;
+  }
+
+  // The exterior panes reflect the same rotating Earth as the background.
+  // Cast one analytic ray per glass pixel. No cube camera, second scene
+  // render, extra canvas, or texture ownership. Leave the standard material
+  // alone when the map atlas or the expected Three shader hooks are absent.
+  function issReflectCupola(material, geometry, earth, clouds, light) {
+    var panes = geometry && geometry.userData && geometry.userData.panes;
+    if (!Array.isArray(panes)) return material;
+    var nadir = panes.find(function (p) { return p.kind === 'circle'; });
+    var side = panes.find(function (p) { return p.kind === 'trapezoid'; });
+    if (!nadir || !(nadir.radius > 0) || !side || !side.center) return material;
+    var ground = earth && earth.material, sky = clouds && clouds.material;
+    if (!material || !ground || !ground.map || !ground.emissiveMap || !sky || !sky.alphaMap || !light) return material;
+    var globe = earth.geometry && earth.geometry.parameters;
+    if (!globe || !(globe.radius > 0) || !earth.matrixWorld || !clouds.matrixWorld) return material;
+    material.onBeforeCompile = function (shader) {
+      var fs = shader && shader.fragmentShader, vs = shader && shader.vertexShader;
+      var common = '#include <common>', finish = '#include <tonemapping_fragment>';
+      if (typeof vs !== 'string' || vs.indexOf(common) < 0 || vs.indexOf('#include <begin_vertex>') < 0 ||
+          typeof fs !== 'string' || !shader.uniforms || fs.indexOf(common) < 0 || fs.indexOf(finish) < 0 ||
+          fs.indexOf('vViewPosition') < 0 || fs.indexOf('#include <normal_fragment_begin>') < 0) return;
+      var u = shader.uniforms;
+      u.issGlassWorld = { value: earth.matrixWorld };
+      u.issGlassCloudWorld = { value: clouds.matrixWorld };
+      u.issGlassRadius = { value: globe.radius };
+      u.issGlassDay = { value: ground.map };
+      u.issGlassNight = { value: ground.emissiveMap };
+      u.issGlassClouds = { value: sky.alphaMap };
+      u.issGlassSun = light.uIssSunDir;
+      u.issGlassContrast = light.uIssHc;
+      u.issPaneRadius = { value: nadir.radius };
+      u.issPaneMidY = { value: side.center[1] };
+      var pane = 'varying vec3 vIssPane;';
+      // Each trapezoid has only four corners. Its local horizontal axis
+      // is tangent to the window ring. Recover the corners in the vertex
+      // shader from the existing geometry without a second coordinate set.
+      shader.vertexShader = vs.replace(common, [common, pane, 'uniform float issPaneRadius, issPaneMidY;'].join('\n'))
+        .replace('#include <begin_vertex>', [
+          '#include <begin_vertex>',
+          'if (normal.y > .96) vIssPane = vec3(position.xz / issPaneRadius, 1.);',
+          'else vIssPane = vec3(sign(dot(position.xz,vec2(-normal.z,normal.x))),sign(position.y-issPaneMidY),0.);'
+        ].join('\n'));
+      shader.fragmentShader = fs.replace(common, [common, pane,
+        'uniform mat4 issGlassWorld, issGlassCloudWorld;',
+        'uniform sampler2D issGlassDay, issGlassNight, issGlassClouds;',
+        'uniform vec3 issGlassSun;',
+        'uniform float issGlassRadius, issGlassContrast;',
+        // SphereGeometry starts at -X and runs through +Z. Right-multiply by
+        // each orthonormal rotation to undo ground motion and weather drift.
+        'vec2 issGlobeUV(vec3 n) {',
+        '  return vec2(0.5 + atan(-n.z, n.x + 1.e-7) * 0.159154943, 0.5 + asin(clamp(n.y,-1.,1.)) * 0.318309886);',
+        '}'
+      ].join('\n')).replace(finish, [
+        'if (issGlassContrast < 0.5) {',
+        '  vec3 eye = normalize(vViewPosition);',
+        '  vec3 ray = reflect(-eye, normal) * mat3(viewMatrix);',
+        '  vec3 origin = cameraPosition - vViewPosition * mat3(viewMatrix) - issGlassWorld[3].xyz;',
+        '  float b = -dot(origin,ray);',
+        '  float d = b*b - dot(origin,origin) + issGlassRadius*issGlassRadius;',
+        '  float nearT = b - sqrt(max(0.,d));',
+        '  vec3 n = normalize(origin + ray * max(0.,nearT));',
+        '  float hit = step(0.,nearT) * smoothstep(-1.4,1.4,d);',
+        '  vec2 landUV = issGlobeUV(n * mat3(issGlassWorld));',
+        '  vec2 skyUV = issGlobeUV(n * mat3(issGlassCloudWorld));',
+        '  float clouds = smoothstep(.37,.63,texture2D(issGlassClouds,skyUV).g);',
+        '  vec3 albedo = texture2D(issGlassDay,landUV).rgb;',
+        '  vec3 lights = texture2D(issGlassNight,landUV).rgb;',
+        '  float sunHeight = dot(n,normalize(issGlassSun));',
+        '  float day = smoothstep(-.08,.24,sunHeight);',
+        '  vec3 view = mix(albedo*albedo*1.45,vec3(.86,.92,1.),.87*clouds) * (.08 + day * (.35 + .65 * max(0.,sunHeight)));',
+        '  view += lights*lights * (1.-day) * (1.-.75*clouds);',
+        '  view += vec3(.05,.27,.57) * day * pow(1.-clamp(-dot(ray,n),0.,1.),3.);',
+        '  float rim = pow(1.-clamp(abs(dot(normal,eye)),0.,1.),4.);',
+        // Two recessed seals and a shallow coating gradient follow the local
+        // aperture on each face. Never change the cutaway's alpha channel.
+        '  vec2 p = vIssPane.xy;',
+        '  float edge = 1. - mix(max(abs(p.x),abs(p.y)),length(p),vIssPane.z);',
+        '  float reveal = smoothstep(0.,.18,edge);',
+        '  float lip = exp(-abs(edge-.09)*92.) + .48*exp(-abs(edge-.14)*96.);',
+        '  float tilt = clamp(.5 + dot(p,vec2(-.28,.36)) + .23*ray.x,0.,1.);',
+        '  vec3 coating = mix(vec3(.002,.006,.014),vec3(.022,.084,.146),tilt*tilt) + rim * vec3(.055,.13,.19);',
+        '  vec3 tint = vec3(.58,.83,1.) * (.25 + .31*tilt + .32*rim);',
+        '  vec3 glass = gl_FragColor.rgb*.2 + coating + hit*tint*view;',
+        '  gl_FragColor.rgb = glass * (.16+.84*reveal) + vec3(.05,.14,.21)*lip*(.25+.75*tilt);',
+        '}',
+        finish
+      ].join('\n'));
+    };
+    material.customProgramCacheKey = function () { return 'iss-cupola-reflected-globe'; };
     return material;
   }
 
@@ -6827,17 +11214,12 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       '.iss-hero-pills{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}',
       '.iss-telemetry-pill{display:inline-flex;align-items:center;gap:5px;padding:3px 9px;border-radius:999px;font-size:11px;font-weight:700;background:rgba(15,23,42,.66);border:1px solid rgba(125,211,252,.38);color:#e0f2fe}',
       '.iss-telemetry-pill strong{color:#fde68a;font-weight:900}',
-      '.iss-starter-bar{display:flex;flex-wrap:wrap;align-items:center;gap:6px;padding:8px 10px;margin-bottom:12px;border-radius:12px;background:#0c192b;border:1px solid rgba(56,189,248,.34);color:#e2e8f0}',
-      '.iss-starter-label{font-size:11px;font-weight:900;text-transform:uppercase;letter-spacing:.05em;color:#7dd3fc;margin-right:2px}',
-      '.iss-starter-chip{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-height:44px;padding:6px 12px;border-radius:999px;font-size:12px;font-weight:800;background:#13233a;border:1px solid rgba(125,211,252,.42);color:#f8fafc;cursor:pointer;transition:background-color .15s,border-color .15s,color .15s}',
-      '.iss-starter-chip:hover{background:#0369a1;border-color:#bae6fd;color:#ffffff}',
-      '.iss-starter-chip[aria-pressed="true"]{background:#0ea5e9;border-color:#bae6fd;color:#04121f}',
       '.iss-root button:focus-visible,.iss-root input:focus-visible,.iss-root select:focus-visible{outline:3px solid #38bdf8;outline-offset:2px}',
-      '.theme-contrast .iss-hero,.theme-contrast .iss-starter-bar,.theme-contrast .iss-status-item,.theme-contrast .iss-launch-route{background:#000000!important;border:2px solid #00ff00!important;box-shadow:none!important;color:#ffffff!important}',
+      '.theme-contrast .iss-hero,.theme-contrast .iss-status-item,.theme-contrast .iss-launch-route{background:#000000!important;border:2px solid #00ff00!important;box-shadow:none!important;color:#ffffff!important}',
       '.theme-contrast .iss-telemetry-pill{background:#000000!important;border:1px solid #ffff00!important;color:#ffff00!important}',
-      '.theme-contrast .iss-telemetry-pill strong,.theme-contrast .iss-starter-label,.theme-contrast .iss-status-value{color:#00ff00!important}',
-      '.theme-contrast .iss-starter-chip{background:#000000!important;border:2px solid #00ff00!important;color:#ffffff!important}',
-      '.theme-contrast .iss-starter-chip[aria-pressed="true"],.theme-contrast .iss-tab[aria-selected="true"]{background:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}',
+      '.theme-contrast .iss-telemetry-pill strong,.theme-contrast .iss-status-value{color:#00ff00!important}',
+      '.theme-contrast .iss-tab{background:#000000!important;border:2px solid #00ff00!important;color:#ffffff!important}',
+      '.theme-contrast .iss-tab[aria-selected="true"]{background:#000000!important;border:2px solid #ffff00!important;color:#ffff00!important}',
       '.theme-contrast .iss-root button:focus-visible,.theme-contrast .iss-root input:focus-visible{outline:3px solid #ffff00!important;outline-offset:2px!important}'
     ].join('');
     document.head.appendChild(st);
@@ -6849,7 +11231,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
     color: 'sky',
     category: 'science',
     questHooks: [
-      { id: 'iss_module', label: 'Inspect 3 station modules in the 3-D map', icon: '🛰️', check: function (d) { var s = (d && d.spaceStation) || {}; return Object.keys(s.seenModules || {}).length >= 3; } },
+      { id: 'iss_module', label: 'Inspect 3 station parts in the 3-D map', icon: '🛰️', check: function (d) { var s = (d && d.spaceStation) || {}; return issPartsExplored(s.seenModules) >= 3; } },
       { id: 'iss_day', label: 'Walk through an astronaut’s whole day', icon: '👩‍🚀', check: function (d) { var s = (d && d.spaceStation) || {}; return Object.keys(s.seenHours || {}).length >= 6; } },
       { id: 'iss_inside', label: 'Complete 3 jobs inside the station', icon: '🧑‍🔬', check: function (d) { var s = (d && d.spaceStation) || {}; return Object.keys(s.interiorDone || {}).filter(function (k) { return !!s.interiorDone[k]; }).length >= 3; } },
       { id: 'iss_freeflight', label: 'Complete 3 free-flight navigation challenges', icon: '\uD83E\uDDED', check: function (d) { var n = (((d && d.spaceStation) || {}).interiorNav) || {}; return [n.preciseHatch, n.handrailStop, (n.cargoClear || n.cargoSecured), n.transferComplete, n.worksiteComplete, n.orientationRecovered, n.routeComplete].filter(Boolean).length >= 3; } },
@@ -6868,7 +11250,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       __alloSpaceCtx = ctx;
       var React = ctx.React;
       var h = React.createElement;
-      var guideRequestState = React.useState(0), guideReadRequest = guideRequestState[0], setGuideReadRequest = guideRequestState[1];
+      var guideRequestState = React.useState(null), guideReadRequest = guideRequestState[0], setGuideReadRequest = guideRequestState[1];
       var __alloT = function (k, fb) { var v; try { v = (typeof ctx.t === 'function') ? ctx.t(k, fb) : null; } catch (e) { v = null; } return (v == null) ? (fb != null ? fb : k) : v; };
       // Fills {value1}-style placeholders, so a translation can reorder them.
       var __alloFill = function (template, values) { return __alloOneWord(String(template).replace(/\{([A-Za-z0-9_]+)\}/g, function (m, k) { return Object.prototype.hasOwnProperty.call(values, k) ? String(values[k]) : m; })); };
@@ -6933,7 +11315,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             tab: 'map', selModule: 'zarya', dayIdx: 0, sysIdx: 0, sysStep: 0,
             interiorRoom: 'harmony', interiorDone: {}, interiorSeen: { harmony: true }, interiorChoices: {},
             interiorInspected: {}, interiorAttempts: {}, interiorDiscovery: null, interiorLog: [],
-            interiorGuided: true, lowGImpulse: 10, lowGResult: null,
+            interiorGuided: true, lowGImpulse: 10, lowGMass: 70, lowGTime: 0, lowGResult: null,
             interiorView: '3d', interiorNav: freshInteriorNavigation(),
             researchStep: 0, researchFeedback: '', researchErrors: 0, maintenanceChecks: {}, maintenanceReading: null, interiorNotes: {}, cabinStow: {}, cupolaTarget: 'day', cupolaCaptured: false, cupolaShutters: false, cupolaObservation: '',
             opsMode: 'integrated', opsScenario: 'nominal', opsOrbitMinute: 0, opsPowerReference: true, opsCabinStart: 22, opsThermalReference: true, opsThermalFocus: 'loop', opsFocus: 'all', opsCrew: 7, opsResearch: 60, opsArrayAngle: 86, opsEclipse: 35, opsBattery: 76, opsRecovery: 98, opsScrub: 88, opsAirFlow: 90, opsAirActivity: 1, opsAirStart: 2600, opsAirRestore: false, opsAirRestoreMinute: 45, opsAirReference: true, opsAirFocus: 'zone', opsEclssLab: 'air', opsWaterDay: 0, opsWaterClean: 120, opsWaterWaste: 25, opsWaterThroughput: 36, opsWaterOutage: false, opsWaterOutageStart: 10, opsWaterOutageDays: 6, opsWaterDelivery: false, opsWaterDeliveryDay: 12, opsWaterDeliveryLitres: 100, opsWaterReference: true, opsPressureMinute: 0, opsPressureVolume: 12, opsPressureStart: 101.3, opsPressureCycle: true, opsPressureVent: 3, opsPressureFill: 3, opsPressureLeak: 0, opsPressureVentMinutes: 6, opsPressureHoldMinutes: 4, opsPressureIsolate: false, opsPressureReference: true, opsRadiator: 82, opsCooling: 86, opsCmg: 28, opsAttitudeTorque: .35, opsAttitudeInertia: 80, opsAttitudeDump: false, opsAttitudeBurnMinute: 40, opsAttitudeThrust: 5, opsAttitudeFuel: 1.5, opsAttitudeReference: true, opsMissionDays: 180, opsExercise: 2.5, opsDebrisSize: 1, opsShieldGap: 10, opsDebrisSpeed: 12, opsDebrisBumper: .5, opsDebrisMaterial: 'aluminum', opsDebrisSpread: 10, opsDebrisTime: 0, opsDebrisCompare: true, opsDebrisBaseline: null, opsDebrisVectors: true, opsDebrisProbe: 50, opsDebrisMagnify: false, opsDebrisSweepMetric: 'fluence', opsDebrisSweepLog: true, opsDebrisPairMode: 'contact', opsDebrisDetectorRadius: 10, opsDebrisDetectorOffset: 0, opsDebrisScanMetric: 'energy', opsDebrisScanScale: 'linear', opsDebrisApertureStudy: false, opsDebrisApertureOffset: 0, opsDebrisApertureBasis: 'total', opsDebrisApertureView: 'contact', opsDebrisFlightPanel: 'position', opsDebrisBudgetFocus: 'forward', opsDebrisMotionRadius: 50, opsDebrisMotionDiagram: 'velocity', opsDebrisMotionSteps: false, opsDebrisMotionMark: null, opsDebrisPositionA: null, opsDebrisPositionNotice: '', opsEmergency: 'leak', opsEmergencyResult: '', opsRuns: 0, opsLog: [], opsTrials: [], opsTrialSelected: null, opsTrialCompare: 'current', opsPrediction: '', assemblyIdx: 11,
@@ -6972,11 +11354,16 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
         });
       }
       function markSeen(field, key) {
-        var cur = Object.assign({}, d[field] || {});
-        if (cur[key]) return;
-        cur[key] = true;
-        var patch = {}; patch[field] = cur;
-        upd(patch);
+        // A raycaster stays installed across React renders. Its closure can
+        // predate the previous pick, so merge with the latest saved bucket.
+        setLabToolData(function (prev) {
+          var sp = safeIssPrev(prev), prior = sp.prior;
+          if (prior[field] && prior[field][key]) return prev;
+          var next = Object.assign({}, prior);
+          next[field] = Object.assign({}, prior[field] || {});
+          next[field][key] = true;
+          return Object.assign({}, sp.base, { spaceStation: next });
+        });
       }
 
       var selModule = MODULES.find(function (m) { return m.id === d.selModule; }) || MODULES[0];
@@ -6984,9 +11371,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
       var TEXT = 'var(--allo-stem-text, #e2e8f0)';
       var SOFT = 'var(--allo-stem-text-soft, #94a3b8)';
 
-      function card(title, children, accent) {
+      function card(title, children, accent, headingInContent) {
         return h('div', { className: 'iss-card', role: 'region', 'aria-label': typeof title === 'string' ? title : undefined, style: { '--iss-card-accent': accent || '#38bdf8', padding: 14, borderRadius: 12, background: PANEL, border: '1px solid #334155', borderLeft: '3px solid ' + (accent || '#38bdf8'), marginBottom: 12 } },
-          title ? h('h3', { className: 'iss-card-title', style: { fontSize: 14, fontWeight: 800, color: TEXT, margin: '0 0 8px' } }, title) : null,
+          title && !headingInContent ? h('h3', { className: 'iss-card-title', style: { fontSize: 14, fontWeight: 800, color: TEXT, margin: '0 0 8px' } }, title) : null,
           children);
       }
 
@@ -7008,6 +11395,14 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           '.iss-interior-viewbar{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin:0 0 10px}.iss-interior-viewbar p{margin:0;color:#94a3b8;font-size:10.5px}.iss-interior-view-switch{display:flex;gap:4px;padding:3px;border:1px solid var(--iss-line);border-radius:10px;background:rgba(2,6,23,.46)}.iss-interior-view-switch button{padding:6px 9px;border:0;border-radius:7px;background:transparent;color:#94a3b8;font-size:10.5px;font-weight:850;cursor:pointer}.iss-interior-view-switch button[aria-pressed="true"]{background:#0ea5e9;color:#04121f;box-shadow:0 5px 14px rgba(14,165,233,.22)}' +
           '.iss-interior-sim{margin-bottom:10px}.iss-interior-3d{position:relative;overflow:hidden;border:1px solid rgba(125,211,252,.42);border-radius:16px;background:#030712;box-shadow:0 20px 45px rgba(2,6,23,.42),inset 0 0 40px rgba(14,165,233,.08)}.iss-interior-canvas{display:block;width:100%;height:clamp(320px,48vw,450px);background:#030712;cursor:crosshair;touch-action:none}.iss-interior-hud{position:absolute;inset:10px 10px auto;z-index:2;display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px;pointer-events:none}.iss-interior-hud span,.iss-interior-help,.iss-interior-route-hud{padding:5px 8px;border:1px solid rgba(125,211,252,.26);border-radius:7px;background:rgba(2,6,23,.72);backdrop-filter:blur(7px);color:#bae6fd;font:850 8.5px ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:.55px}.iss-interior-hud .iss-interior-room-hud{overflow:hidden;color:#f8fafc;text-overflow:ellipsis;white-space:nowrap}.iss-interior-help{position:absolute;left:50%;bottom:10px;z-index:2;width:max-content;max-width:calc(100% - 20px);transform:translateX(-50%);color:#cbd5e1;text-align:center;pointer-events:none}.iss-interior-route-hud{position:absolute;left:10px;bottom:45px;z-index:2;color:#94a3b8;pointer-events:none}.iss-interior-route-hud strong{color:#7dd3fc}.iss-interior-fallback{margin:8px 0 0;padding:8px;border-left:3px solid #fbbf24;background:rgba(251,191,36,.09);color:#fde68a;font-size:11px}' +
           '.iss-interior-sim[data-iss-webgl-state="unavailable"] .iss-interior-controls{display:none}' +
+          '.iss-interior-sim[data-iss-webgl-state="unavailable"] [data-iss-lens]{display:none}' +
+          '.iss-interior-sim[data-iss-webgl-state="unavailable"] [data-iss-wick-lab]{display:none}' +
+          '[data-iss-at-wick] .iss-interior-orientation[data-state="stable"],[data-iss-at-wick] .iss-interior-next-hatch,[data-iss-at-wick] .iss-interior-objective{display:none}' +
+          '[data-iss-at-wick] .iss-interior-event{top:79%;max-width:94%}' +
+          '.iss-interior-sim[data-iss-webgl-state="unavailable"] [data-iss-torque-lab],[data-iss-at-filter] .iss-interior-objective,[data-iss-at-filter] .iss-interior-next-hatch,[data-iss-at-filter] .iss-interior-help{display:none}' +
+          '[data-iss-at-filter] .iss-interior-event{top:87%;max-width:93%}[data-iss-at-filter] .iss-interior-route-hud{display:none}' +
+          '[data-iss-at-filter] .iss-interior-braking{left:136px;right:9px;bottom:9px;max-width:none;width:fit-content;margin-left:auto}' +
+          '[data-iss-at-filter] .iss-interior-reticle{width:100%;height:100%}[data-iss-at-filter] .iss-interior-horizon{top:50%;left:calc(50% - 24px);width:48px}[data-iss-at-filter] .iss-interior-orientation{left:9px;top:auto;bottom:9px;transform:none}' +
           '.iss-interior-safety [data-iss-interior-transfer-status="contact"]{border-color:#f97316;color:#fed7aa}.iss-interior-safety [data-iss-interior-transfer-status="ready"],.iss-interior-safety [data-iss-interior-transfer-status="tethered"]{border-color:#38bdf8;color:#bae6fd;box-shadow:inset 0 0 14px rgba(56,189,248,.12)}.iss-interior-safety [data-iss-interior-transfer-status="complete"]{border-color:#4ade80;color:#bbf7d0;border-style:solid;opacity:1}' +
           '.iss-interior-safety button[aria-disabled="true"]{opacity:.72;border-style:dashed;cursor:help}.iss-interior-safety [data-iss-interior-cargo-status="held"]{border-color:#38bdf8;color:#bae6fd;box-shadow:inset 0 0 14px rgba(56,189,248,.12)}.iss-interior-safety [data-iss-interior-cargo-status="secured"]{border-color:#4ade80;color:#bbf7d0;border-style:solid;opacity:1}.iss-interior-safety [data-iss-interior-worksite-status="unbraced"]{border-color:#f97316;color:#fed7aa}.iss-interior-safety [data-iss-interior-worksite-status="ready"],.iss-interior-safety [data-iss-interior-worksite-status="working"]{border-color:#38bdf8;color:#bae6fd;box-shadow:inset 0 0 14px rgba(56,189,248,.12)}.iss-interior-safety [data-iss-interior-worksite-status="complete"]{border-color:#4ade80;color:#bbf7d0;border-style:solid;opacity:1}.iss-interior-safety [data-iss-interior-capillary-status="unstable"],.iss-interior-safety [data-iss-interior-capillary-status="overflow"]{border-color:#f97316;color:#fed7aa}.iss-interior-safety [data-iss-interior-capillary-status="ready"],.iss-interior-safety [data-iss-interior-capillary-status="priming"]{border-color:#38bdf8;color:#bae6fd;box-shadow:inset 0 0 14px rgba(56,189,248,.12)}.iss-interior-safety [data-iss-interior-capillary-status="underfill"],.iss-interior-safety [data-iss-interior-capillary-status="interrupted"]{border-color:#fbbf24;color:#fde68a}.iss-interior-safety [data-iss-interior-capillary-status="complete"]{border-color:#4ade80;color:#bbf7d0;border-style:solid;opacity:1}.iss-interior-safety [data-iss-interior-observation-status="align"]{border-color:#a78bfa;color:#ddd6fe}.iss-interior-safety [data-iss-interior-observation-status="unbraced"]{border-color:#f97316;color:#fed7aa}.iss-interior-safety [data-iss-interior-observation-status="ready"],.iss-interior-safety [data-iss-interior-observation-status="locking"]{border-color:#38bdf8;color:#bae6fd;box-shadow:inset 0 0 14px rgba(56,189,248,.12)}.iss-interior-safety [data-iss-interior-observation-status="blurred"],.iss-interior-safety [data-iss-interior-observation-status="interrupted"]{border-color:#fbbf24;color:#fde68a}.iss-interior-safety [data-iss-interior-observation-status="captured"],.iss-interior-safety [data-iss-interior-observation-status="secured"]{border-color:#4ade80;color:#bbf7d0;border-style:solid;opacity:1}' +
           '.iss-interior-safety [data-iss-interior-stow-status="match-motion"],.iss-interior-safety [data-iss-interior-stow-status="unbraced"]{border-color:#f97316;color:#fed7aa}.iss-interior-safety [data-iss-interior-stow-status="carry"]{border-color:#a78bfa;color:#ddd6fe}.iss-interior-safety [data-iss-interior-stow-status="ready-catch"],.iss-interior-safety [data-iss-interior-stow-status="ready-secure"]{border-color:#38bdf8;color:#bae6fd;box-shadow:inset 0 0 14px rgba(56,189,248,.12)}.iss-interior-safety [data-iss-interior-stow-status="complete"]{border-color:#4ade80;color:#bbf7d0;border-style:solid;opacity:1}' +
@@ -7127,7 +11522,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           scene.fog = new THREE.FogExp2(0x000102, 0.0055);
           var camera = new THREE.PerspectiveCamera(46, Wc / Hc, 0.1, 220);
           // Preserve horizontal framing on phones without changing view presets.
-          function mapFieldOfView(aspect) { return Math.min(80, 2 * Math.atan(Math.tan(23 * Math.PI / 180) * Math.max(1, 1.3 / aspect)) * 180 / Math.PI); }
+          function mapFieldOfView(aspect) { return Math.min(86, 2 * Math.atan(Math.tan(23 * Math.PI / 180) * Math.max(1, 1.52 / aspect)) * 180 / Math.PI); }
           camera.fov = mapFieldOfView(camera.aspect);
           camera.updateProjectionMatrix();
           camera.position.set(8.2, 4.8, 10.4);
@@ -7157,7 +11552,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           // coordinates so the night side is a map instead of a black gap.
           // Every step is optional: if the 2-D canvas context is unavailable the
           // planet falls back to the plain blue sphere it has always been.
-          var earthQuality = (_prefersReducedMotion || (!!navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4)) ? 512 : 1024;
+          var earthQuality = navigator.hardwareConcurrency && navigator.hardwareConcurrency <= 4 ? 512 : 1024;
           var earthSkin = null;
           try { earthSkin = issEarthCanvases(earthQuality); } catch (e) { earthSkin = null; }
           var earthTextures = [];
@@ -7190,7 +11585,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             earthMatOpts.emissiveMap = issTexture(earthSkin.night, true);
             earthMatOpts.emissiveIntensity = 1.8;
           }
-          var earth = new THREE.Mesh(new THREE.SphereGeometry(30, 64, 40), issPatchPlanetLayer(new THREE.MeshPhongMaterial(earthMatOpts), 'surface'));
+          var earth = new THREE.Mesh(new THREE.SphereGeometry(30, 128, 80), issPatchPlanetLayer(new THREE.MeshPhongMaterial(earthMatOpts), 'surface'));
           // Only non-null when the city-light map exists, so the per-frame
           // night-lights ramp below can be a single truthiness check.
           var earthLightsMat = earthMatOpts.emissiveMap ? earth.material : null;
@@ -7214,7 +11609,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           // 30.06 rather than 30.18: at this scale 30 units is Earth's radius,
           // so the old shell floated 38 km up and cast a visible offset halo at
           // the limb. Weather lives around 10 km.
-          var cloudShell = new THREE.Mesh(new THREE.SphereGeometry(earthSkin ? 30.06 : 30.18, 64, 40), issPatchPlanetLayer(new THREE.MeshPhongMaterial(cloudMatOpts), 'cloud'));
+          var cloudShell = new THREE.Mesh(new THREE.SphereGeometry(earthSkin ? 30.06 : 30.18, 128, 80), issPatchPlanetLayer(new THREE.MeshPhongMaterial(cloudMatOpts), 'cloud'));
           cloudShell.position.copy(earth.position);
           scene.add(cloudShell);
           // Two additive back-side shells give the limb the "thin blue line":
@@ -8197,12 +12592,41 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           addVisitor(dragonCells, 'harmony');
           // Progress: freighter on Zvezda's aft port (z = +6.2), the end of the
           // station its engines push against during a reboost.
-          var progressCargo = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.7, 14), hullMat);
+          var freightSkin = null;
+          try { freightSkin = issHullCanvas('freight'); } catch (missingCanvas) {}
+          var freightTexture = freightSkin && THREE.CanvasTexture ? issTexture(freightSkin, true) : null;
+          var freightBand = new THREE.MeshStandardMaterial({color:0x778999, metalness:.58, roughness:.38, transparent:true});
+          function dressFreighter(body, host, radius, length) {
+            if (freightTexture) {
+              // addVisitor already isolated this host's hull from Dragon.
+              body.material.map = freightTexture;
+              body.material.roughness = .63;
+              body.material.metalness = .17;
+              // Keep the wrapped side texture off both circular ends.
+              var uv = body.geometry.attributes.uv;
+              for (var j=2*(body.geometry.parameters.radialSegments+1); j<uv.count; j++) uv.setXY(j,.04,.48);
+            }
+            [-.46,-.25,.25,.46].forEach(function (fraction) {
+              var collar = new THREE.Mesh(new THREE.TorusGeometry(radius,.012,6,40),freightBand);
+              collar.position.copy(body.position);
+              if (host === 'unity') { collar.rotation.x = Math.PI/2; collar.position.y += length*fraction; }
+              else collar.position.z += length*fraction;
+              collar.name = 'iss-freighter-band';
+              addVisitor(collar,host);
+            });
+          }
+          var progressCargo = new THREE.Mesh(new THREE.CylinderGeometry(0.23, 0.23, 0.7, 40), hullMat);
           progressCargo.rotation.x = Math.PI / 2; progressCargo.position.set(0, 0, 6.58);
           addVisitor(progressCargo, 'zvezda');
-          var progressBus = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.52, 14), trunkMat);
+          dressFreighter(progressCargo,'zvezda',.23,.7);
+          var progressBus = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.25, 0.52, 40), trunkMat.clone());
+          progressBus.material.color.setHex(0x768998);
           progressBus.rotation.x = Math.PI / 2; progressBus.position.set(0, 0, 7.16);
           addVisitor(progressBus, 'zvezda');
+          [-.22,.22].forEach(function (offset) {
+            var rimBand = new THREE.Mesh(new THREE.TorusGeometry(.25,.014,6,40),freightBand);
+            rimBand.position.set(0,0,7.16+offset); addVisitor(rimBand,'zvezda');
+          });
           var progressArrayMat = arrayMat.clone(), progressCellSkin = null;
           try { progressCellSkin = issProgressSolarCanvas(); } catch (unavailableProgressSkin) { progressCellSkin = null; }
           if (progressCellSkin && THREE.CanvasTexture) {
@@ -8230,6 +12654,7 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           cygnusCbm.position.set(0, cygnusTop - 0.04, 0.2); addVisitor(cygnusCbm, 'unity');
           var cygnusCargo = new THREE.Mesh(new THREE.CylinderGeometry(0.4, 0.4, 1.5, 20), hullMat);
           cygnusCargo.position.set(0, cygnusTop - 0.08 - 0.75, 0.2); addVisitor(cygnusCargo, 'unity');
+          dressFreighter(cygnusCargo,'unity',.4,1.5);
           var cygnusBus = new THREE.Mesh(new THREE.CylinderGeometry(0.38, 0.38, 0.42, 8), new THREE.MeshStandardMaterial({ color: 0xc8b37a, roughness: 0.45, metalness: 0.5, transparent: true }));
           cygnusBus.position.set(0, cygnusTop - 0.08 - 1.5 - 0.21, 0.2); addVisitor(cygnusBus, 'unity');
           var cygnusArrayY = cygnusTop - 0.08 - 1.5 - 0.21;
@@ -8668,9 +13093,24 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           cv.addEventListener('lostpointercapture', onUp);
           window.addEventListener('blur', onUp);
           function moveCamera(destination, target, immediate) {
-            if (_prefersReducedMotion || immediate) { cameraTween = null; applyCameraPose(destination, target); }
-            else cameraTween = { progress: 0, fromCamera: camera.position.clone(), toCamera: destination.clone(), fromTarget: cameraTarget.clone(), toTarget: target.clone() };
-            syncCameraHUD();
+            cameraTween = null;
+            if (_prefersReducedMotion || immediate) { applyCameraPose(destination, target); return; }
+            station.updateMatrixWorld(true);
+            var boxes = [];
+            function avoid(part) {
+              if (part && part.visible) boxes.push(new THREE.Box3().setFromObject(part).expandByScalar(.10));
+            }
+            clickable.forEach(avoid);
+            Object.keys(radiatorTargets).forEach(function (id) { avoid(radiatorTargets[id]); });
+            Object.keys(visitorTargets).forEach(function (id) { avoid(visitorTargets[id].group); });
+            wings.forEach(function (wing) {
+              if (wing.children) wing.children.forEach(function (part) {
+                if (part.name.indexOf('iss-solar-blanket-') === 0) avoid(part);
+              });
+            });
+            cameraTween = issMapCameraPath(THREE, camera.position, cameraTarget, destination, target, boxes);
+            if (!cameraTween) applyCameraPose(destination, target);
+            else syncCameraHUD();
           }
           cv._issSetView = function (name, immediate) {
             var views = {
@@ -8761,12 +13201,29 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             station.updateMatrixWorld(true);
             var focusTarget = new THREE.Vector3(); focused.getWorldPosition(focusTarget);
             var focusDirection = camera.position.clone().sub(focusTarget);
+            // Frame each part from its exposed face in station coordinates.
+            // Approaching along the previous camera ray can put an adjacent
+            // module between the viewer and the selected part. In particular
+            // the Cupola windows face down, away from Tranquility.
+            var exterior = {
+              zarya:[1,.43,.15], unity:[1,.94,-.16], destiny:[1,-.65,.18],
+              quest:[1,-.55,.72], harmony:[.27,-1,-.28], columbus:[.44,-.38,-1],
+              kibo:[-.4,-.42,-1], tranquility:[-.72,.52,1], cupola:[-.2,-1,.22],
+              leonardo:[-.23,-1,-.22], nauka:[.96,-.45,.42], truss:[.12,1,.75]
+            };
+            if (exterior[id] && station.getWorldQuaternion) {
+              var stationRotation = station.getWorldQuaternion(new THREE.Quaternion());
+              focusDirection.fromArray(exterior[id]).applyQuaternion(stationRotation);
+              // Aim at the first positive-X equipment box in issTrussHardwareGeometry.
+              // A tap through the hollow middle would otherwise select Destiny.
+              if (id === 'truss') focusTarget.add(new THREE.Vector3(.85, .02, -.03).applyQuaternion(stationRotation));
+            }
             if (focusDirection.lengthSq() < .01) focusDirection.set(1, .5, 1);
             if (!focused.geometry.boundingSphere) focused.geometry.computeBoundingSphere();
             var radius = focused.geometry.boundingSphere ? focused.geometry.boundingSphere.radius : 1;
             cameraMinDistance = Math.max(1.6, Math.min(9, radius * 1.25 + .65));
             var limitingFov = Math.min(camera.fov * Math.PI / 180, 2 * Math.atan(Math.tan(camera.fov * Math.PI / 360) * camera.aspect));
-            var focusDistance = Math.min(24, Math.max(cameraMinDistance * 1.5, radius / Math.sin(limitingFov / 2) * 1.2));
+            var focusDistance = Math.min(24, Math.max(cameraMinDistance * (id === 'cupola' ? 1.16 : 1.38), radius / Math.sin(limitingFov / 2) * 1.2));
             cameraFocusId = id; cameraView = 'custom'; onUp();
             moveCamera(focusTarget.clone().add(focusDirection.normalize().multiplyScalar(focusDistance)), focusTarget, false);
             var moduleName = id;
@@ -9219,6 +13676,9 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
           var moonFace = moonDirection.clone().negate(), moonNorth = new THREE.Vector3(0, 1, 0).addScaledVector(moonFace, -moonFace.y).normalize();
           moon.quaternion.setFromRotationMatrix(new THREE.Matrix4().makeBasis(moonFace, moonNorth, new THREE.Vector3().crossVectors(moonFace, moonNorth)));
           moonGroup.add(moon); planetScene.add(moonGroup);
+          cupolaExterior.forEach(function (part) {
+            if (part._issCupolaPane) issReflectCupola(part.material, part.geometry, earth, cloudShell, issShaderUniforms);
+          });
           var _trackBasis = new THREE.Matrix4(), _trackQ = new THREE.Quaternion(), _driftQ = new THREE.Quaternion(), _polarAxis = new THREE.Vector3(0, 1, 0);
           function orientEarth(phase) {
             var track = issMapGroundTrack(phase), m = track.meshToWorld;
@@ -10365,12 +14825,13 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
               updateForecastPreview();
             }
             if (cameraTween) {
-              cameraTween.progress = Math.min(1, cameraTween.progress + dt / .65);
-              var tweenEase = 1 - Math.pow(1 - cameraTween.progress, 3);
-              camera.position.lerpVectors(cameraTween.fromCamera, cameraTween.toCamera, tweenEase);
-              cameraTarget.lerpVectors(cameraTween.fromTarget, cameraTween.toTarget, tweenEase);
-              applyCameraPose(camera.position, cameraTarget);
-              if (cameraTween.progress >= 1) cameraTween = null;
+              var tView = Math.min(1, cameraTween.progress + dt / cameraTween.duration);
+              cameraTween.progress = tView;
+              cameraTween.sample(tView*tView*(3-2*tView), camera.position, cameraTarget);
+              // Apply the new close-up's zoom and outward constraints at arrival,
+              // so switching from a small window to the truss does not jump.
+              applyCameraPose(camera.position, cameraTarget, tView < 1 ? cameraTween.options : null);
+              if (tView >= 1) cameraTween = null;
             }
             // The inspection view stays still; only explicit playback advances the orbit.
             // Earth texture motion is schematic, driven by simulation time rather than frame count.
@@ -10387,10 +14848,10 @@ function __alloOneWord(s) { if (String(s).indexOf('1 ') < 0) return s; var irr =
             var daylight01 = lightModel.eclipse ? 0 : 1;
             // Modest illustrative fill keeps hardware legible in shadow; direct
             // solar illumination itself is exactly zero during the modeled eclipse.
-            earthShine.intensity = 0.16 + 0.38 * daylight01;
-            earthBounce.intensity = 0.08 + 0.36 * daylight01;
-            fillAmbient.intensity = 0.08 + 0.08 * daylight01;
-            rim.intensity = 0.20 + 0.26 * daylight01;
+            earthShine.intensity = 0.26 + 0.16 * daylight01;
+            earthBounce.intensity = 0.14 + 0.20 * daylight01;
+            fillAmbient.intensity = 0.17 - 0.06 * daylight01;
+            rim.intensity = 0.18 + 0.24 * daylight01;
             _sunDir.copy(sun.position).normalize();
             // Repaint the limb only when the Sun has actually moved enough to
             // change it — every 4th frame at most, and never at all while the
@@ -10750,7 +15211,7 @@ var i = 0;
           renderer.setClearColor(0x02050c, 1);
           if (THREE.sRGBEncoding) renderer.outputEncoding = THREE.sRGBEncoding;
           if (THREE.ACESFilmicToneMapping) renderer.toneMapping = THREE.ACESFilmicToneMapping;
-          renderer.toneMappingExposure = 0.92;
+          renderer.toneMappingExposure = 0.78;
 
           var scene = new THREE.Scene();
           scene.background = new THREE.Color(0x02050c);
@@ -10829,7 +15290,48 @@ var i = 0;
           });
           var railGold = standardMat(0xd79a24, 0x382206);
           var screenMat = new THREE.MeshStandardMaterial({ color: 0x8ed8f8, emissive: 0x1c89b7, roughness: 0.34, metalness: 0.12 });
-          var hatchMat = new THREE.MeshStandardMaterial({ color: 0xdde6ef, emissive: 0x21384d, roughness: 0.32, metalness: 0.68 });
+          var hatchMat = new THREE.MeshStandardMaterial({ color: 0xc1cedd, emissive: 0x071423, roughness: 0.44, metalness: 0.53 });
+          var hatchBandMat = hatchMat.clone();
+          function cabinFinish(material, kind) {
+            var skin = issHullCanvas(kind);
+            if (!skin || !THREE.CanvasTexture) return;
+            var texture = new THREE.CanvasTexture(skin);
+            if (THREE.sRGBEncoding) texture.encoding = THREE.sRGBEncoding;
+            texture.anisotropy = Math.min(4, renderer.capabilities.getMaxAnisotropy());
+            labelTextures.push(texture);
+            material.map = texture;
+          }
+          cabinFinish(hatchBandMat, 'hatch-band');
+          cabinFinish(panelMat, 'cabin-deck');
+          // Project a subdivided box onto a rounded shell, retaining the
+          // original dimensions, face UVs and physics envelope.
+          function paddedBox(width, height, depth, radius) {
+            var geometry = new THREE.BoxGeometry(width,height,depth,10,8,8);
+            var positions = geometry.attributes.position, normals = geometry.attributes.normal;
+            var limit = new THREE.Vector3(width/2-radius,height/2-radius,depth/2-radius);
+            var low = limit.clone().negate(), point = new THREE.Vector3(), core = new THREE.Vector3();
+            for (var i=0;i<positions.count;i++) {
+              point.fromBufferAttribute(positions,i);
+              core.copy(point).clamp(low,limit);
+              point.sub(core).normalize();
+              normals.setXYZ(i,point.x,point.y,point.z);
+              core.addScaledVector(point,radius);
+              positions.setXYZ(i,core.x,core.y,core.z);
+            }
+            return geometry;
+          }
+          // Four sight brackets leave the view between floating objects open.
+          function sightBrackets(radius, width) {
+            var geometry = new THREE.TorusGeometry(radius,width,6,64), indices = [];
+            for (var i=0;i<geometry.index.count;i+=6) {
+              var segment = (i/6)%16;
+              if (segment<4 || segment>=12) {
+                for (var j=0;j<6;j++) indices.push(geometry.index.getX(i+j));
+              }
+            }
+            geometry.setIndex(indices);
+            return geometry;
+          }
           var guideMat = new THREE.MeshBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.62 });
           var lightStripMat = new THREE.MeshBasicMaterial({ color: 0xe7f6ff });
           var softStowageMat = standardMat(0x35506b, 0x07182a);
@@ -10837,7 +15339,7 @@ var i = 0;
           var restraintMat = standardMat(0xf97316, 0x4a1605);
           var hatchCollarMat = new THREE.MeshStandardMaterial({ color: 0x152233, emissive: 0x02060b, roughness: 0.78, metalness: 0.34, side: THREE.DoubleSide });
           var worksiteHousingMat = standardMat(0x27364a, 0x050b14);
-          var worksiteFilterMaterial = standardMat(0x4b5e73, 0x101b28);
+          var worksiteFilterMaterial = standardMat(0x0d1b29, 0x020711);
           var worksiteToolMaterial = standardMat(0xfbbf24, 0x3b2503);
           var worksiteStatusMaterial = new THREE.MeshStandardMaterial({ color: 0xf59e0b, emissive: 0x6b2b04, roughness: 0.32, metalness: 0.12 });
           var berthMaterial = standardMat(0x496b91, 0x0b1b31);
@@ -11065,50 +15567,95 @@ var i = 0;
                 kitBox([0.045, 1.02, 0.075], [1.125, 0.08, zOffset], restraintMat);
               });
             } else if (def.id === 'destiny') {
-              kitBox([0.24, 1.02, 1.12], [-1.27, 0.08, 0], scienceFrameMaterial);
-              kitBox([0.46, 0.78, 0.9], [-1.1, 0.08, 0], scienceGlassMaterial);
-              kitBox([0.22, 0.18, 0.68], [-0.84, -0.22, 0], scienceFrameMaterial);
-              [-0.2, 0.04, 0.24].forEach(function (leafZ, leafIndex) {
-                var leaf = new THREE.Mesh(new THREE.SphereGeometry(0.12, 10, 7), plantLeafMaterial);
-                leaf.scale.set(1.28, 0.52 + leafIndex * 0.06, 0.75);
-                leaf.position.set(-0.81, 0.14 + leafIndex * 0.09, leafZ);
-                destinyPlantLeaves.push(leaf);
-                kit.add(leaf);
+              var chamberMat=standardMat(0x09172a,0x01040a);
+              var windowMat=scienceGlassMaterial.clone();
+              windowMat.opacity=.045;
+              var waterMat=new THREE.MeshStandardMaterial({color:0x0074df,emissive:0x003ba4,roughness:.18});
+              kitBox([0.24, 1.02, 1.12], [-1.27, 0.08, 0], chamberMat);
+              // The root pillow and the metered inlet are at opposite ends
+              // of the same wick. Local -Z points right from the aisle.
+              kitBox([0.46, 0.78, 0.9], [-.91, .055, 0], windowMat);
+              kitBox([.36,.115,.91],[-.965,-.26,0],chamberMat);
+              var frameMetal=standardMat(0x617e97,0x020b15), stemMat=standardMat(0x57953a,0x081805);
+              var veinMat=standardMat(0xb2dc66,0x15270a);
+              [-1,1].forEach(function(side) {
+                kitBox([.055,.82,.036],[-.695,.055,side*.455],frameMetal);
+                kitBox([.055,.04,.94],[-.695,.055+side*.404,0],frameMetal);
+                kitBox([.025,.014,.25],[-.69,.431,side*.21],lightStripMat);
               });
+              var pillow=new THREE.Mesh(paddedBox(.21,.13,.34,.052),standardMat(0x805433,0x190c04));
+              pillow.position.set(-.928,-.135,-.186); kit.add(pillow);
+              function plantTube(path,r,mat) {
+                var curve=new THREE.CatmullRomCurve3(path.map(function(p){return new THREE.Vector3(p[0],p[1],p[2]);}));
+                kit.add(new THREE.Mesh(new THREE.TubeGeometry(curve,10,r,6,false),mat));
+              }
+              plantTube([[-.9,-.09,-.18],[-.895,.025,-.165],[-.92,.15,-.19],[-.91,.285,-.15]],.012,stemMat);
+              plantLeafMaterial.side=THREE.DoubleSide;
+              // A folded blade with a tapered tip and a curved midrib.
+              for (var blade=0;blade<6;blade++) {
+                var side=blade%2?1:-1, baseY=-.04+blade*.057, span=.205-blade*.013;
+                var bladePoints=[], faces=[], midrib=[];
+                for (var row=0;row<=12;row++) {
+                  var t=row/12, width=Math.pow(Math.sin(Math.PI*t),.78)*span*.31;
+                  var cx=-.9+.055*Math.sin(t*3+blade)*t, cy=baseY+span*(.48*t+.32*Math.sin(t*Math.PI)), cz=-.17+side*span*t;
+                  midrib.push([cx+.004,cy,cz]);
+                  for (var fold=-1;fold<=1;fold++) bladePoints.push(cx+width*fold*.6,cy+width*(fold*.85-.25*Math.abs(fold)),cz);
+                  if (row) for (var edge=0;edge<2;edge++) {
+                    var a=(row-1)*3+edge;
+                    faces.push(a,a+1,a+3,a+1,a+4,a+3);
+                  }
+                }
+                var leafShape=new THREE.BufferGeometry();
+                leafShape.setAttribute('position',new THREE.Float32BufferAttribute(bladePoints,3));
+                leafShape.setIndex(faces); leafShape.computeVertexNormals();
+                var leaf=new THREE.Mesh(leafShape,plantLeafMaterial);
+                leaf.name='iss-destiny-leaf-'+blade;
+                destinyPlantLeaves.push(leaf); kit.add(leaf);
+                plantTube(midrib,.003,veinMat);
+              }
+              // Feed tube, inlet seals and quarter-length reference marks.
+              kitBox([.024,.26,.024],[-.815,.006,.29],waterMat);
+              [-.10,.132,.322].forEach(function(y){
+                var seal=new THREE.Mesh(new THREE.CylinderGeometry(.064,.064,.022,28),frameMetal);
+                seal.position.set(-.815,y,.29); kit.add(seal);
+              });
+              for (var mark=0;mark<=4;mark++) kitBox([.014,.027,.006],[-.748,-.215,.29-.12*mark],lightStripMat);
               destinyWickDry = new THREE.Mesh(new THREE.CylinderGeometry(0.032, 0.032, 0.48, 10), dryWickMaterial);
-              destinyWickDry.position.set(-0.79, -0.01, 0.29);
+              destinyWickDry.rotation.x = -Math.PI/2;
+              destinyWickDry.position.set(-.79,-.154,.05);
               kit.add(destinyWickDry);
-              destinyWickWet = new THREE.Mesh(new THREE.CylinderGeometry(0.039, 0.039, 0.48, 10), fluidMaterial);
-              destinyWickWet.position.set(-0.79, -0.249, 0.29);
+              destinyWickWet = new THREE.Mesh(new THREE.CylinderGeometry(0.039, 0.039, 0.48, 16), waterMat);
+              destinyWickWet.rotation.x = -Math.PI/2;
+              destinyWickWet.position.set(-.79,-.154,.29);
               destinyWickWet.scale.y = 0.001;
               destinyWickWet.visible = false;
               kit.add(destinyWickWet);
-              destinyFluidDroplet = new THREE.Mesh(new THREE.SphereGeometry(0.075, 12, 9), fluidMaterial);
-              destinyFluidDroplet.position.set(-0.77, 0.26, 0.29);
-              destinyFluidDroplet.scale.set(0.82, 1.28, 0.82);
-              destinyFluidDroplet.userData.baseY = destinyFluidDroplet.position.y;
+              destinyFluidDroplet = new THREE.Mesh(new THREE.SphereGeometry(.085,32,20), waterMat);
+              destinyFluidDroplet.position.set(-.815,.226,.29);
+              var glint=new THREE.Mesh(new THREE.SphereGeometry(.014,10,8),lightStripMat);
+              glint.position.set(.063,.046,.031); destinyFluidDroplet.add(glint);
               kit.add(destinyFluidDroplet);
-              destinyOverflowBead = new THREE.Mesh(new THREE.SphereGeometry(0.105, 14, 10), fluidMaterial);
-              destinyOverflowBead.position.set(-0.72, 0.34, 0.4);
+              destinyOverflowBead = new THREE.Mesh(new THREE.SphereGeometry(.05,24,14), waterMat);
+              destinyOverflowBead.position.set(-.77,.082,.34);
               destinyOverflowBead.scale.set(1.18, 0.8, 1.18);
               destinyOverflowBead.visible = false;
               kit.add(destinyOverflowBead);
-              destinyCapillaryHalo = new THREE.Mesh(new THREE.TorusGeometry(0.4, 0.024, 7, 34), capillaryHaloMaterial);
+              destinyCapillaryHalo = new THREE.Mesh(sightBrackets(.085,.006), capillaryHaloMaterial);
               destinyCapillaryHalo.position.set(-0.68, -0.35, 0.29);
               destinyCapillaryHalo.rotation.y = Math.PI / 2;
               destinyCapillaryHalo.renderOrder = 7;
               kit.add(destinyCapillaryHalo);
               for (var capillaryTickIndex = 0; capillaryTickIndex < 12; capillaryTickIndex++) {
                 var capillaryTickAngle = capillaryTickIndex * Math.PI * 2 / 12;
-                var capillaryTick = new THREE.Mesh(new THREE.BoxGeometry(0.025, 0.075, 0.025), capillaryStatusMaterial);
-                capillaryTick.position.set(-0.665, -0.35 + Math.cos(capillaryTickAngle) * 0.49, 0.29 + Math.sin(capillaryTickAngle) * 0.49);
+                var capillaryTick = new THREE.Mesh(new THREE.BoxGeometry(.012,.022,.009), capillaryStatusMaterial);
+                capillaryTick.position.set(-.665, -.35 + Math.cos(capillaryTickAngle)*.11,.29+Math.sin(capillaryTickAngle)*.11);
                 capillaryTick.rotation.x = capillaryTickAngle;
                 capillaryTick.visible = false;
                 destinyCapillaryProgressTicks.push(capillaryTick);
                 kit.add(capillaryTick);
               }
-              destinyCapillaryStatusLight = new THREE.Mesh(new THREE.SphereGeometry(0.065, 10, 8), capillaryStatusMaterial);
-              destinyCapillaryStatusLight.position.set(-0.67, -0.35, -0.04);
+              destinyCapillaryStatusLight = new THREE.Mesh(new THREE.SphereGeometry(.032,16,10), capillaryStatusMaterial);
+              destinyCapillaryStatusLight.position.set(-.67,-.35,.29);
               kit.add(destinyCapillaryStatusLight);
             } else if (def.id === 'unity') {
               var restraintRing = new THREE.Mesh(new THREE.TorusGeometry(0.53, 0.055, 8, 30), restraintMat);
@@ -11181,13 +15728,13 @@ var i = 0;
             [-0.28, 0.28].forEach(function (fraction) {
               var lampPosition = def.center.toArray(), lampSize;
               if (def.axis === 'z') {
-                lampPosition[1] += def.radius * 0.76; lampPosition[2] += fraction * def.length;
+                lampPosition[1] += def.radius * 0.72 - .06; lampPosition[2] += fraction * def.length;
                 lampSize = [0.48, 0.035, 0.72];
               } else if (def.axis === 'x') {
-                lampPosition[0] += fraction * def.length; lampPosition[1] += def.radius * 0.76;
+                lampPosition[0] += fraction * def.length; lampPosition[1] += def.radius * 0.72 - .06;
                 lampSize = [0.72, 0.035, 0.48];
               } else {
-                lampPosition[1] += fraction * def.length; lampPosition[2] -= def.radius * 0.76;
+                lampPosition[1] += fraction * def.length; lampPosition[2] -= def.radius * 0.72 - .06;
                 lampSize = [0.48, 0.72, 0.035];
               }
               makeBox(lampSize, lampPosition, lightStripMat);
@@ -11320,7 +15867,7 @@ var i = 0;
               setAxisPosition(depthRim.position, axis, hatchAxisBase + depthOffset);
               scene.add(depthRim);
             });
-            var outer = new THREE.Mesh(new THREE.TorusGeometry(1.36, 0.11, 10, 36), hatchMat);
+            var outer = new THREE.Mesh(new THREE.TorusGeometry(1.36, 0.11, 16, 80), hatchBandMat);
             orientRing(outer, axis);
             outer.position.set(position[0], position[1], position[2]);
             scene.add(outer);
@@ -11353,12 +15900,15 @@ var i = 0;
             [0, -0.94, -0.25], [-1.55, -0.94, -0.25], [-3.2, -0.94, -0.25],
             [-5.1, -0.94, -0.25], [-6.25, -1.35, -0.25], [-6.25, -2.8, -0.25]
           ];
-          routePoints.forEach(function (point) {
+          routePoints.forEach(function (point, index) {
+            // The descending guide ends at the hatch. Its final sphere would
+            // otherwise sit directly between the lens and the storm eye.
+            if (index === routePoints.length - 1) return;
             var dot = new THREE.Mesh(new THREE.SphereGeometry(0.045, 8, 6), guideMat);
             dot.position.set(point[0], point[1], point[2]);
             scene.add(dot);
           });
-          var routeVectors = routePoints.map(function (point) { return new THREE.Vector3(point[0], point[1], point[2]); });
+          var routeVectors = routePoints.slice(0,-1).map(function (point) { return new THREE.Vector3(point[0], point[1], point[2]); });
           var routeLine = new THREE.Line(
             new THREE.BufferGeometry().setFromPoints(routeVectors),
             new THREE.LineBasicMaterial({ color: 0x38bdf8, transparent: true, opacity: 0.3 })
@@ -11373,10 +15923,10 @@ var i = 0;
           var cupolaTargetPoints = {
             day: new THREE.Vector3(-6.25, -4.19, -0.25),
             aurora: new THREE.Vector3(-5.72, -4.19, -0.6),
-            night: new THREE.Vector3(-6.78, -4.19, 0.1)
+            night: new THREE.Vector3(-6.885, -4.24, 0.117)
           };
           var maintenanceWorksite = new THREE.Group();
-          var filterHousing = new THREE.Mesh(new THREE.BoxGeometry(1.18, 1.18, 0.12), worksiteHousingMat);
+          var filterHousing = new THREE.Mesh(paddedBox(1.27, 1.27, 0.12,.05), worksiteHousingMat);
           filterHousing.position.z = -0.14;
           maintenanceWorksite.add(filterHousing);
           var filterPanel = new THREE.Mesh(new THREE.BoxGeometry(0.88, 0.88, 0.055), worksiteFilterMaterial);
@@ -11393,25 +15943,42 @@ var i = 0;
           var fan = new THREE.Group();
           var fanRing = new THREE.Mesh(new THREE.TorusGeometry(0.45, 0.068, 8, 30), standardMat(0x94a3b8, 0x101827));
           fan.add(fanRing);
-          for (var bladeIndex = 0; bladeIndex < 5; bladeIndex++) {
-            var blade = new THREE.Mesh(new THREE.BoxGeometry(0.39, 0.065, 0.035), standardMat(0x64748b, 0x09111d));
-            blade.rotation.z = bladeIndex * Math.PI * 2 / 5;
-            blade.position.set(Math.cos(blade.rotation.z) * 0.19, Math.sin(blade.rotation.z) * 0.19, 0);
+          var vane = new THREE.Shape();
+          vane.moveTo(.06,-.028);
+          vane.quadraticCurveTo(.24,-.11,.39,-.025);
+          vane.quadraticCurveTo(.4,.065,.35,.15);
+          vane.quadraticCurveTo(.23,.012,.06,.035);
+          vane.closePath();
+          var vaneGeo = new THREE.ExtrudeGeometry(vane,{depth:.012,bevelThickness:.004,bevelSize:.004,bevelSegments:2});
+          var vaneMat = standardMat(0x477999,0x071629);
+          for (var bladeIndex = 0; bladeIndex < 7; bladeIndex++) {
+            var blade = new THREE.Mesh(vaneGeo,vaneMat);
+            blade.rotation.z = bladeIndex * Math.PI * 2 / 7;
             fan.add(blade);
           }
+          function filterCap(parent,x,y,z,r,h,mat,sides) {
+            var cap=new THREE.Mesh(new THREE.CylinderGeometry(r,r,h,sides||32),mat);
+            cap.rotation.x=Math.PI/2;
+            cap.position.set(x,y,z); parent.add(cap);
+          }
+          filterCap(fan,0,0,.018,.116,.067,worksiteHousingMat);
+          filterCap(fan,0,0,.057,.069,.025,fanRing.material,6);
+          [-1,1].forEach(function(x){[-1,1].forEach(function(y){
+            filterCap(maintenanceWorksite,x*.548,y*.548,-.063,.041,.04,fanRing.material,6);
+          });});
           fan.position.z = 0.075;
           maintenanceWorksite.add(fan);
           var worksiteHaloMaterial = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.82, depthTest: true, depthWrite: false });
-          var worksiteHalo = new THREE.Mesh(new THREE.TorusGeometry(0.62, 0.024, 7, 34), worksiteHaloMaterial);
+          var worksiteHalo = new THREE.Mesh(new THREE.TorusGeometry(0.54, 0.012, 7, 64), worksiteHaloMaterial);
           worksiteHalo.position.z = 0.105;
           worksiteHalo.renderOrder = 6;
           maintenanceWorksite.add(worksiteHalo);
           var worksiteProgressMaterial = new THREE.MeshBasicMaterial({ color: 0x4ade80, transparent: true, opacity: 0.92 });
           var worksiteProgressTicks = [];
           for (var worksiteTickIndex = 0; worksiteTickIndex < 12; worksiteTickIndex++) {
-            var worksiteTickAngle = worksiteTickIndex * Math.PI * 2 / 12;
-            var worksiteTick = new THREE.Mesh(new THREE.BoxGeometry(0.11, 0.028, 0.025), worksiteProgressMaterial);
-            worksiteTick.position.set(Math.cos(worksiteTickAngle) * 0.72, Math.sin(worksiteTickAngle) * 0.72, 0.125);
+            var worksiteTickAngle = Math.PI/2 - worksiteTickIndex * Math.PI * 2 / 12;
+            var worksiteTick = new THREE.Mesh(new THREE.BoxGeometry(0.053, 0.042, 0.025), worksiteProgressMaterial);
+            worksiteTick.position.set(Math.cos(worksiteTickAngle) * 0.59, Math.sin(worksiteTickAngle) * 0.59, 0.125);
             worksiteTick.rotation.z = worksiteTickAngle;
             worksiteTick.visible = false;
             worksiteProgressTicks.push(worksiteTick);
@@ -11424,26 +15991,33 @@ var i = 0;
           fanStatusLight.position.set(0.46, 0.46, 0.2);
           maintenanceWorksite.add(fanStatusLight);
           var torqueTool = new THREE.Group();
-          var torqueHandle = new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.075, 0.075), worksiteToolMaterial);
+          var torqueHandle = new THREE.Mesh(paddedBox(.51,.068,.055,.021), worksiteToolMaterial);
+          torqueHandle.position.x=-.25;
           torqueTool.add(torqueHandle);
-          var torqueHead = new THREE.Mesh(new THREE.BoxGeometry(0.12, 0.22, 0.11), hatchMat);
-          torqueHead.position.x = -0.28;
-          torqueTool.add(torqueHead);
-          torqueTool.position.set(0.72, -0.22, 0.15);
-          torqueTool.rotation.z = -0.42;
+          for(var gripIndex=0;gripIndex<6;gripIndex++){
+            var grip=new THREE.Mesh(new THREE.BoxGeometry(.019,.079,.062),worksiteHousingMat);
+            grip.position.x=-.465+.032*gripIndex; torqueTool.add(grip);
+          }
+          filterCap(torqueTool,0,0,-.12,.057,.26,fanRing.material);
+          filterCap(torqueTool,0,0,0,.092,.085,worksiteToolMaterial);
+          filterCap(torqueTool,0,0,.052,.056,.029,worksiteHousingMat,6);
+          torqueTool.position.set(.46,-.46,.183);
+          torqueTool.rotation.z = -.35;
           maintenanceWorksite.add(torqueTool);
-          var toolTether = new THREE.Line(
-            new THREE.BufferGeometry().setFromPoints([new THREE.Vector3(0.45, -0.38, 0.08), new THREE.Vector3(0.72, -0.22, 0.15)]),
-            new THREE.LineBasicMaterial({ color: 0xf97316, transparent: true, opacity: 0.8 })
+          var toolTether = new THREE.Mesh(
+            new THREE.TubeGeometry(new THREE.QuadraticBezierCurve3(new THREE.Vector3(.46,-.46,.16),new THREE.Vector3(.83,-.42,.27),new THREE.Vector3(.55,.12,-.08)),18,.009,6,false),
+            restraintMat
           );
           maintenanceWorksite.add(toolTether);
+          maintenanceWorksite.scale.setScalar(.46);
+          maintenanceWorksite.rotation.x=.68;
           maintenanceWorksite.position.copy(worksitePoint);
           scene.add(maintenanceWorksite);
 
           var cargo = new THREE.Group();
           var cargoBodyMaterial = standardMat(0x315d73, 0x092638);
           var cargoPanelMaterial = standardMat(0xff7a1a, 0x5c1d03);
-          cargo.add(new THREE.Mesh(new THREE.BoxGeometry(0.64, 0.46, 0.38), cargoBodyMaterial));
+          cargo.add(new THREE.Mesh(paddedBox(0.64, 0.46, 0.38, .085), cargoBodyMaterial));
           var cargoPanel = new THREE.Mesh(new THREE.BoxGeometry(0.43, 0.24, 0.025), cargoPanelMaterial);
           cargoPanel.position.z = 0.202;
           cargo.add(cargoPanel);
@@ -11451,7 +16025,7 @@ var i = 0;
           cargoHandle.position.y = 0.27; cargoHandle.rotation.x = Math.PI;
           cargo.add(cargoHandle);
           var cargoHaloMaterial = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.82, depthTest: true, depthWrite: false });
-          var cargoHalo = new THREE.Mesh(new THREE.TorusGeometry(0.43, 0.018, 6, 28), cargoHaloMaterial);
+          var cargoHalo = new THREE.Mesh(sightBrackets(.43,.012), cargoHaloMaterial);
           cargoHalo.position.z = 0.225;
           cargoHalo.renderOrder = 7;
           cargo.add(cargoHalo);
@@ -11497,26 +16071,34 @@ var i = 0;
             if (cargoSkin && THREE.CanvasTexture) {
               var cargoTex = new THREE.CanvasTexture(cargoSkin);
               if (THREE.sRGBEncoding) cargoTex.encoding = THREE.sRGBEncoding;
-              transferBagMaterial.map = cargoTex; transferBagMaterial.color.setHex(0xb79cf0); transferBagMaterial.roughness = 0.82; transferBagMaterial.needsUpdate = true;
+              transferBagMaterial.map = cargoTex; transferBagMaterial.color.setHex(0x7965c4); transferBagMaterial.roughness = 0.85;
+              transferBagMaterial.emissive.setHex(0x080419); transferBagMaterial.metalness = .02; transferBagMaterial.needsUpdate = true;
               labelTextures.push(cargoTex);
             }
           } catch (eCargo) {}
           var transferBagPanelMaterial = standardMat(0xfbbf24, 0x4b2b03);
-          transferBag.add(new THREE.Mesh(new THREE.BoxGeometry(0.78, 0.52, 0.58), transferBagMaterial));
+          transferBag.add(new THREE.Mesh(paddedBox(.78,.52,.58,.102), transferBagMaterial));
+          var webbing = standardMat(0xd96a15,0x200c00), clasp = standardMat(0x29394c), claspBar = standardMat(0xcdd6df);
           [-0.25, 0.25].forEach(function (strapX) {
-            var bagStrap = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.57, 0.62), restraintMat);
+            var bagStrap = new THREE.Mesh(paddedBox(.066,.55,.60,.013), webbing);
             bagStrap.position.x = strapX;
             transferBag.add(bagStrap);
+            var buckle = new THREE.Mesh(paddedBox(.098,.093,.034,.012),clasp);
+            buckle.position.set(strapX,0,-.311); transferBag.add(buckle);
+            [-1,1].forEach(function (sign) {
+              var bar = new THREE.Mesh(new THREE.BoxGeometry(.074,.012,.013),claspBar);
+              bar.position.set(strapX,sign*.024,-.33); transferBag.add(bar);
+            });
           });
           var transferBagPanel = new THREE.Mesh(new THREE.BoxGeometry(0.46, 0.23, 0.025), transferBagPanelMaterial);
           transferBagPanel.position.z = 0.302;
           transferBag.add(transferBagPanel);
           var transferBagHandle = new THREE.Mesh(new THREE.TorusGeometry(0.2, 0.035, 6, 18, Math.PI), standardMat(0xfde68a, 0x3a2505));
-          transferBagHandle.position.y = 0.32;
-          transferBagHandle.rotation.x = Math.PI;
+          transferBagHandle.position.y = .255;
+          transferBagHandle.scale.y = .50;
           transferBag.add(transferBagHandle);
           var transferBagEnvelope = new THREE.Mesh(
-            new THREE.TorusGeometry(0.47, 0.018, 6, 30),
+            sightBrackets(.47,.011),
             new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.84, depthTest: true, depthWrite: false })
           );
           transferBagEnvelope.position.z = 0.318;
@@ -11533,7 +16115,7 @@ var i = 0;
           transferTether.visible = false;
           scene.add(transferTether);
           var transferClearanceMaterial = new THREE.MeshBasicMaterial({ color: 0xfbbf24, transparent: true, opacity: 0.9, depthTest: true, depthWrite: false });
-          var transferClearanceCue = new THREE.Mesh(new THREE.TorusGeometry(transferSafeRadius, 0.035, 8, 40), transferClearanceMaterial);
+          var transferClearanceCue = new THREE.Mesh(sightBrackets(transferSafeRadius,.014), transferClearanceMaterial);
           transferClearanceCue.name = 'iss-hatch-transfer-clearance-cue';
           transferClearanceCue.position.set(0, 0, transferHatchZ - 0.16);
           transferClearanceCue.renderOrder = 7;
@@ -11573,7 +16155,7 @@ var i = 0;
             var object = new THREE.Group();
             object.name = 'iss-harmony-loose-' + id;
             build(object);
-            var halo = new THREE.Mesh(new THREE.TorusGeometry(0.3, 0.018, 6, 28), stowRiskMaterial.clone());
+            var halo = new THREE.Mesh(sightBrackets(.30,.008), stowRiskMaterial.clone());
             halo.position.z = 0.16;
             halo.renderOrder = 7;
             object.add(halo);
@@ -11595,7 +16177,7 @@ var i = 0;
             });
           }
           addHarmonyStowItem('bag', 'sleeping bag', new THREE.Vector3(0.28, 0.34, -11.92), new THREE.Vector3(0.013, -0.006, 0.011), new THREE.Vector3(0.18, 0.11, 0.14), new THREE.Vector3(1.02, -0.58, -12.18), function (object) {
-            var bag = new THREE.Mesh(new THREE.BoxGeometry(0.62, 0.28, 0.34), berthMaterial);
+            var bag = new THREE.Mesh(paddedBox(.62,.28,.34,.11), berthMaterial);
             bag.scale.set(1, 0.82, 1);
             object.add(bag);
             [-0.18, 0.18].forEach(function (strapX) {
@@ -11697,11 +16279,11 @@ var i = 0;
             activityBeacons[id] = beacon;
           }
           addActivityBeacon('harmony', [1.05, 0.02, -11.1], 0xe879f9);
-          addActivityBeacon('destiny', [-0.82, 0.58, -5.45], 0x38bdf8);
+          // Destiny uses the injector's own status lamp and dose ticks.
           addActivityBeacon('unity', [-0.66, 0.82, -0.25], 0x34d399);
           activityBeacons.unity.userData.followCargo = true;
-          addActivityBeacon('tranquility', [-3.4, 0.28, -1.12], 0xfbbf24);
-          addActivityBeacon('cupola', [-6.25, -3.72, -0.25], 0x818cf8);
+          // The filter's illuminated rim marks the Tranquility worksite.
+          // The observation reticle is the Cupola's beacon.
 
           var interiorEarthSkin = null;
           try { interiorEarthSkin = issEarthCanvases(256); } catch (earthTextureError) { interiorEarthSkin = null; }
@@ -11755,22 +16337,70 @@ var i = 0;
           var cupolaWindows = new THREE.Group();
           var cupolaWindowCenters = [[0, 0]];
           for (var windowIndex = 0; windowIndex < 6; windowIndex++) {
-            var windowAngle = windowIndex * Math.PI / 3;
+            var windowAngle = (windowIndex - .5) * Math.PI / 3;
             cupolaWindowCenters.push([Math.cos(windowAngle) * 0.76, Math.sin(windowAngle) * 0.76]);
           }
-          cupolaWindowCenters.forEach(function (offset, index) {
-            var windowRadius = index ? 0.29 : 0.4;
-            var frame = new THREE.Mesh(new THREE.TorusGeometry(windowRadius, 0.055, 8, 28), hatchMat);
-            orientRing(frame, 'y');
-            frame.position.set(-6.25 + offset[0], -4.35, -0.25 + offset[1]);
-            cupolaWindows.add(frame);
-            var shutter = new THREE.Mesh(
-              new THREE.CircleGeometry(windowRadius * 0.91, 24),
-              standardMat(0x263241, 0x02050a)
-            );
-            shutter.rotation.x = -Math.PI / 2;
-            shutter.position.set(-6.25 + offset[0], -4.31, -0.25 + offset[1]);
-            cupolaShutters.add(shutter);
+          // The six angled panes share a radial profile with their seats,
+          // pressure seals and covers. Local +z points into the cabin.
+          function cupolaProfile(index, inset) {
+            var points = [], angle = (index - 1.5) * Math.PI / 3;
+            if (!index) {
+              for (var k=0;k<64;k++) {
+                var theta = k * Math.PI / 32;
+                points.push([(.374-inset)*Math.cos(theta),(.374-inset)*Math.sin(theta),0]);
+              }
+            } else {
+              var inner = .465+inset, outer = .935-inset;
+              [[inner,1],[outer,1],[outer,-1],[inner,-1]].forEach(function (pair) {
+                var r=pair[0], t=pair[1]*(r/Math.sqrt(3)-.055-inset);
+                points.push([(r-.76)*Math.cos(angle)-t*Math.sin(angle),
+                  -(r-.76)*Math.sin(angle)-t*Math.cos(angle), (r-.465)*.27]);
+              });
+            }
+            return points;
+          }
+          function cupolaSurface(index, inset, border, rise) {
+            var outer=cupolaProfile(index,inset), n=outer.length;
+            var vertices=[], uvs=[], faces=[];
+            function add(profile, z) {
+              profile.forEach(function (p) {
+                vertices.push(p[0],p[1],p[2]+z);
+                uvs.push(.5+p[0]*.82,.5+p[1]*.82);
+              });
+            }
+            add(outer,0);
+            if (border) {
+              add(cupolaProfile(index,inset+border),rise);
+              for (var i=0;i<n;i++) {
+                var j=(i+1)%n;
+                faces.push(i,j,j+n,i,j+n,i+n);
+              }
+            } else {
+              for (var t=1;t<n-1;t++) faces.push(0,t,t+1);
+            }
+            var geometry = new THREE.BufferGeometry();
+            geometry.setAttribute('position',new THREE.Float32BufferAttribute(vertices,3));
+            geometry.setAttribute('uv',new THREE.Float32BufferAttribute(uvs,2));
+            geometry.setIndex(faces); geometry.computeVertexNormals();
+            return geometry;
+          }
+          function mountCupolaPart(group, mesh, offset, height) {
+            mesh.rotation.x = -Math.PI/2;
+            mesh.position.set(-6.25+offset[0],height,-.25+offset[1]);
+            group.add(mesh);
+          }
+          var cupolaSeat = standardMat(0x243448,0x020611);
+          var cupolaSeal = standardMat(0x091728,0x010306);
+          var cupolaCover = standardMat(0x697d90,0x02050a);
+          cabinFinish(cupolaCover,'cabin-deck');
+          mountCupolaPart(cupolaWindows,new THREE.Mesh(new THREE.CircleGeometry(1.475,80),cupolaSeat),[0,0],-4.43);
+          mountCupolaPart(cupolaWindows,new THREE.Mesh(new THREE.TorusGeometry(1.14,.042,10,96),hatchBandMat),[0,0],-4.24);
+          cupolaWindowCenters.forEach(function (offset,index) {
+            mountCupolaPart(cupolaWindows,new THREE.Mesh(cupolaSurface(index,-.042,.028,.038),hatchMat),offset,-4.365);
+            mountCupolaPart(cupolaWindows,new THREE.Mesh(cupolaSurface(index,-.014,.019,-.066),cupolaSeal),offset,-4.327);
+            var shutter = new THREE.Mesh(cupolaSurface(index,-.006),cupolaCover);
+            shutter.name = 'iss-cupola-cover-'+index;
+            mountCupolaPart(cupolaShutters,shutter,offset,-4.37);
           });
           cupolaShutters.visible = false;
           // The panes carry the view: the scene's Earth (top at -4.8) sits below
@@ -11793,6 +16423,12 @@ var i = 0;
               var viewCanvas = null;
               try { viewCanvas = issCupolaViewCanvas(target); } catch (viewError) { viewCanvas = null; }
               if (viewCanvas) cupolaViewTextures[target] = interiorEarthTexture(viewCanvas, true);
+              // Move Cairo off the structural rib while keeping the entire
+              // valley registered across the seven shared window UVs.
+              if (target === 'night' && cupolaViewTextures.night) {
+                cupolaViewTextures.night.center.set(.5,.5);
+                cupolaViewTextures.night.rotation = -Math.PI/6;
+              }
             }
             var viewTexture = cupolaViewTextures[target] || null;
             if (cupolaPaneMat.map !== viewTexture) {
@@ -11805,8 +16441,7 @@ var i = 0;
           }
           var cupolaPanes = new THREE.Group();
           cupolaWindowCenters.forEach(function (offset, index) {
-            var paneRadius = (index ? 0.29 : 0.4) * 0.91;
-            var paneGeometry = new THREE.CircleGeometry(paneRadius, 28), paneUv = paneGeometry.attributes.uv, panePos = paneGeometry.attributes.position;
+            var paneGeometry = cupolaSurface(index,0), paneUv = paneGeometry.attributes.uv, panePos = paneGeometry.attributes.position;
             // rotation.x = -PI/2 sends local +y to world -z; canvas y = world +z.
             for (var uvIndex = 0; uvIndex < paneUv.count; uvIndex++) {
               paneUv.setXY(uvIndex, 0.5 + (offset[0] + panePos.getX(uvIndex)) / ISS_CUPOLA_VIEW_SPAN, 0.5 - (offset[1] - panePos.getY(uvIndex)) / ISS_CUPOLA_VIEW_SPAN);
@@ -11820,7 +16455,7 @@ var i = 0;
             cupolaPanes.add(pane);
             // Atmospheric rim, so the pane reads as a window onto a planet rather
             // than a painted disc.
-            var rim = new THREE.Mesh(new THREE.RingGeometry(paneRadius * 0.86, paneRadius, 28), cupolaRimMat);
+            var rim = new THREE.Mesh(cupolaSurface(index,0,.018,0), cupolaRimMat);
             rim.rotation.x = -Math.PI / 2;
             rim.position.set(-6.25 + offset[0], -4.39, -0.25 + offset[1]);
             cupolaPanes.add(rim);
@@ -11832,7 +16467,7 @@ var i = 0;
           cupolaGlow.position.set(-6.25, -4.05, -0.25);
           scene.add(cupolaGlow);
           var cupolaObservationMaterial = new THREE.MeshBasicMaterial({ color: 0x818cf8, transparent: true, opacity: 0.92, depthTest: true, depthWrite: false });
-          var cupolaObservationReticle = new THREE.Mesh(new THREE.TorusGeometry(0.24, 0.024, 7, 4), cupolaObservationMaterial);
+          var cupolaObservationReticle = new THREE.Mesh(sightBrackets(.153,.009), cupolaObservationMaterial);
           cupolaObservationReticle.rotation.x = Math.PI / 2;
           cupolaObservationReticle.renderOrder = 8;
           cupolaObservationReticle.visible = false;
@@ -11840,8 +16475,8 @@ var i = 0;
           var cupolaObservationTicks = [];
           for (var observationTickIndex = 0; observationTickIndex < 12; observationTickIndex++) {
             var observationTickAngle = observationTickIndex * Math.PI * 2 / 12;
-            var observationTick = new THREE.Mesh(new THREE.BoxGeometry(0.07, 0.018, 0.024), cupolaObservationMaterial.clone());
-            observationTick.position.set(Math.cos(observationTickAngle) * 0.36, Math.sin(observationTickAngle) * 0.36, 0);
+            var observationTick = new THREE.Mesh(new THREE.BoxGeometry(0.035, 0.012, 0.012), cupolaObservationMaterial.clone());
+            observationTick.position.set(Math.cos(observationTickAngle) * 0.20, Math.sin(observationTickAngle) * 0.20, 0);
             observationTick.rotation.z = observationTickAngle;
             observationTick.visible = false;
             cupolaObservationTicks.push(observationTick);
@@ -12202,6 +16837,14 @@ var i = 0;
             // Position, camera, and hold-state changes already mark the frame dirty.
           }
           var crewPoseTargets = {
+            extended: {
+              left: [-0.54, -0.31, -0.77, 0.04, -0.15, -0.95],
+              right: [0.54, -0.31, -0.77, 0.04, 0.15, 0.95]
+            },
+            filterBrace: {
+              left: [-0.36, -0.32, -0.68, 0.14, -0.12, -0.92],
+              right: [0.42, -0.4, -0.78, -0.08, 0.08, 0.4]
+            },
             tucked: {
               left: [-0.42, -0.39, -0.76, -0.08, -0.08, -0.32],
               right: [0.42, -0.39, -0.76, -0.08, 0.08, 0.32]
@@ -12251,13 +16894,15 @@ var i = 0;
             var nextPose = (state.observationActive || (state.room === 'cupola' && state.observationCaptured && !state.observationSecured)) ? 'camera' : state.capillaryActive ? 'science' : state.toolHeld ? 'tool' : state.cargoMode === 'held' ? 'cargo' : state.railHeld ? 'rail' : 'tucked';
             if (state.transferMode === 'tethered') nextPose = 'transfer';
             if (state.stowHeldId) nextPose = state.railHeld ? 'stow-braced' : 'stow';
+            if (state.room === 'tranquility' && nextPose === 'tucked' && rollInertia === 2) nextPose = 'extended';
             if (state.handPose !== nextPose) {
               state.handPose = nextPose;
               cv.setAttribute('data-iss-hand-pose', nextPose);
               dirty = true;
             }
             var target = crewPoseTargets[nextPose];
-            var showCrewTool = nextPose === 'tool';
+            if (state.room === 'tranquility' && nextPose === 'rail') target=crewPoseTargets.filterBrace;
+            var showCrewTool = nextPose === 'tool' && state.room !== 'tranquility';
             if (crewTool.visible !== showCrewTool) {
               crewTool.visible = showCrewTool;
               dirty = true;
@@ -12310,9 +16955,12 @@ var i = 0;
           var worksiteAlignmentMinimum = 0.76;
           var worksiteDuration = 1.5;
           var worksiteAngularImpulse = 0.14;
+          // Normalize tucked roll inertia to one. J = I * change in roll rate.
+          var rollInertia = 1, rollTrials = {};
           var capillaryReach = 0.95;
           var capillaryAlignmentMinimum = 0.76;
           var capillaryFlowRate = 1.3;
+          var valveTimer = null;
           var capillaryTargetDose = 3;
           var capillaryDoseMinimum = 2.7;
           var capillaryDoseMaximum = 3.3;
@@ -12355,7 +17003,7 @@ var i = 0;
               var wickScale = Math.max(0.001, wetFraction);
               if (Math.abs(destinyWickWet.scale.y - wickScale) > 0.002) {
                 destinyWickWet.scale.y = wickScale;
-                destinyWickWet.position.y = -0.25 + 0.24 * wickScale;
+                destinyWickWet.position.z = .29 - .24 * wickScale;
                 dirty = true;
               }
             }
@@ -12374,13 +17022,13 @@ var i = 0;
               }
             }
             if (destinyFluidDroplet) {
-              var idleFloat = !_prefersReducedMotion && !state.capillaryActive && !state.capillaryComplete && !state.capillaryOverflow
-                ? Math.sin(now * 0.0021) * 0.035 : 0;
-              var doseRatio = Math.max(0, Math.min(1, state.capillaryDose / capillaryTargetDose));
+              // Magnified spherical reservoir. Volume scales with radius cubed.
+              // A shape oscillation conserves volume across all three axes.
+              var radiusScale = Math.cbrt(Math.max(0,1-state.capillaryDose/3.6));
               var dropletPulse = state.capillaryActive && !_prefersReducedMotion ? 1 + Math.sin(now * 0.004) * 0.035 : 1;
-              destinyFluidDroplet.position.y = destinyFluidDroplet.userData.baseY + idleFloat - doseRatio * 0.08;
-              destinyFluidDroplet.scale.set((0.72 + doseRatio * 0.18) * dropletPulse, (1.18 + doseRatio * 0.16) / dropletPulse, (0.72 + doseRatio * 0.18) * dropletPulse);
-              dirty = dirty || state.capillaryActive || Math.abs(idleFloat) > 0.001;
+              destinyFluidDroplet.position.y = .141 + .085*radiusScale;
+              destinyFluidDroplet.scale.set(radiusScale* dropletPulse,radiusScale/(dropletPulse*dropletPulse),radiusScale*dropletPulse);
+              dirty = dirty || state.capillaryActive;
             }
             var plantColor = state.capillaryComplete ? 0x86efac : 0x4ade80;
             var plantEmissive = state.capillaryComplete ? 0x14532d : 0x0d3c25;
@@ -12412,7 +17060,9 @@ var i = 0;
             return true;
           }
           function setCapillaryAction(on) {
+            if (valveTimer !== null) return false;
             if (!on) {
+              valveTimer = null;
               state.capillaryPressLatched = false;
               if (!state.capillaryActive) return false;
               state.capillaryActive = false;
@@ -12472,6 +17122,7 @@ var i = 0;
               return false;
             }
             state.capillaryAttempts += 1;
+            valveTimer = null;
             state.capillaryPressLatched = true;
             state.capillaryActive = true;
             state.capillaryDose = 0;
@@ -12483,11 +17134,13 @@ var i = 0;
             state.capillaryMaxAngularSpeed = Math.abs(state.angularVelocity);
             state.mode = 'CAPILLARY TRANSFER // 0%';
             setFeedback('VALVE OPEN // TARGET 2.7-3.3 ML', 'info', 1900);
-            announce(__alloT('stem.spacestation.sr_contained_water_valve_open_hold_v_then_release_be', 'Contained water valve open. Hold V, then release between two point seven and three point three milliliters.'));
+            if (on !== 'timer') announce(__alloT('stem.spacestation.sr_contained_water_valve_open_hold_v_then_release_be', 'Contained water valve open. Hold V, then release between two point seven and three point three milliliters.'));
             dirty = true;
             return true;
           }
           function cancelCapillaryAction(quiet) {
+            if (!state.capillaryActive) { state.capillaryPressLatched = false; return; }
+            valveTimer = null;
             var wasActive = state.capillaryActive;
             if (wasActive) state.capillaryAttempts = Math.max(0, state.capillaryAttempts - 1);
             state.capillaryActive = false;
@@ -12516,6 +17169,7 @@ var i = 0;
               if (!stable) {
                 state.capillaryActive = false;
                 state.capillaryOutcome = 'interrupted';
+                if (valveTimer !== null) { valveTimer = null; state.capillaryPressLatched = false; }
                 state.capillaryInterruptions += 1;
                 emit('capillary-interrupted', {
                   room: 'destiny', dose: state.capillaryDose, duration: state.capillaryDuration,
@@ -12526,14 +17180,18 @@ var i = 0;
                 setFeedback('TRANSFER INTERRUPTED // REPOSITION + RELEASE V', 'warn', 2200);
                 announce(__alloT('stem.spacestation.sr_fluid_transfer_interrupted_release_v_stabilize_ne', 'Fluid transfer interrupted. Release V, stabilize near the glovebox, and realign before trying again.'));
               } else {
-                state.capillaryDuration += dt;
-                state.capillaryDose = Math.min(capillaryDoseMaximum, state.capillaryDose + capillaryFlowRate * dt);
+                // End at the actual valve event, even between animation frames.
+                var limit = capillaryDoseMaximum / capillaryFlowRate;
+                var closeAt = valveTimer === null ? limit : Math.min(limit,valveTimer);
+                state.capillaryDuration = Math.min(closeAt,state.capillaryDuration + dt);
+                state.capillaryDose = state.capillaryDuration >= limit ? capillaryDoseMaximum : state.capillaryDuration * capillaryFlowRate;
                 state.capillaryWetFraction = Math.min(1, Math.sqrt(state.capillaryDuration / capillaryWettingDuration));
                 state.capillaryMaxSpeed = Math.max(state.capillaryMaxSpeed, state.velocity.length());
                 state.capillaryMaxAngularSpeed = Math.max(state.capillaryMaxAngularSpeed, Math.abs(state.angularVelocity));
                 state.mode = 'CAPILLARY TRANSFER // ' + state.capillaryDose.toFixed(2) + ' ML';
                 dirty = true;
                 if (state.capillaryDose >= capillaryDoseMaximum) {
+                  if (valveTimer !== null) { valveTimer = null; state.capillaryPressLatched = false; }
                   state.capillaryActive = false;
                   state.capillaryOverflow = true;
                   state.capillaryOutcome = 'overflow';
@@ -12545,12 +17203,16 @@ var i = 0;
                   state.mode = 'CAPILLARY OVERFLOW CONTAINED';
                   setFeedback('OVERFLOW CONTAINED // SURFACE-TENSION BEAD', 'impact', 2600);
                   announce(__alloT('stem.spacestation.sr_the_valve_auto_closed_at_three_point_three_millil', 'The valve auto-closed at three point three milliliters. A water bead clings inside the sealed glovebox because surface tension dominates in microgravity.'));
+                } else if (valveTimer !== null && state.capillaryDuration >= valveTimer) {
+                  valveTimer = null;
+                  setCapillaryAction(false);
                 }
               }
             }
             updateCapillaryVisual(now);
           }
           function resetCapillary() {
+            valveTimer = null;
             state.capillaryDose = 0;
             state.capillaryDuration = 0;
             state.capillaryWetFraction = 0;
@@ -12590,6 +17252,9 @@ var i = 0;
           }
           function updateObservationVisual(now) {
             var shouldShow = state.room === 'cupola';
+            if ((!shouldShow || state.observationSecured || cv._issInteriorCupolaShutters) && camera.zoom !== 1) {
+              camera.zoom = 1; camera.updateProjectionMatrix(); dirty = true;
+            }
             if (cupolaViewTarget !== state.observationTarget) { setCupolaView(state.observationTarget); dirty = true; }
             var showTarget = shouldShow && !state.observationSecured;
             if (cupolaObservationReticle.visible !== showTarget) {
@@ -13061,8 +17726,8 @@ var i = 0;
             announce(__alloT('stem.spacestation.sr_bulky_hatch_transfer_complete_both_your_body_and', 'Bulky hatch transfer complete. Both your body and the lagging bag made their own centered crossings before the bag docked in Destiny.'));
           }
           function setWorksiteVisualComplete(completed) {
-            var filterColor = completed ? 0x25634a : 0x4b5e73;
-            var filterEmissive = completed ? 0x0b3b28 : 0x101b28;
+            var filterColor = completed ? 0x103d32 : 0x0d1b29;
+            var filterEmissive = completed ? 0x032016 : 0x020711;
             var statusColor = completed ? 0x4ade80 : 0xf59e0b;
             if (worksiteFilterMaterial.color.getHex() !== filterColor) {
               worksiteFilterMaterial.color.setHex(filterColor);
@@ -13112,11 +17777,11 @@ var i = 0;
             }
             var worksiteScale = state.worksiteComplete ? 1.08 : 1;
             if (!_prefersReducedMotion && now < state.worksiteRecoilUntil) {
-              worksiteScale += Math.sin(now * 0.035) * 0.09;
-              torqueTool.rotation.z = -0.42 + Math.sin(now * 0.042) * 0.16;
+              worksiteScale += Math.sin(now * 0.035) * 0.02;
+              torqueTool.rotation.z = -.35 + Math.sin(now * 0.042) * 0.05;
               dirty = true;
             } else {
-              var toolRotation = state.worksiteComplete ? 0.18 : -0.42;
+              var toolRotation = -.35 - 1.05 * state.worksiteProgress / worksiteDuration;
               if (Math.abs(torqueTool.rotation.z - toolRotation) > 0.001) { torqueTool.rotation.z = toolRotation; dirty = true; }
             }
             if (Math.abs(worksiteHalo.scale.x - worksiteScale) > 0.002) {
@@ -13170,7 +17835,9 @@ var i = 0;
             state.worksitePressLatched = true;
             if (!state.worksiteBraced) {
               var appliedImpulse = Math.cos(state.yaw) >= 0 ? worksiteAngularImpulse : -worksiteAngularImpulse;
-              state.angularVelocity = Math.max(-0.9, Math.min(0.9, state.angularVelocity + appliedImpulse));
+              var initialRollRate = state.angularVelocity;
+              state.angularVelocity = Math.max(-0.9, Math.min(0.9, initialRollRate + appliedImpulse / rollInertia));
+              if (Math.abs(initialRollRate) < .001) rollTrials[rollInertia] = Math.abs(state.angularVelocity-initialRollRate)*180/Math.PI;
               state.worksiteReactions += 1;
               state.worksiteRecoilUntil = ((window.performance && performance.now) ? performance.now() : Date.now()) + 900;
               state.mode = 'UNBRACED REACTION TORQUE';
@@ -13228,6 +17895,8 @@ var i = 0;
             updateWorksiteVisual(now);
           }
           function resetWorksite() {
+            rollInertia = 1;
+            rollTrials = {};
             state.worksiteProgress = 0;
             state.worksiteProgressStep = 0;
             state.worksiteComplete = false;
@@ -13400,7 +18069,7 @@ var i = 0;
             var nextState = stowSecuredCount() === harmonyStowItems.length ? 'clear' : blockedItem ? 'blocked' : 'risk';
             state.stowAirflowState = nextState;
             drawHarmonyAirflowStatus(nextState, blockedItem);
-            if (blockedItem && !state.stowWarningEmitted) {
+            if (state.room === 'harmony' && blockedItem && !state.stowWarningEmitted) {
               state.stowWarningEmitted = true;
               state.stowWarnings += 1;
               syncStowCanvasProps();
@@ -13555,6 +18224,7 @@ var i = 0;
             }
             state.position.copy(def.center);
             state.velocity.set(0, 0, 0);
+            rollInertia = 1;
             state.angularVelocity = 0;
             state.impactUntil = 0;
             state.railHeld = false;
@@ -13649,10 +18319,55 @@ var i = 0;
           cv._issInteriorStowAction = stowAction;
           cv._issInteriorStowSceneItems = harmonyStowItems;
           cv._issInteriorWorksiteAction = setWorksiteAction;
+          cv._issFilterStart = function(extended) {
+            if(state.room !== 'tranquility' || state.toolHeld || state.transferMode === 'tethered') return;
+            // Reposition only within this room. The rail still has to be caught.
+            moveToRoom('tranquility',false,true);
+            state.position.copy(worksitePoint).add(new THREE.Vector3(0,-.43,.53));
+            state.pitch=Math.atan2(.43,.53);
+            state.yaw=0;
+            rollInertia=extended ? 2 : 1;
+            state.worksiteRecoilUntil=0;
+            updateWorksiteMetrics();
+            announce((extended?'Extended':'Tucked')+' trial. Facing filter, at rest and unbraced. Hold the tool to test the reaction.');
+          };
           cv._issInteriorCapillaryAction = setCapillaryAction;
+          cv._issFaceGlovebox = function () {
+            if (state.room !== 'destiny') return;
+            var center = roomDef('destiny').center;
+            var dx=center.x-.84-state.position.x, dz=center.z+.055-state.position.z;
+            state.yaw=Math.atan2(-dx,-dz);
+            state.pitch=Math.atan2(center.y-.035-state.position.y,Math.hypot(dx,dz));
+            updateCapillaryMetrics(); dirty=true;
+            announce('Facing the Destiny glovebox. The water inlet is on the left and the roots are on the right.');
+          };
+          cv._issTimeValve = function(seconds) {
+            if (state.capillaryActive && valveTimer !== null) { cancelCapillaryAction(false); return; }
+            if (!Number.isFinite(seconds) || seconds < .5 || seconds > 3 || !setCapillaryAction('timer')) return;
+            valveTimer = seconds;
+            setFeedback('TIMER SET // ' + seconds.toFixed(1) + ' S', 'info', 800);
+          };
           cv._issInteriorCapillaryCancel = cancelCapillaryAction;
           cv._issInteriorObservationAction = setObservationAction;
           cv._issInteriorObservationCancel = cancelObservationAction;
+          cv._issCupolaLens = function (command) {
+            if (state.room !== 'cupola' || state.observationSecured || cv._issInteriorCupolaShutters) return;
+            if (command === 'aim') {
+              // For YXZ Euler order roll is around the optical axis. Point
+              // the lens without changing roll, rail contact or momentum.
+              var point = cupolaTargetPoints[state.observationTarget] || cupolaTargetPoints.day;
+              var dx = point.x-state.position.x, dy = point.y-state.position.y, dz = point.z-state.position.z;
+              var horizontal = Math.hypot(dx,dz);
+              if (horizontal > 1e-7) state.yaw = Math.atan2(-dx,-dz);
+              state.pitch = Math.atan2(dy,horizontal);
+              updateObservationMetrics();
+              announce('Lens centered on ' + observationLabel(state.observationTarget) + '.');
+            } else if ([1,1.5,2.5].indexOf(command) >= 0) {
+              camera.zoom = command;
+              camera.updateProjectionMatrix();
+            }
+            dirty = true;
+          };
           cv._issInteriorCenter = centerAndStop;
           cv._issInteriorReset = resetRoute;
           cv._issInteriorGoTo = function (id) {
@@ -13768,6 +18483,32 @@ var i = 0;
               }
             }
             if (worksiteEl) {
+              var trialPanel = state.room === 'tranquility' && shell.querySelector('[data-iss-torque-lab]');
+              var aligned = state.worksiteDistance <= worksiteReach && state.worksiteAlignment >= worksiteAlignmentMinimum;
+              shell.toggleAttribute('data-iss-at-filter',!!trialPanel && aligned);
+              if (trialPanel) {
+                var rollReadout = trialPanel.querySelector('[data-iss-spin]');
+                var spinText = (rollInertia===1?'Tucked':'Extended')+' · Roll '+(state.angularVelocity*180/Math.PI).toFixed(1)+'°/s · '+Math.round(100*state.worksiteProgress/worksiteDuration)+'% secured';
+                if(rollReadout.textContent!==spinText) rollReadout.textContent=spinText;
+                var results=trialPanel.querySelector('[data-iss-trials]');
+                var comparison='First turn from rest · Tucked '+(rollTrials[1]?rollTrials[1].toFixed(1)+'°/s':'—')+' · Extended '+(rollTrials[2]?rollTrials[2].toFixed(1)+'°/s':'—');
+                if(results.textContent!==comparison) results.textContent=comparison;
+                var advice=trialPanel.querySelector('[data-iss-brace-tip]');
+                var tip=state.worksiteComplete?'Filter secured. The rail transferred the reaction torque to the station.':
+                  state.transferMode==='tethered'?'Finish moving the bag before using the tool.':
+                  !aligned?'Choose a starting position to move to the filter and stop.':
+                  state.worksiteBraced?'Braced. Hold the tool for 1.5 seconds to secure the fastener.':
+                  Math.abs(state.angularVelocity)>.001?'Release the tool. Roll continues until you catch the rail or counter the turn.':
+                  'Unbraced. Try one turn, then start again in the other posture.';
+                if(advice.textContent!==tip) advice.textContent=tip;
+                var brace=trialPanel.querySelector('[data-iss-brace]');
+                var braceLabel=state.railHeld?'Release rail':'Catch rail';
+                if(brace.textContent!==braceLabel) brace.textContent=braceLabel;
+                trialPanel.querySelector('[data-iss-turn]').disabled=state.worksiteComplete || !aligned || state.transferMode==='tethered';
+                trialPanel.querySelectorAll('[data-iss-posture]').forEach(function(button){
+                  button.disabled=state.toolHeld || state.worksiteComplete || state.transferMode==='tethered';
+                });
+              }
               var worksiteReady = !state.worksiteComplete && state.room === 'tranquility' && state.worksiteDistance <= worksiteReach && state.worksiteAlignment >= worksiteAlignmentMinimum;
               var worksiteStatus = state.worksiteComplete ? 'complete' : state.toolHeld ? 'working' : !worksiteReady ? (state.room !== 'tranquility' || state.worksiteDistance > worksiteReach ? 'approach' : 'align') : state.worksiteBraced ? 'ready' : 'unbraced';
               worksiteEl.disabled = false;
@@ -13780,18 +18521,46 @@ var i = 0;
             }
             if (capillaryEl) {
               var capillaryProcedureReady = Number(cv._issInteriorResearchStep || 0) >= 1;
+              var lab = state.room === 'destiny' && shell.querySelector('[data-iss-wick-lab]');
+              shell.toggleAttribute('data-iss-at-wick', !!lab && state.capillaryDistance <= capillaryReach && state.capillaryAlignment >= capillaryAlignmentMinimum && state.capillaryStable);
+              if (lab) {
+                var run = lab.querySelector('[data-iss-valve-run]');
+                var clock = lab.querySelector('[data-iss-valve-time]');
+                if (run && clock) {
+                  run.disabled = state.capillaryComplete || !capillaryProcedureReady || (state.capillaryActive && valveTimer === null);
+                  clock.disabled = state.capillaryActive || state.capillaryComplete;
+                  var runLabel = state.capillaryComplete ? 'Wick primed' : valveTimer !== null ? 'Cancel trial' : 'Run timer';
+                  if (run.textContent !== runLabel) run.textContent = runLabel;
+                }
+                var liquid = lab.querySelector('[data-iss-liquid]'), wet = lab.querySelector('[data-iss-wet]');
+                liquid.value = state.capillaryDose; wet.value = state.capillaryWetFraction;
+                var values = lab.querySelector('[data-iss-dose-values]');
+                var valueText = state.capillaryDuration.toFixed(2)+' s · '+state.capillaryDose.toFixed(2)+' mL delivered · '+
+                  (3.6-state.capillaryDose).toFixed(2)+' mL left · '+Math.round(state.capillaryWetFraction*100)+'% of wick wet';
+                if (values.textContent !== valueText) values.textContent=valueText;
+                var coaching = lab.querySelector('[data-iss-dose-guide]');
+                var cue = state.capillaryComplete ? 'Roots reached. Start the camera and record a baseline in the research procedure.' :
+                  state.capillaryActive ? valveTimer !== null ? 'Timer running. Watch the blue front move toward the roots.' : 'Manual dose. Release V from 2.7 mL to just below 3.3 mL.' :
+                  state.capillaryOverflow ? 'The valve shut at 3.3 mL. Try less time with a fresh sample.' :
+                  state.capillaryOutcome === 'underfill' ? 'Underfilled. Try a longer opening with a fresh sample.' :
+                  !capillaryProcedureReady ? 'Secure the sample before opening the water valve.' :
+                  state.capillaryDistance > capillaryReach ? 'Move within 0.95 m of the injector.' :
+                  state.capillaryAlignment < capillaryAlignmentMinimum ? 'Face the glovebox to align with the valve.' :
+                  !state.capillaryStable ? 'Stop moving or catch the rail before starting.' : 'Ready. Predict the dose by multiplying seconds by 1.3 mL/s.';
+                if (coaching.textContent !== cue) coaching.textContent = cue;
+              }
               var capillaryReady = !state.capillaryComplete && capillaryProcedureReady && state.room === 'destiny' && state.capillaryDistance <= capillaryReach && state.capillaryAlignment >= capillaryAlignmentMinimum && state.capillaryStable;
               var capillaryStatus = state.capillaryComplete ? 'complete' : state.capillaryActive ? (state.capillaryDose >= capillaryDoseMinimum ? 'target' : 'priming')
                 : state.capillaryOverflow ? 'overflow' : state.capillaryOutcome === 'underfill' ? 'underfill'
                 : state.capillaryOutcome === 'interrupted' ? 'interrupted' : state.room !== 'destiny' || state.capillaryDistance > capillaryReach ? 'approach'
                 : state.capillaryAlignment < capillaryAlignmentMinimum ? 'align' : !state.capillaryStable ? 'unstable'
                 : !capillaryProcedureReady ? 'locked' : 'ready';
-              capillaryEl.disabled = false;
               capillaryEl.textContent = state.capillaryComplete ? 'Wick primed' : state.capillaryActive
-                ? (state.capillaryDose >= capillaryDoseMinimum ? 'Target band - release V' : 'Dosing wick ' + state.capillaryDose.toFixed(2) + ' mL')
+                ? (valveTimer !== null ? 'Timed dose ' + state.capillaryDose.toFixed(2) + ' mL' : state.capillaryDose >= capillaryDoseMinimum ? 'Target band - release V' : 'Dosing wick ' + state.capillaryDose.toFixed(2) + ' mL')
                 : state.capillaryOverflow ? 'Overflow contained — retry (V)'
                 : state.capillaryOutcome === 'underfill' ? 'Underfill ' + state.capillaryDose.toFixed(2) + ' mL — retry (V)' : 'Dose wick (V)';
-              capillaryEl.setAttribute('aria-disabled', state.capillaryComplete ? 'true' : 'false');
+              capillaryEl.disabled = valveTimer !== null;
+              capillaryEl.setAttribute('aria-disabled', state.capillaryComplete || valveTimer !== null ? 'true' : 'false');
               capillaryEl.setAttribute('aria-pressed', state.capillaryActive ? 'true' : 'false');
               capillaryEl.setAttribute('data-iss-interior-capillary-status', capillaryStatus);
               capillaryEl.setAttribute('data-iss-interior-capillary-dose', state.capillaryDose.toFixed(2));
@@ -13807,8 +18576,9 @@ var i = 0;
               if (capillaryReadoutEl) {
                 var capillaryReadout = state.capillaryComplete ? 'Transfer complete at ' + state.capillaryDose.toFixed(2) + ' milliliters.'
                   : state.capillaryOverflow ? 'Overflow contained at 3.3 milliliters. Release V, stabilize, and retry.'
-                  : state.capillaryOutcome === 'underfill' ? 'Underfill. Reopen the valve and continue to at least 2.7 milliliters.'
+                  : state.capillaryOutcome === 'underfill' ? 'Underfill. Start a fresh trial and reach at least 2.7 milliliters.'
                   : state.capillaryOutcome === 'interrupted' ? 'Transfer interrupted. Stabilize, face the glovebox ring, and retry.'
+                  : state.capillaryActive && valveTimer !== null ? 'Timed valve open. It will close automatically.'
                   : state.capillaryActive && state.capillaryDose >= capillaryDoseMinimum ? 'Target band reached. Release V now before 3.3 milliliters.'
                   : state.capillaryActive ? 'Dosing contained wick. Target band starts at 2.7 milliliters.'
                   : !capillaryProcedureReady && state.room === 'destiny' ? 'Water valve locked. Secure the plant sample first.'
@@ -14152,7 +18922,7 @@ var i = 0;
             if (!_prefersReducedMotion) {
               earth.rotation.y += dt * 0.012;
               earthClouds.rotation.y += dt * 0.015;
-              fan.rotation.z = now * (state.worksiteComplete ? 0.0021 : 0.0011);
+              fan.rotation.z += dt * (state.worksiteComplete ? 2.1 : 1.1);
               Object.keys(activityBeacons).forEach(function (id, beaconIndex) {
                 if (!activityBeacons[id].userData.followCargo) {
                   activityBeacons[id].position.y = activityBeacons[id].userData.baseY + Math.sin(now * 0.0024 + beaconIndex) * 0.045;
@@ -14502,11 +19272,14 @@ var i = 0;
             cv._issInteriorCargoAction = null;
             cv._issInteriorTransferAction = null;
             cv._issInteriorWorksiteAction = null;
+            cv._issFilterStart = null;
             cv._issInteriorStowAction = null;
             cv._issInteriorStowSceneItems = null;
             cv._issInteriorCapillaryAction = null;
+            cv._issTimeValve = cv._issFaceGlovebox = null;
             cv._issInteriorCapillaryCancel = null;
             cv._issInteriorObservationAction = null;
+            cv._issCupolaLens = null;
             cv._issInteriorObservationCancel = null;
             cv._issInteriorSecureCupola = null;
             cv._issInteriorCenter = null;
@@ -14776,35 +19549,48 @@ var i = 0;
         var completedDockRuns = Math.max(0, Number(d.dockRuns) || 0);
         var completedDockWins = Math.max(0, Number(d.dockWins) || 0);
         // Game state (meters; station docking port at origin, approach along +Y = right)
-        var st = { x: 26, y: -190, vx: 0, vy: 1.0, fuel: 100, propellant: 80, t: 0, over: false, paused: false, timeScale: 4, precision: false, damp: false, deltaV: 0, scenario: 'rendezvous', forecastSeconds: 60, camera: 'approach', pulseSeconds: .5, lastManeuver: null, msg: '', trail: [], lastTrail: 0, thrust: { up: false, down: false, fwd: false, back: false } };
+        var st = { x: 26, y: -190, z: 0, vx: 0, vy: 1.0, vz: 0, fuel: 100, propellant: 80, t: 0, over: false, paused: true, timeScale: 4, precision: false, damp: false, deltaV: 0, scenario: 'rendezvous', forecastSeconds: 60, camera: 'approach', pulseSeconds: .5, lastManeuver: null, msg: '', trail: [], lastTrail: 0, thrust: { up: false, down: false, fwd: false, back: false, left: false, right: false } };
         var practiceStarts = {
+          slip: { x: .3, y: -18, z: 3.15, vx: -.015, vy: .34, vz: .032, label: 'Side slip' },
+          double: { x: .3, y: -18, z: 3.15, vx: -.015, vy: .67, vz: .032, label: 'Two burns' },
           rendezvous: { x: 26, y: -190, vx: 0, vy: 1, label: __alloT('stem.spacestation.dock_practice_rendezvous', 'Rendezvous') },
           final: { x: .6, y: -25, vx: -.015, vy: .24, label: __alloT('stem.spacestation.dock_practice_final', 'Final approach') },
+          braking: { x: 0, y: -18, vx: 0, vy: .63, label: 'Brake challenge' },
+          overshoot: { x: 2, y: -16.5, z: 1.5, vx: -.16, vy: .4, vz: -.12, label: __alloT('stem.spacestation.dock_practice_overshoot', 'Overshoot') },
           drift: { x: 8, y: -50, vx: .15, vy: .65, label: __alloT('stem.spacestation.dock_practice_drift', 'Cross drift') },
           flyby: { x: 85, y: -55, vx: -.1, vy: 1.2, label: __alloT('stem.spacestation.dock_practice_flyby', 'Flyby') }
         };
         cv._dockState = st;
-        // Local radial / along-track HCW dynamics about a circular 420 km orbit.
+        // Three-axis Hill / Clohessy-Wiltshire (HCW) dynamics about a circular 420 km orbit.
         // The orbital rate is physical, not exaggerated. Only the clock is accelerated.
         // MIT 16.346 lecture 26: https://ocw.mit.edu/courses/16-346-astrodynamics-fall-2008/resources/lec_26/
         var N_ORBIT = Math.sqrt(3.986004418e14 / Math.pow(6371000 + 420000, 3));
         var DRY_MASS = 8000, PROPELLANT = 80, THRUST = 400, ISP = 220, G0 = 9.80665;
         var ACCEL = THRUST / (DRY_MASS + PROPELLANT), DT = 1 / 60;
         function acceleration() { return THRUST * (st.precision ? .25 : 1) / (DRY_MASS + st.propellant); }
+        // x = radial out, y = forward along track, z = cross-track right
+        // in the pilot's camera. The station reference point sits 5 m
+        // behind the contact plane. Keep that gap distinct from slant range.
+        function vehicleRange(p) { return Math.hypot(p.x, p.y, p.z); }
+        function vehicleSpeed(p) { return Math.hypot(p.vx, p.vy, p.vz); }
+        function axisOffset(p) { return Math.hypot(p.x, p.z); }
+        function rangeProduct(p) { return p.x * p.vx + p.y * p.vy + p.z * p.vz; }
+        function outsideApproach(p) { return vehicleRange(p) > 420 || p.y > 35; }
+        function phasePoint(p) { return { x: p.x, y: p.y, z: p.z, vx: p.vx, vy: p.vy, vz: p.vz }; }
         function brakingSnapshot() {
-          var speed = Math.sqrt(st.vx * st.vx + st.vy * st.vy);
-          var range = Math.sqrt(st.x * st.x + st.y * st.y);
+          var speed = vehicleSpeed(st);
+          var range = vehicleRange(st);
           var remainingDeltaV = ISP * G0 * Math.log1p(st.propellant / DRY_MASS);
           // Each fixed-axis thruster spends propellant separately. Cancelling
-          // diagonal motion costs the sum of the two component impulses.
-          var requiredDeltaV = Math.abs(st.vx) + Math.abs(st.vy);
+          // diagonal motion costs the sum of the component impulses.
+          var requiredDeltaV = Math.abs(st.vx) + Math.abs(st.vy) + Math.abs(st.vz);
           var reason = st.propellant <= 0 ? 'empty' : remainingDeltaV + 1e-9 < requiredDeltaV ? 'insufficient' : 'available';
           // Constant initial acceleration estimate; this is not a propagated
           // powered HCW trajectory or a guarantee of a clear capture path.
           var distance = reason === 'available' ? speed * speed / (2 * acceleration()) : Infinity;
           return { reason: reason, remainingDeltaV: remainingDeltaV, distance: distance, margin: range - distance - 5 };
         }
-        function propagateRelative(state, dt, ax, ay) {
+        function propagateRelative(state, dt, ax, ay, az) {
           // RK4 keeps the velocity-dependent Coriolis term accurate in both the
           // live flight and coast prediction. No artificial friction in vacuum.
           function rate(st) {
@@ -14812,18 +19598,30 @@ var i = 0;
           }
           function offset(k, scale) { return { x: state.x + k[0] * scale, y: state.y + k[1] * scale, vx: state.vx + k[2] * scale, vy: state.vy + k[3] * scale }; }
           var a = rate(state), b = rate(offset(a, dt / 2)), c = rate(offset(b, dt / 2)), e = rate(offset(c, dt));
-          return { x: state.x + dt / 6 * (a[0] + 2 * b[0] + 2 * c[0] + e[0]), y: state.y + dt / 6 * (a[1] + 2 * b[1] + 2 * c[1] + e[1]), vx: state.vx + dt / 6 * (a[2] + 2 * b[2] + 2 * c[2] + e[2]), vy: state.vy + dt / 6 * (a[3] + 2 * b[3] + 2 * c[3] + e[3]) };
+          // Decoupled HCW normal axis z'' + n²z = az (MIT lecture 26).
+          // Exact constant-acceleration solution over each burn or coast.
+          // The half-angle form avoids cancellation on very short burns.
+          var z = state.z, vz = state.vz;
+          if (az || z || vz) {
+            var n = realMode ? N_ORBIT : 0;
+            var sinc = n ? Math.sin(n * dt) / n : dt;
+            var integral = n ? 2 * Math.pow(Math.sin(n * dt / 2) / n, 2) : dt * dt / 2;
+            var normal = (az || 0) - n * n * z;
+            z += vz * sinc + normal * integral;
+            vz += normal * sinc - n * n * vz * integral;
+          }
+          return { x: state.x + dt / 6 * (a[0] + 2 * b[0] + 2 * c[0] + e[0]), y: state.y + dt / 6 * (a[1] + 2 * b[1] + 2 * c[1] + e[1]), vx: state.vx + dt / 6 * (a[2] + 2 * b[2] + 2 * c[2] + e[2]), vy: state.vy + dt / 6 * (a[3] + 2 * b[3] + 2 * c[3] + e[3]), z: z, vz: vz };
         }
         var forecastKey = '', cachedForecast = null;
         function coastForecast() {
           // The same HCW integrator as live flight, with every thruster off.
           // Stop at the first contact or zone exit: never draw through hardware
           // and report a later, fictitious arrival as a successful approach.
-          var key = [st.x, st.y, st.vx, st.vy, realMode, st.forecastSeconds, st.over].join(':');
+          var key = [st.x, st.y, st.z, st.vx, st.vy, st.vz, realMode, st.forecastSeconds, st.over].join(':');
           if (cachedForecast && key === forecastKey) return cachedForecast;
-          var point = { x: st.x, y: st.y, vx: st.vx, vy: st.vy, time: 0 };
+          var point = phasePoint(st); point.time = 0;
           var points = [point], terminal = null, planeCrossing = null;
-          function outside(p) { return Math.hypot(p.x, p.y) > 420 || p.y > 35; }
+          var outside = outsideApproach;
           if (st.over) terminal = 'complete'; else if (outside(point)) terminal = 'exit';
           while (!terminal && point.time < st.forecastSeconds) {
             var dt = Math.min(2, st.forecastSeconds - point.time);
@@ -14841,7 +19639,7 @@ var i = 0;
             if (point.y < -5 && next.y >= -5) {
               var contactPoint = locateEvent(function (sample) { return sample.y >= -5; });
               contactPoint.y = -5; planeCrossing = contactPoint;
-              if (Math.abs(contactPoint.x) < 70) { terminal = 'contact'; next = contactPoint; dt = contactPoint.time - point.time; }
+              if (axisOffset(contactPoint) < 70) { terminal = 'contact'; next = contactPoint; dt = contactPoint.time - point.time; }
             }
             if (!terminal && outside(next)) {
               next = locateEvent(outside); dt = next.time - point.time; terminal = 'exit';
@@ -14850,11 +19648,11 @@ var i = 0;
             next.time = point.time + dt;
             points.push(next); point = next;
           }
-          var speed = Math.hypot(point.vx, point.vy), offset = Math.abs(point.x);
+          var speed = vehicleSpeed(point), offset = axisOffset(point);
           forecastKey = key;
           cachedForecast = { points: points, endpoint: point, horizon: st.forecastSeconds,
             terminal: terminal, planeCrossing: planeCrossing, speed: speed, offset: offset,
-            range: Math.hypot(point.x, point.y),
+            range: vehicleRange(point),
             capture: terminal === 'contact' && speed <= .6 && offset < 2.5 };
           return cachedForecast;
         }
@@ -14871,22 +19669,26 @@ var i = 0;
           for (var i = 1; i < forecast.points.length && forecast.points[i].time <= seconds; i++) point = forecast.points[i];
           // Preserve exact event coordinates. Partial knots use the same RK4
           // propagator as the forecast, not a chord through a curved orbit.
-          var sample = seconds === point.time ? { x: point.x, y: point.y, vx: point.vx, vy: point.vy } : propagateRelative(point, seconds - point.time, 0, 0);
-          sample.time = seconds; sample.range = Math.hypot(sample.x, sample.y);
-          sample.offset = Math.abs(sample.x); sample.speed = Math.hypot(sample.vx, sample.vy);
-          sample.closing = sample.range > 0 ? -(sample.x * sample.vx + sample.y * sample.vy) / sample.range : 0;
+          var sample = seconds === point.time ? phasePoint(point) : propagateRelative(point, seconds - point.time, 0, 0);
+          sample.time = seconds; sample.range = vehicleRange(sample);
+          sample.offset = axisOffset(sample); sample.speed = vehicleSpeed(sample);
+          sample.closing = sample.range > 0 ? -(rangeProduct(sample)) / sample.range : 0;
           return sample;
         }
-        var closestForecast = null, cachedClosest = null;
-        function closestApproach() {
-          var forecast = coastForecast();
-          if (closestForecast === forecast && cachedClosest) return cachedClosest;
+        // Same orbit, different questions. Nearest the station minimizes
+        // x² + y² + z². Best alignment minimizes x² + z² and ignores the gap.
+        // Cache by forecast, including the saved path, so a seek is cheap.
+        var nearestByRange = new WeakMap(), nearestByAxis = new WeakMap();
+        function coastMinimum(forecast, axisOnly) {
+          var cache = axisOnly ? nearestByAxis : nearestByRange, field = axisOnly ? 'offset' : 'range';
+          if (cache.has(forecast)) return cache.get(forecast);
           var best = coastSample(forecast, 0);
           function consider(sample) {
-            if (sample.range < best.range || (sample.range === best.range && sample.time < best.time)) best = sample;
+            if (sample[field] < best[field] || (sample[field] === best[field] && sample.time < best.time)) best = sample;
           }
-          function slope(sample) { return sample.x * sample.vx + sample.y * sample.vy; }
-          // Refine closing-to-opening roots of d(range²)/dt = 2 r·v.
+          function slope(sample) { return axisOnly ? sample.x * sample.vx + sample.z * sample.vz : rangeProduct(sample); }
+          // Refine minima by the sign of d(distance²)/dt = 2 r·v. This
+          // also works when the trajectory passes straight through the axis.
           // Include every knot, midpoint and exact terminal boundary. The
           // midpoint also splits shallow extrema within a 2-second interval.
           var left = best;
@@ -14907,9 +19709,10 @@ var i = 0;
             left = right;
           }
           best.boundary = best.time === 0 ? 'now' : best.time === forecast.endpoint.time ? 'end' : 'interior';
-          closestForecast = forecast; cachedClosest = best;
+          cache.set(forecast, best);
           return best;
         }
+        function closestApproach() { return coastMinimum(coastForecast(), false); }
         cv._dockClosestApproach = function () { return Object.assign({}, closestApproach()); };
         function forecastInspection() {
           var forecast = coastForecast(), sample = coastSample(forecast, forecastTime);
@@ -14948,6 +19751,7 @@ var i = 0;
           var current = coastSample(coastForecast(), forecastTime), reference = savedSample(current.time), window = referenceWindow();
           return { active: !!savedCoast, available: !!reference, missionTime: st.t + current.time, current: current, reference: reference,
             deltaRange: reference ? current.range - reference.range : null, deltaSpeed: reference ? current.speed - reference.speed : null,
+            deltaOffset: reference ? current.offset - reference.offset : null,
             deltaClosing: reference ? current.closing - reference.closing : null,
             epoch: savedCoast ? savedCoast.epoch : null, sharedStart: window.start, sharedEnd: window.end };
         }
@@ -14968,21 +19772,32 @@ var i = 0;
         };
         cv._dockTimelineMetric = function () { return timelineMetric; };
         cv._dockSetTimelineMetric = function (metric) {
-          if (metric !== 'range' && metric !== 'closing') return;
+          if (metric !== 'range' && metric !== 'closing' && metric !== 'offset') return;
           cancelRangeDrag(); timelineMetric = metric; updateHudMirror(); draw();
+        };
+        cv._dockInspectMinimum = function (field) {
+          if (field !== 'offset' && field !== 'range') return;
+          var forecast = coastForecast();
+          if (!(forecast.endpoint.time > 0)) return;
+          var point = coastMinimum(forecast, field === 'offset');
+          cv._dockSetForecastTime(point.time);
+          announceToSR(__alloFill(__alloT('stem.spacestation.dock_offset_inspect', '{event} at {time} seconds ahead. Range {range} meters. Offset {offset} meters. Forecast only.'), {
+            event: field === 'offset' ? __alloT('stem.spacestation.dock_axis_minimum', 'Smallest offset') : __alloT('stem.spacestation.dock_range_minimum', 'Closest range'),
+            time: point.time.toFixed(2), range: point.range.toFixed(2), offset: point.offset.toFixed(3)
+          }));
         };
         var closingScaleForecast = null, closingScaleReference = null, closingScaleEpoch = -1, closingScaleMax = .05;
         function closingLimit(forecast, window) {
           if (closingScaleForecast === forecast && closingScaleReference === savedCoast && closingScaleEpoch === st.t) return closingScaleMax;
           var maximum = 0, omega = realMode ? Math.sqrt(3) * N_ORBIT : 0;
           // |closing rate| <= speed. Coriolis does no speed work, so the HCW
-          // equations give d(speed)/dt <= 3 n² |x| and d|x|/dt <= speed.
+          // equations give d(speed)/dt <= 3 n² offset and |d(offset)/dt| <= speed.
           // Their comparison solution bounds each whole coast interval,
           // including between knots, without using the inspected sample.
           [forecast.points, window.points].forEach(function (points) {
             points.forEach(function (point, i) {
               var dt = i + 1 < points.length ? points[i + 1].time - point.time : 0;
-              var bound = Math.hypot(point.vx, point.vy) * Math.cosh(omega * dt) + omega * Math.abs(point.x) * Math.sinh(omega * dt);
+              var bound = vehicleSpeed(point) * Math.cosh(omega * dt) + omega * axisOffset(point) * Math.sinh(omega * dt);
               maximum = Math.max(maximum, bound);
             });
           });
@@ -14994,31 +19809,49 @@ var i = 0;
         function rangeTimeline(width) {
           width = typeof width === 'number' && Number.isFinite(width) ? Math.max(240, Math.min(1600, width)) : 640;
           var forecast = coastForecast(), selected = coastSample(forecast, forecastTime), closest = closestApproach();
-          var maximum = 1, window = referenceWindow(), comparison = coastComparison();
-          forecast.points.concat(window.points).forEach(function (point) { maximum = Math.max(maximum, Math.hypot(point.x, point.y)); });
+          var alignment = timelineMetric === 'offset', aligned = alignment ? coastMinimum(forecast, true) : null;
+          var maximum = 1, maxOffset = 2.5, window = referenceWindow(), comparison = coastComparison();
+          forecast.points.concat(window.points).forEach(function (point) {
+            maximum = Math.max(maximum, vehicleRange(point));
+            if (alignment) maxOffset = Math.max(maxOffset, axisOffset(point));
+          });
           // A zero baseline and forecast-wide bounds keep scrubbing honest:
           // selecting a different point cannot stretch the range curve.
-          var ideal = maximum / 3, decade = Math.pow(10, Math.floor(Math.log10(ideal))), fraction = ideal / decade;
-          var step = (fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10) * decade;
-          var rangeMax = Math.ceil(maximum * 1.05 / step) * step;
+          function chartMax(high) {
+            var ideal = high / 3, decade = Math.pow(10, Math.floor(Math.log10(ideal))), fraction = ideal / decade;
+            var step = (fraction <= 1 ? 1 : fraction <= 2 ? 2 : fraction <= 5 ? 5 : 10) * decade;
+            return Math.ceil(high * 1.05 / step) * step;
+          }
+          var rangeMax = chartMax(maximum);
           var left = 50, right = width - 18, top = 22, bottom = 142, duration = forecast.endpoint.time;
-          var signed = timelineMetric === 'closing', limit = signed ? closingLimit(forecast, window) : rangeMax;
+          var signed = timelineMetric === 'closing', limit = signed ? closingLimit(forecast, window) : alignment ? chartMax(maxOffset) : rangeMax;
           var valueMin = signed ? -limit : 0, valueMax = limit;
           var zeroY = bottom - (0 - valueMin) / (valueMax - valueMin) * (bottom - top);
           function project(sample) {
-            var value = signed ? sample.closing : sample.range;
+            var value = sample[timelineMetric];
             return Object.assign({}, sample, { value: value, px: left + (duration > 0 ? sample.time / duration : 0) * (right - left), py: bottom - (value - valueMin) / (valueMax - valueMin) * (bottom - top) });
           }
-          var times = forecast.points.map(function (point) { return point.time; }).concat([selected.time, closest.time]).sort(function (a, b) { return a - b; });
+          var times = forecast.points.map(function (point) { return point.time; }).concat([selected.time, closest.time]);
+          if (aligned) times.push(aligned.time);
+          times.sort(function (a, b) { return a - b; });
           var points = times.filter(function (time, i) { return !i || time !== times[i - 1]; }).map(function (time) {
             var sample = project(coastSample(forecast, time));
-            return { time: time, range: sample.range, closing: sample.closing, value: sample.value, px: sample.px, py: sample.py };
+            return { time: time, range: sample.range, closing: sample.closing, offset: sample.offset, value: sample.value, px: sample.px, py: sample.py };
           });
           var referenceSamples = window.points.slice();
+          if (alignment && window.points.length) {
+            var savedBest = coastMinimum(savedCoast.forecast, true);
+            var at = savedBest.time - (st.t - savedCoast.epoch);
+            if (at > window.start && at < window.end && !referenceSamples.some(function (point) { return point.time === at; })) {
+              referenceSamples.push(Object.assign({}, savedBest, { savedTime: savedBest.time, time: at }));
+            }
+          }
           if (comparison.reference && !referenceSamples.some(function (point) { return point.time === selected.time; })) referenceSamples.push(Object.assign({}, comparison.reference, { savedTime: comparison.reference.time, time: selected.time }));
           referenceSamples.sort(function (a, b) { return a.time - b.time; });
           return { width: width, height: 184, left: left, right: right, top: top, bottom: bottom, duration: duration, rangeMax: rangeMax,
             metric: timelineMetric, valueMin: valueMin, valueMax: valueMax, zeroY: zeroY,
+            aligned: aligned ? project(aligned) : null,
+            offsetLine: alignment ? bottom - 2.5 / valueMax * (bottom - top) : null,
             points: points, selected: project(selected), closest: project(closest),
             referencePoints: referenceSamples.map(project), referenceSelected: comparison.reference ? project(Object.assign({}, comparison.reference, { savedTime: comparison.reference.time, time: selected.time })) : null,
             referenceEnd: window.points.length ? project(window.points[window.points.length - 1]) : null };
@@ -15071,7 +19904,13 @@ var i = 0;
           width = typeof width === 'number' && Number.isFinite(width) && width > 0 ? width : 640;
           var forecast = coastForecast(), selected = coastSample(forecast, forecastTime), closest = closestApproach(), window = referenceWindow();
           var radius = Math.min(90, Math.max(1, (width - 96) / 2)), cx = width / 2, cy = 128, limit = closingLimit(forecast, window), scale = radius / limit;
-          function project(point) { return Object.assign({}, point, { px: cx + point.vy * scale, py: cy - point.vx * scale }); }
+          // The plot is a slice through the sphere of allowed velocities
+          // at the selected cross-track speed. All three axes count.
+          function project(point) {
+            var budget = .6 * .6 - point.vz * point.vz;
+            return Object.assign({}, point, { px: cx + point.vy * scale, py: cy - point.vx * scale,
+              planarSpeed: Math.hypot(point.vx, point.vy), planarLimit: budget < 0 ? null : Math.sqrt(budget) });
+          }
           var times = forecast.points.map(function (point) { return point.time; }).concat([selected.time, closest.time]).sort(function (a, b) { return a - b; });
           var points = times.filter(function (time, i) { return !i || time !== times[i - 1]; }).map(function (time) { return project(coastSample(forecast, time)); });
           var reference = savedSample(selected.time), referencePoints = window.points.slice();
@@ -15119,8 +19958,15 @@ var i = 0;
           function path(points) { return points.map(function (point, i) { return (i ? 'L' : 'M') + point.px + ' ' + point.py; }).join(' '); }
           svg.setAttribute('viewBox', '0 0 ' + view.width + ' 260'); svg.setAttribute('data-pickable', String(view.pickable));
           svg.setAttribute('aria-valuemax', String(view.duration)); svg.setAttribute('aria-valuenow', String(sample.time)); svg.setAttribute('aria-disabled', String(view.duration === 0));
-          svg.setAttribute('aria-valuetext', __alloFill(__alloT('stem.spacestation.dock_velocity_value', '{time} seconds ahead; radial velocity {radial}, along-track velocity {along}, total speed {speed} meters per second. Prediction only.'), { time: sample.time.toFixed(1), radial: sample.vx.toFixed(3), along: sample.vy.toFixed(3), speed: sample.speed.toFixed(3) }));
+          svg.setAttribute('aria-valuetext', __alloFill(__alloT('stem.spacestation.dock_velocity_value_3d', '{time} seconds ahead. Radial velocity {radial}, along-track velocity {along}, sideways velocity {cross}, total speed {speed} meters per second. Prediction only.'), { time: sample.time.toFixed(1), radial: sample.vx.toFixed(3), along: sample.vy.toFixed(3), cross: sample.vz.toFixed(3), speed: sample.speed.toFixed(3) }));
           attrs('[data-dock-velocity-ring]', { cx: view.cx, cy: view.cy, r: view.radius });
+          var budget = sample.planarLimit;
+          attrs('[data-dock-velocity-budget]', { cx: view.cx, cy: view.cy, r: Math.min(view.radius, budget * view.scale),
+            visibility: budget !== null && budget <= view.limit ? 'visible' : 'hidden' });
+          var caption = panel.querySelector('[data-dock-velocity-budget-label]');
+          if (caption) caption.textContent = budget === null ? 'Sideways speed alone exceeds the 0.60 m/s contact limit.' :
+            'At this sideways speed, the arrow may reach ' + budget.toFixed(3) + ' m/s at contact' +
+            (budget > view.limit ? ' (beyond this scale).' : budget === 0 ? '. Only zero in-plane speed fits.' : ' (green circle).');
           attrs('[data-dock-velocity-half-ring]', { cx: view.cx, cy: view.cy, r: view.radius / 2 });
           attrs('[data-dock-velocity-axis-x]', { x1: view.left, x2: view.right, y1: view.cy, y2: view.cy });
           attrs('[data-dock-velocity-axis-y]', { x1: view.cx, x2: view.cx, y1: view.top, y2: view.bottom });
@@ -15135,39 +19981,73 @@ var i = 0;
           attrs('[data-dock-velocity-path]', { d: path(view.points) });
           attrs('[data-dock-velocity-reference-path]', { d: path(view.referencePoints), visibility: view.referencePoints.length ? 'visible' : 'hidden' });
           attrs('[data-dock-velocity-components-lines]', { d: 'M' + view.cx + ' ' + view.cy + ' H' + sample.px + ' V' + sample.py, visibility: velocityComponents ? 'visible' : 'hidden' });
-          attrs('[data-dock-velocity-current]', { x1: view.cx, y1: view.cy, x2: sample.px, y2: sample.py, 'marker-end': sample.speed * view.scale >= 8 ? 'url(#iss-dock-velocity-head)' : 'none' });
+          attrs('[data-dock-velocity-current]', { x1: view.cx, y1: view.cy, x2: sample.px, y2: sample.py, 'marker-end': sample.planarSpeed * view.scale >= 8 ? 'url(#iss-dock-velocity-head)' : 'none' });
           attrs('[data-dock-velocity-current-dot]', { cx: sample.px, cy: sample.py });
           var saved = view.referenceSelected;
-          attrs('[data-dock-velocity-reference]', { x1: view.cx, y1: view.cy, x2: saved ? saved.px : view.cx, y2: saved ? saved.py : view.cy, visibility: saved ? 'visible' : 'hidden', 'marker-end': saved && saved.speed * view.scale >= 8 ? 'url(#iss-dock-velocity-saved-head)' : 'none' });
+          attrs('[data-dock-velocity-reference]', { x1: view.cx, y1: view.cy, x2: saved ? saved.px : view.cx, y2: saved ? saved.py : view.cy, visibility: saved ? 'visible' : 'hidden', 'marker-end': saved && saved.planarSpeed * view.scale >= 8 ? 'url(#iss-dock-velocity-saved-head)' : 'none' });
           attrs('[data-dock-velocity-reference-dot]', { cx: saved ? saved.px : view.cx, cy: saved ? saved.py : view.cy, visibility: saved ? 'visible' : 'hidden' });
           attrs('[data-dock-velocity-closest]', { d: 'M' + view.closest.px + ' ' + (view.closest.py - 5) + ' l5 5 -5 5 -5 -5 Z' });
           var wrapper = panel.querySelector('[data-dock-velocity-panel]'); if (!wrapper) return;
           var toggle = wrapper.querySelector('[data-dock-velocity-components]'); if (toggle) toggle.setAttribute('aria-pressed', String(velocityComponents));
           var key = wrapper.querySelector('[data-dock-velocity-reference-key]'); if (key) key.hidden = !savedCoast;
           var motion = view.duration === 0 ? __alloT('stem.spacestation.dock_range_complete', 'No future coast') : sample.speed < 1e-8 ? __alloT('stem.spacestation.dock_velocity_still', 'No relative motion') : Math.abs(sample.closing) < .0005 ? __alloT('stem.spacestation.dock_velocity_sideways', 'Almost steady range; motion remains') : sample.closing > 0 ? __alloT('stem.spacestation.dock_range_closing', 'Closing') : __alloT('stem.spacestation.dock_range_opening', 'Opening');
-          var readings = { time: '+' + sample.time.toFixed(1) + ' s', speed: sample.speed.toFixed(3) + ' m/s', motion: motion };
+          var readings = { time: '+' + sample.time.toFixed(1) + ' s', speed: sample.speed.toFixed(3) + ' m/s',
+            planarSpeed: sample.planarSpeed.toFixed(3) + ' m/s', motion: motion };
           Object.keys(readings).forEach(function (name) { var node = wrapper.querySelector('[data-dock-velocity-reading="' + name + '"]'); if (node) { node.textContent = readings[name]; if (name !== 'motion') node.setAttribute('data-value', String(sample[name])); } });
           var help = wrapper.querySelector('[data-dock-velocity-help]');
           if (help) help.textContent = view.duration === 0 ? __alloT('stem.spacestation.dock_velocity_complete', 'Run complete. The vector shows the final relative velocity.') : view.pickable ? __alloT('stem.spacestation.dock_velocity_pick_help', 'Click or tap near the magenta velocity path to inspect a moment. Arrows: 0.5 s; Page keys: 5 s; Home: now; End: follow forecast end. These keys inspect time, not thrust.') : __alloT('stem.spacestation.dock_velocity_constant', 'Velocity stays nearly constant across this forecast. Use the time slider or arrow/Page/Home/End keys to inspect time; tapping the point leaves your selection unchanged.');
         }
         function updateRangeTimeline(panel) {
           var svg = panel.querySelector('[data-dock-range-timeline]'); if (!svg) return;
-          var view = rangeTimeline(svg.getBoundingClientRect().width), sample = view.selected, signed = view.metric === 'closing';
+          var view = rangeTimeline(svg.getBoundingClientRect().width), sample = view.selected, signed = view.metric === 'closing', alignment = view.metric === 'offset';
           function signedText(value, digits) { var rounded = Number(value.toFixed(digits)); return (rounded >= 0 ? '+' : '') + rounded.toFixed(digits); }
           function attrs(selector, values) { var node = svg.querySelector(selector); if (node) Object.keys(values).forEach(function (key) { node.setAttribute(key, String(values[key])); }); return node; }
           function textAt(selector, values, text) { var node = attrs(selector, values); if (node) node.textContent = text; }
           svg.setAttribute('viewBox', '0 0 ' + view.width + ' ' + view.height);
           svg.setAttribute('data-metric', view.metric);
-          svg.setAttribute('aria-label', signed ? __alloT('stem.spacestation.dock_closing_slider', 'Inspect the coast closing-rate timeline') : __alloT('stem.spacestation.dock_range_slider', 'Inspect the coast range timeline'));
+          svg.setAttribute('aria-label', alignment ? __alloT('stem.spacestation.dock_offset_slider', 'Inspect the coast alignment timeline') : signed ? __alloT('stem.spacestation.dock_closing_slider', 'Inspect the coast closing-rate timeline') : __alloT('stem.spacestation.dock_range_slider', 'Inspect the coast range timeline'));
           var title = panel.querySelector('#iss-dock-range-title'), help = panel.querySelector('[data-dock-range-mode-help]');
-          if (title) title.textContent = signed ? __alloT('stem.spacestation.dock_closing_title', 'Closing rate through the coast') : __alloT('stem.spacestation.dock_range_title', 'Range through the coast');
-          if (help) help.textContent = signed ? __alloT('stem.spacestation.dock_closing_help', 'Above zero: closing. Below zero: opening. Zero means range is steady at that instant; sideways motion may remain.') : __alloT('stem.spacestation.dock_range_mode_help', 'Range is distance to the station reference origin. The diamond marks the closest point within this forecast.');
+          if (title) title.textContent = alignment ? __alloT('stem.spacestation.dock_offset_title', 'Alignment through the coast') : signed ? __alloT('stem.spacestation.dock_closing_title', 'Closing rate through the coast') : __alloT('stem.spacestation.dock_range_title', 'Range through the coast');
+          if (help) help.textContent = alignment ? __alloT('stem.spacestation.dock_offset_help', 'Offset measures distance from the docking axis. It combines radial and sideways position. Can range shrink while offset grows?') : signed ? __alloT('stem.spacestation.dock_closing_help', 'Above zero: closing. Below zero: opening. Zero means range is steady at that instant; sideways motion may remain.') : __alloT('stem.spacestation.dock_range_mode_help', 'Range is distance to the station reference origin. The diamond marks the closest point within this forecast.');
           panel.querySelectorAll('[data-dock-timeline-metric]').forEach(function (button) { button.setAttribute('aria-pressed', String(button.getAttribute('data-dock-timeline-metric') === view.metric)); });
-          textAt('[data-dock-range-units]', { x: view.left, y: 13 }, signed ? __alloT('stem.spacestation.dock_closing_units', 'Closing rate (m/s)') : __alloT('stem.spacestation.dock_range_units', 'Range (m)'));
+          textAt('[data-dock-range-units]', { x: view.left, y: 13 }, alignment ? __alloT('stem.spacestation.dock_offset_units', 'Axis offset (m)') : signed ? __alloT('stem.spacestation.dock_closing_units', 'Closing rate (m/s)') : __alloT('stem.spacestation.dock_range_units', 'Range (m)'));
           svg.setAttribute('aria-valuemax', String(view.duration)); svg.setAttribute('aria-valuenow', String(sample.time)); svg.setAttribute('aria-disabled', String(view.duration === 0));
-          svg.setAttribute('aria-valuetext', __alloFill(__alloT('stem.spacestation.dock_range_value', '{time} seconds ahead; range {range} meters; closing rate {closing} meters per second. Prediction only.'), { time: sample.time.toFixed(1), range: sample.range.toFixed(1), closing: sample.closing.toFixed(3) }));
+          svg.setAttribute('aria-valuetext', alignment ? __alloFill(__alloT('stem.spacestation.dock_axis_value', '{time} seconds ahead. Axis offset {offset} meters. {gate} Range {range} meters. Forecast only.'), {
+            time: sample.time.toFixed(2), offset: sample.offset.toFixed(3), range: sample.range.toFixed(2), gate: sample.offset < 2.5 ? __alloT('stem.spacestation.dock_axis_in', 'Inside the alignment limit.') : __alloT('stem.spacestation.dock_axis_out', 'At or beyond the alignment limit.')
+          }) : __alloFill(__alloT('stem.spacestation.dock_range_value', '{time} seconds ahead; range {range} meters; closing rate {closing} meters per second. Prediction only.'), { time: sample.time.toFixed(1), range: sample.range.toFixed(1), closing: sample.closing.toFixed(3) }));
           if (view.duration === 0) cancelRangeDrag();
           var path = view.points.map(function (point, i) { return (i ? 'L' : 'M') + point.px + ' ' + point.py; }).join(' ');
+          var inspector = panel.querySelector('[data-dock-axis-inspector]');
+          if (inspector) inspector.hidden = !alignment;
+          attrs('[data-dock-axis-markers]', { visibility: alignment ? 'visible' : 'hidden' });
+          if (alignment) {
+            var minimum = view.aligned, nearest = view.closest;
+            attrs('[data-dock-axis-band]', { x: view.left, y: view.offsetLine, width: view.right - view.left, height: view.bottom - view.offsetLine });
+            attrs('[data-dock-axis-limit]', { x1: view.left, x2: view.right, y1: view.offsetLine, y2: view.offsetLine });
+            attrs('[data-dock-axis-minimum]', { x: minimum.px - 7, y: minimum.py - 7 });
+            if (inspector) {
+              var offsetOK = sample.offset < 2.5, speedOK = sample.speed <= .6;
+              var watchButton = inspector.querySelector('[data-dock-watch]');
+              if (watchButton) {
+                watchButton.disabled = st.over || view.duration === 0;
+                watchButton.textContent = st.paused || st.over ? __alloT('stem.spacestation.dock_watch_here', 'View this moment in 3D') : __alloT('stem.spacestation.dock_watch_pause', 'Pause and preview in 3D');
+              }
+              var actual = inspector.querySelector('[data-dock-axis-selected]');
+              actual.textContent = __alloFill(__alloT('stem.spacestation.dock_axis_reading', 'Offset {offset} m · Speed {speed} m/s'), { offset: sample.offset.toFixed(3), speed: sample.speed.toFixed(3) });
+              actual.setAttribute('data-value', String(sample.offset));
+              var result = inspector.querySelector('[data-dock-axis-result]');
+              result.textContent = (offsetOK ? __alloT('stem.spacestation.dock_axis_in', 'Inside the alignment limit.') : __alloT('stem.spacestation.dock_axis_out', 'At or beyond the alignment limit.')) + ' ' +
+                (speedOK ? __alloT('stem.spacestation.dock_speed_in', 'Speed within limit.') : __alloT('stem.spacestation.dock_speed_out', 'Too fast for capture.'));
+              ['offset', 'range'].forEach(function (field) {
+                var button = inspector.querySelector('[data-dock-inspect-min="' + field + '"]');
+                var point = field === 'offset' ? minimum : nearest;
+                button.disabled = view.duration === 0;
+                button.querySelector('strong').textContent = '+' + point.time.toFixed(2) + ' s';
+                button.setAttribute('data-time', String(point.time));
+                button.setAttribute('aria-pressed', String(Math.abs(point.time - sample.time) < 1e-7));
+              });
+            }
+          }
           attrs('[data-dock-range-curve]', { d: path });
           attrs('[data-dock-range-fill]', { d: path + ' L' + view.points[view.points.length - 1].px + ' ' + view.zeroY + ' L' + view.left + ' ' + view.zeroY + ' Z' });
           attrs('[data-dock-range-zero]', { x1: view.left, x2: view.right, y1: view.zeroY, y2: view.zeroY, visibility: signed ? 'visible' : 'hidden' });
@@ -15184,18 +20064,18 @@ var i = 0;
             if (shared) shared.disabled = comparison.sharedEnd === null || view.duration === 0;
             var epoch = referencePanel.querySelector('[data-dock-reference-reading="epoch"]');
             if (epoch) epoch.textContent = savedCoast ? __alloFill(__alloT('stem.spacestation.dock_reference_epoch', 'Saved at MET {time} s · {status}'), { time: savedCoast.epoch.toFixed(2), status: savedCoast.status }) : __alloT('stem.spacestation.dock_reference_empty', 'Save a coast, then fire a pulse to compare its effect.');
-            var referenceValues = { range: comparison.reference ? comparison.reference[view.metric] : null, delta: signed ? comparison.deltaClosing : comparison.deltaRange };
+            var referenceValues = { range: comparison.reference ? comparison.reference[view.metric] : null, delta: signed ? comparison.deltaClosing : alignment ? comparison.deltaOffset : comparison.deltaRange };
             var savedLabel = referencePanel.querySelector('[data-dock-reference-label="range"]'), deltaLabel = referencePanel.querySelector('[data-dock-reference-label="delta"]');
-            if (savedLabel) savedLabel.textContent = signed ? __alloT('stem.spacestation.dock_reference_closing', 'Saved closing rate') : __alloT('stem.spacestation.dock_reference_range', 'Saved range');
-            if (deltaLabel) deltaLabel.textContent = signed ? __alloT('stem.spacestation.dock_reference_closing_delta', 'Closing-rate change') : __alloT('stem.spacestation.dock_reference_delta', 'Range change');
+            if (savedLabel) savedLabel.textContent = alignment ? __alloT('stem.spacestation.dock_saved_axis', 'Saved offset') : signed ? __alloT('stem.spacestation.dock_reference_closing', 'Saved closing rate') : __alloT('stem.spacestation.dock_reference_range', 'Saved range');
+            if (deltaLabel) deltaLabel.textContent = alignment ? __alloT('stem.spacestation.dock_delta_axis', 'Offset change') : signed ? __alloT('stem.spacestation.dock_reference_closing_delta', 'Closing-rate change') : __alloT('stem.spacestation.dock_reference_delta', 'Range change');
             var referenceDetails = referencePanel.querySelector('[data-dock-reference-values]'); if (referenceDetails) referenceDetails.hidden = !savedCoast;
             Object.keys(referenceValues).forEach(function (name) {
               var node = referencePanel.querySelector('[data-dock-reference-reading="' + name + '"]'), value = referenceValues[name]; if (!node) return;
-              node.textContent = value === null ? '—' : (signed || name === 'delta' ? signedText(value, 3) : value.toFixed(1)) + (signed ? ' m/s' : ' m');
+              node.textContent = value === null ? '—' : (signed || name === 'delta' ? signedText(value, 3) : value.toFixed(alignment ? 3 : 1)) + (signed ? ' m/s' : ' m');
               if (value === null) node.removeAttribute('data-value'); else node.setAttribute('data-value', String(value));
             });
             var status = referencePanel.querySelector('[data-dock-reference-reading="status"]');
-            if (status) status.textContent = !savedCoast ? __alloT('stem.spacestation.dock_reference_not_saved', 'No coast saved yet.') : comparison.available ? __alloFill(signed ? __alloT('stem.spacestation.dock_reference_closing_matching', 'Same mission time: MET {time} s. Change = current − saved. Positive means closing faster or opening more slowly.') : __alloT('stem.spacestation.dock_reference_matching', 'Same mission time: MET {time} s. Range change = current − saved.'), { time: comparison.missionTime.toFixed(2) }) : comparison.sharedEnd === null ? __alloT('stem.spacestation.dock_reference_expired', 'The saved coast has ended; no future overlap remains.') : __alloT('stem.spacestation.dock_reference_outside', 'Selected time is beyond the saved coast. Use Shared endpoint to compare within both predictions.');
+            if (status) status.textContent = !savedCoast ? __alloT('stem.spacestation.dock_reference_not_saved', 'No coast saved yet.') : comparison.available ? __alloFill(alignment ? __alloT('stem.spacestation.dock_axis_matching', 'Both paths at mission time {time} s. A negative change means the new path is closer to the axis.') : signed ? __alloT('stem.spacestation.dock_reference_closing_matching', 'Same mission time: MET {time} s. Change = current − saved. Positive means closing faster or opening more slowly.') : __alloT('stem.spacestation.dock_reference_matching', 'Same mission time: MET {time} s. Range change = current − saved.'), { time: comparison.missionTime.toFixed(2) }) : comparison.sharedEnd === null ? __alloT('stem.spacestation.dock_reference_expired', 'The saved coast has ended; no future overlap remains.') : __alloT('stem.spacestation.dock_reference_outside', 'Selected time is beyond the saved coast. Use Shared endpoint to compare within both predictions.');
           }
           var referenceKey = panel.querySelector('[data-dock-reference-key]'); if (referenceKey) referenceKey.hidden = !savedCoast;
           var near = view.closest;
@@ -15209,7 +20089,7 @@ var i = 0;
           }
           textAt('[data-dock-range-axis]', { x: (view.left + view.right) / 2, y: 180 }, __alloT('stem.spacestation.dock_range_axis', 'Time ahead (s)'));
           var motion = sample.closing > .0005 ? __alloT('stem.spacestation.dock_range_closing', 'Closing') : sample.closing < -.0005 ? __alloT('stem.spacestation.dock_range_opening', 'Opening') : sample.speed < 1e-8 ? __alloT('stem.spacestation.dock_range_steady', 'Range steady') : __alloT('stem.spacestation.dock_range_near_zero', 'Nearly steady range');
-          var readings = { time: '+' + sample.time.toFixed(1) + ' s', range: sample.range.toFixed(1) + ' m', closing: signedText(sample.closing, 3) + ' m/s', motion: view.duration > 0 ? motion : __alloT('stem.spacestation.dock_range_complete', 'No future coast') };
+          var readings = { time: '+' + sample.time.toFixed(alignment ? 2 : 1) + ' s', range: sample.range.toFixed(alignment ? 2 : 1) + ' m', closing: signedText(sample.closing, 3) + ' m/s', motion: view.duration > 0 ? motion : __alloT('stem.spacestation.dock_range_complete', 'No future coast') };
           Object.keys(readings).forEach(function (key) { var node = panel.querySelector('[data-dock-range-reading="' + key + '"]'); if (node) { node.textContent = readings[key]; if (key !== 'motion') node.setAttribute('data-value', String(sample[key])); } });
         }
         function forecastLabel(forecast) {
@@ -15233,12 +20113,12 @@ var i = 0;
           st.overAt = frame; st.overResult = result;   // drives the one-shot capture bloom
           completedDockRuns += 1;
           completedDockWins += result === 'docked' ? 1 : 0;
-          var finalRange = Math.sqrt(st.x * st.x + st.y * st.y);
-          var finalSpeed = Math.sqrt(st.vx * st.vx + st.vy * st.vy);
+          var finalRange = vehicleRange(st);
+          var finalSpeed = vehicleSpeed(st);
           upd({
             dockResult: result, dockMsg: msg, dockWins: completedDockWins, dockRuns: completedDockRuns,
             dockDebrief: {
-              range: finalRange, speed: finalSpeed, offset: Math.abs(st.x),
+              range: finalRange, speed: finalSpeed, offset: axisOffset(st), radial: st.x, crossTrack: st.z, crossSpeed: st.vz,
               fuel: st.fuel, elapsed: st.t, mode: realMode ? 'orbital' : 'game', propellantUsed: PROPELLANT - st.propellant, deltaV: st.deltaV
             }
           });
@@ -15247,20 +20127,16 @@ var i = 0;
             if (typeof awardXP === 'function') { try { awardXP(5); } catch (e) {} }
           }
         }
-        function step(manualStep) {
-          if (st.over || (st.paused && !manualStep)) return;
-          var ux = Number(st.thrust.up) - Number(st.thrust.down), uy = Number(st.thrust.fwd) - Number(st.thrust.back);
-          // A rate-hold controller fires the same finite thrusters as the pilot.
-          // It cancels relative velocity, not position; manual input overrides it.
-          if (st.damp) {
-            ux = Math.max(-1, Math.min(1, (-st.vx * .6 - (realMode ? 3 * N_ORBIT * N_ORBIT * st.x + 2 * N_ORBIT * st.vy : 0)) / acceleration()));
-            uy = Math.max(-1, Math.min(1, (-st.vy * .6 + (realMode ? 2 * N_ORBIT * st.vx : 0)) / acceleration()));
-          }
-          var force = THRUST * (st.precision ? .25 : 1);
+        function flightTick(vehicle, ux, uy, uz, coastSeconds) {
+          uz = uz || 0;
+          // Only the optional pulse survey groups unpowered ticks. Burns
+          // always integrate at 60 Hz, including the fuel-limited final tick.
+          var width = !ux && !uy && !uz && coastSeconds ? coastSeconds : DT;
+          var force = THRUST * (vehicle.precision ? .25 : 1);
           // mdot = F / (Isp * g0), NASA Glenn specific-impulse definition.
-          var fuelRate = (Math.abs(ux) + Math.abs(uy)) * force / (ISP * G0);
-          var availableFuel = Math.max(0, st.propellant);
-          var previous = { x: st.x, y: st.y, vx: st.vx, vy: st.vy };
+          var fuelRate = (Math.abs(ux) + Math.abs(uy) + Math.abs(uz)) * force / (ISP * G0);
+          var availableFuel = Math.max(0, vehicle.propellant);
+          var previous = phasePoint(vehicle);
           // Inspect the same tick without committing it. A final fraction of
           // propellant burns at full commanded thrust, then coasts; spreading
           // that impulse over the entire tick changes the contact position.
@@ -15270,21 +20146,22 @@ var i = 0;
             var usedFuel = fuelRate > 0 && seconds >= depletionSeconds ? availableFuel : fuelRate * burnSeconds;
             var ax = burnSeconds > 0 ? ux * force / (DRY_MASS + availableFuel - usedFuel / 2) : 0;
             var ay = burnSeconds > 0 ? uy * force / (DRY_MASS + availableFuel - usedFuel / 2) : 0;
-            var point = burnSeconds > 0 ? propagateRelative(previous, burnSeconds, ax, ay) : previous;
+            var az = burnSeconds > 0 ? uz * force / (DRY_MASS + availableFuel - usedFuel / 2) : 0;
+            var point = burnSeconds > 0 ? propagateRelative(previous, burnSeconds, ax, ay, az) : previous;
             if (seconds > burnSeconds) point = propagateRelative(point, seconds - burnSeconds, 0, 0);
             return { point: point, seconds: seconds, usedFuel: usedFuel,
-              deltaV: Math.hypot(ax, ay) * burnSeconds, ax: ax, ay: ay };
+              deltaV: Math.hypot(ax, ay, az) * burnSeconds, ax: ax, ay: ay, az: az };
           }
-          function outside(point) { return Math.hypot(point.x, point.y) > 420 || point.y > 35; }
+          var outside = outsideApproach;
           function locateEvent(predicate) {
-            var low = 0, high = DT;
+            var low = 0, high = width;
             for (var refine = 0; refine < 40; refine++) {
               var middle = (low + high) / 2;
               if (predicate(sampleTick(middle).point)) high = middle; else low = middle;
             }
             return sampleTick(high);
           }
-          var fullTick = sampleTick(DT), next = fullTick, terminal = null;
+          var fullTick = sampleTick(width), next = fullTick, terminal = null;
           if (outside(previous)) { next = sampleTick(0); terminal = 'exit'; }
           else {
             // Resolve the first physical event before committing time, fuel,
@@ -15292,31 +20169,235 @@ var i = 0;
             // consume propellant or mission time from after that contact.
             if (previous.y < -5 && next.point.y >= -5) {
               var contact = locateEvent(function (point) { return point.y >= -5; });
-              if (Math.abs(contact.point.x) < 70) { next = contact; terminal = 'contact'; }
+              if (axisOffset(contact.point) < 70) { next = contact; terminal = 'contact'; }
             }
             if (outside(fullTick.point)) {
               var exit = locateEvent(outside);
               if (!terminal || exit.seconds < next.seconds) { next = exit; terminal = 'exit'; }
             }
           }
-          var nextState = next.point;
+          next.terminal = terminal;
+          next.remaining = Math.max(0, availableFuel - next.usedFuel);
+          if (terminal === 'contact') next.point.y = -5;
+          return next;
+        }
+        function capturePossible(vehicle) {
+          return vehicleSpeed(vehicle) <= .6 && axisOffset(vehicle) < 2.5;
+        }
+        // Keep one attempt in memory. Sample live states, never the forecast.
+        // Preserve the start, first and last cutoffs and final event as older
+        // samples thin out on prolonged rate-hold flights.
+        var attemptEpoch = 0;
+        var samplesFlown = [], recordPeriod = .25, firstCutoff = null, lastCutoff = null, lastCommand = 0, recording = null;
+        function recordPoint(force) {
+          var prev = samplesFlown[samplesFlown.length - 1];
+          if (prev && (st.t <= prev.time || (!force && st.t - prev.time < recordPeriod - 1e-9))) return prev;
+          if (samplesFlown.length >= 960) {
+            samplesFlown = samplesFlown.filter(function (p, i) { return !(i % 2) || p === firstCutoff || p === lastCutoff; });
+            recordPeriod *= 2;
+          }
+          var point = Object.freeze(Object.assign(phasePoint(st), {
+            time: st.t, gap: -5 - st.y, offset: axisOffset(st), speed: vehicleSpeed(st),
+            propellant: st.propellant, deltaV: st.deltaV, precision: st.precision, damp: st.damp,
+            firing: Object.freeze(Object.assign({}, st.firing))
+          }));
+          samplesFlown.push(point);
+          return point;
+        }
+        function recordCutoff(point) {
+          if (!firstCutoff) firstCutoff = point;
+          lastCutoff = point;
+        }
+        function recordCommand(tick) {
+          var code = Math.sign(tick.ax) + 3 * Math.sign(tick.ay) + 9 * Math.sign(tick.az);
+          if (!samplesFlown.length || lastCommand !== code) {
+            var point = recordPoint(true);
+            if (lastCommand) recordCutoff(point);
+            lastCommand = code;
+          }
+        }
+        // Generate the unpowered comparison lazily. The first state is the
+        // actual start of the run, including any nonzero initial velocity.
+        cv._dockFlightRecord = function () {
+          if (!st.over || samplesFlown.length < 2) return null;
+          if (recording) return recording;
+          var first = samplesFlown[0], last = samplesFlown[samplesFlown.length - 1];
+          var horizon = Math.min(480, Math.max(120, Math.ceil(last.time - first.time)));
+          var coast = rehearseBurn('coast', 0, 30, first, horizon);
+          coast.samples.forEach(function (p) { Object.freeze(p); });
+          Object.freeze(coast.samples); Object.freeze(coast.end);
+          recording = Object.freeze({
+            samples: Object.freeze(samplesFlown.slice()), first: first, end: last,
+            cutoff: firstCutoff, lastCutoff: lastCutoff, coast: Object.freeze(coast), horizon: horizon,
+            mode: realMode ? 'Orbital' : 'Linear', outcome: st.overResult
+          });
+          return recording;
+        };
+        function rehearsalKey() {
+          return [attemptEpoch, realMode, st.scenario, st.precision, st.x, st.y, st.z, st.vx, st.vy, st.vz, st.propellant, st.t, st.over].join('|');
+        }
+        // Both rehearsals use the live fixed-step flight integrator on a copy.
+        // A preview can be discarded without advancing t, fuel, or awards.
+        function rehearseBurn(direction, duration, sampleTicks, origin, horizon, lead) {
+          origin = origin || st;
+          var maxTicks = (horizon || 120) * 60;
+          var split = lead ? lead.duration * 60 : 0, stop = split + duration * 60, firstEnd = null;
+          var p = Object.assign(phasePoint(origin), { precision: origin.precision, propellant: origin.propellant });
+          var samples = [], seconds = 0, terminal = null, pulseEnd = null;
+          function read() {
+            return Object.assign(phasePoint(p), { seconds: seconds, gap: -5 - p.y, offset: axisOffset(p),
+              speed: vehicleSpeed(p), along: p.vy, fuel: origin.propellant - p.propellant });
+          }
+          samples.push(read());
+          for (var i = 0; i < maxTicks;) {
+            var command = i < split ? lead.direction : i < stop ? direction : 'coast';
+            var firing = command !== 'coast';
+            var count = !firing && (!sampleTicks || origin !== st) ? Math.min(30, maxTicks - i) : 1;
+            var tick = flightTick(p, command === 'up' ? 1 : command === 'down' ? -1 : 0,
+              command === 'fwd' ? 1 : command === 'back' ? -1 : 0,
+              command === 'left' ? -1 : command === 'right' ? 1 : 0, count * DT);
+            i += count;
+            p = tick.point; p.precision = origin.precision; p.propellant = tick.remaining;
+            seconds += tick.seconds;
+            if (tick.terminal) terminal = tick.terminal === 'exit' ? 'exit' : capturePossible(p) ? 'capture' : 'miss';
+            if (split && !firstEnd && (terminal || i === split)) firstEnd = read();
+            if (!pulseEnd && (terminal || i === stop)) pulseEnd = read();
+            if (sampleTicks && (terminal || i % sampleTicks === 0 || i === stop || i === split)) samples.push(read());
+            if (terminal) break;
+          }
+          return { samples: samples, terminal: terminal, end: read(), firstEnd: firstEnd, pulseEnd: pulseEnd };
+        }
+        cv._dockRehearse = function (duration) {
+          if (st.over || document.hidden || [.25, .5, 1, 2].indexOf(duration) < 0) return null;
+          if (!st.paused) cv._dockTogglePause();
+          return { key: rehearsalKey(), duration: duration, precision: st.precision, time: st.t, mode: realMode,
+            coast: rehearseBurn('coast', duration, 60), brake: rehearseBurn('back', duration, 60) };
+        };
+        function validPulse(d, duration) {
+          return Object.prototype.hasOwnProperty.call(st.thrust, d) && typeof d === 'string' &&
+            typeof duration === 'number' && duration >= .25 && duration <= 4 && Number.isInteger(duration * 4);
+        }
+        function canPlan(key, lead) {
+          if (key !== rehearsalKey() || st.over || !st.paused || document.hidden) return false;
+          if (lead == null) return true;
+          if (lead.key !== key || lead.lead || !validPulse(lead.direction, lead.duration)) return false;
+          // The second command has to start in free flight with fuel left.
+          var first = rehearseBurn(lead.direction, lead.duration, 0, null, lead.duration);
+          return !first.terminal && first.end.fuel < st.propellant;
+        }
+        cv._dockPulsePlan = function (direction, duration, lead) {
+          var key = rehearsalKey();
+          if (!validPulse(direction, duration) || !canPlan(key, lead)) return null;
+          // Rehearse the same prefix on both paths. The variable in the
+          // comparison is always the final command.
+          var fixed = lead ? Object.freeze({key:key, direction:lead.direction, duration:lead.duration}) : null;
+          return { key:key, direction:direction, duration:duration, time:st.t, precision:st.precision, lead:fixed,
+            coast:rehearseBurn('coast', duration, 15, null, null, fixed),
+            burn:rehearseBurn(direction, duration, 15, null, null, fixed) };
+        };
+        // Compare the discrete settings actually available to the pilot.
+        // Rank only contacts inside both limits. An exit or an unfinished
+        // approach cannot win just because its endpoint is near the axis.
+        cv._dockPulseSurvey = function (key, axis, lead) {
+          if (!canPlan(key, lead)) return null;
+          var pair = axis === 'side' ? ['left','right'] : axis === 'along' ? ['back','fwd'] : axis === 'radial' ? ['down','up'] : null;
+          if (!pair) return null;
+          var rows = [], lightest = null, closest = null;
+          for (var step = -16; step <= 16; step++) {
+            var direction = step === 0 ? 'coast' : pair[step > 0 ? 1 : 0];
+            var duration = Math.abs(step) * .25, path = rehearseBurn(direction, duration, 0, null, null, lead);
+            // At a decision boundary, use the exact fine-grained trial.
+            if (Math.abs(path.end.offset - 2.5) < 1e-6 || Math.abs(path.end.speed - .6) < 1e-6)
+              path = rehearseBurn(direction, duration, 15, null, null, lead);
+            var row = Object.assign({ step: step, direction: direction, duration: duration, terminal: path.terminal }, path.end);
+            rows.push(row);
+            if (row.terminal !== 'capture') continue;
+            if (!lightest || row.fuel < lightest.fuel || (row.fuel === lightest.fuel && row.duration < lightest.duration)) lightest = row;
+            if (!closest || row.offset < closest.offset || (row.offset === closest.offset && row.duration < closest.duration)) closest = row;
+          }
+          return { key: key, axis: axis, lead: !!lead, rows: rows, lightest: lightest, closest: closest };
+        };
+        cv._dockFlyPulses = function (plan) {
+          if (!plan || !canPlan(plan.key, plan.lead) || !validPulse(plan.direction, plan.duration) || st.propellant <= 0) return false;
+          if (plan.lead) cv._dockManeuver(plan.lead.direction, plan.lead.duration);
+          cv._dockManeuver(plan.direction, plan.duration);
+          return true;
+        };
+        cv._dockSidePlan = function (d, t) {
+          return d === 'left' || d === 'right' ? cv._dockPulsePlan(d,t) : null;
+        };
+        cv._dockSideSurvey = function (key) { return cv._dockPulseSurvey(key,'side'); };
+        cv._dockApplySide = function (plan) {
+          return !!plan && !plan.lead && (plan.direction === 'left' || plan.direction === 'right') && cv._dockFlyPulses(plan);
+        };
+        cv._dockCoastToContact = function (key) {
+          if (!st.paused || st.over || document.hidden || key !== rehearsalKey()) return false;
+          var forecast = coastForecast();
+          if (forecast.terminal !== 'contact') return false;
+          // One extra tick covers round-off at a contact on a sample boundary.
+          // The continuous event solver stops at the actual contact instant.
+          cv._dockManeuver('coast', (Math.ceil(forecast.endpoint.time / DT) + 1) * DT);
+          return true;
+        };
+        // Predict from the parked vehicle. Sharing the exact orbital samples
+        // with the plots avoids treating any drawn chord as a flight path.
+        cv._dockPreviewCoast = function () {
+          if (!st.paused || st.over) return null;
+          var forecast = coastForecast();
+          if (!(forecast.endpoint.time > 0)) return null;
+          return {
+            key: rehearsalKey(), forecast: forecast, end: forecast.endpoint.time,
+            aligned: coastMinimum(forecast, true).time, closest: coastMinimum(forecast, false).time,
+            selection: coastSample(forecast, forecastTime).time,
+            sample: function (time) { return coastSample(forecast, time); }
+          };
+        };
+        cv._dockSceneFrame = function () {
+          return Object.assign(phasePoint(st), {
+            key: rehearsalKey(), scenario: st.scenario, time: st.t, over: st.over, outcome: st.overResult,
+            paused: st.paused, precision: st.precision, damp: st.damp, realMode: realMode,
+            firing: Object.assign({}, st.firing), speed: vehicleSpeed(st), offset: axisOffset(st),
+            gap: -5 - st.y, propellant: st.propellant, forecast: coastForecast(),
+            inspected: coastSample(coastForecast(), forecastTime), scale: vehicleRange(st) < 40 ? 1 : st.timeScale
+          });
+        };
+        cv._dockFlyRehearsal = function (plan) {
+          if (!plan || plan.key !== rehearsalKey() || !st.paused || st.over || document.hidden || st.propellant <= 0 ||
+              [.25, .5, 1, 2].indexOf(plan.duration) < 0) return false;
+          cv._dockManeuver('back', plan.duration);
+          return true;
+        };
+        function step(manualStep) {
+          if (st.over || (st.paused && !manualStep)) return;
+          var ux = Number(st.thrust.up) - Number(st.thrust.down), uy = Number(st.thrust.fwd) - Number(st.thrust.back);
+          var uz = Number(st.thrust.right) - Number(st.thrust.left);
+          // A rate-hold controller fires the same finite thrusters as the pilot.
+          // It cancels relative velocity, not position; manual input overrides it.
+          if (st.damp) {
+            ux = Math.max(-1, Math.min(1, (-st.vx * .6 - (realMode ? 3 * N_ORBIT * N_ORBIT * st.x + 2 * N_ORBIT * st.vy : 0)) / acceleration()));
+            uy = Math.max(-1, Math.min(1, (-st.vy * .6 + (realMode ? 2 * N_ORBIT * st.vx : 0)) / acceleration()));
+            uz = Math.max(-1, Math.min(1, (-st.vz * .6 + (realMode ? N_ORBIT * N_ORBIT * st.z : 0)) / acceleration()));
+          }
+          var next = flightTick(st, ux, uy, uz), nextState = next.point, terminal = next.terminal;
+          recordCommand(next);
           st.t += next.seconds;
-          st.propellant = Math.max(0, availableFuel - next.usedFuel); st.fuel = st.propellant / PROPELLANT * 100;
+          st.propellant = next.remaining; st.fuel = st.propellant / PROPELLANT * 100;
           st.deltaV += next.deltaV;
           st.firing = { up: st.propellant > 0 && next.ax > .00001, down: st.propellant > 0 && next.ax < -.00001,
+            left: st.propellant > 0 && next.az < -.00001, right: st.propellant > 0 && next.az > .00001,
             fwd: st.propellant > 0 && next.ay > .00001, back: st.propellant > 0 && next.ay < -.00001 };
           ACCEL = acceleration();
-          st.x = nextState.x; st.y = nextState.y; st.vx = nextState.vx; st.vy = nextState.vy;
-          if (terminal === 'contact') st.y = -5;
-          if (st.t - st.lastTrail >= 1.4) { st.trail.push({ x: st.x, y: st.y }); st.trail = st.trail.slice(-70); st.lastTrail = st.t; }
-          var speed = Math.sqrt(st.vx * st.vx + st.vy * st.vy);
+          st.x = nextState.x; st.y = nextState.y; st.vx = nextState.vx; st.vy = nextState.vy; st.z = nextState.z; st.vz = nextState.vz;
+          recordPoint(!!terminal);
+          if (st.t - st.lastTrail >= 1.4) { st.trail.push({ x: st.x, y: st.y, z: st.z }); st.trail = st.trail.slice(-70); st.lastTrail = st.t; }
+          var speed = vehicleSpeed(st);
           if (terminal === 'contact') {
             // {speed} is substituted AFTER translation. Interpolating it into the
             // fallback instead would work today but silently drop the measured
             // contact speed the moment a lang pack supplies these keys, because
             // __alloT then returns the pack string and never sees the number.
-            if (speed <= 0.6 && Math.abs(st.x) < 2.5) endRun('docked', __alloT('stem.spacestation.dock_win', 'Soft capture! Contact at {speed} m/s — gentle enough for the docking latches.').replace('{speed}', speed.toFixed(2)));
-            else endRun('bonk', __alloT('stem.spacestation.dock_bonk', 'Contact too fast or off-axis ({speed} m/s). Real vehicles would abort long before this — try arriving under 0.6 m/s, centered.').replace('{speed}', speed.toFixed(2)));
+            if (capturePossible(st)) endRun('docked', __alloT('stem.spacestation.dock_win', 'Soft capture! Contact at {speed} m/s — gentle enough for the docking latches.').replace('{speed}', speed.toFixed(2)));
+            else endRun('bonk', __alloT('stem.spacestation.dock_bonk', 'Contact too fast or off-axis ({speed} m/s). Real vehicles would abort long before this — try arriving at 0.60 m/s or slower with offset below 2.5 m.').replace('{speed}', speed.toFixed(2)));
           } else if (terminal === 'exit') {
             endRun('drift', __alloT('stem.spacestation.dock_drift', 'Drifted out of the approach zone. Notice HOW you drifted — in orbit, thrusting forward raises you and slows you.'));
           }
@@ -15327,6 +20408,9 @@ var i = 0;
           var fit = Math.min(14, 440 / Math.max(20, Math.abs(st.y)), 86 / Math.max(8, Math.abs(st.x) + 2.5));
           if (st.y > 0) fit = Math.min(fit, 65 / Math.max(20, st.y));
           var scale = st.camera === 'wide' ? Math.min(1.35, fit) : fit, ox = Wc - 90, oy = 208;
+          // Keep some space ahead of radial motion. The HUD occupies more
+          // room above the port than below. Only translate the drawing.
+          if (st.camera === 'approach') oy += Math.max(-15, Math.min(36, st.x * scale * .43));
           if (st.camera === 'forecast') {
             // Fit the complete coast and capture opening, never just the
             // selected ghost. Scrubbing therefore cannot move the camera.
@@ -15350,7 +20434,7 @@ var i = 0;
           var sx = rect.width / Wc, sy = rect.height / Hc, x = (clientX - rect.left) / sx, y = (clientY - rect.top) / sy;
           if (x < 15 || x > 625 || y < 125 || y > 322) return null;
           // The wide-camera proximity inset covers this part of the main path.
-          if (st.camera === 'wide' && Math.hypot(st.x, st.y) < 60 && x >= 462 && x <= 626 && y >= 232 && y <= 334) return null;
+          if (st.camera === 'wide' && vehicleRange(st) < 60 && x >= 462 && x <= 626 && y >= 232 && y <= 334) return null;
           var view = viewSnapshot(), best = null;
           for (var i = 1; i < forecast.points.length; i++) {
             var a = forecast.points[i - 1], b = forecast.points[i];
@@ -15389,8 +20473,50 @@ var i = 0;
             announceToSR(__alloFill(__alloT('stem.spacestation.dock_path_pick_sr', 'Coast preview {time} seconds ahead.'), { time: hit.time.toFixed(1) }));
           }
         }
+        // Use larger instruments at small CSS widths. The plotted area stays
+        // in the original 640 by 360 frame, as does pointer hit testing.
+        function drawNarrowReadings(range,speed,labelSize,pixels) {
+          var offset = axisOffset(st);
+          // Reserve CSS pixels for the fullscreen control at every scale.
+          var columnWidth = Math.max(145, Math.min(180, Math.floor((Wc-48*Wc/pixels)/3)));
+          ctx2.save();
+          ctx2.fillStyle = '#071728'; ctx2.fillRect(0, 0, Wc, 84);
+          ctx2.textAlign = 'center';
+          function read(column,label,value,ok) {
+            var x = columnWidth * (.5 + column);
+            ctx2.font = '650 ' + labelSize + 'px system-ui,sans-serif';
+            ctx2.fillStyle = '#b2cadd';
+            ctx2.fillText(label,x,31,columnWidth-6);
+            ctx2.font = '750 ' + Math.min(34,labelSize+7) + 'px ui-monospace,monospace';
+            ctx2.fillStyle = ok == null ? '#ecf7ff' : ok ? '#7af5c9' : '#ffda87';
+            ctx2.fillText(value,x,69,columnWidth-9);
+          }
+          read(0,__alloT('stem.spacestation.chart_range','Range'),range.toFixed(range<100?1:0)+' m');
+          read(1,__alloT('stem.spacestation.chart_offset','Offset'),offset.toFixed(offset<10?2:1)+' m',offset<2.5);
+          read(2,__alloT('stem.spacestation.header_speed','Speed'),speed.toFixed(2)+' m/s',speed<=.6);
+          ctx2.fillStyle = '#30506b'; ctx2.fillRect(columnWidth-1,15,2,54); ctx2.fillRect(2*columnWidth-1,15,2,54);
+          ctx2.fillStyle = '#18354b'; ctx2.fillRect(0,80,Wc,4);
+          ctx2.fillStyle = st.fuel>25?'#5de1cc':'#ffbf68'; ctx2.fillRect(0,80,Wc*Math.max(0,st.fuel)/100,4);
+          ctx2.restore();
+        }
+        function drawNarrowFooter(range,labelSize) {
+          var clock=st.paused?__alloT('stem.spacestation.chart_paused','Paused'):((range<40?1:st.timeScale)+'×');
+          ctx2.save();
+          ctx2.fillStyle='#051326'; ctx2.fillRect(0,324,Wc,36);
+          ctx2.font='700 '+labelSize+'px ui-monospace,monospace';
+          ctx2.textAlign='left'; ctx2.fillStyle='#d8ecfb';
+          ctx2.fillText(st.t.toFixed(1)+' s · '+clock,12,350,243);
+          ctx2.textAlign='center'; ctx2.fillStyle=realMode?'#94e9ff':'#ffe3a1';
+          ctx2.fillText(realMode?__alloT('stem.spacestation.chart_orbital','Orbital'):__alloT('stem.spacestation.chart_linear','Linear'),320,350,130);
+          ctx2.textAlign='right'; ctx2.fillStyle=st.fuel>25?'#7af5d2':'#ffda87';
+          ctx2.fillText(__alloT('stem.spacestation.chart_fuel','Fuel')+' '+st.propellant.toFixed(1)+' kg',628,350,224);
+          ctx2.restore();
+        }
         function draw() {
-          if (!ctx2) return;
+          if (!ctx2 || cv._dockScenePush) return;
+          var pixels=cv.clientWidth||Wc,narrow=pixels<560;
+          var labelSize=Math.max(16,Math.min(26,Math.ceil(11*Wc/pixels)));
+          var plotLabel='700 '+labelSize+'px system-ui,sans-serif';
           var spaceGradient = ctx2.createLinearGradient(0, 0, 0, Hc);
           spaceGradient.addColorStop(0, '#020611'); spaceGradient.addColorStop(0.62, '#061225'); spaceGradient.addColorStop(1, '#0a2037');
           ctx2.fillStyle = spaceGradient; ctx2.fillRect(0, 0, Wc, Hc);
@@ -15424,11 +20550,11 @@ var i = 0;
           ctx2.beginPath(); ctx2.moveTo(portFaceX, oy - captureHalf); ctx2.lineTo(30, oy - farHalf); ctx2.stroke();
           ctx2.beginPath(); ctx2.moveTo(portFaceX, oy + captureHalf); ctx2.lineTo(30, oy + farHalf); ctx2.stroke();
           ctx2.strokeStyle = 'rgba(125,211,252,.25)'; ctx2.beginPath(); ctx2.moveTo(portFaceX, oy); ctx2.lineTo(22, oy); ctx2.stroke(); ctx2.setLineDash([]);
-          ctx2.font = '700 8px ui-monospace, monospace'; ctx2.textAlign = 'center';
+          ctx2.font = narrow ? plotLabel : '700 8px ui-monospace, monospace'; ctx2.textAlign = 'center';
           for (var meters = view.tick; meters * sc < ox - 25; meters += view.tick) {
             var gateX = ox - meters * sc; var halfGate = Math.min(76, (2.5 + Math.max(0, meters - 5) * .12) * sc);
             ctx2.strokeStyle = 'rgba(125,211,252,.2)'; ctx2.beginPath(); ctx2.moveTo(gateX, oy - halfGate); ctx2.lineTo(gateX, oy + halfGate); ctx2.stroke();
-            ctx2.fillStyle = '#bae6fd'; ctx2.fillText(meters + ' m', gateX, oy + halfGate + 12);
+            ctx2.fillStyle = '#bae6fd'; ctx2.fillText(meters + ' m', gateX, Math.min(311,oy + halfGate + (narrow ? labelSize+3 : 12)));
           }
           ctx2.restore(); ctx2.textAlign = 'left';
           // Station silhouette with shaded node, truss, arrays, and active port.
@@ -15461,7 +20587,7 @@ var i = 0;
           });
           ctx2.shadowColor = '#38bdf8'; ctx2.shadowBlur = 16; ctx2.fillStyle = '#67e8f9'; ctx2.fillRect(portFaceX, oy - captureHalf, 4, captureHalf * 2); ctx2.shadowBlur = 0;
           ctx2.strokeStyle = '#e0f2fe'; ctx2.lineWidth = 1.5; ctx2.beginPath(); ctx2.moveTo(portFaceX - 7, oy - captureHalf); ctx2.lineTo(portFaceX + 8, oy - captureHalf); ctx2.moveTo(portFaceX - 7, oy + captureHalf); ctx2.lineTo(portFaceX + 8, oy + captureHalf); ctx2.stroke();
-          ctx2.fillStyle = '#7dd3fc'; ctx2.font = '800 8px ui-monospace, monospace'; ctx2.fillText('CONTACT ±2.5 M', portFaceX - 76, oy - captureHalf - 12);
+          if (!narrow) { ctx2.fillStyle = '#7dd3fc'; ctx2.font = '800 8px ui-monospace, monospace'; ctx2.fillText('CONTACT ±2.5 M', portFaceX - 76, oy - captureHalf - 12); }
           // Capsule with glass nose, service body, and RCS plumes.
           var px = ox + st.y * sc, py = oy - st.x * sc;
           if (st.paused && st.lastManeuver) {
@@ -15487,12 +20613,12 @@ var i = 0;
               ctx2.fillStyle = '#fde68a'; ctx2.beginPath(); ctx2.arc(savedX, savedY, 2, 0, Math.PI * 2); ctx2.fill();
             }
           }
-          ctx2.strokeStyle = 'rgba(232,121,249,.72)'; ctx2.lineWidth = 1.6; ctx2.setLineDash([6, 5]); ctx2.beginPath(); ctx2.moveTo(px, py);
+          ctx2.strokeStyle = 'rgba(232,121,249,.72)'; ctx2.lineWidth = narrow ? 3.5 : 1.6; ctx2.setLineDash([6, 5]); ctx2.beginPath(); ctx2.moveTo(px, py);
           forecast.points.forEach(function (point) { ctx2.lineTo(ox + point.y * sc, oy - point.x * sc); });
           ctx2.stroke(); ctx2.setLineDash([]);
           inspected.ticks.forEach(function (point) {
             ctx2.fillStyle = point.time <= inspected.time ? '#f5d0fe' : '#3b214a'; ctx2.strokeStyle = '#e879f9'; ctx2.lineWidth = 1.1;
-            ctx2.beginPath(); ctx2.arc(ox + point.y * sc, oy - point.x * sc, 2.5, 0, Math.PI * 2); ctx2.fill(); ctx2.stroke();
+            ctx2.beginPath(); ctx2.arc(ox + point.y * sc, oy - point.x * sc, narrow ? 4 : 2.5, 0, Math.PI * 2); ctx2.fill(); ctx2.stroke();
           });
           var closest = closestApproach(), closestSelected = forecastTime !== null && Math.abs(inspected.time - closest.time) < 1e-7;
           if (!st.over && inspected.duration > 0 && (closest.boundary === 'interior' || closestSelected)) {
@@ -15505,8 +20631,8 @@ var i = 0;
             ctx2.strokeStyle = '#67e8f9'; ctx2.fillStyle = '#082332'; ctx2.lineWidth = 1.6;
             ctx2.beginPath(); ctx2.moveTo(closestX, closestY - 6); ctx2.lineTo(closestX + 6, closestY); ctx2.lineTo(closestX, closestY + 6); ctx2.lineTo(closestX - 6, closestY); ctx2.closePath(); ctx2.fill(); ctx2.stroke();
             if (closestX >= 15 && closestX <= 625 && closestY >= 140 && closestY <= 306) {
-              ctx2.fillStyle = '#a5f3fc'; ctx2.font = '800 7px ui-monospace, monospace';
-              ctx2.fillText(__alloT('stem.spacestation.dock_closest_marker', 'CLOSEST'), Math.max(20, Math.min(Wc - 70, closestX + 10)), closestY - 12);
+              ctx2.fillStyle = '#a5f3fc'; ctx2.font = narrow ? plotLabel : '800 7px ui-monospace, monospace';
+              ctx2.fillText(__alloT('stem.spacestation.dock_closest_marker', 'CLOSEST'), Math.max(20, Math.min(Wc - (narrow ? 144 : 70), closestX + 10)), Math.max(narrow ? 153 : 125,closestY - 12),narrow ? 132 : 68);
             }
           }
           ctx2.restore();
@@ -15516,14 +20642,16 @@ var i = 0;
             ctx2.strokeStyle = forecastColor; ctx2.lineWidth = 1.5;
             ctx2.beginPath(); ctx2.arc(forecastX, forecastY, 7, 0, Math.PI * 2); ctx2.stroke();
             ctx2.beginPath(); ctx2.moveTo(forecastX - 3, forecastY); ctx2.lineTo(forecastX + 3, forecastY); ctx2.moveTo(forecastX, forecastY - 3); ctx2.lineTo(forecastX, forecastY + 3); ctx2.stroke();
-            var forecastTextX = Math.max(18, Math.min(portFaceX - 122, forecastX - 38));
-            ctx2.fillStyle = 'rgba(2,6,23,.88)'; ctx2.fillRect(forecastTextX - 4, forecastY + 11, 113, 17);
-            ctx2.fillStyle = forecastColor; ctx2.font = '800 8px ui-monospace, monospace';
-            ctx2.fillText((forecast.terminal === 'contact' ? 'CONTACT +' : 'COAST +') + forecastEnd.time.toFixed(1) + ' s', forecastTextX, forecastY + 23);
+            if(!narrow){
+              var forecastTextX = Math.max(18, Math.min(portFaceX - 122, forecastX - 38));
+              ctx2.fillStyle = 'rgba(2,6,23,.88)'; ctx2.fillRect(forecastTextX - 4, forecastY + 11, 113, 17);
+              ctx2.fillStyle = forecastColor; ctx2.font = '800 8px ui-monospace, monospace';
+              ctx2.fillText((forecast.terminal === 'contact' ? 'CONTACT +' : 'COAST +') + forecastEnd.time.toFixed(1) + ' s', forecastTextX, forecastY + 23);
+            }
           }
-          var navSpeed = Math.sqrt(st.vx * st.vx + st.vy * st.vy);
-          var navRange = Math.sqrt(st.x * st.x + st.y * st.y);
-          var closingRate = navRange > .01 ? -(st.x * st.vx + st.y * st.vy) / navRange : 0;
+          var navSpeed = vehicleSpeed(st);
+          var navRange = vehicleRange(st);
+          var closingRate = navRange > .01 ? -(rangeProduct(st)) / navRange : 0;
           var braking = brakingSnapshot(), stopDistance = braking.distance;
           var stopMargin = braking.margin;
           if (navSpeed > .02 && isFinite(stopDistance)) {
@@ -15531,7 +20659,7 @@ var i = 0;
             ctx2.strokeStyle = stopMargin >= 8 ? 'rgba(74,222,128,.32)' : 'rgba(248,113,113,.48)'; ctx2.lineWidth = 4; ctx2.beginPath(); ctx2.moveTo(px, py); ctx2.lineTo(stopX, stopY); ctx2.stroke();
             ctx2.strokeStyle = stopMargin >= 8 ? '#4ade80' : '#f87171'; ctx2.lineWidth = 1.3; ctx2.beginPath(); ctx2.moveTo(stopX - 5, stopY); ctx2.lineTo(stopX + 5, stopY); ctx2.moveTo(stopX, stopY - 5); ctx2.lineTo(stopX, stopY + 5); ctx2.stroke();
           }
-          ctx2.strokeStyle = 'rgba(248,113,113,.6)'; ctx2.lineWidth = 1.2; ctx2.setLineDash([4, 4]); ctx2.beginPath(); ctx2.moveTo(px, py); ctx2.lineTo(px - 68, py); ctx2.stroke(); ctx2.setLineDash([]); ctx2.fillStyle = '#fca5a5'; ctx2.font = '800 7px ui-monospace, monospace'; ctx2.fillText('ABORT', px - 67, py - 5);
+          ctx2.strokeStyle = 'rgba(248,113,113,.6)'; ctx2.lineWidth = 1.2; ctx2.setLineDash([4, 4]); ctx2.beginPath(); ctx2.moveTo(px, py); ctx2.lineTo(px - 68, py); ctx2.stroke(); ctx2.setLineDash([]); ctx2.fillStyle = '#fca5a5'; ctx2.font = '800 7px ui-monospace, monospace'; if(!narrow) ctx2.fillText('ABORT', px - 67, py - 5);
           if (!st.over && inspected.duration > 0) {
             var ghostX = ox + inspected.y * sc, ghostY = oy - inspected.x * sc;
             var inside = ghostX >= 40 && ghostX <= Wc - 26 && ghostY >= 144 && ghostY <= Hc - 54;
@@ -15552,12 +20680,12 @@ var i = 0;
               ghostX = edgeX; ghostY = edgeY;
             }
             var ghostLabel = inside ? __alloFill(__alloT('stem.spacestation.dock_ghost_time', 'PREVIEW +{time} s'), { time: inspected.time.toFixed(1) }) : __alloT('stem.spacestation.dock_ghost_offscreen', 'PREVIEW OFFSCREEN');
-            ctx2.font = '800 8px ui-monospace, monospace'; var labelWidth = ctx2.measureText(ghostLabel).width;
+            ctx2.font = narrow ? plotLabel : '800 8px ui-monospace, monospace'; var labelWidth = Math.min(602,ctx2.measureText(ghostLabel).width);
             var labelX = (Wc - labelWidth) / 2;
-            ctx2.fillStyle = 'rgba(24,8,38,.92)'; ctx2.fillRect(labelX - 4, 104, labelWidth + 8, 16);
-            ctx2.fillStyle = '#f5d0fe'; ctx2.fillText(ghostLabel, labelX, 116); ctx2.restore();
+            ctx2.fillStyle = 'rgba(24,8,38,.92)'; ctx2.fillRect(labelX - 4, narrow?86:104, labelWidth + 8, narrow?36:16);
+            ctx2.fillStyle = '#f5d0fe'; ctx2.fillText(ghostLabel, labelX, narrow?113:116,602); ctx2.restore();
           }
-          var capsuleScale = Math.min(1.8, Math.max(1, sc / 5));
+          var capsuleScale = Math.min(1.8, Math.max(narrow ? 1.6 : 1, sc / 5));
           // Position represents the docking nose, which meets the same -5 m
           // plane used by collision detection. Hardware icons are schematic.
           ctx2.save(); ctx2.translate(px - 11 * capsuleScale, py); ctx2.scale(capsuleScale, capsuleScale); ctx2.shadowColor = 'rgba(125,211,252,.46)'; ctx2.shadowBlur = 11;
@@ -15581,37 +20709,70 @@ var i = 0;
           ctx2.restore();
           // Velocity vector and arrival reticle.
           var vectorX = px + st.vy * sc * 13, vectorY = py - st.vx * sc * 13;
-          ctx2.strokeStyle = '#4ade80'; ctx2.lineWidth = 2; ctx2.beginPath(); ctx2.moveTo(px, py); ctx2.lineTo(vectorX, vectorY); ctx2.stroke();
-          ctx2.fillStyle = '#4ade80'; ctx2.beginPath(); ctx2.arc(vectorX, vectorY, 2.5, 0, Math.PI * 2); ctx2.fill();
+          ctx2.strokeStyle = '#4ade80'; ctx2.lineWidth = narrow ? 4 : 2; ctx2.beginPath(); ctx2.moveTo(px, py); ctx2.lineTo(vectorX, vectorY); ctx2.stroke();
+          ctx2.fillStyle = '#4ade80'; ctx2.beginPath(); ctx2.arc(vectorX, vectorY, narrow ? 4 : 2.5, 0, Math.PI * 2); ctx2.fill();
           ctx2.strokeStyle = 'rgba(74,222,128,.35)'; ctx2.lineWidth = 1; ctx2.beginPath(); ctx2.arc(portFaceX, oy, Math.max(10, captureHalf), 0, Math.PI * 2); ctx2.stroke();
-          // Compact flight-display telemetry.
-          var range = Math.sqrt(st.x * st.x + st.y * st.y), speed = Math.sqrt(st.vx * st.vx + st.vy * st.vy);
-          ctx2.fillStyle = 'rgba(2,6,23,.72)'; ctx2.fillRect(10, 10, 152, 61); ctx2.strokeStyle = 'rgba(125,211,252,.24)'; ctx2.strokeRect(10.5, 10.5, 151, 60);
-          ctx2.font = '700 8px ui-monospace, monospace'; ctx2.fillStyle = '#94a3b8'; ctx2.fillText('RELATIVE NAVIGATION', 20, 24);
-          ctx2.font = '850 12px ui-monospace, monospace'; ctx2.fillStyle = '#dbeafe'; ctx2.fillText(range.toFixed(0) + ' m', 20, 43); ctx2.fillText(speed.toFixed(2) + ' m/s', 83, 43);
-          ctx2.fillStyle = st.fuel > 25 ? '#4ade80' : '#fbbf24'; ctx2.fillRect(20, 53, Math.max(0, st.fuel) * 1.22, 5); ctx2.strokeStyle = '#475569'; ctx2.strokeRect(20, 53, 122, 5);
-          ctx2.fillStyle = '#cbd5e1'; ctx2.font = '700 8px ui-monospace, monospace';
-          ctx2.fillText('MET ' + st.t.toFixed(1) + ' s  ·  ' + (st.paused ? 'PAUSED' : ((range < 40 ? 1 : st.timeScale) + '× CLOCK')), 20, 86);
-          ctx2.fillText('CLOSE ' + closingRate.toFixed(2) + '  RADIAL ' + (st.vx >= 0 ? '+' : '') + st.vx.toFixed(2) + ' m/s', 20, 100);
-          ctx2.fillStyle = st.damp ? '#86efac' : '#bae6fd';
-          ctx2.fillText(st.damp ? 'RATE HOLD · ACTIVE RCS' : st.precision ? 'PRECISION · 25% THRUST' : 'MANUAL · COAST BETWEEN BURNS', 20, 114);
-          // Recentring the coast camera can put schematic station hardware
-          // behind the top instruments. Keep the telemetry face opaque.
-          if (st.camera === 'forecast') {
-            ctx2.fillStyle = '#020617'; ctx2.fillRect(Wc - 300, 8, 290, 61);
-            ctx2.strokeStyle = 'rgba(125,211,252,.24)'; ctx2.strokeRect(Wc - 299.5, 8.5, 289, 60);
+          var range = vehicleRange(st), speed = vehicleSpeed(st);
+          if (narrow) drawNarrowReadings(range,speed,labelSize,pixels);
+          else {
+            ctx2.fillStyle = 'rgba(2,6,23,.72)'; ctx2.fillRect(10, 10, 152, 61); ctx2.strokeStyle = 'rgba(125,211,252,.24)'; ctx2.strokeRect(10.5, 10.5, 151, 60);
+            ctx2.font = '700 8px ui-monospace, monospace'; ctx2.fillStyle = '#94a3b8'; ctx2.fillText('RELATIVE NAVIGATION', 20, 24);
+            ctx2.font = '850 12px ui-monospace, monospace'; ctx2.fillStyle = '#dbeafe'; ctx2.fillText(range.toFixed(0) + ' m', 20, 43); ctx2.fillText(speed.toFixed(2) + ' m/s', 83, 43);
+            ctx2.fillStyle = st.fuel > 25 ? '#4ade80' : '#fbbf24'; ctx2.fillRect(20, 53, Math.max(0, st.fuel) * 1.22, 5); ctx2.strokeStyle = '#475569'; ctx2.strokeRect(20, 53, 122, 5);
+            ctx2.fillStyle = '#cbd5e1'; ctx2.font = '700 8px ui-monospace, monospace';
+            ctx2.fillText('MET ' + st.t.toFixed(1) + ' s  ·  ' + (st.paused ? 'PAUSED' : ((range < 40 ? 1 : st.timeScale) + '× CLOCK')), 20, 86);
+            ctx2.fillText('CLOSE ' + closingRate.toFixed(2) + '  RADIAL ' + (st.vx >= 0 ? '+' : '') + st.vx.toFixed(2) + ' m/s', 20, 100);
+            ctx2.fillStyle = st.damp ? '#86efac' : '#bae6fd';
+            ctx2.fillText(st.damp ? 'RATE HOLD · ACTIVE RCS' : st.precision ? 'PRECISION · 25% THRUST' : 'MANUAL · COAST BETWEEN BURNS', 20, 114);
+            // Recentring the coast camera can put schematic station hardware
+            // behind the top instruments. Keep the telemetry face opaque.
+            if (st.camera === 'forecast') {
+              ctx2.fillStyle = '#020617'; ctx2.fillRect(Wc - 300, 8, 290, 61);
+              ctx2.strokeStyle = 'rgba(125,211,252,.24)'; ctx2.strokeRect(Wc - 299.5, 8.5, 289, 60);
+            }
+            var approachPhase = range > 100 ? 'FAR FIELD' : range > 40 ? 'MIDCOURSE' : range > 5 ? 'FINAL APPROACH' : 'CAPTURE ZONE';
+            ctx2.fillStyle = speed > .6 || axisOffset(st) >= 2.5 ? '#fbbf24' : '#86efac'; ctx2.font = '800 9px ui-monospace, monospace'; ctx2.textAlign = 'right'; ctx2.fillText(approachPhase + (speed > .6 ? ' // HIGH RATE' : axisOffset(st) >= 2.5 ? ' // OFF AXIS' : ' // INSIDE LIMITS'), Wc - 48, 20);
+            ctx2.fillStyle = stopMargin >= 8 ? '#86efac' : '#fca5a5'; ctx2.fillText(braking.reason === 'empty' ? 'NO RCS PROPELLANT · BRAKING UNAVAILABLE' : braking.reason === 'insufficient' ? 'INSUFFICIENT RCS PROPELLANT · BRAKING UNAVAILABLE' : 'BRAKING DISTANCE ' + stopDistance.toFixed(1) + ' M // ' + (stopMargin >= 0 ? 'STOP MARGIN +' : 'NO STOP MARGIN ') + stopMargin.toFixed(1) + ' M', Wc - 48, 34); ctx2.textAlign = 'left';
+            // Closing-rate tape: green is the soft-capture envelope, while the
+            // needle reports total relative speed (lateral motion counts too).
+            // Approach/wide views keep the tape left of the station array. The
+            // fitted coast view fixes it inside the protected instrument face.
+            var tapeR = st.camera === 'forecast' ? Wc - 90 : hardwareX - 14, tapeL = tapeR - 128;
+            ctx2.fillStyle = '#94a3b8'; ctx2.font = '700 7px ui-monospace, monospace'; ctx2.fillText('TOTAL RATE  0', tapeL, 48); ctx2.textAlign = 'right'; ctx2.fillText('2 M/S', tapeR, 48); ctx2.textAlign = 'left';
+            ctx2.fillStyle = '#16372b'; ctx2.fillRect(tapeL, 53, 38, 5); ctx2.fillStyle = '#543619'; ctx2.fillRect(tapeL + 38, 53, 90, 5); ctx2.strokeStyle = '#64748b'; ctx2.strokeRect(tapeL + .5, 53.5, 127, 4);
+            var speedNeedleX = tapeL + Math.min(2, speed) / 2 * 128; ctx2.strokeStyle = '#f8fafc'; ctx2.lineWidth = 1.5; ctx2.beginPath(); ctx2.moveTo(speedNeedleX, 50); ctx2.lineTo(speedNeedleX, 61); ctx2.stroke();
           }
-          var approachPhase = range > 100 ? 'FAR FIELD' : range > 40 ? 'MIDCOURSE' : range > 5 ? 'FINAL APPROACH' : 'CAPTURE ZONE';
-          ctx2.fillStyle = speed > 0.6 && range < 40 ? '#fbbf24' : '#86efac'; ctx2.font = '800 9px ui-monospace, monospace'; ctx2.textAlign = 'right'; ctx2.fillText(approachPhase + (speed > 0.6 && range < 40 ? ' // HIGH RATE' : ' // RATE GO'), Wc - 48, 20);
-          ctx2.fillStyle = stopMargin >= 8 ? '#86efac' : '#fca5a5'; ctx2.fillText(braking.reason === 'empty' ? 'NO RCS PROPELLANT · BRAKING UNAVAILABLE' : braking.reason === 'insufficient' ? 'INSUFFICIENT RCS PROPELLANT · BRAKING UNAVAILABLE' : 'BRAKING DISTANCE ' + stopDistance.toFixed(1) + ' M // ' + (stopMargin >= 0 ? 'STOP MARGIN +' : 'NO STOP MARGIN ') + stopMargin.toFixed(1) + ' M', Wc - 48, 34); ctx2.textAlign = 'left';
-          // Closing-rate tape: green is the soft-capture envelope, while the
-          // needle reports total relative speed (lateral motion counts too).
-          // Approach/wide views keep the tape left of the station array. The
-          // fitted coast view fixes it inside the protected instrument face.
-          var tapeR = st.camera === 'forecast' ? Wc - 90 : hardwareX - 14, tapeL = tapeR - 128;
-          ctx2.fillStyle = '#94a3b8'; ctx2.font = '700 7px ui-monospace, monospace'; ctx2.fillText('TOTAL RATE  0', tapeL, 48); ctx2.textAlign = 'right'; ctx2.fillText('2 M/S', tapeR, 48); ctx2.textAlign = 'left';
-          ctx2.fillStyle = '#16372b'; ctx2.fillRect(tapeL, 53, 38, 5); ctx2.fillStyle = '#543619'; ctx2.fillRect(tapeL + 38, 53, 90, 5); ctx2.strokeStyle = '#64748b'; ctx2.strokeRect(tapeL + .5, 53.5, 127, 4);
-          var speedNeedleX = tapeL + Math.min(2, speed) / 2 * 128; ctx2.strokeStyle = '#f8fafc'; ctx2.lineWidth = 1.5; ctx2.beginPath(); ctx2.moveTo(speedNeedleX, 50); ctx2.lineTo(speedNeedleX, 61); ctx2.stroke();
+          // The side projection cannot show the third axis. Use a front
+          // projection of the same points whenever that hidden axis matters.
+          if (!st.over && (Math.abs(st.z) > .001 || Math.abs(st.vz) > .00001)) {
+            var frontX = 54, frontY = 282;
+            var frontScale = 29 / Math.max(3.2, axisOffset(st), axisOffset(forecastEnd));
+            var noseX = frontX + st.z * frontScale, noseY = frontY - st.x * frontScale;
+            var endX = frontX + forecastEnd.z * frontScale, endY = frontY - forecastEnd.x * frontScale;
+            ctx2.save();
+            ctx2.fillStyle = 'rgba(3,14,31,.95)'; ctx2.fillRect(10, 244, 194, 78);
+            ctx2.strokeStyle = '#385874'; ctx2.strokeRect(10.5, 244.5, 193, 77);
+            ctx2.beginPath(); ctx2.moveTo(21, frontY); ctx2.lineTo(87, frontY); ctx2.moveTo(frontX, 250); ctx2.lineTo(frontX, 314); ctx2.stroke();
+            ctx2.lineWidth = 1.2; ctx2.strokeStyle = '#66f6d4';
+            ctx2.beginPath(); ctx2.arc(frontX, frontY, 2.5 * frontScale, 0, 2 * Math.PI); ctx2.stroke();
+            ctx2.strokeStyle = '#e3a2fc'; ctx2.setLineDash([2, 2]);
+            ctx2.beginPath(); ctx2.moveTo(noseX, noseY); ctx2.lineTo(endX, endY); ctx2.stroke(); ctx2.setLineDash([]);
+            ctx2.beginPath(); ctx2.arc(endX, endY, 4, 0, 2 * Math.PI); ctx2.stroke();
+            ctx2.fillStyle = '#f8fafc'; ctx2.beginPath(); ctx2.moveTo(noseX, noseY - 3.5); ctx2.lineTo(noseX + 3.5, noseY);
+            ctx2.lineTo(noseX, noseY + 3.5); ctx2.lineTo(noseX - 3.5, noseY); ctx2.closePath(); ctx2.fill();
+            if(narrow){
+              ctx2.textAlign='left';ctx2.font=plotLabel;
+              ctx2.fillText(__alloT('stem.spacestation.chart_side','Side'),94,272,102);
+              ctx2.fillText((st.z>=0?'+':'')+st.z.toFixed(2)+' m',94,304,102);
+            }else{
+              ctx2.textAlign = 'left'; ctx2.font = '800 8px ui-monospace,monospace';
+              ctx2.fillText('FRONT / SIDEWAYS', 94, 260);
+              ctx2.fillText('NOSE ' + (st.z >= 0 ? '+' : '') + st.z.toFixed(2) + ' m', 94, 275);
+              ctx2.fillStyle = '#e3a2fc'; ctx2.fillText('COAST ' + (forecastEnd.z >= 0 ? '+' : '') + forecastEnd.z.toFixed(2) + ' m', 94, 290);
+              ctx2.fillStyle = '#99efdb'; ctx2.fillText('Q LEFT · E RIGHT', 94, 306);
+            }
+            ctx2.restore();
+          }
           // Adaptive final-approach inset preserves precision near contact while
           // the main field continues to show the complete rendezvous geometry.
           if (range < 60 && !st.over && st.camera === 'wide') {
@@ -15626,14 +20787,17 @@ var i = 0;
             ctx2.strokeStyle = '#67e8f9'; ctx2.lineWidth = 2; ctx2.beginPath(); ctx2.moveTo(insetContactX, portY - insetCaptureHalf); ctx2.lineTo(insetContactX, portY + insetCaptureHalf); ctx2.stroke();
             ctx2.fillStyle = '#f8fafc'; ctx2.beginPath(); ctx2.arc(insetCapsuleX, insetCapsuleY, 4, 0, Math.PI * 2); ctx2.fill();
             ctx2.strokeStyle = '#4ade80'; ctx2.lineWidth = 1.3; ctx2.beginPath(); ctx2.moveTo(insetCapsuleX, insetCapsuleY); ctx2.lineTo(insetCapsuleX + st.vy * insetScale * 8, insetCapsuleY - st.vx * insetScale * 8); ctx2.stroke();
-            ctx2.fillStyle = '#bae6fd'; ctx2.font = '800 7px ui-monospace, monospace'; ctx2.fillText('PROXIMITY ×' + (insetScale / sc).toFixed(1), insetX + 8, insetY + 13);
+            ctx2.fillStyle = '#bae6fd'; ctx2.font = '800 7px ui-monospace, monospace'; if(!narrow) ctx2.fillText('PROXIMITY ×' + (insetScale / sc).toFixed(1), insetX + 8, insetY + 13);
             ctx2.restore();
           }
-          ctx2.fillStyle = 'rgba(2,6,23,.66)'; ctx2.fillRect(10, Hc - 31, realMode ? 147 : 220, 21); ctx2.fillStyle = realMode ? '#7dd3fc' : '#fde68a'; ctx2.font = '800 9px ui-monospace, monospace'; ctx2.fillText(realMode ? 'ORBITAL PHYSICS // ON' : 'VIDEO-GAME PHYSICS // ON', 18, Hc - 17);
-          var ruler = view.tick / 2, rulerX = 257, rulerY = Hc - 17;
-          ctx2.strokeStyle = '#cbd5e1'; ctx2.lineWidth = 1.5; ctx2.beginPath(); ctx2.moveTo(rulerX, rulerY); ctx2.lineTo(rulerX + ruler * sc, rulerY); ctx2.moveTo(rulerX, rulerY - 4); ctx2.lineTo(rulerX, rulerY + 4); ctx2.moveTo(rulerX + ruler * sc, rulerY - 4); ctx2.lineTo(rulerX + ruler * sc, rulerY + 4); ctx2.stroke();
-          ctx2.fillStyle = '#e2e8f0'; ctx2.font = '800 8px ui-monospace, monospace'; ctx2.fillText(ruler + ' M', rulerX, rulerY - 9);
-          ctx2.textAlign = 'right'; ctx2.fillStyle = '#bae6fd'; ctx2.fillText(st.camera === 'forecast' ? 'COAST PATH · METRE SCALE' : st.camera === 'approach' ? 'APPROACH CAMERA · METRE SCALE' : 'WIDE CAMERA · METRE SCALE', Wc - 16, Hc - 17); ctx2.textAlign = 'left';
+          if(narrow)drawNarrowFooter(range,labelSize);
+          else {
+            ctx2.fillStyle = 'rgba(2,6,23,.66)'; ctx2.fillRect(10, Hc - 31, realMode ? 147 : 220, 21); ctx2.fillStyle = realMode ? '#7dd3fc' : '#fde68a'; ctx2.font = '800 9px ui-monospace, monospace'; ctx2.fillText(realMode ? 'ORBITAL PHYSICS // ON' : 'VIDEO-GAME PHYSICS // ON', 18, Hc - 17);
+            var ruler = view.tick / 2, rulerX = 257, rulerY = Hc - 17;
+            ctx2.strokeStyle = '#cbd5e1'; ctx2.lineWidth = 1.5; ctx2.beginPath(); ctx2.moveTo(rulerX, rulerY); ctx2.lineTo(rulerX + ruler * sc, rulerY); ctx2.moveTo(rulerX, rulerY - 4); ctx2.lineTo(rulerX, rulerY + 4); ctx2.moveTo(rulerX + ruler * sc, rulerY - 4); ctx2.lineTo(rulerX + ruler * sc, rulerY + 4); ctx2.stroke();
+            ctx2.fillStyle = '#e2e8f0'; ctx2.font = '800 8px ui-monospace, monospace'; ctx2.fillText(ruler + ' M', rulerX, rulerY - 9);
+            ctx2.textAlign = 'right'; ctx2.fillStyle = '#bae6fd'; ctx2.fillText(st.camera === 'forecast' ? 'COAST PATH · METRE SCALE' : st.camera === 'approach' ? 'APPROACH CAMERA · METRE SCALE' : 'WIDE CAMERA · METRE SCALE', Wc - 16, Hc - 17); ctx2.textAlign = 'left';
+          }
           if (st.over) {
             ctx2.fillStyle = 'rgba(2,6,23,0.84)'; ctx2.fillRect(0, 0, Wc, Hc);
             // Soft-capture bloom at the port. One shot: it expands, fades, and
@@ -15652,19 +20816,69 @@ var i = 0;
                 ctx2.restore();
               }
             }
-            ctx2.fillStyle = st.msg.indexOf('capture') >= 0 || st.msg.indexOf('Soft') >= 0 ? '#4ade80' : '#fbbf24';
-            ctx2.font = 'bold 15px system-ui'; ctx2.textAlign = 'center';
-            var words = st.msg.split(' '); var line = ''; var ly = Hc / 2 - 12;
-            for (var wi = 0; wi < words.length; wi++) {
-              if ((line + words[wi]).length > 60) { ctx2.fillText(line, Wc / 2, ly); ly += 20; line = ''; }
-              line += words[wi] + ' ';
-            }
-            ctx2.fillText(line, Wc / 2, ly); ctx2.textAlign = 'left';
+            ctx2.fillStyle = st.overResult === 'docked' ? '#4ade80' : '#fbbf24';
+            var textHeight = narrow ? Math.min(30,labelSize+4) : 15;
+            ctx2.font = 'bold '+textHeight+'px system-ui'; ctx2.textAlign = 'center';
+            var words = st.msg.split(' '), lines = [], line = '';
+            words.forEach(function(word) {
+              var next = line ? line+' '+word : word;
+              if(line && ctx2.measureText(next).width > Wc-56){ lines.push(line); line = word; }
+              else line = next;
+            });
+            lines.push(line);
+            var spacing=Math.min(textHeight*1.32,(Hc-40)/lines.length);
+            lines.forEach(function(row,i){ctx2.fillText(row,Wc/2,Hc/2+textHeight*.3+(i-(lines.length-1)/2)*spacing,Wc-56);});
+            ctx2.textAlign = 'left';
           }
         }
         var rafId = 0, frame = 0, lastTimestamp = null, accumulator = 0, lastHudAt = -1;
         var milestones = { m100: false, m40: false, m15: false, fuelEmpty: false };
+        var parkedWidth = -1, parkedScene = null;
+        // A deliberate reading stays fixed while the underlying flight runs.
+        // Read the inspected sample directly. Never advance the clock, rebuild a
+        // forecast, interpolate through a cutoff, or speak every animation frame.
+        function instrumentRegion() {
+          var panel = cv.closest && cv.closest('[data-iss-dock-panel]');
+          return panel && panel.querySelector('[data-dock-reading]');
+        }
+        cv._dockReadInstruments = function (sample, mode, label, reference, comparison) {
+          var p = sample || st;
+          var head = mode === 'coast' ? __alloFill(__alloT('stem.spacestation.dock_read_coast', 'Coast preview, {time} seconds ahead.'), { time: p.ahead.toFixed(2) }) : mode === 'trial'
+            ? __alloFill(__alloT('stem.spacestation.dock_read_trial', 'Preview snapshot. {label}, {time} seconds ahead.'), { label: label, time: p.seconds.toFixed(2) })
+            : __alloFill(mode === 'replay' ? __alloT('stem.spacestation.dock_read_replay', 'Replay snapshot at {time} seconds.')
+              : __alloT('stem.spacestation.dock_read_live', 'Flight snapshot at {time} seconds.'), { time: (sample ? p.time : st.t).toFixed(2) });
+          function gates(point) {
+            var offset = axisOffset(point), speed = vehicleSpeed(point);
+            return __alloFill(__alloT('stem.spacestation.dock_read_gates', 'Gap {gap} meters. Offset {offset} meters, {alignment}. Speed {speed} meters per second, {limit}.'), {
+              gap: (-5 - point.y).toFixed(2), offset: offset.toFixed(3), speed: speed.toFixed(3),
+              alignment: offset < 2.5 ? __alloT('stem.spacestation.dock_read_inside', 'inside the ring') : __alloT('stem.spacestation.dock_read_outside', 'outside the ring'),
+              limit: speed <= .6 ? __alloT('stem.spacestation.dock_read_within', 'within the limit') : __alloT('stem.spacestation.dock_read_fast', 'above the limit')
+            });
+          }
+          function signed(n) { return Number(n.toFixed(3)).toFixed(3); }
+          var axes = __alloFill(__alloT('stem.spacestation.dock_read_axes', 'Radial {x} meters at {vx} meters per second. Sideways {z} meters at {vz} meters per second. Along-track {vy} meters per second.'), {
+            x: signed(p.x), vx: signed(p.vx), z: signed(p.z), vz: signed(p.vz), vy: signed(p.vy)
+          });
+          var message = head + '\n' + gates(p) + '\n' + axes;
+          if (mode === 'trial') {
+            message += '\n' + (reference
+              ? __alloFill(__alloT('stem.spacestation.dock_read_pair', '{name} at the same time.'), { name: comparison }) + ' ' + gates(reference)
+              : __alloFill(__alloT('stem.spacestation.dock_read_unpaired', '{name} has no reading at this time.'), { name: comparison }));
+          } else {
+            message += ' ' + __alloFill(__alloT('stem.spacestation.dock_read_fuel', 'Propellant {mass} kilograms.'), { mass: p.propellant.toFixed(3) });
+          }
+          var region = instrumentRegion();
+          if (region) region.textContent = message;
+          else announceToSR(message);
+          return message;
+        };
+
+        cv._dockRefreshInstruments = updateHudMirror;
         function updateHudMirror() {
+          // Every control and inspection event comes here. Arrange one paint
+          // of the new state, then leave the instruments alone while paused.
+          parkedWidth = -1;
+          if (cv._dockScenePush) cv._dockScenePush();
           // Text mirror of the canvas HUD (WCAG 1.1.1) — imperative textContent
           // update, so no per-frame React state churn. aria-live stays "off":
           // continuous telemetry would swamp a screen reader; milestone
@@ -15673,16 +20887,28 @@ var i = 0;
           if (!cv._issHud) cv._issHud = controls ? controls.querySelector('[data-dock-hud]') : null;
           var el = cv._issHud;
           if (!el) return;
-          var range = Math.sqrt(st.x * st.x + st.y * st.y), speed = Math.sqrt(st.vx * st.vx + st.vy * st.vy);
+          var range = vehicleRange(st), speed = vehicleSpeed(st);
           var phase = range > 100 ? 'far field' : range > 40 ? 'midcourse' : range > 5 ? 'final approach' : 'capture zone';
           var braking = brakingSnapshot(), margin = braking.margin;
-          var closure = range > .01 ? -(st.x * st.vx + st.y * st.vy) / range : 0;
-          el.textContent = 'Phase ' + phase + ' · range ' + range.toFixed(1) + ' m · relative speed ' + speed.toFixed(2) + ' m/s · closing ' + closure.toFixed(2) + ' m/s · radial ' + st.vx.toFixed(2) + ' m/s · stopping margin ' + (isFinite(margin) ? margin.toFixed(1) + ' m (estimate)' : braking.reason === 'empty' ? 'unavailable (no propellant)' : 'unavailable (insufficient propellant)') + ' · remaining RCS Δv ' + braking.remainingDeltaV.toFixed(3) + ' m/s · fuel ' + st.fuel.toFixed(1) + '% (' + st.propellant.toFixed(1) + ' kg) · MET ' + st.t.toFixed(1) + ' s · ' + (st.over ? 'run over' : st.paused ? 'paused' : (range < 40 ? 1 : st.timeScale) + '× clock');
+          var closure = range > .01 ? -(rangeProduct(st)) / range : 0;
+          el.textContent = 'Phase ' + phase + ' · range ' + range.toFixed(1) + ' m · relative speed ' + speed.toFixed(2) + ' m/s · closing ' + closure.toFixed(2) + ' m/s · radial ' + st.x.toFixed(3) + ' m at ' + st.vx.toFixed(3) + ' m/s · along-track ' + st.vy.toFixed(3) + ' m/s · sideways ' + st.z.toFixed(3) + ' m at ' + st.vz.toFixed(3) + ' m/s · total offset ' + axisOffset(st).toFixed(3) + ' m · stopping margin ' + (isFinite(margin) ? margin.toFixed(1) + ' m (estimate)' : braking.reason === 'empty' ? 'unavailable (no propellant)' : 'unavailable (insufficient propellant)') + ' · remaining RCS Δv ' + braking.remainingDeltaV.toFixed(3) + ' m/s · fuel ' + st.fuel.toFixed(1) + '% (' + st.propellant.toFixed(1) + ' kg) · MET ' + st.t.toFixed(1) + ' s · ' + (st.over ? 'run over' : st.paused ? 'paused' : (range < 40 ? 1 : st.timeScale) + '× clock');
           if (!st.over && st.propellant <= 0) el.textContent += ' · ' + __alloT('stem.spacestation.dock_fuel_empty_coast', 'Propellant depleted: unpowered flight continues');
           if (controls) {
-            updateRangeTimeline(controls); updateVelocityMap(controls);
+            // Wait for visible dimensions before drawing the plots. A closed
+            // analysis panel needs no SVG updates during a 3D flight.
+            var toolsOpen = !controls.querySelector('[data-dock-tools="closed"]');
+            if (toolsOpen) { updateRangeTimeline(controls); updateVelocityMap(controls); }
             var pauseButton = controls.querySelector('[data-dock-pause]');
-            if (pauseButton) { pauseButton.setAttribute('aria-pressed', String(st.paused)); pauseButton.textContent = st.paused ? '▶ Resume' : 'Ⅱ Pause'; }
+            if (pauseButton) {
+              var clockState = st.over ? 'done' : !st.paused ? 'running' : st.t > 0 ? 'paused' : 'ready';
+              if (pauseButton.getAttribute('data-clock') !== clockState) {
+                pauseButton.setAttribute('data-clock', clockState);
+                pauseButton.textContent = st.over ? __alloT('stem.spacestation.dock_clock_retry', 'Restart approach')
+                  : !st.paused ? __alloT('stem.spacestation.dock_clock_pause', 'Pause flight')
+                  : st.t > 0 ? __alloT('stem.spacestation.dock_clock_resume', 'Resume flight')
+                  : __alloT('stem.spacestation.dock_clock_start', 'Start flight');
+              }
+            }
             var dampButton = controls.querySelector('[data-dock-damp]');
             if (dampButton) dampButton.setAttribute('aria-pressed', String(st.damp));
             var precisionButton = controls.querySelector('[data-dock-precision]');
@@ -15693,9 +20919,9 @@ var i = 0;
             });
             var viewLabel = controls.querySelector('[data-dock-view-label]');
             if (viewLabel) viewLabel.textContent = __alloFill(__alloT('stem.spacestation.dock_camera_width', 'View width {width} m · hardware icons schematic'), { width: (Wc / viewSnapshot().scale).toFixed(0) }) + (savedCoast ? ' · ' + __alloT('stem.spacestation.dock_reference_camera_key', 'Amber: saved coast at the same mission time') : '');
-            var maneuverPanel = controls.querySelector('[data-dock-maneuver-panel]');
+            var maneuverPanel = toolsOpen && controls.querySelector('[data-dock-maneuver-panel]');
             if (maneuverPanel) {
-              ['back', 'up', 'down', 'fwd', 'coast'].forEach(function (direction) {
+              ['back', 'up', 'down', 'fwd', 'left', 'right', 'coast'].forEach(function (direction) {
                 var pulseButton = maneuverPanel.querySelector('[data-dock-maneuver="' + direction + '"]');
                 if (pulseButton) pulseButton.disabled = st.over || (direction !== 'coast' && st.propellant <= 0);
               });
@@ -15703,17 +20929,18 @@ var i = 0;
               if (report) {
                 report.hidden = !maneuver;
                 if (maneuver) {
-                  var values = { elapsed: maneuver.seconds.toFixed(2) + ' s', fuel: maneuver.usedFuel.toFixed(3) + ' kg', radial: (maneuver.dvx >= 0 ? '+' : '') + maneuver.dvx.toFixed(4) + ' m/s', along: (maneuver.dvy >= 0 ? '+' : '') + maneuver.dvy.toFixed(4) + ' m/s', summary: maneuver.summary };
+                  var values = { elapsed: maneuver.seconds.toFixed(2) + ' s', fuel: maneuver.usedFuel.toFixed(3) + ' kg', radial: (maneuver.dvx >= 0 ? '+' : '') + maneuver.dvx.toFixed(4) + ' m/s', along: (maneuver.dvy >= 0 ? '+' : '') + maneuver.dvy.toFixed(4) + ' m/s', cross: (maneuver.dvz >= 0 ? '+' : '') + maneuver.dvz.toFixed(4) + ' m/s', summary: maneuver.summary };
                   Object.keys(values).forEach(function (name) { var reading = report.querySelector('[data-dock-maneuver-reading="' + name + '"]'); if (reading) reading.textContent = values[name]; });
                 }
               }
             }
-            Object.keys(practiceStarts).forEach(function (id) {
-              var button = controls.querySelector('[data-dock-scenario="' + id + '"]');
+            var starts = (controls.closest && controls.closest('[data-iss-missions]')) || controls;
+          Object.keys(practiceStarts).forEach(function (id) {
+              var button = starts.querySelector('[data-dock-scenario="' + id + '"]');
               if (button) button.setAttribute('aria-pressed', String(st.scenario === id));
             });
             var forecast = coastForecast();
-            var forecastPanel = controls.querySelector('[data-dock-forecast-panel]');
+            var forecastPanel = toolsOpen && controls.querySelector('[data-dock-forecast-panel]');
             if (forecastPanel) {
               forecastPanel.setAttribute('data-dock-forecast-kind', st.over ? 'complete' : forecast.capture ? 'capture' : forecast.terminal || 'coast');
               forecastPanel.setAttribute('aria-label', forecastSummary(forecast));
@@ -15735,10 +20962,11 @@ var i = 0;
                 range: inspected.range.toFixed(1) + ' m',
                 offset: inspected.offset.toFixed(1) + ' m',
                 speed: inspected.speed.toFixed(2) + ' m/s',
-                radial: signed(inspected.vx), along: signed(inspected.vy),
+                radial: signed(inspected.vx), along: signed(inspected.vy), cross: signed(inspected.vz),
+                side: (inspected.z >= 0 ? '+' : '') + inspected.z.toFixed(2) + ' m',
                 ticks: __alloFill(__alloT('stem.spacestation.dock_forecast_ticks', 'Path dots: {interval} s apart; filled through the inspected time.'), { interval: inspected.interval })
               };
-              var values = { time: inspected.time, range: inspected.range, offset: inspected.offset, speed: inspected.speed, radial: inspected.vx, along: inspected.vy };
+              var values = { time: inspected.time, range: inspected.range, offset: inspected.offset, speed: inspected.speed, radial: inspected.vx, along: inspected.vy, cross: inspected.vz, side: inspected.z };
               var scrub = forecastPanel.querySelector('[data-dock-forecast-time]');
               if (scrub) {
                 scrub.max = String(inspected.duration); scrub.value = String(inspected.time); scrub.disabled = inspected.duration === 0;
@@ -15762,17 +20990,18 @@ var i = 0;
               announceToSR(__alloT('stem.spacestation.dock_fuel_empty_sr', 'Propellant depleted. Thrusters and Rate hold cannot change the motion. Unpowered flight continues; inspect the coast forecast or restart a practice approach.'));
             }
             if (!milestones.m100 && range < 100) { milestones.m100 = true; announceToSR(__alloFill(__alloT('stem.spacestation.sr_100_meters_to_the_port_speed_meters_per_second', '100 meters to the port. Speed {value1} meters per second.'), { value1: speed.toFixed(2) })); }
-            if (!milestones.m40 && range < 40) { milestones.m40 = true; announceToSR(__alloT('stem.spacestation.sr_final_approach_40_meters_dock_slower_than_0_6_met', 'Final approach, 40 meters. Dock slower than 0.6 meters per second.')); }
+            if (!milestones.m40 && range < 40) { milestones.m40 = true; announceToSR(__alloFill(__alloT('stem.spacestation.sr_final_approach_3d', 'Final approach, 40 meters. Speed {speed} meters per second. Dock at 0.6 meters per second or slower, with offset under 2.5 meters.'), { speed: speed.toFixed(3) })); }
             if (!milestones.m15 && range < 15) { milestones.m15 = true; announceToSR(__alloT('stem.spacestation.sr_capture_corridor_15_meters_verify_alignment_and_p', 'Capture corridor, 15 meters. Verify alignment and positive stopping margin.')); }
           }
         }
         cv._dockResetMilestones = function () {
           // Practice starts can begin inside a range gate. Announce only gates
           // crossed during this run, not ones already behind the vehicle.
-          var startRange = Math.hypot(st.x, st.y);
+          var startRange = vehicleRange(st);
           milestones.m100 = startRange < 100; milestones.m40 = startRange < 40; milestones.m15 = startRange < 15;
           milestones.fuelEmpty = false;
         };
+        var lastSceneAt = -1;
         function loop(timestamp) {
           if (!cv.isConnected) { rafId = 0; cleanup(); return; }
           if (document.hidden) { rafId = 0; accumulator = 0; lastTimestamp = null; return; }
@@ -15783,19 +21012,34 @@ var i = 0;
           // Ignore background / suspended-tab gaps. All foreground frames use
           // fixed 1/60 s physics ticks; refresh rate cannot change the trajectory.
           if (!st.over && !st.paused && !document.hidden && elapsed < .5) {
-            var range = Math.sqrt(st.x * st.x + st.y * st.y);
+            var range = vehicleRange(st);
             accumulator += elapsed * (range < 40 ? 1 : st.timeScale);
             while (accumulator + 1e-10 >= DT && !st.over) { step(); accumulator -= DT; }
           } else accumulator = 0;
-          if (!_prefersReducedMotion || frame % 4 === 0) draw();
-          if (lastHudAt < 0 || (stamp != null && stamp - lastHudAt >= 250)) { updateHudMirror(); lastHudAt = stamp || 0; }
+          if (st.paused || st.over) {
+            var width = cv.clientWidth || (cv.parentElement && cv.parentElement.clientWidth) || 0;
+            if (parkedWidth !== width || parkedScene !== cv._dockScenePush) {
+              updateHudMirror(); draw();
+              parkedWidth = width; parkedScene = cv._dockScenePush;
+            } else if (!cv._dockScenePush && !_prefersReducedMotion && st.overResult === 'docked' && frame - st.overAt <= 48) {
+              draw(); // let the one-shot capture ring finish and clear
+            }
+          } else {
+            parkedWidth = -1; parkedScene = null;
+            if (lastHudAt < 0 || (stamp != null && stamp - lastHudAt >= 250)) {
+              updateHudMirror(); lastHudAt = lastSceneAt = stamp || 0;
+            } else if (cv._dockScenePush && stamp != null && stamp - lastSceneAt >= (_prefersReducedMotion ? 130 : 42)) {
+              cv._dockScenePush(); lastSceneAt = stamp;
+            }
+            if (!cv._dockScenePush && (!_prefersReducedMotion || frame % 4 === 0)) draw();
+          }
           rafId = !document.hidden ? requestAnimationFrame(loop) : 0;
         }
         function setThrust(dir, on) { if (Object.prototype.hasOwnProperty.call(st.thrust, dir)) { st.thrust[dir] = on; if (on) { st.damp = false; st.lastManeuver = null; } } }
         cv._dockSetThrust = setThrust;
-        cv._dockTogglePause = function () { st.paused = !st.paused; if (!st.paused) st.lastManeuver = null; clearThrust(); st.firing = {}; accumulator = 0; lastTimestamp = null; updateHudMirror(); announceToSR(st.paused ? 'Docking paused.' : 'Docking resumed.'); };
+        cv._dockTogglePause = function () { if (st.over) return; st.paused = !st.paused; if (!st.paused) { attemptEpoch++; st.lastManeuver = null; } clearThrust(); st.firing = {}; accumulator = 0; lastTimestamp = null; updateHudMirror(); announceToSR(st.paused ? 'Docking paused.' : 'Docking resumed.'); };
         cv._dockSetTimeScale = function (value) { st.timeScale = [1, 4, 8].indexOf(Number(value)) >= 0 ? Number(value) : 1; updateHudMirror(); };
-        cv._dockSetPrecision = function () { st.precision = !st.precision; ACCEL = acceleration(); updateHudMirror(); };
+        cv._dockSetPrecision = function () { attemptEpoch++; st.precision = !st.precision; ACCEL = acceleration(); updateHudMirror(); };
         cv._dockSetDamp = function () { st.damp = !st.damp; clearThrust(); updateHudMirror(); announceToSR(st.damp ? 'Rate hold enabled. Thrusters consume propellant to cancel relative velocity.' : 'Rate hold disabled. Capsule coasting.'); };
         cv._dockSetHorizon = function (value) {
           if ([30, 60, 120].indexOf(Number(value)) < 0) return;
@@ -15824,37 +21068,45 @@ var i = 0;
         cv._dockSetPulseSeconds = function (value) {
           if ([.25, .5, 1, 2].indexOf(Number(value)) >= 0) st.pulseSeconds = Number(value);
         };
-        cv._dockManeuver = function (direction) {
+        cv._dockManeuver = function (direction, rehearsedDuration) {
           var coast = direction === 'coast';
           if (st.over || document.hidden || (!coast && (!Object.prototype.hasOwnProperty.call(st.thrust, direction) || st.propellant <= 0))) return;
-          var before = { x: st.x, y: st.y, vx: st.vx, vy: st.vy, t: st.t, propellant: st.propellant, deltaV: st.deltaV };
-          var duration = coast ? 5 : st.pulseSeconds;
+          var before = { x: st.x, y: st.y, z: st.z, vx: st.vx, vy: st.vy, vz: st.vz, t: st.t, propellant: st.propellant, deltaV: st.deltaV };
+          var duration = rehearsedDuration || (coast ? 5 : st.pulseSeconds);
           st.paused = true; st.damp = false; clearThrust(); accumulator = 0; lastTimestamp = null;
           if (!coast) st.thrust[direction] = true;
           // Explicit time steps use exactly the same force, fuel and contact
           // rules as held thrust. Clock acceleration never changes the impulse.
           for (var tick = 0; tick < Math.round(duration / DT) && !st.over; tick++) step(true);
+          var cutoff = recordPoint(true);
+          if (!coast && lastCommand && !st.over) recordCutoff(cutoff);
+          lastCommand = 0;
           clearThrust(); st.firing = {};
           var maneuver = { direction: direction, seconds: st.t - before.t, usedFuel: before.propellant - st.propellant,
-            dvx: st.vx - before.vx, dvy: st.vy - before.vy, thrustDeltaV: st.deltaV - before.deltaV,
-            from: { x: before.x, y: before.y }, startTime: before.t, endTime: st.t };
+            dvx: st.vx - before.vx, dvy: st.vy - before.vy, dvz: st.vz - before.vz, thrustDeltaV: st.deltaV - before.deltaV,
+            from: { x: before.x, y: before.y, z: before.z }, startTime: before.t, endTime: st.t };
           maneuver.summary = __alloFill(__alloT('stem.spacestation.dock_maneuver_result', 'Step {start}–{end} s: thrust delivered {delta} m/s of Δv. Measured changes include orbital drift. Paused after the step.'), { start: before.t.toFixed(2), end: st.t.toFixed(2), delta: maneuver.thrustDeltaV.toFixed(4) });
           st.lastManeuver = maneuver;
           updateHudMirror(); draw();
-          announceToSR(__alloFill(__alloT('stem.spacestation.dock_maneuver_sr', 'Step complete: {seconds} seconds, {fuel} kilograms of propellant used. Radial velocity change {radial}; along-track velocity change {along} meters per second. Paused.'), { seconds: maneuver.seconds.toFixed(2), fuel: maneuver.usedFuel.toFixed(3), radial: maneuver.dvx.toFixed(4), along: maneuver.dvy.toFixed(4) }));
+          announceToSR(__alloFill(__alloT('stem.spacestation.dock_maneuver_sr_3d', 'Step complete in {seconds} seconds, {fuel} kilograms of propellant used. Velocity changes in meters per second were radial {radial}, along-track {along}, sideways {side}. Paused.'), { seconds: maneuver.seconds.toFixed(2), fuel: maneuver.usedFuel.toFixed(3), radial: maneuver.dvx.toFixed(4), along: maneuver.dvy.toFixed(4), side: maneuver.dvz.toFixed(4) }));
         };
         cv._dockReset = function (mode, scenario, paused) {
+          cv.dispatchEvent(new Event('iss-dock-reset'));
+          var reading = instrumentRegion();
+          if (reading) reading.textContent = '';
+          attemptEpoch++; samplesFlown = []; firstCutoff = lastCutoff = null; recordPeriod = .25; lastCommand = 0; recording = null;
           cancelRangeDrag(); savedCoast = null; realMode = mode !== false; cv._dockRealMode = realMode; forecastTime = null;
           st.scenario = Object.prototype.hasOwnProperty.call(practiceStarts, scenario) ? scenario : st.scenario;
           var start = practiceStarts[st.scenario];
-          st.x = start.x; st.y = start.y; st.vx = start.vx; st.vy = start.vy; st.fuel = 100; st.t = 0; st.over = false; st.msg = ''; st.trail = []; st.lastTrail = 0; st.overResult = null;
+          st.x = start.x; st.y = start.y; st.z = start.z || 0; st.vz = start.vz || 0; st.vx = start.vx; st.vy = start.vy; st.fuel = 100; st.t = 0; st.over = false; st.msg = ''; st.trail = []; st.lastTrail = 0; st.overResult = null;
           st.propellant = PROPELLANT; st.deltaV = 0; st.damp = false; st.paused = paused === true; st.firing = {}; st.lastManeuver = null; accumulator = 0; lastTimestamp = null; ACCEL = acceleration();
-          st.thrust = { up: false, down: false, fwd: false, back: false };
+          st.thrust = { up: false, down: false, fwd: false, back: false, left: false, right: false };
           if (cv._dockResetMilestones) cv._dockResetMilestones();
           updateHudMirror(); draw();
-          announceToSR(__alloFill(__alloT('stem.spacestation.dock_practice_start_sr', '{name}. Range {range} meters; relative speed {speed} meters per second. {state}'), { name: start.label, range: Math.hypot(st.x, st.y).toFixed(1), speed: Math.hypot(st.vx, st.vy).toFixed(2), state: st.paused ? __alloT('stem.spacestation.dock_practice_paused', 'Paused. Inspect the coast forecast, then resume when ready.') : __alloT('stem.spacestation.dock_practice_running', 'Approach started.') }));
+          announceToSR(__alloFill(__alloT('stem.spacestation.dock_practice_start_sr', '{name}. Range {range} meters; relative speed {speed} meters per second. {state}'), { name: start.label, range: vehicleRange(st).toFixed(1), speed: vehicleSpeed(st).toFixed(2), state: st.paused ? __alloT('stem.spacestation.dock_practice_paused', 'Paused. Inspect the coast forecast, then resume when ready.') : __alloT('stem.spacestation.dock_practice_running', 'Approach started.') }));
         };
         cv._dockSetScenario = function (id) {
+          if (id === 'overshoot') timelineMetric = 'offset';
           if (Object.prototype.hasOwnProperty.call(practiceStarts, id)) cv._dockReset(realMode, id, true);
         };
         function onKey(e, on) {
@@ -15864,12 +21116,17 @@ var i = 0;
           else if (k === 'ArrowDown' || k === 's') { setThrust('down', on); e.preventDefault(); }
           else if (k === 'ArrowRight' || k === 'd') { setThrust('fwd', on); e.preventDefault(); }
           else if (k === 'ArrowLeft' || k === 'a') { setThrust('back', on); e.preventDefault(); }
+          else if (k === 'q' || k === 'e') { setThrust(k === 'q' ? 'left' : 'right', on); e.preventDefault(); }
+          else if (k === 'r' && on && !e.repeat) { cv._dockReadInstruments(); e.preventDefault(); }
           else if ((k === ' ' || k === 'p') && on && !e.repeat) { cv._dockTogglePause(); e.preventDefault(); }
         }
-        function clearThrust() { st.thrust = { up: false, down: false, fwd: false, back: false }; }
+        function clearThrust() { st.thrust = { up: false, down: false, fwd: false, back: false, left: false, right: false }; }
+        cv._dockKey = onKey;
+        cv._dockClearThrust = clearThrust;
         var kd = function (e) { onKey(e, true); }, ku = function (e) { onKey(e, false); };
         var visibilityChange = function () {
           cancelRangeDrag(); clearThrust(); st.firing = {}; accumulator = 0; lastTimestamp = null;
+          parkedWidth = -1;
           if (document.hidden) {
             if (rafId) { cancelAnimationFrame(rafId); rafId = 0; }
           } else if (!rafId && cv.isConnected) {
@@ -15903,14 +21160,15 @@ var i = 0;
         evaUpd(patch);
       }
       function evaClip() {
-        if (evaS.done) return;
+        if (evaS.done || evaS.pos >= EVA_RAILS.length - 1) return;
         var next = Math.min(EVA_RAILS.length - 1, evaS.pos + 1);
+        if (evaS.tetherA === next || evaS.tetherB === next) return;
         var patch = {};
         patch[evaS.freeTether === 'A' ? 'tetherA' : 'tetherB'] = next;
         evaLog('🔗 Clipped tether ' + evaS.freeTether + ' to ' + EVA_RAILS[next] + '.', 2, patch);
       }
       function evaMove() {
-        if (evaS.done) return;
+        if (evaS.done || evaS.pos >= EVA_RAILS.length - 1) return;
         var next = Math.min(EVA_RAILS.length - 1, evaS.pos + 1);
         var clippedAhead = evaS.tetherA === next || evaS.tetherB === next;
         if (!clippedAhead) {
@@ -16132,7 +21390,8 @@ var i = 0;
         var moveSecured = position >= routeX.length - 1 || Number(evaS.tetherA || 0) === nextPosition || Number(evaS.tetherB || 0) === nextPosition;
         var remainingMoves = Math.max(0, routeX.length - 1 - position);
         var remainingBolts = Math.max(0, 4 - Number(evaS.bolts || 0));
-        var projectedOxygen = Math.max(0, oxygen - remainingMoves * 6 - remainingBolts * 5);
+        var prepaidClip = moveSecured && remainingMoves > 0 ? 2 : 0;
+        var projectedOxygen = Math.max(0, oxygen - remainingMoves * 6 - remainingBolts * 5 + prepaidClip);
         var tetherSpan = Math.max(Math.abs(position - Number(evaS.tetherA || 0)), Math.abs(position - Number(evaS.tetherB || 0)));
         var tetherStatus = tetherSpan > 1 ? 'LOAD HIGH' : moveSecured ? 'NEXT MOVE SECURED' : 'CLIP AHEAD FIRST';
         var reserveFloor = 15, projectedMargin = projectedOxygen - reserveFloor;
@@ -16390,15 +21649,59 @@ var i = 0;
       }
       function renderMissions() {
         var dockRealMode = d.dockRealMode !== false;
+        var flightDeck = d.dockDeck === true;
+        function startFlight(ev,scenario){
+          flightControl(ev,'_dockSetScenario',scenario);
+          upd({dockDeck:scenario==='slip'||scenario==='double'||flightDeck,dockResult:null,dockMsg:'',dockDebrief:null});
+        }
         var flightControlStyle = { padding: '8px 12px', minHeight: 36, borderRadius: 8, border: '1px solid #475569', background: '#0b1b30', color: '#e2e8f0', fontSize: 12, fontWeight: 750, cursor: 'pointer' };
-        function flightControl(e, method, value) { var panel = e.currentTarget.closest('[data-iss-dock-panel]'); var cv = panel && panel.querySelector('[data-dock-canvas]'); if (cv && cv[method]) cv[method](value); }
+        function flightControl(e, method, value) { var panel = e.currentTarget.closest('[data-iss-dock-panel]') || e.currentTarget.closest('[data-iss-missions]'); var cv = panel && panel.querySelector('[data-dock-canvas]'); if (cv && cv[method]) cv[method](value); }
         function dockRangePointer(e, phase) {
           var panel = e.currentTarget.closest('[data-iss-dock-panel]'), cv = panel && panel.querySelector('[data-dock-canvas]');
           if (cv && cv._dockRangePointer) cv._dockRangePointer(e, phase);
         }
-        function renderDockVelocityMap() {
-          return h('section', { className: 'iss-dock-velocity', 'data-dock-velocity-panel': true, 'aria-labelledby': 'iss-dock-velocity-title' },
-            h('div', { className: 'iss-dock-velocity-heading' },
+        function dockChartKey(e) {
+          if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 ||
+              e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
+          var delta = { ArrowLeft: -.5, ArrowDown: -.5, ArrowRight: .5, ArrowUp: .5, PageDown: -5, PageUp: 5 }[e.key];
+          if (typeof delta !== 'number' && e.key !== 'Home' && e.key !== 'End') return;
+          // Completed charts stay focusable so learners can read the last sample.
+          // Keep slider keys from scrolling the focused chart out of sight.
+          e.preventDefault();
+          if (e.currentTarget.getAttribute('aria-disabled') === 'true') return;
+          dockRangePointer(e, 'blur');
+          flightControl(e, '_dockSetForecastTime', e.key === 'Home' ? 0 : e.key === 'End' ? 'end' :
+            Number(e.currentTarget.getAttribute('aria-valuenow')) + delta);
+        }
+        function renderThrusters(live) {
+          var buttons = [['back','A','Brake'],['fwd','D','Forward'],['up','W','Radial out'],['down','S','Radial in'],['left','Q','Side left'],['right','E','Side right']];
+          return h('div', { role: 'group', 'data-dock-thrusters': 'true', className: 'iss-dock-hold',
+            'aria-label': __alloT('stem.spacestation.a11y_thruster_controls', 'Thruster controls') },
+            buttons.map(function (b) {
+              function press(on) {
+                return function (e) {
+                  if (on && (e.repeat || (e.button != null && e.button !== 0))) return;
+                  if (e.cancelable) e.preventDefault();
+                  var panel = e.currentTarget.closest('[data-iss-dock-panel]');
+                  var cv = panel && panel.querySelector('[data-dock-canvas]');
+                  if (cv && cv._dockSetThrust) cv._dockSetThrust(b[0], on);
+                };
+              }
+              function holdKey(on) { return function (e) { if (e.key === ' ' || e.key === 'Enter') press(on)(e); }; }
+              return h('button', { key: b[0], type: 'button', 'data-dock-hold': b[0],
+                'aria-label': __alloFill(__alloT('stem.spacestation.a11y_thrust_press_and_hold_with_space_or_enter', 'Thrust {value1}. Press and hold with Space or Enter.'), { value1: b[2] }),
+                'aria-pressed': !!(live && live.firing[b[0]]),
+                disabled: !!(live && !live.propellant),
+                onPointerDown: press(true), onPointerUp: press(false), onPointerCancel: press(false),
+                onPointerLeave: press(false), onLostPointerCapture: press(false),
+                onKeyDown: holdKey(true), onKeyUp: holdKey(false), onBlur: press(false) },
+                h('kbd', { 'aria-hidden': true }, b[1]), b[2]);
+            }));
+        }
+
+        function renderDockVelocityMap(back) {
+          return h('section', { className: 'iss-dock-velocity', tabIndex: -1, 'data-dock-velocity-panel': true, 'aria-labelledby': 'iss-dock-velocity-title' },
+            h('div', { className: 'iss-dock-velocity-heading' }, back(),
               h('h4', { id: 'iss-dock-velocity-title' }, __alloT('stem.spacestation.dock_velocity_title', 'Velocity map')),
               h('span', null, __alloT('stem.spacestation.dock_range_preview', 'Preview'), ' ', h('strong', { 'data-dock-velocity-reading': 'time' }, '—')),
               h('button', { type: 'button', 'data-dock-velocity-components': true, 'aria-pressed': true, 'aria-controls': 'iss-dock-velocity-chart', onClick: function (e) { flightControl(e, '_dockSetVelocityComponents', e.currentTarget.getAttribute('aria-pressed') !== 'true'); } }, __alloT('stem.spacestation.dock_velocity_components', 'Components'))),
@@ -16406,16 +21709,11 @@ var i = 0;
               'aria-label': __alloT('stem.spacestation.dock_velocity_slider', 'Inspect time on the coast velocity map'), 'aria-describedby': 'iss-dock-velocity-help iss-dock-velocity-scope',
               'aria-orientation': 'horizontal', 'aria-valuemin': 0, 'aria-valuemax': 60, 'aria-valuenow': 60,
               onClick: function (e) { flightControl(e, '_dockVelocityPick', e); },
-              onKeyDown: function (e) {
-                if (e.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey || e.shiftKey) return;
-                var delta = { ArrowLeft: -.5, ArrowDown: -.5, ArrowRight: .5, ArrowUp: .5, PageDown: -5, PageUp: 5 }[e.key];
-                if (delta === undefined && e.key !== 'Home' && e.key !== 'End') return;
-                e.preventDefault(); if (e.currentTarget.getAttribute('aria-disabled') === 'true') return;
-                dockRangePointer(e, 'blur'); flightControl(e, '_dockSetForecastTime', e.key === 'Home' ? 0 : e.key === 'End' ? 'end' : Number(e.currentTarget.getAttribute('aria-valuenow')) + delta);
-              }
+              onKeyDown: dockChartKey
             }, h('g', { 'aria-hidden': true },
               h('defs', null, [['iss-dock-velocity-head', '#f0abfc'], ['iss-dock-velocity-saved-head', '#fbbf24']].map(function (marker) { return h('marker', { id: marker[0], key: marker[0], viewBox: '0 0 8 8', refX: 8, refY: 4, markerWidth: 8, markerHeight: 8, markerUnits: 'userSpaceOnUse', orient: 'auto' }, h('path', { d: 'M0 0 L8 4 L0 8 L2 4 Z', fill: marker[1] })); })),
               h('circle', { 'data-dock-velocity-ring': true, fill: 'rgba(56,189,248,.025)', stroke: '#233c56' }),
+              h('circle', { 'data-dock-velocity-budget': true, fill: 'rgba(16,185,129,.09)', stroke: '#58deba', strokeWidth: 1.4, strokeDasharray: '5 4', visibility: 'hidden' }),
               h('circle', { 'data-dock-velocity-half-ring': true, fill: 'none', stroke: '#233c56', strokeDasharray: '2 5' }),
               h('line', { 'data-dock-velocity-axis-x': true, stroke: '#526c85' }), h('line', { 'data-dock-velocity-axis-y': true, stroke: '#526c85' }),
               [-1, 0, 1].map(function (tick) { return h('g', { key: tick }, h('text', { 'data-dock-velocity-x-tick': tick, textAnchor: 'middle' }, '0'), h('text', { 'data-dock-velocity-y-tick': tick, textAnchor: 'end' }, '0')); }),
@@ -16433,17 +21731,18 @@ var i = 0;
               h('span', null, __alloT('stem.spacestation.dock_velocity_current_key', '→ Current at preview')),
               h('span', null, __alloT('stem.spacestation.dock_range_closest_key', '◇ Closest range')),
               h('span', { 'data-dock-velocity-reference-key': true, hidden: true }, __alloT('stem.spacestation.dock_velocity_saved_key', '┄ Saved · same mission time'))),
-            h('div', { className: 'iss-dock-velocity-summary' }, h('span', null, __alloT('stem.spacestation.dock_velocity_length', 'Vector length'), ' ', h('strong', { 'data-dock-velocity-reading': 'speed' }, '—')), h('span', { 'data-dock-velocity-reading': 'motion' }, '—')),
-            h('p', { id: 'iss-dock-velocity-scope' }, __alloT('stem.spacestation.dock_velocity_scope', 'Both axes share one velocity scale in the rotating station frame. The arrow shows motion, not thrust. Zero closing can still mean sideways motion. Orbital coupling can curve an unpowered velocity path.')),
+            h('div', { className: 'iss-dock-velocity-summary' }, h('span', null, __alloT('stem.spacestation.dock_velocity_length', 'Vector length'), ' ', h('strong', { 'data-dock-velocity-reading': 'planarSpeed' }, '—')), h('span', null, 'Total speed ', h('strong', { 'data-dock-velocity-reading': 'speed' }, '—')), h('span', { 'data-dock-velocity-reading': 'motion' }, '—')),
+            h('p', { 'data-dock-velocity-budget-label': true, style: {color: '#8aefcd'} }),
+            h('p', { id: 'iss-dock-velocity-scope' }, __alloT('stem.spacestation.dock_velocity_scope_3d', 'The arrow combines radial and along-track motion on equal scales. Total speed also includes sideways motion, which points out of this chart. A capsule can move even when its range stays steady.')),
             h('p', { id: 'iss-dock-velocity-help', 'data-dock-velocity-help': true }));
         }
-        function renderDockRangeTimeline() {
-          return h('section', { className: 'iss-dock-range', 'data-dock-range-panel': true, 'aria-labelledby': 'iss-dock-range-title' },
-            h('div', { className: 'iss-dock-range-heading' },
+        function renderDockRangeTimeline(back) {
+          return h('section', { className: 'iss-dock-range', tabIndex: -1, 'data-dock-range-panel': true, 'aria-labelledby': 'iss-dock-range-title' },
+            h('div', { className: 'iss-dock-range-heading' }, back(),
               h('h4', { id: 'iss-dock-range-title' }, __alloT('stem.spacestation.dock_range_title', 'Range through the coast')),
               h('span', null, __alloT('stem.spacestation.dock_range_preview', 'Preview'), ' ', h('strong', { 'data-dock-range-reading': 'time' }, '—'))),
             h('div', { className: 'iss-dock-timeline-metrics', role: 'group', 'aria-label': __alloT('stem.spacestation.dock_timeline_metric', 'Coast timeline quantity') },
-              [['range', __alloT('stem.spacestation.dock_timeline_range', 'Range')], ['closing', __alloT('stem.spacestation.dock_range_closure', 'Closing rate')]].map(function (metric) {
+              [['range', __alloT('stem.spacestation.dock_timeline_range', 'Range')], ['closing', __alloT('stem.spacestation.dock_range_closure', 'Closing rate')], ['offset', __alloT('stem.spacestation.dock_timeline_offset', 'Offset')]].map(function (metric) {
                 return h('button', { type: 'button', key: metric[0], 'data-dock-timeline-metric': metric[0], 'aria-pressed': metric[0] === 'range', 'aria-controls': 'iss-dock-timeline-chart', 'aria-describedby': 'iss-dock-timeline-mode-help', onClick: function (e) { flightControl(e, '_dockSetTimelineMetric', metric[0]); } }, metric[1]);
               })),
             h('p', { id: 'iss-dock-timeline-mode-help', 'data-dock-range-mode-help': true }, __alloT('stem.spacestation.dock_range_mode_help', 'Range is distance to the station reference origin. The diamond marks the closest point within this forecast.')),
@@ -16453,13 +21752,7 @@ var i = 0;
               onPointerDown: function (e) { dockRangePointer(e, 'down'); }, onPointerMove: function (e) { dockRangePointer(e, 'move'); },
               onPointerUp: function (e) { dockRangePointer(e, 'up'); }, onPointerCancel: function (e) { dockRangePointer(e, 'cancel'); },
               onLostPointerCapture: function (e) { dockRangePointer(e, 'lost'); }, onBlur: function (e) { dockRangePointer(e, 'blur'); },
-              onKeyDown: function (e) {
-                if (e.isComposing || e.keyCode === 229 || e.altKey || e.ctrlKey || e.metaKey || e.currentTarget.getAttribute('aria-disabled') === 'true') return;
-                var delta = { ArrowLeft: -.5, ArrowDown: -.5, ArrowRight: .5, ArrowUp: .5, PageDown: -5, PageUp: 5 }[e.key];
-                if (delta === undefined && e.key !== 'Home' && e.key !== 'End') return;
-                e.preventDefault(); dockRangePointer(e, 'blur');
-                flightControl(e, '_dockSetForecastTime', e.key === 'Home' ? 0 : e.key === 'End' ? 'end' : Number(e.currentTarget.getAttribute('aria-valuenow')) + delta);
-              }
+              onKeyDown: dockChartKey
             }, h('g', { 'aria-hidden': true },
               [0, 1, 2].map(function (tick) { return h('g', { key: tick },
                 h('line', { 'data-dock-range-grid': tick, stroke: '#284058', strokeDasharray: tick ? '3 5' : undefined }),
@@ -16467,6 +21760,10 @@ var i = 0;
                 h('text', { 'data-dock-range-x-tick': tick, textAnchor: 'middle', className: 'iss-dock-range-axis' }, '0')); }),
               h('text', { 'data-dock-range-units': true, x: 50, y: 13, className: 'iss-dock-range-axis' }, __alloT('stem.spacestation.dock_range_units', 'Range (m)')),
               h('text', { 'data-dock-range-axis': true, textAnchor: 'middle', className: 'iss-dock-range-axis' }),
+              h('g', { 'data-dock-axis-markers': true, visibility: 'hidden' },
+                h('rect', { 'data-dock-axis-band': true, fill: 'rgba(45,212,191,.13)' }),
+                h('line', { 'data-dock-axis-limit': true, stroke: '#68efd5', strokeWidth: 1.5, strokeDasharray: '8 3 2 3', vectorEffect: 'non-scaling-stroke' }),
+                h('rect', { 'data-dock-axis-minimum': true, width: 14, height: 14, fill: 'none', stroke: '#f7d280', strokeWidth: 2, vectorEffect: 'non-scaling-stroke' })),
               h('path', { 'data-dock-range-fill': true, fill: 'rgba(232,121,249,.09)' }),
               h('line', { 'data-dock-range-zero': true, stroke: '#8faac1', strokeWidth: 1.3, visibility: 'hidden', vectorEffect: 'non-scaling-stroke' }),
               h('path', { 'data-dock-range-curve': true, fill: 'none', stroke: '#d8b4fe', strokeWidth: 2.2, vectorEffect: 'non-scaling-stroke' }),
@@ -16485,6 +21782,25 @@ var i = 0;
               [['range', __alloT('stem.spacestation.dock_forecast_range', 'Range to port')], ['closing', __alloT('stem.spacestation.dock_range_closure', 'Closing rate')]].map(function (reading) {
                 return h('div', { className: 'iss-flight-reading', key: reading[0] }, h('span', null, reading[1]), h('strong', { 'data-dock-range-reading': reading[0] }, '—'));
               })),
+            h('div', { 'data-dock-axis-inspector': true, hidden: true, className: 'iss-axis-inspector' },
+              h('div', { className: 'iss-axis-result' },
+                h('strong', { 'data-dock-axis-selected': true }, '—'),
+                h('span', { 'data-dock-axis-result': true })),
+              h('p', null, __alloT('stem.spacestation.dock_axis_limit_note', 'The shaded band lies below 2.5 m. At contact, the nose must be in the band and total speed must be at most 0.60 m/s.')),
+              h('div', { className: 'iss-axis-buttons' },
+                [['offset', '□', __alloT('stem.spacestation.dock_axis_minimum', 'Smallest offset')], ['range', '◇', __alloT('stem.spacestation.dock_range_minimum', 'Closest range')]].map(function (choice) {
+                  return h('button', { key: choice[0], type: 'button', 'data-dock-inspect-min': choice[0], 'aria-pressed': false,
+                    onClick: function (e) { flightControl(e, '_dockInspectMinimum', choice[0]); } },
+                    h('span', { 'aria-hidden': true }, choice[1]), choice[2], h('strong', null, '—'));
+                })),
+              h('p', null, __alloT('stem.spacestation.dock_axis_prompt', 'Compare both moments. Is the capsule still aligned when it gets closest? These markers cover only the forecast window.')),
+              h('button', { type: 'button', 'data-dock-watch': '', onClick: function (e) {
+                var cv = e.currentTarget.closest('[data-iss-dock-panel]').querySelector('[data-dock-canvas]');
+                if (!cv || cv._dockState.over) return;
+                if (!cv._dockState.paused) cv._dockTogglePause();
+                if (flightDeck) cv.dispatchEvent(new Event('iss-dock-preview'));
+                else { cv._dockPreviewOnMount = true; upd({ dockDeck: true }); }
+              }, style: flightControlStyle }, __alloT('stem.spacestation.dock_watch_here', 'View this moment in 3D'))),
             h('section', { className: 'iss-dock-reference', 'data-dock-reference-panel': true, 'aria-labelledby': 'iss-dock-reference-title' },
               h('h5', { id: 'iss-dock-reference-title' }, __alloT('stem.spacestation.dock_reference_title', 'Compare a maneuver')),
               h('div', { className: 'iss-dock-reference-actions' },
@@ -16499,25 +21815,112 @@ var i = 0;
               h('p', { id: 'iss-dock-reference-help' }, __alloT('stem.spacestation.dock_reference_help', 'Amber shows the saved coast at the same mission time. Shared endpoint selects the last instant both predictions cover. The saved path stops at its original end; reset clears it.'))),
             h('p', { id: 'iss-dock-range-help' }, __alloT('stem.spacestation.dock_range_help', 'Drag horizontally to inspect. Arrows: 0.5 s; Page keys: 5 s; Home: now; End: follow forecast end. Positive closing rate means range is shrinking. Prediction only.')));
         }
-        return h('div', null,
-          h('p', { style: { fontSize: 12.5, color: SOFT, lineHeight: 1.6, margin: '0 0 10px' } },
-            __alloT('stem.spacestation.missions_intro_v2', 'Take the controls. Fly a capsule with orbital inertia, finite propellant and a clock you control; then plan a tethered spacewalk and explore how a torque wrench turns an unrestrained astronaut.')),
+        var showWalk = d.evaView == null ? !!evaS.started : d.evaView;
+        var alreadyClipped = evaS.tetherA === evaS.pos + 1 || evaS.tetherB === evaS.pos + 1;
+        function openApproach(ev,id) {
+          var scope=ev.currentTarget.closest('[data-iss-missions]');
+          startFlight(ev,id);
+          // Only explicit starts move focus. Switching the view in the
+          // middle of an attempt leaves controls and mission time alone.
+          if(typeof requestAnimationFrame!=='function')return;
+          requestAnimationFrame(function(){
+            if(!scope||!scope.isConnected)return;
+            var dock=scope.querySelector('[data-dock-canvas]');
+            if(!dock||!dock._dockState||dock._dockState.scenario!==id)return;
+            if(id==='overshoot'){
+              var graph=scope.querySelector('[data-dock-jump="range"]');
+              if(graph){graph.click();return;}
+            }
+            var stage=scope.querySelector('[data-iss-flight]')||dock;
+            if(!stage)return;
+            stage.focus({preventScroll:true});
+            if(stage.scrollIntoView)stage.scrollIntoView({block:'start'});
+          });
+        }
+        function openSpacewalk(ev) {
+          var panel=ev.currentTarget.closest('[data-iss-missions]').querySelector('[data-iss-spacewalk]');
+          upd({evaView:true});
+          panel.focus({preventScroll:true});
+          if(panel.scrollIntoView)panel.scrollIntoView({block:'start'});
+        }
+        function missionPicture(id) {
+          var walk=id==='eva',two=id==='double';
+          return h('svg',{viewBox:'0 0 98 64','aria-hidden':true,focusable:'false',fill:'none',strokeLinejoin:'round',strokeLinecap:'round'},
+            h('circle',{cx:49,cy:32,r:29,fill:'#081827',stroke:'currentColor',strokeOpacity:.36}),
+            h('path',{d:'M8 22h4m-2-2v4M84 12h6m-3-3v6M80 49h4m-2-2v4M18 47h3',stroke:'currentColor',strokeWidth:1.5}),
+            id==='spin'?h('g',{transform:'translate(49 32)',stroke:'currentColor'},
+              h('circle',{r:23,strokeWidth:1.5,strokeDasharray:'1 5'}),
+              h('path',{d:'M-4 -19V-26H4V-19',stroke:'#ffca67',strokeWidth:3}),
+              h('g',{transform:'rotate(-34)'},
+                h('circle',{r:15.2,strokeWidth:3.3,fill:'#254064'}),
+                h('circle',{r:10,stroke:'#99b9d4',strokeWidth:2}),
+                h('circle',{r:6.2,stroke:'#ffc880',strokeWidth:2.3,fill:'#0d182a'}),
+                h('path',{d:'M-4 -17L0 -23L4 -17M0 -11V-22',stroke:'#68fff1',strokeWidth:2.8})),
+              h('path',{d:'M24 -11Q31 6 16 20L16 13M16 20L24 19',strokeWidth:2.3})):
+            walk?h('g',{transform:'translate(50 31) rotate(12)',stroke:'#e5f6ff',strokeWidth:2},
+              h('path',{d:'M-7 6C-21 9-14 28-31 25S-38 12-42 17',stroke:'#ffc878',strokeWidth:1.6}),
+              h('path',{d:'M-9 10l-5 10m21-11 5 11m-23-22-9 7-6-2M11-2l7-6 2-8',strokeWidth:6}),
+              h('rect',{x:-12,y:-7,width:24,height:21,rx:6,fill:'#aacee4'}),
+              h('rect',{x:-7,y:1,width:14,height:9,rx:2,fill:'#21516a'}),
+              h('circle',{cx:0,cy:-10,r:12,fill:'#bad5e8'}),
+              h('rect',{x:-10,y:-16,width:20,height:12,rx:5,fill:'#9a5720',stroke:'#ffd68d'}),
+              h('path',{d:'M-6-9q1-5 8-4',stroke:'#fff3c9'})):
+            h('g',null,
+              h('path',{d:'M14 32H83',stroke:'#54849a',strokeDasharray:'3 4'}),
+              h('ellipse',{cx:74,cy:32,rx:6,ry:16,stroke:'#84b4d1',strokeWidth:3}),
+              h('ellipse',{cx:73,cy:32,rx:3,ry:10,stroke:'currentColor',strokeWidth:1.4}),
+              h('path',{d:two?'M32 43 Q44 43 51 38 T72 32':'M32 20 Q56 34 72 32',stroke:'currentColor',strokeWidth:2}),
+              h('path',{d:two?'M32 43L70 51':'M32 20L70 13',stroke:'#e3a7ff',strokeWidth:1.6,strokeDasharray:'2 3'}),
+              (two?[40,56]:[48]).map(function(x){return h('circle',{key:x,cx:x,cy:two?(x===40?42:35):27,r:3.5,fill:'#ffd679',stroke:'#102635',strokeWidth:1.3});}),
+              h('g',{transform:'translate(21 '+(two?43:20)+')',stroke:'#c6edff'},
+                h('path',{d:'M-10-8H2L14-3V3L2 8H-10Z',fill:'#bdcede'}),
+                h('path',{d:'M-11-9H1V9H-11Z',fill:'#194574'}),
+                h('path',{d:'M-10 0H1M-5-8V8M7-3V3',stroke:'#75c8ec'}))));
+        }
+        function missionCard(id,name,step,detail,visit,isOpen){
+          var walk=id==='eva',spin=id==='spin';
+          return h('button',Object.assign({type:'button',className:'iss-start-card','data-mission-pick':id,
+            onClick:function(e){
+              visit();
+              if(walk)openSpacewalk(e);
+              else if(!spin)openApproach(e,id);
+            }
+          },spin?{'aria-expanded':isOpen,'aria-controls':isOpen?'iss-spin-lab':undefined}:
+            walk?{'data-iss-jump-eva':''}:{'data-dock-scenario':id,'aria-pressed':false}),
+            missionPicture(id),
+            h('span',null,h('small',null,step),h('strong',null,name),h('span',null,detail)));
+        }
+        var dockTitle='🚀 '+__alloT('stem.spacestation.mission_dock', 'Mission 1 — Dock the cargo capsule');
+        return h('div', { 'data-iss-missions': '' },
+          h(issMissionChoices,{React:React},function(open,toggle,dismiss){
+            return h('div',{className:'iss-mission-picks',role:'group','aria-label':__alloT('stem.spacestation.mission_pick','Start a 3D mission')},
+              missionCard('slip',__alloT('stem.spacestation.pick_slip','Side slip · 3D'),__alloT('stem.spacestation.pick_practice','Practice'),__alloT('stem.spacestation.pick_slip_goal','Correct sideways drift'),dismiss),
+              missionCard('double',__alloT('stem.spacestation.pick_double','Two burns · 3D'),__alloT('stem.spacestation.pick_challenge','Challenge'),__alloT('stem.spacestation.pick_double_goal','Test the firing order'),dismiss),
+              missionCard('eva',__alloT('stem.spacestation.pick_walk','Spacewalk · 3D'),__alloT('stem.spacestation.pick_repair','Repair'),__alloT('stem.spacestation.pick_walk_goal','Reach the pump'),dismiss),
+              missionCard('spin',spinText('card','Rotation · 3D'),spinText('category','Align'),spinText('card_goal','Match the ring'),toggle,open));
+          }),
+          h('p',{className:'iss-pick-tip'},__alloT('stem.spacestation.pick_pause_note','Docking challenges reset fuel. Spacewalk and Rotation pause docking.')),
 
-          card('🚀 ' + __alloT('stem.spacestation.mission_dock', 'Mission 1 — Dock the cargo capsule'),
-            h('div', { 'data-iss-dock-panel': 'true' },
-              h('p', { id: 'iss-dock-instructions', style: { fontSize: 12, color: SOFT, lineHeight: 1.55, margin: '0 0 8px' } },
-                __alloT('stem.spacestation.dock_help_v2', 'Fly onto the glowing port using arrow keys / WASD or hold a thruster button with Space or Enter. Release to coast: momentum remains. Use opposite thrust to brake, Precision RCS for small corrections, or Rate hold to spend propellant cancelling velocity. Cross the port below 0.6 m/s and within 2.5 m of its axis. The clock returns to 1× inside 40 m.')),
-              h('div', { className: 'iss-dock-practice', 'data-iss-flight-controls': 'true', role: 'group', 'aria-label': __alloT('stem.spacestation.dock_practice_starts', 'Docking practice starts') },
-                h('span', null, __alloT('stem.spacestation.dock_practice_label', 'Practice start')),
-                [['rendezvous', __alloT('stem.spacestation.dock_practice_rendezvous', 'Rendezvous'), '190 m'], ['final', __alloT('stem.spacestation.dock_practice_final', 'Final approach'), '25 m'], ['drift', __alloT('stem.spacestation.dock_practice_drift', 'Cross drift'), '50 m'], ['flyby', __alloT('stem.spacestation.dock_practice_flyby', 'Flyby'), '101 m']].map(function (scenario) {
-                  return h('button', { key: scenario[0], type: 'button', 'data-dock-scenario': scenario[0], 'aria-pressed': scenario[0] === 'rendezvous', onClick: function (e) { flightControl(e, '_dockSetScenario', scenario[0]); upd({ dockResult: null, dockMsg: '', dockDebrief: null }); }, style: flightControlStyle }, scenario[1] + ' · ' + scenario[2]);
-                }),
-                h('small', null, __alloT('stem.spacestation.dock_practice_hint', 'Each start resets fuel and pauses the clock.'))),
-              h('div', { className: 'iss-dock-camera-controls', 'data-iss-flight-controls': 'true', role: 'group', 'aria-label': __alloT('stem.spacestation.dock_camera_controls', 'Docking camera') },
-                h('button', { type: 'button', 'data-dock-camera': 'approach', 'aria-pressed': true, onClick: function (e) { flightControl(e, '_dockSetCamera', 'approach'); }, style: flightControlStyle }, __alloT('stem.spacestation.dock_camera_approach', 'Approach camera')),
-                h('button', { type: 'button', 'data-dock-camera': 'wide', 'aria-pressed': false, onClick: function (e) { flightControl(e, '_dockSetCamera', 'wide'); }, style: flightControlStyle }, __alloT('stem.spacestation.dock_camera_wide', 'Wide camera')),
-                h('button', { type: 'button', 'data-dock-camera': 'forecast', 'aria-pressed': false, onClick: function (e) { flightControl(e, '_dockSetCamera', 'forecast'); }, style: flightControlStyle }, __alloT('stem.spacestation.dock_camera_forecast', 'Fit coast path')),
-                h('span', { 'data-dock-view-label': 'true', 'aria-live': 'off' }, __alloT('stem.spacestation.dock_camera_hint', 'Camera follows the approach. Hardware icons are schematic.'))),
+          card(dockTitle,
+            h('div', { 'data-iss-dock-panel': 'true', 'data-flight-mode': flightDeck ? 'deck' : 'chart' },
+              h('div',{className:'iss-dock-launch'},
+              h('h3',{className:'iss-card-title',style:{fontSize:14,fontWeight:800,color:TEXT,margin:0}},dockTitle),
+              h('details',{className:'iss-dock-help'},
+                h('summary',null,
+                  h('span',{className:'iss-dock-help-short'},__alloT('stem.spacestation.dock_compact_help','Help')),
+                  h('span',{className:'iss-dock-help-full'},__alloT('stem.spacestation.dock_guide','Flight controls · Speed ≤ 0.60 m/s · Offset < 2.5 m'))),
+                h('p', { id: 'iss-dock-instructions', style: { fontSize: 12, color: SOFT, lineHeight: 1.55, margin: '0 0 8px' } },
+                  __alloT('stem.spacestation.dock_help_v3', 'Focus the flight view. Press P to run or pause and R to read the instruments. Positive radial means out, positive sideways means right, and positive along-track means forward. Use arrows or W A S D for radial and forward motion, Q and E for sideways thrust, or hold a thruster button with Space or Enter. Release to coast. Brake with opposite thrust. Precision RCS uses quarter thrust. Rate hold spends fuel to cancel velocity. At contact keep total speed at or below 0.60 m/s and offset below 2.5 m. The clock returns to 1× inside 40 m.'))),
+              h('div', { className: 'iss-dock-camera-controls', 'data-iss-flight-controls': 'true', role: 'group', 'aria-label': __alloT('stem.spacestation.dock_camera_clock', 'Flight clock and camera') },
+                !flightDeck ? h('button', { type: 'button', 'data-dock-pause': 'true', 'data-clock': 'ready', onClick: function (e) {
+                  var cv = e.currentTarget.closest('[data-iss-dock-panel]').querySelector('[data-dock-canvas]');
+                  if (cv._dockState.over) startFlight(e, cv._dockState.scenario);
+                  else cv._dockTogglePause();
+                }, style: flightControlStyle }, __alloT('stem.spacestation.dock_clock_start', 'Start flight')) : null,
+                h('button',{type:'button','data-dock-deck':'','aria-pressed':flightDeck,onClick:function(){upd({dockDeck:!flightDeck});},style:flightControlStyle},flightDeck?'Back to side chart':'Fly in 3D'),
+                flightDeck?h('span',null,__alloT('stem.spacestation.dock_camera_tip','Camera changes preserve your flight. Use the pilot view to see the port head-on.')):null)),
+              h(issDockWorkspace, { React: React, deck: flightDeck }, function (links, back) {
+              return h(React.Fragment, null,
               h('div', { className: 'iss-dock-workbench' },
                 h('div', { className: 'iss-dock-live' },
               h('div', { 'data-allo-fs-stage': 'true', ref: function (node) { if (node && typeof window.__alloStemFsBind === 'function') window.__alloStemFsBind(node.querySelector('[data-allo-fs-btn]'), node); }, style: { position: 'relative' } },
@@ -16535,27 +21938,40 @@ var i = 0;
                 ref: function (cv) { if (cv) { cv._dockRealMode = dockRealMode; dockingCanvasRef(cv); } },
                 'data-dock-canvas': 'true',
                 tabIndex: 0, role: 'application',
-                'aria-label': __alloT('stem.spacestation.dock_aria', 'Docking simulator. Use arrow keys or W A S D to thrust. Goal: reach the docking port slower than 0.6 meters per second.'),
+                'aria-label': __alloT('stem.spacestation.dock_aria_3d', 'Docking side view. P runs or pauses. R reads the instruments. Use arrows or W A S D to thrust, Q and E to move sideways. At contact keep total speed at most 0.6 meters per second and offset below 2.5 meters.'),
                 'aria-describedby': 'iss-dock-instructions iss-dock-status iss-dock-path-pick-help',
-                'aria-keyshortcuts': 'ArrowUp ArrowDown ArrowLeft ArrowRight W A S D P Space',
+                'aria-keyshortcuts': 'ArrowUp ArrowDown ArrowLeft ArrowRight W A S D Q E R P Space',
                 style: { width: '100%', maxWidth: 820, display: 'block', margin: '0 auto', borderRadius: 12, border: '1px solid #334155', background: '#050a18', cursor: 'crosshair' }
-              })
+              }),
+              flightDeck?h(issDockFlightDeck,{React:React,renderThrusters:renderThrusters,restart:function(e){
+                var cv=e.currentTarget.closest('[data-iss-dock-panel]').querySelector('[data-dock-canvas]');
+                startFlight(e,cv._dockState.scenario);
+              }}):null
               ),
-              h('div', { role: 'group', 'data-dock-thrusters': 'true', 'aria-label': __alloT('stem.spacestation.a11y_thruster_controls', 'Thruster controls'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center', marginTop: 8 } },
-                [['back', '←', 'Brake'], ['up', '↑', 'Radial out'], ['down', '↓', 'Radial in'], ['fwd', '→', 'Forward']].map(function (b) {
-                  function press(on) { return function (e) { e.preventDefault(); var cv = e.currentTarget.parentElement.parentElement.querySelector('[data-dock-canvas]'); if (cv && cv._dockSetThrust) cv._dockSetThrust(b[0], on); }; }
-                  function holdKey(on) { return function (e) { if (e.key === ' ' || e.key === 'Enter') press(on)(e); }; }
-                  return h('button', { key: b[0], type: 'button', 'aria-label': __alloFill(__alloT('stem.spacestation.a11y_thrust_press_and_hold_with_space_or_enter', 'Thrust {value1}. Press and hold with Space or Enter.'), { value1: b[2] }), onPointerDown: press(true), onPointerUp: press(false), onPointerCancel: press(false), onPointerLeave: press(false), onKeyDown: holdKey(true), onKeyUp: holdKey(false), onBlur: press(false), style: { padding: '10px 16px', borderRadius: 10, fontSize: 14, fontWeight: 900, cursor: 'pointer', background: PANEL, color: TEXT, border: '1px solid #475569', touchAction: 'none' } }, b[1] + ' ', h('span', { style: { fontSize: 10, fontWeight: 600, color: SOFT } }, b[2]));
-                })),
+              !flightDeck ? renderThrusters(null) : null,
+                    h('div',{className:'iss-dock-chart-tools','data-iss-flight-controls':'true',role:'group','aria-label':__alloT('stem.spacestation.dock_chart_camera','Side chart camera')},
+                      h('button', { type: 'button', 'data-dock-camera': 'approach', 'aria-pressed': true, onClick: function (e) { flightControl(e, '_dockSetCamera', 'approach'); }, style: flightControlStyle }, __alloT('stem.spacestation.dock_camera_approach', 'Approach camera')),
+                      h('button', { type: 'button', 'data-dock-camera': 'wide', 'aria-pressed': false, onClick: function (e) { flightControl(e, '_dockSetCamera', 'wide'); }, style: flightControlStyle }, __alloT('stem.spacestation.dock_camera_wide', 'Wide camera')),
+                      h('button', { type: 'button', 'data-dock-camera': 'forecast', 'aria-pressed': false, onClick: function (e) { flightControl(e, '_dockSetCamera', 'forecast'); }, style: flightControlStyle }, __alloT('stem.spacestation.dock_camera_forecast', 'Fit coast path')),
+                      h('span', { 'data-dock-view-label': 'true', 'aria-live': 'off' }, __alloT('stem.spacestation.dock_camera_hint', 'Camera follows the approach. Hardware icons are schematic.'))),
               h('div', { 'data-iss-flight-controls': 'true', role: 'group', 'aria-label': __alloT('stem.spacestation.flight_computer_controls', 'Flight computer controls'), style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', padding: '12px 0 4px' } },
-                h('button', { type: 'button', 'data-dock-pause': 'true', 'aria-pressed': false, onClick: function (e) { flightControl(e, '_dockTogglePause'); }, style: flightControlStyle }, 'Ⅱ Pause'),
+                !flightDeck ? h('button', { type: 'button', 'data-dock-read': '', 'aria-controls': 'iss-dock-reading', onClick: function (e) { flightControl(e, '_dockReadInstruments'); }, style: flightControlStyle }, __alloT('stem.spacestation.dock_read_button', 'Read instruments')) : null,
                 h('button', { type: 'button', 'data-dock-precision': 'true', 'aria-pressed': false, onClick: function (e) { flightControl(e, '_dockSetPrecision'); }, style: flightControlStyle }, '◎ Precision RCS'),
                 h('button', { type: 'button', 'data-dock-damp': 'true', 'aria-pressed': false, onClick: function (e) { flightControl(e, '_dockSetDamp'); }, style: flightControlStyle }, '⊙ Rate hold'),
                 h('label', { style: { display: 'inline-flex', gap: 7, alignItems: 'center', color: SOFT, fontSize: 12 } }, 'Simulation clock', h('select', { defaultValue: '4', 'aria-label': __alloT('stem.spacestation.docking_clock_speed', 'Docking simulation clock speed'), onChange: function (e) { flightControl(e, '_dockSetTimeScale', e.target.value); }, style: flightControlStyle }, [1, 4, 8].map(function (rate) { return h('option', { key: rate, value: rate }, rate + '×'); })))),
+              !flightDeck ? issDockReading(h) : null,
+              h('div', { className: 'iss-dock-practice', 'data-iss-flight-controls': 'true', role: 'group', 'aria-label': __alloT('stem.spacestation.dock_practice_starts', 'Docking practice starts') },
+                h('span', null, __alloT('stem.spacestation.dock_practice_label', 'Practice start')),
+                [['rendezvous', __alloT('stem.spacestation.dock_practice_rendezvous', 'Rendezvous'), '190 m'], ['final', __alloT('stem.spacestation.dock_practice_final', 'Final approach'), '25 m'], ['braking', 'Brake challenge', '18 m'], ['overshoot', __alloT('stem.spacestation.dock_practice_overshoot', 'Overshoot'), '17 m'], ['drift', __alloT('stem.spacestation.dock_practice_drift', 'Cross drift'), '50 m'], ['flyby', __alloT('stem.spacestation.dock_practice_flyby', 'Flyby'), '101 m']].map(function (scenario) {
+                  return h('button', { key: scenario[0], type: 'button', 'data-dock-scenario': scenario[0], 'aria-pressed': scenario[0] === 'rendezvous', onClick: function (e) { openApproach(e,scenario[0]); }, style: flightControlStyle }, scenario[1] + ' · ' + scenario[2]);
+                }),
+                h('small', null, __alloT('stem.spacestation.dock_practice_hint', 'Each start resets fuel and pauses the clock.'), ' ', __alloT('stem.spacestation.dock_practice_tip_axes', 'Overshoot opens the offset graph. In Brake challenge, find the shortest pulse that allows a soft capture.'))),
+              links,
               h('div', { id: 'iss-dock-status', 'data-dock-hud': 'true', 'aria-live': 'off', 'aria-atomic': 'true', style: { marginTop: 8, padding: '10px 12px', borderRadius: 10, background: '#061425', border: '1px solid #1e405c', fontSize: 11, fontFamily: 'ui-monospace, monospace', color: '#bae6fd', lineHeight: 1.8 } }, 'Phase far field · range 191.8 m · relative speed 1.00 m/s · stopping margin 176.7 m (estimate) · fuel 100% (80.0 kg) · 4× clock'),
-              renderDockRangeTimeline()),
-              h('section', { id: 'iss-dock-forecast', className: 'iss-dock-forecast', 'data-dock-forecast-panel': 'true', 'data-dock-forecast-kind': 'coast', 'aria-label': __alloT('stem.spacestation.dock_coast_forecast', 'Coast forecast'), 'aria-live': 'off' },
-                h('div', { className: 'iss-dock-forecast-header' },
+              renderDockRangeTimeline(back),
+              h(issDockRehearsal, { React: React, back: back })),
+              h('section', { id: 'iss-dock-forecast', tabIndex: -1, className: 'iss-dock-forecast', 'data-dock-forecast-panel': 'true', 'data-dock-forecast-kind': 'coast', 'aria-label': __alloT('stem.spacestation.dock_coast_forecast', 'Coast forecast'), 'aria-live': 'off' },
+                h('div', { className: 'iss-dock-forecast-header' }, back(),
                   h('div', null, h('span', { className: 'iss-dock-forecast-kicker' }, __alloT('stem.spacestation.dock_coast_forecast', 'Coast forecast')),
                     h('strong', { 'data-dock-forecast-reading': 'status' }, __alloT('stem.spacestation.dock_forecast_coast', 'No contact within this window')),
                     h('small', { 'data-dock-forecast-reading': 'endpoint' }, __alloT('stem.spacestation.dock_forecast_endpoint_initial', 'Forecast ends at +60.0 s'))),
@@ -16580,9 +21996,9 @@ var i = 0;
                   [['time', __alloT('stem.spacestation.dock_forecast_time', 'Time ahead')], ['range', __alloT('stem.spacestation.dock_forecast_range', 'Range to port')], ['offset', __alloT('stem.spacestation.dock_forecast_axis', 'Axis offset')], ['speed', __alloT('stem.spacestation.dock_forecast_speed', 'Relative speed')]].map(function (reading) {
                     return h('div', { className: 'iss-flight-reading', key: reading[0] }, h('span', null, reading[1]), h('strong', { 'data-dock-forecast-reading': reading[0] }, '—'));
                   })),
-                renderDockVelocityMap(),
+                renderDockVelocityMap(back),
                 h('div', { className: 'iss-dock-forecast-velocity' },
-                  [['radial', __alloT('stem.spacestation.dock_forecast_radial', 'Radial velocity')], ['along', __alloT('stem.spacestation.dock_forecast_along', 'Along-track velocity')]].map(function (reading) { return h('div', { className: 'iss-flight-reading', key: reading[0] }, h('span', null, reading[1]), h('strong', { 'data-dock-forecast-reading': reading[0] }, '—')); })),
+                  [['radial', __alloT('stem.spacestation.dock_forecast_radial', 'Radial velocity')], ['along', __alloT('stem.spacestation.dock_forecast_along', 'Along-track velocity')], ['cross', 'Sideways velocity'], ['side', 'Sideways position']].map(function (reading) { return h('div', { className: 'iss-flight-reading', key: reading[0] }, h('span', null, reading[1]), h('strong', { 'data-dock-forecast-reading': reading[0] }, '—')); })),
                 h('section', { className: 'iss-dock-closest', 'data-dock-closest-panel': true, 'aria-labelledby': 'iss-dock-closest-title' },
                   h('div', { className: 'iss-dock-closest-heading' },
                     h('h4', { id: 'iss-dock-closest-title' }, __alloT('stem.spacestation.dock_closest_title', 'Closest within forecast')),
@@ -16593,40 +22009,50 @@ var i = 0;
                   h('p', { id: 'iss-dock-closest-help' }, __alloT('stem.spacestation.dock_closest_help', 'Inspect closest fits the path and moves only the preview. Range uses the station origin, as above; it is not clearance from hardware. The search stops at first contact or zone exit.'))),
                 h('p', { id: 'iss-dock-path-pick-help', className: 'iss-dock-forecast-footer' }, __alloT('stem.spacestation.dock_path_pick_help', 'Click or tap the magenta path to inspect a nearby time. Fit coast path keeps the entire prediction in view. Use the slider for precise keyboard inspection; canvas arrow keys still control thrust.')),
                 h('p', { id: 'iss-dock-forecast-inspect-help', className: 'iss-dock-forecast-footer' }, __alloT('stem.spacestation.dock_forecast_inspect_help', 'Scrub the outline capsule without moving the live vehicle or using fuel. Arrows: 0.5 s; Page keys: 5 s; Home: now; End: follow forecast end. While flying, the preview updates from your current position.')),
-                h('p', { className: 'iss-dock-forecast-footer' }, __alloT('stem.spacestation.dock_forecast_scope_v2', 'Magenta path and dots: all thrusters off, including Rate hold. Readings describe the selected time; the heading reports the whole forecast. Positive radial is away from Earth (up); positive along-track is right. Stops at first contact or zone exit. Capture needs speed ≤0.6 m/s and offset <2.5 m.')))),
-              h('section', { className: 'iss-dock-maneuver', 'data-dock-maneuver-panel': 'true', 'aria-labelledby': 'iss-dock-maneuver-title' },
-                h('div', { className: 'iss-dock-maneuver-heading' },
+                h('p', { className: 'iss-dock-forecast-footer' }, __alloT('stem.spacestation.dock_forecast_scope_v3', 'The magenta path assumes all thrusters off, including Rate hold. Readings describe the selected time. The heading reports the whole forecast. Radial out is up and forward is right on the side chart. Positive sideways is right in Pilot view. Stops at first contact or zone exit. Capture needs speed ≤0.6 m/s and offset <2.5 m.')))),
+              h('section', { className: 'iss-dock-maneuver', tabIndex: -1, 'data-dock-maneuver-panel': 'true', 'aria-labelledby': 'iss-dock-maneuver-title' },
+                h('div', { className: 'iss-dock-maneuver-heading' }, back(),
                   h('h3', { id: 'iss-dock-maneuver-title' }, __alloT('stem.spacestation.dock_maneuver_title', 'Pause & step a maneuver')),
                   h('label', null, __alloT('stem.spacestation.dock_pulse_duration', 'Pulse length'), h('select', { 'data-dock-pulse-seconds': 'true', defaultValue: '0.5', 'aria-label': __alloT('stem.spacestation.dock_pulse_duration_aria', 'Thruster pulse length'), onChange: function (e) { flightControl(e, '_dockSetPulseSeconds', e.target.value); }, style: flightControlStyle },
                     [.25, .5, 1, 2].map(function (seconds) { return h('option', { key: seconds, value: String(seconds) }, seconds + ' s'); })))),
                 h('p', null, __alloT('stem.spacestation.dock_maneuver_help', 'Each action advances time, then stays paused. Other thrusters and Rate hold switch off. Precision RCS also applies to pulses.')),
                 h('div', { className: 'iss-dock-step-actions' },
-                  [['back', __alloT('stem.spacestation.dock_pulse_brake', '← Brake pulse')], ['up', __alloT('stem.spacestation.dock_pulse_out', '↑ Radial out pulse')], ['down', __alloT('stem.spacestation.dock_pulse_in', '↓ Radial in pulse')], ['fwd', __alloT('stem.spacestation.dock_pulse_forward', '→ Forward pulse')], ['coast', __alloT('stem.spacestation.dock_step_coast', 'Coast 5 s')]].map(function (control) {
+                  [['back', __alloT('stem.spacestation.dock_pulse_brake', '← Brake pulse')], ['up', __alloT('stem.spacestation.dock_pulse_out', '↑ Radial out pulse')], ['down', __alloT('stem.spacestation.dock_pulse_in', '↓ Radial in pulse')], ['fwd', __alloT('stem.spacestation.dock_pulse_forward', '→ Forward pulse')], ['left', 'Q Side left'], ['right', 'E Side right'], ['coast', __alloT('stem.spacestation.dock_step_coast', 'Coast 5 s')]].map(function (control) {
                     return h('button', { key: control[0], type: 'button', 'data-dock-maneuver': control[0], onClick: function (e) { flightControl(e, '_dockManeuver', control[0]); }, style: flightControlStyle }, control[1]);
                   })),
                 h('div', { 'data-dock-maneuver-report': 'true', hidden: true, 'aria-live': 'off' },
                   h('div', { className: 'iss-dock-forecast-readings' },
-                    [['elapsed', __alloT('stem.spacestation.dock_step_elapsed', 'Time advanced')], ['fuel', __alloT('stem.spacestation.dock_step_fuel', 'Propellant used')], ['radial', __alloT('stem.spacestation.dock_step_radial', 'Radial velocity change')], ['along', __alloT('stem.spacestation.dock_step_along', 'Along-track velocity change')]].map(function (reading) {
+                    [['elapsed', __alloT('stem.spacestation.dock_step_elapsed', 'Time advanced')], ['fuel', __alloT('stem.spacestation.dock_step_fuel', 'Propellant used')], ['radial', __alloT('stem.spacestation.dock_step_radial', 'Radial velocity change')], ['along', __alloT('stem.spacestation.dock_step_along', 'Along-track velocity change')], ['cross', 'Sideways velocity change']].map(function (reading) {
                       return h('div', { key: reading[0], className: 'iss-flight-reading' }, h('span', null, reading[1]), h('strong', { 'data-dock-maneuver-reading': reading[0] }, '—'));
                     })),
-                  h('p', { 'data-dock-maneuver-reading': 'summary' }))),
+                  h('p', { 'data-dock-maneuver-reading': 'summary' }))));
+              }),
               h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6, justifyContent: 'center', marginTop: 8 } },
-                h('button', { type: 'button', onClick: function (e) { var cv = e.currentTarget.parentElement.parentElement.querySelector('canvas'); if (cv && cv._dockReset) cv._dockReset(dockRealMode); upd({ dockResult: null, dockMsg: '', dockDebrief: null }); }, style: { padding: '6px 12px', borderRadius: 8, border: 'none', background: '#0ea5e9', color: '#082f49', fontWeight: 800, fontSize: 12, cursor: 'pointer' } }, '🔁 ' + __alloT('stem.spacestation.dock_retry', 'New approach')),
-                h('button', { type: 'button', 'aria-pressed': dockRealMode, onClick: function (e) { var next = !dockRealMode; var cv = e.currentTarget.parentElement.parentElement.querySelector('canvas'); upd({ dockRealMode: next, dockResult: null, dockMsg: '', dockDebrief: null }); if (cv && cv._dockReset) cv._dockReset(next); }, style: { padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', background: dockRealMode ? 'rgba(34,197,94,0.15)' : 'rgba(251,191,36,0.12)', color: dockRealMode ? '#4ade80' : '#fbbf24', border: '1px solid ' + (dockRealMode ? '#22c55e' : '#fbbf24') } }, dockRealMode ? '🧲 ' + __alloT('stem.spacestation.dock_real_on', 'Orbital physics ON') : '🎮 ' + __alloT('stem.spacestation.dock_real_off', 'Video-game mode (physics OFF)'))),
+                h('button', { type: 'button', onClick: function (e) { var cv = e.currentTarget.parentElement.parentElement.querySelector('canvas'); if (cv && cv._dockReset) cv._dockReset(dockRealMode); upd({ dockResult: null, dockMsg: '', dockDebrief: null }); }, style: { padding: '6px 12px', borderRadius: 8, border: 'none', background: '#0ea5e9', color: '#082f49', fontWeight: 800, fontSize: 12, cursor: 'pointer' } }, '🔁 ' + __alloT('stem.spacestation.dock_retry_run', 'New approach · Run')),
+                h('button', { type: 'button', 'aria-pressed': dockRealMode, onClick: function (e) { var next = !dockRealMode; var cv = e.currentTarget.parentElement.parentElement.querySelector('canvas'); upd({ dockRealMode: next, dockResult: null, dockMsg: '', dockDebrief: null }); if (cv && cv._dockReset) cv._dockReset(next, null, true); }, style: { padding: '6px 12px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', background: dockRealMode ? 'rgba(34,197,94,0.15)' : 'rgba(251,191,36,0.12)', color: dockRealMode ? '#4ade80' : '#fbbf24', border: '1px solid ' + (dockRealMode ? '#22c55e' : '#fbbf24') } }, dockRealMode ? '🧲 ' + __alloT('stem.spacestation.dock_real_on', 'Orbital physics ON') : '🎮 ' + __alloT('stem.spacestation.dock_real_off', 'Video-game mode (physics OFF)'))),
               (typeof d.dockMsg === 'string' && d.dockMsg) ? h('div', { role: 'status', 'aria-live': 'polite', style: { marginTop: 8, padding: 8, borderRadius: 8, background: 'rgba(2,6,23,0.4)', borderLeft: '3px solid ' + (d.dockResult === 'docked' ? '#22c55e' : '#fbbf24'), fontSize: 12, color: TEXT, lineHeight: 1.55 } },
                 h('strong', { style: { color: d.dockResult === 'docked' ? '#4ade80' : '#fbbf24' } }, __alloT('stem.spacestation.mission_report', 'Mission report: ')), d.dockMsg,
                 (d.dockRuns || 0) > 0 ? h('span', { style: { color: SOFT } }, '  (' + (d.dockWins || 0) + '/' + d.dockRuns + ' docked)') : null) : null,
               renderDockDebrief(),
               h('p', { style: { fontSize: 11, color: SOFT, marginTop: 8, lineHeight: 1.5 } },
-                __alloT('stem.spacestation.dock_science_v3', 'Flight model: 2D Clohessy-Wiltshire motion about a circular 420 km orbit, integrated in fixed time steps. This illustrative capsule has 8,000 kg dry mass, 80 kg propellant, 400 N per axis and 220 s specific impulse. The magenta path forecasts unpowered flight for your selected window; green shows velocity. Braking distance estimates constant thrust and excludes orbital coupling. Capture limits are teaching targets, not flight procedures.'))
-            ), '#38bdf8'),
+                __alloT('stem.spacestation.dock_science_v4', 'The orbital model uses three-axis Clohessy–Wiltshire motion around a circular 420 km orbit. It advances in fixed steps. This illustrative capsule has 8,000 kg dry mass, 80 kg propellant, 400 N per axis and 220 s specific impulse. On the side chart the magenta path forecasts unpowered motion and the green arrow shows projected velocity. The 3D view also shows cross-track motion. Braking distance estimates constant thrust and excludes orbital coupling. The contact limits are classroom targets.'))
+            ), '#38bdf8',true),
 
           card('🧑‍🚀 ' + __alloT('stem.spacestation.mission_eva', 'Mission 2 — Spacewalk: replace the failed pump'),
-            h('div', null,
+            h('div', { 'data-iss-spacewalk': '', tabIndex: -1, style: { scrollMarginTop: 54 },
+              onFocusCapture: function (event) {
+                var dock = event.currentTarget.closest('[data-iss-missions]').querySelector('[data-dock-canvas]');
+                if (dock && dock._dockState && !dock._dockState.over && !dock._dockState.paused) dock._dockTogglePause();
+              }
+            },
               h('p', { style: { fontSize: 12, color: SOFT, lineHeight: 1.55, margin: '0 0 8px' } },
-                __alloT('stem.spacestation.eva_help', 'An ammonia pump on the truss has failed. Translate hand-over-hand from the Quest airlock to the worksite and torque 4 bolts — while respecting the real rule that keeps astronauts alive: at least one tether clipped AT ALL TIMES. Clip the free tether ahead, then move. Every action costs suit consumables.')),
-              renderEvaRouteVisual(),
-              renderEvaMechanics(),
+                __alloT('stem.spacestation.eva_help_v2', 'Travel from Quest to the failed pump and tighten four bolts. Keep one tether attached while you clip the other ahead, then move. Each clip costs 2% of your suit budget and each move costs 4%. Rehearsals are free.')),
+              h(issEvaWorkbench, { React: React, state: evaS, rails: EVA_RAILS, enabled: showWalk, pulse: d.evaTorqueTime,
+                clip: evaClip, move: evaMove, bolt: evaTorque,
+                toggle: function () { upd({ evaView: !showWalk }); },
+                setup: function (patch) { upd({ eva: Object.assign({}, evaS, patch), evaTorqueTime: 0, evaTorqueSeekToken: !d.evaTorqueSeekToken }); },
+                turn: function (time) { upd({ evaTorqueTime: time, evaTorqueSeekToken: !d.evaTorqueSeekToken }); }
+              },
               !evaS.started ? h('button', { type: 'button', onClick: evaReset, style: { padding: '8px 16px', borderRadius: 10, border: 'none', background: '#0ea5e9', color: '#082f49', fontWeight: 900, fontSize: 13, cursor: 'pointer' } }, '🚪 ' + __alloT('stem.spacestation.eva_start', 'Open the hatch')) :
               h('div', null,
                 h('div', { role: 'list', 'aria-label': __alloT('stem.spacestation.a11y_handrail_route', 'Handrail route'), style: { display: 'flex', flexWrap: 'wrap', gap: 4, marginBottom: 8 } },
@@ -16636,11 +22062,8 @@ var i = 0;
                     return h('div', { key: i, role: 'listitem', style: { padding: '6px 8px', borderRadius: 8, fontSize: 10.5, fontWeight: 700, background: here ? 'rgba(56,189,248,0.2)' : 'rgba(2,6,23,0.4)', color: here ? '#7dd3fc' : SOFT, border: '1px solid ' + (here ? '#38bdf8' : '#334155') } },
                       (here ? '🧑‍🚀 ' : '') + r + (tA ? ' 🔗A' : '') + (tB ? ' 🔗B' : ''));
                   })),
-                h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 8, alignItems: 'center', marginBottom: 8 } },
-                  h('div', { style: { fontSize: 12, fontWeight: 800, color: evaS.o2 > 40 ? '#4ade80' : evaS.o2 > 15 ? '#fbbf24' : '#f87171' } }, '🫁 ' + __alloT('stem.spacestation.eva_o2', 'Suit consumables: ') + evaS.o2.toFixed(0) + '%'),
-                  h('div', { style: { fontSize: 11, color: SOFT } }, '🔩 ' + (evaS.bolts || 0) + '/4 ' + __alloT('stem.spacestation.eva_bolts', 'bolts'))),
                 h('div', { style: { display: 'flex', flexWrap: 'wrap', gap: 6 } },
-                  h('button', { type: 'button', disabled: evaS.done || evaS.pos >= EVA_RAILS.length - 1, onClick: evaClip, style: { padding: '7px 12px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', background: PANEL, color: TEXT, border: '1px solid #475569', opacity: (evaS.done || evaS.pos >= EVA_RAILS.length - 1) ? 0.5 : 1 } }, '🔗 ' + __alloT('stem.spacestation.eva_clip', 'Clip tether ') + evaS.freeTether + __alloT('stem.spacestation.eva_ahead', ' ahead')),
+                  h('button', { type: 'button', disabled: alreadyClipped || evaS.done || evaS.pos >= EVA_RAILS.length - 1, onClick: evaClip, style: { padding: '7px 12px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', background: PANEL, color: TEXT, border: '1px solid #475569', opacity: (alreadyClipped || evaS.done || evaS.pos >= EVA_RAILS.length - 1) ? 0.5 : 1 } }, '🔗 ' + __alloT('stem.spacestation.eva_clip', 'Clip tether ') + evaS.freeTether + __alloT('stem.spacestation.eva_ahead', ' ahead')),
                   h('button', { type: 'button', disabled: evaS.done || evaS.pos >= EVA_RAILS.length - 1, onClick: evaMove, style: { padding: '7px 12px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', background: PANEL, color: TEXT, border: '1px solid #475569', opacity: (evaS.done || evaS.pos >= EVA_RAILS.length - 1) ? 0.5 : 1 } }, '🧗 ' + __alloT('stem.spacestation.eva_translate', 'Translate forward')),
                   h('button', { type: 'button', disabled: evaS.done || evaS.pos !== EVA_RAILS.length - 1, onClick: evaTorque, style: { padding: '7px 12px', borderRadius: 8, fontSize: 12, fontWeight: 800, cursor: 'pointer', background: evaS.pos === EVA_RAILS.length - 1 && !evaS.done ? 'rgba(251,191,36,0.15)' : PANEL, color: evaS.pos === EVA_RAILS.length - 1 && !evaS.done ? '#fbbf24' : TEXT, border: '1px solid ' + (evaS.pos === EVA_RAILS.length - 1 && !evaS.done ? '#fbbf24' : '#475569'), opacity: (evaS.done || evaS.pos !== EVA_RAILS.length - 1) ? 0.5 : 1 } }, '🔩 ' + __alloT('stem.spacestation.eva_torque', 'Torque bolt')),
                   h('button', { type: 'button', onClick: evaReset, style: { padding: '7px 12px', borderRadius: 8, fontSize: 12, fontWeight: 700, cursor: 'pointer', background: 'transparent', color: SOFT, border: '1px solid #334155' } }, '🔁 ' + __alloT('stem.spacestation.eva_restart', 'Restart EVA'))),
@@ -16648,9 +22071,11 @@ var i = 0;
                   (evaS.log || []).map(function (l, i) { return h('div', { key: i }, l); })),
                 evaS.done ? h('div', { role: 'status', style: { marginTop: 8, padding: 8, borderRadius: 8, background: evaS.failMsg ? 'rgba(239,68,68,0.1)' : 'rgba(34,197,94,0.1)', borderLeft: '3px solid ' + (evaS.failMsg ? '#ef4444' : '#22c55e'), fontSize: 12, color: TEXT, lineHeight: 1.55 } },
                   evaS.failMsg || __alloT('stem.spacestation.eva_win', '✅ Pump secured with {pct}% consumables to spare. Real EVAs run 6-8 hours with the same discipline you just practiced: clip, verify, move, repeat — hundreds of times.').replace('{pct}', evaS.o2.toFixed(0))) : null
-              ),
+              )),
+              renderEvaRouteVisual(),
+              renderEvaMechanics(),
               h('p', { style: { fontSize: 11, color: SOFT, marginTop: 8, lineHeight: 1.5 } },
-                __alloT('stem.spacestation.eva_science', '🔬 The science: nothing about a spacewalk is casual. Astronauts pre-breathe pure O₂ for hours (decompression safety), gloves stiffen every grip like squeezing a tennis ball for 7 hours, and the two-tether rule exists because in orbit a slip does not mean falling — it means becoming a slowly departing satellite.'))
+                __alloT('stem.spacestation.eva_science_v2', 'Debrief with a partner. How does catching a handrail change your momentum? How does bracing your boots change where the wrench’s reaction torque goes? Use one reading from each experiment as evidence.'))
             ), '#fbbf24')
         );
       }
@@ -17169,6 +22594,7 @@ var i = 0;
             };
           }
           function capillaryCancel(event) {
+            if (event && event.currentTarget.disabled) return;
             var canvas = interiorCanvasFrom(event && event.currentTarget);
             if (canvas && typeof canvas._issInteriorCapillaryCancel === 'function') canvas._issInteriorCapillaryCancel(true);
           }
@@ -17308,6 +22734,68 @@ var i = 0;
               h('div', { className: 'iss-interior-route-hud', 'aria-hidden': 'true' }, 'ORDERED ROUTE // ', h('strong', { 'data-iss-interior-route-progress': 'true' }, (Math.max(0, Number(navigation.routeStep || 0)) + 1) + ' / 5')),
               h('div', { className: 'iss-interior-help', 'aria-hidden': 'true' }, 'Signs: route + deck / gloves: body state / Space: rail / X: cabin stow / B: transfer / C: cargo / V: water / T: tool / P: camera')),
             h('p', { className: 'iss-interior-fallback', 'data-iss-interior-fallback': 'true', role: 'status', hidden: true }),
+            room.id === 'tranquility' ? h('section',{'data-iss-torque-lab':'','aria-label':__alloT('stem.spacestation.reaction_aria', 'Reaction torque experiment'),style:{padding:12,marginTop:8,border:'1px solid #35627b',borderRadius:12,background:'#091c2d',color:'#e2e8f0',fontSize:13,lineHeight:1.5}},
+              h('strong',{style:{fontSize:15,color:'#fde68a'}},'Which posture spins faster?'),
+              h('div',null,'Try the same tool turn from rest in each posture. Then catch the rail and hold the tool to finish the repair.'),
+              h('div',{className:'iss-experiment-actions'},
+                ['Tucked','Extended'].map(function(pose){return h('button',{type:'button',key:pose,'data-iss-posture':pose,onClick:function(e){
+                  var cv=interiorCanvasFrom(e.currentTarget);
+                  if(cv && cv._issFilterStart) cv._issFilterStart(pose==='Extended');
+                }},'Start '+pose.toLowerCase());}),
+                h('button',{type:'button','data-iss-turn':'',onPointerDown:worksiteHold(true),onPointerUp:worksiteHold(false),onPointerCancel:worksiteHold(false),onPointerLeave:worksiteHold(false),onKeyDown:worksiteKey(true),onKeyUp:worksiteKey(false),onBlur:worksiteHold(false)},'Hold tool'),
+                h('button',{type:'button','data-iss-brace':'',onClick:function(e){
+                  var cv=interiorCanvasFrom(e.currentTarget);
+                  if(cv && cv._issInteriorSetControl) cv._issInteriorSetControl('grab',true);
+                }},'Catch rail')),
+              h('div',{'data-iss-brace-tip':'',role:'status',style:{color:'#a5f3fc',margin:'6px 0'}}),
+              h('div',{'data-iss-spin':'',style:{fontVariantNumeric:'tabular-nums'}}),
+              h('div',{'data-iss-trials':'','aria-live':'polite'}),
+              h('details',{style:{marginTop:6}},h('summary',{style:{cursor:'pointer',color:'#a5f3fc'}},'How does posture change the roll?'),
+                'Moving mass farther from the roll axis increases rotational inertia. This model gives the extended posture twice the inertia. With the same angular impulse from the tool, the change in roll speed is half as large. The starting buttons reset your motion and release the rail.')) : null,
+            room.id === 'destiny' ? h('section', { 'data-iss-wick-lab':'', 'aria-label':__alloT('stem.spacestation.wick_timer_aria', 'Glovebox timer'), style:{padding:12,marginTop:8,border:'1px solid #35627b',borderRadius:12,background:'#091c2d',color:'#e2e8f0',fontSize:13,lineHeight:1.5} },
+              h('strong',{style:{color:'#99f6e4',fontSize:15}},'Water the root pillow'),
+              h('div',null,'Each trial starts with 3.6 mL. Aim for at least 2.7 mL and stop before 3.3 mL. Hold V yourself or set the timer.'),
+              h('div',{className:'iss-experiment-actions'},
+                h('button',{type:'button','data-iss-face-glovebox':'',onClick:safetyAction('_issFaceGlovebox')},'Face glovebox'),
+                !d.researchStep && !roomDone ? h('button',{type:'button','data-iss-secure-sample':'',onClick:function(){
+                  upd({researchStep:1,researchFeedback:'Sample secured. Prime the wick.'});
+                  announceToSR('Sample secured. The water valve is unlocked.');
+                }},'Secure sample') : null,
+                h('label',{style:{display:'flex',alignItems:'center',gap:6}},'Open for',
+                  h('select',{'data-iss-valve-time':'',defaultValue:'1.5',style:{padding:7,borderRadius:6,background:'#102538',color:'#e2e8f0',border:'1px solid #58748a'}},
+                    Array.from({length:26},function(_,i){var seconds=((i+5)/10).toFixed(1);return h('option',{key:seconds,value:seconds},seconds+' s');}))),
+                h('button',{type:'button','data-iss-valve-run':'',disabled:!d.researchStep || roomDone,onClick:function(e){
+                  var cv=interiorCanvasFrom(e.currentTarget);
+                  if(cv && cv._issTimeValve) cv._issTimeValve(Number(e.currentTarget.parentElement.querySelector('select').value));
+                }},'Run timer')),
+              h('div',{'data-iss-dose-guide':'',role:'status',style:{color:'#a5f3fc',margin:'5px 0'}}),
+              h('div',{style:{display:'grid',gridTemplateColumns:'1fr 1fr',gap:12}},
+                h('label',null,'Dose',h('progress',{'data-iss-liquid':'',max:3.3,'aria-label':__alloT('stem.spacestation.dose_aria', 'Water delivered out of 3.3 mL'),style:{display:'block',width:'100%',accentColor:'#38bdf8'}})),
+                h('label',null,'Wick coverage',h('progress',{'data-iss-wet':'',max:1,'aria-label':__alloT('stem.spacestation.coverage_aria', 'Fraction of wick wet'),style:{display:'block',width:'100%',accentColor:'#34d399'}}))),
+              h('div',{'data-iss-dose-values':'',style:{marginTop:6,fontVariantNumeric:'tabular-nums'}}),
+              h('details',{style:{marginTop:8}},h('summary',{style:{cursor:'pointer',color:'#a5f3fc'}},'Why do the bars move at different rates?'),
+                'The valve delivers a steady 1.3 mL each second. Water spreads through the pores of the wick. As the wet path lengthens, resistance increases. In this simplified model, doubling the wet distance takes four times as long before saturation. The water bead is enlarged for visibility.')) : null,
+            room.id === 'cupola' && !d.cupolaShutters ? h('div', { className:'iss-experiment-actions', 'data-iss-lens':'', style:{marginTop:8} },
+              h('label', { style:{display:'flex',gap:6,alignItems:'center'} }, 'View',
+                h('select', { 'data-iss-lens-target':'', value:targetId, disabled:roomDone || !!d.cupolaCaptured,
+                  style:{background:'#102538',color:'#e2e8f0',border:'1px solid #58748a',padding:8,borderRadius:6},
+                  onChange:function(e){selectTarget(e.target.value);} },
+                  Object.keys(targets).map(function(id){return h('option',{key:id,value:id},targets[id].label);}))),
+              h('button', { type:'button', 'data-iss-lens-aim':'', onClick:function(e) {
+                var cv=interiorCanvasFrom(e.currentTarget);
+                if (cv && cv._issCupolaLens) cv._issCupolaLens('aim');
+              } }, 'Center target'),
+              h('label', { style:{display:'flex',gap:6,alignItems:'center'} }, 'Lens',
+                h('select',{ 'data-iss-lens-zoom':'', defaultValue:'1', style:{background:'#102538',color:'#e2e8f0',border:'1px solid #58748a',padding:8,borderRadius:6},
+                  onChange:function(e) {
+                    var cv=interiorCanvasFrom(e.currentTarget);
+                    if (cv && cv._issCupolaLens) cv._issCupolaLens(Number(e.target.value));
+                  } },[1,1.5,2.5].map(function(z){return h('option',{key:z,value:z},z+'×');}))),
+              h('span',{style:{fontSize:12,color:'#cbd5e1',flexBasis:'100%'}},
+                targetId === 'night' ? 'Trace the lights from Cairo along the Nile. Where do they spread out?' :
+                targetId === 'aurora' ? 'Follow the green arc across the windows. Where is its edge sharpest?' :
+                'Find the eye of the storm. How do the cloud bands curve around it?',
+                ' Zoom narrows the view. Brace at the rail to steady the camera.')) : null,
             h('span', { id: 'iss-interior-flight-status', className: 'iss-sr-only', 'data-iss-interior-status': 'true', role: 'status', 'aria-live': 'polite', 'aria-atomic': 'true' }, 'Free-flight simulator ready in ' + room.name + '. Speed zero meters per second.'),
             h('div', { className: 'iss-interior-mission-cue', 'data-iss-next-maneuver': nextChallenge ? nextChallenge.id : 'complete' },
               h('span', null, nextChallenge ? 'NEXT MANEUVER' : 'MISSION'),
@@ -17584,51 +23072,84 @@ var i = 0;
             h('text', { x: 706, y: 252, textAnchor: 'end', fill: room.color, fontSize: 12, fontWeight: 700 }, room.zone.toUpperCase()));
         }
         function renderLowGSimulator() {
-          var impulse = Math.max(2, Math.min(22, Number(d.lowGImpulse == null ? 10 : d.lowGImpulse)));
-          var speed = impulse / 70;
-          var travelTime = 2.5 / speed;
-          var result = d.lowGResult;
-          var controlledNow = impulse >= 7 && impulse <= 16;
-          var arrivalStatus = controlledNow ? 'CONTROLLED' : impulse < 7 ? 'TOO SLOW' : 'OVERSPEED';
-          var arrivalColor = controlledNow ? '#4ade80' : impulse < 7 ? '#fbbf24' : '#f87171';
-          var velocityArrowEnd = 150 + (impulse - 2) / 20 * 325;
+          var trial = issRailTrial(d.lowGImpulse, d.lowGMass, d.lowGTime);
+          var impulse = trial.impulse, mass = trial.mass, result = d.lowGResult;
+          var controlled = trial.status === 'CONTROLLED', fast = trial.status === 'OVERSPEED';
+          var color = controlled ? '#86efac' : '#fbbf24';
+          var phase = trial.time === trial.duration ? fast ? 'Out of reach' : 'Stopped' : trial.time >= trial.coast ? 'Braking' : 'Coasting';
+          var x = 44 + trial.position * 192;
+          function change(patch) {
+            upd(Object.assign({ lowGTime: 0, lowGResult: null }, patch));
+          }
           function runTranslation() {
-            var controlled = impulse >= 7 && impulse <= 16;
-            var feedback = controlled ?
-              'Controlled translation. You arrive slowly enough to catch the pouch and brake on the handrail.' :
-              impulse < 7 ? 'Safe but inefficient: the pouch drifts away while you take too long to cross the node. Add a little impulse.' :
-              'Approach too fast. With no drag to slow you, the far handrail arrives before you can control the stop.';
-            chooseInterior({ id: controlled ? 'gentle' : impulse > 16 ? 'hard' : 'slow', correct: controlled, feedback: feedback }, {
-              lowGResult: { impulse: impulse, speed: speed, time: travelTime, success: controlled, feedback: feedback }
+            var feedback = controlled ? 'You reached the pouch in time and stopped within reach of the rail. Try the same push with more mass.' :
+              fast ? 'Approach too fast. You ran out of rail. Try a smaller push. Doubling speed takes four times the stopping distance at the same mass and force.' :
+              'You missed the 25 s deadline. Try more impulse to cross sooner, then check the stopping distance.';
+            chooseInterior({ id: controlled ? 'gentle' : fast ? 'hard' : 'slow', correct: controlled, feedback: feedback }, {
+              lowGTime: trial.duration,
+              lowGResult: { impulse: impulse, mass: mass, speed: trial.speed, time: trial.coast, success: controlled, feedback: feedback }
             });
           }
-          return h('div', { 'data-iss-lowg-sim': 'true', style: { padding: 10, borderRadius: 10, background: 'rgba(2,6,23,0.42)', border: '1px solid #334155' } },
-            h('label', { htmlFor: 'iss-lowg-impulse', style: { display: 'flex', justifyContent: 'space-between', gap: 8, color: TEXT, fontSize: 11.5, fontWeight: 800 } }, h('span', null, 'Push impulse'), h('span', { style: { color: room.color }, 'aria-hidden': 'true' }, impulse.toFixed(0) + ' N·s')),
-            h('input', { id: 'iss-lowg-impulse', type: 'range', min: 2, max: 22, step: 1, value: impulse, onChange: function (e) { upd({ lowGImpulse: Number(e.target.value), lowGResult: null }); }, 'aria-valuetext': __alloAriaFill(__alloT('stem.spacestation.a11y_value_newton_seconds', '{value} newton seconds'), { value: impulse.toFixed(0) }), 'aria-describedby': 'iss-lowg-explain', style: { width: '100%', accentColor: room.color, margin: '8px 0 5px' } }),
-            h('div', { className: 'iss-learning-visual', 'data-iss-lowg-trajectory': arrivalStatus.toLowerCase().replace(' ', '-'), tabIndex: 0, role: 'region', 'aria-label': __alloT('stem.spacestation.lowg_trajectory_scroll', 'Freefall trajectory diagram. Use arrow keys to scroll when needed.'), style: { marginBottom: 8 } },
-              h('svg', { viewBox: '0 0 640 150', role: 'img', 'aria-label': __alloFill(__alloT('stem.spacestation.a11y_microgravity_translation_preview_push_impulse_n', 'Microgravity translation preview. Push impulse {value1} newton seconds gives a constant coast speed of {value2} meters per second, travel time {value3} seconds, predicted arrival {value4}.'), { value1: impulse.toFixed(0), value2: speed.toFixed(2), value3: travelTime.toFixed(1), value4: arrivalStatus.toLowerCase() })},
-                h('defs', null, h('marker', { id: 'iss-lowg-vector-arrow', viewBox: '0 0 10 10', refX: 8, refY: 5, markerWidth: 6, markerHeight: 6, orient: 'auto' }, h('path', { d: 'M0 0 L10 5 L0 10z', fill: arrivalColor })), h('linearGradient', { id: 'iss-lowg-tunnel', x1: '0', y1: '0', x2: '0', y2: '1' }, h('stop', { offset: '0%', stopColor: '#101b2d' }), h('stop', { offset: '50%', stopColor: '#07101f' }), h('stop', { offset: '100%', stopColor: '#111827' }))),
-                h('rect', { width: 640, height: 150, fill: 'url(#iss-lowg-tunnel)' }),
-                h('path', { d: 'M35 28H605M35 122H605', stroke: '#64748b', strokeWidth: 5, strokeLinecap: 'round' }),
-                [80,190,300,410,520].map(function (x, i) { return h('g', { key: i }, h('line', { x1: x, y1: 28, x2: x, y2: 40, stroke: '#cbd5e1', strokeWidth: 3 }), h('line', { x1: x, y1: 110, x2: x, y2: 122, stroke: '#cbd5e1', strokeWidth: 3 })); }),
-                h('rect', { x: 494, y: 43, width: 82, height: 64, rx: 12, fill: controlledNow ? 'rgba(34,197,94,.10)' : 'rgba(148,163,184,.07)', stroke: '#4ade80', strokeWidth: 1.4, strokeDasharray: '5 4' }),
-                h('text', { x: 535, y: 53, textAnchor: 'middle', fill: '#86efac', fontSize: 7.5, fontWeight: 850 }, 'HANDRAIL CATCH WINDOW'),
-                h('g', { transform: 'translate(102,75)' }, h('circle', { cy: -13, r: 8, fill: '#e8d8c3' }), h('rect', { x: -8, y: -5, width: 16, height: 24, rx: 7, fill: '#e2e8f0', stroke: '#7dd3fc' }), h('line', { x1: -5, y1: 17, x2: -13, y2: 27, stroke: '#e2e8f0', strokeWidth: 4 }), h('line', { x1: 5, y1: 17, x2: 13, y2: 27, stroke: '#e2e8f0', strokeWidth: 4 })),
-                [205,310,415].map(function (x, i) { return h('g', { key: i, transform: 'translate(' + x + ',75)', opacity: .16 + i * .12 }, h('circle', { cy: -8, r: 5, fill: '#bae6fd' }), h('rect', { x: -5, y: -2, width: 10, height: 15, rx: 4, fill: '#bae6fd' })); }),
-                h('line', { x1: 125, y1: 75, x2: velocityArrowEnd, y2: 75, stroke: arrivalColor, strokeWidth: 3, markerEnd: 'url(#iss-lowg-vector-arrow)' }),
-                h('text', { x: Math.min(470, (125 + velocityArrowEnd) / 2), y: 67, textAnchor: 'middle', fill: arrivalColor, fontSize: 9, fontWeight: 850 }, 'NO DRAG // CONSTANT ' + speed.toFixed(2) + ' M/S'),
-                h('g', { transform: 'translate(546,78)' }, h('rect', { x: -17, y: -13, width: 34, height: 27, rx: 5, fill: '#8b5e3c', stroke: '#fde68a', strokeWidth: 2 }), h('path', { d: 'M-12 -13Q0 -27 12 -13', fill: 'none', stroke: '#fde68a', strokeWidth: 3 }), h('text', { y: 4, textAnchor: 'middle', fill: '#fff7ed', fontSize: 7, fontWeight: 850 }, 'CARGO')),
-                h('text', { x: 20, y: 19, fill: '#7dd3fc', fontSize: 9.5, fontWeight: 850, letterSpacing: 1.2 }, 'UNITY TRANSLATION // NEWTON 1'),
-                h('text', { x: 620, y: 19, textAnchor: 'end', fill: arrivalColor, fontSize: 9.5, fontWeight: 900 }, 'ARRIVAL ' + arrivalStatus),
-                h('line', { x1: 102, y1: 134, x2: 546, y2: 134, stroke: '#475569' }),
-                [0,1.25,2.5].map(function (distance, i) { var x = 102 + i * 222; return h('g', { key: distance }, h('line', { x1: x, y1: 130, x2: x, y2: 139, stroke: '#94a3b8' }), h('text', { x: x, y: 147, textAnchor: i === 0 ? 'start' : i === 2 ? 'end' : 'middle', fill: '#94a3b8', fontSize: 7.5 }, distance.toFixed(i ? 2 : 0) + ' M')); }))),
-            h('div', { id: 'iss-lowg-explain', style: { display: 'grid', gridTemplateColumns: '1fr 1fr', gap: 6, marginTop: 8 } },
-              [['Predicted speed', speed.toFixed(2) + ' m/s'], ['2.5 m travel time', travelTime.toFixed(1) + ' s']].map(function (metric, i) { return h('div', { key: i, style: { padding: 6, borderRadius: 7, background: '#0f172a', border: '1px solid #334155' } }, h('div', { style: { color: SOFT, fontSize: 9, textTransform: 'uppercase' } }, metric[0]), h('strong', { style: { color: '#d1fae5', fontSize: 12 } }, metric[1])); })),
-            h('p', { style: { color: SOFT, fontSize: 10.5, lineHeight: 1.45, margin: '7px 0' } }, 'Model: Δv = impulse ÷ 70 kg. The catch window balances useful travel time with a controllable arrival.'),
-            h('button', { type: 'button', onClick: runTranslation, style: { width: '100%', padding: '8px 10px', borderRadius: 8, border: 'none', background: '#10b981', color: '#022c22', fontWeight: 900, fontSize: 11.5, cursor: 'pointer' } }, '🫸 Push off and test'),
-            result ? h('div', { role: 'status', 'aria-live': 'polite', style: { marginTop: 8, padding: 8, borderRadius: 8, color: TEXT, fontSize: 11.5, lineHeight: 1.5, background: result.success ? 'rgba(34,197,94,.12)' : 'rgba(251,191,36,.12)', borderLeft: '3px solid ' + (result.success ? '#22c55e' : '#fbbf24') } }, h('strong', { style: { color: result.success ? '#4ade80' : '#fbbf24' } }, result.success ? 'Controlled arrival: ' : 'Flight result: '), result.feedback) : null
-          );
-        }        function renderResearchProcedure() {
+          function slider(id, label, value, unit, min, max, step, handler) {
+            return h('div', { style: { marginTop: 8 } },
+              h('label', { htmlFor: id }, label, h('span', { 'aria-hidden': true, style: { color: '#99f6e4', fontWeight: 800, marginLeft: 8 } }, +value.toFixed(2) + ' ' + unit)),
+              h('input', { id: id, type: 'range', min: min, max: max, step: step, value: value,
+                'aria-valuetext': unit === 'N·s' ? __alloAriaFill(__alloT('stem.spacestation.a11y_value_newton_seconds', '{value} newton seconds'), { value: value }) : +value.toFixed(2) + ' ' + unit, 'aria-describedby': 'iss-lowg-explain',
+                onChange: function (e) { handler(Number(e.target.value)); }, style: { display: 'block', width: '100%', accentColor: room.color } }));
+          }
+          return h('div', { 'data-iss-lowg-sim': 'true', style: { padding: 10, borderRadius: 10, background: '#071322', color: TEXT, fontSize: 12, lineHeight: 1.55, border: '1px solid #334155' } },
+            h('strong', { style: { color: '#99f6e4' } }, 'Rail challenge · 2.5 m'),
+            h('div', null, 'Reach the pouch within 25 s. Grab the rail and stop within 25 cm. If you carry more mass, will the same push take you there sooner or later?'),
+            slider('iss-lowg-mass', 'Crew + gear', mass, 'kg', 50, 110, 5, function (value) { change({ lowGMass: value }); }),
+            slider('iss-lowg-impulse', 'Push impulse', impulse, 'N·s', 2, 22, 1, function (value) { change({ lowGImpulse: value }); }),
+            h('div', { className: 'iss-learning-visual', 'data-iss-lowg-trajectory': trial.status.toLowerCase().replace(' ', '-'), tabIndex: 0, role: 'region', 'aria-label': __alloT('stem.spacestation.lowg_trajectory_scroll', 'Freefall trajectory diagram. Use arrow keys to scroll when needed.') },
+              h('svg', { viewBox: '0 0 620 158', role: 'img', 'aria-label': phase + ' at ' + trial.position.toFixed(2) + ' m. The rail starts at 2.5 m and ends at 2.75 m.',
+                ref: function (node) {
+                  if (!node || node.dataset.clock === String(trial.time)) return;
+                  node.dataset.clock = String(trial.time);
+                  var frame = node.parentElement;
+                  if (frame.scrollWidth > frame.clientWidth) frame.scrollLeft = x / 620 * frame.scrollWidth - frame.clientWidth / 2;
+                } },
+                h('defs', null, h('linearGradient', { id: 'iss-unity-wall', x2: '0%', y2: '100%' },
+                  ['#38516b','#102036','#060e1b','#263a50'].map(function (c,i) { return h('stop', { key: c, offset: i / 3, stopColor: c }); }))),
+                h('rect', { width: 620, height: 158, fill: 'url(#iss-unity-wall)' }),
+                [0,1,2,3,4,5].map(function (i) {
+                  return h('g', { key: i, transform: 'translate(' + (44 + 96 * i) + ',0)' },
+                    h('path', { d: 'M0 22V130', stroke: '#40546a', strokeDasharray: '3 4' }),
+                    h('rect', { x: -24, y: 12, width: 48, height: 5, fill: '#caf5ff', rx: 2 }),
+                    h('text', { y: 147, fill: '#daecfa', textAnchor: 'middle', fontSize: 12 }, i / 2 + ' m'));
+                }),
+                h('rect', { x: 524, y: 36, width: 48, height: 94, fill: '#10b981', opacity: .18 }),
+                h('text', { x: 596, y: 31, textAnchor:'end', fill:'#99f6e4', fontSize:11, fontWeight:800 }, 'HANDRAIL CATCH WINDOW'),
+                h('path', { d: 'M524 55V40H572V55', stroke: '#6ee7b7', strokeWidth: 6, fill: 'none' }),
+                h('path', { d: 'M575 37V130', stroke: '#fbbf24', strokeWidth: 4, strokeDasharray: '6 4' }),
+                h('rect', { x: 513, y: 100, width: 22, height: 19, rx: 4, stroke: '#fde68a', fill: '#b45309' }),
+                h('path', { d: 'M519 101q5 -12 10 0M524 101v18', stroke: '#fef3c7', fill: 'none', strokeWidth: 2 }),
+                h('path', { d: 'M44 128H' + x, stroke: '#67e8f9', strokeWidth: 3 }),
+                h('g', { transform: 'translate(' + x + ',81)' },
+                  h('path', { d: 'M-8 5l-16 7 -10 -5M-7 9l-8 17 -9 4M0 1l14 -14 0 -10', stroke: '#dbeafe', strokeLinecap: 'round', strokeWidth: 8, fill: 'none' }),
+                  h('rect', { x: -15, y: -7, width: 24, height: 22, rx: 7, fill: '#338ec4', stroke: '#bae6fd' }),
+                  h('circle', { cx: 2, cy: -14, r: 10, fill: '#fde0be' }),
+                  h('path', { d: 'M-8 -12q-3 -16 16 -10l-4 5 -8 2v6z', fill: '#583825' }),
+                  trial.velocity > .00001 ? h('path', { d: 'M14 3h' + 92 * trial.velocity + 'l-5 -4m5 4l-5 4', stroke: '#67e8f9', strokeWidth: 3, fill: 'none' }) : null))),
+            h('div', null, phase + ' · ' + trial.position.toFixed(2) + ' m · ' + trial.velocity.toFixed(3) + ' m/s'),
+            slider('iss-lowg-clock', 'Elapsed', trial.time, 's', 0, trial.duration, 'any', function (v) { upd({ lowGTime: v }); }),
+            h(issExperimentPlayback, { React: React, id: 'unity', t: __alloT, value: trial.time, max: trial.duration, speeds: [1, 4, 10],
+              resetKey: mass + '/' + impulse, onAdvance: function (v) { upd({ lowGTime: v }); } }),
+            h('div', { className: 'iss-experiment-actions' },
+              h('button', { type: 'button', onClick: function () { upd({ lowGTime: 0 }); } }, 'Rewind'),
+              h('button', { type: 'button', onClick: function () { upd({ lowGTime: trial.coast }); } }, 'Inspect rail contact')),
+            h('div',{style:{marginTop:8,color:'#99f6e4',fontWeight:700}},'Predicted speed · ' + trial.speed.toFixed(2) + ' m/s'),
+            h('p', { id: 'iss-lowg-explain', style: { color: SOFT } }, 'NO DRAG · Start from rest. Δv = impulse ÷ ' + mass + ' kg. Ignore pouch mass. The rail applies 8 N against your motion.'),
+            h('strong', { style: { color: color } }, 'Forecast · ' + trial.coast.toFixed(1) + ' s to rail · ' + (trial.stopDistance * 100).toFixed(1) + ' cm needed to stop'),
+            h('div', { style: { height: 9, borderRadius: 5, marginTop: 8, background: '#334155', overflow: 'hidden', position: 'relative' }, 'aria-hidden': true },
+              h('div', { style: { width: Math.min(100, trial.stopDistance * 400) + '%', height: '100%', background: color, opacity: .42 } }),
+              h('div', { style: { position: 'absolute', inset: 0, width: Math.max(0, Math.min(100, (trial.position - 2.5) * 400)) + '%', background: color } })),
+            h('div', null, 'Rail used · ' + Math.max(0, (trial.position - 2.5) * 100).toFixed(1) + ' of 25 cm'),
+            h('button', { type: 'button', onClick: runTranslation, style: { width: '100%', marginTop: 8, padding: 10, borderRadius: 8, border: 'none', background: '#34d399', color: '#022c22', fontWeight: 900, cursor: 'pointer' } }, '🫸 Push off and test'),
+            result ? h('div', { role: 'status', style: { marginTop: 8 } }, h('strong', { style: { color: color } }, result.success ? 'Controlled arrival: ' : 'Flight result: ARRIVAL ' + trial.status + ' · '), result.feedback) : null);
+        }
+        function renderResearchProcedure() {
           var step = issIndex(d.researchStep, 4, 0);
           var procedure = [
             ['1', 'Secure the sample', 'Latch the plant chamber inside the glovebox so water and biological material stay contained.'],
@@ -17807,23 +23328,24 @@ var i = 0;
             h('div', { role: 'group', 'aria-label': __alloT('stem.spacestation.a11y_cabin_items_to_secure', 'Cabin items to secure'), style: { display: 'grid', gap: 6 } }, items.map(function (item) { var secure = !!stowed[item[0]]; return h('button', { key: item[0], type: 'button', disabled: secure || roomDone || !cabinDiagramEnabled, 'aria-disabled': secure || roomDone || !cabinDiagramEnabled ? 'true' : 'false', onClick: function () { secureItem(item); }, style: { display: 'grid', gridTemplateColumns: '28px 1fr', gap: 7, textAlign: 'left', padding: 8, borderRadius: 8, border: '1px solid ' + (secure ? '#22c55e' : '#475569'), background: secure ? 'rgba(34,197,94,.12)' : 'rgba(2,6,23,.38)', color: TEXT, cursor: secure || roomDone || !cabinDiagramEnabled ? 'default' : 'pointer' } }, h('span', { style: { fontSize: 19 }, 'aria-hidden': 'true' }, secure ? '✓' : item[1]), h('span', null, h('strong', { style: { display: 'block', color: secure ? '#4ade80' : TEXT, fontSize: 11 } }, item[2] + ' — ' + item[3]), h('span', { style: { display: 'block', color: SOFT, fontSize: 9.5, lineHeight: 1.4, marginTop: 2 } }, cabinDiagramEnabled ? item[4] : 'Use X in the 3-D simulation.'))); })),
             roomDone ? h('div', { role: 'status', style: { marginTop: 7, padding: 7, borderRadius: 7, background: 'rgba(34,197,94,.1)', color: '#bbf7d0', fontSize: 10.5 } }, 'Cabin clear ✓ Air return unobstructed ✓ Morning stow logged') : null
           );
-        }        function renderCupolaObservation() {
-          var targets = {
+        }
+        var targets = {
             day: { icon: '🌀', label: 'Cloud vortex', mode: 'Daylight • fast shutter', color: '#38bdf8', note: 'Cloud-band rotation reveals the storm’s structure; repeated images let scientists compare its growth and direction.' },
             aurora: { icon: '🟢', label: 'Aurora curtain', mode: 'Low light • steady camera', color: '#4ade80', note: 'Aurora traces charged particles guided by Earth’s magnetic field into the upper atmosphere.' },
             night: { icon: '🌃', label: 'City lights', mode: 'Night • long exposure', color: '#fbbf24', note: 'Night imagery maps settlement patterns, power outages, fires, and changes in human activity.' }
           };
-          var targetId = targets[d.cupolaTarget] ? d.cupolaTarget : 'day';
+        var targetId = Object.prototype.hasOwnProperty.call(targets,d.cupolaTarget) ? d.cupolaTarget : 'day';
+        function selectTarget(id) {
+          if (roomDone) return;
+          upd({ cupolaTarget: id, cupolaCaptured: false, cupolaShutters: false, cupolaObservation: '' });
+          announceToSR(__alloFill(__alloT('stem.spacestation.sr_cupola_target_selected', '{value1} selected. Imaging mode: {value2}.'), { value1: targets[id].label, value2: targets[id].mode }));
+        }
+        function renderCupolaObservation() {
           var target = targets[targetId];
           var captured = !!d.cupolaCaptured;
           var shutters = !!d.cupolaShutters;
           var observationState = shutters ? 'secured' : captured ? 'captured' : 'targeting';
           var stateLabel = shutters ? 'WINDOWS SECURED' : captured ? 'FRAME CAPTURED // CLOSE SHUTTERS' : 'TARGET ACQUIRED // READY TO CAPTURE';
-          function selectTarget(id) {
-            if (roomDone) return;
-            upd({ cupolaTarget: id, cupolaCaptured: false, cupolaShutters: false, cupolaObservation: '' });
-            announceToSR(__alloFill(__alloT('stem.spacestation.sr_cupola_target_selected', '{value1} selected. Imaging mode: {value2}.'), { value1: targets[id].label, value2: targets[id].mode }));
-          }
           function captureTarget() {
             if (interiorView !== 'diagram' || roomDone || captured) return;
             recordInteriorNavigation({ type: 'observation-captured', room: 'cupola', target: targetId, note: target.note, source: 'diagram' });
@@ -17935,7 +23457,7 @@ var i = 0;
           completed ? card(completed === INTERIOR_ROOMS.length ? '🏁 Shift complete — station secure' : '📋 Crew shift log',
             h('div', null,
               h('div', { style: { display: 'grid', gap: 4 } }, (d.interiorLog || []).map(function (entry, i) { return h('div', { key: i, style: { color: TEXT, fontSize: 11.5 } }, '✓ ' + entry); })),
-              completed === INTERIOR_ROOMS.length ? h('div', null, h('p', { style: { color: '#4ade80', fontSize: 12.5, lineHeight: 1.6, margin: '9px 0' } }, 'You completed a full slice of station life: personal routines, research, maintenance, low-g movement, and closeout. The station stays livable because science and careful habits happen all day.'), h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(82px,1fr))', gap: 6, margin: '8px 0 10px' } }, [['First try', firstTryCount + '/5'], ['Details', inspectedCount + '/10'], ['Notes', notesCount + '/5'], ['Attempts', totalAttempts + '']].map(function (metric, i) { return h('div', { key: i, style: { padding: 7, borderRadius: 8, textAlign: 'center', background: 'rgba(2,6,23,.42)', border: '1px solid #334155' } }, h('strong', { style: { display: 'block', color: '#4ade80', fontSize: 13 } }, metric[1]), h('span', { style: { color: SOFT, fontSize: 9 } }, metric[0])); })), h('button', { type: 'button', onClick: function () { upd({ interiorRoom: 'harmony', interiorDone: {}, interiorSeen: { harmony: true }, interiorChoices: {}, interiorInspected: {}, interiorAttempts: {}, interiorDiscovery: null, interiorLog: [], interiorShiftComplete: false, lowGImpulse: 10, lowGResult: null, researchStep: 0, researchFeedback: '', researchErrors: 0, maintenanceChecks: {}, maintenanceReading: null, interiorNotes: {}, cabinStow: {}, cupolaTarget: 'day', cupolaCaptured: false, cupolaShutters: false, cupolaObservation: '' }); }, style: { padding: '7px 12px', borderRadius: 8, border: '1px solid #22c55e', background: 'rgba(34,197,94,0.12)', color: '#4ade80', fontWeight: 800, fontSize: 11.5, cursor: 'pointer' } }, '↻ Start another shift')) : null
+              completed === INTERIOR_ROOMS.length ? h('div', null, h('p', { style: { color: '#4ade80', fontSize: 12.5, lineHeight: 1.6, margin: '9px 0' } }, 'You completed a full slice of station life: personal routines, research, maintenance, low-g movement, and closeout. The station stays livable because science and careful habits happen all day.'), h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(82px,1fr))', gap: 6, margin: '8px 0 10px' } }, [['First try', firstTryCount + '/5'], ['Details', inspectedCount + '/10'], ['Notes', notesCount + '/5'], ['Attempts', totalAttempts + '']].map(function (metric, i) { return h('div', { key: i, style: { padding: 7, borderRadius: 8, textAlign: 'center', background: 'rgba(2,6,23,.42)', border: '1px solid #334155' } }, h('strong', { style: { display: 'block', color: '#4ade80', fontSize: 13 } }, metric[1]), h('span', { style: { color: SOFT, fontSize: 9 } }, metric[0])); })), h('button', { type: 'button', onClick: function () { upd({ interiorRoom: 'harmony', interiorDone: {}, interiorSeen: { harmony: true }, interiorChoices: {}, interiorInspected: {}, interiorAttempts: {}, interiorDiscovery: null, interiorLog: [], interiorShiftComplete: false, lowGImpulse: 10, lowGMass: 70, lowGTime: 0, lowGResult: null, researchStep: 0, researchFeedback: '', researchErrors: 0, maintenanceChecks: {}, maintenanceReading: null, interiorNotes: {}, cabinStow: {}, cupolaTarget: 'day', cupolaCaptured: false, cupolaShutters: false, cupolaObservation: '' }); }, style: { padding: '7px 12px', borderRadius: 8, border: '1px solid #22c55e', background: 'rgba(34,197,94,0.12)', color: '#4ade80', fontWeight: 800, fontSize: 11.5, cursor: 'pointer' } }, '↻ Start another shift')) : null
             ), completed === INTERIOR_ROOMS.length ? '#22c55e' : '#38bdf8') : null);
       }
       // ── Mission Operations: connected station-systems sandbox ──
@@ -20618,6 +26140,19 @@ var i = 0;
         { id: 'history', icon: '📜', label: __alloT('stem.spacestation.tab_history', 'History & Future') },
         { id: 'quiz', icon: '🧠', label: __alloT('stem.spacestation.tab_quiz', 'Quiz') }
       ];
+      // A single tab stop moves through all nine sections. Full names stay
+      // available to screen readers and in the title of each compact tab.
+      var sectionArt = {
+        map: [__alloT('stem.spacestation.tab_map','3-D Station'),'M2 9l6-6 3 3-6 6zM13 18l6-6 3 3-6 6zM7 7l10 10M9 15l6-6M4 19l2-2m-4-3a8 8 0 0 0 8 8'],
+        interior: [__alloT('stem.spacestation.nav_crew','Crew shift'),'M4 13V8l4-5h8l4 5v5l-3 5H7zM7 10l2-3h6l2 3v4H7zM4 21l3-3m10 0l3 3M10 18v3h4v-3'],
+        operations: [__alloT('stem.spacestation.nav_ops','Operations'),'M3 8l13 13a10 10 0 0 1-13-13zM9 15l6-6m-2-2 4 4m-5 9H3l3-5M14 3a7 7 0 0 1 7 7'],
+        day: [__alloT('stem.spacestation.nav_day','Day aboard'),'M12 5a7 7 0 1 0 0 14 7 7 0 1 0 0-14zM12 8v4l3 2M12 1v1m0 20v1M1 12h1m20 0h1M4 4l1 1m14 14 1 1M4 20l1-1M19 5l1-1'],
+        systems: [__alloT('stem.spacestation.nav_systems','Systems'),'M3 3h6v6H3zM15 3h6v6h-6zM3 15h6v6H3zM15 15h6v6h-6zM9 6h6m-9 3v6m12-6v6m-9 3h6'],
+        orbit: [__alloT('stem.spacestation.tab_orbit','Orbit Lab'),'M6 13a6 6 0 1 0 12-2 6 6 0 1 0-12 2zM6 11C-6 24 11 19 20 10c4-4 1-7-5-5M20 3v4m-2-2h4'],
+        missions: [__alloT('stem.spacestation.tab_missions','Missions'),'M6 13C11 5 15 3 21 3c0 6-2 10-10 15zM8 10H5L2 14l5 1m7 1v3l-4 3-1-5M3 21l3-3m8-10a1.6 1.6 0 1 0 2.3 2.3A1.6 1.6 0 1 0 14 8z'],
+        history: [__alloT('stem.spacestation.nav_history','History'),'M3 11a9 9 0 1 1 2 7M3 5v6h6M12 7v5l4 2'],
+        quiz: [__alloT('stem.spacestation.tab_quiz','Quiz'),'M4 5h3m10 0h3v16H4V5m4-2h8v4H8zM8 14l3 3 5-6']
+      };
       // `tab` is PERSISTED state and the panel is a ternary chain ending in
       // `renderQuiz()`, so an id this build does not know did NOT blank the page
       // -- it silently showed the QUIZ. Worse, the panel's
@@ -21361,6 +26896,12 @@ var i = 0;
             var root = event.currentTarget.closest('.iss-root'), cv = root && root.querySelector('.iss-station-stage canvas');
             if (cv && cv._issFocusModule) { cv._issFocusModule(cv._issWantSel); cv.focus({ preventScroll: true }); }
           } }, ''),
+          h(IssMapInvestigation,{React:React,module:selModule,
+            readGuide:function(practice){setGuideReadRequest({practice:practice});},
+            select:function(id){
+              setGuideReadRequest({});
+              upd({selModule:id});markSeen('seenModules',id);
+            }}),
           renderMapArmStage(),
           renderMapArmReference(),
           h('div', { className: 'iss-motion-clock', 'data-iss-motion-clock': '', role: 'group', 'aria-label': __alloT('stem.spacestation.map_clock_controls', 'Simulation clock controls') },
@@ -21371,6 +26912,7 @@ var i = 0;
                 [.1, 1, 10, 60, 180].map(function (rate) { return h('option', { key: rate, value: String(rate) }, rate === 1 ? __alloT('stem.spacestation.map_clock_realtime', '1× · real time') : rate + '×'); }))),
             h('button', { type: 'button', 'data-iss-step-second': '', 'aria-label': __alloT('stem.spacestation.map_clock_step_label', 'Pause and advance one simulated second'), onClick: function () { var cv = document.querySelector('.iss-station-stage canvas'); if (cv && cv._issStepLighting) cv._issStepLighting(1); } }, __alloT('stem.spacestation.map_clock_step', '+1 s')),
             h('span', { className: 'iss-motion-clock-note' }, __alloT('stem.spacestation.map_clock_note', 'Orbit and joints share simulated time.'))),
+          h(issPowerShift, { React: React }),
           renderMapArm(),
           h('div', { className: 'iss-curvature-stage-key', 'data-iss-curvature-stage-key': '', hidden: true },
             h('strong', null, __alloT('stem.spacestation.map_light_curvature_stage', 'Emerald · local curve')),
@@ -21468,7 +27010,7 @@ var i = 0;
               var on = m.id === d.selModule;
               return h('button', {
                 key: m.id, type: 'button', 'aria-pressed': on,
-                onClick: function () { setGuideReadRequest(function (request) { return request + 1; }); upd({ selModule: m.id }); markSeen('seenModules', m.id); announceToSR(__alloFill(__alloT('stem.spacestation.sr_module_selected', '{value1} selected. Details shown below the map.'), { value1: m.name })); },
+                onClick: function () { setGuideReadRequest({}); upd({ selModule: m.id }); markSeen('seenModules', m.id); announceToSR(__alloFill(__alloT('stem.spacestation.sr_module_selected', '{value1} selected. Details shown below the map.'), { value1: m.name })); },
                 style: { padding: '5px 10px', borderRadius: 8, fontSize: 11, fontWeight: 700, cursor: 'pointer', background: on ? 'rgba(56,189,248,0.2)' : PANEL, color: on ? '#7dd3fc' : TEXT, border: '1px solid ' + (on ? '#38bdf8' : '#334155') }
               }, m.name.split(' (')[0]);
             })),
@@ -21953,6 +27495,7 @@ var i = 0;
             h('div', { className: 'iss-network-focus', role: 'group', 'aria-label': __alloT('stem.spacestation.transfer_overlay_controls', 'Orbital diagram overlays') },
               h('button', { type: 'button', 'data-iss-transfer-overlay': 'vectors', 'aria-pressed': showVectors, onClick: function () { upd({ orbitTransferVectors: !showVectors }); } }, __alloT('stem.spacestation.transfer_show_vectors', 'Motion vectors')),
               h('button', { type: 'button', 'data-iss-transfer-overlay': 'marks', 'aria-pressed': showMarks, onClick: function () { upd({ orbitTransferTimeMarks: !showMarks }); } }, __alloT('stem.spacestation.transfer_show_marks', 'Equal-time markers'))),
+            h(issTransferView,{React:React,plan:plan,flight:flight,stage:stage,progress:progress,seek:setFlight,vectors:showVectors,marks:showMarks},
             h('div', { className: 'iss-learning-visual iss-transfer-visual' },
               h('svg', { viewBox: '0 0 640 328', role: 'img', 'aria-label': __alloFill(__alloT('stem.spacestation.transfer_orbit_diagram', 'To-scale orbital transfer from {value1} to {value2} kilometers. {value3}. Elapsed {value4} minutes. Current altitude {value5} kilometers. Amber path is the transfer ellipse; Earth lies at its focus.'), { value1: orbitAlt, value2: target, value3: status, value4: (flight.elapsedSeconds / 60).toFixed(1), value5: flight.altitude.toFixed(1) }) },
                 h('defs', null,
@@ -21993,7 +27536,7 @@ var i = 0;
                 h('span', { style: { color: '#86efac' } }, __alloT('stem.spacestation.transfer_velocity_key', 'Solid green → velocity')),
                 h('span', { style: { color: '#f9a8d4' } }, __alloT('stem.spacestation.transfer_gravity_key', 'Dashed pink → gravity')),
                 h('small', null, __alloT('stem.spacestation.transfer_vector_scale', 'Arrow lengths follow the readings, with a separate scale for each quantity.'))) : null,
-              h('div', { className: 'iss-visual-caption' }, h('span', null, 'The tiny gap in low Earth orbit is real. Orbit radii share Earth’s scale.'), h('span', null, 'No plane change · instantaneous burns'))),
+              h('div', { className: 'iss-visual-caption' }, h('span', null, 'The tiny gap in low Earth orbit is real. Orbit radii share Earth’s scale.'), h('span', null, 'No plane change · instantaneous burns')))),
             h('div', { className: 'iss-flight-telemetry', style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(135px,1fr))', gap: 8, margin: '12px 0' } },
               reading('Altitude now', flight.altitude.toFixed(1) + ' km', '#7dd3fc', 'altitude'), reading('Speed now', currentSpeed.toFixed(3) + ' km/s', '#86efac', 'speed'), reading('Elapsed coast', (flight.elapsedSeconds / 60).toFixed(1) + ' min', '#fcd34d', 'elapsed'), reading('Total burn budget', plan.deltaV.toFixed(1) + ' m/s', '#c4b5fd', 'budget'),
               reading(__alloT('stem.spacestation.transfer_radial_reading', 'Climb / descent'), signedBurn(flight.radialSpeed * 1000), '#7dd3fc', 'radial'), reading(__alloT('stem.spacestation.transfer_gravity_reading', 'Gravity acceleration'), flight.gravity.toFixed(2) + ' m/s²', '#f9a8d4', 'gravity')),
@@ -22250,20 +27793,14 @@ var i = 0;
         { name: 'Tanegashima', country: 'Japan', lat: 30.4, lon: 131.0 },
         { name: 'Baikonur', country: 'Kazakhstan', lat: 46.0, lon: 63.3 }
       ];
-      var SIDEREAL_DAY_S = 86164;
+      var SIDEREAL_DAY_S = ISS_SIDEREAL_DAY_S;
       function groundTrackPoints(incDeg, periodMin, orbits) {
-        var inc = incDeg * Math.PI / 180;
-        var shiftPerOrbit = 360 * (periodMin * 60) / SIDEREAL_DAY_S;
         var pts = [];
         var steps = 180;
         for (var o = 0; o < orbits; o++) {
           for (var s = 0; s <= steps; s++) {
-            var theta = (s / steps) * Math.PI * 2;
-            var lat = Math.asin(Math.sin(inc) * Math.sin(theta)) * 180 / Math.PI;
-            var lonNode = Math.atan2(Math.cos(inc) * Math.sin(theta), Math.cos(theta)) * 180 / Math.PI;
-            var lon = lonNode - shiftPerOrbit * (o + s / steps) - 60;
-            lon = ((lon + 180) % 360 + 360) % 360 - 180;
-            pts.push([lon, lat, o]);
+            var point=issGroundSample(incDeg,periodMin*60,o+s/steps,false);
+            pts.push([point.lon,point.lat,o]);
           }
         }
         return pts;
@@ -22371,6 +27908,7 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
                   style: { padding: '5px 10px', borderRadius: 8, fontSize: 11, fontWeight: 700, cursor: 'pointer', background: on ? 'rgba(56,189,248,0.2)' : PANEL, color: on ? '#7dd3fc' : TEXT, border: '1px solid ' + (on ? '#38bdf8' : '#334155') }
                 }, preset[0]);
               })),
+            orbitAnswerVisible?h(issPassExplorer,{React:React,sites:LAUNCH_SITES,altitude:orbitAlt,inclination:inc}):null,
             h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit, minmax(150px, 1fr))', gap: 8, marginTop: 6 } },
               [['Highest latitude', inc.toFixed(1) + '° N and S'],
                ['Earth’s land under the track', Math.round(landShare * 100) + '%'],
@@ -22553,6 +28091,74 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
           ), '#fbbf24');
       }
 
+      function renderFreefallLab() {
+        var f = issFreefall(orbitAlt, d.fallSeconds);
+        var scale = 388 / f.radius, surface = ISS_R_EARTH * scale;
+        var x = 52 + f.x * scale, y = 64 + f.drop * scale, ghost = 52 + f.tangent * scale;
+        var end = issFreefall(orbitAlt, 600), first = issFreefall(orbitAlt, 60), second = issFreefall(orbitAlt, 120);
+        var guess = d.fallGuess, revealed = guess === 2 || guess === 4 || guess === 1;
+        function seek(t) { upd({ fallSeconds: t, fallSeek: !d.fallSeek }); }
+        function path(p) { return 'M52 64A388 388 0 0 1 ' + (52 + p.x * scale) + ' ' + (64 + p.drop * scale); }
+        var summary = __alloAriaFill(__alloT('stem.spacestation.drop_result','{time} s · {drop} km below the starting tangent'),{time:f.time.toFixed(1),drop:f.drop.toFixed(2)});
+        return card('Why does the crew float?', h('div', { 'data-iss-freefall': 'true', style: { fontSize: 13, lineHeight: 1.55, color: TEXT } },
+          h('div', { style: { display: 'grid', gridTemplateColumns: 'repeat(auto-fit,minmax(min(100%,315px),1fr))', gap: 16, alignItems: 'center' } },
+            h('div', { style: { minWidth: 0 } },
+              h('svg', { viewBox: '0 0 376 264', role: 'img', 'aria-label': __alloAriaFill(__alloT('stem.spacestation.drop_chart_aria','Station and crew follow the same cyan arc. A gravity-free twin travels straight. {summary}'),{summary:summary}), style: { width: '100%', display: 'block', borderRadius: 14, background: '#030b1b' } },
+                h('defs', null,
+                  h('radialGradient', { id: 'iss-fall-ocean', cx: '.23', cy: '.12', r: '.47' },
+                    ['#4ebcdb','#1766a9','#0d3975','#061735'].map(function (c,i) { return h('stop', { key: c, offset: i/3, stopColor: c }); })),
+                  h('clipPath', { id: 'iss-fall-limb' }, h('circle', { cx: 52, cy: 452, r: surface }))),
+                Array.from({length: 74}, function (_,i) { return h('circle', { key: i, cx: i*137%376, cy: i*i*43%263, r: i%5 ? .55 : 1, fill: '#bde5ff', opacity: .55 }); }),
+                [10,5,2].map(function (w) { return h('circle', { key: w, cx: 52, cy: 452, r: surface, stroke: '#5bdcff', strokeWidth: w, opacity: 1/w }); }),
+                h('g', { clipPath: 'url(#iss-fall-limb)' },
+                  h('rect', { x: -336, y: 64, width: 776, height: 776, fill: 'url(#iss-fall-ocean)' }),
+                  h('path', { d: 'M-6 92l68 12 17 25 42 9 10 26 -26 24 -4 32 -19 24 -12 -56 -38 -22 -9 -28 -36 7ZM166 146l22 -21 54 12 34 31 -53 15 -29 -19z', fill: '#42a99e', opacity: .64 }),
+                  [0,1,2,3].map(function (i) { return h('path', { key:i, d: 'M-15 123Q90 96 184 174T325 206', transform: 'translate(' + (i*13) + ',' + (i*28-30) + ')', fill: 'none', stroke: '#defbff', strokeWidth: 2+i, opacity: .36, strokeDasharray: '16 4 37 11 6 9' }); })),
+                h('path', { d: path(end), stroke: '#6792ac', fill: 'none', strokeDasharray: '3 5' }),
+                h('path', { d: 'M52 64H' + (52 + end.tangent * scale), stroke: '#fcd34d', strokeWidth: 1.5, strokeDasharray: '6 4' }),
+                h('path', { d: path(f), stroke: '#67e8f9', strokeWidth: 3, fill: 'none' }),
+                h('path', { d: 'M'+x+' 64V'+y, stroke: '#fff', strokeDasharray: '2 3' }),
+                h('g', { transform: 'translate('+x+','+y+') rotate(' + f.angle*180/Math.PI + ')' },
+                  h('path', { d: 'M0 12V43l-5 -7m5 7l5 -7', stroke: '#fff', strokeWidth: 2, fill: 'none' }),
+                  h('path', { d: 'M-19 0H19', stroke: '#cbd5e1', strokeWidth: 3 }),
+                  [-19,-12,8,15].map(function (u) { return h('rect', { key: u, x: u, y: -10, width: 5, height: 20, fill: '#3054a3', stroke: '#93c5fd' }); }),
+                  h('rect', { x: -4, y: -9, width: 8, height: 18, rx: 3, fill: '#f8fafc' })),
+                h('circle', { cx: ghost, cy: 64, r: 4, fill: '#fcd34d', stroke: '#422006' }),
+                h('text', { x: 16, y: 25, fill: '#67e8f9', fontSize: 13, fontWeight: 700 }, 'Station + crew'),
+                h('text', { x: 360, y: 25, fill: '#fcd34d', fontSize: 13, textAnchor: 'end' }, 'No gravity'),
+                h('rect', { y: 209, width: 376, height: 55, fill: '#021022', opacity: .87 }),
+                h('text', { x: 16, y: 230, fill: '#fff', fontSize: 13 }, '↓ Gravity toward Earth   ' + f.gravity.toFixed(2) + ' m/s²'),
+                h('text', { x: 16, y: 250, fill: '#bae6fd', fontSize: 12 }, 'Height above Earth stays at ' + orbitAlt + ' km')),
+              h('label', { htmlFor: 'iss-fall-time', style: { display: 'block', marginTop: 8, fontVariantNumeric: 'tabular-nums' } }, summary),
+              h('input', { id: 'iss-fall-time', type: 'range', min: 0, max: 600, step: 'any', value: f.time, 'aria-valuetext': summary, style: { width: '100%', accentColor: '#67e8f9' }, onChange: function (e) { seek(Number(e.target.value)); } }),
+              h('div', { className: 'iss-experiment-actions' }, [0,60,120,600].map(function (t) {
+                return h('button', { key:t, type:'button', onClick:function () { seek(t); } }, t ? t+' s' : 'Rewind');
+              })),
+              h(issExperimentPlayback, { React: React, id: 'freefall', t: __alloT, value: f.time, max: 600, speeds: [30,60,1],
+                resetKey: orbitAlt + '/' + !!d.fallSeek, onAdvance: function (t) { upd({ fallSeconds: t }); } })),
+            h('div', null,
+              h('strong', { style: { color: '#67e8f9', fontSize: 16 } }, 'Two paths from one starting point'),
+              h('p', null, 'Imagine a second station with the same starting velocity. Switch off gravity for that twin and it keeps moving straight along the yellow line, called the tangent.'),
+              h('p', null, 'Gravity bends the real station’s path. A loose pouch and the crew fall with it, so the floor doesn’t have to support them. That’s why they float.'),
+              h('strong', null, 'Predict the drop below the tangent. From 60 to 120 seconds, how does it change?'),
+              h('div', { className: 'iss-experiment-actions' }, [1,2,4].map(function (n) {
+                return h('button', { type: 'button', key: n, 'aria-pressed': guess === n, onClick: function () { upd({ fallGuess: n, fallSeconds: 120, fallSeek: !d.fallSeek }); } }, n === 1 ? 'Stays the same' : n === 2 ? 'Doubles' : 'About 4×');
+              })),
+              revealed ? h('div', { role: 'status', style: { padding: 10, background: '#0e293b', borderRadius: 9 } },
+                h('strong', { style: { color: '#99f6e4' } }, guess === 4 ? 'Your prediction fits. ' : guess === 2 ? 'Forward distance along the tangent doubles. The drop grows faster. ' : 'Altitude stays constant. The gap below the tangent grows. '),
+                [first,second].map(function (sample) {
+                  return h('div', { key: sample.time, style: { display: 'grid', gridTemplateColumns: '42px 1fr 76px', gap: 6, alignItems: 'center', margin: '8px 0', fontVariantNumeric: 'tabular-nums' } },
+                    sample.time + ' s',
+                    h('div', { style: { background: '#061827', borderRadius: 5 } },
+                      h('div', { style: { background: '#67e8f9', borderRadius: 5, height: 10, width: sample.drop / 70 * 100 + '%' } })),
+                    sample.drop.toFixed(2) + ' km');
+                }),
+                'The drop grows to about ' + (second.drop/first.drop).toFixed(2) + '× its earlier value. Gravity keeps adding downward speed. For short times the drop is approximately ½gt².',
+                h('p', null, 'Try a higher altitude above. At the same time, does weaker gravity make the drop larger or smaller?'),
+                h('button', { type: 'button', onClick: function () { upd({ fallGuess: null, fallSeconds: 0, fallSeek: !d.fallSeek }); }, style: { padding: 8, borderRadius: 6, cursor:'pointer', color:'#e0f2fe', background:'#102538', border:'1px solid #58748a' } }, 'Predict again')) : null,
+              h('p', { style: { color: SOFT, fontSize: 12 } }, 'Model assumptions include a circular orbit, spherical Earth and no drag. The station icon is enlarged. The white arrow shows direction only.')))), '#67e8f9');
+      }
+
       function renderOrbit() {
         return h('div', null,
           h('p', { style: { fontSize: 12.5, color: SOFT, lineHeight: 1.6, margin: '0 0 10px' } },
@@ -22597,6 +28203,7 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
               h('p', { style: { fontSize: 11, color: SOFT, marginTop: 8, lineHeight: 1.5 } },
                 __alloT('stem.spacestation.orbit_note', 'Notice the counter-intuitive part: LOWER orbits are FASTER. To catch up with something ahead of you in orbit, you briefly slow down and drop lower. Orbital mechanics breaks driving intuition — which is why dockings are computed, not eyeballed.'))
             ), '#38bdf8'),
+          renderFreefallLab(),
           renderTransferLab(),
           renderInclinationLab(),
           renderOrbitChallenges(),
@@ -22924,6 +28531,107 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
 
       function enhancementStyles() {
         return h('style', null, [
+          '.iss-dock-survey{border:1px solid #416682;border-radius:12px;margin:2px 12px 14px;overflow:hidden;background:#061727}.iss-dock-survey .iss-flight-heading{padding:9px 12px;font-size:15px}.iss-survey-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));padding:14px;gap:14px}.iss-survey-grid>div{min-width:0}.iss-survey-grid svg{width:100%;height:auto;display:block;cursor:crosshair;aspect-ratio:518/201}.iss-survey-grid [data-survey-value]{color:#c7f5ff;font-size:16px}.iss-survey-grid .iss-experiment-actions{margin:6px 0}.iss-root .iss-flight-deck .iss-dock-survey .iss-flight-heading button{background:#0b2539;color:#bae6fd;border:1px solid #447494;border-radius:8px;padding:7px 10px;font-weight:750;cursor:pointer}.iss-root .iss-flight-deck .iss-dock-survey [data-survey-load]{background:#64e8d4;color:#092735}.iss-dock-survey label{margin-top:3px}',
+          '.iss-flight-window.iss-flight-fallback{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;padding:8px}.iss-flight-fallback .iss-flight-diagram{width:min(100%,600px);height:auto;flex:1 1 350px}.iss-flight-fallback .iss-flight-scope{position:static;width:136px;margin:0 6px 10px}.iss-flight-fallback .iss-flight-diagram text{font-size:19px}.iss-root .iss-flight-deck [data-flight-finish][data-capture=false]{background:#2c2631;color:#fddba3;border-color:#ba9465}',
+          '.iss-dock-workspace{min-width:0}.iss-dock-workspace[data-dock-tools=closed] :is([data-dock-range-panel],[data-dock-rehearsal],[data-dock-forecast-panel],[data-dock-maneuver-panel],[data-dock-hud]){display:none!important}',
+          '.iss-dock-links{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin:10px 0 4px}.iss-root .iss-dock-links button,.iss-root button.iss-dock-return{min-height:38px;padding:7px 11px;border:1px solid #446783;border-radius:8px;background:#10283c;color:#d6edfc;font-size:12px;font-weight:680;cursor:pointer;line-height:1.4}',
+          '.iss-root button.iss-dock-return{order:5;margin-inline-start:auto;background:#102636;color:#9bf7e6;border-color:#3b7d7d}.iss-root .iss-dock-links button:hover,.iss-root button.iss-dock-return:hover{background:#204468;color:white}',
+          '.iss-dock-workspace section[tabindex="-1"],.iss-dock-camera-controls{scroll-margin-top:54px}.iss-dock-workspace section[tabindex="-1"]:focus-visible{outline:3px solid #ffdc87;outline-offset:2px}',
+          '@media(max-width:540px){.iss-dock-links{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.iss-root .iss-dock-links button{min-height:42px;padding:5px 7px;width:100%;overflow-wrap:anywhere}.iss-dock-links button:last-child:nth-child(odd){grid-column:1/-1}}',
+          '.iss-axis-inspector{margin-top:10px;padding:12px;border-radius:10px;border:1px solid #326471;background:#0b2434;font-size:12px;line-height:1.5}.iss-axis-result{display:grid;gap:4px;color:#d2eaff;font-variant-numeric:tabular-nums}.iss-axis-result strong{color:#abf4e1;font-size:13px}',
+          '.iss-dock-range .iss-axis-inspector p{color:#d2e5f7;font-size:12px;margin:8px 0 0}.iss-axis-buttons{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(129px,100%),1fr));gap:7px;margin-top:10px}',
+          '.iss-root .iss-axis-buttons button{display:grid;grid-template-columns:auto 1fr;gap:1px 7px;align-items:center;text-align:start;color:#e1eefb;background:#112d42;border:1px solid #4e728f;border-radius:8px;padding:8px;font-size:12px;font-weight:640;min-height:44px;cursor:pointer}.iss-axis-buttons button span{font-size:19px;grid-row:1/3;color:#83e6e4}.iss-axis-buttons button:first-child span{color:#f7d280}',
+          '.iss-root .iss-axis-buttons button[aria-pressed=true]{border-color:#81edd9;background:#124250;box-shadow:inset 0 -2px #81edd9}.iss-axis-buttons button strong{font:700 13px ui-monospace,monospace}.iss-root .iss-axis-buttons button:disabled{opacity:.7;cursor:default}',
+          '@media(forced-colors:active){.iss-axis-inspector{background:Canvas;color:CanvasText}.iss-axis-buttons button[aria-pressed=true]{outline:2px solid Highlight}}',
+          '.iss-flight-deck .iss-coast-watch{background:linear-gradient(98deg,#101e38,#171c37);color:#e3efff}.iss-coast-watch .iss-flight-bar{background:#21203e;color:#f7deff;letter-spacing:.02em}.iss-coast-watch [data-coast-stamp]{font:700 13px ui-monospace,monospace}',
+          '.iss-coast-controls{padding:4px 13px 10px}.iss-coast-controls input[type=range]{display:block;width:100%;height:36px;margin:0;accent-color:#e99af8}.iss-coast-controls [data-coast-point]{min-height:39px;flex:1 1 auto}.iss-coast-controls [data-coast-point] b{font-family:ui-monospace,monospace;font-size:12px}.iss-coast-controls #iss-coast-note{margin:5px 0 0;color:#d5e0fc;font-size:12px}',
+          '.iss-root .iss-dock-range [data-dock-watch],.iss-root .iss-flight-actions [data-coast-close]{background:#abf4e1!important;border:1px solid #a3efe7!important;color:#052638!important;font-weight:750}.iss-dock-range [data-dock-watch]{margin-top:9px;min-height:40px!important}.iss-root .iss-dock-range [data-dock-watch]:disabled{opacity:.65}',
+          '.iss-axis-result strong{text-wrap:balance}@media(max-width:500px){.iss-dock-range .iss-dock-timeline-metrics{display:grid;grid-template-columns:1fr 1.35fr 1fr;gap:3px}.iss-root .iss-dock-range .iss-dock-timeline-metrics button{padding:6px 1px;font-size:11.5px;min-width:0;overflow-wrap:anywhere}.iss-root .iss-coast-controls [data-coast-point]{font-size:12px}}',
+          '[data-flight-mode=deck] .iss-dock-workbench{grid-template-columns:minmax(0,1fr)}',
+          '[data-flight-mode=deck] [data-dock-canvas],[data-flight-mode=deck] [data-dock-camera],[data-flight-mode=deck] [data-dock-view-label]{display:none!important}',
+          '.iss-root button[data-dock-deck]{border-color:#32a4ba!important;color:#a5f3fc!important;background:#0c3142!important}',
+          '.iss-flight-deck{position:relative;background:#081624;border:1px solid #335b79;border-radius:16px;overflow:hidden;min-width:0;color:#dfedfc;line-height:1.45;font-size:13px;font-variant-numeric:tabular-nums}',
+          '.iss-flight-deck .iss-experiment-actions{display:flex;gap:6px;align-items:center;flex-wrap:wrap;margin:0}',
+          '.iss-flight-heading,.iss-flight-bar{display:flex;align-items:center;flex-wrap:wrap;gap:7px;justify-content:space-between}',
+          '.iss-flight-heading{padding:9px 52px 9px 12px;background:linear-gradient(108deg,#102f43,#09192d);border-bottom:1px solid #285071}',
+          '.iss-flight-stamp{font:700 12px/1.5 ui-monospace,monospace;letter-spacing:1px;color:#a5f3fc;white-space:pre}',
+          '.iss-flight-window{position:relative;min-width:0;isolation:isolate;background:#030b18}',
+          '.iss-flight-window canvas,.iss-flight-diagram{display:block;width:100%;height:clamp(325px,41vw,500px);outline-offset:-4px;cursor:grab;touch-action:pan-y}',
+          '.iss-flight-window canvas:focus-visible{outline:3px solid #f8ce6b}',
+          '.iss-flight-overlay,.iss-flight-scope{position:absolute;pointer-events:none;border:1px solid #51748e;color:#d6eeff;background:#031020df;border-radius:10px}',
+          '.iss-flight-overlay{left:13px;top:13px;padding:7px 10px;font:700 11px/1.5 ui-monospace,monospace;letter-spacing:1px}',
+          '.iss-flight-overlay span{display:block;color:#94bacd;font-size:10px}',
+          '.iss-flight-reticle{pointer-events:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);border:1px solid #fff8;width:clamp(65px,12vw,160px);aspect-ratio:1;border-radius:50%;box-shadow:0 0 2px #021}',
+          '.iss-flight-reticle:before,.iss-flight-reticle:after{content:"";position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:140%;height:1px;background:#fbefd6dd;box-shadow:0 0 3px #032124}',
+          '.iss-flight-reticle:after{transform:translate(-50%,-50%) rotate(90deg)}',
+          '.iss-flight-scope{bottom:12px;right:12px;text-align:center;padding:5px 7px 7px;width:clamp(110px,16vw,154px)}',
+          '.iss-flight-scope span{font-size:9px;font-weight:800;letter-spacing:1px}',
+          '.iss-flight-sight{display:block;width:100%;height:auto}',
+          '.iss-flight-metrics{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:linear-gradient(120deg,#102b41,#071321);border-top:1px solid #284665}',
+          '.iss-flight-metrics>div{padding:11px 15px;border-right:1px solid #284665;min-width:0}',
+          '.iss-flight-metrics span,.iss-flight-metrics strong{display:block}',
+          '.iss-flight-metrics span{font-size:11px;font-weight:700;color:#b7cadd}',
+          '.iss-flight-metrics strong{font:700 clamp(14px,1.65vw,21px)/1.35 ui-monospace,monospace}',
+          '.iss-flight-metrics small{font-size:12px;font-weight:500;color:#daeafe}',
+          '.iss-trial-metrics{background:#081b2c;border-top:1px solid #32516c;border-bottom:1px solid #32516c}',
+          '.iss-trial-time{display:flex;flex-wrap:wrap;align-items:center;column-gap:16px;row-gap:5px;padding:7px 14px;font-size:12px;color:#c5dcef;font-variant-numeric:tabular-nums}',
+          '.iss-trial-time b:first-child{font:700 12px ui-monospace,monospace;letter-spacing:.025em;color:#f1f5f9;margin-right:auto}',
+          '.iss-trial-time b:nth-child(2),.iss-trial-metrics strong{color:#73f6d2}',
+          '.iss-trial-time b:nth-child(3),.iss-trial-metrics strong+strong{color:#edbaff}',
+          '.iss-trial-metrics .iss-flight-metrics strong{font-size:clamp(13px,1.5vw,18px);line-height:1.5;font-variant-numeric:tabular-nums}',
+          '.iss-trial-metrics .iss-flight-metrics>div{padding-block:6px}',
+          '.iss-trial-metrics .iss-pair-id{position:absolute;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap;overflow:hidden}',
+          '.iss-trial-metrics+.iss-flight-seek{padding:9px 12px;gap:5px 12px;background:#091d30;border-bottom:1px solid #2d4e69}',
+          '.iss-flight-deck .iss-flight-seek button{min-height:36px}',
+          '@media(max-width:560px){.iss-trial-time{padding:6px 9px;font-size:11.5px;column-gap:10px}.iss-trial-metrics .iss-flight-metrics>div{padding:4px 8px}.iss-trial-metrics .iss-flight-metrics strong small{font-size:10px}}',
+          '.iss-flight-bar{border-block:1px solid #284665;background:#0b1c30;padding:8px 14px;font-size:12px}',
+          '.iss-dock-reading{display:flex;flex-wrap:wrap;align-items:center;column-gap:10px;color:#dfedfc;font-size:13px;line-height:1.6;font-variant-numeric:tabular-nums}.iss-flight-deck .iss-dock-reading{margin-inline:13px}',
+          '.iss-dock-reading [role=status]:not(:empty){white-space:pre-line;flex:1 1 310px;padding:9px 12px;margin-bottom:9px;background:#112b41;border-inline-start:3px solid #71f6ce;overflow-wrap:anywhere}.iss-dock-reading [role=status]:empty+button{display:none!important}',
+          '.iss-root .iss-dock-reading button{min-height:38px;padding:8px 12px;margin-bottom:9px;border:1px solid #4e718e;border-radius:8px;background:#10293f;color:#dbeffe;cursor:pointer;font:inherit}',
+          '.iss-flight-deck .iss-flight-actions{padding:9px 13px}',
+          '.iss-flight-actions>span{font-size:11.5px;color:#bed5e9;margin-left:auto}',
+          '.iss-flight-plan,.iss-flight-seek{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,330px),1fr));gap:12px;padding:0 12px 10px}',
+          '.iss-dock-review .iss-review-seek{display:flex;align-items:center;flex-wrap:wrap;gap:6px 12px;padding:12px 14px;border-bottom:1px solid #274259}',
+          '.iss-dock-review .iss-review-seek>label{margin:0;flex:1 1 215px}',
+          '.iss-dock-review .iss-review-seek .iss-experiment-playback{flex:1 1 218px}',
+          '.iss-dock-review .iss-review-seek .iss-experiment-playback>small{font-size:11px}',
+          '.iss-dock-review .iss-survey-grid [data-review-graph]{aspect-ratio:478/188}',
+          '.iss-review-evidence .iss-flight-task{margin-top:10px}',
+          '.iss-review-evidence .iss-flight-task .iss-experiment-actions{margin:8px 0}',
+          '.iss-review-evidence [data-review-feedback]{color:#d4e7f4;line-height:1.55;font-size:12px}',
+          '.iss-root .iss-flight-deck [data-flight-replay]{background:#62e1c9;border-color:#62e1c9;color:#0b222b}',
+          '.iss-root .iss-flight-deck [data-flight-replay]:hover{background:#a6faef}',
+          '.iss-dock-hold{display:grid;gap:6px;grid-template-columns:repeat(auto-fit,minmax(min(90px,100%),1fr));margin:8px 0;align-items:stretch}',
+          '.iss-flight-deck .iss-dock-hold{margin:0 12px 12px}',
+          '.iss-root .iss-dock-hold button{font:inherit;display:flex;align-items:center;justify-content:center;gap:5px;padding:6px 3px;border-radius:8px;min-height:44px;font-size:12px;font-weight:700;cursor:pointer;color:#e2f4ff;background:#10273c;border:1px solid #436683;touch-action:none;user-select:none;-webkit-touch-callout:none}',
+          '.iss-root .iss-dock-hold kbd{padding:3px;color:#9cdbf9;background:#091c31;border:1px solid #365779;border-radius:4px;min-width:19px;font:700 12px/1.1 ui-monospace,monospace}',
+          '.iss-root .iss-dock-hold button:is(:active,[aria-pressed=true]){background:#114c4b;border-color:#6df9cf;color:white}',
+          '@media(max-width:690px){.iss-root .iss-dock-hold{grid-template-columns:repeat(3,minmax(0,1fr))}.iss-root .iss-dock-hold button{font-size:11px;flex-wrap:wrap;gap:4px}}',
+          '.iss-flight-light-select{display:flex;align-items:center;gap:8px;font-size:12px;color:#c4ddeb}',
+          '.iss-flight-light-select select{padding:7px 8px;color:#e2f4ff;background:#10273c;font-weight:650;border:1px solid #486786;border-radius:8px;min-height:36px;font-size:12px}',
+          '.iss-flight-light-readout{padding:9px 12px;display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;margin:0 12px 12px;border-radius:9px;background:#11293d;border-left:3px solid #f3c874;font-size:12px}',
+          '.iss-flight-light-readout[data-flight-sun=shadow]{border-color:#98b9ff;background:#14253e}.iss-flight-light-readout p{margin:3px 0 0}.iss-sky-tag{display:block;font-size:10px}',
+          '.iss-axis-pick{display:flex;flex-wrap:wrap;align-items:center;gap:6px 10px;margin:6px 0 9px;color:#bcd6ed;font-size:12px}.iss-axis-pick select{background:#10273c;color:#dbf6ff;min-height:36px;border:1px solid #486786;border-radius:7px;padding:6px}',
+          '.iss-axis-speed{display:inline-block;margin-left:8px;color:#84efdc;font-size:11.5px;font-weight:700}.iss-axis-pick label{display:flex;gap:5px;align-items:center}.iss-axis-pick label+label{margin-left:auto;cursor:pointer;min-height:36px}.iss-axis-pick input[type=checkbox]{accent-color:#60f3d3;width:17px;height:17px;cursor:pointer}',
+          '.iss-order-task{margin-bottom:10px;padding-bottom:9px;border-bottom:1px solid #365572}.iss-order-task strong{font-size:14px;color:#ffdf94}.iss-order-task small{display:block;margin-top:6px;font-size:11.5px}',
+          '@media(max-width:560px){.iss-axis-speed{display:block;margin:3px 0}.iss-root .iss-flight-input label{min-width:104px}.iss-flight-deck .iss-review-seek{display:grid;grid-template-columns:minmax(0,1fr)}.iss-flight-deck .iss-review-seek label{min-width:0}}',
+          '.iss-flight-deck .iss-experiment-actions.iss-fixed-pulse{margin:6px 0;padding:5px 7px;justify-content:space-between;color:#ead4ff;border:1px solid #6d5a92;border-radius:8px;background:#201d38;font-size:12px}',
+          '.iss-flight-seek{align-items:center}',
+          '.iss-flight-task,.iss-flight-key,.iss-flight-comparison{padding:12px 14px;border-radius:10px;border:1px solid #365572;background:#0c2135}',
+          '.iss-flight-comparison{border-color:#247667;background:#0b2a30}',
+          '.iss-flight-task>strong,.iss-flight-key>b{font-size:14px;color:#c5efff}',
+          '.iss-flight-deck p{font-size:12.5px;color:#cbddeb;margin:4px 0 7px;line-height:1.45}',
+          '.iss-flight-input{display:flex;align-items:end;flex-wrap:wrap;gap:6px 12px}',
+          '.iss-flight-input label{flex:1 1 120px;margin:0}',
+          '.iss-root .iss-flight-deck [data-flight-test],.iss-root .iss-flight-deck [data-flight-apply],.iss-root .iss-flight-deck [data-flight-finish]{border-color:#61e6d6;color:#08272b;background:#72ebd5}',
+          '.iss-root .iss-flight-deck [data-flight-test]:hover,.iss-root .iss-flight-deck [data-flight-apply]:hover,.iss-root .iss-flight-deck [data-flight-finish]:hover{background:#b7fdef}',
+          '.iss-flight-note{margin:1px 12px 8px;padding:9px 12px;font-size:12.5px;background:#132c43;border-left:3px solid #7dd3fc}',
+          '.iss-flight-note:empty{display:none}',
+          '.iss-flight-deck .iss-flight-foot{padding:0 14px 9px;margin:0;color:#a6bfd7;font-size:11.5px}',
+          '@media(max-width:760px){.iss-flight-window canvas{height:clamp(300px,61vw,415px)}.iss-flight-scope{width:114px;bottom:7px;right:7px}.iss-flight-scope span{font-size:8px}.iss-flight-metrics>div{padding:8px}.iss-flight-heading{padding-left:8px}.iss-flight-bar{padding:8px 10px}.iss-flight-actions>span{margin-left:0}.iss-flight-deck .iss-flight-actions{padding:9px}.iss-flight-task,.iss-flight-key,.iss-flight-comparison{padding:10px}}',
+          '@media(max-width:560px){.iss-flight-overlay{top:8px;left:8px;padding:5px 7px;font-size:10px}.iss-flight-overlay span{display:none}.iss-flight-scope{width:82px;padding:3px}.iss-flight-scope span{display:none}.iss-flight-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}.iss-flight-metrics>div{padding:6px 9px}.iss-flight-plan,.iss-flight-seek{gap:8px;padding-inline:8px}.iss-flight-stamp{font-size:11px}.iss-flight-diagram{height:235px}.iss-flight-deck .iss-experiment-actions{gap:5px}.iss-flight-deck .iss-experiment-actions button{font-size:11px;padding:7px 9px}}',
+          '@media(forced-colors:active){.iss-flight-deck button[aria-pressed=true]{outline:2px solid Highlight}.iss-flight-metrics>div,.iss-flight-task,.iss-flight-key,.iss-flight-comparison{border:1px solid CanvasText}.iss-flight-sight{forced-color-adjust:none}}',
+          '.iss-walk-replay,[data-iss-eva-motion="replay"]~div .iss-walk-static{display:none}[data-iss-eva-motion="replay"]~div .iss-walk-replay{display:inline}',
           '.iss-eva-posture{border-color:#655489!important;background:linear-gradient(115deg,#20243e,#101f32)!important}.iss-eva-posture .iss-eva-counter-heading h4{color:#ddd6fe}.iss-eva-posture input:disabled{opacity:.45;cursor:not-allowed}.iss-eva-work-readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;margin-top:9px}.iss-eva-work-readings .iss-flight-reading{padding:10px;border:1px solid #514967;border-radius:9px;background:#111c30}.iss-eva-work-readings strong{color:#ddd6fe!important}.iss-eva-work-readings span{line-height:1.55}.iss-eva-plot-heading{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:9px;margin:16px 0 9px;font-size:12px}.iss-eva-plot-heading button{min-height:38px;padding:8px 10px;border-radius:8px;border:1px solid #6e638c;background:#1b263d;color:#e0d8fa;font:700 11px Inter,system-ui,sans-serif;cursor:pointer}.iss-eva-plot-heading button[aria-pressed="true"]{background:#393052;border-color:#c4b5fd}.iss-eva-plot-grid{display:grid;grid-template-columns:30px minmax(0,1fr);gap:8px;min-width:0;user-select:none}.iss-eva-y-axis{display:flex;flex-direction:column;justify-content:space-between;align-items:flex-end;padding:6px 0;font:10px/12px ui-monospace,monospace;color:#bfd0e1}.iss-eva-plot-grid svg{display:block;width:100%;height:200px;border-radius:7px;background:#061320;cursor:crosshair;touch-action:pan-y;overflow:hidden}.iss-eva-x-axis{display:flex;justify-content:space-between;gap:2px;margin:7px 4px 0 42px;font:10px ui-monospace,monospace;color:#bfd0e1}.iss-eva-phase-key{display:flex;flex-wrap:wrap;gap:7px 14px;margin-top:14px;color:#bdd3e7;font:10.5px/1.6 ui-monospace,monospace}.iss-eva-phase-key span{border-left:2px solid #c4b5fd;padding-left:7px}.iss-eva-phase-key span:first-child{border-color:#fbbf24}.iss-eva-posture-comparison{border-left:2px solid #c4b5fd;background:rgba(167,139,250,.08);padding:9px 12px;font-size:12px;line-height:1.6;color:#ddd6fe}.iss-eva-reaction .iss-physics-note a{color:#b9abff}.iss-eva-reaction .iss-experiment-actions button{min-height:40px}@media(max-width:600px){.iss-eva-work-readings{grid-template-columns:repeat(2,minmax(0,1fr))}.iss-eva-work-readings>div:last-child{grid-column:1/-1}}@media(forced-colors:active){.iss-eva-posture,.iss-eva-work-readings .iss-flight-reading,.iss-eva-plot-heading button,.iss-eva-posture-comparison{background:Canvas!important;color:CanvasText!important;border-color:CanvasText!important}.iss-eva-work-readings strong,.iss-eva-y-axis,.iss-eva-x-axis,.iss-eva-phase-key,.iss-eva-reaction .iss-physics-note a{color:CanvasText!important}.iss-eva-plot-heading button[aria-pressed="true"]{background:Highlight!important;color:HighlightText!important}}',
           ".iss-water-lab.iss-debris-lab{background:radial-gradient(ellipse at 0 0,#163b46 0,transparent 50%),#091724}.iss-debris-lab .iss-debris-workspace{grid-template-columns:minmax(0,1.6fr) minmax(250px,.85fr)}.iss-debris-lab .iss-water-scene{align-self:start;background:linear-gradient(135deg,#102c3a,#0a1928)}.iss-debris-lab .iss-water-scene-top{flex-wrap:wrap;line-height:1.5}.iss-debris-lab .iss-water-phase{white-space:normal;line-height:1.5;color:#a7f3d0;border-color:#457e78}.iss-debris-lab .iss-ops-control select{display:block;width:100%;margin-top:9px;min-height:38px;border:1px solid #57768c;background:#0b2032;color:#d4e7ef;border-radius:8px;padding:8px;font:inherit;font-size:12px}.iss-debris-lab .iss-debris-inspector{min-height:65px;border-left:2px solid #62b7af;padding-left:12px;margin:13px 0 18px;color:#c1d8e3}.iss-debris-chart-value{font:600 13px ui-monospace,monospace;color:#a7f3d0}.iss-debris-energy-bar{display:flex;height:12px;overflow:hidden;border-radius:8px;background:#193143;margin:10px 0 12px}.iss-debris-energy-bar span{height:100%}.iss-debris-budget{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}.iss-debris-budget .iss-water-reading strong{font-size:18px}.iss-debris-comparison .iss-water-chart-heading{margin:0 0 10px}.iss-debris-footprint-row{display:grid;grid-template-columns:170px minmax(0,1fr);gap:20px;align-items:center}.iss-root .iss-debris-footprint-row svg{display:block;width:100%;height:auto;min-width:0}.iss-debris-footprint-row p.iss-debris-limit{font-size:11px;color:#e7d7af;border-left:2px solid #b69a5b;padding-left:10px}.iss-debris-lab .iss-water-setup .iss-water-help{margin:0;font-size:11px}.iss-debris-lab .iss-water-chart-heading{flex-wrap:wrap}.iss-debris-lab .iss-water-x-axis{font-size:10px;gap:6px}.iss-debris-lab .iss-water-x-axis span:last-child{text-align:right}.iss-debris-lab .iss-water-clock-heading{flex-wrap:wrap}@media(max-width:900px){.iss-debris-lab .iss-debris-workspace{grid-template-columns:1fr}.iss-debris-lab .iss-water-setup{grid-template-columns:1fr 1fr}.iss-debris-lab .iss-water-setup .iss-water-help{align-self:center}.iss-debris-budget{grid-template-columns:repeat(2,minmax(0,1fr))}}@media(max-width:650px){.iss-debris-lab .iss-water-setup{grid-template-columns:1fr}.iss-debris-footprint-row{grid-template-columns:1fr;gap:8px}.iss-root .iss-debris-footprint-row svg{max-width:180px;margin:0 auto}.iss-debris-lab .iss-debris-inspector{min-height:0}.iss-debris-chart-value{font-size:12px}.iss-debris-lab .iss-water-x-axis{font-size:9px}.iss-debris-budget .iss-water-reading strong{font-size:16px}}@media(forced-colors:active){.iss-debris-lab .iss-ops-control select{color:CanvasText!important;background:Canvas!important;border-color:CanvasText!important}.iss-debris-energy-bar,.iss-debris-footprint-row svg{forced-color-adjust:none}}",
           ".iss-debris-nav{position:sticky;top:8px;z-index:6;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px;margin:22px 0 18px;padding:7px;border:1px solid #3e6877;border-radius:12px;background:#0c2432;box-shadow:0 10px 24px #020b1570}.iss-root .iss-debris-nav a{display:flex;align-items:center;gap:9px;min-height:38px;padding:7px 10px;border:1px solid transparent;border-radius:7px;color:#cce6ee;font-size:12px;font-weight:650;line-height:1.4;text-decoration:none}.iss-debris-nav a span{font:500 10px ui-monospace,SFMono-Regular,Consolas,monospace;color:#6db7bb}.iss-root .iss-debris-nav a:hover{color:#e1fff5;background:#184047;border-color:#538780}.iss-root .iss-debris-nav a:focus-visible,.iss-debris-pair a:focus-visible{outline:3px solid #fcd34d;outline-offset:2px}.iss-debris-anchor{scroll-margin-top:124px}.iss-debris-lab .iss-debris-comparison{margin-top:25px;padding:22px;background:linear-gradient(130deg,#112c38,#0a1b29 70%);border-color:#426474}.iss-debris-lab .iss-debris-comparison>.iss-water-chart-heading h4{font-size:22px;color:#e0f4f3;line-height:1.4}.iss-debris-pair{margin-bottom:25px}.iss-debris-lab .iss-debris-pair-intro{font-size:13px;line-height:1.8;color:#b8d2de;margin:12px 0 18px;max-width:760px}.iss-debris-pair-controls{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.iss-debris-pair-controls .iss-experiment-actions{margin:0}.iss-debris-pair-controls button{min-height:38px}.iss-debris-pair-badge{font:500 10px/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;letter-spacing:1px;color:#b1d2d8;border:1px solid #3a5a69;border-radius:5px;padding:6px 9px}.iss-debris-pair-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px}.iss-debris-pair-grid.is-single{grid-template-columns:minmax(0,1fr);max-width:610px;margin:0 auto}.iss-debris-pair-shot{min-width:0;border:1px solid #3b5e6b;border-top:2px solid var(--debris-shot);border-radius:12px;padding:16px;background:#091d2b;overflow:hidden}.iss-debris-pair-shot[data-debris-pair-shot=reference]{border-top-style:dashed}.iss-debris-pair-shot-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px}.iss-debris-lab .iss-debris-pair-shot h5{font-size:17px;line-height:1.4;color:var(--debris-shot);margin:0}.iss-debris-pair-shot-heading>span{font:500 12px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:#d0e8ed}.iss-debris-lab .iss-debris-pair-phase{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 8px;font-size:11px;line-height:1.6;color:#a5c5d4;margin:8px 0 13px}.iss-debris-pair-shot[data-held=true] .iss-debris-pair-phase{color:#f4ce76}.iss-root .iss-debris-pair-shot svg{display:block;width:100%;height:auto;margin:0}.iss-debris-pair-values{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:17px 0 13px}.iss-debris-pair-values dt{font-size:10px;line-height:1.6;color:#abc7d7;margin-bottom:5px}.iss-debris-pair-values dd{font:600 17px/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;color:var(--debris-shot);margin:0;overflow-wrap:anywhere}.iss-debris-lab .iss-debris-pair-config{border-top:1px solid #2f505f;padding-top:11px;font-size:10px;line-height:1.8;color:#a2bfcc;margin:0}.iss-debris-pair-clock{padding:17px;margin-top:16px;border:1px solid #3f6573;border-radius:10px;background:#102d3b}.iss-debris-pair-clock>div:first-child{display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;color:#d6ebf1;font-size:12px}.iss-debris-lab .iss-debris-pair-clock strong{font:600 16px ui-monospace,SFMono-Regular,Consolas,monospace;color:#a7f3d0}.iss-debris-pair-clock input{width:100%;margin:12px 0 0;min-height:28px;accent-color:#7be4c2}.iss-debris-pair-clock .iss-experiment-actions{margin:10px 0 12px}.iss-root .iss-debris-pair-clock>a{display:inline-block;color:#a6dce9;font-size:12px;line-height:1.6;padding:7px 0;text-underline-offset:4px}.iss-debris-lab .iss-debris-pair-help{font-size:12px;line-height:1.8;color:#c1d9e3;margin:17px 0 10px;padding-left:12px;border-left:2px solid #72aeb0}.iss-debris-lab .iss-debris-pair-scale-note{font-size:11px;line-height:1.8;color:#9bb9c9;margin:10px 0}.iss-debris-lab .iss-debris-footprint-row{padding-top:20px;border-top:1px solid #365666}@media(max-width:900px){.iss-root .iss-debris-nav a{font-size:11px;padding:7px;gap:6px}.iss-debris-pair-grid{gap:11px}.iss-debris-pair-shot{padding:13px}.iss-debris-pair-values dd{font-size:15px}}@media(max-width:650px){.iss-debris-nav{grid-template-columns:repeat(2,minmax(0,1fr));gap:3px;padding:5px;top:5px}.iss-root .iss-debris-nav a{min-height:38px;font-size:11px}.iss-debris-lab .iss-debris-comparison{padding:16px 12px}.iss-debris-lab .iss-debris-comparison>.iss-water-chart-heading h4{font-size:20px}.iss-debris-pair-grid{grid-template-columns:1fr;gap:16px}.iss-debris-pair-shot{padding:14px 10px}.iss-debris-pair-shot-heading>span{font-size:11px}.iss-debris-lab .iss-debris-pair-shot h5{font-size:16px}.iss-debris-pair-values dd{font-size:16px}.iss-debris-pair-controls button{min-height:40px}.iss-debris-pair-clock{padding:13px 10px}.iss-debris-pair-clock .iss-experiment-actions{gap:7px}.iss-debris-pair-clock button{min-height:40px}}@media(forced-colors:active){.iss-debris-nav,.iss-debris-pair-shot,.iss-debris-pair-clock{background:Canvas;color:CanvasText;border-color:CanvasText}.iss-root .iss-debris-nav a{color:LinkText}.iss-root .iss-debris-nav a:focus-visible,.iss-debris-pair a:focus-visible{outline-color:Highlight}.iss-debris-pair-shot svg{forced-color-adjust:none}}",
@@ -22970,15 +28678,202 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
           '.iss-array-lab{margin:12px 0;padding:17px;border:1px solid #456879;border-radius:14px;background:radial-gradient(ellipse at 100% 0,rgba(103,232,249,.08),transparent 60%),#0d1b2b;color:#e2edf7}.iss-array-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:15px}.iss-array-kicker{font:700 10px ui-monospace,monospace;letter-spacing:1.1px;color:#7dd3df}.iss-array-heading h3{margin:4px 0 0;font-size:20px;color:#f0f8ff}.iss-array-state{font-size:10px;color:#c7e6f4;border:1px solid #4b6b80;border-radius:20px;padding:6px 9px;text-align:center}.iss-array-grid{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);gap:24px}.iss-array-controls{min-width:0}.iss-array-controls label{display:flex;justify-content:space-between;gap:10px;font-size:12px;color:#cbdce8;line-height:1.5}.iss-array-controls strong{font:700 12px ui-monospace,monospace;color:#fde68a}.iss-array-controls input[type=range]{width:100%;min-height:32px;accent-color:#fde68a;margin:0 0 9px;cursor:pointer}.iss-array-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px;margin-top:4px}.iss-array-actions button{min-height:40px;padding:7px 8px;border:1px solid #50718a;border-radius:8px;background:#112b40;color:#d7eaf5;font-size:11px;font-weight:700;line-height:1.4;cursor:pointer}.iss-array-actions button:hover{background:#1c3e54}.iss-array-actions button[aria-pressed=true]{background:#124651;border-color:#64d8d7;color:#d5fffc}.iss-array-help,.iss-array-note{font-size:11px;line-height:1.65;color:#b9d1e2;margin:10px 0 0}.iss-array-result{min-width:0}.iss-array-footprint{display:flex;align-items:center;gap:14px;margin:0 0 10px;border:1px solid #2e4b60;border-radius:10px;background:#081320;padding:6px 12px}.iss-array-footprint svg{display:block;width:180px;max-width:60%;height:135px;flex:0 1 180px}.iss-array-footprint figcaption{max-width:120px;font-size:11px;line-height:1.6;color:#b7cddd}.iss-array-reference{fill:none;stroke:#4e6b80;stroke-dasharray:3 5}.iss-array-cross{fill:none;stroke:#263f53;stroke-width:1}.iss-array-center{fill:#f8fafc}.iss-array-footprint polygon{fill:#d7ac4c;fill-opacity:.75;stroke:#fde68a;stroke-width:2;stroke-linejoin:round}.iss-array-footprint polygon[data-side=back]{fill:#627c99;stroke:#bad1e8}.iss-array-metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}.iss-array-metrics>div{padding:8px;background:#071421;border-left:2px solid #416477;border-radius:0 6px 6px 0;min-width:0}.iss-array-metrics>div:first-child{border-color:#e4bf69}.iss-array-metrics span{display:block;font-size:10px;color:#adc7d9;line-height:1.5}.iss-array-metrics strong{display:block;font:700 18px ui-monospace,monospace;color:#e2f2fc;margin-top:5px;overflow-wrap:anywhere}.iss-array-metrics>div:first-child strong{color:#fde68a}.iss-array-scope{border-top:1px solid #304a60;margin-top:12px;padding-top:10px;font-size:11px;line-height:1.7;color:#aec7d9}.iss-array-scope summary{cursor:pointer;color:#cae5f1}.iss-array-scope a{color:#a5e4f9;text-decoration:underline}.iss-array-lab button:focus-visible,.iss-array-lab input:focus-visible,.iss-array-lab summary:focus-visible{outline:3px solid #fde68a;outline-offset:3px}@media(max-width:680px){.iss-array-lab{padding:13px}.iss-array-grid{grid-template-columns:minmax(0,1fr);gap:14px}.iss-array-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.iss-array-heading h3{font-size:18px}.iss-array-state{max-width:135px}.iss-array-footprint{justify-content:center}.iss-array-metrics strong{font-size:16px}}@media(forced-colors:active){.iss-array-lab,.iss-array-actions button,.iss-array-footprint,.iss-array-metrics>div{background:Canvas;color:CanvasText;border-color:CanvasText}.iss-array-lab *{color:CanvasText!important}.iss-array-footprint svg{forced-color-adjust:none}.iss-array-actions button[aria-pressed=true]{outline:2px solid Highlight}}',
           '.iss-map-lighting{margin:12px 0;padding:18px;border:1px solid #3b5871;border-radius:14px;background:radial-gradient(ellipse at 0 0,rgba(251,191,36,.09),transparent 55%),linear-gradient(125deg,#112233,#0b1526);color:#e2e8f0;--iss-shadow-entry:31%;--iss-shadow-exit:69%}.iss-map-light-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:16px}.iss-map-light-kicker{color:#e7c477;font:700 10px ui-monospace,monospace;letter-spacing:1.2px}.iss-map-light-heading h3{font-size:20px;margin:4px 0 0;color:#f2f7fd}.iss-map-light-state{padding:6px 10px;border:1px solid #547286;border-radius:20px;color:#c7e6f4;font-size:11px;white-space:nowrap}.iss-map-light-grid{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:24px}.iss-map-light-controls{min-width:0}.iss-map-light-controls>label{display:flex;justify-content:space-between;gap:12px;font-size:12px;line-height:1.5;color:#cbd5e1}.iss-map-light-controls strong{font:700 12px ui-monospace,monospace;color:#fde68a}.iss-map-light-controls input[type=range]{width:100%;margin:0;min-height:28px;accent-color:#fde68a;cursor:pointer}.iss-map-orbit-track{position:relative;margin:14px 9px 0;height:12px;border:1px solid #728397;border-radius:6px;background:linear-gradient(to right,#d8b962 0%,#d8b962 var(--iss-shadow-entry),#1b3f62 var(--iss-shadow-entry),#1b3f62 var(--iss-shadow-exit),#d8b962 var(--iss-shadow-exit),#d8b962 100%)}.iss-map-orbit-track i{position:absolute;top:-4px;left:9.72%;width:5px;height:18px;border-radius:2px;background:#f8fafc;box-shadow:0 0 0 2px #0b1526;transform:translateX(-50%)}.iss-map-orbit-ticks{display:flex;justify-content:space-between;color:#a9bfd0;font-size:10px}.iss-map-light-actions{display:flex;align-items:center;gap:7px;flex-wrap:wrap;margin:12px 0 16px}.iss-map-light-actions button{min-height:40px;padding:8px 12px;background:#112b40;color:#d7eaf5;border:1px solid #50718a;border-radius:8px;font-size:11px;font-weight:700;cursor:pointer}.iss-map-light-actions button:hover{background:#1c3e54}.iss-map-light-actions button[aria-pressed=true]{background:#124651;border-color:#64d8d7;color:#d5fffc}.iss-map-light-actions button:disabled{opacity:.45;cursor:not-allowed}.iss-map-light-actions .iss-map-rate-label{display:flex;gap:7px;align-items:center;color:#cbd5e1;font-size:11px}.iss-map-light-actions select{min-height:40px;padding:7px;border:1px solid #50718a;border-radius:8px;background:#112b40;color:#e2e8f0}.iss-map-light-metrics{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-content:start;gap:9px}.iss-map-light-reading{min-width:0;border-left:2px solid #3b6e88;padding:9px 10px;background:rgba(3,13,24,.4);border-radius:0 8px 8px 0}.iss-map-light-reading:first-child{border-color:#e4bf69}.iss-map-light-reading span{display:block;color:#a9bfd0;font-size:10px;line-height:1.5}.iss-map-light-reading strong{display:block;margin-top:7px;font:700 13px ui-monospace,monospace;color:#e1f3ff;line-height:1.5;overflow-wrap:anywhere}.iss-map-light-reading:first-child strong{color:#fde68a;font-size:24px}.iss-map-light-note{grid-column:1/-1;margin:0;color:#bad5e4;font-size:11px;line-height:1.7}.iss-map-light-help{font-size:11px;color:#bad0df;line-height:1.7;margin:10px 0 0}.iss-map-light-scope{margin-top:12px;border-top:1px solid #31485d;padding-top:10px;font-size:11px;line-height:1.7;color:#a9bfd0}.iss-map-light-scope summary{cursor:pointer;color:#cae5f1}.iss-map-light-scope a{color:#a5e4f9;text-decoration:underline}.iss-map-light-scope p{margin:8px 0}.iss-map-lighting button:focus-visible,.iss-map-lighting input:focus-visible,.iss-map-lighting select:focus-visible,.iss-map-lighting summary:focus-visible{outline:3px solid #fde68a;outline-offset:3px}@media(max-width:680px){.iss-map-lighting{padding:13px}.iss-map-light-grid{grid-template-columns:minmax(0,1fr);gap:5px}.iss-map-light-heading h3{font-size:18px}.iss-map-light-actions button{flex:1 1 auto;padding:8px}.iss-map-light-kicker{font-size:9px;letter-spacing:.6px}.iss-map-light-state{font-size:10px;padding:5px 7px}.iss-map-light-metrics{margin-top:0}}@media(forced-colors:active){.iss-map-lighting,.iss-map-light-reading,.iss-map-light-actions button,.iss-map-light-actions select{background:Canvas;color:CanvasText;border-color:CanvasText}.iss-map-lighting *{color:CanvasText!important}.iss-map-orbit-track{forced-color-adjust:none}.iss-map-light-actions button[aria-pressed=true]{outline:2px solid Highlight}}',
           '.iss-flight-telemetry{display:grid;grid-template-columns:repeat(auto-fit,minmax(115px,1fr));gap:8px;margin:12px 0}.iss-flight-reading{min-width:0;padding:10px;border:1px solid #314d65;border-radius:9px;background:#0a1728}.iss-flight-reading span{display:block;color:#b4c7d9;font-size:10px;line-height:1.45}.iss-flight-reading strong{display:block;color:#e2f5ff;font:700 14px ui-monospace,monospace;margin-top:5px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.iss-physics-note{font-size:11px!important;color:#b4c7d9!important;line-height:1.65!important;margin:12px 0 0;padding-top:10px;border-top:1px solid #2a4359}.iss-transfer-lab input[type="range"]{accent-color:#5eead4}.iss-interior-hud span,.iss-interior-help,.iss-interior-route-hud{font-size:10px;letter-spacing:.2px}.iss-interior-speed{font-variant-numeric:tabular-nums}.iss-hud-chip{font-size:10px}.iss-ops-control label{font-size:12px}.iss-map-controls button{min-height:38px;font-size:11px}.iss-root [data-iss-flight-controls] button[aria-pressed="true"]{background:#164e63!important;color:#e0f2fe!important;border-color:#67e8f9!important;box-shadow:inset 0 -2px #67e8f9}',
+          '.iss-mission-picks{display:grid;gap:clamp(5px,1vw,12px);grid-template-columns:repeat(4,minmax(0,1fr))}',
+          '.iss-root button.iss-start-card{--accent:#68e5d6;display:flex;align-items:center;justify-content:flex-start;gap:10px;background:linear-gradient(113deg,#113e49,#0a2234);color:var(--accent);border:1px solid #396e79;border-radius:13px;min-width:0;text-align:start;cursor:pointer;padding:12px 10px}',
+          '.iss-root button.iss-start-card:nth-child(2){--accent:#c7b9ff;border-color:#62578a;background:linear-gradient(113deg,#292d54,#181d36)}',
+          '.iss-root button.iss-start-card:nth-child(3){--accent:#ffd392;border-color:#86674b;background:linear-gradient(113deg,#42302c,#232337)}',
+          '.iss-root button.iss-start-card:hover,.iss-root button.iss-start-card[aria-pressed=true]{border-color:var(--accent);box-shadow:inset 0 -3px var(--accent),0 3px 15px #01061140}',
+          '.iss-start-card svg{flex:none;width:clamp(72px,7vw,105px);height:auto}',
+          '.iss-start-card>span{min-width:0;overflow-wrap:anywhere}',
+          '.iss-start-card small{font-size:10px;font-weight:780;text-transform:uppercase;letter-spacing:.12em}',
+          '.iss-start-card strong{display:block;color:#f7fbff;font-weight:750;font-size:clamp(14px,1.3vw,18px);margin:2px 0}',
+          '.iss-start-card span span,.iss-root p.iss-pick-tip{font-size:12px;line-height:1.5;color:#c5d8eb}',
+          '.iss-root p.iss-pick-tip{margin:8px 1px 12px}',
+          '.iss-dock-help{margin-bottom:8px;color:#c2d4ed;background:#0c1f31;border:1px solid #355069;border-radius:9px}',
+          '.iss-dock-help summary{min-height:38px;padding:10px 12px;cursor:pointer;line-height:1.4;font-size:12.5px;font-weight:670;color:#d3ebff}',
+          '.iss-dock-help p{padding:0 12px}',
+          '.iss-dock-launch .iss-card-title{flex:1 1 100%}@media(min-width:950px){[data-flight-mode=chart] .iss-dock-launch .iss-card-title{flex:1 0 275px;padding-bottom:0;border-bottom:0}.iss-root [data-flight-mode=chart] .iss-dock-launch .iss-dock-camera-controls{flex:0 1 auto}.iss-root p.iss-pick-tip{margin:6px 1px 8px}.iss-root .iss-dock-launch{margin-bottom:7px}}',
+          '.iss-dock-launch,.iss-dock-chart-tools{display:flex;flex-wrap:wrap;gap:7px;align-items:center;min-width:0}.iss-dock-launch{margin-bottom:9px}.iss-dock-launch .iss-dock-camera-controls{margin:0;flex:1 1 auto;min-width:0}.iss-dock-launch .iss-dock-help{margin:0}.iss-dock-launch .iss-dock-help[open]{flex-basis:100%}.iss-dock-help-short,[data-flight-mode=deck] .iss-dock-chart-tools{display:none}',
+          '.iss-dock-chart-tools>span{color:#c0d2e3;font-size:11.5px;line-height:1.45}.iss-dock-chart-tools button{min-width:0;overflow-wrap:anywhere}',
+          '@media(max-width:680px){.iss-dock-launch .iss-dock-help:not([open]) .iss-dock-help-short{display:inline}.iss-dock-launch .iss-dock-help:not([open]) .iss-dock-help-full{display:none}.iss-root .iss-dock-launch .iss-dock-camera-controls{flex:1 1 165px}.iss-dock-chart-tools{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:5px}.iss-root .iss-dock-chart-tools button{font-size:11.5px!important;min-height:42px!important;padding:5px 3px!important}.iss-dock-chart-tools>span{grid-column:1/-1}}',
+          '.iss-dock-practice{margin-top:10px}',
+          '.iss-dock-canvas,.iss-flight-deck{scroll-margin-top:8px}',
+          '@media(max-width:870px){.iss-root button.iss-start-card{flex-direction:column;gap:3px;padding:7px 3px 10px;text-align:center}.iss-start-card svg{width:69px}.iss-start-card small{font-size:9.5px}.iss-start-card strong{font-size:13px}.iss-start-card span span{font-size:11.5px}}',
+          '@media(max-width:590px){.iss-start-card span span{display:none}.iss-start-card small{font-size:9px;letter-spacing:.035em}.iss-start-card strong{font-size:11.5px}.iss-root button.iss-start-card{gap:0;padding:6px 2px}.iss-start-card svg{width:60px}.iss-root p.iss-pick-tip{font-size:11.5px}.iss-dock-help summary{font-size:12px;padding:8px}.iss-dock-camera-controls{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr))}.iss-dock-camera-controls>span{min-width:0;overflow-wrap:anywhere}.iss-root [data-iss-missions] .iss-card{padding:9px!important}.iss-root .iss-dock-camera-controls button{padding:5px 3px!important;min-height:41px!important}.iss-root [data-flight-mode=deck] .iss-dock-camera-controls{display:flex!important}}',
+          '@media(forced-colors:active){.iss-root button.iss-start-card[aria-pressed=true]{border:3px solid Highlight}.iss-start-card strong{color:ButtonText}}',
+          '.theme-contrast .iss-root button.iss-start-card{border:2px solid #00ff00;background:#000;color:#fff}',
+          '.iss-root button.iss-start-card[data-mission-pick=spin]{--accent:#90e0ff;border-color:#396794;background:linear-gradient(116deg,#183d65,#121e37)}',
+          '.iss-root .iss-start-card[data-mission-pick=spin][aria-expanded=true]{border-color:var(--accent);box-shadow:inset 0 -3px var(--accent)}',
+          '.iss-spin{container:spin / inline-size;margin:13px 0;border:1px solid #3c617e;background:linear-gradient(135deg,#112d40,#0e1c32 43%,#0b1429);border-radius:15px;color:#e9f6ff;scroll-margin-top:52px;line-height:1.45;min-width:0;font-size:13px;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}',
+          '.iss-spin *{box-sizing:border-box}',
+          '.iss-spin .iss-spin-row,.iss-spin .iss-spin-split{display:flex;align-items:center;gap:6px;flex-wrap:wrap;min-width:0}',
+          '.iss-spin .iss-spin-split{justify-content:space-between;gap:8px}',
+          '.iss-root .iss-spin p{font-size:13px;line-height:1.47;color:#c9dbec;margin:6px 0}',
+          '.iss-spin .iss-spin-heading{padding:13px 14px 9px}',
+          '.iss-root .iss-spin h3{margin:0;font-size:19px;color:#f0fbff;font-weight:760;letter-spacing:-.02em}',
+          '.iss-spin .iss-spin-task{display:flex;align-items:center;flex-wrap:wrap;justify-content:space-between;gap:3px 10px;padding:0 14px 12px;color:#d2f9f5}',
+          '.iss-spin-task span{font-size:12px;color:#ffda95}',
+          '.iss-spin .iss-spin-caption{color:#a4eafe;font-size:14px;letter-spacing:.015em}',
+          '.iss-root .iss-spin button,.iss-root .iss-spin select{margin:0;display:inline-flex;align-items:center;justify-content:center;background:#142c43;border:1px solid #486783;border-radius:8px;color:#ecf7ff;padding:6px 10px;cursor:pointer;min-height:36px;font:inherit;font-size:12px;font-weight:650;line-height:1.25;max-width:100%}',
+          '.iss-root .iss-spin button:hover,.iss-root .iss-spin select:hover{background:#21415a;border-color:#94d9ff}',
+          '.iss-root .iss-spin button:disabled{opacity:.57;cursor:default}',
+          '.iss-root .iss-spin button[aria-pressed=true]{background:#10434a;color:#a6fff1;border-color:#53ddca;box-shadow:inset 0 -2px #57ead8}',
+          '.iss-root .iss-spin button.is-main{background:#7ff3dd;color:#031e2c;border-color:#9cf9e6;font-weight:800;min-width:68px}',
+          '.iss-root .iss-spin button.is-main:hover{background:#acfff0}',
+          '.iss-root .iss-spin :focus-visible{outline:3px solid #ffdc76;outline-offset:2px}',
+          '.iss-root .iss-spin input[type=range]{width:100%;min-width:0;max-width:100%;min-height:34px;accent-color:#65e9d2;margin:0;cursor:pointer}',
+          '.iss-spin-layout{display:grid;grid-template-columns:minmax(0,1fr) minmax(275px,30%);gap:12px;padding:0 12px}',
+          '.iss-spin-view,.iss-spin-plan,.iss-spin-data{min-width:0;background:#08162a;border:1px solid #34516b;border-radius:12px}',
+          '.iss-spin-view{align-self:start}',
+          '.iss-spin .iss-spin-cameras{padding:8px 10px}',
+          '.iss-spin-scene{height:clamp(330px,36cqi,450px);position:relative;background:radial-gradient(ellipse at bottom,#123653,#020a17 82%);isolation:isolate;scroll-margin-top:56px;user-select:none}',
+          '.iss-spin-scene:is([data-spin-scene=outside],[data-spin-scene=labH],[data-spin-scene=bodyH]){touch-action:none;cursor:grab}',
+          '.iss-spin-scene:is([data-spin-scene=outside],[data-spin-scene=labH],[data-spin-scene=bodyH]):active{cursor:grabbing}',
+          '.iss-spin-scene:is([data-spin-scene=labH],[data-spin-scene=bodyH]) .iss-spin-camera-note{max-width:calc(100% - 20px)}',
+          '.iss-spin-projection{position:absolute;inset:15% 4%;width:92%;height:70%;font:700 13px system-ui;pointer-events:none}',
+          '.iss-root .iss-spin [data-spin-frames]{width:100%;margin-top:10px;background:#382640;border-color:#b77baa;color:#ffd7f8}',
+          '.iss-spin [data-spin-reference=labH] [data-spin-stat=labH],.iss-spin [data-spin-reference=bodyH] [data-spin-stat=bodyH]{background:#153851;box-shadow:inset 0 -3px #76cee5}',
+          '@container spin (max-width:500px){.iss-spin[data-spin-mode=free] .iss-spin-cameras{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}.iss-spin[data-spin-mode=free] .iss-spin-cameras button{white-space:normal;line-height:1.15;padding:4px 2px;font-size:11px}}',
+          '.iss-spin-scene canvas{display:block;width:100%;height:100%;position:absolute;inset:0;pointer-events:none}',
+          '.iss-spin-dial{position:absolute;bottom:9px;right:10px;pointer-events:none;width:clamp(86px,10cqi,127px)}',
+          '.iss-spin-dial.is-large,.iss-spin-hair{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);height:100%;width:100%;pointer-events:none}',
+          '.iss-spin-dial.is-large{height:72%;width:80%}',
+          '.iss-spin-stamp,.iss-spin-camera-note{position:absolute;inset:10px auto auto 10px;pointer-events:none;background:#040f20e8;border:1px solid #375677;border-radius:8px;padding:6px 9px;color:#e1efff;font-size:11.5px;max-width:calc(100% - 20px)}',
+          '.iss-spin-stamp{display:flex;gap:12px;font-family:ui-monospace,Consolas,monospace;font-size:12px}',
+          '.iss-spin-stamp span{font-weight:bold;color:#ffcf70}',
+          '.iss-spin-stamp[data-spin-jets="0"] span{color:#affcef}',
+          '.iss-spin-state{position:absolute;top:10px;right:9px;pointer-events:none;background:#08142dee;border:1px solid #d5a359;border-radius:8px;color:#ffda82;padding:6px 8px;font-weight:750;font-size:12px;max-width:41%;line-height:1.3}',
+          '.iss-spin-state[data-spin-held=yes]{border-color:#69ffd4;color:#9fffe5;background:#0b313cec}.iss-spin-opt{border:1px solid #47728a;padding:9px;border-radius:8px;margin-top:9px;background:#0e2838;color:#9ee6ff}.iss-spin-opt summary{cursor:pointer;padding:4px 0}',
+          '.iss-spin-camera-note{inset:auto auto 10px 10px;max-width:min(65%,calc(100% - 115px));line-height:1.38}',
+          '.iss-spin-readings{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-block:1px solid #314d65;background:#0e243a}',
+          '.iss-spin-readings>div{min-width:0;padding:8px 12px;color:#c7dbed;font-size:11.5px}',
+          '.iss-spin-readings>div+div{border-left:1px solid #314d65}',
+          '.iss-spin-readings b{display:block;font-size:clamp(14px,1.52cqi,18px);font-family:ui-monospace,Consolas,monospace}',
+          '.iss-spin .iss-spin-clock{padding:10px 10px 4px;gap:8px}',
+          '.iss-root .iss-spin-clock input[type=range]{flex:1 1 110px}',
+          '.iss-spin-clock b{font-size:12px}',
+          '.iss-spin-speech:not(:empty){background:#12273b;padding:9px 12px}',
+          '.iss-spin .iss-spin-moments{padding:3px 10px 5px}',
+          '.iss-root .iss-spin p.iss-spin-small{font-size:12px;margin:4px 12px 10px;color:#bdd0e5}',
+          '.iss-spin-plan{padding:12px;align-self:start;background:linear-gradient(140deg,#112b3d,#0c1c32)}',
+          '.iss-spin-dial-row{margin:12px 0}',
+          '.iss-spin-dial-row label{color:#d6e6f7;font-weight:650}',
+          '.iss-spin-dial-row strong{color:#98ffeb}',
+          '.iss-spin-dial-row .iss-spin-split{margin-bottom:5px}',
+          '.iss-spin .iss-spin-slider{display:grid;grid-template-columns:auto minmax(0,1fr) auto;gap:10px}',
+          '.iss-root .iss-spin .iss-spin-slider button{font-size:17px;width:36px;min-height:36px;padding:0}',
+          '.iss-spin-effort{border-top:1px solid #31526a;margin:8px 0;padding:9px 0 2px;color:#d8ebff}',
+          '.iss-spin-effort b{color:#ffdb93}',
+          '.iss-spin-order{margin:10px 0}',
+          '.iss-spin-order ol{padding-left:20px}',
+          '.iss-spin-order li{padding:3px 0}',
+          '.iss-spin-order li span{display:block;font-size:12px;color:#bed1e8}',
+          '.iss-spin-saved{border:1px dashed #ae87c0;background:#1e1b39;border-radius:8px;padding:8px;color:#f5c8ff;margin:10px 0}',
+          '.iss-spin-saved .iss-spin-row{margin-top:6px}',
+          '.iss-spin-finding{margin:10px 0 0;padding:10px;background:#0b1b32;border-radius:8px;border-left:3px solid #ffc466}',
+          '.iss-spin-finding>strong{color:#ffdb94}',
+          '.iss-spin-finding[data-spin-result=held]{border-color:#5df0d4;background:#0d3039}',
+          '.iss-spin-finding[data-spin-result=held]>strong{color:#8affea}',
+          '.iss-root .iss-spin-finding p{margin:4px 0 0}',
+          '.iss-root .iss-spin [data-spin-next]{margin-top:10px}',
+          '.iss-root .iss-spin [data-spin-live]{width:100%;margin-top:10px;background:#29355b;border-color:#8e95de;color:#edeaff}',
+          '.iss-spin-command{display:flex;align-items:center;gap:8px;flex-wrap:wrap;padding:9px 10px;border-bottom:1px solid #435679;background:linear-gradient(110deg,#1e2d4a,#172440);font-size:12px}',
+          '.iss-spin-command [data-spin-if]{color:#ffb6ef;font-weight:700}.iss-spin .iss-spin-timing>.iss-spin-row{margin:12px 0}',
+          '.iss-spin .iss-spin-view{scroll-margin-top:54px}.iss-spin .iss-spin-timing .iss-spin-small{margin-left:0}',
+          '.iss-spin [data-spin-proof]{font-size:12px;margin-top:4px;line-height:1.55}',
+          '.iss-spin-data,.iss-spin-evidence{margin:12px;padding:12px}',
+          '.iss-root .iss-spin-data p.iss-spin-small{margin:6px 0 0}',
+          '.iss-spin-legend{display:flex;flex-wrap:wrap;gap:4px 14px;padding:8px 0}',
+          '.iss-spin-line{display:grid;grid-template-columns:min-content minmax(0,1fr);gap:10px;margin-right:6px}',
+          '.iss-spin-scrub{touch-action:pan-y;cursor:crosshair;background:#060f1e;position:relative;height:122px;border-radius:5px;user-select:none}',
+          '.iss-spin-scrub svg{width:100%;height:100%;pointer-events:none}',
+          '.iss-spin-scrub b{position:absolute;pointer-events:none;width:11px;height:11px;border-radius:50%;border:2px solid #0a2235;box-shadow:0 0 0 1px white;transform:translate(-50%,-50%)}',
+          '.iss-spin-scale,.iss-spin-span{display:flex;justify-content:space-between;gap:4px;font-size:11.5px;color:#bcd1e3}',
+          '.iss-spin-scale{align-items:flex-end;flex-direction:column;min-width:33px;white-space:nowrap}',
+          '.iss-spin-span{margin:5px 2px 0 37px;text-align:center}',
+          '.iss-spin-evidence{padding:0}',
+          '.iss-spin-question{display:grid;gap:8px;padding:12px;background:#17233c;border:1px solid #354969;border-radius:10px}',
+          '.iss-spin-question [data-spin-feedback=waiting]{display:none}',
+          '.iss-spin-question [data-spin-feedback=correct] strong{color:#84f9db}',
+          '.iss-spin-math{margin-top:10px;padding:5px;border-top:1px solid #405778}',
+          '.iss-spin-math summary{padding:8px 0;font-weight:730;color:#a4eafe;cursor:pointer}',
+          '.iss-spin-facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,304px),1fr));gap:4px 15px}',
+          '.iss-spin-facts .iss-spin-split{background:#0b1b31;padding:7px 10px;border-radius:5px;font-size:12.5px}',
+          '.iss-spin-facts b{color:#a2ffec}',
+          '@container spin (max-width:835px){.iss-spin-layout{grid-template-columns:minmax(0,1fr)}.iss-spin .iss-spin-heading>.iss-spin-row{order:3;flex-basis:100%}.iss-spin-dial-row .iss-spin-split{justify-content:flex-start}.iss-spin-dial-row .iss-spin-split strong{margin-left:auto}.iss-spin-scene{height:clamp(310px,60cqi,440px)}}',
+          '@container spin (max-width:500px){.iss-spin-layout{padding:0 5px;gap:8px}.iss-spin-data,.iss-spin-evidence{margin:9px 5px}.iss-spin-data,.iss-spin-plan{padding:9px}.iss-spin .iss-spin-heading,.iss-spin .iss-spin-task{padding:8px}.iss-spin .iss-spin-task{padding-top:0}.iss-root .iss-spin button,.iss-root .iss-spin select{padding:5px 7px;font-size:11.5px;min-height:40px}.iss-root .iss-spin .iss-spin-slider button{min-height:41px;width:41px}.iss-spin .iss-spin-cameras{gap:4px;padding:5px}.iss-spin-readings>div{padding:6px 4px;font-size:10.5px}.iss-spin-readings b{font-size:13px}.iss-spin .iss-spin-clock,.iss-spin .iss-spin-moments{gap:5px;padding:5px}.iss-spin .iss-spin-clock input[type=range]{order:4;flex-basis:100%;min-height:26px}.iss-spin-clock b{font-size:11px}.iss-spin .iss-spin-clock [data-spin-read]{flex-grow:1}.iss-spin-camera-note{font-size:10px;max-width:calc(100% - 112px);inset:auto auto 7px 6px}.iss-spin-scrub{height:108px}.iss-spin-scale,.iss-spin-span{font-size:10.5px}.iss-spin .iss-spin-heading>.iss-spin-row{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}.iss-spin .iss-spin-heading h3{font-size:16px}}',
+          '@container spin (max-width:380px){.iss-spin .iss-spin-cameras{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}.iss-spin .iss-spin-cameras button{font-size:11.5px;padding:4px}.iss-spin-readings b{font-size:12px}.iss-spin-clock button.is-main{min-width:51px}.iss-spin-span{margin-left:15px}}',
+          '@media(max-width:1025px) and (min-width:871px){.iss-start-card svg{width:55px}.iss-root button.iss-start-card{padding:9px 7px;gap:5px}.iss-start-card strong{font-size:13px}}',
+          '@media(max-width:590px){.iss-mission-picks{grid-template-columns:repeat(2,minmax(0,1fr));gap:5px}.iss-root button.iss-start-card{flex-direction:row;gap:5px;text-align:start;padding:3px 5px;min-height:45px}.iss-start-card svg{width:clamp(37px,10.5vw,52px)}.iss-start-card strong{font-size:11.5px;margin:0}.iss-start-card small{font-size:8.5px;display:block}}',
+          '.theme-contrast .iss-root .iss-spin,.theme-contrast .iss-root .iss-spin button,.theme-contrast .iss-root .iss-spin select{background:#000;border-color:#fff;color:#fff}',
+          '.theme-contrast .iss-root .iss-spin button[aria-pressed=true],.theme-contrast .iss-root .iss-spin button.is-main{background:#fff;color:#000}',
+          '@media(forced-colors:active){.iss-root .iss-spin button[aria-pressed=true],.iss-root .iss-start-card[aria-expanded=true]{outline:2px solid Highlight}.iss-spin-dial,.iss-spin-scrub,.iss-spin-hair{forced-color-adjust:none}}',
           '.iss-dock-practice{display:flex;flex-wrap:wrap;gap:7px;align-items:center;padding:10px;margin-bottom:12px;border:1px solid #314d65;border-radius:11px;background:#091829}.iss-dock-practice>span{color:#bae6fd;font:750 10px ui-monospace,monospace;text-transform:uppercase;letter-spacing:.7px;margin-right:4px}.iss-dock-practice>small{flex-basis:100%;color:#b4c7d9;font-size:11px;line-height:1.5}.iss-dock-forecast-header small{display:block;color:#c4b5d4;font-size:11px;margin-top:5px}.iss-dock-forecast-inspector{padding:12px;margin:12px 0;border:1px solid rgba(232,121,249,.3);border-radius:10px;background:linear-gradient(110deg,rgba(88,28,135,.18),rgba(15,23,42,.4))}.iss-dock-inspector-heading{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;color:#fae8ff;font-size:12px;font-weight:800}.iss-dock-inspector-heading>span{font-size:9px;letter-spacing:1px;color:#d8b4fe}.iss-dock-forecast-inspector input{display:block;width:100%;height:32px;margin:8px 0;accent-color:#e879f9;cursor:ew-resize}.iss-dock-inspector-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.iss-dock-inspector-actions button{min-height:40px!important}.iss-dock-inspector-actions button[aria-pressed=true]{border-color:#e879f9!important;background:rgba(126,34,206,.2)!important;color:#fae8ff!important}.iss-dock-inspector-actions small{font-size:10px;color:#c4b5d4;margin-left:auto}.iss-dock-forecast-velocity{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:8px}.iss-dock-forecast input:focus-visible{outline:2px solid #f0abfc;outline-offset:3px}.iss-dock-forecast button:disabled,.iss-dock-forecast input:disabled{opacity:.45;cursor:not-allowed}@media(max-width:600px){.iss-dock-inspector-actions small{margin-left:0;flex-basis:100%}.iss-dock-forecast-velocity .iss-flight-reading strong{font-size:12px}}@media(forced-colors:active){.iss-dock-forecast-inspector{background:Canvas;border-color:CanvasText}.iss-dock-forecast-header small,.iss-dock-inspector-heading,.iss-dock-inspector-heading>span,.iss-dock-inspector-actions small{color:CanvasText}}.iss-dock-workbench{display:grid;grid-template-columns:minmax(0,1fr);gap:14px;align-items:start}.iss-dock-live{min-width:0}.iss-dock-workbench>.iss-dock-forecast{margin-top:0}@media(min-width:1100px){.iss-dock-workbench{grid-template-columns:minmax(0,1.5fr) minmax(350px,1fr)}}.iss-dock-forecast{min-width:0;margin-top:10px;padding:12px;border:1px solid #574369;border-radius:12px;background:linear-gradient(120deg,#10192c,#151c32);color:#e2e8f0}.iss-dock-forecast-header{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}.iss-dock-forecast-kicker{display:block;color:#e9b6fa;font:750 10px ui-monospace,monospace;letter-spacing:1px;text-transform:uppercase;margin-bottom:5px}.iss-dock-forecast-header strong{display:block;color:#f0abfc;font-size:14px;line-height:1.45}.iss-dock-forecast-header label{display:flex;align-items:center;gap:8px;font-size:12px;color:#cbd5e1}.iss-dock-forecast-readings{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin-top:10px}.iss-dock-forecast-readings .iss-flight-reading{padding:9px}.iss-dock-forecast-readings .iss-flight-reading strong{white-space:nowrap;overflow-wrap:normal}.iss-dock-forecast-footer{color:#b4c7d9;font-size:11px;line-height:1.6;margin:10px 0 0}.iss-dock-forecast[data-dock-forecast-kind="capture"]{border-color:#327759}.iss-dock-forecast[data-dock-forecast-kind="capture"] .iss-dock-forecast-header strong{color:#86efac}.iss-dock-forecast[data-dock-forecast-kind="contact"] .iss-dock-forecast-header strong,.iss-dock-forecast[data-dock-forecast-kind="exit"] .iss-dock-forecast-header strong{color:#fde68a}@media(max-width:600px){.iss-dock-forecast-readings{grid-template-columns:repeat(2,minmax(0,1fr))}.iss-dock-practice>span{flex-basis:100%}}@media(forced-colors:active){.iss-dock-practice,.iss-dock-forecast{background:Canvas;color:CanvasText;border-color:CanvasText}.iss-dock-practice>span,.iss-dock-practice>small,.iss-dock-forecast-kicker,.iss-dock-forecast-header strong,.iss-dock-forecast-header label,.iss-dock-forecast-footer{color:CanvasText!important}}',
-          '.iss-root .iss-hero{padding:14px 18px!important;gap:10px!important;margin-bottom:10px!important}.iss-root .iss-hero-emblem{max-height:76px}.iss-root .iss-status-strip{margin-top:4px!important}.iss-root .iss-status-item{padding:7px 11px!important}.iss-root .iss-tablist{margin-bottom:8px!important}.iss-root .iss-starter-bar{margin-bottom:10px!important;padding:6px 10px!important}.iss-root .iss-launch-routes{margin-top:12px!important}',
-          '@media(min-width:1100px){.iss-tablist{grid-template-columns:repeat(9,minmax(0,1fr))}.iss-tab{font-size:11px!important;padding:6px 5px!important}.iss-tab-icon{display:inline-block;margin:0 5px 0 0;font-size:14px}}@media(max-width:760px){.iss-hero-emblem{display:none}.iss-launch-routes{grid-template-columns:1fr;gap:7px}.iss-launch-route{padding:10px 12px}.iss-launch-number{font-size:18px}.iss-launch-route small{margin-top:0}.iss-status-value{font-size:13px}.iss-interior-hud{grid-template-columns:minmax(0,1fr) auto}.iss-experiment-heading h3{font-size:17px}}@media(max-width:420px){.iss-momentum-bench{padding:11px}.iss-experiment-controls{grid-template-columns:1fr}.iss-flight-telemetry{grid-template-columns:1fr}.iss-momentum-stage{overflow-x:auto}.iss-momentum-stage svg{min-width:450px}.iss-status-value{font-size:12px}}',
+          '.iss-root{padding:clamp(10px,1.5vw,20px);background:radial-gradient(ellipse 900px 400px at 5% 0,#10314a 0%,transparent 83%),linear-gradient(157deg,#0b192e,#050e1b 75%);color:#e5eef9}',
+          '.iss-root .iss-map-find{margin:10px 0;padding:11px 13px;border:1px solid #40627e;border-radius:12px;background:linear-gradient(112deg,#0b2336,#0a182b 80%);color:#e1edf6;min-width:0}',
+          '.iss-part-head{display:flex;flex-wrap:wrap;gap:8px 16px;align-items:center;min-width:0}',
+          '.iss-part-choice{display:flex;align-items:center;gap:9px;min-width:0;max-width:100%;font-size:12px;color:#a7cce8;font-weight:670}',
+          '.iss-part-choice select{padding:8px 10px;min-height:40px;background:#08192a;border:1px solid #5884a5;border-radius:9px;color:#fff;min-width:0;font-size:14px;font-weight:700;max-width:100%}',
+          '.iss-part-tag{flex:1 1 172px;min-width:0;line-height:1.5;font-size:13px}',
+          '.iss-part-tag span{display:block;color:#bad0e1;font-size:12px}',
+          '.iss-part-actions,.iss-part-jobs{display:flex;align-items:center;flex-wrap:wrap;gap:6px}',
+          '.iss-map-find button,.iss-map-evidence .iss-part-actions button{min-height:40px;padding:8px 12px;border-radius:8px;background:#122e43;border:1px solid #466984;font-size:12px;font-weight:680;line-height:1.32;cursor:pointer;color:#e9f3ff}',
+          '.iss-map-find button[data-map-investigate],.iss-map-find button[data-map-check],.iss-map-find button[data-map-next],.iss-map-find button[data-map-practice],.iss-map-evidence .iss-part-actions button[data-map-verify]{border-color:#76e6d4;background:#8af2dc;color:#072430}',
+          '.iss-map-find button:hover,.iss-map-evidence .iss-part-actions button:hover{border-color:#abedff;background:#1a4860;color:white}',
+          '.iss-map-find button[aria-pressed=true]{box-shadow:inset 0 -3px #65efd3;color:#c8fff6;background:#124042;border-color:#64cdbd}',
+          '.iss-map-evidence{min-width:0;scroll-margin-top:68px;margin:12px 0;padding:12px;background:#091a2a;border:1px solid #477888;border-radius:12px;overflow-wrap:anywhere}',
+          '.iss-map-evidence small{color:#86e3d8;font-weight:750;text-transform:uppercase;font-size:11px;letter-spacing:.065em}',
+          '.iss-map-evidence h5{font-size:16px;font-weight:700;line-height:1.45;color:#f6fbff;margin:5px 0 12px}',
+          '.iss-map-evidence>[role=group]{flex-wrap:wrap}.iss-map-evidence>[role=group] button{flex:1 1 114px;min-height:44px}.iss-map-evidence .iss-part-actions{padding-top:10px;margin-top:8px;border-top:1px solid #365e75}',
+          '.iss-map-evidence [role=status] p{margin:10px 0 2px;padding:4px 9px;border-left:3px solid #f5bf52;color:#ffe3af;font-size:14px;line-height:1.55}',
+          '.iss-map-evidence [data-map-result=correct] p{border-left-color:#7fead2;color:#b7f8df}',
+          '@media(max-width:620px){.iss-map-evidence{padding:9px}.iss-map-evidence h5{font-size:14px}.iss-map-evidence .iss-part-actions button{flex:1 0 100%;min-height:44px}.iss-map-evidence button{max-width:100%;white-space:normal;overflow-wrap:anywhere}}@media(max-width:468px){.iss-map-evidence>[role=group]{gap:5px}.iss-map-evidence>[role=group] button{flex-basis:100%}}',
+          '.iss-map-find [hidden]{display:none}',
+          '.iss-part-jobs{margin:12px 0 0;padding:12px 0;border-top:1px solid #31516c}',
+          '.iss-part-problem{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(300px,100%),1fr));align-items:center;gap:12px;border:1px solid #335b73;background:#071526;padding:15px;border-radius:10px}',
+          '.iss-part-problem small{color:#86e3d8;letter-spacing:.08em;text-transform:uppercase;font-weight:800;font-size:11px}',
+          '.iss-part-problem h4{margin:5px 0;font-weight:720;font-size:16px;line-height:1.38;color:#f1f8ff}',
+          '.iss-map-find p{margin:6px 0 0;line-height:1.55;font-size:13px;color:#d0e0f0}',
+          '.iss-part-response>div+div{margin-top:8px}',
+          '.iss-part-response [role=status] p{padding:5px 10px;border-left:3px solid #fbbf24;color:#fae9ba}',
+          '.iss-part-stat{display:flex;align-items:baseline;gap:4px 8px;flex-wrap:wrap;color:#b5cfe7;font-size:13px}',
+          '.iss-part-stat b{font-size:22px;color:#8bf5d9}',
+          '@media(max-width:760px){.iss-root .iss-map-find{padding:9px}.iss-part-head{gap:7px}.iss-part-head .iss-part-choice{flex:1 0 100%;justify-content:space-between}.iss-part-choice select{flex:1 1 auto;max-width:63%}.iss-part-tag{flex:1 0 100%;font-size:12px}.iss-part-head .iss-part-actions{width:100%;flex-wrap:nowrap}.iss-part-head .iss-part-actions button{flex:auto;padding:7px 4px;min-height:44px}.iss-part-jobs{display:grid;grid-template-columns:1fr 1fr}.iss-part-jobs button{padding:5px;min-height:44px}.iss-part-problem{padding:10px;gap:3px}.iss-part-problem h4{font-size:14px}}',
+          '@media(forced-colors:active){.iss-map-find button[aria-pressed=true]{outline:2px solid Highlight;text-decoration:underline}}',
+          '.iss-root:before{opacity:.26}',
+          '.iss-root .iss-hero{grid-template-columns:auto minmax(245px,.8fr) minmax(0,1.25fr);gap:clamp(8px,1.35vw,19px);padding:0 9px 12px;margin-bottom:0}',
+          '.iss-root .iss-hero-emblem{width:clamp(78px,8.5vw,122px);height:auto;grid-row:1;grid-column:1;display:block;filter:drop-shadow(0 3px 12px #26c2ff33)}',
+          '.iss-hero-copy{min-width:0}',
+          '.iss-root .iss-hero .iss-title{font-size:clamp(24px,2.5vw,35px)!important;font-weight:800;line-height:1.1;letter-spacing:-.035em;margin:0;color:#f5fbff}',
+          '.iss-hero .iss-eyebrow{margin:0 0 4px;font-weight:750;color:#9ee7fc;letter-spacing:.15em}',
+          '.iss-hero .iss-hero-pills{margin-top:5px;gap:3px 13px}',
+          '.iss-hero .iss-telemetry-pill{padding:0;border:0;background:none;color:#b6cce2;font-size:12px;font-weight:550}',
+          '.iss-hero .iss-telemetry-pill strong{color:#f0e1b1;font-weight:750}',
+          '.iss-root .iss-status-strip{grid-row:1;grid-column:3;gap:0;border:1px solid #314b63;border-radius:13px;padding:13px 0;background:#08182cbd}',
+          '.iss-root .iss-status-item{text-align:center;padding:0 5px;min-width:0;background:none;border:0;box-shadow:none;border-radius:0;overflow-wrap:anywhere}',
+          '.iss-root .iss-status-item+.iss-status-item{border-inline-start:1px solid #30506e}',
+          '.iss-root .iss-status-label{font-size:10px;letter-spacing:.085em;font-weight:760;color:#a7c2d8}',
+          '.iss-root .iss-status-value{font:700 clamp(12px,1.12vw,17px)/1.4 ui-monospace,SFMono-Regular,Consolas,monospace;color:#edfbff;margin-top:3px}',
+          '.iss-root .iss-tablist{grid-template-columns:repeat(9,minmax(0,1fr));gap:4px!important;margin-bottom:10px!important;padding:5px;background:#061223cf;border-color:#34516d;border-radius:14px;backdrop-filter:none}',
+          '.iss-root .iss-tab{display:flex;align-items:center;justify-content:center;flex-direction:column;gap:5px;min-height:48px;min-width:0;padding:8px 2px!important;border-radius:9px!important;font-size:12px!important;line-height:1.2;font-weight:680;cursor:pointer;color:#c5daed;background:transparent;border:1px solid transparent;overflow-wrap:anywhere}',
+          '.iss-root .iss-tab-icon{height:20px;width:20px;flex-shrink:0;color:#99c7e2;filter:none;margin:0}',
+          '.iss-root .iss-tab:hover{background:#162e49;color:#fff;border-color:#375c7c}',
+          '.iss-root .iss-tab[aria-selected=true]{background:linear-gradient(125deg,#12485e,#103348)!important;color:#e9feff;border-color:#63d6d7;box-shadow:inset 0 -3px #60e4d3}',
+          '.iss-root .iss-tab[aria-selected=true] .iss-tab-icon{color:#70ffdc}',
+          '.iss-root .iss-launch-routes{margin-top:12px}',
+          '.iss-root .iss-tab:focus-visible{outline-offset:1px;z-index:1}',
+          '@media(min-width:1180px){.iss-root .iss-tab{flex-direction:row;gap:6px;font-size:clamp(12px,1vw,14px)!important;min-height:46px}}',
+          '@media(max-width:900px){.iss-root .iss-hero{grid-template-columns:auto minmax(0,1fr);gap:10px;padding:0 2px 9px}.iss-root .iss-status-strip{grid-column:1/-1;grid-row:2;grid-template-columns:repeat(4,minmax(0,1fr));padding:8px 0}.iss-root .iss-status-value{margin-top:1px}.iss-root .iss-tablist{grid-template-columns:repeat(3,minmax(0,1fr))}.iss-root .iss-tab{flex-direction:row;gap:6px;min-height:44px}.iss-root .iss-tab-icon{width:18px;height:18px}}',
+          '@media(max-width:570px){.iss-root .iss-hero-emblem{width:68px}.iss-root .iss-tablist{gap:2px!important}.iss-root .iss-status-value{font-size:clamp(10.5px,3.2vw,13px)}.iss-root .iss-status-label{font-size:9.5px}.iss-root .iss-tab-icon{width:15px;height:15px}.iss-root .iss-tab{gap:4px;font-size:11.5px!important}.iss-hero .iss-telemetry-pill{font-size:11.5px}}',
+          '@media(max-width:360px){.iss-root .iss-hero-emblem{width:52px}.iss-root .iss-status-item{padding:0 2px}.iss-root .iss-tab{font-size:11.5px!important;background:#102339}.iss-root .iss-tab-icon{display:none}.iss-hero .iss-telemetry-pill{font-size:11px}.iss-root .iss-status-label{font-size:9px}}',
+          '@media(forced-colors:active){.iss-root .iss-tab{border-color:ButtonText}.iss-root .iss-tab[aria-selected=true]{border:3px solid Highlight;text-decoration:underline}.iss-hero .iss-telemetry-pill strong,.iss-root .iss-status-value{color:CanvasText}}',
+          '@media(max-width:760px){.iss-launch-routes{grid-template-columns:1fr;gap:7px}.iss-launch-route{padding:10px 12px}.iss-launch-number{font-size:18px}.iss-launch-route small{margin-top:0}.iss-status-value{font-size:13px}.iss-interior-hud{grid-template-columns:minmax(0,1fr) auto}.iss-experiment-heading h3{font-size:17px}}@media(max-width:420px){.iss-momentum-bench{padding:11px}.iss-experiment-controls{grid-template-columns:1fr}.iss-flight-telemetry{grid-template-columns:1fr}.iss-momentum-stage{overflow-x:auto}.iss-momentum-stage svg{min-width:450px}.iss-status-value{font-size:12px}}',
           '.iss-dock-range{min-width:0;padding:12px;margin-top:12px;border:1px solid #3c4b68;border-radius:12px;background:linear-gradient(125deg,#0c192b,#14182f)}.iss-dock-range-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:10px}.iss-dock-range h4{margin:0;font-size:13px;color:#e9d5ff}.iss-dock-range-heading>span{color:#c4b5d4;font-size:11px}.iss-dock-range-heading strong{color:#f5d0fe;font-family:ui-monospace,monospace}.iss-dock-range svg{display:block;width:100%;height:184px;background:#061321;border-radius:8px;touch-action:none;cursor:ew-resize}.iss-dock-range svg:focus-visible{outline:2px solid #f0abfc;outline-offset:3px}.iss-dock-range svg[aria-disabled=true]{opacity:.6;cursor:default}.iss-dock-range-axis{fill:#b4c7d9;font:11px ui-monospace,monospace}.iss-dock-range-legend{display:flex;flex-wrap:wrap;gap:8px 14px;align-items:center;margin-top:10px;font-size:11px;color:#f0abfc}.iss-dock-range-legend>span:nth-child(2){color:#67e8f9}.iss-dock-range-legend>strong{margin-left:auto;color:#dbeafe;font-size:11px}.iss-dock-range-readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin-top:10px}.iss-dock-range-readings strong{font-size:13px}.iss-dock-range p{margin:10px 0 0;color:#b4c7d9;font-size:11px;line-height:1.6}@media(forced-colors:active){.iss-dock-range{background:Canvas;border-color:CanvasText}.iss-dock-range h4,.iss-dock-range-heading>span,.iss-dock-range-heading strong,.iss-dock-range-legend,.iss-dock-range-legend>span:nth-child(2),.iss-dock-range-legend>strong,.iss-dock-range p{color:CanvasText}.iss-dock-range svg{forced-color-adjust:none}}',
           '.iss-dock-velocity{min-width:0;margin-top:12px;padding:12px;background:linear-gradient(140deg,#0c192b,#14182f);border:1px solid #3c4b68;border-radius:12px}.iss-dock-velocity-heading{display:flex;align-items:center;flex-wrap:wrap;gap:8px;margin-bottom:10px}.iss-dock-velocity h4{margin:0;color:#e9d5ff;font-size:13px}.iss-dock-velocity-heading>span{margin-left:auto;font-size:11px;color:#c4b5d4}.iss-dock-velocity-heading strong{color:#f5d0fe;font-family:ui-monospace,monospace}.iss-dock-velocity button{min-height:36px;padding:7px 10px;border:1px solid #475569;border-radius:7px;background:#0b1b30;color:#dbeafe;font:700 11px system-ui,sans-serif;cursor:pointer}.iss-dock-velocity button[aria-pressed=true]{background:#442754;border-color:#a979bb;color:#fae8ff}.iss-dock-velocity button:focus-visible,.iss-dock-velocity svg:focus-visible{outline:2px solid #f0abfc;outline-offset:3px}.iss-dock-velocity svg{display:block;width:100%;height:260px;background:#061321;border-radius:8px;touch-action:manipulation}.iss-dock-velocity svg[data-pickable=true]{cursor:crosshair}.iss-dock-velocity svg[aria-disabled=true]{opacity:.6}.iss-dock-velocity svg text{fill:#b4c7d9;font:11px ui-monospace,monospace}.iss-dock-velocity-legend{display:flex;flex-wrap:wrap;gap:7px 12px;margin-top:9px;font-size:10.5px;color:#f0abfc}.iss-dock-velocity-legend>span:nth-child(2){color:#67e8f9}.iss-dock-velocity-legend>span:nth-child(3){color:#fbbf24}.iss-dock-velocity [hidden]{display:none!important}.iss-dock-velocity-summary{display:flex;flex-wrap:wrap;justify-content:space-between;gap:8px;margin-top:12px;color:#cbd5e1;font-size:11px}.iss-dock-velocity-summary strong{color:#f5d0fe;font:700 12px ui-monospace,monospace}.iss-dock-velocity p{margin:10px 0 0;color:#b4c7d9;font-size:11px;line-height:1.6}@media(forced-colors:active){.iss-dock-velocity{background:Canvas;border-color:CanvasText}.iss-dock-velocity h4,.iss-dock-velocity-heading>span,.iss-dock-velocity-heading strong,.iss-dock-velocity-legend,.iss-dock-velocity-legend>span:nth-child(2),.iss-dock-velocity-legend>span:nth-child(3),.iss-dock-velocity-summary,.iss-dock-velocity-summary strong,.iss-dock-velocity p{color:CanvasText}.iss-dock-velocity button{background:ButtonFace;color:ButtonText;border-color:ButtonText}.iss-dock-velocity button[aria-pressed=true]{background:Highlight;color:HighlightText;border-color:Highlight}.iss-dock-velocity svg{forced-color-adjust:none}}',
           '.iss-dock-timeline-metrics{display:inline-flex;flex-wrap:wrap;gap:4px;padding:4px;border:1px solid #3c4b68;border-radius:10px;background:#071322}.iss-dock-timeline-metrics button{min-height:40px;padding:7px 14px;border:1px solid transparent;border-radius:7px;background:transparent;color:#cbd5e1;font:700 12px system-ui,sans-serif;cursor:pointer}.iss-dock-timeline-metrics button[aria-pressed=true]{color:#fae8ff;border-color:#a979bb;background:#442754;box-shadow:inset 0 -2px #d8b4fe}.iss-dock-timeline-metrics button:focus-visible{outline:2px solid #f0abfc;outline-offset:2px}.iss-dock-range [data-dock-range-mode-help]{margin:9px 0 12px;max-width:75ch}@media(forced-colors:active){.iss-dock-timeline-metrics{background:Canvas;border-color:CanvasText}.iss-dock-timeline-metrics button{color:ButtonText}.iss-dock-timeline-metrics button[aria-pressed=true]{background:Highlight;color:HighlightText;border-color:Highlight}.iss-dock-timeline-metrics button:focus-visible{outline-color:Highlight}}',
           '.iss-dock-reference{margin-top:12px;padding:12px;border:1px solid #67542e;border-radius:10px;background:rgba(74,49,9,.16)}.iss-dock-reference h5{margin:0;color:#fde68a;font-size:12px}.iss-dock-reference-actions{display:flex;flex-wrap:wrap;gap:7px;margin-top:9px}.iss-dock-reference-actions button{min-height:40px!important}.iss-dock-reference-actions button:disabled{opacity:.45;cursor:not-allowed}.iss-dock-reference p{font-size:11px;line-height:1.6}.iss-dock-reference [data-dock-reference-reading=epoch]{color:#e7d3a4}.iss-dock-reference [data-dock-reference-reading=delta]{color:#fde68a}.iss-dock-range [hidden]{display:none!important}.iss-dock-range-legend [data-dock-reference-key]{color:#fbbf24}@media(forced-colors:active){.iss-dock-reference{background:Canvas;border-color:CanvasText}.iss-dock-reference h5,.iss-dock-reference [data-dock-reference-reading=epoch],.iss-dock-reference [data-dock-reference-reading=delta],.iss-dock-range-legend [data-dock-reference-key]{color:CanvasText}}',
           '.iss-dock-closest{margin-top:12px;padding:12px;border:1px solid #246578;border-radius:10px;background:linear-gradient(120deg,rgba(8,67,80,.35),rgba(8,25,42,.6))}.iss-dock-closest-heading{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}.iss-dock-closest h4{margin:0;font-size:12px;color:#a5f3fc}.iss-dock-closest button{min-height:40px!important;border-color:#32849a!important;color:#cffafe!important}.iss-dock-closest-readings{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:10px}.iss-dock-closest-readings span{display:block;font-size:10px;color:#b4c7d9}.iss-dock-closest-readings strong{display:block;margin-top:4px;color:#cffafe;font:800 16px ui-monospace,monospace}.iss-dock-closest p{font-size:11px;line-height:1.6;color:#b4c7d9;margin:8px 0 0}.iss-dock-closest [data-dock-closest-reading=note]{color:#a5f3fc}@media(forced-colors:active){.iss-dock-closest{background:Canvas;border-color:CanvasText}.iss-dock-closest h4,.iss-dock-closest p,.iss-dock-closest-readings span,.iss-dock-closest-readings strong,.iss-dock-closest button{color:CanvasText!important}}',
-          '.iss-dock-camera-controls{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:0 0 9px}.iss-dock-camera-controls>span{color:#b4c7d9;font-size:11px;line-height:1.5}.iss-dock-maneuver{min-width:0;margin:10px 0;padding:12px;border:1px solid #645638;border-radius:12px;background:linear-gradient(125deg,#182333,#131e2e);color:#e2e8f0}.iss-dock-maneuver-heading{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.iss-dock-maneuver-heading h3{margin:0;color:#fde68a;font-size:14px}.iss-dock-maneuver-heading label{display:flex;align-items:center;gap:8px;font-size:12px}.iss-dock-maneuver p{font-size:11px;line-height:1.6;color:#b4c7d9;margin:8px 0}.iss-dock-step-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.iss-dock-step-actions button{min-height:40px!important;padding:8px!important}.iss-dock-step-actions button:disabled{opacity:.4;cursor:not-allowed}.iss-dock-maneuver [hidden]{display:none!important}.iss-dock-maneuver .iss-flight-reading strong{font-size:12px}@media(max-width:600px){.iss-dock-step-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.iss-dock-step-actions button:last-child{grid-column:1/-1}.iss-dock-camera-controls>span{flex-basis:100%}}@media(forced-colors:active){.iss-dock-maneuver{background:Canvas;border-color:CanvasText}.iss-dock-maneuver-heading h3,.iss-dock-maneuver-heading label,.iss-dock-maneuver p,.iss-dock-camera-controls>span{color:CanvasText}}',
+          '.iss-root [data-dock-pause]{color:#042630!important;background:#70e6d5!important;border-color:#70e6d5!important}.iss-root [data-dock-pause][data-clock=running]{background:#ffe2a1!important;border-color:#ffe2a1!important}.iss-dock-camera-controls{display:flex;flex-wrap:wrap;align-items:center;gap:7px;margin:0 0 9px}.iss-dock-camera-controls>span{color:#b4c7d9;font-size:11px;line-height:1.5}.iss-dock-maneuver{min-width:0;margin:10px 0;padding:12px;border:1px solid #645638;border-radius:12px;background:linear-gradient(125deg,#182333,#131e2e);color:#e2e8f0}.iss-dock-maneuver-heading{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:space-between}.iss-dock-maneuver-heading h3{margin:0;color:#fde68a;font-size:14px}.iss-dock-maneuver-heading label{display:flex;align-items:center;gap:8px;font-size:12px}.iss-dock-maneuver p{font-size:11px;line-height:1.6;color:#b4c7d9;margin:8px 0}.iss-dock-step-actions{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px}.iss-dock-step-actions button{min-height:40px!important;padding:8px!important}.iss-dock-step-actions button:disabled{opacity:.4;cursor:not-allowed}.iss-dock-maneuver [hidden]{display:none!important}.iss-dock-maneuver .iss-flight-reading strong{font-size:12px}@media(max-width:600px){.iss-dock-step-actions{grid-template-columns:repeat(2,minmax(0,1fr))}.iss-dock-step-actions button:last-child{grid-column:1/-1}.iss-dock-camera-controls>span{flex-basis:100%}}@media(forced-colors:active){.iss-dock-maneuver{background:Canvas;border-color:CanvasText}.iss-dock-maneuver-heading h3,.iss-dock-maneuver-heading label,.iss-dock-maneuver p,.iss-dock-camera-controls>span{color:CanvasText}}',
           '.iss-eva-counter{min-width:0;padding:12px;margin:12px 0;border:1px solid #326178;border-radius:10px;background:linear-gradient(115deg,#102a3a,#102031)}.iss-eva-counter-heading{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:7px}.iss-eva-counter-heading h4{margin:0;color:#a5f3fc;font-size:14px}.iss-eva-counter-heading>span{color:#b4c7d9;font:10px ui-monospace,monospace}.iss-eva-counter p,.iss-eva-graph-key{color:#b4c7d9;font-size:11px;line-height:1.65;margin:9px 0}.iss-eva-counter .iss-experiment-actions{margin:9px 0}.iss-eva-counter .iss-experiment-control strong{font-size:12px}.iss-eva-readings{grid-template-columns:repeat(4,minmax(0,1fr))}.iss-eva-reaction input[type="range"]{min-height:28px}.iss-eva-reaction [data-eva-body-view]{min-width:0}.iss-eva-reaction [data-eva-rate-plot]{min-width:0}@media(max-width:600px){.iss-eva-readings{grid-template-columns:repeat(2,minmax(0,1fr))}.iss-eva-counter .iss-experiment-control>span{flex-wrap:wrap;gap:4px}.iss-eva-counter .iss-experiment-actions button{flex:1 1 72px;padding:8px 5px}}@media(forced-colors:active){.iss-eva-counter{background:Canvas;border-color:CanvasText}.iss-eva-counter-heading h4,.iss-eva-counter-heading>span,.iss-eva-counter p,.iss-eva-graph-key{color:CanvasText}.iss-eva-reaction [data-eva-body-view],.iss-eva-reaction [data-eva-rate-plot]{forced-color-adjust:none}}',
           '@media(forced-colors:active){.iss-momentum-bench,.iss-flight-reading,.iss-launch-route,.iss-status-item,.iss-experiment-actions button{background:Canvas;color:CanvasText;border-color:CanvasText}.iss-momentum-stage{forced-color-adjust:none}.iss-experiment-kicker,.iss-experiment-intro,.iss-experiment-control,.iss-experiment-control strong,.iss-model-badge,.iss-experiment-phase,.iss-flight-reading span,.iss-flight-reading strong,.iss-launch-route small,.iss-launch-number,.iss-launch-arrow,.iss-physics-note{color:CanvasText!important}.iss-experiment-actions button[aria-pressed="true"]{color:HighlightText;background:Highlight}.iss-model-badge{border-color:CanvasText}}'
         ].join(''));
@@ -23025,68 +28920,45 @@ __alloFill(__alloT('stem.spacestation.a11y_ground_track_all_reach', 'All {value1
         enhancementStyles(),
         h('header', { className: 'iss-hero' },
           h('div', { className: 'iss-hero-copy' },
-            h('div', { className: 'iss-eyebrow' }, h('span', { className: 'iss-live-dot', 'aria-hidden': 'true' }), __alloT('stem.spacestation.hero_kicker', 'Expedition learning console / live simulation')),
-            h('h2', { className: 'iss-title', style: { fontSize: 18, fontWeight: 900, color: TEXT, margin: '0 0 5px' } }, '🛰️ ' + __alloT('stem.spacestation.title', 'Space Station — a permanent home off Earth')),
-            h('p', { className: 'iss-subtitle', style: { fontSize: 12, color: SOFT, margin: 0 } }, __alloT('stem.spacestation.subtitle', 'The International Space Station: 420 tonnes of engineering falling around the planet at 7.66 km/s, continuously inhabited for over 25 years.')),
+            h('div', { className: 'iss-eyebrow' }, h('span', { className: 'iss-live-dot', 'aria-hidden': 'true' }), __alloT('stem.spacestation.station_kicker', 'Orbital science lab')),
+            h('h2', { className: 'iss-title' }, __alloT('stem.spacestation.station_heading', 'Space Station')),
             h('div', { className: 'iss-hero-pills', 'aria-label': __alloT('stem.spacestation.hero_pills_aria', 'Station telemetry highlights') },
               h('span', { className: 'iss-telemetry-pill' }, __alloT('stem.spacestation.pill_inc', 'Inclination'), ' ', h('strong', null, issNum(d.orbitInc, 0, 90, 51.6).toFixed(1) + '°')),
-              h('span', { className: 'iss-telemetry-pill' }, __alloT('stem.spacestation.pill_modules', 'Modules'), ' ', h('strong', null, String(Object.keys(d.seenModules || {}).length) + '/12')),
+              h('span', { className: 'iss-telemetry-pill' }, __alloT('stem.spacestation.pill_parts', 'Explored'), ' ', h('strong', { 'data-map-explored': '' }, issPartsExplored(d.seenModules) + '/' + MODULES.length)),
               (d.opsRuns || 0) > 0 && h('span', { className: 'iss-telemetry-pill' }, __alloT('stem.spacestation.pill_ops_runs', 'Orbits Sim'), ' ', h('strong', null, String(d.opsRuns)))
             )),
           h('svg', { className: 'iss-hero-emblem', viewBox: '0 0 180 120', 'aria-hidden': 'true', focusable: 'false' },
             h('circle', { cx: 88, cy: 61, r: 48, fill: '#0c253b', stroke: '#355c76' }),
-            h('circle', { cx: 88, cy: 61, r: 33, fill: '#143e57', stroke: '#63a4ba', strokeWidth: 0.6 }),
-            h('path', { d: issLandDiscPath(88, 61, 33, 18, 15), fill: '#469088', opacity: 0.8 }),
-            h('ellipse', { cx: 88, cy: 61, rx: 80, ry: 28, fill: 'none', stroke: '#7dd3fc', strokeDasharray: '3 5', opacity: 0.7, transform: 'rotate(-22 88 61)' }),
+            h('circle', { cx: 88, cy: 61, r: 43, fill: 'none', stroke: '#56bcd5', strokeWidth: 1.2, strokeDasharray: '1 6' }),
+            h('circle', { cx: 88, cy: 61, r: 33, fill: '#166387', stroke: '#63a4ba', strokeWidth: 2 }),
+            h('path', { d: issLandDiscPath(88, 61, 33, 18, 15), fill: '#58d3ae', opacity: 0.8 }),
+            h('path', { d: 'M96 29A33 33 0 0 1 83 94Q114 66 96 29Z', fill: '#022946', opacity: .58 }),
+            h('ellipse', { cx: 88, cy: 61, rx: 80, ry: 28, fill: 'none', stroke: '#7dd3fc', strokeWidth: 2.2, strokeDasharray: '5 4', opacity: .93, transform: 'rotate(-22 88 61)' }),
             h('g', { transform: 'translate(139 34) rotate(-22)' },
               h('path', { d: 'M-27 0 H27 M0 -14 V14', stroke: '#d2e3f0', strokeWidth: 3 }),
               [-23, -13, 13, 23].map(function (p) { return h('g', { key: p }, h('rect', { x: p - 3, y: -15, width: 6, height: 30, fill: '#ac7a2c', stroke: '#ffe4a0', strokeWidth: 0.6 }), h('path', { d: 'M' + (p - 3) + ' -7 H' + (p + 3) + ' M' + (p - 3) + ' 7 H' + (p + 3), stroke: '#e8bc63', strokeWidth: 0.6 })); }),
               h('rect', { x: -5, y: -11, width: 10, height: 22, rx: 4, fill: '#ebf4f9', stroke: '#8db3ca' }))),
           h('div', { className: 'iss-status-strip', role: 'list', 'aria-label': __alloT('stem.spacestation.orbit_status', 'Current station reference data') },
-            [['Orbit altitude', '~' + orbitAlt + ' km'],
+            [[__alloT('stem.spacestation.header_altitude','Altitude'), '~' + orbitAlt + ' km'],
              // Gated ONLY while the Orbit tab is the tab asking the question:
              // on every other tab there is no open prediction, so the live
              // numbers belong here exactly as they always did.
-             ['Velocity', (tab === 'orbit' && !orbitAnswerVisible) ? '? km/s' : (orbitV.toFixed(2) + ' km/s')],
-             ['Orbit period', (tab === 'orbit' && !orbitAnswerVisible) ? '? minutes' : (orbitT.toFixed(0) + ' minutes')], ['Crew shift', Object.keys(d.interiorDone || {}).filter(function (key) { return !!d.interiorDone[key]; }).length + ' / 5 jobs']].map(function (metric, i) { return h('div', { key: i, className: 'iss-status-item', role: 'listitem' }, h('span', { className: 'iss-status-label' }, metric[0]), h('strong', { className: 'iss-status-value' }, metric[1])); }))),
+             [__alloT('stem.spacestation.header_speed','Speed'), (tab === 'orbit' && !orbitAnswerVisible) ? '? km/s' : (orbitV.toFixed(2) + ' km/s')],
+             [__alloT('stem.spacestation.header_period','Period'), (tab === 'orbit' && !orbitAnswerVisible) ? '? minutes' : (orbitT.toFixed(0) + ' minutes')], [__alloT('stem.spacestation.header_shift','Crew shift'), Object.keys(d.interiorDone || {}).filter(function (key) { return !!d.interiorDone[key]; }).length + ' / 5 jobs']].map(function (metric, i) { return h('div', { key: i, className: 'iss-status-item', role: 'listitem' }, h('span', { className: 'iss-status-label' }, metric[0]), h('strong', { className: 'iss-status-value' }, metric[1])); }))),
         h('div', { className: 'iss-tablist', role: 'tablist', 'aria-label': __alloT('stem.spacestation.sections', 'Space Station sections'), style: { display: 'flex', flexWrap: 'wrap', gap: 6, marginBottom: 12 } },
           TABS.map(function (t2, ti) {
-            var on = tab === t2.id;
+            var on = tab === t2.id, art = sectionArt[t2.id];
             return h('button', {
               className: 'iss-tab', key: t2.id, id: 'iss-tab-' + t2.id, type: 'button', role: 'tab',
               'aria-selected': on ? 'true' : 'false', 'aria-controls': 'iss-panel',
               tabIndex: on ? 0 : -1,
               onClick: function () { selectTab(ti, false); },
               onKeyDown: function (e) { onTabKeyDown(e, ti); },
-              style: { minHeight: 44, padding: '7px 12px', borderRadius: 9, fontSize: 12, fontWeight: 800, cursor: 'pointer', background: on ? '#0ea5e9' : PANEL, color: on ? '#04121f' : TEXT, border: on ? '2px solid #7dd3fc' : '1px solid #334155' }
-            }, h('span', { className: 'iss-tab-icon', 'aria-hidden': 'true' }, t2.icon), t2.label);
+              title: t2.label, 'aria-label': t2.label.toLowerCase().indexOf(art[0].toLowerCase()) >= 0 ? t2.label : art[0] + ' · ' + t2.label
+            }, h('svg', { className: 'iss-tab-icon', 'aria-hidden': 'true', focusable: 'false', viewBox: '0 0 24 24', fill: 'none',
+              stroke: 'currentColor', strokeWidth: 1.7, strokeLinecap: 'round', strokeLinejoin: 'round' },
+              h('path', { d: art[1] })), art[0]);
           })),
-        // Quick Station Mission Starters (hidden during quiz or active orbit prediction)
-        (tab !== 'quiz' && !(tab === 'orbit' && !orbitAnswerVisible)) && h('div', {
-          className: 'iss-starter-bar',
-          role: 'group',
-          'aria-label': __alloT('stem.spacestation.quick_starters_aria', 'Quick station workflows')
-        },
-          h('span', { className: 'iss-starter-label' }, __alloT('stem.spacestation.quick_starters_label', 'Quick Stations:')),
-          [
-            { id: 'map', label: __alloT('stem.spacestation.starter_map', '🛰️ 3D Station Map') },
-            { id: 'interior', label: __alloT('stem.spacestation.starter_crew', '🧑‍🚀 Microgravity Shift') },
-            { id: 'operations', label: __alloT('stem.spacestation.starter_ops', '⚡ Life Support Ops') },
-            { id: 'orbit', label: __alloT('stem.spacestation.starter_orbit', '🌍 Orbit Lab') },
-            { id: 'missions', label: __alloT('stem.spacestation.starter_dock', '🚀 Docking Sim') }
-          ].map(function (st) {
-            return h('button', {
-              key: 'iss-st-' + st.id,
-              type: 'button',
-              className: 'iss-starter-chip',
-              'aria-pressed': tab === st.id ? 'true' : 'false',
-              onClick: function () {
-                var idx = TABS.findIndex(function (candidate) { return candidate.id === st.id; });
-                if (idx >= 0) selectTab(idx, false);
-              }
-            }, st.label);
-          })
-        ),
         h('div', { className: 'iss-panel', id: 'iss-panel', role: 'tabpanel', 'aria-labelledby': 'iss-tab-' + tab, tabIndex: 0 },
           tab === 'interior' ? renderInterior() :
           tab === 'operations' ? renderOperations() :

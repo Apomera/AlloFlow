@@ -21,6 +21,7 @@ beforeAll(() => {
   ({ createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/client')));
   act = React.act;
   global.React = window.React = React;
+  loadAlloModule('view_spotlight_tour_module.js');
   global.IS_REACT_ACT_ENVIRONMENT = true;
   window.AlloRoleContext = React.createContext({});
   window.AlloActiveViewContext = React.createContext({ activeView: 'simplified' });
@@ -127,6 +128,7 @@ describe('the tour follows the reduce-animations setting', () => {
     const target = { scrollIntoView: vi.fn(), getBoundingClientRect: () => ({ top: 80, left: 20, right: 200, bottom: 180, width: 180, height: 100 }) };
     const api = new Function('ctx', `
       const {tourSteps,_resolveTourEl,setTourRect}=ctx;
+      const _tourRuntime=window.AlloModules.TourRuntime,_tourInSection=()=>true;
       const runTour=true,spotlightMessage=null,customTourSteps=null,tourStep=0,alloBotRef={current:null},DOM_TO_TOOL_ID_MAP={};
       const _tourRunContextRef={current:{}},_tourTravelDirectionRef={current:1},setTourStep=()=>{},setRunTour=()=>{},setCustomTourSteps=()=>{},setBotSpotlightPos=()=>{};
       const useCallback=fn=>fn;
@@ -512,7 +514,7 @@ describe('tour card navigation', () => {
   });
 
   it('supports ArrowDown/ArrowUp keyboard navigation in Tour Index and layers Help Mode AlloBot above its beam', () => {
-    expect(hostSource).toContain('z-index: 11055 !important; /* Above spotlight beam (11050)');
+    expect(readFileSync('view_spotlight_tour_module.js', 'utf8')).toContain('z-index: 11055 !important; /* Above spotlight beam (11050)');
     expect(hostSource).toContain('alloBotRef.current.moveTo(botX, botY)');
     const nav = navigator({
       sections: [
@@ -577,7 +579,7 @@ describe('tour card navigation', () => {
 
   it('docks Help Mode popup vertically on narrow mobile screens, persists visited tour steps, and offers Read Aloud in Peek mode', () => {
     expect(hostSource).toContain("allo_tour_visited_steps");
-    expect(hostSource).toContain("helpKey: 'read_this_page_toggle'");
+    expect(readFileSync('view_spotlight_tour_source.jsx', 'utf8')).toContain("helpKey: 'read_this_page_toggle'");
     const spotlightCode = readFileSync('view_spotlight_tour_module.js', 'utf8');
     window.AlloModules = window.AlloModules || {};
     delete window.AlloModules.SpotlightTourView;

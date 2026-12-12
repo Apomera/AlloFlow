@@ -1,0 +1,27 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 270">
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1"><stop stop-color="#a5dcff"/><stop offset="1" stop-color="#f7fdf6"/></linearGradient>
+    <linearGradient id="lake" x2="0" y2="1"><stop stop-color="#4fc8d0"/><stop offset="1" stop-color="#2878ad"/></linearGradient>
+    <marker id="tip" viewBox="0 0 10 10" refX="7" refY="5" markerWidth="4" markerHeight="4" orient="auto"><path fill="#13456e" d="M0 0 10 5 0 10z"/></marker>
+    <path id="pine" d="M0 0v-8h-10l7-12h-5l8-17 8 17H3L10-8H1v8" fill="#0b625e"/>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h640v270H0z"/>
+  <circle fill="#fff4b7" cx="68" cy="63" r="48"/><circle fill="#ffbd32" cx="68" cy="63" r="34"/>
+  <path fill="#9cc9ce" d="M0 177 96 123 175 182 289 127 390 183 514 121 640 185V270H0"/>
+  <path fill="#557ba1" d="M385 215 558 46 640 135V270H375"/>
+  <path fill="#fff" d="m498 105 60-59 49 53-38-17-5 15-20-12z"/>
+  <path fill="#5cb89d" d="M0 150Q70 183 140 164T376 192Q525 200 640 112V270H0"/>
+  <path fill="url(#lake)" d="M0 201Q96 185 216 200T485 197L640 211V270H0"/>
+  <path fill="#248476" d="M640 148Q511 153 433 208L640 258M0 171 103 203 0 222"/>
+  <use href="#pine" x="48" y="194"/><use href="#pine" x="75" y="199"/><use href="#pine" x="529" y="207"/><use href="#pine" x="558" y="196"/><use href="#pine" x="598" y="177"/>
+  <path stroke="#e7ffff" stroke-width="4" stroke-linecap="round" d="M119 216h76m-41 14h62m151 11h94m-30-11h38"/>
+  <path fill="#fff" d="M244 88a26 26 0 0 1 7-52 49 49 0 0 1 87 4 35 35 0 0 1 62 8 21 21 0 0 1 6 40z"/>
+  <g stroke="#2179b5" stroke-width="5" stroke-linecap="round"><path d="m347 104-7 14m40-14-7 14m42-14-7 14m-50 19-7 14m40-14-7 14m33 8-7 14"/></g>
+  <g fill="none" stroke="#13456e" stroke-dasharray="8 5" stroke-width="5" marker-end="url(#tip)">
+    <path d="M146 177Q113 92 207 66"/>
+    <path d="M446 90Q488 122 449 177"/>
+    <path d="M357 231H254"/>
+  </g>
+  <g fill="#242960" stroke="white" stroke-width="3"><circle cx="140" cy="125" r="20"/><circle cx="300" cy="54" r="20"/><circle cx="466" cy="126" r="20"/><circle cx="307" cy="231" r="20"/></g>
+  <g fill="white" font-family="system-ui,sans-serif" font-weight="bold" text-anchor="middle" font-size="25"><text x="140" y="134">1</text><text x="300" y="63">2</text><text x="466" y="135">3</text><text x="307" y="240">4</text></g>
+</svg>

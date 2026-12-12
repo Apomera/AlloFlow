@@ -935,7 +935,7 @@
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: frm,
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa') ? bi : ''
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa' || bi === 'ln' || bi === 'rw' || bi === 'rn' || bi === 'ps') ? bi : ''
       };
     } catch (_) {
       return empty;
@@ -1320,9 +1320,14 @@
     try { plan = planNow(pick, 'rehearsal'); } catch (error) {
       planStop = said(error);
       setText('known-line', planStop);
+      setText('rehearsal-example', 'Choose the facts the student knows below to see an example.');
       setText('known-sub', '');
       return;
     }
+    var sample = plan.cards.slice(0, 3).map(function (card) {
+      return (word(card.fact) + (card.study ? ' = ' + builder.answerOf(card.fact) : ' = ?')).replace(/ /g, '\u00a0');
+    });
+    setText('rehearsal-example', sample.join(' \u2192 '));
     setText('known-line', 'New ' + (plan.newFacts.length === 1 ? 'fact' : 'facts') + ' in this file: ' + listed(plan.newFacts.map(word)) + '.');
     var sub = [capital(count(plan.cards.length, 'card')) + '. ' + plan.cards.filter(function (c) { return c.role === 'known'; }).length + ' are facts the student knows.'];
     // 2026-11-13: a known fact and its turnaround take turns as one; a known fact that is a new fact turned around is not used.
@@ -1340,7 +1345,21 @@
     setText('known-sub', sub.join(' '));
     setText('step-2-problem', '');
   }
+  function showMathHelp() {
+    setText('math-help-now', (state.recallFirst ? 'Answer from memory' : 'Study first')
+      + (state.teachMissed === false ? ' · Extra help off' : ' · Teach after a miss'));
+  }
   function drawStep2() {
+    var pick = chosen();
+    if (pick && pick.facts.length) {
+      var fact = pick.facts[0], prompt = word(fact), answer = builder.answerOf(fact);
+      setText('method-facts', (pick.set ? pick.set.name : 'My own facts') + ' · ' + count(pick.facts.length, 'fact'));
+      setText('ccc-example', state.recallFirst
+        ? 'Try ' + prompt + ' before seeing the answer, ' + answer + '.'
+        : 'Study ' + prompt + ' = ' + answer + '. Cover the answer and type it from memory.');
+    }
+    show('math-help', !!state.method);
+    showMathHelp();
     syncRadios('method', state.method);
     syncRadios('recall', state.recallFirst ? 'memory' : 'study');
     if ($('f-teach-missed')) $('f-teach-missed').checked = state.teachMissed !== false;
@@ -1371,7 +1390,7 @@
   function drawTitle() {
     var field = $('f-title');
     if (field && field.value !== state.title) field.value = state.title;
-    setText('title-hint', 'The student sees it at the top of the file. The results file\'s name starts with it. Left empty, it is "' + titleFallback() + '".');
+    if (field) field.placeholder = titleFallback();
   }
   function syncCodeName() {
     var field = $('f-batch-names');
@@ -1391,6 +1410,7 @@
     show('download-docx', false);
     show('download-routine', false);
     show('download-bundle', false);
+    show('paper-choices', false);
     show('math-ws-options', false);
     show('save', false);
     show('after-save', false);
@@ -1618,13 +1638,13 @@
     }
     if (mpActionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderReadinessBar === 'function') {
       var mpMethod = state.method === 'rehearsal' ? 'Rehearsal' : 'Cover, copy, compare';
+      if (state.recallFirst) mpMethod += ' · Answer from memory';
       var mpGlossCount = Object.keys(cleanGlossaryObj(state.bilingualGlossary)).length;
       window.AlloPacketHandoff.renderReadinessBar(mpActionsRow, {
-        bytes: built.bytes,
         homeLanguages: cleanHomeLanguages(state.homeLanguages),
         stationMode: !!state.stationMode,
         qrSealed: !!(autoQrCtrl && typeof autoQrCtrl.isOn === 'function' && autoQrCtrl.isOn()),
-        extra: count(built.cards, 'card') + ' \u00b7 ' + mpMethod
+        extra: mpMethod
           + (mpGlossCount ? (' \u00b7 ' + mpGlossCount + (mpGlossCount === 1 ? ' glossary term' : ' glossary terms')) : ''),
       });
     }
@@ -1651,7 +1671,11 @@
     rows.push(['After 3 misses', result.lesson.teachFacts ? 'The file shows the fact with its answer and a line that counts it out. Nothing is asked on that card.' : 'No teaching card.']);
     rows.push(['Clock', 'None.']);
     rows.push(['Title', result.lesson.title]);
-    built = { baseHtml: result.html, html: result.html, name: result.lesson.lessonId + '.html', bytes: 0, lesson: lesson, plain: result.lesson.lessonId + '.html', slug: result.lesson.lessonId || 'math-practice', title: result.lesson.title || 'Math Fact Practice', plan: plan, cards: cards, summaryBase: rows, codeName: '' };
+    // Keep the set number on downloads without changing the scored lesson ID.
+    var fileStem = result.lesson.lessonId || 'math-practice';
+    var setNumber = window.location.search === '?from=returns' && / - Set ([1-9]\d{0,2})$/.exec(result.lesson.title);
+    if (setNumber) fileStem += '-set-' + setNumber[1];
+    built = { baseHtml: result.html, html: result.html, name: fileStem + '.html', bytes: 0, lesson: lesson, plain: fileStem + '.html', slug: fileStem, title: result.lesson.title || 'Math Fact Practice', plan: plan, cards: cards, summaryBase: rows, codeName: '' };
     applySingleCodeName();
     drawPreviewNote(edited);
     show('summary', true);
@@ -1659,6 +1683,7 @@
     show('download-docx', true);
     show('download-routine', true);
     show('download-bundle', !!(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function'));
+    show('paper-choices', true);
     show('math-ws-options', true);
     show('save', true);
     try { drawPaper(result, plan); } catch (_) { clearPaper(); }
@@ -2547,6 +2572,8 @@
     return list.names.length === 1 ? list.names[0] : '';
   }
   function drawBatch() {
+    var classInput = $('f-batch-names');
+    if (classInput && classInput._packetClassList) classInput._packetClassList.sync();
     var list = batchList(), n = list.names.length, parts = [];
     var btn = $('batch-make');
     if (n === 0) {
@@ -2963,7 +2990,7 @@
     Array.prototype.forEach.call(doc.querySelectorAll('input[name="method"]'), function (radio) {
       radio.addEventListener('change', function () { if (!radio.checked) return; state.method = radio.value; resetPreview(false); remember(); setText('step-2-problem', ''); drawStep2(); });
     });
-    if ($('f-teach-missed')) $('f-teach-missed').addEventListener('change', function () { state.teachMissed = this.checked; remember(); });
+    if ($('f-teach-missed')) $('f-teach-missed').addEventListener('change', function () { state.teachMissed = this.checked; showMathHelp(); remember(); });
     Array.prototype.forEach.call(doc.querySelectorAll('input[name="recall"]'), function (radio) {
       radio.addEventListener('change', function () { if (!radio.checked) return; state.recallFirst = radio.value === 'memory'; resetPreview(false); remember(); setText('step-2-problem', ''); drawStep2(); });
     });
@@ -3007,6 +3034,9 @@
     $('f-batch-names').addEventListener('input', function () { setText('batch-problem', ''); applySingleCodeName(); drawBatch(); });
     $('batch-make').addEventListener('click', saveBatchZip);
     if ($('batch-load') && $('batch-file')) {
+      if (window.AlloPacketHandoff && window.AlloPacketHandoff.mountClassList) {
+        window.AlloPacketHandoff.mountClassList($('f-batch-names'), $('batch-load').parentNode);
+      }
       $('batch-load').addEventListener('click', function () { $('batch-file').value = ''; $('batch-file').click(); });
       $('batch-file').addEventListener('change', function () {
         var file = this.files && this.files[0];

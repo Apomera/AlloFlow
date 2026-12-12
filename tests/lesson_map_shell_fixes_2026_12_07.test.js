@@ -1,3 +1,4 @@
+import { sidebarView } from './helpers/workspace_sidebar.js';
 import { describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 
@@ -214,11 +215,84 @@ describe('opening a resource from anywhere shows it instead of leaving it behind
   });
 });
 
-describe('finished-example loader tells voice whether it worked', () => {
-  const code = slice(host, '                      onLoadFinishedExample: async () => {', '                      onOpenReadingLibrary:');
-  it('returns ok:false on both failure paths and ok:true after a load', () => {
-    expect(code).toMatch(/'warning'\);\s+return \{ ok: false \};/);
-    expect(code).toMatch(/'success'\);\s+return \{ ok: true \};\s+\}\s+return \{ ok: false \};\s+\},/);
+describe('Lesson Map workspace actions', () => {
+  const compiled = fs.readFileSync('view_lesson_map_module.js', 'utf8');
+  const binding = slice(host, '...View.createWorkspaceActions({', '                      onOpenWordSounds:');
+  function setup(overrides = {}) {
+    const win = { React: {}, __alloLazyMathFluency: vi.fn(), __alloPromoteModule: vi.fn() };
+    const fetch = vi.fn();
+    const storage = { setItem: vi.fn() };
+    new Function('window', 'fetch', 'localStorage', compiled)(win, fetch, storage);
+    const env = {
+      View: win.AlloModules.LessonMapView, gradeLevel: '4th Grade', t: () => '', inputText: '',
+      _isCanvasEnv: false, showUDLGuide: false, isExecutingBlueprint: false,
+      ...overrides,
+    };
+    const deps = new Proxy(env, {
+      has: () => true,
+      get: (obj, key) => typeof key === 'string' ? (obj[key] ??= vi.fn()) : undefined,
+    });
+    const actions = new Function('env', 'with (env) { return {' + binding + '}; }')(deps);
+    return { actions, env, win, storage, fetch };
+  }
+
+  it('reports a missing or rejected example without navigating away', async () => {
+    const { actions, env, fetch } = setup({ _isCanvasEnv: true, loadProjectFromJson: vi.fn().mockResolvedValue({ success: false }) });
+    fetch.mockRejectedValueOnce(Error('offline')).mockResolvedValueOnce({ ok: true, json: async () => ({ history: [] }) });
+    expect(await actions.onLoadFinishedExample()).toEqual({ ok: false });
+    expect(await actions.onLoadFinishedExample()).toEqual({ ok: false });
+    expect(fetch).toHaveBeenCalledTimes(2);
+    expect(env.loadProjectFromJson).toHaveBeenCalledOnce();
+    expect(env.setLessonMapSurface).not.toHaveBeenCalled();
+  });
+
+  it('loads the teacher example with the source check and returns to the map', async () => {
+    const { actions, env, fetch } = setup({ loadProjectFromJson: vi.fn().mockResolvedValue({ success: true }) });
+    const pack = { sampleSourceCheck: { type: 'analysis' }, history: [{ type: 'simplified', data: 'sample passage' }] };
+    fetch.mockResolvedValueOnce({ ok: false }).mockResolvedValueOnce({ ok: true, json: async () => pack });
+    expect(await actions.onLoadFinishedExample()).toEqual({ ok: true });
+    expect(fetch).toHaveBeenLastCalledWith('../allopacks/current/photosynthesis_grade7.allopack.json', { credentials: 'omit', referrerPolicy: 'no-referrer' });
+    expect(env.loadProjectFromJson).toHaveBeenCalledWith({ ...pack, history: [pack.sampleSourceCheck, ...pack.history] });
+    expect(env.setInputText).toHaveBeenCalledWith('sample passage');
+    expect(env.setLessonMapSurface).toHaveBeenCalledWith('map');
+  });
+
+  it.each([['onLaunchMathFluency', 'math-fluency-probe'], ['onLaunchFluencyMaze', 'math-fluency-maze']])('opens %s with matching history and viewer state', (key, type) => {
+    const { actions, env, win } = setup();
+    actions[key]();
+    expect(win.__alloLazyMathFluency).toHaveBeenCalledOnce();
+    const [item] = env.setHistory.mock.calls[0][0]([]);
+    expect(item).toMatchObject({ type, config: { grade: env.gradeLevel } });
+    expect(env.setGeneratedContent).toHaveBeenCalledWith({ type, id: item.id, data: item.data, config: item.config });
+    expect(env.setActiveView).toHaveBeenCalledWith(type);
+    expect(env.setLessonMapSurface).toHaveBeenCalledWith('viewer');
+  });
+
+  it('respects empty reading input and workspace preferences', () => {
+    const { actions, env, storage } = setup();
+    actions.onReadOriginal();
+    expect(env.handleReadOriginal).toHaveBeenCalledOnce();
+    expect(env.setLessonMapSurface).not.toHaveBeenCalled();
+    actions.onExitToFullWorkspace();
+    expect(env.setLessonMapMode).toHaveBeenCalledWith(false);
+    expect(storage.setItem).toHaveBeenCalledWith('alloflow_teacher_workspace', 'full');
+  });
+
+  it('preserves reviewed execution, preview and cancellation guards', () => {
+    const { actions, env, win } = setup({ activeBlueprint: { title: 'Animals' } });
+    actions.blueprint.onExecute();
+    expect(env.handleExecuteBlueprint).toHaveBeenCalledOnce();
+    win.AlloModules.UdlChat = { supportsReviewedBlueprintExecution: true };
+    actions.blueprint.onExecute();
+    expect(env.handleSendUDLMessage).toHaveBeenCalledWith({ action: 'command-approved-blueprint', blueprint: env.activeBlueprint });
+    actions.blueprint.onPreviewStep(3);
+    expect(env.setShowUDLGuide).toHaveBeenCalledWith(true);
+    expect(env.handlePreviewBlueprintStep).toHaveBeenCalledWith(3);
+    actions.blueprint.onCancel();
+    expect(env.archiveLivePlan).toHaveBeenCalledBefore(env.setActiveBlueprint);
+    const busy = setup({ isExecutingBlueprint: true });
+    busy.actions.blueprint.onCancel();
+    expect(busy.env.setActiveBlueprint).not.toHaveBeenCalled();
   });
 });
 
@@ -376,7 +450,7 @@ describe('one rule decides when the viewer replaces the Lesson Map', () => {
     // Every way the shell hands out the project loader goes through the quiet wrapper.
     expect(host).toContain("const handleLoadProjectKeepMap = _lmKeepMap('quiet', handleLoadProject, 300);");
     expect(host).toContain('get handleLoadProject() { return handleLoadProjectKeepMap; }');
-    expect(host).toContain('handleLoadProject={handleLoadProjectKeepMap}');
+    expect(sidebarView(host, 'WorkspaceHistory')).toContain('handleLoadProject={handleLoadProjectKeepMap}');
     expect(host).toContain('onChange={handleLoadProjectKeepMap}');
     expect(host).not.toMatch(/[={(] ?handleLoadProject[})]/);
     expect(host).toContain("const restoreCanvasWorkspaceSnapshotKeepMap = _lmKeepMap('quiet', restoreCanvasWorkspaceSnapshot, 300);");

@@ -47,6 +47,11 @@ const CONFIGS = {
     output: 'view_cold_path_surfaces_module.js',
     exports: ['AiBackendSettingsView', 'LmsAuditBannerView', 'ReadThisPagePanelView'],
   },
+  ResourceContext: {
+    source: 'resource_clarity_footer_source.jsx',
+    output: 'view_resource_context_module.js',
+    exports: ['ResourceContext'],
+  },
   ColdPathScreens: {
     source: 'view_cold_path_screens_source.jsx',
     output: 'view_cold_path_screens_module.js',
@@ -85,7 +90,11 @@ function buildFirstWaveModule(key, sourceOverride) {
     plugins: ['@babel/plugin-transform-react-jsx'],
     configFile: false,
     babelrc: false,
-    comments: true,
+    // HostHandlers is loaded on every boot. Keep notices in its compact output.
+    ...(key === 'HostHandlers' ? {
+      compact: true,
+      shouldPrintComment: text => /copyright|licen[cs]e|@preserve|\bAGPL\b|GNU Affero/i.test(text),
+    } : { comments: true }),
   }).code;
   const registrations = config.exports
     .map(name => `window.AlloModules.${name} = ${name};`)
@@ -99,6 +108,9 @@ function buildFirstWaveModule(key, sourceOverride) {
     `if (!React) { console.error('[${key}] React not found on window'); return; }`,
     'window.AlloModules = window.AlloModules || {};',
     `if (window.AlloModules.${key}) return;`,
+    ...(key === 'ShareSessionSurfaces'
+      ? ['const mailboxLiteSource = ' + JSON.stringify(require('./dev-tools/build_mailbox_lite.cjs')()) + ';']
+      : []),
     compiled,
     registrations,
     `window.AlloModules.${key} = window.AlloModules.${config.exports[0]};`,

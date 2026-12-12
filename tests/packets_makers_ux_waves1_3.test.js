@@ -275,13 +275,13 @@ describe('Wave 1-3: Word Sounds Maker upgrades', () => {
     await waitFor(() => $('own-voice-link').getAttribute('href').includes('#words='), 'own-voice-link hash');
     expect($('own-voice-link').getAttribute('href')).toBe('packets-voice.html#words=zylox');
 
-    // Step 3 Symbol Runner link inside #paper
+    // Quick Naming belongs with additional device options.
     const pickRadio = d.querySelector('input[name="mode"][value="pick"]');
     pickRadio.checked = true;
     pickRadio.dispatchEvent(new w.Event('change', { bubbles: true }));
     const srLink = $('open-symbol-runner');
     expect(srLink).toBeTruthy();
-    expect(srLink.closest('#paper')).toBeTruthy();
+    expect(srLink.closest('.output-more')).toBeTruthy();
   }, 20000);
 });
 
@@ -316,15 +316,14 @@ describe('Wave 1-3: Vocabulary Maker upgrades', () => {
     return { w, d, $: (id) => d.getElementById(id), revoked, previewStops, savedZips };
   }
 
-  it('has 3-button .actions-file, Paper & screen after #summary-list, .more live summary, pagehide cleanup, reopen close/drop, and batch orderSeed rotation', async () => {
+  it('separates device, print and class actions, keeps live summary, pagehide cleanup, reopen close/drop and batch orderSeed rotation', async () => {
     const { w, d, $, revoked, previewStops, savedZips } = openVocab();
-    expect([...d.querySelectorAll('#step-3 .actions-file button, #step-3 .actions-file a')].map((n) => n.id)).toEqual(['back-3', 'try', 'save']);
-    const listIdx = [...$('step-3').children].indexOf($('summary-list'));
-    const paperIdx = [...$('step-3').children].indexOf($('paper'));
-    expect(paperIdx).toBeGreaterThan(listIdx);
+    expect([...d.querySelectorAll('#step-3 .actions-file > button, #step-3 .actions-file > a')].map((n) => n.id)).toEqual(['back-3', 'try', 'save']);
+    expect($('summary-list').closest('.output-review').open).toBe(false);
+    expect($('paper').previousElementSibling.classList.contains('output-picker')).toBe(true);
     expect($('paper').contains($('print-cards'))).toBe(true);
-    expect($('paper').contains($('open-present-export'))).toBe(true);
-    expect($('paper').contains($('open-symbol-runner'))).toBe(true);
+    expect($('open-present-export').closest('.output-together')).toBeTruthy();
+    expect($('open-symbol-runner').closest('.output-more')).toBeTruthy();
     expect($('more').classList.contains('more')).toBe(true);
     expect($('more-now').textContent.length).toBeGreaterThan(5);
 

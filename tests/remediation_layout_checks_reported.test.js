@@ -11,6 +11,7 @@ const require = createRequire(import.meta.url);
 const Verification = require(resolve('desktop/mcp/remediation_verification.cjs'));
 let pipeline;
 beforeAll(() => {
+  loadAlloModule('verification_policy_module.js');
   loadAlloModule('doc_pipeline_module.js');
   const stubModel = async () => '{}';
   pipeline = window.AlloModules.createDocPipeline({
@@ -35,6 +36,7 @@ const TARGET_FAIL = { targetSize: { criterion: '2.5.8', passed: false, undersize
 // A result the verdict otherwise calls ready to hand out.
 const result = (layout) => ({
   afterScore: 98, integrityCoverage: 100, fidelityNotes: [],
+  verificationAudit: { score: 100, issues: [] },
   axeAudit: Object.assign({ score: 100, totalViolations: 0, totalIncomplete: 0 }, layout === undefined ? {} : { wcag22LayoutChecks: layout }),
   secondEngineAudit: { score: 100, failViolations: 0, potentialViolations: 0, manualViolations: 0 },
 });

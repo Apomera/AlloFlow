@@ -9,12 +9,12 @@ let chunkText;
 const root = process.cwd();
 
 function loadChunkTextFromHost() {
+  loadAlloModule('utils_pure_module.js');
   const source = readFileSync(resolve(root, 'AlloFlowANTI.txt'), 'utf8');
   const start = source.indexOf('  const chunkText = (value, maxLength) => {');
   const end = source.indexOf('\n  const handleAiUrlSearch', start);
   if (start < 0 || end < 0) throw new Error('Unable to locate chunkText in AlloFlowANTI.txt');
-  const declaration = source.slice(start, end).replace('  const chunkText', 'const chunkText');
-  return new Function(`${declaration}\nreturn chunkText;`)();
+  return new Function(source.slice(start, end) + '\nreturn chunkText;')();
 }
 
 beforeAll(() => {

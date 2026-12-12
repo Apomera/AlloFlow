@@ -12,7 +12,18 @@ const require = createRequire(import.meta.url);
 const babel = require('@babel/core');
 const header = readFileSync('view_header_source.jsx', 'utf8');
 const elements = [];
-function walk(node) { if (!node || typeof node !== 'object') return; if (node.type === 'JSXElement') elements.push(node); for (const value of Object.values(node)) { if (Array.isArray(value)) value.forEach(walk); else if (value && typeof value === 'object') walk(value); } }
+const declarations = new Map();
+function walk(node) {
+  if (!node || typeof node !== 'object') return;
+  if (node.type === 'JSXElement') elements.push(node);
+  if (node.type === 'VariableDeclarator' && node.id.type === 'Identifier') {
+    declarations.set(node.id.name, 'const ' + header.slice(node.start, node.end) + ';');
+  }
+  for (const value of Object.values(node)) {
+    if (Array.isArray(value)) value.forEach(walk);
+    else if (value && typeof value === 'object') walk(value);
+  }
+}
 walk(parse(header, { sourceType: 'script', plugins: ['jsx'] }));
 const select = elements.find(n => n.openingElement.attributes.some(a => a.name?.name === 'id' && a.value?.value === 'header-spoken-output-voice'));
 const code = babel.transformSync('(' + header.slice(select.start, select.end) + ')', { plugins: ['@babel/plugin-transform-react-jsx'], configFile: false, babelrc: false }).code;
@@ -21,11 +32,13 @@ const policyCheck = header.slice(header.indexOf('function _hdrHardAiPolicyBlocke
 // The select's value and its offline Piper group come from the header's own derivations
 // (piperVoiceOptions ... outputVoice). Run them as written, on a device with no Piper engine
 // loaded (no window._piperTTS / __loadPiperTTS), where they yield no Piper voices.
-const voiceChainFrom = header.indexOf('  const piperVoiceOptions = '), voiceChainTo = header.indexOf('  const chooseOutputVoice = ', voiceChainFrom);
-if (voiceChainFrom < 0 || voiceChainTo < 0) throw new Error('view_header_source.jsx: piperVoiceOptions..outputVoice derivations not found');
-const voiceChain = header.slice(voiceChainFrom, voiceChainTo);
-if (!voiceChain.includes('const outputVoice =')) throw new Error('view_header_source.jsx: outputVoice derivation not found');
-const onDeviceLines = header.split('\n').filter(l => /const (studentOnDeviceKokoro|studentVoiceValue) =/.test(l)).map(l => l.trim()).join('\n');
+// Extract complete declarations, excluding the JSX renderers between them.
+const derive = (...names) => names.map(name => {
+  if (!declarations.has(name)) throw new Error('Missing voice derivation: ' + name);
+  return declarations.get(name);
+}).join('\n');
+const voiceChain = derive('piperVoiceOptions', 'activePiperCode', 'activePiper', 'studentVoiceValue', 'outputVoice');
+const onDeviceLines = derive('studentOnDeviceKokoro', 'studentVoiceValue');
 
 function render(scopeExtra) {
   const h = (type, props, ...children) => ({ type, props: props || {}, children });
@@ -69,10 +82,9 @@ describe('header spoken-output voice picker under student AI off', () => {
     expect(value).toBe('Kore');
   });
   const onDevice = (extra) => vm.runInNewContext(onDeviceLines + '; ({ studentOnDeviceKokoro, studentVoiceValue })', {
-    studentDeviceVoiceOnly: true, kokoroCapability: { ok: true }, kokoroSavedOnDevice: null, selectedVoice: 'af_heart',
+    studentDeviceVoiceOnly: true, activePiper: null, kokoroCapability: { ok: true }, kokoroSavedOnDevice: null, selectedVoice: 'af_heart',
     KOKORO_VOICES: [{ id: 'af_heart' }], window: {}, ...extra });
   it('offers a Kokoro voice already on the device next to the device voice', () => {
-    expect(onDeviceLines.split('\n')).toHaveLength(2);
     const loaded = onDevice({ window: { _kokoroTTS: { ready: true } } });
     expect(loaded).toEqual({ studentOnDeviceKokoro: true, studentVoiceValue: 'af_heart' });
     expect(onDevice({ kokoroSavedOnDevice: true }).studentOnDeviceKokoro).toBe(true);

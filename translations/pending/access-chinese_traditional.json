@@ -1,0 +1,5 @@
+{
+  "roles.voice_access_tip": "瀏覽器或作業系統可能會要求您先啟用一次麥克風。授權後，系統就會開始持續聆聽語音指令。 語音存取是選用功能。您仍可使用觸控、指標裝置或鍵盤。",
+  "speech_setup.ui.storage_available": "可用空間：{free} MB",
+  "speech_setup.ui.include_voice_clips": "加入我錄製的語音片段（{count} 段）"
+}

@@ -7815,6 +7815,47 @@ const getCore = () => root.AlloWordPracticeCore;
 .awp-symbol-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(5.5rem,1fr));gap:.375rem;max-height:11rem;overflow:auto}
 .awp .awp-symbol-grid button{min-height:48px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.2rem;padding:.35rem;font-size:.75rem}
 .awp-symbol-grid img{width:28px;height:28px;object-fit:contain}
+/* In-app and standalone presentation. Keep the card itself available to reading themes and annotations. */
+.awp-player>.awp-head{margin-bottom:.45rem;gap:.5rem 1rem}
+.awp-player>.awp-head h1:not(.allo-anno-scope *){margin:0;display:flex;align-items:center;gap:.8rem;min-width:0;font-size:clamp(1.25rem,2.2vw,1.7rem);line-height:1.22}
+.awp-player>.awp-head h1::before{content:"";flex:none;width:.95em;height:.72em;border:2px solid currentColor;border-radius:.17em;box-shadow:-.12em .12em 0 -.045em #a5b4fc;transform:rotate(-7deg);margin-inline-start:.14em}
+.awp-player .awp-meta{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem 1.2rem}
+.awp-meta .awp-appearance-panel{margin:0;font-size:.93rem}
+.awp-meta .awp-appearance-panel>summary{display:flex;align-items:center;gap:.6em}
+.awp-meta .awp-appearance-panel>summary::-webkit-details-marker{display:none}
+.awp-meta .awp-appearance-panel>summary::before{content:"";width:.46em;height:.46em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-.14em)}
+.awp-meta .awp-appearance-panel[open]{flex:1 0 100%;max-width:100%;padding-bottom:1rem}
+.awp-meta .awp-appearance-panel[open]>summary::before{transform:rotate(225deg)}
+.awp .awp-meta p.awp-progress:not(.allo-anno-scope *){display:flex;align-items:center;flex:1 1 11rem;gap:1rem;margin:0;font-weight:650;font-size:.95rem}
+.awp-progress::after{content:"";flex:1;min-width:2rem;height:.45rem;border-radius:1rem;background:linear-gradient(to right,#4164cc,#0a9384) left center/var(--awp-progress,0%) 100% no-repeat,rgba(126,143,174,.26);transition:background-size .2s}
+.awp-progress:dir(rtl)::after{background-position:right center}
+.awp-player>.awp-stage{margin:.5rem 0 1.25rem;border-radius:1.35rem;box-shadow:0 4px 0 var(--awp-card-border,#d2dcef),0 10px 20px -10px rgb(26 49 97 / 18%);scrollbar-gutter:stable both-edges}
+.awp-player .awp-stage .awp-card>.awp-definition+.awp-example{border-inline-start:.12em solid var(--awp-card-accent,#4164cc);padding-inline-start:.55em}
+.awp-player .awp-controls{gap:.5rem;align-items:center}
+.awp-player .awp-controls button{display:inline-flex;align-items:center;justify-content:center;gap:.65em;font-weight:600;min-height:3rem;border-radius:.8rem}
+.awp-player .awp-controls button.awp-audio:disabled,.awp-player .awp-round-controls button:disabled{display:none}
+.awp-player .awp-controls .awp-review{margin-inline-start:auto}
+.awp-player .awp-controls .awp-review::before{content:"";width:.72em;height:.95em;background:currentColor;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%,0 0,14% 14%,14% 76%,50% 60%,86% 76%,86% 14%,14% 14%)}
+.awp-player .awp-controls .awp-review[aria-pressed=true]::before{clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%)}
+.awp-player .awp-controls .awp-prev::before,.awp-player .awp-controls .awp-next::after{content:"";width:.48em;height:.48em;flex:none;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
+.awp-player .awp-controls .awp-prev::before,.awp-player[dir=rtl] .awp-controls .awp-next::after{transform:rotate(225deg)}
+.awp-player[dir=rtl] .awp-controls .awp-prev::before{transform:rotate(45deg)}
+.awp-player button.awp-primary:enabled{background:#314fc2;color:#fff;border-color:#314fc2;box-shadow:0 2px 4px #19367f26}
+.awp-player button.awp-primary:enabled:hover{background:#203d9c}
+.awp-player .awp-footer{align-items:center;border-top:1px solid #8495b250;padding-top:.6rem}
+.awp-player .awp-footer button:not(.awp-primary),.awp-player .awp-head button{font-size:.93rem;font-weight:600}
+.awp-player .awp-footer button:not(.awp-primary):enabled{background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:.2em}
+.awp-player .awp-key-help>summary{cursor:pointer;min-height:44px;line-height:44px}
+.awp-player .awp-key-help[open]{flex:1 0 100%}
+.awp-player .awp-footer p.awp-note{margin:0;max-width:100%}
+@media(max-width:640px){
+.awp-player .awp-head .awp-row,.awp-player .awp-controls{gap:.4rem}
+.awp-player .awp-controls button,.awp-player .awp-head button{flex:auto;font-size:.94rem;padding:.45rem .6rem;gap:.4em}
+.awp-player .awp-meta{gap:.3rem .75rem}
+.awp .awp-meta p.awp-progress:not(.allo-anno-scope *){flex-basis:8rem;gap:.45rem}
+.awp-player>.awp-stage{scrollbar-gutter:auto;border-radius:1rem}
+.awp-player .awp-controls .awp-prev::before,.awp-player .awp-controls .awp-next::after{display:none}
+}
 @media(prefers-reduced-motion:reduce){.awp *{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
 :where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])){color:var(--allo-rt-fg,#432714);background:var(--allo-rt-bg,#fff1e6)}
 :where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp-inline{background:transparent}
@@ -8273,7 +8314,9 @@ const getCore = () => root.AlloWordPracticeCore;
     if (hooks.onBack) button(L('back_to_setup', 'Back to setup'), () => { destroy(); hooks.onBack(); }, headerActions);
     const fullscreen = button(L('full_screen', 'Full screen'), async () => { try { if (doc.fullscreenElement) await doc.exitFullscreen(); else if (host.requestFullscreen) await host.requestFullscreen(); else setLabel(status, 'full_screen_unavailable', 'Full screen is unavailable in this browser.'); } catch (_) { setLabel(status, 'full_screen_unavailable', 'Full screen is unavailable in this browser.'); } }, headerActions);
     if (typeof hooks.openReadingSettings === 'function') { const reading = button('Aa', event => hooks.openReadingSettings(event.currentTarget), headerActions, 'awp-aa'); reading.setAttribute('aria-label', L('reading_settings', 'Reading settings')); reading.setAttribute('aria-haspopup', 'dialog'); }
-    const appearancePanel = make('details', null, 'awp-appearance-panel');
+    const meta = make('div', null, 'awp-meta');
+    const progress = make('p', '', 'awp-progress', meta);
+    const appearancePanel = make('details', null, 'awp-appearance-panel', meta);
     make('summary', L('appearance', 'Card appearance'), '', appearancePanel);
     const appearanceFields = make('div', null, 'awp-appearance-controls', appearancePanel);
     let appearancePrefix = 'awp-player-appearance-'; while (doc.getElementById(appearancePrefix + 'cardFont')) appearancePrefix += 'x';
@@ -8287,7 +8330,6 @@ const getCore = () => root.AlloWordPracticeCore;
       if (typeof hooks.onAppearanceChange === 'function') hooks.onAppearanceChange({ translationLanguages });
     });
     translationSettings.update(pack.items, options);
-    const progress = make('p', '', 'awp-progress');
     const omitted = options.includeAudio ? (hooks.audioIssues || core.audioIssueCounts(pack)).staleLanguage : 0;
     if (omitted) { const warning = make('p', L(omitted === 1 ? 'audio_language_omitted_one' : 'audio_language_omitted', omitted === 1 ? '{count} saved recording uses a different language and is not played. Prepare replacement audio in Present & Export.' : '{count} saved recordings use a different language and are not played. Prepare replacement audio in Present & Export.', { count: omitted }), 'awp-note awp-audio-warning'); warning.setAttribute('role', 'status'); }
     if (hooks.allowWebPictures === false && options.includePictures && pack.items.some(item => /^https:/i.test(item.picture?.src || ''))) {
@@ -8298,12 +8340,12 @@ const getCore = () => root.AlloWordPracticeCore;
     stage.setAttribute('aria-label', L('practice_card', 'Practice card'));
     const card = make('div', null, 'awp-card', stage);
     const announcement = make('p', '', 'awp-sr'); announcement.setAttribute('role', 'status'); announcement.setAttribute('aria-live', 'polite'); announcement.setAttribute('aria-atomic', 'true');
-    const toolbar = make('div', null, 'awp-row');
-    const previous = button(L('previous', 'Previous'), () => move(-1), toolbar);
-    const next = button(L('next', 'Next'), () => move(1), toolbar, 'awp-primary');
-    const reveal = button(L('reveal_answer', 'Reveal answer'), () => { revealed = true; renderCard(); schedule(); }, toolbar);
-    const wordButton = button(L('hear_word', 'Hear word'), () => playClips([current().wordAudio]), toolbar);
-    const soundsButton = button(L('hear_sounds', 'Hear sounds'), () => playClips(current().phonemes.map(sound => sound.audio)), toolbar);
+    const toolbar = make('div', null, 'awp-row awp-controls');
+    const previous = button(L('previous', 'Previous'), () => move(-1), toolbar, 'awp-prev');
+    const reveal = button(L('reveal_answer', 'Reveal answer'), () => { revealed = true; renderCard(); schedule(); }, toolbar, 'awp-reveal');
+    const next = button(L('next', 'Next'), () => move(1), toolbar, 'awp-next');
+    const wordButton = button(L('hear_word', 'Hear word'), () => playClips([current().wordAudio]), toolbar, 'awp-audio');
+    const soundsButton = button(L('hear_sounds', 'Hear sounds'), () => playClips(current().phonemes.map(sound => sound.audio)), toolbar, 'awp-audio');
     const timerButton = button(L('start_timer', 'Start timer'), () => { running = !running; updateTimer(); schedule(); }, toolbar);
     timerButton.hidden = !options.autoAdvance;
     const reviewButton = button(L('add_to_review', 'Add to review'), () => { const id = current().id; if (review.has(id)) review.delete(id); else review.add(id); updateReview(); }, toolbar, 'awp-review');
@@ -8460,7 +8502,9 @@ const getCore = () => root.AlloWordPracticeCore;
     const roundActions = make('div', null, 'awp-row awp-round-controls', roundPanel);
     const newRound = button(L('new_round', 'New round'), () => startRound(pack, options), roundActions);
     const reviewRound = button(L('start_review', 'Start review ({count})', { count: 0 }), () => startRound({ items: markedCards() }, { ...options, repetitions: 1 }), roundActions);
-    make('p', options.autoAdvance ? L('keys_help_timed', 'Arrow keys or Page Up/Down: move · Space: start or pause timer · R: reveal · H/S: audio · M: review · F: full screen') : L('keys_help_manual', 'Arrow keys or Page Up/Down: move · Space: next card · R: reveal · H/S: audio · M: review · F: full screen'), 'awp-note', footer);
+    const keyHelp = make('details', null, 'awp-key-help awp-note', footer);
+    make('summary', L('keyboard_shortcuts', 'Keyboard shortcuts'), '', keyHelp);
+    make('p', options.autoAdvance ? L('keys_help_timed', 'Arrow keys or Page Up/Down: move · Space: start or pause timer · R: reveal · H/S: audio · M: review · F: full screen') : L('keys_help_manual', 'Arrow keys or Page Up/Down: move · Space: next card · R: reveal · H/S: audio · M: review · F: full screen'), 'awp-note', keyHelp);
     const coarse = (() => { try { return !!(win.matchMedia && win.matchMedia('(any-pointer: coarse)').matches); } catch (_) { return false; } })();
     if (coarse) make('p', L('touch_help', 'Touch screens: tap the card to reveal, tap again for the next card, or swipe to move.'), 'awp-note awp-touch-help', footer);
     const status = make('p', '', 'awp-status'); status.setAttribute('role', 'status'); status.setAttribute('aria-live', 'polite');
@@ -8468,6 +8512,11 @@ const getCore = () => root.AlloWordPracticeCore;
     // "Start with the meaning": the clue first, the word on reveal.
     function meaningFirst() { return options.mode === 'vocabulary' && options.vocabularyFirst === 'meaning' && core.hasMeaning(current(), options); }
     function blendPrompt() { return options.mode === 'blend' && !revealed && !!current()?.phonemes.length; }
+    function updatePrimaryAction() {
+      const canReveal = !reveal.hidden && !reveal.disabled;
+      reveal.classList.toggle('awp-primary', canReveal);
+      next.classList.toggle('awp-primary', !canReveal);
+    }
     function updateAudioControls() {
       const item = current(), hideAnswer = (options.mode === 'sentence' || meaningFirst()) && !revealed;
       wordButton.hidden = !options.includeAudio || hideAnswer || blendPrompt(); soundsButton.hidden = !options.includeAudio || hideAnswer;
@@ -8608,7 +8657,7 @@ const getCore = () => root.AlloWordPracticeCore;
         activity.choices.forEach(choice => {
           const choiceButton = language(button(choice, () => {
             if (revealed) return;
-            if (core.key(choice) === core.key(activity.answer)) { labeledPassage(feedback, 'sentence_correct', 'Yes. {answer} completes the sentence.', 'answer', activity.answer, fieldLanguage(item, 'term')); revealed = true; reveal.disabled = true; choices.querySelectorAll('button').forEach(node => node.setAttribute('aria-disabled', 'true')); updateAudioControls(); schedule(); }
+            if (core.key(choice) === core.key(activity.answer)) { labeledPassage(feedback, 'sentence_correct', 'Yes. {answer} completes the sentence.', 'answer', activity.answer, fieldLanguage(item, 'term')); revealed = true; reveal.disabled = true; updatePrimaryAction(); choices.querySelectorAll('button').forEach(node => node.setAttribute('aria-disabled', 'true')); updateAudioControls(); schedule(); }
             else {
               wrongTries += 1;
               choiceButton.setAttribute('aria-disabled', 'true');
@@ -8644,12 +8693,13 @@ const getCore = () => root.AlloWordPracticeCore;
           if (item.example) passage(card, item.example, fieldLanguage(item, 'example'), 'awp-detail awp-example', 'p');
           if (item.origin) labeledPassage(make('p', null, 'awp-detail awp-origin', card), 'word_origin', 'Word origin: {origin}', 'origin', item.origin, fieldLanguage(item, 'origin'));
           translations.forEach(translation => appendTranslation(make('p', null, 'awp-detail', card), translation));
-          if (!((options.includePictures && item.picture)) && !item.definition && !item.example && !item.origin && !item.translations.length) make('p', L('no_meaning', 'No meaning or example has been prepared for this word.'), 'awp-note awp-gap', card);
+          if (!(options.includePictures && item.picture) && !item.definition && !item.example && !item.origin && !translations.length) make('p', L('no_meaning', 'No meaning or example has been prepared for this word.'), 'awp-note awp-gap', card);
         }
       }
       reveal.hidden = options.mode === 'popup' || (options.mode === 'blend' && !item.phonemes.length);
       const showsWord = options.mode === 'blend' || meaningFirst();
       setLabel(reveal, showsWord ? 'show_word' : options.mode === 'vocabulary' ? 'show_meaning' : 'reveal_answer', showsWord ? 'Show word' : options.mode === 'vocabulary' ? 'Show meaning' : 'Reveal answer'); reveal.disabled = revealed;
+      updatePrimaryAction();
       // Keep every visible passage in its own language in the live announcement.
       // Hidden spelling/sentence answers are never added before reveal.
       markHighlightFields(translations);
@@ -8705,6 +8755,7 @@ const getCore = () => root.AlloWordPracticeCore;
       const item = current();
       if (!item) { stage.textContent = L('add_words', 'Add words to begin practice.'); [previous, next, reveal, wordButton, soundsButton, timerButton, reviewButton, newRound, reviewRound].forEach(button => button.disabled = true); return; }
       setLabel(progress, 'card_progress', 'Card {n} of {total}', { n: index + 1, total: sequence.length });
+      progress.style.setProperty('--awp-progress', (index + 1) * 100 / sequence.length + '%');
       const last = index === sequence.length - 1;
       previous.disabled = index === 0; next.disabled = last && options.autoAdvance;
       if (last && !options.autoAdvance) setLabel(next, 'finish_round', 'Finish round');
@@ -8734,7 +8785,7 @@ const getCore = () => root.AlloWordPracticeCore;
       if (dead || event.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey || /INPUT|TEXTAREA|SELECT/.test(event.target.tagName) || (event.target && event.target.isContentEditable)) return;
       // A panel opened inside the full-screen player keeps its own keys.
       const panel = event.target.closest && event.target.closest('[role="dialog"]'); if (panel && host.contains(panel)) return;
-      if (event.target.closest && event.target.closest('.awp-appearance-panel')) return;
+      if (event.target.closest && event.target.closest('.awp-appearance-panel, .awp-key-help')) return;
       if (event.target.closest && event.target.closest('.allo-anno-scope')) return;
       if (!current()) return;
       const lower = typeof event.key === 'string' ? event.key.toLowerCase() : '';
@@ -8826,6 +8877,7 @@ const getCore = () => root.AlloWordPracticeCore;
   // The player's strings, translated once per dialog and handed to the player (and
   // to the offline file). English stays inline in the player as the fallback.
   const PLAYER_STRINGS = [["word_practice.back_to_setup","Back to setup"],["word_practice.annotate","Annotate"],["word_practice.word_origin","Word origin: {origin}"],["word_practice.full_screen","Full screen"],["word_practice.exit_full_screen","Exit full screen"],["word_practice.full_screen_unavailable","Full screen is unavailable in this browser."],["word_practice.practice_card","Practice card"],["word_practice.previous","Previous"],["word_practice.next","Next"],["word_practice.reveal_answer","Reveal answer"],["word_practice.hear_word","Hear word"],["word_practice.hear_sounds","Hear sounds"],["word_practice.start_timer","Start timer"],["word_practice.pause_timer","Pause timer"],["word_practice.add_to_review","Add to review"],["word_practice.remove_from_review","Remove from review"],["word_practice.new_round","New round"],["word_practice.start_review","Start review ({count})"],["word_practice.keys_help_timed","Arrow keys or Page Up/Down: move · Space: start or pause timer · R: reveal · H/S: audio · M: review · F: full screen"],["word_practice.keys_help_manual","Arrow keys or Page Up/Down: move · Space: next card · R: reveal · H/S: audio · M: review · F: full screen"],["word_practice.recording_unavailable","The complete recording is not available for this word."],["word_practice.recording_failed","This browser could not play the recording."],["word_practice.answer","Answer: {answer}"],["word_practice.sentence_correct","Yes. {answer} completes the sentence."],["word_practice.sentence_try_again","Try another word. Read the whole sentence again."],["word_practice.spell_listen","Listen, then spell the word."],["word_practice.spell_teacher","Ask your teacher to say the word, then spell it."],["word_practice.blend_help","Say the sounds, then blend the word."],["word_practice.no_meaning","No meaning or example has been prepared for this word."],["word_practice.show_meaning","Show meaning"],["word_practice.show_word","Show word"],["word_practice.card_announce","Card {n} of {total}. {visible}"],["word_practice.card_progress","Card {n} of {total}"],["word_practice.add_words","Add words to begin practice."],["word_practice.round_complete","Round complete. Start a new round or review the words you marked."],["word_practice.practice_label","Word practice"]];
+  PLAYER_STRINGS.push(['word_practice.keyboard_shortcuts', 'Keyboard shortcuts']);
   PLAYER_STRINGS.push(['word_practice.download_started', 'Download started'], ['word_practice.confirm_download_help', 'Check that the word set file is in your downloads before confirming. If the download was cancelled or blocked, keep editing and try again.'], ['word_practice.confirm_download_saved', 'I saved the file'], ['word_practice.keep_editing', 'Keep editing'], ['word_practice.download_newer_changes', 'More changes were made after this download. Download the updated word set before confirming it is saved.'], ['word_practice.download_confirmed', 'Download confirmed. Your current word set changes are marked as saved.'], ['word_practice.download_unconfirmed', 'Download not confirmed. Your unsaved changes are still protected.']);
   PLAYER_STRINGS.push(['word_practice.audio_language_omitted', '{count} saved recordings use a different language and are not played. Prepare replacement audio in Present & Export.']);
   PLAYER_STRINGS.push(['word_practice.audio_language_omitted_one', '{count} saved recording uses a different language and is not played. Prepare replacement audio in Present & Export.']);
@@ -9380,7 +9432,7 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
               if (translation.language) { const label = core.languageLabel(translation.language, uiLanguageName); setLanguage(make('span', label.text + ': ', row, 'awp-preview-language-name'), label.language); }
               setLanguage(make('span', translation.text, row, 'awp-preview-translation'), translation.language);
             });
-            if (!(opts.includePictures && item.picture) && !item.definition && !item.example && !item.origin && !item.translations.length) label('no_meaning', 'No meaning or example has been prepared for this word.', 'awp-note awp-gap');
+            if (!(opts.includePictures && item.picture) && !item.definition && !item.example && !item.origin && !previewTranslations.length) label('no_meaning', 'No meaning or example has been prepared for this word.', 'awp-note awp-gap');
           }
         }
         preview.scrollTop = 0; preview.scrollLeft = 0;
@@ -9500,7 +9552,7 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
         const missing = selected.filter(item => !item.phonemes.length).length;
         if (missing) notice = tx('word_practice.plan_sounds_missing', 'Words without a prepared sound sequence: {count}. They will appear as whole words.', { count: missing });
       } else if (opts.mode === 'vocabulary') {
-        const missing = selected.filter(item => !(opts.includePictures && item.picture) && !item.definition && !item.example && !item.origin && !item.translations.length).length;
+        const missing = selected.filter(item => !(opts.includePictures && item.picture) && !item.definition && !item.example && !item.origin && !core.visibleTranslations(item, opts).length).length;
         if (missing) notice = tx('word_practice.plan_meanings_missing', 'Words without a meaning, example or translation: {count}. Add that content in the source glossary or choose another activity.', { count: missing });
       } else if (opts.mode === 'spelling') {
         const missing = selected.filter(item => !opts.includeAudio || !item.wordAudio).length;
@@ -9512,7 +9564,7 @@ PLAYER_STRINGS.push(['word_practice.touch_help', 'Touch screens: tap the card to
       const groups = [];
       const addGroup = (key, fallback, items) => { if (items.length) groups.push({ key, title: tx(key, fallback), items }); };
       if (opts.mode === 'sentence') addGroup('word_practice.review_missing_sentences', 'No prepared sentence activity', current.items.filter(item => !item.sentenceActivity));
-      if (opts.mode === 'vocabulary') addGroup('word_practice.review_missing_meanings', 'No meaning, example or translation', selected.filter(item => !(opts.includePictures && item.picture) && !item.definition && !item.example && !item.origin && !item.translations.length));
+      if (opts.mode === 'vocabulary') addGroup('word_practice.review_missing_meanings', 'No meaning, example or translation', selected.filter(item => !(opts.includePictures && item.picture) && !item.definition && !item.example && !item.origin && !core.visibleTranslations(item, opts).length));
       if (opts.mode === 'blend') addGroup('word_practice.review_missing_sounds', 'No prepared sound sequence', selected.filter(item => !item.phonemes.length));
       if (opts.includeAudio) {
         addGroup('word_practice.review_missing_audio', 'No word recording', selected.filter(item => !item.wordAudio));

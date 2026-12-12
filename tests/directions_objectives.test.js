@@ -1,3 +1,4 @@
+import { mailboxLiveSource } from './helpers/mailbox_live.js';
 // Directions Objectives — Phase 1 (2026-07-19): structured, checkable, NON-GATING goals inside
 // the directions resource. The two pure helpers are exercised FOR REAL via eval-slice (the
 // normalizer + evaluator are behavior, not pins); the wiring (composer build, view branch,
@@ -168,11 +169,11 @@ describe('wiring pins', () => {
     expect(anti).toContain("if (!prog || !prog.startedAt) continue; // never started here — nothing honest to report");
     expect(anti).toContain("evidenceSent: { code: mbStudent.code, doneCount, choice: chosen ? chosen.resourceRef : '' }");
     // teacher side: dispatched from the RTC datachannel AND the mailbox up-pump
-    expect(anti).toContain("if (parsed && parsed.kind === 'hw-evidence') { applyHwEvidence(parsed); return; }");
-    expect(anti).toContain("else if (v.kind === 'hw-evidence') applyHwEvidence(v);");
+    expect(mailboxLiveSource).toContain("if (parsed && parsed.kind === 'hw-evidence') { applyHwEvidence(parsed); return; }");
+    expect(mailboxLiveSource).toContain("else if (v.kind === 'hw-evidence') applyHwEvidence(v);");
     // bounded, sanitized snapshot keyed uid|directionsId (re-sends replace, never duplicate)
-    expect(anti).toContain("[v.uid + '|' + v.directionsId]:");
-    expect(anti).toMatch(/objectives: \(Array\.isArray\(v\.objectives\) \? v\.objectives : \[\]\)\.slice\(0, 20\)/);
+    expect(mailboxLiveSource).toContain("[v.uid + '|' + v.directionsId]:");
+    expect(mailboxLiveSource).toMatch(/objectives: \(Array\.isArray\(v\.objectives\) \? v\.objectives : \[\]\)\.slice\(0, 20\)/);
     // the panel says what it is: device-reported, formative, not a grade
     expect(shareSurfaces).toContain('student-device reported — formative, not a grade');
   });

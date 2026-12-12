@@ -154,96 +154,102 @@ The STEM Lab is a dynamically-loaded suite of browser-based interactive tools. A
 | **Social Studies & Life** | Economics Lab, Life Skills Lab |
 | **Simulation & Applied** | Kepler Colony, Behavior Shaping Lab, Flight Simulator, ATC Tower, Fire Ecology, Epidemic Simulator, World Builder, Science Lab, Geometry World |
 
-Each tool supports **Generate Drill** for instant related practice sets and saves/restores state with the session.
+If your activity shows **Generate Drill**, you can use it to make related practice questions. Check the activity on a school device first, especially if you plan to use it without AI.
 
-Perception Lab offers seven visual experiments and three **Match by eye** activities for brightness, circle size, and line length. Learners can swap or remove surroundings, reveal drawing values, compare pinned settings at the same scale, and save observations with deletion undo and JSON export. See the [Perception Lab enhancement report](reports/artstudio-workspace/perception-deep/enhancements.md) for previews and verification.
+[Open Perception Lab](https://alloflow.dev/perception-lab) and try a quick experiment. Can you make two circles look the same size? Change what surrounds them, then reveal the measurements. What changed about your estimate?
 
-Each matching activity also supports a **three-match study** with fixed surroundings, varied starting positions, and separate notes. After recording all three, learners can reveal their median and range, review a saved study, or repeat its settings. See the [repeated-study enhancement report](reports/artstudio-workspace/perception-repeat/enhancements.md) for verification and previews.
+<details>
+<summary>Explore Perception Lab activities, drawing tools and saved observations</summary>
 
-Saved studies can be compared under the same experiment and reference. Independent reveals, a shared-scale plot, median shifts, and changed-setting explanations help learners compare their observations. See the [study-comparison enhancement report](reports/artstudio-workspace/perception-compare/enhancements.md).
+Perception Lab offers seven visual experiments and three **Match by eye** activities for brightness, circle size, and line length. Learners can swap or remove surroundings, reveal drawing values, compare pinned settings at the same scale, and save observations with deletion undo and JSON export.
 
-Complete saved studies also offer a one-setting repeat planner. It keeps the reference and actual starting positions, protects baseline records at the notebook limit, and opens the two studies for independent reveals after three new matches. See the [guided-study enhancement report](reports/artstudio-workspace/perception-guided/enhancements.md).
+Each matching activity also supports a **three-match study** with fixed surroundings, varied starting positions, and separate notes. After recording all three, learners can reveal their median and range, review a saved study, or repeat its settings.
 
-Exported Perception notebooks can now be reopened with a previewed import. It preserves existing observations, keeps repeated matches together, checks the 24-record limit, and offers Undo import. See the [notebook import enhancement report](reports/artstudio-workspace/perception-import/enhancements.md).
+Saved studies can be compared under the same experiment and reference. Independent reveals, a shared-scale plot, median shifts, and changed-setting explanations help learners compare their observations.
 
-The Perception notebook also has a finder with observation and saved-study views, experiment/status filters, and search across visible notes, impressions, and titles. Repeated matches stay grouped, original notebook numbers remain visible, and open study comparisons are independent of the filters. See the [notebook finder enhancement report](reports/artstudio-workspace/perception-finder/enhancements.md).
+Complete saved studies also offer a one-setting repeat planner. It keeps the reference and actual starting positions, protects baseline records at the notebook limit, and opens the two studies for independent reveals after three new matches.
 
-Revealed Perception studies now include previews of their actual recorded drawings. Choose any of the three trials, inspect its impression and note, and compare independently selected A/B trials at the same scale. Preview controls preserve the current drawing and notebook. See the [recorded drawing enhancement report](reports/artstudio-workspace/perception-recorded-preview/enhancements.md).
+Exported Perception notebooks can now be reopened with a previewed import. It preserves existing observations, keeps repeated matches together, checks the 24-record limit, and offers Undo import.
 
-Perception studies and ready A/B comparisons can now export standalone HTML reports containing every recorded drawing, full notes, settings, and results. Open the exported file in a browser to read or print it; incomplete or hidden studies cannot export. See the [portable study report enhancement report](reports/artstudio-workspace/perception-study-report/enhancements.md).
+The Perception notebook also has a finder with observation and saved-study views, experiment/status filters, and search across visible notes, impressions, and titles. Repeated matches stay grouped, original notebook numbers remain visible, and open study comparisons are independent of the filters.
 
-The Perception notebook now shows saved and available spaces and preserves existing observations when full. Delete a whole saved study through a title/count preview, then restore all its records with one guarded Undo. See the [notebook preservation enhancement report](reports/artstudio-workspace/perception-notebook-capacity/enhancements.md).
+Revealed Perception studies now include previews of their actual recorded drawings. Choose any of the three trials, inspect its impression and note, and compare independently selected A/B trials at the same scale. Preview controls preserve the current drawing and notebook.
 
-Recorded Perception drawings can be enlarged into a modal viewer with nearly full-window width, trial selection, measurement guides, and complete notes. Keyboard focus and saved-result visibility remain protected. See the [enlarged drawing enhancement report](reports/artstudio-workspace/perception-drawing-viewer/enhancements.md).
+Perception studies and ready A/B comparisons can now export standalone HTML reports containing every recorded drawing, full notes, settings, and results. Open the exported file in a browser to read or print it; incomplete or hidden studies cannot export.
 
-Compatible Perception studies can also open together in an enlarged A/B viewer, with independent trial choices, equal drawing scale, and responsive or manual stacking. See the [paired drawing enhancement report](reports/artstudio-workspace/perception-paired-viewer/enhancements.md).
+The Perception notebook now shows saved and available spaces and preserves existing observations when full. Delete a whole saved study through a title/count preview, then restore all its records with one guarded Undo.
 
-Saved A/B reviews now offer **Switch drawings in one position**, with buttons and arrow keys for comparing complete recorded trials at a fixed position and scale. Independent trials, guides, and notes stay intact; saved data and complete reports are preserved. See the [stationary saved-drawing comparison report](reports/artstudio-workspace/perception-recorded-switch/enhancements.md).
+Recorded Perception drawings can be enlarged into a modal viewer with nearly full-window width, trial selection, measurement guides, and complete notes. Keyboard focus and saved-result visibility remain protected.
 
-Saved trial drawings now have **shared zoom and pan** in enlarged reviews, with Fit, keyboard navigation, and native mouse/touch dragging. A/B views stay aligned while preserving saved data and complete reports. See the [saved-drawing inspector report](reports/artstudio-workspace/perception-recorded-inspector/enhancements.md).
+Compatible Perception studies can also open together in an enlarged A/B viewer, with independent trial choices, equal drawing scale, and responsive or manual stacking.
 
-Enlarged saved drawings now show **Whole drawing** or the current cropped magnification beside the artwork, with a local Inspect/Fit action that keeps keyboard focus visible. See the [saved-drawing frame report](reports/artstudio-workspace/perception-recorded-frame/enhancements.md).
+Saved A/B reviews now offer **Switch drawings in one position**, with buttons and arrow keys for comparing complete recorded trials at a fixed position and scale. Independent trials, guides, and notes stay intact; saved data and complete reports are preserved.
 
-Saved study comparisons now use a responsive plot with readable labels and trial dots, a shared linear scale, and explicit range, median, and reference markers. See the [study comparison plot report](reports/artstudio-workspace/perception-study-plot/enhancements.md).
+Saved trial drawings now have **shared zoom and pan** in enlarged reviews, with Fit, keyboard navigation, and native mouse/touch dragging. A/B views stay aligned while preserving saved data and complete reports.
 
-Individual study results now use responsive trial cards, with clear column labels, aligned values, and visible trial numbering on narrow screens and at larger text sizes. See the [study trial ledger report](reports/artstudio-workspace/perception-trial-ledger/enhancements.md).
+Enlarged saved drawings now show **Whole drawing** or the current cropped magnification beside the artwork, with a local Inspect/Fit action that keeps keyboard focus visible.
 
-Active three-match studies now show recorded, current, and upcoming steps beneath the results heading, with clear states for results awaiting reveal and revealed results. See the [active study progress report](reports/artstudio-workspace/perception-study-flow/enhancements.md).
+Saved study comparisons now use a responsive plot with readable labels and trial dots, a shared linear scale, and explicit range, median, and reference markers.
 
-A/B comparison details now keep result metrics and changed settings readable in compact, labelled rows on narrow screens and at enlarged text sizes. See the [comparison details report](reports/artstudio-workspace/perception-pair-details/enhancements.md).
+Individual study results now use responsive trial cards, with clear column labels, aligned values, and visible trial numbering on narrow screens and at larger text sizes.
 
-Saved notebook observations now use responsive cards that separate the observation identity, recorded impression, full notes, and available actions. See the [notebook observation cards report](reports/artstudio-workspace/perception-notebook-cards/enhancements.md).
+Active three-match studies now show recorded, current, and upcoming steps beneath the results heading, with clear states for results awaiting reveal and revealed results.
 
-On narrow screens, a collapsible gallery now shows starting drawings for all seven experiments, with selection and keyboard focus preserved when switching experiments or resizing the workspace. See the [mobile experiment preview gallery report](reports/artstudio-workspace/perception-mobile-gallery/enhancements.md).
+A/B comparison details now keep result metrics and changed settings readable in compact, labelled rows on narrow screens and at enlarged text sizes.
 
-Current and reference drawing captions now identify the surroundings or cube face cue and whether guides are visible, using each drawing's own settings throughout normal, switched, sliding, and focused views. See the [drawing conditions report](reports/artstudio-workspace/perception-drawing-conditions/enhancements.md).
+Saved notebook observations now use responsive cards that separate the observation identity, recorded impression, full notes, and available actions.
 
-The live settings comparison table now stacks reference and current values into readable rows on narrow screens while preserving the existing comparison and hidden-value behavior. See the [drawing changes report](reports/artstudio-workspace/perception-drawing-changes/enhancements.md).
+On narrow screens, a collapsible gallery now shows starting drawings for all seven experiments, with selection and keyboard focus preserved when switching experiments or resizing the workspace.
 
-The current drawing now includes its impression prompt and a shortcut that opens the adjustment controls and focuses the selected or first impression choice. See the [impression shortcut report](reports/artstudio-workspace/perception-impression-shortcut/enhancements.md).
+Current and reference drawing captions now identify the surroundings or cube face cue and whether guides are visible, using each drawing's own settings throughout normal, switched, sliding, and focused views.
 
-The impression choices now include Go to drawing, completing the keyboard and touch route between the drawing and its observation controls. Choice columns also adapt to narrow spaces and enlarged text. See the [drawing return report](reports/artstudio-workspace/perception-drawing-return/enhancements.md).
+The live settings comparison table now stacks reference and current values into readable rows on narrow screens while preserving the existing comparison and hidden-value behavior.
 
-Magnified drawings now show a Cropped view indicator beside a direct Fit whole drawing shortcut, including when inspection controls are closed. The shortcut restores the full view and keyboard focus without changing saved experiment data. See the [live frame report](reports/artstudio-workspace/perception-live-frame/enhancements.md).
+The current drawing now includes its impression prompt and a shortcut that opens the adjustment controls and focuses the selected or first impression choice.
 
-The drawing actions now share a clearer toolbar with labeled icons, a visible expanded inspection state, and responsive spacing. Comparison selection and closing controls sit above the action row, with guidance beneath. See the [scene toolbar report](reports/artstudio-workspace/perception-scene-toolbar/enhancements.md).
+The impression choices now include Go to drawing, completing the keyboard and touch route between the drawing and its observation controls. Choice columns also adapt to narrow spaces and enlarged text.
 
-The live drawing inspector now groups zoom and pan controls in a compact responsive panel. Viewing tips open on demand, while a concise crop reminder remains visible when magnified. See the [inspector layout report](reports/artstudio-workspace/perception-inspector-layout/enhancements.md).
+Magnified drawings now show a Cropped view indicator beside a direct Fit whole drawing shortcut, including when inspection controls are closed. The shortcut restores the full view and keyboard focus without changing saved experiment data.
 
-Experiment settings now appear in distinct adjustment cards with clearer current values, responsive exact-value and Reset rows, and visible focus and validation states. See the [adjustment cards report](reports/artstudio-workspace/perception-adjustment-cards/enhancements.md).
+The drawing actions now share a clearer toolbar with labeled icons, a visible expanded inspection state, and responsive spacing. Comparison selection and closing controls sit above the action row, with guidance beneath.
 
-Perception Lab now has illustrated experiment choices, a clearer drawing workspace, compact recorded-drawing controls, and distinct results and note sections across responsive and accessible themes. See the [visual presentation enhancement report](reports/artstudio-workspace/perception-visual-presentation/enhancements.md).
+The live drawing inspector now groups zoom and pan controls in a compact responsive panel. Viewing tips open on demand, while a concise crop reminder remains visible when magnified.
 
-Use **Focus experiment** to work in a nearly full-window Perception workspace with live controls, notes, matching studies, and pinned comparisons. Closing it preserves the drawing and returns keyboard focus to the workspace. See the [focused experiment enhancement report](reports/artstudio-workspace/perception-focus-workspace/enhancements.md).
+Experiment settings now appear in distinct adjustment cards with clearer current values, responsive exact-value and Reset rows, and visible focus and validation states.
 
-Perception Lab can export the current drawing as a 2400 × 1440 PNG with an opaque white background, from either workspace. Exports preserve the captured frame and cancel safely when study or learner context changes. See the [PNG export enhancement report](reports/artstudio-workspace/perception-png-export/enhancements.md).
+Perception Lab now has illustrated experiment choices, a clearer drawing workspace, compact recorded-drawing controls, and distinct results and note sections across responsive and accessible themes.
 
-Perception Lab offers side-by-side, full-width stacked, and stationary switch-view layouts for live comparisons. The shared toolbar works in the focused workspace, preserves drawing colors and scale, and keeps dark-theme comparison tables readable. See the [live comparison enhancement report](reports/artstudio-workspace/perception-live-comparison/enhancements.md).
+Use **Focus experiment** to work in a nearly full-window Perception workspace with live controls, notes, matching studies, and pinned comparisons. Closing it preserves the drawing and returns keyboard focus to the workspace.
 
-**Slide drawings** compares the current drawing with a reference from the same experiment in one view at the same scale. Drag the divider or use Arrow keys, Home, and End; buttons show either complete drawing or center the divider. It works with pinned, surroundings, and starting-view comparisons in both workspaces, including phones. Divider position is a local view preference; saved data and hidden measurements remain protected. SVG and PNG exports contain the complete current drawing. See the [slide comparison enhancement report](reports/artstudio-workspace/perception-slide-comparison/enhancements.md).
+Perception Lab can export the current drawing as a 2400 × 1440 PNG with an opaque white background, from either workspace. Exports preserve the captured frame and cancel safely when study or learner context changes.
 
-**Inspect drawing** adds 150%, 200%, and 300% magnification with bounded pan, direction controls, and keyboard navigation. Comparison drawings move together, including Slide drawings. The view works in both workspaces, preserves saved data and full exports, and returns to Fit for repeated studies. See the [drawing inspector enhancement report](reports/artstudio-workspace/perception-drawing-inspector/enhancements.md).
+Perception Lab offers side-by-side, full-width stacked, and stationary switch-view layouts for live comparisons. The shared toolbar works in the focused workspace, preserves drawing colors and scale, and keeps dark-theme comparison tables readable.
 
-The drawing inspector now includes a **Current drawing overview** with an outlined viewing window. Select or drag in the miniature to navigate magnified details, or use Arrow keys and Enter. Comparison views stay aligned, and saved data and full exports remain unchanged. See the [drawing overview enhancement report](reports/artstudio-workspace/perception-drawing-overview/enhancements.md).
+**Slide drawings** compares the current drawing with a reference from the same experiment in one view at the same scale. Drag the divider or use Arrow keys, Home, and End; buttons show either complete drawing or center the divider. It works with pinned, surroundings, and starting-view comparisons in both workspaces, including phones. Divider position is a local view preference; saved data and hidden measurements remain protected. SVG and PNG exports contain the complete current drawing.
 
-Perception Lab supports direct numeric entry and individual resets for all thirteen experiment settings. Values apply on Enter or blur; invalid entries leave the drawing unchanged, and repeated-study controls remain locked. See the [precision controls enhancement report](reports/artstudio-workspace/perception-precision-controls/enhancements.md).
+**Inspect drawing** adds 150%, 200%, and 300% magnification with bounded pan, direction controls, and keyboard navigation. Comparison drawings move together, including Slide drawings. The view works in both workspaces, preserves saved data and full exports, and returns to Fit for repeated studies.
 
-The focused Perception workspace now keeps controls beside the drawing when space allows, with quick drawing/control navigation and room for enlarged text. Browse all seven experiments through its selector or Previous/Next controls while retaining each experiment's settings and notes. Browsing pauses moiré motion and stays locked until an active repeated study ends. See the [focused browsing enhancement report](reports/artstudio-workspace/perception-focus-browsing/enhancements.md).
+The drawing inspector now includes a **Current drawing overview** with an outlined viewing window. Select or drag in the miniature to navigate magnified details, or use Arrow keys and Enter. Comparison views stay aligned, and saved data and full exports remain unchanged.
 
-Use **Compare surroundings** to inspect two live drawings at the same scale, with only their context differing. Both views follow your adjustments, preserve unrevealed matching values, and keep your saved pin available. The cube requires a face cue; tiles and grid views use explicit labels. The comparison works in all available layouts and both workspaces, and stays disabled throughout repeated studies. See the [surroundings comparison enhancement report](reports/artstudio-workspace/perception-context-comparison/enhancements.md).
+Perception Lab supports direct numeric entry and individual resets for all thirteen experiment settings. Values apply on Enter or blur; invalid entries leave the drawing unchanged, and repeated-study controls remain locked.
 
-Free **Match by eye** activities now enter at a different starting point rather than equal drawing values. **New starting point** lets learners make another fresh match; **Equalize drawing values** explicitly restores equality. Both clear the previous impression and reveal while preserving notes and surroundings. Saved matching values and controlled repeated-study starts are retained. See the [matching starting points enhancement report](reports/artstudio-workspace/perception-match-start/enhancements.md).
+The focused Perception workspace now keeps controls beside the drawing when space allows, with quick drawing/control navigation and room for enlarged text. Browse all seven experiments through its selector or Previous/Next controls while retaining each experiment's settings and notes. Browsing pauses moiré motion and stays locked until an active repeated study ends.
 
-**Try one change** adds a fixed starting-view comparison for café wall, ambiguous cube, moiré, and Ponzo perspective. Learners choose a setting to explore, capture the current drawing, and compare their impressions while a change count distinguishes their chosen setting from other edits. Moiré capture pauses at the visible angle. The temporary starting view uses the existing comparison layouts, keeps the saved pin, and preserves ordinary observations and exports. See the [starting-view inquiry enhancement report](reports/artstudio-workspace/perception-inquiry/enhancements.md).
+Use **Compare surroundings** to inspect two live drawings at the same scale, with only their context differing. Both views follow your adjustments, preserve unrevealed matching values, and keep your saved pin available. The cube requires a face cue; tiles and grid views use explicit labels. The comparison works in all available layouts and both workspaces, and stays disabled throughout repeated studies.
 
-The inquiry guide now shows the chosen setting's starting and current values and provides **Adjust chosen setting** from both the guide and drawing. **Restore chosen setting** returns only that setting to the captured value; **Restore other settings** keeps the chosen change while returning the other changed settings. Notes, impressions, measurement guides, and the fixed starting view are preserved. See the [inquiry controls enhancement report](reports/artstudio-workspace/perception-inquiry-controls/enhancements.md).
+Free **Match by eye** activities now enter at a different starting point rather than equal drawing values. **New starting point** lets learners make another fresh match; **Equalize drawing values** explicitly restores equality. Both clear the previous impression and reveal while preserving notes and surroundings. Saved matching values and controlled repeated-study starts are retained.
 
-The inquiry guide can now export a standalone **inquiry report** for café wall, ambiguous cube, moiré, and Ponzo perspective. It preserves both drawings at the same scale, all settings, impressions, and full notes; measurement-guide differences are identified separately. Reports capture the visible moiré frame and can be read or printed without changing the experiment or notebook. See the [inquiry report enhancement report](reports/artstudio-workspace/perception-inquiry-report/enhancements.md).
+**Try one change** adds a fixed starting-view comparison for café wall, ambiguous cube, moiré, and Ponzo perspective. Learners choose a setting to explore, capture the current drawing, and compare their impressions while a change count distinguishes their chosen setting from other edits. Moiré capture pauses at the visible angle. The temporary starting view uses the existing comparison layouts, keeps the saved pin, and preserves ordinary observations and exports.
 
-**Ponzo perspective** adds adjustable perspective rails around two equal-length bars. Compare surroundings, reveal aligned endpoint guides, capture a starting view, restore individual inquiry settings, and export a printable inquiry report. The seventh experiment is available in both workspaces and the notebook. See the [Ponzo expansion report](reports/artstudio-workspace/perception-ponzo/enhancements.md).
+The inquiry guide now shows the chosen setting's starting and current values and provides **Adjust chosen setting** from both the guide and drawing. **Restore chosen setting** returns only that setting to the captured value; **Restore other settings** keeps the chosen change while returning the other changed settings. Notes, impressions, measurement guides, and the fixed starting view are preserved.
 
-Saved observations now offer **Review observation** with a drawing-first layout, labeled impression and note panels, saved settings, and a full-width drawing option on wide screens. Reviews preserve saved measurement visibility and can export a standalone printable HTML report without changing the live experiment or notebook. See the [saved observation review enhancement report](reports/artstudio-workspace/perception-observation-review/enhancements.md).
+The inquiry guide can now export a standalone **inquiry report** for café wall, ambiguous cube, moiré, and Ponzo perspective. It preserves both drawings at the same scale, all settings, impressions, and full notes; measurement-guide differences are identified separately. Reports capture the visible moiré frame and can be read or printed without changing the experiment or notebook.
 
+**Ponzo perspective** adds adjustable perspective rails around two equal-length bars. Compare surroundings, reveal aligned endpoint guides, capture a starting view, restore individual inquiry settings, and export a printable inquiry report. The seventh experiment is available in both workspaces and the notebook.
+
+Saved observations now offer **Review observation** with a drawing-first layout, labeled impression and note panels, saved settings, and a full-width drawing option on wide screens. Reviews preserve saved measurement visibility and can export a standalone printable HTML report without changing the live experiment or notebook.
+
+</details>
 
 ---
 

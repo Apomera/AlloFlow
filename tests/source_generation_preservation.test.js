@@ -138,6 +138,62 @@ function ownDocuments() {
 }
 
 describe('source generation preserves the current reading until usable publication', () => {
+  it('separates search links from citations and removes stray model numbers', async () => {
+    const h = harness(provider({ article: () => ({
+      text: ARTICLE + ' Water [1, 4] rises [3]. Rain[2][8] falls. ' + '`samples[1]`',
+      groundingMetadata: { groundingChunks: [...METADATA.groundingChunks,
+        { web: { uri: 'https://example.edu/rain', title: 'Rain' } },
+        { web: { uri: 'https://www.spotify.com/song', title: 'Song' } },
+        { web: { uri: 'javascript:bad', title: 'Bad' } }] }
+    }) }), { includeSourceCitations: true });
+    await finish(h.engine.handleGenerateSource());
+    expectPublished(h, 'Water rises.');
+    expect(h.state.inputText).toContain('Rain falls.');
+    expect(h.state.inputText).toContain('samples[1]');
+    expect(h.state.inputText).toContain('Additional sources found');
+    expect(h.state.inputText).toContain('No web sources could be matched');
+    expect(h.state.inputText.match(/science\.example\.edu/g)).toHaveLength(1);
+    expect(h.state.inputText).toContain('https://example.edu/rain');
+    expect(h.state.inputText).not.toMatch(/Source Text References|spotify|javascript:|\[1, 4\]|\[3\]/);
+  });
+
+  it('keeps the research brief links when the writing step returns none', async () => {
+    const h = harness(provider(), { includeSourceCitations: true });
+    await finish(h.engine.handleGenerateSource());
+    expectPublished(h, BODY);
+    expect(h.state.inputText).toContain('Additional sources found');
+    expect(h.state.inputText).toContain(METADATA.groundingChunks[0].web.uri);
+    expect(h.state.inputText).not.toContain('Source Text References');
+    expect(h.addToast).toHaveBeenCalledWith(expect.stringContaining('Additional sources found'), 'info');
+  });
+
+  it('does not repeat a cited source or count filtered links as references', async () => {
+    const h = harness(provider({ article: () => ({ text: ARTICLE + ' [Source 1]', groundingMetadata: METADATA }) }), { includeSourceCitations: true });
+    await finish(h.engine.handleGenerateSource());
+    expect(h.state.inputText).toContain('Source Text References');
+    expect(h.state.inputText).not.toContain('Additional sources found');
+    const filtered = { groundingChunks: [{ web: { uri: 'https://www.spotify.com/song', title: 'Song' } }] };
+    const other = harness(provider({ research: () => ({ text: BRIEF, groundingMetadata: filtered }) }), { includeSourceCitations: true });
+    await finish(other.engine.handleGenerateSource());
+    expect(other.state.inputText).toContain('filtered out or unusable');
+    expect(other.state.inputText).not.toMatch(/spotify|Additional sources found/);
+  });
+
+  it('keeps the original generation settings on retry and offers the new result for review', async () => {
+    const record = vi.fn();
+    const h = harness(provider(), { inputText: '', setSourceReplacement: record, sourceVocabulary: 'evaporation', sourceCustomInstructions: 'Use a river example' });
+    await finish(h.engine.handleGenerateSource({ researchConfig: { version: 1, enabled: true, mode: 'web' } }));
+    const original = h.state.inputText;
+    expect(window.AlloModules.canRetrySource(record, original)).toBe(true);
+    expect(window.AlloModules.canRetrySource(record, 'Unrelated source')).toBe(false);
+    Object.assign(h.state, { sourceTopic: 'Other', sourceLevel: '1st Grade', sourceVocabulary: '', sourceCustomInstructions: '', sourceLength: '1200', currentUiLanguage: 'French' });
+    await finish(h.engine.handleGenerateSource({ retryGeneration: true }));
+    expect(h.ai.researchCalls).toHaveLength(2);
+    expect(h.ai.articleCalls).toHaveLength(2);
+    expect(h.ai.articleCalls[1].prompt).toBe(h.ai.articleCalls[0].prompt);
+    expect(h.state.inputText).toBe(original);
+    expect(record).toHaveBeenLastCalledWith(expect.objectContaining({ status: 'review', previous: original }));
+  });
   it('repairs a malformed local citation before numbering the second section', async () => {
     const ai = provider({ article: (_call, number) => ({
       text: number === 1 ? 'Water evaporates into the air [Source 1].' : 'Cooling produces droplets [¹⁾](https://broken.example.test/).',
@@ -312,6 +368,21 @@ describe('source generation preserves the current reading until usable publicati
     const references = h.state.inputText.slice(h.state.inputText.indexOf('Source Text References'));
     expect(references.match(/^\d+\.\s+\[/gm)).toHaveLength(2);
     expect(h.addToast.mock.calls.some(([message, level]) => level === 'warning' && /1 of 3/.test(message))).toBe(true);
+  });
+
+  it('keeps the editor empty if cleared while writing, even after a prior confirmation', async () => {
+    const pending = deferred();
+    const record = vi.fn();
+    const h = harness(provider({ article: () => pending.promise }), { setSourceReplacement: record });
+    const operation = h.engine.handleGenerateSource({ replaceConfirmed: true });
+    await vi.runAllTimersAsync();
+    h.state.setInputText('');
+    pending.resolve(ARTICLE);
+    await finish(operation);
+    expect(h.state.inputText).toBe('');
+    expect(record).toHaveBeenLastCalledWith(expect.objectContaining({
+      status: 'review', previous: '', reason: 'edited', text: expect.stringContaining(BODY)
+    }));
   });
 
   it('preserves newer work when a pending article and its fallback both fail', async () => {

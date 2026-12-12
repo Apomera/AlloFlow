@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
+import { parseExpressionAt } from 'acorn';
 import { loadTool, renderTool, resetStemLab } from './helpers/stem_widgets_smoke_harness.js';
 import { loadAvianFeatherArt } from './helpers/avian_feather_art_fixture.js';
 
@@ -15,17 +16,17 @@ function source(file = CANONICAL) {
   return sourceCache.get(file);
 }
 
+const functionCache = new Map();
 function functionBody(text, name) {
+  if (!functionCache.has(text)) functionCache.set(text, new Map());
+  const cache = functionCache.get(text);
+  if (cache.has(name)) return cache.get(name);
   const start = text.indexOf(`function ${name}(`);
   expect(start, `Expected ${name} to exist`).toBeGreaterThanOrEqual(0);
-  const open = text.indexOf('{', start);
-  let depth = 0;
-  for (let index = open; index < text.length; index += 1) {
-    if (text[index] === '{') depth += 1;
-    if (text[index] === '}') depth -= 1;
-    if (depth === 0) return text.slice(start, index + 1);
-  }
-  throw new Error(`Could not find end of ${name}`);
+  // Shader strings and regexes can contain unmatched braces inside initHuntSim.
+  const { end } = parseExpressionAt(text, start, { ecmaVersion: 'latest' });
+  cache.set(name, text.slice(start, end));
+  return cache.get(name);
 }
 
 function compilePureFunction(text, name) {
@@ -45,7 +46,7 @@ describe('Raptor Hunt resilient engine startup and mission flow', () => {
     expect(text).toMatch(/threeLoadStatus === 'ready' && !!window\.THREE/);
     expect(text).toContain("'data-raptor-engine-state': threeLoadStatus");
     expect(text).toMatch(/threeLoadStatus === 'error'[\s\S]{0,1100}setThreeLoadStatus\('idle'\)/);
-    expect(text).toMatch(/initHuntSim\(canvas,\s*findSpecies\(flightSession\.speciesId\),\s*mission,\s*patchSimUI,\s*graphicsQuality\)/);
+    expect(text).toMatch(/initHuntSim\(canvas,\s*findSpecies\(flightSession\.speciesId\),\s*mission,\s*patchSimUI,\s*graphicsQuality,\s*launching \? flightReady : null\)/);
     expect(text).toContain('canvas.isConnected && canvas.focus');
     expect(text).toContain('window.clearTimeout(focusTimer)');
     expect(text).toContain('flightResultRef.current && flightResultRef.current.focus');
@@ -56,9 +57,10 @@ describe('Raptor Hunt resilient engine startup and mission flow', () => {
   it('passes selected mission data into simulation and gives lofty missions viable starts and ceilings', () => {
     const text = source();
     const init = functionBody(text, 'initHuntSim');
-    expect(init).toMatch(/function initHuntSim\(canvasEl,\s*species,\s*missionConfig,\s*onUIState,\s*qualitySetting\)/);
+    expect(init).toMatch(/function initHuntSim\(canvasEl,\s*species,\s*missionConfig,\s*onUIState,\s*qualitySetting,\s*onLaunch\)/);
     expect(init).toMatch(/var mission = missionConfig \|\| MISSIONS\[0\]/);
-    expect(init).toMatch(/var startY = mission\.id === 'highStoop' \? 1050/);
+    expect(text).toContain('var HIGH_STOOP_LAUNCH_M = 1050;');
+    expect(init).toMatch(/var startY = mission\.id === 'highStoop' \? HIGH_STOOP_LAUNCH_M/);
     expect(init).toMatch(/var missionCeiling = mission\.id === 'highStoop' \? 1250/);
     expect(init).toMatch(/mission\.id === 'thermalKettle' \? 650/);
     expect(init).toMatch(/raptor\.y\s*>\s*missionCeiling/);
@@ -263,7 +265,8 @@ describe('Raptor Hunt accessible flight controls and lifecycle', () => {
     expect(init).toContain("window.removeEventListener('blur', onWindowBlur)");
     expect(init).toContain("document.addEventListener('visibilitychange', onVisibilityChange)");
     expect(init).toContain("document.removeEventListener('visibilitychange', onVisibilityChange)");
-    expect(init).toContain('function clearHeldInputs()');
+    expect(init).toContain('function clearHeldInputs(preserveTap)');
+    expect(functionBody(init,'onWindowBlur')).toContain('clearHeldInputs();');
     expect(init).not.toMatch(/addEventListener\('touchstart'|addEventListener\('mousedown'/);
   });
 
@@ -285,8 +288,15 @@ describe('Raptor Hunt 3D interaction and responsive visual regressions', () => {
     expect(init).toMatch(/function flightForwardVector\([^)]*\)/);
     // acquireTarget(commit): the per-frame lock commits attention; strike and snapshots only query.
     expect(init).toContain('function acquireTarget(commit)');
-    expect(init).toMatch(/Math\.sin\(raptor\.pitch\)/);
-    expect(init).not.toMatch(/-Math\.sin\(raptor\.pitch\)/);
+    const forward = Function('raptor', 'return (' + functionBody(init, 'flightForwardVector') + ');');
+    // Project along the flight path. A camera up-vector or a drop distance
+    // legitimately uses the opposite sign elsewhere in the simulation.
+    for (const pitch of [-1.1, 0, .6]) {
+      const vector = { set(x, y, z) { return { normalize: () => ({ x, y, z }) }; } };
+      const aim = forward({ pitch, yaw: Math.PI })(vector);
+      expect(aim.y).toBeCloseTo(Math.sin(pitch), 8);
+      expect(aim.z).toBeCloseTo(Math.cos(pitch), 8);
+    }
     // A strike throws the talons; each frame of the throw queries (never commits) the target.
     const strike = functionBody(init, 'strike');
     expect(strike).toContain('resolveTalonThrow(true)');
@@ -3100,7 +3110,8 @@ describe('Raptor Hunt 3D interaction and responsive visual regressions', () => {
 
   it('maps every specialized species to a recognizable flight silhouette', () => {
     const init = functionBody(source(), 'initHuntSim');
-    const getProfile = compilePureFunction(init, 'getRaptorSilhouetteProfile');
+    const model = functionBody(source(), 'buildHuntRaptor');
+    const getProfile = compilePureFunction(model, 'getRaptorSilhouetteProfile');
     [
       [{ id: 'roughLeg', family: 'Accipitridae', isOwl: false }, 'buteo'],
       [{ id: 'sharpShin', family: 'Accipitridae', isOwl: false }, 'accipiter'],
@@ -3114,45 +3125,47 @@ describe('Raptor Hunt 3D interaction and responsive visual regressions', () => {
     ].forEach(([raptorSpecies, expectedKind]) => {
       expect(getProfile(raptorSpecies).kind).toBe(expectedKind);
     });
-    expect(init).toContain('silhouetteProfile.primaryFingers');
-    expect(init).toContain('silhouetteProfile.tailLength');
-    expect(init).toContain('silhouetteProfile.headScale');
+    expect(model).toContain('silhouetteProfile.primaryFingers');
+    expect(model).toContain('silhouetteProfile.tailLength');
+    expect(model).toContain('silhouetteProfile.headScale');
     expect(init).toContain('raptorSilhouetteKind: silhouetteProfile.kind');
   });
 
   it('uses species plumage profiles and keeps facial features on one tracked head node', () => {
     const init = functionBody(source(), 'initHuntSim');
-    const getPlumage = compilePureFunction(init, 'getRaptorPlumageProfile');
+    const model = functionBody(source(), 'buildHuntRaptor');
+    const getPlumage = compilePureFunction(model, 'getRaptorPlumageProfile');
     const bald = getPlumage({ id: 'baldEagle', family: 'Accipitridae', isOwl: false });
     expect(bald.markKind).toBe('bald-eagle-adult');
     expectNearWhite(bald.head);
     expectNearWhite(bald.tail);
-    expect(init).toContain('var raptorFieldMarkIds =');
-    expect(init).toContain("raptorFieldMarkIds.push('white-head')");
-    expect(init).toContain("raptorFieldMarkIds.push('white-tail')");
+    expect(model).toContain('var raptorFieldMarkIds =');
+    expect(model).toContain("raptorFieldMarkIds.push('white-head')");
+    expect(model).toContain("raptorFieldMarkIds.push('white-tail')");
     expect(init).toContain('raptorPlumageMarkKind: plumageProfile.markKind');
     expect(init).toContain('raptorFieldMarkIds: raptorFieldMarkIds.slice()');
 
-    expect(init).toContain('var headGroup = new THREE.Group()');
+    expect(model).toContain('var headGroup = new THREE.Group()');
     ['head', 'beak', 'cere'].forEach((feature) => {
-      expect(init).toContain('headGroup.add(' + feature + ')');
+      expect(model).toContain('headGroup.add(' + feature + ')');
     });
-    expect(init).toContain('raptorGroup.add(headGroup)');
+    expect(model).toContain('raptorGroup.add(headGroup)');
     expect(init).toContain('var headMesh = headGroup');
     expect(init).not.toContain('var headMesh = head;');
   });
 
   it('builds indexed tapered primary feathers without rectangular finger geometry', () => {
     const init = functionBody(source(), 'initHuntSim');
-    const primary = functionBody(init, 'createTaperedPrimaryGeometry');
+    const model = functionBody(source(), 'buildHuntRaptor');
+    const primary = functionBody(model, 'createTaperedPrimaryGeometry');
     expect(primary).toMatch(/function createTaperedPrimaryGeometry\(side,\s*index,\s*total\)/);
     expect(primary).toContain('new THREE.BufferGeometry()');
     expect(primary).toMatch(/\.setIndex\(/);
     expect(primary).toContain('.computeVertexNormals()');
     expect(primary).not.toContain('BoxGeometry');
-    expect(init).toMatch(/createTaperedPrimaryGeometry\(-1,\s*fi,\s*silhouetteProfile\.primaryFingers\)/);
-    expect(init).toMatch(/createTaperedPrimaryGeometry\(1,\s*fi,\s*silhouetteProfile\.primaryFingers\)/);
-    expect(init).not.toMatch(/fingerGeo\s*=\s*new THREE\.BoxGeometry/);
+    expect(model).toMatch(/createTaperedPrimaryGeometry\(-1,\s*fi,\s*silhouetteProfile\.primaryFingers\)/);
+    expect(model).toMatch(/createTaperedPrimaryGeometry\(1,\s*fi,\s*silhouetteProfile\.primaryFingers\)/);
+    expect(model).not.toMatch(/fingerGeo\s*=\s*new THREE\.BoxGeometry/);
     ['leftPrimaryFeatherCount', 'rightPrimaryFeatherCount', 'taperedPrimaryFeatherCount'].forEach((field) => {
       expect(init).toContain(field + ':');
     });
@@ -3251,7 +3264,7 @@ describe('Raptor Hunt 3D interaction and responsive visual regressions', () => {
 
   it('animates each raptor family with distinct wing and tail mechanics', () => {
     const init = functionBody(source(), 'initHuntSim');
-    expect(init).toContain('function flightAnimationProfileFor(kind)');
+    expect(functionBody(source(), 'buildHuntRaptor')).toContain('function flightAnimationProfileFor(kind)');
     expect(functionBody(init, 'updateRaptorWingPose')).toContain('profile.flapRate');
     expect(functionBody(init, 'updateRaptorWingPose')).toContain('profile.flapDepth');
     expect(init).toContain('flightAnimationProfile.glideDihedral');
@@ -3270,9 +3283,12 @@ describe('Raptor Hunt 3D interaction and responsive visual regressions', () => {
     const init = functionBody(text, 'initHuntSim');
     expect(text).toContain("var graphicsQuality = /^(low|balanced|high)$/");
     expect(text).toContain("'data-raptor-graphics-quality': 'true'");
-    expect(text).toContain("h('option', { value: 'low' }, 'Low')");
-    expect(text).toContain("h('option', { value: 'balanced' }, 'Balanced')");
-    expect(text).toContain("h('option', { value: 'high' }, 'High')");
+    expect(text).toContain("h('option', { value: 'low' }, flightQualityName('low'))");
+    expect(functionBody(text, 'flightQualityName')).toContain("__alloT('stem.raptorhunt.fly_quality_low', 'Low')");
+    expect(text).toContain("h('option', { value: 'balanced' }, flightQualityName('balanced'))");
+    expect(functionBody(text, 'flightQualityName')).toContain("__alloT('stem.raptorhunt.fly_quality_balanced', 'Balanced')");
+    expect(text).toContain("h('option', { value: 'high' }, flightQualityName('high'))");
+    expect(functionBody(text, 'flightQualityName')).toContain("__alloT('stem.raptorhunt.fly_quality_high', 'High')");
     expect(init).toContain('var qualityProfile = {');
     expect(init).toContain('if (!qualityProfile.bloom');
     expect(init).toContain('qualityProfile.pixelRatio');
@@ -3343,7 +3359,7 @@ describe('Raptor Hunt 3D interaction and responsive visual regressions', () => {
     expect(text).not.toContain('.rh-flight-energy,.rh-flight-mission-hud{display:none!important;}');
     expect(init).toContain("nextTargetState === 'recovering'");
     expect(init).toContain("nextTargetState === 'ready' ? 'READY - press Strike'");
-    expect(init).toContain("nextTargetState === 'close' ? 'CLOSE - '");
+    expect(init).toContain("nextTargetState === 'close' ? 'CLOSE IN - '");
     expect(init).toContain("'ALIGN ' + _alignPct + '% - ' + targetCorrectionLabel(nextTargetCorrection) +");
     expect(init).toContain('reticle.dataset.lockState = nextTargetState');
     expect(init).toContain('var targetPatch = { targetState: nextTargetState, targetHint: nextTargetHint,');
@@ -3377,7 +3393,10 @@ describe('Raptor Hunt 3D interaction and responsive visual regressions', () => {
   it('adds quality-aware terrain texture detail and readable horizon landmarks', () => {
     const init = functionBody(source(), 'initHuntSim');
     expect(init).toContain("var terrainSegs = graphicsQuality === 'high' ? 112 : graphicsQuality === 'low' ? 72 : 96;");
-    expect(init).toContain('terrainAccent.clone().offsetHSL');
+    expect(init).toContain('terrainShade.copy(groundTint).lerp(snowShadowTint,');
+    expect(init).toContain('terrainShade.copy(groundTint).lerp(meadowTint,');
+    expect(init).toMatch(/terrainShade\.lerp\(rockTint,.*slope/);
+    expect(init).toContain("terrainGeo.setAttribute('color', new THREE.BufferAttribute(terrainColors, 3))");
     expect(init).toContain('var horizonGroup = new THREE.Group()');
     expect(init).toContain('var horizonCount = qualityProfile.clouds');
     // The radius moved into horizonBaseRadius so the snow cap can be sized from the
@@ -3402,13 +3421,17 @@ describe('Raptor Hunt 3D interaction and responsive visual regressions', () => {
   });
 
   it('separates raptor plumage planes with subtle material and edge accents', () => {
-    const init = functionBody(source(), 'initHuntSim');
-    expect(init).toContain('emissive: new THREE.Color(bodyColor).multiplyScalar(0.035)');
-    expect(init).toContain('emissive: new THREE.Color(wingColor).multiplyScalar(0.025)');
+    const model = functionBody(source(), 'buildHuntRaptor');
+    expect(model).toContain('emissive: new THREE.Color(bodyColor).multiplyScalar(0.035)');
+    expect(model).toContain('emissive: new THREE.Color(wingColor).multiplyScalar(0.025)');
     // b4d7ed714: tonal variation moved onto the feather surfaces; the overlay strips are gone.
-    expect(init).not.toContain('wingEdgeMark');
-    expect(init).toContain('var tint=new THREE.Color(wingColor).convertSRGBToLinear().multiplyScalar(0.97+Math.sin(feather*2.399)*0.025+centerU*0.035);');
-    expect(init).toContain('emissive: new THREE.Color(tailColor).multiplyScalar(0.02)');
+    expect(model).not.toContain('wingEdgeMark');
+    const layers = functionBody(model, 'createLayeredWingFeathers');
+    expect(layers).toContain('new THREE.Color(wingColor).convertSRGBToLinear().multiplyScalar(');
+    expect(layers).toContain('Math.sin(feather*2.399)');
+    expect(model).toContain('shadeRaptorHand(leftWingGroup,mantleTone,primaryTone);');
+    expect(model).toContain('shadeRaptorHand(rightWingGroup,mantleTone,primaryTone);');
+    expect(model).toContain('emissive: new THREE.Color(tailColor).multiplyScalar(0.02)');
   });
 
   it('keeps High Stoop atmosphere and target acquisition readable at mission altitude', () => {
@@ -3530,7 +3553,10 @@ describe('Raptor Hunt 3D interaction and responsive visual regressions', () => {
     expect(init).not.toContain('lake.geometry.computeVertexNormals()');
     expect(init).toContain('normal=normalize(mat3(viewMatrix)*rhWaterSurfaceNormal)');
     expect(init).toContain("action === 'environment' && value");
-    expect(init).toContain('canvasEl._rhSnapshot = function()');
+    expect(init).toContain('function flightSnapshot()');
+    expect(init).toContain('canvasEl._rhSnapshot = flightSnapshot;');
+    expect(init).toContain("setRaptorCanvasData('raptorRendererReady', 'true')");
+    expect(init).toContain('if (warmTimer) window.clearTimeout(warmTimer)');
     expect(init).toContain('sunAltitude: (sunSprite.position.y - camera.position.y) / sunDistance');
     expect(init).toContain('starVisibility: starsList ? starsList.points.material.opacity : 0');
     expect(init).toContain('skyDomeMargin: skyDomeRadius - camera.position.distanceTo(skyDome.position)');
@@ -3609,7 +3635,8 @@ describe('Raptor Hunt configurable controls and key guide', () => {
     expect(text).toContain(".rh-flight-key-guide[hidden]{display:none;}");
   });
   it('offers a custom preset that rebinds one key per action and survives a corrupt saved map', () => {
-    expect(text).toContain("h('option', { value: 'custom' }, 'Custom (rebind each key)')");
+    expect(text).toContain("h('option', { value: 'custom' }, flightSchemeName('custom'))");
+    expect(functionBody(text, 'flightSchemeName')).toContain("__alloT('stem.raptorhunt.fly_custom', 'Custom (rebind each key)')");
     expect(text).toContain("window.addEventListener('keydown', onRebindKey, true);");
     // With pitch inverted the list shows swapped keys but stores the plain action.
     expect(text).toContain("if (customControlKeys[key] !== storedAction && key !== raw) next[key] = customControlKeys[key];");
@@ -3663,13 +3690,15 @@ describe('Raptor Hunt configurable controls and key guide', () => {
       });
     });
   });
-  it('lifts on a strong thermal rather than one twice any bird rides', () => {
+  it('uses one lift rate for the rising air and the gliding hawk', () => {
     expect(text).not.toContain('raptor.y += (8 + weather.thermalQuality * 12) * dt;');
-    expect(text).toContain('raptor.y += (5 + weather.thermalQuality * 5) * dt;');
+    expect(text).toContain('var thermalRise=(5+weather.thermalQuality*5)*dt;');
+    expect(text).toContain('raptor.y += thermalRise;');
+    expect(text).toContain('thermalLiftParticles.material.uniforms.rise.value+=thermalRise;');
 
     // Ride the Thermal asks for 500 m in 180 s with no flapping, so the weakest
-    // weather must still clear it against the recommended red-tail's glide sink.
-    const sink = 1.5 * Math.sqrt(3.7 / 4.5) * (6 / 5.4);
+    // weather must still clear it against the recommended broad-winged hawk's sink.
+    const sink = 1.5 * Math.sqrt(2.9 / 4.5) * (6 / 5.1);
     const lift = (quality) => 5 + (quality * 5);
     expect(lift(1)).toBeLessThanOrEqual(10);
     const worstNet = lift(0.1) - sink;
@@ -3797,14 +3826,19 @@ describe('Raptor Hunt configurable controls and key guide', () => {
     expect(text).toContain("'data-raptor-cue': cueState || undefined,");
     // A disabled strike button must not glow as if it were actionable.
     expect(text).toContain("'data-raptor-cue': strikeButtonState ? undefined : (simUI.controlCues || {}).strike || undefined,");
-    expect(text).toContain("simUI.strikeReady === false ? 'Recovering' : '';");
+    const recovery = text.slice(text.indexOf("} else if (simUI.strikeReady === false) {"), text.indexOf("if (!strikeButtonLabel)"));
+    expect(recovery).toContain("strikeButtonState = __alloT('stem.raptorhunt.fly_recovery_state', 'Recovering')");
+    expect(recovery).toContain("strikeHelp = __alloT('stem.raptorhunt.fly_reset_strike', 'Wait for the talons to reset')");
     // Static ring, no opacity animation, so reduced motion needs no special case.
     expect(text).toContain('.rh-flight-btn[data-raptor-cue="primary"]{border-color:#fbbf24;box-shadow:0 0 0 2px rgba(251,191,36,.55);color:#fef3c7;}');
   });
   it('labels the strike button from the preset instead of a hard-coded F', () => {
     expect(text).not.toContain("'aria-keyshortcuts': 'F'");
     expect(text).not.toContain("'Recovering' : 'Strike (F)'");
-    expect(text).toContain("'Strike' + (controlLabel('strike') ? ' (' + controlLabel('strike') + ')' : '')");
+    expect(text).toContain("strikeButtonState || flightCaption(__alloT('stem.raptorhunt.flight_strike', 'Strike'), 'strike')");
+    const captions=functionBody(text, 'flightCaption');
+    expect(captions).toContain('var key = controlLabel(action);');
+    expect(captions).toContain("' (' + (key || __alloT('stem.raptorhunt.press_hold', 'Hold').toLowerCase()) + ')'");
   });
   it('hides the key guide by pointer type rather than by window width', () => {
     expect(text).toContain('@media(pointer:coarse),(max-width:520px){.rh-flight-key-guide{display:none;}}');
@@ -3813,8 +3847,11 @@ describe('Raptor Hunt configurable controls and key guide', () => {
   it('spells the dive and take-off keys from the preset instead of hard-coding Shift and Space', () => {
     expect(text).not.toContain("'STOOP - hold Shift (");
     expect(text).not.toContain("SPACE to take off'");
-    expect(text).toContain("'STOOP - hold ' + (controlKeyLabel('dive') || 'Dive') + ' ('");
-    expect(text).toContain("function takeoffControlHint() { return 'Hold ' + (controlKeyLabel('pullUp') || 'Take off') + ' to launch'; }");
+    expect(text).toContain("tapMode ? 'STOOP - tap Dive' : 'STOOP - hold ' + (controlKeyLabel('dive') || 'Dive')");
+    const hint = functionBody(text, 'takeoffControlHint');
+    expect(hint).toContain("tapMode ? __alloT('stem.raptorhunt.fly_tap_launch', 'Tap Take off to launch')");
+    expect(hint).toContain("__alloFill(__alloT('stem.raptorhunt.fly_hold_launch', 'Hold {key} to launch')");
+    expect(hint).toContain("key: controlKeyLabel('pullUp') || __alloT('stem.raptorhunt.flight_launch', 'Take off')");
   });
 });
 
@@ -4659,8 +4696,8 @@ describe('Raptor Hunt visual field and target lock cone', () => {
     expect(roster.length).toBeGreaterThanOrEqual(18);
     expect(Math.min(...roster.map((s) => s.fov))).toBe(110);
     expect(Math.max(...roster.map((s) => s.fov))).toBe(220);
-    // The encyclopedia makes the claim the simulation now honours.
-    expect(text).toContain('Raptors also have wider visual fields');
+    // The encyclopedia describes variation across species.
+    expect(text).toMatch(/Visual fields, [^.]*vary among species\./);
   });
 
   it('derives the lock cone from the species field instead of a flat 120 degrees', () => {

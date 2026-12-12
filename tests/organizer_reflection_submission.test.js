@@ -1,14 +1,20 @@
 import { describe, it, expect, vi } from 'vitest';
 import fs from 'node:fs';
-// The host is read through the helper so handleSubmitOrganizerReflection, moved to
-// host_handlers_source.jsx in wave 6 (2026-11-16), is found where it used to be.
-import { readFileSync as readHostFile } from './helpers/host_source.js';
+import { loadHostHandlersFactory, readFileSync as readHostFile } from './helpers/host_source.js';
 const host=readHostFile('AlloFlowANTI.txt','utf8').replace(/\r\n/g,'\n');
-const a=host.indexOf('const handleSubmitOrganizerReflection ='),b=host.indexOf('  const renderOutlineContent = () =>',a);
-const compile=d=>new Function('deps','with(deps){'+host.slice(a,b)+';return handleSubmitOrganizerReflection;}')(d);
+const createHostHandlers=loadHostHandlersFactory();
+const compile=d=>createHostHandlers(d).handleSubmitOrganizerReflection;
 const reflection={resourceId:'kwl-1',activityId:'organizer:kwl-1:reflection:1',revision:1,fields:[{id:'know',label:'Know',text:'My prior knowledge'},{id:'want',label:'Want',text:''},{id:'learned',label:'Learned',text:''}]};
 function harness(extra={}){const d={isTeacherMode:false,generatedContent:{id:'kwl-1',title:'Water',data:{structureType:'KWL Chart',main:'Water',branches:[{title:'Know',items:['Generated answer']}]}},sessionData:{interactiveOrganizer:{activityId:reflection.activityId,type:'reflection'}},activeSessionCode:'CLASS1',activeSessionAppId:'app',appId:'app',db:{},user:{uid:'s1'},studentNickname:'Learner',setStudentResponses:vi.fn(),lastOrganizerProgressWriteRef:{scope:'session-1'},mbStudent:null,_alloSplitPackChunks:s=>[s],_alloMailboxCallWithRetry:vi.fn().mockResolvedValue({ok:true}),generateUUID:()=> 'id',downloadSubmissionBackup:vi.fn(),normalizeLiveOrganizerProgress:x=>x,normalizeLiveActivityProgress:x=>x,canWriteLiveActivityProgress:()=>true,doc:(...args)=>args,writeToSession:vi.fn().mockResolvedValue(),persistOrganizerProgress:async(s,sig,write,isCurrent)=>{if(!isCurrent())return false;await write();return true;},...extra};return {d,submit:compile(d)};}
 describe('reflection submission routes',()=>{
+ it('uses a file for Lite and keeps progress incomplete if the download fails',async()=>{
+   const failure={ok:false,message:'Download failed'};
+   const h=harness({mbStudent:{liveOnly:true},downloadSubmissionBackup:vi.fn().mockReturnValue(failure)});
+   expect(await h.submit(reflection)).toEqual(failure);
+   expect(h.d._alloMailboxCallWithRetry).not.toHaveBeenCalled();
+   expect(h.d.downloadSubmissionBackup).toHaveBeenCalledOnce();
+   expect(h.d.writeToSession).not.toHaveBeenCalled();
+ });
  it('downloads only learner writing and shares content-free progress',async()=>{const h=harness();const result=await h.submit(reflection);expect(result.ok).toBe(true);expect(result.message).toContain('send it to your teacher');const pack=h.d.downloadSubmissionBackup.mock.calls[0][0];expect(pack.kind).toBe('alloflow-student-submission');expect(pack.answers['kwl-1'].organizerReflection.fields[0].text).toBe('My prior knowledge');expect(JSON.stringify(pack)).not.toContain('Generated answer');const updates=h.d.writeToSession.mock.calls[0][1];expect(updates['roster.s1.organizerProgress']).toMatchObject({type:'reflection',status:'complete',score:0,correct:0});expect(JSON.stringify(updates)).not.toContain('My prior knowledge');});
  it('uploads through the authenticated mailbox route',async()=>{const h=harness({mbStudent:{url:'https://mailbox.invalid',code:'CLASS1',uid:'s1',participant:'token'}});const result=await h.submit(reflection);expect(result.message).toContain('Class Mailbox');expect(h.d.downloadSubmissionBackup).not.toHaveBeenCalled();expect(h.d._alloMailboxCallWithRetry.mock.calls[0][1]).toMatchObject({a:'putsubmission',uid:'s1',pt:'token'});});
  it('backs up a failed mailbox submission and does not claim completion',async()=>{const h=harness({mbStudent:{},_alloMailboxCallWithRetry:vi.fn().mockRejectedValue(Error('offline'))});expect((await h.submit(reflection)).ok).toBe(false);expect(h.d.downloadSubmissionBackup).toHaveBeenCalledTimes(1);expect(h.d.writeToSession).not.toHaveBeenCalled();});

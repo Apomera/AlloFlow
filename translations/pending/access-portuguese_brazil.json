@@ -1,0 +1,8 @@
+{
+  "speech_setup.engine_browser_help": "Seu navegador pode enviar sua voz à empresa que o desenvolveu. No Chrome, esse serviço é o serviço de voz do Google, que pode não estar coberto pelo contrato da escola com o Google.",
+  "speech_setup.size_intro": "Os modelos maiores cometem menos erros, mas precisam de um computador mais rápido. Comece com o modelo “Minúsculo” e faça o teste abaixo.",
+  "roles.voice_access_tip": "Seu navegador ou sistema operacional pode exigir a ativação do microfone uma vez. Após a permissão, a escuta contínua de comandos de voz é iniciada. O acesso por voz é opcional. Você pode continuar usando a tela sensível ao toque, um ponteiro ou um teclado.",
+  "settings.text.syllables_sub": "Divide palavras polissílabas offline (sem precisar de IA)",
+  "speech_setup.ui.storage_available": "Espaço disponível: {free} MB",
+  "speech_setup.ui.include_voice_clips": "Incluir minhas gravações de voz ({count})"
+}

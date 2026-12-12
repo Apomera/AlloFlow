@@ -59,7 +59,394 @@ _ensureCanvasRecoveryA11yCss();
 
 function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
   React.useEffect(() => { _ensureCanvasRecoveryA11yCss(); }, []);
-  const { ALLO_WORKSPACE_RECOVERY, RefreshCw, _alloFormatWorkspaceBytes, alloModelStatus, approveAndRetryCanvasRecoveryStorage, canvasRecoveryBusyId, canvasRecoveryDecisionMade, canvasRecoveryDialogMode, canvasRecoveryDialogRef, canvasRecoveryEraseId, canvasRecoveryError, canvasRecoveryErrorCode, canvasRecoveryImportInputRef, canvasRecoveryRemoveMediaId, canvasRecoveryStore, canvasRecoveryStoreAuthoritative, canvasRecoveryVaultForm, canvasRecoveryVaultState, closeCanvasRecoveryDialog, continueWithoutCanvasRecovery, deleteCachedPdfRemediation, deleteCachedPdfRemediationEntry, deleteDictionaryCache, dictionaryCacheSummary, downloadKokoroModel, downloadWhisperModel, eraseCanvasRecoverySnapshot, exportCanvasRecoverySnapshot, handleCanvasRecoveryImport, isCanvas, lastPdfAuditResultRef, openCachedPdfRemediation, openCanvasDocumentHubDraft, openCanvasRecoveryManager, pdfActiveRemediationStorageKey, pdfAuditResult, pdfFixResult, pdfRemediationCacheEntries, pdfRemediationDeleteConfirm, refreshStorageManagerInventory, removeCanvasRecoverySnapshotMedia, renderCanvasRecoveryLockedScreen, renderCanvasRecoveryProtectionSection, renderEducatorAccessCodeSection, requestCanvasRecoveryErase, restoreCachedPdfRemediation, restoreCanvasWorkspaceSnapshot, retryCanvasRecoveryStorage, setCanvasRecoveryDialogMode, setCanvasRecoveryEraseId, setCanvasRecoveryRemoveMediaId, setCanvasRecoverySnapshotPinned, setPdfRemediationDeleteConfirm, setStorageRetentionPolicy, startFreshCanvasWorkspace, storageManagerInventory, t } = props;
+  const { ALLO_WORKSPACE_RECOVERY, RefreshCw, _alloFormatWorkspaceBytes, alloModelStatus, approveAndRetryCanvasRecoveryStorage, canvasRecoveryBusyId, canvasRecoveryDecisionMade, canvasRecoveryDialogMode, canvasRecoveryDialogRef, canvasRecoveryEraseId, canvasRecoveryError, canvasRecoveryErrorCode, canvasRecoveryImportInputRef, canvasRecoveryRemoveMediaId, canvasRecoveryStore, canvasRecoveryStoreAuthoritative, canvasRecoveryVaultForm: _rawCanvasRecoveryVaultForm, canvasRecoveryVaultImportRef, canvasRecoveryVaultPendingActionRef, canvasRecoveryVaultState: _rawCanvasRecoveryVaultState, changeCanvasRecoveryVaultPassword, clearCanvasRecoveryVaultSecrets, closeCanvasRecoveryDialog, confirmCanvasRecoveryCode, continueWithoutCanvasRecovery, deleteCachedPdfRemediation, deleteCachedPdfRemediationEntry, deleteDictionaryCache, dictionaryCacheSummary, disableCanvasRecoveryVault, downloadCanvasRecoveryCode, downloadKokoroModel, downloadWhisperModel, educatorAccessState: _rawEducatorAccessState, enableCanvasRecoveryVault, eraseAllCanvasRecoveryVault, eraseCanvasRecoverySnapshot, exportCanvasRecoverySnapshot, exportCanvasRecoveryVaultBackup, handleCanvasRecoveryImport, importCanvasRecoveryVaultBackup, isCanvas, isTeacherMode, lastPdfAuditResultRef, lockCanvasRecoveryVault, openCachedPdfRemediation, openCanvasDocumentHubDraft, openCanvasRecoveryManager, pdfActiveRemediationStorageKey, pdfAuditResult, pdfFixResult, pdfRemediationCacheEntries, pdfRemediationDeleteConfirm, recoverCanvasRecoveryVault, refreshStorageManagerInventory, removeCanvasRecoveryKey, removeCanvasRecoverySnapshotMedia, removeEducatorAccessCode, requestCanvasRecoveryErase, restoreCachedPdfRemediation, restoreCanvasWorkspaceSnapshot, retryCanvasRecoveryStorage, rotateCanvasRecoveryKey, saveEducatorAccessCode, setCanvasRecoveryDialogMode, setCanvasRecoveryEraseId, setCanvasRecoveryError, setCanvasRecoveryRemoveMediaId, setCanvasRecoverySnapshotPinned, setCanvasRecoveryVaultForm, setEducatorAccessState, setPdfRemediationDeleteConfirm, setStorageRetentionPolicy, startFreshCanvasWorkspace, storageManagerInventory, t, unlockCanvasRecoveryVault } = props;
+  const canvasRecoveryVaultForm = _rawCanvasRecoveryVaultForm || {};
+  const canvasRecoveryVaultState = _rawCanvasRecoveryVaultState || {};
+  const educatorAccessState = _rawEducatorAccessState || {};
+  const renderCanvasRecoveryCodeConfirmation = () => {
+      const pendingAction = canvasRecoveryVaultPendingActionRef?.current?.action;
+      return (
+          <div className="rounded-2xl border-2 border-amber-300 bg-amber-50 p-4">
+            <h4 className="font-black text-amber-950">{t('storage.save_this_shown_once_recovery_key') || 'Save this shown-once recovery key'}</h4>
+            <p className="mt-1 text-xs leading-relaxed text-amber-900">
+              {pendingAction === 'rotate'
+                ? (t('storage.earlier_recovery_key_valid') || 'Your earlier recovery key remains valid until you confirm and commit this replacement.')
+                : (t('storage.encryption_not_enabled_yet') || 'Encryption has not been enabled yet. Save and re-enter this key before AlloFlow commits protection.')}
+              {' '}{t('storage.the_key_cannot_be_looked_up') || 'The key cannot be looked up later and is not stored in readable form.'}
+            </p>
+            <div role="group" className="mt-3 select-all break-all rounded-xl border border-amber-300 bg-white p-3 font-mono text-sm font-black tracking-wide text-slate-900"
+              aria-label={t('saved_work.recovery_key_aria') || 'Shown-once AlloFlow recovery key'}>
+              {canvasRecoveryVaultForm.recoveryCode}
+            </div>
+            <button type="button" onClick={downloadCanvasRecoveryCode}
+              className="mt-3 min-h-11 rounded-lg border border-amber-400 bg-white px-3 py-2 text-sm font-bold text-amber-950 hover:bg-amber-100">
+              {t('storage.download_recovery_key') || 'Download recovery key'}
+            </button>
+            <label className="mt-4 block text-sm font-bold text-slate-800">
+              {t('storage.re_enter_the_complete_recovery_key') || 'Re-enter the complete recovery key'}
+              <input value={canvasRecoveryVaultForm.recoveryConfirmation}
+                onChange={event => setCanvasRecoveryVaultForm(current => ({ ...current, recoveryConfirmation: event.target.value }))}
+                autoComplete="off" spellCheck={false} maxLength={80} data-recovery-autofocus="true"
+                className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono" />
+            </label>
+            <button type="button" disabled={Boolean(canvasRecoveryBusyId)} onClick={() => void confirmCanvasRecoveryCode()}
+              className="mt-3 min-h-11 w-full rounded-xl bg-indigo-700 px-4 py-3 font-black text-white hover:bg-indigo-800 disabled:opacity-60">
+              {canvasRecoveryBusyId ? (t('storage.verifying_and_saving') || 'Verifying and saving…') : (t('storage.confirm_recovery_key_commit') || 'Confirm recovery key and commit')}
+            </button>
+            <button type="button" disabled={Boolean(canvasRecoveryBusyId)} onClick={() => {
+                canvasRecoveryVaultPendingActionRef.current = null;
+                clearCanvasRecoveryVaultSecrets('idle');
+                setCanvasRecoveryError('');
+              }} className="mt-2 min-h-11 rounded-xl border border-amber-400 bg-white px-4 py-3 font-bold text-amber-950 hover:bg-amber-100 disabled:opacity-60">
+              {pendingAction === 'rotate' ? (t('storage.keep_existing_key') || 'Keep existing key') : (t('storage.cancel_setup') || 'Cancel setup')}
+            </button>
+            <p className="mt-2 text-xs font-semibold text-amber-950">{t('storage.the_key_remains_usable_until_you') || 'The key remains usable until you replace or remove it, but it will not be shown again after confirmation.'}</p>
+          </div>
+      );
+  };
+
+  const renderCanvasRecoveryBackupImportForm = () => (
+      <div className="rounded-2xl border border-indigo-200 bg-indigo-50 p-4">
+        <h4 className="font-black text-slate-900">{t('storage.import_encrypted_recovery_backup') || 'Import encrypted recovery backup'}</h4>
+        <p className="mt-1 text-xs leading-relaxed text-slate-600">{t('storage.every_encrypted_workspace_is_authenticated_befor') || "Every encrypted workspace is authenticated before the backup replaces this device's recovery workspaces."}</p>
+        <label className="mt-3 flex min-h-11 items-center gap-2 text-sm font-bold text-slate-800">
+          <input type="checkbox" checked={canvasRecoveryVaultForm.backupUseRecoveryKey}
+            onChange={event => setCanvasRecoveryVaultForm(current => ({
+              ...current, backupUseRecoveryKey: event.target.checked, password: '', recoveryInput: ''
+            }))} />
+          {t('storage.use_the_backup_s_recovery_key') || "Use the backup's recovery key instead of its password"}
+        </label>
+        {canvasRecoveryVaultForm.backupUseRecoveryKey ? (
+          <>
+            <label className="mt-2 block text-sm font-bold text-slate-800">{t('storage.recovery_key') || 'Recovery key'}
+              <input value={canvasRecoveryVaultForm.recoveryInput} autoComplete="off" spellCheck={false} maxLength={80}
+                onChange={event => setCanvasRecoveryVaultForm(current => ({ ...current, recoveryInput: event.target.value }))}
+                className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono" />
+            </label>
+            <label className="mt-2 block text-sm font-bold text-slate-800">{t('storage.choose_a_new_password') || 'Choose a new password'}
+              <input type="password" value={canvasRecoveryVaultForm.newPassword} autoComplete="new-password" maxLength={4096}
+                onChange={event => setCanvasRecoveryVaultForm(current => ({ ...current, newPassword: event.target.value }))}
+                className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+            </label>
+            <label className="mt-2 block text-sm font-bold text-slate-800">{t('storage.confirm_new_password') || 'Confirm new password'}
+              <input type="password" value={canvasRecoveryVaultForm.confirmNewPassword} autoComplete="new-password" maxLength={4096}
+                onChange={event => setCanvasRecoveryVaultForm(current => ({ ...current, confirmNewPassword: event.target.value }))}
+                className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+            </label>
+          </>
+        ) : (
+          <label className="mt-2 block text-sm font-bold text-slate-800">{t('storage.backup_password') || 'Backup password'}
+            <input type="password" value={canvasRecoveryVaultForm.password} autoComplete="current-password" maxLength={4096}
+              onChange={event => setCanvasRecoveryVaultForm(current => ({ ...current, password: event.target.value }))}
+              className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+          </label>
+        )}
+        <div className="mt-3 flex flex-wrap gap-2">
+          <button type="button" disabled={Boolean(canvasRecoveryBusyId)} onClick={() => void importCanvasRecoveryVaultBackup()}
+            className="min-h-11 rounded-lg bg-indigo-700 px-3 py-2 text-sm font-black text-white hover:bg-indigo-800 disabled:opacity-60">
+            {canvasRecoveryBusyId === 'vault-import' ? (t('storage.verifying') || 'Verifying…') : (t('storage.verify_and_replace_saved_work') || 'Verify and replace saved work')}
+          </button>
+          <button type="button" disabled={Boolean(canvasRecoveryBusyId)}
+            onClick={() => { canvasRecoveryVaultImportRef.current = null; clearCanvasRecoveryVaultSecrets(canvasRecoveryVaultState.locked ? 'unlock' : 'idle'); }}
+            className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100">
+            {t('storage.cancel') || 'Cancel'}
+          </button>
+        </div>
+      </div>
+  );
+
+  const _defaultRenderCanvasRecoveryProtectionSection = () => {
+      if (!isCanvas) return null;
+      const mode = canvasRecoveryVaultForm.mode;
+      return (
+        <section aria-labelledby="recovery-protection-title" className="mb-5 rounded-2xl border border-violet-200 bg-violet-50 p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 id="recovery-protection-title" className="font-black text-slate-900">{t('storage.protect_gemini_canvas_recovery_workspaces') || 'Protect Gemini Canvas recovery workspaces'}</h3>
+              <p className="mt-1 max-w-xl text-xs leading-relaxed text-slate-600">
+                {t('storage.optional_aes_gcm_encryption_summary') || 'Optional AES-GCM encryption for titles and content inside the Canvas recovery vault. Dates, counts, approximate sizes, and pins remain readable. Preferences, legacy offline caches, speech models, downloads, and other Canvas storage are not encrypted by this setting.'}
+              </p>
+            </div>
+            <span className={'rounded-full px-2.5 py-1 text-xs font-black ' + (canvasRecoveryVaultState.enabled ? 'bg-emerald-100 text-emerald-900' : 'bg-slate-200 text-slate-700')}>
+              {canvasRecoveryVaultState.enabled
+                ? (canvasRecoveryVaultState.locked ? (t('storage.status_protected_locked') || 'Protected · locked') : (t('storage.status_protected_unlocked') || 'Protected · unlocked'))
+                : (t('storage.status_optional_off') || 'Optional · off')}
+            </span>
+          </div>
+          {mode === 'confirm-recovery-code' ? renderCanvasRecoveryCodeConfirmation() : mode === 'import-backup' ? renderCanvasRecoveryBackupImportForm() : !canvasRecoveryVaultState.enabled ? (
+            <div className="mt-4">
+              <div className="grid gap-3 sm:grid-cols-2">
+                <label className="text-sm font-bold text-slate-800">{t('storage.saved_work_password') || 'Saved-work password'}
+                  <input type="password" value={canvasRecoveryVaultForm.password} autoComplete="new-password" maxLength={4096}
+                    onChange={event => setCanvasRecoveryVaultForm(current => ({ ...current, password: event.target.value }))}
+                    className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+                </label>
+                <label className="text-sm font-bold text-slate-800">{t('storage.confirm_password') || 'Confirm password'}
+                  <input type="password" value={canvasRecoveryVaultForm.confirmPassword} autoComplete="new-password" maxLength={4096}
+                    onChange={event => setCanvasRecoveryVaultForm(current => ({ ...current, confirmPassword: event.target.value }))}
+                    className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 bg-white px-3 py-2" />
+                </label>
+              </div>
+              <label className="mt-3 flex min-h-11 items-center gap-2 text-sm font-bold text-slate-800">
+                <input type="checkbox" checked={canvasRecoveryVaultForm.useRecoveryKey}
+                  onChange={event => setCanvasRecoveryVaultForm(current => ({ ...current, useRecoveryKey: event.target.checked }))} />
+                {t('storage.create_a_shown_once_recovery_key') || 'Create a shown-once recovery key in case the password is forgotten'}
+              </label>
+              <button type="button" disabled={Boolean(canvasRecoveryBusyId)} onClick={() => void enableCanvasRecoveryVault()}
+                className="mt-3 min-h-11 rounded-xl bg-violet-700 px-4 py-3 font-black text-white hover:bg-violet-800 disabled:opacity-60">
+                {canvasRecoveryBusyId === 'vault-enable' ? (t('storage.encrypting_and_verifying') || 'Encrypting and verifying…') : (t('storage.enable_optional_protection') || 'Enable optional protection')}
+              </button>
+              <p className="mt-2 text-xs text-slate-600">{t('storage.there_is_no_password_lookup_without') || 'There is no password lookup. Without the optional recovery key, forgetting the password means the protected work can only be erased.'}</p>
+            </div>
+          ) : (
+            <div className="mt-4">
+              {mode === 'import-backup' ? renderCanvasRecoveryBackupImportForm() : (
+                <>
+                  <div className="flex flex-wrap gap-2">
+                    <button type="button" disabled={Boolean(canvasRecoveryBusyId)} onClick={() => void lockCanvasRecoveryVault()}
+                      className="min-h-11 rounded-lg bg-violet-700 px-3 py-2 text-sm font-black text-white hover:bg-violet-800 disabled:opacity-60">{t('storage.lock_this_tab') || 'Lock this tab'}</button>
+                    <button type="button" onClick={() => void exportCanvasRecoveryVaultBackup()}
+                      className="min-h-11 rounded-lg border border-violet-300 bg-white px-3 py-2 text-sm font-bold text-violet-900 hover:bg-violet-100">{t('storage.export_encrypted_backup') || 'Export encrypted backup'}</button>
+                    <button type="button" onClick={() => canvasRecoveryImportInputRef.current?.click()}
+                      className="min-h-11 rounded-lg border border-violet-300 bg-white px-3 py-2 text-sm font-bold text-violet-900 hover:bg-violet-100">{t('storage.import_encrypted_backup') || 'Import encrypted backup'}</button>
+                    <button type="button" onClick={() => { clearCanvasRecoveryVaultSecrets('change-password'); setCanvasRecoveryError(''); }}
+                      className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100">{t('storage.change_password') || 'Change password'}</button>
+                    <button type="button" onClick={() => { clearCanvasRecoveryVaultSecrets('rotate-recovery'); setCanvasRecoveryError(''); }}
+                      className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100">
+                      {canvasRecoveryVaultState.recoveryEnabled ? (t('storage.replace_recovery_key') || 'Replace recovery key') : (t('storage.add_recovery_key') || 'Add recovery key')}
+                    </button>
+                    {canvasRecoveryVaultState.recoveryEnabled && (
+                      <button type="button" onClick={() => { clearCanvasRecoveryVaultSecrets('remove-recovery'); setCanvasRecoveryError(''); }}
+                        className="min-h-11 rounded-lg border border-amber-300 bg-white px-3 py-2 text-sm font-bold text-amber-800 hover:bg-amber-50">{t('storage.remove_recovery_key') || 'Remove recovery key'}</button>
+                    )}
+                    <button type="button" onClick={() => { clearCanvasRecoveryVaultSecrets('disable'); setCanvasRecoveryError(''); }}
+                      className="min-h-11 rounded-lg border border-red-300 bg-white px-3 py-2 text-sm font-bold text-red-700 hover:bg-red-50">{t('storage.turn_off_encryption') || 'Turn off encryption'}</button>
+                  </div>
+                  {['change-password', 'rotate-recovery', 'remove-recovery', 'disable'].includes(mode) && (
+                    <div className="mt-4 rounded-xl border border-slate-200 bg-white p-3">
+                      <label className="block text-sm font-bold text-slate-800">{t('storage.current_saved_work_password') || 'Current saved-work password'}
+                        <input type="password" value={canvasRecoveryVaultForm.currentPassword} autoComplete="current-password" maxLength={4096}
+                          onChange={event => setCanvasRecoveryVaultForm(current => ({ ...current, currentPassword: event.target.value }))}
+                          className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2" />
+                      </label>
+                      {mode === 'change-password' && (
+                        <div className="mt-2 grid gap-2 sm:grid-cols-2">
+                          <label className="text-sm font-bold text-slate-800">{t('storage.new_password') || 'New password'}
+                            <input type="password" value={canvasRecoveryVaultForm.newPassword} autoComplete="new-password" maxLength={4096}
+                              onChange={event => setCanvasRecoveryVaultForm(current => ({ ...current, newPassword: event.target.value }))}
+                              className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2" />
+                          </label>
+                          <label className="text-sm font-bold text-slate-800">{t('storage.confirm_new_password') || 'Confirm new password'}
+                            <input type="password" value={canvasRecoveryVaultForm.confirmNewPassword} autoComplete="new-password" maxLength={4096}
+                              onChange={event => setCanvasRecoveryVaultForm(current => ({ ...current, confirmNewPassword: event.target.value }))}
+                              className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2" />
+                          </label>
+                        </div>
+                      )}
+                      <div className="mt-3 flex flex-wrap gap-2">
+                        <button type="button" disabled={Boolean(canvasRecoveryBusyId)}
+                          onClick={() => void (mode === 'change-password' ? changeCanvasRecoveryVaultPassword()
+                            : mode === 'rotate-recovery' ? rotateCanvasRecoveryKey()
+                              : mode === 'remove-recovery' ? removeCanvasRecoveryKey()
+                                : disableCanvasRecoveryVault())}
+                          className={'min-h-11 rounded-lg px-3 py-2 text-sm font-black text-white disabled:opacity-60 ' + (mode === 'disable' ? 'bg-red-700 hover:bg-red-800' : 'bg-violet-700 hover:bg-violet-800')}>
+                          {mode === 'change-password' ? (t('storage.change_password') || 'Change password')
+                            : mode === 'rotate-recovery' ? (t('storage.verify_password_show_new_key') || 'Verify password and show new key')
+                              : mode === 'remove-recovery' ? (t('storage.remove_recovery_key') || 'Remove recovery key')
+                                : (t('storage.turn_off_encryption') || 'Turn off encryption')}
+                        </button>
+                        <button type="button" onClick={() => clearCanvasRecoveryVaultSecrets('idle')}
+                          className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100">{t('storage.cancel') || 'Cancel'}</button>
+                      </div>
+                    </div>
+                  )}
+                  <p className="mt-3 text-xs text-slate-600">{t('storage.lock_affects_this_tab_a_password') || 'Lock affects this tab. A password change controls future unlocks but cannot revoke another tab that is already unlocked.'}</p>
+                </>
+              )}
+            </div>
+          )}
+        </section>
+      );
+  };
+
+  const _defaultRenderEducatorAccessCodeSection = () => {
+      if (!isTeacherMode) return null;
+      const changing = educatorAccessState.mode === 'change';
+      const removing = educatorAccessState.mode === 'remove';
+      return (
+        <section aria-labelledby="educator-access-code-title" className="mb-5 rounded-2xl border border-slate-200 p-4">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div>
+              <h3 id="educator-access-code-title" tabIndex={-1} className="font-black text-slate-900">{t('storage.educator_access_code') || 'Educator access code'}</h3>
+              <p className="mt-1 max-w-xl text-xs leading-relaxed text-slate-600">
+                {t('storage.optional_shared_device_friction_for_educator') || 'Optional shared-device friction for educator screens. The code is stored only as a salted verifier, but it does not encrypt data and is not a server authorization boundary.'}
+              </p>
+              <p className="mt-1 max-w-xl text-xs font-semibold leading-relaxed text-slate-700">
+                {t('storage.educator_access_code_format_hint') || 'At least 6 characters: letters, words, phrases, or numbers all work.'}
+              </p>
+            </div>
+            <span className={'rounded-full px-2.5 py-1 text-xs font-black ' + (educatorAccessState.configured ? 'bg-indigo-100 text-indigo-900' : 'bg-slate-100 text-slate-600')}>
+              {educatorAccessState.configured ? (t('storage.enabled_on_this_device') || 'Enabled on this device') : (t('storage.off') || 'Off')}
+            </span>
+          </div>
+          {!educatorAccessState.configured || changing ? (
+            <div className="mt-3 grid gap-2 sm:grid-cols-2">
+              {educatorAccessState.configured && (
+                <label className="sm:col-span-2 text-sm font-bold text-slate-800">{t('storage.current_access_code') || 'Current access code'}
+                  <input type="password" value={educatorAccessState.currentCode} autoComplete="current-password" maxLength={256}
+                    onChange={event => setEducatorAccessState(current => ({ ...current, currentCode: event.target.value }))}
+                    className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2" />
+                </label>
+              )}
+              <label className="text-sm font-bold text-slate-800">{t('storage.new_access_code') || 'New access code'}
+                <input id="educator-access-code-new-input" type="password" value={educatorAccessState.newCode} autoComplete="new-password" maxLength={256}
+                  onChange={event => setEducatorAccessState(current => ({ ...current, newCode: event.target.value }))}
+                  className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2" />
+              </label>
+              <label className="text-sm font-bold text-slate-800">{t('storage.confirm_new_access_code') || 'Confirm new access code'}
+                <input type="password" value={educatorAccessState.confirmCode} autoComplete="new-password" maxLength={256}
+                  onChange={event => setEducatorAccessState(current => ({ ...current, confirmCode: event.target.value }))}
+                  className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2" />
+              </label>
+              <div className="sm:col-span-2 flex flex-wrap gap-2">
+                <button type="button" disabled={educatorAccessState.busy} onClick={() => void saveEducatorAccessCode()}
+                  className="min-h-11 rounded-lg bg-indigo-700 px-3 py-2 text-sm font-black text-white hover:bg-indigo-800 disabled:opacity-60">
+                  {educatorAccessState.busy ? (t('storage.saving') || 'Saving…') : educatorAccessState.configured ? (t('storage.change_access_code') || 'Change access code') : (t('storage.enable_access_code') || 'Enable access code')}
+                </button>
+                {educatorAccessState.configured && (
+                  <button type="button" onClick={() => setEducatorAccessState(current => ({ ...current, mode: 'idle', currentCode: '', newCode: '', confirmCode: '', error: '' }))}
+                    className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100">{t('storage.cancel') || 'Cancel'}</button>
+                )}
+              </div>
+            </div>
+          ) : removing ? (
+            <div className="mt-3">
+              <label className="block text-sm font-bold text-slate-800">{t('storage.current_access_code') || 'Current access code'}
+                <input type="password" value={educatorAccessState.currentCode} autoComplete="current-password" maxLength={256}
+                  onChange={event => setEducatorAccessState(current => ({ ...current, currentCode: event.target.value }))}
+                  className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2" />
+              </label>
+              <div className="mt-2 flex flex-wrap gap-2">
+                <button type="button" disabled={educatorAccessState.busy} onClick={() => void removeEducatorAccessCode()}
+                  className="min-h-11 rounded-lg bg-red-700 px-3 py-2 text-sm font-black text-white hover:bg-red-800 disabled:opacity-60">{t('storage.remove_access_code') || 'Remove access code'}</button>
+                <button type="button" onClick={() => setEducatorAccessState(current => ({ ...current, mode: 'idle', currentCode: '', error: '' }))}
+                  className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100">{t('storage.cancel') || 'Cancel'}</button>
+              </div>
+            </div>
+          ) : (
+            <div className="mt-3 flex flex-wrap gap-2">
+              <button type="button" onClick={() => setEducatorAccessState(current => ({ ...current, mode: 'change', error: '' }))}
+                className="min-h-11 rounded-lg border border-indigo-300 px-3 py-2 text-sm font-bold text-indigo-800 hover:bg-indigo-50">{t('storage.change_access_code') || 'Change access code'}</button>
+              <button type="button" onClick={() => setEducatorAccessState(current => ({ ...current, mode: 'remove', error: '' }))}
+                className="min-h-11 rounded-lg border border-red-300 px-3 py-2 text-sm font-bold text-red-700 hover:bg-red-50">{t('storage.remove_access_code') || 'Remove access code'}</button>
+            </div>
+          )}
+          {educatorAccessState.error && <p role="alert" className="mt-3 rounded-lg border border-red-200 bg-red-50 p-2 text-xs font-semibold text-red-800">{educatorAccessState.error}</p>}
+        </section>
+      );
+  };
+
+  const _defaultRenderCanvasRecoveryLockedScreen = () => {
+      const mode = canvasRecoveryVaultForm.mode;
+      if (mode === 'import-backup') return renderCanvasRecoveryBackupImportForm();
+      if (mode === 'recover') return (
+        <div>
+          <p className="rounded-xl border border-amber-200 bg-amber-50 p-3 text-sm font-semibold text-amber-950">
+            {t('storage.enter_the_recovery_key_then_choose') || 'Enter the recovery key, then choose a new password. The recovery key stays valid until you explicitly replace or remove it.'}
+          </p>
+          <label className="mt-3 block text-sm font-bold text-slate-800">{t('storage.recovery_key') || 'Recovery key'}
+            <input value={canvasRecoveryVaultForm.recoveryInput} autoComplete="off" spellCheck={false} maxLength={80} data-recovery-autofocus="true"
+              onChange={event => setCanvasRecoveryVaultForm(current => ({ ...current, recoveryInput: event.target.value }))}
+              className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2 font-mono" />
+          </label>
+          <div className="mt-2 grid gap-2 sm:grid-cols-2">
+            <label className="text-sm font-bold text-slate-800">{t('storage.new_password') || 'New password'}
+              <input type="password" value={canvasRecoveryVaultForm.newPassword} autoComplete="new-password" maxLength={4096}
+                onChange={event => setCanvasRecoveryVaultForm(current => ({ ...current, newPassword: event.target.value }))}
+                className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2" />
+            </label>
+            <label className="text-sm font-bold text-slate-800">{t('storage.confirm_new_password') || 'Confirm new password'}
+              <input type="password" value={canvasRecoveryVaultForm.confirmNewPassword} autoComplete="new-password" maxLength={4096}
+                onChange={event => setCanvasRecoveryVaultForm(current => ({ ...current, confirmNewPassword: event.target.value }))}
+                className="mt-1 min-h-11 w-full rounded-lg border border-slate-300 px-3 py-2" />
+            </label>
+          </div>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" disabled={Boolean(canvasRecoveryBusyId)} onClick={() => void recoverCanvasRecoveryVault()}
+              className="min-h-11 rounded-lg bg-indigo-700 px-3 py-2 text-sm font-black text-white hover:bg-indigo-800 disabled:opacity-60">
+              {canvasRecoveryBusyId === 'vault-recover' ? (t('storage.recovering') || 'Recovering…') : (t('storage.recover_and_replace_password') || 'Recover and replace password')}
+            </button>
+            <button type="button" onClick={() => clearCanvasRecoveryVaultSecrets('unlock')}
+              className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100">{t('storage.back_to_password') || 'Back to password'}</button>
+          </div>
+        </div>
+      );
+      if (mode === 'erase-all') return (
+        <div>
+          <p className="rounded-xl border-2 border-red-300 bg-red-50 p-4 text-sm font-semibold leading-relaxed text-red-900">
+            {t('storage.if_both_the_password_and_recovery') || 'If both the password and recovery key are lost, encrypted work cannot be recovered. Erasing remains available without either credential and permanently removes every protected recovery workspace from this device.'}
+          </p>
+          <label className="mt-3 block text-sm font-black text-red-900">{t('storage.type_erase_to_confirm') || 'Type ERASE to confirm'}
+            <input value={canvasRecoveryVaultForm.eraseConfirmation} autoComplete="off" maxLength={16} data-recovery-autofocus="true"
+              onChange={event => setCanvasRecoveryVaultForm(current => ({ ...current, eraseConfirmation: event.target.value }))}
+              className="mt-1 min-h-11 w-full rounded-lg border-2 border-red-300 px-3 py-2" />
+          </label>
+          <div className="mt-3 flex flex-wrap gap-2">
+            <button type="button" disabled={Boolean(canvasRecoveryBusyId)} onClick={() => void eraseAllCanvasRecoveryVault()}
+              className="min-h-11 rounded-lg bg-red-700 px-3 py-2 text-sm font-black text-white hover:bg-red-800 disabled:opacity-60">{t('storage.permanently_erase_protected_work') || 'Permanently erase protected work'}</button>
+            <button type="button" onClick={() => clearCanvasRecoveryVaultSecrets('unlock')}
+              className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100">{t('storage.cancel') || 'Cancel'}</button>
+          </div>
+        </div>
+      );
+      return (
+        <div>
+          <div className="rounded-2xl border border-violet-200 bg-violet-50 p-4">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <div className="font-black text-slate-900">{t('storage.protected_recovery_is_locked') || 'Protected recovery is locked'}</div>
+              <span className="rounded-full bg-violet-200 px-2.5 py-1 text-xs font-black text-violet-950">
+                {canvasRecoveryVaultState.snapshotCount === 1
+                  ? (t('storage.protected_workspace_singular', { count: canvasRecoveryVaultState.snapshotCount }) || `${canvasRecoveryVaultState.snapshotCount} protected workspace`)
+                  : (t('storage.protected_workspace_plural', { count: canvasRecoveryVaultState.snapshotCount }) || `${canvasRecoveryVaultState.snapshotCount} protected workspaces`)}
+              </span>
+            </div>
+            <p className="mt-2 text-xs leading-relaxed text-slate-600">{t('storage.contents_and_titles_remain_encrypted_dates') || 'Contents and titles remain encrypted. Dates, counts, approximate sizes, and pins are minimal readable retention metadata.'}</p>
+          </div>
+          <form className="mt-4" onSubmit={event => { event.preventDefault(); void unlockCanvasRecoveryVault(); }}>
+            <label className="block text-sm font-black text-slate-800">{t('storage.saved_work_password') || 'Saved-work password'}
+              <input type="password" value={canvasRecoveryVaultForm.password} autoComplete="current-password" maxLength={4096} data-recovery-autofocus="true"
+                onChange={event => setCanvasRecoveryVaultForm(current => ({ ...current, password: event.target.value }))}
+                className="mt-1 min-h-12 w-full rounded-xl border border-slate-300 px-3 py-2" />
+            </label>
+            <button type="submit" disabled={Boolean(canvasRecoveryBusyId)}
+              className="mt-3 min-h-12 w-full rounded-xl bg-indigo-700 px-4 py-3 font-black text-white hover:bg-indigo-800 disabled:opacity-60">
+              {canvasRecoveryBusyId === 'vault-unlock' ? (t('storage.unlocking_and_verifying') || 'Unlocking and verifying…') : (t('storage.unlock_protected_saved_work') || 'Unlock protected saved work')}
+            </button>
+          </form>
+          <div className="mt-4 grid gap-2 sm:grid-cols-2">
+            {canvasRecoveryVaultState.recoveryEnabled && (
+              <button type="button" onClick={() => clearCanvasRecoveryVaultSecrets('recover')}
+                className="min-h-11 rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-sm font-bold text-amber-900 hover:bg-amber-100">{t('storage.forgot_password_use_recovery_key') || 'Forgot password? Use recovery key'}</button>
+            )}
+            <button type="button" onClick={() => void exportCanvasRecoveryVaultBackup()}
+              className="min-h-11 rounded-lg border border-violet-300 px-3 py-2 text-sm font-bold text-violet-900 hover:bg-violet-50">{t('storage.export_encrypted_backup') || 'Export encrypted backup'}</button>
+            <button type="button" onClick={() => canvasRecoveryImportInputRef.current?.click()}
+              className="min-h-11 rounded-lg border border-violet-300 px-3 py-2 text-sm font-bold text-violet-900 hover:bg-violet-50">{t('storage.import_encrypted_backup') || 'Import encrypted backup'}</button>
+            <button type="button" onClick={continueWithoutCanvasRecovery}
+              className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100">{t('storage.work_without_unlocking') || 'Work without unlocking'}</button>
+          </div>
+          <p className="mt-3 text-xs leading-relaxed text-slate-600">{t('storage.if_you_work_without_unlocking_this') || 'If you work without unlocking, this tab will not save changes into protected recovery storage until you return and unlock it.'}</p>
+          <button type="button" onClick={() => clearCanvasRecoveryVaultSecrets('erase-all')}
+            className="mt-4 min-h-11 rounded-lg border border-red-300 px-3 py-2 text-sm font-bold text-red-700 hover:bg-red-50">{t('storage.erase_protected_work_without_a_password') || 'Erase protected work without a password'}</button>
+        </div>
+      );
+  };
+
+  const renderCanvasRecoveryProtectionSection = typeof props.renderCanvasRecoveryProtectionSection === 'function' ? props.renderCanvasRecoveryProtectionSection : _defaultRenderCanvasRecoveryProtectionSection;
+  const renderEducatorAccessCodeSection = typeof props.renderEducatorAccessCodeSection === 'function' ? props.renderEducatorAccessCodeSection : _defaultRenderEducatorAccessCodeSection;
+  const renderCanvasRecoveryLockedScreen = typeof props.renderCanvasRecoveryLockedScreen === 'function' ? props.renderCanvasRecoveryLockedScreen : _defaultRenderCanvasRecoveryLockedScreen;
+
+
   // A Deny is remembered for the visit, so a plain retry can no longer ask; offer the approval window.
   const needsStorageApproval = canvasRecoveryErrorCode === 'allo/approval-required' || canvasRecoveryErrorCode === 'allo/approval-denied' || canvasRecoveryErrorCode === 'allo/consent-timeout';
   const _crCopy = (key, fallback) => {
@@ -686,6 +1073,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                                 </div>
                                 <p className="mt-1 text-xs text-slate-600">
                                   {_formatSavedDate(entry.savedAt, 'Saved on this device')}
+                                      {entry.expiresAt && ' · ' + _alloS2T("canvas_recovery.ui.remediation_expires", "Expires {v1}", { v1: _formatSavedDate(entry.expiresAt, '') })}
                                   {entry.pageCount ? (" " + _alloS2T("canvas_recovery.ui.page", "· {v1} page{v2}", { v1: entry.pageCount, v2: entry.pageCount === 1 ? '' : 's' })) : ''}
                                   {entry.approximateBytes > 0 ? ' · ~' + _alloFormatWorkspaceBytes(entry.approximateBytes) : ''}
                                 </p>
@@ -721,7 +1109,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                               </div>
                             </div>
                             {pdfRemediationDeleteConfirm === entry.storageKey && (
-                              <p role="alert" className="mt-2 text-xs font-semibold text-red-800">{_alloS2T("canvas_recovery.ui.delete_this_remediation_from_this_device", "Delete this remediation from this device? Exported files and other local documents will not be affected.")}</p>
+                              <p role="alert" className="mt-2 text-xs font-semibold text-red-800">{_alloS2T("canvas_recovery.ui.remove_recent_result", "Remove this result from Recent work? Audit caches, batch and page progress, and downloads are separate.")}</p>
                             )}
                           </article>
                         );
@@ -740,14 +1128,14 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                     {safePdfCacheEntries.length > 1 && pdfRemediationDeleteConfirm !== 'all' && (
                       <button type="button" onClick={() => setPdfRemediationDeleteConfirm('all')}
                         className={`mt-3 min-h-11 rounded-lg border border-red-300 bg-white px-3 py-2 text-sm font-bold text-red-800 hover:bg-red-50 ${_focusRing}`}>
-                        {t('storage.remediation_delete_all') || 'Delete all remediations'}
+                        {_alloS2T("canvas_recovery.ui.clear_recent_results", "Clear recent results")}
                       </button>
                     )}
                     {pdfRemediationDeleteConfirm === 'all' && (
                       <div role="alert" className="mt-3 rounded-xl border border-red-300 bg-red-50 p-3 text-sm text-red-950">
-                        <p className="font-semibold">{t('storage.remediation_delete_warning') || 'Delete every locally cached remediation and clear the current remediation result? Document Hub drafts, workspaces, and exported files will not be affected.'}</p>
+                        <p className="font-semibold">{_alloS2T("canvas_recovery.ui.clear_recent_explanation", "Clear the current result and all recent remediation results on this device? Audit caches, batch and page progress, workspaces, and downloads will remain.")}</p>
                         <div className="mt-3 flex flex-wrap gap-2">
-                          <button type="button" onClick={deleteCachedPdfRemediation} className={`min-h-11 rounded-lg bg-red-700 px-3 py-2 text-sm font-black text-white hover:bg-red-800 ${_focusRing}`}>{_alloS2T("canvas_recovery.ui.delete_all_remediations", "Delete all remediations")}</button>
+                          <button type="button" onClick={deleteCachedPdfRemediation} className={`min-h-11 rounded-lg bg-red-700 px-3 py-2 text-sm font-black text-white hover:bg-red-800 ${_focusRing}`}>{_alloS2T("canvas_recovery.ui.clear_recent_results", "Clear recent results")}</button>
                           <button type="button" onClick={() => setPdfRemediationDeleteConfirm(null)} className={`min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-800 hover:bg-slate-100 ${_focusRing}`}>{t('common.cancel') || 'Cancel'}</button>
                         </div>
                       </div>

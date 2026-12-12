@@ -1,8 +1,7 @@
 // Take-home Letter Trace (2026-11-07): the file can carry Letter Trace, recorded as practice ("traced" or
-// "skipped"), never scored, and read back that way. A real-browser trace is in
-// C:\tmp\release_2026-11-07\ws_present\trace_e2e.cjs (writes the file this test saves).
+// "skipped"), never scored, and read back that way.
 import { describe, it, expect } from 'vitest';
-import { readFileSync, writeFileSync, mkdirSync } from 'node:fs';
+import { readFileSync } from 'node:fs';
 
 const core = new Function(readFileSync('word_sounds_core.js', 'utf8') + '\nreturn createWordSoundsCore();')();
 const loadLoader = () => { delete window.AlloWordSoundsTakeHome; new Function(readFileSync('word_sounds_take_home_loader.js', 'utf8'))(); return window.AlloWordSoundsTakeHome; };
@@ -16,8 +15,10 @@ describe('take-home Letter Trace', () => {
     const { lesson } = TH.lessonFromPack([word('cat', { letter: 'c' }), word('hat', { letter: 'c' }), word('sun', { letter: 's' })], { core, banks: BANKS, activities: ['letter_tracing'] });
     const items = lesson.blocks.flatMap((b) => b.items);
     expect(items.map((i) => i.letter)).toEqual(['c', 's']);
-    mkdirSync('C:/tmp/release_2026-11-07/ws_present/trace', { recursive: true });
-    writeFileSync('C:/tmp/release_2026-11-07/ws_present/trace/lesson.html', TH.buildHtml(lesson, { core }));
+    const html = TH.buildHtml(lesson, { core });
+    expect(html).toContain('letter_tracing');
+    expect(html).toContain('cat');
+    expect(html).toContain('sun');
   });
 
   it('reads practice back as practice, never as right or wrong', () => {

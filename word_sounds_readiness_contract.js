@@ -3272,5 +3272,17 @@ function sanitizeWordSoundsAudioProvenance(value) {
       var report = inspect(resource, options); return Object.assign({}, report, { cancelled: !!aborted, stale: stale });
     });
   }
-  return { VERSION: VERSION, descriptor: descriptor, portable: portable, restoreReviewedSyllables: restoreReviewedSyllables, requirements: requirements, identity: identity, inspect: inspect, check: check };
+  // App companions require this factory. Older or standalone installs keep
+  // the original URLs. The loader still verifies the full manifest digest.
+  function sharedScriptUrl(url, assets) {
+    const match = url.match(/(?:^|\/)(word_sounds(?:_setup|_di)?)_(module|loader)\.js(?:\?.*)?$/);
+    if (!match) return null;
+    const file = match[1] + '_shared_' + match[2] + '.js';
+    const pin = assets[file]?.integrity;
+    if (!pin) return null;
+    // The delivery policy rejects percent escapes. Use a URL-safe prefix.
+    const version = pin.slice(7, 19).replace(/\+/g, '-').replace(/\//g, '_');
+    return url.slice(0, url.lastIndexOf('/') + 1) + file + '?v=' + version;
+  }
+  return { VERSION: VERSION, createCore: createWordSoundsCore, sharedScriptUrl: sharedScriptUrl, descriptor: descriptor, portable: portable, restoreReviewedSyllables: restoreReviewedSyllables, requirements: requirements, identity: identity, inspect: inspect, check: check };
 });

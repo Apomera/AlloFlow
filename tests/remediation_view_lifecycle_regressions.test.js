@@ -113,8 +113,9 @@ describe('owned batch intake and readiness', () => {
   });
 
   it('shares limits with desktop folder intake and gates starts/retries on readiness', () => {
-    expect(view).toContain('const accepted = _alloBatchPreflight(descriptors, []);');
-    expect(view).toContain('actualSize > _BATCH_EFFECTIVE_MAX_FILE_BYTES || actualBytes + actualSize > _BATCH_EFFECTIVE_MAX_TOTAL_BYTES');
+    expect(view).toContain('const budget = _alloBatchPreflight([], true);');
+    expect(view).toContain('budget.admit(descriptor, readResult.base64, readResult.sizeBytes)');
+    expect(view).toContain('if (total + bytes > _BATCH_EFFECTIVE_MAX_TOTAL_BYTES)');
     expect(view).toContain("if (!_requireRemediationReady() || typeof runPdfBatchRemediation !== 'function')");
     expect(view).toContain('disabled={_modalDismissBusy || remediationReady === false}');
     expect(view).toContain('await Promise.resolve(runPdfBatchRemediation({ resumeQueue');

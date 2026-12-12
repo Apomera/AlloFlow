@@ -2,10 +2,11 @@ import { describe, it, expect, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
+import { sliceBetween } from './helpers/anchored_slice.js';
 const require = createRequire(import.meta.url);
 const React = require(resolve('desktop/web-app/node_modules/react'));
 const { createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/client'));
-const { act } = require(resolve('desktop/web-app/node_modules/react-dom/test-utils'));
+const { act } = React;
 const mounts = [];
 function render(element) {
   global.IS_REACT_ACT_ENVIRONMENT = true;
@@ -171,7 +172,11 @@ const healthEnd = dock.indexOf('})()}', healthStart) + '})()}'.length;
 // block's own `catch (e) { return null; }` swallowed it and rendered nothing,
 // which surfaced only as "Missing button". Give the stub the same shape the
 // real component is mounted with, so a genuine render failure still fails.
-const healthJsx = 'function Health({activeSessionCode="class",activeSessionAppId="app",t,props={}}) {const sessionData={roster:{}};const _alloMbBridgeActive=()=>true;return <>' + dock.slice(healthStart, healthEnd) + '</>; }';
+const healthJsx = sliceBetween(dock, 'function makeSessionText(', '// Auto-extracted') +
+  'function Health({activeSessionCode="class",activeSessionAppId="app",t,props={}}) {' +
+  'const sessionData={roster:{}};const _alloMbBridgeActive=()=>true;const _alloW2T=makeSessionText(t);' +
+  sliceBetween(dock, '  const formatCount =', '  // Preserve the reading order') +
+  'return <>' + dock.slice(healthStart, healthEnd) + '</>; }';
 const Health = new Function('React', transformSync(healthJsx, { plugins: ['@babel/plugin-transform-react-jsx'], configFile: false, babelrc: false }).code + ';return Health;')(React);
 const healthStrings = JSON.parse(readFileSync('ui_strings.js', 'utf8')).live_dock;
 const healthT = key => healthStrings[key.split('.')[1]];
@@ -196,5 +201,15 @@ describe('rendered teacher sync indicator', () => {
     window.__alloSessionSyncTrace.push(event('mailbox:pack-reference-published'));
     ui.rerender(React.createElement(Health, {t:healthT}));
     expect(ui.getByRole('button').textContent).toContain('🟢');
+  });
+  it.each([[45, 'synced_seconds', 45], [180, 'synced_minutes', 3]])('uses the full sync message for %s seconds', (age, key, count) => {
+    const pack = JSON.parse(readFileSync('desktop/web-app/public/lang/french.js', 'utf8')).live_dock;
+    const now = vi.spyOn(Date, 'now').mockReturnValue(1234567);
+    try {
+      window.__alloSessionSyncTrace = [{ at: Date.now() - age * 1000, event: 'sync:write-ok',
+        detail: {sessionPath: 'artifacts/app/public/data/sessions/class'} }];
+      const ui = render(React.createElement(Health, { t: name => pack[name.split('.')[1]] }));
+      expect(ui.getByRole('button').textContent).toContain(pack[key].replace('{count}', String(count)));
+    } finally { now.mockRestore(); }
   });
 });

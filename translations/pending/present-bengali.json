@@ -1,0 +1,22 @@
+{
+  "session.teacher_paced_desc": "শিক্ষার্থীরা আপনার স্ক্রিন অনুসরণ করে",
+  "session.end_error": "সেশন শেষ করতে সমস্যা হয়েছে",
+  "session.session_ended_toast": "সেশন শেষ হয়েছে।",
+  "session_modal.qr_ready": "QR কোড প্রস্তুত",
+  "session_modal.qr_loading": "QR কোড প্রস্তুত হচ্ছে…",
+  "session_modal.tab_personal_ai": "শিক্ষার্থীরা এই ট্যাবের জন্য নিজেদের AI পরিষেবা প্রদানকারীর সঙ্গে সংযোগ করতে পারে।",
+  "session_modal.generation_off": "AI দিয়ে বিষয়বস্তু তৈরি বন্ধ থাকবে।",
+  "session_modal.poster_code": "বিকল্প ক্লাস কোড",
+  "session_modal.poster_invite": "যোগ দিতে QR কোড স্ক্যান করুন। শিক্ষক সেশন চালু রাখলেই কেবল এই আমন্ত্রণ কাজ করবে।",
+  "session_modal.poster_downloaded": "পপ-আপটি আটকে দেওয়া হয়েছে। ছাপার উপযোগী QR পোস্টারটি HTML ফাইল হিসেবে ডাউনলোড হয়েছে।",
+  "session_modal.use_direct": "এই সেশন শেষ করে {method} খুলুন। বাড়তি সেটআপ ছাড়াই QR কোড দিয়ে পৃষ্ঠা শেয়ার করুন, টাইমার ব্যবহার করুন ও দ্রুত বোঝাপড়া যাচাই করুন।",
+  "session_modal.use_mailbox": "এই সেশন শেষ করে {method} শুরু করুন। শিক্ষার্থীরা অ্যাকাউন্ট ছাড়াই কোড স্ক্যান করে যোগ দিতে পারে।",
+  "session_modal.no_evidence": "কার্যক্রমের কোনো প্রমাণ নথিভুক্ত নেই",
+  "session_modal.no_evidence_help": "আগে প্রবেশাধিকার যাচাই করুন, তারপর ছোট বা বিকল্প সহায়ক উপকরণ পাঠান।",
+  "session_modal.partial_evidence": "কার্যক্রমে আংশিক অংশগ্রহণ",
+  "session_modal.partial_evidence_help": "প্রয়োজন অনুযায়ী বাড়তি উপকরণ পাঠান বা আরও সময় দিয়ে কার্যক্রমটি আবার খুলুন।",
+  "session_modal.catch_up": "বাদ পড়া কাজ শেষ করা দরকার",
+  "session_modal.catch_up_help": "এই বা পরের সেশনে বাদ পড়া কাজ শেষ করার উপকরণ তৈরি করুন বা পাঠান।",
+  "session_modal.growth": "সংশোধনের ফলে অগ্রগতি নথিভুক্ত হয়েছে",
+  "session_modal.growth_help": "কার্যকর সংশোধনের স্বীকৃতি দিন এবং যে সহায়তা কাজে লেগেছে তা চালিয়ে যান।"
+}

@@ -8,14 +8,14 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#4f46e5">
     <title>AlloFlow for Students | Accessible Learning Tools</title>
-    <meta name="description" content="See differentiated learning, STEM and SEL tools, AAC supports, and teacher-prepared resources in the AlloFlow student experience.">
+    <meta name="description" content="Open your lesson, join a class, turn in practice work or find help with reading and sound.">
     <meta name="robots" content="index, follow">
     <link rel="canonical" href="https://apomera.github.io/AlloFlow/students.html">
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="AlloFlow">
     <meta property="og:url" content="https://apomera.github.io/AlloFlow/students.html">
     <meta property="og:title" content="AlloFlow for Students | Accessible Learning Tools">
-    <meta property="og:description" content="See differentiated learning, STEM and SEL tools, AAC supports, and teacher-prepared resources in the AlloFlow student experience.">
+    <meta property="og:description" content="Open your lesson, join a class, turn in practice work or find help with reading and sound.">
     <meta property="og:image" content="https://apomera.github.io/AlloFlow/assets/alloflow-social-preview.png">
     <meta property="og:image:type" content="image/png">
     <meta property="og:image:width" content="1200">
@@ -24,7 +24,7 @@
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:url" content="https://apomera.github.io/AlloFlow/students.html">
     <meta name="twitter:title" content="AlloFlow for Students | Accessible Learning Tools">
-    <meta name="twitter:description" content="See differentiated learning, STEM and SEL tools, AAC supports, and teacher-prepared resources in the AlloFlow student experience.">
+    <meta name="twitter:description" content="Open your lesson, join a class, turn in practice work or find help with reading and sound.">
     <meta name="twitter:image" content="https://apomera.github.io/AlloFlow/assets/alloflow-social-preview.png">
     <meta name="twitter:image:alt" content="AlloFlow. Open tools for learning, access, and creation, illustrated with science, document, communication, and search symbols.">
     <link rel="icon" type="image/svg+xml" href="allobot.svg">
@@ -44,7 +44,7 @@
       "@id": "https://apomera.github.io/AlloFlow/students.html#page",
       "url": "https://apomera.github.io/AlloFlow/students.html",
       "name": "AlloFlow for Students | Accessible Learning Tools",
-      "description": "See differentiated learning, STEM and SEL tools, AAC supports, and teacher-prepared resources in the AlloFlow student experience.",
+      "description": "Open your lesson, join a class, turn in practice work or find help with reading and sound.",
       "isPartOf": { "@id": "https://apomera.github.io/AlloFlow/#website" },
       "about": { "@id": "https://apomera.github.io/AlloFlow/#software" },
       "audience": { "@type": "EducationalAudience", "educationalRole": "student" }
@@ -107,7 +107,42 @@
             .jump-pill, main .card, .btn-primary { border-color: CanvasText; }
             .jump-pill:focus-visible, main a:focus-visible, button:focus-visible { outline: 3px solid Highlight !important; outline-offset: 2px; }
         }
+        #main-content section[id], #finish { scroll-margin-top: 128px; }
+        .student-start { margin-top: 20px; }
+        .student-start .card { border-top: 4px solid #4f46e5; }
+        .student-start .card:nth-child(2) { border-top-color: #0f766e; }
+        .student-start .card:nth-child(3) { border-top-color: #b45309; }
+        .student-start h3, .student-finish h3 { font-size: 1.18rem; line-height: 1.3; }
+        .student-start p, .student-finish p, .student-finish li, .student-copy { margin: 10px 0; line-height: 1.6; font-size: 1rem; }
+        .student-start .btn-primary { margin-top: 6px; white-space: normal; }
+        .student-tip { margin-block: 20px; line-height: 1.6; }
+        .student-finish { background: var(--site-surface, #eff6ff); border: 1px solid #a5b4fc; border-radius: 18px; padding: clamp(16px, 3vw, 30px); margin-top: 24px; }
+        .student-finish ul { padding-inline-start: 22px; list-style: disc; }
+        .student-finish a, .student-copy a, header.section p a { text-decoration: underline; text-underline-offset: 3px; font-weight: 700; }
+        .student-heading { display:flex; flex-wrap:wrap; align-items:center; gap:16px; justify-content:space-between; margin-bottom:22px; }
+        .student-heading h2 { font-size:1.75rem; line-height:1.2; }
+        .student-heading button { font:inherit; font-weight:700; cursor:pointer; }
+        .student-heading button[hidden], .student-paper { display:none; }
+        @media print {
+            #main-content .reveal { opacity: 1; transform: none; }
+            .jump-nav, .student-heading button { display:none; }
+            .print-steps > :not(main), .print-steps main > :not(#join),
+            .print-steps #join .section-inner > :not(.student-heading,.student-start,.student-tip,#finish,.student-paper),
+            .print-steps #finish a { display:none !important; }
+            .print-steps .student-paper { display:block; font-weight:700; margin:8pt 0; }
+            .print-steps #join, .print-steps #join .section-inner { padding:0; margin:0; border:0; }
+            .print-steps #join, .print-steps #join * { color:#111827 !important; background:white !important; box-shadow:none !important; }
+            .print-steps #join { font:11pt/1.35 system-ui,sans-serif; }
+            .print-steps #join h2 { font-size:16pt !important; line-height:1.2; }
+            .print-steps #join h3 { font-size:12pt; }
+            .print-steps #join :is(p,li,a) { font:inherit; margin:4pt 0; }
+            .print-steps #join :is(.student-heading,.student-start,.student-finish,.card) { display:block; padding:0; margin:8pt 0; border:0; }
+            .print-steps #join .card { border-top:1px solid #94a3b8; padding-top:5pt; }
+            .print-steps #join a.btn-primary { display:inline; border:0; padding:0; }
+            .print-steps #join a.btn-primary::after { content:" · apomera.github.io/AlloFlow/packets-open.html"; }
+        }
     </style>
+    <noscript><style>#main-content .reveal { opacity:1; transform:none; }</style></noscript>
 </head>
 
 <body>
@@ -126,7 +161,7 @@
                 <a href="tools.html">Find a Tool</a>
                 <a href="packets.html">Quick Practice &amp; Checks</a>
                 <a href="features.html">Features</a>
-                <a href="remediation.html">Remediation</a>
+                <a href="remediation.html">Accessible Documents</a>
                 <a href="ways-to-use.html">Ways to Use</a>
                 <a href="for-districts.html">For Districts</a>
                 <a href="manuals.html">Manuals</a>
@@ -154,7 +189,7 @@
         </section>
         <section class="mobile-nav-group" aria-label="Accessibility and setup">
             <span class="mobile-nav-heading">Accessibility &amp; Setup</span>
-            <a href="remediation.html">Remediation</a>
+            <a href="remediation.html">Accessible Documents</a>
             <a href="accessibility_demo.html">Accessibility Lab</a>
             <a href="whitepaper.html">White Paper</a>
             <a href="ways-to-use.html">Ways to Use</a>
@@ -173,7 +208,7 @@
     <noscript>
         <style>.mobile-menu-btn{display:none!important}</style>
         <nav class="noscript-nav" aria-label="Site navigation without JavaScript">
-            <a href="./">Home</a><a href="tools.html">Find a Tool</a><a href="packets.html">Quick Practice &amp; Checks</a><a href="remediation.html">Remediation</a><a href="ways-to-use.html">Ways to Use</a><a href="feedback.html">Feedback</a><a href="manuals.html">Manuals</a><a href="launch.html">Launch AlloFlow</a>
+            <a href="./">Home</a><a href="tools.html">Find a Tool</a><a href="packets.html">Quick Practice &amp; Checks</a><a href="remediation.html">Accessible Documents</a><a href="ways-to-use.html">Ways to Use</a><a href="feedback.html">Feedback</a><a href="manuals.html">Manuals</a><a href="launch.html">Launch AlloFlow</a>
         </nav>
     </noscript>
 <!-- shared mobile nav:end -->
@@ -196,7 +231,7 @@
                 Welcome to <span class="gradient-text">AlloFlow</span>
             </h1>
             <p style="font-size:1.05rem;color:#475569;max-width:540px;margin:0 auto;line-height:1.7">
-                Your guide to joining live sessions, earning XP, and getting the most out of every activity.
+                Have a link, a class code or a file? Start below. For help at home, see the <a href="families.html">family guide</a> or <a href="familias.html" lang="es">guía para familias</a>.
             </p>
         </div>
     </header>
@@ -204,15 +239,17 @@
     <!-- Jump Navigation -->
     <nav class="jump-nav" aria-label="Jump to section">
         <div class="jump-nav-inner">
-            <a href="#join" class="jump-pill">Join a Session</a>
+            <a href="#join" class="jump-pill">Start here</a>
+            <a href="#finish" class="jump-pill">Turn in work</a>
+            <a href="#help" class="jump-pill">Get help</a>
             <a href="#icons" class="jump-pill">Icon Guide</a>
-            <a href="#xp" class="jump-pill">XP & Levels</a>
-            <a href="#accessibility" class="jump-pill">Accessibility</a>
+            <a href="#xp" class="jump-pill">Game points</a>
+            <a href="#accessibility" class="jump-pill">Reading help</a>
             <a href="#adventure" class="jump-pill">Adventure Mode</a>
             <a href="#games" class="jump-pill">Games</a>
             <a href="#wordsounds" class="jump-pill">Word Sounds</a>
             <a href="#stem" class="jump-pill">STEM Lab</a>
-            <a href="#help" class="jump-pill">Get Help</a>
+
         </div>
     </nav>
 
@@ -221,51 +258,42 @@
         <!-- Join a Session -->
         <section id="join" class="section reveal" style="background:#fff;border-bottom:1px solid #e2e8f0">
             <div class="section-inner">
-                <div style="display:flex;align-items:center;gap:10px;margin-bottom:32px">
-                    <div style="width:6px;height:32px;background:#4f46e5;border-radius:4px"></div>
-                    <h2 style="font-size:1.75rem;font-weight:900">Joining a Live Session</h2>
+                <div class="student-paper">AlloFlow · Student checklist</div>
+                <div class="student-heading">
+                    <h2>What did your teacher give you?</h2>
+                    <button class="btn-primary" id="print-steps" type="button" hidden>Print student checklist</button>
                 </div>
-                <div class="grid-3">
-                    <div class="card" style="border-top:3px solid #4f46e5">
-                        <div
-                            style="width:40px;height:40px;background:#eef2ff;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:1.3rem">
-                            1️⃣
-                        </div>
-                        <div style="font-weight:700;margin-bottom:6px">Go to the URL</div>
-                        <p style="font-size:0.82rem;color:#475569;line-height:1.6">Open the link your teacher gives you.
-                            It might be on the board, in Google Classroom, or shared in a message.</p>
-                    </div>
-                    <div class="card" style="border-top:3px solid #7c3aed">
-                        <div
-                            style="width:40px;height:40px;background:#faf5ff;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:1.3rem">
-                            2️⃣
-                        </div>
-                        <div style="font-weight:700;margin-bottom:6px">Enter the Code</div>
-                        <p style="font-size:0.82rem;color:#475569;line-height:1.6">Type the <strong>4-letter code</strong>
-                            your teacher puts on the board, like <strong>ABCD</strong>. Letters only, no numbers.</p>
-                    </div>
-                    <div class="card" style="border-top:3px solid #9333ea">
-                        <div
-                            style="width:40px;height:40px;background:#fdf4ff;border-radius:10px;display:flex;align-items:center;justify-content:center;margin-bottom:12px;font-size:1.3rem">
-                            3️⃣
-                        </div>
-                        <div style="font-weight:700;margin-bottom:6px">Pick a Codename</div>
-                        <p style="font-size:0.82rem;color:#475569;line-height:1.6">Choose a fun codename (or your teacher
-                            assigns one). Your codename is shown instead of your real name. You're in, let's go! 🎮</p>
-                    </div>
+                <div class="grid-3 student-start">
+                    <article class="card">
+                        <h3>A lesson link</h3>
+                        <p>Open the link from your teacher. Check the lesson title. If the activity opens right away, follow the first instruction.</p>
+                        <p>If you see a different lesson, ask your teacher to check the link.</p>
+                    </article>
+                    <article class="card">
+                        <h3>A class code or QR code</h3>
+                        <p>Scan the square code your teacher shows you, or open the class link and enter the code if asked.</p>
+                        <p>Use the nickname your teacher gives you. Keep the code in your class.</p>
+                    </article>
+                    <article class="card">
+                        <h3>A practice file</h3>
+                        <p>Download the file from your teacher. Look in Files or Downloads for a name ending in <strong>.html</strong>.</p>
+                        <p>Open it in your browser, or use <strong>Open a practice file</strong> and select <strong>Choose a file</strong>. You may see <strong>Start</strong> twice, once to open the file and again to begin.</p>
+                        <a href="packets-open.html" class="btn-primary">Open a practice file</a>
+                    </article>
                 </div>
-
-                <div
-                    style="margin-top:24px;background:linear-gradient(135deg,#eef2ff,#f0fdfa);border:1px solid #c7d2fe;border-left:4px solid var(--indigo);border-radius:12px;padding:20px 24px;display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:16px">
-                    <div style="max-width:600px">
-                        <div style="font-weight:800;color:#1e1b4b;margin-bottom:4px;font-size:1rem">Got a practice file from your teacher instead?</div>
-                        <p style="font-size:0.86rem;color:#334155;line-height:1.6;margin:0">Open a Word Sounds, vocabulary, math, or read-along file straight in your browser. It runs without AI, needs no account or session code, and works offline.</p>
-                    </div>
-                    <div style="display:flex;flex-wrap:wrap;gap:10px;align-items:center">
-                        <a href="packets-open.html" class="btn-primary" style="padding:10px 18px;font-size:0.88rem">Open a practice file</a>
-                        <a href="packets.html" style="font-size:0.86rem;font-weight:700;padding:8px 6px">Browse Quick Practice &amp; Checks</a>
-                    </div>
+                <p class="student-tip"><strong>Unexpected sign-in, payment or AI key request?</strong> Pause and show your teacher or a trusted adult. Keep passwords and personal details private.</p>
+                <div id="finish" tabindex="-1" class="student-finish">
+                    <h2>Before you close the activity</h2>
+                    <p>Check how your teacher wants your work back. <strong>Saving a file puts a copy on your device.</strong> You may still need to turn it in.</p>
+                    <ul>
+                        <li><strong>In a live class</strong> — follow the teacher’s directions. If you lose the connection, ask whether your answer arrived before you try again.</li>
+                        <li><strong>In a practice file</strong> — choose <strong>See my results</strong> if it appears, then <strong>Save my work</strong>. In a check, look for <strong>Save results as a spreadsheet file (CSV)</strong>.</li>
+                        <li><strong>Turning in a file?</strong> Check Downloads for the results ending in <strong>.csv</strong>. The <strong>.html</strong> file is the original activity. Give your teacher the results as instructed.</li>
+                        <li><strong>If you see Send</strong> — use it when your teacher asks you to send results to the class mailbox. Ask for help if you’re unsure it worked.</li>
+                    </ul>
+                    <p>On a shared device, ask your teacher how to close your work so the next person can’t see it. <a href="#help">Get help with an activity</a></p>
                 </div>
+                <div class="student-paper">How my teacher wants the work back __________________________________</div>
 
                 <div
                     style="margin-top:24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:24px">
@@ -275,19 +303,17 @@
                     <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
                         <div
                             style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-size:0.82rem">
-                            <div style="font-weight:700;margin-bottom:4px">⚔️ Boss Battle</div>
-                            <p style="color:#475569;margin:0">The whole class works together. Correct answers deal damage
-                                to the boss!</p>
+                            <div style="font-weight:700;margin-bottom:4px">🤝 Class Challenge (Boss Battle)</div>
+                            <p style="color:#475569;margin:0">Each correct answer helps the class beat a fantasy character together.</p>
                         </div>
                         <div
                             style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-size:0.82rem">
                             <div style="font-weight:700;margin-bottom:4px">🏆 Team Showdown</div>
-                            <p style="color:#475569;margin:0">Compete in teams on a live leaderboard. Speed and accuracy
-                                both count.</p>
+                            <p style="color:#475569;margin:0">Teams earn points for speed and accuracy. If you need more time, ask your teacher about another way to play.</p>
                         </div>
                         <div
                             style="background:#fff;border:1px solid #e2e8f0;border-radius:8px;padding:12px;font-size:0.82rem">
-                            <div style="font-weight:700;margin-bottom:4px">🗳️ Democracy Mode</div>
+                            <div style="font-weight:700;margin-bottom:4px">🗳️ Class Vote (Democracy Mode)</div>
                             <p style="color:#475569;margin:0">Everyone votes. The majority answer gets submitted for the
                                 class.</p>
                         </div>
@@ -302,16 +328,16 @@
                 <div
                     style="margin-top:24px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:24px">
                     <div style="font-weight:800;margin-bottom:6px;display:flex;align-items:center;gap:8px;color:#0f172a">
-                        <i data-lucide="play-circle" style="width:18px;height:18px;color:#4f46e5"></i> See the Student Experience (Captioned Walkthroughs)
+                        <i data-lucide="play-circle" style="width:18px;height:18px;color:#4f46e5"></i> Watch a quick example
                     </div>
-                    <p style="font-size:0.84rem;color:#475569;margin:0 0 16px;line-height:1.6">Watch how built-in reading supports, themes, and offline Word Sounds practice work right in the browser — hosted directly on AlloFlow with no YouTube required.</p>
+                    <p class="student-copy">Watch someone change the way a passage looks or slow down a word to hear each sound. Both videos have English captions.</p>
                     <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px">
                         <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px">
                             <video controls playsinline preload="none" poster="media/demos/alloflow-accessibility.jpg" aria-label="AlloFlow Inclusive Reading, Themes, and Accessibility" style="width:100%;aspect-ratio:16/9;border-radius:8px;background:#0f172a;display:block;margin-bottom:10px">
                                 <source src="media/demos/alloflow-accessibility.mp4" type="video/mp4">
                                 <track kind="captions" src="media/demos/alloflow-accessibility.vtt" srclang="en" label="English" default>
                             </video>
-                            <div style="font-weight:700;font-size:0.95rem;color:#0f172a">Inclusive Reading &amp; Themes (1.5 min)</div>
+                            <div style="font-weight:700;font-size:0.95rem;color:#0f172a">Reading tools (1 min 15 sec)</div>
                             <p style="font-size:0.8rem;color:#475569;margin:4px 0 0;line-height:1.5">Side-by-side original and adapted text, Display fonts, Immersive Reader, and dark or high-contrast themes.</p>
                         </div>
                         <div style="background:#fff;border:1px solid #e2e8f0;border-radius:12px;padding:14px">
@@ -319,7 +345,7 @@
                                 <source src="media/demos/alloflow-word-sounds-gameplay.mp4" type="video/mp4">
                                 <track kind="captions" src="media/demos/alloflow-word-sounds-gameplay.vtt" srclang="en" label="English" default>
                             </video>
-                            <div style="font-weight:700;font-size:0.95rem;color:#0f172a">Word Sounds in Action (1.5 min)</div>
+                            <div style="font-weight:700;font-size:0.95rem;color:#0f172a">Word Sounds (1 min 14 sec)</div>
                             <p style="font-size:0.8rem;color:#475569;margin:4px 0 0;line-height:1.5">Play a standalone offline Word Sounds file with worked examples, 0.75&times; audio speed, and built-in Reading Tools.</p>
                         </div>
                     </div>
@@ -362,9 +388,8 @@
                     <div class="card" style="display:flex;align-items:flex-start;gap:14px">
                         <span style="font-size:1.6rem;flex-shrink:0">⭐</span>
                         <div>
-                            <div style="font-weight:700;font-size:0.9rem">XP (Experience Points)</div>
-                            <p style="font-size:0.78rem;color:#475569;margin:4px 0 0">Earned by answering correctly.
-                                Fill the bar to level up!</p>
+                            <div style="font-weight:700;font-size:0.9rem">Learning points (XP)</div>
+                            <p class="student-copy">Some games track your progress with points.</p>
                         </div>
                     </div>
                     <div class="card" style="display:flex;align-items:flex-start;gap:14px">
@@ -387,16 +412,14 @@
                         <span style="font-size:1.6rem;flex-shrink:0">🔊</span>
                         <div>
                             <div style="font-weight:700;font-size:0.9rem">Read Aloud</div>
-                            <p style="font-size:0.78rem;color:#475569;margin:4px 0 0">Click any sentence with this icon
-                                to hear it read out loud.</p>
+                            <p class="student-copy">Select the speaker to hear the text when sound is available.</p>
                         </div>
                     </div>
                     <div class="card" style="display:flex;align-items:flex-start;gap:14px">
                         <span style="font-size:1.6rem;flex-shrink:0">🤖</span>
                         <div>
                             <div style="font-weight:700;font-size:0.9rem">AlloBot</div>
-                            <p style="font-size:0.78rem;color:#475569;margin:4px 0 0">Your AI helper. Ask it anything
-                                about the tool you're using.</p>
+                            <p style="font-size:0.78rem;color:#475569;margin:4px 0 0">If available, ask how a tool works. Leave out personal details and check answers with your teacher.</p>
                         </div>
                     </div>
                 </div>
@@ -408,71 +431,13 @@
             <div class="section-inner">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:32px">
                     <div style="width:6px;height:32px;background:#eab308;border-radius:4px"></div>
-                    <h2 style="font-size:1.75rem;font-weight:900">Earning XP &amp; Leveling Up</h2>
+                    <h2 style="font-size:1.75rem;font-weight:900">Collect learning points (XP)</h2>
                 </div>
-                <div class="grid-3">
-                    <div class="card">
-                        <div style="font-size:1.8rem;margin-bottom:8px">✅</div>
-                        <div style="font-weight:700;margin-bottom:4px">Correct Answer</div>
-                        <div style="font-size:1.4rem;font-weight:900;color:#4f46e5">+10 to 50 XP</div>
-                        <p style="font-size:0.78rem;color:#475569;margin-top:4px">More XP for harder questions</p>
-                    </div>
-                    <div class="card">
-                        <div style="font-size:1.8rem;margin-bottom:8px">🔥</div>
-                        <div style="font-weight:700;margin-bottom:4px">Answer Streak (3+ in a row)</div>
-                        <div style="font-size:1.4rem;font-weight:900;color:#ef4444">Bonus XP!</div>
-                        <p style="font-size:0.78rem;color:#475569;margin-top:4px">Keep your streak alive to multiply
-                            your score</p>
-                    </div>
-                    <div class="card">
-                        <div style="font-size:1.8rem;margin-bottom:8px">🏁</div>
-                        <div style="font-weight:700;margin-bottom:4px">Complete an Activity</div>
-                        <div style="font-size:1.4rem;font-weight:900;color:#047857">+25 to 100 XP</div>
-                        <p style="font-size:0.78rem;color:#475569;margin-top:4px">Finish the whole thing for a bonus</p>
-                    </div>
-                </div>
-
-                <div
-                    style="margin-top:32px;background:linear-gradient(135deg,#1e1b4b,#312e81);border-radius:16px;padding:28px;color:#fff">
-                    <div style="font-weight:700;font-size:1.1rem;margin-bottom:16px">🏆 Achievement Badges</div>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px">
-                        <div
-                            style="background:rgba(255,255,255,0.1);border-radius:10px;padding:12px;text-align:center;font-size:0.8rem">
-                            <div style="font-size:1.5rem;margin-bottom:6px">🎯</div>
-                            <div style="font-weight:700">Sharp Shooter</div>
-                            <div style="opacity:0.7;margin-top:4px">5 correct in a row</div>
-                        </div>
-                        <div
-                            style="background:rgba(255,255,255,0.1);border-radius:10px;padding:12px;text-align:center;font-size:0.8rem">
-                            <div style="font-size:1.5rem;margin-bottom:6px">⚡</div>
-                            <div style="font-weight:700">Speed Reader</div>
-                            <div style="opacity:0.7;margin-top:4px">Complete ORF probe</div>
-                        </div>
-                        <div
-                            style="background:rgba(255,255,255,0.1);border-radius:10px;padding:12px;text-align:center;font-size:0.8rem">
-                            <div style="font-size:1.5rem;margin-bottom:6px">🧪</div>
-                            <div style="font-weight:700">Lab Rat</div>
-                            <div style="opacity:0.7;margin-top:4px">Try 5 STEM tools</div>
-                        </div>
-                        <div
-                            style="background:rgba(255,255,255,0.1);border-radius:10px;padding:12px;text-align:center;font-size:0.8rem">
-                            <div style="font-size:1.5rem;margin-bottom:6px">🗡️</div>
-                            <div style="font-weight:700">Adventurer</div>
-                            <div style="opacity:0.7;margin-top:4px">Finish Adventure Mode</div>
-                        </div>
-                        <div
-                            style="background:rgba(255,255,255,0.1);border-radius:10px;padding:12px;text-align:center;font-size:0.8rem">
-                            <div style="font-size:1.5rem;margin-bottom:6px">👂</div>
-                            <div style="font-weight:700">Sound Master</div>
-                            <div style="opacity:0.7;margin-top:4px">Complete all phonics types</div>
-                        </div>
-                        <div
-                            style="background:rgba(255,255,255,0.1);border-radius:10px;padding:12px;text-align:center;font-size:0.8rem">
-                            <div style="font-size:1.5rem;margin-bottom:6px">🌟</div>
-                            <div style="font-weight:700">All-Star</div>
-                            <div style="opacity:0.7;margin-top:4px">Earn all 5 other badges</div>
-                        </div>
-                    </div>
+                <p class="student-copy">XP means experience points. Each game counts them differently. Check the rules on your screen to see what earns points in that activity.</p>
+                <div class="grid-3 student-start">
+                    <article class="card"><h3>Try a new word</h3><p>Pick a word you missed. Explain it to a partner and use it in a sentence of your own.</p></article>
+                    <article class="card"><h3>Beat your last try</h3><p>Try the same question a new way. What clue helped you the second time?</p></article>
+                    <article class="card"><h3>Ask for time</h3><p>If the timer gets in the way, ask your teacher for more time or a different way to show what you know.</p></article>
                 </div>
             </div>
         </section>
@@ -484,49 +449,42 @@
                     <div style="width:6px;height:32px;background:#059669;border-radius:4px"></div>
                     <h2 style="font-size:1.75rem;font-weight:900">Reading Helpers</h2>
                 </div>
-                <p style="color:#475569;margin-bottom:28px;max-width:560px">If reading is hard, these options in the
-                    <strong>Settings ⚙️</strong> menu can make a big difference.
-                </p>
+                <p class="student-copy">Look for Settings or Reading Tools. The choices depend on the activity and device. Try one change at a time and keep what feels comfortable.</p>
                 <div class="grid-3">
                     <div class="card">
                         <div
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#047857">
                             <i data-lucide="type" style="width:16px;height:16px"></i> Bigger Text
                         </div>
-                        <p style="font-size:0.8rem;color:#475569">Makes all words larger so they're easier to read on any
-                            screen.</p>
+                            <p class="student-copy">Increase text size until you can read a whole line comfortably.</p>
                     </div>
                     <div class="card">
                         <div
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#047857">
                             <i data-lucide="volume-2" style="width:16px;height:16px"></i> Read Aloud
                         </div>
-                        <p style="font-size:0.8rem;color:#475569">Click any sentence and it reads it to you. Works in 40+
-                            languages, no internet needed.</p>
+                            <p class="student-copy">Select the speaker to hear the text. Some voices need an internet connection or a download first.</p>
                     </div>
                     <div class="card">
                         <div
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#047857">
                             <i data-lucide="bold" style="width:16px;height:16px"></i> Bionic Mode
                         </div>
-                        <p style="font-size:0.8rem;color:#475569">Bolds the first part of each word to help your eyes
-                            track across the line faster.</p>
+                            <p class="student-copy">Makes the start of each word darker. Try it on one sentence and see which version you prefer.</p>
                     </div>
                     <div class="card">
                         <div
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#047857">
                             <i data-lucide="palette" style="width:16px;height:16px"></i> Color Overlay
                         </div>
-                        <p style="font-size:0.8rem;color:#475569">Changes the background to Peach, Blue, or Yellow, can
-                            help with visual stress (Irlen syndrome).</p>
+                            <p class="student-copy">Try a different background color. Check that the words still stand out clearly.</p>
                     </div>
                     <div class="card">
                         <div
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#047857">
-                            <i data-lucide="text" style="width:16px;height:16px"></i> Dyslexia Font
+                            <i data-lucide="text" style="width:16px;height:16px"></i> Font choices
                         </div>
-                        <p style="font-size:0.8rem;color:#475569">Switches to OpenDyslexic, Lexend, or Atkinson
-                            Hyperlegible, typefaces designed to reduce letter confusion.</p>
+                            <p class="student-copy">Compare letter shapes and spacing. Choose the font you find easiest to read.</p>
                     </div>
                     <div class="card">
                         <div
@@ -541,24 +499,21 @@
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#047857">
                             <i data-lucide="moon" style="width:16px;height:16px"></i> Dark Mode
                         </div>
-                        <p style="font-size:0.8rem;color:#475569">Full dark theme, easier on the eyes in low-light
-                            classrooms or at night.</p>
+                            <p class="student-copy">Try light text on a dark background. Switch back if you prefer a brighter page.</p>
                     </div>
                     <div class="card">
                         <div
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#047857">
                             <i data-lucide="mic" style="width:16px;height:16px"></i> Voice Dictation
                         </div>
-                        <p style="font-size:0.8rem;color:#475569">Speak your answer instead of typing. Works on all
-                            question and writing fields.</p>
+                            <p class="student-copy">If your teacher says it’s OK and you see a microphone, speak your answer. Check the words before sending.</p>
                     </div>
                     <div class="card">
                         <div
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#047857">
                             <i data-lucide="align-center" style="width:16px;height:16px"></i> Line Focus
                         </div>
-                        <p style="font-size:0.8rem;color:#475569">Dims all text except the sentence you're on, helps
-                            with focus and attention.</p>
+                            <p class="student-copy">Dims nearby text so you can concentrate on one part of the passage.</p>
                     </div>
                 </div>
             </div>
@@ -569,20 +524,19 @@
             <div class="section-inner">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:32px">
                     <div style="width:6px;height:32px;background:#7c3aed;border-radius:4px"></div>
-                    <h2 style="font-size:1.75rem;font-weight:900">Adventure Mode 🗡️</h2>
+                    <h2 style="font-size:1.75rem;font-weight:900">Adventure Mode 📚</h2>
                 </div>
+                <p style="margin-bottom:20px">Some stories include fantasy battles. Some use AI to create new scenes as you play. If something feels wrong, pause and tell your teacher. You can ask to try a word puzzle instead.</p>
                 <div class="grid-3">
                     <div class="card" style="border-top:3px solid #7c3aed">
                         <div style="font-size:1.5rem;margin-bottom:8px">🎲</div>
                         <div style="font-weight:700;margin-bottom:6px">Your choices shape the story</div>
-                        <p style="font-size:0.8rem;color:#475569">Every decision branches the plot. Different choices
-                            lead to different endings, there's no one right path.</p>
+                            <p class="student-copy">Pick a path and explain why. What clue helped you decide?</p>
                     </div>
                     <div class="card" style="border-top:3px solid #7c3aed">
                         <div style="font-size:1.5rem;margin-bottom:8px">💰</div>
                         <div style="font-weight:700;margin-bottom:6px">Spend gold wisely</div>
-                        <p style="font-size:0.8rem;color:#475569">Buy weapons, healing potions, or magic items from the
-                            in-game store. Save up for the big purchases.</p>
+                        <p style="font-size:0.8rem;color:#475569">Spend story gold on adventure gear or healing potions. What might help on your next turn?</p>
                     </div>
                     <div class="card" style="border-top:3px solid #7c3aed">
                         <div style="font-size:1.5rem;margin-bottom:8px">🎲</div>
@@ -592,21 +546,19 @@
                     </div>
                     <div class="card" style="border-top:3px solid #7c3aed">
                         <div style="font-size:1.5rem;margin-bottom:8px">🤝</div>
-                        <div style="font-weight:700;margin-bottom:6px">Democracy Mode</div>
+                        <div style="font-weight:700;margin-bottom:6px">Class Vote (Democracy Mode)</div>
                         <p style="font-size:0.8rem;color:#475569">In live sessions, the whole class votes on which path
                             to take. Majority wins, choose wisely!</p>
                     </div>
                     <div class="card" style="border-top:3px solid #7c3aed">
                         <div style="font-size:1.5rem;margin-bottom:8px">📖</div>
                         <div style="font-weight:700;margin-bottom:6px">Export your story</div>
-                        <p style="font-size:0.8rem;color:#475569">When you finish, your teacher can export your entire
-                            adventure as a storybook to keep!</p>
+                            <p class="student-copy">Ask your teacher whether you can save a copy of your adventure.</p>
                     </div>
                     <div class="card" style="border-top:3px solid #7c3aed">
                         <div style="font-size:1.5rem;margin-bottom:8px">🧠</div>
                         <div style="font-weight:700;margin-bottom:6px">It's about the reading</div>
-                        <p style="font-size:0.8rem;color:#475569">The story is built from your actual lesson content. The
-                            more you read, the better your choices get.</p>
+                            <p class="student-copy">Find a detail in the story that helped you choose your next move.</p>
                     </div>
                 </div>
             </div>
@@ -619,16 +571,14 @@
                     <div style="width:6px;height:32px;background:#0891b2;border-radius:4px"></div>
                     <h2 style="font-size:1.75rem;font-weight:900">Vocabulary Games</h2>
                 </div>
-                <p style="color:#475569;margin-bottom:24px;max-width:560px">These games are generated from the vocabulary
-                    words in your lesson. Every game is different each time!</p>
+                <p class="student-copy">Pick a word from your lesson. Can you explain it without saying the word? <a href="assets/examples/vocab.html">Try a water cycle word game</a>. Leave the name as Demo and press Start.</p>
                 <div class="grid-3">
                     <div class="card">
                         <div
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#0e7490">
                             <i data-lucide="grid" style="width:16px;height:16px"></i> Memory Match
                         </div>
-                        <p style="font-size:0.8rem;color:#475569">Flip cards to match words with their definitions.
-                            Faster matches = more XP.</p>
+                            <p class="student-copy">Flip cards to match each word with its meaning.</p>
                     </div>
                     <div class="card">
                         <div
@@ -681,8 +631,7 @@
                     <div style="width:6px;height:32px;background:#dc2626;border-radius:4px"></div>
                     <h2 style="font-size:1.75rem;font-weight:900">Word Sounds 👂</h2>
                 </div>
-                <p style="color:#475569;margin-bottom:24px;max-width:560px">Phonemic awareness drills, practice hearing
-                    and working with the sounds in words. 8 different activity types.</p>
+                <p class="student-copy">What word do you hear when you put the sounds together? <a href="assets/examples/phonics.html">Try blending five words</a>. Leave the name as Demo and press Start.</p>
 
                 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:16px;margin-bottom:32px">
                     <div class="card" style="border-left:3px solid #dc2626">
@@ -700,26 +649,23 @@
                     </div>
                     <div class="card" style="border-left:3px solid #dc2626">
                         <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px">Break Apart</div>
-                        <p style="font-size:0.78rem;color:#475569;margin:0">"dog" → /d/ /ɒ/ /g/, use the Elkonin boxes
-                            to segment each sound.</p>
+                            <p class="student-copy">Say “dog” slowly. Tap once for each sound you hear.</p>
                     </div>
                     <div class="card" style="border-left:3px solid #dc2626">
                         <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px">Rhyme Time</div>
-                        <p style="font-size:0.78rem;color:#475569;margin:0">What rhymes with "hat"?, bat, cat, mat...</p>
+                        <p style="font-size:0.78rem;color:#475569;margin:0">What rhymes with “hat”? Try “bat” or “mat”.</p>
                     </div>
                     <div class="card" style="border-left:3px solid #dc2626">
                         <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px">Sound Mapping</div>
-                        <p style="font-size:0.78rem;color:#475569;margin:0">Match sounds to their written letters
-                            (grapheme-phoneme bridge).</p>
+                            <p class="student-copy">Match a sound to the letter or letters that spell it.</p>
                     </div>
                     <div class="card" style="border-left:3px solid #dc2626">
                         <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px">Sight & Spell</div>
-                        <p style="font-size:0.78rem;color:#475569;margin:0">Orthography and spelling practice with
-                            adaptive difficulty.</p>
+                            <p class="student-copy">Look at a word, cover it and try spelling it.</p>
                     </div>
                     <div class="card" style="border-left:3px solid #dc2626">
                         <div style="font-weight:700;font-size:0.9rem;margin-bottom:4px">Word Families</div>
-                        <p style="font-size:0.78rem;color:#475569;margin:0">Group words by their rime: -at, -ing, -ock...
+                        <p style="font-size:0.78rem;color:#475569;margin:0">Which words end like “cat”? Try “hat” and “mat”.
                         </p>
                     </div>
                 </div>
@@ -728,8 +674,7 @@
                     style="background:#fef2f2;border:1px solid #fecaca;border-radius:12px;padding:20px;display:flex;gap:14px;align-items:flex-start">
                     <span style="font-size:1.4rem;flex-shrink:0">💡</span>
                     <div style="font-size:0.85rem;color:#475569">
-                        <strong>Tips:</strong> Listen to the whole word before answering. Use the Elkonin boxes, one box
-                        per sound. Get 3 correct in a row for a streak bonus!
+                        <strong>Try this.</strong> Draw a box for each sound you hear in “ship.” You need three boxes because “sh” makes one sound.
                     </div>
                 </div>
             </div>
@@ -742,8 +687,7 @@
                     <div style="width:6px;height:32px;background:#0d9488;border-radius:4px"></div>
                     <h2 style="font-size:1.75rem;font-weight:900">STEM Lab 🧪</h2>
                 </div>
-                <p style="color:#475569;margin-bottom:24px;max-width:560px">154 registered STEM tools across science,
-                    math, coding, biology, and more, all running right in your browser.</p>
+                <p style="color:#475569;margin-bottom:24px;max-width:560px">Explore science, math and coding in your browser. What would you like to try first?</p>
                 <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:12px">
                     <div
                         style="background:#fff;border:1px solid #e2e8f0;border-radius:10px;padding:14px;font-size:0.82rem">
@@ -815,8 +759,7 @@
                 <div
                     style="margin-top:20px;background:#f0fdfa;border:1px solid #99f6e4;border-radius:12px;padding:16px;font-size:0.85rem;color:#475569;display:flex;gap:12px;align-items:flex-start">
                     <span style="font-size:1.3rem;flex-shrink:0">💡</span>
-                    <span>Every STEM tool has a <strong>Generate Drill</strong> button that creates instant practice
-                        problems related to what you're exploring.</span>
+                    <span>Will the bulb light up if only one switch is closed? <a href="assets/examples/science.html">Test your prediction in the circuit lab</a>. Leave the name as Demo and press Start.</span>
                 </div>
             </div>
         </section>
@@ -832,10 +775,9 @@
                     <div class="card">
                         <div
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#92400e">
-                            <i data-lucide="refresh-cw" style="width:16px;height:16px"></i> Refresh the page
+                            <i data-lucide="refresh-cw" style="width:16px;height:16px"></i> Save your work first
                         </div>
-                        <p style="font-size:0.8rem;color:#475569">Most issues are fixed by pressing <strong>F5</strong>
-                            or <strong>Ctrl+R</strong> to reload.</p>
+                            <p class="student-copy">Keep the page open. Save your work if you can and ask your teacher before you reload.</p>
                     </div>
                     <div class="card">
                         <div
@@ -850,63 +792,36 @@
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#92400e">
                             <i data-lucide="volume-x" style="width:16px;height:16px"></i> Audio not playing
                         </div>
-                        <p style="font-size:0.8rem;color:#475569">Click anywhere on the page first, browsers require a
-                            user gesture before playing audio.</p>
+                            <p class="student-copy">Press Play. Check the volume and headphones. If you see Unmute all audio, select it.</p>
                     </div>
                     <div class="card">
                         <div
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#92400e">
                             <i data-lucide="x-circle" style="width:16px;height:16px"></i> Stuck in a game
                         </div>
-                        <p style="font-size:0.8rem;color:#475569">Press <strong>Esc</strong> to close the current
-                            activity and return to the main view.</p>
+                            <p class="student-copy">Look for a pause or help button. Ask how to leave the game without losing progress.</p>
                     </div>
                     <div class="card">
                         <div
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#92400e">
                             <i data-lucide="bot" style="width:16px;height:16px"></i> Ask AlloBot
                         </div>
-                        <p style="font-size:0.8rem;color:#475569">Click the 🤖 icon anywhere in the app, AlloBot knows
-                            what tool you're using and can help.</p>
+                        <p style="font-size:0.8rem;color:#475569">If you see the 🤖 icon, try asking how to open a reading tool.</p>
                     </div>
                     <div class="card">
                         <div
                             style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#92400e">
                             <i data-lucide="users" style="width:16px;height:16px"></i> Ask your teacher
                         </div>
-                        <p style="font-size:0.8rem;color:#475569">If refreshing and AlloBot don't fix it, your teacher
-                            can reset or resend your session.</p>
+                            <p class="student-copy">Show your teacher the message on your screen and say which step you tried.</p>
                     </div>
                 </div>
 
                 <!-- Keyboard Shortcuts -->
-                <div
-                    style="margin-top:40px;background:#f8fafc;border:1px solid #e2e8f0;border-radius:12px;padding:24px">
-                    <div style="font-weight:700;font-size:1rem;margin-bottom:16px;display:flex;align-items:center;gap:8px">
-                        <i data-lucide="keyboard" style="width:16px;height:16px;color:#4f46e5"></i> Keyboard Shortcuts
-                    </div>
-                    <div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px">
-                        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem">
-                            <span style="color:#475569">Play / Pause audio</span>
-                            <kbd
-                                style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:2px 8px;font-size:0.75rem;font-family:monospace;box-shadow:0 1px 2px rgba(0,0,0,0.05)">Space</kbd>
-                        </div>
-                        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem">
-                            <span style="color:#475569">Close modal or game</span>
-                            <kbd
-                                style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:2px 8px;font-size:0.75rem;font-family:monospace;box-shadow:0 1px 2px rgba(0,0,0,0.05)">Esc</kbd>
-                        </div>
-                        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem">
-                            <span style="color:#475569">Open help panel</span>
-                            <kbd
-                                style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:2px 8px;font-size:0.75rem;font-family:monospace;box-shadow:0 1px 2px rgba(0,0,0,0.05)">?</kbd>
-                        </div>
-                        <div style="display:flex;justify-content:space-between;align-items:center;font-size:0.82rem">
-                            <span style="color:#475569">Navigate menus</span>
-                            <kbd
-                                style="background:#fff;border:1px solid #e2e8f0;border-radius:4px;padding:2px 8px;font-size:0.75rem;font-family:monospace;box-shadow:0 1px 2px rgba(0,0,0,0.05)">Tab</kbd>
-                        </div>
-                    </div>
+                <div class="student-finish">
+                    <h3>Using a keyboard?</h3>
+                    <p>Press <kbd>Tab</kbd> to move to the next control. Press <kbd>Shift</kbd> + <kbd>Tab</kbd> to go back. Use <kbd>Enter</kbd> to follow a link or <kbd>Space</kbd> to press a focused button.</p>
+                    <p>Need to tell your teacher what happened? Try “I opened ___ and tried ___. The screen says ___.” Leave out passwords, class codes and private answers.</p>
                 </div>
             </div>
         </section>
@@ -923,9 +838,9 @@
             <!-- shared footer links:start -->
             <nav class="footer-links footer-link-groups" aria-label="Footer">
                 <div class="footer-link-group"><span class="footer-link-heading">Explore</span><a href="tools.html">Find a Tool</a><a href="features.html">Features</a><a href="tour.html">Visual Tour</a><a href="library.html">Lesson Library</a><a href="students.html" aria-current="page">Students</a></div>
-                <div class="footer-link-group"><span class="footer-link-heading">Accessibility</span><a href="remediation.html">Remediation</a><a href="accessibility_demo.html">Accessibility Lab</a><a href="whitepaper.html">White Paper</a></div>
+                <div class="footer-link-group"><span class="footer-link-heading">Accessibility</span><a href="remediation.html">Accessible Documents</a><a href="accessibility_demo.html">Accessibility Lab</a><a href="whitepaper.html">White Paper</a></div>
                 <div class="footer-link-group"><span class="footer-link-heading">Get started</span><a href="launch.html">Launch AlloFlow</a><a href="ways-to-use.html">Ways to Use</a><a href="for-districts.html">For Districts</a><a href="calculator.html">Cost Planner</a></div>
-                <div class="footer-link-group"><span class="footer-link-heading">Learn &amp; support</span><a href="manuals.html">Manuals &amp; Guides</a><a href="guide/index.html">Teacher Guide</a><a href="guide/quick-reference.html">Quick Reference</a><a href="educator-evaluation-manual.html">Evaluation Manual</a></div>
+                <div class="footer-link-group"><span class="footer-link-heading">Learn &amp; support</span><a href="manuals.html">Manuals &amp; Guides</a><a href="guide/index.html">Teacher Guide</a><a href="guide/quick-reference.html">Quick Reference</a><a href="families.html">Family Guide</a></div>
                 <div class="footer-link-group"><span class="footer-link-heading">Project</span><a href="about.html">About</a><a href="principles.html">Principles</a><a href="privacy.html">Privacy Policy</a><a href="feedback.html">Feedback</a><a href="https://github.com/Apomera/AlloFlow">GitHub</a><a href="https://github.com/Apomera/AlloFlow#readme">Docs</a><a href="https://www.youtube.com/@AlloFlow" target="_blank" rel="noopener noreferrer">YouTube</a><a href="mailto:aaron.pomeranz@maine.edu">Contact</a></div>
             </nav>
 <!-- shared footer links:end -->
@@ -940,6 +855,14 @@
     <script>
         if (window.lucide) lucide.createIcons();
         document.getElementById('year').innerText = new Date().getFullYear();
+
+        const printSteps = document.getElementById('print-steps');
+        printSteps.hidden = false;
+        window.addEventListener('afterprint', () => document.body.classList.remove('print-steps'));
+        printSteps.addEventListener('click', () => {
+            document.body.classList.add('print-steps');
+            window.print();
+        });
 
         const prefersReducedMotion = !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches);
 

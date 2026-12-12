@@ -525,7 +525,7 @@ describe('host lazy loaders and Word Sounds playback wiring', () => {
       return a;
     };
 
-    for (const file of ['word_sounds_readiness_contract.js', 'view_word_sounds_preview_module.js']) {
+    for (const file of ['word_sounds_readiness_contract.js', 'host_handlers_module.js']) {
       const staleV9 = { VERSION: 9, portable: (v) => v, inspect: () => ({ complete: true }) };
       const host = {
         React: { createElement() {}, Fragment: null },

@@ -1,3 +1,4 @@
+import { sidebarView } from './helpers/workspace_sidebar.js';
 import { beforeAll, describe, expect, it } from 'vitest';
 import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
@@ -169,7 +170,7 @@ describe('codename-only roster and printable worksheet', () => {
     expect(historyTab).toContain('onDifferentiateByGroup');
     expect(historyTab).not.toContain('safeBatchConfig');
     expect(historyTab).not.toContain('setTimeout');
-    expect(app).toContain('setRosterBatchOpenRequest(request => request + 1)');
+    expect(sidebarView(app, 'WorkspaceHistory')).toContain('setRosterBatchOpenRequest(request => request + 1)');
     expect(teacher).toContain('if (isOpen && batchOpenRequest) setShowBatchConfig(true)');
     expect(teacher).toContain('await onBatchGenerate?.(selected)');
   });

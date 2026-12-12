@@ -7,6 +7,35 @@ function extract(name,end,scope={}){const a=source.indexOf('function '+name+'(')
 // 66296cfd0: the sampler reads the initHuntSim closure's isFalconWing and species; falcons taper
 // the outer wing to a point and owls round it off, so both are exercised alongside a hawk.
 function surface(primaryFingers=5,isOspreyWing=false,kind='hawk'){return extract('sampleRaptorWingSurface','        function createTaperedWing',{wingSpan:3,wingDepth:0.64,silhouetteProfile:{primaryFingers,sweep:-0.26,tipWidth:0.58},isOspreyWing,isFalconWing:kind==='falcon',species:{isOwl:kind==='owl'}});}
+const shape=extract('getRaptorSilhouetteProfile','        // The display rig');
+const displaySpan=extract('raptorDisplaySpan','        var silhouetteProfile = getRaptorSilhouetteProfile');
+describe('Raptor display proportions',()=>{
+  it('fits smaller wings to the shared torso while keeping species order',()=>{
+    const spans=[
+      {id:'kestrel',family:'Falconidae',wingspanM:.58},
+      {id:'peregrine',family:'Falconidae',wingspanM:1.05},
+      {id:'gyrfalcon',family:'Falconidae',wingspanM:1.30}
+    ].map(bird=>displaySpan(bird,shape(bird)));
+    expect(spans[0]).toBeGreaterThan(1.7);
+    expect(spans[1]).toBeGreaterThan(spans[0]);
+    expect(spans[2]).toBeGreaterThan(spans[1]);
+    const broad=shape({id:'broadWinged'}),red=shape({id:'redTail'});
+    expect(broad.pointedHand).toBe(true);
+    expect(broad.tailWidth*broad.fanScale).toBeLessThan(.6*red.tailWidth*red.fanScale);
+    expect(displaySpan({wingspanM:.86},broad)).toBeGreaterThan(1.75);
+    expect(shape({id:'missKite'}).primaryFingers).toBe(0);
+    expect(shape({id:'sharpShin'}).primaryFingers).toBeGreaterThan(2);
+  });
+  it('gives the osprey a bowed, forward wrist without a corner in either edge',()=>{
+    const osprey=surface(4,true),flat=surface(4,false);
+    expect(osprey(.5,.5,1).z).toBeGreaterThan(osprey(0,.5,1).z+.1);
+    expect(osprey(.5,.5,1).y).toBeGreaterThan(flat(.5,.5,1).y+.10);
+    for(const v of [0,1])for(const u of [.49,.5,.52]){
+      const edge=x=>osprey(x,v,1).z,dx=.0001;
+      expect(Math.abs(edge(u+dx)+edge(u-dx)-2*edge(u))/(dx*dx)).toBeLessThan(20);
+    }
+  });
+});
 describe('Raptor sculpted wing surfaces',()=>{
   it('keeps both wings mirrored with a raised chord and continuous elbow',()=>{
     for(const fingers of [0,5])for(const osprey of [false,true])for(const kind of ['hawk','falcon','owl']){

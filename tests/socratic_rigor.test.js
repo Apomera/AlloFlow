@@ -393,6 +393,54 @@ describe('Socratic Tutor runtime, UI & Teacher Dashboard integration', () => {
     expect(baseProps.handleSaveOfflineSocraticTakeaway).toHaveBeenCalledWith('In [¶1], chloroplasts absorb sunlight.');
   });
 
+  it.each([
+    ['SocraticMasteryReviewCard', 'socratic-checkin', 'socratic', 'private', '90/100'],
+    ['NotebookReviewCard', 'note-taking', 'notebook', 'local', '4/4']
+  ])('keeps the grade draft when switching languages in %s', async (name, type, prefix, notice, example) => {
+    delete window.__teacherModuleLoaded;
+    const Language = window.AlloLanguageContext = React.createContext(null);
+    new Function(fs.readFileSync('desktop/web-app/public/teacher_module.js', 'utf8'))();
+    const save = vi.fn();
+    const props = {
+      studentId: 'test-student', studentName: 'Test', item: { id: 'sample', type, config: {} },
+      onSaveOverride: save, teacherOverride: { score: 'B+', note: 'Original' }
+    };
+    const card = React.createElement(window.AlloModules[name], props);
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    root = createRoot(host);
+    const changeLanguage = async slug => {
+      const pack = JSON.parse(fs.readFileSync('desktop/web-app/public/lang/' + slug + '.js', 'utf8'));
+      const t = (key, params) => key.split('.').reduce((value, part) => value?.[part], pack)
+        ?.replace?.('{score}', () => params?.score);
+      await act(async () => root.render(React.createElement(Language.Provider, { value: { t } }, card)));
+      return pack.teacher.grade_review;
+    };
+    const find = part => host.querySelector('[data-testid="teacher-' + prefix + '-override-' + part + '"]');
+    const fr = await changeLanguage('french_canadian');
+    expect(find('banner').textContent).toContain(fr.final);
+    await act(async () => find('toggle').click());
+    expect(find('form').textContent).toContain(fr[notice]);
+    const fields = [...find('form').querySelectorAll('input')];
+    expect(fields[0].placeholder).toBe(fr.example.replace('{score}', example));
+    const draft = ['A− 92%', 'Keep {score} & $& · مثال'];
+    await act(async () => fields.forEach((field, i) => {
+      Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(field, draft[i]);
+      field.dispatchEvent(new Event('input', { bubbles: true }));
+    }));
+    const ar = await changeLanguage('arabic');
+    expect(find('form').textContent).toContain(ar[notice]);
+    expect(find('form').textContent).toContain(ar.clear);
+    expect(fields.map(field => field.getAttribute('aria-label'))).toEqual([ar.override, ar.note]);
+    expect(fields.map(field => field.value)).toEqual(draft);
+    expect(save).not.toHaveBeenCalled();
+    const submit = find('form').querySelector('button[type="submit"]');
+    expect(submit.textContent).toBe(ar.save);
+    await act(async () => submit.click());
+    expect(save).toHaveBeenCalledWith('test-student', 'sample', { score: draft[0], note: draft[1] });
+    expect(props.teacherOverride).toEqual({ score: 'B+', note: 'Original' });
+  });
+
   it('renders Teacher SocraticMasteryReviewCard, Class Socratic Analytics, and CSV Socratic columns', async () => {
     delete window.__teacherModuleLoaded;
     window.AlloModules = { SocraticRigor };

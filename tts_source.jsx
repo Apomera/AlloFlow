@@ -2458,9 +2458,343 @@ let piperLoadPromise = null;
     return { fetchTTSBytes, callTTS, callTTSDirect };
 };
 
+// One instance per shared speech player. The host retains the public API,
+// browser speech and session identity even before this script is available.
+const createSpeechPlayback = ({
+    callTTS, isGlobalMuted, isCurrent, markPlaying, _speechRate, _speechVolume,
+    _finishIfCurrent, _failIfCurrent, _browserFallback, _localized, _toast
+}) => {
+    let _audio = null;
+    let _attemptCleanup = null;
+    let _prefetchActive = 0;
+    const _prefetchInFlight = new Map();
+    const _prefetchQueue = [];
+    const _PREFETCH_CONCURRENCY = 2;
+    const _PREFETCH_QUEUE_LIMIT = 8;
+    const _PREFETCH_MAX_CHARS = 600;
+    const _canPrefetch = (request) => {
+        if (!request || !request.text.trim() || request.text.length > _PREFETCH_MAX_CHARS) return false;
+        if (typeof callTTS !== 'function') return false;
+        try { if (isGlobalMuted()) return false; } catch (e) { return false; }
+        const nav = window.navigator || {};
+        if (nav.onLine === false) return false;
+        const connection = nav.connection || nav.mozConnection || nav.webkitConnection;
+        if (connection && (connection.saveData || /^(?:slow-)?2g$/i.test(String(connection.effectiveType || '')))) return false;
+        if (window.document && window.document.visibilityState === 'hidden') return false;
+        return true;
+    };
+    const _prefetchAbortError = () => {
+        const error = new Error('TTS prefetch aborted');
+        error.name = 'AbortError';
+        return error;
+    };
+    let _drainingPrefetch = false;
+    const _settlePrefetch = (entry, url) => {
+        if (!entry || entry.settled) return;
+        entry.settled = true;
+        if (entry.started) _prefetchActive = Math.max(0, _prefetchActive - 1);
+        if (_prefetchInFlight.get(entry.key) === entry) _prefetchInFlight.delete(entry.key);
+        entry.resolve(url || null);
+        _drainPrefetchQueue();
+    };
+    const _cancelPrefetchIfUnused = (entry) => {
+        if (!entry || entry.settled || entry.owners > 0 || entry.foreground > 0) return;
+        try { entry.controller.abort(); } catch (e) {}
+        _settlePrefetch(entry, null);
+    };
+    const _drainPrefetchQueue = () => {
+        if (_drainingPrefetch) return;
+        _drainingPrefetch = true;
+        try {
+            while (_prefetchActive < _PREFETCH_CONCURRENCY && _prefetchQueue.length) {
+                const entry = _prefetchQueue.shift();
+                if (!entry || entry.settled) continue;
+                if ((entry.owners < 1 && entry.foreground < 1) || !_canPrefetch(entry.request)) {
+                    try { entry.controller.abort(); } catch (e) {}
+                    _settlePrefetch(entry, null);
+                    continue;
+                }
+                entry.started = true;
+                _prefetchActive += 1;
+                Promise.resolve().then(() => callTTS(entry.request.text, entry.request.voice, 1, {
+                    maxRetries: 0,
+                    language: entry.request.language,
+                    locale: entry.request.locale,
+                    dialect: entry.request.dialect,
+                    signal: entry.controller.signal,
+                    priority: 'low',
+                    reason: entry.reason,
+                    force: false
+                })).then((url) => _settlePrefetch(entry, url)).catch(() => _settlePrefetch(entry, null));
+            }
+        } finally {
+            _drainingPrefetch = false;
+        }
+    };
+    // Cache-only warm-up. This never constructs Audio, changes player state, or
+    // emits allo-speech-state. Identical callers share one request and receive
+    // a small cancellation handle; foreground speak() can promote the same work.
+    const prefetch = (request, o) => {
+        const noOp = () => ({ key: request.key, promise: Promise.resolve(null), cancel: () => {} });
+        if (!_canPrefetch(request)) return noOp();
+        let entry = _prefetchInFlight.get(request.key);
+        if (!entry) {
+            if (_prefetchInFlight.size >= _PREFETCH_QUEUE_LIMIT) return noOp();
+            entry = {
+                key: request.key,
+                request,
+                reason: String(o.reason || 'shared-player-prefetch').slice(0, 80),
+                controller: new AbortController(),
+                owners: 0,
+                foreground: 0,
+                started: false,
+                settled: false,
+                resolve: null,
+                promise: null
+            };
+            entry.promise = new Promise((resolve) => { entry.resolve = resolve; });
+            _prefetchInFlight.set(entry.key, entry);
+            _prefetchQueue.push(entry);
+        }
+        entry.owners += 1;
+        let cancelled = false;
+        const cancel = () => {
+            if (cancelled) return;
+            cancelled = true;
+            entry.owners = Math.max(0, entry.owners - 1);
+            _cancelPrefetchIfUnused(entry);
+        };
+        _drainPrefetchQueue();
+        return { key: entry.key, promise: entry.promise, cancel };
+    };
+    const _awaitPrefetch = (entry, signal) => {
+        entry.foreground += 1;
+        _drainPrefetchQueue();
+        let wait = entry.promise;
+        if (signal) {
+            wait = new Promise((resolve, reject) => {
+                if (signal.aborted) { reject(_prefetchAbortError()); return; }
+                let finished = false;
+                const cleanup = () => { try { signal.removeEventListener('abort', onAbort); } catch (e) {} };
+                const onAbort = () => {
+                    if (finished) return;
+                    finished = true;
+                    cleanup();
+                    reject(_prefetchAbortError());
+                };
+                try { signal.addEventListener('abort', onAbort, { once: true }); } catch (e) {}
+                entry.promise.then((url) => {
+                    if (finished) return;
+                    finished = true;
+                    cleanup();
+                    resolve(url);
+                });
+            });
+        }
+        return wait.finally(() => {
+            entry.foreground = Math.max(0, entry.foreground - 1);
+            _cancelPrefetchIfUnused(entry);
+        });
+    };
+    const _cancelAllPrefetches = () => {
+        Array.from(_prefetchInFlight.values()).forEach((entry) => {
+            entry.owners = 0;
+            _cancelPrefetchIfUnused(entry);
+        });
+    };
+
+    const stop = () => {
+        const cleanup = _attemptCleanup;
+        _attemptCleanup = null;
+        if (cleanup) cleanup();
+        if (_audio) { try { _audio.pause(); } catch (e) {} _audio = null; }
+    };
+    const updatePreferences = ({ rate, volume }) => {
+        if (!_audio) return;
+        try {
+            _audio.playbackRate = _speechRate(rate);
+            _audio.volume = _speechVolume(volume);
+        } catch (_) {}
+    };
+    const _invalidateUrl = (url) => {
+        try { if (typeof window.__alloInvalidateTtsUrl === 'function') window.__alloInvalidateTtsUrl(url); } catch (e) {}
+    };
+    const _playAudioUrl = (url, id, rate, text, locale, volume, waitForEnd) => new Promise((resolve) => {
+        if (!isCurrent(id)) { resolve(false); return; }
+        const audio = new Audio(url);
+        let settled = false;
+        let started = false;
+        let terminal = false;
+        let cancelled = false;
+        let startTimer = null;
+        const settle = (value) => { if (settled) return; settled = true; resolve(value); };
+        const detach = () => {
+            if (startTimer) { clearTimeout(startTimer); startTimer = null; }
+            audio.onended = null;
+            audio.onerror = null;
+            audio.onplaying = null;
+        };
+        const cancelAttempt = () => {
+            if (cancelled) return;
+            cancelled = true;
+            detach();
+            settle(false);
+        };
+        const release = () => { if (_attemptCleanup === cancelAttempt) _attemptCleanup = null; };
+        const shouldInvalidate = (error) => {
+            const name = String(error && error.name || '');
+            return name !== 'AbortError' && name !== 'NotAllowedError';
+        };
+        const reportFailure = () => {
+            if (!isCurrent(id)) return;
+            const message = _localized('toasts.tts_failed', 'Read-aloud failed. Please try again.');
+            _failIfCurrent(id, message);
+            _toast(message, 'error');
+        };
+        const fallbackAfterStart = () => {
+            _browserFallback(text, id, rate, locale, volume).then((ok) => {
+                if (!ok) reportFailure();
+            }).catch(reportFailure);
+        };
+        const mediaFailure = (error) => {
+            if (cancelled || terminal) return;
+            terminal = true;
+            release();
+            detach();
+            try { audio.pause(); } catch (e) {}
+            if (_audio === audio) _audio = null;
+            if (!isCurrent(id)) { settle(false); return; }
+            if (shouldInvalidate(error)) _invalidateUrl(url);
+            if (!started || waitForEnd) { settle(false); return; }
+            fallbackAfterStart();
+        };
+        _attemptCleanup = cancelAttempt;
+        startTimer = setTimeout(() => {
+            const error = new Error('Audio playback start timed out');
+            error.name = 'TimeoutError';
+            mediaFailure(error);
+        }, 12000);
+        audio.playbackRate = _speechRate(rate);
+        audio.volume = _speechVolume(volume);
+        _audio = audio;
+        audio.onended = () => {
+            if (cancelled || terminal) return;
+            terminal = true;
+            release();
+            detach();
+            if (_audio === audio) _audio = null;
+            if (!started) { settle(false); return; }
+            if (waitForEnd) { settle(true); return; }
+            _finishIfCurrent(id);
+        };
+        audio.onerror = mediaFailure;
+        const onPlaybackStart = () => {
+            if (cancelled || terminal || started) return;
+            if (!isCurrent(id)) {
+                cancelAttempt();
+                try { audio.pause(); } catch (e) {}
+                return;
+            }
+            started = true;
+            if (startTimer) { clearTimeout(startTimer); startTimer = null; }
+            markPlaying(id);
+            if (!waitForEnd) settle(true);
+        };
+        audio.onplaying = onPlaybackStart;
+        try { Promise.resolve(audio.play()).then(onPlaybackStart).catch(mediaFailure); }
+        catch (e) { mediaFailure(e); }
+    });
+    const _splitKokoroChunks = (raw) => {
+        const norm = String(raw || '').replace(/([!?])\.+/g, '$1').trim();
+        if (!norm) return [];
+        const parts = norm.match(/(?:\b(?:Dr|Mr|Mrs|Ms|St|Jr|Sr|Prof|vs|Inc|Ltd|Co|etc)\.(?!$)|\b(?:[a-z]\.){2,}(?!$)|\b[A-Za-z0-9]\.(?=\s+\S)|\.(?=\d)|[^.!?])+(?:[.!?]+|$)\s*/gi);
+        const rawList = parts ? parts.map((s) => s.trim()).filter((s) => s.length > 1) : [norm];
+        const merged = [];
+        for (let i = 0; i < rawList.length; i++) {
+            const cur = rawList[i];
+            if (merged.length && cur.length < 20) merged[merged.length - 1] += ' ' + cur;
+            else merged.push(cur);
+        }
+        return merged.length ? merged : [norm];
+    };
+    const play = async (request, o, id, signal) => {
+        const { text, voice, language, locale } = request;
+        const { rate, volume } = o;
+        const isKokoroStreaming = typeof callTTS === 'function'
+            && /^(?:af|am|bf|bm)_/i.test(String(voice || ''))
+            && /^(?:english$|en(?:[-_]|$))/i.test(String(language || 'English').trim())
+            && window._kokoroTTS && window._kokoroTTS.ready
+            && text.length > 120;
+        const streamChunks = isKokoroStreaming ? _splitKokoroChunks(text) : [];
+        if (streamChunks.length >= 2) {
+            const retries = Number.isFinite(Number(o.maxRetries)) ? Math.max(0, Math.min(2, Math.floor(Number(o.maxRetries)))) : 1;
+            const fetchChunk = (chunkText) => callTTS(chunkText, voice, 1, {
+                maxRetries: retries, language, locale, dialect: request.dialect,
+                signal, priority: o.priority || 'interactive',
+                reason: o.reason || 'shared-player', force: o.force === true
+            });
+            let nextPromise = fetchChunk(streamChunks[0]);
+            let playedAny = false;
+            for (let ci = 0; ci < streamChunks.length; ci++) {
+                const chunkUrl = await nextPromise;
+                if (!isCurrent(id)) return null;
+                if (!chunkUrl) {
+                    if (!playedAny) break;
+                    const rest = streamChunks.slice(ci).join(' ');
+                    if (await _browserFallback(rest, id, rate, locale, volume)) return id;
+                    _finishIfCurrent(id);
+                    return id;
+                }
+                nextPromise = (ci + 1 < streamChunks.length)
+                    ? fetchChunk(streamChunks[ci + 1]).catch(() => null)
+                    : null;
+                const isLast = ci === streamChunks.length - 1;
+                const ok = await _playAudioUrl(chunkUrl, id, rate, streamChunks[ci], locale, volume, !isLast);
+                if (!isCurrent(id)) return null;
+                if (!ok) {
+                    if (!playedAny) break;
+                    const rest = streamChunks.slice(ci).join(' ');
+                    if (await _browserFallback(rest, id, rate, locale, volume)) return id;
+                    _finishIfCurrent(id);
+                    return id;
+                }
+                playedAny = true;
+                if (isLast) return id;
+            }
+        }
+        let url = null;
+        const warmEntry = o.force === true ? null : _prefetchInFlight.get(request.key);
+        if (warmEntry) {
+            url = await _awaitPrefetch(warmEntry, signal);
+            if (!isCurrent(id)) return null;
+        }
+        if (!url && typeof callTTS === 'function') {
+            const retries = Number.isFinite(Number(o.maxRetries)) ? Math.max(0, Math.min(2, Math.floor(Number(o.maxRetries)))) : 1;
+            url = await callTTS(text, voice, 1, {
+                maxRetries: retries,
+                language,
+                locale,
+                dialect: request.dialect,
+                signal,
+                priority: o.priority || 'interactive',
+                reason: o.reason || 'shared-player',
+                force: o.force === true
+            });
+        }
+        if (!isCurrent(id)) return null;
+        if (url) {
+            const ok = await _playAudioUrl(url, id, rate, text, locale, volume);
+            if (ok) return id;
+        }
+        return null;
+    };
+    return { play, prefetch, stop, updatePreferences, cancelPrefetches: _cancelAllPrefetches };
+};
+
 // Registration shim — attach factory + trigger monolith's _upgradeTTS().
 if (typeof window !== 'undefined') {
     window.AlloModules = window.AlloModules || {};
+    window.AlloModules.createSpeechPlayback = createSpeechPlayback;
     window.AlloModules.createTTS = createTTS;
     window.AlloModules.TTS = true;
     console.log('[TTS] Factory registered');

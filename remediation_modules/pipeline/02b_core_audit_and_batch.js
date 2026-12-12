@@ -30,7 +30,7 @@
   const _sha256Hex = async (str) => {
     try {
       if (typeof crypto === 'undefined' || !crypto.subtle) return null;
-      const buf = new TextEncoder().encode(str);
+      const buf = ArrayBuffer.isView(str) || str instanceof ArrayBuffer ? str : new TextEncoder().encode(str);
       const hashBuf = await crypto.subtle.digest('SHA-256', buf);
       return Array.from(new Uint8Array(hashBuf)).map(b => b.toString(16).padStart(2, '0')).join('');
     } catch (_) { return null; }
@@ -192,7 +192,8 @@
         ? _withTimeout(storageDB.get(key), 4000, 'PDF audit cache read')
         : storageDB.get(key));
       if (!cached || !cached.audit || !cached.savedAt) return null;
-      if (Date.now() - cached.savedAt > _remediationRetentionMs(_AUDIT_CACHE_TTL_MS)) return null;
+      const age = Date.now() - cached.savedAt;
+      if (!Number.isFinite(cached.savedAt) || age < 0 || age >= _remediationRetentionMs(_AUDIT_CACHE_TTL_MS)) return null;
       // Finalization guard (ChatGPT review 2026-07-10, finding 1): the PDF path used to cache the
       // triangulated result BEFORE the deterministic axe/EA baseline attached the weakest-layer
       // score and the _baseline* evidence — a cache hit then replayed an AI-ONLY score with no
@@ -238,6 +239,7 @@
   let _pdfCacheSweepRunning = false;
   let _lastPdfCacheSweepAt = 0;
   const _sweepPdfCacheStore = async () => {
+    if (_remediationSessionOnly()) return;
     if (_pdfCacheSweepRunning || typeof window === 'undefined' || !window.idbKeyval || typeof window.idbKeyval.keys !== 'function') return;
     const _nowTs = Date.now();
     if (_nowTs - _lastPdfCacheSweepAt < 60000) return; // throttle: at most one sweep / 60s regardless of write burst
@@ -250,9 +252,10 @@
       const survivors = [];
       for (const k of candidates) {
         let rec = null;
-        try { rec = await storageDB.get(k); } catch (_) { rec = null; }
-        // Drop malformed/legacy records and anything past TTL.
-        if (!rec || typeof rec.savedAt !== 'number' || (now - rec.savedAt) > _remediationRetentionMs(_AUDIT_CACHE_TTL_MS)) {
+        try { rec = await storageDB.get(k, { throwOnError: true }); } catch (_) { continue; }
+        if (_remediationSessionOnly()) return;
+        if (!rec) continue;
+        if (!Number.isFinite(rec.savedAt) || (now - rec.savedAt) >= _remediationRetentionMs(_AUDIT_CACHE_TTL_MS)) {
           try { await window.idbKeyval.del(k); } catch (_) {}
           continue;
         }
@@ -283,21 +286,23 @@
       return { ok: false, removed: 0, reason: 'cache store unavailable' };
     }
     let removed = 0;
+    let failed = 0;
     try {
       const allKeys = await window.idbKeyval.keys();
       const candidates = (allKeys || []).filter(k => typeof k === 'string' && _PDF_CACHE_KEY_PREFIXES.some(p => k.startsWith(p)));
       for (const k of candidates) {
-        try { await window.idbKeyval.del(k); removed++; } catch (_) {}
+        try { await window.idbKeyval.del(k); removed++; } catch (_) { failed++; }
       }
     } catch (err) {
       return { ok: false, removed, reason: (err && err.message) || 'cache enumeration failed' };
     }
     warnLog('[PDF Cache] Cleared ' + removed + ' cached audit/remediation result(s) at user request.');
+    if (failed) return { ok: false, removed, failed, reason: failed + ' cached result(s) could not be removed' };
     return { ok: true, removed };
   };
-  const _writeAuditCache = async (key, audit) => {
-    if (!key || typeof window === 'undefined' || !window.idbKeyval || !audit) return;
-    try { await storageDB.set(key, { audit, savedAt: Date.now() }); } catch (_) {}
+  const _writeAuditCache = async (key, audit, savedAt = Date.now()) => {
+    if (_remediationSessionOnly() || !key || typeof window === 'undefined' || !window.idbKeyval || !audit) return;
+    try { await storageDB.set(key, { audit, savedAt }); } catch (_) {}
     _sweepPdfCacheStore(); // fire-and-forget bounded eviction (throttled)
   };
 
@@ -331,7 +336,8 @@
     try {
       const cached = await _boundedRemediationCacheAwait(storageDB.get(key), deadlineTs, 'PDF remediation cache read');
       if (!cached || !cached.result || !cached.savedAt) return null;
-      if (Date.now() - cached.savedAt > _remediationRetentionMs(7 * 24 * 60 * 60 * 1000)) return null;
+      const age = Date.now() - cached.savedAt;
+      if (!Number.isFinite(cached.savedAt) || age < 0 || age >= _remediationRetentionMs(7 * 24 * 60 * 60 * 1000)) return null;
       // Never trust a serialized runtime snapshot. Recompute the persisted
       // SHA-256 binding before restoring live verification proof.
       const restored = await _alloRehydrateVerificationHtmlBinding(cached.result);
@@ -637,6 +643,10 @@
         if (!_checkpointStillOwned()) return;
         previousFilesRec = await storageDB.get(_ACTIVE_BATCH_FILES_KEY);
         if (!_checkpointStillOwned()) return;
+        // Reopening the same batch must not renew the lifetime of its source bytes.
+        if (previousFilesRec && previousFilesRec.batchId === cleanBatchId && Number.isFinite(previousFilesRec.savedAt)) {
+          nextFilesRec.savedAt = previousFilesRec.savedAt;
+        }
         // storageDB.set historically swallowed failures (quota!) and resolved
         // undefined; it now reports success as a boolean. Honor the report when
         // present — a silently-lost root means every later status write would
@@ -904,7 +914,8 @@
         await _clearActiveBatch();
         return null;
       }
-      if (Date.now() - filesRec.savedAt > _remediationRetentionMs(_ACTIVE_BATCH_TTL_MS)) {
+      const batchAge = Date.now() - filesRec.savedAt;
+      if (!Number.isFinite(filesRec.savedAt) || batchAge < 0 || batchAge >= _remediationRetentionMs(_ACTIVE_BATCH_TTL_MS)) {
         await _clearActiveBatch(batchId);
         return null;
       }
@@ -933,7 +944,8 @@
           const rec = await storageDB.get(s.resultKey, { throwOnError: strict });
           try {
             const valid = rec && typeof rec.serialized === 'string' && rec.savedAt
-              && Date.now() - rec.savedAt <= _remediationRetentionMs(_ACTIVE_BATCH_TTL_MS)
+              && Number.isFinite(rec.savedAt) && rec.savedAt <= Date.now()
+              && Date.now() - rec.savedAt < _remediationRetentionMs(_ACTIVE_BATCH_TTL_MS)
               && rec.promptVersion === _PIPELINE_PROMPT_VERSION
               && (!filesRec.rootWriteId || rec.rootWriteId === filesRec.rootWriteId)
               && (batchId ? (!rec.batchId || _normalizeBatchCheckpointId(rec.batchId) === batchId)
@@ -1463,7 +1475,7 @@
           // The write-back stays UNstamped; only the UI copy carries cache provenance
           // (2026-08-10: a silent replay was indistinguishable from a fresh run, so
           // users read a cache hit as "the modal just exited and never ran").
-          if (!cached.documentDigest) { try { _writeAuditCache(_cacheKey, { ...cached, documentDigest: _runDocumentDigest }); } catch (_) {} }
+          if (!cached.documentDigest) { try { _writeAuditCache(_cacheKey, { ...cached, documentDigest: _runDocumentDigest }, _cachedRec.savedAt); } catch (_) {} }
           const cachedForDocument = { ...cached, documentDigest: _runDocumentDigest, _fromAuditCache: true, _auditCachedAt: (_cachedRec.savedAt || null) };
           warnLog(`[PDF Audit] Cache hit (keyChars=${_cacheKey.length}) — skipping ${_auditorCount} audit calls`);
           if (_auditUiCurrent()) {
@@ -2385,10 +2397,14 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         // before/after comparison two-engine on BOTH ends. EA fail-soft →
         // exactly the prior axe-only behavior.
         _publishAuditStage('baseline', 'Running the automated rule scans (axe-core, Equal Access)…');
-        const [baselineAxe, baselineEa] = await Promise.all([
-          runAxeAudit(minimalHtml, { signal: _auditSignal }),
-          runEqualAccessAudit(minimalHtml, { signal: _auditSignal }).catch(() => null),
-        ]);
+        let baselineAxe = null;
+        let baselineEa = null;
+        await _withSharedAuditFrame(minimalHtml, async () => {
+          baselineAxe = await runAxeAudit(minimalHtml, { signal: _auditSignal });
+          if (!_baselineAbandoned && !_auditCancelled()) {
+            baselineEa = await runEqualAccessAudit(minimalHtml, { signal: _auditSignal }).catch(() => null);
+          }
+        });
         if (_baselineAbandoned || _auditCancelled()) return;
         if (baselineAxe) {
           const _eaOk = baselineEa && typeof baselineEa.score === 'number';
@@ -2479,6 +2495,38 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
   // and agent-verification cycles diagnosing batch behavior in code that never ran.
 
   let _activeBatchRun = null;
+  // One delivery decision for the live queue, recovery and every export surface.
+  // Engine execution can finish even when the source still needs a human check.
+  const _batchVerificationFor = (result) => {
+    const stored = result || {};
+    const derived = _alloDeriveVerificationState({
+      ai: stored.verificationAudit,
+      aiVerificationIncomplete: !!stored._aiVerificationIncomplete,
+      axe: stored.axeAudit,
+      equalAccess: stored.secondEngineAudit || stored.equalAccessAudit,
+      pdfUaSelfCheck: stored.verificationCoverage && stored.verificationCoverage.pdfUaSelfCheck,
+    });
+    const v = _alloNormalizeStoredVerification(stored, derived);
+    const reasons = [];
+    if (stored.needsExpertReview) reasons.push('expert-review-required');
+    if (stored.fidelityLimited || (Array.isArray(stored.fidelityNotes) && stored.fidelityNotes.some(n =>
+        n && ['numeric', 'refusal', 'tables', 'sourceReadingOrder'].includes(n.kind)))) reasons.push('content-fidelity');
+    if (stored.requiresManualReview || stored.fullyVerifiedSuccess === false || stored.afterScoreVerified === false
+        || stored.verificationReviewCount > 0) reasons.push('manual-review-required');
+    const verified = v.verificationState === 'complete' && v.fullyVerifiedSuccess === true
+      && !v.requiresManualReview && !(v.reviewCount > 0);
+    if (verified && !reasons.length) {
+      if (typeof _alloDistributionVerdict !== 'function' || _alloDistributionVerdict(stored)?.level !== 'review') return v;
+      reasons.push('distribution-review-required');
+    }
+    if (!reasons.length && v.verificationState !== 'complete') return v;
+    if (!reasons.length) reasons.push('manual-review-required');
+    return {
+      ...v, verificationState: v.verificationState === 'complete' ? 'review-required' : v.verificationState,
+      requiresManualReview: true, fullyVerifiedSuccess: false, success: false, afterScoreVerified: false,
+      reviewCount: Math.max(1, v.reviewCount || 0), reasons: Array.from(new Set((v.reasons || []).concat(reasons)))
+    };
+  };
   let _lastBatchRecoveryState = null;
   const _batchRetryDecision = (error) => {
     const text = String(error && error.message || error || '');
@@ -2676,7 +2724,8 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
     const startTime = Date.now();
     const _batchId = _resumeBatchId || _newBatchCheckpointId();
     owner.batchId = _batchId;
-    _publishBatchRecoveryState(owner, _batchId, { phase: 'preparing', checkpoint: 'saving', savedAt: null });
+    const _tabOnlyBatch = _remediationSessionOnly();
+    _publishBatchRecoveryState(owner, _batchId, { phase: 'preparing', checkpoint: _tabOnlyBatch ? 'tab-only' : 'saving', savedAt: null });
     // Fresh batch, fresh checkpoint-health slate (the flags are factory-scoped).
     _batchCheckpointDegraded = false;
     _batchTakeoverWarned = false;
@@ -2725,7 +2774,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
     }
     // Complete the heavy owner record before any lightweight status write.
     let _batchRootWriteId = null;
-    const _batchStartWrite = _startBatchCheckpointRoot({
+    const _batchStartWrite = _tabOnlyBatch ? null : _startBatchCheckpointRoot({
       startWrite: _saveBatchFiles(queue, _batchSettings, startTime, _batchId, _batchRunIsCurrent),
       batchId: _batchId,
       isCurrent: _batchRunIsCurrent,
@@ -2739,6 +2788,10 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
       return false;
     });
     const _persistBatchStatus = async (context) => {
+      if (_tabOnlyBatch || _remediationSessionOnly()) {
+        _publishBatchRecoveryState(owner, _batchId, { phase: 'processing', checkpoint: 'tab-only', checkpointReason: 'session-only' });
+        return { ok: false, reason: 'session-only' };
+      }
       _publishBatchRecoveryState(owner, _batchId, { phase: 'saving', checkpoint: _batchCheckpointDegraded ? 'tab-only' : 'saving' });
       const commit = await _commitBatchCheckpointBoundary({ files: queue, batchId: _batchId, startWrite: _batchStartWrite,
         isCurrent: _batchRunIsCurrent, context: context || 'batch-status', timeoutMs: _BATCH_BOUNDARY_COMMIT_TIMEOUT_MS });
@@ -2840,6 +2893,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         }
         // Step 2: fix & verify with batch overrides (also suppresses UI state changes)
         const _fixPromise = fixAndVerifyPdf({
+          prepareArchiveHtml: true,
           documentEpoch: owner.documentEpoch,
           base64: item.base64,
           fileName: item.fileName,
@@ -3138,27 +3192,9 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
     const done = queue.filter(q => q.status === 'done');
     const failed = queue.filter(q => q.status === 'failed');
     const pending = queue.filter(q => !q.status || q.status === 'pending' || q.status === 'processing');
-    const _batchVerificationFor = (result) => {
-      const stored = result || {};
-      const derived = _alloDeriveVerificationState({
-        ai: stored.verificationAudit,
-        aiVerificationIncomplete: !!stored._aiVerificationIncomplete,
-        axe: stored.axeAudit,
-        equalAccess: stored.secondEngineAudit,
-        pdfUaSelfCheck: stored.verificationCoverage && stored.verificationCoverage.pdfUaSelfCheck,
-      });
-      return _alloNormalizeStoredVerification(stored, derived);
-    };
-    // Deep dive 2026-07-27: H3's rule applies to the BATCH lane too. verificationState is derived
-    // ONLY from engine statuses (ai/axe/EqualAccess) — _alloDeriveVerificationState never sees
-    // needsExpertReview or the fidelity notes — so a document that lost hyperlinks or a table, or
-    // whose alt text is information-free, comes back 'complete' and was counted as FULLY VERIFIED in
-    // the batch summary, the toast, the CSV and the report. That is the same false claim the
-    // single-file completion ladder was fixed for; a batch of 30 must not be graded more loosely
-    // than one file run by hand.
     const _batchFullyVerified = (q) => _batchVerificationFor(q.result).verificationState === 'complete' && !(q.result && q.result.needsExpertReview);
     const fullyVerifiedItems = done.filter(_batchFullyVerified);
-    const reviewRequiredItems = done.filter(q => _batchVerificationFor(q.result).requiresManualReview);
+    const reviewRequiredItems = done.filter(q => !_batchFullyVerified(q));
     const totalElapsed = Math.round((Date.now() - startTime) / 1000);
     setPdfBatchSummary({
       batchId: _batchId,
@@ -3197,7 +3233,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
     // quota resets", so clearing here (pre-2026-07-01 behavior) destroyed the
     // very resume it advertised.
     if (!_batchAbortCtrl.signal.aborted && !_quotaStopped && !_batchHandoffStopped && pending.length === 0 && failed.length === 0) {
-      _clearActiveBatch(_batchId, _batchRootWriteId).catch(() => {});
+      if (!_tabOnlyBatch && !_remediationSessionOnly()) _clearActiveBatch(_batchId, _batchRootWriteId).catch(() => {});
       _publishBatchRecoveryState(owner, _batchId, { phase: 'idle', checkpoint: 'not-needed' });
     } else {
       // Keep the state, but persist the latest queue (so any in-progress
@@ -3227,7 +3263,9 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
     // Honest resume promise: when checkpointing failed or another tab took the
     // slot, "use Resume" would advertise a resume that cannot happen (or that
     // silently re-runs everything). Say what is actually true instead.
-    const _queuedTail = _batchCheckpointDegraded
+    const _queuedTail = (_tabOnlyBatch || _remediationSessionOnly())
+      ? 'Session only is on. Finish the remaining files before closing this tab.'
+      : _batchCheckpointDegraded
       ? 'Remaining files stay queued in THIS TAB only; the resume checkpoint could not be kept, so closing the tab loses them.'
       : null;
     if (_quotaStopped) {
@@ -3293,9 +3331,9 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
 
   // C4 (deep dive 2026-07-01 → fixed 2026-07-02): tagged-PDF byte cache for the batch ZIP.
   // Every "Download All" click used to re-run createTaggedPdf — and for scanned files, full
-  // OCR — for EVERY file in the batch. Keyed per batch item on a stamp of the remediated
-  // HTML, so a re-remediation/edit regenerates and an unchanged file reuses its bytes.
-  const _batchTaggedCache = new Map(); // f.id -> { stamp, bytes, note, entryName, byteLength }
+  // OCR for every file. Cache only when source and HTML digests are available.
+  // Delivery still requires current verification and a fresh path reservation.
+  const _batchTaggedCache = new Map(); // f.id -> { stamp, bytes, note, suffix, byteLength }
   const _BATCH_TAGGED_CACHE_MAX = 40;
   const _BATCH_TAGGED_CACHE_MAX_BYTES = 64 * 1024 * 1024;
   let _batchTaggedCacheBytes = 0;
@@ -3336,45 +3374,77 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
     const _zipSummary = _run.batchSummary;
     const zip = new window.JSZip();
     const results = _zipQueue.filter(f => f.status === 'done');
-    const _zipVerificationFor = (result) => {
-      const stored = result || {};
-      const derived = _alloDeriveVerificationState({
-        ai: stored.verificationAudit,
-        aiVerificationIncomplete: !!stored._aiVerificationIncomplete,
-        axe: stored.axeAudit,
-        equalAccess: stored.secondEngineAudit,
-        pdfUaSelfCheck: stored.verificationCoverage && stored.verificationCoverage.pdfUaSelfCheck,
+    // Reserve complete, case-insensitive paths, including the generated suffix.
+    // Lesson-2 may already be a source, and X_typeset_tagged.pdf can be produced
+    // both by typesetting X and by tagging the original PDF X_typeset.
+    const _zipNameCounts = new Map();
+    const _zipNameFor = new Map();
+    const _reserved = new Set();
+    const _suffixes = ['_accessible.html', '_tagged.pdf', '_typeset_tagged.pdf'];
+    const _receipts = new Map();
+    const _decisions = new Map();
+    const _zipVerificationFor = result => _decisions.get(result) || _batchVerificationFor(result);
+    for (const f of results) {
+      if (f.id == null || _zipNameFor.has(f.id) || !f.result?.accessibleHtml) {
+        addToast('Batch download paused. A completed file has no unique identity or no accessible HTML. Review the queue and retry.', 'error');
+        return;
+      }
+      const base = f.fileName.replace(/\.(pdf|docx|pptx|png|jpe?g|webp|md|markdown|csv|tsv|xlsx?|xlsb|ods|txt)$/i, '')
+        .replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 140) || 'document';
+      const k = base.toLowerCase();
+      let n = (_zipNameCounts.get(k) || 0) + 1;
+      while (_suffixes.some(s => _reserved.has((n === 1 ? k : k + '-' + n) + s))) n++;
+      _zipNameCounts.set(k, n);
+      _zipNameFor.set(f.id, n === 1 ? base : base + '-' + n);
+      const safeName = _zipNameFor.get(f.id);
+      _suffixes.forEach(s => _reserved.add(safeName.toLowerCase() + s));
+
+      // Always sanitize, including on recovered jobs. Keep the original audit
+      // distinct from the derivative if this changed even one delivered byte.
+      const html = _alloSanitizeRemediationHtml(f.result.accessibleHtml);
+      const binding = await _alloCreateVerificationHtmlBinding(html);
+      const audited = f.result.verificationHtmlBinding;
+      const matches = !!(binding && audited && binding.digest === audited.digest
+        && binding.utf8ByteLength === audited.utf8ByteLength && _alloIsLiveVerificationHtmlBound(f.result));
+      const name = safeName + '_accessible.html';
+      zip.file(name, html);
+      _receipts.set(f.id, {
+        html: { name, sha256: binding?.digest || null, bytes: binding?.utf8ByteLength ?? null,
+          auditedSha256: audited?.digest || null, matchesAuditedHtml: matches },
+        pdf: null
       });
-      return _alloNormalizeStoredVerification(stored, derived);
-    };
-    const _zipFullyVerified = results.filter(f => _zipVerificationFor(f.result).verificationState === 'complete');
+      const v = _batchVerificationFor(f.result);
+      if (!matches) {
+        if (v.verificationState === 'complete') v.verificationState = 'review-required';
+        v.fullyVerifiedSuccess = v.success = v.afterScoreVerified = false;
+        v.requiresManualReview = true;
+        v.reviewCount = Math.max(1, v.reviewCount || 0);
+        v.reasons = Array.from(new Set((v.reasons || []).concat('export-html-not-bound-to-audit')));
+      }
+      _decisions.set(f.result, v);
+    }
+    const _zipFullyVerified = results.filter(f => _zipVerificationFor(f.result).fullyVerifiedSuccess);
     const _zipReviewRequired = results.filter(f => _zipVerificationFor(f.result).requiresManualReview);
     const _zipVerificationSummary = Object.assign({}, _zipSummary || {}, {
       processed: results.length,
       fullyVerified: _zipFullyVerified.length,
+      succeeded: _zipFullyVerified.length,
       reviewRequired: _zipReviewRequired.length,
+      needsExpert: results.filter(f => f.result.needsExpertReview).length,
+      verificationStates: results.reduce((acc, f) => {
+        const state = _zipVerificationFor(f.result).verificationState;
+        acc[state] = (acc[state] || 0) + 1;
+        return acc;
+      }, {}),
       above90Verified: _zipFullyVerified.filter(f => (f.result?.afterScore || 0) >= 90).length,
     });
-
-    // #13: collision-safe entry names. Sanitization can normalize DIFFERENT source names onto the
-    // SAME entry ("Report (1).pdf" and "Report [1].pdf" both → Report__1_) — JSZip keeps the LAST
-    // write, silently losing the earlier file's artifacts. Each file claims its name once (both
-    // the HTML and tagged loops read this map); collisions get a numeric suffix, and telemetry.json
-    // records the mapping so a teacher can trace every source file to its ZIP entries.
-    const _zipNameCounts = new Map();
-    const _zipNameFor = new Map();
-    results.forEach(f => {
-      const base = f.fileName.replace(/\.(pdf|docx|pptx|png|jpe?g|webp)$/i, '').replace(/[^a-zA-Z0-9_-]/g, '_');
-      const k = base.toLowerCase();
-      const n = (_zipNameCounts.get(k) || 0) + 1;
-      _zipNameCounts.set(k, n);
-      _zipNameFor.set(f.id, n === 1 ? base : base + '-' + n);
-    });
-
-    results.forEach(f => {
-      const safeName = _zipNameFor.get(f.id);
-      zip.file(`${safeName}_accessible.html`, _alloSanitizeRemediationHtml(f.result.accessibleHtml));
-    });
+    const _addBatchPdf = async (f, suffix, bytes) => {
+      const name = _zipNameFor.get(f.id) + suffix;
+      if (!bytes?.byteLength) throw new Error('Tagged PDF has no bytes');
+      const sha256 = await _sha256Hex(bytes);
+      zip.file(name, bytes);
+      _receipts.get(f.id).pdf = { name, sha256, bytes: bytes.byteLength };
+    };
 
     // ── Tagged PDFs (2026-06-11) ── Batch previously shipped only the
     // accessible HTML + reports — the tagged-PDF generation the single-file
@@ -3388,17 +3458,28 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
     let _taggedCount = 0;
     addToast(t('toasts.batch_tagging') || '📄 Generating tagged PDFs for the ZIP — scanned files take longer (OCR runs per file)…', 'info');
     for (const f of results) {
-      const safeName = _zipNameFor.get(f.id);
       try {
-        if (!f.result || !f.result.accessibleHtml) { _taggedNotes.set(f.id, 'skipped (no remediated HTML)'); continue; }
-        // C4: byte-identical reuse — same remediated HTML → same tagged PDF; skip the
-        // regeneration (and any per-file OCR) this click.
-        const _tagStamp = _auditMemoHash(String(f.result.accessibleHtml));
-        const _tagHit = _batchTaggedCache.get(f.id);
+        const _isPdf = f.base64?.slice(0, 5) === 'JVBER';
+        const _isTypeset = f.base64?.slice(0, 20) === 'QUxMT1RSQU5TQ1JJUFQ6'
+          || /^image\/(?:png|jpeg|webp)$/i.test(String(f.mimeType || f.result.sourceMimeType || ''))
+          || f.result.sourceKind === 'image' || /\.(?:png|jpe?g|webp)$/i.test(String(f.fileName || ''));
+        if (!_isPdf && !_isTypeset) {
+          _taggedNotes.set(f.id, 'n/a (Office input — no tagged PDF; use the accessible HTML artifact in the ZIP)');
+          continue;
+        }
+        // Recheck the current decision before reusing previously generated bytes.
+        const _release = _alloTaggedPdfReleaseGate(f.result);
+        if (!_release.ok || !_receipts.get(f.id).html.matchesAuditedHtml
+            || (_zipVerificationFor(f.result).requiresManualReview && _release.code !== 'checker_review_items_only')) {
+          _taggedNotes.set(f.id, 'EXCLUDED (review the content and verification evidence before PDF release)');
+          continue;
+        }
+        const _sourceDigest = await _documentDigest(f.base64);
+        const _tagStamp = _sourceDigest && JSON.stringify([_sourceDigest, _receipts.get(f.id).html.sha256,
+          f.fileName, f.result.detectedLanguage || '', _alloExecutableActiveContentFindings(f.result).length > 0]);
+        const _tagHit = _tagStamp && _batchTaggedCache.get(f.id);
         if (_tagHit && _tagHit.stamp === _tagStamp && _tagHit.bytes) {
-          // #13: write under THIS run's claimed name — the cached entryName was claimed on a
-          // previous click, when the queue (and so the collision suffixes) may have differed.
-          zip.file(safeName + (/_typeset_tagged\.pdf$/.test(_tagHit.entryName) ? '_typeset_tagged.pdf' : '_tagged.pdf'), _tagHit.bytes);
+          await _addBatchPdf(f, _tagHit.suffix, _tagHit.bytes);
           _taggedCount++;
           _taggedNotes.set(f.id, _tagHit.note);
           continue;
@@ -3418,27 +3499,19 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
           if (_hLang && _bcp47.test(_hLang)) return _hLang;
           return 'en';
         })();
-        if (!f.base64 || f.base64.slice(0, 5) !== 'JVBER') {
-          const _isTranscriptSource = !!(f.base64 && f.base64.slice(0, 20) === 'QUxMT1RSQU5TQ1JJUFQ6');
-          const _isImageSource = /^image\/(?:png|jpeg|webp)$/i.test(String(f.mimeType || (f.result && f.result.sourceMimeType) || ''))
-            || !!(f.result && f.result.sourceKind === 'image')
-            || /\.(?:png|jpe?g|webp)$/i.test(String(f.fileName || ''));
-          if (_isTranscriptSource || _isImageSource) {
-            try { setPdfBatchStep('Typesetting ' + f.fileName + '…'); } catch (_) {}
-            const _ts = await createTypesetTaggedPdf(f.result, { title: f.fileName.replace(/\.(md|markdown|csv|tsv|xlsx|xls|xlsb|ods|txt|png|jpe?g|webp)$/i, ''), lang: _fileLang, subject: 'Typeset and tagged for accessibility by AlloFlow (generated layout)' });
-            const _tsBytes = _ts && _ts.bytes ? _ts.bytes : _ts;
-            if (!_tsBytes) { _taggedNotes.set(f.id, 'typeset failed (no bytes returned)'); continue; }
-            const _tsVerdict = _alloTaggedPdfDeliveryVerdict(_ts);
-            if (!_tsVerdict.ok) { _taggedNotes.set(f.id, 'EXCLUDED (typeset verification unavailable/failed: ' + _tsVerdict.reason + ')'); continue; }
-            zip.file(`${safeName}_typeset_tagged.pdf`, _tsBytes);
-            _taggedCount++;
-            const _tsS = _ts && _ts.summary;
-            const _tsNote = (_tsS && _tsS.uaDeclared ? 'yes (typeset, PDF/UA-1 declared)' : 'yes (typeset, declaration withheld)') + (_tsS && _tsS.unicodeTypesetWarning ? ' — some text needs the HTML export (' + _tsS.unicodeTypesetWarning.script + ')' : '');
-            _taggedNotes.set(f.id, _tsNote);
-            _batchTaggedCachePut(f.id, { stamp: _tagStamp, bytes: _tsBytes, note: _tsNote, entryName: `${safeName}_typeset_tagged.pdf` }); // C4
-            continue;
-          }
-          _taggedNotes.set(f.id, 'n/a (Office input — no tagged PDF; use the accessible HTML artifact in the ZIP)'); // M10: only <name>_accessible.html is written per Office file — no Word artifact exists
+        if (!_isPdf) {
+          try { setPdfBatchStep('Typesetting ' + f.fileName + '…'); } catch (_) {}
+          const _ts = await createTypesetTaggedPdf(f.result, { title: f.fileName.replace(/\.(md|markdown|csv|tsv|xlsx|xls|xlsb|ods|txt|png|jpe?g|webp)$/i, ''), lang: _fileLang, subject: 'Typeset and tagged for accessibility by AlloFlow (generated layout)' });
+          const _tsBytes = _ts && _ts.bytes ? _ts.bytes : _ts;
+          if (!_tsBytes) { _taggedNotes.set(f.id, 'typeset failed (no bytes returned)'); continue; }
+          const _tsVerdict = _alloTaggedPdfDeliveryVerdict(_ts);
+          if (!_tsVerdict.ok) { _taggedNotes.set(f.id, 'EXCLUDED (typeset verification unavailable/failed: ' + _tsVerdict.reason + ')'); continue; }
+          await _addBatchPdf(f, '_typeset_tagged.pdf', _tsBytes);
+          _taggedCount++;
+          const _tsS = _ts && _ts.summary;
+          const _tsNote = (_tsS && _tsS.uaDeclared ? 'yes (typeset, PDF/UA-1 declared)' : 'yes (typeset, declaration withheld)') + (_tsS && _tsS.unicodeTypesetWarning ? ' — some text needs the HTML export (' + _tsS.unicodeTypesetWarning.script + ')' : '');
+          _taggedNotes.set(f.id, _tsNote);
+          if (_tagStamp) _batchTaggedCachePut(f.id, { stamp: _tagStamp, bytes: _tsBytes, note: _tsNote, suffix: '_typeset_tagged.pdf' }); // C4
           continue;
         }
         // Executable source actions are never carried into an unattended ZIP.
@@ -3452,11 +3525,11 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
           if (!_safeBytes) { _taggedNotes.set(f.id, 'EXCLUDED (clean rebuild returned no bytes)'); continue; }
           const _safeVerdict = _alloTaggedPdfDeliveryVerdict(_safe);
           if (!_safeVerdict.ok) { _taggedNotes.set(f.id, 'EXCLUDED (clean rebuild verification unavailable/failed: ' + _safeVerdict.reason + ')'); continue; }
-          zip.file(`${safeName}_typeset_tagged.pdf`, _safeBytes);
+          await _addBatchPdf(f, '_typeset_tagged.pdf', _safeBytes);
           _taggedCount++;
           const _safeNote = 'yes (clean rebuild; executable source actions removed)';
           _taggedNotes.set(f.id, _safeNote);
-          _batchTaggedCachePut(f.id, { stamp: _tagStamp, bytes: _safeBytes, note: _safeNote, entryName: `${safeName}_typeset_tagged.pdf` });
+          if (_tagStamp) _batchTaggedCachePut(f.id, { stamp: _tagStamp, bytes: _safeBytes, note: _safeNote, suffix: '_typeset_tagged.pdf' });
           continue;
         }
 
@@ -3467,12 +3540,12 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         if (!tBytes) { _taggedNotes.set(f.id, 'failed (no bytes returned)'); continue; }
         const _taggedVerdict = _alloTaggedPdfDeliveryVerdict(tagged);
         if (!_taggedVerdict.ok) { _taggedNotes.set(f.id, 'EXCLUDED (verification unavailable/failed: ' + _taggedVerdict.reason + ')'); continue; }
-        zip.file(`${safeName}_tagged.pdf`, tBytes);
+        await _addBatchPdf(f, '_tagged.pdf', tBytes);
         _taggedCount++;
         const s = tagged && tagged.summary;
         const _tgNote = s && s.uaDeclared ? 'yes (PDF/UA-1 declared)' : 'yes (declaration withheld — partial linkage)';
         _taggedNotes.set(f.id, _tgNote);
-        _batchTaggedCachePut(f.id, { stamp: _tagStamp, bytes: tBytes, note: _tgNote, entryName: `${safeName}_tagged.pdf` }); // C4
+        if (_tagStamp) _batchTaggedCachePut(f.id, { stamp: _tagStamp, bytes: tBytes, note: _tgNote, suffix: '_tagged.pdf' }); // C4
       } catch (te) { _taggedNotes.set(f.id, 'failed (' + (((te && te.message) || 'error')).slice(0, 80) + ')'); }
     }
     try { setPdfBatchStep(''); } catch (_) {}
@@ -3482,18 +3555,18 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
     // (stored XSS) and the CSV (cell-break + spreadsheet formula injection).
     const _escRpt = (s) => String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     const _csvCell = (s) => { let v = String(s == null ? '' : s); if (/^(?:[\t\r\n\v\f\u00A0\uFEFF\u200B-\u200F ]*[=+\-@|]|[\t\r\n])/.test(v)) v = "'" + v; return '"' + v.replace(/"/g, '""') + '"'; };
-    const csvRows = ['File,Before Score,After Score,Improvement,Fix Passes,Axe Violations,EA Fails,EA Potentials,EA Manual,EA Score,Time (s),Verification State,Fully Verified,Manual Review,Review Finding Count,AI Coverage,Axe Coverage,EA Coverage,Expert Review,Tagged PDF,Processing Status'];
+    const csvRows = ['File,Before Score,After Score,Improvement,Fix Passes,Axe Violations,EA Fails,EA Potentials,EA Manual,EA Score,Time (s),Verification State,Fully Verified,Manual Review,Review Finding Count,AI Coverage,Axe Coverage,EA Coverage,Expert Review,Tagged PDF,Processing Status,HTML File,Review Reasons'];
     _zipQueue.forEach(f => {
       const r = f.result;
       const v = _zipVerificationFor(r);
       const vc = v.verificationCoverage || {};
-      csvRows.push(`${_csvCell(f.fileName)},${r?.beforeScore ?? ''},${r?.afterScore ?? ''},${r && r.afterScore != null && r.beforeScore != null ? (r.afterScore - r.beforeScore) : ''},${r?.autoFixPasses ?? ''},${r?.axeViolations ?? ''},${r?.secondEngineAudit?.failViolations ?? ''},${r?.secondEngineAudit?.potentialViolations ?? ''},${r?.secondEngineAudit?.manualViolations ?? ''},${r?.secondEngineAudit?.score ?? ''},${r?.elapsed ?? ''},${_csvCell(v.verificationState)},${v.afterScoreVerified ? 'Yes' : 'No'},${v.requiresManualReview ? 'Yes' : 'No'},${v.reviewCount},${_csvCell(vc.ai || '')},${_csvCell(vc.axe || '')},${_csvCell(vc.equalAccess || '')},${r?.needsExpertReview ? 'Yes' : 'No'},${_csvCell(_taggedNotes.get(f.id) || '')},${_csvCell(f.status || '')}`);
+      csvRows.push(`${_csvCell(f.fileName)},${r?.beforeScore ?? ''},${r?.afterScore ?? ''},${r && r.afterScore != null && r.beforeScore != null ? (r.afterScore - r.beforeScore) : ''},${r?.autoFixPasses ?? ''},${r?.axeViolations ?? ''},${r?.secondEngineAudit?.failViolations ?? ''},${r?.secondEngineAudit?.potentialViolations ?? ''},${r?.secondEngineAudit?.manualViolations ?? ''},${r?.secondEngineAudit?.score ?? ''},${r?.elapsed ?? ''},${_csvCell(v.verificationState)},${v.afterScoreVerified ? 'Yes' : 'No'},${v.requiresManualReview ? 'Yes' : 'No'},${v.reviewCount},${_csvCell(vc.ai || '')},${_csvCell(vc.axe || '')},${_csvCell(vc.equalAccess || '')},${r?.needsExpertReview ? 'Yes' : 'No'},${_csvCell(_taggedNotes.get(f.id) || '')},${_csvCell(f.status || '')},${_csvCell(_receipts.get(f.id)?.html.name || '')},${_csvCell((v.reasons || []).join(' | '))}`);
     });
     zip.file('batch_accessibility_report.csv', '\uFEFF' + csvRows.join('\n'));
 
     // Structured telemetry JSON for research validation
     const telemetry = {
-      version: '1.1',
+      version: '1.2',
       timestamp: new Date().toISOString(),
       pipelineConfig: { auditorCount: _run.auditorCount, autoFixPasses: _run.autoFixPasses, polishPasses: _run.polishPasses, verificationSamples: 1 }, // S1: entry snapshot; was hardcoded 3 while the loop ran 2; now 1 AI re-audit/pass + axe ($1/$7c, 2026-07-02)
       summary: _zipVerificationSummary,
@@ -3502,6 +3575,9 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         return {
           fileName: f.fileName, fileSize: f.fileSize, mimeType: f.mimeType || (f.result && f.result.sourceMimeType) || null, sourceKind: (f.result && f.result.sourceKind) || null, status: f.status, error: f.error || null,
           zipName: _zipNameFor.get(f.id) || null, // #13: source-identity → ZIP-entry manifest (suffix-disambiguated on collision)
+          artifacts: _receipts.get(f.id) || null,
+          needsExpertReview: !!f.result?.needsExpertReview,
+          expertReviewReason: f.result?.expertReviewReason || null,
           taggedPdf: _taggedNotes.get(f.id) || null,
           verificationCoverage: v.verificationCoverage,
           verificationState: v.verificationState,
@@ -3518,7 +3594,7 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
     const done = _zipQueue.filter(q => q.status === 'done');
     const _rptLang = (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) ? String(document.documentElement.lang).replace(/[^\w-]/g, '') || 'en' : 'en';
     const _rptDir = (typeof document !== 'undefined' && document.documentElement && document.documentElement.dir === 'rtl') || /^(?:ar|he|iw|fa|prs|ur|ps|sd|ug|yi|dv|ckb|ku)(?:-|$)/i.test(_rptLang) ? 'rtl' : 'ltr';
-    const rptHtml = `<!DOCTYPE html><html lang="${_rptLang}" dir="${_rptDir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Batch Accessibility Report</title><style>body{font-family:system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#1e293b}h1{color:#1e3a5f;border-bottom:3px solid #2563eb;padding-bottom:.5rem}table{width:100%;border-collapse:collapse;margin:1rem 0}th,td{border:1px solid #cbd5e1;padding:8px 12px;text-align:start}th{background:#f1f5f9}.pass{color:#16a34a;font-weight:bold}.warn{color:#d97706;font-weight:bold}.fail{color:#dc2626;font-weight:bold}.stat{display:inline-block;padding:8px 16px;margin:4px;border-radius:8px;background:#f1f5f9;font-weight:bold}</style></head><body><h1>\u267f AlloFlow Batch Accessibility Report</h1><p>Generated: ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</p><div><span class="stat">${_zipQueue.length} PDFs</span><span class="stat">${done.length} Processed</span><span class="stat">\u2705 ${_zipVerificationSummary.fullyVerified || 0} Fully verified</span><span class="stat">\u26a0 ${_zipVerificationSummary.reviewRequired || 0} Need review</span><span class="stat">Avg: ${_zipSummary?.avgBefore||'?'}\u2192${_zipSummary?.avgAfter||'?'}</span><span class="stat">${_zipVerificationSummary.above90Verified || 0} verified at 90+</span></div><table><thead><tr><th scope="col">#</th><th scope="col">File</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Gain</th><th scope="col">2nd engine (Equal Access)</th><th scope="col">Passes</th><th scope="col">Time</th><th scope="col">Verification</th><th scope="col">Tagged PDF</th><th scope="col">Processing Status</th></tr></thead><tbody>${_zipQueue.map((f,i)=>{const r=f.result;const v=_zipVerificationFor(r);const s=r?.afterScore||0;const c=s>=90?'pass':s>=70?'warn':'fail';const tg=_taggedNotes.get(f.id)||'\u2014';const tc=tg.indexOf('yes')===0?'pass':(tg.indexOf('EXCLUDED')===0||tg.indexOf('failed')===0)?'fail':'';return '<tr><td>'+(i+1)+'</td><td>'+_escRpt(f.fileName)+'</td><td>'+(r?.beforeScore??'\u2014')+'</td><td class="'+c+'">'+(r?.afterScore??'\u2014')+'</td><td>'+(r && r.afterScore!=null && r.beforeScore!=null ? '+'+(r.afterScore-r.beforeScore) : '\u2014')+'</td><td>'+(r?.secondEngineAudit && typeof r.secondEngineAudit.score==='number' ? (r.secondEngineAudit.score+' ('+(r.secondEngineAudit.failViolations||0)+' fail'+((r.secondEngineAudit.failViolations||0)===1?'':'s')+', '+(r.secondEngineAudit.reviewFindingCount||0)+' review)') : '\u2014')+'</td><td>'+(r?.autoFixPasses??'\u2014')+'</td><td>'+(r?.elapsed?r.elapsed+'s':'\u2014')+'</td><td class="'+(v.verificationState==='complete'?'pass':'warn')+'">'+_escRpt(v.verificationState)+(v.reviewCount>0?' ('+v.reviewCount+' review)':'')+'</td><td class="'+tc+'">'+_escRpt(tg)+'</td><td>'+(f.status==='done'?(v.verificationState==='complete'?'\u2705 Processed · fully verified':'\u26a0 Processed · review required'):f.status==='failed'?'\u274c '+_escRpt(f.error||''):'\u23f8 Not processed')+'</td></tr>';}).join('')}</tbody></table></body></html>`;
+    const rptHtml = `<!DOCTYPE html><html lang="${_rptLang}" dir="${_rptDir}"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'; object-src 'none';"><meta name="referrer" content="no-referrer"><title>Batch Accessibility Report</title><style>body{font-family:system-ui,sans-serif;max-width:900px;margin:2rem auto;padding:0 1rem;color:#1e293b}h1{color:#1e3a5f;border-bottom:3px solid #2563eb;padding-bottom:.5rem}table{width:100%;border-collapse:collapse;margin:1rem 0}th,td{border:1px solid #cbd5e1;padding:8px 12px;text-align:start}th{background:#f1f5f9}.pass{color:#16a34a;font-weight:bold}.warn{color:#d97706;font-weight:bold}.fail{color:#dc2626;font-weight:bold}.stat{display:inline-block;padding:8px 16px;margin:4px;border-radius:8px;background:#f1f5f9;font-weight:bold}</style></head><body><h1>\u267f AlloFlow Batch Accessibility Report</h1><p>Generated: ${new Date().toLocaleDateString('en-US',{year:'numeric',month:'long',day:'numeric'})}</p><div><span class="stat">${_zipQueue.length} PDFs</span><span class="stat">${done.length} Processed</span><span class="stat">\u2705 ${_zipVerificationSummary.fullyVerified || 0} Fully verified</span><span class="stat">\u26a0 ${_zipVerificationSummary.reviewRequired || 0} Need review</span><span class="stat">Avg: ${_zipSummary?.avgBefore||'?'}\u2192${_zipSummary?.avgAfter||'?'}</span><span class="stat">${_zipVerificationSummary.above90Verified || 0} verified at 90+</span></div><table><thead><tr><th scope="col">#</th><th scope="col">File</th><th scope="col">Before</th><th scope="col">After</th><th scope="col">Gain</th><th scope="col">2nd engine (Equal Access)</th><th scope="col">Passes</th><th scope="col">Time</th><th scope="col">Verification</th><th scope="col">Tagged PDF</th><th scope="col">Processing Status</th></tr></thead><tbody>${_zipQueue.map((f,i)=>{const r=f.result;const v=_zipVerificationFor(r);const s=r?.afterScore||0;const c=s>=90?'pass':s>=70?'warn':'fail';const tg=_taggedNotes.get(f.id)||'\u2014';const tc=tg.indexOf('yes')===0?'pass':(tg.indexOf('EXCLUDED')===0||tg.indexOf('failed')===0)?'fail':'';return '<tr><td>'+(i+1)+'</td><td>'+_escRpt(f.fileName)+(_receipts.has(f.id)?'<br><small>'+_escRpt(_receipts.get(f.id).html.name)+'</small>':'')+'</td><td>'+(r?.beforeScore??'\u2014')+'</td><td class="'+c+'">'+(r?.afterScore??'\u2014')+'</td><td>'+(r && r.afterScore!=null && r.beforeScore!=null ? '+'+(r.afterScore-r.beforeScore) : '\u2014')+'</td><td>'+(r?.secondEngineAudit && typeof r.secondEngineAudit.score==='number' ? (r.secondEngineAudit.score+' ('+(r.secondEngineAudit.failViolations||0)+' fail'+((r.secondEngineAudit.failViolations||0)===1?'':'s')+', '+(r.secondEngineAudit.reviewFindingCount||0)+' review)') : '\u2014')+'</td><td>'+(r?.autoFixPasses??'\u2014')+'</td><td>'+(r?.elapsed?r.elapsed+'s':'\u2014')+'</td><td class="'+(v.verificationState==='complete'?'pass':'warn')+'">'+_escRpt(v.verificationState)+(r?.needsExpertReview?' — Expert review required':'')+(v.reasons?.includes('content-fidelity')?' — Compare the content with the original':'')+(v.reasons?.includes('export-html-not-bound-to-audit')?' — Exported HTML needs verification':'')+(v.reviewCount>0?' ('+v.reviewCount+' review)':'')+'</td><td class="'+tc+'">'+_escRpt(tg)+'</td><td>'+(f.status==='done'?(v.verificationState==='complete'?'\u2705 Processed · fully verified':'\u26a0 Processed · review required'):f.status==='failed'?'\u274c '+_escRpt(f.error||''):'\u23f8 Not processed')+'</td></tr>';}).join('')}</tbody></table></body></html>`;
     const _rptAvgBefore = Number.isFinite(_zipSummary && _zipSummary.avgBefore) ? _zipSummary.avgBefore : '\u2014';
     const _rptAvgAfter = Number.isFinite(_zipSummary && _zipSummary.avgAfter) ? _zipSummary.avgAfter : '\u2014';
     const honestRptHtml = rptHtml
@@ -3527,6 +3603,18 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
       .replace(/<td class="fail">\u2014<\/td>/g, '<td>\u2014</td>')
       .replace(/<td>\+(-\d+(?:\.\d+)?)<\/td>/g, '<td>$1</td>');
     zip.file('batch_report.html', honestRptHtml);
+
+    // Check actual entries before either browser download or Electron handoff.
+    const _expected = new Set(['batch_report.html', 'batch_accessibility_report.csv', 'telemetry.json']);
+    for (const receipt of _receipts.values()) {
+      _expected.add(receipt.html.name);
+      if (receipt.pdf) _expected.add(receipt.pdf.name);
+    }
+    if (_expected.size !== results.length + _taggedCount + 3 || Object.keys(zip.files).length !== _expected.size
+        || Array.from(_expected).some(name => !zip.file(name))) {
+      addToast('Batch download paused. The archive does not contain every expected file. Review the queue and retry.', 'error');
+      return;
+    }
 
     // \u2500\u2500 Standalone remediation edition (Electron) \u2014 the ONLY deviation from the
     // upstream pipeline: blob downloads don't work in the packaged app, so save

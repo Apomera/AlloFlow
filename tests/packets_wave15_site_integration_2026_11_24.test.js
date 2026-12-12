@@ -76,7 +76,7 @@ describe('Wave 5C — Front Door (packets.html) & IT Guide (packets-it.html) Eco
     const moreHrefs = [...more.querySelectorAll('a[href]')].map((a) => a.getAttribute('href'));
     // 2026-12-07: Maze Reading moved up into the goal picker on 2026-11-29 (a main button); the other nine stay in #more.
     const goalHrefs = [...d.querySelectorAll('.goal-picker a.goal-btn')].map((a) => a.getAttribute('href'));
-    expect(goalHrefs).toContain('packets-maze.html');
+    expect(goalHrefs).toContain('packets-maze.html#check-mode');
     for (const slug of NEW_PAGES) {
       if (slug !== 'packets-maze') expect(moreHrefs, slug).toContain(slug + '.html');
       expect(fs.existsSync(path.join(ROOT, slug + '.html')), slug + '.html exists').toBe(true);

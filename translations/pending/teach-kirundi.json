@@ -1,0 +1,22 @@
+{
+  "teacher.local_only": "Kuri iki gikoresho gusa",
+  "teacher.quiz_routing.no_groups_warning": "Banza ushireho n'imiburiburi umugwi umwe mu gice c'imigwi kiri hejuru imbere yo kwongerako amategeko yo kugabura abanyeshure mu migwi.",
+  "teacher.quiz_routing.answer_option_aria": "Inyishu yo guhitamwo",
+  "teacher.quiz_routing.target_group_aria": "Umugwi umunyeshure ajamwo",
+  "teacher.quiz_routing.remove_rule_aria": "Kuraho itegeko",
+  "teacher.boss.class_fallen": "Ishure ryatsinzwe…",
+  "teacher.research.report_title": "Urubuga AlloFlow UDL — Icegeranyo c'amakuru y'ubushakashatsi",
+  "teacher.research.table1_heading": "Imbonerahamwe 1. Ibiharuro bisigura ibipimwa n'itohoza rya TAM",
+  "teacher.research.table2_heading": "Imbonerahamwe 2. Ibiharuro bisigura isuzuma rigufi ryo gusoma neza n'ijwi riranguruye",
+  "teacher.research.measure_wcpm": "Amajambo yasomwe neza ku munota (WCPM)",
+  "teacher.research.measure_dcpm": "Ibiharuro vyanditswe neza ku munota (DCPM)",
+  "teacher.research.table3_heading": "Imbonerahamwe 3. Incamake y'ukuntu umugambi wakurikijwe mu gushira mu ngiro",
+  "teacher.research.appendix_a_heading": "Inyongera A. Amakuru y'umunyeshure umwumwe",
+  "teacher.research.quiz_scores_label": "Amanota y'ibibazo bigufi:",
+  "teacher.research.export_footer": "Vyateguwe n'igice co gusohora ubushakashatsi ca AlloFlow UDL",
+  "teacher.research.export_btn_aria": "Sohora icegeranyo c'ubushakashatsi",
+  "teacher.stem_stations.empty_title": "Nta kibanza c'imyimenyerezo ya STEM kirashirwaho.",
+  "teacher.stem_stations.empty_hint": "Tegura umugambi w'icigwa kugira uronke ibikoresho vya STEM bisabwa na AI.",
+  "teacher.stem_stations.unique_tools_used": "Ibikoresho bitandukanye vyakoreshejwe",
+  "teacher.stem_stations.station_xp_events": "Ibihe XP yabonetse mu kibanza c'imyimenyerezo"
+}

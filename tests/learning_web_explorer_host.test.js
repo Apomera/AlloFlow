@@ -29,7 +29,12 @@ describe('Learning Web Explorer host integration', () => {
   });
 
   it('passes only a bounded project-scoped graph contract to the Explorer', () => {
-    const helper = between(host, 'const _alloBoundLearningWebGraphForExplorer =', 'const _alloAlignmentRegistryRecordFromResource =');
+    const bridge = between(host, 'const _alloBoundLearningWebGraphForExplorer =', 'const _alloAlignmentExportFromRegistryEntry =');
+    expect(bridge).toContain('registryApi?.boundGraphForExplorer?.(candidate)');
+    expect(bridge).toContain('const scopeId = _alloLearningWebScopeId()');
+    expect(bridge).toContain('LearningWebRegistry?.buildExplorerPayload?.(scopeId)');
+    expect(bridge).toContain("registrySnapshot: { version: 'learning-web-registry/v1', updatedAt: null, graphs: [] }");
+    const helper = between(read('learning_web_registry_module.js'), 'function boundGraphForExplorer(', 'function alignmentRegistryRecordFromResource(');
     expect(helper).toContain("registry.buildUnifiedGraph({ scopeId })");
     expect(helper).toContain("registry.listGraphs({ scopeId })");
     expect(helper).toContain('normalized.nodes.length <= 600');
@@ -46,11 +51,38 @@ describe('Learning Web Explorer host integration', () => {
     expect(mount).not.toContain('history:');
   });
 
+  it('makes a scoped snapshot and rejects unsafe or unscoped input', () => {
+    const isolated = {};
+    new Function('window', 'module', read('learning_web_registry_module.js'))(isolated, undefined);
+    const api = isolated.AlloModules.LearningWebRegistry;
+    const values = new Map();
+    const registry = api.createRegistry({ storage: {
+      getItem: key => values.get(key) || null,
+      setItem: (key, value) => values.set(key, value),
+      removeItem: key => values.delete(key),
+    } });
+    for (const id of ['a', 'b']) {
+      registry.saveGraph({ version: 'acg/v1', nodes: [{ id, label: id }], edges: [] }, { id, scopeId: 'workspace:' + id });
+    }
+    const selected = api.buildExplorerPayload('workspace:a', registry);
+    expect(selected.registrySnapshot.graphs.map(entry => entry.id)).toEqual(['a']);
+    expect(api.buildExplorerPayload('', registry).registrySnapshot.graphs).toEqual([]);
+    const invalid = { version: 'acg/v1', nodes: [], edges: [] };
+    invalid.cycle = invalid;
+    expect(api.boundGraphForExplorer(invalid)).toBeNull();
+    const item = { type: 'alignment-report', id: 'sample', data: { comprehensive: { alignmentMapGraph: {} } } };
+    expect(api.alignmentRegistryRecordFromResource(item, 'workspace:a', () => false)).toBeNull();
+    expect(api.alignmentRegistryRecordFromResource(item, 'workspace:a', () => true)).toMatchObject({
+      id: 'alignment-map:sample', scopeId: 'workspace:a', kind: 'alignment-map',
+    });
+  });
+
   it('reconciles broad resources and independently removes stale alignment indexes', () => {
     const reconcile = between(host, 'const reconcileLearningWeb = () => {', 'const onModuleChange =');
     expect(reconcile).toContain("typeof registry.reconcileResources === 'function'");
     expect(reconcile).toContain('registry.reconcileResources(projectResources, { scopeId, includeEmbeddedAlignment: false })');
     expect(reconcile).toContain("typeof registry.reconcileGraphs === 'function'");
+    expect(reconcile).toContain('api.alignmentRegistryRecordFromResource(item, scopeId, _alloIsAlignmentGraph)');
     expect(reconcile).toContain("const alignmentResult = registry.reconcileGraphs(records, { scopeId, kind: 'alignment-map' })");
     expect(reconcile).not.toContain("else if (typeof registry.reconcileGraphs");
     expect(reconcile).toContain('const projectResourceHistoryLimit = blueprintResource ? 159 : 160');

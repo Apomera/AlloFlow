@@ -14,7 +14,8 @@ describe('generated app shell integrity', () => {
     // into CDN modules (57,475 -> ~46,400), so the truncation floor drops from 50,000 to 40,000.
     expect(source.split(/\r?\n/).length).toBeGreaterThan(40000);
     expect(source).toContain('const _alloGenerationHelpersDeps');
-    expect(source).toContain('const isToolCatalogItemVisible');
+    expect(source).toContain('...View.createToolCatalog({');
+    expect(fs.readFileSync(path.join(root, 'view_sidebar_panels_source.jsx'), 'utf8')).toContain('const isToolCatalogItemVisible');
     // The full-pack card (and its full-pack-glossary-image-impact block) moved into FullPackRunView
     // (view_full_pack_run_source.jsx, fadeda957, 08-31); the shell keeps its lazy mount.
     expect(source).toContain("const FullPackRunView = _alloCreateFirstWaveCdnView('FullPackRunView'");

@@ -5458,7 +5458,9 @@
     var setQuiz = quizTuple[1];
 
     var date = new Date(entry.date);
-    var dateStr = date.toLocaleDateString() + ' · ' + date.toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+    var locale = typeof document !== 'undefined' && document.documentElement && document.documentElement.lang || undefined;
+    try { locale = Intl.getCanonicalLocales(locale)[0]; } catch (_) { locale = undefined; }
+    var dateStr = date.toLocaleDateString(locale) + ' · ' + date.toLocaleTimeString(locale, { hour: '2-digit', minute: '2-digit' });
 
     function handleSave() {
       var trimmed = (draft || '').trim();
@@ -5496,7 +5498,7 @@
     return h('div', {
       role: 'article',
       className: 'ah-deck-row',
-      'aria-label': 'Journal entry from ' + dateStr,
+      'aria-label': __alloT('common.journal_date', 'Journal entry from {date}').replace('{date}', function () { return dateStr; }),
       style: {
         background: palette.surface,
         border: '1px solid ' + palette.border,

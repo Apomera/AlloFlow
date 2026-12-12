@@ -1,0 +1,17 @@
+{
+  "roles.mic_tip": "Talo: Guji badhanka kore si aad uga hortagto hakad dambe.",
+  "roles.voice_access_tip": "Birawsarkaaga ama nidaamka hawlgalku wuxuu hal mar u baahan karaa shididda makarafoonka. Oggolaanshaha kaddib, dhagaysiga joogtada ah ee amarrada codka ayaa shaqaynaya. Gelitaanka Codka waa ikhtiyaari. Weli waxaad isticmaali kartaa taabashada, tilmaame ama kiiboodh.",
+  "modals.entry.subtitle": "Si aad u bilowdo, geli magaca sirta ah ee fasalkaaga aad ku isticmaasho ama naanaystaada.",
+  "modals.entry.start": "Bilow tacabur cusub",
+  "modals.entry.load": "Fur fayl kaydsan",
+  "settings.immersive_options": "Xulashooyinka Akhriyaha Qoto-dheer",
+  "settings.adjectives": "Sifooyinka",
+  "settings.theme": "Qaabka muuqaalka",
+  "settings.animations": "Sawirrada dhaqaaqa",
+  "settings.text.font_preview_sample": "Dawacadii bunni ahayd ee orodka badnayd ayaa ka dul boodday eygii caajiska ahaa.",
+  "settings.text.syllables": "Kala goynta dhawaaqyada erayga (a·b·c)",
+  "settings.text.syllables_sub": "Wuxuu kala saaraa dhawaaqyada erayada ka kooban dhowr dhawaaq internet la’aan (AI looma baahna)",
+  "settings.voice.helper": "Waxay khusaysaa akhrinta qoraalka cod ahaan, ka sheekaynta habka tacaburka, codka kaadhadhka waxbarashada iyo kaaliyaha AI.",
+  "speech_setup.ui.storage_available": "Booska bannaan: {free} MB",
+  "speech_setup.ui.include_voice_clips": "Ku dar qaybaha codkayga ee la duubay ({count})"
+}

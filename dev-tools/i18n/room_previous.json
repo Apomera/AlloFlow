@@ -1,0 +1,257 @@
+{
+  "acholi": {
+    "mailbox.project": "Purujek"
+  },
+  "amharic": {
+    "mailbox.project": "ፕሮጀክት",
+    "mailbox.reconnect_after_update": "ካዘመኑ በኋላ እዚህ «አገናኝ እና ራስ-ፈትሽ» የሚለውን እንደገና ይጫኑ።"
+  },
+  "arabic": {
+    "mailbox.project": "المشروع",
+    "mailbox.reconnect_after_update": "اضغط على «اتصال وفحص ذاتي» هنا مرة أخرى بعد التحديث."
+  },
+  "bengali": {
+    "mailbox.the_script_requests_google_drive_access": "হোস্টকৃত কার্যক্রম, প্রশাসক-টোকেন পুনরুদ্ধার এবং শিক্ষার্থী জমাদানের জন্য ব্যক্তিগত “AlloFlow শ্রেণি মেইলবক্স” ফোল্ডার তৈরি করতে স্ক্রিপ্টটি Google ড্রাইভ প্রবেশাধিকার চায়। অনুমোদনের আগে আপনি কোড পর্যালোচনা করতে পারবেন এবং পরে আপনার Google অ্যাকাউন্ট সংযোগ থেকে প্রবেশাধিকার বাতিল করতে পারবেন।",
+    "mailbox.hosted_homework_and_completed_mailbox_submission": "হোস্টকৃত বাড়ির কাজ এবং সম্পন্ন মেইলবক্স জমাদান: আপনি না মোছা পর্যন্ত আপনার ব্যক্তিগত “AlloFlow শ্রেণি মেইলবক্স” ড্রাইভ ফোল্ডারের সাধারণ ফাইল।",
+    "mailbox.and_paste_it_over_the_old": "এবং আপনার অ্যাপস স্ক্রিপ্ট প্রকল্পের পুরোনো কোডের ওপর পেস্ট করুন (script.google.com → আপনার AlloFlow শ্রেণি মেইলবক্স)।",
+    "mailbox.project": "প্রকল্প",
+    "mailbox.reconnect_after_update": "হালনাগাদ করার পর এখানে আবার \"সংযুক্ত ও স্ব-পরীক্ষা\" চাপুন।"
+  },
+  "burmese": {
+    "mailbox.and_paste_it_over_the_old": "ထို့နောက် သင့် Apps Script ပရောဂျက် (script.google.com → သင့် AlloFlow အတန်းစာတိုက်ပုံး) ရှိ ကုဒ်အဟောင်းပေါ်တွင် ကူးထည့်ပါ။",
+    "mailbox.project": "ပရောဂျက်",
+    "mailbox.reconnect_after_update": "မွမ်းမံပြီးနောက် ဤနေရာတွင် \"ချိတ်ဆက်၍ ကိုယ်တိုင်စမ်းသပ်ပါ\" ကို ထပ်မံနှိပ်ပါ။"
+  },
+  "chin_falam": {
+    "mailbox.project": "Project"
+  },
+  "chin_hakha": {
+    "mailbox.project": "Project"
+  },
+  "chinese_simplified": {
+    "mailbox.project": "项目",
+    "mailbox.reconnect_after_update": "更新后请在此再次点击“连接并自检”。"
+  },
+  "chinese_traditional": {
+    "mailbox.project": "專案",
+    "mailbox.reconnect_after_update": "更新完成後，請在此再次點擊「連線並自我測試」。"
+  },
+  "dari": {
+    "mailbox.the_script_requests_google_drive_access": "اسکریپت درخواست دسترسی به Google Drive می‌کند تا پوشه خصوصی «صندوق پستی صنف AlloFlow» را برای فعالیت‌های میزبانی‌شده، بازیابی توکن مدیر و ارسال‌های شاگردان بسازد. پیش از اجازه دادن می‌توانید کد را بررسی کنید و بعداً دسترسی را از بخش اتصالات حساب Google خود لغو کنید.",
+    "mailbox.hosted_homework_and_completed_mailbox_submission": "کارخانگی میزبانی‌شده و ارسال‌های تکمیل‌شده صندوق پستی: دوسیه‌های معمولی در پوشه خصوصی «صندوق پستی صنف AlloFlow» در Drive شما تا زمانی که حذف شان کنید.",
+    "mailbox.and_paste_it_over_the_old": "و آن را روی کد قبلی در پروژه اسکریپت برنامه‌های Google خود بچسپانید (script.google.com ← صندوق پستی صنف AlloFlow شما).",
+    "mailbox.project": "پروژه",
+    "mailbox.reconnect_after_update": "پس از به‌روزرسانی، دوباره اینجا «اتصال و خودآزمایی» را بزنید."
+  },
+  "dutch": {
+    "mailbox.project": "Project"
+  },
+  "esperanto": {
+    "mailbox.project": "Project"
+  },
+  "farsi": {
+    "mailbox.the_script_requests_google_drive_access": "اسکریپت درخواست دسترسی به Google Drive می‌کند تا پوشهٔ خصوصی «صندوق پستی کلاس AlloFlow» را برای فعالیت‌های میزبانی‌شده، بازیابی توکن مدیر و ارسال‌های دانش‌آموزان بسازد. پیش از دادن مجوز می‌توانید کد را بازبینی کنید و بعداً دسترسی را از بخش اتصال‌های حساب Google خود لغو کنید.",
+    "mailbox.hosted_homework_and_completed_mailbox_submission": "تکلیف میزبانی‌شده و ارسال‌های تکمیل‌شدهٔ صندوق پستی: فایل‌های معمولی در پوشهٔ خصوصی «صندوق پستی کلاس AlloFlow» در Drive شما تا زمانی که آن‌ها را حذف کنید.",
+    "mailbox.and_paste_it_over_the_old": "و آن را روی کد قبلی در پروژهٔ اسکریپت برنامه‌های Google خود جای‌گذاری کنید (script.google.com ← صندوق پستی کلاس AlloFlow شما).",
+    "mailbox.project": "پروژه",
+    "mailbox.reconnect_after_update": "پس از به‌روزرسانی، دوباره اینجا «اتصال و خودآزمایی» را بزنید."
+  },
+  "french": {
+    "mailbox.project": "Projet",
+    "mailbox.reconnect_after_update": "Cliquez à nouveau sur « Connecter et auto-tester » ici après la mise à jour.",
+    "live_dock.ui.whole_class_goals_earn_only_goal": "Objectifs collectifs, uniquement positifs. Les noms d'objectifs restent sur cet appareil ; les élèves reçoivent en privé « Objectif de classe atteint »."
+  },
+  "german": {
+    "mailbox.project": "Projekt"
+  },
+  "greek": {
+    "mailbox.and_paste_it_over_the_old": "και επικολλήστε τον πάνω από τον παλιό κώδικα στο έργο Apps Script σας (script.google.com → το Γραμματοκιβώτιο Τάξης AlloFlow σας).",
+    "mailbox.project": "Έργο"
+  },
+  "gujarati": {
+    "mailbox.hosted_homework_and_completed_mailbox_submission": "હોસ્ટ કરેલ ગૃહકાર્ય અને પૂર્ણ થયેલ મેઇલબૉક્સ સબમિશન: જ્યાં સુધી તમે કાઢી ન નાખો ત્યાં સુધી તમારા ખાનગી “AlloFlow વર્ગ મેઇલબૉક્સ” Drive ફોલ્ડરમાં સામાન્ય ફાઇલો તરીકે રહે છે.",
+    "mailbox.and_paste_it_over_the_old": "અને તેને તમારા Apps Script પ્રોજેક્ટમાં જૂના કોડ પર પેસ્ટ કરો (script.google.com → તમારું AlloFlow વર્ગ મેઇલબૉક્સ).",
+    "mailbox.project": "પ્રોજેક્ટ"
+  },
+  "haitian_creole": {
+    "mailbox.project": "Pwojè",
+    "mailbox.reconnect_after_update": "Peze \"Konekte epi oto-teste\" isit la ankò apre mizajou a."
+  },
+  "hausa": {
+    "mailbox.project": "Aiki"
+  },
+  "hebrew": {
+    "mailbox.and_paste_it_over_the_old": "והדביקו אותו במקום הקוד הישן בפרויקט Apps Script שלכם (script.google.com → תיבת הדואר הכיתתית של AlloFlow).",
+    "mailbox.project": "פרויקט"
+  },
+  "hindi": {
+    "mailbox.the_script_requests_google_drive_access": "स्क्रिप्ट होस्ट की गई गतिविधियों, व्यवस्थापक-टोकन पुनर्प्राप्ति और छात्र प्रस्तुतियों के लिए निजी “AlloFlow कक्षा मेलबॉक्स” फ़ोल्डर बनाने हेतु गूगल ड्राइव पहुँच का अनुरोध करती है। आप अनुमति देने से पहले कोड की समीक्षा कर सकते हैं और बाद में अपने गूगल खाता कनेक्शन से पहुँच रद्द कर सकते हैं।",
+    "mailbox.hosted_homework_and_completed_mailbox_submission": "होस्ट किया गया गृहकार्य और पूर्ण मेलबॉक्स प्रस्तुतियाँ: जब तक आप उन्हें हटाते नहीं हैं, तब तक आपके निजी “AlloFlow कक्षा मेलबॉक्स” ड्राइव फ़ोल्डर में सामान्य फ़ाइलों के रूप में रहती हैं।",
+    "mailbox.and_paste_it_over_the_old": "और इसे अपने ऐप्स स्क्रिप्ट प्रोजेक्ट (script.google.com → आपका AlloFlow कक्षा मेलबॉक्स) में पुराने कोड के ऊपर पेस्ट करें।",
+    "mailbox.project": "प्रोजेक्ट",
+    "mailbox.reconnect_after_update": "अपडेट करने के बाद यहाँ फिर से \"जुड़ें और स्व-परीक्षण करें\" दबाएँ।"
+  },
+  "hmong": {
+    "mailbox.project": "Hauj lwm"
+  },
+  "igbo": {
+    "mailbox.and_paste_it_over_the_old": "ma mado ya n'elu koodu ochie dị na ọrụ Apps Script gị (script.google.com → Igbe Ozi Klaasị AlloFlow gị).",
+    "mailbox.project": "Ọrụ"
+  },
+  "indonesian": {
+    "mailbox.and_paste_it_over_the_old": "lalu tempelkan menimpa kode lama di proyek Apps Script Anda (script.google.com → Kotak Surat Kelas AlloFlow Anda).",
+    "mailbox.project": "Proyek"
+  },
+  "italian": {
+    "mailbox.project": "Progetto"
+  },
+  "japanese": {
+    "mailbox.project": "プロジェクト",
+    "mailbox.reconnect_after_update": "更新後、ここで再び「接続＆セルフテスト」を押してください。"
+  },
+  "kannada": {
+    "mailbox.the_script_requests_google_drive_access": "ಹೋಸ್ಟ್ ಮಾಡಿದ ಚಟುವಟಿಕೆಗಳು, ನಿರ್ವಾಹಕ-ಟೋಕನ್ ಮರುಪಡೆಯುವಿಕೆ ಮತ್ತು ವಿದ್ಯಾರ್ಥಿ ಸಲ್ಲಿಕೆಗಳಿಗಾಗಿ ಖಾಸಗಿ “AlloFlow ತರಗತಿ ಮೇಲ್‌ಬಾಕ್ಸ್” ಫೋಲ್ಡರ್ ರಚಿಸಲು ಸ್ಕ್ರಿಪ್ಟ್ Google Drive ಪ್ರವೇಶವನ್ನು ವಿನಂತಿಸುತ್ತದೆ. ಅಧಿಕಾರ ನೀಡುವ ಮೊದಲು ನೀವು ಕೋಡ್ ಪರಿಶೀಲಿಸಬಹುದು ಮತ್ತು ನಂತರ ನಿಮ್ಮ Google ಖಾತೆ ಸಂಪರ್ಕಗಳಿಂದ ಪ್ರವೇಶವನ್ನು ರದ್ದುಗೊಳಿಸಬಹುದು.",
+    "mailbox.hosted_homework_and_completed_mailbox_submission": "ಹೋಸ್ಟ್ ಮಾಡಿದ ಮನೆಕೆಲಸ ಮತ್ತು ಪೂರ್ಣಗೊಂಡ ಮೇಲ್‌ಬಾಕ್ಸ್ ಸಲ್ಲಿಕೆಗಳು: ನೀವು ಅಳಿಸುವವರೆಗೆ ನಿಮ್ಮ ಖಾಸಗಿ “AlloFlow ತರಗತಿ ಮೇಲ್‌ಬಾಕ್ಸ್” Drive ಫೋಲ್ಡರ್‌ನಲ್ಲಿರುವ ಸಾಮಾನ್ಯ ಫೈಲ್‌ಗಳು.",
+    "mailbox.and_paste_it_over_the_old": "ಮತ್ತು ನಿಮ್ಮ Apps Script ಪ್ರಾಜೆಕ್ಟ್‌ನಲ್ಲಿನ ಹಳೆಯ ಕೋಡ್ ಮೇಲೆ ಅದನ್ನು ಅಂಟಿಸಿ (script.google.com → ನಿಮ್ಮ AlloFlow ತರಗತಿ ಮೇಲ್‌ಬಾಕ್ಸ್).",
+    "mailbox.project": "ಪ್ರಾಜೆಕ್ಟ್"
+  },
+  "karen": {
+    "mailbox.project": "Project"
+  },
+  "khmer": {
+    "mailbox.and_paste_it_over_the_old": "ហើយបិទភ្ជាប់វាពីលើកូដចាស់ក្នុងគម្រោង Apps Script របស់អ្នក (script.google.com → ប្រអប់សំបុត្រថ្នាក់រៀន AlloFlow របស់អ្នក)។",
+    "mailbox.project": "គម្រោង",
+    "mailbox.reconnect_after_update": "ចុច \"ភ្ជាប់ និងសាកល្បងខ្លួនឯង\" នៅទីនេះម្ដងទៀតបន្ទាប់ពីធ្វើបច្ចុប្បន្នភាព។"
+  },
+  "kinyarwanda": {
+    "mailbox.and_paste_it_over_the_old": "kandi ubwomeke hejuru ya kode ishaje mu mushinga wawe wa Apps Script (script.google.com → Agasanduku kawe k'Ishuri ka AlloFlow).",
+    "mailbox.project": "Umushinga",
+    "mailbox.reconnect_after_update": "Ongera ukande \"Huza & isuzume\" hano nyuma yo kuvugurura."
+  },
+  "kirundi": {
+    "mailbox.project": "Umugambi",
+    "mailbox.reconnect_after_update": "Subira ufyonde \"Huza & wisuzume\" ngaha inyuma yo kuvugurura."
+  },
+  "korean": {
+    "mailbox.project": "프로젝트",
+    "mailbox.reconnect_after_update": "업데이트 후 여기에서 \"연결 및 자가 점검\"을 다시 누르세요."
+  },
+  "lao": {
+    "mailbox.project": "Project"
+  },
+  "latin": {
+    "mailbox.project": "Project"
+  },
+  "lingala": {
+    "mailbox.and_paste_it_over_the_old": "mpe tiá yango likolo ya kode ya kala na mosala na yo ya Apps Script (script.google.com → Sanduku na yo ya Mikanda ya Kelasi ya AlloFlow).",
+    "mailbox.project": "Mosala",
+    "mailbox.reconnect_after_update": "Finá lisusu \"Kangisá & omeka\" awa sima ya kobongisa ya sika."
+  },
+  "malayalam": {
+    "mailbox.the_script_requests_google_drive_access": "ഹോസ്റ്റ് ചെയ്ത പ്രവർത്തനങ്ങൾ, അഡ്മിൻ-ടോക്കൺ വീണ്ടെടുക്കൽ, വിദ്യാർത്ഥി സമർപ്പണങ്ങൾ എന്നിവയ്ക്കായി സ്വകാര്യ “AlloFlow ക്ലാസ് മെയിൽബോക്സ്” ഫോൾഡർ സൃഷ്ടിക്കാൻ സ്ക്രിപ്റ്റ് Google Drive പ്രവേശനം ആവശ്യപ്പെടുന്നു. അംഗീകരിക്കുന്നതിന് മുമ്പ് നിങ്ങൾക്ക് കോഡ് അവലോകനം ചെയ്യാനും പിന്നീട് നിങ്ങളുടെ Google അക്കൗണ്ട് കണക്ഷനുകളിൽ നിന്ന് പ്രവേശനം റദ്ദാക്കാനും കഴിയും.",
+    "mailbox.hosted_homework_and_completed_mailbox_submission": "ഹോസ്റ്റ് ചെയ്ത ഗൃഹപാഠവും പൂർത്തിയാക്കിയ മെയിൽബോക്സ് സമർപ്പണങ്ങളും: നിങ്ങൾ ഇല്ലാതാക്കുന്നതുവരെ നിങ്ങളുടെ സ്വകാര്യ “AlloFlow ക്ലാസ് മെയിൽബോക്സ്” Drive ഫോൾഡറിലെ സാധാരണ ഫയലുകൾ.",
+    "mailbox.and_paste_it_over_the_old": "തുടർന്ന് നിങ്ങളുടെ Apps Script പ്രോജക്ടിലെ പഴയ കോഡിന് മുകളിൽ ഒട്ടിക്കുക (`script.google.com` → നിങ്ങളുടെ AlloFlow ക്ലാസ് മെയിൽബോക്സ്).",
+    "mailbox.project": "പ്രോജക്ട്"
+  },
+  "marathi": {
+    "mailbox.and_paste_it_over_the_old": "आणि ते तुमच्या Apps Script प्रकल्पातील जुन्या कोडवर पेस्ट करा (script.google.com → तुमचा AlloFlow वर्ग मेलबॉक्स).",
+    "mailbox.project": "प्रकल्प"
+  },
+  "marshallese": {
+    "mailbox.project": "Project"
+  },
+  "nepali": {
+    "mailbox.the_script_requests_google_drive_access": "होस्ट गरिएका गतिविधि, प्रशासक-टोकन पुनर्प्राप्ति र विद्यार्थी पेसहरूका लागि निजी “AlloFlow कक्षा मेलबक्स” फोल्डर बनाउन स्क्रिप्टले Google ड्राइभ पहुँच माग्छ। अनुमति दिनुअघि तपाईं कोड समीक्षा गर्न सक्नुहुन्छ र पछि आफ्नो Google खाता जडानबाट पहुँच रद्द गर्न सक्नुहुन्छ।",
+    "mailbox.hosted_homework_and_completed_mailbox_submission": "होस्ट गरिएको गृहकार्य र पूरा भएका मेलबक्स पेसहरू: तपाईंले नमेटाएसम्म तपाईंको निजी “AlloFlow कक्षा मेलबक्स” ड्राइभ फोल्डरमा रहने सामान्य फाइलहरू।",
+    "mailbox.and_paste_it_over_the_old": "र आफ्नो एप्स स्क्रिप्ट परियोजनामा पुरानो कोडमाथि टाँस्नुहोस् (script.google.com → तपाईंको AlloFlow कक्षा मेलबक्स)।",
+    "mailbox.project": "परियोजना",
+    "mailbox.reconnect_after_update": "अद्यावधिकपछि यहाँ फेरि \"जडान र स्व-परीक्षण\" थिच्नुहोस्।"
+  },
+  "pashto": {
+    "mailbox.and_paste_it_over_the_old": "او د خپل Apps Script پروژې پر زاړه کوډ یې پیسټ کړئ (script.google.com → ستاسو د AlloFlow ټولګي پوست‌بکس).",
+    "mailbox.project": "پروژه",
+    "mailbox.reconnect_after_update": "له تازه کولو وروسته دلته بیا «وصل شئ او ځان‌ازموینه وکړئ» کېکاږئ."
+  },
+  "polish": {
+    "mailbox.project": "Projekt"
+  },
+  "portuguese_angola": {
+    "end_session.saved_summary_details": "Data, duração, nomes de código associados, grupos, contagens de respostas, estado do organizador e totais limitados de pontuação, e se um recurso foi aberto. Uma nota do professor apenas com nomes de código é guardada se for fornecida. Respostas em bruto, texto dos cartões do organizador, IDs de recursos, IDs de conta, fichas da caixa de correio, chat e nomes reais não são guardados.",
+    "mailbox.reconnect_after_update": "Prima novamente «Ligar e autoverificar» aqui após atualizar.",
+    "live_dock.ui.whole_class_goals_earn_only_goal": "Objetivos de toda a turma, apenas de conquista. Os nomes dos objetivos ficam neste dispositivo; os alunos recebem em privado «Objetivo da turma alcançado.»"
+  },
+  "portuguese_brazil": {
+    "mailbox.project": "Projeto",
+    "mailbox.reconnect_after_update": "Pressione \"Conectar e autotestar\" aqui novamente após atualizar.",
+    "live_dock.ui.whole_class_goals_earn_only_goal": "Metas da turma inteira, apenas para conquistar. Os nomes das metas ficam neste dispositivo; os estudantes recebem em privado “Meta da turma alcançada”."
+  },
+  "punjabi": {
+    "mailbox.and_paste_it_over_the_old": "ਅਤੇ ਇਸ ਨੂੰ ਆਪਣੇ Apps Script ਪ੍ਰੋਜੈਕਟ ਵਿੱਚ ਪੁਰਾਣੇ ਕੋਡ ਉੱਤੇ ਪੇਸਟ ਕਰੋ (script.google.com → ਤੁਹਾਡਾ AlloFlow ਜਮਾਤ ਮੇਲਬਾਕਸ)।",
+    "mailbox.project": "ਪ੍ਰੋਜੈਕਟ"
+  },
+  "romanian": {
+    "mailbox.project": "Proiect"
+  },
+  "russian": {
+    "mailbox.project": "Проект",
+    "mailbox.reconnect_after_update": "После обновления снова нажмите здесь «Подключить и проверить»."
+  },
+  "somali": {
+    "mailbox.project": "Mashruuc",
+    "mailbox.reconnect_after_update": "Mar kale halkan ka riix \"Ku xir & is-tijaabi\" cusboonaysiinta kaddib."
+  },
+  "spanish_latin_america": {
+    "mailbox.project": "Proyecto",
+    "mailbox.reconnect_after_update": "Presiona \"Conectar y autoprobar\" aquí de nuevo después de actualizar.",
+    "live_dock.ui.whole_class_goals_earn_only_goal": "Metas de toda la clase, solo de logro. Los nombres de metas quedan en este dispositivo; los estudiantes reciben en privado «Meta de clase alcanzada»."
+  },
+  "swahili": {
+    "mailbox.project": "Mradi",
+    "mailbox.reconnect_after_update": "Bonyeza \"Unganisha na jipime\" hapa tena baada ya kusasisha."
+  },
+  "tagalog": {
+    "mailbox.project": "Proyekto",
+    "mailbox.reconnect_after_update": "Pindutin muli rito ang \"Ikonekta at suriin\" pagkatapos mag-update."
+  },
+  "tamil": {
+    "mailbox.the_script_requests_google_drive_access": "வழங்கப்பட்ட செயல்பாடுகள், நிர்வாகி-டோக்கன் மீட்பு மற்றும் மாணவர் சமர்ப்பிப்புகளுக்கான தனிப்பட்ட “AlloFlow வகுப்பு அஞ்சல்பெட்டி” கோப்புறையை உருவாக்க ஸ்கிரிப்ட் Google Drive அணுகலைக் கோருகிறது. அங்கீகரிப்பதற்கு முன் குறியீட்டை மதிப்பாய்வு செய்து, பின்னர் உங்கள் Google கணக்கு இணைப்புகளிலிருந்து அணுகலை ரத்துசெய்யலாம்.",
+    "mailbox.hosted_homework_and_completed_mailbox_submission": "வழங்கப்பட்ட வீட்டுப்பாடம் மற்றும் நிறைவடைந்த அஞ்சல்பெட்டி சமர்ப்பிப்புகள்: நீங்கள் நீக்கும் வரை உங்கள் தனிப்பட்ட “AlloFlow வகுப்பு அஞ்சல்பெட்டி” Drive கோப்புறையில் சாதாரண கோப்புகளாக இருக்கும்.",
+    "mailbox.and_paste_it_over_the_old": "மேலும் உங்கள் Apps Script திட்டத்தில் உள்ள பழைய குறியீட்டின் மேல் ஒட்டவும் (`script.google.com` → உங்கள் AlloFlow வகுப்பு அஞ்சல்பெட்டி).",
+    "mailbox.project": "திட்டம்"
+  },
+  "telugu": {
+    "mailbox.the_script_requests_google_drive_access": "హోస్ట్ చేసిన కార్యకలాపాలు, నిర్వాహక-టోకెన్ పునరుద్ధరణ మరియు విద్యార్థి సమర్పణల కోసం ప్రైవేట్ “AlloFlow తరగతి మెయిల్‌బాక్స్” ఫోల్డర్‌ను సృష్టించడానికి స్క్రిప్ట్ Google Drive ప్రాప్యతను అభ్యర్థిస్తుంది. అధికారం ఇచ్చే ముందు మీరు కోడ్‌ను సమీక్షించవచ్చు మరియు తర్వాత మీ Google ఖాతా కనెక్షన్ల నుండి ప్రాప్యతను రద్దు చేయవచ్చు.",
+    "mailbox.hosted_homework_and_completed_mailbox_submission": "హోస్ట్ చేసిన హోంవర్క్ మరియు పూర్తయిన మెయిల్‌బాక్స్ సమర్పణలు: మీరు తొలగించే వరకు మీ ప్రైవేట్ “AlloFlow తరగతి మెయిల్‌బాక్స్” Drive ఫోల్డర్‌లోని సాధారణ ఫైల్‌లు.",
+    "mailbox.and_paste_it_over_the_old": "మరియు మీ Apps Script ప్రాజెక్ట్‌లోని పాత కోడ్‌పై దాన్ని అతికించండి (script.google.com → మీ AlloFlow తరగతి మెయిల్‌బాక్స్).",
+    "mailbox.project": "ప్రాజెక్ట్"
+  },
+  "thai": {
+    "mailbox.and_paste_it_over_the_old": "แล้ววางทับโค้ดเก่าในโปรเจกต์ Apps Script ของคุณ (script.google.com → ตู้จดหมายชั้นเรียน AlloFlow ของคุณ)",
+    "mailbox.project": "โปรเจกต์"
+  },
+  "tigrinya": {
+    "mailbox.the_script_requests_google_drive_access": "እቲ ስክሪፕት ንዝተኣንገዱ ንጥፈታት፣ ምምላስ ቶከን ኣመሓዳሪን ዕዮታት ተማሃሮን ዝኸውን ናይ ብሕቲ ማህደር “ሳጹን ፖስታ ክፍሊ AlloFlow” ንምፍጣር ፍቓድ ጉግል ድራይቭ ይሓትት። ቅድሚ ፍቓድ ምሃብካ ነቲ ኮድ ክትግምግሞን ድሓር ካብ ምትእስሳር ሕሳብ ጉግልካ ነቲ ፍቓድ ክትስርዞን ትኽእል ኢኻ።",
+    "mailbox.hosted_homework_and_completed_mailbox_submission": "ዝተኣንገደ ዕዮ ገዛን ዝተዛዘሙ ዕዮታት ሳጹን ፖስታን: ክሳብ እትድምስሶም ኣብ ናይ ብሕቲ ማህደር ድራይቭካ “ሳጹን ፖስታ ክፍሊ AlloFlow” ዝቕመጡ ተራ ፋይላት እዮም።",
+    "mailbox.and_paste_it_over_the_old": "ኣብ ፕሮጀክት ኣፕስ ስክሪፕትካ (script.google.com → ሳጹን ፖስታ ክፍሊ AlloFlow ናትካ) ኣብ ልዕሊ እቲ ኣረጊት ኮድ ለጥፎ።",
+    "mailbox.project": "ፕሮጀክት"
+  },
+  "turkish": {
+    "mailbox.project": "Proje"
+  },
+  "ukrainian": {
+    "mailbox.project": "Проєкт",
+    "mailbox.reconnect_after_update": "Натисніть тут «Підключити й перевірити» ще раз після оновлення."
+  },
+  "urdu": {
+    "mailbox.project": "پروجیکٹ",
+    "mailbox.reconnect_after_update": "اپ ڈیٹ کے بعد یہاں دوبارہ \"منسلک کریں اور خود جانچیں\" دبائیں۔"
+  },
+  "vietnamese": {
+    "mailbox.project": "Dự án",
+    "mailbox.reconnect_after_update": "Nhấn lại \"Kết nối & tự kiểm tra\" tại đây sau khi cập nhật."
+  },
+  "yoruba": {
+    "mailbox.and_paste_it_over_the_old": "kí o sì lẹ̀ ẹ́ sórí kóòdù àtijọ́ nínú iṣẹ́ Apps Script rẹ (script.google.com → Àpótí Ìfìwéránṣẹ́ Kíláàsì AlloFlow rẹ).",
+    "mailbox.project": "Iṣẹ́"
+  }
+}

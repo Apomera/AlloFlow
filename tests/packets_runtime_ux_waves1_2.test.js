@@ -506,11 +506,12 @@ describe('2. Student offline runtime polish', () => {
     expect(lastStep).toBeTruthy();
     expect(lastStep.hidden).toBe(false);
 
-    // Visible buttons outside <details data-grown-ups> remain strictly Save my work + Practice again
+    // Listen to each successful word, then save or practice again.
     const outside = [...p4.d.querySelectorAll('#app .card button')]
       .filter((b) => !b.closest('details') && !b.hidden && !b.closest('[hidden]'))
       .map((b) => b.textContent);
-    expect(outside).toEqual(['Save my work', 'Practice again']);
+    expect(outside).toEqual(['cat', 'map', 'sun', 'Save my work', 'Practice again']);
+    expect([...p4.d.querySelectorAll('[data-done-words] button')].map(b => b.textContent)).toEqual(['cat', 'map', 'sun']);
 
     p4.d.querySelector('[data-save-csv]').click();
     expect(lastStep.hidden).toBe(true);
@@ -890,7 +891,9 @@ describe('5. Verify, About, and IT page polish', () => {
     expect(privacyRow).toBeTruthy();
     const paras = [...privacyRow.querySelectorAll('td p')];
     expect(paras).toHaveLength(3);
-    expect(paras[0].textContent).toContain('Nothing, unless a person passes on a saved results file.');
+    expect(paras[0].textContent).toContain('In a downloaded file without a mailbox, results stay on the device until someone shares them.');
+    expect(paras[0].querySelector('a').getAttribute('href')).toBe('#class-links');
+    expect(paras[0].textContent).toContain('automatically sends answers, timing and help used to that mailbox on completion.');
     expect(paras[1].textContent).toContain('For teachers, one page of this site');
     expect(paras[2].textContent).toContain('A read-along file that a teacher saves');
   });

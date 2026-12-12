@@ -1,0 +1,5 @@
+{
+  "roles.voice_access_tip": "浏览器或操作系统可能会要求你先启用一次麦克风。授权后，系统就会开始持续监听语音命令。 语音控制是可选功能。你仍可使用触屏、指针设备或键盘。",
+  "speech_setup.ui.storage_available": "可用空间：{free} MB",
+  "speech_setup.ui.include_voice_clips": "包含我录制的语音片段（{count} 段）"
+}

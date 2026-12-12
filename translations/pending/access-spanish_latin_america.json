@@ -1,0 +1,9 @@
+{
+  "speech_setup.size_intro": "Los modelos más grandes cometen menos errores, pero necesitan una computadora más rápida. Empieza con el modelo «Diminuto» y luego haz la prueba de abajo.",
+  "roles.student_description": "Únete a tu clase y aprende con un nombre en clave privado.",
+  "roles.voice_access_tip": "Tu navegador o sistema operativo puede pedir activar el micrófono una sola vez. Después de conceder el permiso, comienza la escucha continua de comandos de voz. El acceso por voz es opcional. Puedes seguir usando la pantalla táctil, un puntero o un teclado.",
+  "modals.entry.subtitle": "Para empezar, escribe el nombre en clave que usas en clase o tu apodo.",
+  "settings.text.syllables_sub": "Divide palabras polisílabas sin conexión (no requiere IA)",
+  "speech_setup.ui.storage_available": "Espacio disponible: {free} MB",
+  "speech_setup.ui.include_voice_clips": "Incluir mis grabaciones de voz ({count})"
+}

@@ -57,16 +57,31 @@ test.describe('Raptor catch feel',()=>{
     const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));
     await glideDown(page);
     const start=await canvas(page).evaluate((c:any)=>{(window as any).placeHuntPrey(22);return c._rhSnapshot();});
-    let focused:any=null,clicked:any=null,caught:any=null,noseDown=false;
+    let focused:any=null,clicked:any=null,caught:any=null,held='',tracked=false;
     for(let i=0;i<80&&!caught;i++){
       const s=await step(page);
-      // Fly it as a player would: follow the steering cue, which asks for nose-down as the
-      // prey slips below the flight line. The nose now stays where it is put.
-      const wantNoseDown=s.targetCorrection==='pitchDown';
-      if(wantNoseDown!==noseDown){noseDown=wantNoseDown;await canvas(page).evaluate((c:any,on:boolean)=>c._rhCommand('hold',{key:'s',pressed:on}),noseDown);}
-      if(s.focusActive&&s.focusTimeScale<0.42&&!focused)focused={...s,motionBefore:s.motionTimeMs};
+      // Follow the displayed direction, including a climb when the pigeon flushes.
+      const action:any={turnLeft:'a',turnRight:'d',pitchUp:'w',pitchDown:'s'};
+      if(s.targetState==='close' && s.targetCorrection && !s.strikeWindowOpen)tracked=true;
+      const key:string=action[s.targetCorrection]||'';
+      if(key!==held){await canvas(page).evaluate((c:any,{old,key}:any)=>{if(old)c._rhCommand('hold',{key:old,pressed:false});if(key)c._rhCommand('hold',{key,pressed:true});},{old:held,key});held=key;}
+      if(s.focusActive&&s.focusTimeScale<0.42&&!focused){
+        focused={...s,motionBefore:s.motionTimeMs};
+        await page.evaluate(()=>{(window as any).focusMessage=document.querySelector('[data-raptor-flight-events]>div');});
+      }
       if(focused&&!focused.next&&s.motionTimeMs>focused.motionBefore){focused.next=s.motionTimeMs-focused.motionBefore;}
-      if(!clicked&&s.nearestPrey3dM<9&&s.targetProjectionState==='onscreen'){
+      if(!clicked&&s.nearestPrey3dM<9&&s.strikeWindowOpen&&!s.targetCanStrike&&s.targetProjectionState==='onscreen'){
+        const message=await page.evaluate(()=>{
+          const row=document.querySelector('[data-raptor-flight-events]>div')!;
+          const r=row.getBoundingClientRect(),canvas=document.querySelector('[data-raptor-canvas]')!.getBoundingClientRect();
+          const clear=['.rh-target-tracker','.rh-target-label','.rh-flight-target-cue','[data-raptor-mission-progress]'].every(selector=>{
+            const b=document.querySelector(selector)!.getBoundingClientRect();
+            return r.right<=b.left || b.right<=r.left || r.bottom<=b.top || b.bottom<=r.top;
+          });
+          return {stable:(window as any).focusMessage===row,clear,visible:getComputedStyle(row).visibility==='visible'
+            &&r.width>0&&r.height>0&&r.left>=canvas.left&&r.right<=canvas.right&&r.top>=canvas.top&&r.bottom<=canvas.bottom};
+        });
+        expect(message).toEqual({stable:true,clear:true,visible:true});
         const box=(await canvas(page).boundingBox())!;
         await page.mouse.click(box.x+(s.targetNdcX+1)/2*box.width,box.y+(1-s.targetNdcY)/2*box.height);
         clicked=await canvas(page).evaluate((c:any)=>c._rhSnapshot());
@@ -79,6 +94,7 @@ test.describe('Raptor catch feel',()=>{
     expect(focused.stateText).toBe('Focus · slowed');
     expect(focused.edge).toBeGreaterThan(0.5);
     // The click threw the talons before the animal was in reach, and the catch followed.
+    expect(tracked).toBe(true);
     expect(clicked).not.toBeNull();
     expect(clicked.talonThrowActive||clicked.missionCatches>start.missionCatches).toBe(true);
     expect(caught).not.toBeNull();

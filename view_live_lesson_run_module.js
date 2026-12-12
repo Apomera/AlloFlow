@@ -2952,6 +2952,125 @@ function LessonWalkthroughStageBar(props) {
     )))
   );
 }
+LessonWalkthroughStageBar.createHostProps = function createHostProps({
+  _getWalkthroughSteps,
+  walkthroughIndex,
+  isTeacherMode,
+  isParentMode,
+  isIndependentMode,
+  livePresenterCuesByResourceId,
+  updateLivePresenterCue,
+  navigateWalkthrough,
+  alloVoiceActive,
+  moveWalkthroughStep,
+  addToast,
+  stopWalkthroughAutoPlay,
+  startReadThisPage,
+  walkthroughAutoPlay,
+  walkthroughAutoRead,
+  walkthroughAutoPlayRef,
+  setWalkthroughAutoPlay,
+  _formatWalkthroughNarration,
+  scheduleWalkthroughAutoAdvance,
+  exitLessonWalkthrough,
+  setShowSessionStartOptions,
+  walkthroughStudentOnly,
+  invokeWalkthroughVoiceAction,
+  openExportPreview,
+  lessonMapPackProgress,
+  lessonMapVoiceSurfaceRef,
+  alloVoiceSessionStatus,
+  handleToggleVoiceStandby,
+  lastVoiceNarration,
+  voiceInterimText,
+  handleVoiceQuickCommand,
+  getDefaultTitle,
+  t
+}) {
+  const _wtSteps = _getWalkthroughSteps();
+  const _wtAllSteps = _getWalkthroughSteps(true);
+  const _wtHasTeacherOnly = _wtAllSteps.some((it) => it && it.studentSafe === false);
+  const _wtIdx = _wtSteps.length ? Math.max(0, Math.min(_wtSteps.length - 1, walkthroughIndex)) : 0;
+  const _wtIsTeacher = !!(isTeacherMode && !(isParentMode || isIndependentMode));
+  const _wtLoopState = window.__alloVoiceLoop && typeof window.__alloVoiceLoop.getState === "function" ? window.__alloVoiceLoop.getState() : null;
+  return {
+    steps: _wtSteps,
+    currentIndex: _wtIdx,
+    presenterCuesByResourceId: livePresenterCuesByResourceId,
+    onChangePresenterCue: updateLivePresenterCue,
+    onPrev: () => navigateWalkthrough(_wtIdx - 1, { stepsOverride: _wtSteps, speakViaLoop: alloVoiceActive }),
+    onNext: () => navigateWalkthrough(_wtIdx + 1, { stepsOverride: _wtSteps, speakViaLoop: alloVoiceActive }),
+    onMoveStep: (dir) => {
+      const res = moveWalkthroughStep(dir);
+      if (res && res.narration) addToast(res.narration, res.ok === false ? "info" : "success");
+    },
+    onReadAloud: () => {
+      stopWalkthroughAutoPlay();
+      startReadThisPage();
+    },
+    autoPlayActive: walkthroughAutoPlay,
+    autoReadActive: walkthroughAutoRead,
+    onToggleAutoPlay: () => {
+      if (walkthroughAutoPlay) {
+        stopWalkthroughAutoPlay();
+      } else if (_wtSteps.length > 1) {
+        walkthroughAutoPlayRef.current = true;
+        setWalkthroughAutoPlay(true);
+        if (alloVoiceActive && window.__alloVoiceLoop && typeof window.__alloVoiceLoop.announceProgress === "function") {
+          window.__alloVoiceLoop.announceProgress(_formatWalkthroughNarration(_wtSteps[_wtIdx], _wtIdx, _wtSteps.length, { includeHelp: false }));
+        }
+        scheduleWalkthroughAutoAdvance(2500);
+      }
+    },
+    onTeachLive: _wtIsTeacher ? () => {
+      exitLessonWalkthrough({ returnToMap: false });
+      setShowSessionStartOptions(true);
+    } : null,
+    onReadinessCheck: () => {
+      const liveApi = window.AlloModules && window.AlloModules.LiveLessonRun;
+      const msg = liveApi && typeof liveApi.buildWalkthroughReadinessSummary === "function" ? liveApi.buildWalkthroughReadinessSummary(_wtSteps, livePresenterCuesByResourceId, { isTeacher: _wtIsTeacher }) : `Lesson readiness check: ${_wtSteps.length} steps ready.`;
+      addToast(msg, "info");
+      try {
+        if (window.alloAnnounce) window.alloAnnounce(msg);
+      } catch (_) {
+      }
+      if (alloVoiceActive && window.__alloVoiceLoop && typeof window.__alloVoiceLoop.announceProgress === "function") {
+        window.__alloVoiceLoop.announceProgress(msg);
+      }
+    },
+    studentViewOnly: walkthroughStudentOnly,
+    hasTeacherOnlySteps: _wtHasTeacherOnly,
+    onToggleStudentViewOnly: _wtIsTeacher ? () => {
+      const nextVal = !walkthroughStudentOnly;
+      invokeWalkthroughVoiceAction("student_filter", { studentOnly: nextVal }).then((res) => {
+        if (res && res.narration) addToast(res.narration, res.ok === false ? "info" : "success");
+      }).catch(() => {
+      });
+    } : null,
+    onOpenDeliver: () => {
+      exitLessonWalkthrough({ returnToMap: false });
+      openExportPreview("print");
+    },
+    onExit: () => exitLessonWalkthrough({ returnToMap: true }),
+    backgroundBuildProgress: lessonMapPackProgress,
+    onStopBackgroundBuild: () => {
+      if (lessonMapVoiceSurfaceRef.current && typeof lessonMapVoiceSurfaceRef.current.invoke === "function") {
+        lessonMapVoiceSurfaceRef.current.invoke("stopBuild", {});
+      }
+    },
+    alloVoiceActive,
+    voiceSessionStatus: alloVoiceSessionStatus,
+    voiceStandbyActive: !!(_wtLoopState && _wtLoopState.standby),
+    voiceWhisperAvailable: !!(_wtLoopState && _wtLoopState.engine === "whisper"),
+    onToggleVoiceStandby: handleToggleVoiceStandby,
+    lastVoiceNarration,
+    voiceInterimText,
+    onVoiceQuickCommand: handleVoiceQuickCommand,
+    getTitle: (item) => String(item && (item.title || item.label) || getDefaultTitle(item && item.type)),
+    isTeacher: _wtIsTeacher,
+    t
+  };
+};
 
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.LiveLessonRun = {

@@ -2197,7 +2197,7 @@ Return ONLY the CSS — no explanation, no markdown fences, just pure CSS.`);
           const _stripOutlineEn = (value) => {
               if (Array.isArray(value)) return value.map(_stripOutlineEn);
               if (!value || typeof value !== 'object') return value;
-              return Object.fromEntries(Object.entries(value).filter(([k]) => !/_en$/.test(k)).map(([k, v]) => [k, _stripOutlineEn(v)]));
+              return Object.fromEntries(Object.entries(value).filter(([k, v]) => !/_en$/.test(k) && !((k === 'translation' || k === 'trans') && typeof v === 'string')).map(([k, v]) => [k, _stripOutlineEn(v)]));
           };
           const outlineData = hideOutlineTranslations ? _stripOutlineEn(item.data) : item.data;
           const { main, main_en, structureType } = outlineData;

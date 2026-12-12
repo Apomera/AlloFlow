@@ -1,5 +1,6 @@
 // Lesson parts in the resource history: a muted stripe plus a labelled chip per resource,
 // a per-browser on/off switch, and a teacher choice that also steers the lesson plan.
+import { sidebarView } from './helpers/workspace_sidebar.js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
@@ -200,7 +201,7 @@ describe('themes and host wiring', () => {
       { id: 'q', next: { id: 'q', type: 'quiz', lessonPhase: 'closure', data: 1 }, options: { instanceId: 'artifact-abcdefgh' } },
       { id: 'q', next: { id: 'q', type: 'quiz', data: 1 }, options: { instanceId: '' } },
     ]);
-    expect(shell).toContain('onSetLessonPhase={isTeacherMode ? handleSetLessonPhase : null}');
+    expect(sidebarView(shell, 'WorkspaceHistory')).toContain('onSetLessonPhase={isTeacherMode ? handleSetLessonPhase : null}');
     expect(shell).toContain('if (item.lessonPhase) serializedItem.lessonPhase = item.lessonPhase;');
   });
 

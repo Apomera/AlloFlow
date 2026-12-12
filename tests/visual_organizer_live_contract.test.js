@@ -1,3 +1,4 @@
+import { withLiveRouting } from './helpers/live_session_routing.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
@@ -5,7 +6,7 @@ import { readHostSource, readFileSync as readSourceFile } from './helpers/host_s
 
 const read = file => readSourceFile(path.join(process.cwd(), file), 'utf8');
 // Organizer live handlers moved to host_handlers_source.jsx (09-13); read them inlined at their shims.
-const host = readHostSource('AlloFlowANTI.txt');
+const host = withLiveRouting(readHostSource('AlloFlowANTI.txt'));
 // Live Session dock was extracted from ANTI into its own CDN view module; pins follow the code.
 const liveDock = read('view_live_session_dock_source.jsx');
 const renderer = read('view_renderers_source.jsx');

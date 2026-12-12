@@ -1,0 +1,8 @@
+{
+  "speech_setup.size_intro": "Les grands modèles font moins d’erreurs, mais nécessitent un ordinateur plus rapide. Commencez par le modèle « Minuscule », puis faites le test ci-dessous.",
+  "speech_setup.result_try_bigger": "Cet appareil pourra peut-être aussi utiliser le modèle {name}, qui fait moins d’erreurs. Téléchargez-le et refaites le test pour le vérifier.",
+  "roles.voice_access_tip": "Votre navigateur ou système d’exploitation peut demander l’activation du microphone une seule fois. Après autorisation, l’écoute continue des commandes vocales démarre. L’accès vocal est facultatif. Vous pouvez toujours utiliser l’écran tactile, un pointeur ou un clavier.",
+  "settings.text.syllables_sub": "Découpe les mots de plusieurs syllabes hors ligne (sans IA)",
+  "speech_setup.ui.storage_available": "Espace disponible : {free} Mo",
+  "speech_setup.ui.include_voice_clips": "Inclure mes enregistrements vocaux ({count})"
+}

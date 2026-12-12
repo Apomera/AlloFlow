@@ -8,7 +8,10 @@ const { JSDOM } = require('jsdom');
 
 const root = path.resolve(__dirname, '..');
 const sharedPages = ['index.html', 'about.html', 'principles.html', 'tour.html', 'features.html', 'for-districts.html', 'library.html', 'students.html', 'calculator.html', 'accessibility_demo.html'];
-const pages = sharedPages.concat(['launch.html', 'changelog.html']);
+const spanishPages = ['es.html', 'familias.html', 'primeros-pasos.html'];
+const pages = sharedPages.concat(['launch.html', 'changelog.html', 'families.html', 'pilot.html', 'school-leaders.html',
+    'trust.html', 'evidence.html', 'advocacy.html', 'leadership-briefing.html', 'district-summary.html', 'water-cycle-lesson.html',
+    'try.html', 'readiness.html', 'classrooms.html', 'without-ai.html', 'why-alloflow.html', 'project-health.html'], spanishPages);
 const errors = [];
 const warnings = [];
 
@@ -47,7 +50,8 @@ for (const file of pages) {
     const dom = new JSDOM(html);
     const document = dom.window.document;
 
-    if ((document.documentElement.lang || '').toLowerCase() !== 'en') fail(file, 'expected html lang="en"');
+    const lang = spanishPages.includes(file) ? 'es' : 'en';
+    if (document.documentElement.lang.toLowerCase() !== lang) fail(file, 'expected html lang="' + lang + '"');
     if (!document.querySelector('meta[name="viewport"]')) fail(file, 'missing viewport metadata');
     if (!document.querySelector('meta[name="description"]')?.getAttribute('content')?.trim()) fail(file, 'missing meta description');
     if (!document.title.trim()) fail(file, 'missing document title');

@@ -2,6 +2,21 @@ import { test, expect, Page } from '@playwright/test';
 import * as fs from 'node:fs';
 import * as path from 'node:path';
 const source = fs.readFileSync(path.resolve('doc_pipeline_source.jsx'), 'utf8');
+const storageGuardStart = source.indexOf('var _remediationSessionOnly = function');
+const storageGuard = source.slice(storageGuardStart, source.indexOf('var _resolveStorageDb =', storageGuardStart));
+const rangeStart = source.indexOf("var _CHUNK_DB_NAME = 'alloflow-chunk-progress'");
+const rangeEnd = source.indexOf('\n  };', source.indexOf('var clearMultiSession =', rangeStart));
+if (storageGuardStart < 0 || !storageGuard.includes('policy.sessionOnly()') || rangeStart < 0 || rangeEnd < rangeStart) {
+  throw new Error('Check browser storage tests against the current pipeline');
+}
+const ranges = storageGuard + '\n' + source.slice(rangeStart, rangeEnd + '\n  };'.length);
+const host = fs.readFileSync(path.resolve('AlloFlowANTI.txt'), 'utf8');
+const preference = host.slice(host.indexOf('const ALLO_PDF_REMEDIATION_CACHE ='), host.indexOf('const ALLO_EVALUATION_PORTAL_URL_KEY'));
+// Batch toasts and saved result parsing both depend on the pipeline prelude.
+const prelude = source.slice(0, source.indexOf('// BEGIN SHARED DIRECTIONS MARKDOWN'));
+if (!prelude.includes('function _alloW2T(') || !prelude.includes('const _dpSafeJsonReviver =') || prelude.length > 4096) {
+  throw new Error('Check the recovery fixture against the current pipeline prelude');
+}
 const checkpoint = source.slice(source.indexOf('const _ACTIVE_BATCH_FILES_KEY'), source.indexOf('  const _AUDIT_SLICE_BYTES_KB', source.indexOf('const _ACTIVE_BATCH_FILES_KEY')));
 const batch = source.slice(source.indexOf('let _activeBatchRun = null;'), source.indexOf('const downloadBatchResults = async', source.indexOf('let _activeBatchRun = null;')));
 
@@ -55,7 +70,7 @@ async function installRuntime(page: Page) {
       _alloDeriveVerificationState: () => ({ verificationState: 'partial', requiresManualReview: true }), _alloNormalizeStoredVerification: (_stored: any, derived: any) => derived,
     };
     w.__api = new Function(...Object.keys(deps), checkpoint + '\n' + batch + '\nreturn { run: runPdfBatchRemediation, load: _loadActiveBatch, health: () => _lastBatchRecoveryState };')(...Object.values(deps));
-  }, { checkpoint, batch });
+  }, { checkpoint: prelude + '\n' + storageGuard + '\n' + checkpoint, batch });
 }
 async function boot(page: Page) {
   await page.route('http://localhost:4179/**', route => route.fulfill({ contentType: 'text/html', body: '<!doctype html><html><body>Batch recovery fixture</body></html>' }));
@@ -103,4 +118,52 @@ test('unavailable storage keeps the queue in memory and exposes a strict lookup 
     try { await w.__api.load({ throwOnError: true }); return 'unexpected-success'; } catch (error) { return (error as Error).message; }
   });
   expect(lookup).toContain('Storage unavailable');
+});
+
+test('this-tab-only blocks new batch, recent, and chunk copies and preserves private ranges in memory', async ({ page }) => {
+  await boot(page);
+  const result = await page.evaluate(async ({ ranges, preference }) => {
+    const w = window as any;
+    const cache = new Function(preference + '\nreturn ALLO_PDF_REMEDIATION_CACHE;')();
+    const api = new Function('warnLog', ranges +
+      '\nreturn { saveChunkProgress, saveMultiSessionRange, loadMultiSession, clearMultiSession };')(() => {});
+    cache.setSessionOnly(true);
+    const saved = cache.saveEntry(localStorage, cache.ENTRY_PREFIX + 'test', { pdfFixResult: { sourceText: 'synthetic' } });
+    const digest = 'sha256:' + 'a'.repeat(64);
+    await api.saveChunkProgress('chunk', { text: 'not for disk' });
+    for (const page of [1, 2]) await api.saveMultiSessionRange('private', { documentDigest: digest, pageCount: 2 },
+      { pages: [page, page], html: '<p>Private page ' + page + '</p>', documentDigest: digest });
+    const inMemory = await api.loadMultiSession('private', digest);
+    await api.clearMultiSession('private');
+    await w.__api.run();
+    return { saved, entries: cache.listSummaries(localStorage), batchKeys: await w.idbKeyval.keys(),
+      chunkDb: (await indexedDB.databases()).some(db => db.name === 'alloflow-chunk-progress'),
+      ranges: inMemory.ranges.map((r: any) => r.pages), cleared: await api.loadMultiSession('private', digest),
+      failed: w.__state.queue[1].status, checkpoint: w.__api.health().checkpoint };
+  }, { ranges, preference });
+  expect(result).toEqual({ saved: null, entries: [], batchKeys: [], chunkDb: false, ranges: [[1, 1], [2, 2]],
+    cleared: null, failed: 'failed', checkpoint: 'tab-only' });
+  await page.reload();
+  expect(await page.evaluate(code => new Function(code + '\nreturn window.__alloRemediationStorage.sessionOnly();')(), preference)).toBe(true);
+});
+
+test('a new range replaces expired progress without waiting for its own write chain', async ({ page }) => {
+  await boot(page);
+  const saved = await page.evaluate(async (ranges) => {
+    const api = new Function('warnLog', ranges +
+      '\nreturn { saveMultiSessionRange, loadMultiSession, clearMultiSession };')(() => {});
+    const digest = 'sha256:' + 'b'.repeat(64);
+    const write = (page: number) => api.saveMultiSessionRange('lesson', { documentDigest: digest, pageCount: 3 },
+      { pages: [page, page], html: '<p>Page ' + page + '</p>', documentDigest: digest });
+    const realNow = Date.now;
+    try {
+      Date.now = () => realNow() - 26 * 3600000;
+      await write(1);
+    } finally { Date.now = realNow; }
+    await Promise.all([write(2), write(3)]);
+    const current = await api.loadMultiSession('lesson', digest);
+    await api.clearMultiSession('lesson');
+    return { pages: current.ranges.map((r: any) => r.pages), cleared: await api.loadMultiSession('lesson', digest) };
+  }, ranges);
+  expect(saved).toEqual({ pages: [[2, 2], [3, 3]], cleared: null });
 });

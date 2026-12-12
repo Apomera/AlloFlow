@@ -61,6 +61,72 @@ function hostHelper(name, next, dependencies) {
   return new Function(...Object.keys(dependencies), region.slice(declaration.start, declaration.end) + '\nreturn ' + name + ';')(...Object.values(dependencies));
 }
 
+function loadEncoder(win) {
+  new Function('window', readFileSync('karaoke_encoder_module.js', 'utf8'))(win);
+  return win.AlloModules.KaraokeEncoder;
+}
+
+function normalizer(win, read) {
+  return hostHelper('_normalizeRecordedAudioForStore', '_synthSentenceForStore', {
+    window: win, _blobToBase64: read, warnLog: vi.fn(),
+  });
+}
+
+describe('optional karaoke encoding', () => {
+  it('keeps existing MP3 audio local and preserves a take when a load fails or stalls', async () => {
+    vi.useFakeTimers();
+    const load = vi.fn().mockRejectedValueOnce(Error('offline')).mockReturnValueOnce(new Promise(() => {}));
+    const read = vi.fn(async () => 'original');
+    const normalize = normalizer({ __alloEnsureKaraokeEncoder: load }, read);
+    const take = new Blob(['sample'], { type: 'audio/webm;codecs=opus' });
+    expect(await normalize(new Blob(['mp3'], { type: 'audio/mpeg' }))).toEqual({ b64: 'original', mime: 'audio/mpeg' });
+    expect(load).not.toHaveBeenCalled();
+    expect(await normalize(take)).toEqual({ b64: 'original', mime: take.type });
+    const stalled = normalize(take);
+    await vi.advanceTimersByTimeAsync(4000);
+    expect(await stalled).toEqual({ b64: 'original', mime: take.type });
+    expect(read).toHaveBeenLastCalledWith(take);
+    expect(load).toHaveBeenCalledTimes(2);
+  });
+
+  it('mixes stereo to 24 kHz mono, clamps samples and closes the decoder', async () => {
+    const close = vi.fn();
+    const encode = vi.fn(async () => new Blob(['mp3']));
+    const win = {
+      lamejs: {}, AlloModules: { AudioHelpers: { pcmToMp3Async: encode } },
+      AudioContext: class {
+        close = close;
+        async decodeAudioData() {
+          return { length: 6, sampleRate: 48000, numberOfChannels: 2,
+            getChannelData: c => Float32Array.from([2,0,c ? 0 : 1,0,-2,0]) };
+        }
+      },
+    };
+    const result = await loadEncoder(win).compact({ arrayBuffer: async () => new ArrayBuffer(8) });
+    expect(result.size).toBe(3);
+    const [pcm, rate, kbps] = encode.mock.calls[0];
+    expect([...new Int16Array(pcm.buffer)]).toEqual([32767,16384,-32768]);
+    expect([rate, kbps]).toEqual([24000,64]);
+    expect(close).toHaveBeenCalledOnce();
+  });
+
+  it('serializes concurrent MP3 work and recovers after an encoder rejection', async () => {
+    let reject;
+    const first = new Promise((_, fail) => { reject = fail; });
+    const encode = vi.fn().mockReturnValueOnce(first).mockResolvedValueOnce(new Blob(['mp3']));
+    const win = { lamejs: {}, AlloModules: { AudioHelpers: { pcmToMp3Async: encode } } };
+    loadEncoder(win);
+    const take = new Blob(['raw'], { type: 'audio/wav' });
+    const normalize = normalizer(win, async b => b === take ? 'original' : 'converted');
+    const requests = [1,2].map(() => normalize(take, { pcm: new Uint8Array(4), sampleRate: 22050, mime: take.type }));
+    await vi.waitFor(() => expect(encode).toHaveBeenCalledOnce());
+    reject(Error('encoder unavailable'));
+    expect(await Promise.all(requests)).toEqual([
+      { b64: 'original', mime: 'audio/wav' }, { b64: 'converted', mime: 'audio/mpeg' },
+    ]);
+  });
+});
+
 describe('Gemini model identity and response reliability', () => {
   it.each([false, true])('separates model caches with Canvas=%s', async canvas => {
     const models = { tts: 'model-a' }, shared = state();
@@ -193,11 +259,12 @@ describe('portable audio encoding and requested model provenance', () => {
     expect(M.inspectReadAloudAudioBytes(Buffer.from(signature + 'payload')).mime).toBe(mime);
   });
   it('encodes played Piper-rate WAV with the correct rate and data, using the real host helper', async () => {
-    window.lamejs = {}; M.AudioHelpers = { pcmToMp3Async: () => {} };
     const bytes = wav(), encodeMp3 = vi.fn(async () => new Blob(['mp3']));
+    const win = { lamejs: {}, AlloModules: { AudioHelpers: { pcmToMp3Async: encodeMp3 } } };
+    loadEncoder(win);
     const encode = hostHelper('_encodeReadAloudBridgeAudio', '_getReadAloudBridge', {
       _fetchKaraokeCaptureBuffer: async () => bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength),
-      _encodeKaraokeMp3: encodeMp3, _blobToBase64: async () => 'encoded', _normalizeRecordedAudioForStore: vi.fn(),
+      _normalizeRecordedAudioForStore: normalizer(win, async () => 'encoded'),
     });
     expect(await encode('blob:piper')).toEqual({ b64: 'encoded', mime: 'audio/mpeg' });
     expect(encodeMp3.mock.calls[0][1]).toBe(22050);

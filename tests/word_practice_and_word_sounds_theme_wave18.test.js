@@ -21,10 +21,7 @@ beforeAll(() => {
   window.Sparkles = () => null;
   window.Ban = () => null;
   window.AlloModules = window.AlloModules || {};
-  window.AlloModules.WordSoundsReadiness = {
-    identity: () => 'test-pack',
-    check: async () => ({ complete: true }),
-  };
+  loadAlloModule('host_handlers_module.js');
   loadAlloModule('view_word_sounds_preview_module.js');
   loadAlloModule('misc_components_module.js');
 });

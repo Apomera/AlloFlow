@@ -2242,10 +2242,14 @@ const filterWordSoundsHistoryForLearner = (history, learnerIds) => {
 const executeSaveFile = async (deps, interactionOptions = {}) => {
   const { isPlaying, isPaused, isMuted, selectedVoice, voiceSpeed, voiceVolume, currentUiLanguage, leveledTextLanguage, selectedLanguages, gradeLevel, studentInterests, sourceTopic, sourceLength, sourceTone, textFormat, inputText, leveledTextCustomInstructions, standardsInput, targetStandards, dokLevel, history, generatedContent, pdfFixResult, fluencyAssessments, currentFluencyText, isFluencyRecording, fluencyAudioBlob, studentNickname, activeSessionCode, activeSessionAppId, appId, apiKey, studentResponses, studentReflections, socraticMessages, socraticInput, isSocraticThinking, socraticChatHistory, studentProjectSettings, persistedLessonDNA, isAutoConfigEnabled, resourceCount, fullPackTargetGroup, rosterKey, enableEmojiInline, isShowMeMode, flashcardIndex, flashcardLang, flashcardMode, standardDeckLang, playbackSessionRef, audioRef, isPlayingRef, playbackRateRef, persistentVoiceMapRef, lastReadTurnRef, projectFileInputRef, fluencyRecorderRef, fluencyChunksRef, fluencyStreamRef, setIsPlaying, setIsPaused, setPlayingContentId, setError, setSocraticMessages, setSocraticInput, setIsSocraticThinking, setSocraticChatHistory, setIsFluencyRecording, setFluencyAssessments, setFluencyAudioBlob, setCurrentFluencyText, setStudentReflections, setInputText, setIsExtracting, setGenerationStep, setIsProcessing, setActiveView, setGeneratedContent, setHistory, setSelectedLanguages, addToast, t, warnLog, debugLog, callGemini, callGeminiVision, callTTS, cleanJson, safeJsonParse, fetchTTSBytes, addBlobUrl, stopPlayback, splitTextToSentences, sanitizeTruncatedCitations, normalizeResourceLinks, extractSourceTextForProcessing, getReadableContent, handleGenerate, handleScoreUpdate, flyToElement, getStageElementId, detectClimaxArchetype, pcmToWav, pcmToMp3, storageDB, AVAILABLE_VOICES, SOCRATIC_SYSTEM_PROMPT, _isCanvasEnv, _ttsState, personaState, adventureState, glossaryAudioCache, playingContentId, aiSafetyFlags, focusData, gameCompletions, globalPoints, isCanvas, labelChallengeResults, pasteEvents, wordSoundsHistory, adventureChanceMode, adventureCustomInstructions, adventureDifficulty, adventureFreeResponseEnabled, adventureInputMode, adventureLanguageMode, adventureTypingPaceEnabled, adventureFluencyEnabled, adventureConsistentCharacters, isAdventureStoryMode, isSocialStoryMode, socialStoryFocus, adventureArtStyle, adventureCustomArtStyle, useLowQualityVisuals, enableFactionResources, factionResourceMode, completedActivities, escapeRoomState, externalCBMScores, fidelityLog, flashcardEngagement, interventionLogs, isIndependentMode, phonemeMastery, pointHistory, probeHistory, saveFileName, saveType, studentProgressLog, surveyResponses, timeOnTask, wordSoundsAudioLibrary, wordSoundsBadges, wordSoundsConfusionPatterns, wordSoundsDailyProgress, wordSoundsFamilies, wordSoundsScore, focusMode, latestGlossary, toFocusText, personaReflectionInput, fluencyStatus, fluencyTimeLimit, selectedGrammarErrors, audioBufferRef, activeBlobUrlsRef, alloBotRef, isSystemAudioActiveRef, lastHandleSpeakRef, playbackTimeoutRef, recognitionRef, fluencyStartTimeRef, setIsGeneratingAudio, setPlaybackState, setDoc, setIsProgressSyncing, setLastProgressSync, setIsSaveActionPulsing, setLastJsonFileSave, setShowSaveModal, setStudentProgressLog, setIsGradingReflection, setIsPersonaReflectionOpen, setPersonaReflectionInput, setPersonaState, setReflectionFeedback, setShowReadThisPage, setFluencyFeedback, setFluencyResult, setFluencyStatus, setFluencyTimeRemaining, setFluencyTranscript, setShowFluencyConfetti, setSelectedGrammarErrors, releaseBlob, getSideBySideContent, playSequence, sessionCounter, SafetyContentChecker, db, doc, getFocusRatio, MathSymbol, getDefaultTitle, handleRestoreView, highlightGlossaryTerms, playSound, handleAiSafetyFlag, analyzeFluencyWithGemini, calculateLocalFluencyMetrics, applyGlobalCitations, chunkText, stickers, conceptMasteryLocal, user } = deps;
   try { if (window._DEBUG_PHASE_K) console.log("[PhaseK] executeSaveFile fired"); } catch(_) {}
+      const saveLabel = (key, fallback) => {
+          const value = typeof t === 'function' ? t(key) : '';
+          return typeof value === 'string' && value.trim() && value !== key ? value : fallback;
+      };
       const saveStillCurrent = () => typeof deps.isSaveRequestCurrent !== 'function' || deps.isSaveRequestCurrent();
-      const cancelledSave = { ok: false, cancelled: true, reason: 'save-context-changed', narration: 'Save cancelled because the dialog or project changed. Save again to download the current project.' };
+      const cancelledSave = { ok: false, cancelled: true, reason: 'save-context-changed', narration: saveLabel('student_interaction.ui.voice_cancelled', 'Save cancelled because the dialog or project changed. Save again to download the current project.') };
       if (!saveStillCurrent()) return cancelledSave;
-      if (!saveFileName.trim()) return { ok: false, reason: 'filename-required', narration: 'A filename is required before saving.' };
+      if (!saveFileName.trim()) return { ok: false, reason: 'filename-required', narration: saveLabel('save_dialog.name_needed', 'A filename is required before saving.') };
       let currentLog = [...studentProgressLog];
       const hasPendingTeacherAssessment = saveType === 'student' && history.some(quiz => quiz?.type === 'quiz' && (['teacher-graded', 'teacher-release'].includes(quiz.data?.deliverySettings?.feedbackTiming) || quiz.data?.answerKeysWithheld === true));
       if (saveType === 'student' && !hasPendingTeacherAssessment) {
@@ -2812,9 +2816,13 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
       const _hasVoice = dataStr.indexOf('data:audio') !== -1 || /"audioRecording"\s*:\s*"/.test(dataStr) || /"human-student"/.test(dataStr);
       const _hasSelText = /"selToolData"\s*:\s*\{\s*"/.test(dataStr) || /"selProgress"\s*:\s*\{\s*"/.test(dataStr) || /"selSnapshots"\s*:\s*\[\s*\{/.test(dataStr) || /"studentArtifacts"\s*:\s*\[\s*\{/.test(dataStr);
       if (_hasVoice || _hasSelText) {
-          const _msg = _hasVoice
-              ? "This project file contains a student's voice recording (an Oral Fluency read-aloud, a karaoke practice recording, and/or an SEL voice check-in). A recorded voice is identifiable, FERPA-protected student data.\n\nThe file uses the student's codename (not a real name), but save it only to a school-approved, encrypted location — don't email it or put it in personal cloud storage.\n\nSave anyway?"
-              : "This project file includes SEL activity data, which can contain a student's reflections, journal entries, or safety plan — identifiable, FERPA-protected student data.\n\nThe file uses the student's codename (not a real name), but save it only to a school-approved, encrypted location — don't email it or put it in personal cloud storage.\n\nSave anyway?";
+          const _ask = saveLabel('save_dialog.privacy_confirm', 'Save anyway?');
+          const _msg = [
+              _hasVoice && saveLabel('save_dialog.privacy_recording', 'This file contains a student’s voice recording.'),
+              _hasSelText && saveLabel('save_dialog.privacy_activity', 'This file contains student activity data that may include personal reflections, journal entries or a safety plan.'),
+              saveLabel('save_dialog.privacy_storage', 'Even with a codename, this data can identify a student and is protected by FERPA. Save only in encrypted storage approved by the school. Do not email the file or put it in personal cloud storage.'),
+              _ask
+          ].filter(Boolean).join('\n\n');
           const _spokenPrivacyConfirmed = !!(interactionOptions && interactionOptions.privacyConfirmed === true);
           // Field report 2026-09-11: "Save keeps cancelling, no clear error." This prompt went through raw
           // window.confirm(); the sandboxed Canvas iframe returns false from it INSTANTLY with no dialog, so
@@ -2829,7 +2837,12 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
               const _t0 = Date.now();
               if (_ux && typeof _ux.confirm === 'function') {
                   try {
-                      const _r = await _ux.confirm(_msg, { title: t('modals.save_project.title') || 'Save project', confirmText: 'Save anyway', tone: 'warning' });
+                      const _r = await _ux.confirm(_msg, {
+                          title: saveLabel('modals.save_project.title', 'Save project'),
+                          confirmText: _ask,
+                          cancelText: saveLabel('modals.save_project.cancel_btn', 'Cancel'),
+                          tone: 'warning'
+                      });
                       return { ok: !!_r, route: 'in-app', ms: Date.now() - _t0 };
                   } catch (_e) {
                       try { warnLog('[SaveFile] in-app privacy confirm threw; falling back to the native dialog', _e && _e.message); } catch (__) {}
@@ -2844,9 +2857,11 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
           const _decision = await _confirmPrivacy();
           try { warnLog('[SaveFile] privacy confirm — ' + _privacyKind + ' via ' + _decision.route + ' → ' + (_decision.ok ? 'confirmed' : 'declined') + ' in ' + _decision.ms + 'ms' + (_decision.suppressed ? ' (dialog SUPPRESSED by the host — not a user choice)' : '') + ' [saveType=' + saveType + ', canvas=' + (!!_isCanvasEnv) + ', bytes=' + dataStr.length + ']'); } catch (_) {}
           if (!_decision.ok) {
-              const _suppressedMsg = 'The browser blocked the privacy confirmation dialog, so the file was not saved. Reload and try again, or save from the Canvas "open in new tab" view.';
-              try { addToast(_decision.suppressed ? _suppressedMsg : (t('toasts.save_cancelled') || 'Save cancelled.'), _decision.suppressed ? 'error' : 'info'); } catch (_) {}
-              return { ok: false, cancelled: !_decision.suppressed, reason: _decision.suppressed ? 'privacy-dialog-suppressed' : 'privacy-declined', privacyKind: _privacyKind, dialogRoute: _decision.route, narration: _decision.suppressed ? _suppressedMsg : 'Save cancelled. The project remains open.' };
+              const narration = _decision.suppressed
+                  ? saveLabel('save_dialog.privacy_blocked', 'The browser blocked the privacy confirmation dialog. Nothing was saved. Open the app in a new tab and try again.')
+                  : saveLabel('student_interaction.ui.voice_cancelled', 'Save cancelled. The project remains open.');
+              try { addToast(narration, _decision.suppressed ? 'error' : 'info'); } catch (_) {}
+              return { ok: false, cancelled: !_decision.suppressed, reason: _decision.suppressed ? 'privacy-dialog-suppressed' : 'privacy-declined', privacyKind: _privacyKind, dialogRoute: _decision.route, narration };
           }
           if (!/CONFIDENTIAL/i.test(outName)) {
               const _dot = outName.lastIndexOf('.');
@@ -2928,16 +2943,17 @@ const executeSaveFile = async (deps, interactionOptions = {}) => {
       URL.revokeObjectURL(url);
       try { warnLog('[SaveFile] download ' + (_clickErr ? 'click THREW: ' + (_clickErr.message || _clickErr) : 'handed to the browser') + ' — ' + outName + ' (' + downloadPayload.length + ' chars, format=' + savedFormat + ', saveType=' + saveType + ', scope=' + saveKind + ', canvas=' + (!!_isCanvasEnv) + ', encrypted=' + /\.enc(\.|$)/i.test(outName) + ')'); } catch (_) {}
       if (_clickErr) {
-          const _dlMsg = 'The browser refused to start the download (' + (_clickErr.message || _clickErr) + '). Nothing was saved.';
+          const _dlMsg = saveLabel('save_dialog.save_failed', 'The browser refused to start the download (' + (_clickErr.message || _clickErr) + '). Nothing was saved.');
           try { addToast(_dlMsg, 'error'); } catch (_) {}
           return { ok: false, reason: 'download-blocked', narration: _dlMsg };
       }
-      addToast(`Project saved as ${outName}`, "success");
+      const started = saveLabel('save_dialog.download_started', 'Project download started.');
+      addToast(saveType === 'student' ? started : `${started} ${outName}`, "success");
       if (saveType === 'student') setStudentProgressLog(currentLog);
       setLastJsonFileSave(Date.now());
       setIsSaveActionPulsing(false);
       setShowSaveModal(false);
-      return { ok: true, format: savedFormat, kind: saveKind, fileName: outName, confidential: !!(_hasVoice || _hasSelText), narration: 'Project file saved to this device.' };
+      return { ok: true, format: savedFormat, kind: saveKind, fileName: outName, confidential: !!(_hasVoice || _hasSelText), narration: started };
 };
 
 const formatInlineText = (text, enableGlossary = true, isDarkBg = false, deps) => {
@@ -5631,8 +5647,8 @@ const buildKaraokeResourceEntries = (parts, options = {}) => {
 
 const _KR_SPOKEN_CUES = {
     en: { blank: 'blank', wordBank: 'Word bank', question: 'Question', problem: 'Problem', rateFrom: 'Rate from', to: 'to', part1: 'Part 1', part2: 'Part 2' },
-    fr: { blank: 'espace', wordBank: 'Banque de mots', question: 'Question', problem: 'Problème', rateFrom: 'Évaluez de', to: 'à', part1: 'Partie 1', part2: 'Partie 2' },
-    es: { blank: 'espacio', wordBank: 'Banco de palabras', question: 'Pregunta', problem: 'Problema', rateFrom: 'Califica de', to: 'a', part1: 'Parte 1', part2: 'Parte 2' },
+    fr: { blank: 'blanc', wordBank: 'Banque de mots', question: 'Question', problem: 'Problème', rateFrom: 'Évaluez de', to: 'à', part1: 'Partie 1', part2: 'Partie 2' },
+    es: { blank: 'espacio en blanco', wordBank: 'Banco de palabras', question: 'Pregunta', problem: 'Problema', rateFrom: 'Califica de', to: 'a', part1: 'Parte 1', part2: 'Parte 2' },
     de: { blank: 'Lücke', wordBank: 'Wortbank', question: 'Frage', problem: 'Aufgabe', rateFrom: 'Bewerte von', to: 'bis', part1: 'Teil 1', part2: 'Teil 2' },
     it: { blank: 'spazio', wordBank: 'Banca delle parole', question: 'Domanda', problem: 'Problema', rateFrom: 'Valuta da', to: 'a', part1: 'Parte 1', part2: 'Parte 2' },
     pt: { blank: 'espaço', wordBank: 'Banco de palavras', question: 'Pergunta', problem: 'Problema', rateFrom: 'Avalie de', to: 'a', part1: 'Parte 1', part2: 'Parte 2' },
@@ -6070,6 +6086,15 @@ const useKaraokeResourceAudio = ({
     const [regenSegId, setRegenSegId] = React.useState(null);
     const mountedRef = React.useRef(true);
     const localTokenRef = React.useRef(0);
+    const entriesSignature = React.useMemo(() => {
+        const first = entries[0];
+        return `${contentId || ''}|${language || ''}|${entries.length}|${first ? (first.segmentId || '') : ''}|${first ? String(first.text || '').slice(0, 32) : ''}`;
+    }, [contentId, language, entries]);
+
+    React.useEffect(() => {
+        setPrep(prev => (prev.busy ? prev : (prev.error || prev.done ? { busy: false, done: 0, total: 0, error: '' } : prev)));
+        setAudioTick(v => v + 1);
+    }, [entriesSignature]);
 
     React.useEffect(() => {
         mountedRef.current = true;
@@ -6311,6 +6336,7 @@ const useKaraokeResourceAudio = ({
 
     return {
         entries,
+        entriesSignature,
         sentences,
         isPlaying: activePlaying,
         activeIdx,
@@ -6396,6 +6422,8 @@ const KaraokeAudioControls = ({
     className = '',
 }) => {
     const [showEditor, setShowEditor] = React.useState(false);
+    const sig = audio ? audio.entriesSignature : '';
+    React.useEffect(() => { setShowEditor(false); }, [sig]);
     _ensureKaraokeThemeCss();
     if (!audio || !audio.totalCount) return null;
     const say = (key, fallback) => {
@@ -6415,6 +6443,7 @@ const KaraokeAudioControls = ({
         !hidePlayButton && React.createElement('button', {
             type: 'button',
             'data-karaoke-play-all': 'true',
+            'data-help-key': 'karaoke_read_aloud',
             'aria-pressed': audio.isPlaying,
             onClick: audio.togglePlayAll,
             className: 'min-h-11 inline-flex items-center gap-1.5 rounded-full border px-3.5 py-1.5 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (
@@ -6429,6 +6458,7 @@ const KaraokeAudioControls = ({
         canSave && React.createElement('button', {
             type: 'button',
             'data-karaoke-save-audio': 'true',
+            'data-help-key': 'karaoke_save_audio',
             'data-karaoke-audio-saved': allSaved ? 'true' : undefined,
             disabled: audio.prep.busy,
             'aria-busy': audio.prep.busy || undefined,
@@ -6482,6 +6512,7 @@ const KaraokeAudioControls = ({
         canRegen && React.createElement('button', {
             type: 'button',
             'data-karaoke-edit-audio-toggle': 'true',
+            'data-help-key': 'karaoke_edit_audio',
             'aria-expanded': showEditor,
             onClick: () => setShowEditor(v => !v),
             className: 'min-h-11 inline-flex items-center gap-1 rounded-full border border-slate-300 bg-white px-3 py-1.5 text-xs font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600',
@@ -6499,18 +6530,28 @@ const KaraokeAudioControls = ({
                 const ready = audio.isEntryReady(entry);
                 return React.createElement('div', {
                     key: entry.segmentId,
+                    'data-karaoke-edit-row-ready': ready ? 'true' : 'false',
                     className: 'flex items-center justify-between gap-2 rounded-lg border px-2.5 py-1.5 text-xs ' + (
                         isActive ? 'border-amber-400 bg-amber-50 font-semibold' : 'border-slate-200 bg-white'
                     ),
                 },
                     React.createElement('button', {
                         type: 'button',
+                        'data-help-key': 'karaoke_edit_audio_line',
                         onClick: () => audio.playFrom(entry.index),
                         className: 'min-h-9 flex-1 text-left text-slate-800 hover:text-indigo-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 rounded',
                     }, (ready ? '✓ ' : '') + entry.text),
+                    React.createElement('span', {
+                        className: 'shrink-0 rounded-full border px-2 py-0.5 text-[10px] font-bold ' + (
+                            ready
+                                ? 'border-emerald-200 bg-emerald-50 text-emerald-800'
+                                : 'border-slate-200 bg-slate-100 text-slate-600'
+                        ),
+                    }, ready ? say('common.saved', 'Saved') : say('common.not_saved', 'Unsaved')),
                     React.createElement('button', {
                         type: 'button',
                         'data-karaoke-regen-seg': entry.segmentId,
+                        'data-help-key': 'karaoke_edit_audio_regen',
                         disabled: Boolean(audio.regenSegId) || audio.prep.busy,
                         onClick: () => audio.regenerateEntry(entry),
                         className: 'min-h-9 shrink-0 rounded-lg border border-indigo-200 bg-indigo-50 px-2.5 py-1 text-xs font-bold text-indigo-900 hover:bg-indigo-100 disabled:opacity-50',
@@ -6579,6 +6620,7 @@ const KaraokeSentenceText = ({
 const KaraokeResourceReadAloud = {
     READ_ALOUD_STORE_CONTENT_IDS,
     buildEntries: buildKaraokeResourceEntries,
+    spokenCues: _krSpokenCues,
     collectParts: collectKaraokeResourceParts,
     enumerateSegments: enumerateKaraokeResourceSegments,
     useKaraokeResourceAudio,

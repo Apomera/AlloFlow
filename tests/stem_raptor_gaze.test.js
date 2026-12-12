@@ -54,13 +54,27 @@ describe('Raptor iris surface',()=>{
   });
 });
 
-const surround=Function('THREE','return ('+body('createRaptorEyeSurroundGeometry')+')')(THREE);
+const surround=Function('THREE',body('eyePlacement')+';return ('+body('createRaptorEyeSurroundGeometry')+')')(THREE);
 describe('Attached eye surrounds',()=>{
   for(const owl of [false,true])it('keeps the iris opening clear with outward-facing finite rims: '+owl,()=>{
     const g=surround(owl,0x927451),p=g.attributes.position,ids=g.index.array,a=new THREE.Vector3(),b=new THREE.Vector3(),c=new THREE.Vector3();expect(p.count).toBe(198);
     for(const attribute of Object.values(g.attributes))expect(Array.from(attribute.array).every(Number.isFinite)).toBe(true);
-    for(const side of [-1,1]){const normal=new THREE.Vector3(side*(owl?0.115:0.181),0.054,owl?0.18:0.135).normalize(),q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),normal).invert(),base=side<0?0:99;
-      for(let i=0;i<99;i++){a.fromBufferAttribute(p,base+i).addScaledVector(normal,-(owl?0.226:0.2205)).applyQuaternion(q);expect(Math.hypot(a.x/0.036,a.y/0.028)).toBeGreaterThan(0.99999);}
+    for(const side of [-1,1]){
+      const normal=owl?new THREE.Vector3(side*.233,.108,.968).normalize():new THREE.Vector3(side*.181,.054,.135).normalize();
+      const anchor=owl?new THREE.Vector3(side*.086,.042,.202).setLength(.233):normal.clone().multiplyScalar(.2205);
+      const q=new THREE.Quaternion().setFromUnitVectors(new THREE.Vector3(0,0,1),normal).invert(),base=side<0?0:99;
+      for(const offset of [0,33,66]) {
+        const normals = g.attributes.normal;
+        expect(a.fromBufferAttribute(normals,base+offset).distanceTo(b.fromBufferAttribute(normals,base+offset+32))).toBeLessThan(1e-6);
+      }
+      for(let i=0;i<99;i++){
+        a.fromBufferAttribute(p,base+i);
+        if(i>=66)expect(a.length()).toBeCloseTo(owl ? .22425:.22,6);
+        a.sub(anchor).applyQuaternion(q);
+        const r=Math.hypot(a.x/(owl ? .036*1.24:.036),a.y/(owl ? .028*1.48:.028));
+        expect(r).toBeGreaterThan(.99999);
+        if(i<33){expect(r).toBeCloseTo(1,5);expect(a.z).toBeCloseTo(0,6);}
+      }
     }
     for(let i=0;i<ids.length;i+=3){a.fromBufferAttribute(p,ids[i]);b.fromBufferAttribute(p,ids[i+1]);c.fromBufferAttribute(p,ids[i+2]);const center=a.clone().add(b).add(c);expect(b.sub(a).cross(c.sub(a)).dot(center)).toBeGreaterThan(0);}
     g.dispose();

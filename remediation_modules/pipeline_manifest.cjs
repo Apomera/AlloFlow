@@ -3,7 +3,7 @@
 /**
  * Generated-compatibility modular manifest for doc_pipeline_source.jsx.
  *
- * The 9 ordered slices under remediation_modules/pipeline/ partition
+ * The 10 ordered slices under remediation_modules/pipeline/ partition
  * doc_pipeline_source.jsx along AST-verified statement boundaries (verified by
  * dev-tools/verify_remediation_modularization.cjs). Concatenating them in order
  * reproduces doc_pipeline_source.jsx 100% byte-identically so all existing
@@ -27,6 +27,7 @@ const DOC_PIPELINE_PARTS = Object.freeze([
   'remediation_modules/pipeline/04_reports_and_inplace_tagging.js',
   'remediation_modules/pipeline/05_resource_and_pack_generators.js',
   'remediation_modules/pipeline/06_core_lock_and_exports.js',
+  'remediation_modules/pipeline/07_pdf_repair_monitor.js',
 ]);
 
 function sha256Buffer(buf) {

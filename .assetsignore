@@ -887,3 +887,15 @@ docs/word-sounds-review-2026-10-18.md
 docs/word-sounds-review-2026-10-21-followup.md
 docs/word-sounds-review-2026-10-21.md
 docs/word-sounds-xp-ipa-refinements-2026-10-17.md
+
+# AlloPack authoring sources, shot-list notes, and raw/intermediate media (~4,892 files, ~1.87 GB).
+# Shipped packs in allopacks/current/*.allopack.json embed WebP images inline as base64 data URIs;
+# verified 0 runtime references in AlloFlowANTI.txt, *_module.js, catalog/, guide/, or HTML pages.
+# Kept in Git for authoring/tests, excluded from Cloudflare CDN upload to preserve static-file headroom.
+allopacks/media/
+allopacks/authoring/
+allopacks/*.IMAGES.md
+
+# Modular English UI string source files (build input for dev-tools/build_ui_strings.cjs;
+# compiled to ui_strings_core.js + ui_strings_stem.p*.js at build time, never fetched raw).
+i18n_src/

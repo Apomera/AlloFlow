@@ -1,6 +1,15 @@
 /* Keep desktop navigation visible above the shared 1024px mobile breakpoint
    and compact enough to stay on a single row at 1025px–1220px (Chromebooks/tablets). */
 @media (min-width: 1025px) {
+    .navbar-inner {
+        max-width: 1300px;
+        gap: 16px;
+    }
+
+    .navbar .nav-links {
+        gap: 16px;
+    }
+
     body:not(.promo-page) .nav-links {
         display: flex;
     }
@@ -23,9 +32,9 @@
         flex-shrink: 0;
     }
 
-    .nav-links,
-    .promo-page .nav-links {
-        gap: 11px;
+    .navbar .nav-links,
+    .promo-page .navbar .nav-links {
+        gap: 9px;
         font-size: 0.8rem;
     }
 
@@ -38,5 +47,11 @@
         padding: 8px 13px;
         font-size: 0.76rem;
         gap: 5px;
+    }
+}
+
+@media (min-width: 1025px) and (max-width: 1090px) {
+    .nav-logo > span:has([data-release-version]) {
+        display: none;
     }
 }

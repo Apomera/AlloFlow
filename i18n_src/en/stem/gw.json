@@ -1,0 +1,17 @@
+{
+  "gw": {
+    "previewStarterPlacement": "Preview architectural starter placement",
+    "searchToolsPlaceholder": "Search tools",
+    "previewDirectionalMove": "Preview a directional move",
+    "previewSelectedBlockChanges": "Preview selected block changes",
+    "previewSavedStampPlacement": "Preview saved stamp placement",
+    "continuePrintLabRevision": "Continue the Print Lab revision",
+    "editableFileReviewActions": "Editable file review actions",
+    "buildingHistory": "Building history",
+    "returnToBuildTools": "Return to build tools",
+    "expandFreeBuildStudio": "Expand Free Build Studio",
+    "collapseFreeBuildStudio": "Collapse Free Build Studio",
+    "localSaveStatus": "Local save status",
+    "printPreparationSteps": "Print preparation steps"
+  }
+}

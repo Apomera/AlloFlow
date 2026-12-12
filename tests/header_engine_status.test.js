@@ -41,12 +41,14 @@ const ALL_LOCAL = { ai: { backend: 'ollama' }, selectedVoice: 'kokoro:af_heart',
 
 function mount(extra = {}, collapsed = true) {
   localStorage.setItem('allo_header_collapsed', collapsed ? 'true' : 'false');
-  const { mic = 'auto', ...rest } = extra;
+  const { mic = 'auto', disableAnimations = false, ...rest } = extra;
   localStorage.setItem('alloflow_voice_pref', JSON.stringify({ engine: mic }));
   const base = { t: key => key, APP_CONFIG: {}, isStudentLinkMode: false, history: [], ...rest };
   const Blank = () => null;
   const props = new Proxy(base, { get: (o, k) => k in o ? o[k] : typeof k !== 'string' ? undefined : /^[A-Z][a-z]/.test(k) ? Blank : /^(set|handle|on|toggle|open|close|start|join|dismiss)/.test(k) ? () => {} : undefined });
-  const Shell = () => React.createElement(window.AlloRoleContext.Provider, { value: TEACHER }, React.createElement(() => HeaderBar(props)));
+  const Shell = () => React.createElement(window.AlloRoleContext.Provider, { value: TEACHER },
+    React.createElement(window.AlloThemeContext.Provider, { value: { theme: 'light', colorOverlay: 'none', disableAnimations } },
+      React.createElement(() => HeaderBar(props))));
   host = document.createElement('div'); document.body.append(host); root = createRoot(host);
   act(() => root.render(React.createElement(Shell)));
 }
@@ -56,6 +58,54 @@ const rowText = (pop, key) => pop.querySelector(`[data-engine-row="${key}"]`)?.t
 const micEvent = active => act(() => { window.__alloMicActive = active; window.dispatchEvent(new CustomEvent('alloflow:mic-activity', { detail: { active } })); });
 
 describe('one engine control in both header layouts', () => {
+  it.each(['esperanto', 'lao', 'chin_falam', 'karen'])('labels the motion control and device preference in %s', slug => {
+    const pack = JSON.parse(readFileSync(resolve('lang', slug + '.js'), 'utf8'));
+    const t = key => key.split('.').reduce((v, part) => v?.[part], pack);
+    mount({ ...ALL_LOCAL, t, disableAnimations: true }, false);
+    const button = host.querySelector('[data-help-key="header_settings_anim"]');
+    expect(button.getAttribute('aria-label')).toBe(pack.header.reduce_animations);
+    expect(button.getAttribute('aria-pressed')).toBe('true');
+    expect(document.getElementById(button.getAttribute('aria-describedby')).textContent).toBe(pack.header.motion_scope);
+  });
+
+  it.each([
+    ['french_canadian', 'off', true], ['hebrew', 'webspeech', false],
+    ['chin_falam', 'webspeech', true], ['karen', 'off', false],
+    ['tamil', 'whisper', true], ['german', 'gemini', false]
+  ])('uses the shipped %s pack for the status, microphone and service details', (slug, mic, collapsed) => {
+    const pack = JSON.parse(readFileSync(resolve('lang', slug + '.js'), 'utf8'));
+    const t = (key, params) => key.split('.').reduce((v, part) => v?.[part], pack)
+      ?.replace?.(/\{(\w+)\}/g, (token, name) => params?.[name] ?? token);
+    const h = pack.header;
+    const mode = ['webspeech', 'gemini'].includes(mic) ? 'cloud' : 'local';
+    const micLabel = {
+      off: h.engine_mic_off, whisper: h.engine_whisper_local,
+      webspeech: h.engine_browser_speech_online, gemini: h.engine_gemini_audio_cloud
+    }[mic];
+    mount({ ...ALL_LOCAL, mic, t }, collapsed);
+    const accessibleName = () => pill().getAttribute('aria-label');
+    expect(pill().getAttribute('data-engine-overall')).toBe(mode);
+    expect(accessibleName()).toContain(h.active_engines_heading);
+    expect(accessibleName()).toContain(h['engine_overall_' + mode]);
+    expect(accessibleName()).toContain(micLabel);
+    expect(accessibleName()).not.toMatch(/\{\w+\}|header\.engine_/);
+    if (mic !== 'off') {
+      micEvent(true);
+      expect(accessibleName()).toContain(h.engine_mic_listening);
+      expect(pill().textContent).toContain(h.engine_mic_listening_short);
+      micEvent(false);
+      expect(accessibleName()).not.toContain(h.engine_mic_listening);
+    }
+    const pop = openPopover();
+    expect(pop.getAttribute('aria-label')).toBe(h.active_engines_aria);
+    expect(pop.querySelector('[data-engine-overall-note]').textContent).toContain(h['engine_overall_' + mode + '_note']);
+    expect(rowText(pop, 'ai')).toContain(h.engine_ai_model);
+    expect(rowText(pop, 'tts')).toContain(h.engine_kokoro_local);
+    expect(rowText(pop, 'tts')).toContain(h.engine_read_aloud_tts);
+    expect(rowText(pop, 'stt')).toContain(h.engine_stt_mic);
+    expect(rowText(pop, 'stt')).toContain(micLabel);
+  });
+
   it('renders in the compact header and in the expanded header', () => {
     mount(ALL_LOCAL, true);
     expect(host.querySelectorAll('[data-header-engine-status]')).toHaveLength(1);

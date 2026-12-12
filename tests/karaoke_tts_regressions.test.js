@@ -196,6 +196,7 @@ describe('KaraokeReaderOverlay on-demand lifecycle', () => {
     expect(preparingStatus.textContent).toContain('Preparing first sentence...');
 
     const play = host.querySelector('button[aria-label="Play"]');
+    expect(play.textContent).toContain('Play');
     await act(async () => { play.click(); });
 
     const status = host.querySelector('#karaoke-audio-loading-status');
@@ -210,7 +211,8 @@ describe('KaraokeReaderOverlay on-demand lifecycle', () => {
     expect(spinner.classList.contains('motion-reduce:animate-none')).toBe(true);
     expect(play.getAttribute('aria-busy')).toBe('true');
     expect(play.getAttribute('aria-describedby')).toBe('karaoke-audio-loading-status');
-    expect(play.textContent).toContain('Loading');
+    expect(play.getAttribute('aria-label')).toBe('Stop loading audio');
+    expect(play.textContent.trim()).toBe(play.getAttribute('aria-label'));
     expect(play.querySelector('svg.animate-spin')).toBeTruthy();
 
     await act(async () => {

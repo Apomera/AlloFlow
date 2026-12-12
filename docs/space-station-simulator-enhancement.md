@@ -7,6 +7,647 @@ and hypervelocity debris shielding.
 Existing crew-shift activities, learning checks, keyboard navigation,
 reduced-motion behavior and diagram alternatives remain.
 
+### Exploring the 3-D scenes
+
+Compare the station in daylight and eclipse. The blue fill keeps the
+structure readable in shadow while direct sunlight and solar input drop
+to zero. Cloud cells and surface relief are procedural illustrations.
+Inspect Progress and Cygnus to see their service panels, blanket seams
+and raised collars. The layout of these details is schematic.
+
+Inside Harmony, look for the segmented hatch bands and the rounded
+purple transfer bag. The four open brackets around the passage mark
+the same clearance radius as the original ring. The illuminated panels
+and deck fixtures help show the route through the next hatch.
+
+Run `node dev-tools/space_station_scene_qa.cjs` for WebGL screenshots
+at desktop and phone sizes, including the two freight craft and eclipse.
+
+### Investigating the station
+
+Choose **3-D Station → Find a part**. Start with **Prepare a spacewalk**.
+Ask how the crew can get outside while keeping the cabin pressurized.
+Pick a module on the model or use **Selected part** with the keyboard.
+Read the purpose and the measurement beside the list. **Check selection**
+tests the clue. **Hint** adds another piece of evidence.
+
+Use **Center in 3D** to see an exterior view and **Field guide** to read
+the module diagram, science, model limits and source links. **Frame in 3D**
+returns to the station. The list and field guide work without WebGL.
+The illustrated views show relative locations. They do not specify a
+safe path between worksites.
+
+**Look through the Cupola from two sides.** Center the Cupola on the
+map. Count six sloping panes around the round window. Try the noon and
+midnight lighting presets without moving the camera. Which pane changes
+most? Look for a change in the reflection on the Earth-facing pane.
+Next, enter the Cupola in **Crew shift** and describe what an observer
+can see through the windows. How is a view through a pane different
+from the reflection on its outside?
+
+The exterior glass samples the rotating globe and cloud layer already
+in the scene. The tint, seals and brightness are illustrations. The
+interior has its own observation targets. High contrast uses a solid
+window tint. With reduced motion the camera moves to each target
+immediately. Otherwise it tries a curved route and switches directly
+when the route would clip through the modeled surroundings.
+
+| Investigation | Parts to find | Evidence to discuss |
+| --- | --- | --- |
+| Build a home | Zarya, Unity, Zvezda | A structural connection still needs utility lines. |
+| Supply the crew | Leonardo, Tranquility, Harmony | At 98% recovery, 2 kg of a 100 kg input needs replacing. |
+| Run an experiment | Destiny, Columbus, Kibo, Nauka | Weaker buoyancy can reveal fluid behavior that mixing masks on Earth. |
+| Prepare a spacewalk | Quest, truss, Cupola | An internal hatch separates the cabin from the crew lock. |
+
+After the final clue, choose **Explain the system**. Ask which measurement
+or observation supports the answer. Each completed investigation offers a
+diagram problem. Select a part or step in the diagram, then use **Check
+evidence**. Changing the selection clears the previous result. **Back
+to clues** returns to the completed investigation.
+
+| Diagram problem | What to look for |
+| --- | --- |
+| Trace a radio signal | The higher relay satellite can see both the station and a distant Earth terminal. |
+| Capture a supply craft | At **Snare**, the cables hold the shaft. The fixture still has to seat. |
+| Place an experiment | **Outside** gives a sample prolonged exposure to low pressure. Both locations have microgravity. |
+| Find the pressure boundary | The **Bulkhead** and the closed hatch separate the two chambers. |
+
+Hiding the clues or switching jobs keeps each job’s place while the map
+is open. Leaving the map clears the practice questions. **Explored**
+counts the distinct parts recorded in the station save, including the
+truss. Rechecking a part adds no discovery.
+
+Run `node dev-tools/space_station_scene_qa.cjs after --parts --gallery`
+to exercise selections, camera angles, guide navigation and reasoning.
+Use `after --entry` to check the first screen at four viewport widths,
+`after --travel` for animated camera transitions and `after --glass`
+for the same pane at noon, at midnight, in high contrast and in cutaway.
+Add `--shipped` to select `spaceStation` through the STEM tile loader
+inside the preview. It checks the tool list, SHA-256 content pin and
+SHA-384 integrity record in all three hosts, then verifies the browser
+requested the pinned public copy and registered the tool. When updating
+the plugin, keep its `pluginContentPins` entry in sync with the first
+eight digits of the SHA-256 hash. The regular build refreshes this entry.
+
+### Three passes over a rotating Earth
+
+In **Orbit Lab → Inclination**, choose **Explore three passes in 3-D**.
+Use 420 km, 51.6° and Cape Canaveral. Predict which orbit will give
+the highest elevation above the local horizon. The three peaks are
+about −7.2°, 7.4° and 62.4°. Ask why the second orbit clears the
+horizon but misses the 10° limit. Change the limit to 0° and compare.
+
+Choose orbit 3 and **Zoom to pass**. At 10° the station is in range
+for about 6 minutes 39 seconds. Inspect the two crossings and the peak.
+Raise the minimum elevation to 30°. Predict the effect on both the green
+circle and the time in range. The green circle encloses the ground
+positions that satisfy the limit for this observer and orbital altitude.
+
+Return to 10°, choose orbit 3, zoom in and switch to **Sky compass**.
+North is at the top, east on the right. The horizon is the outer rim
+and overhead is the center. Compare **Start**, **Peak** and **End**.
+The station passes from the southwest (232°) through the northwest
+(314° at peak elevation) to the northeast (36°). Bearings increase
+clockwise from north. A bearing of 360° means the same thing as 0°.
+
+White dots show equal intervals of 30 seconds. Tap a trail to seek,
+or use the keyboard on the elapsed time slider. The arrow shows the
+direction of travel. Compare the next 30 seconds at **Start** and
+**Peak** using **+30 s**. The angle shown is the separation between
+the two sight lines, accounting for changes in both elevation and bearing.
+Why do the dots spread
+out near the peak? The apparent speed rises from about 0.12°/s to
+0.90°/s as the station passes close by. Its orbital speed is constant.
+The approaching and receding readings measure the change in distance
+to the observer, a different quantity from either speed.
+
+**Freeze Earth rotation** holds the surface fixed for a comparison.
+All three tracks then coincide. Restore rotation and try an equatorial
+or polar orbit. **Follow station** changes the camera without changing
+the path. The graph remains available without WebGL.
+
+The model uses a spherical Earth, uniform rotation, a circular orbit,
+and a chosen starting longitude of 60°W. Pass windows are clipped at
+the beginning and end of the simulation. They describe geometry only.
+Terrain, atmospheric refraction, light and weather affect real sightings.
+
+Run `node dev-tools/space_station_scene_qa.cjs --passes` for geometry,
+playback, keyboard, mobile and WebGL fallback checks. Use
+`--geometry-only` for the numerical checks alone.
+
+### Orbit Lab comparison
+
+Open **Orbit Lab → Transfer flight deck → Compare in 3-D**. Start at
+420 km and target 800 km. The cyan ring follows a second craft that
+continues on the original circular orbit. Predict which craft will lead
+at arrival. Compare **Early coast**, **Same angle** and **Arrival**.
+
+The first burn moves the transfer craft ahead. As it climbs, its
+sideways speed decreases and it has farther to travel per degree.
+The cyan craft catches up in angle while still below the transfer craft.
+At arrival the transfer craft trails by about 7.61°. Try **Lower 100 km**
+and check whether the order reverses. Compare **Arrival** with **Second
+burn** to see which readings change instantly.
+
+The chart shows angular lead over time. The distance is the straight line
+between the craft. The model uses a common orbital plane and instantaneous
+burns. Globe tilt is a camera setting. Earth markings are illustrative.
+The flat diagram and the 3-D view share the same flight state.
+
+At **Arrival** or **Second burn**, choose **What if we skip the second
+burn?** The comparison now starts both craft at the target radius.
+Predict their altitudes 48.4 minutes later for the 420 to 800 km case.
+Leave the burn at 0% and use **Play motion** or **½ orbit**. The craft that skipped the burn
+returns to 420 km, while the other stays at 800 km. Their separation
+also includes a difference in angle. Try lowering the orbit to see why
+the second burn must slow the craft in that case. **Back to flight deck**
+restores the original comparison. The trial has its own clock.
+
+For a challenge, choose **½ orbit** and change the second burn in 5%
+steps. The shaded band allows an altitude error of one quarter of the
+original altitude change. On a 420 to 800 km transfer, the lower edge
+is 705 km. Try 75% and 80%. Which is the first setting that stays in
+the band? At 80% the opposite side reaches about 722 km. Compare with
+100%, where the two craft coincide for the entire flight.
+
+The slider scales the signed change in speed. Vis-viva gives the new
+semimajor axis and Kepler's equation gives the path. Adjusting the burn
+preserves the fraction of the new half-period, so elapsed minutes can
+change. Both craft in each trial are compared at the same elapsed time.
+
+Run `node dev-tools/space_station_scene_qa.cjs --globe` for orbit math,
+desktop and phone checks, or use `--alignment-only` for the math alone.
+
+### Tranquility reaction torque
+
+In **Crew shift → Tranquility**, predict which posture will give the larger
+roll rate. Choose **Start tucked** and tap **Hold tool** once. Repeat with
+**Start extended**. Both starts place you at rest by the same filter,
+release the handrail and leave the repair unfinished. Compare the two
+first-turn readings before completing the repair.
+
+The extended posture has twice the assumed rotational inertia in this
+classroom model. The same angular impulse produces half the change in
+roll rate, about 4°/s versus 8°/s. The rates are illustrative. Observe
+what happens to the deck angle after you release the tool. Choose
+**Catch rail** and hold the tool for 1.5 seconds. Why does the deck stop
+turning even though the wrench can still turn?
+
+Run `node dev-tools/space_station_scene_qa.cjs --torque` to check the
+posture comparison, rail catch and braced repair.
+
+### Destiny water experiment
+
+Choose **Crew shift → Destiny → Face glovebox**, then **Secure sample**.
+Predict how far water will travel in 0.5 seconds and 2 seconds. Run both
+trials and compare the two bars. Four times the valve time delivers four
+times the volume, but the wet front travels only twice as far. The model
+assumes constant inflow and square-root spreading up to saturation.
+Each trial starts fresh. The enlarged bead shows the remaining supply.
+
+Find a time that delivers at least 2.7 mL and stays below the 3.3 mL
+cutoff at 1.3 mL/s. Try matching that dose by holding V. Once the wick
+is primed, continue to the camera step in the research procedure.
+Run `node dev-tools/space_station_scene_qa.cjs --destiny` to check the
+short dose, overflow cutoff and successful trial.
+
+### Cupola observation
+
+In **Crew shift → Cupola**, choose the cloud vortex, aurora or city lights
+below the 3-D view. Try **Center target**, then compare the 1× and 2.5×
+views. What surrounding evidence disappears when you zoom in? For example,
+follow the lights from Cairo along the Nile across the window frames.
+These are illustrated scenes. Six angled panes and a central round window
+share a single image for each target.
+
+Centering changes the direction of the camera. Zoom changes its field of
+view. Students still need to reach the camera, brace at the rail, hold
+the exposure steady and close the shutters. Run
+`node dev-tools/space_station_scene_qa.cjs --cupola` to check target selection,
+aiming, magnification, crew state and shutter views.
+
+### Spacewalk from Quest to the pump
+
+In **Missions**, choose **Spacewalk · 3D**. Drag or use the arrow keys
+to orbit the crew, route and pump cameras. Home recenters the selected
+camera. Use the next marker or the buttons below the scene to clip a tether,
+move, and secure the four bolts. The route diagram and action buttons also
+work without WebGL.
+
+**Try a controlled comparison.** At Quest, save a 36 N·s push with an empty
+pack. Predict what changes when you add 60 kg while keeping the same push.
+The model starts at 180 kg including the suit. Coast speed falls from
+0.20 to 0.15 m/s, but both catches require 72 N for half a second. Find
+the smallest whole-number impulse that meets both the 20 s and 88 N goals.
+At the pump, try the same wrench pulse with the boots free and secured.
+Compare the turn at motor cutoff with the turn two seconds later.
+
+Each rehearsal integrates a constant push, a straight coast and an equal
+opposing catch. The 0.5 s ramps, slack tethers, 4 m per map unit and the
+fixture limits are classroom assumptions. The crossing preview assumes a
+clip ahead and spends nothing. Mission actions use fixed costs. Six clips
+and moves cost 36% in total and four bolts cost 20%, leaving 44%. The
+forecast accounts for each clip when paid. A successful move gets a short
+accelerated replay unless reduced motion is enabled.
+
+Run `node dev-tools/space_station_scene_qa.cjs after --eva` to check the
+motion model, trial comparisons, projected buttons, completed budget,
+phone layout and context-loss fallback.
+
+### Rotation lab
+
+Choose **Missions → Rotation · 3D**. The docking flight pauses in place.
+The practice rig holds the capsule center still so students can isolate a
+turn. Its ring can rotate independently of the station. It uses idealized
+jets, inertia and alignment limits. The regular docking challenges still
+model translation with fixed attitude.
+
+**Opening question.** If two equal jets push in opposite directions, can
+they turn a spacecraft? In **Forces**, the gold arrows show the forces on
+the capsule. The exhaust streams point the other way. Choose **First
+cutoff**. Observe which arrows disappear and what the roll rate does.
+Use **Brake starts** to see the opposite pair. At **Final cutoff**, compare
+the roll rate with the angle left to turn.
+
+**Partner test, 8 minutes.** One person predicts the result. The other
+operates the controls. Switch roles between the second and third trials.
+
+1. Open **Stop on the mark**. Use **Tail** and **Play**. Watch the mint
+   arrow relative to the gold slot. Repeat in **Pilot**. Which object
+   appears to turn in each camera? The small dial always looks from behind.
+2. Keep the default 1 s right and 1 s left pulses. Use **Save trial**.
+   Change only the coast. The dashed trace and the pink notch show the
+   saved trial at the current elapsed time. They end with its last sample.
+3. For a deliberate miss, set a 6 s coast. Choose **On mark** to inspect
+   the first exact crossing. Would you accept this alignment? Compare
+   the relative spin with the limit before choosing **Check hold**.
+4. Keep adjusting the coast. The angle must stay within 1° and relative
+   spin within 0.20°/s for all three seconds after the final cutoff.
+   After a successful hold, try to reduce total impulse. For an even
+   comparison, shorten both pulses by the same amount.
+5. Select **Moving ring**. Test the settings that stopped the capsule.
+   What should still be moving at the end? Compare **Angle** and **Speed**
+   and try shortening the left pulse.
+
+| Trial | Right, coast, left (s) | Jet impulse | End error | End relative speed |
+| --- | --- | ---: | ---: | ---: |
+| Fixed, default | 1, 2, 1 | 800 N·s | 12.81° | 0°/s |
+| Fixed, longer coast | 1, 4.2, 1 | 800 N·s | 0.21° | 0°/s |
+| Fixed, minimum impulse | 0.45, 11.2, 0.45 | 360 N·s | 0.04° | 0°/s |
+| Moving, copied stop | 1, 4.2, 1 | 800 N·s | 13.38° | 1.43°/s |
+| Moving, matched | 1, 6.3, 0.75 | 700 N·s | 0.12° | 0°/s |
+| Moving, minimum impulse | 0.70, 11.25, 0.45 | 460 N·s | 0.01° | 0°/s |
+
+**Find the minimum without guessing.** Each 0.05 s click changes the
+final roll rate by about 0.286°/s. That exceeds the 0.20°/s limit. The
+fixed target therefore needs equal pulse times. To follow the ring,
+make the right pulse five clicks longer than the left. Keep this
+difference while shortening both pulses. Adjust the coast to control
+the angle without spending more impulse.
+
+At the minimum, accept any coast from 10.80 through 11.55 s for the
+fixed mark or 10.90 through 11.60 s for the moving ring, in 0.05 s
+steps. Ask for evidence that a smaller pair cannot work. With both
+pulses one click shorter, even the longest coast of 12 s falls short
+by 1.58° for the fixed mark or 1.76° for the moving ring. These minima
+apply to the three sliders and their allowed times.
+
+**Catch the mark.** Choose **Time the brake** in either roll exercise.
+The clock begins just after the 1 s right pulse. Play the coast, slow it
+down or use the 0.10 s steps. Choose **Fire left jets** before the marks
+meet. In the focused viewer, P starts or pauses, R reads the instruments,
+and Space fires the armed pair. **Preview braking** adds a pink notch
+showing the predicted final gap relative to the moving mark. **Compare
+with plan** replaces the saved trace with this timed run. Its exact timing
+survives in the saved trial. Loading a timed run into the pulse sliders
+rounds it to the nearest 0.05 s. Returning to the plan preserves the
+original settings. Closing the rig keeps plans, saved trials and completed
+challenges while the Missions tab stays open.
+
+The ideal firing times measured from zero are 5.236 s for the fixed mark
+and 7.273 s for the moving ring. The corresponding allowances are about
+±0.175 s and ±0.233 s. Each brake exactly cancels the relative rate. A
+later brake adds more travel at the unbraked relative rate, which is
+smaller when the ring turns in the same direction.
+
+**Turn order.** Try both orders, using **Reverse turns and compare**.
+A 60° left roll followed by a 30° pitch up leaves an orientation error
+of 29.74° and a nose tilt of 28.96°. Pitch first and then roll to align
+both marks. Both orders come to rest after using 3,200 N·s. The first
+turn carries the second axis along with the capsule. Try yaw in place
+of pitch to test the explanation.
+
+**Free spin.** Choose **Outside** and leave **Guides** on. Compare
+**Final cutoff** and **Drift end** with the same camera. The mint arrow
+gives the direction of angular velocity. The pink arrow gives the direction
+of angular momentum. Read the lab-frame momentum components and the
+rotating body rates in **Show the physics**. The default combined turn has
+215.76 J of rotational energy throughout the 15 s coast. How can the body
+rates change if the lab momentum stays constant?
+
+**One vector, two observers.** Reset Free spin and choose **Compare frames
+at cutoff**. The clock stops at 5 s. Predict which observer will see the
+pink arrow move away from the white circle. Press **Play** or advance to
+**Drift end**, then switch between **Lab axes** and **Body axes**. The
+instant and the scale of the two momentum plots stay the same. In the
+instrument, arrow length is fixed so direction is easier to compare.
+The graph shows the actual signed components in kg·m²/s.
+
+| Axes | X, Y, Z at cutoff | X, Y, Z after 15 s of drift | Change in direction |
+| --- | --- | --- | ---: |
+| Fixed in the lab | 1180.67, 807.51, 1447.15 | 1180.67, 807.51, 1447.15 | 0.00° |
+| Turning with the capsule | 1430.42, −143.52, 1440.00 | −41.98, −1436.99, 1440.00 | 57.58° |
+
+Both observers measure the same magnitude, 2034.77 kg·m²/s. In the
+capsule view the measuring axes turn, so the components change. Try
+**Roll left** for both pulses. The arrow now stays fixed in both frames
+because it lies on the roll axis. Choose **Roll right** for the second
+equal pulse. Zero angular momentum has no direction, so the angle
+readings become dashes. Ask students how that differs from a reading of
+0.00°. The **Read instruments** button announces components and direction
+changes. Without WebGL the two projections show X and Z horizontally,
+each with Y up.
+
+**Model.** Net force is zero. The two 200 N forces act on parallel lines
+1.8 m either side of the mass center. Their torques add to 720 N·m. Total
+jet impulse adds the magnitudes of the individual impulses. It is a measure
+of thruster use. Roll inertia is 7,200 kg·m², and pitch and yaw inertia
+are each 14,400 kg·m². Positive angles point left in the aft view. The
+moving ring turns at −0.025 rad/s. Single-axis burns use constant angular
+acceleration. Coast segments use the torque-free symmetric-top solution.
+Mixed-axis burns integrate Euler’s equations and the attitude quaternion
+together with fourth-order Runge-Kutta steps no longer than 1/60 s. The
+orientation error is the shortest rotation between the two orientations.
+The model omits contact forces, orbital-frame rotation, mass changes and
+external torques during the coast.
+
+Use `node dev-tools/space_station_scene_qa.cjs after --rotation --shipped`
+for the basic flight, force cameras, keyboard and accessibility checks.
+Substitute `--rotation-live` for the braking challenge or
+`--rotation-turns` for order, frame changes, touch scrubbing and WebGL
+loss. The unit suite is in `tests/space_station_rotation.test.js`.
+
+
+### Three-axis docking and flight recorder
+
+**Pick a starting point.** For a first encounter, try **Overshoot**. Ask
+learners to point to the nose and describe its motion before reading any
+numbers. For a controlled experiment, use **Two burns · 3D** and change
+only the order of the pulses. The two printable packets have matching
+pages. Page 1 covers Two burns and page 2 covers Overshoot. Pages 3 and 4
+cover the fixed mark, moving ring, brake timing and turn order in the
+Rotation lab. Each page can stand alone. Students can type their answers
+or print the pages and write by hand.
+
+The side chart opens with time paused. Give everyone a moment to find the
+solid capsule and the outline at the end of the dotted forecast. Choose
+**Start flight** or press **P** on the chart to run. Press **P** again
+to pause. Each practice button resets the capsule and waits. **New
+approach · Run** starts another attempt immediately.
+
+Use the shortcuts below the practice starts to open the **Range graph**,
+**Brake rehearsal**, **Coast forecast**, **Velocity map** or **Step controls**.
+Try saving a coast at 5 seconds on the graph. Choose **Back to flight**,
+then open the velocity map. Read both plots at the same instant. In 3D the
+extra panels fold away when you return to the capsule. The side chart keeps
+them open. Changing cameras preserves the selection and saved comparison.
+
+To watch a prediction, choose **Preview coast** in a paused 3D flight.
+Use **Play motion**, drag the time slider or move in half-second steps
+with the left and right arrows. **Above** holds the grid scale steady.
+**Pilot** shows what the capsule would see through the approach.
+**Chase** lets you orbit around it. The preview can cross into shadow
+without moving the real flight clock. **Close preview** or **Escape**
+on the canvas restores the parked flight and any pending maneuver.
+**Inspect on graph** takes the current preview time to the offset plot.
+
+In **Missions → Side slip · 3D**, ask whether a capsule that looks centered
+on the side chart will dock. Compare **Pilot** and **Above**. The diamond
+shows the nose, the circle the unpowered endpoint and the square the trial
+endpoint. Use **Chase** to orbit with a drag or I J K L. Home recenters.
+**Back to side chart** preserves the flight. If WebGL is unavailable, the
+overhead diagram and front sight still show the missing dimension.
+
+Choose **Read instruments** or focus either flight canvas and press **R**.
+The reading stays on screen until you replace it, clear it, change views
+or restart. It gives a screen reader a single timestamped report. The side
+chart reports the actual flight. The 3D view follows the flight, preview
+or replay you are inspecting. A paired preview compares the paths only if
+both have a sample at that time. Check the signs with a partner. Positive
+radial points away from Earth, positive sideways points right in the sight,
+and positive along-track moves toward the docking plane. Ask which number
+tells you where you are and which tells you how fast you are drifting.
+Reading the instruments leaves the clock, controls and fuel unchanged.
+
+1. Predict which way to push. Start with the default orbital model and
+   full thrust. Compare one second left with one second right using
+   **Test pulse**. A test only previews the pulse and up to 120 s of flight
+   from the selected starting state.
+2. Open **Compare 33 settings**. Find the lightest pulse that captures,
+   then the one that gets closest to the center. Which would you choose
+   with a limited fuel budget? At this start, 1.25 s left uses the least
+   propellant among the passing trials. A 2.50 s left pulse centers best.
+   These optima apply to the displayed quarter-second steps.
+3. Try **2.00 s left → Fly pulse only → Coast to contact**. At cutoff
+   the capsule still has 12.32 m to go. Predict whether it will continue
+   to close. Use **Review approach → First cutoff** and **Outcome**.
+   Contact occurs near 38.21 s with 0.744 m offset, 0.347 m/s total speed
+   and 0.371 kg used. The unpowered branch misses by reaching 4.379 m
+   from the axis. Compare the fuel readings at cutoff and contact.
+4. Try **Precision RCS**. Can any single pulse in this survey correct the
+   slip now? During live flight hold Q or E for left or right, W or S
+   for radial out or in, A or D to brake or accelerate. P pauses when the
+   flight view has focus. The same six controls work by touch.
+
+**Two burns with one fuel budget.** In **Missions → Two burns · 3D**,
+leave quarter thrust off. Before testing, choose which pulse to fire
+first in **Same fuel, different order**. Use **Swap order** to compare
+the contact results. The square is the active sequence, the circle the
+other sequence. Both readings start at the end of the second pulse.
+At 4.25 s, the left-first capsule is 3.062 m to the right, compared
+with 3.247 m for brake first. The approach gaps differ too. Look back
+at **Pulse 1 end** to see how the difference developed.
+**Endpoint** can show only one set of readings because the paths
+reach the plane at different times. **Last shared time** goes to 24.00 s,
+the last quarter-second sample available on both trajectories.
+**Fly both pulses** runs the square sequence and pauses.
+**Coast to contact** then follows the new velocity to the plane.
+
+| First pulse | Second pulse | Contact time | Offset | Fuel used | Outcome |
+| --- | --- | ---: | ---: | ---: | --- |
+| Brake 3.00 s | Left 1.25 s | 24.50 s | 2.658 m | 0.788 kg | Outside ring |
+| Left 1.25 s | Brake 3.00 s | 24.14 s | 2.485 m | 0.788 kg | Capture |
+
+Ask why spending the same fuel can lead to different positions. The
+early sideways impulse has more time to affect position. Braking later
+also lets the capsule cover more distance at its original forward speed.
+Select **Review approach → Last cutoff** in each flight. Both maneuvers
+end at 4.25 s with 79.212 kg left. Record sideways position and gap.
+Which sequence moved the capsule farther toward the center by then?
+What happens to the gap during the coast? Check each claim against
+the recorded position and velocity columns.
+For an open-ended follow-up, start with a 2.00 s brake, **Add pulse 2**,
+then **Test both → Compare 33 settings**. Only the second pulse changes.
+Find the least costly passing second pulse and repeat with less braking.
+
+**Shadow crossing.** Choose **Sunset at 15 s** or **Sunrise at 15 s**
+in **Orbit at start**. Compare the 14 s and 16 s samples in a replay
+that spans the transition. Which cues are easiest to see? Compare with
+**High Sun angle**. The lighting follows the station map’s spherical
+Earth shadow model with a point Sun, 30° or 75° above the orbital
+plane. Light alone exerts no modeled thrust. The Earth view, artificial
+lights and hardware are illustrative. The surface is not live imagery.
+
+**Download CSV** includes the measured samples and a separate coast from
+the same start. Pair each row with its own elapsed time. The recorder
+samples at quarter-second intervals plus changes of command, thins longer
+runs, and retains the first and last cutoffs and final event. The comparison
+stops at contact, zone exit or its time limit (120 to 480 s). Review
+leaves the completed flight unchanged. Restarting or leaving the mission
+clears the in-memory recording.
+
+The circular-orbit model uses [MIT’s relative-motion equations](https://ocw.mit.edu/courses/16-346-astrodynamics-fall-2008/resources/lec_26/).
+Radial, along-track and cross-track are x, y and z. The contact plane is
+at y = −5 m. Offset is √(x² + z²). Total speed includes all three velocity
+components. At the selected sideways speed the 2-D velocity chart shows
+the remaining in-plane allowance √(0.60² − vz²) when that circle fits
+the chart. Capture requires offset below 2.5 m and speed at most 0.60 m/s.
+The hardware, thresholds and mass model are illustrative. Attitude stays
+fixed and there is no hull collision model.
+
+On a phone the side chart gives priority to range, total speed and axis
+offset. Tap the magenta path to inspect the coast. The outlined capsule
+shows the selected time. The current craft, clock and fuel stay unchanged
+when you inspect while paused. **Flight controls** opens the keyboard
+guide. The six additional starting positions are below the live controls.
+
+Run `node dev-tools/space_station_scene_qa.cjs after --flight` for the cameras,
+pulse comparison, replay, measured CSV, phone layout and WebGL fallback.
+Use `--flight-two` to check a two-pulse approach and `--flight-live` to
+check the light windows, held thrust and touch cancellation.
+The numerical checks live in `tests/space_station_mission_physics.test.js`.
+
+### Overshoot partner activity
+
+Ask the pair to predict whether passing through the center of the port
+on the front sight guarantees a soft capture. Choose **Missions → Overshoot**
+with the default orbital model and full thrust. Leave the flight paused.
+
+1. The navigator chooses **Smallest offset**. The observer records the
+   time, range, offset and speed. Then switch roles and choose **Closest
+   range**. The square marks best alignment. The diamond marks the least
+   distance to the station reference point within the forecast.
+2. Switch between **Range** and **Offset** without moving the cursor.
+   Ask which distance shrank and which grew between the two moments.
+   Choose **View this moment in 3D**. Switch between **Smallest offset**
+   and **Closest range** while watching the nose in the front sight.
+   Try **Above** at contact. The nose appears to fit between the marks
+   because this view hides radial height. Use the front sight to check
+   both components of the offset.
+   Identify the limit the capsule would miss at contact. Choose **Inspect
+   on graph** to return.
+3. Choose **Save coast**, then **Step controls**. With the pulse length
+   at 0.5 s choose **Radial out pulse** once. Open **Range graph** and
+   choose **Shared endpoint**. A negative offset change means the
+   correction brought the capsule closer to the axis at that instant.
+4. Inspect **Closest range** on the corrected path. The original flight
+   has already ended, so its saved reading is blank. To see the new
+   approach, choose **Back to flight**, then **Coast to contact**. If you
+   stayed on the side chart, first choose **Fly in 3D**. Check the measured
+   result in the recorder.
+
+| Default orbital flight | Time since start | Axis offset | Speed |
+| --- | ---: | ---: | ---: |
+| Best alignment while coasting | 12.79 s | 0.045 m | 0.447 m/s |
+| Coast to the contact plane | 28.41 s | 2.895 m | 0.447 m/s |
+| Contact after the outward pulse | 28.46 s | 2.424 m | 0.439 m/s |
+
+The uncorrected nose passes near the axis while there is still a gap.
+Its radial and sideways velocities carry it past the center. At contact
+it is slow enough but outside the ring. The short pulse reduces the
+inward drift and uses about 0.093 kg of propellant. The timeline always
+shows seconds **ahead** of the current state. Add the 0.50 s already
+flown to the corrected forecast time when comparing with the recorder.
+
+**Exit question.** If you apply the same outward pulse later, will the
+offset at contact stay the same? Ask for a prediction and a reason.
+Restart Overshoot, use **Coast 5 s** twice, then repeat the 0.50 s pulse.
+Compare the new contact offset and propellant use with your first trial.
+The delayed correction leaves a 2.578 m offset and misses. Both runs
+use 0.093 kg of propellant. A late pulse has less time to change where
+the capsule arrives.
+
+For an algebra check, switch orbital physics off and select **Overshoot**
+again. In meters, x = 2 − 0.16t and z = 1.5 − 0.12t. Both reach zero at
+12.5 s. The 11.5 m gap closes at 0.4 m/s, so contact occurs at 28.75 s.
+Calculate √(x² + z²) then and compare your result with 3.25 m. The
+shortest successful outward pulse on the quarter-second grid now takes
+0.75 s. Restore orbital physics for the other examples.
+
+Run `node dev-tools/space_station_scene_qa.cjs after --offset --shipped`
+to check the activity with keyboard, touch, saved coasts and 3D flight.
+
+### Docking brake challenge
+
+In **Missions → Brake challenge**, start 18 m from the station origin.
+The contact plane is 5 m from that origin, so the chart starts at a 13 m
+gap. Ask students which full-thrust pulse will achieve a soft capture with
+the least propellant. In **Brake rehearsal**, choose **Pause and compare**
+for each duration. The dashed path coasts throughout. The solid path uses
+one pulse and then coasts. Both predictions stop at first contact, exit or
+120 seconds. Rate hold is off for the comparison.
+
+With orbital drift enabled, 0.25 s and 0.5 s leave too much speed. Both
+1 s and 2 s work, so 1 s uses less fuel. Ask why the longer pulse changes
+the sideways offset even though it acts along the approach axis. Compare
+with orbital drift disabled. The rotating frame couples the two directions.
+
+**Fly brake pulse only** advances the live vehicle through the selected
+pulse and pauses. Resume or step the coast to compare the result with
+the forecast. The practice settings and capture limits are illustrative.
+Run `node dev-tools/space_station_docking_events_qa.cjs` for desktop and
+mobile checks of the comparison, flight, contact timing and fuel use.
+
+### Eclipse challenge
+
+Open **3-D Station → Eclipse challenge** below the simulation clock.
+Ask students to choose the first or last five minutes for three research
+racks. In the sunrise case both schedules consume 18.75 kWh. The early
+slot dips to 20.5% charge before recovering to 30.6%. The late slot stays
+at or above 30.4%. Ask which plan a final reading alone would misclassify.
+
+Use **Capture 3-D conditions** to repeat with the current orbit and array
+motion. Each capture freezes ten simulated minutes for a fair comparison.
+It leaves the live clock alone. Change the panel angle and capture again.
+The exercise uses an illustrative 40 kWh battery starting at 60%, separate
+from the Operations lab. Solar input is interpolated between forecast
+samples with explicit shadow boundaries. The model accounts for conversion
+losses, full battery capacity and excess generation.
+
+Run `node dev-tools/space_station_power_shift_qa.cjs` to check energy
+balance, keyboard operation and snapshots. Use `--math` for calculations only.
+
+### Freefall and the Unity rail challenge
+
+In **Orbit → Why does the crew float?**, compare the station with a
+gravity-free twin. Predict the change in drop below the initial tangent
+between 60 and 120 seconds. At 420 km, the drops are about 15.55 and
+62.14 km. Ask students to explain how the station can fall that far
+while staying at the same altitude. The model uses the circular arc
+`r(1 − cos(vt/r))` for drop. The short-time approximation is ½gt².
+
+In **Crew shift → Unity**, try a 10 N·s push at 70 and 110 kg. Which crew
+member takes longer to arrive? Which needs less distance to stop?
+Compare rail contact and the final frame. With impulse J, mass m and
+opposing force F, the coast speed is J/m and stopping distance is
+J²/(2mF). The 25 s deadline, 25 cm reach and 8 N force are classroom
+constraints. The pouch waits at the rail and has negligible mass here.
+Use the separate momentum bench to investigate moving cargo and collisions.
+
+`node dev-tools/space_station_freefall_qa.cjs` checks circular motion,
+rail energy balance, mission outcomes and keyboard interaction at desktop
+and mobile widths. Set ISS_SHOTS=1 for screenshots in reports/.
+
 The **3-D Station** view includes an **Inspect a visiting spacecraft** group.
 Choose Dragon, Progress or Cygnus, or click their visible meshes, to frame
 the craft and its attachment port. Drag and zoom inspect the same scene.
@@ -1395,15 +2036,15 @@ covered by `node dev-tools/space_station_trajectory_export_qa.cjs`.
   explicit simulation time, finite RCS propellant, inertial coasting, and
   terminal contact checks. Vehicle and thruster parameters are illustrative,
   not specifications for a named real spacecraft. The braking display checks
-  remaining propellant using the rocket equation, budgeting both fixed thrust
+  remaining propellant using the rocket equation, budgeting all three fixed thrust
   axes separately. Its distance estimate assumes constant initial acceleration;
   it is not a full powered trajectory or a guarantee of a clear capture path.
   The coast forecast uses the same relative-motion integrator as live flight,
   with a selectable 30, 60, or 120-second window and all thrusters off, including
   rate hold. The path and accessible readings stop at first contact or approach
   zone exit, using the simulator's actual speed and alignment capture limits.
-  Rendezvous, final-approach, cross-drift, and flyby practice starts restore the vehicle
-  and pause for inspection; retry repeats the selected start. Forecast controls
+  Practice starts restore the vehicle and pause for inspection. The retry
+  button repeats the selected start. Forecast controls
   never advance time or consume fuel.
   The coast inspector samples any time up to that terminal point with partial
   RK4 propagation from the preceding forecast knot; it does not interpolate a
@@ -1481,18 +2122,27 @@ covered by `node dev-tools/space_station_trajectory_export_qa.cjs`.
   preserve live flight, fuel and controls; horizon changes keep the snapshot,
   while a scenario/reset/physics-mode change clears it. Saved data and public
   snapshots are copied so later propagation cannot mutate the reference.
-  Range and Closing rate buttons switch the existing timeline without changing
-  the selected instant, forecast, live flight, camera or saved coast. The view
-  preference survives practice resets and horizon changes; switching ends an
-  active chart drag. Closing rate is −(x vx + y vy)/range: positive means closing,
-  negative means opening. Zero closing rate can coexist with sideways velocity;
-  the cyan closest marker retains its actual rate at Now/contact/horizon minima.
+  Range, Closing rate and Offset share the same timeline. Switching quantities
+  ends an active drag and preserves the selected instant, forecast, flight,
+  camera and saved coast. The choice survives horizon changes and practice
+  resets. Overshoot explicitly selects Offset. Closing rate is
+  −(x vx + y vy + z vz)/range. Positive means closing and negative means opening.
+  Zero closing rate can coexist with sideways velocity.
+  The cyan closest marker retains its actual rate at Now/contact/horizon minima.
+  The offset chart uses √(x² + z²) and a zero baseline. It includes the
+  2.5 m alignment limit even for a centered approach. The solver checks
+  endpoints, knots, half-steps and roots where x vx + z vz changes from
+  negative to positive. This avoids dividing by offset at an axis crossing.
+  The 3D coast preview samples that same forecast without running a second
+  flight. Its overhead bounds and front-sight scale cover the path, keeping
+  the markers comparable as the camera follows the predicted vehicle.
   Closing mode uses shared symmetric axes, a solid zero line and fill toward
   zero. Bounds are independent of inspection and cover every point in the current
   and visible saved coasts. Since |closing rate| ≤ speed, a conservative speed
-  envelope supplies the limit: HCW Coriolis terms do no speed work, so
-  d(speed)/dt ≤ 3n²|x| and d|x|/dt ≤ speed. For each knot interval Δt, the bound is
-  speed₀ cosh(√3 n Δt) + √3 n |x₀| sinh(√3 n Δt), with a 5% display margin and
+  envelope supplies the limit. HCW Coriolis terms do no speed work. For axis
+  offset ρ = √(x² + z²), d(speed)/dt ≤ 3n²ρ and |dρ/dt| ≤ speed wherever
+  differentiable. Each interval Δt uses the upper bound
+  speed₀ cosh(√3 n Δt) + √3 n ρ₀ sinh(√3 n Δt), with a 5% display margin and
   outward 1/2/5 rounding. In inertial mode it reduces to constant speed. This
   bounds between-knot states too; selecting a sample never expands the axes.
   A 0.05 m/s minimum half-span keeps stationary and completed plots finite.
@@ -1508,7 +2158,8 @@ covered by `node dev-tools/space_station_trajectory_export_qa.cjs`.
   actual CSS width, rather than stretching a clamped coordinate system.
   Current and saved velocity paths use the full visible forecast and a shared
   speed envelope independent of inspection. The arrow from zero velocity ends
-  at the exact propagated sample; its length is total relative speed. Dashed
+  at the exact propagated sample. Its length shows the speed in the radial
+  and along-track plane. Total speed includes sideways motion. Dashed
   component guides can be hidden without changing flight, preview or camera.
   The cyan closest-range marker retains its physical velocity, making nonzero
   sideways motion visible even when closing rate is approximately zero. Zero
@@ -2276,6 +2927,8 @@ departure altitude discards the old transfer state.
 - [Oxford mechanics: restitution and collision energy, slides 24–25](https://users.physics.ox.ac.uk/~harnew/lectures/mechanics-revision-lecture-1.pdf)
 - [OpenStax: center of mass and momentum](https://openstax.org/books/university-physics-volume-1/pages/9-6-center-of-mass)
 - [NASA: gravity and orbital motion](https://science.nasa.gov/learn/basics-of-space-flight/chapter3-4/)
+- [MIT OpenCourseWare on Euler’s equations and three-dimensional rigid body dynamics](https://ocw.mit.edu/courses/16-07-dynamics-fall-2009/5e1d8699338146e5127080b880b906d6_MIT16_07F09_Lec28.pdf)
+- [MIT OpenCourseWare on torque-free rotation of a symmetric body](https://ocw.mit.edu/courses/16-07-dynamics-fall-2009/f5b25c0af8ec4f76776221c148ea15b3_MIT16_07F09_Lec29.pdf)
 - [MIT OpenCourseWare: Clohessy–Wiltshire relative motion](https://ocw.mit.edu/courses/16-346-astrodynamics-fall-2008/e4f0632a9f1c98f7e9b25492e1a30eb1_lec_26.pdf)
 - [NASA Glenn: specific impulse](https://www1.grc.nasa.gov/beginners-guide-to-aeronautics/specific-impulse/)
 - [NASA: standoff and debris-cloud spreading](https://ntrs.nasa.gov/citations/19930000787)

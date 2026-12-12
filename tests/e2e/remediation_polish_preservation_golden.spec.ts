@@ -23,7 +23,7 @@ for (const mode of ['mutated-content', 'safe-style']) {
       // The pipeline also injects axe into audit frames and loads DOMPurify on
       // demand. Fulfill those pinned-library URLs locally, with no network.
       if (/\/axe-core(?:\/|@)4\.12\.1\/(?:axe\.min\.js)/.test(url)) return route.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(vendor('axe.min.js')) });
-      if (/\/dompurify(?:\/|@)3\.1\.7\/(?:dist\/)?purify\.min\.js/.test(url)) return route.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(root, 'dompurify/3.4.17/purify.min.js')) });
+      if (/\/dompurify(?:\/|@)3\.4\.17\/(?:dist\/)?purify\.min\.js/.test(url)) return route.fulfill({ contentType: 'text/javascript', body: fs.readFileSync(path.join(root, 'dompurify/3.4.17/purify.min.js')) });
       if (/^(?:blob:|data:|about:)/.test(url)) return route.continue();
       externalRequests.push(url);
       return route.abort();
@@ -68,10 +68,11 @@ for (const mode of ['mutated-content', 'safe-style']) {
       for (let i = 0; i < bytes.length; i += 0x8000) binary += String.fromCharCode(...bytes.subarray(i, i + 0x8000));
       const base64 = btoa(binary);
       const calls: { kind: string; inputLength: number; mutation: boolean }[] = [];
+      const ranges: { start: number; end: number; pages: number; sliced: boolean }[] = [];
       const diagnostics: string[] = [];
       let polishCalls = 0;
       let changedPolishReplies = 0;
-      const dispatch = async (raw: string) => {
+      const dispatch = async (raw: string, attachment?: string) => {
         const prompt = String(raw);
         if (/Return ONLY the fixed fragment — raw HTML, no JSON wrapping\./.test(prompt) && prompt.includes('UNTRUSTED HTML DATA:\n')) {
           polishCalls++;
@@ -85,10 +86,15 @@ for (const mode of ['mutated-content', 'safe-style']) {
           calls.push({ kind: 'polish', inputLength: fragment.length, mutation });
           return candidate;
         }
-        const chunk = prompt.match(/Extract ALL content from pages (\d+) through (\d+) of this PDF as a JSON array/);
+        // The structure pass now sends a smaller PDF for each range. Keep the
+        // full-document prompt for the pipeline's whole-file fallback.
+        const slice = prompt.match(/SLICE CONTEXT: This file contains ONLY pages (\d+)[–-](\d+) of a larger 9-page document\. Extract ALL content from it, every page, as a JSON array/);
+        const chunk = slice || prompt.match(/Extract ALL content from pages (\d+) through (\d+) of this PDF as a JSON array/);
         if (chunk) {
           const start = Number(chunk[1]);
           const end = Number(chunk[2]);
+          const sent = await PDFDocument.load(attachment);
+          ranges.push({ start, end, pages: sent.getPageCount(), sliced: Boolean(slice) });
           const blocks: any[] = [];
           if (start === 1) blocks.push({ type: 'h1', text: 'Water-cycle reference packet', id: 'water-cycle-reference' });
           for (let number = start; number <= end; number++) {
@@ -128,6 +134,7 @@ for (const mode of ['mutated-content', 'safe-style']) {
       const observations = table ? Array.from(table.querySelectorAll('tbody tr')).map(row => Array.from(row.querySelectorAll('td,th')).map(cell => cell.textContent?.trim())) : [];
       return {
         polishCalls, changedPolishReplies, transformCalls: calls.filter(call => call.kind === 'transform').length,
+        ranges: ranges.sort((a, b) => a.start - b.start),
         hrefs: Array.from(output.querySelectorAll('a')).filter(anchor => anchor.textContent?.trim() === 'Course reference').map(anchor => anchor.getAttribute('href')),
         observations, hasSafeStyle: html.includes('letter-spacing:0.01em'),
         hasEveryPage: paragraphs.every(paragraph => output.body.textContent?.includes(paragraph)),
@@ -140,6 +147,8 @@ for (const mode of ['mutated-content', 'safe-style']) {
     await test.info().attach('polish-preservation-result', { body: JSON.stringify(out, null, 2), contentType: 'application/json' });
     expect(externalRequests, 'the fixture must not contact a model provider or download dependencies').toEqual([]);
     expect(out.transformCalls, 'the real >8-page structure branch must run').toBe(3);
+    expect(out.ranges.map(({ start, end }) => [start, end])).toEqual([[1, 3], [4, 6], [7, 9]]);
+    for (const range of out.ranges) expect(range.pages).toBe(range.sliced ? 3 : 9);
     expect(out.polishCalls, 'this must exercise the actual long-document polish call').toBeGreaterThan(0);
     expect(out.changedPolishReplies, 'the scheduled candidate change must actually fire').toBeGreaterThan(0);
     expect(out.hasEveryPage).toBe(true);

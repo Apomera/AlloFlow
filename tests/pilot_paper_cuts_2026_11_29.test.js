@@ -18,9 +18,12 @@ describe('Filtered-school language fallback and stem shard retry hardening (2026
       expect(src, host).toContain('if (hadNetworkOrServerError || matchedKnownPack || notFoundCount < PACK_URLS.length)');
       expect(src, host).toContain('skipping live generation fallback');
       expect(src, host).toContain('if (!apiKey) {');
-      expect(src, host).toContain('const complete = fetched.loadedCount >= fetched.expectedCount;');
+      // The loader now fetches only the missing shards, so one successful
+      // request can still leave the saved language pack incomplete.
+      expect(src, host).toContain('const complete = loadedStemShards.size >= shardCount;');
       expect(src, host).toContain('partial: !complete');
-      expect(src, host).toContain('if (!complete) stemPackLoadPromise = null;');
+      expect(src, host).toContain('const missing = desired.filter(i => !loadedStemShards.has(i));');
+      expect(src, host).toContain('if (inFlightStemShards.get(i) === job) inFlightStemShards.delete(i);');
     }
   });
 

@@ -1,4 +1,5 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { PACKETS_SITE_PLAN } from './fixtures/packets_site_pages.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
@@ -264,7 +265,7 @@ describe('Wave 166 — Batch B: Maker UIs Check Integrity, Reopen Safety, Async 
 
   it('passes canonical site plan, take-home check, 64/44 Starter Pack cap, and 69/69 SHA-256 desktop mirror parity for all 23 Wave 166 deliverables', () => {
     const planOut = execFileSync(process.execPath, ['dev-tools/build_packets_site.cjs', '--plan'], { cwd: ROOT, encoding: 'utf8' });
-    expect(planOut).toContain('Packets site plan OK (33 pages)');
+    expect(planOut).toContain(PACKETS_SITE_PLAN);
     const loaderCheck = execFileSync(process.execPath, ['dev-tools/build_word_sounds_take_home.cjs', '--check'], { cwd: ROOT, encoding: 'utf8' });
     expect(loaderCheck).toContain('take-home loader is current');
 

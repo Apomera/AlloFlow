@@ -78,13 +78,13 @@ describe('remediation outcome is separate from verification completeness', () =>
 
 describe('R1 — distribution verdict (BEHAVIORAL, the real fn)', () => {
   it('clean at-target run → ready', () => {
-    const v = verdict({ afterScore: 96, axeAudit: { score: 100, totalViolations: 0, totalIncomplete: 0 }, secondEngineAudit: { score: 100, failViolations: 0, potentialViolations: 0, manualViolations: 0 }, integrityCoverage: 100, fidelityNotes: [] }, { targetScore: 95 });
+    const v = verdict({ afterScore: 96, verificationAudit: { score: 100, issues: [] }, axeAudit: { score: 100, totalViolations: 0, totalIncomplete: 0 }, secondEngineAudit: { score: 100, failViolations: 0, potentialViolations: 0, manualViolations: 0 }, integrityCoverage: 100, fidelityNotes: [] }, { targetScore: 95 });
     expect(v.level).toBe('ready');
     expect(v.review).toEqual([]);
     expect(v.cautions).toEqual([]);
   });
   it('below target with clean checkers → caution naming the rubric gap', () => {
-    const v = verdict({ afterScore: 88, axeAudit: { score: 100, totalViolations: 0, totalIncomplete: 0 }, secondEngineAudit: { score: 100, failViolations: 0, potentialViolations: 0, manualViolations: 0 }, integrityCoverage: 99, fidelityNotes: [] }, { targetScore: 95 });
+    const v = verdict({ afterScore: 88, verificationAudit: { score: 100, issues: [] }, axeAudit: { score: 100, totalViolations: 0, totalIncomplete: 0 }, secondEngineAudit: { score: 100, failViolations: 0, potentialViolations: 0, manualViolations: 0 }, integrityCoverage: 99, fidelityNotes: [] }, { targetScore: 95 });
     expect(v.level).toBe('caution');
     expect(v.cautions.join(' ')).toMatch(/below your target.*AI-rubric judgment/);
   });
@@ -128,7 +128,7 @@ describe('R1 — distribution verdict (BEHAVIORAL, the real fn)', () => {
   // because the verdict only ever saw the result object. One in-flight fact, read by all three
   // surfaces (strip, banner, headline) — a second derivation is how they drifted apart before.
   it('in-flight runs get a provisional verdict, and every status surface reads ONE flag', () => {
-    const clean = { afterScore: 99, verificationState: 'complete', integrityCoverage: 99, fidelityNotes: [], axeAudit: { score: 100, totalViolations: 0, totalIncomplete: 0 }, secondEngineAudit: { score: 100, failViolations: 0, potentialViolations: 0, manualViolations: 0 } };
+    const clean = { afterScore: 99, verificationState: 'complete', integrityCoverage: 99, fidelityNotes: [], verificationAudit: { score: 100, issues: [] }, axeAudit: { score: 100, totalViolations: 0, totalIncomplete: 0 }, secondEngineAudit: { score: 100, failViolations: 0, potentialViolations: 0, manualViolations: 0 } };
     const settled = verdict(clean, { targetScore: 95 });
     expect(settled.level).toBe('ready');
     expect(settled.inProgress).toBe(false);

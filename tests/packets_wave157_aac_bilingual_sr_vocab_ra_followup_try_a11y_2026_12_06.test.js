@@ -3,6 +3,7 @@
 // Follow-Up Aliases & Combined Hash Routing, packets-try.js Save/Print Relay & Cleanup,
 // Pictures/Voice/Feedback/Export Hardening, Monochrome Print Contrast (#000000), & #loading MB Calibration.
 import { describe, it, expect, afterAll } from 'vitest';
+import { PACKETS_SITE_PLAN } from './fixtures/packets_site_pages.js';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -582,10 +583,11 @@ describe('Wave 157 — Workstream D: Export, Pictures, Voice, Feedback, Contrast
     expect(read('packets-sound-check.css')).toMatch(/@media print\s*\{[\s\S]*border-color:\s*#000000/);
 
     const mbChecks = [
-      ['packets-compile.html', 'about 2.3 MB.'],
+      ['packets-compile.html', 'about 2.5 MB.'],
       ['packets-stem-lab.html', 'about 3.4 MB.'],
-      ['packets-vocab.html', 'about 4.3 MB.'],
-      ['packets-check.html', 'about 3.4 MB.'], // 2026-12-09: 3.37 MB (paper-score form, Packets loader work).
+      ['packets-vocab.html', 'about 4.6 MB.'],
+      ['packets-check.html', 'about 3.5 MB.'],
+      ['packets-math-practice.html', 'about 2.1 MB.'],
     ];
     for (const [page, label] of mbChecks) {
       const html = read(page);
@@ -625,6 +627,6 @@ describe('Wave 157 — Workstream D: Export, Pictures, Voice, Feedback, Contrast
       }
     }
     const planOut = execFileSync(process.execPath, ['dev-tools/build_packets_site.cjs', '--plan'], { encoding: 'utf8' });
-    expect(planOut).toContain('Packets site plan OK (33 pages)');
+    expect(planOut).toContain(PACKETS_SITE_PLAN);
   });
 });

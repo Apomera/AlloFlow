@@ -123,7 +123,8 @@ describe('Live session modal — Canvas-managed backend QR guard', () => {
     // Projection mode would project an empty panel now that the QR is withheld.
     expect(host.querySelector('[aria-label="Open projection mode"]')).toBeNull();
     // The link stays reachable for troubleshooting, behind a disclosure.
-    const disclosure = host.querySelector('details');
+    expect(host.querySelector('[data-session-connection-help]').textContent).toContain('student Wi-Fi');
+    const disclosure = host.querySelector('details[data-standard-join-troubleshooting]');
     expect(disclosure).toBeTruthy();
     expect(disclosure.querySelector('input')?.value).toContain('allo_join=ABCDE');
   });
@@ -139,7 +140,7 @@ describe('Live session modal — Canvas-managed backend QR guard', () => {
 
     expect(text).toContain('Class Mailbox QR join');
     expect(text).not.toContain(GUARD_HEADING);
-    expect(text).toContain('QR validated');
+    expect(text).toContain('QR code ready');
     const qrSelector = '[aria-label="AlloFlow student join QR"] svg path';
     const path = host.querySelector(qrSelector)?.getAttribute('d');
     expect(path).toBeTruthy();
@@ -174,7 +175,7 @@ describe('Live session modal — Canvas-managed backend QR guard', () => {
   it('explains Canvas-to-Canvas vs school-server Standard live sessions clearly in SessionStartOptionsView', async () => {
     loadAlloModule('view_cold_path_screens_module.js');
     const SessionStartOptionsView = window.AlloModules.SessionStartOptionsView;
-    const renderChooser = (isCanvasEnv) => {
+    const renderChooser = (isCanvasEnv, options = {}) => {
       window._isCanvasEnv = isCanvasEnv;
       if (root) { act(() => root.unmount()); root = null; }
       host?.remove();
@@ -191,6 +192,7 @@ describe('Live session modal — Canvas-managed backend QR guard', () => {
           setShowSessionStartOptions: vi.fn(),
           startClassSession: vi.fn(),
           t,
+          ...options,
         }));
       });
       return host.textContent || '';
@@ -210,5 +212,45 @@ describe('Live session modal — Canvas-managed backend QR guard', () => {
     const nonCanvasText = renderChooser(false);
     expect(nonCanvasText).toContain('School server or local network');
     expect(nonCanvasText).toContain('configured backend or the Desktop app');
+    const standard = () => host.querySelector('[data-session-start-standard]');
+    const mailbox = () => host.querySelector('[data-session-start-mailbox]');
+    const openMailbox = vi.fn(), start = vi.fn(), share = vi.fn();
+    renderChooser(false, { standardRoute: 'firebase', mailboxKind: 'lite', startClassSession: start, setMbPanelOpen: openMailbox, onOpenLiveShare: share });
+    expect(standard().textContent).toContain('Firebase');
+    expect(standard().closest('details')).toBeNull();
+    expect(mailbox().closest('details')).toBeNull();
+    expect(mailbox().textContent).toContain('Lite saved');
+    expect(mailbox().textContent).toContain('Full Mailbox');
+    expect(host.querySelector('[data-session-connection-guide]').textContent).toContain('TURN');
+    act(() => mailbox().click());
+    expect(openMailbox).toHaveBeenCalledWith(true);
+    expect(start).not.toHaveBeenCalled();
+    act(() => host.querySelector('[data-session-start-live-share]').click());
+    expect(share).toHaveBeenCalledOnce();
+    act(() => standard().click());
+    expect(start).toHaveBeenCalledOnce();
+    renderChooser(false, { standardRoute: 'lan', mailboxKind: 'full' });
+    expect(standard().textContent).toContain('Desktop LAN');
+    expect(standard().textContent).toContain('PIN');
+    expect(mailbox().textContent).toContain('Full saved');
+    renderChooser(false, { standardRoute: 'unavailable', startClassSession: start });
+    expect(standard().disabled).toBe(true);
+    expect(standard().textContent).toContain('Setup needed');
+    expect(mailbox().disabled).toBe(false);
+    renderChooser(false, { standardRoute: 'firebase', hasLesson: false });
+    expect(standard().textContent).toContain('Create or open a lesson');
+    expect(standard().disabled).toBe(true);
+    const key = 'alloflow_live_session_config';
+    const saved = sessionStorage.getItem(key);
+    try {
+      for (const [mode, text] of [['local-preview', 'Students cannot join'], ['district-server', 'planned'], ['schoolbox-lan', 'LAN setup needed']]) {
+        sessionStorage.setItem(key, JSON.stringify({ mode }));
+        renderChooser(false, { desktopSession: true, standardRoute: 'unavailable' });
+        expect(standard().textContent).toContain(text);
+      }
+    } finally {
+      if (saved === null) sessionStorage.removeItem(key);
+      else sessionStorage.setItem(key, saved);
+    }
   });
 });

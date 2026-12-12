@@ -1578,6 +1578,7 @@ function _htmlToStructuredText(html, markdown) {
     }
     if (tag === 'input') {
       const type = (node.getAttribute('type') || 'text').toLowerCase();
+      if (/^(hidden|password|file)$/.test(type)) return '';
       if (type === 'checkbox' || type === 'radio') return node.checked || node.hasAttribute('checked') ? '[x]' : '[ ]';
       return node.value || node.getAttribute('value') || node.getAttribute('placeholder') || '________';
     }
@@ -1629,11 +1630,11 @@ function _htmlToStructuredText(html, markdown) {
   };
   const emitList = (list, depth) => {
     const ordered = list.tagName === 'OL';
-    const startAt = ordered ? (parseInt(list.getAttribute('start'), 10) || 1) : 1;
     const items = Array.from(list.children || []).filter((item) => item.tagName === 'LI');
+    const ordinals = ordered ? _alloListOrdinals(list, items) : [];
     items.forEach((item, index) => {
       const own = Array.from(item.childNodes || []).filter((node) => !(node.nodeType === 1 && /^(UL|OL|TABLE)$/.test(node.tagName))).map(inline).join('');
-      lines.push('  '.repeat(depth || 0) + (ordered ? (startAt + index) + '. ' : '- ') + clean(own));
+      lines.push('  '.repeat(depth || 0) + (ordered ? ordinals[index] + '. ' : '- ') + clean(own));
       Array.from(item.children || []).filter((node) => /^(UL|OL)$/.test(node.tagName)).forEach((nested) => emitList(nested, (depth || 0) + 1));
       Array.from(item.children || []).filter((node) => node.tagName === 'TABLE').forEach(emitTable);
     });
@@ -1718,7 +1719,9 @@ function _htmlToDocxSpec(html) {
       : '.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-quiz-feedback,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]';
     doc.querySelectorAll(_docxTeacherSel).forEach((el) => el.remove());
   }
-  const title = _cleanXml(((doc.querySelector('title') || {}).textContent) || ((doc.querySelector('h1') || {}).textContent) || 'Accessible document').trim().slice(0, 200) || 'Accessible document';
+  const _headTitleText = _cleanXml((doc.querySelector('head > title') || {}).textContent || '').trim();
+  const _h1TitleText = _cleanXml((doc.querySelector('h1') || {}).textContent || '').trim();
+  const title = (_headTitleText || _h1TitleText || 'Accessible document').slice(0, 200) || 'Accessible document';
   const lang = (doc.documentElement.getAttribute('lang') || 'en').trim() || 'en';
   // RTL capture (export-format review #2, 2026-07-01): the pipeline sets dir="rtl" on the
   // accessible HTML for RTL languages, but the export spec never carried it — Arabic/
@@ -1957,6 +1960,7 @@ function _htmlToDocxSpec(html) {
       // Fillable fields (INPUT/TEXTAREA/SELECT) keep filled values or visible blanks.
       if (tag === 'INPUT') {
         const inType = String(n.getAttribute('type') || 'text').toLowerCase();
+        if (/^(hidden|password|file)$/.test(inType)) continue;
         if (inType === 'checkbox' || inType === 'radio') {
           const isChecked = !!(n.checked || n.hasAttribute('checked'));
           out.push({ text: isChecked ? '☑ ' : '☐ ', bold: !!fmt.bold, italic: !!fmt.italic, underline: false, link: null });
@@ -2050,10 +2054,13 @@ function _htmlToDocxSpec(html) {
   const listItems = (listEl, level, items, ordered) => {
     const isOrd = ordered !== undefined ? !!ordered : (String(listEl.tagName || '').toUpperCase() === 'OL');
     const kids = listEl.children || [];
+    const listRows = Array.from(kids).filter(k => k.tagName === 'LI');
+    const ordinals = isOrd ? _alloListOrdinals(listEl, listRows) : [];
+    let previous = null;
     const blockTags = new Set(['P', 'DIV', 'BLOCKQUOTE', 'PRE']);
-    for (let i = 0; i < kids.length; i++) {
-      const li = kids[i];
-      if (li.tagName !== 'LI' || _isControlEl(li)) continue;
+    for (let i = 0; i < listRows.length; i++) {
+      const li = listRows[i];
+      if (_isControlEl(li)) continue;
       // inline content + separated block children — nested lists handled recursively below
       const runs = [];
       let inlineBuf = [];
@@ -2081,7 +2088,16 @@ function _htmlToDocxSpec(html) {
         }
       }
       flushBuf(runs.length > 0);
-      if (_runsText(runs) || runs.some((r) => r.img)) items.push({ runs, level, ordered: isOrd });
+      if (_runsText(runs) || runs.some((r) => r.img)) {
+        const item = { runs, level, ordered: isOrd };
+        if (isOrd) {
+          // Native ascending lists only need a restart at a discontinuity.
+          const ordinal = ordinals[i];
+          if (previous === null || ordinal !== previous + 1) item.numberStart = ordinal;
+          previous = ordinal;
+        }
+        items.push(item);
+      }
       for (let j = 0; j < li.children.length; j++) {
         const chTag = String(li.children[j].tagName || '').toUpperCase();
         if (chTag === 'UL' || chTag === 'OL') listItems(li.children[j], level + 1, items, chTag === 'OL');
@@ -2400,6 +2416,30 @@ function _htmlToDocxSpec(html) {
 // intermediate representation, then serialize it to OpenDocument Text (ODT) and
 // DAISY 3 (DTBook 2005-3). Pure string builders (no JSZip) so they unit-test
 // like _htmlToDocxSpec; the zip packaging lives in the export handlers.
+// Count only direct list items. A nested list has its own start and direction.
+// Keep the actual HTML ordinal even when the serializer omits a hidden item.
+function _alloListOrdinals(list, items) {
+  const reversed = list.hasAttribute('reversed');
+  const integer = (node, name, fallback) => {
+    const text = String(node.getAttribute(name) || '').trim();
+    const parsed = Number(text);
+    return /^[+-]?\d+$/.test(text) && Number.isSafeInteger(parsed) ? parsed : fallback;
+  };
+  let number = integer(list, 'start', reversed ? items.length : 1);
+  return items.map(item => {
+    const ordinal = integer(item, 'value', number);
+    number = ordinal + (reversed ? -1 : 1);
+    return ordinal;
+  });
+}
+function _alloPrefixPlainListNumbers(root) {
+  root.querySelectorAll('ol').forEach(list => {
+    const items = Array.from(list.children).filter(item => item.tagName === 'LI');
+    _alloListOrdinals(list, items).forEach((number, i) => {
+      items[i].insertBefore(list.ownerDocument.createTextNode(number + '. '), items[i].firstChild);
+    });
+  });
+}
 function _expXmlEsc(s) {
   return String(s == null ? '' : s)
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')
@@ -2479,7 +2519,13 @@ function _buildNestedListXml(items, listOpenTag, itemOpen, itemCloseTag, listClo
   for (const it of (items || [])) {
     const L = Math.max(1, (it && it.level || 0) + 1);
     const itOrd = it && it.ordered !== undefined ? !!it.ordered : undefined;
-    if (depth === L && itOrd !== undefined && orderedStack[depth] !== undefined && orderedStack[depth] !== itOrd) {
+    while (depth > L) {
+      if (open[depth]) { out += itemCloseTag; open[depth] = false; }
+      out += (closeStack[depth] || closeTagFor(it));
+      depth--;
+    }
+    if (depth === L && (Number.isSafeInteger(it?.numberStart)
+        || (itOrd !== undefined && orderedStack[depth] !== undefined && orderedStack[depth] !== itOrd))) {
       if (open[depth]) { out += itemCloseTag; open[depth] = false; }
       out += (closeStack[depth] || closeTagFor(it));
       depth--;
@@ -2494,11 +2540,6 @@ function _buildNestedListXml(items, listOpenTag, itemOpen, itemCloseTag, listClo
       closeStack[depth] = closeTagFor(it);
       orderedStack[depth] = itOrd;
       open[depth] = false;
-    }
-    while (depth > L) {
-      if (open[depth]) { out += itemCloseTag; open[depth] = false; }
-      out += (closeStack[depth] || closeTagFor(it));
-      depth--;
     }
     if (open[depth]) out += itemCloseTag;
     out += itemOpen(it);
@@ -2652,7 +2693,8 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
     } else if (b.type === 'list') {
       body.push(_buildNestedListXml(b.items,
         (it) => '<text:list text:style-name="' + ((it && it.ordered !== undefined ? it.ordered : b.ordered) ? 'L_Number' : 'L_Bullet') + '">',
-        (it) => '<text:list-item><text:p text:style-name="' + _pStyle + '">' + _odtRuns(it.runs, spec.footnotes) + '</text:p>',
+        (it) => '<text:list-item' + (Number.isSafeInteger(it.numberStart) && it.numberStart >= 0 && it.numberStart !== 1
+          ? ' text:start-value="' + it.numberStart + '"' : '') + '><text:p text:style-name="' + _pStyle + '">' + _odtRuns(it.runs, spec.footnotes) + '</text:p>',
         '</text:list-item>', '</text:list>')); // nested by it.level & per-item ordered
     } else if (b.type === 'table') {
       // Merge parity (#10): ODF merges = table:number-columns/rows-spanned on the
@@ -2940,7 +2982,7 @@ function _htmlToDtbookXml(html, lang, uid, publisher) {
       _lastTableCaption = '';
       ensureContentLevel();
       out.push(_buildNestedListXml(b.items,
-        (it) => '<list type="' + ((it && it.ordered !== undefined ? it.ordered : b.ordered) ? 'ol' : 'ul') + '">',
+        (it) => '<list type="' + ((it && it.ordered !== undefined ? it.ordered : b.ordered) ? 'ol' : 'ul') + '"' + (Number.isSafeInteger(it?.numberStart) && it.numberStart !== 1 ? ' start="' + it.numberStart + '"' : '') + '>',
         (it) => '<li>' + _expDtbookRuns(it.runs), '</li>', '</list>')); // nested by it.level & per-item ordered
     } else if (b.type === 'table') {
       ensureContentLevel();
@@ -3216,9 +3258,30 @@ function _alloDedupeVennActivityDom(root) {
     }
   });
 }
+// A static export cannot leave labels pointing at removed form controls.
+// Preserve language, IDs and the visible label text without retaining actions.
+function _alloStaticContainer(doc, element, tag) {
+  const container = doc.createElement(tag);
+  for (const name of ['id', 'lang', 'dir', 'class', 'hidden', 'aria-hidden']) {
+    if (element.hasAttribute(name)) container.setAttribute(name, element.getAttribute(name));
+  }
+  while (element.firstChild) container.appendChild(element.firstChild);
+  element.replaceWith(container);
+  return container;
+}
 function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, emitEmptyBlank) {
   if (!doc || !root || !root.querySelectorAll) return;
   const alloSel = 'input[data-allo-field],textarea[data-allo-field],select[data-allo-field],input[data-allo-response-key],textarea[data-allo-response-key],select[data-allo-response-key],.alloflow-response-input,.alloflow-response-select,.interactive-blank,.interactive-textarea,.alloflow-cs-response,.alloflow-venn-response';
+  const replaceText = (el, text) => {
+    if (alloFieldsOnly || !el.id) { el.replaceWith(doc.createTextNode(text)); return; }
+    const replacement = doc.createElement('span');
+    replacement.id = el.id;
+    if (el.lang) replacement.lang = el.lang;
+    if (el.dir) replacement.dir = el.dir;
+    replacement.textContent = text;
+    el.replaceWith(replacement);
+  };
+  if (!alloFieldsOnly) root.querySelectorAll('label').forEach(label => _alloStaticContainer(doc, label, 'span'));
   root.querySelectorAll('input,textarea,select').forEach((el) => {
     const tag = (el.tagName || '').toLowerCase();
     const isHidden = el.hasAttribute('hidden') || el.getAttribute('aria-hidden') === 'true' || (el.style && (el.style.display === 'none' || el.style.visibility === 'hidden'));
@@ -3226,18 +3289,18 @@ function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, 
     if (emitEmptyBlank === false && !isAlloField) { el.remove(); return; }
     if (tag === 'input') {
       const type = String(el.getAttribute('type') || 'text').toLowerCase();
-      if (type === 'hidden' || type === 'button' || type === 'submit' || type === 'reset') { el.remove(); return; }
+      if (type === 'hidden' || type === 'password' || type === 'file' || type === 'button' || type === 'submit' || type === 'reset') { el.remove(); return; }
       if (type === 'radio' || type === 'checkbox') {
         if (isHidden) { el.remove(); return; }
         const checked = el.checked || el.hasAttribute('checked');
-        if (!alloFieldsOnly) el.replaceWith(doc.createTextNode(checked ? '[x] ' : '[ ] '));
+        if (!alloFieldsOnly) replaceText(el, checked ? '[x] ' : '[ ] ');
         else el.remove();
         return;
       }
       if (isHidden) { el.remove(); return; }
       const val = String(el.value || el.getAttribute('value') || '').trim();
-      if (val) el.replaceWith(doc.createTextNode(val));
-      else if (emitEmptyBlank !== false && isAlloField) el.replaceWith(doc.createTextNode(blankToken));
+      if (val) replaceText(el, val);
+      else if (emitEmptyBlank !== false && isAlloField) replaceText(el, blankToken);
       else el.remove();
       return;
     }
@@ -3247,9 +3310,10 @@ function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, 
       const outTxt = val || (emitEmptyBlank !== false && isAlloField ? blankToken : '');
       if (!outTxt) { el.remove(); return; }
       if (el.closest && el.closest('p,h1,h2,h3,h4,h5,h6,li,blockquote,figcaption,caption,dt,dd,th,td')) {
-        el.replaceWith(doc.createTextNode(outTxt));
+        replaceText(el, outTxt);
       } else {
         const p = doc.createElement('p');
+        if (el.id) p.id = el.id;
         p.textContent = outTxt;
         el.replaceWith(p);
       }
@@ -3259,14 +3323,14 @@ function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, 
       const chosenTxt = _alloChosenSelectText(el);
       if (isHidden) {
         if (chosenTxt && typeof el.matches === 'function' && el.matches('select.alloflow-cs-response, select.alloflow-venn-response')) {
-          el.replaceWith(doc.createTextNode(' — ' + chosenTxt));
+          replaceText(el, ' — ' + chosenTxt);
         } else {
           el.remove();
         }
         return;
       }
-      if (chosenTxt) el.replaceWith(doc.createTextNode(chosenTxt));
-      else if (emitEmptyBlank !== false && isAlloField) el.replaceWith(doc.createTextNode(blankToken));
+      if (chosenTxt) replaceText(el, chosenTxt);
+      else if (emitEmptyBlank !== false && isAlloField) replaceText(el, blankToken);
       else el.remove();
     }
   });
@@ -3551,6 +3615,15 @@ function validateEpubStructure(files) {
     try {
       const d = new DOMParser().parseFromString(get(p), 'application/xml');
       const pe = d.getElementsByTagName('parsererror')[0];
+      if (!pe && /\.xhtml?$/i.test(p)) {
+        for (const label of d.querySelectorAll('label[for]')) {
+          const target = d.getElementById(label.getAttribute('for'));
+          if (!target || !/^(button|input|meter|output|progress|select|textarea)$/i.test(target.localName)
+              || (target.localName === 'input' && target.getAttribute('type') === 'hidden')) {
+            err('xhtml-label-target', p + ' contains a label without a matching form control.');
+          }
+        }
+      }
       return pe ? String(pe.textContent || 'XML parse error').replace(/\s+/g, ' ').trim().slice(0, 200) : null;
     } catch (_) { return null; }
   };
@@ -3721,7 +3794,8 @@ function _altFmtXhtmlFromHtml(html, opts) {
       d.querySelectorAll(_alloTeacherOnlySel()).forEach((el) => { try { el.remove(); } catch (_) {} });
     }
     _alloDedupeVennActivityDom(d);
-    d.querySelectorAll('.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-step-pager,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,#allo-builder-view-filter,#allo-builder-paper-css,.alloflow-inline-chart svg,annotation,annotation-xml,[data-allo-footnote-backlink],details.allo-math-source,script,iframe,object,embed,base,form,del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _ALLO_INTERACTIVE_CHROME_SEL).forEach((el) => el.remove());
+    d.querySelectorAll('form').forEach(form => _alloStaticContainer(d, form, 'div'));
+    d.querySelectorAll('.alloflow-reading-tools-shell,.alloflow-hud-bar,#alloflow-step-pager,#alloflow-term-popover,.alloflow-term-popover,.alloflow-export-prompt-overlay,.alloflow-save-bar,.alloflow-turnin-bar,.alloflow-keycap,#allo-builder-view-filter,#allo-builder-paper-css,.alloflow-inline-chart svg,annotation,annotation-xml,[data-allo-footnote-backlink],details.allo-math-source,script,iframe,object,embed,base,del[data-allo-change-id],[data-allo-change-kind="structure-delete"],' + _ALLO_INTERACTIVE_CHROME_SEL).forEach((el) => el.remove());
     d.querySelectorAll('ins[data-allo-change-id]').forEach((ins) => { const p = ins.parentNode; if (p) { while (ins.firstChild) p.insertBefore(ins.firstChild, ins); p.removeChild(ins); } });
     _alloReplaceFormControlsForText(d, d.body || d, ' ___ ', false, true);
     _alloUnwrapInlineTermsToSpan(d, d);
@@ -4080,6 +4154,7 @@ function _altFmtHtmlToPlainText(html, opts) {
     d.querySelectorAll('h1,h2,h3,h4,h5,h6').forEach((el) => { try { el.insertAdjacentText('beforebegin', '\n\n'); el.appendChild(d.createTextNode('\n')); } catch (_) {} });
     d.querySelectorAll('hr').forEach((el) => { try { el.replaceWith(d.createTextNode('\n---\n')); } catch (_) {} });
     d.querySelectorAll('pre').forEach((el) => { try { el.insertAdjacentText('beforebegin', '\n'); } catch (_) {} });
+    _alloPrefixPlainListNumbers(d);
     d.querySelectorAll('p,li,tr,caption,figcaption,blockquote,div,dt,dd,pre,br').forEach((el) => { try { el.appendChild(d.createTextNode('\n')); } catch (_) {} });
     return ((d.body && d.body.textContent) || '').replace(/[ \t]+\n/g, '\n').replace(/\n{3,}/g, '\n\n').trim();
   } catch (_) {
@@ -4521,7 +4596,7 @@ async function _buildDocxBlobFromSpec(spec, d, mode) {
   const _officeBrand = typeof _resolveActiveBrandForOffice === 'function' ? _resolveActiveBrandForOffice(spec && spec.brand) : null;
   const children = [];
   const _lang = (spec.lang || 'en');
-  let _olCount = 0; // each <ol> gets its own numbering reference (allo-ol-N) so it restarts at 1
+  const _olStarts = []; // independent counters for lists, nested lists and explicit resets
   for (const b of spec.blocks) {
     if (b.type === 'heading') {
       const hp = { heading: HEADING[b.level] || d.HeadingLevel.HEADING_6, children: runsTo(b.runs) };
@@ -4570,8 +4645,9 @@ async function _buildDocxBlobFromSpec(spec, d, mode) {
         const _isOrd = it && it.ordered !== undefined ? !!it.ordered : !!b.ordered;
         const _lvl = it.level || 0;
         if (_isOrd) {
-          if (!_olRefs[_lvl] || _lvl > _prevLvl || (_lvl === _prevLvl && !_prevOrd)) {
-            _olRefs[_lvl] = 'allo-ol-' + (_olCount++);
+          if (!_olRefs[_lvl] || _lvl > _prevLvl || (_lvl === _prevLvl && !_prevOrd) || Number.isSafeInteger(it.numberStart)) {
+            _olRefs[_lvl] = 'allo-ol-' + _olStarts.length;
+            _olStarts.push(Number.isSafeInteger(it.numberStart) ? it.numberStart : 1);
           }
           for (const k of Object.keys(_olRefs)) {
             if (Number(k) > _lvl) delete _olRefs[k];
@@ -4692,9 +4768,12 @@ async function _buildDocxBlobFromSpec(spec, d, mode) {
   const _docOpts = {
     title: spec.title,
     creator: (_officeBrand && _officeBrand.name) ? _officeBrand.name + ' (via AlloFlow)' : 'AlloFlow',
-    // One numbering definition per ordered list so each <ol> restarts (see _olCount
-    // above); falls back to a single unused definition when there are no <ol>s.
-    numbering: { config: Array.from({ length: Math.max(_olCount, 1) }, (_v, _i) => ({ reference: 'allo-ol-' + _i, levels: [0, 1, 2, 3, 4].map((l) => ({ level: l, format: d.LevelFormat.DECIMAL, text: '%' + (l + 1) + '.', alignment: d.AlignmentType.START })) })) },
+    // The counter belongs to a list, independent of the paragraph's indentation.
+    numbering: { config: (_olStarts.length ? _olStarts : [1]).map((start, i) => ({
+      reference: 'allo-ol-' + i, levels: [0, 1, 2, 3, 4].map(l => ({
+        level: l, start, format: d.LevelFormat.DECIMAL, text: '%' + (l + 1) + '.', alignment: d.AlignmentType.START
+      }))
+    })) },
     // Document default language (w:lang in docDefaults) — Word's Accessibility
     // Checker flags a .docx with no document language. Follows the CONTENT language
     // (spec.lang, read from the source <html lang>), not the UI language.
@@ -5545,6 +5624,7 @@ function _audioReadyText(html, narrationOptions) {
     const alt = isPres ? '' : (img.getAttribute('alt') || '').trim();
     img.replaceWith(options.languageRuns ? imageText(img, null, alt) : doc.createTextNode(alt ? ('Image: ' + alt + '. ') : ''));
   });
+  _alloPrefixPlainListNumbers(root);
   root.querySelectorAll('p, h1, h2, h3, h4, h5, h6, li, blockquote, pre, dd, dt, tr, caption, figcaption, summary, .alloflow-cs-strip, .alloflow-tl-strip').forEach((el) => { el.appendChild(doc.createTextNode('. ')); });
   root.querySelectorAll('tr').forEach((tr) => {
     const cells = Array.from(tr.children || []).filter((c) => {
@@ -6028,8 +6108,61 @@ function _narrationLanguageOf(node, fallback) {
   }
   return fallback || 'en';
 }
+// Speech is derived from a detached copy of the document. Read authored
+// defaults only. Never consult a live form, password, file or hidden value.
+function _alloProjectSpeech(root, fallback) {
+  const doc = root.ownerDocument || root;
+  const words = {
+    en: ['checked', 'not checked', 'blank', 'superscript', 'subscript'],
+    es: ['marcado', 'sin marcar', 'en blanco', 'superíndice', 'subíndice'],
+    fr: ['coché', 'non coché', 'vide', 'exposant', 'indice'],
+    de: ['ausgewählt', 'nicht ausgewählt', 'leer', 'hochgestellt', 'tiefgestellt'],
+    it: ['selezionato', 'non selezionato', 'vuoto', 'apice', 'pedice'],
+    pt: ['marcado', 'desmarcado', 'em branco', 'sobrescrito', 'subscrito'],
+    ar: ['محدد', 'غير محدد', 'فارغ', 'رمز علوي', 'رمز سفلي'],
+  };
+  let unsupported = 0;
+  root.querySelectorAll('input,textarea,select,sup,sub').forEach(el => {
+    if (el.closest('math,svg,button,script,template,[hidden],[aria-hidden="true"]') || el.style.display === 'none' || el.style.visibility === 'hidden') return;
+    const tag = el.tagName.toLowerCase();
+    const type = (el.getAttribute('type') || 'text').trim().toLowerCase();
+    const lang = _narrationLanguageOf(el, fallback);
+    const base = lang.toLowerCase().split('-')[0];
+    const local = Object.prototype.hasOwnProperty.call(words, base) ? words[base] : null;
+    const cue = (index, alt) => {
+      if (local) return local[index];
+      unsupported++;
+      return alt;
+    };
+    if (tag === 'sup' || tag === 'sub') {
+      if (!el.textContent.trim() || el.closest('a[role="doc-noteref"],[data-allo-footnote-ref]')) return;
+      const container = _alloStaticContainer(doc, el, 'span');
+      container.prepend(' ' + (tag === 'sup' ? cue(3, '^') : cue(4, '_')) + ' ');
+      container.append(' ');
+      return;
+    }
+    if (tag === 'input' && /^(hidden|button|image|submit|reset|password|file)$/.test(type)) { el.remove(); return; }
+    if (/(?:^|\s)(?:one-time-code|current-password|new-password|cc-\S+)(?:\s|$)/i.test(el.getAttribute('autocomplete') || '')) { el.remove(); return; }
+    let value;
+    if (tag === 'input' && /^(checkbox|radio)$/.test(type)) {
+      value = el.hasAttribute('checked') ? cue(0, '[x]') : cue(1, '[ ]');
+    } else {
+      value = (el.getAttribute('aria-valuetext') || (tag === 'textarea' ? el.textContent
+        : tag === 'select' ? _alloChosenSelectText(el) : el.getAttribute('value')) || '').trim();
+      if (!value) value = cue(2, '___');
+    }
+    const span = doc.createElement('span');
+    if (el.id) span.id = el.id;
+    if (el.lang) span.lang = el.lang;
+    const label = !el.closest('label') && !(el.labels && el.labels.length) ? (el.getAttribute('aria-label') || '').trim() : '';
+    span.textContent = ' ' + (label ? label + ', ' : '') + value + '. ';
+    el.replaceWith(span);
+  });
+  return unsupported;
+}
 function _narrationPrepareDocument(doc, options) {
   _alloDedupeVennActivityDom(doc);
+  _alloProjectSpeech(doc.body || doc, options?.language);
   _alloReplaceFormControlsForText(doc, doc.body || doc, ' blank ', true, !(options && options.languageRuns));
   doc.querySelectorAll('button.alloflow-inline-term').forEach((btn) => {
     const span = doc.createElement('span');
@@ -6162,9 +6295,10 @@ function _srStyleTextFromHtml(html, spokenLabels, narrationOptions) {
           if(!listEl||listDepth>64)return;
           const lTag=listEl.tagName.toLowerCase();
           const items=Array.from(listEl.children).filter(c=>c.tagName&&c.tagName.toLowerCase()==='li');
+          const ordinals=lTag==='ol'?_alloListOrdinals(listEl,items):[];
           add(listEl,say(listEl,lTag==='ul'?'list':'numbered',(lTag==='ul'?'List, ':'Numbered list, ')+items.length+' item'+(items.length===1?'':'s'),items.length)+'.');
           items.forEach((li,i)=>{
-            const prefix=(lTag==='ul'?say(li,'bullet','Bullet'):say(li,'item','Item '+(i+1),i+1))+'. ';
+            const prefix=(lTag==='ul'?say(li,'bullet','Bullet'):say(li,'item','Item '+ordinals[i],ordinals[i]))+'. ';
             const nestedLists=Array.from(li.querySelectorAll('ul,ol')).filter(sub=>sub.parentElement&&sub.parentElement.closest('li')===li);
             if(!nestedLists.length){
               if(readable(li))add(li,prefix,li,'.');
@@ -6316,7 +6450,9 @@ function _deriveDocMeta(accessibleHtml, fileName) {
   let title = '', lang = '';
   try {
     const tmp = new DOMParser().parseFromString(accessibleHtml || '', 'text/html');
-    title = (tmp.querySelector('title')?.textContent || tmp.querySelector('h1')?.textContent || '').trim().substring(0, 200);
+    const _headTitle = (tmp.querySelector('head > title')?.textContent || '').trim();
+    const _h1Title = (tmp.querySelector('h1')?.textContent || '').trim();
+    title = (_headTitle || _h1Title).substring(0, 200);
     const htmlLang = tmp.documentElement?.getAttribute('lang');
     if (htmlLang) lang = htmlLang.substring(0, 10);
   } catch (_) {}
@@ -7621,11 +7757,32 @@ function PdfAuditView(props) {
   const _inputIsPdf = !!((pendingPdfFile && (pendingPdfFile.type === 'application/pdf' || /\.pdf$/i.test(pendingPdfFile.name || ''))) || (typeof pendingPdfBase64 === 'string' && pendingPdfBase64.slice(0, 5) === 'JVBER'));
   const _executableActiveContentFindings = _alloExecutableActiveContentFindings((pdfFixResult && pdfFixResult.activeContent) ? pdfFixResult : pdfAuditResult);
   const _hasExecutableActiveContent = _executableActiveContentFindings.length > 0;
+  const _storagePolicy = typeof window !== 'undefined' && window.__alloRemediationStorage;
+  const [pdfSessionOnly, setPdfSessionOnly] = useState(() => !!(_storagePolicy && _storagePolicy.sessionOnly()));
+  useEffect(() => {
+    if (!_storagePolicy) return;
+    const sync = (event) => {
+      if (event.key === _storagePolicy.SESSION_KEY && _storagePolicy.sessionOnly()) setPdfSessionOnly(true);
+    };
+    window.addEventListener('storage', sync);
+    return () => window.removeEventListener('storage', sync);
+  }, [_storagePolicy]);
+  const _choosePdfStorage = (mode) => {
+    if (!_storagePolicy || _modalHasActiveWork() || pdfAuditLoading) return;
+    const tabOnly = mode === 'tab';
+    const stored = _storagePolicy.setSessionOnly(tabOnly);
+    setPdfSessionOnly(_storagePolicy.sessionOnly());
+    if (tabOnly) {
+      setPdfMultiSession(null);
+      setPdfPageRange(null);
+    } else if (!pdfBatchMode) setPdfAutoSaveProject(mode === 'project');
+    if (!stored) addToast(__t("pdf_audit.storage.unavailable", "The browser could not remember this choice. Check the setting each time you open AlloFlow."), 'warning');
+  };
   // Tier 4: surface "resume previous batch" banner when an interrupted batch
   // is found in IndexedDB. Hooks must run unconditionally before any early
   // return — keep this above the !pdfAuditResult guard.
   const { saved: resumableBatch, setSaved: setResumableBatch, status: savedBatchLookupStatus, refresh: refreshSavedBatch } = _usePdfSavedBatch({
-    pipeline: _docPipeline, batchMode: pdfBatchMode, documentEpoch: pdfDocumentEpoch,
+    pipeline: _docPipeline, batchMode: pdfBatchMode && !pdfSessionOnly, documentEpoch: pdfDocumentEpoch,
     occupied: pdfBatchQueue.length > 0 || pdfBatchProcessing || batchActionBusy || pdfAuditLoading || _remediationBusy,
     ready: remediationReady,
   });
@@ -8213,18 +8370,17 @@ function PdfAuditView(props) {
                               }
                               setLastTaggedValidation(_viewAttachTaggedArtifactProof(_boundTaggedValidation, _taggedArtifact));
                               if (_transferVeraVerdict) setVeraPdfResult(_viewAttachTaggedArtifactProof({ ..._priorValidation.veraPdf }, _taggedArtifact));
-                              // ── #5 Content-fidelity gate ── A SEVERE shortfall (<80% of source text
-                              // preserved) or a detected AI refusal means the doc may be missing
-                              // content; a tagged PDF would look complete but be incomplete. Don't hand
-                              // it over silently — require an explicit "I've reviewed" opt-in. Threshold
-                              // is deliberately conservative (<80%, well below the 97% warn line) so a
-                              // borderline or false reading never blocks a good document.
+                              // A changed value can reverse a question even at 100% text coverage.
+                              // Keep the reviewed-copy override explicit and tied to these bytes.
                               {
                                 const _covSev = (typeof _exportResult.integrityCoverage === 'number' && _exportResult.integrityCoverage < 80);
-                                const _refusalSev = Array.isArray(_exportResult.fidelityNotes) && _exportResult.fidelityNotes.some(n => n && n.kind === 'refusal');
-                                if (_covSev || _refusalSev) {
-                                  const _why = _refusalSev
-                                    ? 'AI refusal/meta text was detected in the output'
+                                const _notes = Array.isArray(_exportResult.fidelityNotes) ? _exportResult.fidelityNotes : [];
+                                const _refusalSev = _notes.some(n => n && n.kind === 'refusal');
+                                const _valueSev = _notes.some(n => n && n.kind === 'numeric');
+                                if (_covSev || _refusalSev || _valueSev) {
+                                  const _why = _valueSev
+                                    ? 'A number, sign or measurement may have changed. Compare the values with the original'
+                                    : _refusalSev ? 'AI refusal/meta text was detected in the output'
                                     : ('only ' + _exportResult.integrityCoverage + '% of the source text was preserved');
                                   _fidelityGateBytesRef.current = { bytes: taggedBytes, fileName: (pendingPdfFile?.name || 'document').replace(/\.pdf$/i, '') + '-tagged-REVIEW-CONTENT.pdf' };
                                   _lastTaggedDeliveryRef.current = { withheld: true, reason: 'content-fidelity gate (' + _why + ')' }; // M14
@@ -9748,6 +9904,7 @@ function PdfAuditView(props) {
   // IndexedDB data) before any cap was consulted. Budgets now run BEFORE any read, and the reads
   // themselves are SEQUENTIAL (one decoded file in flight at a time) instead of all at once.
   const _BATCH_MAX_FILES = 60;
+  const _BATCH_BROWSER_MAX_FILE_BYTES = 50 * 1024 * 1024;
   const _batchIngestSessionRef = useRef({ id: 0, cancelled: false, reader: null });
   const [batchIngesting, setBatchIngesting] = useState(false);
   const _batchIngestIsCurrent = (session) => !!(session && _batchIngestSessionRef.current === session && !session.cancelled
@@ -9772,7 +9929,7 @@ function PdfAuditView(props) {
     || /\.(pdf|docx|pptx|md|markdown|csv|tsv|xlsx|xls|xlsb|ods|png|jpe?g|webp)$/i.test(file.name || file.relPath || '')));
   const _alloReadBatchFileOwned = (file, session) => new Promise((resolve) => {
     if (!_batchIngestIsCurrent(session)) { resolve(null); return; }
-    if (file && Number(file.size) > 50 * 1024 * 1024) {
+    if (file && Number(file.size) > _BATCH_BROWSER_MAX_FILE_BYTES) {
       addToast && addToast((__t("pdf_audit.ui.skipped", "Skipped") + " ") + (file.name || __t("pdf_audit.ui.file", "file")) + (" " + __t("pdf_audit.ui.exceeds_50_mb_limit", "(exceeds 50 MB limit).")), 'error');
       resolve(null);
       return;
@@ -9846,24 +10003,27 @@ function PdfAuditView(props) {
     };
     reader.onerror = () => { if (_batchIngestIsCurrent(session)) addToast(__t("pdf_audit.ui.could_not_read", "Could not read \"") + file.name + __t("pdf_audit.ui.it_may_be_corrupt_or_locked", "\" - it may be corrupt or locked; skipped."), 'error'); settle(null); };
     reader.onabort = () => settle(null);
-    reader.readAsDataURL(file);
+    try { reader.readAsDataURL(file); } catch (_) { reader.onerror(); }
   });
   const _alloEnqueueBatchFilesOwned = async (files) => {
     if (_modalHasActiveWork() || pdfAuditLoading) return 0;
     _cancelBatchIngest();
-    const accepted = _alloBatchPreflight(files, pdfBatchQueue);
-    if (!accepted.length) return 0;
+    const budget = _alloBatchPreflight(pdfBatchQueue);
     const previousSession = _batchIngestSessionRef.current;
     const session = { id: ((previousSession && previousSession.id) || 0) + 1, cancelled: false, reader: null, documentEpoch: typeof capturePdfDocumentIntakeEpoch === 'function' ? capturePdfDocumentIntakeEpoch() : null };
     _batchIngestSessionRef.current = session;
     setBatchIngesting(true);
     const entries = [];
     try {
-      for (const file of accepted) {
+      for (const file of files) {
         if (!_batchIngestIsCurrent(session)) break;
+        if (!budget.fits(file)) continue;
         const entry = await _alloReadBatchFileOwned(file, session);
-        if (entry) entries.push(entry);
+        if (!entry) continue;
+        const actualSize = budget.admit(file, entry.base64, entry.fileSize);
+        if (actualSize) entries.push({ ...entry, fileSize: actualSize });
       }
+      if (_batchIngestIsCurrent(session)) budget.report();
       if (_batchIngestIsCurrent(session) && entries.length) setPdfBatchQueue((previousQueue) => [...previousQueue, ...entries]);
       return _batchIngestIsCurrent(session) ? entries.length : 0;
     } finally {
@@ -9881,36 +10041,53 @@ function PdfAuditView(props) {
     : _batchDeviceMemoryGb <= 4 ? 64 * 1024 * 1024
     : _batchDeviceMemoryGb <= 8 ? 128 * 1024 * 1024
     : 192 * 1024 * 1024;
-  const _alloBatchPreflight = (files, existingQueue) => {
+  // Reserve only when the reader has produced a usable payload. Counting a failed
+  // read up front can displace later files that would fit the same batch.
+  const _alloBatchPreflight = (existingQueue, desktopFolder = false) => {
+    const perFileLimit = desktopFolder ? _BATCH_EFFECTIVE_MAX_FILE_BYTES
+      : Math.min(_BATCH_BROWSER_MAX_FILE_BYTES, _BATCH_EFFECTIVE_MAX_FILE_BYTES);
     const _fmtMB = (b) => Math.round(b / (1024 * 1024)) + ' MB';
-    const queuedBytes = (existingQueue || []).reduce((s, q) => s + (q.fileSize || 0), 0);
+    const _payloadBytes = (base64) => {
+      if (typeof base64 !== 'string' || !base64) return 0;
+      return Math.max(0, Math.floor(base64.length * 3 / 4) - (base64.endsWith('==') ? 2 : base64.endsWith('=') ? 1 : 0));
+    };
+    let total = (existingQueue || []).reduce((s, q) => s + Math.max(Number(q.fileSize) || 0, _payloadBytes(q.base64)), 0);
     const queuedCount = (existingQueue || []).length;
-    const accepted = [];
-    let total = queuedBytes, overCount = 0, overSize = [], overTotal = 0;
-    for (const f of files) {
-      if (queuedCount + accepted.length >= _BATCH_MAX_FILES) { overCount++; continue; }
-      if ((f.size || 0) > _BATCH_EFFECTIVE_MAX_FILE_BYTES) { overSize.push(f.name || 'file'); continue; }
-      if (total + (f.size || 0) > _BATCH_EFFECTIVE_MAX_TOTAL_BYTES) { overTotal++; continue; }
-      total += (f.size || 0);
-      accepted.push(f);
-    }
-    if (overCount) addToast((__t("pdf_audit.ui.batch_limit_is", "⚠ Batch limit is") + " ") + _BATCH_MAX_FILES + (" " + __t("pdf_audit.ui.files", "files —") + " ") + overCount + (" " + __t("pdf_audit.ui.file_s_were_not_added_run", "file(s) were not added. Run them as a second batch.")), 'warning');
-    if (overSize.length) addToast((__t("pdf_audit.ui.skipped_3", "⚠ Skipped") + " ") + overSize.length + (" " + __t("pdf_audit.ui.file_s_over_the", "file(s) over the") + " ") + _fmtMB(_BATCH_EFFECTIVE_MAX_FILE_BYTES) + (" " + __t("pdf_audit.ui.per_file_limit", "per-file limit:") + " ") + overSize.slice(0, 3).join(', ') + (overSize.length > 3 ? '…' : ''), 'warning');
-    if (overTotal) addToast(__t("pdf_audit.ui.batch_memory_budget", "⚠ Batch memory budget (") + _fmtMB(_BATCH_EFFECTIVE_MAX_TOTAL_BYTES) + (" " + __t("pdf_audit.ui.total_reached", "total) reached —") + " ") + overTotal + (" " + __t("pdf_audit.ui.file_s_were_not_added_run", "file(s) were not added. Run them as a second batch.")), 'warning');
-    // Storage headroom (best-effort, async): the queue is persisted for Resume; when it likely
-    // will NOT fit, the batch still runs but the resume promise is downgraded UP FRONT instead of
-    // failing silently at checkpoint time. (~1.45 ≈ base64 overhead + record framing.)
-    try {
-      if (accepted.length && typeof navigator !== 'undefined' && navigator.storage && navigator.storage.estimate) {
-        navigator.storage.estimate().then((est) => {
-          const _free = Math.max(0, ((est && est.quota) || 0) - ((est && est.usage) || 0) - 50 * 1024 * 1024);
-          if (est && est.quota && (total * 1.45) > _free) {
-            addToast(__t("pdf_audit.ui.this_batch_is_larger_than_the", "⚠ This batch is larger than the browser can safely checkpoint — it will run, but Resume after a reload may be unavailable. Consider smaller batches."), 'warning');
-          }
-        }).catch(() => {});
-      }
-    } catch (_) {}
-    return accepted;
+    let added = 0, overCount = 0, overSize = [], overTotal = 0;
+    const fits = (file, bytes = Number(file.size) || 0) => {
+      if (queuedCount + added >= _BATCH_MAX_FILES) { overCount++; return false; }
+      if (bytes > perFileLimit) { overSize.push(file.name || 'file'); return false; }
+      if (total + bytes > _BATCH_EFFECTIVE_MAX_TOTAL_BYTES) { overTotal++; return false; }
+      return true;
+    };
+    const admit = (file, base64, reportedSize) => {
+      const payloadSize = _payloadBytes(base64);
+      const bytes = Math.max(Number(file.size) || 0, Number(reportedSize) || 0, payloadSize);
+      if (!payloadSize || !fits(file, bytes)) return 0;
+      total += bytes;
+      added++;
+      return bytes;
+    };
+    const report = () => {
+      if (overCount) addToast((__t("pdf_audit.ui.batch_limit_is", "⚠ Batch limit is") + " ") + _BATCH_MAX_FILES + (" " + __t("pdf_audit.ui.files", "files —") + " ") + overCount + (" " + __t("pdf_audit.ui.file_s_were_not_added_run", "file(s) were not added. Run them as a second batch.")), 'warning');
+      if (overSize.length) addToast((__t("pdf_audit.ui.skipped_3", "⚠ Skipped") + " ") + overSize.length + (" " + __t("pdf_audit.ui.file_s_over_the", "file(s) over the") + " ") + _fmtMB(perFileLimit) + (" " + __t("pdf_audit.ui.per_file_limit", "per-file limit:") + " ") + overSize.slice(0, 3).join(', ') + (overSize.length > 3 ? '…' : ''), 'warning');
+      if (overTotal) addToast(__t("pdf_audit.ui.batch_memory_budget", "⚠ Batch memory budget (") + _fmtMB(_BATCH_EFFECTIVE_MAX_TOTAL_BYTES) + (" " + __t("pdf_audit.ui.total_reached", "total) reached —") + " ") + overTotal + (" " + __t("pdf_audit.ui.file_s_were_not_added_run", "file(s) were not added. Run them as a second batch.")), 'warning');
+      // Storage headroom (best-effort, async): the queue is persisted for Resume; when it likely
+      // will NOT fit, the batch still runs but the resume promise is downgraded UP FRONT instead of
+      // failing silently at checkpoint time. (~1.45 ≈ base64 overhead + record framing.)
+      try {
+        if (added && !(typeof window !== 'undefined' && window.__alloRemediationStorage?.sessionOnly())
+            && typeof navigator !== 'undefined' && navigator.storage && navigator.storage.estimate) {
+          navigator.storage.estimate().then((est) => {
+            const _free = Math.max(0, ((est && est.quota) || 0) - ((est && est.usage) || 0) - 50 * 1024 * 1024);
+            if (est && est.quota && (total * 1.45) > _free) {
+              addToast(__t("pdf_audit.ui.this_batch_is_larger_than_the", "⚠ This batch is larger than the browser can safely checkpoint — it will run, but Resume after a reload may be unavailable. Consider smaller batches."), 'warning');
+            }
+          }).catch(() => {});
+        }
+      } catch (_) {}
+    };
+    return { fits, admit, report };
   };
   // One file → one queue entry. Desktop folder reads stay sequential and apply
   // the same preflight budget again to the bytes actually returned by the host.
@@ -9931,27 +10108,28 @@ function PdfAuditView(props) {
         mimeType: _viewRemediationMimeType(file),
         source: file,
       }));
-      const accepted = _alloBatchPreflight(descriptors, []);
-      if (!accepted.length) {
+      const budget = _alloBatchPreflight([], true);
+      if (!descriptors.length) {
         addToast(__t("pdf_audit.ui.no_supported_documents_in_that_folder", "No supported documents in that folder fit the batch safety limits."), 'error');
         return;
       }
       const queue = [];
-      let actualBytes = 0;
-      for (const descriptor of accepted) {
+      let unreadable = 0;
+      for (const descriptor of descriptors) {
         if (!_batchIngestIsCurrent(session)) return;
-        const readResult = await window.alloAPI.remediation.readFileBase64(descriptor.source.path);
+        if (!budget.fits(descriptor)) continue;
+        let readResult;
+        try { readResult = await window.alloAPI.remediation.readFileBase64(descriptor.source.path); }
+        catch (_) { unreadable++; continue; }
         if (!_batchIngestIsCurrent(session)) return;
-        if (!readResult || !readResult.base64) continue;
-        const actualSize = descriptor.size || readResult.sizeBytes || Math.floor(String(readResult.base64).length * 0.75);
-        if (actualSize > _BATCH_EFFECTIVE_MAX_FILE_BYTES || actualBytes + actualSize > _BATCH_EFFECTIVE_MAX_TOTAL_BYTES) {
-          addToast(__t("pdf_audit.ui.skipped_4", "Skipped \"") + descriptor.name + __t("pdf_audit.ui.because_it_exceeds_the_batch_memory", "\" because it exceeds the batch memory budget."), 'warning');
-          continue;
-        }
-        actualBytes += actualSize;
+        if (!readResult || !readResult.base64) { unreadable++; continue; }
+        const actualSize = budget.admit(descriptor, readResult.base64, readResult.sizeBytes);
+        if (!actualSize) continue;
         queue.push({ id: Date.now() + Math.random(), fileName: descriptor.name, fileSize: actualSize, base64: readResult.base64, mimeType: _viewRemediationMimeType({ name: descriptor.name, mimeType: readResult.mimeType || descriptor.mimeType }), status: 'pending', result: null });
       }
       if (!_batchIngestIsCurrent(session)) return;
+      budget.report();
+      if (unreadable) addToast(unreadable + ' ' + __t("pdf_audit.ui.folder_unreadable", "file(s) could not be read and were skipped."), 'warning');
       if (!queue.length) { addToast(__t("pdf_audit.ui.could_not_safely_read_any_documents", "Could not safely read any documents from that folder."), 'error'); return; }
       setPdfBatchQueue(queue);
       if (!_requireRemediationReady() || typeof runPdfBatchRemediation !== 'function') {
@@ -10103,19 +10281,30 @@ function PdfAuditView(props) {
       if (!_reauditIsCurrent()) return { ok: false, score: null, stale: true, verificationState: 'unavailable' };
       if (onActivity && _reauditIsCurrent()) onActivity({ text: 'Re-auditing to refresh verification evidence...', type: 'audit', time: new Date().toLocaleTimeString() });
       const _safeAudit = (run) => Promise.resolve().then(run).catch(() => null);
-      const [_wv, _wa, _wea] = await Promise.all([
-        // L3 (audit 2026-07-26): auditOutputAccessibility is (htmlContent, options) — the signal was
-        // being passed as a THIRD argument and silently dropped, so the audit fell back to the
-        // global window.__alloPdfAbortSignal, which during a canonical re-audit / Additional Sweep /
-        // Fix Remaining is not this operation's controller. A superseded operation's result was
-        // correctly discarded, but the full chunked Gemini audit — the most expensive call in the
-        // flow, up to 3 self-heal rounds per chunk — kept running to completion against the quota,
-        // and under an active throttle kept feeding the storm the rest of the pipeline was waiting out.
-        _safeAudit(() => auditOutputAccessibility(newHtml, { signal: _reauditSignal, trigger: 'reaudit-and-score (expert edit / final full audit)' })),
-        _safeAudit(() => runAxeAudit(newHtml, { signal: _reauditSignal })),
-        (_docPipeline && typeof _docPipeline.runEqualAccessAudit === 'function')
-          ? _safeAudit(() => _docPipeline.runEqualAccessAudit(newHtml, { signal: _reauditSignal })) : Promise.resolve(null),
-      ]);
+      const _runAuditSet = async () => {
+        if (_docPipeline && typeof _docPipeline.runPairedDeterministicAudits === 'function') {
+          const [_wv, _detPair] = await Promise.all([
+            _safeAudit(() => auditOutputAccessibility(newHtml, { signal: _reauditSignal, trigger: 'reaudit-and-score (expert edit / final full audit)' })),
+            _safeAudit(() => _docPipeline.runPairedDeterministicAudits(newHtml, { signal: _reauditSignal })),
+          ]);
+          return [_wv, _detPair ? _detPair.axe : null, _detPair ? _detPair.equalAccess : null];
+        }
+        const [_wv, _wa, _wea] = await Promise.all([
+          // L3 (audit 2026-07-26): auditOutputAccessibility is (htmlContent, options) — the signal was
+          // being passed as a THIRD argument and silently dropped, so the audit fell back to the
+          // global window.__alloPdfAbortSignal, which during a canonical re-audit / Additional Sweep /
+          // Fix Remaining is not this operation's controller. A superseded operation's result was
+          // correctly discarded, but the full chunked Gemini audit — the most expensive call in the
+          // flow, up to 3 self-heal rounds per chunk — kept running to completion against the quota,
+          // and under an active throttle kept feeding the storm the rest of the pipeline was waiting out.
+          _safeAudit(() => auditOutputAccessibility(newHtml, { signal: _reauditSignal, trigger: 'reaudit-and-score (expert edit / final full audit)' })),
+          _safeAudit(() => runAxeAudit(newHtml, { signal: _reauditSignal })),
+          (_docPipeline && typeof _docPipeline.runEqualAccessAudit === 'function')
+            ? _safeAudit(() => _docPipeline.runEqualAccessAudit(newHtml, { signal: _reauditSignal })) : Promise.resolve(null),
+        ]);
+        return [_wv, _wa, _wea];
+      };
+      const [_wv, _wa, _wea] = await _runAuditSet();
       if (!_reauditIsCurrent()) return { ok: false, score: null, stale: true, verificationState: 'unavailable' };
       const _wvOk = _viewUsableCompleteAiAudit(_wv);
       const _waOk = !!(_wa && Number.isFinite(_wa.score));
@@ -11053,7 +11242,13 @@ function PdfAuditView(props) {
   // silently aborting the run. The explicit close button stays on _modalWorkBusy so there
   // is always a deliberate way out even if a loading flag ever strands true.
   const _modalDismissBusy = _modalWorkBusy || pdfAuditLoading;
-  const _batchDisplay = _pdfWorkspaceBatchModel(pdfBatchQueue, batchQueueFilter);
+  const _batchPresentation = useMemo(() => {
+    if (typeof _docPipeline?.batchVerificationFor !== 'function') return pdfBatchQueue || [];
+    return (pdfBatchQueue || []).map(item => item?.status === 'done' ? {
+      ...item, batchVerification: _docPipeline.batchVerificationFor(item.result)
+    } : item);
+  }, [pdfBatchQueue, _docPipeline]);
+  const _batchDisplay = _pdfWorkspaceBatchModel(_batchPresentation, batchQueueFilter);
   const _batchController = typeof window !== 'undefined' ? window.__alloPdfBatchAbortCtrl : null;
   const _batchStopRequested = !!(pdfBatchProcessing && _batchController?.signal && (_batchController.signal.aborted || batchStopSignal === _batchController.signal));
   const _batchSummaryPending = pdfBatchSummary
@@ -11086,7 +11281,7 @@ function PdfAuditView(props) {
   }, [_modalWorkBusy, pdfFixResult]);
   const _workspaceState = _pdfWorkspaceState({ audit: pdfAuditResult, result: pdfFixResult, busy: _modalWorkBusy,
     auditLoading: pdfAuditLoading, batchMode: pdfBatchMode, batchProcessing: pdfBatchProcessing,
-    batchIngesting, batchStopping: _batchStopRequested, batchPhase: _batchRecovery?.phase, batchSummary: pdfBatchSummary, queue: pdfBatchQueue, progress: remediationProgress, auditWait,
+    batchIngesting, batchStopping: _batchStopRequested, batchPhase: _batchRecovery?.phase, batchSummary: pdfBatchSummary, queue: _batchPresentation, progress: remediationProgress, auditWait,
     verifying: verificationRefreshBusy || veraPdfBusy || (oneClickRemediationBusy && !!pdfFixResult && !pdfFixLoading && !pdfAutoContinueRunning),
     step: pdfFixStep, webBusy: webJobBusy, webMode: pdfWebMode, evidence: _workspaceEvidence, verdict: _workspaceVerdict,
     reviewFindingsAvailable: !!(pdfFixResult && [pdfFixResult.axeAudit?.incomplete, (pdfFixResult.secondEngineAudit || pdfFixResult.equalAccessAudit)?.potentialFindings, (pdfFixResult.secondEngineAudit || pdfFixResult.equalAccessAudit)?.manualFindings].some(items => Array.isArray(items) && items.length > 0)), t });
@@ -11331,7 +11526,8 @@ function PdfAuditView(props) {
             }
           }}
           onKeyDown={(e) => {
-            if (e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+            // The host handles Escape in help mode during capture. Leave the document open.
+            if (e.defaultPrevented || e.isComposing || (e.nativeEvent && e.nativeEvent.isComposing) || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
             if (e.key === 'Escape') {
               e.stopPropagation();
               if (!_modalDismissBusy) _requestCloseAudit();
@@ -11361,6 +11557,14 @@ function PdfAuditView(props) {
               sourceLabel={pdfBatchMode ? _pdfWorkspaceText(t, 'batch', 'Batch of files') : pdfWebMode || pdfAuditResult?._isWebAudit ? _pdfWorkspaceText(t, 'web', 'Website / HTML') : _pdfWorkspaceText(t, 'single', 'Single document')}
               hasResult={!!pdfFixResult && !pdfBatchMode && !pdfAuditLoading && !pdfAuditResult?._choosing} onNavigate={_workspaceNavigate}>
               <PdfDiagnosticsLog t={t} addToast={addToast} docPipeline={_docPipeline} />
+              {typeof props.onTogglePdfHelp === 'function' && (
+                <button type="button" data-help-ignore="true" className="pdf-workspace-help"
+                  aria-label={__t("pdf_audit.help_mode", "Help mode")} aria-pressed={!!props.pdfHelpActive}
+                  title={props.pdfHelpActive ? __t("help_mode.deactivate", "Exit help mode") : __t("help_mode.activate", "Turn on help mode")}
+                  onClick={(event) => { event.stopPropagation(); props.onTogglePdfHelp(); }}>
+                  <span aria-hidden="true">{props.pdfHelpActive ? '✓' : '?'}</span>
+                </button>
+              )}
               <button
                 type="button"
                 onClick={() => { if (typeof window.AlloToggleTheme === 'function') window.AlloToggleTheme(); }}
@@ -11393,6 +11597,30 @@ function PdfAuditView(props) {
                     setPdfBatchMode(mode === 'batch');
                     setPdfWebMode && setPdfWebMode(mode === 'web');
                   }} />}
+                {!pdfWebMode && _storagePolicy && (
+                  <div className="mb-4 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-start">
+                    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+                      <label htmlFor="pdf-work-storage" className="text-sm font-bold text-slate-800">
+                        {__t("pdf_audit.storage.label", "Save work on this device")}
+                      </label>
+                      <select id="pdf-work-storage" aria-describedby="pdf-work-storage-hint"
+                        className="min-h-11 max-w-full rounded-lg border border-slate-500 bg-white px-2 text-sm font-semibold text-slate-900"
+                        value={pdfSessionOnly ? 'tab' : (!pdfBatchMode && pdfAutoSaveProject ? 'project' : 'recent')}
+                        disabled={_modalDismissBusy} onChange={(event) => _choosePdfStorage(event.target.value)}>
+                        <option value="tab">{__t("pdf_audit.storage.tab", "This tab only")}</option>
+                        <option value="recent">{__t("pdf_audit.storage.recent", "Resume for 24 hours")}</option>
+                        {!pdfBatchMode && <option value="project">{__t("pdf_audit.storage.project", "Resume and download a project")}</option>}
+                      </select>
+                    </div>
+                    <p id="pdf-work-storage-hint" className="mt-1 text-xs leading-relaxed text-slate-700">
+                      {pdfSessionOnly
+                        ? __t("pdf_audit.storage.tab_hint", "No new automatic copies or recovery downloads. Save manually before closing this tab. Earlier copies remain in storage.")
+                        : __t("pdf_audit.storage.recent_hint", "Recent work may include the original text and expires after 24 hours. Reopening a result does not extend that time.")}
+                      {!pdfSessionOnly && !pdfBatchMode && pdfAutoSaveProject && ' ' + __t("pdf_audit.storage.project_hint", "Downloaded project files stay on your device until you delete them.")}
+                      {!pdfSessionOnly && window.__alloRemediationLongRetentionOptIn === true && ' ' + __t("pdf_audit.storage.long", "Longer retention is enabled for audit caches and progress.")}
+                    </p>
+                  </div>
+                )}
                 {pdfWebMode ? (
                   <div className="text-left space-y-4">
                     <h3 className="text-lg font-black text-slate-800 mb-1 text-center">{t('pdf_audit.web.heading') || '🌐 Website & HTML Accessibility'}</h3>
@@ -11845,8 +12073,8 @@ function PdfAuditView(props) {
                         <div id="pdf-workspace-batch-queue" className="pdf-workspace-batch-queue max-h-40 overflow-y-auto space-y-1">
                           {_batchDisplay.rows.length === 0 && <p className="pdf-workspace-batch-empty" role="status">{_pdfWorkspaceText(t, 'no_matching_files', 'No files match this filter. Choose All files to see the whole batch.')}</p>}
                           {_batchDisplay.rows.map((item) => (
-                            <div key={item.id} className={`pdf-workspace-batch-row flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs ${item.status === 'done' ? 'bg-green-50' : item.status === 'failed' ? 'bg-red-50' : item.status === 'processing' ? 'bg-indigo-50 animate-pulse motion-reduce:animate-none' : 'bg-slate-50'}`}>
-                              <span>{item.status === 'done' ? '\u2705' : item.status === 'failed' ? '\u274c' : item.status === 'processing' ? '\u23f3' : '\u23f8\ufe0f'}</span>
+                            <div key={item.id} className={`pdf-workspace-batch-row flex items-center gap-2 px-3 py-1.5 rounded-lg text-xs ${item.status === 'done' ? (_pdfWorkspaceBatchVerified(item) ? 'bg-green-50' : 'bg-amber-50') : item.status === 'failed' ? 'bg-red-50' : item.status === 'processing' ? 'bg-indigo-50 animate-pulse motion-reduce:animate-none' : 'bg-slate-50'}`}>
+                              <span>{item.status === 'done' ? (_pdfWorkspaceBatchVerified(item) ? '\u2705' : '\u26a0\ufe0f') : item.status === 'failed' ? '\u274c' : item.status === 'processing' ? '\u23f3' : '\u23f8\ufe0f'}</span>
                               <span className="pdf-workspace-batch-name flex-1 font-medium">{item.fileName}</span>
                               <_PdfWorkspaceBatchStatus item={item} t={t} />
                               <span className="text-slate-600">{(item.fileSize / (1024*1024)).toFixed(1)}MB</span>
@@ -11854,7 +12082,7 @@ function PdfAuditView(props) {
                                 const _beforeKnown = Number.isFinite(item.result.beforeScore);
                                 const _afterKnown = Number.isFinite(item.result.afterScore);
                                 const _scoreClass = !_afterKnown ? 'text-slate-600'
-                                  : item.result.afterScore >= 90 ? 'text-green-600'
+                                  : item.result.afterScore >= 90 && _pdfWorkspaceBatchVerified(item) ? 'text-green-600'
                                   : item.result.afterScore >= 70 ? 'text-amber-600' : 'text-red-600';
                                 return <span className={`font-bold ${_scoreClass}`}>{_beforeKnown ? item.result.beforeScore : __t("pdf_audit.ui.unknown_2", "Unknown")}{'\u2192'}{_afterKnown ? item.result.afterScore : __t("pdf_audit.ui.unknown_2", "Unknown")}</span>;
                               })()}
@@ -11925,9 +12153,9 @@ function PdfAuditView(props) {
                         <div className="grid grid-cols-2 md:grid-cols-5 gap-2 mb-3">
                           <div className="bg-white rounded-lg p-2 text-center"><div className="text-lg font-black text-slate-700">{pdfBatchSummary.processed ?? _batchDisplay.counts.done}/{pdfBatchSummary.total ?? _batchDisplay.counts.all}</div><div className="text-[11px] text-slate-600">{t('pdf_audit.batch.tile_processed') || 'Processed'}</div></div>
                           <div className="bg-white rounded-lg p-2 text-center"><div className="text-lg font-black text-indigo-700">{_batchSummaryPending}</div><div className="text-[11px] text-slate-600">{__t("pdf_audit.ui.pending", "Pending")}</div></div>
-                          <div className="bg-white rounded-lg p-2 text-center"><div className="text-lg font-black text-green-700">{pdfBatchSummary.fullyVerified ?? pdfBatchSummary.succeeded ?? (_batchDisplay.counts.done - _batchDisplay.counts.review)}</div><div className="text-[11px] text-slate-600">{t('pdf_audit.batch.tile_fully_verified') || 'Fully verified'}</div></div>
-                          <div className="bg-white rounded-lg p-2 text-center"><div className="text-lg font-black text-amber-700">{pdfBatchSummary.reviewRequired ?? _batchDisplay.counts.review}</div><div className="text-[11px] text-slate-600">{t('pdf_audit.batch.tile_need_review') || 'Need review'}</div></div>
-                          <div className="bg-white rounded-lg p-2 text-center"><div className="text-lg font-black text-emerald-700">{pdfBatchSummary.above90Verified ?? 0}</div><div className="text-[11px] text-slate-600">{t('pdf_audit.batch.tile_verified_90') || 'Verified at 90+'}</div></div>
+                          <div className="bg-white rounded-lg p-2 text-center"><div className="text-lg font-black text-green-700">{_batchDisplay.counts.done - _batchDisplay.counts.review}</div><div className="text-[11px] text-slate-600">{t('pdf_audit.batch.tile_fully_verified') || 'Fully verified'}</div></div>
+                          <div className="bg-white rounded-lg p-2 text-center"><div className="text-lg font-black text-amber-700">{_batchDisplay.counts.review}</div><div className="text-[11px] text-slate-600">{t('pdf_audit.batch.tile_need_review') || 'Need review'}</div></div>
+                          <div className="bg-white rounded-lg p-2 text-center"><div className="text-lg font-black text-emerald-700">{_batchPresentation.filter(item => _pdfWorkspaceBatchVerified(item) && item.result.afterScore >= 90).length}</div><div className="text-[11px] text-slate-600">{t('pdf_audit.batch.tile_verified_90') || 'Verified at 90+'}</div></div>
                         </div>
                         <div className="text-xs text-slate-600 space-y-0.5">
                           <p>{'\ud83d\udcc8'} {__t("pdf_audit.ui.numeric_score_average", "Numeric-score average:")} {Number.isFinite(pdfBatchSummary.avgBefore) ? pdfBatchSummary.avgBefore : __t("pdf_audit.ui.unknown_2", "Unknown")} {'\u2192'} {Number.isFinite(pdfBatchSummary.avgAfter) ? pdfBatchSummary.avgAfter : __t("pdf_audit.ui.unknown_2", "Unknown")} ({Number.isFinite(pdfBatchSummary.avgImprovement) ? ((pdfBatchSummary.avgImprovement >= 0 ? '+' : '') + pdfBatchSummary.avgImprovement) : 'n/a'} {__t("pdf_audit.ui.average_change", "average change)")}</p>
@@ -12655,7 +12883,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                       try { await _reauditAndScore(_finCur.accessibleHtml, null); } catch (_) {}
                     }
                     if (!_oneClickDocumentIsCurrent()) return;
-                    if (pdfFixResultRef.current && pdfAutoSaveProject) { saveProjectToFile(true); }
+                    if (pdfFixResultRef.current && pdfAutoSaveProject && !pdfSessionOnly) { saveProjectToFile(true); }
                     // (2026-06-20) Auto veraPDF: validate the remediated OUTPUT on the warm window opened at
                     // the click. Generate the tagged PDF (pure compute) then validate it on the already-open,
                     // already-warm validator — no second popup. Best-effort: any failure leaves the manual
@@ -14157,7 +14385,8 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                       <label className="flex items-start gap-2 mt-2 text-xs text-indigo-900 cursor-pointer">
                         <input
                           type="checkbox"
-                          checked={pdfAutoSaveProject}
+                          checked={pdfAutoSaveProject && !pdfSessionOnly}
+                          disabled={pdfSessionOnly}
                           onChange={(e) => setPdfAutoSaveProject(e.target.checked)}
                           className="mt-0.5 accent-indigo-600"
                           aria-label={t('pdf_audit.multi_session.autosave_aria') || 'Auto-save project file after each completed range'}
@@ -14165,7 +14394,9 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         <span>
                           <span className="font-bold">{t('pdf_audit.multi_session.autosave_label') || 'Auto-save project file after each range'}</span>
                           <span className="block text-indigo-700">
-                            {pdfAutoSaveProject
+                            {pdfSessionOnly
+                              ? __t("pdf_audit.storage.range_hint", "This tab only is on. Download a project manually to keep these pages.")
+                              : pdfAutoSaveProject
                               ? __t("pdf_audit.ui.a_alloflow_json_file_will_download", "A .alloflow.json file will download after each completed range so you can resume across sessions or browsers.")
                               : __t("pdf_audit.ui.off_your_progress_is_saved_only", "Off — your progress is saved only in this browser. Use the Save Project button manually to keep a portable file.")}
                           </span>
@@ -14491,10 +14722,11 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 if (Array.isArray(_sf)) _sf.forEach(n => _notes.push(n));
                               }
                               if (_srcRaw && _outText && _docPipeline && typeof _docPipeline.numericFidelityLosses === 'function') {
-                                const _lost = _docPipeline.numericFidelityLosses(_srcRaw, _outText);
+                                const _compared = new Map();
+                                const _lost = _docPipeline.numericFidelityLosses(_srcRaw, _outText, bestHtml, _outText, _compared);
                                 if (_lost && _lost.length) {
                                   const _vs = _lost.slice(0, 8).join(', ') + (_lost.length > 8 ? ', …' : '');
-                                  _notes.push({ kind: 'numeric', msg: _lost.length + ' source numeric value(s) not found unchanged in the output (' + _vs + '). A remediation should never change numbers — review the Diff to confirm scores, dates, and percentages are intact.' });
+                                  _notes.push({ kind: 'numeric', evidence: _docPipeline.numericValueEvidence?.(_lost, _compared) || [], msg: _lost.length + ' source numeric value(s) not found unchanged in the output (' + _vs + '). A remediation should never change numbers — review the Diff to confirm scores, dates, and percentages are intact.' });
                                 }
                               }
                               if (_docPipeline && typeof _docPipeline.checkReadingOrderPreserved === 'function') {
@@ -17776,8 +18008,17 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                             {ev.length > 0 && (
                                               <ul className="mt-1 space-y-0.5 list-none" data-fidelity-evidence>
                                                 {ev.map((e, ei) => (
-                                                  <li key={ei}><span className="font-bold">{e.value}</span>{(e.where || []).length === 0
-                                                    ? ' — ' + (t('pdf_audit.decision_guide.not_located') || 'not located in the original\'s text')
+                                                  <li key={ei}>
+                                                    <span className="font-bold">
+                                                      {__t("pdf_audit.decision_guide.source_value", "Source")} <bdi>{e.value}</bdi>
+                                                      {typeof e.observed === 'string' && e.observed && (
+                                                        <span className="ms-3" data-compared-value>
+                                                          {__t("pdf_audit.decision_guide.reading_value", "Reading version")} <bdi>{e.observed}</bdi>
+                                                        </span>
+                                                      )}
+                                                    </span>
+                                                    {(e.where || []).length === 0
+                                                    ? ' · ' + __t("pdf_audit.decision_guide.no_value_page", "Page location unavailable")
                                                     : (e.where || []).map((w, wi) => <span key={wi} className="block pl-2">{(t('pdf_audit.decision_guide.in_original') || 'In the original (page {page}):').replace('{page}', w.page)} {w.before}<mark className="bg-yellow-200 px-0.5">{w.match}</mark>{w.after}</span>)}</li>
                                                 ))}
                                               </ul>
@@ -19690,11 +19931,11 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             // with the connector. UEB Grade 2 via liblouis stays here: it needs a plugin load.
                             const _g1 = _buildBrailleBrf(html);
                             const text = _g1.text;
-                            const _downloadBRF = (brf) => {
+                            const _downloadBRF = (brf, reviewRequired = false) => {
                               const blob = new Blob([brf], { type: 'application/x-brf' });
                               const url = URL.createObjectURL(blob);
                               const a = document.createElement('a'); a.href = url;
-                              a.download = (pendingPdfFile?.name || 'document').replace(/\.\w+$/, '') + '.brf';
+                              a.download = (pendingPdfFile?.name || 'document').replace(/\.\w+$/, '') + (reviewRequired ? '-REVIEW.brf' : '.brf');
                               document.body.appendChild(a); a.click(); document.body.removeChild(a);
                               setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
                             };
@@ -19718,16 +19959,16 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                     _downloadBRF(ueb);
                                     addToast(__t("pdf_audit.ui.electronic_braille_ueb_grade_2_downloaded", "Electronic Braille (UEB Grade 2) downloaded"), 'success');
                                   } else {
-                                    _downloadBRF(_grade1); _warnDrop();
-                                    addToast(t('toasts.braille_file_downloaded_grade_brf'), 'success');
+                                    _downloadBRF(_grade1, _g1Dropped > 0); _warnDrop();
+                                    if (!_g1Dropped) addToast(t('toasts.braille_file_downloaded_grade_brf'), 'success');
                                   }
                                 }).catch(() => {
-                                  _downloadBRF(_grade1); _warnDrop();
-                                  addToast(t('toasts.braille_file_downloaded_grade_brf'), 'success');
+                                  _downloadBRF(_grade1, _g1Dropped > 0); _warnDrop();
+                                  if (!_g1Dropped) addToast(t('toasts.braille_file_downloaded_grade_brf'), 'success');
                                 });
                               } else {
-                                _downloadBRF(_grade1); _warnDrop();
-                                addToast(t('toasts.braille_file_downloaded_grade_brf'), 'success');
+                                _downloadBRF(_grade1, _g1Dropped > 0); _warnDrop();
+                                if (!_g1Dropped) addToast(t('toasts.braille_file_downloaded_grade_brf'), 'success');
                               }
                             });
                           }} data-help-key="pdf_audit_alt_formats_braille_btn" className="w-full px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2">{__t("pdf_audit.ui.electronic_braille_brf", "⠃⠗⠇ Electronic Braille (BRF)")}</button>

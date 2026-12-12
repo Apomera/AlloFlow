@@ -28,6 +28,23 @@ function mount(t = () => undefined, roleProps = {}) {
 }
 const key = (element, value) => act(() => element.dispatchEvent(new KeyboardEvent('keydown', { key: value, bubbles: true, cancelable: true })));
 describe('sidebar tab keyboard and names', () => {
+  it.each([
+    ['chin_falam', {}, 'class_materials_tab'],
+    ['karen', { isParentMode: true }, 'materials_tab'],
+    ['marshallese', { isTeacherMode: false }, 'my_resources_tab'],
+    ['hebrew', { isIndependentMode: true }, 'my_resources_tab'],
+  ])('announces the saved item in the visible %s role tab', (slug, role, label) => {
+    const pack = JSON.parse(readFileSync(resolve('lang', slug + '.js'), 'utf8'));
+    const t = k => k.split('.').reduce((value, part) => value?.[part], pack);
+    const [create, history] = mount(t, { ...role, isHistoryPulsing: true });
+    expect(create.textContent.trim()).toBe(pack.sidebar.create_tab);
+    expect(history.textContent.trim()).toBe(pack.sidebar[label]);
+    expect(host.querySelector('[role="tablist"]').getAttribute('aria-label')).toBe(pack.common.content_tabs);
+    const cue = host.querySelector('[aria-live="polite"]');
+    expect(cue.textContent).toBe(pack.sidebar.new_item_available_prefix + ' ' + pack.sidebar[label]);
+    act(() => history.click());
+    expect(cue.textContent).toBe('');
+  });
   // 2026-10-16 onboarding redesign (a023e75fa): the second tab is named for the role:
   // teacher "Class & Materials", family "Materials", learner/independent "My Resources".
   it.each([['missing', () => undefined], ['key echo', key => key]])('provides visible and tablist fallback names for %s translations', (_, t) => {

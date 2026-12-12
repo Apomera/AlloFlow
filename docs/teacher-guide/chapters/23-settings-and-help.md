@@ -51,7 +51,7 @@ The usage meter is worth knowing about before you run a full pack, because a pac
 
 Changing it may offer to regenerate the content you already have so it matches, and it warns you first, because unsaved changes to the current text can be lost in that regeneration. Say no if you have unsaved work you care about, then change it again once you have saved.
 
-Remember the pairing: **App Language** for the language you read the interface in, **Universal Settings** for the language students receive. Setting one does not set the other.
+**App Language** changes the menus you read. In **Universal Settings**, check **Output language** before creating student materials. With **Use app language**, new materials follow your interface language. Choose a specific language to keep it fixed. For example, you can keep English menus and create new readings in Spanish. Changing this setting does not translate a reading you already saved.
 
 ### Voice and device setup
 

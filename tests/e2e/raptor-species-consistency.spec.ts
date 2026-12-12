@@ -30,7 +30,7 @@ test.describe('Raptor Lab species data consistency', () => {
       (window as any).__rerender();
     });
     // The roster opens on Cards; the per-species figures live in Compare.
-    await page.getByRole('button', { name: /Compare/ }).first().click();
+    await page.getByRole('button', { name: 'Show as comparison table', exact: true }).click();
     await page.waitForSelector('[id="rh-panel-roster"] tbody tr');
 
     // The roster prints mass, wingspan, wing loading and aspect ratio per bird.
@@ -101,14 +101,10 @@ test.describe('Raptor Lab species data consistency', () => {
       (window as any).__rerender();
     });
     await page.waitForSelector('[id="rh-panel-predictor"] input[type=range]');
-    const hints = await page.evaluate(() =>
-      Array.from(document.querySelectorAll('[id="rh-panel-predictor"] .text-\\[10px\\]'))
-        .map((n) => (n.textContent || '').trim()).filter((t) => /harpy/i.test(t)));
-    const areaHint = hints.find((h) => /0\.\d\d/.test(h) && /harpy/i.test(h));
-    expect(areaHint, `no wing-area hint found in ${JSON.stringify(hints)}`).toBeTruthy();
+    const areaHint = page.getByRole('slider', { name: 'Wing area m²' }).locator('..').getByText(/harpy/i);
     // The harpy's wing area is 0.75 m². The hint used to say 0.50, which is the
     // value that made its stored aspect ratio impossible.
-    expect(areaHint).toContain('0.75');
-    expect(areaHint).not.toContain('0.50');
+    await expect(areaHint).toContainText(/harpy\s+0\.75/i);
+    await expect(areaHint).not.toContainText('0.50');
   });
 });

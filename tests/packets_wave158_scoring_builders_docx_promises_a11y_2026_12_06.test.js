@@ -5,6 +5,7 @@
 // Word Sounds Independent DOCX Text Choices, Read-Along "Put in order" Scramble Parity,
 // Kokoro Voice Retry Unlock, & Maker .catch() / Blob Cleanup.
 import { describe, it, expect, afterAll } from 'vitest';
+import { PACKETS_SITE_PLAN } from './fixtures/packets_site_pages.js';
 import { existsSync, readFileSync } from 'node:fs';
 import { execFileSync } from 'node:child_process';
 import crypto from 'node:crypto';
@@ -520,7 +521,7 @@ describe('Wave 158 — Workstream C: Word Sounds DOCX Choices, Read-Along Scramb
 });
 
 describe('Wave 158 — Workstream D: Mirror SHA-256 Parity, Site Plans & Starter Pack Cap', () => {
-  it('D1: All 23 Wave 158 deliverables match SHA-256 across all 3 desktop roots (69/69), site plan passes (33 pages), and Starter Packs stay 64/44', () => {
+  it('D1: All 23 Wave 158 deliverables match SHA-256 across all 3 desktop roots (69/69), site plan passes, and Starter Packs stay 64/44', () => {
     const deliverables = [
       'packets-literacy-cbm.js', 'packets_results_reader.js', 'packet_cat_builder.js',
       'packet_sound_check_builder.js', 'packets_qr_crypto.js', 'packets-results.js',
@@ -542,7 +543,7 @@ describe('Wave 158 — Workstream D: Mirror SHA-256 Parity, Site Plans & Starter
       }
     }
     const planOut = execFileSync(process.execPath, ['dev-tools/build_packets_site.cjs', '--plan'], { encoding: 'utf8' });
-    expect(planOut).toContain('Packets site plan OK (33 pages)');
+    expect(planOut).toContain(PACKETS_SITE_PLAN);
 
     const g = loadGlobals(['packets_starter_packs.js']);
     const packs = g.AlloPacketStarterPacks.PACKS;

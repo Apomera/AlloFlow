@@ -292,10 +292,12 @@ describe('the pages as files', () => {
   it('the main site introduces Packets from its home page and tool finder and links to them in the menus', () => {
     const squash = (text) => text.replace(/\s+/g, ' ').trim();
     const home = parse('index.html');
-    const homeLinks = [...home.querySelectorAll('main a[href^="packets"]')];
-    // 2026-11-12 (Aaron): easier to find from the home page: a line under the hero's buttons, then the band.
+    // Keep both entry points distinct from the role-specific links to individual makers.
+    const homeLinks = [...home.querySelectorAll('main header a[href^="packets"], #homePackets a[href^="packets"]')];
     expect(homeLinks.map((a) => [a.getAttribute('href'), a.textContent])).toEqual([['packets.html', 'Quick Practice & Checks →'], ['packets.html', 'Open ' + NAME]]);
-    expect(squash(homeLinks[0].closest('p').textContent)).toBe('Quick Practice & Checks → Make a practice file or a short check in your browser: word sounds, math facts, vocabulary. Runs without AI. No account.');
+    expect(squash(homeLinks[0].closest('p').textContent)).toBe('Quick Practice & Checks → Make practice files for word sounds, math facts or vocabulary. No account needed.');
+    expect(home.querySelector('#homeEntryPaths a[href="packets.html"]')).toBeTruthy();
+    expect(home.querySelector('#starting-point a[href="packets-vocab.html"]')).toBeTruthy();
     expect(homeLinks[0].closest('header')).toBeTruthy();
     const band = home.getElementById('homePackets');
     expect(band.contains(homeLinks[1])).toBe(true);
@@ -332,18 +334,19 @@ describe('the pages as files', () => {
     // Every Packets maker & destination is still linked (plus dedicated Literacy CBM checks; retired contradictory alloflow.dev split on packets.html).
     const hrefs = [...doc.querySelectorAll('a[href]')].map((a) => a.getAttribute('href'));
     const coreHrefs = hrefs.filter((h) => !h.startsWith('packets-packs.html#pack='));
-    expect([...new Set(coreHrefs)].sort()).toEqual(['#check', '#main', './', 'https://github.com/Apomera/AlloFlow', 'packets-about.html', 'packets-check.html', 'packets-it.html',
-      'packets-make.html', 'packets-math-practice.html', 'packets-open.html', 'packets-pictures.html', 'packets-present-export.html', 'packets-qr.html', 'packets-read-along.html',
-      'packets-results.html', 'packets-symbol-runner.html#check-mode', 'packets-symbol-runner.html#practice-mode', 'packets-verify.html', 'packets-vocab.html#check-mode',
+    expect(pairs(doc, '.guide-links a[href="packets-class.html"]')).toEqual([['Make for my class', 'packets-class.html']]);
+    expect([...new Set(coreHrefs)].sort()).toEqual(['#check', '#main', '#start', '#practice', '#progress', '#teach', '#results', '#tools', './', 'https://github.com/Apomera/AlloFlow', 'packets-about.html', 'packets-check.html', 'packets-it.html',
+      'packets-make.html#help=standard', 'packets-math-practice.html', 'packets-open.html', 'packets-pictures.html', 'packets-present-export.html', 'packets-qr.html', 'packets-read-along.html',
+      'packets-results.html', 'packets-rti.html', 'packets-symbol-runner.html#check-mode', 'packets-symbol-runner.html#practice-mode', 'packets-verify.html', 'packets-vocab.html#check-mode',
       // 2026-11-23: and the footer's Send feedback, with this page chosen.
       'packets-vocab.html#practice-mode', 'packets-voice.html', 'packets.html', 'packets-feedback.html#from-packets',
       // 2026-11-24: Wave 2-5 offline makers, playlists, starter pack library, and AlloFlow bridge inside #more.
-      'packets-choice.html', 'packets-maze.html', 'packets-manipulatives.html', 'packets-stem-lab.html', 'packets-life-skills.html',
+      'packets-choice.html', 'packets-maze.html#check-mode', 'packets-manipulatives.html', 'packets-stem-lab.html', 'packets-life-skills.html',
       'packets-aac.html', 'packets-sel.html', 'packets-playlist.html', 'packets-packs.html', 'packets-compile.html',
       // 2026-11-27 (Item 2.9): Adaptive Sound Skills Check and How sound skills grow teacher guide.
       'packets-sound-check.html', 'packets-sound-skills-guide.html',
       // 2026-11-28: Adaptive Word Reading Check (CAT) with pre-loaded mixed-tier audio pools.
-      'packets-cat.html',
+      'packets-cat.html', 'packets-class.html',
       // 2026-12-01 (Decision 1): Dedicated 1-minute Literacy CBM checks (ORF, NWF, LNF, RAN).
       'packets-literacy-cbm.html',
       // 2026-12-07: the Word Sounds goal also links straight to the maker with Dynamic practice chosen.
@@ -352,7 +355,7 @@ describe('the pages as files', () => {
     // Results: one box. The QR page is a link inside it, said in plain words.
     const results = doc.querySelector('.door-results');
     expect(doc.querySelectorAll('.door-results')).toHaveLength(1);
-    expect(pairs(results, 'a')).toEqual([['Add up results', 'packets-results.html'], ['collect results by QR code', 'packets-qr.html']]);
+    expect(pairs(results, 'a')).toEqual([['Add up results', 'packets-results.html'], ['RTI studies and local norms', 'packets-rti.html'], ['collect results by QR code', 'packets-qr.html']]);
     // 2026-11-28: updated for one-toggle Show QR code at end across all makers.
     expect(results.querySelector('.door-or').textContent).toBe('Or collect results by QR code: turn on Show QR code at end in any maker, students show a QR code at the end, and you scan it at your desk. Only your key can read it.');
     expect(doc.body.textContent).not.toMatch(/zero network|\bseal|encrypt|teacher key|100%|three steps|Also in the full app|Make an offline file anyway/i);
@@ -370,10 +373,10 @@ describe('the pages as files', () => {
     // a link to packets.html#more lands) over five closed folds. Four are subjects, named as the All tools menu names them
     // (packets-page.js, tests/packets_wave37_streamlined_ux_2026_11_24.test.js); the fifth sets the two computer-voice pages apart.
     const section = doc.querySelector('section[aria-label="What you can do here"]');
-    const moreTitle = section.querySelector(':scope > h2#more.group-title');
+    const moreTitle = section.querySelector(':scope > #tools > h2#more.group-title');
     expect(moreTitle.textContent).toBe('More to make, by subject');
     expect(moreTitle.nextElementSibling.textContent).toBe('Open a subject to see what it holds. The All tools menu at the top of every maker uses the same subjects.');
-    const more = section.querySelector(':scope > .door-folds');
+    const more = section.querySelector(':scope > #tools > .door-folds');
     expect(more.previousElementSibling).toBe(moreTitle.nextElementSibling);
     const folds = [...more.children];
     expect(folds.map((fold) => fold.tagName + '#' + fold.id + '.' + fold.className + (fold.hasAttribute('open') ? ' open' : '')))
@@ -480,7 +483,9 @@ describe('the pages as files', () => {
     // 2026-11-25: scripts grew to ~3.6 MB after adding worksheet preview/customizer, audio companion, scoring sheet, and Step 3 item editor.
     // 2026-11-26: scripts grew to ~4.53 MB (~4.32 MiB) across Waves 51-60 (Frayer, Cornell, CER, Switch scan, print-cards parity).
     // 2026-12-04: scripts grew to ~5.04 MB across Waves 61-136 + L1 contrastive phonology.
-    expect(read('packets-make.html')).toContain('Getting the word lists, about 5 MB.');
+    // 2026-12-11: the initial scripts total 5.84 MB.
+    expect(read('packets-make.html')).toContain('Getting the word lists, about 5.8 MB.');
+    expect(Math.abs(megabytes - 5.8)).toBeLessThan(0.2);
     expect(megabytes).toBeGreaterThan(4.0);
     expect(megabytes).toBeLessThan(6.0);
   });
@@ -1102,7 +1107,7 @@ describe('the maker, run with the real builder', { timeout: 25000 }, () => {
     expect(page.seen('summary')).toBe(true);
     // When most words have a picture (or Only words with a picture is on), the page turns Include pictures on and asks for the
     // picture files (2026-11-14, T1). This page is not given them (see openMaker): if asked, it says so under the box and leaves it unchecked.
-    const asksForPictures = used.filter((word) => PICTURE_INDEX.has(word)).length * 2 > used.length;
+    const asksForPictures = used.filter(hasBuiltInPicture).length * 2 > used.length;
     // A word whose recording is in the word store adds the store's index and the file that holds it (see "the maker and the word store").
     const askedOnce = [...SOUND_URLS, ...storeRequests(used), ...(asksForPictures ? PICTURE_URLS : [])];
     expect(page.asked).toEqual(askedOnce);
@@ -1164,10 +1169,10 @@ describe('the maker, run with the real builder', { timeout: 25000 }, () => {
     for (const box of page.d.querySelectorAll('.strand input')) if (box.checked !== (box.value === 'isolation')) box.click();
     page.$('next-1').click();
     page.choose('mode', 'own');
-    // fan: a word with no picture in either set (pig has had an OpenMoji picture since 2026-11-12).
-    page.set('f-own', 'cat fan sun');
+    // The extended picture bank now covers fan. Keep a word without a picture between the two Mulberry pictures.
+    page.set('f-own', 'cat bam sun');
     await page.until(() => page.$('own-line').textContent === '3 of 3 words can be used.', 'three ready words');
-    expect(['cat', 'fan', 'sun'].map((word) => PICTURE_INDEX.has(word))).toEqual([true, false, true]);
+    expect(['cat', 'bam', 'sun'].map(hasBuiltInPicture)).toEqual([true, false, true]);
     expect(page.asked).toEqual([]);
     page.$('next-2').click();
     // One box at step 3, and its one line. It is on because a word has a picture.
@@ -1188,7 +1193,7 @@ describe('the maker, run with the real builder', { timeout: 25000 }, () => {
     expect(audit(withPictures)).toEqual([]);
     expect(withPictures).not.toMatch(/<(?:iframe|object|embed|link|base|img|audio|video)\b/i);
     const lesson = lessonOf(withPictures);
-    expect(lesson.blocks[0].items.map((item) => [item.word, item.wordPicture != null])).toEqual([['cat', true], ['fan', false], ['sun', true]]);
+    expect(lesson.blocks[0].items.map((item) => [item.word, item.wordPicture != null])).toEqual([['cat', true], ['bam', false], ['sun', true]]);
     expect(Object.values(lesson.images).every((uri) => /^data:image\/svg\+xml;base64,/.test(uri))).toBe(true);
     expect(Object.values(lesson.images).map((uri) => Buffer.from(uri.split(',')[1], 'base64').toString('utf8')).sort())
       .toEqual(['cat.svg', 'sun.svg'].map((file) => read('data/vendor/mulberry/symbols/' + file).trim()).sort());
@@ -1262,7 +1267,7 @@ describe('the maker, run with the real builder', { timeout: 25000 }, () => {
     for (const one of poor.d.querySelectorAll('.strand input')) if (one.checked !== (one.value === 'isolation')) one.click();
     poor.$('next-1').click();
     poor.choose('mode', 'own');
-    poor.set('f-own', 'cat fan sun');
+    poor.set('f-own', 'cat bam sun');
     await poor.until(() => poor.$('own-line').textContent === '3 of 3 words can be used.', 'three ready words');
     poor.$('next-2').click();
     await ready(poor);
@@ -1513,7 +1518,7 @@ describe('the maker and the word store', { timeout: 25000 }, () => {
     expect(page.seen('summary') && !page.seen('build-problem')).toBe(true);
     // The five sound files, the index, then one request for each file that holds one of the words: two files for three words.
     // 2026-11-14 (T1): Include pictures turns on automatically only when most chosen words have a picture (or Only words with a picture is checked).
-    const asksForPictures = ['cat', W1, W2, W3].filter((word) => PICTURE_INDEX.has(word)).length * 2 > 4;
+    const asksForPictures = ['cat', W1, W2, W3].filter(hasBuiltInPicture).length * 2 > 4;
     const wanted = [INDEX, fileOf(W1), fileOf(W3)];
     expect(fileOf(W2)).toBe(fileOf(W1));
     expect(page.asked).toEqual([...SOUND_URLS, ...wanted, ...(asksForPictures ? PICTURE_URLS : [])]);
@@ -2238,6 +2243,68 @@ describe('the maker: choose the words yourself, and any number of words', { time
 });
 
 describe('the two small scripts', { timeout: 25000 }, () => {
+  it('starts with three decisions and keeps every destination available through the directory', () => {
+    const dom = new JSDOM(read('packets.html'), { url: 'https://packets.test/packets.html', runScripts: 'outside-only' });
+    const w = dom.window, d = w.document, q = sel => d.querySelector(sel);
+    const visit = hash => { w.history.replaceState(null, '', hash); w.dispatchEvent(new w.HashChangeEvent('hashchange')); };
+    const choices = () => [...d.querySelectorAll('.guide-next a')].map(a => a.getAttribute('href'));
+    const directory = new Set([...d.querySelectorAll('#tools a, #results a')].map(a => a.pathname));
+    try {
+      expect(q('#tools').hidden).toBe(false);
+      w.eval(read('packets-page.js'));
+      expect(q('#tools').hidden && q('#results').hidden).toBe(true);
+      expect(q('.student-door').hidden).toBe(false);
+      expect(d.querySelectorAll('.guide-choice')).toHaveLength(3);
+      const goals = ['practice', 'progress', 'teach'];
+      const subjects = ['reading', 'reading-checks', 'reading-together', 'math-practice'];
+      for (const branch of [...goals, ...subjects]) {
+        visit('#' + branch);
+        expect(d.activeElement).toBe(q('#guide-question'));
+        expect(q('.guide-choices').hidden && q('#tools').hidden).toBe(true);
+        expect(choices().length).toBeGreaterThan(1);
+        expect(choices().length).toBeLessThanOrEqual(5);
+        if (goals.includes(branch)) {
+          expect([...d.querySelectorAll('.guide-subjects a')].map(a => a.lastChild.textContent)).toEqual(['Language and literacy', 'Math']);
+          expect(q('.guide-shortcut').hidden).toBe(false);
+        }
+        for (const path of choices()) {
+          if (path[0] === '#') { expect(subjects).toContain(path.slice(1)); continue; }
+          const route = new URL(path, w.location.href);
+          expect(directory.has(route.pathname), path).toBe(true);
+          expect(route.search).toBe('?via=' + branch);
+          if (route.hash.startsWith('#mode=')) expect(read('packets-symbol-runner.html')).toContain('value="' + route.hash.split('=')[1] + '"');
+          const maker = new JSDOM('<main><h1>Maker</h1></main>', { url: route.href, runScripts: 'outside-only' });
+          maker.window.eval(read('packets-page.js'));
+          const trail = maker.window.document.querySelector('.guide-trail');
+          expect(trail.querySelector('[aria-current="page"]').textContent, path).toBeTruthy();
+          expect([...trail.querySelectorAll('a')].at(-1).hash, path).toBe('#' + branch);
+          maker.window.close();
+        }
+      }
+      visit('#reading-checks');
+      expect(q('.guide-back').hash).toBe('#progress');
+      expect(choices()).toContain('packets-vocab.html?via=reading-checks#check-mode');
+      expect(choices()).toContain('packets-maze.html?via=reading-checks#check-mode');
+      visit('#progress');
+      expect(choices()).toContain('packets-check.html?via=progress');
+      expect(q('.guide-shortcut').hash).toBe('#check-mode');
+      visit('#reading');
+      expect(choices()).toContain('packets-vocab.html?via=reading#practice-mode');
+      expect(choices()).toContain('packets-maze.html?via=reading#practice-mode');
+      expect(choices()).toContain('packets-make.html?via=reading#help=standard');
+      expect(choices()).toContain('packets-symbol-runner.html?via=reading#mode=letter_sounds');
+      visit('#results');
+      expect(q('#results').hidden).toBe(false);
+      expect(q('#tools').hidden).toBe(true);
+      visit('#more-voice');
+      expect(q('#tools').hidden).toBe(false);
+      expect(q('#more-voice').open).toBe(true);
+      visit('#start');
+      expect(q('.guide-choices').hidden).toBe(false);
+      expect(q('.guide-next').children.length).toBe(0);
+    } finally { w.close(); }
+  });
+
   it('packets-page.js puts the one name in the title and shows the page\'s rule word for word', () => {
     for (const file of ['packets.html', 'packets-make.html']) {
       const dom = new JSDOM(read(file), { runScripts: 'outside-only' });
@@ -2390,6 +2457,7 @@ describe('the maker: quick make, the word count, Pick different words and More o
     expect(line()).toBe('any sound, CCVC + CVCC patterns, version A');
     page.d.querySelector('#quick button[data-recipe="blending-cvc"]').click();
     expect(line()).toBe('any sound, CVC pattern, version A');
+    expect(page.$('quick-words').textContent).toContain('CVC');
     expect(page.$('more-2').open).toBe(false);
     page.d.querySelector('#quick button[data-recipe="spelling-practice"]').click();
     expect(line()).toBe('any sound, any pattern, version A');
@@ -2411,9 +2479,13 @@ describe('the maker: quick make, the word count, Pick different words and More o
     expect(line()).toBe('version A');
   }, 120000);
 
-  it('Make it with the usual settings goes from step 1 to a built file, and the chips are the words of that file', async () => {
+  it('Make this file goes from the visible activity and word summary to a built file with those words', async () => {
     const page = await openMaker({ firstVisit: true });
-    expect(page.$('quick-line').textContent).toMatch(/^Skips to step 3 and makes the file with what is chosen now: /);
+    expect(page.$('activity-choices').open).toBe(false);
+    expect(page.$('help-choices').open).toBe(false);
+    expect(page.$('quick-activities').textContent).toBe('Find Sounds, Blend Sounds and Break it Down');
+    expect(page.$('quick-words').textContent).toContain('Short vowels');
+    expect(page.$('help-choice-now').textContent).toBe('Standard practice (2 tries)');
     page.$('quick-make').click();
     expect(page.seen('step-3')).toBe(true);
     await ready(page);
@@ -2431,7 +2503,11 @@ describe('the maker: quick make, the word count, Pick different words and More o
     // With no activity chosen it stays on step 1 and says why.
     page.$('back-2').click();
     for (const box of page.d.querySelectorAll('#strands input[type="checkbox"]:checked')) box.click();
+    expect(page.$('activity-choices').open).toBe(true);
+    expect(page.$('quick-words').textContent).toBe('');
+    page.$('activity-choices').open = false;
     page.$('quick-make').click();
+    expect(page.$('activity-choices').open).toBe(true);
     expect(page.seen('step-1')).toBe(true);
     expect(page.$('step-1-problem').textContent).toBe('Choose at least one activity to go on.');
   }, 120000);
@@ -2547,14 +2623,14 @@ describe('the maker: quick make, the word count, Pick different words and More o
       .map((selector) => step3.indexOf(doc.querySelector('#step-3 > ' + selector)));
     expect(places.every((place) => place >= 0)).toBe(true);
     expect([...places].sort((a, b) => a - b)).toEqual(places);
-    // Paper and screen: the two card buttons (and the Quick Naming link) stay on show; the rest wait in one closed, named fold.
-    expect(doc.querySelector('#paper > h4').textContent).toBe('Paper and screen');
-    expect([...doc.querySelectorAll('#paper > .paper-row > *')].map((node) => node.id)).toEqual(['print-cards', 'open-present-export', 'open-symbol-runner']);
+    // Start the paper path with both print actions. The shared script moves the links to their respective routes.
+    expect(doc.querySelector('#paper > h3').textContent).toBe('Print materials');
+    expect([...doc.querySelectorAll('#paper > .paper-row > *')].map((node) => node.id)).toEqual(['print-worksheet', 'print-cards', 'open-present-export', 'open-symbol-runner']);
     const paperMore = doc.querySelector('#paper > details#paper-more.more');
     expect(paperMore.hasAttribute('open')).toBe(false);
     expect(paperMore.querySelector('summary .more-name').textContent).toBe('More to print and download');
     expect(paperMore.querySelector('summary .more-now').id).toBe('paper-more-now');
-    expect([...paperMore.querySelectorAll('.paper-row > *')].map((node) => node.id)).toEqual(['print-worksheet', 'print-di-script', 'worksheet-audio', 'download-bundle']);
+    expect([...paperMore.querySelectorAll('.paper-row > *')].map((node) => node.id)).toEqual(['print-di-script', 'worksheet-audio', 'download-bundle']);
     expect([...paperMore.querySelectorAll('p.hint')].map((node) => node.id)).toEqual(['di-script-hint', 'bundle-hint']);
     const page = await openMaker();
     // Step 1: the groups are boxes, open where an activity is chosen; the line says how many.
@@ -2581,7 +2657,7 @@ describe('the maker: quick make, the word count, Pick different words and More o
     const helpMode = (value) => page.d.querySelector('input[name="help-mode"][value="' + value + '"]').click();
     expect(page.d.querySelector('input[name="help-mode"]:checked').value).toBe('standard');
     expect(paper.open).toBe(false);
-    expect(page.$('paper-more-now').textContent).toBe('Activity worksheet, Teacher script, audio player, classroom bundle');
+    expect(page.$('paper-more-now').textContent).toBe('Teacher script, audio player, classroom bundle');
     helpMode('dynamic');
     expect(paper.open).toBe(true);
     paper.open = false;
@@ -2590,11 +2666,11 @@ describe('the maker: quick make, the word count, Pick different words and More o
     helpMode('check');
     expect(paper.open).toBe(false);
     expect(page.$('print-di-script').hidden).toBe(true);
-    expect(page.$('paper-more-now').textContent).toBe('Activity worksheet, audio player, classroom bundle');
+    expect(page.$('paper-more-now').textContent).toBe('Audio player, classroom bundle');
     helpMode('practice');
     expect(paper.open).toBe(true);
     helpMode('standard');
-    expect(page.$('paper-more-now').textContent).toBe('Activity worksheet, Teacher script, audio player, classroom bundle');
+    expect(page.$('paper-more-now').textContent).toBe('Teacher script, audio player, classroom bundle');
   }, 120000);
 
   it('Wave 8B: exposes Easy Choices for Sight & Spell (orthography) alone and keeps Step 3 pictures summary & Forget in sync', async () => {

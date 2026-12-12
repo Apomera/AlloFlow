@@ -1,3 +1,4 @@
+import { loadMailboxLive, mailboxLiveSource } from './helpers/mailbox_live.js';
 // Executes the exact proposed host delta in memory until integrator 01 lands it.
 // Once integrated, the same tests execute the live host without applying a patch.
 import { beforeAll, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -9,7 +10,7 @@ import { validAudioBase64 } from './lib/audio_fixtures.js';
 
 const require = createRequire(import.meta.url);
 const originalHost = readFileSync('AlloFlowANTI.txt', 'utf8').replace(/\r\n/g, '\n');
-const firstHost = originalHost.includes('const receivedResourceId = resource && resource.id;') && originalHost.includes('const deliveryResources = await hydrateSessionAssets(appId, resources);')
+const firstHost = mailboxLiveSource.includes('const receivedResourceId = resource && resource.id;') && originalHost.includes('const deliveryResources = await hydrateSessionAssets(appId, resources);')
   ? originalHost : applyPatch(originalHost, readFileSync('tests/fixtures/reports/connected-delivery-track13/host-integration.patch', 'utf8'));
 if (!firstHost) throw new Error('Track 13 initial host patch no longer applies.');
 const host = firstHost.includes('function ReceivedReadingDeliveryStatus(props)') ? firstHost
@@ -90,7 +91,8 @@ describe('track 13 isolated host integration', () => {
       // Received-revision bookkeeping: the host keeps useRef(new WeakMap()) keyed by resource.
       _alloQuickHash: chunks.quickHash, mbReceivedRevisionRef: { current: new WeakMap() }
     };
-    const receive = callback('  const applyMbDownPayload = useCallback(', '  const createHomeworkAssignmentLink = useCallback(', 'applyMbDownPayload', deps);
+    const live = loadMailboxLive();
+    const receive = v => live.applyDownPayload(deps, v);
     await receive({ kind: 'res', rid: 'fixture-message', part: 1, of: 1, data: JSON.stringify(serialize(adapted)) });
     expect(deps.mbChunkStoreRef.current.applied.has('fixture-message')).toBe(true);
     expect(deps.setMbResourceReceiveError).toHaveBeenLastCalledWith(false);

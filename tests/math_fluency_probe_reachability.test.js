@@ -50,7 +50,8 @@ describe('a probe nobody answered is never recorded as a score', () => {
     // student's record is exactly the fabricated CBM this guard class prevents.
     expect(h).toContain('rawDcpm !== null && rawDcpm !== undefined');
     // And the refusal is announced rather than silent.
-    expect(h).toContain("t('math_fluency.probe_not_recorded')");
+    expect(h).toContain('MathFluencyComponent.probeWarning(r, t)');
+    expect(fluency).toContain("t('math_fluency.probe_not_recorded')");
   });
 });
 

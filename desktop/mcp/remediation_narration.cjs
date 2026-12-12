@@ -6,13 +6,22 @@ const path = require('path');
 const crypto = require('crypto');
 const Planner = require('./remediation_narration_plan.cjs');
 const EpubValidation = require('./remediation_epub_validation.cjs');
-const { OFFLINE_REACT_STUB } = require('./offline_export_shims.cjs');
+const { OFFLINE_REACT_STUB, resolveExportModule } = require('./offline_export_shims.cjs');
+let NodeExporters = null;
+try { NodeExporters = require('./remediation_node_exporters.cjs'); } catch (_) { NodeExporters = null; }
 const { CHROMIUM_PRIVACY_ARGS } = require('./remediation_pdf_core.cjs');
 const { zipFileMap } = require('./zip_writer.cjs');
 const ASSETS = ['accessibility_evidence_module.js', 'verification_policy_module.js', 'doc_builder_renderer_module.js',
-  'doc_pipeline_module.js', 'view_pdf_audit_module.js', 'audio_helpers_module.js',
+  'doc_pipeline_module.js', 'document_exporters_module.js', 'audio_helpers_module.js',
   'karaoke_audio_store_module.js', 'read_aloud_audio_service_module.js',
   'document_narration_text_module.js', 'read_aloud_artifact_audio_module.js', 'kokoro_tts_loader.js', 'piper_tts_loader.js'];
+function resolveNarrationAssets(assetsRoot) {
+  const exp = resolveExportModule(assetsRoot);
+  return {
+    exportMod: exp,
+    assets: ASSETS.map(f => f === 'document_exporters_module.js' ? exp.fileName : f),
+  };
+}
 // React/ReactDOM are satisfied offline by OFFLINE_REACT_STUB; only lamejs is loaded for MP3 synthesis.
 const DEPENDENCIES = [
   'https://cdn.jsdelivr.net/npm/lamejs@1.2.1/lame.min.js',
@@ -142,12 +151,54 @@ function readClipCache(stem) {
     const info=wavInfo(wav);return info.fmt.readUInt32LE(4)===24000?info:null;
   }catch(_){return null;}
 }
-function narrationRuntimeHash(assetsRoot){return hash(ASSETS.map(f=>hash(fs.readFileSync(path.join(assetsRoot,f)))).join(':'));}
+function narrationRuntimeHash(assetsRoot){const { assets } = resolveNarrationAssets(assetsRoot); return hash(assets.map(f=>hash(fs.readFileSync(path.join(assetsRoot,f)))).join(':'));}
 
 // Planning uses only bundled scripts, with all network requests blocked.
+// Fast path: run Planner.planDocument in-process via the cached React-free jsdom runtime
+// (zero Chromium launch, zero 5.5 MB script reload). Falls back transparently to Chromium
+// when preferChromium/disableNodeFastPath is set or jsdom is unavailable.
 async function preflight(o) {
   if(hash(fs.readFileSync(__filename))!==IMPLEMENTATION_HASH || hash(fs.readFileSync(require.resolve('./remediation_narration_plan.cjs')))!==PLAN_HASH)throw Error('Narration adapter changed; restart the MCP server');
   if(o.signal?.aborted)throw Error('Narration cancelled');
+  const catalog=Planner.voiceCatalog(o.assetsRoot),voices=Planner.kokoroVoiceIds(o.assetsRoot),runtimeHash=o.stateDir?narrationRuntimeHash(o.assetsRoot):null;
+  const rows=[];
+  const useNodeFast = o.preferChromium !== true
+    && o.disableNodeFastPath !== true
+    && process.env.ALLOFLOW_MCP_DISABLE_NODE_EXPORTERS !== '1'
+    && NodeExporters
+    && typeof NodeExporters.planDocumentNode === 'function'
+    && NodeExporters.isNodeExporterAvailable({ assetsRoot: o.assetsRoot });
+  if (useNodeFast) {
+    for (const file of o.filePaths) {
+      if (o.signal?.aborted) throw Error('Narration cancelled');
+      try {
+        const bytes = typeof o.readSource === 'function' ? o.readSource(file) : readRegularBounded(file, MAX_SOURCE_HTML_BYTES);
+        const sourceSha256 = hash(bytes);
+        const planned = NodeExporters.planDocumentNode({
+          html: bytes.toString('utf8'),
+          mode: o.mode || 'accessible',
+          language: Planner.normalizeLanguage(o.language),
+          labels: Planner.LABELS,
+          assetsRoot: o.assetsRoot,
+        });
+        if (!planned || !planned.supported) { rows.length = 0; break; }
+        const plan = planned.plan;
+        if (plan.contentCoverage.status === 'blocked') {
+          rows.push({ file, ready: false, sourceSha256, contentCoverage: plan.contentCoverage, error: 'Narration coverage is incomplete: ' + plan.contentCoverage.missingUnits + ' text units omitted; ' + plan.contentCoverage.unresolvedVisuals + ' visuals need spoken descriptions. Check contentCoverage.issues.', modelsTested: false });
+          continue;
+        }
+        const routing = Planner.routePlan(plan, o, catalog, voices);
+        const cachedSections = o.stateDir ? plan.segments.filter((segment, index) => readClipCache(clipCachePath(o.stateDir, runtimeHash, o.mode || 'accessible', segment, routing.routes[index]))).length : null;
+        rows.push({ file, ready: true, sourceSha256, contentCoverage: plan.contentCoverage, cachedSections, sectionsToSynthesize: cachedSections === null ? null : plan.segments.length - cachedSections, language: plan.lang, languages: plan.languages, sections: plan.segments.length, characters: routing.characters, voices: routing.voices, estimatedSpokenMinutes: routing.estimatedSpokenMinutes, warnings: plan.warnings, modelsTested: false, downloadsMayBeRequired: true, ...(o.includePlan ? { plan, routing } : {}) });
+      } catch (error) {
+        if (o.signal?.aborted) throw Error('Narration cancelled');
+        rows.push({ file, ready: false, error: error.message || String(error), modelsTested: false });
+      }
+    }
+    if (rows.length === o.filePaths.length) {
+      return { epubVerification: EpubValidation.capabilities(), executionEngine: 'node-fast', files: rows, total: rows.length, ready: rows.filter(row => row.ready).length, blocked: rows.filter(row => !row.ready).length, note: 'Local planning only: no model downloads, synthesis or accessibility certification. Language selection relies on document metadata, not automatic language detection. Processing time is not estimated.' };
+    }
+  }
   let browser=null,ownsBrowser=false,context=null;
   if(typeof o.getBrowser==='function'){
     browser=await o.getBrowser(o.signal);
@@ -156,12 +207,11 @@ async function preflight(o) {
     browser=await res.chromium.launch({headless:true,args:CHROMIUM_PRIVACY_ARGS.slice()});
     ownsBrowser=true;
   }
-  const rows=[];const abort=()=>{(ownsBrowser?browser?.close():context?.close())?.catch(()=>{});};o.signal?.addEventListener('abort',abort,{once:true});
+  const abort=()=>{(ownsBrowser?browser?.close():context?.close())?.catch(()=>{});};o.signal?.addEventListener('abort',abort,{once:true});
   try {
     context=await browser.newContext({serviceWorkers:'block'});await context.route('**/*',route=>route.abort());
     const page=await context.newPage();await page.goto('about:blank');
     for(const file of ['accessibility_evidence_module.js','verification_policy_module.js','doc_builder_renderer_module.js','doc_pipeline_module.js','document_narration_text_module.js'])await page.addScriptTag({path:path.join(o.assetsRoot,file)});
-    const catalog=Planner.voiceCatalog(o.assetsRoot),voices=Planner.kokoroVoiceIds(o.assetsRoot),runtimeHash=o.stateDir?narrationRuntimeHash(o.assetsRoot):null;
     for(const file of o.filePaths) {
       if(o.signal?.aborted)throw Error('Narration cancelled');
       try {
@@ -216,9 +266,72 @@ async function narrate(o) {
   if(!checked.files[0].ready)throw Error(checked.files[0].error);
   const {plan,routing}=checked.files[0];
   if(sourceHash!==checked.files[0].sourceSha256)throw Error('Source changed during narration preflight; retry');
+  const needsSynthesis=plan.segments.some((seg,idx)=>!readClipCache(clipCachePath(o.stateDir,runtimeHash,mode,seg,routing.routes[idx])));
+  const useNodeCacheFast = !needsSynthesis
+    && o.preferChromium !== true
+    && o.disableNodeFastPath !== true
+    && process.env.ALLOFLOW_MCP_DISABLE_NODE_EXPORTERS !== '1'
+    && NodeExporters
+    && typeof NodeExporters.assembleReadAlongHtmlNode === 'function'
+    && typeof NodeExporters.assembleReadAlongEpubFilesNode === 'function'
+    && NodeExporters.isNodeExporterAvailable({ assetsRoot: o.assetsRoot });
+  if (useNodeCacheFast) {
+    const selected = routing.voices;
+    const providers = [...new Set(selected.map(v => v.provider))];
+    const provider = providers.length === 1 ? providers[0] : 'mixed-local';
+    const voice = selected.length === 1 ? selected[0].voice : 'multiple';
+    for (const warning of plan.warnings) log('narration: ' + warning);
+    const completed = []; const durations = []; const mp3s = []; const coverage = []; let elapsedSeconds = 0;
+    log('narration: ' + plan.segments.length + ' sections; ' + mode + ' narration using ' + voice + ' (node-fast cached assembly)');
+    for (let i = 0; i < plan.segments.length; i++) {
+      if (o.signal?.aborted) throw Error('Narration cancelled');
+      const seg = plan.segments[i]; const route = routing.routes[i];
+      const stem = clipCachePath(o.stateDir, runtimeHash, mode, seg, route);
+      const wav = stem + '.wav', mp3 = stem + '.mp3';
+      const info = readClipCache(stem);
+      if (!info) throw Error('Cached narration clip disappeared during assembly; retry');
+      completed.push(wav); mp3s.push(mp3); durations.push(info.duration);
+      coverage.push({ segmentId: seg.segmentId, targetId: seg.id, startSeconds: elapsedSeconds, language: route.language, provider: route.provider, voice: route.voice, durationSeconds: info.duration, reused: true });
+      elapsedSeconds += info.duration;
+      o.onProgress?.({ total: plan.segments.length, completed: completed.length, mode, language: route.language, provider: route.provider });
+      log('narration: ' + completed.length + '/' + plan.segments.length + ' (reused)');
+    }
+    const currentSourceBytes = typeof o.readSource === 'function' ? o.readSource(o.filePath) : readRegularBounded(o.filePath, MAX_SOURCE_HTML_BYTES);
+    if (hash(currentSourceBytes) !== sourceHash) throw Error('Source changed during narration; restart using the current document');
+    const title = path.basename(o.filePath).replace(/\.html?$/i, '');
+    const wavOut = o.claimPath(title + '-' + mode + '-audio.wav');
+    const temp = wavOut + '.' + crypto.randomUUID() + '.tmp';
+    let duration;
+    try { duration = mergeWavs(completed, temp); fs.renameSync(temp, wavOut); } catch (err) { try { fs.unlinkSync(temp); } catch (_) {} throw err; }
+    const mp3Out = o.claimPath(title + '-' + mode + '-audio.mp3');
+    const mp3Temp = mp3Out + '.' + crypto.randomUUID() + '.tmp';
+    try { const fd = fs.openSync(mp3Temp, 'wx', 0o600); try { for (const f of mp3s) writeAllSync(fd, fs.readFileSync(f)); fs.fsyncSync(fd); } finally { fs.closeSync(fd); } fs.renameSync(mp3Temp, mp3Out); } catch (err) { try { fs.unlinkSync(mp3Temp); } catch (_) {} throw err; }
+    const htmlOut = o.claimPath(title + '-' + mode + '-readalong.html');
+    const langKey = String(plan.lang || '').split('-')[0];
+    const safeLabels = Object.prototype.hasOwnProperty.call(Planner.LABELS, langKey) ? Planner.LABELS[langKey] : undefined;
+    const htmlRes = NodeExporters.assembleReadAlongHtmlNode({ html: plan.html, audio: encodeURIComponent(path.basename(mp3Out)), mode, labels: safeLabels, assetsRoot: o.assetsRoot });
+    if (!htmlRes || !htmlRes.supported) throw Error('Node fast-path read-along HTML assembly unavailable');
+    atomic(htmlOut, htmlRes.html);
+    const files = { audioWav: wavOut, audioMp3: mp3Out, narratedHtml: htmlOut };
+    if (o.epub !== false) {
+      const epubRes = NodeExporters.assembleReadAlongEpubFilesNode({ plan, durations, assetsRoot: o.assetsRoot });
+      if (!epubRes || !epubRes.supported) throw Error('Node fast-path read-along EPUB assembly unavailable');
+      const pkg = { ...epubRes.files };
+      for (let i = 0; i < mp3s.length; i++) pkg['OEBPS/audio/seg' + (i + 1) + '.mp3'] = fs.readFileSync(mp3s[i]);
+      files.readalongEpub = o.claimPath(title + '-' + mode + '-readalong.epub');
+      atomic(files.readalongEpub, zipFileMap(pkg, 'mimetype'));
+    }
+    const epubValidation = files.readalongEpub ? await EpubValidation.validate(files.readalongEpub, { stateDir: o.stateDir, resolveChromium: o.resolveChromium, claimPath: o.claimPath, onLog: o.onLog, signal: o.signal }) : undefined;
+    if (epubValidation) Object.assign(files, epubValidation.files);
+    const result = { status: 'completed', executionEngine: 'node-fast', deliveryStatus: epubValidation?.status || 'complete-for-tested-scope', reviewRequired: epubValidation?.reviewRequired || false, audioAuditVerified: false, sourceCoverage: o.sourceCoverage || null, contentCoverage: plan.contentCoverage, reusedSections: coverage.length, generatedSections: 0, provider: provider === 'mixed-local' ? provider : provider + '-browser', mode, voice, language: plan.lang, languages: plan.languages, voices: selected, sampleRate: 24000, coverage, warnings: plan.warnings, sourceSha256: sourceHash, totalSections: plan.segments.length, completedSections: completed.length, durationSeconds: duration, files, epubValidation };
+    files.narrationReport = o.claimPath(title + '-' + mode + '-narration.json');
+    result.artifacts = Object.entries(files).filter(([role]) => role !== 'narrationReport').map(([role, file]) => ({ role, path: file, sizeBytes: fs.statSync(file).size, sha256: hashFile(file) }));
+    atomic(files.narrationReport, JSON.stringify(result, null, 2));
+    if (completionFile) saveCompletion(completionFile, fingerprint, result);
+    return result;
+  }
   const res=o.resolveChromium();
   if(!res.installed) throw Error('Chromium is not installed; run remediation_setup');
-  const needsSynthesis=plan.segments.some((seg,idx)=>!readClipCache(clipCachePath(o.stateDir,runtimeHash,mode,seg,routing.routes[idx])));
   let browser=null,ownsBrowser=false,context=null;
   if(needsSynthesis){
     const profile=path.join(o.stateDir,'kokoro-browser'); fs.mkdirSync(profile,{recursive:true});
@@ -256,13 +369,14 @@ async function narrate(o) {
     const page=await context.newPage();
     page.on('requestfailed',request=>{let origin;try{origin=new URL(request.url()).origin;}catch(_){origin='dependency';}log('narration: dependency request failed at '+origin+': '+(request.failure()?.errorText||'unknown'));});
     await page.goto(boot);
-    await page.addScriptTag({content:OFFLINE_REACT_STUB});
+    const resolvedNar = resolveNarrationAssets(o.assetsRoot);
+    if (resolvedNar.exportMod.needsReactStub) await page.addScriptTag({content:OFFLINE_REACT_STUB});
     if(needsSynthesis){
       for(const url of DEPENDENCIES) await page.addScriptTag({url});
-      for(const asset of ASSETS) await page.addScriptTag({path:path.join(o.assetsRoot,asset)});
+      for(const asset of resolvedNar.assets) await page.addScriptTag({path:path.join(o.assetsRoot,asset)});
       await page.evaluate(fn=>{window.normalizeNarrationClip=(0,eval)('('+fn+')');},normalizeClip.toString());
     }else if(o.epub!==false){
-      for(const asset of ['accessibility_evidence_module.js','verification_policy_module.js','doc_builder_renderer_module.js','doc_pipeline_module.js','view_pdf_audit_module.js','document_narration_text_module.js']){
+      for(const asset of ['accessibility_evidence_module.js','verification_policy_module.js','doc_builder_renderer_module.js','doc_pipeline_module.js',resolvedNar.exportMod.fileName,'document_narration_text_module.js']){
         await page.addScriptTag({path:path.join(o.assetsRoot,asset)});
       }
     }

@@ -1357,6 +1357,68 @@ function SchoolRewardsPanel(props) {
     ))))), path === "setup" && /* @__PURE__ */ React.createElement("details", { className: "rounded-xl border border-slate-200 bg-slate-50 p-4", "data-help-key": "schoolrewards_add_later" }, /* @__PURE__ */ React.createElement("summary", { className: "min-h-11 py-2 cursor-pointer font-black text-slate-900" }, tt("schoolrewards.add_later", "Add later: class links, printing, email and reporting")), /* @__PURE__ */ React.createElement("p", { className: "mt-3 text-sm text-slate-700" }, tt("schoolrewards.add_later_help", "Start with staff access, a roster, recognition categories, prizes and a shopping window inside the Store. Add classroom links, Print Lab, guardian email and SIS snapshot imports after the basic award and purchase workflow is working. District reports currently summarize one Store; cross-school administration and live SIS synchronization are not included.")), /* @__PURE__ */ React.createElement("div", { className: "mb-4 rounded-xl border border-sky-200 bg-sky-50 p-4 text-sm text-slate-900", role: "note", "data-help-key": "schoolrewards_voice_boundary" }, /* @__PURE__ */ React.createElement("h3", { className: "font-black" }, tt("schoolrewards.voice_boundary_title", "Voice awards belong inside the signed-in Store")), /* @__PURE__ */ React.createElement("p", { className: "mt-2" }, tt("schoolrewards.voice_boundary_body", "Open recognition, load your reviewed class links, and select a class and category. The Store can use on-device speech to fill a draft when the browser supports it. Review the student and confirm the award separately. If local speech is unavailable or blocked, type instead. Do not use the ordinary Allobot microphone for student awards; its selected engine may use remote transcription.")), /* @__PURE__ */ React.createElement("p", { className: "mt-2" }, tt("schoolrewards.voice_pathways", "Canvas and desktop are launchers, not the points ledger. Classroom authorization only imports rosters. The managed Store records official points; practice uses fictional data. Educator Evaluation has its own personnel records and permissions, and receives no award transcript."))), /* @__PURE__ */ React.createElement(SrRosterBridge, { tt, addToast }), /* @__PURE__ */ React.createElement(SrRecognitionWorksheet, { recognition: props.recognition || null, tt, addToast }))))
   );
 }
+const buildSchoolRewardsRecognitionWorksheet = (roster, sessionCode, log, normalizeAlloHavenClassroomReward, ALLOHAVEN_CLASSROOM_REWARD_REASONS) => {
+  const safeRoster = roster && typeof roster === "object" ? roster : {};
+  const rows = [];
+  Object.keys(safeRoster).forEach((uid) => {
+    const rawEntry = safeRoster[uid];
+    const entry = rawEntry && typeof rawEntry === "object" ? rawEntry : {};
+    const seen = /* @__PURE__ */ new Set();
+    const reasons = /* @__PURE__ */ Object.create(null);
+    let total = 0;
+    let lastAt = 0;
+    (Array.isArray(entry.havenRewards) ? entry.havenRewards : []).forEach((rawReward) => {
+      const reward = normalizeAlloHavenClassroomReward(rawReward);
+      if (!reward || seen.has(reward.id)) return;
+      seen.add(reward.id);
+      const reason = ALLOHAVEN_CLASSROOM_REWARD_REASONS.find((item) => item.id === reward.reasonId);
+      const label = reason ? reason.label : "Positive progress";
+      reasons[label] = (reasons[label] || 0) + 1;
+      total += 1;
+      if (Number(reward.at) > lastAt) lastAt = Number(reward.at);
+    });
+    if (!total) return;
+    rows.push({
+      codename: String(entry.name || "Student").slice(0, 80),
+      total,
+      reasons: Object.keys(reasons).sort().map((label) => ({ label, count: reasons[label] })),
+      lastAt
+    });
+  });
+  const byCodename = /* @__PURE__ */ Object.create(null);
+  rows.forEach((row) => {
+    byCodename[row.codename] = Object.assign(row, { sessions: 1 });
+  });
+  const safeLog = log && typeof log === "object" && log.sessions ? log.sessions : {};
+  let sessionCount = sessionCode ? 1 : 0;
+  Object.keys(safeLog).forEach((code) => {
+    if (sessionCode && code === String(sessionCode)) return;
+    const session = safeLog[code];
+    if (!session || typeof session.rows !== "object") return;
+    sessionCount += 1;
+    Object.keys(session.rows).forEach((codename) => {
+      if (codename === "__proto__" || codename === "constructor" || codename === "prototype") return;
+      const logged = session.rows[codename];
+      if (!logged || typeof logged !== "object") return;
+      const count = Array.isArray(logged.ids) ? logged.ids.length : 0;
+      if (!count) return;
+      const row = byCodename[codename] || (byCodename[codename] = { codename, total: 0, reasons: [], lastAt: 0, sessions: 0 });
+      row.sessions += 1;
+      row.total += count;
+      Object.keys(logged.reasons || {}).forEach((label) => {
+        const existing = row.reasons.find((item) => item.label === label);
+        if (existing) existing.count += logged.reasons[label];
+        else row.reasons.push({ label, count: logged.reasons[label] });
+      });
+      if (Number(logged.lastAt) > row.lastAt) row.lastAt = Number(logged.lastAt);
+    });
+  });
+  const merged = Object.keys(byCodename).map((codename) => byCodename[codename]);
+  merged.forEach((row) => row.reasons.sort((a, b) => a.label.localeCompare(b.label)));
+  merged.sort((a, b) => b.total - a.total || a.codename.localeCompare(b.codename));
+  return { sessionCode: String(sessionCode || ""), generatedAt: Date.now(), sessionCount, rows: merged };
+};
+SchoolRewardsPanel.buildRecognition = buildSchoolRewardsRecognitionWorksheet;
 
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.SchoolRewards = {

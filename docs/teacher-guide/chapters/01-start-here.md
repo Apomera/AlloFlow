@@ -2,9 +2,9 @@
 
 AlloFlow is most useful when it helps you remove a specific barrier without changing the learning goal. Begin with one lesson you already teach, one trustworthy source, and one decision about what students need in order to participate. The platform can help create options; the teacher remains responsible for the content, rigor, accessibility, and way it is used.
 
-For a first attempt, pick whichever front door fits your goal today:
+Choose a first activity based on what you want to try.
 
-- **Offline Packets (no AI, no account):** Open **Quick Practice & Checks** (`packets.html`) to run an offline Adaptive Sound Skills Check, Adaptive Word Reading Check, 1-minute literacy CBM fluency sheet, or practice packet in a few minutes. Nothing leaves the room.
+- **Try offline practice.** Open [Quick Practice & Checks](https://apomera.github.io/AlloFlow/packets.html) to make a reading or math activity. Download it on a school device, disconnect and try it with a fictional name. A self-contained practice file can run without live AI or a student account. Progress may stay on the device. Check who can open the file or see returned results.
 - **Lesson Map (default for teachers):** From the Launch Pad, choose **Teacher** to open **Lesson Map**. Click **See a finished lesson (no AI needed)** to preview a complete connected lesson right away, or start with one passage you already teach and add supports step by step. (Full Workspace and legacy Guided Mode remain available under **More** anytime.)
 
 The process below usually fits into a planning period once you have your source ready.
@@ -188,7 +188,7 @@ You do not have to begin with a lesson at all. Many STEAM Lab entries expose a f
 
 ![The Water Cycle tool opened through its public standalone link](../assets/screenshots/08-single-tool-link.png)
 
-*A direct tool link, captured August 16, 2026. The "AI extras: off" note means no AI backend was set up on that device. The core simulation route shown remains usable, while AI-dependent extras do not. See [Troubleshooting](08-troubleshooting.md).*
+*A direct tool link, captured August 16, 2026. The "AI extras: off" note means no AI service was connected on that device. The core simulation route shown remains usable, while AI-dependent extras do not. See [Troubleshooting](08-troubleshooting.md).*
 
 ## If something does not work
 

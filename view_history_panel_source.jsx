@@ -1715,7 +1715,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                 {(() => {
                     // Read during render: storage that is blocked or holds bad JSON must not take the panel down.
                     let stations = [];
-                    try { stations = JSON.parse(localStorage.getItem('alloflow_stem_stations') || '[]'); } catch (_) {}
+                    try { stations = JSON.parse(localStorage.getItem('alloflow_stem_stations') || '[]', (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v); } catch (_) {}
                     stations = Array.isArray(stations) ? stations.filter(st => st && typeof st === 'object') : [];
                     if (stations.length === 0) return null;
                     /* Reuse component's filteredHistory snapshot; keep nested callbacks consistent throughout this render. */
@@ -1787,7 +1787,7 @@ function HistoryPanel(props) { if (props && typeof props.t === 'function') _allo
                 {(() => {
                     // Same guard; with storage blocked, the stations a loaded project put on the window still show.
                     let stations = [];
-                    try { stations = JSON.parse(localStorage.getItem('alloflow_sel_stations') || '[]'); } catch (_) {}
+                    try { stations = JSON.parse(localStorage.getItem('alloflow_sel_stations') || '[]', (k, v) => (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v); } catch (_) {}
                     if ((!Array.isArray(stations) || !stations.length) && Array.isArray(window.__alloflowSelStations)) stations = window.__alloflowSelStations;
                     stations = Array.isArray(stations) ? stations.filter(st => st && typeof st === 'object') : [];
                     if (stations.length === 0) return null;

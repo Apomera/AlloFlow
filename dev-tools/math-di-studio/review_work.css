@@ -1,0 +1,98 @@
+#return-dialog{width:min(846px,96%);overflow-wrap:anywhere}
+#return-dialog h3,#return-dialog h4{margin:0;line-height:1.25}
+#return-dialog h3{font-size:1.25rem;width:fit-content;max-width:100%}
+#return-dialog h3:focus{outline:3px solid #9c430b;outline-offset:3px}
+#return-sample{padding:.9rem 1rem;margin:.5rem 0 1rem;background:#edf6ef;border-radius:.8rem;border:1px solid #82a994}
+#return-sample p{font-size:.98rem;margin:0}
+#return-sample button{margin:.7rem 0}
+#return-sample button:focus{outline:3px solid #9c430b;outline-offset:3px}
+#return-current{font-weight:650;flex:1 1 16rem}
+.return-source{margin-bottom:1rem}
+.review-paths{display:grid;gap:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,18rem),1fr));margin-bottom:1rem}
+.review-paths section{display:flex;flex-direction:column;min-width:0;padding:18px;border:1px solid #b1caba;border-radius:12px;background:#f2f7ef}
+.review-paths section+section{background:#fcf8ed;border-color:#d4caa8}
+.review-paths section p{flex:1;margin-bottom:16px}
+.review-paths section #paper-version-label{margin-top:0}
+#paper-version{margin-bottom:12px}
+#retry-options summary{font-size:14px;padding:8px 0;margin:0}
+#retry-options summary span{color:#36574d;font-weight:500}
+#retry-options select{max-width:18rem}
+#return-foot #retry-description.issue{color:#7e3216;font-weight:650}
+#return-error:not(:empty){margin-bottom:1rem;color:#742e16;border-left:4px solid #904119;background:#fff0d8;padding:12px}
+#return-dialog .return-tools label{margin:0}
+#return-dialog .return-tools select{width:auto;flex:1 1 9.5rem;max-width:100%}
+.return-tools{padding:12px 0 3px}
+#return-list{display:grid;gap:14px;list-style:none;padding:0;margin:12px 0 0}
+.return-item{min-width:0;border:1px solid #b3c9bf;border-radius:14px;padding:16px}
+.return-item:has(input:checked){border-color:#277768;box-shadow:inset 4px 0 #277768}
+.help-tag{font-size:.88rem;color:#723611;background:#ffecd1;padding:4px 10px;border-radius:1rem}
+.return-question{font-weight:600;font-size:1.17rem;margin:8px 0}
+.return-sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;white-space:nowrap}
+.return-hint,.return-method{font-size:.93rem;color:#36574d;margin:6px 0}
+.return-pair{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.return-pair>div{min-width:0;padding:12px 15px;background:#f0f5f3;border-radius:9px}
+#return-dialog .return-choice-talk{margin-top:.65em}
+#return-dialog .return-choice-talk summary{font-size:.96em;padding:.65em 0;margin:0;color:#593219;border-color:#d6c5a5}
+#return-dialog .return-choice-talk p{line-height:1.5;margin:.35em 0;color:#593219}
+.return-column-note{margin:.7rem 0 .3rem;line-height:1.5}
+.return-column-model ol{padding-inline-start:1.55em;color:#49331d;margin:.4rem 0}
+.return-column-model li{margin:.65em 0;line-height:1.5}
+.return-column-cue{margin:.6rem 0;padding:.75rem;background:#edf6f2;border-radius:9px;color:#1b433d}
+.return-column-cue p{margin:.25em 0 .65em}
+.return-pair>.return-key{background:#f8f4e8}
+.paper-review .return-pair{grid-template-columns:minmax(0,1fr)}
+.paper-review .return-key{padding:9px 12px}
+.paper-review .return-key>.return-value{display:inline;margin-left:10px}
+.paper-review .return-key>strong{display:inline}
+.return-pair strong{display:block;font-size:.9rem;color:#2b564b}
+.return-key strong{color:#74401d}
+.return-steps,.return-value{white-space:pre-wrap;unicode-bidi:plaintext}
+.return-steps.return-grid{font-family:ui-monospace,Consolas,monospace;font-variant-ligatures:none;line-height:1.55;tab-size:2}
+.return-step{border-bottom:1px solid #bacfc4;padding:.65em 0;line-height:1.55}
+.return-step-key{color:#74401d}
+.return-ask{margin:.6rem 0;padding:.35rem .6rem;border-left:3px solid #8b4c1f;color:#593219;line-height:1.45}
+.return-value{font-size:1.17rem;font-weight:650;margin:3px 0 7px}
+.return-mat{margin-top:.7rem}
+.return-plot svg{display:block;width:100%;height:auto;background:white;border-radius:.5rem;forced-color-adjust:none;margin:.4rem 0}
+.return-jump-status{font-variant-numeric:tabular-nums}
+.return-jump-actions{display:flex;flex-wrap:wrap;gap:.4rem;margin-top:.55rem}
+.return-jump-actions button{padding:.4rem .55rem;min-height:42px;flex:auto}
+.return-jump-actions button[aria-disabled=true]{border-style:dashed;color:#475955;background:white;cursor:default}
+.return-mat ol{padding-left:1.65rem;margin-top:.2rem}
+.return-group{display:flex;flex-wrap:wrap;gap:.4rem;align-items:center;border-bottom:1px solid #bbcfc7;padding-block:.25rem}
+.return-group>span:first-child{min-width:7em}
+.return-group>span:last-child{display:grid;grid-template-columns:repeat(10,.65rem);gap:.14rem}
+.return-group i{width:.65rem;height:.65rem;background:#205d51;border-radius:50%;border:1px solid currentColor}
+.return-frames{display:flex;gap:.6rem;flex-wrap:wrap;margin-top:5px}
+.return-frames>div{display:grid;grid-template-columns:repeat(5,1.25rem);border-left:1px solid #416a61;border-top:1px solid #416a61}
+.return-frames span{line-height:1.2rem;text-align:center;height:1.25rem;border-right:1px solid #416a61;border-bottom:1px solid #416a61}
+#return-dialog .return-item label.check{min-height:40px;margin:6px 0 0;cursor:pointer}
+#return-dialog .retry-hint summary{margin:4px 0 0;padding-bottom:3px}
+#return-dialog .retry-hint input{margin-top:6px;font-weight:400}
+#return-foot label{font-weight:600;min-width:0}
+#return-foot select{width:auto;flex:auto}
+#return-count{font-weight:650}
+#return-foot p{font-size:.88rem;margin:6px 0 0;color:#33594c}
+#return-foot{max-height:40vh;overflow-y:auto}
+#return-foot .between{gap:8px}
+#backup-setup{font-size:14px}
+@media(max-width:650px){
+ .return-pair{grid-template-columns:minmax(0,1fr)}
+ .return-item{padding:10px}
+ #return-dialog .line button,#return-foot button{flex:auto;font-size:14px;padding-inline:8px}
+ #return-foot label{font-size:14px;flex:auto;gap:5px}
+ #return-count{font-size:14px;margin-right:6px}
+ #return-foot select{padding:5px}
+ #return-foot .between{gap:4px}
+ #return-foot p{font-size:13px}
+ #return-dialog .dialog-head h2{font-size:19px}
+ .return-tools{gap:6px}
+ .review-paths section{padding:12px}
+ #return-dialog .return-tools select{flex-basis:70%}
+ #return-dialog .return-tools label{min-width:3rem}
+}
+@media(max-height:490px){
+ #return-dialog .dialog-body{overflow-y:visible}
+ #return-dialog[open]{display:block;overflow-y:auto}
+ #return-foot{max-height:none}
+}

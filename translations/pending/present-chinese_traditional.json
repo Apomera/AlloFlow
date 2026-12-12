@@ -1,0 +1,19 @@
+{
+  "session_modal.qr_ready": "QR 碼已就緒",
+  "session_modal.qr_loading": "正在準備 QR 碼…",
+  "session_modal.tab_personal_ai": "學生可在這個分頁連接自己的 AI 服務。",
+  "session_modal.generation_off": "AI 生成功能維持關閉。",
+  "session_modal.poster_code": "備用班級代碼",
+  "session_modal.poster_invite": "掃描 QR 碼加入。這份邀請僅在教師的課堂工作階段進行期間有效。",
+  "session_modal.poster_downloaded": "彈出式視窗遭到封鎖。可列印的 QR 碼海報已下載為 HTML 檔案。",
+  "session_modal.use_direct": "結束這個工作階段並開啟{method}，即可透過 QR 碼分享頁面、使用計時器和快速檢核學習情形，無須額外設定。",
+  "session_modal.use_mailbox": "結束這個工作階段並啟動{method}。學生無須帳號即可掃碼加入。",
+  "session_modal.no_evidence": "沒有活動紀錄可供參考",
+  "session_modal.no_evidence_help": "先檢查存取權限，再傳送較小的輔助資源或改用其他資源。",
+  "session_modal.partial_evidence": "僅參與部分活動",
+  "session_modal.partial_evidence_help": "傳送針對需求的後續資源，或重新開放活動並延長時間。",
+  "session_modal.catch_up": "需要補進度",
+  "session_modal.catch_up_help": "在本次或下次工作階段中準備或傳送補進度的資源。",
+  "session_modal.growth": "已記錄修訂後的進步",
+  "session_modal.growth_help": "肯定有效的修訂，保留奏效的支持方式。"
+}

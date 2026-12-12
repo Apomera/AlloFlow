@@ -1,0 +1,8 @@
+{
+  "read_this_page.read_selection_title": "Lire le texte sélectionné à voix haute dans n’importe quelle vue (sans IA)",
+  "read_this_page.select_text_hint": "Sélectionnez d’abord du texte sur la page, puis appuyez sur « Sélection ».",
+  "read_this_page.item_aria": "Cliquez pour écouter : {text}",
+  "read_this_page.footer_stats": "{count} éléments · Cliquez sur un élément pour l’écouter · Lecture avec Tab {state}",
+  "immersive_reader.ui.click_or_space_pauses_r_restarts": "Cliquez ou appuyez sur Espace pour mettre en pause · R pour recommencer · M pour couper le fond sonore · Échap pour fermer",
+  "immersive_reader.ui.space_play_pause_sentences_home_end": "Espace pour lire ou mettre en pause · ← → pour changer de phrase · Début/Fin pour aller au début ou à la fin · cliquez sur une phrase pour y accéder · Échap pour fermer"
+}

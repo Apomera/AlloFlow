@@ -1072,7 +1072,7 @@
     const out = {};
     visited.set(value, out);
     Object.entries(value).forEach(([k, v]) => {
-      if (_isUnsafeProtoKey(k) || /_en$/.test(k)) return;
+      if (_isUnsafeProtoKey(k) || /_en$/.test(k) || ((k === 'translation' || k === 'trans') && typeof v === 'string')) return;
       out[k] = _stripCompanionTranslationFields(v, visited);
     });
     return out;

@@ -1,3 +1,4 @@
+import { sidebarView } from './helpers/workspace_sidebar.js';
 import { describe, expect, it } from 'vitest';
 // Host files (ANTI, its mirror, App.jsx) come back with the code moved out of them (host_handlers_source.jsx,
 // allo_command_context_source.js, CDN view sources) put back; every other file reads unchanged.
@@ -190,7 +191,7 @@ describe('universal settings panel — wiring', () => {
     // Universal settings now govern nearly every resource, so guided mode must
     // point at them BEFORE the first generation — but as a checkpoint inside
     // step 0, not a dedicated step that taxes every repeat run (2026-07-30).
-    expect(anti).toContain('openUniversalSettings={openUniversalSettings}');
+    expect(sidebarView(anti, 'WorkspaceSidebarHeader')).toContain('openUniversalSettings={openUniversalSettings}');
     expect(anti).toContain('const openUniversalSettings = ');
     const banner = readFileSync('view_guided_mode_banner_source.jsx', 'utf8');
     expect(banner).toContain('guidedStep === 0 && guidedSettingsSummary && openUniversalSettings');

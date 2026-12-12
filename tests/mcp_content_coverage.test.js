@@ -5,6 +5,13 @@ import {resolve} from 'node:path';
 const require=createRequire(import.meta.url),P=require('../desktop/mcp/remediation_narration_plan.cjs');
 const shared=new Function('DOMParser',readFileSync(resolve('document_narration_text_module.js'),'utf8')+';return AlloNarrationText;')(DOMParser),helpers={...shared,sanitize:html=>html};
 const plan=(html,mode='accessible',override={})=>P.planDocument({html:'<html lang="en"><body>'+html+'</body></html>',mode,labels:P.LABELS},{...helpers,...override});
+it('keeps numeric review distinct from token recall when a sign moves',()=>{
+ const evidence={sourceText:'Dawn -5 and noon 3',outputHtml:'<p>Dawn 5 and noon -3</p>',method:'pdfjs'};
+ expect(P.assessSourceCoverage({...evidence,numericReviewRequired:true})).toMatchObject({
+   status:'review_required',reviewRequired:true,numericReviewRequired:true,missingTokens:0,tokenRecall:1
+ });
+ expect(P.assessSourceCoverage({...evidence,outputHtml:'<p>Dawn -5 and noon 3</p>'})).toMatchObject({status:'matched',reviewRequired:false});
+});
 it('catches serializer omissions within each block even if another block repeats the missing words',()=>{
  const result=plan('<p id="a">Keep this.</p><p id="b">Keep this. Missing sentence.</p>','accessible',{accessibleText:()=>[{language:'en',text:'Keep this.'}]});
  expect(result.contentCoverage).toMatchObject({status:'blocked',expectedUnits:2,matchedUnits:1,missingUnits:1});expect(result.contentCoverage.issues[0]).toMatchObject({code:'text_omission',targetId:'b'});

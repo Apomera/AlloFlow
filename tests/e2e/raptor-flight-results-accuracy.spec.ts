@@ -15,7 +15,12 @@ test.describe('Raptor flight results accuracy',()=>{
       (window as any).stepHunt=(ms:number)=>{time+=ms;const pending=[...frames.values()];frames.clear();pending.forEach(cb=>cb(time));};
       (window as any).advanceHunt=(ms:number)=>{while(ms>0){const dt=Math.min(ms,50);(window as any).stepHunt(dt);ms-=dt;}};
     });
-    await harness.mount(page,{raptorHunt:{activeSection:'hunt',selectedSpecies:'peregrine',activeMission:'feedChicks',flightSession:{speciesId:'peregrine',missionId:'feedChicks'},huntTutorialDismissed:true,graphicsQuality:'low'}},"document.querySelector('[data-raptor-canvas]')?._rhSnapshot");
+    await harness.mount(page,{raptorHunt:{activeSection:'hunt',selectedSpecies:'peregrine',activeMission:'feedChicks',flightSession:{speciesId:'peregrine',missionId:'feedChicks'},huntTutorialDismissed:true,graphicsQuality:'low',
+      runHistory: [
+        {id:'earlier', speciesId:'peregrine',missionId:'feedChicks',catches:1,energyPct:68},
+        {id:'different', speciesId:'peregrine',missionId:'highStoop',catches:9,energyPct:90}
+      ]
+    }},"document.querySelector('[data-raptor-canvas]')?._rhSnapshot");
     await page.locator('[data-raptor-canvas]').evaluate((c:any)=>{
       const w=window as any;c._rhCommand('environment',{windSpeed:0});
       w.placeHuntPrey=(distance:number,yawOffset=0,pitchOffset=0)=>{
@@ -49,6 +54,10 @@ test.describe('Raptor flight results accuracy',()=>{
     const catches=await page.locator('[data-raptor-canvas]').evaluate((c:any)=>c._rhSnapshot().missionCatches);expect(catches).toBeGreaterThan(1);
     const stat=dialog.locator('.rh-flight-debrief-stat').filter({has:page.locator('.rh-flight-debrief-label',{hasText:/^Catches$/})});await expect(stat.locator('strong')).toHaveText(String(catches));
     expect(await page.evaluate(()=>(window as any).__toolData.raptorHunt.runHistory.at(-1).catches)).toBe(catches);
+    const comparison=dialog.locator('[data-raptor-attempt="matched"]');
+    await expect(comparison.locator('[data-flight-measure="catches"] td')).toHaveText([String(catches),'1','+'+(catches-1)]);
+    await expect(comparison.locator('[data-flight-measure="energyPct"] td').nth(1)).toHaveText('68%');
+    await expect(comparison.locator('[data-flight-measure="peakAltitudeM"] td').last()).toHaveText('—');
     await expect(dialog.locator('.rh-flight-progress-pulse-value')).toContainText(String(catches-1)+' /');
     expect(await page.evaluate(()=>(window as any).__events.errors)).toEqual([]);
   });

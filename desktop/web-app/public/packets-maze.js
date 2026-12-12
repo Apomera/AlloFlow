@@ -477,6 +477,14 @@
       radios[i].checked = radios[i].value === state.mode;
     }
     var isProbe = state.mode === 'probe';
+    var heading = document.querySelector('main h1');
+    if (heading) {
+      heading.textContent = isProbe ? 'Make a Maze reading check' : 'Make Maze reading practice';
+      document.title = document.title.replace(/Make (?:a Maze reading check|Maze reading practice)$/, heading.textContent);
+    }
+    var paperTitle = document.querySelector('#paper-maze-fold > summary');
+    if (paperTitle) paperTitle.textContent = isProbe ? 'Print paper check & answer key' : 'Print practice & answer key';
+    setText('print-paper-maze', isProbe ? 'Print paper check' : 'Print practice sheet');
     $('check-opts').hidden = !isProbe;
     if ($('practice-opts')) $('practice-opts').hidden = isProbe;
     if ($('f-read-aloud')) $('f-read-aloud').checked = !isProbe && !!state.readAloud;
@@ -2286,6 +2294,14 @@
     }
     $('reopen').hidden = false;
     state = recall();
+    // A specific choice on the home page takes precedence over the last mode.
+    // Direct visits, files and follow-up drafts keep their own settings.
+    var startMode = /^#(practice|check)-mode$/.exec(window.location.hash);
+    if (startMode) {
+      state.mode = startMode[1] === 'practice' ? 'practice' : 'probe';
+      remember(); // Keep the chosen mode on reload after removing the fragment.
+      try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+    }
     wireEvents();
     window.addEventListener('pagehide', resetPreview);
     gotoStep(1, false);

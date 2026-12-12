@@ -352,6 +352,181 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
     expect(res.summary).toContain('Ready for Live Class Share');
   });
 
+  it('uses the selected pack for the classroom check and falls back for untranslated choices', () => {
+    loadAlloModule('view_cold_path_screens_module.js');
+    const t = key => key === 'session.readiness.test' ? 'اختبار الاتصال' : key;
+    act(() => root.render(React.createElement(window.AlloModules.SessionStartOptionsView, {
+      checkMailbox: vi.fn(), standardRoute: 'firebase', X: () => null, t, setShowSessionStartOptions: vi.fn()
+    })));
+    expect(host.querySelector('[data-classroom-check]').textContent).toBe('اختبار الاتصال');
+    expect(host.textContent).toContain('Firebase');
+    expect(host.textContent).not.toContain('session.guide.');
+  });
+
+  it.each(['arabic', 'chinese_traditional', 'french_canadian', 'haitian_creole', 'spanish_latin_america'])('renders classroom setup and relay errors from the shipped %s pack', async slug => {
+    loadAlloModule('view_cold_path_screens_module.js');
+    const pack = JSON.parse(readFileSync(resolve('lang', slug + '.js'), 'utf8'));
+    const t = key => key.split('.').reduce((value, part) => value?.[part], pack);
+    act(() => root.render(React.createElement(window.AlloModules.SessionStartOptionsView, {
+      checkMailbox: vi.fn(), standardRoute: 'firebase', X: () => null, t, setShowSessionStartOptions: vi.fn()
+    })));
+    expect(host.querySelector('[data-classroom-check]').textContent).toBe(pack.session.readiness.test);
+    expect(host.textContent).toContain(pack.session.guide.intro);
+    const result = await LS.checkLiveShareRelay('wss://signal.example.org/ws', {
+      t, fetchImpl: async () => ({ ok: true, json: async () => ({}) })
+    });
+    expect(result.summary).toBe(pack.live_share.relay_wrong.replaceAll('{host}', 'signal.example.org'));
+    expect(result.summary).toContain('signal.example.org');
+  });
+
+  it('preserves repeated host placeholders in translated relay checks', async () => {
+    const result = await LS.checkLiveShareRelay('wss://signal.example.org/ws', {
+      t: key => key === 'live_share.relay_wrong' ? '{host} ≠ AlloFlow ({host})' : '',
+      fetchImpl: async () => ({ ok: true, json: async () => ({}) })
+    });
+    expect(result.summary).toBe('signal.example.org ≠ AlloFlow (signal.example.org)');
+  });
+
+  it('checks first without a room, then verifies a second device in an isolated short-lived room', async () => {
+    loadAlloModule('view_cold_path_screens_module.js');
+    const net = createSimulatedNetwork('host');
+    let hub, invitation, client;
+    const checkMailbox = vi.fn(async () => 'lite');
+    const prevQr = window.__alloMakeQrSvg;
+    const prevAdapter = window.__alloActiveLiveShareAdapter;
+    const api = {
+      ...LS, runLiveShareSelfTest: async () => ({dataChannelOk:true, verdict:'ready'}),
+      getStoredLiveShareMatchmakerUrl: () => 'wss://match.test/ws',
+      checkLiveShareRelay: async () => ({status:'ok'}),
+      createLiveShareTeacherHub: vi.fn(opts => {
+        hub = LS.createLiveShareTeacherHub({ ...opts, WebSocketImpl:net.FakeWebSocket, RTCPeerConnectionImpl:net.FakeRTCPeerConnection });
+        return { ...hub, buildJoinUrl: () => hub.buildJoinUrl('https://alloflow.dev/app/') };
+      })
+    };
+    window.AlloModules.LiveShareView = api;
+    window.__alloMakeQrSvg = async link => { invitation = link; return '<svg/>'; };
+    try {
+      act(() => root.render(React.createElement(window.AlloModules.SessionStartOptionsView, {
+        checkMailbox, mailboxKind:'lite', standardRoute:'firebase', X:()=>null, t:()=>'', setShowSessionStartOptions:vi.fn()
+      })));
+      expect(checkMailbox).not.toHaveBeenCalled();
+      await act(async () => host.querySelector('[data-classroom-check]').click());
+      expect(host.textContent).toContain('teacher key accepted');
+      expect(api.createLiveShareTeacherHub).not.toHaveBeenCalled();
+      await act(async () => {
+        host.querySelector('[data-classroom-trial]').click();
+        await vi.waitFor(() => expect(invitation).toBeTruthy(), {interval:10, timeout:2000});
+      });
+      expect(api.createLiveShareTeacherHub).toHaveBeenCalledWith(expect.objectContaining({persistSession:false, registerGlobalAdapter:false}));
+      expect(invitation).toBeTruthy();
+      const entry = LS.parseLiveShareParams(new URL(invitation));
+      const onResource = vi.fn();
+      client = LS.createLiveShareStudentClient({ ...entry, codename:'Test Device', onResource, registerGlobalAdapter:false,
+        WebSocketImpl:net.FakeWebSocket, RTCPeerConnectionImpl:net.FakeRTCPeerConnection });
+      await act(async () => {
+        client.connect();
+        await vi.waitFor(() => expect(hub.getSnapshot().status).toBe('ended'), {interval:10, timeout:2000});
+      });
+      expect(host.textContent).toContain('Test room closed');
+      expect(hub.getSnapshot().status).toBe('ended');
+      expect(window.__alloActiveLiveShareAdapter).toBe(prevAdapter);
+      expect(onResource).not.toHaveBeenCalled();
+      expect(host.querySelector('[data-classroom-readiness] img')).toBeNull();
+    } finally {
+      client?.disconnect();
+      if (hub && hub.getSnapshot().status !== 'ended') hub.endSession();
+      window.AlloModules.LiveShareView = LS;
+      window.__alloMakeQrSvg = prevQr;
+    }
+  });
+
+  it('closes the test on timeout or unmount and keeps errors free of private connection details', async () => {
+    vi.useFakeTimers();
+    loadAlloModule('view_cold_path_screens_module.js');
+    const endSession = vi.fn();
+    const relayCheck = vi.fn(async () => ({status:'ok'}));
+    window.AlloModules.LiveShareView = {
+      ...LS, runLiveShareSelfTest: async () => ({dataChannelOk:true}),
+      getStoredLiveShareMatchmakerUrl: () => 'wss://match.test/ws',
+      checkLiveShareRelay: relayCheck,
+      createLiveShareTeacherHub: () => ({ start: async () => {}, endSession })
+    };
+    try {
+      act(() => root.render(React.createElement(window.AlloModules.SessionStartOptionsView, {
+        checkMailbox:async () => { throw Error('private-test-token'); }, mailboxKind:'lite', X:()=>null, t:()=>'', setShowSessionStartOptions:vi.fn()
+      })));
+      await act(async () => host.querySelector('[data-classroom-check]').click());
+      expect(host.textContent).toContain('Could not confirm the saved mailbox');
+      expect(host.textContent).not.toContain('private-test-token');
+      await act(async () => host.querySelector('[data-classroom-trial]').click());
+      act(() => { vi.advanceTimersByTime(120000); });
+      expect(endSession).toHaveBeenCalledOnce();
+      expect(host.textContent).toContain('No verified join');
+      relayCheck.mockResolvedValueOnce({status:'blocked'});
+      await act(async () => host.querySelector('[data-classroom-check]').click());
+      expect(host.querySelector('[data-classroom-trial]')).toBeNull();
+      await act(async () => host.querySelector('[data-classroom-check]').click());
+      await act(async () => host.querySelector('[data-classroom-trial]').click());
+      act(() => root.render(null));
+      expect(endSession).toHaveBeenCalledTimes(2);
+    } finally { window.AlloModules.LiveShareView = LS; }
+  });
+
+  it('renders Japanese group messages in local word order and keeps mixed-script names literal', async () => {
+    const pack = JSON.parse(readFileSync(resolve('lang/japanese.js'), 'utf8'));
+    const t = key => key.split('.').reduce((value, part) => value?.[part], pack);
+    const group = { id: 'g1', name: 'نور A-3 $& {total}', memberCount: 3 };
+    const snap = { code: 'B4C9D', status: 'live', peers: [], responses: [], groups: [group] };
+    const pushResourceToGroup = vi.fn()
+      .mockResolvedValueOnce({ staged: true })
+      .mockResolvedValueOnce({ delivered: 2, total: 3 });
+    const createHub = opts => ({
+      start: async () => opts.onStateChange(snap), getSnapshot: () => snap,
+      endSession: vi.fn(), buildJoinUrl: () => '', pushResourceToGroup
+    });
+    localStorage.setItem('alloflow_live_share_matchmaker_url', 'wss://match.test/ws');
+    act(() => root.render(React.createElement(LS.LiveSharePanel, {
+      createHub, t, activeResource: { id: 'r1', title: 'Reading' }
+    })));
+    await act(async () => host.querySelector('[data-live-share-start]').click());
+    const send = host.querySelector('[data-live-share-group-send-quick="g1"]');
+    expect(send.getAttribute('aria-label')).toBe('「' + group.name + '」に送信');
+    await act(async () => send.click());
+    expect(host.textContent).toContain('「' + group.name + '」への配信を予約しました。');
+    await act(async () => send.click());
+    expect(host.textContent).toContain('「' + group.name + '」に配信しました（2/3）。');
+    expect(host.querySelector('[role="status"] bdi')?.textContent).toBe(group.name);
+  });
+
+  it('waits for explicit confirmation before ending a stalled room and switching to the mailbox', async () => {
+    vi.useFakeTimers();
+    const onOpenMailbox = vi.fn(), endSession = vi.fn();
+    const snap = { code:'B4C9D', status:'live', peers:[], responses:[], lastError:'' };
+    const createHub = opts => ({
+      start: async () => opts.onStateChange(snap), getSnapshot: () => snap, endSession,
+      buildJoinUrl: () => ''
+    });
+    localStorage.setItem('alloflow_live_share_matchmaker_url','wss://match.test/ws');
+    const t = key => key === 'live_share.recovery_counts' ? '{answers} إجابات · {students} طلاب · {answers}' : '';
+    act(() => root.render(React.createElement(LS.LiveSharePanel, {createHub,onOpenMailbox,t})));
+    expect(host.querySelector('input[type="url"]').dir).toBe('ltr');
+    await act(async () => host.querySelector('[data-live-share-start]').click());
+    expect(host.querySelector('[data-recovery-choice]')).toBeNull();
+    act(() => { vi.advanceTimersByTime(30000); });
+    expect(host.textContent).toContain('An empty roster alone');
+    act(() => host.querySelector('[data-recovery-choice="mailbox"]').click());
+    expect(host.textContent).toContain('0 إجابات · 0 طلاب · 0');
+    act(() => host.querySelector('[data-recovery-cancel]').click());
+    expect(endSession).not.toHaveBeenCalled();
+    act(() => host.querySelector('[data-recovery-toggle]').click());
+    act(() => host.querySelector('[data-recovery-choice="mailbox"]').click());
+    expect(onOpenMailbox).not.toHaveBeenCalled();
+    act(() => host.querySelector('[data-recovery-confirm]').click());
+    expect(endSession).toHaveBeenCalledOnce();
+    expect(onOpenMailbox).toHaveBeenCalledOnce();
+    expect(endSession.mock.invocationCallOrder[0]).toBeLessThan(onOpenMailbox.mock.invocationCallOrder[0]);
+  });
+
   it('supports pushAllResources for multi-item lesson packs and syncs all pushed items to late joiners', async () => {
     const net = createSimulatedNetwork('host');
     const firstReceived = [];
@@ -637,6 +812,96 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
     hub.endSession();
   });
 
+  it.each(['acholi', 'chin_falam', 'chin_hakha', 'karen', 'marshallese', 'french_canadian', 'farsi'])('localizes PIN errors, room locks and disconnects in %s', slug => {
+    const pack = JSON.parse(readFileSync(resolve('lang', slug + '.js'), 'utf8'));
+    const labels = pack.live_share;
+    const onExit = vi.fn();
+    let emit;
+    const snapshot = { code: 'Q7P3T', codename: 'Swift Puffin', status: 'connecting', transport: 'direct' };
+    act(() => root.render(React.createElement(LS.LiveShareStudentJoin, {
+      params: { code: snapshot.code, secret: 'SecretTokenValue12345678', matchmakerUrl: 'wss://match.test/ws', pinRequired: true },
+      t: key => key.split('.').reduce((value, part) => value?.[part], pack),
+      onExit,
+      createClient: ({ onStateChange }) => {
+        emit = (status, hasConnectedOnce = false) => onStateChange({ ...snapshot, status, hasConnectedOnce });
+        return { getSnapshot: () => snapshot, connect: vi.fn(), disconnect: vi.fn() };
+      }
+    })));
+    const pin = host.querySelector('[data-live-share-pin-input]');
+    expect(pin.closest('label').textContent).toContain(labels.pin_label);
+    const entry = pack.modals.entry;
+    expect(host.querySelector('[data-live-share-codename-preview]').previousElementSibling.textContent).toBe(entry.your_codename);
+    expect(host.querySelector('[data-live-share-codename-adj]').getAttribute('aria-label')).toBe(entry.select_adjective);
+    expect(host.querySelector('[data-live-share-codename-animal]').getAttribute('aria-label')).toBe(entry.select_animal);
+    const randomize = host.querySelector('[data-live-share-randomize-codename]');
+    expect(randomize.title).toBe(entry.randomize_codename);
+    expect(randomize.getAttribute('aria-label')).toBe(entry.randomize_codename);
+    expect(pin.dir).toBe('ltr');
+    act(() => {
+      Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set.call(pin, '1234');
+      pin.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+    act(() => host.querySelector('[data-live-share-join-btn]').click());
+    expect(host.textContent).toContain(labels.connecting_direct);
+    act(() => emit('pin_rejected'));
+    expect(host.querySelector('[role="alert"]').textContent).toContain(labels.pin_wrong);
+    act(() => emit('room_locked'));
+    expect(host.querySelector('[data-live-share-room-locked]').textContent).toContain(labels.room_locked_body);
+    expect(host.querySelector('[data-live-share-retry-locked]').textContent).toBe(labels.try_again);
+    act(() => emit('connected', true));
+    for (const [status, message] of [['reconnecting', labels.student_reconnecting], ['teacher_offline', labels.student_teacher_offline]]) {
+      act(() => emit(status, true));
+      expect(host.querySelector('[data-live-share-student-bar]').textContent).toContain(message);
+      expect(host.querySelector('[data-live-share-reconnect-now]').textContent).toContain(labels.reconnect_now);
+    }
+    act(() => emit('ended', true));
+    expect(host.textContent).toContain(labels.session_ended);
+    const back = host.querySelector('[role="status"] button');
+    expect(back.textContent).toBe(labels.return_home);
+    act(() => back.click());
+    expect(onExit).toHaveBeenCalledOnce();
+  });
+
+  it.each(['acholi', 'chin_falam', 'chin_hakha', 'karen', 'marshallese', 'arabic'])('keeps student actions localized in both %s bar layouts', slug => {
+    const pack = JSON.parse(readFileSync(resolve('lang', slug + '.js'), 'utf8'));
+    const labels = pack.live_share;
+    const find = name => host.querySelector('[data-live-share-' + name + ']');
+    const state = {
+      code: 'Z9K4M', codename: 'Swift Puffin', status: 'connected', transport: 'direct',
+      handRaised: false, hasConnectedOnce: true, myPulseChoice: '',
+      activePulse: { id: 'P1', question: '2 + 2?', responseType: 'text', options: [] }
+    };
+    let emit;
+    act(() => root.render(React.createElement(LS.LiveShareStudentJoin, {
+      params: { code: state.code, secret: 'SecretTokenValue12345678', matchmakerUrl: 'wss://match.test/ws', pinRequired: false },
+      t: key => key.split('.').reduce((value, part) => value?.[part], pack),
+      createClient: ({ onStateChange }) => {
+        emit = onStateChange;
+        return {
+          connect: () => emit(state), disconnect: vi.fn(), getSnapshot: () => state,
+          setHandRaised: handRaised => emit({ ...state, handRaised })
+        };
+      }
+    })));
+    expect(find('join-btn').textContent).toContain(labels.join_class_btn);
+    act(() => find('join-btn').click());
+    expect(find('raise-hand').textContent).toContain(labels.raise_hand_btn);
+    expect(find('student-pulse').getAttribute('aria-label')).toBe(labels.quick_checkin_aria);
+    expect(find('pulse-text-input').placeholder).toBe(labels.short_answer_placeholder);
+    expect(find('pulse-text-input').nextElementSibling.textContent).toBe(labels.send_reply);
+    expect(find('student-bar-collapse').getAttribute('aria-label')).toBe(labels.collapse_student_bar);
+    act(() => find('student-bar-collapse').click());
+    expect(find('student-bar-uncollapse').getAttribute('aria-label')).toBe(labels.expand_student_bar);
+    act(() => find('raise-hand').click());
+    expect(find('raise-hand').getAttribute('aria-label')).toBe(labels.hand_raised_btn);
+    act(() => emit({ ...state, handRaised: true, myPulseChoice: '4' }));
+    expect(find('pulse-text-input').getAttribute('aria-label')).toBe(labels.short_answer_aria);
+    expect(find('pulse-text-input').placeholder).toBe(labels.short_answer_sent_placeholder);
+    expect(find('pulse-text-input').nextElementSibling.textContent).toBe(labels.update_reply);
+    act(() => find('student-bar-uncollapse').click());
+    expect(find('raise-hand').textContent).toContain(labels.hand_raised_btn);
+  });
+
   it('renders student multi-lesson pack switcher chips, inline Quick Pulse bar, and non-blocking reconnect banner without hiding open work', async () => {
     let emitState = () => {};
     let pushToStudent = () => {};
@@ -850,6 +1115,8 @@ describe('Live Class Share — Teacher Hub <-> Student Client P2P end-to-end', (
       }));
     });
     const pinInput = host.querySelector('[data-live-share-pin-input]');
+    expect(pinInput.dir).toBe('ltr');
+    expect(host.querySelector('bdi[dir="ltr"]').textContent).toBe('H5K9M');
     act(() => {
       const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value').set;
       setter.call(pinInput, '4821');
@@ -2747,11 +3014,14 @@ describe('Live Class Share — a class the relay cannot find is not called a blo
     b.student.disconnect();
   });
 
-  it('the join screen shows the class-not-found message with Try again, not the blocked-network one', async () => {
+  it.each(['en', 'arabic', 'french_canadian', 'acholi', 'karen'])('shows the missing class alert and retries in %s without a blocked-network warning', async slug => {
+    const pack = slug === 'en' ? null : JSON.parse(readFileSync(resolve('lang', slug + '.js'), 'utf8'));
+    const expected = JSON.parse(readFileSync(resolve('translations/pending', 'classroom-' + slug + '.json'), 'utf8'));
     const net = createSimulatedNetwork('host');
     const relay = relayAnswers(404);
     await act(async () => {
       root.render(React.createElement(LS.LiveShareStudentJoin, {
+        t: pack ? key => key.split('.').reduce((value, part) => value?.[part], pack) : null,
         params: { ...ROOM, pinRequired: false },
         onOpenLessonFileFallback: () => {},
         createClient: (opts) => LS.createLiveShareStudentClient({ ...opts, WebSocketImpl: RefusedSocket, RTCPeerConnectionImpl: net.FakeRTCPeerConnection, fetchImpl: relay.fetchImpl, registerGlobalAdapter: false })
@@ -2762,7 +3032,9 @@ describe('Live Class Share — a class the relay cannot find is not called a blo
     const box = host.querySelector('[data-live-share-not-found]');
     expect(box).toBeTruthy();
     expect(box.getAttribute('role')).toBe('alert');
-    expect(box.textContent).toContain('We could not find this class');
+    expect(box.querySelector('strong').textContent).toBe(expected['live_share.not_found_title'] ?? 'We could not find this class');
+    expect(box.querySelector('p').textContent).toContain(expected['live_share.not_found_body'] ?? 'The class may have ended');
+    expect(box.querySelector('[data-live-share-retry-not-found]').textContent).toBe(expected['live_share.try_again']);
     expect(host.querySelector('[data-live-share-blocked]')).toBeNull();
     expect(host.querySelector('[data-live-share-get-file]')).toBeNull();
     const before = relay.calls.length;

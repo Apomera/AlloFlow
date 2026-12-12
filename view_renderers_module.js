@@ -1830,64 +1830,91 @@ const renderOutlineContentCore = (deps) => {
     const setA = branches[0] || { title: _alloW2T("renderers.ui.set_a", "Set A"), items: [] };
     const setB = branches[1] || { title: _alloW2T("renderers.ui.set_b", "Set B"), items: [] };
     const shared = branches[2] || { title: _alloW2T("renderers.ui.shared_overlap", "Shared / Overlap"), items: [] };
-    const vennItemCount = vennGameData.setA.length + vennGameData.setB.length + vennGameData.shared.length;
-    const isVennGameReady = vennGameData.setA.length > 0 && vennGameData.setB.length > 0 && vennGameData.shared.length > 0 && vennItemCount >= 4;
+    const vennSetA = Array.isArray(vennGameData?.setA) ? vennGameData.setA : [];
+    const vennSetB = Array.isArray(vennGameData?.setB) ? vennGameData.setB : [];
+    const vennShared = Array.isArray(vennGameData?.shared) ? vennGameData.shared : [];
+    const vennItemCount = vennSetA.length + vennSetB.length + vennShared.length;
+    const isVennGameReady = vennSetA.length > 0 && vennSetB.length > 0 && vennShared.length > 0 && vennItemCount >= 4;
     const isNonEnglish = leveledTextLanguage !== "English" || hasOrganizerTranslations;
     const showEnglish = !isNonEnglish || effectiveOutlineLangMode !== "target";
     const renderVennItems = (items, items_en, branchIndex) => {
-      return (isEditingOutline ? items : items.slice(0, 5)).map((it, i) => /* @__PURE__ */ React.createElement("li", { key: i }, isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-1 mb-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
+      return (isEditingOutline ? items : items.slice(0, 5)).map((it, i) => {
+        const vennItemActive = _isOutlineKaraokeActive("branch:" + branchIndex + ":item:" + i);
+        return /* @__PURE__ */ React.createElement("li", { key: i, "data-karaoke-active": vennItemActive ? "true" : void 0, className: `rounded-md transition-colors motion-reduce:transition-none ${vennItemActive ? "bg-amber-100/80 ring-2 ring-amber-400 px-1.5 py-0.5" : ""}` }, isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-1 mb-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement(
+          "input",
+          {
+            "aria-label": t("common.enter_it"),
+            value: it,
+            onChange: (e) => handleOutlineChange(branchIndex, "item", e.target.value, i),
+            onClick: (e) => e.stopPropagation(),
+            className: "flex-1 min-w-0 bg-white/50 rounded px-2 py-1 focus:ring-2 focus:ring-indigo-300 border border-transparent focus:border-indigo-200 text-xs font-bold"
+          }
+        ), /* @__PURE__ */ React.createElement(
+          "button",
+          {
+            type: "button",
+            "data-outline-remove-item": `${branchIndex}-${i}`,
+            onClick: (e) => {
+              e.stopPropagation();
+              handleOutlineChange(branchIndex, "remove-item", null, i);
+            },
+            "aria-label": (t("outline.remove_item") || "Remove item") + " " + (i + 1),
+            title: t("outline.remove_item") || "Remove item",
+            className: "shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-slate-600 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+          },
+          /* @__PURE__ */ React.createElement(X, { size: 12, "aria-hidden": "true" })
+        )), isNonEnglish && (items_en?.[i] !== void 0 || leveledTextLanguage !== "English") && /* @__PURE__ */ React.createElement(
+          "input",
+          {
+            "aria-label": t("common.enter_items_en"),
+            value: items_en?.[i] || "",
+            onChange: (e) => handleOutlineChange(branchIndex, "item", e.target.value, i, true),
+            onClick: (e) => e.stopPropagation(),
+            className: "w-full bg-white/50 rounded px-2 py-0.5 text-[0.8em] opacity-80 font-normal focus:ring-2 focus:ring-indigo-300 border border-transparent focus:border-indigo-200",
+            placeholder: t("common.placeholder_item_trans")
+          }
+        )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2022"), " ", resolveOutlineText(it, items_en?.[i]), resolveOutlineSub(items_en?.[i]) && /* @__PURE__ */ React.createElement("div", { className: "text-[0.8em] opacity-80 font-normal mt-0.5" }, "(", resolveOutlineSub(items_en?.[i]), ")")));
+      });
+    };
+    const renderVennTitle = (title, title_en, branchIndex) => {
+      const vennBranch = branches[branchIndex] || {};
+      const vennTitleActive = _isOutlineKaraokeActive("branch:" + branchIndex);
+      return /* @__PURE__ */ React.createElement(React.Fragment, null, isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-1 min-w-[120px]", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement(
         "input",
         {
-          "aria-label": t("common.enter_it"),
-          value: it,
-          onChange: (e) => handleOutlineChange(branchIndex, "item", e.target.value, i),
-          onClick: (e) => e.stopPropagation(),
-          className: "flex-1 min-w-0 bg-white/50 rounded px-2 py-1 focus:ring-2 focus:ring-indigo-300 border border-transparent focus:border-indigo-200 text-xs font-bold"
+          "aria-label": t("common.enter_title"),
+          value: title,
+          onChange: (e) => handleOutlineChange(branchIndex, "title", e.target.value),
+          className: "font-black text-center bg-transparent border-b border-dashed border-indigo-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 rounded px-1 w-full"
         }
-      ), /* @__PURE__ */ React.createElement(
+      ), isNonEnglish && (title_en !== void 0 || leveledTextLanguage !== "English") && /* @__PURE__ */ React.createElement(
+        "input",
+        {
+          "aria-label": t("common.common_placeholder_title_trans"),
+          value: title_en || "",
+          onChange: (e) => handleOutlineChange(branchIndex, "title", e.target.value, null, true),
+          className: "text-[0.6em] text-center opacity-80 font-normal uppercase tracking-normal bg-transparent border-b border-dashed border-slate-200 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 rounded px-1 w-full",
+          placeholder: t("common.placeholder_title_trans")
+        }
+      )) : /* @__PURE__ */ React.createElement("div", { "data-karaoke-active": vennTitleActive ? "true" : void 0, className: `inline-flex flex-col items-center gap-1 rounded-lg transition-colors motion-reduce:transition-none ${vennTitleActive ? "bg-amber-100/80 ring-2 ring-amber-400 px-2 py-0.5" : ""}` }, /* @__PURE__ */ React.createElement("div", { className: "inline-flex items-center justify-center gap-1.5" }, /* @__PURE__ */ React.createElement("span", null, resolveOutlineText(title, title_en)), /* @__PURE__ */ React.createElement(
         "button",
         {
           type: "button",
-          "data-outline-remove-item": `${branchIndex}-${i}`,
+          "data-outline-branch-listen": branchIndex,
           onClick: (e) => {
             e.stopPropagation();
-            handleOutlineChange(branchIndex, "remove-item", null, i);
+            const spokenTitle = resolveOutlineText(title, title_en);
+            const spokenItems = Array.isArray(vennBranch.items) ? vennBranch.items.map((it, idx) => resolveOutlineText(it, vennBranch.items_en?.[idx])) : [];
+            const spoken = [spokenTitle, ...spokenItems].filter(Boolean).join(". ").replace(/\s+/g, " ").trim();
+            _speakOutlineGroup("branch:" + branchIndex, spoken);
           },
-          "aria-label": (t("outline.remove_item") || "Remove item") + " " + (i + 1),
-          title: t("outline.remove_item") || "Remove item",
-          className: "shrink-0 inline-flex min-h-11 min-w-11 items-center justify-center rounded-md text-slate-600 hover:bg-rose-50 hover:text-rose-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-rose-600"
+          "aria-label": (t("common.listen") || "Listen") + (resolveOutlineText(title, title_en) ? ": " + resolveOutlineText(title, title_en) : ""),
+          title: t("a11y.read_aloud") || "Listen",
+          className: "no-print shrink-0 inline-flex items-center justify-center rounded-md border border-slate-200 bg-white/90 px-1.5 py-0.5 text-[11px] font-semibold normal-case tracking-normal text-indigo-700 hover:bg-indigo-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
         },
-        /* @__PURE__ */ React.createElement(X, { size: 12, "aria-hidden": "true" })
-      )), showEnglish && isNonEnglish && (items_en?.[i] || items_en?.[i] === "") && /* @__PURE__ */ React.createElement(
-        "input",
-        {
-          "aria-label": t("common.enter_items_en"),
-          value: items_en[i] || "",
-          onChange: (e) => handleOutlineChange(branchIndex, "item", e.target.value, i, true),
-          onClick: (e) => e.stopPropagation(),
-          className: "w-full bg-white/50 rounded px-2 py-0.5 text-[0.8em] opacity-80 font-normal focus:ring-2 focus:ring-indigo-300 border border-transparent focus:border-indigo-200",
-          placeholder: t("common.placeholder_item_trans")
-        }
-      )) : /* @__PURE__ */ React.createElement(React.Fragment, null, /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u2022"), " ", resolveOutlineText(it, items_en?.[i]), resolveOutlineSub(items_en?.[i]) && /* @__PURE__ */ React.createElement("div", { className: "text-[0.8em] opacity-80 font-normal mt-0.5" }, "(", resolveOutlineSub(items_en?.[i]), ")"))));
+        /* @__PURE__ */ React.createElement("span", { "aria-hidden": "true" }, "\u{1F50A}")
+      )), resolveOutlineSub(title_en) && /* @__PURE__ */ React.createElement("div", { className: "text-[0.6em] opacity-80 font-normal uppercase tracking-normal" }, "(", resolveOutlineSub(title_en), ")")));
     };
-    const renderVennTitle = (title, title_en, branchIndex) => /* @__PURE__ */ React.createElement(React.Fragment, null, isEditingOutline ? /* @__PURE__ */ React.createElement("div", { className: "flex flex-col gap-1 min-w-[120px]", onClick: (e) => e.stopPropagation() }, /* @__PURE__ */ React.createElement(
-      "input",
-      {
-        "aria-label": t("common.enter_title"),
-        value: title,
-        onChange: (e) => handleOutlineChange(branchIndex, "title", e.target.value),
-        className: "font-black text-center bg-transparent border-b border-dashed border-indigo-200 focus:border-indigo-500 focus:ring-2 focus:ring-indigo-200 rounded px-1 w-full"
-      }
-    ), showEnglish && isNonEnglish && (title_en || title_en === "") && /* @__PURE__ */ React.createElement(
-      "input",
-      {
-        "aria-label": t("common.common_placeholder_title_trans"),
-        value: title_en || "",
-        onChange: (e) => handleOutlineChange(branchIndex, "title", e.target.value, null, true),
-        className: "text-[0.6em] text-center opacity-80 font-normal uppercase tracking-normal bg-transparent border-b border-dashed border-slate-200 focus:border-indigo-400 focus:ring-2 focus:ring-indigo-200 rounded px-1 w-full",
-        placeholder: t("common.placeholder_title_trans")
-      }
-    )) : /* @__PURE__ */ React.createElement(React.Fragment, null, resolveOutlineText(title, title_en), resolveOutlineSub(title_en) && /* @__PURE__ */ React.createElement("div", { className: "text-[0.6em] opacity-80 font-normal mt-1 uppercase tracking-normal" }, "(", resolveOutlineSub(title_en), ")")));
     if (isVennPlaying || isInteractiveVenn && !isTeacherMode) {
       const rawVennTitles = { setA: { text: setA.title, trans: setA.title_en }, setB: { text: setB.title, trans: setB.title_en } };
       const vennTitles = outlineTranslationsLocked ? _stripOutlineTranslations(rawVennTitles) : rawVennTitles;

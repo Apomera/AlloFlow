@@ -1,3 +1,4 @@
+import { withLiveRouting } from './helpers/live_session_routing.js';
 // @vitest-environment jsdom
 // Family Bridge send dialog: honest delivery status + Retry, controlled settings
 // (preview follows the target), group-settings semantics, Live Chat as its own
@@ -345,7 +346,7 @@ describe('Bridge send: Audio-First flag and attached image travel in the payload
   });
 
   it('ANTI hands the flag and the teacher image to the student modal (success and fallback paths)', () => {
-    const anti = readFileSync(ANTI_PATH, 'utf8');
+    const anti = withLiveRouting(readFileSync(ANTI_PATH, 'utf8'));
     expect(anti.split('teacherImageUrl: bp.imageUrl || null,').length - 1).toBe(2);
     expect(anti.split('autoplay: bp.autoplay === true,').length - 1).toBe(2);
   });

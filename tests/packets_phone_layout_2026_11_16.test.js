@@ -136,12 +136,15 @@ describe('the teacher screen of a check says "student" and "code name"', () => {
 describe('vocabulary maker on a phone: the Fill the blank and picture rows keep their buttons', () => {
   // Found in a real browser at 390 px: Edit and Swap of every Fill the blank row had no size. The rule that hides a row's
   // buttons behind its Change button also matched the rows of step 3, which have no Change button.
-  it('only the rows of step 2 (data-row) hide their buttons until Change is pressed', () => {
+  it('only step 2 rows use the collapsible review panel, at all screen widths', () => {
     const css = read('packets-vocab.css');
-    expect(css).toContain('.v-row[data-row]:not(.is-changing) .v-tools, .v-row[data-row]:not(.is-changing) .v-meanings, .v-row[data-row]:not(.is-changing) .v-undo { display: none; }');
+    expect(css).toContain('.v-row[data-row].is-changing');
+    expect(css).not.toMatch(/\.v-(?:tools|change)[^{]*\{[^}]*display:\s*none/);
     expect(css).not.toContain('.v-row:not(.is-changing)');
     const page = read('packets-vocab.js');
-    // data-row is set where a step 2 row is drawn, the one place that makes a Change button.
+    // Only a step 2 row has the Review button and its associated editor.
+    expect(page).toContain("change.setAttribute('aria-controls', panel.id);");
+    expect(page).toContain('panel.hidden = !on;');
     expect(page).toContain("box.setAttribute('data-row', row.key);");
     expect(page.split("'btn-small v-change'").length - 1).toBe(1);
     for (const other of ['data-blank-row', 'data-picture-row', 'data-custom-pic-row']) expect(page, other).toContain("box.setAttribute('" + other + "', row.key);");

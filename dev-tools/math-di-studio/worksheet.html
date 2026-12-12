@@ -1,0 +1,303 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; frame-src blob:; script-src 'unsafe-inline'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>Worksheet builder · Math Intervention Studio</title>
+<style id="sheet-css">/*COPY*/</style>
+<style id="class-style">/*CLASS*/</style>
+<style>/*EDITOR*/</style></head>
+<body>
+<header><div class="wrap between">
+<div class="brand"><i aria-hidden="true"></i>Math Intervention Studio</div>
+<div class="line headlinks"><button onclick="saveSetup()" id="save">Save setup</button><button onclick="el('open-file').click()">Open setup</button>
+<button id="review-work" aria-haspopup="dialog">Review student work</button>
+<input type="file" id="open-file" accept=".json" onchange="loadSetup(this)" hidden>
+<a id="studio-home" href="Start.html" rel="noopener" target="_blank">Studio ↗</a></div>
+</div></header>
+<main class="wrap">
+<div class="intro between"><div><small id="teacher-label">AlloFlow Packets · Teacher tools</small><h1>Worksheet builder</h1></div>
+<div class="line"><button id="open-guide" aria-haspopup="dialog">Find a skill</button>
+<button class="lesson-start" id="open-lesson" aria-haspopup="dialog">Plan a lesson</button>
+<button id="open-contrast" aria-haspopup="dialog">Reteach one step</button>
+<button id="show-samples" aria-haspopup="dialog">Sample sets</button></div></div>
+<section id="linked-sheet" class="between" aria-labelledby="linked-title" hidden>
+ <strong id="linked-title" tabindex="-1"></strong>
+ <div class="line"><button id="linked-stay">Keep current worksheet</button><button class="main" id="linked-open">Open linked worksheet</button></div>
+</section>
+<nav id="mobile-jump" class="mobile-jump" aria-label="Worksheet shortcuts">
+<button onclick="el('settings').scrollIntoView()">Settings</button>
+<button onclick="el('work').scrollIntoView()">Preview</button>
+<button type="button" id="mobile-find" aria-haspopup="dialog" aria-label="Go to a problem or setting">Go to…</button>
+<button onclick="editRow(-1)" id="mobile-add">+ Problem</button>
+</nav>
+<div class="workspace">
+<aside id="settings" aria-label="Worksheet settings">
+<div class="quick"><label for="preset">Quick start</label><select id="preset" onchange="starter(this.value);this.value=''">
+<option value="">Choose a template</option><option value="blank">Start from scratch</option><option value="teach">Teach and fade · 4</option>
+<option value="try">Try first · 4</option>
+<option value="pick">Answer choices · 4</option>
+<option value="doubles">Doubles and near doubles · 8</option>
+<option value="difference">Subtraction · start or part taken? · 8</option>
+<option value="quotient">Division · total or groups? · 8</option>
+<option value="strips">Fraction strips · 5</option>
+<option value="digits">Subtract across zero · 5</option>
+<option value="places">Trade through two zeros · 6</option>
+<option value="arrays">Five rows and the rest · 6</option>
+<option value="products">Multiply by place · 6</option>
+<option value="shares">Share tens and ones · 6</option>
+<option value="exchange">Divide with or without a trade · 8</option>
+<option value="path">Compare the first trade · 8</option>
+<option value="jumps">Number line jumps · 4</option>
+<option value="blocks">Tens and ones blocks · 4</option>
+<option value="counters">Counter groups · 4</option>
+<option value="coach">Guide, then try · 4</option>
+<option value="steps">Step by step · 4</option>
+<option value="review">Mixed review · 6</option><option value="exit">Exit ticket · 3</option>
+<option value="group">Small group · 3 versions</option><option value="facts">Number practice · 12</option></select></div>
+<div class="line switch" role="group" aria-label="Problem source">
+<button id="studio" onclick="sourceMode('studio')" aria-pressed="true">Edit sheet</button>
+<button id="own" onclick="sourceMode('own')" aria-pressed="false">Paste a list</button></div>
+<div id="generated">
+<div id="custom-state" hidden><p>Your questions stay fixed across versions. Add a problem to mix in a Studio skill.</p>
+<button aria-expanded="false" aria-controls="defaults" onclick="toggleDefaults(this)">Generation settings</button></div>
+<div id="defaults">
+<div id="lesson-in-use" hidden>
+ <small>Planned practice</small>
+ <p id="lesson-phases"></p>
+ <p id="lesson-applied-limits"></p>
+ <div class="line"><button id="lesson-revise" aria-haspopup="dialog">Adjust plan</button><button id="lesson-append" aria-haspopup="dialog">Add practice</button></div>
+ <button id="lesson-basics" aria-controls="standard-settings" aria-expanded="false">Standard settings</button>
+</div>
+<div id="standard-settings">
+<p id="lesson-basic-note" hidden>Changing the main skill, range or type rebuilds unkept problems. Use Adjust plan to set lesson counts and limits.</p>
+<label for="skill">Main skill</label><select id="skill" onchange="changeSkill()"></select>
+<label for="review">Mix in a review skill</label><select id="review" onchange="update('build')"></select>
+<div class="two"><div><label for="count">Problems</label><input id="count" type="number" inputmode="numeric" min="1" max="24" value="4" oninput="update('resize')"></div>
+<div><label for="level">Number range</label><select id="level" onchange="update('build')"></select></div></div>
+<label for="format">Problem type</label><select id="format" onchange="update('build')">
+<option value="both">Numbers and stories</option><option value="math">Numbers only</option><option value="stories">Stories only</option><option value="tiles">Tile stories</option></select>
+<label for="support">Teaching support</label><select id="support" onchange="update()">
+<option value="tools">Model and work mats throughout</option>
+<option value="guide" selected>Model, guide, then fade</option><option value="model">Worked example only</option><option value="plain">No automatic hints</option></select>
+<p id="scaffold"></p></div>
+<label for="copies">Versions to print</label>
+<div class="two equal"><select id="copies" onchange="update()"><option value="1">1 version</option><option value="2">2 versions</option><option value="3">3 versions</option><option value="4">4 versions</option><option value="5">5 versions</option><option value="6">6 versions</option></select>
+<button id="refresh" onclick="update('fresh')">New numbers</button></div>
+<p>Keep shares a problem across versions. Edited and kept problems stay when you change the skill, range or type.</p>
+<button id="release" hidden onclick="update('reset')">Rebuild all problems</button>
+</div>
+</div>
+<div id="manual" hidden>
+<label for="lines">One problem per line</label>
+<p>Replace the sample below. Edit sheet returns to your previous problems.</p>
+<p id="syntax">Use +, −, × or ÷ and whole numbers. Type ? for a missing number. Add | and your own story if you like.</p>
+<textarea rows="7" id="lines" maxlength="3400" aria-describedby="syntax" oninput="update()">8 + 5
+? + 6 = 15
+4 x 3
+24 / 4 | Share 24 pens equally among 4 friends. How many pens does each get?</textarea>
+<label for="example">Example for a new sheet <span>Optional</span></label>
+<input id="example" maxlength="120" placeholder="For example, 7 + 4" oninput="update()">
+<p>Use 1–24 problems with whole numbers up to 9,999. Division must come out evenly. Check your story against its calculation.</p>
+<div class="list-actions">
+<button class="main" id="use-list" onclick="useList()">Use as new sheet</button>
+<button id="append-list" onclick="useList(true)" aria-describedby="list-info">Add to existing sheet</button>
+</div><p id="list-info"></p>
+</div>
+<hr>
+<label for="choice-count">Number answers</label>
+<select id="choice-count" onchange="update()" aria-describedby="choice-note">
+ <option value="0">Write in</option><option value="2">Choose from 2</option>
+ <option value="3">Choose from 3</option><option value="4">Choose from 4</option>
+</select>
+<p id="choice-note">Applies to Studio problems and equations. Choose Edit to write your own alternatives for a problem.<span id="choice-exceptions"></span></p>
+<button id="apply-choices" hidden onclick="applyChoices()">Use for all number problems</button>
+<div id="prompt-settings-all">
+<label for="prompt-mode">Step prompts</label>
+<select id="prompt-mode" onchange="update()" aria-describedby="prompt-note">
+ <option value="off">Off</option><option value="first">First Studio problem</option>
+ <option value="together">Together problems</option><option value="all">All Studio problems</option>
+</select>
+<p id="prompt-note">Add short questions before the final answer. Use Edit for individual or custom steps.<span id="prompt-status"></span></p>
+</div>
+<div id="strip-settings" hidden>
+<label for="strip-mode">Fraction strips</label>
+<select id="strip-mode" onchange="update()" aria-describedby="strip-note">
+ <option value="off">Use teaching support</option>
+ <option value="first">First matching problem</option><option value="together">Together problems</option>
+ <option value="all">All matching problems</option><option value="never">No automatic strips</option>
+</select>
+<p id="strip-note">Use Edit to set up your own strips. Individual mat choices take priority.<span id="strip-status"></span></p>
+</div>
+<div id="digit-settings" hidden>
+<label for="digit-mode">Place-value columns</label>
+<select id="digit-mode" onchange="update()" aria-describedby="digit-note">
+ <option value="off">No automatic columns</option><option value="never" hidden>Never add columns</option><option value="first">First matching problem</option>
+ <option value="together">Together problems</option><option value="all">All matching problems</option>
+</select>
+<p id="digit-note">Line up addition and subtraction. Columns show the operation even on stories and take priority over automatic jumps and blocks. Use Edit for a blank chart.<span id="digit-status"></span></p>
+</div>
+<div id="jump-settings" hidden>
+<label for="jump-mode">Number line jumps</label>
+<select id="jump-mode" onchange="update()" aria-describedby="jump-note-all">
+ <option value="off">Off</option><option value="first">First matching problem</option>
+ <option value="together">Together problems</option><option value="all">All matching problems</option>
+</select>
+<p id="jump-note-all">Count forward or back within 20. Use Edit to add a custom line. When both fit, jumps take priority over blocks.<span id="jump-status"></span></p>
+</div>
+<div id="block-settings" hidden>
+<label for="block-mode">Tens and ones blocks</label>
+<select id="block-mode" onchange="update()" aria-describedby="block-note">
+ <option value="off">Off</option><option value="first">First matching problem</option>
+ <option value="together">Together problems</option><option value="all">All matching problems</option>
+</select>
+<p id="block-note">Trade a ten for ten ones or bundle ten ones. For place value and addition or subtraction within 99 with a missing result.<span id="block-status"></span></p>
+</div>
+<div id="counter-settings-all">
+<label for="counter-mode">Counter groups</label>
+<select id="counter-mode" onchange="update()" aria-describedby="counter-note">
+ <option value="off">Off</option><option value="first">First matching problem</option>
+ <option value="together">Together problems</option><option value="all">All matching problems</option>
+</select>
+<p id="counter-note">For equal groups, sharing, missing factors, halves and fourths. Use Edit to set up groups for your own problems.<span id="counter-status"></span></p>
+</div>
+<div class="two equal"><div><label for="size">Print size</label><select id="size" onchange="update()"><option value="standard">Standard</option><option value="large">Large print</option></select></div>
+<div><label for="layout">Equations</label><select id="layout" onchange="update()"><option value="row">In a row</option><option value="stack">Stacked</option></select></div></div>
+<p id="stack-note" hidden>Stacks addition, subtraction and multiplication with a missing result.</p>
+<details id="page-options"><summary>Page layout and writing space</summary>
+<div class="two equal"><div><label for="columns">Columns</label><select id="columns" onchange="update()"><option value="auto">Automatic</option><option value="single">One</option></select></div>
+<div><label for="font">Text style</label><select id="font" onchange="update()"><option value="sans">Sans serif</option><option value="serif">Serif</option><option value="mono">Monospaced</option></select></div></div>
+<!--SPACE-page-->
+<button id="edit-room" aria-haspopup="dialog">Change selected problems</button>
+<p id="room-status"></p>
+<label class="check"><input type="checkbox" id="nameLine" checked onchange="update()">Name and date fields</label>
+<button id="edit-sections" aria-haspopup="dialog">Sections and page breaks</button>
+<p id="section-status">Group problems under a heading or start a new print page.</p>
+<p>Large print uses one column. Digital HTML follows the writing space unless extra writing is off.</p></details>
+<details id="customize"><summary>Title and directions</summary>
+<label for="title">Worksheet title</label><input id="title" maxlength="42" oninput="update()">
+<label for="directions">Directions</label><textarea id="directions" maxlength="88" rows="3" placeholder="Solve each problem. Show or tell how you know." oninput="update()"></textarea>
+</details>
+<p class="hint">Leave names out of your setup. Check questions and hints before sharing. Keep setup files and keys private.</p>
+</aside>
+<div class="output" id="work">
+<div class="controls">
+<div class="between">
+<div class="line switch" role="group" aria-label="Copy to preview and export"><button id="student" aria-pressed="true" onclick="displayCopy(false)">Student copy</button>
+<button id="key" aria-pressed="false" onclick="displayCopy(true)">Worked key</button></div>
+<div class="line files"><button id="digital" aria-haspopup="dialog" onclick="digitalOptions()">Digital HTML</button>
+<button id="file" hidden onclick="downloadCopy()">Save key HTML</button><button id="export-open" aria-haspopup="dialog">Export set</button><button class="main" id="print" onclick="printCopy()">Print / PDF</button></div>
+</div>
+<div class="line" id="versions" hidden><label for="version">Preview</label><select id="version" onchange="preview()"></select>
+<span>Print all versions or choose Export set for multiple files.</span></div>
+<div class="between changes"><div class="line">
+<button id="add" onclick="editRow(-1)">+ Add problem</button>
+<button id="open-bank" aria-haspopup="dialog">Add from a set</button>
+<button id="worked-examples" aria-haspopup="dialog">Worked examples</button>
+<button id="batch" aria-haspopup="dialog">Edit several</button>
+<button id="arrange" onclick="arrangeRows()">Arrange</button>
+<button id="teach-sheet" aria-haspopup="dialog">Teach this sheet</button></div>
+<div class="line"><button id="undo" onclick="travel(-1)" disabled>Undo</button>
+<button id="redo" onclick="travel(1)" disabled>Redo</button></div></div>
+<div id="status" role="status"></div><div id="warning" role="alert" tabindex="-1"></div>
+</div>
+<nav id="sheet-nav" aria-label="Move around the worksheet">
+ <button type="button" id="jump-search" aria-haspopup="dialog" aria-label="Go to a problem or setting">Go to…</button>
+ <div class="sheet-progress">
+  <button id="page-back" type="button" aria-label="Previous preview page" title="Previous preview page">‹</button>
+  <select id="sheet-page" aria-label="Preview page"></select>
+  <button id="page-forward" type="button" aria-label="Next preview page" title="Next preview page">›</button>
+ </div>
+ <span id="sheet-mode"></span>
+ <button id="jump-tools" type="button">Tools ↑</button>
+</nav>
+<div id="preview" aria-label="Worksheet preview"></div>
+<p id="share"></p>
+</div>
+</div>
+<footer>English · Works offline · Unscored practice · Save your setup to return to it. This page clears on reload.</footer>
+</main>
+<div id="paper"></div>
+<dialog id="samples" aria-labelledby="sample-heading">
+ <div class="dialog-head between"><h2 id="sample-heading" tabindex="-1">Sample sets</h2><button aria-label="Close sample sets" onclick="el('samples').close()">×</button></div>
+ <div class="dialog-body">
+  <p>Start with a sample or find a set to review. Links open in a new tab. Keep the teacher keys private.</p>
+  <div class="sample-search">
+   <label>Find a set<input id="sample-search" type="search" placeholder="Title, skill, tool or code" autocomplete="off" maxlength="80" aria-controls="sample-list"></label>
+   <label>Show<select id="sample-filter" aria-controls="sample-list"><option value="">All topics and tools</option></select></label>
+   <button id="sample-clear">Clear</button>
+  </div>
+  <p id="sample-count" role="status" aria-atomic="true"></p>
+  <p id="sample-dupe" hidden>These sets share questions. Match the digital help setting as well as the code.</p>
+  <div id="sample-list"></div>
+  <p id="sample-none" hidden>Try a shorter search or clear the filter. For a worksheet you changed, use Open setup.</p>
+ </div>
+</dialog>
+<dialog id="digital-dialog" aria-labelledby="digital-heading">
+ <div class="dialog-head between"><h2 id="digital-heading">Digital worksheet</h2><button id="test-digital" type="button" aria-expanded="false" aria-controls="digital-test">Preview here</button><button aria-label="Close digital options" onclick="el('digital-dialog').close()">×</button></div>
+ <div class="digital-workspace">
+ <div class="dialog-body" id="digital-start">
+  <strong id="digital-info"></strong>
+  <p>Share one HTML file. Students can work offline and return their responses. They can change the display at any time.</p>
+  <div class="student-start">
+   <h3>When students open the file</h3>
+   <label class="check" id="digital-plain-view"><input id="digital-single" type="checkbox" onchange="update()">Show one problem at a time</label>
+   <label id="digital-group-view" hidden>Start the worksheet with
+    <select id="digital-scope" onchange="el('digital-single').checked=this.value==='one';update()">
+     <option value="all">All problems</option>
+     <option value="part">One section at a time</option>
+     <option value="one">One problem at a time</option>
+    </select>
+   </label>
+   <fieldset class="start-display">
+    <legend>Display options</legend>
+    <label for="digital-size">Digital text size</label>
+    <select id="digital-size" onchange="update()">
+     <option value="auto">Follow print size</option><option value="normal">Standard</option>
+     <option value="large">Large</option><option value="xl">Extra large</option>
+    </select>
+    <fieldset class="start-colors"><legend>Colors</legend>
+     <label><input type="radio" name="start-colors" id="digital-paper" onchange="update()" checked> Paper</label>
+     <label><input type="radio" name="start-colors" id="digital-contrast" onchange="update()"> High contrast</label>
+     <label><input type="radio" name="start-colors" id="digital-dark" onchange="update()"> Dark</label>
+    </fieldset>
+    <label class="check"><input id="digital-words" type="checkbox" onchange="update()">Math in words</label>
+    <label class="check"><input id="digital-spaced" type="checkbox" onchange="update()">Extra spacing</label>
+    <button type="button" id="reset-display">Reset display options</button>
+   </fieldset>
+   <label class="check"><input id="digital-pad" type="checkbox" aria-describedby="digital-pad-text" onchange="update()">Show math pad buttons</label>
+   <p id="digital-pad-text">Add numbers and signs beside places to type. Learners can switch the buttons on or off in Display options.</p>
+   <label for="digital-aids">Hints, work mats and step prompts</label>
+   <select id="digital-aids" aria-describedby="aid-info" onchange="update()">
+    <option value="same">Same as print</option>
+    <option value="ask">On request</option>
+    <option value="fade">Guide first, then offer help</option>
+   </select>
+   <p id="aid-info" role="status"></p>
+   <label for="digital-work">Extra writing space</label>
+   <select id="digital-work" onchange="update()"><option value="optional">Open as needed</option><option value="open">Show writing areas</option><option value="off">No extra writing space</option></select>
+   <p id="digital-room" role="status"></p>
+  </div>
+  <p>These display options apply to digital HTML. Listen uses a local English voice if available.</p>
+  <p>Keep your setup and key private. Save the matching setup for Review student work. Students can return a saved HTML copy or use Save answers only for a smaller JSON file. The original digital worksheet can reopen either file.</p>
+  <button id="backup-setup" onclick="saveSetup();this.textContent='Save teacher setup again'">Save teacher setup</button>
+  <details id="simple-format"><summary>Need a file without scripts?</summary>
+   <p>The simple sheet keeps the print layout. Students can type or select answers and print. Entries clear on reload.</p>
+   <button id="simple" onclick="downloadCopy()">Download simple HTML</button>
+  </details>
+ </div>
+   <section hidden id="digital-test" aria-labelledby="digital-test-title">
+   <div class="test-controls">
+    <h3 tabindex="-1" id="digital-test-title">Student preview</h3>
+    <label>Width<select id="test-width">
+     <option value="fit">Fit window</option><option value="phone">360 px</option><option value="small">320 px</option>
+    </select></label>
+    <button id="test-reset">Start over</button>
+   </div>
+   <p id="test-note">Try the worksheet here. Changing start options clears test answers. Press Esc to leave. Use the new tab to test saving and printing.</p>
+   <div id="test-slot" data-size="fit"></div>
+  </section>
+ </div>
+ <div class="dialog-foot between"><a id="try-digital" target="_blank" rel="noopener">Try student view ↗</a>
+ <button class="main" id="download-digital" onclick="downloadDigital()">Download HTML</button></div>
+</dialog>
+<!--EDITORS-->
+<!--APP--></body></html>

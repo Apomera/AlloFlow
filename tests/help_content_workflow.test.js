@@ -16,14 +16,15 @@ beforeAll(()=>{
  ({createRoot}=require(resolve('desktop/web-app/node_modules/react-dom/client')));
  ({act}=require(resolve('desktop/web-app/node_modules/react-dom/test-utils')));
  global.React=window.React=React;global.IS_REACT_ACT_ENVIRONMENT=true;
+ loadAlloModule('view_spotlight_tour_module.js');
  loadAlloModule('view_guided_mode_banner_module.js');loadAlloModule('view_directions_composer_module.js');
  Guided=window.AlloModules.GuidedModeBanner.GuidedModeBanner;Directions=window.AlloModules.DirectionsComposer.DirectionsComposerView;
 });
 afterEach(()=>{if(helpHandler)document.removeEventListener('click',helpHandler,true);helpHandler=null;if(root)act(()=>root.unmount());host?.remove();root=host=null;localStorage.clear();});
 function mount(View,props){host=document.createElement('div');document.body.appendChild(host);root=createRoot(host);act(()=>root.render(React.createElement(View,props)));}
 function helpMode(){
- const start=shell.indexOf('    const handleHelpClick = (e) => {'),end=shell.indexOf("    document.addEventListener('click', handleHelpClick, true);",start);
- const show=vi.fn();helpHandler=new Function('t','_helpLookup','showSpotlight','setTimeout',`const DOM_TO_TOOL_ID_MAP={},currentUiLanguage='English',tourSteps=[];const warnLog=()=>{},setExpandedTools=()=>{};${shell.slice(start,end)}return handleHelpClick;`)(t,key=>help[key],show,fn=>{fn();return 1;});
+ const start=shell.indexOf('    const describe = target => {'),end=shell.indexOf("    document.addEventListener('click', handleHelpClick, true);",start);
+ const show=vi.fn();helpHandler=new Function('t','_helpLookup','showSpotlight','schedule',`const _tourRuntime=window.AlloModules.TourRuntime,isTeacherMode=true,DOM_TO_TOOL_ID_MAP={},currentUiLanguage='English',tourSteps=[];const warnLog=()=>{},setExpandedTools=()=>{};${shell.slice(start,end)}return handleHelpClick;`)(t,key=>help[key],show,fn=>{fn();return 1;});
  document.addEventListener('click',helpHandler,true);return show;
 }
 function guided(extra={}){
@@ -76,4 +77,64 @@ describe('Help Mode on real classroom controls',()=>{
  it('gives field-specific due-label help inside the composer',()=>{
   directions();const show=helpMode(),input=host.querySelector('[data-help-key="directions_due"]');act(()=>input.click());expect(show).toHaveBeenCalledWith(input,'Due label',help.directions_due);
  });
+});
+
+// Exercise the actual host effects with a deferred first request.
+describe('Help Mode before Spotlight is ready', () => {
+  const start = shell.indexOf('  const _tourRuntime =');
+  const end = shell.indexOf('  // Announce help mode', start);
+  const styles = shell.match(/useEffect\(\(\) => \{\n    if \(isHelpMode && _tourRuntime\)[^\n]*\n  \}, .*;/)[0];
+  function fixture() {
+    const show = vi.fn(), action = vi.fn(), toast = vi.fn();
+    let resolve, reject;
+    const pending = new Promise((ok, fail) => { resolve = ok; reject = fail; });
+    const scope = { AlloModules: {}, __alloEnsureLazyModule: () => pending };
+    const View = new Function('window', 'React', 'showSpotlight', 'addToast', 't', `
+      return function Help({active}) {
+        const {useEffect,useRef,useState}=React;
+        const [,setTourOverlayTick]=useState(0), [enabled,setIsHelpMode]=useState(true);
+        const runTour=false, isSpotlightMode=false, isHelpMode=active && enabled, theme='contrast';
+        const noop=()=>{}, setRunTour=noop, setCustomTourSteps=noop, setIsSpotlightMode=noop, setSpotlightMessage=noop;
+        const DOM_TO_TOOL_ID_MAP={}, setExpandedTools=noop, tourSteps=[], isTeacherMode=true;
+        const currentUiLanguage='English', warnLog=noop, _helpLookup=()=>'Hint';
+        ${shell.slice(start,end)}
+        ${styles}
+        return null;
+      }`)(scope, React, show, toast, t);
+    mount(View, {active:true});
+    host.innerHTML='<button>First</button><button>Last</button><button disabled>Disabled</button>';
+    const [first,last,disabled] = host.querySelectorAll('button');
+    first.onclick=last.onclick=action;
+    return { first,last,disabled,show,action,toast,
+      ready: () => act(async () => { scope.AlloModules.TourRuntime=window.AlloModules.TourRuntime; resolve(); }),
+      fail: () => act(async () => { reject(new Error('offline')); }),
+      close: () => act(() => root.render(React.createElement(View,{active:false}))) };
+  }
+  it('captures clicks immediately and describes only the last target once', async () => {
+    const h=fixture();
+    h.first.click(); h.last.click();
+    expect(h.action).not.toHaveBeenCalled();
+    await h.ready();
+    expect(h.show).toHaveBeenCalledOnce();
+    expect(h.show.mock.calls[0][0]).toBe(h.last);
+    expect(h.disabled.disabled).toBe(false);
+    h.close();
+    expect(h.disabled.disabled).toBe(true);
+    expect(document.getElementById('help-mode-styles')).toBeNull();
+    h.first.click();
+    expect(h.action).toHaveBeenCalledOnce();
+  });
+  it('discards pending help on exit', async () => {
+    const h=fixture();
+    h.first.click(); h.close(); await h.ready();
+    expect(h.show).not.toHaveBeenCalled();
+    expect(h.disabled.disabled).toBe(true);
+  });
+  it('releases click capture after failure', async () => {
+    const h=fixture();
+    h.first.click(); await h.fail(); h.first.click();
+    expect(h.toast).toHaveBeenCalledOnce();
+    expect(h.action).toHaveBeenCalledOnce();
+    expect(h.show).not.toHaveBeenCalled();
+  });
 });

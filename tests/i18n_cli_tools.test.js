@@ -14,6 +14,7 @@ import { execFileSync } from 'node:child_process';
 import { mkdtempSync, writeFileSync, rmSync, existsSync, readFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
+import langSources from '../dev-tools/i18n/lang_src_lib.cjs';
 
 const ROOT = process.cwd();
 const INGEST = resolve(ROOT, 'dev-tools/i18n/ingest_translation_feedback.cjs');
@@ -171,6 +172,23 @@ describe('audit_cmd_hand_sources.cjs - reviewed command batch integrity', () => 
 //    immutable, so "the diff engine sees those rewords" stays true regardless of how
 //    much of the backlog gets re-translated later.
 describe('check_staleness_delta.cjs — point-of-edit English reword detection', () => {
+  it('checks a first or revised translation against both the index and the working copy', () => {
+    const key = 'launch_pad.voice_access_desc';
+    const current = { [key]: 'Activa el micrófono' };
+    const old = { [key]: 'Abre el micrófono' };
+    const resolved = (previous, incoming) => langSources.updatedCoreTranslation(previous, incoming, key, current[key]);
+    expect(resolved({}, current)).toBe(true);
+    expect(resolved(old, current)).toBe(true);
+    expect(resolved(current, current)).toBe(false);
+    expect(resolved(null, current)).toBe(false);
+    expect(resolved(old, null)).toBe(false);
+    expect(resolved({}, {})).toBe(false);
+    expect(resolved({}, old)).toBe(false);
+    expect(langSources.updatedCoreTranslation({}, { [key]: null }, key, null)).toBe(false);
+    expect(langSources.updatedCoreTranslation({}, { [key]: ' ' }, key, ' ')).toBe(false);
+    expect(resolved({ [key]: ' Activa el micrófono ' }, current)).toBe(false);
+  });
+
   const DELTA = resolve(ROOT, 'dev-tools/i18n/check_staleness_delta.cjs');
   // Range endpoint: the last bless of lang_source_baseline.json (2026-08-17). The
   // English rewords that landed after it are the calibration fixture.

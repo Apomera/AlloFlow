@@ -107,10 +107,11 @@ describe('host wiring', () => {
     expect(anti).toContain('window.__alloAiSetupDoorway = _alloAiSetupDoorway; window.AlloAiSetupNotice = AlloAiSetupNotice;');
   });
   it('source remake and seed-path siblings are disabled without AI and show the doorway', () => {
+    const notes = src('resource_clarity_footer_source.jsx');
     expect(anti).toMatch(/data-source-remake disabled=\{isProcessing \|\| !aiCapability\.text\}/);
-    expect(anti).toMatch(/data-seed-sibling=\{type\} disabled=\{isProcessing \|\| !aiCapability\.text\}/);
-    expect(anti).toMatch(/data-seed-sibling=\{'words-' \+ type\} disabled=\{isProcessing \|\| !aiCapability\.text\}/);
-    expect((anti.match(/\{!aiCapability\.text && <AlloAiSetupNotice t=\{t\} \/>\}/g) || []).length).toBe(2);
+    expect(notes).toMatch(/data-seed-sibling=\{type\} disabled=\{isProcessing \|\| !aiCapability\.text\}/);
+    expect(notes).toMatch(/data-seed-sibling=\{'words-' \+ type\} disabled=\{isProcessing \|\| !aiCapability\.text\}/);
+    expect((notes.match(/\{!aiCapability\.text && <AlloAiSetupNotice t=\{t\} \/>\}/g) || []).length).toBe(2);
   });
 });
 

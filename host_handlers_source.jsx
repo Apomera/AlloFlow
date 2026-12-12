@@ -2054,6 +2054,12 @@ const restoreCachedPdfRemediation = async (storageKey, closeStorageManager = tru
       return false;
     }
     if (!__d.isPdfDocumentIntakeCurrent(restoreEpoch)) return false;
+    const current = __d.ALLO_PDF_REMEDIATION_CACHE.readEntry(localStorage, storageKey);
+    if (!current || current.savedAt !== entry.savedAt) {
+      __d.setPdfRemediationCacheEntries(__d.ALLO_PDF_REMEDIATION_CACHE.listSummaries(localStorage));
+      __d.addToast(__d.t('toasts.remediation_cache_unavailable') || 'That cached remediation is no longer available on this device.', 'warning');
+      return false;
+    }
     startNewPdfAudit();
     restored._sessionRestored = true;
     restored._cacheDocumentName = entry.documentName;
@@ -5194,7 +5200,7 @@ const calculateStudentStats = () => {
 const handleSubmitAssignment = async (confirmedName, summaryStats) => {
       // Whitelist of student-authored or student-engaged resource types that
       // should ride the submission. Teacher-only analysis/configuration stays
-      // out. Mailbox transports upload this same portable JSON directly to the
+      // out. Full mailboxes upload this same portable JSON directly to the
       // teacher's Drive; other transports download it for LMS/email handoff.
       const relevantTypes = [
           'quiz', 'simplified', 'adventure', 'sentence-frames', 'timeline',
@@ -5322,7 +5328,9 @@ const handleSubmitAssignment = async (confirmedName, summaryStats) => {
       const safeName = String(submissionData.studentName || 'student').normalize('NFC').replace(/[^\p{L}\p{M}\p{N}_-]+/gu, '_').replace(/^_+|_+$/g, '').slice(0, 60) || 'student';
       const dateStr = new Date().toISOString().split('T')[0];
       const filename = `${safeName}_${__d.t('export.filenames.assignment')}_${dateStr}.json`;
-      const mailboxTarget = __d.mbStudent
+      // Lite syncs live responses only. Offer the file directly, without a failed upload.
+      const liveOnly = __d.mbStudent?.liveOnly === true;
+      const mailboxTarget = liveOnly ? null : __d.mbStudent
           ? { url: __d.mbStudent.url, auth: { c: __d.mbStudent.code, uid: __d.mbStudent.uid, pt: __d.mbStudent.participant } }
           : __d.mbHostedAssignment
               ? { url: __d.mbHostedAssignment.url, auth: { id: __d.mbHostedAssignment.id, k: __d.mbHostedAssignment.secret } }
@@ -5340,22 +5348,22 @@ const handleSubmitAssignment = async (confirmedName, summaryStats) => {
                       part: i + 1, of: parts.length, data: parts[i],
                   }, 3, 700);
               }
-              __d.addToast(_alloW2T("host_handlers.ui.submitted_to_your_teachers_alloflow_class", "Submitted to your teacher’s AlloFlow Class Mailbox Drive folder") + (receipt?.filename ? ': ' + receipt.filename : '.'), 'success');
+              __d.addToast(_alloW2T('modals.submit_receipt_sent_title', 'Sent to your teacher') + (receipt?.filename ? ': ' + receipt.filename : '.'), 'success');
               __d.setIsSaveActionPulsing(false);
               return { ok: true, delivery: 'mailbox' };
           } catch (mailboxSubmitErr) {
               __d.warnLog('Mailbox submission upload failed; downloading a backup instead:', mailboxSubmitErr?.message);
-              __d.downloadSubmissionBackup(submissionData, filename);
-              __d.addToast((tr => tr('host.toast.the_mailbox_could_not_receive_the_submission', 'The mailbox could not receive the submission, so a backup file was downloaded. Send that file to your teacher or LMS.'))(typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : (_, f) => f), 'warning');
+              const backup = __d.downloadSubmissionBackup(submissionData, filename);
+              if (backup?.ok === false) return backup;
+              __d.addToast(_alloW2T('modals.submit_receipt_backup_body', 'The class mailbox could not take your work, so a backup file was downloaded to this device. Give that file to your teacher.'), 'warning');
               __d.setIsSaveActionPulsing(false);
               return { ok: true, delivery: 'backup' };
           }
       }
-      __d.downloadSubmissionBackup(submissionData, filename);
-      const standardLive = !!__d.activeSessionCode && window.__alloQrStudentMode?.type !== 'mailbox-live';
-      __d.addToast(standardLive
-          ? _alloW2T("host_handlers.ui.live_activity_responses_are_synced_your", "Live activity responses are synced. Your complete work file was downloaded for submission to your teacher or LMS.")
-          : _alloW2T("host_handlers.ui.your_work_file_was_downloaded_send", "Your work file was downloaded. Send it to your teacher or upload it to your LMS."), 'success');
+      const download = __d.downloadSubmissionBackup(submissionData, filename);
+      if (download?.ok === false) return download;
+      const standardLive = liveOnly || (!!__d.activeSessionCode && window.__alloQrStudentMode?.type !== 'mailbox-live');
+      __d.addToast(_alloW2T('modals.submit_receipt_file_body', 'Your work is in a file on this device. Send it to your teacher or upload it to your LMS.'), 'success');
       __d.setIsSaveActionPulsing(false);
       return { ok: true, delivery: standardLive ? 'standard-live-download' : 'download' };
   };
@@ -5546,7 +5554,7 @@ const handleDeleteHistoryItem = (e, id, itemRef = null) => {
         __d.setGeneratedContent(null);
       __d.setMbJoinError(false);
       __d.setMbJoinRetryable(false);
-      __d.setMbJoinStatus('Contacting the class mailbox…');
+      __d.setMbJoinStatus((__d.t?.('mailbox.join_contact') || 'Contacting the class mailbox…'));
         __d.setActiveView('input');
     }
   };
@@ -5700,7 +5708,7 @@ const handleActivateNextLesson = (option, extra) => {
       __d.setGeneratedContent(null);
       __d.setMbJoinError(false);
       __d.setMbJoinRetryable(false);
-      __d.setMbJoinStatus('Contacting the class mailbox…');
+      __d.setMbJoinStatus((__d.t?.('mailbox.join_contact') || 'Contacting the class mailbox…'));
       __d.setActiveView('input');
       __d.setInputText('');
       __d.setShowUDLGuide(true);
@@ -8782,10 +8790,14 @@ const handleOpenSchoolRewardsPortal = (recognitionView = false) => {
     return true;
   };
 const handleSaveSchoolRewardsPortalUrl = (value) => {
+    const message = (key, fallback) => {
+      const text = typeof __d.t === 'function' ? __d.t(key) : '';
+      return typeof text === 'string' && text.trim() && text !== key ? text : fallback;
+    };
     const raw = String(value || '').trim();
     if (!raw) {
       if (__d.safeRemoveItem(__d.ALLO_SCHOOL_REWARDS_PORTAL_URL_KEY) !== true) {
-        const error = 'This browser could not remove the School Rewards launcher. The previous connection was kept.';
+        const error = message('project_settings.rewards_remove_failed', 'This browser could not remove the School Rewards launcher. The previous connection was kept.');
         __d.addToast(error, 'error');
         return { ok: false, error };
       }
@@ -8795,12 +8807,12 @@ const handleSaveSchoolRewardsPortalUrl = (value) => {
     }
     const normalized = __d.normalizeAlloEvaluationPortalUrl(raw);
     if (!normalized) {
-      const error = 'Use the HTTPS Apps Script deployment URL ending in /macros/s/{deployment}/exec.';
+      const error = message('project_settings.portal_url_format', 'Use the HTTPS Apps Script deployment URL ending in {path}.').replace('{path}', '/macros/s/{deployment}/exec');
       __d.addToast(error, 'error');
       return { ok: false, error };
     }
     if (__d.safeSetItem(__d.ALLO_SCHOOL_REWARDS_PORTAL_URL_KEY, normalized) !== true) {
-      const error = 'This browser could not save the School Rewards launcher. The previous connection was kept.';
+      const error = message('project_settings.rewards_save_failed', 'This browser could not save the School Rewards launcher. The previous connection was kept.');
       __d.addToast(error, 'error');
       return { ok: false, error };
     }
@@ -9340,11 +9352,11 @@ const openHomeworkShelf = () => {
 const connectMailbox = async () => {
       const execUrl = __d._alloCleanMailboxUrl(__d.mbUrlInput || __d.mbConfig?.url || '');
       if (!execUrl) {
-          __d.setMbStatus('That does not look like an Apps Script web app URL (it should end in /exec on script.google.com).');
+          __d.setMbStatus((__d.t?.('mailbox.invalid_web_app') || 'That does not look like an Apps Script web app URL (it should end in /exec on script.google.com).'));
           return;
       }
       __d.setMbBusy(true);
-      __d.setMbStatus('Testing mailbox…');
+      __d.setMbStatus((__d.t?.('mailbox.testing_connection') || 'Testing mailbox…'));
       let connectedConfig = null;
       try {
           const t0 = Date.now();
@@ -9360,7 +9372,7 @@ const connectMailbox = async () => {
           if (pasted) {
               const check = await __d._alloMailboxCall(execUrl, { a: 'auth', admin: pasted });
               if (!check.admin) {
-                  __d.setMbStatus('That admin token was not accepted by this mailbox. Double-check it, or reset it in the Apps Script editor (Project Settings → Script properties → delete "admin").');
+                  __d.setMbStatus((__d.t?.('mailbox.invalid_token') || 'That admin token was not accepted by this mailbox. Double-check it, or reset it in the Apps Script editor (Project Settings → Script properties → delete "admin").'));
                   __d.setMbBusy(false);
                   return;
               }
@@ -9376,7 +9388,7 @@ const connectMailbox = async () => {
                   freshlyClaimed = true;
               } catch (claimErr) {
                   if (String(claimErr?.code || '').includes('claimed')) {
-                      __d.setMbStatus('This mailbox is already claimed. Paste its admin token above (shown when it was first connected), or reset it in the Apps Script editor: Project Settings → Script properties → delete "admin".');
+                      __d.setMbStatus((__d.t?.('mailbox.already_claimed') || 'This mailbox is already claimed. Paste its admin token above (shown when it was first connected), or reset it in the Apps Script editor: Project Settings → Script properties → delete "admin".'));
                       __d.setMbBusy(false);
                       return;
                   }
@@ -9392,7 +9404,7 @@ const connectMailbox = async () => {
           __d.setMbAdminInput('');
           const verifiedConfig = { url: execUrl, admin, v: Number(mbHello && mbHello.v) || 0, latencyMs: Date.now() - t0 };
           __d.setMbConfig(verifiedConfig);
-          __d.setMbStatus('Connected — round-trip ' + (Date.now() - t0) + 'ms.' + (freshlyClaimed ? ' SAVE YOUR ADMIN TOKEN (shown below): you will paste it to reconnect from a new device or a fresh Canvas.' : ' Ready for live sessions and hosted homework QR.'));
+          __d.setMbStatus(mbHello?.lite ? (__d.t?.('mailbox.lite_connected') || 'Mailbox Lite connected for live sessions.') : __d.t?.(freshlyClaimed ? 'mailbox.claimed_success' : 'mailbox.connected_success', { ms: Date.now() - t0 }) || 'Connected — round-trip ' + (Date.now() - t0) + 'ms.' + (freshlyClaimed ? ' SAVE YOUR ADMIN TOKEN (shown below): you will paste it to reconnect from a new device or a fresh Canvas.' : ' Ready for live sessions and hosted homework QR.'));
           // Server-side resume: ask the mailbox for any still-open sessions
           // this admin owns. Works in Canvas where local storage does not.
           if (admin && !__d.mbLive) {
@@ -9405,7 +9417,7 @@ const connectMailbox = async () => {
           connectedConfig = verifiedConfig;
       } catch (e) {
           __d.warnLog('Mailbox connect failed', e);
-          __d.setMbStatus('Could not reach the mailbox (' + (e?.message || e) + '). Check the /exec URL and that the deployment access is set to "Anyone".');
+          __d.setMbStatus(__d.t?.('mailbox.reach_failed', { error: e?.message || e }) || 'Could not reach the mailbox (' + (e?.message || e) + '). Check the /exec URL and that the deployment access is set to "Anyone".');
       }
       __d.setMbBusy(false);
       return connectedConfig?.admin ? connectedConfig : null;
@@ -9416,16 +9428,16 @@ const rotateMailboxAdmin = async () => {
       try {
           const rotated = await __d._alloMailboxCall(__d.mbConfig.url, { a: 'rotateadmin', admin: __d.mbConfig.admin });
           const admin = String(rotated.admin || '');
-          if (!admin) throw new Error('rotation returned no token');
+          if (!admin) throw new Error((__d.t?.('mailbox.rotation_empty') || 'rotation returned no token'));
           try { localStorage.setItem(__d.ALLO_MB_ADMIN_KEY, admin); } catch (_) {}
           __d.setMbConfig(prev => prev ? { ...prev, admin } : prev);
           __d.setMbShowAdmin(true);
-          __d.setMbStatus('Admin token rotated. Save the new token; the old one no longer works.');
+          __d.setMbStatus((__d.t?.('mailbox.rotation_done') || 'Admin token rotated. Save the new token; the old one no longer works.'));
       } catch (e) {
           const active = String(e?.code || '').includes('sessions-active');
           __d.setMbStatus(active
-              ? 'Close or resume the mailbox sessions listed above before rotating the admin token.'
-              : 'Could not rotate the admin token: ' + (e?.message || e));
+              ? (__d.t?.('mailbox.rotation_busy') || 'Close or resume the mailbox sessions listed above before rotating the admin token.')
+              : __d.t?.('mailbox.rotate_failed', { error: e?.message || e }) || 'Could not rotate the admin token: ' + (e?.message || e));
       }
       __d.setMbBusy(false);
   };
@@ -9434,9 +9446,9 @@ const closeAllMailboxSessions = async () => {
       // In-app dialog, not window.confirm: the sandboxed Canvas iframe can
       // silently return false from confirm(), leaving a dead button.
       const confirmed = await new Promise(resolve => __d.setConfirmDialog({
-          title: 'Close all mailbox sessions?',
-          message: 'Close every live session remembered by this mailbox? Students will be disconnected.',
-          confirmText: 'Close all sessions',
+          title: (__d.t?.('mailbox.close_title') || 'Close all mailbox sessions?'),
+          message: (__d.t?.('mailbox.close_prompt') || 'Close every live session remembered by this mailbox? Students will be disconnected.'),
+          confirmText: (__d.t?.('mailbox.close_confirm') || 'Close all sessions'),
           tone: 'danger',
           onConfirm: () => resolve(true),
           onCancel: () => resolve(false),
@@ -9446,22 +9458,30 @@ const closeAllMailboxSessions = async () => {
       try {
           const result = await __d._alloMailboxCall(__d.mbConfig.url, { a: 'closeall', admin: __d.mbConfig.admin });
           __d.setMbResumable([]);
-          __d.setMbStatus('Closed ' + (result.closed || 0) + ' mailbox session(s).');
+          __d.setMbStatus(__d.t?.('mailbox.closed_count', { count: result.closed || 0 }) || 'Closed ' + (result.closed || 0) + ' mailbox session(s).');
       } catch (e) {
-          __d.setMbStatus('Could not close mailbox sessions: ' + (e?.message || e));
+          __d.setMbStatus(__d.t?.('mailbox.close_failed', { error: e?.message || e }) || 'Could not close mailbox sessions: ' + (e?.message || e));
       }
       __d.setMbBusy(false);
   };
 const startMailboxLiveSession = async () => {
       if (!__d.mbConfig?.url || !__d.mbConfig?.admin) return;
       if (Number(__d.mbConfig.v || 0) < 8) {
-          __d.setMbStatus('Update the mailbox script to v8 before starting a secure QR session with automatic Drive submissions.');
+          __d.setMbStatus((__d.t?.('mailbox.require_v8') || 'Update the mailbox script to v8 before starting a secure QR session with automatic Drive submissions.'));
           return;
       }
       __d.setMbBusy(true);
-      __d.setMbStatus('Opening live session…');
+      __d.setMbStatus((__d.t?.('mailbox.opening') || 'Opening live session…'));
       try {
-          const secret = __d._alloRandomToken(16);
+          const lite = String(__d.mbConfig.admin).startsWith('lite1_');
+          let secret;
+          if (lite) {
+              if (!window.crypto?.subtle) throw new Error((__d.t?.('mailbox.lite_crypto_required') || 'Mailbox Lite needs Web Crypto on a secure page.'));
+              const info = await __d._alloMailboxCall(__d.mbConfig.url, { a: 'hello' });
+              if (info.liteCrypto !== 1) throw new Error((__d.t?.('mailbox.lite_upgrade_required') || 'Update your Lite web app with the encrypted Lite script before starting.'));
+              const bytes = window.crypto.getRandomValues(new Uint8Array(32));
+              secret = 'L1.' + Array.from(bytes, b => b.toString(16).padStart(2, '0')).join('');
+          } else secret = __d._alloRandomToken(16);
           // Phase C — single pathway: install the session-doc bridge FIRST,
           // then run the SAME startClassSession as Firestore sessions. Its
           // session-doc setDoc is rerouted by the bridge, which claims the
@@ -9492,15 +9512,15 @@ const startMailboxLiveSession = async () => {
           // honor a participant capability. This catches stale deployments
           // and permission mistakes on the teacher device.
           const preflight = await __d._alloMailboxCall(__d.mbConfig.url, { a: 'join', c: code, k: secret });
-          if (!preflight?.uid || !preflight?.pt) throw new Error('mailbox v7 participant preflight failed');
+          if (!preflight?.uid || !preflight?.pt) throw new Error((__d.t?.('mailbox.participant_failed') || 'mailbox v7 participant preflight failed'));
           const preflightRead = await __d._alloMailboxCall(__d.mbConfig.url, {
               a: 'dget', c: code, uid: preflight.uid, pt: preflight.pt, ps: [{ p: 's' }]
           });
           if (!Array.isArray(preflightRead.docs) || preflightRead.docs[0]?.missing) {
-              throw new Error('mailbox student read preflight failed');
+              throw new Error((__d.t?.('mailbox.read_failed') || 'mailbox student read preflight failed'));
           }
           const joinUrl = __d._buildAlloMailboxEntryUrl('allo_mb', { u: __d.mbConfig.url, c: code, k: secret, aiPolicy: __d.studentAiPolicyForShare });
-          if (!joinUrl) throw new Error('no student app URL is configured for the QR');
+          if (!joinUrl) throw new Error((__d.t?.('mailbox.missing_join_url') || 'no student app URL is configured for the QR'));
           __d.mbUpCursorRef.current = 0;
           __d.mbSentPacksRef.current = {};
           __d.mbPackItemsRef.current = [];
@@ -9519,16 +9539,20 @@ const startMailboxLiveSession = async () => {
           __d._alloMbTeardownBridge();
           __d.setActiveSessionCode(null);
           __d.setShowSessionModal(false);
-          __d.setMbStatus('Could not start securely: ' + (e?.message || e));
+          __d.setMbStatus(__d.t?.('mailbox.secure_failed', { error: e?.message || e }) || 'Could not start securely: ' + (e?.message || e));
       }
       __d.setMbBusy(false);
   };
 const resumeMailboxLiveSession = async (session) => {
       if (!session?.c || !session?.k || !__d.mbConfig?.url) return;
+      if (String(__d.mbConfig.admin).startsWith('lite1_') && !/^L1\.[a-f0-9]{64}$/.test(session.k)) {
+          __d.setMbStatus((__d.t?.('mailbox.lite_resume_key') || 'This device does not have that class key. Use the original teacher device or start a new Lite session.'));
+          return;
+      }
       const code = String(session.c).toUpperCase();
       const secret = String(session.k);
       const joinUrl = __d._buildAlloMailboxEntryUrl('allo_mb', { u: __d.mbConfig.url, c: code, k: secret, aiPolicy: __d.studentAiPolicyForShare });
-      if (!joinUrl) { __d.setMbStatus('Could not rebuild the join link for this session on this host.'); return; }
+      if (!joinUrl) { __d.setMbStatus((__d.t?.('mailbox.resume_link_failed') || 'Could not rebuild the join link for this session on this host.')); return; }
       __d.mbUpCursorRef.current = 0;
       __d.mbSentPacksRef.current = {};
       __d.mbPackItemsRef.current = [];
@@ -9551,7 +9575,7 @@ const resumeMailboxLiveSession = async (session) => {
       const liveRecord = { code, secret, joinUrl, aiPolicy: __d.studentAiPolicyForShare, savedAt: new Date().toISOString() };
       try { localStorage.setItem(__d.ALLO_MB_LIVE_KEY, JSON.stringify(liveRecord)); } catch (_) {}
       __d.setMbLive(liveRecord);
-      __d.setMbStatus('Resumed session ' + code + '. Students are still connected.');
+      __d.setMbStatus(__d.t?.('mailbox.resumed_code', { code }) || 'Resumed session ' + code + '. Students are still connected.');
   };
 const describeSavedFollowUpLiveFailure = (reason) => {
       if (reason === 'inactive-session') return 'Start or resume a live session before sending this follow-up.';
@@ -13247,7 +13271,9 @@ const downloadSubmissionBackup = (submissionData, filename) => {
           try { link.click(); } finally { link.remove(); setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500); }
       } catch (error) {
           __d.warnLog('Submission backup download failed:', error);
-          __d.addToast && __d.addToast('Could not download the submission backup.', 'error');
+          const message = _alloW2T('toasts.download_failed_retry', 'Download failed — please try again later');
+          __d.addToast && __d.addToast(message, 'error');
+          return { ok: false, message };
       }
   };
 const loadProjectFromText = async (rawText, name, loadOptions) => {
@@ -14473,17 +14499,21 @@ const handleSubmitOrganizerReflection = async (reflection) => {
         safe.revision = result.reflection.revision;
         delivery = 'lan';
       } catch (error) { return { ok: false, message: error.message || 'Your reflection could not reach the teacher. Your draft is saved; retry submission.' }; }
-    } else if (__d.mbStudent) {
+    } else if (__d.mbStudent && !__d.mbStudent.liveOnly) {
       try {
         const parts = __d._alloSplitPackChunks(JSON.stringify(submission), 60000);
         const sid = 'SUB-' + __d.generateUUID();
         for (let index = 0; index < parts.length; index += 1) await __d._alloMailboxCallWithRetry(__d.mbStudent.url, { a: 'putsubmission', c: __d.mbStudent.code, uid: __d.mbStudent.uid, pt: __d.mbStudent.participant, sid, part: index + 1, of: parts.length, data: parts[index] }, 3, 700);
         delivery = 'mailbox';
       } catch (_) {
-        __d.downloadSubmissionBackup(submission, filename);
+        const backup = __d.downloadSubmissionBackup(submission, filename);
+        if (backup?.ok === false) return backup;
         return { ok: false, message: 'The mailbox could not receive your reflection. A backup was downloaded and your draft is saved. Share the backup or retry submission.' };
       }
-    } else __d.downloadSubmissionBackup(submission, filename);
+    } else {
+      const download = __d.downloadSubmissionBackup(submission, filename);
+      if (download?.ok === false) return download;
+    }
     if (reflection.activityId) {
       if (__d.lastOrganizerProgressWriteRef.scope !== submissionScope) return { ok: false, message: 'The live activity changed while sending. Your writing was saved, but reopen the current activity before submitting again.' };
       const scope = submissionScope;
@@ -14708,5 +14738,561 @@ const handleGenerateReadingSupports = async (item) => {
     if (!applied) throw new Error('The reading or editing mode changed before supports finished. The original was not changed.');
     return merged;
   };
-  return { analysisForSourceText, getLessonRevisionResources, prepareLessonRevision, applyLessonRevision, undoLessonRevision, discardLessonRevision, openLessonRevisionPreview, getTranslationBatchItems, onUpdateResource, focusGuidedTarget, handleGenerateGuide, handleGenerateBrainstormRubric, _alloGenerateCheckpoints, _alloRecordCheckpoint, returnToReadingPassage, rehydrateHistoryWithImages, handleLaunchORF, openPersonaTeacherEditor, savePersonaTeacherEditor, _alloAlignmentGraphExportForContext, _alloPersistCurrentAlignmentGraph, handleConfirmAlignmentAttribution, handleExportAlignmentGraph, handleImportAlignmentGraph, handleMathProblemEdit, submitMathSelfGrade, parseFlowChartData, sanitizeConceptMapEdges, lockConceptMapEvaluation, evaluateMapWithAI, handleCheckChallengeRouter, handleCreateChallenge, requestEndLiveSession, sendEndSessionEvidenceCohort, completeLiveSessionEnd, resolveSavedFollowUpLiveDeliverySnapshot, sendSavedFollowUpPlanToLiveSession, startNewPdfAudit, restoreCachedPdfRemediation, commitOrRevertPdfFix, _playReadThisPageText, _runReadThisPage, readAllMediaDescriptions, handlePreviewBlueprintStep, handleLoadProfile, handleSyncRosterToSession, calculateReadability, handleTranslateAction, detectWorkflowIntent, getWorkflowContext, applyWorkflowModification, _ensureVisualGenerationApi, handlePrintGame, handleAiUrlSearch, handleFileUpload, cleanSourceMetaCommentary, handleRegeneratePanelFrame, handleDeletePanelFrame, handleReorderPanelFrame, createTeachingScriptAudio, handleSavePrivatePersonaSession, handleRecognizeStudent, handleRecognizeStudents, handleSubmitLiveAnswer, handleSetGroupResource, handleSetStudentResource, handleSetStudentsResource, handleReleaseStudentResources, handleStartLiveSession, getGroupDifferentiationContext, _invalidateBuilderRemediationVerification, _restoreBuilderDraftFromProject, resetCanvasWorkspaceSettings, restoreCanvasWorkspaceSnapshot, refreshStorageManagerInventory, commitCanvasRecoveryVaultEnable, confirmCanvasRecoveryCode, recoverCanvasRecoveryVault, lockCanvasRecoveryVault, disableCanvasRecoveryVault, importCanvasRecoveryVaultBackup, eraseAllCanvasRecoveryVault, setStorageRetentionPolicy, setCanvasRecoverySnapshotPinned, removeCanvasRecoverySnapshotMedia, approveAndRetryCanvasRecoveryStorage, retryCanvasRecoveryStorage, eraseCanvasRecoverySnapshot, handleCanvasRecoveryImport, handleExport, calculateStudentStats, handleSubmitAssignment, _alloFollowResourceLive, handleOpenLearningWebResource, handleDuplicateResource, handleDeleteHistoryItem, handleGenerateExtensionGuide, handleGenerateProgression, handleActivateNextLesson, handleGenerateLessonIdeas, handleAutoFillToggle, handleBroadcastOptions, handleUseItem, handleRestoreImage, handleGenerateFrayerImage, handleRefineGlossaryImage, handleGenerateWorksheet, handleGenerateWorksheetCover, handleQuizChange, handleQuizQuestionAction, handleFactCheck, restoreIntentSnapshot, performHighlight, enableGlobalVoiceAccess, handleGenerateReflectionPrompt, processPersonaTtsQueue, saveUDLAdvice, applyDetailedAutoConfig, handleRemoveFromMapList, handleOutlineChange, handleGenerateTermImage, _getFreshTextComplexityEvidence, handleContentClick, handleVoiceRecordingStop, handleAnnotationImportFile, onCorrectAnalysisText, getAnalysisSourceUndo, onUndoAnalysisSourceEdit, handleAiRefineSource, handleSaveGeneratedArtifact, handleGenerateRubric, reconcileAutoGradeScores, handleAutoGrade, mergeCloudAndLocal, applyGuidedPlanToRemaining, handleCompleteGuidedMode, _alloRunActivityGeneration, _alloNoteStudentText, _alloCheckpointArtifact, applyAppUpdate, handleStemArtworkUse, saveStemArtworkAsVisualSupport, handleGameCompletion, handleAnnotationUndo, playAacSpeech, handleLaunchMathProbe, deleteStudentRecords, mergeStudentRecords, requestWordSoundsAudioConfirmation, setPersonaAutoReadSafely, launchPreparedLiveInteraction, highlightElement, handleRegisterLearningWebGraph, handleRegisterUnitPathGraph, handleUnregisterUnitPathGraph, openAdventureActionVote, handleImportResearchJSON, handleOpenPrincipalEvaluationFromSettings, handleOpenSchoolRewardsPortal, handleSaveSchoolRewardsPortalUrl, handleToggleShowExportMenu, clearMathResourceState, broadcastInteractiveOrganizer, retryInteractiveOrganizerStudents, handleNodeClick, handleCheckChallenge, handleExitChallenge, downloadKokoroModel, saveFluencyReview, handleWordSoundsPreparedAudioRetry, exportMailboxConfig, suggestPollTimes, extendAssignmentCenterShare, duplicateAssignmentCenterShare, openHomeworkShelf, connectMailbox, rotateMailboxAdmin, closeAllMailboxSessions, startMailboxLiveSession, resumeMailboxLiveSession, describeSavedFollowUpLiveFailure, pushResourceToMailbox, shareFullPackToMailbox, addDirectionsToPack, deriveDirectionsDraft, sendPackHome, savePortableAacResourceToHistory, printQrSheet, revokeHomeworkAssignment, patchAssignmentCenterActivity, patchAssignmentCenterSurveyItem, _ensurePdfLib, openCachedPdfRemediation, resumeReadThisPage, handleApplyLessonTemplate, archiveLivePlan, handleRestoreArchivedPlan, handleApplyRosterGroup, handleImportProfiles, verifyMathProblems, getTeachingScriptController, fetchReplacementSuggestion, generateDynamicBridge, generatePixelArtItem, toggleLetterSelection, handleUrlFetch, applyGlobalCitations, handleAnimatePanel, handleDuplicatePanelFrame, handleUpdateVisualLabel, ensureSymbolBank, handlePreGenerateWordPictures, handleFetchWordImage, _legacyResolveReadAloudAudio, deriveVerificationState, handlePrintResourceSheet, handleUpdateHavenRecognitionConfig, _bumpClassGoalMet, handleAwardClassGoal, openExportPreview, _decodeBuilderDraftPayload, syncCanvasRecoveryVaultState, enableCanvasRecoveryVault, unlockCanvasRecoveryVault, changeCanvasRecoveryVaultPassword, rotateCanvasRecoveryKey, removeCanvasRecoveryKey, saveEducatorAccessCode, removeEducatorAccessCode, exportCanvasRecoverySnapshot, executeExportFromPreview, sanitizeSubmissionData, formatLessonDNA, saveAdventureFluencyResult, handleShopPurchase, toggleDemocracyMode, moveItem, handleQuizBulkOptionChange, handleQuizImageRefine, handleUpdateQuestionRoutingRules, captureIntentSnapshot, _editMainVoiceEditableField, handleReturnToStart, saveFullChat, buildSanitizedBlueprintDiagnostic, _copySanitizedDiagnostic, handleTranscriptSourceAction, handleDownloadFullPackDiagnostics, handleAddToMapList, handleTimelineChange, handleTimelineDragOver, handleTimelineMove, handleAddTimelineStep, handleLessonPlanChange, handleQuizOptionClick, handleGenerateConceptItem, csRegenerateItem, csAddItem, csRegenerateItemImage, csRefineItemImage, csUploadItemImage, handleExplainConceptSortItem, handleNavigateResource, handleAnalysisTextChange, _applyTextDomain, _shiftTextStack, handleBrainstormChange, handleOpenActivityInStudio, handleAnalyzePOS, launchGradingSession, submitGradingSession, handlePresentationOptionClick, _alloUpdateBrainstormActivity, _alloStampBrainstormDerivative, _alloActivityRetryable, _alloCheckpointSupports, handleResetScaffolds, openReadingStudy, ensureReadingLibraryIndex, recordGameCompletion, closeOrganizerPreview, openLiveActivityDashboard, retryLiveSessionResources, handleToggleAllTools, _alloAlignmentExportFromRegistryEntry, toggleOverlay, submitExploreScore, handleAddManualNode, handleResetLayout, handleRetryChallenge, handleWordSoundsPreparedAudioStatus, exportAssignmentCenterCsv, downloadHomeworkShelfJson, getEndSessionSummaryApi, readSavedFollowUpLiveSessionIdentity, sharePortableAacResource, addAssignmentCenterSurveyItem, setRangeRejected, saveExportPreset, deleteExportPreset, applyExportPreset, _beginReadThisPageVoiceSpeech, handleSaveProfile, handleAddStandard, handleOpenWordSounds, evaluateMathExpression, handleGenerateBingo, handleSelectMainSearchOption, ensureTitleHeading, _updatePanelInPlan, handleSetPanelFps, _getContentEngine, handleCreateGroup, handleDeleteGroup, handleToggleInteractive, _readBuilderDraftStreamBounded, publishCanvasRecoveryVaultLockedState, downloadCanvasRecoveryCode, exportCanvasRecoveryVaultBackup, getEducatorAccessCodeApi, refreshEducatorAccessState, requestCanvasRecoveryErase, downloadSubmissionBackup, loadProjectFromText, loadProjectFromJson, handleBotFinishedSpeaking, handleStartSequel, handleRetryAdventureTurn, handleAdventureCrashRecovery, handleRemoveFrayerImage, handleReflectionChange, handleCopyBlueprintDiagnostics, handleDownloadBlueprintDiagnostics, handleRemoveFullPackPlanResource, handleCopyFullPackDiagnostics, handleLockTimelineMode, handleDeleteTimelineStep, handleConceptSpacePersist, launchInteractiveFlashcards, handleGlossaryChange, handleGlossarySelectionChange, handleGlossarySelectAll, handleDeleteGlossaryItem, handleDeleteTermImage, _applySimplifiedTextMutation, handleContentMouseUp, handleCheckAlignment, handleRegenerateWithRigor, _readTextDomain, handleScaffoldChange, handleScaffoldTextChange, setWordSoundsTtsSpeed, clearAllStudentRecords, chooseLaunchRole, refineSourceSuggestion, connectMailboxForSetup, openStudentQrPreview, handleQuickAddRosterGroup, handleCheckSeedFacts, runGlossaryHealthCheck, handleUpdateVisualPanel, prepareReadAloudArtifactAudio, startFreshCanvasWorkspace, executeSaveFile, handleLoadProject, handleStartAdventure, createGuidedHomeworkShare, onGenerateUnitLesson, handleCopyBlueprintActionDiagnostics, handleGenerate, handleSubmitOrganizerReflection, handleRetryGlossaryTranslation, handleMoveGlossaryItem, handleMoveAllToUnit, handleSimplifiedTextChange, handleReadingRoleChange, openReadingArtifact, handleReadOriginal, handleUpdateReadingSupports, handleGenerateReadingSupports };
+const handleSubmitP2pAdventureProposal = (rawText) => {
+      const text = String(rawText || '').trim().slice(0, 280);
+      if (!text) return false;
+      const dc = __d.mbRtcRef.current?.dc;
+      if (!dc || dc.readyState !== 'open') {
+          __d.addToast('Direct peer-to-peer connection to teacher is not ready yet. Try again in a moment.', 'info');
+          return false;
+      }
+      const msg = {
+          kind: 'adv_proposal',
+          id: 'P' + Date.now().toString(36) + Math.random().toString(36).slice(2, 6),
+          uid: String(__d.user?.uid || __d.mbStudent?.uid || 'student'),
+          name: String(__d.studentNickname || __d.mbNicknameRef.current || 'Student').slice(0, 40),
+          text,
+          turnCount: Math.max(0, Number(__d.adventureState?.turnCount) || 0),
+      };
+      try { dc.send(JSON.stringify(msg)); return true; } catch (_) { return false; }
+  };
+const handleLaunchP2pAdventureBallot = ({ options = [], mode = 'ranked3', timerSeconds = 0 } = {}) => {
+      const cleanOpts = (Array.isArray(options) ? options : []).map(o => String(o || '').trim().slice(0, 280)).filter(Boolean).slice(0, 12);
+      if (cleanOpts.length < 2) return null;
+      const secs = Math.max(0, Math.min(600, Math.round(Number(timerSeconds) || 0)));
+      const ballot = {
+          open: true,
+          roundId: 'B' + Date.now().toString(36) + Math.random().toString(36).slice(2, 5),
+          mode: mode === 'single' ? 'single' : 'ranked3',
+          options: cleanOpts,
+          timerEndsAt: secs > 0 ? Date.now() + secs * 1000 : null,
+      };
+      __d.setP2pAdventureBallot(ballot);
+      __d.setP2pAdventureBallotVotes({});
+      const payloadStr = JSON.stringify({ kind: 'adv_ballot', ...ballot });
+      Object.values(__d.mbPeersRef.current || {}).forEach(peer => {
+          if (peer?.dc && peer.dc.readyState === 'open') {
+              try { peer.dc.send(payloadStr); } catch (_) {}
+          }
+      });
+      return ballot;
+  };
+const scheduleWalkthroughAutoAdvance = (delayMs = null) => {
+    const waitMs = Number.isFinite(Number(delayMs)) && Number(delayMs) > 0 ? Number(delayMs) : (__d.walkthroughAutoDelayRef.current || 2500);
+    if (__d.walkthroughAutoTimerRef.current) {
+      clearTimeout(__d.walkthroughAutoTimerRef.current);
+      __d.walkthroughAutoTimerRef.current = null;
+    }
+    let stepReadStarted = false;
+    const waitQuietThenAdvance = (remainingMs) => {
+      if (!__d.walkthroughAutoPlayRef.current) return;
+      const loopState = window.__alloVoiceLoop && typeof window.__alloVoiceLoop.getState === 'function' ? window.__alloVoiceLoop.getState() : null;
+      const busySpeaking = !!(loopState && loopState.speaking) || !!__d.rtpReadingRef.current;
+      if (busySpeaking) {
+        __d.walkthroughAutoTimerRef.current = setTimeout(() => waitQuietThenAdvance(waitMs), 350);
+        return;
+      }
+      if (__d.walkthroughAutoReadRef.current && !stepReadStarted && typeof __d.startReadThisPage === 'function') {
+        stepReadStarted = true;
+        try { __d.startReadThisPage(); } catch (_) {}
+        __d.walkthroughAutoTimerRef.current = setTimeout(() => waitQuietThenAdvance(waitMs), 450);
+        return;
+      }
+      if (remainingMs > 0) {
+        __d.walkthroughAutoTimerRef.current = setTimeout(() => waitQuietThenAdvance(0), remainingMs);
+        return;
+      }
+      if (!__d.walkthroughAutoPlayRef.current) return;
+      const steps = __d._getWalkthroughSteps();
+      const nextIdx = __d.walkthroughIndexRef.current + 1;
+      if (nextIdx >= steps.length) {
+        __d.stopWalkthroughAutoPlay();
+        const isTeacherOnly = __d.isTeacherMode && !(__d.isParentMode || __d.isIndependentMode);
+        const endMsg = isTeacherOnly
+          ? `Finished previewing all ${steps.length} steps. Review before sharing — say save lesson file, print or export, teach live, or exit preview.`
+          : `Finished previewing all ${steps.length} steps. Say save lesson file, print or export, or exit preview.`;
+        try { if (window.alloAnnounce) window.alloAnnounce(endMsg); } catch (_) {}
+        if (window.__alloVoiceLoop && typeof window.__alloVoiceLoop.announceProgress === 'function') {
+          window.__alloVoiceLoop.announceProgress(endMsg);
+        }
+        return;
+      }
+      __d.navigateWalkthrough(nextIdx, { stepsOverride: steps, speakViaLoop: true, keepAutoPlay: true });
+      scheduleWalkthroughAutoAdvance(waitMs);
+    };
+    __d.walkthroughAutoTimerRef.current = setTimeout(() => waitQuietThenAdvance(waitMs), 250);
+  };
+const _formatWalkthroughNarration = (step, index, total, opts = {}) => {
+    const liveApi = window.AlloModules && window.AlloModules.LiveLessonRun;
+    const allowCues = __d.isTeacherMode && !(__d.isParentMode || __d.isIndependentMode);
+    if (liveApi && typeof liveApi.buildWalkthroughTransitionNarration === 'function') {
+      return liveApi.buildWalkthroughTransitionNarration(step, index, total, {
+        getTitle: item => String((item && (item.title || item.label)) || __d.getDefaultTitle(item && item.type)),
+        presenterCuesByResourceId: __d.livePresenterCuesByResourceId,
+        includeHelp: !!opts.includeHelp,
+        prefixPreview: !!opts.prefixPreview,
+        allowCues,
+      });
+    }
+    const title = String((step && (step.title || step.label)) || __d.getDefaultTitle(step && step.type));
+    return `${opts.prefixPreview ? 'Private walkthrough preview. ' : ''}Step ${index + 1} of ${total}: ${title}. Say read this, next step, previous step, or exit preview.`;
+  };
+const moveWalkthroughStep = (direction) => {
+    __d.stopWalkthroughAutoPlay();
+    const steps = __d._getWalkthroughSteps();
+    if (steps.length < 2) return { ok: false, narration: 'You need at least two steps in this lesson to reorder.' };
+    const curIdx = Math.max(0, Math.min(steps.length - 1, __d.walkthroughIndexRef.current));
+    const curStep = steps[curIdx];
+    let targetIdx = curIdx;
+    if (direction === 'up') targetIdx = curIdx - 1;
+    else if (direction === 'down') targetIdx = curIdx + 1;
+    else if (direction === 'first') targetIdx = 0;
+    else if (direction === 'last') targetIdx = steps.length - 1;
+    if (targetIdx === curIdx || targetIdx < 0 || targetIdx >= steps.length) {
+      return { ok: false, narration: curIdx === 0 ? 'This step is already first in your lesson.' : 'This step is already last in your lesson.' };
+    }
+    const targetStep = steps[targetIdx];
+    const curTitle = String((curStep && (curStep.title || curStep.label)) || __d.getDefaultTitle(curStep && curStep.type));
+    __d.setHistory(prev => {
+      const arr = Array.isArray(prev) ? prev.slice() : [];
+      const fromPos = arr.findIndex(it => it && it.id === curStep.id);
+      const toPos = arr.findIndex(it => it && it.id === targetStep.id);
+      if (fromPos < 0 || toPos < 0 || fromPos === toPos) return prev;
+      const [moved] = arr.splice(fromPos, 1);
+      arr.splice(toPos, 0, moved);
+      return arr;
+    });
+    __d.walkthroughIndexRef.current = targetIdx;
+    __d.setWalkthroughIndex(targetIdx);
+    const msg = `Moved ${curTitle} to step ${targetIdx + 1} of ${steps.length}.`;
+    try { if (window.alloAnnounce) window.alloAnnounce(msg); } catch (_) {}
+    return { ok: true, index: targetIdx, total: steps.length, narration: msg };
+  };
+const invokeWalkthroughVoiceAction = async (action, params = {}) => {
+    const steps = __d._getWalkthroughSteps();
+    if (!__d.walkthroughActive || !steps.length) return false;
+    const safeIdx = Math.max(0, Math.min(steps.length - 1, __d.walkthroughIndexRef.current));
+    const step = steps[safeIdx];
+    const audience = __d.isStudentLinkMode || !__d.isTeacherMode ? 'student' : (__d.isIndependentMode ? 'independent' : (__d.isParentMode ? 'parent' : 'teacher'));
+    if (action === 'exit') return __d.exitLessonWalkthrough({ returnToMap: true });
+    if (action === 'autoplay') {
+      const mode = String(params.mode || 'start').toLowerCase();
+      if (mode === 'pause' || mode === 'stop') {
+        __d.stopWalkthroughAutoPlay();
+        return 'Paused auto-preview walkthrough. Say resume walkthrough, next step, read this, or exit preview.';
+      }
+      if (mode === 'pace') {
+        const pace = String(params.pace || 'normal');
+        const nextDelay = pace === 'slower' ? 5000 : pace === 'faster' ? 1500 : 2500;
+        __d.walkthroughAutoDelayRef.current = nextDelay;
+        if (__d.walkthroughAutoPlayRef.current) scheduleWalkthroughAutoAdvance(nextDelay);
+        return `Preview pause between steps set to ${(nextDelay / 1000).toFixed(1)} seconds.`;
+      }
+      if (mode === 'auto-read') {
+        __d.walkthroughAutoPlayRef.current = true;
+        __d.walkthroughAutoReadRef.current = true;
+        __d.setWalkthroughAutoPlay(true);
+        __d.setWalkthroughAutoRead(true);
+        scheduleWalkthroughAutoAdvance();
+        return `Auto-read walkthrough on. I will read each step aloud and pause between steps so you can interrupt anytime. ${_formatWalkthroughNarration(step, safeIdx, steps.length, { includeHelp: false })}`;
+      }
+      if (steps.length <= 1) {
+        return _formatWalkthroughNarration(step, safeIdx, steps.length, { includeHelp: true });
+      }
+      __d.walkthroughAutoPlayRef.current = true;
+      __d.walkthroughAutoReadRef.current = false;
+      __d.setWalkthroughAutoPlay(true);
+      __d.setWalkthroughAutoRead(false);
+      scheduleWalkthroughAutoAdvance();
+      return `Auto-preview on. ${_formatWalkthroughNarration(step, safeIdx, steps.length, { includeHelp: false })} Say pause walkthrough or hold on anytime.`;
+    }
+    if (action === 'stop_build') {
+      if (__d.lessonMapVoiceSurfaceRef.current && typeof __d.lessonMapVoiceSurfaceRef.current.invoke === 'function') {
+        return __d.lessonMapVoiceSurfaceRef.current.invoke('stopBuild', {});
+      }
+      return 'No background lesson build is running right now.';
+    }
+    if (action === 'describe') return _formatWalkthroughNarration(step, safeIdx, steps.length, { includeHelp: true, prefixPreview: true });
+    if (action === 'list_steps') {
+      const names = steps.slice(0, 16).map((it, idx) => `${idx + 1}, ${String(it.title || it.label || __d.getDefaultTitle(it.type))}`).join('; ');
+      return `Walkthrough steps (${steps.length} total): ${names}. Say jump to step followed by a number.`;
+    }
+    if (action === 'next') {
+      __d.stopWalkthroughAutoPlay();
+      if (safeIdx + 1 >= steps.length) return 'You are already on the last step of your lesson preview. Say save lesson file, print or export, or exit preview.';
+      return __d.navigateWalkthrough(safeIdx + 1, { stepsOverride: steps });
+    }
+    if (action === 'previous') {
+      __d.stopWalkthroughAutoPlay();
+      if (safeIdx <= 0) return 'You are already on the first step of your lesson preview.';
+      return __d.navigateWalkthrough(safeIdx - 1, { stepsOverride: steps });
+    }
+    if (action === 'jump') {
+      __d.stopWalkthroughAutoPlay();
+      let targetIdx = -1;
+      if (params.position === -1) {
+        targetIdx = steps.length - 1;
+      } else if (Number.isInteger(params.position) && params.position >= 1 && params.position <= steps.length) {
+        targetIdx = params.position - 1;
+      } else if (params.query) {
+        const q = String(params.query).toLowerCase().trim();
+        targetIdx = steps.findIndex(it => String(it.title || it.label || it.type || '').toLowerCase().includes(q) || String(it.type || '').replace(/[-_]/g, ' ').toLowerCase().includes(q));
+      }
+      if (targetIdx < 0) return 'I could not find that step in the lesson preview. Say list steps to hear the order.';
+      return __d.navigateWalkthrough(targetIdx, { stepsOverride: steps });
+    }
+    if (action === 'readiness_check') {
+      __d.stopWalkthroughAutoPlay();
+      const liveApi = window.AlloModules && window.AlloModules.LiveLessonRun;
+      if (liveApi && typeof liveApi.buildWalkthroughReadinessSummary === 'function') {
+        return liveApi.buildWalkthroughReadinessSummary(steps, __d.livePresenterCuesByResourceId, { isTeacher: audience === 'teacher' });
+      }
+      return `Lesson readiness check: ${steps.length} step${steps.length === 1 ? '' : 's'} ready.`;
+    }
+    if (action === 'list_cues') {
+      __d.stopWalkthroughAutoPlay();
+      if (audience !== 'teacher') return { ok: false, narration: 'Private presenter cues are available in teacher mode.' };
+      const entries = [];
+      steps.forEach((it, idx) => {
+        const rawCue = __d.livePresenterCuesByResourceId && __d.livePresenterCuesByResourceId[it.id];
+        const sayAsk = rawCue && String(rawCue.sayAsk || '').trim();
+        const nextMove = rawCue && String(rawCue.nextMove || '').trim();
+        if (sayAsk || nextMove) {
+          entries.push(`Step ${idx + 1}, ${String(it.title || __d.getDefaultTitle(it.type))}: ${[sayAsk, nextMove ? `Next move: ${nextMove}` : ''].filter(Boolean).join('. ')}`);
+        }
+      });
+      return entries.length ? `Saved private presenter cues (${entries.length}): ${entries.join(' ')}` : 'No private presenter cues are saved yet. Say add presenter cue followed by your note.';
+    }
+    if (action === 'clear_cue') {
+      __d.stopWalkthroughAutoPlay();
+      if (audience !== 'teacher') return { ok: false, narration: 'Private presenter cues are available in teacher mode.' };
+      __d.updateLivePresenterCue(step.id, { sayAsk: '', nextMove: '' });
+      return `Cleared private presenter cue for ${String(step.title || __d.getDefaultTitle(step.type))}.`;
+    }
+    if (action === 'move_step') {
+      if (audience === 'student') return { ok: false, narration: 'Reordering steps is not available in student mode.' };
+      return moveWalkthroughStep(String(params.direction || 'down'));
+    }
+    if (action === 'student_filter') {
+      __d.stopWalkthroughAutoPlay();
+      if (audience !== 'teacher') return { ok: false, narration: 'Student-view filtering is only available in teacher mode.' };
+      const wantStudentOnly = !!params.studentOnly;
+      const nextSteps = __d._getWalkthroughSteps(!wantStudentOnly);
+      if (!nextSteps.length) {
+        return { ok: false, narration: 'No student-facing resources are built in this lesson yet.' };
+      }
+      __d.walkthroughStudentOnlyRef.current = wantStudentOnly;
+      __d.setWalkthroughStudentOnly(wantStudentOnly);
+      const keepIdx = step && step.id ? nextSteps.findIndex(it => it && it.id === step.id) : -1;
+      const targetIdx = keepIdx >= 0 ? keepIdx : 0;
+      const nav = __d.navigateWalkthrough(targetIdx, { stepsOverride: nextSteps });
+      const prefix = wantStudentOnly
+        ? `Student view only: showing ${nextSteps.length} student-facing step${nextSteps.length === 1 ? '' : 's'}.`
+        : `Full teacher deck: showing all ${nextSteps.length} step${nextSteps.length === 1 ? '' : 's'}.`;
+      return { ok: true, narration: `${prefix} ${nav && nav.narration ? nav.narration : ''}`.trim() };
+    }
+    if (action === 'remove_current') {
+      __d.stopWalkthroughAutoPlay();
+      if (audience === 'student') return { ok: false, narration: 'Removing resources is not available in student mode.' };
+      const removedTitle = String(step.title || __d.getDefaultTitle(step.type));
+      const remaining = steps.filter(it => it && it.id !== step.id);
+      if (typeof __d.handleDeleteHistoryItem === 'function') __d.handleDeleteHistoryItem(null, step.id, step);
+      if (!remaining.length) {
+        __d.exitLessonWalkthrough({ returnToMap: true });
+        return `Removed ${removedTitle}. No resources remain in this lesson, so I returned to Lesson Map.`;
+      }
+      const nextIdx = Math.min(safeIdx, remaining.length - 1);
+      const nav = __d.navigateWalkthrough(nextIdx, { stepsOverride: remaining });
+      return { ok: true, narration: `Removed ${removedTitle}. ${nav && nav.narration ? nav.narration : ''}`.trim() };
+    }
+    if (action === 'read') {
+      __d.stopWalkthroughAutoPlay();
+      if (typeof __d.startReadThisPage === 'function') {
+        __d.startReadThisPage();
+        return { ok: true, suppressVoiceReply: true, narration: '' };
+      }
+      return false;
+    }
+    if (action === 'set_cue') {
+      __d.stopWalkthroughAutoPlay();
+      if (audience !== 'teacher') return { ok: false, narration: 'Private presenter cues are available in teacher mode.' };
+      const field = params.field === 'nextMove' ? 'nextMove' : 'sayAsk';
+      const cueText = String(params.text || '').trim().slice(0, 280);
+      if (!cueText) return { ok: false, narration: 'Say what you want to add to the private presenter cue.' };
+      __d.updateLivePresenterCue(step.id, { [field]: cueText });
+      return `Saved private ${field === 'nextMove' ? 'next move' : 'presenter'} cue for ${String(step.title || __d.getDefaultTitle(step.type))}.`;
+    }
+    const _syncPostGenerateWalkthroughStep = async (prevIds, matchType) => {
+      await new Promise(resolve => setTimeout(resolve, 0));
+      const freshSteps = __d._getWalkthroughSteps(true, __d.walkthroughHistoryRef.current);
+      if (!freshSteps.length) return null;
+      let targetIdx = freshSteps.findIndex(it => it && it.id && !prevIds.has(it.id) && (!matchType || it.type === matchType));
+      if (targetIdx < 0) targetIdx = freshSteps.findIndex(it => it && it.id && !prevIds.has(it.id));
+      if (targetIdx < 0 && matchType) {
+        for (let i = freshSteps.length - 1; i >= 0; i -= 1) {
+          if (freshSteps[i] && freshSteps[i].type === matchType) { targetIdx = i; break; }
+        }
+      }
+      if (targetIdx >= 0) {
+        __d.handleRestoreView(freshSteps[targetIdx], { suppressLiveFollow: true });
+        __d.walkthroughIndexRef.current = targetIdx;
+        __d.setWalkthroughIndex(targetIdx);
+        return { index: targetIdx, total: freshSteps.length, step: freshSteps[targetIdx] };
+      }
+      return null;
+    };
+    if (action === 'tweak_current') {
+      __d.stopWalkthroughAutoPlay();
+      if (audience === 'student') return { ok: false, narration: 'Editing resources is not available in student mode.' };
+      const prevIds = new Set((__d.walkthroughHistoryRef.current || []).map(it => it && it.id).filter(Boolean));
+      if (params.grade) {
+        const rawG = String(params.grade).toLowerCase().trim();
+        let nextGrade = __d.gradeLevel;
+        if (/kindergarten/.test(rawG)) nextGrade = 'Kindergarten';
+        else if (/college/.test(rawG)) nextGrade = 'College';
+        else if (/graduate/.test(rawG)) nextGrade = 'Graduate Level';
+        else {
+          const gm = rawG.match(/\b(1[0-2]|[1-9])\b/);
+          if (gm) {
+            const n = parseInt(gm[1], 10);
+            nextGrade = `${n}${n === 1 ? 'st' : n === 2 ? 'nd' : n === 3 ? 'rd' : 'th'} Grade`;
+          }
+        }
+        __d.chooseGradeLevel(nextGrade);
+        try {
+          await __d.handleGenerate(step.type, null, false, null, { rethrowErrors: true, grade: nextGrade });
+          const synced = await _syncPostGenerateWalkthroughStep(prevIds, step.type);
+          const posHint = synced ? ` Now on step ${synced.index + 1} of ${synced.total}.` : '';
+          return { ok: true, narration: `Rebuilt ${String(step.title || __d.getDefaultTitle(step.type))} for ${nextGrade}.${posHint} Say read this, next step, or exit preview.` };
+        } catch (_) {
+          return { ok: false, narration: `Could not rebuild that resource for ${nextGrade} right now.` };
+        }
+      }
+      if (params.language) {
+        const langRaw = String(params.language).trim();
+        const lang = langRaw ? langRaw.charAt(0).toUpperCase() + langRaw.slice(1) : '';
+        if (!lang) return false;
+        __d.setLeveledTextLanguage(lang);
+        try {
+          await __d.handleGenerate(step.type, lang === 'English' ? null : lang, false, null, { rethrowErrors: true });
+          const synced = await _syncPostGenerateWalkthroughStep(prevIds, step.type);
+          const posHint = synced ? ` Now on step ${synced.index + 1} of ${synced.total}.` : '';
+          return { ok: true, narration: `Created a ${lang} version of ${String(step.title || __d.getDefaultTitle(step.type))}.${posHint} Say read this, next step, or exit preview.` };
+        } catch (_) {
+          return { ok: false, narration: `Could not create a ${lang} version right now.` };
+        }
+      }
+      return false;
+    }
+    if (action === 'regenerate_current') {
+      __d.stopWalkthroughAutoPlay();
+      if (audience === 'student') return { ok: false, narration: 'Regenerating resources is not available in student mode.' };
+      const prevIds = new Set((__d.walkthroughHistoryRef.current || []).map(it => it && it.id).filter(Boolean));
+      try {
+        await __d.handleGenerate(step.type, null, false, null, { rethrowErrors: true });
+        const synced = await _syncPostGenerateWalkthroughStep(prevIds, step.type);
+        const posHint = synced ? ` Now on step ${synced.index + 1} of ${synced.total}.` : '';
+        return { ok: true, narration: `Regenerated ${String(step.title || __d.getDefaultTitle(step.type))}.${posHint} Say read this, next step, or exit preview.` };
+      } catch (_) {
+        return { ok: false, narration: 'Could not regenerate that resource right now.' };
+      }
+    }
+    if (action === 'deliver') {
+      __d.stopWalkthroughAutoPlay();
+      if (audience === 'student') return { ok: false, narration: 'Delivery controls are not available in student mode.' };
+      if (params.destination === 'live') {
+        if (audience !== 'teacher') return { ok: false, narration: 'Live classroom sessions are only available in teacher mode.' };
+        __d.exitLessonWalkthrough({ returnToMap: false });
+        __d.setShowSessionStartOptions(true);
+        return 'Exited preview and opened live classroom connection options. Nothing has been shared with students yet.';
+      }
+      if (params.destination === 'share') {
+        __d.exitLessonWalkthrough({ returnToMap: false });
+        if (audience === 'teacher') {
+          __d.setShowSessionStartOptions(true);
+          return 'Exited preview and opened assignment share options for review. Nothing has been published to students yet.';
+        }
+        __d.openExportPreview('print');
+        return 'Exited preview and opened Print and Export review.';
+      }
+      if (params.destination === 'save') {
+        __d.exitLessonWalkthrough({ returnToMap: false });
+        __d.initiateSaveTeacherProject({ scope: 'lesson' });
+        return 'Exited preview and opened Save Lesson File.';
+      }
+      __d.exitLessonWalkthrough({ returnToMap: false });
+      __d.openExportPreview('print');
+      return 'Exited preview and opened Print and Export review.';
+    }
+    return false;
+  };
+const clearClassroomAccommodationsPreset = () => {
+    const prevSummary = __d.classroomAccommodationsPreset && __d.classroomAccommodationsPreset.summaryText ? String(__d.classroomAccommodationsPreset.summaryText).trim() : '';
+    __d.setClassroomAccommodationsPreset(null);
+    try { localStorage.removeItem('alloflow_classroom_accommodations_preset_v1'); } catch (_) {}
+    if (prevSummary) {
+      __d.setSourceCustomInstructions(prev => String(prev || '').replace(prevSummary, '').replace(/\n{3,}/g, '\n\n').trim());
+    }
+  };
+const handleUpdateVennItem = (category, index, field, value) => {
+      __d.setVennGameData(prev => {
+          const list = Array.isArray(prev[category]) ? [...prev[category]] : [];
+          if (index < 0 || index >= list.length) return prev;
+          const cur = list[index];
+          const obj = (cur && typeof cur === 'object') ? { ...cur } : { text: String(cur || ''), translation: null };
+          if (field === 'translation') obj.translation = value;
+          else obj.text = value;
+          list[index] = obj;
+          return { ...prev, [category]: list };
+      });
+  };
+const mintWhiteboardToken = () => {
+    try {
+      if (typeof crypto !== 'undefined' && typeof crypto.getRandomValues === 'function') {
+        const bytes = new Uint8Array(16);
+        crypto.getRandomValues(bytes);
+        return Array.from(bytes, (b) => b.toString(16).padStart(2, '0')).join('');
+      }
+    } catch (_c) {}
+    return Date.now().toString(36) + '_' + Math.random().toString(36).slice(2) + Math.random().toString(36).slice(2);
+  };
+const handleSubmitP2pAdventureBallotVote = (roundId, ranking) => {
+      const cleanRank = (Array.isArray(ranking) ? ranking : []).map(Number).filter(Number.isInteger).slice(0, 3);
+      if (!cleanRank.length) return false;
+      const dc = __d.mbRtcRef.current?.dc;
+      if (!dc || dc.readyState !== 'open') {
+          __d.addToast('Direct peer-to-peer connection to teacher is not ready yet. Try again in a moment.', 'info');
+          return false;
+      }
+      const msg = {
+          kind: 'adv_ballot_vote',
+          roundId: String(roundId || ''),
+          uid: String(__d.user?.uid || __d.mbStudent?.uid || __d.studentNickname || 'student'),
+          ranking: cleanRank,
+      };
+      try { dc.send(JSON.stringify(msg)); return true; } catch (_) { return false; }
+  };
+const handleApplyP2pAdventureAction = (actionText) => {
+      const clean = String(actionText || '').trim().slice(0, 1200);
+      if (!clean) return;
+      __d.setAdventureTextInput(clean);
+      __d.setImmersiveShowChoices(true);
+      if (!__d.adventureFreeResponseEnabled && typeof __d.handleAdventureChoice === 'function') {
+          __d.handleAdventureChoice(clean);
+      } else {
+          __d.addToast('Class-selected action loaded into your response box — press Send when ready.', 'success');
+      }
+  };
+const _getPersonaArtifactRuntime = () => {
+      const runtime = window.AlloModules && window.AlloModules.PersonaSessionArtifact;
+      if (!runtime || typeof runtime.listPrivateSessionArtifacts !== 'function') {
+          __d.addToast(__d.t('toasts.persona_session_tools_loading') || 'Private Persona session tools are still loading. Please try again.', 'error');
+          return null;
+      }
+      return runtime;
+  };
+const handleSetGroupLanguage = async (groupId, language) => {
+      const sessionRef = __d.doc(__d.db, 'artifacts', __d.activeSessionAppId || __d.appId, 'public', 'data', 'sessions', __d.activeSessionCode);
+      try {
+        await __d.updateDoc(sessionRef, {
+            [`groups.${groupId}.language`]: language || null
+        });
+      } catch (error) {
+          __d.warnLog("Error setting group language:", error);
+      }
+  };
+const _defaultTeacherSaveFileName = (scope) => {
+    if (scope === 'lesson') {
+      const lessonTitleBase = String(__d.sourceTopic || (Array.isArray(__d.history) && __d.history[0] && __d.history[0].title) || __d.t('export.filenames.project_teacher') || 'AlloFlow lesson')
+        .replace(/[<>:"/\\|?*\u0000-\u001f]+/g, ' ')
+        .replace(/\s+/g, ' ')
+        .trim()
+        .slice(0, 80);
+      return `${lessonTitleBase || 'AlloFlow lesson'} - AlloFlow lesson`;
+    }
+    return `${__d.t('export.filenames.project_teacher')}-${new Date().toISOString().split('T')[0]}`;
+  };
+const _selectTeacherSaveOption = (nextType, nextScope) => {
+    const prevDefault = __d.lastAutoSaveFileNameRef.current;
+    const nextDefault = nextType === 'student'
+      ? __d._defaultStudentSaveFileName()
+      : _defaultTeacherSaveFileName(nextScope);
+    __d.setSaveType(nextType);
+    if (nextType === 'teacher') {
+      __d.setTeacherSaveScope(nextScope);
+    } else {
+      __d.setSaveEncryptPassword('');
+      __d.setSaveEncryptPasswordConfirm('');
+    }
+    __d.lastAutoSaveFileNameRef.current = nextDefault;
+    if (!__d.saveFileName.trim() || __d.saveFileName.trim() === prevDefault) {
+      __d.setSaveFileName(nextDefault);
+    }
+  };
+const handleImportCatalogLesson = async (lesson) => {
+    const result = await __d.loadProjectFromJson(lesson);
+    if ((__d.communityCatalogLessonSlug || (typeof __d.hasSelectedMode !== 'undefined' && !__d.hasSelectedMode)) && result && result.success === true) {
+      // The linked lesson is already prepared. Finish its explicit handoff in
+      // Class & Materials instead of opening a new-resource setup wizard.
+      __d.setShowWizard(false);
+      __d.setWizardInitialMode(null);
+      __d.setGuidedMode(false);
+      __d.setActiveSidebarTab('history');
+      __d.setHasSelectedMode(true);
+      __d.setHasSelectedRole(true);
+    }
+    return result;
+  };
+const getWalkthroughVoiceState = () => {
+    const steps = __d.walkthroughActive ? __d._getWalkthroughSteps() : [];
+    const safeIdx = steps.length ? Math.max(0, Math.min(steps.length - 1, __d.walkthroughIndex)) : 0;
+    const step = steps[safeIdx] || null;
+    const audience = __d.isStudentLinkMode || !__d.isTeacherMode ? 'student' : (__d.isIndependentMode ? 'independent' : (__d.isParentMode ? 'parent' : 'teacher'));
+    return {
+      active: !!__d.walkthroughActive && steps.length > 0,
+      index: safeIdx,
+      total: steps.length,
+      currentId: step ? step.id : '',
+      currentTitle: step ? String(step.title || step.label || __d.getDefaultTitle(step.type)) : '',
+      currentType: step ? String(step.type || '') : '',
+      audience,
+      autoPlay: !!__d.walkthroughAutoPlay,
+      backgroundBuildRunning: !!(__d.lessonMapPackProgress && __d.lessonMapPackProgress.running),
+    };
+  };
+const handleVoiceBuildProgress = (info) => {
+    if (!info) return;
+    __d.setLessonMapPackProgress({
+      running: true,
+      completedCount: Number(info.completedCount) || 0,
+      totalCount: Number(info.totalCount) || 0,
+      currentTitle: String(info.nextBoxTitle || info.boxTitle || ''),
+    });
+    if (!window.__alloVoiceLoop || typeof window.__alloVoiceLoop.announceProgress !== 'function') return;
+    if (__d.walkthroughActive && info.completedCount > 1) {
+      window.__alloVoiceLoop.announceProgress(`${info.boxTitle} is ready and added to your preview.`);
+    } else if (info.completedCount === 1 && info.totalCount > 1) {
+      window.__alloVoiceLoop.announceProgress(`${info.boxTitle} is ready — building ${info.nextBoxTitle || 'the next resource'} now. Say preview now to hear it while I finish.`);
+    }
+  };
+const handleVoiceBuildComplete = (summary) => {
+    __d.setLessonMapPackProgress(null);
+    if (!summary || !Array.isArray(summary.done) || !summary.done.length) return;
+    if (!window.__alloVoiceLoop || typeof window.__alloVoiceLoop.announceProgress !== 'function') return;
+    window.__alloVoiceLoop.announceProgress(`Your ${summary.done.length}-resource lesson is ready: ${summary.titles.join(', ')}. Say walk me through it, read this, or back to lesson map.`);
+  };
+const handleVoiceQuickCommand = (phrase) => {
+    const text = String(phrase || '').trim();
+    if (!text) return;
+    if (window.__alloVoiceLoop && typeof window.__alloVoiceLoop.handleUtterance === 'function') {
+      window.__alloVoiceLoop.handleUtterance(text, { recognitionConfidence: 1, recognitionEngine: 'quick-chip' });
+      return;
+    }
+    const c = __d._alloCmdCtx();
+    const ac = window.AlloModules && window.AlloModules.AlloCommands;
+    if (ac && typeof ac.routeUtterance === 'function' && c) {
+      Promise.resolve(ac.routeUtterance(c, text, { channel: 'ui' })).catch(() => {});
+    }
+  };
+  return { analysisForSourceText, getLessonRevisionResources, prepareLessonRevision, applyLessonRevision, undoLessonRevision, discardLessonRevision, openLessonRevisionPreview, getTranslationBatchItems, onUpdateResource, focusGuidedTarget, handleGenerateGuide, handleGenerateBrainstormRubric, _alloGenerateCheckpoints, _alloRecordCheckpoint, returnToReadingPassage, rehydrateHistoryWithImages, handleLaunchORF, openPersonaTeacherEditor, savePersonaTeacherEditor, _alloAlignmentGraphExportForContext, _alloPersistCurrentAlignmentGraph, handleConfirmAlignmentAttribution, handleExportAlignmentGraph, handleImportAlignmentGraph, handleMathProblemEdit, submitMathSelfGrade, parseFlowChartData, sanitizeConceptMapEdges, lockConceptMapEvaluation, evaluateMapWithAI, handleCheckChallengeRouter, handleCreateChallenge, requestEndLiveSession, sendEndSessionEvidenceCohort, completeLiveSessionEnd, resolveSavedFollowUpLiveDeliverySnapshot, sendSavedFollowUpPlanToLiveSession, startNewPdfAudit, restoreCachedPdfRemediation, commitOrRevertPdfFix, _playReadThisPageText, _runReadThisPage, readAllMediaDescriptions, handlePreviewBlueprintStep, handleLoadProfile, handleSyncRosterToSession, calculateReadability, handleTranslateAction, detectWorkflowIntent, getWorkflowContext, applyWorkflowModification, _ensureVisualGenerationApi, handlePrintGame, handleAiUrlSearch, handleFileUpload, cleanSourceMetaCommentary, handleRegeneratePanelFrame, handleDeletePanelFrame, handleReorderPanelFrame, createTeachingScriptAudio, handleSavePrivatePersonaSession, handleRecognizeStudent, handleRecognizeStudents, handleSubmitLiveAnswer, handleSetGroupResource, handleSetStudentResource, handleSetStudentsResource, handleReleaseStudentResources, handleStartLiveSession, getGroupDifferentiationContext, _invalidateBuilderRemediationVerification, _restoreBuilderDraftFromProject, resetCanvasWorkspaceSettings, restoreCanvasWorkspaceSnapshot, refreshStorageManagerInventory, commitCanvasRecoveryVaultEnable, confirmCanvasRecoveryCode, recoverCanvasRecoveryVault, lockCanvasRecoveryVault, disableCanvasRecoveryVault, importCanvasRecoveryVaultBackup, eraseAllCanvasRecoveryVault, setStorageRetentionPolicy, setCanvasRecoverySnapshotPinned, removeCanvasRecoverySnapshotMedia, approveAndRetryCanvasRecoveryStorage, retryCanvasRecoveryStorage, eraseCanvasRecoverySnapshot, handleCanvasRecoveryImport, handleExport, calculateStudentStats, handleSubmitAssignment, _alloFollowResourceLive, handleOpenLearningWebResource, handleDuplicateResource, handleDeleteHistoryItem, handleGenerateExtensionGuide, handleGenerateProgression, handleActivateNextLesson, handleGenerateLessonIdeas, handleAutoFillToggle, handleBroadcastOptions, handleUseItem, handleRestoreImage, handleGenerateFrayerImage, handleRefineGlossaryImage, handleGenerateWorksheet, handleGenerateWorksheetCover, handleQuizChange, handleQuizQuestionAction, handleFactCheck, restoreIntentSnapshot, performHighlight, enableGlobalVoiceAccess, handleGenerateReflectionPrompt, processPersonaTtsQueue, saveUDLAdvice, applyDetailedAutoConfig, handleRemoveFromMapList, handleOutlineChange, handleGenerateTermImage, _getFreshTextComplexityEvidence, handleContentClick, handleVoiceRecordingStop, handleAnnotationImportFile, onCorrectAnalysisText, getAnalysisSourceUndo, onUndoAnalysisSourceEdit, handleAiRefineSource, handleSaveGeneratedArtifact, handleGenerateRubric, reconcileAutoGradeScores, handleAutoGrade, mergeCloudAndLocal, applyGuidedPlanToRemaining, handleCompleteGuidedMode, _alloRunActivityGeneration, _alloNoteStudentText, _alloCheckpointArtifact, applyAppUpdate, handleStemArtworkUse, saveStemArtworkAsVisualSupport, handleGameCompletion, handleAnnotationUndo, playAacSpeech, handleLaunchMathProbe, deleteStudentRecords, mergeStudentRecords, requestWordSoundsAudioConfirmation, setPersonaAutoReadSafely, launchPreparedLiveInteraction, highlightElement, handleRegisterLearningWebGraph, handleRegisterUnitPathGraph, handleUnregisterUnitPathGraph, openAdventureActionVote, handleImportResearchJSON, handleOpenPrincipalEvaluationFromSettings, handleOpenSchoolRewardsPortal, handleSaveSchoolRewardsPortalUrl, handleToggleShowExportMenu, clearMathResourceState, broadcastInteractiveOrganizer, retryInteractiveOrganizerStudents, handleNodeClick, handleCheckChallenge, handleExitChallenge, downloadKokoroModel, saveFluencyReview, handleWordSoundsPreparedAudioRetry, exportMailboxConfig, suggestPollTimes, extendAssignmentCenterShare, duplicateAssignmentCenterShare, openHomeworkShelf, connectMailbox, rotateMailboxAdmin, closeAllMailboxSessions, startMailboxLiveSession, resumeMailboxLiveSession, describeSavedFollowUpLiveFailure, pushResourceToMailbox, shareFullPackToMailbox, addDirectionsToPack, deriveDirectionsDraft, sendPackHome, savePortableAacResourceToHistory, printQrSheet, revokeHomeworkAssignment, patchAssignmentCenterActivity, patchAssignmentCenterSurveyItem, _ensurePdfLib, openCachedPdfRemediation, resumeReadThisPage, handleApplyLessonTemplate, archiveLivePlan, handleRestoreArchivedPlan, handleApplyRosterGroup, handleImportProfiles, verifyMathProblems, getTeachingScriptController, fetchReplacementSuggestion, generateDynamicBridge, generatePixelArtItem, toggleLetterSelection, handleUrlFetch, applyGlobalCitations, handleAnimatePanel, handleDuplicatePanelFrame, handleUpdateVisualLabel, ensureSymbolBank, handlePreGenerateWordPictures, handleFetchWordImage, _legacyResolveReadAloudAudio, deriveVerificationState, handlePrintResourceSheet, handleUpdateHavenRecognitionConfig, _bumpClassGoalMet, handleAwardClassGoal, openExportPreview, _decodeBuilderDraftPayload, syncCanvasRecoveryVaultState, enableCanvasRecoveryVault, unlockCanvasRecoveryVault, changeCanvasRecoveryVaultPassword, rotateCanvasRecoveryKey, removeCanvasRecoveryKey, saveEducatorAccessCode, removeEducatorAccessCode, exportCanvasRecoverySnapshot, executeExportFromPreview, sanitizeSubmissionData, formatLessonDNA, saveAdventureFluencyResult, handleShopPurchase, toggleDemocracyMode, moveItem, handleQuizBulkOptionChange, handleQuizImageRefine, handleUpdateQuestionRoutingRules, captureIntentSnapshot, _editMainVoiceEditableField, handleReturnToStart, saveFullChat, buildSanitizedBlueprintDiagnostic, _copySanitizedDiagnostic, handleTranscriptSourceAction, handleDownloadFullPackDiagnostics, handleAddToMapList, handleTimelineChange, handleTimelineDragOver, handleTimelineMove, handleAddTimelineStep, handleLessonPlanChange, handleQuizOptionClick, handleGenerateConceptItem, csRegenerateItem, csAddItem, csRegenerateItemImage, csRefineItemImage, csUploadItemImage, handleExplainConceptSortItem, handleNavigateResource, handleAnalysisTextChange, _applyTextDomain, _shiftTextStack, handleBrainstormChange, handleOpenActivityInStudio, handleAnalyzePOS, launchGradingSession, submitGradingSession, handlePresentationOptionClick, _alloUpdateBrainstormActivity, _alloStampBrainstormDerivative, _alloActivityRetryable, _alloCheckpointSupports, handleResetScaffolds, openReadingStudy, ensureReadingLibraryIndex, recordGameCompletion, closeOrganizerPreview, openLiveActivityDashboard, retryLiveSessionResources, handleToggleAllTools, _alloAlignmentExportFromRegistryEntry, toggleOverlay, submitExploreScore, handleAddManualNode, handleResetLayout, handleRetryChallenge, handleWordSoundsPreparedAudioStatus, exportAssignmentCenterCsv, downloadHomeworkShelfJson, getEndSessionSummaryApi, readSavedFollowUpLiveSessionIdentity, sharePortableAacResource, addAssignmentCenterSurveyItem, setRangeRejected, saveExportPreset, deleteExportPreset, applyExportPreset, _beginReadThisPageVoiceSpeech, handleSaveProfile, handleAddStandard, handleOpenWordSounds, evaluateMathExpression, handleGenerateBingo, handleSelectMainSearchOption, ensureTitleHeading, _updatePanelInPlan, handleSetPanelFps, _getContentEngine, handleCreateGroup, handleDeleteGroup, handleToggleInteractive, _readBuilderDraftStreamBounded, publishCanvasRecoveryVaultLockedState, downloadCanvasRecoveryCode, exportCanvasRecoveryVaultBackup, getEducatorAccessCodeApi, refreshEducatorAccessState, requestCanvasRecoveryErase, downloadSubmissionBackup, loadProjectFromText, loadProjectFromJson, handleBotFinishedSpeaking, handleStartSequel, handleRetryAdventureTurn, handleAdventureCrashRecovery, handleRemoveFrayerImage, handleReflectionChange, handleCopyBlueprintDiagnostics, handleDownloadBlueprintDiagnostics, handleRemoveFullPackPlanResource, handleCopyFullPackDiagnostics, handleLockTimelineMode, handleDeleteTimelineStep, handleConceptSpacePersist, launchInteractiveFlashcards, handleGlossaryChange, handleGlossarySelectionChange, handleGlossarySelectAll, handleDeleteGlossaryItem, handleDeleteTermImage, _applySimplifiedTextMutation, handleContentMouseUp, handleCheckAlignment, handleRegenerateWithRigor, _readTextDomain, handleScaffoldChange, handleScaffoldTextChange, setWordSoundsTtsSpeed, clearAllStudentRecords, chooseLaunchRole, refineSourceSuggestion, connectMailboxForSetup, openStudentQrPreview, handleQuickAddRosterGroup, handleCheckSeedFacts, runGlossaryHealthCheck, handleUpdateVisualPanel, prepareReadAloudArtifactAudio, startFreshCanvasWorkspace, executeSaveFile, handleLoadProject, handleStartAdventure, createGuidedHomeworkShare, onGenerateUnitLesson, handleCopyBlueprintActionDiagnostics, handleGenerate, handleSubmitOrganizerReflection, handleRetryGlossaryTranslation, handleMoveGlossaryItem, handleMoveAllToUnit, handleSimplifiedTextChange, handleReadingRoleChange, openReadingArtifact, handleReadOriginal, handleUpdateReadingSupports, handleGenerateReadingSupports, handleSubmitP2pAdventureProposal, handleLaunchP2pAdventureBallot, scheduleWalkthroughAutoAdvance, _formatWalkthroughNarration, moveWalkthroughStep, invokeWalkthroughVoiceAction, clearClassroomAccommodationsPreset, handleUpdateVennItem, mintWhiteboardToken, handleSubmitP2pAdventureBallotVote, handleApplyP2pAdventureAction, _getPersonaArtifactRuntime, handleSetGroupLanguage, _defaultTeacherSaveFileName, _selectTeacherSaveOption, handleImportCatalogLesson, getWalkthroughVoiceState, handleVoiceBuildProgress, handleVoiceBuildComplete, handleVoiceQuickCommand };
 }

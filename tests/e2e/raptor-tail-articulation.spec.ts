@@ -33,6 +33,41 @@ test.describe('Raptor articulated tail feathers', () => {
   async function inspect(page: any) {
     await page.locator('[data-raptor-study-button]').click(); await page.getByRole('combobox', { name: 'Inspect', exact: true }).selectOption('tail');
   }
+  async function checkTailColors(page: any, species: string) {
+    if (species !== 'kestrel' && species !== 'broadWinged') return;
+    await page.locator('[data-study-view=above]').click();
+    // Sample along the moving shafts so the same regions are measured
+    // even when the feathers overlap or fan apart.
+    const [middle,band,tip] = await page.locator('[data-raptor-canvas]').evaluate((canvas: HTMLCanvasElement) => {
+      const w = window as any, T = w.THREE, tail = w.fanTail, g = tail.geometry, p = g.attributes.position;
+      const copy = document.createElement('canvas'); copy.width = canvas.width; copy.height = canvas.height;
+      const ctx = copy.getContext('2d')!; ctx.drawImage(canvas,0,0);
+      const stride = p.count / 12;
+      function point(i: number) {
+        const base = new T.Vector3().fromBufferAttribute(p,i), v = base.clone();
+        g.morphAttributes.position.forEach((attr,j) => v.addScaledVector(new T.Vector3().fromBufferAttribute(attr,i).sub(base),tail.morphTargetInfluences[j]));
+        return v;
+      }
+      return [.54,.835,.965].map(t => {
+        const rgb = [0,0,0];
+        for (let i = 4; i <= 7; i++) {
+          const at = point(i*stride+1).lerp(point((i+1)*stride-1),t).applyMatrix4(tail.matrixWorld).project(w.fanCamera);
+          const pixel = ctx.getImageData(Math.floor((1+at.x)*canvas.width/2),Math.floor((1-at.y)*canvas.height/2),1,1).data;
+          rgb.forEach((value,k) => rgb[k] = value + pixel[k] / 4);
+        }
+        return rgb;
+      });
+    });
+    const shades = JSON.stringify({middle,band,tip});
+    expect(tip[1] - band[1],shades).toBeGreaterThan(60);
+    if (species === 'kestrel') {
+      expect(middle[0] - middle[2],shades).toBeGreaterThan(38);
+      expect(middle[0] - band[0],shades).toBeGreaterThan(45);
+    } else {
+      expect(middle[1] - band[1],shades).toBeGreaterThan(60);
+      expect(Math.abs(middle[0]-middle[2]),shades).toBeLessThan(48);
+    }
+  }
   async function fit(page: any) {
     return page.evaluate(() => {
       const w = window as any, T = w.THREE, tail = w.fanScene.getObjectByName('fan-tail-silhouette'), p = tail.geometry.attributes.position;
@@ -55,7 +90,8 @@ test.describe('Raptor articulated tail feathers', () => {
   }
   for (const model of [
     { species: 'peregrine', quality: 'low' }, { species: 'redTail', quality: 'high' },
-    { species: 'greatHorned', quality: 'low' }, { species: 'osprey', quality: 'high' }
+    { species: 'greatHorned', quality: 'low' }, { species: 'osprey', quality: 'high' },
+    { species: 'kestrel', quality: 'high' }, { species: 'broadWinged', quality: 'low' }
   ]) test(`fans without stretching and preserves study views: ${model.species} ${model.quality}`, async ({ page }) => {
     const errors: string[] = [], label = model.species + '-' + model.quality;
     page.on('pageerror', error => errors.push(error.message)); page.on('console', message => { if (message.type() === 'error') errors.push(message.text()); });
@@ -100,7 +136,9 @@ test.describe('Raptor articulated tail feathers', () => {
     expect(structure.widths[1]).toBeLessThan(structure.widths[3]); expect(structure.widths[3]).toBeLessThan(structure.widths[0] * .95); expect(structure.widths[2]).toBeGreaterThan(structure.widths[0] * 1.08);
     expect(structure.bands).toBe(model.species !== 'redTail'); writeFileSync(output + '/' + label + '-geometry.json', JSON.stringify(structure, null, 2));
     const flying = await snapshot(page); expect(flying.tailScale).toEqual([1, 1, 1]);
-    await inspect(page); fits(await fit(page)); frozen(flying, await snapshot(page)); await expect(page.locator('#rh-study-observation-copy')).toContainText('rounded tip');
+    await inspect(page); fits(await fit(page)); frozen(flying, await snapshot(page));
+    await expect(page.locator('#rh-study-observation-copy')).toContainText(model.species === 'kestrel' ? 'black band' : model.species === 'broadWinged' ? 'pale bands' : 'rounded tip');
+    await checkTailColors(page,model.species);
     await page.locator('[data-raptor-flight-stage]').screenshot({ path: output + '/' + label + '-glide.png' });
     await page.getByRole('button', { name: 'Keep moment', exact: true }).click();
     const first = await page.evaluate(() => (window as any).__toolData.raptorHunt.flightStudyMoments[0]); expect(first.view.focus).toBe('tail');
@@ -115,6 +153,7 @@ test.describe('Raptor articulated tail feathers', () => {
       expect(transition[maneuver.index]).toBeLessThan(.3);
       const pose = await snapshot(page); expect(pose.tailMorphs[maneuver.index]).toBeGreaterThan(.999); expect(pose.tailMorphs[0]).toBe(0); expect(pose.tailScale).toEqual([1, 1, 1]);
       flightPoses.push({ name: maneuver.name, pose }); await inspect(page); fits(await fit(page)); frozen(pose, await snapshot(page));
+      await checkTailColors(page,model.species);
       await page.locator('[data-study-view=side]').click();
       await page.getByRole('button', { name: 'Match saved view', exact: true }).click(); await expect(page.locator('.rh-study-match')).toHaveAttribute('data-matched', 'true'); fits(await fit(page));
       await page.locator('[data-raptor-flight-stage]').screenshot({ path: output + '/' + label + '-' + maneuver.name + '.png' });
@@ -137,12 +176,16 @@ test.describe('Raptor articulated tail feathers', () => {
       await page.locator('[data-raptor-flight-stage]').screenshot({ path: output + '/owl-phone.png' });
     }
     await page.getByRole('button', { name: 'Resume from this moment', exact: true }).click();
-    await page.locator('[data-raptor-canvas]').evaluate((c: any, species) => {
+    await page.locator('[data-raptor-canvas]').evaluate((c: any) => {
       const w = window as any; w.fanSkipRender = true;
-      if (species === 'osprey') { c._rhCommand('assist'); c._rhCommand('hold', { key: 'q', pressed: true }); for (let i = 0; i < 400 && !c._rhSnapshot().landed; i++) w.fanStep(50); c._rhCommand('hold', { key: 'q', pressed: false }); }
-      else c._rhCommand('perchPractice');
+      if (!c._rhSnapshot().perchAvailable) {
+        c._rhCommand('assist');
+        c._rhCommand('hold', { key: 'q', pressed: true });
+        for (let i = 0; i < 400 && !c._rhSnapshot().landed; i++) w.fanStep(50);
+        c._rhCommand('hold', { key: 'q', pressed: false });
+      } else c._rhCommand('perchPractice');
       for (let i = 0; i < 45; i++) w.fanStep(25); w.fanSkipRender = false; w.fanStep(25);
-    }, model.species);
+    });
     const resting = await snapshot(page); expect(resting.landed).toBe(true); expect(resting.tailMorphs[0]).toBeGreaterThan(.999); expect(resting.tailMorphs[1] + resting.tailMorphs[2]).toBeLessThan(.001);
     await inspect(page); fits(await fit(page)); frozen(resting, await snapshot(page)); await expect(page.locator('#rh-study-observation-copy')).toContainText('overlapping tail feathers');
     await page.locator('[data-raptor-flight-stage]').screenshot({ path: output + '/' + label + '-rest.png' });

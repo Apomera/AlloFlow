@@ -11,6 +11,7 @@
 // - AI rewrites and new passages are suggestions to review, with Undo;
 // - Change source asks first, and the old text stays until new text arrives.
 // ALLO_MISC_SOURCE / ALLO_SIDEBAR_CANDIDATE / ALLO_HOST_ANTI point at mutated copies for mutation checks.
+import { sidebarView } from './helpers/workspace_sidebar.js';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 // Host files are read through the helper so handlers moved to host_handlers_source.jsx
 // (wave 6, 2026-11-16) are found where they used to be.
@@ -86,6 +87,17 @@ const writeButton = (el) => q(el, '[data-help-key="source_generate_button"]');
 const confirmBox = (el) => q(el, '[data-source-replace-confirm]');
 
 describe('the AI writer says what it does', () => {
+  it('respects the busy standards button and ignores keyboard repeat', () => {
+    const w = writer({ standardMode: 'ai', aiStandardQuery: 'plants', isFindingStandards: true, handleFindStandards: vi.fn() });
+    const field = q(w.el, '[aria-label="common.enter_ai_standard_query"]');
+    const enter = repeat => act(() => { field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, repeat })); });
+    enter(false);
+    w.render({ isFindingStandards: false });
+    enter(true);
+    expect(w.props.handleFindStandards).not.toHaveBeenCalled();
+    enter(false);
+    expect(w.props.handleFindStandards).toHaveBeenCalledExactlyOnceWith('5th Grade');
+  });
   it('names the action and says it ignores the current source', () => {
     const w = writer();
     expect(writeButton(w.el).textContent).toBe('Write a new source passage');
@@ -175,10 +187,13 @@ describe('the setup wizard opens its text in the Source view', () => {
 });
 
 describe('replacing text in the box asks first', () => {
-  it('shows an alert dialog with the word count and topic, focused on Keep my text, and writes nothing yet', () => {
+  it('shows only the confirmation and focuses Keep my source before writing', () => {
     const w = writer();
     act(() => writeButton(w.el).click());
     const box = confirmBox(w.el);
+    expect(writeButton(w.el).hidden).toBe(true);
+    expect(writeButton(w.el).disabled).toBe(true);
+    expect(q(w.el, '[data-source-replace-keep]').textContent).toBe('Keep my source');
     expect(box.getAttribute('role')).toBe('alertdialog');
     expect(box.getAttribute('aria-labelledby')).toBe('allo-source-replace-title');
     expect(box.textContent).toContain('16 words');
@@ -187,10 +202,11 @@ describe('replacing text in the box asks first', () => {
     expect(w.props.handleGenerateSource).not.toHaveBeenCalled();
   });
 
-  it('keeps the text on Keep my text and returns focus to the write button', () => {
+  it('keeps the source and returns focus to the write button', () => {
     const w = writer();
     act(() => writeButton(w.el).click());
     act(() => q(w.el, '[data-source-replace-keep]').click());
+    expect(writeButton(w.el).hidden).toBe(false);
     expect(confirmBox(w.el)).toBeNull();
     expect(document.activeElement).toBe(writeButton(w.el));
     expect(w.props.handleGenerateSource).not.toHaveBeenCalled();
@@ -674,6 +690,16 @@ describe('AI suggestions and Undo in the Source view', () => {
     expect(q(v.el, '[data-source-review-replace]').textContent).toBe('Use this rewrite');
   });
 
+  it('warns about a rewrite based on older text and keeps the latest edits for Undo', () => {
+    const edited = PASTED + ' Extra facts.';
+    const v = sourceView({ inputText: edited, sourceReplacement: { ...review, reason: 'refine' } });
+    const notice = q(v.el, '[data-source-replacement-review] [role=status]').textContent;
+    expect(notice).toContain('earlier draft');
+    expect(notice).not.toContain('Your text has not changed');
+    act(() => q(v.el, '[data-source-review-replace]').click());
+    expect(v.props.setSourceReplacement).toHaveBeenCalledWith(expect.objectContaining({ previous: edited }));
+  });
+
   it('offers a result that could not be put in safely, and keeps the text by choice', () => {
     const v = sourceView({ sourceReplacement: review });
     expect(q(v.el, '[data-source-replacement-review]').textContent).toContain('changed while AI was writing');
@@ -768,6 +794,108 @@ describe('the card header: ways in, or Change source', () => {
     sourceRecord: null, sourceReplacement: null, setSourceReplacement: vi.fn(), openSourceView: vi.fn(), ...extra });
   const aiButton = (el) => q(el, '[data-help-key="source_generate_btn"]');
 
+  it.each(['review', 'replaced'])('restores the %s controls after cancelling a change', status => {
+    const prior = { status, previous: PASTED, text: PASSAGE, topic: 'Plants' };
+    const inputText = status === 'review' ? PASTED : PASSAGE;
+    const s = shell({ inputText, sourceReplacement: prior });
+    act(() => q(s.el, '[data-source-change]').click());
+    act(() => q(s.el, '[data-source-change-go]').click());
+    s.render({ sourceReplacement: s.props.setSourceReplacement.mock.calls[0][0] });
+    act(() => q(s.el, '[data-source-change-cancel]').click());
+    const restored = s.props.setSourceReplacement.mock.calls.at(-1)[0];
+    expect(restored).toEqual(prior);
+    const v = sourceView({ inputText, sourceReplacement: restored });
+    if (status === 'review') expect(q(v.el, '[data-source-review-text]').textContent).toBe(PASSAGE);
+    else {
+      act(() => q(v.el, '[data-source-replace-undo]').click());
+      expect(v.props.setInputText).toHaveBeenCalledWith(PASTED);
+    }
+  });
+
+  it('keeps typing separate from an incoming replacement and undoes to the latest edit', () => {
+    const pending = { status: 'change-pending', previous: PASTED };
+    const v = sourceView({ sourceReplacement: pending });
+    const s = shell({ inputText: PASTED, sourceReplacement: pending });
+    typeInto(q(v.el, 'textarea'), PASTED + '!');
+    const updated = v.props.setSourceReplacement.mock.calls[0][0](pending);
+    s.render({ inputText: v.props.setInputText.mock.calls[0][0], sourceReplacement: updated });
+    expect(s.props.setSourceReplacement).not.toHaveBeenCalled();
+    expect(s.props.openSourceView).not.toHaveBeenCalled();
+    s.render({ inputText: PASSAGE });
+    expect(s.props.setSourceReplacement).toHaveBeenCalledWith(expect.objectContaining({
+      status: 'replaced', previous: PASTED + '!', text: PASSAGE
+    }));
+  });
+
+  it.each([true, false])('reopens a collapsed source panel on the first click, writer %s', writerOpen => {
+    const setShowUrlInput = vi.fn();
+    const s = shell({ showUrlInput: !writerOpen, showSourceGen: writerOpen, setShowUrlInput, urlToFetch: '' });
+    const button = writerOpen ? aiButton(s.el) : q(s.el, '[data-help-key="source_link_btn"]');
+    expect(button.getAttribute('aria-expanded')).toBe('false');
+    expect(button.textContent).not.toContain('Close');
+    act(() => button.click());
+    expect(s.props.setExpandedTools.mock.calls[0][0]([])).toContain('source-input');
+    expect(writerOpen ? s.props.setShowSourceGen : setShowUrlInput).toHaveBeenCalledWith(true);
+    s.render({ expandedTools: ['source-input'] });
+    expect(button.getAttribute('aria-expanded')).toBe('true');
+    expect(button.textContent).toContain('Close');
+  });
+
+  it('reopens Other ways to start after the source section is collapsed', () => {
+    const s = shell({ expandedTools: ['source-input'], isTeacherMode: true, handleGenerate: vi.fn() });
+    const toggle = q(s.el, '[data-source-other-ways-toggle]');
+    act(() => toggle.click());
+    s.render({ expandedTools: [] });
+    expect(toggle.getAttribute('aria-expanded')).toBe('false');
+    act(() => toggle.click());
+    expect(s.props.setExpandedTools).toHaveBeenCalled();
+    s.render({ expandedTools: ['source-input'] });
+    expect(q(s.el, '[data-source-other-ways]').hidden).toBe(false);
+  });
+
+  it.each([true, false])('Enter follows the online button state in search mode %s', (isUrlSearchMode) => {
+    const action = vi.fn();
+    const s = shell({ expandedTools: ['source-input'], showUrlInput: true, isUrlSearchMode,
+      urlSearchQuery: 'plants', urlToFetch: 'https://example.org', searchOptions: [], isExtracting: true,
+      handleAiUrlSearch: action, handleUrlFetch: action });
+    const field = q(s.el, isUrlSearchMode ? 'input[type=text]' : 'input[type=url]');
+    const enter = (extras = {}) => act(() => { field.dispatchEvent(new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, ...extras })); });
+    expect(field.nextElementSibling.disabled).toBe(true);
+    enter();
+    s.render({ isExtracting: false, urlSearchQuery: ' ', urlToFetch: ' ' });
+    enter();
+    s.render({ urlSearchQuery: 'plants', urlToFetch: 'https://example.org' });
+    expect(field.nextElementSibling.disabled).toBe(false);
+    enter({ repeat: true });
+    enter({ isComposing: true });
+    enter({ ctrlKey: true });
+    expect(action).not.toHaveBeenCalled();
+    enter();
+    expect(action).toHaveBeenCalledTimes(1);
+  });
+
+  it.each([true, false])('Keep my source closes the open form, writer %s', (showSourceGen) => {
+    const setShowUrlInput = vi.fn();
+    const s = shell({ inputText: PASTED, sourceReplacement: { status: 'change-pending', previous: PASTED },
+      showSourceGen, showUrlInput: !showSourceGen, setShowUrlInput });
+    act(() => q(s.el, '[data-source-change-cancel]').click());
+    expect(setShowUrlInput).toHaveBeenCalledWith(false);
+    expect(s.props.setShowSourceGen).toHaveBeenCalledWith(false);
+    expect(s.props.setSourceReplacement).toHaveBeenCalledWith(null);
+  });
+
+  it('takes a requested change straight to draft review without authorizing replacement', async () => {
+    const prior = window.AlloModules.SourceGenPanel;
+    window.AlloModules.SourceGenPanel = Writer;
+    try {
+      const settings = writer().props;
+      const s = shell({ ...settings, expandedTools: ['source-input'], sourceReplacement: { status: 'change-pending', previous: PASTED } });
+      await act(async () => writeButton(s.el).click());
+      expect(confirmBox(s.el)).toBeNull();
+      expect(settings.handleGenerateSource).toHaveBeenCalledWith(expect.objectContaining({ replaceConfirmed: false }));
+    } finally { window.AlloModules.SourceGenPanel = prior; }
+  });
+
   it('offers every way in, with Write with AI, while there is no source', () => {
     const s = shell();
     expect(aiButton(s.el).textContent).toBe('Write with AI');
@@ -782,13 +910,34 @@ describe('the card header: ways in, or Change source', () => {
     const change = q(s.el, '[data-source-change]');
     act(() => change.click());
     const ask = q(s.el, '[data-source-change-confirm]');
+    expect(change.hidden).toBe(true);
+    expect(ask.style.gridColumn).toBe('1 / -1');
     expect(ask.getAttribute('role')).toBe('alertdialog');
     expect(ask.textContent).toContain('you can undo the change');
     expect(document.activeElement).toBe(q(s.el, '[data-source-change-keep]'));
     act(() => ask.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape', bubbles: true })));
     expect(q(s.el, '[data-source-change-confirm]')).toBeNull();
+    expect(change.hidden).toBe(false);
     expect(document.activeElement).toBe(change);
     expect(s.props.setSourceReplacement).not.toHaveBeenCalled();
+  });
+
+  it('offers retry only for a matching generated draft and hides it during confirmation', () => {
+    window.AlloModules.canRetrySource = (_setter, text) => text === PASSAGE;
+    try {
+      const handleGenerateSource = vi.fn();
+      const s = shell({ inputText: PASSAGE, handleGenerateSource });
+      act(() => q(s.el, '[data-source-retry]').click());
+      expect(handleGenerateSource).toHaveBeenCalledWith({ retryGeneration: true });
+      s.render({ isGeneratingSource: true });
+      expect(q(s.el, '[data-source-retry]').disabled).toBe(true);
+      s.render({ isGeneratingSource: false });
+      act(() => q(s.el, '[data-source-change]').click());
+      expect(q(s.el, '[data-source-retry]')).toBeNull();
+      act(() => q(s.el, '[data-source-change-keep]').click());
+      s.render({ inputText: PASTED });
+      expect(q(s.el, '[data-source-retry]')).toBeNull();
+    } finally { delete window.AlloModules.canRetrySource; }
   });
 
   it('names the version that stays in use', () => {
@@ -972,7 +1121,7 @@ describe('the host: automatic use and version stamps', () => {
       const text = readFileSync(file === 'AlloFlowANTI.txt' ? (process.env.ALLO_HOST_ANTI || file) : file, 'utf8');
       const view = sliceBetween(text, '<CDNModuleGate moduleKey="SidebarPanels.SourceView"', '</CDNModuleGate>', { file, label: 'Source view mount' });
       expect(view, file).toContain('handleSpeak, isPlaying, playingContentId,');
-      const panel = sliceBetween(text, '<HistoryPanel activeSidebarTab=', '/>}', { file, label: 'history panel mount' });
+      const panel = sliceBetween(sidebarView(text, 'WorkspaceHistory'), '<HistoryPanel activeSidebarTab=', '/>}', { file, label: 'history panel mount' });
       expect(panel, file).toContain('sourceRecord={sourceRecord}');
     }
   });

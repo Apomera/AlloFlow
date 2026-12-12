@@ -1,11 +1,12 @@
 import {describe,it,expect} from 'vitest';
 import {readFileSync} from 'node:fs';
 import {createRequire} from 'node:module';
+import {parseExpressionAt} from 'acorn';
 const THREE=createRequire(import.meta.url)('../vendor/three-r128/three.min.js');
 const source=readFileSync('stem_lab/stem_tool_raptorhunt.js','utf8');
-// 66296cfd0 rebuilt the fan: curved, rounded vanes whose row count follows graphicsQuality
-// (an initHuntSim closure variable), and three whole-vane poses (rest, wide, narrow).
-const start=source.indexOf('function createTailFeatherGeometry('),end=source.indexOf('        var tailFanSpread=1;',start);
+// Extract the shared builder independent of the live flight's spread state.
+const start=source.indexOf('function createTailFeatherGeometry(');
+const {end}=parseExpressionAt(source,start,{ecmaVersion:'latest'});
 const build=quality=>Function('THREE','graphicsQuality','return ('+source.slice(start,end).trim()+')')(THREE,quality);
 // Per vane: (core + cap stations) rows x 3 columns, plus one tip vertex.
 const qualities=[['low',(4+3)*3+1],['balanced',(6+5)*3+1]];

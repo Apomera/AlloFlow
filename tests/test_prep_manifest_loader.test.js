@@ -48,6 +48,33 @@ afterEach(() => {
 });
 
 describe('Test Prep manifest lazy loader', () => {
+  it('keeps the practice banks out of the hub and scores their final batches from desktop files', async () => {
+    const script = fs.readFileSync(resolve(root, 'test_prep_hub_module.js'), 'utf8');
+    expect(script).not.toMatch(/TEST_PREP_(?:PACK_INFLATE|DECODE_PACK)|\b\w+_PRACTICE_PACK\b/);
+    const banks = fs.readdirSync(resolve(root, 'test_prep'))
+      .filter(file => file.endsWith('_pack.json') && !file.startsWith('eppp'));
+    expect(banks).toHaveLength(22);
+    const bundled = new Set(Hub.listPacks().map(pack => pack.id));
+    expect(bundled.has('eppp-integrated-2027-preview')).toBe(true);
+    vi.stubGlobal('_isDesktopBundledApp', true);
+    const fetchMock = vi.fn(async url => {
+      if (!banks.some(file => url === './test_prep/' + file)) throw Error('Unexpected request: ' + url);
+      return response(null, 200, fs.readFileSync(resolve(root, 'desktop/web-app/public', url), 'utf8'));
+    });
+    vi.stubGlobal('fetch', fetchMock);
+    for (const file of banks) {
+      const entry = manifest.entries.find(row => row.packUrl === './test_prep/' + file);
+      expect(entry, file).toMatchObject({ visibility: 'public', loadMode: 'lazy', itemCount: 500 });
+      expect(bundled.has(entry.id)).toBe(false);
+      const pack = await Hub.loadManifestPack(entry, { register: false });
+      expect(pack.items, entry.id).toHaveLength(500);
+      const answers = Object.fromEntries(pack.items.slice(400).map(item => [item.id, item.answerIndex]));
+      expect(Hub.buildBatchDiagnostic(pack, answers, {}, 5), entry.id)
+        .toMatchObject({ firstQuestion: 401, lastQuestion: 500, total: 100, correct: 100 });
+    }
+    expect(fetchMock).toHaveBeenCalledTimes(banks.length);
+  }, 60000);
+
   it('validates and lists the generated manifest without pre-bundling AP content', () => {
     expect(Hub.manifestSchemaVersion).toBe(1);
     expect(Hub.portfolioCategories).toEqual([

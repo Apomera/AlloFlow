@@ -891,6 +891,7 @@
           pages.push({ pageNum: p, text: pageText, columns: _ordered.applied ? _ordered.columns : 1 });
           if (_unread.unreadable) pages[pages.length - 1].textLayerUnreadable = true;
         } catch (pageErr) {
+          _recordPipelineNonFatal('extractPdfTextDeterministic', 'page_text_extract');
           const _pmsg = (pageErr && pageErr.message) || String(pageErr);
           pages.push({ pageNum: p, text: '', error: _pmsg });
           pageErrors.push({ pageNum: p, error: _pmsg });
@@ -1382,6 +1383,7 @@
         pageCount: pdf.numPages,
       };
     } catch (e) {
+      _recordPipelineNonFatal('extractPdfStructTree', 'struct_tree_extract');
       warnLog('[PDF StructTree] extraction failed:', e?.message || e);
       return { hasTags: false, error: e?.message || String(e) };
     } finally {
@@ -2786,7 +2788,7 @@
           i = j - 1;
         }
       }
-    } catch (relErr) { try { warnLog('[Stage4-ReleaseProse] non-fatal: ' + (relErr && relErr.message)); } catch (_) {} }
+    } catch (relErr) { _recordPipelineNonFatal('extractPdfTextDeterministic', 'stage4_release_prose'); try { warnLog('[Stage4-ReleaseProse] non-fatal: ' + (relErr && relErr.message)); } catch (_) {} }
     const scales = items.map(it => it.fontScale).filter(n => n > 0).sort((a, b) => a - b);
     const fontScaleMedian = scales.length > 0 ? scales[Math.floor(scales.length / 2)] : 12;
     // Stage 6b: build wraps with two categories — artifacts get /Artifact BMC
@@ -3353,7 +3355,7 @@
       );
       const m = String(resp || '').trim().toLowerCase().match(/[a-z]{2,3}(-[a-z]{2,4})?/);
       return m ? m[0] : null;
-    } catch (e) { try { warnLog('[OCR lang detect] failed — falling back to eng: ' + (e && e.message)); } catch (_) {} return null; }
+    } catch (e) { _recordPipelineNonFatal('ocrExtract', 'ocr_lang_detect'); try { warnLog('[OCR lang detect] failed — falling back to eng: ' + (e && e.message)); } catch (_) {} return null; }
   };
 
   // OCR recognize with bounded, self-healing attempts (Tesseract reliability, 2026-06-18).
@@ -3794,13 +3796,13 @@
             out[p] = txt;
             if (confOut && result && result.data && typeof result.data.confidence === 'number') confOut[p] = Math.round(result.data.confidence);
           }
-        }        catch (_pageErr) { try { warnLog('[Mixed-page OCR] page ' + p + ' failed: ' + (_pageErr && _pageErr.message)); } catch (_) {} }
+        } catch (_pageErr) { _recordPipelineNonFatal('ocrExtract', 'mixed_page_ocr_page'); try { warnLog('[Mixed-page OCR] page ' + p + ' failed: ' + (_pageErr && _pageErr.message)); } catch (_) {} }
         finally {
           if (canvas) { try { canvas.width = 0; canvas.height = 0; } catch (_) {} }
           if (page && typeof page.cleanup === 'function') { try { page.cleanup(); } catch (_) {} }
         }
       }
-    } catch (_e) { try { warnLog('[Mixed-page OCR] setup failed (keeping text-layer): ' + (_e && _e.message)); } catch (_) {} }
+    } catch (_e) { _recordPipelineNonFatal('ocrExtract', 'mixed_page_ocr_setup'); try { warnLog('[Mixed-page OCR] setup failed (keeping text-layer): ' + (_e && _e.message)); } catch (_) {} }
     finally {
       if (pdf) { try { pdf.destroy(); } catch (_) {} }
       try { await _ocrWorkerRelease(); } catch (_) {} // P7: free the shared worker at end-of-batch
@@ -4638,7 +4640,7 @@
             const _hr = await window.mammoth.convertToHtml({ arrayBuffer: mammothBuf });
             const _mdown = _docxHtmlToMarkdown((_hr && _hr.value) || '');
             if (_mdown && _mdown.trim().length > 0) { bodyText = _mdown; usedMammoth = true; usedMammothHtml = true; }
-          } catch (eH) { warnLog('[DOCX Det] convertToHtml failed — falling back to raw text:', eH?.message); }
+          } catch (eH) { _recordPipelineNonFatal('extractDocxTextDeterministic', 'docx_mammoth_html_fallback'); warnLog('[DOCX Det] convertToHtml failed — falling back to raw text:', eH?.message); }
         }
         if (!bodyText && typeof window.mammoth.extractRawText === 'function') {
           const result = await window.mammoth.extractRawText({ arrayBuffer: mammothBuf });
@@ -4647,6 +4649,7 @@
         }
       }
     } catch (e) {
+      _recordPipelineNonFatal('extractDocxTextDeterministic', 'docx_mammoth_fallback');
       warnLog('[DOCX Det] mammoth failed, falling back to jszip+DOM:', e?.message);
     }
     // Augmentation: reuse _gZip (single ZIP parse) to read word/document.xml once + aux parts.

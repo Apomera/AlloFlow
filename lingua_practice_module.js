@@ -6239,6 +6239,57 @@ useEffect(function(){
   LinguaPractice._chatPrompt=chatPrompt;
   LinguaPractice._pictureFeedbackPrompt=pictureFeedbackPrompt;
   LinguaPractice._speak=speak;
+  LinguaPractice.createHistoryProps = ({ configs, submissions, isTeacherMode, studentNickname, appendItem }) => {
+    const records = (items, submission) => items.map(item => ({
+      historyId: String(item.id || '').slice(0, 180),
+      savedAt: item.timestamp instanceof Date && Number.isFinite(item.timestamp.getTime())
+        ? item.timestamp.toISOString()
+        : String(item.timestamp || (submission && item.data?.generatedAt) || '').slice(0, 80),
+      data: item.data,
+    }));
+    return {
+      configRecords: isTeacherMode ? records(configs, false) : [],
+      submissionRecords: isTeacherMode ? records(submissions, true) : [],
+      onSaveConfig: isTeacherMode ? (config) => {
+          const practiceSet = config?.practiceSet || {};
+          const lesson = practiceSet.lesson || practiceSet;
+          const language = config?.profile?.target || practiceSet.language || 'Language';
+          const vocabCount = Array.isArray(lesson?.vocabulary) ? lesson.vocabulary.length : 0;
+          const assignmentTitle = String(config?.assignment?.title || '').trim().replace(/\s+/g, ' ').slice(0, 120);
+          const assignmentRevision = Math.max(0, Math.min(999, Math.floor(Number(config?.assignment?.revision) || 0)));
+          const item = {
+              id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+              type: 'lingua-config',
+              title: 'A/\u6587 ' + (assignmentTitle || practiceSet.name || lesson?.title || 'Lingua Lesson'),
+              data: config,
+              timestamp: new Date(),
+              meta: [language, vocabCount + ' vocabulary items', assignmentRevision ? 'Revision ' + assignmentRevision : ''].filter(Boolean).join(' \u00b7 '),
+          };
+          appendItem(item);
+      } : null,
+      onSaveSubmission: (submission) => {
+          const language = submission?.targetLanguage || submission?.language?.target || submission?.profile?.target || (typeof submission?.language === 'string' ? submission.language : '') || 'Language';
+          const learnerCodename = String(submission?.learnerCodename || '').trim().replace(/\s+/g, ' ').slice(0, 100);
+          const learner = learnerCodename || studentNickname || 'Learner';
+          const assignmentTitle = String(submission?.assignment?.title || '').trim().replace(/\s+/g, ' ').slice(0, 120);
+          const assignmentRevision = Math.max(0, Math.min(999, Math.floor(Number(submission?.assignment?.revision) || 0)));
+          const activityCount = Array.isArray(submission?.activity)
+              ? submission.activity.reduce((total, event) => total + Math.max(0, Number(event?.count || 0)), 0)
+              : (Array.isArray(submission?.events)
+                  ? submission.events.length
+                  : (Array.isArray(submission?.activityLog) ? submission.activityLog.length : Number(submission?.summary?.activityCount || 0)));
+          const item = {
+              id: Date.now().toString() + Math.random().toString(36).substr(2, 9),
+              type: 'lingua-submission',
+              title: 'A/\u6587 ' + (submission?.title || (learner + ': ' + (assignmentTitle || language + ' Learning Record'))),
+              data: submission,
+              timestamp: new Date(),
+              meta: [language, learnerCodename, activityCount + ' activities', assignmentRevision ? 'Revision ' + assignmentRevision : ''].filter(Boolean).join(' \u00b7 '),
+          };
+          appendItem(item);
+      },
+    };
+  };
   window.AlloModules.LinguaPractice=LinguaPractice;
   console.log('[CDN] LinguaPractice loaded');
 })();

@@ -1,11 +1,7 @@
 import fs from 'node:fs';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { sliceTopLevelBlock } from './helpers/host_source.js';
+import { playerSource } from './helpers/speech_player.js';
 
-const hostSource = fs.readFileSync('AlloFlowANTI.txt', 'utf8');
-// The player block ended at the next '/**' until the ANTI comment ratchet removed it (8dce94eed):
-// slice through the block's own closing brace instead.
-const playerSource = sliceTopLevelBlock(hostSource, "if (typeof window !== 'undefined' && !window.AlloSpeechPlayer)", { file: 'AlloFlowANTI.txt' });
 const helperSource = fs.readFileSync('audio_helpers_module.js', 'utf8');
 let cleanups = [];
 beforeEach(() => localStorage.removeItem('alloflow_ai_config'));
@@ -17,6 +13,41 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 const flush = async () => { for (let i = 0; i < 8; i++) await Promise.resolve(); };
+
+describe('localized offline voice notifications', () => {
+  const header = fs.readFileSync('view_header_source.jsx', 'utf8');
+  const start = header.indexOf('const startPiperLangDownload =');
+  const end = header.indexOf('const voiceText =', start);
+  if (start < 0 || end <= start) throw new Error('Piper download handlers missing');
+  const handlers = new Function('loadPiper', 'addToast', 't', `
+    const piperDownloadingLang = '', piperRemovingLang = '', kokoroCapability = { ok: true };
+    const piperOutputLanguages = {}, noop = () => {};
+    const setPiperDownloadingLang = noop, setPiperDownloadPct = noop, setPiperRemovingLang = noop, setPiperSavedByLang = noop;
+    ${header.slice(start, end)}
+    return [startPiperLangDownload, removePiperLangDownload];
+  `);
+  it.each(['hebrew', 'french_canadian', 'tamil', 'chin_hakha', 'karen', 'marshallese'])('inserts the chosen language into %s success and error messages', async slug => {
+    const pack = JSON.parse(fs.readFileSync('lang/' + slug + '.js', 'utf8'));
+    const t = (key, params) => key.split('.').reduce((o, k) => o?.[k], pack)?.replace('{lang}', () => params.lang);
+    const piper = {
+      preloadLanguage: vi.fn().mockResolvedValueOnce(true).mockResolvedValueOnce(false),
+      removeLanguage: vi.fn().mockResolvedValueOnce(true).mockRejectedValueOnce(new Error('offline'))
+    };
+    const toast = vi.fn();
+    const [download, remove] = handlers(async () => piper, toast, t);
+    const label = 'Español';
+    await download('es', label);
+    await remove('es', label);
+    await download('es', label);
+    await remove('es', label);
+    const message = name => pack.header['piper_' + name + '_toast'].replace('{lang}', label);
+    expect(toast.mock.calls).toEqual([
+      [message('downloading'), 'info'], [message('ready'), 'success'], [message('removed'), 'info'],
+      [message('downloading'), 'info'], [message('download_failed'), 'error'], [message('remove_failed'), 'error']
+    ]);
+    for (const [text] of toast.mock.calls) expect(text).toContain(label);
+  });
+});
 function fakeAudioClass(instances, playImpl) {
   return class {
     constructor(url) {

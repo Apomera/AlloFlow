@@ -1,0 +1,19 @@
+{
+  "session_modal.qr_ready": "Koodhka QR waa diyaar",
+  "session_modal.qr_loading": "Koodhka QR ayaa la diyaarinayaa…",
+  "session_modal.tab_personal_ai": "Ardaydu waxay ku xiri karaan tabkan adeeg-bixiyahooda AI.",
+  "session_modal.generation_off": "Abuurista nuxurka ee AI way sii dansanaanaysaa.",
+  "session_modal.poster_code": "Koodhka beddelka ah ee fasalka",
+  "session_modal.poster_invite": "Iskaan garee koodhka QR si aad ugu biirto. Martiqaadkani wuxuu shaqeeyaa oo keliya inta kalfadhiga macallinku socdo.",
+  "session_modal.poster_downloaded": "Daaqaddii soo booday waa la xannibay. Boodhka QR ee daabacaadda ayaa loo soo dejiyey fayl HTML ah.",
+  "session_modal.use_direct": "Soo afjar kalfadhigan oo fur {method} si aad bogag ugu wadaagto koodhka QR, u isticmaasho saacad-tiriyeyaal oo aad u samayso hubinno degdeg ah adigoon wax kale dejin.",
+  "session_modal.use_mailbox": "Soo afjar kalfadhigan oo ku bilow kalfadhi cusub {method}. Ardaydu way iskaan garayn karaan oo ku biiri karaan iyagoon koonto lahayn.",
+  "session_modal.no_evidence": "Wax caddayn hawleed ah lama diiwaangelin",
+  "session_modal.no_evidence_help": "Marka hore hubi gelitaanka, kadibna dir agab taageero oo ka yar ama ka duwan.",
+  "session_modal.partial_evidence": "Ka qaybgal qayb ka mid ah hawsha",
+  "session_modal.partial_evidence_help": "Dir agab dabagal oo baahida gaar ahaan u daboolaya ama dib u fur hawsha adigoo waqti dheeraad ah siinaya.",
+  "session_modal.catch_up": "Waxaa loo baahan yahay in la dhammaystiro wixii la seegay",
+  "session_modal.catch_up_help": "Kalfadhigan ama kan xiga ku diyaari ama ku dir agab lagu dhammaystiro wixii la seegay.",
+  "session_modal.growth": "Horumarka ka dhashay dib-u-eegista waa la diiwaangeliyey",
+  "session_modal.growth_help": "Ammaan dib-u-eegista waxtarka lahayd oo sii wad habka taageerada ee guulaystay."
+}

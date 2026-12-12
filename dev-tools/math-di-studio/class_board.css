@@ -1,0 +1,47 @@
+/* This style and the current public frame are the only classroom content
+   copied into the separate window. Scale from the actual display area. */
+.class-space{container-type:inline-size;color:#113d36;font:1rem/1.34 system-ui,sans-serif;overflow-wrap:anywhere;background:#f8faf5}
+.class-space *{box-sizing:border-box}
+.class-space .class-sr,.class-screen>.class-sr{position:absolute;clip-path:inset(50%);width:1px;height:1px;white-space:nowrap;overflow:hidden}
+.class-screen{--screen-height:100vh;--screen-height:100dvh;margin:0;min-height:var(--screen-height);background:#f8faf5}
+.class-screen>.class-space{display:grid;min-height:var(--screen-height);align-content:center}
+.class-face{padding:clamp(.75rem,3.3cqi,3.5rem);font-size:clamp(1rem,3.2cqi,3rem);line-height:1.35}
+.class-face.class-large{font-size:clamp(1.32rem,4.1cqi,4rem)}
+.class-top{display:flex;gap:.75em;flex-wrap:wrap;align-items:center;justify-content:space-between;font-weight:650;font-size:max(1rem,.72em);color:#21564b}
+.class-section{margin:.65em 0;padding:.5em .85em;background:#e6f2e7;border-left:.15em solid #1d6659;font-size:max(1rem,.78em)}
+.class-section strong{display:block}
+.class-signal{border:2px solid currentColor;border-radius:2em;padding:.23em .85em;background:#e6f3e9}
+.class-signal.respond{color:#fff;background:#784110;border-color:#784110}
+.class-blank{display:grid;align-content:center;place-items:center;color:#d6e4da;background:#0f302c;min-height:22cqi;font-size:clamp(16px,2cqi,2rem)}
+.class-screen>.class-space:has(.class-blank){background:#0f302c}
+.class-content{padding-block:1.2em .45em}
+.class-pair{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,.93fr);align-items:center;gap:1em}
+.class-space .class-q{font:700 2.35em/1.2 system-ui,sans-serif;letter-spacing:.01em;color:#103f34;margin:0;font-variant-numeric:tabular-nums;text-wrap:balance}
+.class-space .class-story{font-size:1.34em;line-height:1.32;letter-spacing:normal}
+.class-space .class-pair .class-q:not(.class-story){font-size:1.53em}
+.class-cue{margin-top:.9em;border-left:.21em solid #a65c20;padding:.3em .6em;background:#fff5d8;color:#58351a}
+.class-cue strong{display:block;font-size:max(.88em,1rem)}
+.class-choice{margin:.85em 0 .35em;color:#2b5d52;font-size:.88em}
+.class-options{display:grid;gap:.45em .75em;list-style:upper-alpha inside;margin:.22em 0 0;padding:0;grid-template-columns:repeat(2,minmax(0,1fr))}
+.class-options li{border:1.5px solid #537d70;color:#163b34;padding:.35em .65em;background:#fff;border-radius:.4em}
+.class-options li::marker{font-weight:650;color:#16594c}
+.class-proof,.class-answer{margin-top:.55em;color:#0d5b47;font-weight:700;font-size:1.15em}
+.class-method{margin-top:.48em;color:#234c44;font-size:.95em}
+.class-art{background:#fff;border-radius:.5em;border:1px solid #94afa3;padding:.4em}
+.class-art svg{display:block;width:100%;height:auto;forced-color-adjust:none;background:#fff}
+.class-art svg text{font-family:system-ui,sans-serif}
+@container (max-width:32rem){
+ .class-pair{grid-template-columns:minmax(0,1fr)}
+ .class-options{grid-template-columns:minmax(0,1fr)}
+ .class-space .class-q{font-size:1.62em}
+ .class-space .class-story{font-size:1.14em}
+ .class-content{padding-block:.8em .35em}
+}
+@media(forced-colors:active){
+ .class-space .class-signal.respond{border:4px double CanvasText}
+}
+@media print{
+ .class-screen,.class-screen>.class-space{min-height:0}
+ .class-face,.class-face.class-large{font-size:14pt}
+ .class-space .class-signal.respond{color:black}
+}

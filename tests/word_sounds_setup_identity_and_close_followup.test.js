@@ -57,6 +57,35 @@ beforeEach(()=>{
 afterEach(()=>{act(()=>root.unmount());container.remove();vi.unstubAllGlobals();});
 
 describe('setup learner contract during preparation',()=>{
+ it.each([
+  [false,{},0.85],
+  [false,{wordSoundsTtsSpeed:1.25},0.85],
+  [true,{wordSoundsTtsSpeed:1},1],
+  [true,{ttsSpeed:0.65},0.65],
+ ])('uses the practice default only for new lessons (reopened=%s, config=%j)',async(reopened,config,rate)=>{
+  props.syllableReviewSession.setupDraft.sessionType='practice';
+  if(!reopened) props.preloadedWords=[];
+  props.preparedSessionConfig=config;
+  props.ttsSpeed=1;
+  await mount();
+  expect(Number(container.querySelector('[data-ws-lesson-speed]').value)).toBe(rate);
+ });
+ it('starts practice at the teacher speed and keeps the choice in the lesson draft',async()=>{
+  props.syllableReviewSession.setupDraft.sessionType='practice';
+  props.preparedSessionConfig={wordSoundsTtsSpeed:0.85};
+  window.AlloModules.WordSoundsPhonemes={lookup:()=>[]};
+  props.syllableReviewSession.setupDraft.imageVisibilityMode='off';
+  await mount();
+  const slider=container.querySelector('[data-ws-lesson-speed]');
+  expect(slider.value).toBe('0.85');
+  await act(async()=>Simulate.change(slider,{target:{value:'0.7'}}));
+  expect(props.syllableReviewSession.setupDraft.lessonSpeed).toBe(0.7);
+  const prepare=container.querySelector('[data-ws-setup-start-btn]');
+  expect(prepare.disabled,container.querySelector('#ws-start-blocked-bar').textContent).toBe(false);
+  await click(prepare);
+  await act(async()=>vi.waitFor(()=>expect(props.onStartGame).toHaveBeenCalledOnce(),{timeout:3000}));
+  expect(props.onStartGame.mock.calls[0]?.[5]).toMatchObject({wordSoundsTtsSpeed:0.7,ttsSpeed:0.7});
+ });
  it.each(['Learner A',''])('locks the confirmed learner %j until the pending run completes',async learner=>{
   props.syllableReviewSession.setupDraft.probeStudent=learner;const pending=deferTts();await mount();
   await click(start());expect(pending.signals).toHaveLength(1);expect(input().disabled).toBe(true);

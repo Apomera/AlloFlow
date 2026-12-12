@@ -16,7 +16,7 @@ function section(from, to) {
 }
 
 // The host's loader pieces, run against a stub that records real loads.
-function makeHost({ search = '', stored = null } = {}) {
+function makeHost({ search = '', stored = null, studentEntry = false } = {}) {
   const loaded = [];
   const listeners = [];
   const window = { AlloModules: {}, __alloModuleLoadDiagnostics: null, addEventListener: (type, fn) => listeners.push([type, fn]) };
@@ -25,7 +25,7 @@ function makeHost({ search = '', stored = null } = {}) {
   const code = section('    const __alloDeferredModuleNames = Object.create(null);', '    const __alloLoadModuleNow = (name, url) => {')
     + section('    const loadModule = (name, url) => {', '    window.__alloRetryModule = function(name) {')
     + section('    window.__alloPromoteModule = function(name) {', '    // A #sel-hub/<tool> link clicked');
-  const run = Function('window', 'location', 'localStorage', 'loaded',
+  const run = Function('window', 'location', 'localStorage', 'loaded', '_alloHasAnyStudentEntry',
     'let __alloBootstrappingModules = true;\n'
     + 'const __alloBootCriticalModules = new Set(["HostHandlers"]);\n'
     + 'const __alloDeferredModuleQueue = [];\n'
@@ -34,7 +34,7 @@ function makeHost({ search = '', stored = null } = {}) {
     + 'const __alloLoadModuleNow = (name, url) => { loaded.push([name, url]); __alloModuleRegistry[name] = { status: "pending" }; };\n'
     + code
     + '\nreturn { loadModule, queue: __alloDeferredModuleQueue, names: __alloDeferredModuleNames, parked: __alloParkedModules, endBoot: () => { __alloBootstrappingModules = false; } };');
-  return { window, loaded, listeners, ...run(window, location, localStorage, loaded) };
+  return { window, loaded, listeners, ...run(window, location, localStorage, loaded, () => !!studentEntry) };
 }
 
 describe('dependencies load with the module that reads them', () => {
@@ -134,6 +134,20 @@ describe('on-demand module loader', () => {
   it('an on-demand module is only read through its gate, never read directly by host code', () => {
     const list = ['CinematicStudio', 'AccessibilityLab', 'AuditRemediator', 'CommunityCatalog'];
     for (const name of list) expect(source.match(new RegExp('AlloModules\\??\\.' + name + '\\b', 'g')) || [], name).toEqual([]);
+  });
+  it('parks teacher/clinical/unused-view modules when booting from a student homework/QR link and promotes them on demand', () => {
+    const host = makeHost({ studentEntry: true });
+    host.loadModule('TeacherModule', 'teacher.js?v=1');
+    host.loadModule('ViewQuizModule', 'view_quiz.js?v=1');
+    host.loadModule('ViewRenderersModule', 'view_renderers.js?v=1');
+    expect(host.window.__alloIsStudentLinkBoot).toBe(true);
+    expect(host.queue.map(q => q.name)).toEqual(['ViewRenderersModule']);
+    expect(Object.keys(host.parked).sort()).toEqual(['TeacherModule', 'ViewQuizModule']);
+    host.endBoot();
+    expect(host.window.__alloPromoteModuleForKey('QuizView')).toBe(true);
+    expect(host.loaded).toEqual([['ViewQuizModule', 'view_quiz.js?v=1']]);
+    expect(host.window.__alloReleaseStudentParkedModules()).toBe(1);
+    expect(host.queue.map(q => q.name)).toEqual(['ViewRenderersModule', 'TeacherModule']);
   });
 });
 

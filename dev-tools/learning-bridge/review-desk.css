@@ -1,0 +1,56 @@
+#desk{width:min(850px,96%);overflow-wrap:anywhere}
+#desk .dialog-head>div{flex:1}
+#desk-title{width:fit-content}
+#desk-title:focus-visible{outline:3px solid #9c430b;outline-offset:3px}
+#desk .dialog-head small{margin:0 0 5px}
+#desk .dialog-body{padding-top:10px}
+#desk .dialog-body p,#desk .dialog-body label{font-size:1rem}
+#desk h3{margin:0;font-size:1.06rem}
+#desk .desk-actions{display:flex;flex-wrap:wrap;gap:10px;margin:16px 0}
+#desk-intro,#desk-counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+#desk-intro>div,#desk-counts>div{background:#f0f6ee;border-radius:12px;padding:14px}
+#desk-intro>div+div{background:#fff7e6}
+#desk-counts{grid-template-columns:repeat(4,minmax(0,1fr))}
+#desk-counts>div{font-size:0.95rem}
+#desk-counts strong{display:block;font-size:1.6rem;line-height:1.15}
+#desk-counts .attention,#desk-message:not(:empty){color:#713706;background:#fff2d9}
+#desk-copies{margin:12px 0;padding:12px;background:#fff3db;color:#633306;border-radius:9px}
+#desk-copies button{margin:4px}
+#desk-message:not(:empty),#desk-trends{border-radius:9px;padding:9px 12px}
+#desk #desk-trends{background:#ebf4fc;color:#163f67;margin-top:12px}
+#desk-trends>div{display:flex;align-items:center;gap:8px;justify-content:space-between;flex-wrap:wrap;margin:6px 0}
+#desk-trends span{flex:1 1 16rem}
+#desk-trends button{color:#fff;background:#174766;border-color:#174766}
+#desk-trends button:hover{background:#0d344e}
+#desk-trends .desk-related{color:#163f67;background:white;border:1px solid #9db0c0}
+#desk-trends .desk-related:hover{background:#d7eaf9}
+#desk #desk-trends p{margin:0;color:#193d57;font-size:.94rem}
+#desk #desk-demo-note{border-inline-start:4px solid #24615a;padding:6px 12px;background:#f0f6ee}
+#desk .desk-options{gap:6px;margin-top:12px}
+#desk .desk-options label{display:flex;align-items:center;gap:8px;max-width:100%;margin:0;min-height:44px}
+#desk .desk-options select{width:auto;flex:1;min-width:0}
+#desk .desk-options label:first-child{white-space:nowrap}
+#desk .desk-options input{height:20px;width:20px;accent-color:#184a41}
+#desk-list{margin:0 0 12px;padding:0;list-style:none;border-top:1px solid #cfded6}
+#desk-list li{display:flex;align-items:center;gap:10px;flex-wrap:wrap;padding:14px 0;border-bottom:1px solid #cfded6}
+#desk-list li>div{flex:1 1 16rem;min-width:0}
+#desk-list li span,#desk-list li bdi{display:block;color:#3b5d54}
+#desk-list .issue{color:#8b3707}
+#desk .dialog-body .desk-fine,#desk-custom{font-size:.94rem}
+#desk-back{font-size:.95rem;line-height:1.15;padding:6px 12px;width:auto;margin-left:auto}
+@media(max-width:590px){
+  #desk .dialog-head,#desk .dialog-foot{padding:10px 14px}
+  #desk .dialog-head small{display:none}
+  #desk .dialog-head h2{font-size:1.25rem}
+  #desk .dialog-body{padding:6px 14px}
+  #desk-intro{grid-template-columns:1fr}
+  #desk-counts{grid-template-columns:repeat(2,minmax(0,1fr))}
+  #desk-counts>div{padding:10px}
+  #desk .desk-actions button,#desk-list button{flex:auto}
+  #desk-custom{font-size:.88rem}
+}
+@media(max-height:460px){
+  #desk .dialog-foot,#desk .dialog-head small{display:none}
+  #desk .dialog-head{padding:6px 14px}
+}
+@media print{body:has(#desk[open]) *{display:none!important}}

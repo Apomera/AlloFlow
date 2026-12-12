@@ -1,0 +1,9 @@
+{
+  "roles.independent": "Người tự học",
+  "roles.voice_access_tip": "Trình duyệt hoặc hệ điều hành có thể yêu cầu bạn bật micrô một lần. Sau khi bạn cấp quyền, hệ thống sẽ bắt đầu lắng nghe lệnh thoại liên tục. Bạn có thể chọn dùng Điều khiển giọng nói hoặc không. Bạn vẫn có thể dùng màn hình cảm ứng, thiết bị trỏ hoặc bàn phím.",
+  "modals.entry.subtitle": "Nhập bí danh dùng trong lớp hoặc biệt danh của bạn để bắt đầu.",
+  "modals.entry.cmd_randomize_codename": "Chọn một bí danh riêng khác",
+  "modals.entry.cmd_start_new_work_confirm": "Bắt đầu không gian học tập mới với bí danh riêng hiển thị trên thiết bị này?",
+  "speech_setup.ui.storage_available": "Dung lượng trống: {free} MB",
+  "speech_setup.ui.include_voice_clips": "Bao gồm các đoạn ghi âm giọng nói của tôi ({count})"
+}

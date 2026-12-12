@@ -1,0 +1,92 @@
+.teacher nav button{padding-inline:9px}
+.story-grid{align-items:start}
+.story-card{text-align:left;min-height:0;align-items:stretch;background:#e5efe5}
+.story-words{font:600 clamp(22px,2.2vw,30px)/1.36 Georgia;text-wrap:pretty}
+.story-ask:not([hidden]){display:block;color:#114e43;margin-top:12px}
+.story-read-tools{margin-top:16px;gap:7px}
+.story-reader [hidden]{display:none}
+.story-proposal{border:2px dashed #978661;border-radius:12px;background:#fff7e7;padding:13px;margin:12px 0;font-weight:660}
+.story-proposal b{font-size:21px}
+.story-paper .story-claim{font-size:10pt}
+.story-read-tools button,.story-tools a,.story-tools button{font-size:15px;padding:8px 10px}
+.story-read-tools button[aria-pressed=true]{background:#15594c;color:white}
+.story-proof{text-align:left;width:100%;font-size:17px}
+.story-proof p{margin:7px 0}
+.story-corrections{border-top:1px solid #cdded1;margin-top:17px;padding-top:14px}
+.story-corrections .row,.story-tools{gap:8px}
+.story-corrections button{font-size:16px;padding:8px 12px;text-align:left}
+.story-contrast p{margin-top:10px}
+.story-trail{margin:0 0 12px}
+.story-diagram{border:1px solid #bbd2c7;background:#fff;border-radius:14px;padding:14px;margin:16px 0}
+.tape-row{display:flex;gap:2px;min-width:0;margin-bottom:4px}
+.tape-part{background:#cce6d8;color:#153d32;padding:4px 0;min-height:36px;display:grid;place-items:center;font-size:19px;font-weight:700;border:1px solid #255344;min-width:0}
+.tape-part.whole{background:#154c43;color:#fff}
+.tape-part.accent{background:#ffe3b8;color:#6a350f;border-color:#97511c}
+.tape-part.gap-part{background:#fff5e5;border:2px dashed #9f5016;color:#7d3914}
+.story-values{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:10px;justify-content:flex-start}
+.story-values span{padding:3px 7px;background:#eaf2ef;font-size:15px;border-radius:6px}
+.story-values .wanted{background:#fff0d7;color:#73380d}
+.story-values strong{margin-left:4px}
+.story-relation,.story-answer{font-size:clamp(20px,2vw,25px);font-weight:720}
+.story-answer{display:block;border-top:1px solid #bad1c4;padding-top:10px;margin-top:10px}
+.story-work{color:#215643;font-weight:580}
+.story-check{padding:10px 14px;background:#f8efdc;border-radius:10px}
+.story-choices{display:grid;gap:10px}
+.story-choices button{font-size:19px;text-align:left}
+.story-player #story-number{width:122px}
+.story-pair>div{background:#edf4ee;padding:16px;border-radius:12px;font:600 20px/1.4 Georgia}
+.story-pair>div+div{background:#f5f5ed}
+.story-pair small{font-family:system-ui,sans-serif}
+.story-log{padding-left:24px}
+.story-log li{border-top:1px solid #cbdbd2;padding:10px 0}
+.story-log p{margin:5px 0}
+.story-board .story-words{font-size:clamp(26px,2.7vw,36px)}
+.story-board .story-question{font:600 clamp(26px,3vw,36px) Georgia}
+.story-board #story-reveal{padding:16px}
+.story-board .story-diagram{margin:0 0 8px;padding:10px}
+.story-board .story-proof{font-size:clamp(17px,1.6vw,22px);line-height:1.33}
+.story-board .story-proof p{margin:5px 0}
+.story-board .story-answer{padding-top:6px;margin-top:6px}
+.story-board #actions button{min-height:44px}
+.story-board .story-grid{align-items:stretch}
+.story-board .story-card{justify-content:center;min-height:350px}
+.story-board .response{margin-top:14px;text-align:center;font-size:22px;padding:10px}
+.story-board .tools{margin-bottom:12px}
+@media(min-width:950px){
+ .story-board header>div{padding-block:9px}
+ .story-board main{padding-top:10px}
+ .story-board h1{font-size:36px;margin-bottom:0}
+ .story-board small{margin-bottom:4px}
+ .story-board .board-tools{margin-top:10px}
+}
+@media(max-width:1140px){
+ .teacher nav{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:3px}
+ .teacher nav button{padding-inline:3px;border-radius:8px}
+}
+@media(max-width:740px){
+ .teacher nav button{font-size:14px;line-height:1.2;padding:5px 1px}
+ .story-board .story-card{min-height:0}
+ .story-diagram{padding:9px}
+ .story-trail{gap:4px}
+ .story-trail span{font-size:13px;padding:4px 7px}
+ .story-tools>*{flex:1 1 45%;text-align:center}
+ .story-read-tools button{padding-inline:7px}
+ .story-card .story-words{font-size:23px}
+ .story-values span{font-size:14px}
+}
+@media(max-width:360px){.teacher nav button{font-size:13px}}
+@media(max-width:315px){.teacher nav{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media print{
+ .story-paper .paper-item{padding:8px 0;line-height:1.36}
+ .story-paper .paper-item b{font-size:12pt}
+ .story-paper .paper-item p{margin-top:5px}
+ .story-paper .story-diagram{padding:6px 10px;margin:6px 0 0}
+ .story-paper .tape-part{font-size:11pt;padding:1px 0;min-height:20px}
+ .story-paper .story-values{margin:0}
+ .story-paper .story-values span{font-size:10pt}
+ .story-paper small{margin:0}
+ .story-paper h1{margin:2px 0}
+ .story-fold{margin-top:9px;padding-top:7px;border-top:2px dashed #31584f;break-inside:avoid}
+ .story-fold .story-claim{display:flex;justify-content:space-between;gap:8px;padding:4px 0}
+ .story-fold .story-claim span:last-child{white-space:nowrap}
+}

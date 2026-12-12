@@ -1,0 +1,225 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A practical four-week reading routine, observation sheet, student feedback slips and optional check rehearsal for one Grade 9 class.">
+<title>Portland High School | Teacher guide for the reading pilot</title>
+<style>
+@page { size: Letter portrait; margin: 0; }
+:root { --ink:#172930; --pine:#104f49; --rule:#bfd1cf; --wash:#eaf4f1; --dim:#405866; --gold:#92510b; --sand:#fff4df; }
+* { box-sizing:border-box; }
+body { margin:0; background:#e5ebe9; color:var(--ink); font:11.15pt/1.37 "Segoe UI",Arial,sans-serif; font-variant-numeric:tabular-nums; }
+.page { background:white; width:8.5in; min-height:11in; padding:.47in .62in .39in; margin:22px auto; box-shadow:0 4px 18px #1836321c; display:flex; flex-direction:column; }
+header,footer { display:flex; gap:.5em; justify-content:space-between; align-items:center; color:var(--dim); font-size:9pt; }
+header { padding-bottom:.105in; border-bottom:2.5px solid var(--pine); text-transform:uppercase; letter-spacing:.08em; font-weight:700; }
+header span:first-child,footer b { color:var(--pine); }
+header span+span { text-align:right; }
+footer { margin-top:auto; padding-top:.11in; border-top:1px solid var(--rule); }
+footer b { white-space:nowrap; letter-spacing:.06em; }
+article { padding-bottom:.13in; }
+h1,h2,h3,p,table,ol,blockquote { margin:0; }
+h1,h2 { margin:.2in 0 .12in; font:700 26pt/1.08 Georgia,serif; text-wrap:balance; letter-spacing:-.025em; color:#12242b; }
+h1 { font-size:31pt; }
+h3 { margin:.16in 0 .06in; font-size:13.2pt; color:var(--pine); line-height:1.16; }
+p { margin:0 0 .085in; }
+.lead { margin-bottom:.16in; color:#25434b; font-size:12.4pt; line-height:1.33; }
+.small { font-size:10pt; line-height:1.35; color:var(--dim); }
+table { width:100%; border-collapse:collapse; font-size:10.7pt; line-height:1.28; margin:.12in 0 .14in; }
+th,td { padding:7px 9px; vertical-align:top; text-align:left; border-bottom:1px solid var(--rule); }
+thead th { background:var(--pine); color:#fff; font-weight:600; }
+tbody th { color:#143a38; font-weight:650; }
+tbody tr:nth-child(even) { background:#f3f7f6; }
+.dense td,.dense th { padding:6px 8px; }
+ol { padding:0 0 0 1.32em; margin:.08in 0 .12in; }
+li { padding-left:.2em; margin-bottom:.065in; }
+li::marker { font-weight:700; color:var(--pine); }
+.aside,blockquote { padding:.115in .155in; margin:.13in 0; background:var(--wash); border-left:4px solid var(--pine); }
+.aside>p:last-child,article>p:last-child { margin-bottom:0; }
+.aside b:first-child { color:var(--pine); }
+.amber { background:var(--sand); border-left-color:var(--gold); }
+.amber b:first-child { color:#783d00; }
+blockquote { margin:.08in 0; padding:.09in .13in; font-size:11.3pt; }
+.numbers { display:grid; grid-template-columns:repeat(3,1fr); border-block:1px solid var(--rule); padding:.13in 0; margin:.10in 0 .13in; }
+.numbers>div { padding:0 .14in; font-size:10.4pt; line-height:1.34; border-left:1px solid var(--rule); }
+.numbers>div:first-child { border-left:0; padding-left:0; }
+.numbers b { display:block; font:700 20pt/1.1 Georgia,serif; color:var(--pine); margin-bottom:.04in; }
+.line { border-bottom:1px solid #6d8588; min-height:.46in; font-size:10pt; color:#304f58; padding-top:.02in; }
+.write { display:grid; grid-template-columns:1fr 1fr; gap:12px 24px; margin:.14in 0; }
+.box { display:inline-block; height:.13in; width:.13in; border:1.2px solid var(--pine); margin-right:.03in; }
+.nowrap { white-space:nowrap; }
+@media screen and (max-width:830px) {
+  .page { margin:0 0 12px; width:100%; min-height:auto; padding:clamp(16px,4vw,42px); }
+  h1,h2 { font-size:clamp(25px,6vw,34px); }
+  table { font-size:clamp(13px,2.25vw,14.5px); }
+  th,td,.dense td,.dense th { padding:6px; overflow-wrap:anywhere; }
+  .write,.numbers { grid-template-columns:1fr; gap:12px; }
+  .numbers>div { padding:0; border-left:0; }
+  .nowrap { white-space:normal; }
+}
+@media print {
+  body { background:white; print-color-adjust:exact; -webkit-print-color-adjust:exact; }
+  .page { height:11in; margin:0; box-shadow:none; break-after:page; }
+  .page:last-child { break-after:auto; }
+}
+
+.tick { color:#124b45; font-weight:bold; }
+.results { font-size:10.3pt; }
+.results td,.results th { padding:8px 6px; }
+.results td { text-align:center; vertical-align:middle; }
+.answer { min-height:.4in; margin-bottom:.07in; border-bottom:1px solid #7b928f; }
+.item { font-weight:600; padding:0 3px; border-bottom:1px dotted var(--pine); }
+.tear { border-top:1.5px dashed #7b9594; margin:.16in 0 .14in; }
+.prompt { font:12.7pt/1.65 "Segoe UI",Arial,sans-serif; margin:.12in 0; }
+.slip p { font-size:11.5pt; margin-bottom:.075in; }
+.slip h3 { margin-top:.11in; }
+.slip .answer { min-height:.32in; margin-bottom:.08in; }
+.accent { line-height:1.32; color:var(--pine); font-weight:650; }
+.card { padding:.12in .17in; border:1px solid var(--rule); border-top:4px solid var(--pine); background:#f6faf9; border-radius:4px; }
+.card h3 { margin-top:0; }
+.card p:last-child { margin-bottom:0; }
+@media screen and (max-width:700px){ .results td,.results th { padding:6px 3px; } .results { font-size:12.3px; } .prompt {font-size:16px;} }
+
+#page-2 .results :is(th,td) { padding-block:6px; }
+#page-4 .results tbody th { height:.55in; }
+.slip, .line { overflow-wrap:anywhere; }
+@media print, screen and (min-width:700px) { .item { white-space:nowrap; } }
+@media screen and (max-width:700px) { .results { table-layout:fixed; } .results td,.results th { width:auto !important; } }
+
+</style>
+</head>
+<body>
+<main>
+<section class="page" id="page-1" aria-label="Teaching routine">
+<header><span>Packets &nbsp; / &nbsp; Classroom guide</span><span>Teaching routine</span></header>
+<article>
+<h1>Ten minutes after the lesson</h1>
+<p class="lead">One teacher. One Grade 9 class. Four short practice sessions. The skill is choosing a word that fits a passage and showing the clue that makes it fit.</p>
+<div class="aside"><b>Start here.</b> Pages 1-3 cover the whole practice trial. Pages 4-5 are a separate, optional exercise. The RTI study workspace, student rosters and score exports are unnecessary for this trial.</div>
+<h3>Prepare with a colleague</h3>
+<p>After school and district clearance, confirm participation choices, family communication, approved devices, individual profiles, language supports and an accessible alternative. Preview each passage with a multilingual educator. Keep check material private. Use a fictional practice run to test the device, keyboard, text size and file cleanup.</p>
+<p>Extract the teacher kit. Give students only the current <b>Practice</b> file through the approved channel. The label is fixed as <b>Reader</b>. Review the two draft prompts for each language needed. The passages, choices and some feedback remain in English. Arrange other supports as needed.</p>
+<h3>Teach first</h3>
+<p>Model with a different example. “The field was soaked. The team moved practice <b>indoors / uphill / earlier</b> to stay dry.” Think aloud. “Soaked means wet. I need a place with a roof. Indoors would keep us dry.” Do another example together. Show how to ask for help and how a retry works.</p>
+<table class="dense"><thead><tr><th style="width:23%">Last ten minutes</th><th>Teacher and students</th></tr></thead><tbody>
+<tr><th>0-1 &nbsp; Open</th><td>Check the title. Choose directions and reading tools. Start together the first time. Stop if someone else’s work appears.</td></tr>
+<tr><th>1-8 &nbsp; Practice</th><td>Read around each gap. Pick a word and reread the sentence. Use feedback, try again or ask for help. Early finishers can explain why another word fails. Leave time for reflection even if items are unfinished.</td></tr>
+<tr><th>8-10 &nbsp; Reflect</th><td>Show one clue in the full passage at the end or in the current item if unfinished. Use a slip from page 3 or an accessible equivalent. No file is due. Follow the cleanup plan. Closing a tab may leave answers on the device.</td></tr>
+</tbody></table>
+<h3>Choose where to practice</h3>
+<p>Use class in weeks 1, 2 and 4. If dismissal cuts practice short, move it just after guided work. After two successful routines, offer one approved block in week 3 using the card on page 3. Keep the class option. Give each student one session. Allow time for required supports.</p>
+<p class="small"><b>File order</b> &nbsp; 01 A photo at the pier &nbsp; / &nbsp; 02 A hum on stage &nbsp; / &nbsp; 03 What the survey missed &nbsp; / &nbsp; 04 A message in the dark. Each activity has five gaps. Recheck language and privacy settings if you use the general maker to adapt them.</p>
+</article>
+<footer><span>Grade 9 reading &nbsp; / &nbsp; For teacher review</span><b>01 / 05</b></footer>
+</section>
+<section class="page" id="page-2" aria-label="Practice review · Staff only">
+<header><span>Packets &nbsp; / &nbsp; Classroom guide</span><span>Practice review · Staff only</span></header>
+<article>
+<h2>Did the routine help?</h2>
+<p class="lead">Use one class sheet. Omit names, codes, quotes and identifying details.</p>
+<p><b>Before week 1</b>, observe an ordinary ten-minute task with similar reading choices. Use the same rules below. If the comparison is missing, repeat in this room before expanding.</p>
+
+<p>Count everyone present and offered practice. <b>Independent</b> means trying two different items and showing a relevant clue without an adult answer hint. Access tools, retries and technical help are fine. Count those who need hints, cannot start or do less under <b>Other</b>. Use <b>Unknown</b> when evidence is missing. Use the slip or observe directly.</p>
+<table class="results">
+<thead><tr><th style="width:23%">Session</th><th>Offered</th><th>Independent</th><th>Other</th><th>Unknown</th><th>Minutes</th></tr></thead>
+<tbody><tr><th>Usual class task</th><td>____</td><td>____</td><td>____</td><td>____</td><td>____</td></tr>
+<tr><th>Week 1 · class</th><td>____</td><td>____</td><td>____</td><td>____</td><td>____</td></tr>
+<tr><th>Week 2 · class</th><td>____</td><td>____</td><td>____</td><td>____</td><td>____</td></tr>
+<tr><th>Week 3 · class</th><td>____</td><td>____</td><td>____</td><td>____</td><td>____</td></tr>
+<tr><th>Week 3 · block</th><td>____</td><td>____</td><td>____</td><td>____</td><td>____</td></tr>
+<tr><th>Week 4 · class</th><td>____</td><td>____</td><td>____</td><td>____</td><td>____</td></tr></tbody></table>
+<p class="small">Independent + other + unknown = offered. Use a dash for unused rows. Review absences and alternatives privately. In week 3, tally each setting separately. Count the week as within ten minutes if each session used fits.</p>
+<h3>Review together for 15 minutes</h3>
+<p>Compare independent ÷ offered for week 4 and the usual task. Check whether absences, supports or missing responses might explain the difference.</p>
+<div class="write"><div class="line">Usual ____ / ____ &nbsp; Week 4 ____ / ____</div><div class="line">Weeks within time ___ / 4 &nbsp; Staff minutes ___</div></div>
+<div class="line">What students said helped or got in the way, including timing</div>
+<div class="line">Evidence of the skill on new classwork and the next teaching move</div>
+<p class="small">Consider two or three classes only if at least three weeks fit, independence held or improved, and student feedback, new work and a teaching change show value. Resolve access and workload issues first.</p>
+<p><span class="box"></span> Stop &nbsp; <span class="box"></span> Revise here &nbsp; <span class="box"></span> Request a small repeat &nbsp; &nbsp; Block &nbsp; <span class="box"></span> Keep &nbsp; <span class="box"></span> Revisit</p>
+<div class="line">Reason, action owner, review date and family update</div>
+</article>
+<footer><span>Restricted working notes &nbsp; / &nbsp; Keep at school</span><b>02 / 05</b></footer>
+</section>
+<section class="page" id="page-3" aria-label="Week 3 handoff and reflection">
+<header><span>Packets &nbsp; / &nbsp; Classroom guide</span><span>Week 3 handoff and reflection</span></header>
+<article>
+<h2>Can we try a different time?</h2>
+<p class="lead">Offer a staffed block by choice. Keep class practice available.</p>
+<div class="card">
+<h3>For the teacher and the block host</h3>
+<p><b>Readiness.</b> On two occasions the student opened the right file, used supports, acted on feedback or demonstrated a retry, knew how to get help and closed safely. No minimum score. Decide privately with the student.</p>
+<p><b>Before the block.</b> Confirm PHS permission, host, room, device and supports. Swap two existing tasks. A student can do independent reading in class and <b>03 What the survey missed</b> in the block. Protect services. Leave names off this card.</p>
+<p><b>During.</b> Use ten minutes of a staffed work period such as WINN (What I Need Now). Give the same directions, supports and wrap-up as in class. No testing.</p>
+<p><b>After.</b> Give the teacher the slips or equivalent, counts below and any barriers privately. If the block falls through, use class. Never repeat the session. Report privacy or access problems immediately.</p>
+<p class="small">Use page 2 definitions. &nbsp; Offered ___ &nbsp; Independent ___ &nbsp; Other ___ &nbsp; Unknown ___ &nbsp; Minutes ___</p>
+</div>
+<div class="tear"></div>
+<div class="slip">
+<h3>My reading practice &nbsp; / &nbsp; No name needed</h3>
+<p>Write, point or explain in a language you know.</p>
+<div class="answer">My word ____________________ &nbsp; The clue that helped me ____________________</div>
+<p>I tried two gaps. &nbsp; [ ] Yes &nbsp; [ ] Not yet &nbsp; &nbsp; An adult gave an answer hint. &nbsp; [ ] Yes &nbsp; [ ] No</p>
+<p>What helped you or got in the way? &nbsp; __________________________________________</p>
+<p>Where would you prefer to practice? &nbsp; [ ] Class &nbsp; [ ] A staffed work period &nbsp; [ ] Unsure</p>
+<p>Why? &nbsp; __________________________________________________________________</p>
+</div>
+<div class="tear"></div>
+<div class="slip">
+<h3>My reading practice &nbsp; / &nbsp; No name needed</h3>
+<p>Write, point or explain in a language you know.</p>
+<div class="answer">My word ____________________ &nbsp; The clue that helped me ____________________</div>
+<p>I tried two gaps. &nbsp; [ ] Yes &nbsp; [ ] Not yet &nbsp; &nbsp; An adult gave an answer hint. &nbsp; [ ] Yes &nbsp; [ ] No</p>
+<p>What helped you or got in the way? &nbsp; __________________________________________</p>
+<p>Where would you prefer to practice? &nbsp; [ ] Class &nbsp; [ ] A staffed work period &nbsp; [ ] Unsure</p>
+<p>Why? &nbsp; __________________________________________________________________</p>
+</div>
+</article>
+<footer><span>Cut along the dotted lines &nbsp; / &nbsp; Use the slips in either setting</span><b>03 / 05</b></footer>
+</section>
+<section class="page" id="page-4" aria-label="Optional checks · Staff only">
+<header><span>Packets &nbsp; / &nbsp; Classroom guide</span><span>Optional checks · Staff only</span></header>
+<article>
+<h2>Would a check add useful information?</h2>
+<p class="lead">Skip these pages unless separately approved. This exercise tests whether staff can use a common format and learn something from it. Keep current progress monitoring in place.</p>
+<h3>Before seeing student responses</h3>
+<ol>
+<li>Use an ordinary assignment first. Note the teaching move you would make from it, such as modeling how to check an answer against the next sentence. Use a new entry each time.</li>
+<li>Cut page 5 in half and keep the unused half private. Give the lunch passage in week 2 and the library passage in week 4. Use the same classroom and comparable conditions on a different day from Packets practice. Keep the work supervised.</li>
+<li>Allow about five minutes including directions. This is an untimed classroom exercise. Read the printed directions. Preserve access arrangements. Provide one response opportunity before coaching or feedback. Record changes and barriers separately. Stop if access fails.</li>
+</ol>
+<h3>What to look for</h3>
+<table class="dense">
+<thead><tr><th>Text</th><th>Intended choices</th><th>What might support the last choice?</th></tr></thead>
+<tbody><tr><th>Lunch</th><td>food, length, faster</td><td>Three people served one line. It emptied while the other still stretched outside.</td></tr>
+<tr><th>Library</th><td>enter, wall, clear</td><td>The cart moved aside. Two people could walk in together.</td></tr></tbody>
+</table>
+<p>Look for the connection between the choice and the clue. Consider a plausible alternative explanation or a language barrier. A correct guess tells you little. Review the work without ranking students or pooling scores across passages.</p>
+<table class="results">
+<thead><tr><th>Week</th><th style="width:29%">Usual work suggests</th><th style="width:37%">Check confirms, changes or confuses that plan. Why?</th><th>Class / staff minutes</th></tr></thead>
+<tbody><tr><th>2</th><td class="answer"></td><td></td><td>____ / ____</td></tr><tr><th>4</th><td class="answer"></td><td></td><td>____ / ____</td></tr></tbody></table>
+<p class="small">These are custom Packets Maze examples with an explanation prompt. Their difficulty may vary. They have no norms. Never treat a difference as growth or feed these responses into the fixed-form study.</p>
+<p><span class="box"></span> Defer &nbsp; <span class="box"></span> Stop &nbsp; <span class="box"></span> Revise &nbsp; <span class="box"></span> Request a separate monitoring study</p>
+<div class="line">What did the checks add? What barriers or extra work would a later study need to address?</div>
+</article>
+<footer><span>Teacher key &nbsp; / &nbsp; Keep separate from student materials</span><b>04 / 05</b></footer>
+</section>
+<section class="page" id="page-5" aria-label="Separate reading activities">
+<header><span>Reading for clues &nbsp; / &nbsp; No grade</span><span>Separate reading activities</span></header>
+<article>
+<h2>The line at lunch</h2>
+<p class="accent">Read the whole passage. Circle one word in each group. Underline the clue that helped you decide on the last word.</p>
+<p class="prompt" data-passage="1">One lunch line had twice as many students as the other. But the longer line had three people serving the <span class="item">1. ( music / food / news )</span>. One person worked at the other counter. Despite its <span class="item">2. ( length / color / price )</span>, the longer line moved toward the lunch counter much <span class="item">3. ( later / slower / faster )</span>. It emptied while the other line still stretched outside.</p>
+<p>How does your clue help? Write, point or explain in a language you know.</p>
+<div class="answer"></div><div class="answer"></div><div class="answer"></div>
+<div class="tear"></div>
+<h2>The library door</h2>
+<p class="accent">Read the whole passage. Circle one word in each group. Underline the clue that helped you decide on the last word.</p>
+<p class="prompt" data-passage="2">The library door was open, but a cart blocked the only path inside. A student could see the books but could not <span class="item">1. ( sleep / enter / drive )</span>. The librarian pushed the cart aside against a nearby <span class="item">2. ( meal / name / wall )</span>. The path through the door was now wide and <span class="item">3. ( clear / closed / blocked )</span>. Two people walked in side by side.</p>
+<p>How does your clue help? Write, point or explain in a language you know.</p>
+<div class="answer"></div><div class="answer"></div><div class="answer"></div>
+</article>
+<footer><span>Cut apart before use &nbsp; / &nbsp; Give only one passage at a time</span><b>05 / 05</b></footer>
+</section>
+</main>
+</body>
+</html>

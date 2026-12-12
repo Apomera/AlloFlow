@@ -1,6 +1,6 @@
 // Computer voice helper for packets-voice.html and packets-read-along.html.
 // Loads packets_audio_kit.js, runtime_graph_delivery_policy.js, runtime_graph_host.js,
-// engine_runtime_integrity.json, and kokoro_tts_loader.js lazily on get(). Names no other site.
+// engine_runtime_integrity.json, and the chosen local voice loader lazily on get().
 (function (win) {
   'use strict';
   if (!win || (typeof win !== 'object' && typeof win !== 'function')) return;
@@ -14,9 +14,10 @@
     'packets_audio_kit.js': function () { return !!win.AlloPacketAudioKit; },
     'runtime_graph_host.js': function () { return typeof win._alloInstallRuntimeGraphHost === 'function'; },
     'kokoro_tts_loader.js': function () { return !!(win._kokoroTTS && typeof win._kokoroTTS.init === 'function'); },
+    'piper_tts_loader.js': function () { return !!(win._piperTTS && typeof win._piperTTS.init === 'function'); },
   };
   var usable = function () { return !!(win._kokoroTTS && typeof win._kokoroTTS.init === 'function' && typeof win._kokoroTTS.speak === 'function' && win._kokoroTTS.ready !== false); };
-  var ready = false, getting = null, added = Object.create(null);
+  var ready = Object.create(null), getting = Object.create(null), added = Object.create(null);
 
   function addScript(src) {
     var ok = EXPECT[src];
@@ -85,32 +86,47 @@
     });
   }
 
-  function get(onProgress) {
-    if (ready && usable()) return Promise.resolve(true);
-    if (ready) ready = false;
-    if (getting) return getting;
+  function baseLang(language) { return String(language || 'en').toLowerCase().split('-')[0]; }
+  function isReady(language) {
+    var lang = baseLang(language);
+    return !!ready[lang] && (lang === 'en' ? usable() : !!(win._piperTTS && win._piperTTS.isLanguageReady(lang)));
+  }
+
+  function get(onProgress, language) {
+    var lang = baseLang(language), english = lang === 'en';
+    if (!/^[a-z]{2,3}$/.test(lang)) return Promise.reject(new Error('The voice language is invalid.'));
+    if (isReady(lang)) return Promise.resolve(true);
+    if (getting[lang]) return getting[lang];
     var chain = Promise.resolve();
     VOICE_FILES.forEach(function (src) { chain = chain.then(function () { return addScript(src); }); });
-    getting = chain.then(fetchCatalog).then(function (catalog) {
+    getting[lang] = chain.then(fetchCatalog).then(function (catalog) {
       if (typeof win._alloInstallRuntimeGraphHost !== 'function') throw new Error('The voice could not be started in this browser.');
-      if (typeof win.__alloCreateVerifiedWorker !== 'function') win._alloInstallRuntimeGraphHost(catalog, win);
-      return addScript(LOADER);
+      var runtime = english ? win.__alloCreateVerifiedWorker : win.__alloLoadVerifiedRuntime;
+      if (typeof runtime !== 'function') win._alloInstallRuntimeGraphHost(catalog, win);
+      return addScript(english ? LOADER : 'piper_tts_loader.js');
     }).then(function () {
+      if (!english) {
+        if (!win._piperTTS || !win._piperTTS.supportsLanguage(lang)) throw new Error('The Piper voice is unavailable for this language.');
+        return win._piperTTS.init(lang, onProgress);
+      }
       if (!win._kokoroTTS || typeof win._kokoroTTS.init !== 'function') throw new Error(win.__kokoroTTSUnavailableReason ? 'The voice cannot run in this browser.' : 'The voice could not be started in this browser.');
       return win._kokoroTTS.init(onProgress);
     }).then(function (ok) {
-      if (ok === false || !usable()) throw new Error('The voice did not start. Check the connection and try again.');
-      ready = true; getting = null; return true;
-    }).catch(function (err) { getting = null; throw err; });
-    return getting;
+      if (ok === false || !(english ? usable() : win._piperTTS.isLanguageReady(lang))) throw new Error('The voice did not start. Check the connection and try again.');
+      ready[lang] = true;
+      return true;
+    }).finally(function () { delete getting[lang]; });
+    return getting[lang];
   }
 
   var MAX_WAV_BYTES = 20 * 1024 * 1024;
   function speak(text, voice, options) {
     var o = options || {}, sig = o.signal, ms = Number(o.timeoutMs) > 0 ? Number(o.timeoutMs) : 60000;
-    if (!ready || !usable()) return Promise.reject(new Error('The voice is not ready.'));
+    var piper = /^piper_([a-z]{2,3})$/.exec(voice);
+    if (!isReady(piper ? piper[1] : 'en')) return Promise.reject(new Error('The voice is not ready.'));
     if (sig && sig.aborted) return Promise.reject(abortErr());
     return raceWait(Promise.resolve().then(function () {
+      if (piper) return win._piperTTS.speak(text, piper[1], 1, { force: true, signal: sig });
       return win._kokoroTTS.speak(text, voice || 'af_heart', 1, { word: o.word === true, force: true, signal: sig });
     }), sig, ms).then(function (url) {
       if (sig && sig.aborted) throw abortErr();
@@ -140,5 +156,5 @@
     return loadKit.then(function () { return kit() && typeof kit().getMp3 === 'function' ? kit().getMp3() : false; }, function () { return false; });
   }
 
-  win.AlloPacketVoiceEngine = { get: get, isReady: function () { return ready && usable(); }, speak: speak, wavInfo: wavInfo, wavMs: wavMs, toDataUri: toDataUri, getMp3: getMp3, wavToMp3: wavToMp3 };
+  win.AlloPacketVoiceEngine = { get: get, isReady: isReady, speak: speak, wavInfo: wavInfo, wavMs: wavMs, toDataUri: toDataUri, getMp3: getMp3, wavToMp3: wavToMp3 };
 })((typeof window === 'object' && window !== null) ? window : ((typeof globalThis === 'object' && globalThis !== null) ? globalThis : null));

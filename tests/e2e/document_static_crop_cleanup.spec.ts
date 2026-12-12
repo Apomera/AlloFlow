@@ -10,9 +10,11 @@ const sliceBetween = (start: string, end: string, includeEnd = false) => {
   if (b < 0) throw new Error('end anchor not found in doc_pipeline_source.jsx: ' + JSON.stringify(end));
   return source.slice(a, includeEnd ? b + end.length : b);
 };
-const helperCode = sliceBetween('function _stripGeneratedImageEditorControls(html, stripFileHandlers) {', 'function _alloSanitizeRemediationHtml');
+// Crop ownership checks parse data-crop with the pipeline's JSON reviver.
+const reviverCode = sliceBetween('const _dpSafeJsonReviver =', 'function _alloW2T(');
+const helperCode = reviverCode + sliceBetween('function _stripGeneratedImageEditorControls(html, stripFileHandlers) {', 'function _alloSanitizeRemediationHtml');
 const stripCode = sliceBetween('function _stripExecutableScripts(html, opts) {', '\n}', true);
-const sanitizerCode = 'var _ALLO_MAX_IMPORTED_HTML_CHARS = 128 * 1024 * 1024;\n' + sliceBetween('function _alloDecodeImportedCss', 'function _alloSanitizeRemediationProject');
+const sanitizerCode = reviverCode + 'var _ALLO_MAX_IMPORTED_HTML_CHARS = 128 * 1024 * 1024;\n' + sliceBetween('function _alloDecodeImportedCss', 'function _alloSanitizeRemediationProject');
 const legacy = readFileSync('tests/fixtures/mcp_crop_legacy.html', 'utf8');
 const cropButton = legacy.match(/<button\b[^>]*onclick="window\.__pdfCropImage[\s\S]*?<\/button>/)[0];
 const generatedTemplate = source.match(/\$\{hasCropData \? (`<button[^\n]+`) : ''\}/)[1];

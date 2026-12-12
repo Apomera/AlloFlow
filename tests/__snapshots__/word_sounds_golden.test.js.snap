@@ -1194,7 +1194,11 @@ exports[`layer 2 — render behavior per activity > activity "blending" renders 
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 </div>
-<div class="ws-stu-more-wrap">
+<div class="ws-stu-more-wrap gap-1">
+<button type="button" data-ws-speed-shortcut="true" aria-controls="ws-student-more-panel" aria-label="Speech speed 1×" title="Speech speed" class="ws-stu-btn rounded-full bg-white/20 px-2 text-sm font-bold tabular-nums hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
+<span class="ws-stu-more-label" aria-hidden="true">🐢</span>
+<span dir="ltr">1×</span>
+</button>
 <button type="button" id="ws-student-more-button" data-ws-student-more="true" data-help-key="word_sounds_student_more" aria-expanded="false" aria-controls="ws-student-more-panel" aria-label="More" class="ws-stu-btn rounded-full bg-white/20 px-3 text-sm font-bold text-white hover:bg-white/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
 <span aria-hidden="true">•••</span>
 <span class="ws-stu-more-label" aria-hidden="true">More</span>
@@ -1245,9 +1249,9 @@ exports[`layer 2 — render behavior per activity > activity "blending" renders 
 </select>
 <div class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full ml-auto">
 <span class="text-xs opacity-80" aria-hidden="true">🐢</span>
-<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.25" class="w-20 accent-white h-1 bg-white/30 rounded-lg appearance-none cursor-pointer" title="Speech Speed" value="1"/>
+<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.05" class="w-28 h-11 accent-white cursor-pointer focus-visible:ring-2 focus-visible:ring-white" title="Speech Speed" value="1"/>
 <span class="text-xs opacity-80" aria-hidden="true">🐇</span>
-<span class="text-xs font-mono w-6 text-right border-l border-white/20 pl-2 ml-1 font-bold">1x</span>
+<span class="text-xs font-mono min-w-12 text-right border-l border-white/20 pl-2 font-bold">1x</span>
 </div>
 <label class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs" data-testid="ws-sound-space" data-help-key="word_sounds_sound_spacing">
 <span>Space between sounds</span>
@@ -1378,7 +1382,11 @@ exports[`layer 2 — render behavior per activity > activity "counting" renders 
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 </div>
-<div class="ws-stu-more-wrap">
+<div class="ws-stu-more-wrap gap-1">
+<button type="button" data-ws-speed-shortcut="true" aria-controls="ws-student-more-panel" aria-label="Speech speed 1×" title="Speech speed" class="ws-stu-btn rounded-full bg-white/20 px-2 text-sm font-bold tabular-nums hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
+<span class="ws-stu-more-label" aria-hidden="true">🐢</span>
+<span dir="ltr">1×</span>
+</button>
 <button type="button" id="ws-student-more-button" data-ws-student-more="true" data-help-key="word_sounds_student_more" aria-expanded="false" aria-controls="ws-student-more-panel" aria-label="More" class="ws-stu-btn rounded-full bg-white/20 px-3 text-sm font-bold text-white hover:bg-white/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
 <span aria-hidden="true">•••</span>
 <span class="ws-stu-more-label" aria-hidden="true">More</span>
@@ -1429,9 +1437,9 @@ exports[`layer 2 — render behavior per activity > activity "counting" renders 
 </select>
 <div class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full ml-auto">
 <span class="text-xs opacity-80" aria-hidden="true">🐢</span>
-<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.25" class="w-20 accent-white h-1 bg-white/30 rounded-lg appearance-none cursor-pointer" title="Speech Speed" value="1"/>
+<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.05" class="w-28 h-11 accent-white cursor-pointer focus-visible:ring-2 focus-visible:ring-white" title="Speech Speed" value="1"/>
 <span class="text-xs opacity-80" aria-hidden="true">🐇</span>
-<span class="text-xs font-mono w-6 text-right border-l border-white/20 pl-2 ml-1 font-bold">1x</span>
+<span class="text-xs font-mono min-w-12 text-right border-l border-white/20 pl-2 font-bold">1x</span>
 </div>
 <label class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs" data-testid="ws-sound-space" data-help-key="word_sounds_sound_spacing">
 <span>Space between sounds</span>
@@ -1528,6 +1536,10 @@ exports[`layer 2 — render behavior per activity > activity "counting" renders 
 </div>
 <span class="text-xs font-medium text-violet-700 mt-1">Tap to hear</span>
 </button>
+<div class="mt-2 flex flex-wrap justify-center gap-2">
+<button type="button" data-ws-practice-replay="slow" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-violet-300 bg-white px-3 py-2 text-sm font-semibold text-violet-800 hover:bg-violet-50 focus-visible:ring-2 focus-visible:ring-violet-700 disabled:opacity-60">
+<span aria-hidden="true">🐢</span>Hear it slowly</button>
+</div>
 </div>
 <div data-ws-count-dropzone="true" class="mx-auto w-48 h-48 rounded-3xl border-4 border-dashed border-violet-300 bg-violet-50 flex flex-col items-center justify-center mb-8 transition-all relative overflow-hidden" style="transform:scale(1)">
 <div class="text-center pointer-events-none p-4 z-10">
@@ -1578,7 +1590,11 @@ exports[`layer 2 — render behavior per activity > activity "decoding" renders 
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 </div>
-<div class="ws-stu-more-wrap">
+<div class="ws-stu-more-wrap gap-1">
+<button type="button" data-ws-speed-shortcut="true" aria-controls="ws-student-more-panel" aria-label="Speech speed 1×" title="Speech speed" class="ws-stu-btn rounded-full bg-white/20 px-2 text-sm font-bold tabular-nums hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
+<span class="ws-stu-more-label" aria-hidden="true">🐢</span>
+<span dir="ltr">1×</span>
+</button>
 <button type="button" id="ws-student-more-button" data-ws-student-more="true" data-help-key="word_sounds_student_more" aria-expanded="false" aria-controls="ws-student-more-panel" aria-label="More" class="ws-stu-btn rounded-full bg-white/20 px-3 text-sm font-bold text-white hover:bg-white/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
 <span aria-hidden="true">•••</span>
 <span class="ws-stu-more-label" aria-hidden="true">More</span>
@@ -1629,9 +1645,9 @@ exports[`layer 2 — render behavior per activity > activity "decoding" renders 
 </select>
 <div class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full ml-auto">
 <span class="text-xs opacity-80" aria-hidden="true">🐢</span>
-<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.25" class="w-20 accent-white h-1 bg-white/30 rounded-lg appearance-none cursor-pointer" title="Speech Speed" value="1"/>
+<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.05" class="w-28 h-11 accent-white cursor-pointer focus-visible:ring-2 focus-visible:ring-white" title="Speech Speed" value="1"/>
 <span class="text-xs opacity-80" aria-hidden="true">🐇</span>
-<span class="text-xs font-mono w-6 text-right border-l border-white/20 pl-2 ml-1 font-bold">1x</span>
+<span class="text-xs font-mono min-w-12 text-right border-l border-white/20 pl-2 font-bold">1x</span>
 </div>
 <label class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs" data-testid="ws-sound-space" data-help-key="word_sounds_sound_spacing">
 <span>Space between sounds</span>
@@ -1751,7 +1767,11 @@ exports[`layer 2 — render behavior per activity > activity "isolation" renders
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 </div>
-<div class="ws-stu-more-wrap">
+<div class="ws-stu-more-wrap gap-1">
+<button type="button" data-ws-speed-shortcut="true" aria-controls="ws-student-more-panel" aria-label="Speech speed 1×" title="Speech speed" class="ws-stu-btn rounded-full bg-white/20 px-2 text-sm font-bold tabular-nums hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
+<span class="ws-stu-more-label" aria-hidden="true">🐢</span>
+<span dir="ltr">1×</span>
+</button>
 <button type="button" id="ws-student-more-button" data-ws-student-more="true" data-help-key="word_sounds_student_more" aria-expanded="false" aria-controls="ws-student-more-panel" aria-label="More" class="ws-stu-btn rounded-full bg-white/20 px-3 text-sm font-bold text-white hover:bg-white/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
 <span aria-hidden="true">•••</span>
 <span class="ws-stu-more-label" aria-hidden="true">More</span>
@@ -1802,9 +1822,9 @@ exports[`layer 2 — render behavior per activity > activity "isolation" renders
 </select>
 <div class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full ml-auto">
 <span class="text-xs opacity-80" aria-hidden="true">🐢</span>
-<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.25" class="w-20 accent-white h-1 bg-white/30 rounded-lg appearance-none cursor-pointer" title="Speech Speed" value="1"/>
+<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.05" class="w-28 h-11 accent-white cursor-pointer focus-visible:ring-2 focus-visible:ring-white" title="Speech Speed" value="1"/>
 <span class="text-xs opacity-80" aria-hidden="true">🐇</span>
-<span class="text-xs font-mono w-6 text-right border-l border-white/20 pl-2 ml-1 font-bold">1x</span>
+<span class="text-xs font-mono min-w-12 text-right border-l border-white/20 pl-2 font-bold">1x</span>
 </div>
 <label class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs" data-testid="ws-sound-space" data-help-key="word_sounds_sound_spacing">
 <span>Space between sounds</span>
@@ -1915,7 +1935,11 @@ exports[`layer 2 — render behavior per activity > activity "letter_tracing" re
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 </div>
-<div class="ws-stu-more-wrap">
+<div class="ws-stu-more-wrap gap-1">
+<button type="button" data-ws-speed-shortcut="true" aria-controls="ws-student-more-panel" aria-label="Speech speed 1×" title="Speech speed" class="ws-stu-btn rounded-full bg-white/20 px-2 text-sm font-bold tabular-nums hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
+<span class="ws-stu-more-label" aria-hidden="true">🐢</span>
+<span dir="ltr">1×</span>
+</button>
 <button type="button" id="ws-student-more-button" data-ws-student-more="true" data-help-key="word_sounds_student_more" aria-expanded="false" aria-controls="ws-student-more-panel" aria-label="More" class="ws-stu-btn rounded-full bg-white/20 px-3 text-sm font-bold text-white hover:bg-white/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
 <span aria-hidden="true">•••</span>
 <span class="ws-stu-more-label" aria-hidden="true">More</span>
@@ -1966,9 +1990,9 @@ exports[`layer 2 — render behavior per activity > activity "letter_tracing" re
 </select>
 <div class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full ml-auto">
 <span class="text-xs opacity-80" aria-hidden="true">🐢</span>
-<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.25" class="w-20 accent-white h-1 bg-white/30 rounded-lg appearance-none cursor-pointer" title="Speech Speed" value="1"/>
+<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.05" class="w-28 h-11 accent-white cursor-pointer focus-visible:ring-2 focus-visible:ring-white" title="Speech Speed" value="1"/>
 <span class="text-xs opacity-80" aria-hidden="true">🐇</span>
-<span class="text-xs font-mono w-6 text-right border-l border-white/20 pl-2 ml-1 font-bold">1x</span>
+<span class="text-xs font-mono min-w-12 text-right border-l border-white/20 pl-2 font-bold">1x</span>
 </div>
 <label class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs" data-testid="ws-sound-space" data-help-key="word_sounds_sound_spacing">
 <span>Space between sounds</span>
@@ -2129,7 +2153,11 @@ exports[`layer 2 — render behavior per activity > activity "manipulation" rend
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 </div>
-<div class="ws-stu-more-wrap">
+<div class="ws-stu-more-wrap gap-1">
+<button type="button" data-ws-speed-shortcut="true" aria-controls="ws-student-more-panel" aria-label="Speech speed 1×" title="Speech speed" class="ws-stu-btn rounded-full bg-white/20 px-2 text-sm font-bold tabular-nums hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
+<span class="ws-stu-more-label" aria-hidden="true">🐢</span>
+<span dir="ltr">1×</span>
+</button>
 <button type="button" id="ws-student-more-button" data-ws-student-more="true" data-help-key="word_sounds_student_more" aria-expanded="false" aria-controls="ws-student-more-panel" aria-label="More" class="ws-stu-btn rounded-full bg-white/20 px-3 text-sm font-bold text-white hover:bg-white/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
 <span aria-hidden="true">•••</span>
 <span class="ws-stu-more-label" aria-hidden="true">More</span>
@@ -2180,9 +2208,9 @@ exports[`layer 2 — render behavior per activity > activity "manipulation" rend
 </select>
 <div class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full ml-auto">
 <span class="text-xs opacity-80" aria-hidden="true">🐢</span>
-<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.25" class="w-20 accent-white h-1 bg-white/30 rounded-lg appearance-none cursor-pointer" title="Speech Speed" value="1"/>
+<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.05" class="w-28 h-11 accent-white cursor-pointer focus-visible:ring-2 focus-visible:ring-white" title="Speech Speed" value="1"/>
 <span class="text-xs opacity-80" aria-hidden="true">🐇</span>
-<span class="text-xs font-mono w-6 text-right border-l border-white/20 pl-2 ml-1 font-bold">1x</span>
+<span class="text-xs font-mono min-w-12 text-right border-l border-white/20 pl-2 font-bold">1x</span>
 </div>
 <label class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs" data-testid="ws-sound-space" data-help-key="word_sounds_sound_spacing">
 <span>Space between sounds</span>
@@ -2315,7 +2343,11 @@ exports[`layer 2 — render behavior per activity > activity "mapping" renders i
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 </div>
-<div class="ws-stu-more-wrap">
+<div class="ws-stu-more-wrap gap-1">
+<button type="button" data-ws-speed-shortcut="true" aria-controls="ws-student-more-panel" aria-label="Speech speed 1×" title="Speech speed" class="ws-stu-btn rounded-full bg-white/20 px-2 text-sm font-bold tabular-nums hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
+<span class="ws-stu-more-label" aria-hidden="true">🐢</span>
+<span dir="ltr">1×</span>
+</button>
 <button type="button" id="ws-student-more-button" data-ws-student-more="true" data-help-key="word_sounds_student_more" aria-expanded="false" aria-controls="ws-student-more-panel" aria-label="More" class="ws-stu-btn rounded-full bg-white/20 px-3 text-sm font-bold text-white hover:bg-white/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
 <span aria-hidden="true">•••</span>
 <span class="ws-stu-more-label" aria-hidden="true">More</span>
@@ -2366,9 +2398,9 @@ exports[`layer 2 — render behavior per activity > activity "mapping" renders i
 </select>
 <div class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full ml-auto">
 <span class="text-xs opacity-80" aria-hidden="true">🐢</span>
-<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.25" class="w-20 accent-white h-1 bg-white/30 rounded-lg appearance-none cursor-pointer" title="Speech Speed" value="1"/>
+<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.05" class="w-28 h-11 accent-white cursor-pointer focus-visible:ring-2 focus-visible:ring-white" title="Speech Speed" value="1"/>
 <span class="text-xs opacity-80" aria-hidden="true">🐇</span>
-<span class="text-xs font-mono w-6 text-right border-l border-white/20 pl-2 ml-1 font-bold">1x</span>
+<span class="text-xs font-mono min-w-12 text-right border-l border-white/20 pl-2 font-bold">1x</span>
 </div>
 <label class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs" data-testid="ws-sound-space" data-help-key="word_sounds_sound_spacing">
 <span>Space between sounds</span>
@@ -2461,6 +2493,10 @@ exports[`layer 2 — render behavior per activity > activity "mapping" renders i
 </span>
 </div>
 </button>
+<div class="mt-2 flex flex-wrap justify-center gap-2">
+<button type="button" data-ws-practice-replay="slow" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-violet-300 bg-white px-3 py-2 text-sm font-semibold text-violet-800 hover:bg-violet-50 focus-visible:ring-2 focus-visible:ring-violet-700 disabled:opacity-60">
+<span aria-hidden="true">🐢</span>Hear it slowly</button>
+</div>
 <div class="flex items-center justify-center gap-2 mt-2">
 <p class="text-slate-600">
 </p>
@@ -2509,7 +2545,11 @@ exports[`layer 2 — render behavior per activity > activity "orthography" rende
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 </div>
-<div class="ws-stu-more-wrap">
+<div class="ws-stu-more-wrap gap-1">
+<button type="button" data-ws-speed-shortcut="true" aria-controls="ws-student-more-panel" aria-label="Speech speed 1×" title="Speech speed" class="ws-stu-btn rounded-full bg-white/20 px-2 text-sm font-bold tabular-nums hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
+<span class="ws-stu-more-label" aria-hidden="true">🐢</span>
+<span dir="ltr">1×</span>
+</button>
 <button type="button" id="ws-student-more-button" data-ws-student-more="true" data-help-key="word_sounds_student_more" aria-expanded="false" aria-controls="ws-student-more-panel" aria-label="More" class="ws-stu-btn rounded-full bg-white/20 px-3 text-sm font-bold text-white hover:bg-white/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
 <span aria-hidden="true">•••</span>
 <span class="ws-stu-more-label" aria-hidden="true">More</span>
@@ -2560,9 +2600,9 @@ exports[`layer 2 — render behavior per activity > activity "orthography" rende
 </select>
 <div class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full ml-auto">
 <span class="text-xs opacity-80" aria-hidden="true">🐢</span>
-<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.25" class="w-20 accent-white h-1 bg-white/30 rounded-lg appearance-none cursor-pointer" title="Speech Speed" value="1"/>
+<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.05" class="w-28 h-11 accent-white cursor-pointer focus-visible:ring-2 focus-visible:ring-white" title="Speech Speed" value="1"/>
 <span class="text-xs opacity-80" aria-hidden="true">🐇</span>
-<span class="text-xs font-mono w-6 text-right border-l border-white/20 pl-2 ml-1 font-bold">1x</span>
+<span class="text-xs font-mono min-w-12 text-right border-l border-white/20 pl-2 font-bold">1x</span>
 </div>
 <label class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs" data-testid="ws-sound-space" data-help-key="word_sounds_sound_spacing">
 <span>Space between sounds</span>
@@ -2655,6 +2695,10 @@ exports[`layer 2 — render behavior per activity > activity "orthography" rende
 </div>
 <span class="text-xs font-medium text-violet-700 mt-1">Tap to hear</span>
 </button>
+<div class="mt-2 flex flex-wrap justify-center gap-2">
+<button type="button" data-ws-practice-replay="slow" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-violet-300 bg-white px-3 py-2 text-sm font-semibold text-violet-800 hover:bg-violet-50 focus-visible:ring-2 focus-visible:ring-violet-700 disabled:opacity-60">
+<span aria-hidden="true">🐢</span>Hear it slowly</button>
+</div>
 <div class="flex items-center justify-center gap-2 mt-2">
 <p class="text-slate-600">
 </p>
@@ -2721,7 +2765,11 @@ exports[`layer 2 — render behavior per activity > activity "read_passage" rend
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 </div>
-<div class="ws-stu-more-wrap">
+<div class="ws-stu-more-wrap gap-1">
+<button type="button" data-ws-speed-shortcut="true" aria-controls="ws-student-more-panel" aria-label="Speech speed 1×" title="Speech speed" class="ws-stu-btn rounded-full bg-white/20 px-2 text-sm font-bold tabular-nums hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
+<span class="ws-stu-more-label" aria-hidden="true">🐢</span>
+<span dir="ltr">1×</span>
+</button>
 <button type="button" id="ws-student-more-button" data-ws-student-more="true" data-help-key="word_sounds_student_more" aria-expanded="false" aria-controls="ws-student-more-panel" aria-label="More" class="ws-stu-btn rounded-full bg-white/20 px-3 text-sm font-bold text-white hover:bg-white/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
 <span aria-hidden="true">•••</span>
 <span class="ws-stu-more-label" aria-hidden="true">More</span>
@@ -2772,9 +2820,9 @@ exports[`layer 2 — render behavior per activity > activity "read_passage" rend
 </select>
 <div class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full ml-auto">
 <span class="text-xs opacity-80" aria-hidden="true">🐢</span>
-<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.25" class="w-20 accent-white h-1 bg-white/30 rounded-lg appearance-none cursor-pointer" title="Speech Speed" value="1"/>
+<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.05" class="w-28 h-11 accent-white cursor-pointer focus-visible:ring-2 focus-visible:ring-white" title="Speech Speed" value="1"/>
 <span class="text-xs opacity-80" aria-hidden="true">🐇</span>
-<span class="text-xs font-mono w-6 text-right border-l border-white/20 pl-2 ml-1 font-bold">1x</span>
+<span class="text-xs font-mono min-w-12 text-right border-l border-white/20 pl-2 font-bold">1x</span>
 </div>
 <label class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs" data-testid="ws-sound-space" data-help-key="word_sounds_sound_spacing">
 <span>Space between sounds</span>
@@ -2895,7 +2943,11 @@ exports[`layer 2 — render behavior per activity > activity "read_sentence" ren
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 </div>
-<div class="ws-stu-more-wrap">
+<div class="ws-stu-more-wrap gap-1">
+<button type="button" data-ws-speed-shortcut="true" aria-controls="ws-student-more-panel" aria-label="Speech speed 1×" title="Speech speed" class="ws-stu-btn rounded-full bg-white/20 px-2 text-sm font-bold tabular-nums hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
+<span class="ws-stu-more-label" aria-hidden="true">🐢</span>
+<span dir="ltr">1×</span>
+</button>
 <button type="button" id="ws-student-more-button" data-ws-student-more="true" data-help-key="word_sounds_student_more" aria-expanded="false" aria-controls="ws-student-more-panel" aria-label="More" class="ws-stu-btn rounded-full bg-white/20 px-3 text-sm font-bold text-white hover:bg-white/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
 <span aria-hidden="true">•••</span>
 <span class="ws-stu-more-label" aria-hidden="true">More</span>
@@ -2946,9 +2998,9 @@ exports[`layer 2 — render behavior per activity > activity "read_sentence" ren
 </select>
 <div class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full ml-auto">
 <span class="text-xs opacity-80" aria-hidden="true">🐢</span>
-<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.25" class="w-20 accent-white h-1 bg-white/30 rounded-lg appearance-none cursor-pointer" title="Speech Speed" value="1"/>
+<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.05" class="w-28 h-11 accent-white cursor-pointer focus-visible:ring-2 focus-visible:ring-white" title="Speech Speed" value="1"/>
 <span class="text-xs opacity-80" aria-hidden="true">🐇</span>
-<span class="text-xs font-mono w-6 text-right border-l border-white/20 pl-2 ml-1 font-bold">1x</span>
+<span class="text-xs font-mono min-w-12 text-right border-l border-white/20 pl-2 font-bold">1x</span>
 </div>
 <label class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs" data-testid="ws-sound-space" data-help-key="word_sounds_sound_spacing">
 <span>Space between sounds</span>
@@ -3069,7 +3121,11 @@ exports[`layer 2 — render behavior per activity > activity "rhyming" renders i
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 </div>
-<div class="ws-stu-more-wrap">
+<div class="ws-stu-more-wrap gap-1">
+<button type="button" data-ws-speed-shortcut="true" aria-controls="ws-student-more-panel" aria-label="Speech speed 1×" title="Speech speed" class="ws-stu-btn rounded-full bg-white/20 px-2 text-sm font-bold tabular-nums hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
+<span class="ws-stu-more-label" aria-hidden="true">🐢</span>
+<span dir="ltr">1×</span>
+</button>
 <button type="button" id="ws-student-more-button" data-ws-student-more="true" data-help-key="word_sounds_student_more" aria-expanded="false" aria-controls="ws-student-more-panel" aria-label="More" class="ws-stu-btn rounded-full bg-white/20 px-3 text-sm font-bold text-white hover:bg-white/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
 <span aria-hidden="true">•••</span>
 <span class="ws-stu-more-label" aria-hidden="true">More</span>
@@ -3120,9 +3176,9 @@ exports[`layer 2 — render behavior per activity > activity "rhyming" renders i
 </select>
 <div class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full ml-auto">
 <span class="text-xs opacity-80" aria-hidden="true">🐢</span>
-<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.25" class="w-20 accent-white h-1 bg-white/30 rounded-lg appearance-none cursor-pointer" title="Speech Speed" value="1"/>
+<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.05" class="w-28 h-11 accent-white cursor-pointer focus-visible:ring-2 focus-visible:ring-white" title="Speech Speed" value="1"/>
 <span class="text-xs opacity-80" aria-hidden="true">🐇</span>
-<span class="text-xs font-mono w-6 text-right border-l border-white/20 pl-2 ml-1 font-bold">1x</span>
+<span class="text-xs font-mono min-w-12 text-right border-l border-white/20 pl-2 font-bold">1x</span>
 </div>
 <label class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs" data-testid="ws-sound-space" data-help-key="word_sounds_sound_spacing">
 <span>Space between sounds</span>
@@ -3215,6 +3271,10 @@ exports[`layer 2 — render behavior per activity > activity "rhyming" renders i
 </div>
 <span class="text-xs font-medium text-violet-700 mt-1">Tap to hear</span>
 </button>
+<div class="mt-2 flex flex-wrap justify-center gap-2">
+<button type="button" data-ws-practice-replay="slow" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-violet-300 bg-white px-3 py-2 text-sm font-semibold text-violet-800 hover:bg-violet-50 focus-visible:ring-2 focus-visible:ring-violet-700 disabled:opacity-60">
+<span aria-hidden="true">🐢</span>Hear it slowly</button>
+</div>
 <div class="flex items-center justify-center gap-2 mt-2">
 <p class="text-slate-600">
 </p>
@@ -3261,7 +3321,11 @@ exports[`layer 2 — render behavior per activity > activity "segmentation" rend
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 </div>
-<div class="ws-stu-more-wrap">
+<div class="ws-stu-more-wrap gap-1">
+<button type="button" data-ws-speed-shortcut="true" aria-controls="ws-student-more-panel" aria-label="Speech speed 1×" title="Speech speed" class="ws-stu-btn rounded-full bg-white/20 px-2 text-sm font-bold tabular-nums hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
+<span class="ws-stu-more-label" aria-hidden="true">🐢</span>
+<span dir="ltr">1×</span>
+</button>
 <button type="button" id="ws-student-more-button" data-ws-student-more="true" data-help-key="word_sounds_student_more" aria-expanded="false" aria-controls="ws-student-more-panel" aria-label="More" class="ws-stu-btn rounded-full bg-white/20 px-3 text-sm font-bold text-white hover:bg-white/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
 <span aria-hidden="true">•••</span>
 <span class="ws-stu-more-label" aria-hidden="true">More</span>
@@ -3312,9 +3376,9 @@ exports[`layer 2 — render behavior per activity > activity "segmentation" rend
 </select>
 <div class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full ml-auto">
 <span class="text-xs opacity-80" aria-hidden="true">🐢</span>
-<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.25" class="w-20 accent-white h-1 bg-white/30 rounded-lg appearance-none cursor-pointer" title="Speech Speed" value="1"/>
+<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.05" class="w-28 h-11 accent-white cursor-pointer focus-visible:ring-2 focus-visible:ring-white" title="Speech Speed" value="1"/>
 <span class="text-xs opacity-80" aria-hidden="true">🐇</span>
-<span class="text-xs font-mono w-6 text-right border-l border-white/20 pl-2 ml-1 font-bold">1x</span>
+<span class="text-xs font-mono min-w-12 text-right border-l border-white/20 pl-2 font-bold">1x</span>
 </div>
 <label class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs" data-testid="ws-sound-space" data-help-key="word_sounds_sound_spacing">
 <span>Space between sounds</span>
@@ -3407,6 +3471,10 @@ exports[`layer 2 — render behavior per activity > activity "segmentation" rend
 </div>
 <span class="text-xs font-medium text-violet-700 mt-1">Tap to hear</span>
 </button>
+<div class="mt-2 flex flex-wrap justify-center gap-2">
+<button type="button" data-ws-practice-replay="slow" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-violet-300 bg-white px-3 py-2 text-sm font-semibold text-violet-800 hover:bg-violet-50 focus-visible:ring-2 focus-visible:ring-violet-700 disabled:opacity-60">
+<span aria-hidden="true">🐢</span>Hear it slowly</button>
+</div>
 <div class="flex items-center justify-center gap-2 mt-2">
 <p class="text-slate-600">
 </p>
@@ -3459,7 +3527,11 @@ exports[`layer 2 — render behavior per activity > activity "sentence_match" re
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 </div>
-<div class="ws-stu-more-wrap">
+<div class="ws-stu-more-wrap gap-1">
+<button type="button" data-ws-speed-shortcut="true" aria-controls="ws-student-more-panel" aria-label="Speech speed 1×" title="Speech speed" class="ws-stu-btn rounded-full bg-white/20 px-2 text-sm font-bold tabular-nums hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
+<span class="ws-stu-more-label" aria-hidden="true">🐢</span>
+<span dir="ltr">1×</span>
+</button>
 <button type="button" id="ws-student-more-button" data-ws-student-more="true" data-help-key="word_sounds_student_more" aria-expanded="false" aria-controls="ws-student-more-panel" aria-label="More" class="ws-stu-btn rounded-full bg-white/20 px-3 text-sm font-bold text-white hover:bg-white/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
 <span aria-hidden="true">•••</span>
 <span class="ws-stu-more-label" aria-hidden="true">More</span>
@@ -3510,9 +3582,9 @@ exports[`layer 2 — render behavior per activity > activity "sentence_match" re
 </select>
 <div class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full ml-auto">
 <span class="text-xs opacity-80" aria-hidden="true">🐢</span>
-<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.25" class="w-20 accent-white h-1 bg-white/30 rounded-lg appearance-none cursor-pointer" title="Speech Speed" value="1"/>
+<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.05" class="w-28 h-11 accent-white cursor-pointer focus-visible:ring-2 focus-visible:ring-white" title="Speech Speed" value="1"/>
 <span class="text-xs opacity-80" aria-hidden="true">🐇</span>
-<span class="text-xs font-mono w-6 text-right border-l border-white/20 pl-2 ml-1 font-bold">1x</span>
+<span class="text-xs font-mono min-w-12 text-right border-l border-white/20 pl-2 font-bold">1x</span>
 </div>
 <label class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs" data-testid="ws-sound-space" data-help-key="word_sounds_sound_spacing">
 <span>Space between sounds</span>
@@ -3631,7 +3703,11 @@ exports[`layer 2 — render behavior per activity > activity "sound_sort" render
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 </div>
-<div class="ws-stu-more-wrap">
+<div class="ws-stu-more-wrap gap-1">
+<button type="button" data-ws-speed-shortcut="true" aria-controls="ws-student-more-panel" aria-label="Speech speed 1×" title="Speech speed" class="ws-stu-btn rounded-full bg-white/20 px-2 text-sm font-bold tabular-nums hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
+<span class="ws-stu-more-label" aria-hidden="true">🐢</span>
+<span dir="ltr">1×</span>
+</button>
 <button type="button" id="ws-student-more-button" data-ws-student-more="true" data-help-key="word_sounds_student_more" aria-expanded="false" aria-controls="ws-student-more-panel" aria-label="More" class="ws-stu-btn rounded-full bg-white/20 px-3 text-sm font-bold text-white hover:bg-white/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
 <span aria-hidden="true">•••</span>
 <span class="ws-stu-more-label" aria-hidden="true">More</span>
@@ -3682,9 +3758,9 @@ exports[`layer 2 — render behavior per activity > activity "sound_sort" render
 </select>
 <div class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full ml-auto">
 <span class="text-xs opacity-80" aria-hidden="true">🐢</span>
-<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.25" class="w-20 accent-white h-1 bg-white/30 rounded-lg appearance-none cursor-pointer" title="Speech Speed" value="1"/>
+<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.05" class="w-28 h-11 accent-white cursor-pointer focus-visible:ring-2 focus-visible:ring-white" title="Speech Speed" value="1"/>
 <span class="text-xs opacity-80" aria-hidden="true">🐇</span>
-<span class="text-xs font-mono w-6 text-right border-l border-white/20 pl-2 ml-1 font-bold">1x</span>
+<span class="text-xs font-mono min-w-12 text-right border-l border-white/20 pl-2 font-bold">1x</span>
 </div>
 <label class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs" data-testid="ws-sound-space" data-help-key="word_sounds_sound_spacing">
 <span>Space between sounds</span>
@@ -3832,7 +3908,11 @@ exports[`layer 2 — render behavior per activity > activity "spelling_bee" rend
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 </div>
-<div class="ws-stu-more-wrap">
+<div class="ws-stu-more-wrap gap-1">
+<button type="button" data-ws-speed-shortcut="true" aria-controls="ws-student-more-panel" aria-label="Speech speed 1×" title="Speech speed" class="ws-stu-btn rounded-full bg-white/20 px-2 text-sm font-bold tabular-nums hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
+<span class="ws-stu-more-label" aria-hidden="true">🐢</span>
+<span dir="ltr">1×</span>
+</button>
 <button type="button" id="ws-student-more-button" data-ws-student-more="true" data-help-key="word_sounds_student_more" aria-expanded="false" aria-controls="ws-student-more-panel" aria-label="More" class="ws-stu-btn rounded-full bg-white/20 px-3 text-sm font-bold text-white hover:bg-white/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
 <span aria-hidden="true">•••</span>
 <span class="ws-stu-more-label" aria-hidden="true">More</span>
@@ -3879,9 +3959,9 @@ exports[`layer 2 — render behavior per activity > activity "spelling_bee" rend
 </select>
 <div class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full ml-auto">
 <span class="text-xs opacity-80" aria-hidden="true">🐢</span>
-<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.25" class="w-20 accent-white h-1 bg-white/30 rounded-lg appearance-none cursor-pointer" title="Speech Speed" value="1"/>
+<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.05" class="w-28 h-11 accent-white cursor-pointer focus-visible:ring-2 focus-visible:ring-white" title="Speech Speed" value="1"/>
 <span class="text-xs opacity-80" aria-hidden="true">🐇</span>
-<span class="text-xs font-mono w-6 text-right border-l border-white/20 pl-2 ml-1 font-bold">1x</span>
+<span class="text-xs font-mono min-w-12 text-right border-l border-white/20 pl-2 font-bold">1x</span>
 </div>
 <label class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs" data-testid="ws-sound-space" data-help-key="word_sounds_sound_spacing">
 <span>Space between sounds</span>
@@ -4065,7 +4145,11 @@ exports[`layer 2 — render behavior per activity > activity "syllable_blending"
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 </div>
-<div class="ws-stu-more-wrap">
+<div class="ws-stu-more-wrap gap-1">
+<button type="button" data-ws-speed-shortcut="true" aria-controls="ws-student-more-panel" aria-label="Speech speed 1×" title="Speech speed" class="ws-stu-btn rounded-full bg-white/20 px-2 text-sm font-bold tabular-nums hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
+<span class="ws-stu-more-label" aria-hidden="true">🐢</span>
+<span dir="ltr">1×</span>
+</button>
 <button type="button" id="ws-student-more-button" data-ws-student-more="true" data-help-key="word_sounds_student_more" aria-expanded="false" aria-controls="ws-student-more-panel" aria-label="More" class="ws-stu-btn rounded-full bg-white/20 px-3 text-sm font-bold text-white hover:bg-white/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
 <span aria-hidden="true">•••</span>
 <span class="ws-stu-more-label" aria-hidden="true">More</span>
@@ -4116,9 +4200,9 @@ exports[`layer 2 — render behavior per activity > activity "syllable_blending"
 </select>
 <div class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full ml-auto">
 <span class="text-xs opacity-80" aria-hidden="true">🐢</span>
-<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.25" class="w-20 accent-white h-1 bg-white/30 rounded-lg appearance-none cursor-pointer" title="Speech Speed" value="1"/>
+<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.05" class="w-28 h-11 accent-white cursor-pointer focus-visible:ring-2 focus-visible:ring-white" title="Speech Speed" value="1"/>
 <span class="text-xs opacity-80" aria-hidden="true">🐇</span>
-<span class="text-xs font-mono w-6 text-right border-l border-white/20 pl-2 ml-1 font-bold">1x</span>
+<span class="text-xs font-mono min-w-12 text-right border-l border-white/20 pl-2 font-bold">1x</span>
 </div>
 <label class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs" data-testid="ws-sound-space" data-help-key="word_sounds_sound_spacing">
 <span>Space between sounds</span>
@@ -4234,7 +4318,11 @@ exports[`layer 2 — render behavior per activity > activity "syllable_counting"
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 </div>
-<div class="ws-stu-more-wrap">
+<div class="ws-stu-more-wrap gap-1">
+<button type="button" data-ws-speed-shortcut="true" aria-controls="ws-student-more-panel" aria-label="Speech speed 1×" title="Speech speed" class="ws-stu-btn rounded-full bg-white/20 px-2 text-sm font-bold tabular-nums hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
+<span class="ws-stu-more-label" aria-hidden="true">🐢</span>
+<span dir="ltr">1×</span>
+</button>
 <button type="button" id="ws-student-more-button" data-ws-student-more="true" data-help-key="word_sounds_student_more" aria-expanded="false" aria-controls="ws-student-more-panel" aria-label="More" class="ws-stu-btn rounded-full bg-white/20 px-3 text-sm font-bold text-white hover:bg-white/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
 <span aria-hidden="true">•••</span>
 <span class="ws-stu-more-label" aria-hidden="true">More</span>
@@ -4285,9 +4373,9 @@ exports[`layer 2 — render behavior per activity > activity "syllable_counting"
 </select>
 <div class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full ml-auto">
 <span class="text-xs opacity-80" aria-hidden="true">🐢</span>
-<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.25" class="w-20 accent-white h-1 bg-white/30 rounded-lg appearance-none cursor-pointer" title="Speech Speed" value="1"/>
+<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.05" class="w-28 h-11 accent-white cursor-pointer focus-visible:ring-2 focus-visible:ring-white" title="Speech Speed" value="1"/>
 <span class="text-xs opacity-80" aria-hidden="true">🐇</span>
-<span class="text-xs font-mono w-6 text-right border-l border-white/20 pl-2 ml-1 font-bold">1x</span>
+<span class="text-xs font-mono min-w-12 text-right border-l border-white/20 pl-2 font-bold">1x</span>
 </div>
 <label class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs" data-testid="ws-sound-space" data-help-key="word_sounds_sound_spacing">
 <span>Space between sounds</span>
@@ -4380,6 +4468,10 @@ exports[`layer 2 — render behavior per activity > activity "syllable_counting"
 </div>
 <span class="text-xs font-medium text-violet-700 mt-1">Tap to hear</span>
 </button>
+<div class="mt-2 flex flex-wrap justify-center gap-2">
+<button type="button" data-ws-practice-replay="slow" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-violet-300 bg-white px-3 py-2 text-sm font-semibold text-violet-800 hover:bg-violet-50 focus-visible:ring-2 focus-visible:ring-violet-700 disabled:opacity-60">
+<span aria-hidden="true">🐢</span>Hear it slowly</button>
+</div>
 <div class="flex items-center justify-center gap-2 mt-2">
 <p class="text-slate-600">How many syllables do you hear? Clap for each one</p>
 <button type="button" data-ws-read-prompt-btn="true" aria-label="common.read_instructions" class="min-h-11 min-w-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-violet-600 hover:bg-violet-100 transition-colors" title="common.read_instructions">
@@ -4419,7 +4511,11 @@ exports[`layer 2 — render behavior per activity > activity "word_families" ren
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 </div>
-<div class="ws-stu-more-wrap">
+<div class="ws-stu-more-wrap gap-1">
+<button type="button" data-ws-speed-shortcut="true" aria-controls="ws-student-more-panel" aria-label="Speech speed 1×" title="Speech speed" class="ws-stu-btn rounded-full bg-white/20 px-2 text-sm font-bold tabular-nums hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
+<span class="ws-stu-more-label" aria-hidden="true">🐢</span>
+<span dir="ltr">1×</span>
+</button>
 <button type="button" id="ws-student-more-button" data-ws-student-more="true" data-help-key="word_sounds_student_more" aria-expanded="false" aria-controls="ws-student-more-panel" aria-label="More" class="ws-stu-btn rounded-full bg-white/20 px-3 text-sm font-bold text-white hover:bg-white/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
 <span aria-hidden="true">•••</span>
 <span class="ws-stu-more-label" aria-hidden="true">More</span>
@@ -4470,9 +4566,9 @@ exports[`layer 2 — render behavior per activity > activity "word_families" ren
 </select>
 <div class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full ml-auto">
 <span class="text-xs opacity-80" aria-hidden="true">🐢</span>
-<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.25" class="w-20 accent-white h-1 bg-white/30 rounded-lg appearance-none cursor-pointer" title="Speech Speed" value="1"/>
+<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.05" class="w-28 h-11 accent-white cursor-pointer focus-visible:ring-2 focus-visible:ring-white" title="Speech Speed" value="1"/>
 <span class="text-xs opacity-80" aria-hidden="true">🐇</span>
-<span class="text-xs font-mono w-6 text-right border-l border-white/20 pl-2 ml-1 font-bold">1x</span>
+<span class="text-xs font-mono min-w-12 text-right border-l border-white/20 pl-2 font-bold">1x</span>
 </div>
 <label class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs" data-testid="ws-sound-space" data-help-key="word_sounds_sound_spacing">
 <span>Space between sounds</span>
@@ -4565,6 +4661,10 @@ exports[`layer 2 — render behavior per activity > activity "word_families" ren
 </div>
 <span class="text-xs font-medium text-violet-700 mt-1">Tap to hear</span>
 </button>
+<div class="mt-2 flex flex-wrap justify-center gap-2">
+<button type="button" data-ws-practice-replay="slow" class="inline-flex min-h-11 items-center gap-2 rounded-full border border-violet-300 bg-white px-3 py-2 text-sm font-semibold text-violet-800 hover:bg-violet-50 focus-visible:ring-2 focus-visible:ring-violet-700 disabled:opacity-60">
+<span aria-hidden="true">🐢</span>Hear it slowly</button>
+</div>
 <div class="flex items-center justify-center gap-2 mt-2">
 <p class="text-slate-600">
 </p>
@@ -4637,7 +4737,11 @@ exports[`layer 2 — render behavior per activity > correct-answer feedback bann
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 </div>
-<div class="ws-stu-more-wrap">
+<div class="ws-stu-more-wrap gap-1">
+<button type="button" data-ws-speed-shortcut="true" aria-controls="ws-student-more-panel" aria-label="Speech speed 1×" title="Speech speed" class="ws-stu-btn rounded-full bg-white/20 px-2 text-sm font-bold tabular-nums hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
+<span class="ws-stu-more-label" aria-hidden="true">🐢</span>
+<span dir="ltr">1×</span>
+</button>
 <button type="button" id="ws-student-more-button" data-ws-student-more="true" data-help-key="word_sounds_student_more" aria-expanded="false" aria-controls="ws-student-more-panel" aria-label="More" class="ws-stu-btn rounded-full bg-white/20 px-3 text-sm font-bold text-white hover:bg-white/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
 <span aria-hidden="true">•••</span>
 <span class="ws-stu-more-label" aria-hidden="true">More</span>
@@ -4688,9 +4792,9 @@ exports[`layer 2 — render behavior per activity > correct-answer feedback bann
 </select>
 <div class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full ml-auto">
 <span class="text-xs opacity-80" aria-hidden="true">🐢</span>
-<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.25" class="w-20 accent-white h-1 bg-white/30 rounded-lg appearance-none cursor-pointer" title="Speech Speed" value="1"/>
+<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.05" class="w-28 h-11 accent-white cursor-pointer focus-visible:ring-2 focus-visible:ring-white" title="Speech Speed" value="1"/>
 <span class="text-xs opacity-80" aria-hidden="true">🐇</span>
-<span class="text-xs font-mono w-6 text-right border-l border-white/20 pl-2 ml-1 font-bold">1x</span>
+<span class="text-xs font-mono min-w-12 text-right border-l border-white/20 pl-2 font-bold">1x</span>
 </div>
 <label class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs" data-testid="ws-sound-space" data-help-key="word_sounds_sound_spacing">
 <span>Space between sounds</span>
@@ -4822,7 +4926,11 @@ exports[`layer 2 — render behavior per activity > incorrect-answer feedback ba
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 <span aria-hidden="true" class="ws-stu-dot" data-ws-dot="todo">○</span>
 </div>
-<div class="ws-stu-more-wrap">
+<div class="ws-stu-more-wrap gap-1">
+<button type="button" data-ws-speed-shortcut="true" aria-controls="ws-student-more-panel" aria-label="Speech speed 1×" title="Speech speed" class="ws-stu-btn rounded-full bg-white/20 px-2 text-sm font-bold tabular-nums hover:bg-white/30 focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
+<span class="ws-stu-more-label" aria-hidden="true">🐢</span>
+<span dir="ltr">1×</span>
+</button>
 <button type="button" id="ws-student-more-button" data-ws-student-more="true" data-help-key="word_sounds_student_more" aria-expanded="false" aria-controls="ws-student-more-panel" aria-label="More" class="ws-stu-btn rounded-full bg-white/20 px-3 text-sm font-bold text-white hover:bg-white/30 transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-white focus-visible:ring-offset-2 focus-visible:ring-offset-violet-700">
 <span aria-hidden="true">•••</span>
 <span class="ws-stu-more-label" aria-hidden="true">More</span>
@@ -4873,9 +4981,9 @@ exports[`layer 2 — render behavior per activity > incorrect-answer feedback ba
 </select>
 <div class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full ml-auto">
 <span class="text-xs opacity-80" aria-hidden="true">🐢</span>
-<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.25" class="w-20 accent-white h-1 bg-white/30 rounded-lg appearance-none cursor-pointer" title="Speech Speed" value="1"/>
+<input data-help-key="word_sounds_speed" aria-label="Speech Speed" aria-valuetext="1x" type="range" min="0.5" max="1.5" step="0.05" class="w-28 h-11 accent-white cursor-pointer focus-visible:ring-2 focus-visible:ring-white" title="Speech Speed" value="1"/>
 <span class="text-xs opacity-80" aria-hidden="true">🐇</span>
-<span class="text-xs font-mono w-6 text-right border-l border-white/20 pl-2 ml-1 font-bold">1x</span>
+<span class="text-xs font-mono min-w-12 text-right border-l border-white/20 pl-2 font-bold">1x</span>
 </div>
 <label class="flex items-center gap-2 bg-white/20 px-3 py-1 rounded-full text-xs" data-testid="ws-sound-space" data-help-key="word_sounds_sound_spacing">
 <span>Space between sounds</span>

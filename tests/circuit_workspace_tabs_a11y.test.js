@@ -23,9 +23,11 @@ describe('Circuit Builder workspace tabs accessibility', () => {
     expect(source).toContain("e.key === 'End'");
   });
 
-  it('labels both workspace panels from their active tabs', () => {
+  it('labels all three workspace panels from their active tabs', () => {
     const source = fs.readFileSync(sourcePath, 'utf8');
-    expect(source).toContain("'aria-controls': tab.id === 'reference' ? 'circuit-reference-panel' : 'circuit-build-panel'");
+    expect(source).toContain("'aria-controls': 'circuit-'+tab.id+'-panel'");
+    expect(source).toContain("id:'circuit-free-panel',role:'tabpanel'");
+    expect(source).toContain("'aria-labelledby':'circuit-workspace-tab-free'");
     expect(source).toContain("'aria-labelledby': 'circuit-workspace-tab-reference'");
     expect(source).toContain("'aria-labelledby': 'circuit-workspace-tab-build'");
     expect(source).toContain("id: 'circuit-reference-panel', role: 'tabpanel'");

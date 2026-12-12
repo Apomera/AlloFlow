@@ -53,6 +53,16 @@ function norm(v) {
   return typeof v === 'string' ? v.trim() : JSON.stringify(v);
 }
 
+// A missing key in a readable previous pack is a first translation. A missing
+// pack gives us no evidence about what the translator saw.
+function updatedCoreTranslation(previous, incoming, key, liveValue) {
+  if (!previous || !incoming || !Object.hasOwn(incoming, key)) return false;
+  if (typeof incoming[key] !== 'string' && !Array.isArray(incoming[key])) return false;
+  const value = norm(incoming[key]);
+  return Boolean(value) && value === norm(liveValue) &&
+    (!Object.hasOwn(previous, key) || value !== norm(previous[key]));
+}
+
 // Stable short content hash of a normalized English value.
 function hashEn(v) {
   return crypto.createHash('sha1').update(norm(v)).digest('hex').slice(0, 12);
@@ -159,6 +169,6 @@ function computeStaleness(opts) {
 
 module.exports = {
   ROOT, UI_STRINGS, HELP_STRINGS, LANG_DIR, BASELINE_PATH, PACK_REVIEW_BASELINE_PATH, STALE_DIR, EXCLUDE,
-  flatten, norm, hashEn, loadUiStrings, loadHelpStrings, loadSourceStrings, getLangSlugs, loadPack,
+  flatten, norm, updatedCoreTranslation, hashEn, loadUiStrings, loadHelpStrings, loadSourceStrings, getLangSlugs, loadPack,
   loadBaseline, loadPackReviewBaseline, computeStaleness,
 };

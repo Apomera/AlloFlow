@@ -1,0 +1,14 @@
+{
+  "voice_engine.kokoro_preparing": "Kokoro आवाज मोडेल तयार हुँदैछ (पहिले सेभ नभएको भए ~88 MB डाउनलोड हुन्छ)...",
+  "voice_engine.kokoro_ready": "Kokoro आवाज मोडेल तयार छ। वाक्यका अडियो क्लिप छुट्टै तयार गरी सेभ गरिन्छ।",
+  "read_this_page.panel_aria": "“यो पृष्ठ पढ्नुहोस्” प्यानल",
+  "read_this_page.title": "यो पृष्ठ पढ्नुहोस्",
+  "read_this_page.read_all_button": "सबै पढ्नुहोस्",
+  "read_this_page.focus_narration_label": "किबोर्डले फोकस गरेको वस्तु पढेर सुनाउने",
+  "resource_read_aloud.pause": "पढाइ एकछिन रोक्नुहोस्",
+  "immersive_reader.ui.click_or_space_pauses_r_restarts": "क्लिक वा Space ले एकछिन रोक्छ · R ले सुरुदेखि चलाउँछ · M ले पृष्ठभूमिको धुन बन्द गर्छ · Esc ले बन्द गर्छ",
+  "immersive_reader.ui.end": "(→ / End कुञ्जी)",
+  "immersive_reader.ui.home": "(← / Home कुञ्जी)",
+  "immersive_reader.ui.pause": "एकछिन रोक्नुहोस्",
+  "immersive_reader.ui.space_play_pause_sentences_home_end": "Space ले चलाउँछ वा एकछिन रोक्छ · ← → ले वाक्य फेर्छ · Home/End ले सुरु वा अन्त्यमा लैजान्छ · चाहेको वाक्यमा जान क्लिक गर्नुहोस् · Esc ले बन्द गर्छ"
+}

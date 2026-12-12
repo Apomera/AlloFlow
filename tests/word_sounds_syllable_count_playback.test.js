@@ -41,7 +41,7 @@ afterEach(async () => {
   vi.clearAllTimers(); vi.useRealTimers();
 });
 
-async function harness({ word = 'air', activity = 'syllable_counting', clip = asset(1), currentWord = word, language = 'en-US', voice = 'af_heart', items = [] } = {}) {
+async function harness({ word = 'air', activity = 'syllable_counting', clip = asset(1), currentWord = word, language = 'en-US', voice = 'af_heart', items = [], fixed = false } = {}) {
   const created = [], played = [];
   class ControlledAudio {
     constructor(src) { this.src = src; this.currentTime = 0; this.paused = true; this.ended = false; created.push(this); }
@@ -75,7 +75,7 @@ async function harness({ word = 'air', activity = 'syllable_counting', clip = as
     portableTtsSrcFor: vi.fn(() => null), loadAudioFromStorage: vi.fn(() => null), saveAudioToStorage: vi.fn(),
     speakWord: vi.fn(), warnLog: vi.fn(), debugLog: vi.fn(), ts: () => '',
     // 2026-11-18: the shard rule above, and playBlending's pause between sounds (Space between sounds; Some = 500 ms).
-    wsAllowsWordShardAudio, soundGapRef: { current: 500 },
+    wsAllowsWordShardAudio, isFixedForm: fixed, ttsSpeedRef: { current: 1 }, soundGapRef: { current: 350 },
   };
   const usePlayback = new Function(...Object.keys(env), `return function usePlayback(props) {
     const { wordSoundsActivity, currentWordSoundsWord, wordSoundsPhonemes } = props;
@@ -108,6 +108,50 @@ async function harness({ word = 'air', activity = 'syllable_counting', clip = as
 }
 
 describe('latest audible request ownership', () => {
+  it('limits stretching for all flagged English recordings and their aliases, leaving the other clips alone', async () => {
+    const h = await harness({activity:'blending'});
+    const bank = JSON.parse(readFileSync('audio_bank/phonemes.json','utf8'));
+    h.env.window.__ALLO_PHONEME_AUDIO_BANK = bank;
+    h.env.window.ensurePlayableAudioUrl = async () => 'blob:converted';
+    for (const rate of [0.5,0.75,0.85,1,1.25]) {
+      h.env.ttsSpeedRef.current = rate;
+      for (const key of Object.keys(bank)) {
+        const floor = ['b','d','l','ue'].includes(key) ? 1
+          : 'g m ng ar ay ear ee ie er ir ur o oa r z'.split(' ').includes(key) ? 0.85
+          : 'a e h oo oy ph f v w wh y'.split(' ').includes(key) ? 0.75 : 0;
+        await h.finishPlayback('/'+key+'/');
+        expect(h.created.at(-1).playbackRate, key+' at '+rate).toBe(Math.max(rate,floor));
+      }
+    }
+  });
+  it('moves the time saved by a natural release into an interruptible pause', async () => {
+    const h = await harness({activity:'blending'});
+    const clip = dataUri(asset(43));
+    h.env.window.__ALLO_PHONEME_AUDIO_BANK.b = clip;
+    const play = () => h.callback({audioSrc:clip, playbackRate:0.5});
+    let done = false;
+    const first = play().then(result => { done=true; return result; });
+    await flush();
+    const audio = h.created.at(-1);
+    expect(audio.playbackRate).toBe(1);
+    audio.currentTime=0.2; audio.end();
+    await vi.advanceTimersByTimeAsync(199);
+    expect(done).toBe(false);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(await first).toMatchObject({ok:true});
+    const second = play(); await flush();
+    h.created.at(-1).currentTime=0.2; h.created.at(-1).end();
+    const replacement = h.finishPlayback(dataUri(asset(44)));
+    expect(await second).toMatchObject({status:'cancelled'});
+    await replacement;
+  });
+  it('keeps explicit fixed-form rates even on a bank sound', async () => {
+    const h = await harness({activity:'blending',fixed:true});
+    const clip = dataUri(asset(45));
+    h.env.window.__ALLO_PHONEME_AUDIO_BANK.b=clip;
+    await h.finishPlayback({audioSrc:clip,playbackRate:0.75});
+    expect(h.created.at(-1).playbackRate).toBe(0.75);
+  });
   it('plays non-English phoneme objects only from exact IPA assets in the lesson pack', async () => {
     const nativeA = { ...asset(21), provenance: { language: 'es', resolvedVoice: 'native', provider: 'recorded' } };
     const h = await harness({activity:'blending',language:'es',voice:'native',items:[{word:'gato',_ttsAssets:{a:nativeA}}]});
@@ -380,6 +424,44 @@ describe('syllable-count playback uses the reviewed pronunciation', () => {
     expect(await h.callback('family')).toEqual({ ok: false, status: 'teacher_spoken' });
     expect(h.env.syllableCountDeliveryRef.current).toBe(receipt);
     expect(h.env.setSyllableCountDelivery).not.toHaveBeenCalled();
+  });
+
+  it.each([['apart',650],['together',120],[undefined,350]])('plays only the original sounds with %s spacing',async(mode,gap)=>{
+    const h=await harness({activity:'blending',word:'cat'});
+    h.env.window.__ALLO_PHONEME_AUDIO_BANK={k:'blob:k',a:'blob:a',t:'blob:t'};
+    const request=h.sequences.playBlending(mode);
+    await flush();
+    expect(h.played).toEqual(['blob:k']);
+    h.created[0].end(); await flush();
+    await vi.advanceTimersByTimeAsync(gap-1);
+    expect(h.played).toHaveLength(1);
+    await vi.advanceTimersByTimeAsync(1);
+    expect(h.played).toEqual(['blob:k','blob:a']);
+    expect(h.env.soundGapRef.current).toBe(350);
+    h.env.audioRunIdRef.current++; h.created[1].end(); await flush();
+    await vi.advanceTimersByTimeAsync(1000); await request;
+    expect(h.played).toHaveLength(2);
+  });
+  it('replays an explicit word without substituting the phoneme with the same name',async()=>{
+    const h=await harness({activity:'counting',word:'air'});
+    h.env.window.__ALLO_PHONEME_AUDIO_BANK.air='blob:phoneme';
+    h.env.portableTtsSrcFor.mockImplementation(()=> 'blob:whole');
+    await h.finishPlayback({word:'air',playbackRate:0.68});
+    expect(h.played).toEqual(['blob:whole']);
+    expect(h.created.at(-1).playbackRate).toBe(0.68);
+  });
+  it('reads the current lesson speed for recorded sounds and prompts, preserving an explicit replay rate', async () => {
+    const h = await harness({ activity: 'blending' });
+    const clip = dataUri(asset(21));
+    h.env.window.__ALLO_PHONEME_AUDIO_BANK.k = clip;
+    h.env.ttsSpeedRef.current = 0.85;
+    await h.finishPlayback('/k/');
+    expect(h.created.at(-1).playbackRate).toBe(0.85);
+    h.env.ttsSpeedRef.current = 0.65;
+    await h.finishPlayback(clip);
+    expect(h.created.at(-1).playbackRate).toBe(0.65);
+    await h.finishPlayback({audioSrc: clip, playbackRate: 0.75});
+    expect(h.created.at(-1).playbackRate).toBe(0.75);
   });
 
   it('continues to play slash-delimited phonemes outside syllable counting', async () => {

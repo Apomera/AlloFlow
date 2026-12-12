@@ -150,7 +150,7 @@ describe('B2-2: "Fix Remaining" re-fix lane runs the main fidelity sweep + carri
 
 describe('B2-3: /auto agent runs the deterministic net + heading-outline guard (cap only on stable missingH1)', () => {
   it('runs runDeterministicWcagFixes BEFORE the final audit', () => {
-    expect(dp).toMatch(/currentHtml = runDeterministicWcagFixes\(currentHtml\);[\s\S]{0,400}?var finalAxe = await runAxeAudit\(currentHtml\)/);
+    expect(dp).toMatch(/currentHtml = runDeterministicWcagFixes\(currentHtml\);[\s\S]{0,400}?(?:var finalAxe = await runAxeAudit|var _finalPair = await _runWorkbenchAudit)\(currentHtml\)/);
   });
   it('caps the score ONLY on missingH1; skip is WARN-only (parser-divergence safe)', () => {
     expect(dp).toMatch(/_autoHo = _headingOutlineIssue\(currentHtml\)/);

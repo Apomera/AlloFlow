@@ -681,6 +681,10 @@ function openPage(options = {}) {
   w.HTMLAnchorElement.prototype.click = function () { page.downloads.push({ name: this.getAttribute('download'), href: this.getAttribute('href') }); };
   w.HTMLElement.prototype.scrollIntoView = function () {};
   for (const [key, value] of Object.entries(options.storage || {})) w.localStorage.setItem(key, value);
+  if (options.returnDraft) {
+    w.history.replaceState(null, '', '?from=returns#import-draft');
+    w.sessionStorage.setItem('alloflow-packets-return-practice/1', JSON.stringify({ at: Date.now(), draft: options.returnDraft }));
+  }
   // The page's own scripts, in the order the page names them.
   for (const script of d.querySelectorAll('script[src]')) w.eval(read(script.getAttribute('src')));
   page.$ = (id) => d.getElementById(id);
@@ -699,6 +703,93 @@ function openPage(options = {}) {
   page.wordsAreRight = () => { expect(NOT_SAID.exec(wordsOf(d))).toBeNull(); expect(BRITISH.exec(wordsOf(d))).toBeNull(); };
   return page;
 }
+
+describe('teacher class list', () => {
+  it('distinguishes same-sized follow-up downloads while retaining the original math lesson ID', async () => {
+    const names = [], ids = [];
+    for (const number of [1, 2]) {
+      const studentCodes = number === 1 ? ['Blue Fox', 'Red Bee'] : ['Quiet Cat', 'Amber Owl'];
+      const page = openPage({ returnDraft: {
+        kind: 'math_practice', method: 'ccc', title: 'Math fact practice - Set ' + number,
+        missedFacts: ['7 × 2', '7 × 5'], reviewFacts: ['7 × 3'], studentCodes,
+      } });
+      await page.until(() => page.seen('step-2'), 'group to load');
+      expect(page.w.sessionStorage.length).toBe(0);
+      expect(page.$('f-batch-names').value).toBe(studentCodes.join('\n'));
+      page.$('next-2').click();
+      await page.made();
+      const lesson = JSON.parse(/var lesson=(.*);\nvar labels=/.exec(page.built())[1]);
+      ids.push(lesson.lessonId);
+      expect(lesson.title).toBe('Math fact practice - Set ' + number);
+      page.$('batch-make').click();
+      const name = page.downloads.at(-1).name;
+      expect(name).toBe(lesson.lessonId + '-set-' + number + '__2-students.zip');
+      names.push(name);
+      page.dom.window.close();
+    }
+    expect(ids[0]).toBe(ids[1]);
+    expect(names[0]).not.toBe(names[1]);
+  });
+
+  it('applies a reversible small group, saves only that group and resets to one shared file', () => {
+    const page = openPage(), { d, w, $ } = page;
+    const start = d.querySelector('.class-list-entry button');
+    start.click();
+    expect($('batch').open).toBe(true);
+    const area = $('f-batch-names');
+    area.value = 'Blue Heron7\nQuiet Owl\nGreen Finch';
+    area.dispatchEvent(new w.Event('input', { bubbles: true }));
+    const pick = $('batch').querySelector('button[aria-expanded]');
+    pick.click();
+    const checkboxes = () => [...d.querySelectorAll('.class-list-grid input')];
+    checkboxes()[1].click();
+    d.querySelector('.class-list-picker .class-list-apply').click();
+    expect(area.value).toBe('Blue Heron7\nGreen Finch');
+    expect($('batch-make').textContent).toContain('2 students');
+    d.querySelector('[data-save-class-list]').click();
+    expect(page.downloads.at(-1).name).toBe('Packets-class-list.txt');
+    expect(page.files.at(-1).body).toBe('Blue Heron7\r\nGreen Finch\r\n');
+    const switchMode = d.querySelector('[data-class-switch]');
+    switchMode.click();
+    expect(area.value).toBe('');
+    expect($('batch-make').hidden).toBe(true);
+    expect(switchMode.textContent).toBe('Restore group of 2');
+    expect(d.querySelector('.class-list-entry').textContent).not.toMatch(/Blue|Finch|Quiet/);
+    switchMode.click();
+    expect(area.value).toBe('Blue Heron7\nGreen Finch');
+    start.click();
+    pick.click();
+    expect(checkboxes().map(b => b.checked)).toEqual([true, false, true]);
+    checkboxes()[2].click();
+    d.querySelector('.class-list-picker .class-list-apply').click();
+    expect(area.value).toBe('Blue Heron7');
+    expect($('batch-make').hidden).toBe(true);
+    [...$('batch').querySelectorAll('button')].find(b => b.textContent === 'Clear list').click();
+    expect(area.value).toBe('');
+    expect(pick.hidden).toBe(true);
+    expect(start.textContent).toBe('Use a class or small group');
+    expect(JSON.stringify(w.localStorage)).not.toMatch(/Quiet Owl|Blue Heron7|Green Finch/);
+    page.dom.window.close();
+  });
+  it('discards a paused list on request or when leaving the save step', () => {
+    const page = openPage(), { d, w, $ } = page;
+    const mode = d.querySelector('[data-class-switch]');
+    const jump = d.querySelector('.class-list-entry button');
+    const area = $('f-batch-names');
+    for (const exit of [jump, $('back-3')]) {
+      area.value = 'Fictional Owl';
+      area.dispatchEvent(new w.Event('input', { bubbles: true }));
+      mode.click();
+      expect(mode.textContent).toBe('Restore student file');
+      expect(jump.textContent).toBe('Forget list');
+      exit.click();
+      expect(mode.hidden).toBe(true);
+      expect(area.value).toBe('');
+      expect(jump.textContent).toBe('Use a class or small group');
+    }
+    page.dom.window.close();
+  });
+});
 
 describe('the page as files', () => {
   it('carries the strict rule, loads only its four scripts and one stylesheet, and has nothing inline', () => {
@@ -774,7 +865,11 @@ describe('the page, run in jsdom with the scripts it names', () => {
     expect(page.d.activeElement).toBe(page.$('step-2-title'));
     page.$('next-2').click();
     expect(page.$('step-2-problem').textContent).toBe('Choose a way to practice to go on.');
+    expect(page.$('math-help').hidden).toBe(true);
     page.choose('method', 'rehearsal');
+    expect(page.$('math-help').hidden).toBe(false);
+    expect(page.$('math-help').open).toBe(false);
+    expect(squash(page.$('rehearsal-example').textContent)).toContain('7 ' + X + ' 8 = 56');
     expect(page.seen('panel-known')).toBe(true);
     expect(page.ticks()).toEqual([1, 2, 3, 4, 5, 6, 7, 8, 9, 10].map((k) => ['7 ' + X + ' ' + k, k !== 8]));
     expect(page.$('known-hint').textContent).toBe('Chosen from the teaching order: a fact is chosen when it, or its turnaround, is in a set that comes earlier. Change the choices to fit the student.');
@@ -935,10 +1030,20 @@ describe('the page, run in jsdom with the scripts it names', () => {
     page.$('next-2').click();
     await page.made();
 
-    // Max 1 .btn-primary per step; #print is a secondary button.
+    // Keep one primary action per route. The print path uses secondary actions.
     for (const s of page.d.querySelectorAll('section.sheet')) {
-      expect(s.querySelectorAll('.btn-primary').length, s.id).toBeLessThanOrEqual(1);
+      expect(s.querySelectorAll('.btn-primary:not(.output-together *)').length, s.id).toBeLessThanOrEqual(1);
     }
+    const sheet = page.$('step-3');
+    expect(sheet.dataset.output).toBe('device');
+    expect(sheet.querySelectorAll('.output-actions .btn-primary')).toHaveLength(1);
+    sheet.querySelector('input[value="together"]').click();
+    expect(sheet.dataset.output).toBe('together');
+    expect([...sheet.querySelectorAll('.output-together .btn-primary:not([hidden])')].map(n => n.id)).toEqual(['present-class']);
+    sheet.querySelector('input[value="paper"]').click();
+    expect(sheet.dataset.output).toBe('paper');
+    expect(page.$('paper-choices').open).toBe(true);
+    expect(page.$('paper-choices').querySelector('.btn-primary')).toBeNull();
     expect(page.seen('print')).toBe(true);
     expect(page.seen('print-note')).toBe(true);
     expect(page.$('print').className).not.toContain('btn-primary');
@@ -1103,13 +1208,27 @@ describe('recall-first option and non-spoiling scaffolded math worksheets', () =
     page.choose('set', 'mul-7');
     page.$('next-1').click();
     page.choose('method', 'ccc');
+    expect(page.$('method-facts').textContent).toContain('10 facts');
+    expect(page.$('ccc-example').textContent).toContain('Study 7 ' + X + ' 1 = 7');
+    page.$('math-help').open = true;
     page.choose('recall', 'memory');
+    expect(page.$('ccc-example').textContent).toContain('Try 7 ' + X + ' 1');
+    expect(page.$('math-help-now').textContent).toContain('Answer from memory');
+    page.$('f-teach-missed').click();
+    expect(page.$('math-help-now').textContent).toContain('Extra help off');
+    page.$('f-teach-missed').click();
+    page.$('math-help').open = false;
     page.$('next-2').click();
     await page.made();
 
     const html = page.built();
     expect(lessonOf(html).blocks[0].items.every((it) => it.study === false)).toBe(true);
     expect(page.rows().Cards).toContain('Answers stay hidden first');
+    expect(page.$('paper-choices').hidden).toBe(false);
+    expect(page.$('paper-choices').open).toBe(false);
+    expect(page.$('paper-choices').contains(page.$('print'))).toBe(true);
+    expect(page.$('save').closest('details')).toBeNull();
+    expect(page.$('f-title').placeholder).toContain('recall from memory');
     expect(page.$('paper').querySelectorAll('.pc-look')).toHaveLength(0);
     page.wordsAreRight();
 

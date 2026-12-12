@@ -1,0 +1,16 @@
+{
+  "arccity": {
+    "vertex_h_k": "vertex (h, k)",
+    "crest_drag_onto_a_window": "crest — drag onto a window",
+    "shot_replay_navigation": "Shot replay navigation",
+    "battle_opponent": "Battle opponent",
+    "battle_arena": "Battle arena",
+    "trajectory_preview_rule": "Trajectory preview rule",
+    "persistent_trail_collision_rule": "Persistent trail collision rule",
+    "cpu_strategy": "CPU strategy",
+    "match_statistics": "Match statistics",
+    "target_circuit": "Target circuit",
+    "shot_loadout": "Shot loadout",
+    "circuit_clash_battle_log_newest_first": "Circuit Clash battle log, newest first"
+  }
+}

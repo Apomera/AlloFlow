@@ -1,6 +1,7 @@
 // Clear History (2026-11-18): the History panel's "Clear History" emptied the whole workspace at once, with no
 // confirmation and no undo, while its help promised a confirmation. The panel now asks first. AlloBot's
 // clearWorkspace command keeps the bare handler, because its command registry confirms destructive actions itself.
+import { sidebarView } from './helpers/workspace_sidebar.js';
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
@@ -11,8 +12,8 @@ const line = ANTI.split('\n').find((l) => l.includes('const handleClearHistoryWi
 describe('Clear History asks before emptying the workspace', () => {
   it('the panel gets the confirming handler; AlloBot keeps the bare one', () => {
     expect(line).toBeTruthy();
-    expect(ANTI).toContain('handleClearHistory={handleClearHistoryWithConfirm}');
-    expect(ANTI).not.toContain('handleClearHistory={handleClearHistory}');
+    expect(sidebarView(ANTI, 'WorkspaceHistory')).toContain('handleClearHistory={handleClearHistoryWithConfirm}');
+    expect(sidebarView(ANTI, 'WorkspaceHistory')).not.toContain('handleClearHistory={handleClearHistory}');
     expect(readFileSync('allo_command_context_source.js', 'utf8')).toContain('clearWorkspace: handleClearHistory,');
   });
   it('nothing is cleared until the teacher confirms', () => {

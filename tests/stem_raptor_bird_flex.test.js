@@ -77,6 +77,8 @@ const preferenceFixture=Function('THREE','preys',`
   function clearTouchdownFx(){}function hideStrikeFxSlot(){}function updateCarriedPrey(){}function updateTargetFeedback(){}
   function repaintPausedFlight(){paintCalls++;}function updateFlightFov(){fovCalls++;}
   function updateBirdPreyHead(){}
+  var species={isOwl:false},blinkCycle={start:700,next:1320,rest:3120,index:1},blinkPhase={value:.3};
+  ${body('advanceRaptorBlink')}
   ${body('onReducedMotionChange')}
   return {change:function(matches){onReducedMotionChange({matches:matches});},state:function(){return {reduced:_rmFX,paused:simPaused,time:motionNow,paintCalls:paintCalls};}};
 `);

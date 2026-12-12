@@ -29,7 +29,8 @@ function make(id, size = 2, modelApi = api) {
   mesh.position.y = groundClearance;
   const toes = animation.sharedBird.feet.map(foot => {
     const geometry = foot.children[0].geometry, positions = geometry.attributes.position;
-    const leg = id === 'grouse' ? .056 : id === 'blueJay' ? .037 : .034, indices = [];
+    // The shared rig shortens the jay's exposed leg in standing posture.
+    const leg = animation.sharedBird.profile.leg, indices = [];
     for (let i = 0; i < positions.count; i++) if (positions.getZ(i) > .009 && positions.getY(i) < -leg + .006) indices.push(i);
     expect(indices.length).toBeGreaterThan(12);
     return { mesh: foot.children[0], indices };
@@ -246,13 +247,13 @@ describe('Raptor shared woodland walking contacts', () => {
     for (const pose of poses.slice(1)) expect(Math.max(...pose.map((point, i) => point.distanceTo(poses[0][i])))).toBeLessThan(1e-6);
   });
 
-  it('keeps actual lower-leg segments within anatomical length during a fast translated launch', () => {
+  it.each([58, 80])('keeps lower legs within anatomical length during a fast launch after %i walking frames', walkingFrames => {
     for (const id of ['mourningDove', 'grouse', 'blueJay']) for (const size of [.75, 3.15]) for (const fps of [30, 60, 144]) {
-      const prey = make(id, size), legLength = id === 'grouse' ? .056 : id === 'blueJay' ? .037 : .034;
+      const prey = make(id, size), legLength = prey.animation.sharedBird.profile.leg;
       const lowerLength = Math.hypot(legLength + .006, .006);
       try {
         api.pose(prey, 0, false);
-        for (let frame = 0; frame < 80; frame++) step(prey, 1 / 60, size * .32);
+        for (let frame = 0; frame < walkingFrames; frame++) step(prey, 1 / 60, size * .32);
         for (let frame = 1; frame <= Math.ceil(fps * .16); frame++) {
           const dt = 1 / fps, time = frame * dt;
           prey.mesh.position.z += 9 * dt; prey.mesh.position.y = prey.groundClearance + time;

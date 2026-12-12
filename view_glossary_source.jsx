@@ -1796,7 +1796,7 @@ function getGlossaryImageAlt(item) {
     return out;
   }
   function readGlossaryStudyOptions() {
-    try { return glossaryStudyOptions(JSON.parse(window.localStorage.getItem(GLOSSARY_STUDY_OPTIONS_KEY) || 'null')); } catch (_) { return glossaryStudyOptions(null); }
+    try { return glossaryStudyOptions(JSON.parse(window.localStorage.getItem(GLOSSARY_STUDY_OPTIONS_KEY) || 'null', function (k, v) { return (k === '__proto__' || k === 'constructor' || k === 'prototype') ? undefined : v; })); } catch (_) { return glossaryStudyOptions(null); }
   }
   // A saved translation is either { term, definition } or one "word: meaning" string.
   function glossaryTranslationParts(tr) {

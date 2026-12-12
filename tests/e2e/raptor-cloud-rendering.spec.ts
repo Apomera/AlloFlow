@@ -8,6 +8,7 @@ test.describe('Raptor cloud light and continuity',()=>{
   const harness=new GlHarness({toolFile:'stem_lab/stem_tool_raptorhunt.js',toolId:'raptorHunt',width:1000,height:720,appStyles:true,probes});
   test.beforeAll(async()=>{await harness.start();});test.afterAll(async()=>{await harness.stop();});test.afterEach(async({page})=>{await harness.destroy(page);});
   for(const quality of ['high','low'])test('shades clouds and preserves motion at '+quality+' quality',async({page})=>{
+    await page.route('**/favicon.ico', route => route.fulfill({status:204}));
     await page.setViewportSize({width:quality==='low'?440:1100,height:1200});
     await page.addInitScript(()=>{let time=1000,id=1,seed=731;const callbacks=new Map<number,FrameRequestCallback>();Math.random=()=>{seed=(seed*1664525+1013904223)>>>0;return seed/4294967296;};performance.now=()=>time;window.requestAnimationFrame=cb=>{const next=id++;callbacks.set(next,cb);return next;};window.cancelAnimationFrame=key=>{callbacks.delete(key);};(window as any).advanceClouds=(ms:number)=>{time+=ms;const pending=Array.from(callbacks.values());callbacks.clear();pending.forEach(cb=>cb(time));};});
     const errors:string[]=[];page.on('pageerror',e=>errors.push(e.message));page.on('console',m=>{if(m.type()==='error')errors.push(m.text());});
@@ -22,6 +23,30 @@ test.describe('Raptor cloud light and continuity',()=>{
     const paused=await page.locator('[data-raptor-canvas]').evaluate((c:any)=>{c._rhCommand('pause');const a=c._rhSnapshot();(window as any).advanceClouds(60000);return {a,b:c._rhSnapshot()};});
     expect(paused.b.cloudStates).toEqual(paused.a.cloudStates);
     await page.locator('[data-raptor-canvas]').evaluate((c:any)=>c._rhCommand('pause'));
+    if (quality === 'high') {
+      const samples = await page.locator('[data-raptor-canvas]').evaluate((c:any) => {
+        const w = window as any, scene = w.cloudReviewScene, renderer = w.cloudReviewRenderer;
+        const camera = new w.THREE.PerspectiveCamera(55, 1, 0.1, 1500);
+        camera.position.set(0, 90, 8);
+        camera.lookAt(0, 0, 0);
+        const cloud = scene.getObjectByName('raptor-weather-cloud-0');
+        const original = cloud.position.clone();
+        const gl = renderer.getContext(), pixels = new Uint8Array(32 * 32 * 4);
+        function lightAtLake(x:number) {
+          c._rhCommand('environment', {dayPhase:0.5, cloudCover:0.55, windSpeed:0});
+          // Noon sun points toward +Z. Project a cloud onto the lake centre.
+          cloud.position.set(x, cloud.position.y, cloud.position.y * 0.62);
+          w.advanceClouds(25);
+          renderer.render(scene, camera);
+          gl.readPixels(gl.drawingBufferWidth/2-16, gl.drawingBufferHeight/2-16, 32, 32, gl.RGBA, gl.UNSIGNED_BYTE, pixels);
+          return pixels.reduce((total, value, i) => total + (i % 4 === 3 ? 0 : value), 0);
+        }
+        const values = [lightAtLake(-180), lightAtLake(0), lightAtLake(180)];
+        cloud.position.copy(original);
+        return values;
+      });
+      expect(samples[1]).toBeLessThan(Math.min(samples[0], samples[2]) * 0.97);
+    }
     const brightness:number[]=[];
     for(const lighting of [{label:'day',phase:0.4},{label:'sunset',phase:0.735},{label:'night',phase:0.93}]){
       const capture=await page.locator('[data-raptor-canvas]').evaluate((c:any,phase:number)=>{

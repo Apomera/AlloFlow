@@ -18,7 +18,7 @@ beforeAll(() => {
  loadAlloModule('karaoke_audio_store_module.js'); loadAlloModule('read_aloud_audio_service_source.jsx');
  let host = readFileSync(resolve('AlloFlowANTI.txt'), 'utf8');
  const slice = (start, end) => host.slice(host.indexOf(start), host.indexOf(end, host.indexOf(start)));
- const code = slice('  const _karaokePayloadSignature =', '  // Serialize karaoke MP3 work') +
+ const code = slice('  const _karaokePayloadSignature =', '  const _normalizeRecordedAudioForStore =') +
   slice('  const _persistKaraokeAudioField =', '  // Regenerate (or first-generate)') +
   slice('  window.__alloReadAloudLiveHost =', '  // Lesson audio uses');
  renderHost = new Function('env', 'with (env) {' + code + '; return window.__alloGetReadAloudAudioBridge; }');

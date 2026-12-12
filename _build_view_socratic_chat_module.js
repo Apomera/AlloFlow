@@ -37,7 +37,7 @@ const outputCode = `/**
 ${compiled}
 
   window.AlloModules = window.AlloModules || {};
-  window.AlloModules.SocraticChat = { SocraticChat: SocraticChat };
+  window.AlloModules.SocraticChat = { SocraticChat: SocraticChat, DragLayer: SocraticDragLayer };
   console.log('[CDN] SocraticChat loaded');
 })();
 `;

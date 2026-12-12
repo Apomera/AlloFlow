@@ -1,5 +1,6 @@
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import vm from 'node:vm';
@@ -261,6 +262,99 @@ describe('source project import ownership and verification', () => {
 });
 
 describe('existing CDN gate with the shared sidebar registration', () => {
+  const activities = readFileSync('view_sidebar_activities_module.js', 'utf8');
+  const practice = readFileSync('view_sidebar_practice_module.js', 'utf8');
+  const panels = { dbq: 'DbqPanel', timeline: 'TimelinePanel', 'concept-sort': 'ConceptSortPanel', brainstorm: 'BrainstormPanel' };
+
+  it('keeps expansion-only implementations out of startup and pins all generated files', () => {
+    const rebuilt = require('node:child_process').execFileSync(process.execPath, ['-e',
+      "process.stdout.write(require('./_build_view_sidebar_panels_module.js').buildSidebarActivitiesModule(require('fs').readFileSync('view_sidebar_panels_source.jsx','utf8')))"]);
+    expect(activities === rebuilt.toString()).toBe(true);
+    for (const name of Object.values(panels)) {
+      expect(moduleText.includes('function ' + name + '(')).toBe(false);
+      expect(activities.includes('function ' + name + '(')).toBe(true);
+    }
+    expect(shell.match(/loadModule\('SidebarActivities'/g)).toHaveLength(1);
+    expect(shell).toContain('window.__alloLazySidebarActivities = () => { loadModule(\'SidebarActivities\'');
+    expect(shell).toContain('window.__alloHooks.CDNModuleGate = CDNModuleGate;');
+    const rebuiltPractice = require('node:child_process').execFileSync(process.execPath, ['-e',
+      "process.stdout.write(require('./_build_view_sidebar_panels_module.js').buildSidebarPracticeModule(require('fs').readFileSync('view_sidebar_panels_source.jsx','utf8')))"]);
+    expect(practice === rebuiltPractice.toString()).toBe(true);
+    for (const name of ['QuizPanel', 'MathPanel', 'GlossaryPanel', 'CountInput', 'loadAssessmentPresets']) {
+      expect(moduleText.includes('function ' + name + '(')).toBe(false);
+      expect(practice.includes('function ' + name + '(')).toBe(true);
+    }
+    expect(shell.match(/loadModule\('SidebarPractice'/g)).toHaveLength(1);
+    for (const [part, bytes] of [['panels', moduleText], ['activities', activities], ['practice', practice]]) {
+      const file = 'view_sidebar_' + part + '_module.js';
+      expect(shell.includes(file + '?v=' + createHash('sha256').update(bytes).digest('hex').slice(0, 8))).toBe(true);
+      for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+        if (dir !== 'desktop/web-app/public' && !existsSync(dir)) continue;
+        expect(readFileSync(dir + '/' + file, 'utf8') === bytes).toBe(true);
+      }
+    }
+  });
+
+  it('loads the practice panels independently and shares them across expansions', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('__alloHooks', { CDNModuleGate: Gate });
+    vi.stubGlobal('__alloLazySidebarPractice', vi.fn());
+    vi.stubGlobal('__alloLazySidebarActivities', vi.fn());
+    host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+    const render = (tool, panel) => {
+      const props = fixture('GeneratorActionsView', { expandedTools: [tool], hasSourceOrAnalysis: true, mathInput: '', t: () => '' });
+      const node = all(view('GeneratorActionsView', props)).find(el => el.type === window.AlloModules[panel]);
+      expect(node, tool).toBeTruthy();
+      act(() => root.render(node));
+    };
+    try {
+      render('quiz', 'QuizPanel');
+      expect(window.__alloLazySidebarPractice).toHaveBeenCalledTimes(1);
+      vm.runInNewContext(practice, { window, document, console });
+      act(() => window.dispatchEvent(new Event('alloflow:module-registry-changed')));
+      expect(host.querySelector('[data-help-key="quiz_generate_button"]')).toBeTruthy();
+      render('math', 'MathPanel');
+      expect(host.querySelector('[data-help-key="math_subject"]')).toBeTruthy();
+      render('glossary', 'GlossaryPanel');
+      expect(host.querySelector('[data-help-key="tour-glossary-settings"]')).toBeTruthy();
+      expect(window.__alloLazySidebarPractice).toHaveBeenCalledTimes(1);
+      expect(window.__alloLazySidebarActivities).not.toHaveBeenCalled();
+    } finally {
+      delete window.AlloModules.SidebarPractice;
+    }
+  });
+
+  it('requests on expansion, retries failure and reuses one module for all four panels', () => {
+    vi.useFakeTimers();
+    vi.stubGlobal('__alloHooks', { CDNModuleGate: Gate });
+    vi.stubGlobal('__alloLazySidebarActivities', vi.fn());
+    window.__alloModuleRegistry = { SidebarActivities: { status: 'failed' } };
+    host = document.createElement('div'); document.body.appendChild(host); root = createRoot(host);
+    const render = tool => {
+      const p = fixture('GeneratorActionsView', { expandedTools: tool ? [tool] : [], hasSourceOrAnalysis: true, t: () => '' });
+      const node = all(view('GeneratorActionsView', p)).find(el => el.type === window.AlloModules[panels[tool]]);
+      act(() => root.render(node || null));
+    };
+    render(null);
+    expect(window.__alloLazySidebarActivities).not.toHaveBeenCalled();
+    render('dbq');
+    expect(host.textContent).toContain('could not load');
+    act(() => host.querySelector('button').click());
+    expect(window.__alloLazySidebarActivities).toHaveBeenCalledTimes(2);
+    try {
+      vm.runInNewContext(activities, { window, document, console });
+      act(() => window.dispatchEvent(new Event('alloflow:module-registry-changed')));
+      for (const tool of Object.keys(panels)) {
+        if (tool !== 'dbq') render(tool);
+        const key = tool === 'brainstorm' ? 'brainstorm_mode_picker' : tool.replace('-', '_') + '_generate_button';
+        expect(host.querySelector('[data-help-key="' + key + '"]'), tool).toBeTruthy();
+      }
+      expect(window.__alloLazySidebarActivities).toHaveBeenCalledTimes(2);
+    } finally {
+      delete window.AlloModules.SidebarActivities;
+    }
+  });
+
   it('announces failure, retries the existing request, then renders current host props', () => {
     vi.useFakeTimers(); delete window.AlloModules.SidebarPanels;
     window.__alloModuleRegistry = { SidebarPanels: { status: 'failed' } };

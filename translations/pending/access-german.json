@@ -1,0 +1,20 @@
+{
+  "speech_setup.engine_auto_help": "Verwendet das Modell auf diesem Gerät, wenn es heruntergeladen wurde. Andernfalls kommt der Sprachdienst Ihres Browsers zum Einsatz. Dieser kann Ihre Sprachdaten an einen externen Dienst senden.",
+  "speech_setup.engine_gemini": "Gemini",
+  "reading_settings.scope_note": "Gilt für den angepassten Text und den plastischen Reader.",
+  "reading_settings.section_text": "Text und Abstände",
+  "reading_settings.section_colors": "Farben und Design",
+  "reading_settings.section_aids": "Lesehilfen",
+  "reading_settings.active_summary_prefix": "Aktiv",
+  "roles.voice_access_tip": "Ihr Browser oder Betriebssystem fordert Sie möglicherweise einmalig auf, das Mikrofon einzuschalten. Sobald Sie den Zugriff erlauben, hört die Sprachsteuerung fortlaufend auf Sprachbefehle. Die Sprachsteuerung ist optional. Sie können weiterhin den Touchscreen, ein Zeigegerät oder eine Tastatur verwenden.",
+  "modals.entry.cmd_cancel": "Zurück zur Rollenauswahl",
+  "modals.entry.cmd_describe": "Einrichtung für Lernende beschreiben",
+  "modals.entry.cmd_list_actions": "Aktionen zur Einrichtung für Lernende auflisten",
+  "modals.entry.cmd_randomize_codename": "Anderen privaten Codenamen wählen",
+  "modals.entry.cmd_start_new_work": "Neuen Arbeitsbereich für Lernende anlegen",
+  "modals.entry.cmd_start_new_work_confirm": "Mit dem privaten Codenamen auf diesem Gerät einen neuen Arbeitsbereich für Lernende anlegen?",
+  "settings.text.decrease_size": "Text verkleinern",
+  "settings.text.increase_size": "Text vergrößern",
+  "speech_setup.ui.storage_available": "Verfügbarer Speicherplatz: {free} MB",
+  "speech_setup.ui.include_voice_clips": "Meine Sprachaufnahmen einbeziehen ({count})"
+}

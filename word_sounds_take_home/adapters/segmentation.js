@@ -95,17 +95,31 @@ module.exports = {
     var sounds = Array.isArray(item.phonemes) && item.phonemes.length ? item.phonemes : (Array.isArray(item.sounds) ? item.sounds : []);
     var soundClips = Array.isArray(item.answerAudio) && item.answerAudio.length > 1 ? item.answerAudio.slice(1) : [];
     var wordClip = item.wordAudio || (Array.isArray(item.answerAudio) ? item.answerAudio[0] : null);
+    // 2026-12-11 (owner: "show them the right answer first and then have the boxes get infilled"): each box of the
+    // model and the cue says which tile's color it takes (slot), so with letters off the boxes fill in the tiles'
+    // colors, one by one as each sound plays, instead of showing numbers. The first unused tile of the same sound.
+    var MAP = { 'ā': 'ay', 'ē': 'ee', 'ī': 'ie', 'ō': 'oa', 'ū': 'oo', 'ă': 'a', 'ĕ': 'e', 'ĭ': 'i', 'ŏ': 'o', 'ŭ': 'u', oi: 'oy', aw: 'au', ew: 'oo', oe: 'oa', ir: 'er', ur: 'er' };
+    var norm = function (p) { var l = String(p || '').toLowerCase().trim(); return Object.prototype.hasOwnProperty.call(MAP, l) ? MAP[l] : l; };
+    var chipList = Array.isArray(item.chips) ? item.chips : [];
+    var usedChip = [];
+    var slots = sounds.map(function (p) {
+      for (var ci = 0; ci < chipList.length; ci++) {
+        if (!usedChip[ci] && chipList[ci] && norm(chipList[ci].label) === norm(p)) { usedChip[ci] = true; return ci % 6; }
+      }
+      return null;
+    });
     return [
       { id: 'again', label: 'Listen again', announce: 'Listen again', audio: wordClip ? [wordClip] : [] },
       { id: 'slower', label: 'Slower', announce: 'Slower', audio: wordClip ? [wordClip] : [],
         rate: timings.slowRate || 0.7, fallbackAudio: soundClips.slice(), fallbackGapMs: timings.slowFallbackGapMs || 250 },
       { id: 'cue', label: 'Here is the first sound', announce: 'Here is the first sound',
         audio: soundClips.length ? [soundClips[0]] : [],
-        boxes: sounds.map(function (p, idx) { return { index: idx, lit: idx === 0, filled: idx === 0, label: idx === 0 ? p : '', clip: idx === 0 ? (soundClips[0] || null) : null }; }) },
+        boxes: sounds.map(function (p, idx) { return { index: idx, lit: idx === 0, filled: idx === 0, label: idx === 0 ? p : '', clip: idx === 0 ? (soundClips[0] || null) : null, slot: idx === 0 ? slots[0] : null }; }) },
       { id: 'model', label: 'Watch and listen', announce: 'Watch and listen',
         audio: soundClips.slice().concat(wordClip ? [wordClip] : []), gapMs: timings.modelBoxGapMs || 380,
-        boxes: sounds.map(function (p, idx) { return { index: idx, lit: true, filled: true, label: p, clip: soundClips[idx] || null }; }),
-        clearAfter: true },
+        boxes: sounds.map(function (p, idx) { return { index: idx, lit: true, filled: true, label: p, clip: soundClips[idx] || null, slot: slots[idx] }; }),
+        // 2026-12-11: the boxes start empty and fill in order as each sound plays (the player's runStep), then fade.
+        fillInOrder: true, clearAfter: true },
     ];
   },
   // 2026-11-18 (owner: a first-time player got stuck here): the app's look, with Packets' words. Each sound is a round

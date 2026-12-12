@@ -1,0 +1,254 @@
+<dialog id="problem-dialog" aria-labelledby="editor-title">
+ <div class="dialog-head between">
+  <h2 id="editor-title">Edit problem</h2>
+  <button id="desk-view" aria-controls="desk-preview" aria-expanded="false" onclick="toggleDeskPreview()">Preview</button>
+  <button aria-label="Close editor" onclick="cancelDesk()">×</button>
+ </div>
+ <div class="desk-nav" role="group" aria-label="Move between problems">
+  <button id="desk-prev" aria-label="Previous problem" onclick="visitDesk(deskIndex()-1)">←</button>
+  <select id="desk-go" aria-label="Go to problem" onchange="visitDesk(+this.value)"></select>
+  <button id="desk-next" aria-label="Next problem" onclick="visitDesk(deskIndex()+1)">→</button>
+  <button id="desk-add" onclick="visitDesk(-1)" title="Insert a problem with this format right after this one">Add similar</button>
+ </div>
+ <div class="desk-panels">
+ <div class="dialog-body" id="desk-fields" role="region" aria-label="Problem settings" tabindex="0">
+  <div id="desk-origin" hidden></div>
+  <div class="switch line" role="group" aria-label="Question type">
+   <button id="type-skill" onclick="chooseType('skill')">Studio skill</button>
+   <button id="type-own" onclick="chooseType('own')">Equation</button>
+   <button id="type-written" onclick="chooseType('written')">Free text</button>
+  </div>
+  <div id="pick-skill">
+   <label for="row-skill">Skill for this problem</label><select id="row-skill" onchange="chooseRange()"></select>
+   <div class="two equal"><div><label for="row-level">Range</label><select id="row-level" onchange="pickValues()"></select></div>
+   <div><label for="row-style">Question</label><select id="row-style" onchange="showDraft()"><option value="0">Numbers</option><option value="1">Story 1</option><option value="2">Story 2</option><option value="3">Tile story</option></select></div></div>
+   <label class="check" id="row-limits-label" hidden><input id="row-limits" type="checkbox" checked onchange="pickValues()"><span>Use lesson limits · <span id="row-limits-text"></span></span></label>
+   <div class="two equal"><div><label id="left-label" for="row-a">First number</label><select id="row-a" onchange="chooseRight()"></select></div>
+   <div id="right-field"><label id="right-label" for="row-b">Second number</label><select id="row-b" onchange="showDraft()"></select></div></div>
+   <div id="wide-picker" hidden><button type="button" id="wide-fresh" onclick="rotateWidePair()">Try another pair</button>
+    <p class="small">Type both numbers or try a pair that fits this skill. Use Keep to repeat them on every version.</p></div>
+   <label class="check"><input type="checkbox" id="row-hold">Keep these numbers on all versions</label>
+  </div>
+  <div id="pick-own" hidden>
+   <div class="calc"><div><label for="fact-a">First</label><input id="fact-a" maxlength="5" inputmode="numeric" value="8"></div>
+   <div><label for="fact-op">Operation</label><select id="fact-op" onchange="showDraft()"><option value="+">+ Add</option><option value="−">− Subtract</option><option value="×">× Multiply</option><option value="÷">÷ Divide</option></select></div>
+   <div><label for="fact-b">Second</label><input id="fact-b" maxlength="5" inputmode="numeric" value="5"></div></div>
+   <label for="blank">Which number should the learner find?</label><select id="blank" onchange="showDraft()"><option value="2">Result</option><option value="0">First number</option><option value="1">Second number</option></select>
+   <label for="fact-story">Replace the equation with a story <span>Optional</span></label><textarea id="fact-story" rows="2" maxlength="86" placeholder="Write the question the student will see."></textarea>
+   <label for="fact-unit">Answer unit on the key <span>Optional</span></label><input id="fact-unit" maxlength="20" placeholder="For example, beads">
+   <p>Studio calculates the answer. Check your story and units before sharing.</p>
+  </div>
+  <div id="pick-written" hidden>
+   <label for="written-q">Student question</label><textarea rows="3" maxlength="110" id="written-q" placeholder="Which is greater, 3/4 or 2/3? Explain."></textarea>
+   <label for="written-mode">How students answer</label>
+   <select id="written-mode" onchange="choiceFields(true)">
+    <option value="text">Write in</option><option value="one">Choose one</option><option value="many">Select all that apply</option>
+   </select>
+   <div id="written-entry"><label for="written-a">Answer on the teacher key</label><input id="written-a" maxlength="36" placeholder="3/4"></div>
+   <div id="written-picks" hidden>
+    <label for="written-count">Number of choices</label>
+    <select id="written-count" onchange="choiceFields(true)"><option value="2">2</option><option value="3">3</option><option value="4">4</option></select>
+    <p id="key-tip">Mark the correct answers for your private key.</p>
+    <div id="choice-rows" role="group" aria-labelledby="key-tip"></div>
+   </div>
+   <label for="written-reason">Solution on the key <span>Optional</span></label><textarea id="written-reason" rows="2" maxlength="96" placeholder="3/4 = 9/12 and 2/3 = 8/12."></textarea>
+   <p>Studio uses your answer as written. Check it before sharing.</p>
+  </div>
+  <div id="number-picks">
+   <label for="row-count">How students answer</label>
+   <select id="row-count" onchange="answerEditor.configure()">
+    <option value="">Follow worksheet</option><option value="0">Write in</option><option value="2">Choose from 2</option>
+    <option value="3">Choose from 3</option><option value="4">Choose from 4</option>
+   </select>
+   <button id="tune-choices" class="choice-tool" type="button" aria-controls="choice-tuner" aria-expanded="false">Customize answer choices</button>
+   <section id="choice-tuner" aria-labelledby="choice-tuner-title" hidden>
+    <h3 id="choice-tuner-title">Your answer choices</h3>
+    <p id="tuner-note">Edit the other answers. Studio calculates the key. These numbers stay fixed across versions.</p>
+    <div class="tuner-position">
+     <label for="answer-position">Correct answer</label>
+     <select id="answer-position" aria-describedby="tuner-note"></select>
+    </div>
+    <div id="tuner-fields"></div>
+    <div class="line tuner-actions">
+     <button id="tuner-suggest" type="button">Suggest alternatives</button>
+     <button id="tuner-rotate" type="button">Rotate choices</button>
+    </div>
+    <p id="tuner-update" role="status"></p>
+    <details id="tuner-talk"><summary>Questions to ask · teacher only</summary>
+     <p>Ask the learner to explain a choice before deciding what to teach again.</p>
+     <div id="tuner-questions"></div>
+    </details>
+    <button id="auto-choices" type="button">Use automatic choices</button>
+   </section>
+  </div>
+  <details id="row-prompts"><summary>Step prompts</summary>
+   <label for="prompt-type">Before the final answer</label>
+   <select id="prompt-type" onchange="promptFields(true)">
+    <option value="">Follow worksheet</option><option value="off">No steps</option>
+    <option value="decision" id="prompt-decision">Ask for a first move</option>
+    <option value="skill" id="prompt-skill">Use this skill’s steps</option>
+    <option value="custom">Write my own</option>
+   </select>
+   <p id="prompt-decision-note" hidden>Offer one choice before the answer. The question and key follow the numbers. Check that your hint leaves the choice open. To change the wording, choose Write my own.</p>
+   <div id="prompt-custom" hidden>
+    <p>Write one or two short questions. Offer choices or leave space to write. Keep the answers private. Check your key before sharing.</p>
+    <p id="prompt-lock">Custom steps keep the numbers fixed across versions. If you edit the problem, recheck both steps.</p>
+    <label for="prompt-q-1">Step 1</label><input id="prompt-q-1" maxlength="56" placeholder="What is the starting amount?">
+    <!--STEP-1-->
+    <label for="prompt-q-2">Step 2 <span>Optional</span></label><input id="prompt-q-2" maxlength="56" placeholder="What changes?">
+    <!--STEP-2-->
+    <button type="button" id="prompt-remove-2" onclick="fillStep(2);showDraft();el('prompt-q-2').focus()">Clear step 2</button>
+   </div>
+  </details>
+  <details id="row-section"><summary>Section and page break</summary>
+   <p>Matching headings and directions on neighboring problems form a section. Use Edit several to group a range.</p>
+   <label for="row-section-title">Section heading</label>
+   <input id="row-section-title" maxlength="42" placeholder="For example, Compare the lengths">
+   <label for="row-section-directions">Directions for this section <span>Optional</span></label>
+   <textarea id="row-section-directions" maxlength="88" rows="2"></textarea>
+   <label class="check"><input id="row-page" type="checkbox">New print page before this problem</label>
+  </details>
+  <details id="row-room"><summary>Writing space</summary>
+   <!--SPACE-row-->
+   <p>Choose how much room to leave for calculations or an explanation. This stays separate from the answer and work mat.</p>
+  </details>
+  <details id="row-reading"><summary>Math in words for digital HTML</summary>
+   <label for="reading">Read the question as <span>Optional</span></label>
+   <textarea id="reading" rows="2" maxlength="180" aria-describedby="reading-note"></textarea>
+   <p id="reading-note">Leave blank to use the automatic wording shown here. Students can read or hear this text. Include the whole question and leave out the answer.</p>
+  </details>
+  <label class="check"><input type="checkbox" id="row-hide" aria-describedby="row-hide-note">Hide help for this problem</label>
+  <p id="row-hide-note">Keep hints, mats, steps and generated choices in your setup for later. Choices you wrote still appear.</p>
+  <details id="row-help"><summary>Hint and work mat</summary>
+   <label for="row-step">Practice label <span>Optional</span></label>
+   <select id="row-step" onchange="showDraft()"><option value="">No label</option><option value="together">Together</option><option value="turn">Your turn</option><option value="review">Review</option><option value="exit">Exit check</option></select>
+   <label for="row-tip">Student hint <span>Optional</span></label><input id="row-tip" maxlength="58" placeholder="For example, draw two equal groups.">
+   <label for="row-mat">Work mat</label><select id="row-mat" onchange="showDraft()">
+   <option value="auto">Follow worksheet</option><option value="none">No model or automatic hint</option>
+   <option value="skill" id="mat-skill">Use this skill’s model</option><option value="counters" id="mat-counters">Counter groups</option><option value="ten">Ten-frame</option><option value="bridge">Two ten-frames</option>
+   <option value="pairs">Paired rows · 10 spaces each</option>
+   <option value="line">Number line 0–10</option><option value="columns">Tens and ones chart</option>
+   <option id="mat-strips" value="strips">Fraction strips</option>
+    <option id="mat-jumps" value="jumps">Number line jumps</option>
+   <option id="mat-digits" value="digits">Place-value columns</option>
+   <option id="mat-blocks" value="blocks">Tens and ones blocks</option>
+   <option value="box">Whole and parts</option><option value="half">Two equal parts</option><option value="quarters">Four equal parts</option><option value="tenths">Ten equal parts</option></select>
+   <div id="row-strips" hidden>
+    <p id="auto-strips">The partitions follow the fraction. The student can shade the open parts.</p>
+    <div id="custom-strips">
+     <label for="strip-set">Set up the strips</label>
+     <select id="strip-set" onchange="chooseStripSet(this.value)">
+      <option value="">Custom strips</option>
+      <option value="fourths">One blank strip · fourths</option>
+      <option value="thirds">Thirds and sixths</option>
+      <option value="eighths">Fourths and eighths</option>
+      <option value="half">Compare with one half</option>
+     </select>
+     <label class="check"><input type="checkbox" id="strip-pair" onchange="updateStrip()">Use two equal-length strips</label>
+     <div id="strip-A-settings" class="strip-settings">
+      <strong>Strip A</strong>
+      <div class="two equal">
+       <div><label for="strip-A-parts">Equal parts <span>on A</span></label><select id="strip-A-parts" onchange="updateStrip('A')"></select></div>
+       <div><label for="strip-A-given">Shaded <span>on A</span></label><select id="strip-A-given" onchange="updateStrip()"></select></div>
+      </div>
+      <label class="check"><input type="checkbox" id="strip-A-lock" onchange="updateStrip()">Keep A fixed</label>
+     </div>
+     <div id="strip-B-settings" class="strip-settings">
+      <strong>Strip B</strong>
+      <div class="two equal">
+       <div><label for="strip-B-parts">Equal parts <span>on B</span></label><select id="strip-B-parts" onchange="updateStrip('B')"></select></div>
+       <div><label for="strip-B-given">Shaded <span>on B</span></label><select id="strip-B-given" onchange="updateStrip()"></select></div>
+      </div>
+      <label class="check"><input type="checkbox" id="strip-B-lock" onchange="updateStrip()">Keep B fixed</label>
+     </div>
+     <p>Use only the amounts given in the problem. Students add stripes to the open parts. Keep a strip fixed to show a reference.</p>
+    </div>
+   </div>
+   <div id="row-digits" hidden>
+    <label for="digit-start">Numbers at the start</label>
+    <select id="digit-start" onchange="showDraft()">
+     <option value="aligned">Line up the given numbers</option><option value="copy">Leave the rows blank for students</option>
+    </select>
+    <label for="digit-width">Places to show</label>
+    <select id="digit-width" onchange="showDraft()" aria-describedby="digit-guide">
+     <option value="0">Automatic</option><option value="2">Tens and ones</option><option value="3">Through hundreds</option><option value="4">Through thousands</option>
+    </select>
+    <p id="digit-guide">Both layouts show the sign and a row for regrouping. Automatic allows room for a new place on your own equations.</p>
+   </div>
+   <div id="row-jumps" hidden>
+    <p id="auto-jumps">The line and starting number follow this problem.</p>
+    <div id="custom-jumps">
+     <label for="jump-range">Set up the line</label>
+     <select id="jump-range" onchange="pickJumpRange(this.value)">
+      <option value="">Custom line</option>
+      <option value="10">0 to 10 · ones</option><option value="20">0 to 20 · ones</option>
+      <option value="signed">−10 to 10 · ones</option>
+      <option value="50">0 to 50 · fives</option><option value="100">0 to 100 · tens</option>
+     </select>
+     <div class="two equal">
+      <div><label for="jump-min">From</label><input id="jump-min" type="text" maxlength="5" aria-describedby="jump-note"></div>
+      <div><label for="jump-max">To</label><input id="jump-max" type="text" maxlength="5" aria-describedby="jump-note"></div>
+      <div><label for="jump-by">Count by</label><input id="jump-by" type="text" inputmode="numeric" maxlength="4" aria-describedby="jump-note"></div>
+      <div><label for="jump-start">Start at <span>Optional</span></label><input id="jump-start" type="text" maxlength="5" aria-describedby="jump-start-note"></div>
+     </div>
+     <p id="jump-note">Use integers from −1000 to 1000 with 2 to 20 equal spaces.</p>
+     <p id="jump-start-note">Only give a start named in the problem. Leave blank for the student to choose.</p>
+    </div>
+    <p>Students draw on paper or jump in either direction in Digital HTML. Saved work keeps their path.</p>
+   </div>
+   <div id="row-blocks" hidden>
+    <div id="custom-blocks">
+     <label for="block-start">Start with <span>Optional</span></label>
+     <input id="block-start" type="text" inputmode="numeric" maxlength="2" aria-describedby="block-start-note">
+     <p id="block-start-note">Use 0 to 99. Only enter a number given in the question. Leave blank to use the first number for addition or subtraction within 99 with a missing result. Other questions start at zero.</p>
+    </div>
+    <p>Students move blocks in Digital HTML and record tens and ones on paper.</p>
+   </div>
+   <div id="counter-settings" hidden>
+    <p id="auto-counters">Groups follow the numbers in this problem.</p>
+    <div id="custom-counters">
+     <div class="two equal">
+      <div><label for="counter-groups">Groups</label><select id="counter-groups" onchange="showDraft()"></select></div>
+      <div><label for="counter-stock">Total <span>Optional</span></label><input id="counter-stock" type="text" inputmode="numeric" maxlength="3" aria-describedby="stock-note"></div>
+     </div>
+     <p id="stock-note">Use a total only if the student already knows it. Leave it blank to build freely. Each group holds up to 20 counters.</p>
+    </div>
+   </div>
+   <p>Individual choices override the worksheet defaults.</p>
+  </details>
+ </div>
+ <div id="desk-preview" role="region" tabindex="0" aria-label="Problem preview">
+  <div id="draft" class="draft">
+   <div class="desk-caption">Student print preview</div>
+   <div id="draft-section"></div>
+   <div id="draft-mat"></div>
+   <div id="draft-room"></div>
+   <div id="desk-repeat"></div>
+   <div class="desk-caption">Digital worksheet</div>
+   <div id="draft-reading"></div>
+   <div id="draft-support"></div>
+   <details id="desk-key"><summary>Teacher key · Private</summary><div id="draft-answer"></div><div id="draft-method"></div></details>
+  </div>
+  <div id="desk-empty">Complete the settings to see this problem.</div>
+ </div>
+ </div>
+ <div id="draft-error" role="alert"></div>
+ <div id="desk-confirm" class="between" role="group" aria-labelledby="desk-confirm-label" hidden>
+  <strong id="desk-confirm-label">Discard all changes in this editor?</strong>
+  <button onclick="resumeDesk()" id="desk-resume">Keep editing</button>
+  <button onclick="el('problem-dialog').close()">Discard changes</button>
+ </div>
+ <div class="dialog-foot between" id="desk-actions"><button onclick="cancelDesk()">Cancel</button>
+  <span id="desk-state" role="status"></span>
+  <button id="desk-reset" onclick="resetDesk()">Reset</button>
+ <button class="main" id="apply-row" onclick="applyRow()">Save problem</button></div>
+</dialog>
+<dialog id="order-dialog" aria-labelledby="order-title">
+ <div class="dialog-head between"><h2 id="order-title">Arrange problems</h2><button aria-label="Close list" onclick="el('order-dialog').close()">×</button></div>
+ <div class="dialog-body">
+  <p>Drag a row or use the arrows. Headings travel with each problem. New page starts a print page before the problem. Apply order saves the changes.</p>
+  <ol id="order-list"></ol>
+  <div role="status" id="order-status"></div>
+ </div>
+ <div class="dialog-foot between"><button onclick="el('order-dialog').close()">Cancel</button><button class="main" id="apply-order" onclick="applyOrder()">Apply order</button></div>
+</dialog>

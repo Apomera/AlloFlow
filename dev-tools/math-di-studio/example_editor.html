@@ -1,0 +1,59 @@
+<dialog id="demo-dialog" aria-labelledby="demo-title">
+ <div class="dialog-head between"><h2 id="demo-title">Worked examples</h2>
+  <button id="demo-close" aria-label="Close worked examples">×</button></div>
+ <div class="dialog-body" id="demo-body">
+  <section aria-labelledby="demo-where">
+   <h3 id="demo-where">Model a different problem</h3>
+   <label for="demo-position">Place before</label><select id="demo-position" autofocus></select>
+   <p id="demo-practice"></p>
+   <label for="demo-source">Example type</label>
+   <select id="demo-source">
+    <option value="skill">Choose a Studio skill</option>
+    <option value="own">Write an equation or story</option>
+   </select>
+   <div id="demo-skill-area">
+    <label for="demo-skill">Skill</label><select id="demo-skill"></select>
+    <label for="demo-level">Range</label><select id="demo-level"></select>
+    <label class="check" id="demo-limits-label"><input id="demo-limits" type="checkbox">Use this problem’s number limits</label>
+    <div class="demo-pair">
+     <div><label for="demo-a" id="demo-left">First number</label><select id="demo-a"></select></div>
+     <div><label for="demo-b" id="demo-right">Second number</label><select id="demo-b"></select></div>
+    </div>
+    <button type="button" id="demo-wide" hidden>Try another example</button>
+    <label for="demo-style">Question</label><select id="demo-style">
+     <option value="0">Math only</option><option value="1">Story 1</option><option value="2">Story 2</option><option value="3">Tile story</option>
+    </select>
+   </div>
+   <div id="demo-equation-area" hidden>
+    <label for="demo-equation">Equation</label>
+    <input id="demo-equation" maxlength="60" placeholder="16 ÷ 4" aria-describedby="demo-how">
+    <p id="demo-how">Use +, −, × or ÷ with whole numbers. You can put a ? in the missing spot, as in 4 × ? = 16.</p>
+    <label for="demo-story">Story <span>Optional · Up to 86 characters</span></label>
+    <textarea rows="2" maxlength="86" id="demo-story" placeholder="Share 16 tiles equally among 4 trays. How many tiles go on each tray?"></textarea>
+   </div>
+   <p>Choose different numbers from the practice problems. Check that the story and explanation match your equation.</p>
+  </section>
+  <section aria-labelledby="demo-how-to">
+   <h3 id="demo-how-to">Show the thinking</h3>
+   <label for="demo-cue">First move <span>Optional · 72 characters</span></label>
+   <input id="demo-cue" maxlength="72">
+   <label for="demo-explain">Explain the solution <span>Optional · 100 characters</span></label>
+   <textarea id="demo-explain" rows="2" maxlength="100" placeholder="Tell the learner how you found the answer."></textarea>
+   <label class="check"><input type="checkbox" id="demo-picture">Include a picture when available</label>
+    <label class="check" id="demo-compare-row"><input type="checkbox" id="demo-compare">Show both unsolved equations with the previous example</label>
+    <p id="demo-compare-note" hidden></p>
+    <label for="demo-display">In digital HTML</label>
+   <select id="demo-display">
+    <option value="ask">Open the steps as needed</option><option value="open">Show the full example</option>
+   </select>
+   <div class="between demo-line"><h3 id="demo-look">Student preview</h3><button id="demo-remove">Remove example</button></div>
+   <div id="demo-preview" class="ws-copy" role="group" aria-labelledby="demo-look"></div>
+   <p id="demo-note"></p>
+   <p>This is public student content. Keep names, private notes and practice answers out of the example.</p>
+  </section>
+ </div>
+ <div class="dialog-foot">
+  <div id="demo-info" role="status"></div>
+  <div class="line"><button id="demo-cancel">Cancel</button><button id="demo-apply" class="main">Add example</button></div>
+ </div>
+</dialog>

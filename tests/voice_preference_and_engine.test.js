@@ -56,10 +56,13 @@ describe('a deliberate voice choice is saved immediately', () => {
 });
 
 describe('English narration does not detour through Piper', () => {
-  it('does not fetch a Piper model for English', () => {
-    // Was: fetch Piper whenever Kokoro was not ready, English included.
+  it('only fetches Piper for English when explicitly requested', () => {
     expect(TTS_SRC).not.toContain("(ttsLang !== 'en' || !window._kokoroTTS?.ready)");
-    const gates = TTS_SRC.split("if (!window._piperTTS && ttsLang !== 'en') {").length - 1;
+    expect(TTS_SRC).toContain("if (code === 'en') return selected === true;");
+    expect(TTS_SRC).toContain("if (voiceStr === 'piper:' + code) return true;");
+    expect(TTS_SRC).toContain("if (!window._piperTTS && (ttsLang !== 'en' || _canvasPreferPiper)) {");
+    expect(TTS_SRC).toContain("if (!window._piperTTS && (ttsLang !== 'en' || _directPreferPiper)) {");
+    const gates = TTS_SRC.split('if (!window._piperTTS &&').length - 1;
     expect(gates, 'both code paths').toBe(2);
   });
 

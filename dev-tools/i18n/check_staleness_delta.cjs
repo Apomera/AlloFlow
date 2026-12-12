@@ -117,20 +117,17 @@ if (!changed.length) {
 // Only now, once a reword really happened, pay the ~8s cost of loading all 62 packs.
 let incomingBaseline = {};
 try {
-  const bTxt = loadIncoming(REL_BASELINE);
+  const bTxt = WORKTREE ? loadIncoming(REL_BASELINE) : showRef(':0', REL_BASELINE);
   if (bTxt) incomingBaseline = JSON.parse(bTxt.replace(/^\uFEFF/, ''));
 } catch (_) { incomingBaseline = {}; }
 
-const basePackCache = new Map();
-function loadBaseCorePack(slug) {
-  if (basePackCache.has(slug)) return basePackCache.get(slug);
-  let out = {};
-  const coreTxt = showRef(BASE, 'lang/' + slug + '.js');
-  if (coreTxt) {
-    try { out = L.flatten(JSON.parse(coreTxt.replace(/^\uFEFF/, ''))); } catch (_) {}
-  }
-  basePackCache.set(slug, out);
-  return out;
+function loadCorePack(ref, slug) {
+  const text = showRef(ref, 'lang/' + slug + '.js');
+  if (!text) return null;
+  try {
+    const raw = JSON.parse(text.replace(/^\uFEFF/, ''));
+    return raw && typeof raw === 'object' && !Array.isArray(raw) ? L.flatten(raw) : null;
+  } catch (_) { return null; }
 }
 
 const slugs = L.getLangSlugs();
@@ -139,16 +136,20 @@ let resolvedInCommit = 0;
 for (const slug of slugs) {
   const pack = L.loadPack(slug);
   if (!pack) continue; // check_lang_json owns parse errors
+  let previous, incoming;
   for (const k of changed) {
     const pv = pack[k];
     if (pv === undefined) continue;                  // not translated yet -> gap report's job
     if (L.norm(pv) === L.norm(before[k])) continue;  // old English passthrough -> gap report's job
     if (L.norm(pv) === L.norm(after[k])) continue;   // new English passthrough -> gap report's job
-    // If this commit already re-translated the core pack AND blessed the new English in
-    // lang_source_baseline.json (HEAD commit-hook mode), the pack is current rather than stranded.
+    // Count a first or revised translation only with the matching English baseline.
+    // The hook must see the same translation in the index as on disk.
     if (BASE === 'HEAD' && !k.startsWith('stem.') && incomingBaseline[k] === L.hashEn(after[k])) {
-      const basePack = loadBaseCorePack(slug);
-      if (basePack[k] !== undefined && L.norm(pv) !== L.norm(basePack[k])) {
+      if (previous === undefined) {
+        previous = loadCorePack(BASE, slug);
+        incoming = WORKTREE ? pack : loadCorePack(':0', slug);
+      }
+      if (L.updatedCoreTranslation(previous, incoming, k, pv)) {
         resolvedInCommit++;
         continue;
       }

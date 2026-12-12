@@ -1,0 +1,27 @@
+{
+  "consciousness": {
+    "consciousness_theory_lab_sections": "Consciousness Theory Lab sections",
+    "learning_path": "Learning path",
+    "vocabulary_for_this_grade_path": "Vocabulary for this grade path",
+    "theory_comparison_reflection": "Theory comparison reflection",
+    "write_your_comparison_here": "Write your comparison here...",
+    "evidence_ladder_from_most_settled_to_unresol": "Evidence ladder from most settled to unresolved",
+    "consciousness_cases": "Consciousness cases",
+    "the_evidence_shows_its_limit_is": "The evidence shows... Its limit is...",
+    "we_still_do_not_know_a_useful_next_test_woul": "We still do not know... A useful next test would...",
+    "view_the_network_diagram_fullscreen": "View the network diagram fullscreen",
+    "choose_a_substrate": "Choose a substrate",
+    "preset_comparisons": "Preset comparisons",
+    "masking_experiment_sequence": "Masking experiment sequence",
+    "plain_text_portfolio_summary": "Plain-text portfolio summary",
+    "lenses_label": "lenses",
+    "cases_label": "cases",
+    "path_steps_label": "path steps",
+    "quick_comparison_pairs": "Quick comparison pairs",
+    "quick_pairs_label": "Quick pairs:",
+    "evidence_ladder_scale_aria": "Four-rung epistemic confidence scale from Established to Unknown showing claims currently placed",
+    "signal_pathway_diagram_aria": "Schematic diagram of six proposed consciousness processing turning points highlighting {name}",
+    "temporal_ignition_chart_aria": "Time-series chart of stage activity across {count} steps showing the 50 percent ignition threshold",
+    "masking_timeline_aria": "Visual timeline of the masking trial showing target flash, {delay} ms delay, backward mask, attention condition, and measurement probe"
+  }
+}

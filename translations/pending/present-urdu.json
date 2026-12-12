@@ -1,0 +1,19 @@
+{
+  "session_modal.qr_ready": "QR کوڈ تیار ہے",
+  "session_modal.qr_loading": "QR کوڈ تیار ہو رہا ہے…",
+  "session_modal.tab_personal_ai": "طلبہ اس ٹیب کے لیے اپنی پسند کی AI سروس منسلک کر سکتے ہیں۔",
+  "session_modal.generation_off": "AI سے مواد بنانا بند رہے گا۔",
+  "session_modal.poster_code": "کلاس کا متبادل کوڈ",
+  "session_modal.poster_invite": "شامل ہونے کے لیے QR کوڈ اسکین کریں۔ یہ دعوت صرف اس وقت تک کام کرتی ہے جب تک استاد کا سیشن جاری ہو۔",
+  "session_modal.poster_downloaded": "پاپ اپ روک دیا گیا۔ پرنٹ کے قابل QR پوسٹر HTML فائل کے طور پر ڈاؤن لوڈ ہو گیا ہے۔",
+  "session_modal.use_direct": "یہ سیشن ختم کرکے {method} کھولیں تاکہ مزید سیٹ اپ کے بغیر QR کوڈ سے صفحات شیئر کریں، ٹائمر استعمال کریں اور فوری جائزے لیں۔",
+  "session_modal.use_mailbox": "یہ سیشن ختم کرکے {method} سے نیا سیشن شروع کریں۔ طلبہ بغیر اکاؤنٹ کے کوڈ اسکین کرکے شامل ہو سکتے ہیں۔",
+  "session_modal.no_evidence": "سرگرمی کا کوئی ثبوت ریکارڈ نہیں ہوا",
+  "session_modal.no_evidence_help": "پہلے رسائی چیک کریں، پھر مدد کے لیے کوئی چھوٹا یا متبادل وسیلہ بھیجیں۔",
+  "session_modal.partial_evidence": "سرگرمی میں جزوی شرکت",
+  "session_modal.partial_evidence_help": "مخصوص ضرورت کے مطابق مزید مواد بھیجیں یا اضافی وقت دے کر سرگرمی دوبارہ کھولیں۔",
+  "session_modal.catch_up": "رہ جانے والا کام پورا کرنا ہے",
+  "session_modal.catch_up_help": "موجودہ یا اگلے سیشن میں رہ جانے والا کام پورا کرنے کے لیے مواد تیار کریں یا بھیجیں۔",
+  "session_modal.growth": "نظرِ ثانی سے حاصل ہونے والی بہتری درج ہو گئی",
+  "session_modal.growth_help": "مؤثر نظرِ ثانی کو سراہیں اور مدد کا کامیاب طریقہ برقرار رکھیں۔"
+}

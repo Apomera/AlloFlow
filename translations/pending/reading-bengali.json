@@ -1,0 +1,6 @@
+{
+  "voice_engine.kokoro_preparing": "Kokoro কণ্ঠস্বর মডেল প্রস্তুত করা হচ্ছে (আগে সংরক্ষিত না থাকলে ~88 MB ডাউনলোড)...",
+  "voice_engine.kokoro_ready": "Kokoro কণ্ঠস্বর মডেল প্রস্তুত। বাক্যের অডিও ক্লিপ আলাদাভাবে তৈরি ও সংরক্ষণ করা হয়।",
+  "resource_read_aloud.pause": "পড়া সাময়িক থামান",
+  "immersive_reader.ui.click_or_space_pauses_r_restarts": "ক্লিক বা Space চাপলে সাময়িক বিরতি · R শুরু থেকে চালায় · M পটভূমির সুর বন্ধ করে · Esc বন্ধ করে"
+}

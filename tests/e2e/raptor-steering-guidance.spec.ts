@@ -18,6 +18,8 @@ test.describe('Raptor directional hunting guidance',()=>{
     await harness.mount(page,{raptorHunt:{activeSection:'hunt',selectedSpecies:'peregrine',activeMission:'open',flightSession:{speciesId:'peregrine',missionId:'open'},huntTutorialDismissed:true,graphicsQuality:'low'}},"document.querySelector('[data-raptor-canvas]')?._rhSnapshot");
     await page.locator('[data-raptor-canvas]').evaluate((c:any)=>{
       const w=window as any;c._rhCommand('environment',{windSpeed:0});
+      // Refresh acquisition before the ground prey returns to its terrain height.
+      w.refreshHuntTarget=()=>c._rhCommand('scenic',false);
       w.placeHuntPrey=(distance:number,yawOffset=0,pitchOffset=0)=>{
         const scene=w.huntScene,s=c._rhSnapshot(),p=s.raptorPosition,yaw=s.headingRadians+yawOffset,pitch=s.pitchRadians+pitchOffset;
         const prey=scene.children.filter((o:any)=>o.children.some((child:any)=>child.name.startsWith('prey-')));
@@ -30,24 +32,25 @@ test.describe('Raptor directional hunting guidance',()=>{
   test('guides real prey approaches in all four directions and updates the highlighted control',async({page})=>{
     const guidance=page.locator('[data-raptor-target-guidance]'),keys=page.locator('.rh-flight-key-guide');
     for(const [yaw,pitch,distance,label] of [[.95,0,30,'Turn right'],[-.95,0,30,'Turn left'],[0,.95,4,'Pitch up'],[0,-.95,4,'Pitch down']] as const){
-      await page.evaluate(({yaw,pitch,distance})=>{const w=window as any;w.placeHuntPrey(distance,yaw,pitch);w.stepHunt(1);},{yaw,pitch,distance});
+      await page.evaluate(({yaw,pitch,distance})=>{const w=window as any;w.placeHuntPrey(distance,yaw,pitch);w.refreshHuntTarget();},{yaw,pitch,distance});
       await expect(guidance).toContainText('ALIGN');await expect(guidance).toContainText(label);
       await expect(keys.locator('[data-primary="true"]')).toContainText(label);
-      await expect(page.locator('[data-raptor-target-announcement]')).toContainText('Target alignment changed.');
+      await expect(page.locator('[data-raptor-target-announcement]')).toHaveText('Target alignment changed. '+label+'.');
     }
-    await page.evaluate(()=>{const w=window as any;w.placeHuntPrey(30,0,0);w.stepHunt(1);});await expect(guidance).toContainText('CLOSE');
-    await page.evaluate(()=>{const w=window as any;w.placeHuntPrey(3,0,0);w.stepHunt(1);});await expect(guidance).toContainText('READY');
+    await page.evaluate(()=>{const w=window as any;w.placeHuntPrey(30,0,0);w.refreshHuntTarget();});await expect(guidance).toContainText('CLOSE IN');
+    await page.evaluate(()=>{const w=window as any;w.placeHuntPrey(3,0,0);w.refreshHuntTarget();});await expect(guidance).toContainText('READY');
     await page.evaluate(()=>{const w=window as any;w.placeHuntPrey(3,0,0);(document.querySelector('[data-raptor-canvas]') as any)._rhCommand('strike');});
     await expect(page.getByRole('region',{name:'Last strike',exact:true})).toContainText('Catch secured');
     expect(await page.evaluate(()=>(window as any).__events.errors)).toEqual([]);
   });
   test('keeps a lateral miss and its coaching consistent on a narrow screen',async({page})=>{
     await page.setViewportSize({width:440,height:1000});await page.addStyleTag({content:'#wrap{width:420px}'});
-    await page.evaluate(()=>{const w=window as any;w.placeHuntPrey(4,.95,0);w.stepHunt(1);});
+    await page.evaluate(()=>{const w=window as any;w.placeHuntPrey(4,.95,0);w.refreshHuntTarget();});
     await expect(page.locator('[data-raptor-target-guidance]')).toContainText('Turn right');
     await expect.poll(()=>page.locator('[data-raptor-canvas]').evaluate((c:HTMLCanvasElement)=>c.width)).toBeLessThan(440);
     // Resize clears the WebGL drawing buffer. Render after it settles before visual inspection.
-    await page.evaluate(()=>{const w=window as any;for(let i=0;i<8;i++){w.placeHuntPrey(4,.95,0);w.stepHunt(25);}});
+    await page.evaluate(()=>{const w=window as any;w.advanceHunt(200);w.placeHuntPrey(4,.95,0);w.refreshHuntTarget();});
+    await expect(page.locator('[data-raptor-target-guidance]')).toContainText('Turn right');
     await page.locator('[data-raptor-flight-stage]').screenshot({path:'scratch/raptor-flight-review/directional-guidance-narrow.png',timeout:90000});
     await page.evaluate(()=>{const w=window as any;w.placeHuntPrey(4,.95,0);(document.querySelector('[data-raptor-canvas]') as any)._rhCommand('strike');});
     const review=page.getByRole('region',{name:'Last strike',exact:true});await expect(review).toContainText('TURN RIGHT');await expect(review).toContainText('Turn gently right');

@@ -1,0 +1,210 @@
+// Optional teaching tools inside Review progress. All actions open drafts or select a proposal.
+(function (w) {
+  'use strict';
+  const kit = w.AlloPacketClass;
+  // These are related activities a teacher can try, not a placement sequence.
+  const paths = {
+    syllable_counting: [['rhyming', 'Listen for shared endings.'], ['isolation', 'Listen for one sound in a whole word.']],
+    rhyming: [['syllable_counting', 'Clap out the parts of a word.'], ['isolation', 'Compare one sound at a time.']],
+    isolation: [['rhyming', 'Listen for a familiar ending.'], ['blending', 'Put separate sounds together to hear a word.']],
+    blending: [['isolation', 'Pick out individual sounds first.'], ['segmentation', 'Try the reverse and break a word into sounds.']],
+    segmentation: [['blending', 'Practice putting the sounds back together.'], ['missing_letter', 'Connect a sound to its written letter.']],
+    missing_letter: [['segmentation', 'Listen for the missing sound before writing it.'], ['read_along', 'Read a passage using these words.']],
+    vocab_meaning: [['read_along', 'Read the words in context.'], ['missing_letter', 'Work on how familiar words are spelled.']],
+    read_along: [['vocab_meaning', 'Preview unfamiliar words from the passage.'], ['missing_letter', 'Practice spelling key words.']]
+  };
+
+  function create({add, button, many, label, followup, preparePersonal}) {
+    function pathways(parent, current, choose) {
+      const box = add(parent, 'details', '', 'pathways');
+      add(box, 'summary', 'Explore related practice');
+      const options = paths[current.focus];
+      if (options) {
+        for (const [focus, reason] of options) {
+          button(box, kit.focus[focus], () => choose(focus, current.difficulty)).className = 'bare';
+          add(box, 'p', reason, 'small');
+        }
+      } else {
+        button(box, 'Study before recall', () => choose('math_ccc', 'medium')).className = 'bare';
+        add(box, 'p', 'See the answer, then cover it and try from memory.', 'small');
+        button(box, 'Try recall first', () => choose('math_ccc', 'all')).className = 'bare';
+        add(box, 'p', 'Try each fact before seeing the answer.', 'small');
+      }
+      return box;
+    }
+    function comparison(parent, row) {
+      const c = row.checkIn, result = row.followUp;
+      const box = add(parent, 'div', '', 'change-review');
+      const when = new Date(c.since).toLocaleDateString(undefined, {month:'short', day:'numeric', year:'numeric'});
+      add(box, 'p', 'Practice changed ' + when, 'small');
+      const grid = add(box, 'div', '', 'comparison');
+      for (const [title, setting, totals] of [['Before', c.before, result.before], ['Since the change', c.after, result.after]]) {
+        const stat = add(grid, 'div');
+        add(stat, 'strong', title);
+        add(stat, 'p', label(setting));
+        if (setting.focus === 'read_along') {
+          const reading = title === 'Since the change' && row.readings.find(e=>e.checked);
+          add(stat, 'p', reading ? 'Passage completed · ' + new Date(reading.start).toLocaleDateString() : 'Teacher observation', 'small');
+        } else if (!totals) add(stat, 'p', title === 'Before' ? 'Open earlier results to compare.' : 'Waiting for practice.', 'small');
+        else {
+          add(stat, 'strong', totals.right + ' of ' + totals.count + ' on first try');
+          add(stat, 'p', many(totals.days, 'day') + ' · ' + Math.round(100 * totals.right / totals.count) + '%', 'small');
+        }
+      }
+      const prompts = {
+        waiting: 'Give this change more time. Check again after at least two practice days and eight scored items.',
+        due: 'It has been a week or more. Check for missing work or use your observations.',
+        observation: 'How did the student manage the passage? Use your observations to choose what comes next.',
+        ready: c.before.focus !== c.after.focus ?
+          'These activities ask for different skills. Decide how the new practice fits using the work below.' :
+          'The level changed. Check the words or facts and consider how much help the student needed.'
+      };
+      add(box, 'p', prompts[result.status], 'small');
+    }
+    function trialComparison(parent, row) {
+      const { latest, prior, sameActivity, repeated, changed, retried } = row.trial;
+      const box = add(parent, 'div', '', 'change-review trial-review');
+      add(box, 'p', 'One-lesson trial' + (sameActivity ? ' · ' + kit.focus[row.profile.focus] : ''), 'small');
+      const grid = add(box, 'div', '', 'comparison');
+      for (const [title, setting, data] of [['Usual practice',row.profile,prior],['Latest trial',latest.trial,latest]]) {
+        const stat = add(grid, 'div');
+        add(stat, 'strong', title);
+        add(stat, 'p', sameActivity && !latest.unscored ? kit.difficulty[w.AlloPacketClassLevels.effective(setting.focus, setting.difficulty)] || label(setting) : label(setting));
+        if (!data) {
+          add(stat, 'p', setting.focus === 'read_along' ? 'Teacher observation' : 'Open an earlier regular result to compare.', 'small');
+          continue;
+        }
+        add(stat, 'strong', data.unscored ? 'Passage completed · No score' : data.correct + ' of ' + data.count + ' on first try');
+        add(stat, 'p', new Date(data.start).toLocaleDateString(undefined, {month:'short',day:'numeric'}), 'small');
+      }
+      if (latest.unscored) add(box, 'p', 'Use what you observed while the student read.', 'small');
+      else if (!sameActivity) add(box, 'p', 'These activities practice different skills. Use the results for each separately.', 'small');
+      else if (prior) {
+        const noun = row.profile.focus === 'math_ccc' ? 'fact' : 'word';
+        add(box, 'p', (repeated.length ? many(repeated.length, noun) + ' in both lessons.' :
+          'The two lessons used different ' + noun + 's.') + ' The level and amount of support can affect the result.', 'small');
+        for (const [title,items] of [['Retried before, first try in the trial',changed], ['First try before, retried in the trial',retried]]) {
+          if (!items.length) continue;
+          const list = add(box, items.length > 5 ? 'details' : 'div', '', 'trial-items');
+          add(list, items.length > 5 ? 'summary' : 'strong', title + (items.length > 5 ? ' (' + items.length + ')' : ''));
+          const view = add(list, 'ul');
+          for (const item of items) add(view, 'li', item);
+        }
+      }
+      if (w.AlloPacketClassReview.equal(row.profile, latest.trial)) {
+        add(box, 'p', 'This trial matches the usual activity and level.', 'small');
+      }
+    }
+    function groupPicker(parent, idea) {
+      const panel = add(parent, 'details', '', 'practice-group');
+      const head = add(panel, 'summary', kit.focus[idea.focus] + ' · ' + many(idea.codes.length, 'student'));
+      const brief = idea.items.slice(0,4).join(', ') + (idea.items.length > 4 ? '…' : '');
+      add(head, 'span', brief, 'small');
+      add(panel, 'p', 'Everyone here retried ' + (idea.items.length === 1 ? 'this item' : 'these items') +
+        '. Each student keeps their own level, language, item limit and supports.', 'small');
+      const tools = add(panel, 'fieldset');
+      add(tools, 'legend', 'Choose students for this lesson');
+      const checkboxes = idea.codes.map(code => {
+        const label = add(tools, 'label', '', 'ack');
+        const input = add(label, 'input');
+        input.type = 'checkbox'; input.value = code; input.checked = true;
+        add(label, 'span', code);
+        return input;
+      });
+      const chosen = () => checkboxes.filter(b => b.checked).map(b => b.value);
+      if (idea.focus === 'vocab_meaning' && idea.items.length < 4)
+        add(panel, 'p', 'The word bank can supply possible answers. Only the practice words become questions.', 'small');
+      const draft = button(panel, 'Review group in a new tab', () => followup(idea, idea.items, chosen()));
+      tools.onchange = () => { draft.disabled = !chosen().length; };
+      add(panel, 'p', 'Edit the items in the new tab. Your class stays the same.', 'small');
+    }
+    function overview(parent, week, rows, reveal) {
+      const {attention, groups, practiced, personal, readers} = week;
+      const box = add(parent, 'details', '', 'weekly');
+      const head = add(box, 'summary', 'Weekly review' +
+        (personal.length ? ' · ' + many(personal.length, 'practice list') : ''));
+      head.id = 'weekly-overview';
+      const date = day => new Date(day).toLocaleDateString(undefined, { month:'short', day:'numeric', timeZone:'UTC' });
+      add(box, 'p', date(week.from) + ' – ' + date(week.to) + ' · Matching practice for ' + practiced.length + ' of ' +
+        many(rows.length,'student') + '.', 'small');
+      add(box, 'p', 'Includes follow-ups due from earlier weeks. Suggestions consider up to 30 days of the results you opened.', 'small');
+      if (readers.length) {
+        const reading = add(box, 'details', '', 'weekly-reading');
+        add(reading, 'summary', 'Completed reading (' + readers.length + ')');
+        add(reading, 'p', 'Latest completion this week. Use your observations to plan the next lesson.', 'small');
+        for (const row of readers) {
+          const line = add(reading, 'div', '', 'weekly-row');
+          button(line, row.code, () => reveal(row.code)).className = 'bare';
+          add(line, 'span', date(row.date) + ' · No score', 'small');
+        }
+      }
+      if (personal.length) {
+        const panel = add(box, 'div', '', 'weekly-practice');
+        add(panel, 'h3', 'Individual practice');
+        add(panel, 'p', many(personal.length, 'student') + ' with items to revisit. Check each list in a new tab before sharing.', 'small');
+        const rest = rows.length - personal.length;
+        let include;
+        if (rest) {
+          const label = add(panel,'label','','ack');
+          include = add(label,'input');
+          include.type = 'checkbox';
+          include.id = 'weekly-include-class';
+          add(label,'span',rest === 1 ? 'Include the other student with regular practice' :
+            'Include the other ' + rest + ' students with regular practice');
+        }
+        const open = button(panel, 'Review individual lists', () => preparePersonal(personal,!!include?.checked));
+        open.id = 'weekly-lists';
+        if (include) {
+          const help = add(panel,'p','Enter class materials once for the others. Each student gets one lesson at their own settings.','small');
+          help.id = 'weekly-class-help';
+          help.hidden = true;
+          include.onchange = () => {
+            help.hidden = !include.checked;
+            open.textContent = include.checked ? 'Review class lesson' : 'Review individual lists';
+            if (include.checked) open.setAttribute('aria-describedby',help.id);
+            else open.removeAttribute('aria-describedby');
+          };
+        }
+      }
+      let remaining;
+      if (attention.length) add(box, 'h3', 'Students to check (' + attention.length + ')');
+      for (const [i,item] of attention.entries()) {
+        if (i === 5) {
+          remaining = add(box, 'details');
+          add(remaining, 'summary', 'See ' + many(attention.length-i,'more student','more students'));
+        }
+        const line = add(remaining || box, 'div', '', 'weekly-row');
+        button(line, item.code, () => reveal(item.code)).className = 'bare';
+        add(line, 'span', item.reason, 'small');
+      }
+      const other = rows.filter(row => !practiced.includes(row.code));
+      if (other.length) {
+        const missing = add(box, 'details', '', 'weekly-other');
+        add(missing, 'summary', 'Without matching practice this week (' + other.length + ')');
+        add(missing, 'p', 'Check for other results or open a student to review. A missing match does not tell you how the student performed.', 'small');
+        for (const row of other) {
+          const line = add(missing, 'div', '', 'weekly-row');
+          button(line, row.code, () => reveal(row.code)).className = 'bare';
+          add(line, 'span', row.trial ? 'Trial recorded separately' : readers.some(r=>r.code === row.code) ? 'Read a passage instead' : row.otherCount ? 'See other practice' : row.profile.focus === 'read_along' ? 'Review by observation' :
+            row.days.length ? 'Earlier practice only' : row.excluded ? 'Check the file or level' :
+              row.checkIn ? 'Waiting for new practice' : 'Check for results', 'small');
+        }
+      }
+      if (groups.length) {
+        add(box, 'h3', 'Practice together');
+        let offset = 0;
+        const list = add(box, 'div');
+        const more = button(box, 'Show more groups', next);
+        more.className = 'bare';
+        function next() {
+          for (const idea of groups.slice(offset, offset + 3)) groupPicker(list, idea);
+          offset += 3;
+          more.hidden = offset >= groups.length;
+        }
+        next();
+      }
+    }
+    return { pathways, comparison, trialComparison, overview };
+  }
+  w.AlloPacketClassPlanning = { create };
+})(window);

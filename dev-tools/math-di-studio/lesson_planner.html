@@ -1,0 +1,192 @@
+<dialog id="lesson-planner" aria-labelledby="lesson-title">
+ <div class="dialog-head between">
+  <h2 id="lesson-title" tabindex="-1">Plan a lesson</h2>
+  <button id="lesson-cancel" aria-label="Close lesson planner">×</button>
+ </div>
+ <div class="dialog-body" id="lesson-scroll">
+  <div class="lesson-grid">
+   <div id="lesson-inputs">
+    <div class="line lesson-presets" role="group" aria-label="Start with a sequence">
+     <button data-pattern="teach">Teach and fade</button>
+     <button data-pattern="mix">Mix in review</button>
+     <button data-pattern="check">Quick check</button>
+     <button id="lesson-compare" aria-pressed="false" aria-controls="lesson-pair">Compare two cases</button>
+    </div>
+    <div id="lesson-single">
+    <section class="lesson-section">
+     <h3><span>1</span> Choose the math</h3>
+     <label for="lesson-skill">Skill</label><select id="lesson-skill"></select>
+     <div class="lesson-pair">
+      <div><label for="lesson-level">Number range</label><select id="lesson-level"></select></div>
+      <div><label for="lesson-format">Question type</label>
+       <select id="lesson-format">
+        <option value="both">Numbers and stories</option>
+        <option value="math">Numbers only</option>
+        <option value="stories">Stories only</option>
+        <option value="tiles">Tile stories</option>
+       </select></div>
+     </div>
+     <details id="lesson-limit-panel">
+      <summary>Choose exact numbers <span id="lesson-limit-state"></span></summary>
+      <p>Fix a number or set a range. Reversed sums and products count as one fact.</p>
+      <div id="lesson-limits"></div>
+      <div class="between lesson-limit-note">
+       <p id="lesson-available"></p>
+       <button id="lesson-reset" class="lesson-quiet">Clear limits</button>
+      </div>
+     </details>
+     <div id="lesson-example">
+      <label class="check"><input type="checkbox" id="lesson-model" checked>Show a worked example</label>
+      <details id="lesson-pick">
+       <summary>Choose the example <span id="lesson-auto"></span></summary>
+       <div class="lesson-pair">
+        <div><label id="lesson-first-label" for="lesson-first">First number</label><select id="lesson-first"></select></div>
+        <div><label id="lesson-second-label" for="lesson-second">Second number</label><select id="lesson-second"></select></div>
+       </div>
+       <button id="lesson-auto-pick" class="lesson-quiet">Choose automatically</button>
+      </details>
+     </div>
+    </section>
+    <section class="lesson-section">
+     <h3><span>2</span> Set the practice</h3>
+     <div class="lesson-counts">
+      <label for="lesson-together">Together<input id="lesson-together" type="number" inputmode="numeric" min="0" max="24"></label>
+      <label for="lesson-turn">Your turn<input id="lesson-turn" type="number" inputmode="numeric" min="0" max="24"></label>
+      <label for="lesson-total-review">Review<input id="lesson-total-review" type="number" inputmode="numeric" min="0" max="24"></label>
+      <label for="lesson-exit">Exit check<input id="lesson-exit" type="number" inputmode="numeric" min="0" max="24"></label>
+     </div>
+     <div class="lesson-pair" id="lesson-review-box" hidden>
+      <div><label for="lesson-review">Review skill</label><select id="lesson-review"></select></div>
+      <div><label for="lesson-review-level">Review range</label><select id="lesson-review-level"></select></div>
+     </div>
+     <p>Use zero to skip a part. Reviews mix another skill into independent practice. Exit checks come last.</p>
+     <details id="lesson-guided">
+      <summary>Support for Together <span id="lesson-guided-label"></span></summary>
+      <div class="lesson-pair">
+       <div><label for="lesson-mat">Work mat</label><select id="lesson-mat"></select></div>
+       <div><label for="lesson-answers">Answer format</label>
+        <select id="lesson-answers">
+         <option value="0">Write in</option><option value="2">2 choices</option>
+         <option value="3">3 choices</option><option value="4">4 choices</option>
+        </select></div>
+      </div>
+      <div id="lesson-digit-start-box" hidden>
+       <label for="lesson-digit-start">Place-value chart</label>
+       <select id="lesson-digit-start">
+        <option value="aligned">Line up all numbers</option>
+        <option value="fade">Line up the first, then leave blanks</option>
+        <option value="copy">Let students line up every problem</option>
+       </select>
+      </div>
+      <label class="check"><input id="lesson-hint" type="checkbox">Show a short hint</label>
+      <label for="lesson-prompts">Before the final answer</label>
+      <select id="lesson-prompts">
+       <option value="skill">Two guided steps</option>
+       <option value="decision">Ask for a first move</option>
+       <option value="off">No steps</option>
+      </select>
+      <label class="check" id="lesson-optional-label"><input id="lesson-optional" type="checkbox">Let students open supports in digital HTML</label>
+      <p>Paper includes these supports on Together questions. Independent problems start without them.</p>
+     </details>
+    </section>
+    </div>
+    <div id="lesson-pair" hidden>
+     <section class="lesson-section">
+      <h3><span>1</span> Compare two examples</h3>
+      <label for="lesson-topic">What should students decide?</label>
+      <select id="lesson-topic" aria-describedby="lesson-focus"></select>
+      <p id="lesson-focus"></p>
+      <div class="lesson-pair">
+       <div><label for="lesson-band">Number range</label><select id="lesson-band"></select></div>
+       <div><label for="lesson-sequence">Model order</label><select id="lesson-sequence"></select></div>
+      </div>
+      <details id="lesson-twin">
+       <summary>Choose example numbers <span id="lesson-pair-note"></span></summary>
+       <label id="lesson-anchor-label" for="lesson-anchor">Starting number</label>
+       <select id="lesson-anchor"></select>
+       <label for="lesson-match">Pair of examples</label><select id="lesson-match"></select>
+       <button id="lesson-free" class="lesson-quiet">Choose automatically</button>
+      </details>
+     </section>
+     <section class="lesson-section">
+      <h3><span>2</span> Mix the practice</h3>
+      <p>Each example comes before a related Together problem. Then students choose their own approach.</p>
+      <div class="lesson-pair">
+       <div><label for="lesson-mixed">Mixed problems</label>
+        <select id="lesson-mixed"><option>2</option><option>4</option><option>6</option><option>8</option></select>
+       </div>
+       <div><label for="lesson-stories">Story problems</label>
+        <select id="lesson-stories">
+         <option value="finish">End with two stories</option><option value="tiles">All stories</option>
+         <option value="math">Numbers only</option>
+        </select>
+       </div>
+      </div>
+      <p id="lesson-ending"></p>
+      <label for="lesson-fade">Ask for a first move</label>
+      <select id="lesson-fade">
+       <option value="fade">Together and half the mix</option>
+       <option value="together">Together only</option>
+       <option value="all">Together and the full mix</option>
+       <option value="off">No first-move questions</option>
+      </select>
+      <label class="check"><input id="lesson-pair-mat" type="checkbox"><span id="lesson-tools-name">Work mat for Together</span></label>
+      <label for="lesson-reveal">Digital examples</label>
+      <select id="lesson-reveal"><option value="ask">Open in steps</option><option value="open">Show in full</option></select>
+     </section>
+    </div>
+    <section class="lesson-section">
+     <h3><span>3</span> Choose the versions</h3>
+     <div id="lesson-version-box">
+      <label for="lesson-copies">How many versions?</label>
+      <select id="lesson-copies"></select>
+     </div>
+     <label class="check" id="lesson-shared-label" hidden><input type="checkbox" id="lesson-shared">Keep Together questions the same for everyone</label>
+      <p id="lesson-fixed" hidden>Everyone starts with the same two examples and Together questions. New versions change the practice numbers.</p>
+      <p id="lesson-destination-note"></p>
+    </section>
+   </div>
+   <section id="lesson-preview" aria-labelledby="lesson-preview-heading">
+    <div class="between">
+     <h3 id="lesson-preview-heading" tabindex="-1">Lesson preview</h3>
+     <button id="lesson-deal">New numbers</button>
+    </div>
+    <div class="between lesson-preview-tools">
+     <p id="lesson-size"></p>
+     <select id="lesson-version" aria-label="Preview a lesson version" hidden></select>
+    </div>
+    <div id="lesson-retain" hidden>
+     <label class="check" id="lesson-reuse-label"><input type="checkbox" id="lesson-reuse" checked>Keep numbers that still fit</label>
+     <label class="check" id="lesson-extra-label" hidden><input type="checkbox" id="lesson-extra" checked><span id="lesson-extra-text">Keep extra questions</span></label>
+     <details id="lesson-changes">
+      <summary id="lesson-delta">Review changes</summary>
+      <p id="lesson-effect"></p>
+      <label class="check" id="lesson-heading-label"><input type="checkbox" id="lesson-heading" checked>Keep my title and directions</label>
+      <p id="lesson-wording"></p>
+     </details>
+     <p id="lesson-removed" hidden></p>
+    </div>
+    <p id="lesson-variation" hidden></p>
+    <div id="lesson-fix" hidden>
+     <p id="lesson-issue"></p>
+     <button id="lesson-shorten">Use fewer problems</button>
+    </div>
+    <p id="lesson-sample-note" role="status" hidden></p>
+    <div id="lesson-model-card" hidden></div>
+    <ol id="lesson-cards"></ol>
+    <button id="lesson-settings" class="lesson-return">Back to settings</button>
+   </section>
+  </div>
+ </div>
+ <div class="dialog-foot lesson-foot">
+  <div>
+   <label for="lesson-destination">Use this plan</label>
+   <select id="lesson-destination"><option value="replace">As a new worksheet</option><option value="append">Add to this worksheet</option></select>
+  </div>
+  <div class="lesson-apply-group">
+   <span id="lesson-status" role="status"></span>
+   <button id="lesson-show" class="lesson-return">Preview</button>
+   <button class="main" id="lesson-apply">Replace worksheet</button>
+  </div>
+ </div>
+</dialog>

@@ -54,6 +54,47 @@ function downloadSpies() {
   vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function () { downloads.push(this.download); });
   return { blobs, downloads, create, revoke };
 }
+describe('Packets class lists from the Teacher panel', () => {
+  it('exports only the selected code names, including unassigned students for the whole class', async () => {
+    await mount();
+    const spies = downloadSpies(), before = JSON.stringify(currentRoster);
+    const form = container.querySelector('[data-packets-class-list] form');
+    const group = form.querySelector('select');
+    expect([...group.options].map(item => item.textContent)).toEqual(['Whole class (2)', 'Blue (1)']);
+    await act(async () => form.querySelector('button').click());
+    group.value = '1';
+    await act(async () => form.querySelector('button').click());
+    expect(spies.downloads).toEqual(['Packets-class-list.txt', 'Packets-class-list.txt']);
+    expect(spies.blobs.map(b => b.parts.join(''))).toEqual(['Calm Otter\r\nQuiet Owl\r\n', 'Calm Otter\r\n']);
+    expect(JSON.stringify(currentRoster)).toBe(before);
+  });
+  it.each([{ isParentMode: true }, { isIndependentMode: true }])('is absent outside teacher mode %j', async props => {
+    await mount(props);
+    expect(container.querySelector('[data-packets-class-list]')).toBeNull();
+  });
+  it('offers every student in a large class without exceeding the maker limit', async () => {
+    const students = Object.fromEntries(Array.from({ length: 41 }, (_, i) => ['Finch' + (i + 1), 'blue']));
+    await mount({ rosterKey: api.ensureRosterIdentity({ ...roster(), students }) });
+    const spies = downloadSpies(), form = container.querySelector('[data-packets-class-list] form');
+    const select = form.querySelector('select');
+    expect([...select.options].map(o => o.textContent)).toEqual([
+      'Whole class (1–40 of 41)', 'Whole class (41–41 of 41)', 'Blue (1–40 of 41)', 'Blue (41–41 of 41)'
+    ]);
+    for (const index of ['0', '1']) {
+      select.value = index;
+      await act(async () => form.querySelector('button').click());
+    }
+    expect(spies.blobs.map(b => b.parts[0].trim().split('\r\n').length)).toEqual([40, 1]);
+    expect(spies.blobs.map(b => b.parts[0]).join('').trim().split('\r\n')).toEqual(Object.keys(students));
+  });
+  it('refuses identifiers that would collide in the return count', async () => {
+    await mount({ rosterKey: { ...roster(), students: { 'Blue-Owl': '', 'Blue Owl': '' } } });
+    const spies = downloadSpies();
+    await act(async () => container.querySelector('[data-packets-class-list] button').click());
+    expect(spies.downloads).toEqual([]);
+    expect(container.textContent).toContain('distinct code names');
+  });
+});
 describe('Store review download in the actual Teacher panel', () => {
   it('requires review and does not download or change records when cancelled', async () => {
     await mount(); const before = JSON.stringify(currentRoster), spies = downloadSpies();

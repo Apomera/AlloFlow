@@ -5,11 +5,29 @@
  * desktop/mcp/zip_writer.cjs, and OOXML DOCX packaging.
  */
 
+const fs = require('fs');
+const path = require('path');
 const { zipFileMap } = require('./zip_writer.cjs');
 
-const EXPORT_MODULE = 'view_pdf_audit_module.js';
+const EXPORT_MODULE = 'document_exporters_module.js';
+const LEGACY_EXPORT_MODULE = 'view_pdf_audit_module.js';
 const ALT_FORMATS = Object.freeze({ epub: 'epub', daisy: 'daisy', brf: 'brf', braille: 'brf' });
 const OFFICE_FORMATS = Object.freeze({ docx: 'docx', odt: 'odt' });
+
+// Prefer the React-free document_exporters_module.js (~245 KB) over the full React
+// view_pdf_audit_module.js (~2.1 MB), falling back cleanly for older asset bundles.
+function resolveExportModule(assetsRoot) {
+  const root = path.resolve(assetsRoot || '.');
+  const preferredPath = path.join(root, EXPORT_MODULE);
+  if (fs.existsSync(preferredPath)) {
+    return { fileName: EXPORT_MODULE, modulePath: preferredPath, needsReactStub: false };
+  }
+  const legacyPath = path.join(root, LEGACY_EXPORT_MODULE);
+  if (fs.existsSync(legacyPath)) {
+    return { fileName: LEGACY_EXPORT_MODULE, modulePath: legacyPath, needsReactStub: true };
+  }
+  return { fileName: EXPORT_MODULE, modulePath: preferredPath, needsReactStub: false, missing: true };
+}
 
 function runOfflineZip({ entries, storeFirst }) {
   const fileMap = {};
@@ -370,7 +388,10 @@ const OFFLINE_DOCX_SHIM = '(' + function () {
       var absId = oi + 1;
       var nId = oi + 2;
       abstractNums.push('<w:abstractNum w:abstractNumId="' + absId + '">' + [0, 1, 2, 3, 4].map(function (l) {
-        return '<w:lvl w:ilvl="' + l + '"><w:start w:val="1"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%' + (l + 1) + '."/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="' + ((l + 1) * 720) + '" w:hanging="360"/></w:pPr></w:lvl>';
+        var levels = (numConfigs[oi] && numConfigs[oi].levels) || [];
+        var level = levels.find(function (item) { return item && item.level === l; });
+        var start = level && Number.isSafeInteger(level.start) ? level.start : 1;
+        return '<w:lvl w:ilvl="' + l + '"><w:start w:val="' + start + '"/><w:numFmt w:val="decimal"/><w:lvlText w:val="%' + (l + 1) + '."/><w:lvlJc w:val="left"/><w:pPr><w:ind w:left="' + ((l + 1) * 720) + '" w:hanging="360"/></w:pPr></w:lvl>';
       }).join('') + '</w:abstractNum>');
       numMappings.push('<w:num w:numId="' + nId + '"><w:abstractNumId w:val="' + absId + '"/></w:num>');
     }
@@ -501,6 +522,8 @@ const OFFLINE_DOCX_SHIM = '(' + function () {
 
 module.exports = {
   EXPORT_MODULE,
+  LEGACY_EXPORT_MODULE,
+  resolveExportModule,
   ALT_FORMATS,
   OFFICE_FORMATS,
   OFFLINE_REACT_STUB,

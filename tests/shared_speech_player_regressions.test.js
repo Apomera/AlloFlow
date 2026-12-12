@@ -1,18 +1,12 @@
 import fs from 'node:fs';
 import { afterEach, describe, expect, it, vi } from 'vitest';
-import { sliceTopLevelBlock } from './helpers/host_source.js';
+import { playerBlock, playerSource, ttsScript } from './helpers/speech_player.js';
 
 const HOST_FILES = [
   'AlloFlowANTI.txt',
   'desktop/web-app/src/AlloFlowANTI.txt',
   'desktop/web-app/src/App.jsx',
 ];
-
-function playerBlock(file = HOST_FILES[0]) {
-  const source = fs.readFileSync(file, 'utf8');
-  // Ended at the next '/**' until the ANTI comment ratchet removed it (8dce94eed); slice through the block's own closing brace.
-  return sliceTopLevelBlock(source, "if (typeof window !== 'undefined' && !window.AlloSpeechPlayer)", { file });
-}
 
 function deferred() {
   let resolve;
@@ -25,7 +19,7 @@ async function flush(count = 6) {
   for (let i = 0; i < count; i++) await Promise.resolve();
 }
 
-function installPlayer({ callTTS, AudioClass, synthesis, muted = false, connection, onLine = true }) {
+function installPlayer({ callTTS, AudioClass, synthesis, muted = false, connection, onLine = true, cold = false }) {
   const fakeWindow = new window.EventTarget();
   fakeWindow.speechSynthesis = synthesis;
   fakeWindow.__alloInvalidateTtsUrl = vi.fn();
@@ -54,7 +48,7 @@ function installPlayer({ callTTS, AudioClass, synthesis, muted = false, connecti
     'AbortController',
     'isGlobalMuted',
     'callTTS',
-    playerBlock() + '\nreturn window.AlloSpeechPlayer;'
+    (cold ? playerBlock() : playerSource) + '\nreturn window.AlloSpeechPlayer;'
   );
   const player = factory(
     fakeWindow,
@@ -85,6 +79,47 @@ describe('shared AlloSpeechPlayer source contract', () => {
 });
 
 describe('shared AlloSpeechPlayer event ordering', () => {
+  it('keeps browser speech and stop available before TTS registers without replaying the first request', async () => {
+    const callTTS = vi.fn(async () => 'blob:local');
+    const synthesis = { speak: vi.fn(u => u.onstart()), cancel: vi.fn() };
+    const { player, fakeWindow } = installPlayer({ callTTS, synthesis, cold: true });
+    const warm = player.prefetch('Before');
+    warm.cancel();
+    await expect(warm.promise).resolves.toBeNull();
+    await expect(player.speak('Before')).resolves.toBe(1);
+    expect(synthesis.speak).toHaveBeenCalledOnce();
+    const pause = vi.fn();
+    class AudioStub { play() { return Promise.resolve(); } pause() { pause(); } }
+    new Function('window', 'Audio', ttsScript)(fakeWindow, AudioStub);
+    expect(fakeWindow.AlloSpeechPlayer).toBe(player);
+    expect(callTTS).not.toHaveBeenCalled();
+    expect(player.getCurrentId()).toBe(1);
+    await expect(player.speak('After')).resolves.toBe(2);
+    expect(synthesis.cancel).toHaveBeenCalledOnce();
+    expect(callTTS).toHaveBeenCalledOnce();
+    fakeWindow.dispatchEvent(new CustomEvent('alloflow-mute-changed', { detail: { muted: true } }));
+    expect(pause).toHaveBeenCalledOnce();
+    expect(player.getState().status).toBe('idle');
+    expect(synthesis.cancel).toHaveBeenCalledOnce();
+  });
+
+  it('ignores a late TTS result after stop', async () => {
+    const gate = deferred();
+    const callTTS = vi.fn(() => gate.promise);
+    const synthesis = { speak: vi.fn(), cancel: vi.fn() };
+    const audio = vi.fn();
+    const { player } = installPlayer({ callTTS, synthesis, AudioClass: audio });
+    const pending = player.speak('First');
+    const signal = callTTS.mock.calls[0][3].signal;
+    player.stop();
+    expect(signal.aborted).toBe(true);
+    gate.resolve('blob:stale');
+    await expect(pending).resolves.toBeNull();
+    expect(audio).not.toHaveBeenCalled();
+    expect(synthesis.speak).not.toHaveBeenCalled();
+    expect(player.getState().status).toBe('idle');
+  });
+
   it('prefetches silently, shares identical work with playback, and honors Save-Data', async () => {
     const gate = deferred();
     const callTTS = vi.fn(() => gate.promise);

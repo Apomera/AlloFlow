@@ -40,6 +40,22 @@ beforeEach(() => {
 afterEach(() => { click.mockRestore(); vi.unstubAllGlobals(); delete window.AlloFlowUX; window.__alloflowSelToolData = null; });
 
 describe('requested project encryption', () => {
+  it.each([
+    ['spanish_latin_america', 'short', 'short', 'modals.save_project.encrypt_min_length', 'encryption-password-too-short'],
+    ['arabic', 'test-password', 'wrong-copy', 'modals.save_project.encrypt_mismatch', 'encryption-password-mismatch'],
+    ['lao', 'test-password', 'test-password', 'save.encrypt_failed', 'encryption-failed'],
+  ])('reports the encryption error in %s without starting a download', async (slug, password, confirmation, key, reason) => {
+    const pack = JSON.parse(readFileSync('lang/' + slug + '.js', 'utf8'));
+    const t = path => path.split('.').reduce((obj, part) => obj?.[part], pack);
+    window.AlloModules.AlloCrypto = undefined;
+    const d = deps({ t, saveType: 'teacher', saveEncryptPassword: password, saveEncryptPasswordConfirm: confirmation });
+    expect(t(key)).toBeTruthy();
+    expect(await save(d)).toMatchObject({ ok: false, reason, narration: t(key) });
+    expect(d.addToast).toHaveBeenCalledWith(t(key), 'error');
+    expect(downloads).toEqual([]);
+    expect(URL.createObjectURL).not.toHaveBeenCalled();
+  });
+
   it.each([undefined, {}, { encryptJSON: null }])('does not download plaintext when the crypto API is unavailable (%j)', async api => {
     window.AlloModules.AlloCrypto = api;
     const d = deps({ saveType: 'teacher', saveEncryptPassword: 'test-password' });
@@ -66,9 +82,11 @@ describe('requested project encryption', () => {
     expect(mismatchDeps.addToast).toHaveBeenCalled();
 
     const hostSrc = readFileSync('AlloFlowANTI.txt', 'utf8');
-    expect(hostSrc).toContain('id="save-project-encrypt-confirm"');
-    expect(hostSrc).toContain('minLength={8}');
-    expect(hostSrc).toContain('disabled={!saveFileName.trim() || isProjectSaving || _saveEncryptInvalid}');
+    expect(hostSrc).toContain('moduleKey="SidebarPanels.SaveProjectForm"');
+    const form = readFileSync('view_sidebar_panels_source.jsx', 'utf8').split('function SaveProjectForm(')[1];
+    expect(form).toContain('id="save-project-encrypt-confirm"');
+    expect(form).toContain('minLength={8}');
+    expect(form).toContain('disabled={!saveFileName.trim() || isProjectSaving || _saveEncryptInvalid}');
   });
   it('downloads a real encrypted envelope that decrypts to the original project', async () => {
     window.AlloModules.AlloCrypto = cryptoApi;

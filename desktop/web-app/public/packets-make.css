@@ -1,6 +1,132 @@
 /* The maker page (packets-make.html): "Open a file I made" at the top, a student's code name and
    "Make one for each student" in step 3. Colors come from packets.css. No address, no font, no image. */
 
+/* Keep the first decision in reach on the guided literacy and math pages. */
+.maker[data-guided-maker] { padding-top: clamp(1rem, 2.8vw, 2rem); }
+[data-guided-maker] h1 { font-size: clamp(1.55rem, 1.25rem + 1.6vw, 2.2rem); }
+.maker-tools { display: flex; flex-wrap: wrap; align-items: center; gap: .2rem 1.25rem; margin-block: .35rem .75rem; }
+.maker-tools .maker-info > summary { display: list-item; width: fit-content; padding-block: .6rem; min-height: 2.75rem; color: var(--accent); font-size: .95rem; font-weight: 600; cursor: pointer; }
+.maker-info[open] { flex: 1 1 100%; padding: 0 1rem .75rem; background: var(--surface); border-radius: var(--radius); border: 1px solid var(--line); }
+.maker-tools .reopen { margin: 0 0 0 auto; }
+.maker-tools .reopen:has(.reopen-note:not([hidden])) { flex: 1 1 100%; }
+.maker-tools .reopen-row { gap: 0; }
+[data-guided-maker] #checks .choice:not(.is-on):not(:focus-within) .choice-example { display: none; }
+[data-guided-maker] #checks .choice-example { margin-top: .25rem; font-style: normal; color: var(--ink); }
+.passage-language, .passage-language + .field, .fields.passage-layout { margin-top: 1rem; }
+.passage-layout .field, .passage-layout select { min-width: 0; }
+@media (min-width: 40rem) {
+  .passage-language { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .25rem 1rem; }
+  .passage-language select { margin-top: 0; }
+  .passage-language .hint { grid-column: 2; }
+}
+.passage-tips > summary { color: var(--accent); cursor: pointer; min-height: 2.75rem; padding-block: .6rem; font-size: .95rem; }
+@media (max-width: 31rem) {
+  /* Each action is already available in All tools or through the brand link. */
+  body:has([data-guided-maker]) .top-row > .top-link { display: none; }
+  [data-guided-maker] #what-a-check-is { font-size: .94rem; }
+}
+.maker-tools .reopen-row .btn-text { padding-inline: 0; }
+.maker-tools .reopen:not(.is-dropping) #reopen-hint, .maker-tools .math-mode-tab span {
+  position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+.maker-tools .math-mode-switch { display: flex; flex-wrap: wrap; gap: .2rem; margin: 0; }
+.maker-tools .math-mode-tab { padding: .45rem .7rem; min-height: 2.75rem; justify-content: center; border: 1px solid transparent; border-radius: .7rem; }
+.maker-tools .math-mode-tab strong { font-size: .94rem; color: var(--accent); }
+.maker-tools .math-mode-tab.is-active { border-color: var(--accent); box-shadow: none; }
+.maker-tools .math-mode-tab:not(.is-active) strong { text-decoration: underline; }
+[data-guided-maker] .steps { margin-top: 0; }
+[data-guided-maker] .steps + .sheet, [data-guided-maker] #step-1, [data-guided-maker] .maker-tools + .sheet { margin-top: .65rem; }
+[data-guided-maker] #step-1 { border-radius: 1rem; box-shadow: 0 4px 12px rgb(33 45 80 / .04); }
+[data-guided-maker] #step-1 .actions { margin-top: 1rem; padding-top: .9rem; }
+[data-guided-maker] #step-1 .actions-note:empty { display: none; }
+[data-guided-maker] #quick .quick { display: flex; flex-wrap: wrap; align-items: center; gap: .75rem; border-color: var(--line); border-radius: .8rem; }
+#quick-line { flex: 1 1 22rem; }
+#quick-activities, #quick-words { display: block; }
+#quick-words { margin-top: .15rem; font-size: .95rem; color: var(--muted); }
+.maker-fold, [data-guided-maker] #more-1 { margin-top: .7rem; border: 1px solid var(--line); border-radius: .75rem; }
+.maker-fold > summary, [data-guided-maker] #more-1 > summary { display: flex; align-items: center; flex-wrap: wrap; gap: .1rem .7rem; font-weight: 600; padding: .7rem 1rem; cursor: pointer; min-height: 3.2rem; color: var(--accent); }
+.maker-fold > summary::-webkit-details-marker, [data-guided-maker] #more-1 > summary::-webkit-details-marker { display: none; }
+.maker-fold > summary::before, [data-guided-maker] #more-1 > summary::before { content: ""; width: .5rem; height: .5rem; border: solid currentColor; border-width: 2px 2px 0 0; transform: rotate(45deg); flex: none; }
+.maker-fold[open] > summary::before, [data-guided-maker] #more-1[open] > summary::before { transform: rotate(135deg); }
+.maker-fold > summary:hover, [data-guided-maker] #more-1 > summary:hover { background: var(--accent-soft); border-radius: inherit; }
+.maker-fold .more-now, [data-guided-maker] #more-1 .more-now { font-weight: 400; margin-inline-start: auto; }
+.maker-fold .quick-recipes { padding-block: .3rem; border-top: 0; }
+[data-guided-maker] #kinds { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(9rem, 100%), 1fr)); gap: .65rem; }
+[data-guided-maker] #kinds .radio { position: relative; padding: .9rem .3rem; flex-direction: column; justify-content: center; border-radius: .85rem; }
+[data-guided-maker] #kinds .radio:hover { border-color: var(--accent); background: var(--accent-soft); }
+[data-guided-maker] #kinds input { position: absolute; top: .55rem; left: .55rem; width: 1rem; height: 1rem; }
+.math-sign::before { content: attr(data-sign); }
+.math-sign { display: grid; place-items: center; font-size: 1.75rem; line-height: 1; width: 2.45rem; height: 2.45rem; color: var(--accent); background: var(--accent-soft); border-radius: .75rem; }
+[data-guided-maker] #kinds .is-on .math-sign { background: var(--accent); color: var(--on-accent); }
+/* Keep the file actions together. Group paper exports by what the teacher wants to do. */
+[data-guided-maker] #summary[hidden] ~ .readiness-bar,
+[data-guided-maker] #summary[hidden] ~ .actions-file :is([data-add-to-playlist], #practice-now),
+[data-guided-maker] #summary[hidden] ~ #practice-now-hint { display: none; }
+#paper-choices { margin-top: 1.25rem; }
+#paper-choices .paper-buttons { display: flex; flex-wrap: wrap; gap: .55rem; }
+#paper-choices .actions-note { margin-top: .65rem; }
+#paper-choices .batch { margin-top: 1rem; }
+#paper-choices .batch > summary { display: list-item; padding-top: .75rem; }
+
+[data-guided-maker] .actions-file [data-add-to-playlist] { background: transparent; border-color: transparent; color: var(--accent); text-decoration: underline; text-underline-offset: .18em; }
+/* The hint belongs to Practice now. Its button already references it by aria-describedby. */
+[data-guided-maker] #practice-now-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+[data-guided-maker] #title-field input::placeholder { color: var(--muted); opacity: 1; }
+
+/* Math practice. The example follows the selected set and answer setting. */
+#method-facts { margin-top: .5rem; color: var(--ink); font-weight: 600; }
+#method-facts + .block { margin-top: .55rem; }
+#methods .choice:not(.is-on) .choice-example { display: none; }
+#methods .choice-example { margin-top: .55rem; border-top: 1px solid var(--line); padding-top: .55rem; color: var(--ink); font-size: .95rem; font-style: normal; }
+#math-help { margin-top: 1rem; }
+#math-help .block + .block, #math-help #when-line { margin-top: 1rem; }
+#math-help + .actions { margin-top: 1rem; padding-top: 1rem; }
+#math-help + .actions .actions-note:empty { display: none; }
+
+/* The language picker has its own visible label. Group language names into tap targets. */
+#home-language-choices { margin-top: 1rem; }
+#home-language-choices #bilingual-langs { margin-top: 0; }
+#home-language-choices .bi-picker { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: .5rem; }
+#home-language-choices .bi-picker .bi-preview { grid-column: 1 / -1; }
+#home-language-choices .bi-picker legend { font-weight: 600; padding-bottom: .5rem; }
+#home-language-choices .bi-picker-opt { display: flex; align-items: center; gap: .5rem; padding: .6rem; min-height: 2.75rem; border-radius: .7rem; border: 1px solid var(--line); cursor: pointer; overflow-wrap: anywhere; }
+#home-language-choices .bi-picker-opt input { width: 1.2rem; height: 1.2rem; flex: none; accent-color: var(--accent); }
+#home-language-choices .bi-picker-opt:has(:checked) { background: var(--accent-soft); border-color: var(--accent); }
+#home-language-choices .bi-picker-opt:hover { border-color: var(--accent); }
+#home-lang-hint { margin-top: .8rem; }
+#home-lang-block #spoken-directions { margin-top: .75rem; }
+@media (max-width: 40rem) {
+  [data-guided-maker] :is(#step-2, #step-3) { padding: 1rem .85rem; }
+  [data-guided-maker] :is(#step-2, #step-3) > .kicker { display: none; }
+  [data-guided-maker] #step-3 #summary { margin-top: .8rem; padding-top: .8rem; }
+  [data-guided-maker] #title-field { margin-top: 1rem; }
+  [data-guided-maker] .actions-file { gap: .55rem; }
+  [data-guided-maker] .actions-file .btn { font-size: .94rem; padding-inline: .75rem; }
+  [data-guided-maker] .actions-file #save { flex: 1 1 auto; }
+  #math-help + .actions .btn { flex: 0 1 auto; font-size: .94rem; padding-inline: .65rem; }
+  #paper-choices .paper-buttons .btn { width: 100%; white-space: normal; }
+}
+@media (max-width: 40rem) {
+  .maker-tools { gap: .15rem .7rem; margin-block: .2rem .5rem; }
+  .maker-tools .math-mode-switch { flex: 1 1 100%; }
+  .maker-tools .math-mode-tab { flex: 1 1 auto; padding-inline: .3rem; }
+  [data-guided-maker] .step-tab { padding-top: .4rem; gap: .25rem; line-height: 1.25; font-size: .85rem; }
+  [data-guided-maker] #step-1 { padding: 1rem .85rem; }
+  [data-guided-maker] #step-1 .kicker { display: none; }
+  [data-guided-maker] #step-1 h2 { margin-top: 0; }
+  [data-guided-maker] #quick-make, [data-guided-maker] #next-1 { width: 100%; }
+  .maker-fold > summary, [data-guided-maker] #more-1 > summary { padding-inline: .8rem; }
+  .maker-fold .more-now, [data-guided-maker] #more-1 .more-now { width: 100%; margin-inline-start: 1.2rem; }
+  .maker-fold .more-body { padding-inline: .65rem; }
+  [data-guided-maker] #kinds { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  [data-guided-maker] #kinds .radio { font-size: .94rem; overflow-wrap: anywhere; padding: .6rem .1rem; text-align: center; gap: .35rem; }
+  [data-guided-maker] #kinds .radio:last-child { grid-column: 1/-1; flex-direction: row; padding-left: 1.6rem; }
+  [data-guided-maker] #kinds .radio:last-child input { top: calc(50% - .5rem); }
+}
+@media (forced-colors: active) {
+  .maker-fold, .maker-tools .math-mode-tab.is-active { border-color: ButtonText; }
+}
+
 .reopen { margin: 0.25rem 0 1rem; }
 .standards-tag { margin: 0.35rem 0 0.85rem; color: var(--muted); font-size: 0.92rem; line-height: 1.45; }
 .reopen-row { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.15rem 0.5rem; }

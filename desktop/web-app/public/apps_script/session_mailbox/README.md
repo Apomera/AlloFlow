@@ -7,7 +7,79 @@ School approval and the account's deployment restrictions still apply. AlloFlow
 maintainer servers are not the mailbox backend; live state and hosted homework
 remain in the Google account chosen for the deployment.
 
-## Deploy steps
+## Mailbox Lite pilot for live sessions
+
+In **Student QR → Live class without accounts**, choose **Mailbox Lite (pilot)**.
+The full mailbox remains the default. If a full mailbox is connected, save
+its private connection file before switching. For a pilot, use a separate
+browser profile with your approved school account to leave that setup intact.
+
+1. Select **Copy private Lite script**. Leave AlloFlow open. This fills the
+   admin token and places a copy of it in the script. Treat the clipboard
+   contents and the project as passwords. Never share the project with students.
+2. Create a **new** private project at https://script.new and replace the
+   starter code. Review and save it. Do not paste the full mailbox manifest
+   or run the full mailbox owner setup. Check **Overview → Project OAuth scopes**.
+   Lite uses Apps Script cache, properties, locks, utilities and JSON responses.
+   It does not need Drive, account email or external HTTP request permissions.
+3. If approved by IT, deploy a Web app executing as **Me** with **Anyone**
+   access. Stop if the setting is unavailable, Google shows an unverified
+   app warning or unexpected permissions appear. Record the warning and scopes
+   for IT without sharing any tokens, project code or join links.
+4. Paste the **/exec** URL in the original tab, connect and save your private
+   connection file. Lite has no Drive recovery note. After connecting, the
+   current key is also in Project Settings → Script properties → admin.
+5. Select **Teach live**. Use a test lesson, a codename and a second school
+   device on student Wi-Fi. Scan the QR, check lesson delivery, vote and
+   submit a quiz response. Allow several seconds for polling. End the class
+   and confirm that the old QR can no longer join.
+
+Live data can be evicted early from cache. Session credentials expire after
+six hours. Session markers in Script Properties are removed when closed or
+pruned, and the admin key persists. Lite does not host homework, back up
+lesson packs or collect completed submissions in Drive. Use the full mailbox
+for those workflows. No Google deployment or district approval is implied by
+the local tests.
+
+### Encrypted Lite sessions
+
+The current Lite client requires a secure browser context with Web Crypto
+and a Lite deployment advertising `liteCrypto: 1`. For an existing Lite
+pilot, end all classes first. On the connected teacher device, open
+**Update an existing Lite deployment → Copy encrypted Lite update**.
+Keep the same private project and its existing admin property. Replace
+Code.gs, save, then select **Deploy → Manage deployments → Edit → New
+version → Deploy**. Start a new class and distribute its new QR. Do not
+apply this update to a full mailbox.
+
+Each new room gets a random 256-bit key. The browser keeps it in the
+invitation fragment and the teacher's local live-session record. The script
+receives a SHA-256 join proof bound to the deployment and class code.
+Mailbox connection backups and the server's session list cannot recover
+this key. Resume in the original teacher browser while its local record
+is available. Protect the device, printed QRs, clipboard and link history.
+Anyone with the complete link has the group key. End the room and start a
+fresh one if the link is exposed.
+
+Browsers use AES-GCM with fresh 96-bit nonces and authenticated context
+for message payloads and protected document values. These include lesson
+text, quiz questions, roster names, progress, quiz receipts and signaling
+payloads. The script still handles authentication, access checks and
+participant-specific filtering. It can see deployment and participant
+identifiers, document paths and map keys, sizes, timing, presence, teams,
+some activity phases and game controls. Poll choices are encrypted but
+votes reuse the sealed option, so equality and option positions are visible.
+Do not put identifying information in keys, codes or control labels.
+
+This protects content from passive mailbox inspection. It does not give
+each student a separate cryptographic identity, guarantee message freshness,
+or protect against malicious client code, compromised browsers or someone
+with the invitation and access to the ciphertext. Encryption also uses
+some of the Apps Script cache budget. Test representative class sizes and
+lesson packs on school devices before classroom use. Full Mailbox and
+direct Live Class Share use separate protocols.
+
+## Full mailbox deploy steps
 
 1. Type **script.new** into your browser's address bar (it is a Google
    shortcut URL, like docs.new — it creates a blank Google Apps Script

@@ -7156,6 +7156,10 @@ const WordSoundsGenerator = React.memo(({ glossaryTerms, onStartGame, onClose, c
   };
   const t = tProp || ((key, params) => getWordSoundsString((k) => k, key, params || {}));
   const recordingVoiceLabel = [window.KOKORO_VOICES, window.EDGE_TTS_VOICES, window.GEMINI_VOICES].flatMap((voices) => Array.isArray(voices) ? voices : []).find((voice) => voice.id === selectedVoice)?.label || selectedVoice || tf("word_sounds.default_voice", "Default");
+  const [lessonSpeed, setLessonSpeed] = useSetupState("lessonSpeed", () => {
+    if (!preloadedWords.length) return 0.85;
+    return [preparedSessionConfig.wordSoundsTtsSpeed, preparedSessionConfig.ttsSpeed, ttsSpeed].find((rate) => Number.isFinite(rate) && rate >= 0.5 && rate <= 1.5) ?? 1;
+  });
   const [imageVisibilityMode, setImageVisibilityMode] = useSetupState("imageVisibilityMode", () => "smart");
   React.useEffect(() => {
     if (isProbeMode) setImageVisibilityMode("off");
@@ -9467,7 +9471,7 @@ const WordSoundsGenerator = React.memo(({ glossaryTerms, onStartGame, onClose, c
         grade: probeGradeLevel || gradeLevel || "K",
         form: probeForm || "A"
       } : { isProbe: false };
-      const sessionTtsSpeed = typeof ttsSpeed === "number" && Number.isFinite(ttsSpeed) && ttsSpeed >= 0.5 && ttsSpeed <= 1.5 ? ttsSpeed : 1;
+      const sessionTtsSpeed = !isAssessment ? lessonSpeed : typeof ttsSpeed === "number" && Number.isFinite(ttsSpeed) && ttsSpeed >= 0.5 && ttsSpeed <= 1.5 ? ttsSpeed : 1;
       const sessionConfig = {
         schema: "alloflow-word-sounds-session/v1",
         ...preparedActivities ? { preparedActivities } : {},
@@ -9782,7 +9786,22 @@ const WordSoundsGenerator = React.memo(({ glossaryTerms, onStartGame, onClose, c
       autoComplete: "off",
       className: "w-full min-h-11 px-2 py-1.5 rounded-lg border border-amber-300 bg-white text-sm font-semibold text-slate-700 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-700"
     }
-  ), probeStudentNames.length > 0 && /* @__PURE__ */ React.createElement("datalist", { id: "ws-probe-student-names" }, probeStudentNames.map((n) => /* @__PURE__ */ React.createElement("option", { key: n, value: n }))), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-semibold text-amber-800 leading-snug", role: "note" }, probeStudentTrimmed ? tf("word_sounds.probe_student_saved", "Saved to the progress-monitoring record for {name}.", { name: probeStudentTrimmed }) : tf("word_sounds.probe_student_unsaved", "No student named. This run is scored on screen only, and is NOT saved to any record.")))), !isAssessmentSetup && /* @__PURE__ */ React.createElement("div", { className: "space-y-3", "data-ws-plan-card": "true" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-bold text-slate-600 uppercase tracking-widest px-1" }, tf("word_sounds.plan_heading", "Lesson")), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-3 rounded-xl border border-slate-400 shadow-sm space-y-3" }, /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": tf("word_sounds.starting_points_label", "Starting point"), className: "grid grid-cols-2 gap-2", "data-ws-starting-points": "true" }, startingPointRows.map((row) => {
+  ), probeStudentNames.length > 0 && /* @__PURE__ */ React.createElement("datalist", { id: "ws-probe-student-names" }, probeStudentNames.map((n) => /* @__PURE__ */ React.createElement("option", { key: n, value: n }))), /* @__PURE__ */ React.createElement("p", { className: "text-[11px] font-semibold text-amber-800 leading-snug", role: "note" }, probeStudentTrimmed ? tf("word_sounds.probe_student_saved", "Saved to the progress-monitoring record for {name}.", { name: probeStudentTrimmed }) : tf("word_sounds.probe_student_unsaved", "No student named. This run is scored on screen only, and is NOT saved to any record.")))), !isAssessmentSetup && /* @__PURE__ */ React.createElement("div", { className: "space-y-3", "data-ws-plan-card": "true" }, /* @__PURE__ */ React.createElement("h3", { className: "text-xs font-bold text-slate-600 uppercase tracking-widest px-1" }, tf("word_sounds.plan_heading", "Lesson")), /* @__PURE__ */ React.createElement("div", { className: "bg-white px-4 py-3 rounded-xl border border-slate-400 shadow-sm" }, /* @__PURE__ */ React.createElement("label", { className: "block font-bold text-sm text-slate-800" }, /* @__PURE__ */ React.createElement("span", { className: "flex items-center justify-between gap-2" }, tf("word_sounds.tts_speed", "Speech speed"), /* @__PURE__ */ React.createElement("span", { className: "text-violet-800 tabular-nums", dir: "ltr" }, lessonSpeed, "\xD7")), /* @__PURE__ */ React.createElement(
+    "input",
+    {
+      type: "range",
+      min: "0.5",
+      max: "1.5",
+      step: "0.05",
+      value: lessonSpeed,
+      "data-ws-lesson-speed": "true",
+      "aria-describedby": "ws-lesson-speed-hint",
+      "aria-valuetext": lessonSpeed + "\xD7",
+      disabled: isProcessing,
+      onChange: (e) => setLessonSpeed(Number(e.target.value)),
+      className: "block w-full h-11 accent-violet-700 cursor-pointer focus-visible:ring-2 focus-visible:ring-violet-700"
+    }
+  )), /* @__PURE__ */ React.createElement("p", { id: "ws-lesson-speed-hint", className: "text-xs text-slate-600" }, tf("word_sounds.lesson_speed_hint", "Sets the starting speed for every activity in this lesson. Students can adjust it as they go."))), /* @__PURE__ */ React.createElement("div", { className: "bg-white p-3 rounded-xl border border-slate-400 shadow-sm space-y-3" }, /* @__PURE__ */ React.createElement("div", { role: "group", "aria-label": tf("word_sounds.starting_points_label", "Starting point"), className: "grid grid-cols-2 gap-2", "data-ws-starting-points": "true" }, startingPointRows.map((row) => {
     const selected = shownPlanChoice === row.id;
     return /* @__PURE__ */ React.createElement(
       "button",

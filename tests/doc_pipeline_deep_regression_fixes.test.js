@@ -3,6 +3,7 @@ import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
 const source = readFileSync(resolve(process.cwd(), 'doc_pipeline_source.jsx'), 'utf8');
+const monitorSource = readFileSync('remediation_modules/pipeline/07_pdf_repair_monitor.js', 'utf8');
 const host = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
 const canonicalStart = source.indexOf('var _ALLO_AUDIT_RULE_FAMILY = {');
 const canonicalEnd = source.indexOf('\nvar _alloAuditIssueKey = function(issue) {', canonicalStart);
@@ -220,10 +221,10 @@ describe('deep remediation pipeline regression fixes', () => {
     expect(source).toContain('return stateEpoch !== null && stateEpoch === liveEpoch');
 
     expect(host).toContain('const _pdfFidelityRepairAbortCtrlRef = useRef(null);');
-    expect(host).toContain('isPdfHtmlCommitTokenCurrent(_repairToken)');
-    expect(host).toContain('signal: _repairAbortCtrl && _repairAbortCtrl.signal');
-    expect(host).toContain('if (_pdfFidelityRepairAbortCtrlRef.current) _pdfFidelityRepairAbortCtrlRef.current.abort()');
-    expect(host).toContain("htmlChars: String(nextHtml || '').length");
+    expect(monitorSource).toContain('isPdfHtmlCommitTokenCurrent(_repairToken)');
+    expect(monitorSource).toContain('signal: _repairAbortCtrl && _repairAbortCtrl.signal');
+    expect(monitorSource).toContain('if (_pdfFidelityRepairAbortCtrlRef.current) _pdfFidelityRepairAbortCtrlRef.current.abort()');
+    expect(monitorSource).toContain("htmlChars: String(nextHtml || '').length");
     expect(source).toContain('htmlChars: result.html.length');
     expect(source).toContain('chunkReport: null,');
     const resumeAvailable = source.indexOf("window.dispatchEvent(new CustomEvent('alloflow:chunk-resume-available'");

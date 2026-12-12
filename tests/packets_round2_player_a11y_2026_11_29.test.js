@@ -327,7 +327,7 @@ describe('2. A clip the file does not hold is a sound that did not play', () => 
     await wait(60);
     expect(t.d.querySelector('[data-sound-failed]')).toBeNull();
     expect(t.stored().items[0].supports.soundFailed).toBeUndefined();
-    t.button('▶ Sound 1').click();
+    t.d.querySelector('#app button[aria-label="Listen to the circle"]').click(); // 2026-12-11: Find Sounds' shapes, not numbers
     await wait(60);
     const note = t.d.querySelector('[data-sound-failed]');
     expect(note).toBeTruthy();
@@ -336,7 +336,7 @@ describe('2. A clip the file does not hold is a sound that did not play', () => 
     expect(t.d.getElementById('live').textContent).toBe('This sound could not play.');
     expect(t.stored().items[0].supports.soundFailed).toBe(1);
     // A second missing clip counts again and keeps the one note.
-    t.button('▶ Sound 2').click();
+    t.d.querySelector('#app button[aria-label="Listen to the square"]').click();
     await wait(60);
     expect(t.d.querySelectorAll('[data-sound-failed]')).toHaveLength(1);
     expect(t.stored().items[0].supports.soundFailed).toBe(2);
@@ -350,7 +350,7 @@ describe('2. A clip the file does not hold is a sound that did not play', () => 
   it('a whole file never shows the note, on opening or on hearing a choice', async () => {
     const t = open();
     await wait(60);
-    t.button('▶ Sound 1').click();
+    t.d.querySelector('#app button[aria-label="Listen to the circle"]').click(); // 2026-12-11: Find Sounds' shapes, not numbers
     t.button('Hear the word').click();
     await wait(60);
     expect(t.d.querySelector('[data-sound-failed]')).toBeNull();

@@ -1,0 +1,23 @@
+{
+  "session.teacher_paced_desc": "សិស្សតាមមើលអេក្រង់របស់អ្នក",
+  "session.error_no_resources": "បង្កើតធនធានមុនពេលចាប់ផ្ដើមវគ្គ។",
+  "session.end_error": "មានកំហុសពេលបញ្ចប់វគ្គ",
+  "session.session_ended_toast": "វគ្គបានបញ្ចប់។",
+  "session_modal.qr_ready": "កូដ QR រួចរាល់ហើយ",
+  "session_modal.qr_loading": "កំពុងរៀបចំកូដ QR…",
+  "session_modal.tab_personal_ai": "សិស្សអាចភ្ជាប់អ្នកផ្ដល់សេវា AI ផ្ទាល់ខ្លួនសម្រាប់ផ្ទាំងនេះ។",
+  "session_modal.generation_off": "មុខងារបង្កើតមាតិកាដោយ AI នៅតែបិទ។",
+  "session_modal.poster_code": "កូដថ្នាក់បម្រុង",
+  "session_modal.poster_invite": "ស្កេនកូដ QR ដើម្បីចូលរួម។ ការអញ្ជើញនេះប្រើបានតែក្នុងពេលដែលវគ្គរបស់គ្រូកំពុងដំណើរការប៉ុណ្ណោះ។",
+  "session_modal.poster_downloaded": "ផ្ទាំងលេចឡើងត្រូវបានទប់ស្កាត់។ បណ្ណប្រកាស QR សម្រាប់បោះពុម្ពបានទាញយកជាឯកសារ HTML ហើយ។",
+  "session_modal.use_direct": "បញ្ចប់វគ្គនេះ ហើយបើក {method} ដើម្បីចែករំលែកទំព័រតាមកូដ QR ប្រើកម្មវិធីកំណត់ម៉ោង និងពិនិត្យការយល់ដឹងរហ័សដោយមិនបាច់កំណត់បន្ថែម។",
+  "session_modal.use_mailbox": "បញ្ចប់វគ្គនេះ ហើយចាប់ផ្ដើម {method}។ សិស្សអាចស្កេនកូដចូលរួមដោយមិនចាំបាច់មានគណនី។",
+  "session_modal.no_evidence": "គ្មានភស្តុតាងសកម្មភាពដែលបានកត់ត្រា",
+  "session_modal.no_evidence_help": "ពិនិត្យសិទ្ធិចូលប្រើជាមុន រួចផ្ញើធនធានជំនួយដែលមានទំហំតូចជាង ឬធនធានជំនួស។",
+  "session_modal.partial_evidence": "ចូលរួមសកម្មភាពបានមួយផ្នែក",
+  "session_modal.partial_evidence_help": "ផ្ញើធនធានបន្ថែមតាមតម្រូវការ ឬបើកសកម្មភាពឡើងវិញដោយផ្ដល់ពេលបន្ថែម។",
+  "session_modal.catch_up": "ត្រូវរៀនបំពេញមេរៀនដែលខកខាន",
+  "session_modal.catch_up_help": "រៀបចំ ឬផ្ញើធនធានសម្រាប់រៀនបំពេញមេរៀនដែលខកខានក្នុងវគ្គនេះ ឬវគ្គបន្ទាប់។",
+  "session_modal.growth": "បានកត់ត្រាវឌ្ឍនភាពពីការកែសម្រួល",
+  "session_modal.growth_help": "ទទួលស្គាល់ការកែសម្រួលដែលមានប្រយោជន៍ ហើយរក្សាវិធីគាំទ្រដែលមានប្រសិទ្ធភាព។"
+}

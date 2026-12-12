@@ -1,0 +1,64 @@
+[
+  {
+    "title": "A photo at the pier",
+    "passage": "The first photo showed only the top of a wooden post above the water. Three hours later, much more of the post was visible. The post had stayed still, but the water had fallen. A dark line on the wood showed where the surface had been. To check their idea, the photographers came back the next morning. They stood on the exact same spot, so both photos would show the same view.",
+    "choices": [
+      ["hidden", "visible", "missing"],
+      ["fallen", "risen", "frozen"],
+      ["bottom", "anchor", "surface"],
+      ["apart", "back", "loose"],
+      ["spot", "hour", "tide"]
+    ]
+  },
+  {
+    "title": "A hum on stage",
+    "passage": "During rehearsal, a low hum came through the speakers whenever a lamp was on. To test the connection, the crew switched off the lamp. The hum stopped, but the singers could still be heard. When the light came on again, the humming noise returned. The crew moved the microphone cable away from the light. Now, even with the lamp on, the speakers stayed silent until the first singer began.",
+    "choices": [
+      ["clock", "fan", "lamp"],
+      ["seen", "heard", "filmed"],
+      ["returned", "faded", "stopped"],
+      ["door", "stage", "light"],
+      ["silent", "noisy", "bright"]
+    ]
+  },
+  {
+    "title": "What the survey missed",
+    "passage": "Reporters interviewed students beside the bike racks to learn how people travel to school. Almost every person in the first group rode a bike. But the reporters knew many classmates rode the school bus. They wondered if the survey location had shaped the answers. They repeated the survey as students passed through the entrance to the school. The mix of replies was much broader, including people who walked or rode in cars.",
+    "choices": [
+      ["bike", "tram", "train"],
+      ["bell", "desk", "bus"],
+      ["answers", "bicycles", "weather"],
+      ["ceiling", "entrance", "basement"],
+      ["smaller", "narrower", "broader"]
+    ]
+  },
+  {
+    "title": "A message in the dark",
+    "passage": "The theater team wanted the audience to read a sign during a scene set at night. The dark blue letters on black paper were almost invisible. They kept the same paper but printed words in white. From the back row, the message was now much clearer. Yet the audience could see it for only one second. Some people missed the ending. To let the audience finish, the actor held the sign up longer.",
+    "choices": [
+      ["invisible", "colorful", "brilliant"],
+      ["black", "navy", "white"],
+      ["darker", "clearer", "smaller"],
+      ["second", "season", "month"],
+      ["forget", "finish", "leave"]
+    ]
+  },
+  {
+    "title": "The line at lunch",
+    "passage": "One lunch line had twice as many students as the other. But the longer line had three people serving the food. One person worked at the other counter. Despite its length, the longer line moved toward the lunch counter much faster. It emptied while the other line still stretched outside.",
+    "choices": [
+      ["music", "food", "news"],
+      ["length", "color", "price"],
+      ["later", "slower", "faster"]
+    ]
+  },
+  {
+    "title": "The library door",
+    "passage": "The library door was open, but a cart blocked the only path inside. A student could see the books but could not enter. The librarian pushed the cart aside against a nearby wall. The path through the door was now wide and clear. Two people walked in side by side.",
+    "choices": [
+      ["sleep", "enter", "drive"],
+      ["meal", "name", "wall"],
+      ["clear", "closed", "blocked"]
+    ]
+  }
+]

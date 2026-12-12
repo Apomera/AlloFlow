@@ -226,10 +226,20 @@ for (const [id, file] of explicit) {
   }
 }
 
+// The shell queues requests. The shared HubPluginLoader now handles retries and dependency ordering.
+const loaderSource = read('hub_plugin_loader_source.js');
+const loaderModule = read('hub_plugin_loader_module.js');
+if (loaderModule !== read('desktop/web-app/public/hub_plugin_loader_module.js')) fail('HubPluginLoader public mirror differs');
+if (!loaderSource.includes('function loadStemModuleWithDependencies(')) fail('HubPluginLoader is missing dependency loading');
+for (const marker of ['data-allo-plugin-attempt', 'The plugin took longer than 20 seconds to load', 'stemModuleDependencies']) {
+  if (!loaderSource.includes(marker) || !loaderModule.includes(marker)) fail('HubPluginLoader is missing loader recovery marker: ' + marker);
+}
 const shellRecoveryMarkers = [
   'PluginStates',
   '__alloEnsureStemPluginLoaded',
-  'loadStemModuleWithDependencies',
+  'window.__alloEnsureHubPluginLoader().then(attach)',
+  'hub_plugin_loader_module.js?v=',
+  'engine.activate(queue, batchRequested)',
   'stemModuleDependencies',
   'stem_data_cellatlas_muraro.js',
   "'stem_lab/stem_tool_flightsim.js': ['stem_lab/stem_data_skyschool_geo.js']",
@@ -240,8 +250,6 @@ const shellRecoveryMarkers = [
   's.async = true',
   '__alloGetStemPluginState',
   '__alloRetryStemPlugin',
-  'data-allo-plugin-attempt',
-  'The plugin took longer than 20 seconds to load',
 ];
 for (let i = 0; i < SHELL_COPIES.length; i++) {
   const rel = SHELL_COPIES[i];

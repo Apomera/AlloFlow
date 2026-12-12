@@ -572,12 +572,32 @@ describe('space station 3-D map inertial sky', () => {
 });
 
 describe('space station interior Cupola window views', () => {
-  // The seven windows' centres (cluster offsets) and pane radii, as built.
-  const windows = [[0, 0, 0.4 * 0.91]].concat([0, 1, 2, 3, 4, 5].map((k) => [Math.cos(k * Math.PI / 3) * 0.76, Math.sin(k * Math.PI / 3) * 0.76, 0.29 * 0.91]));
+  const builders = source.slice(source.indexOf('var cupolaWindowCenters ='),source.indexOf('function mountCupolaPart('));
+  const {centers, surface} = runInNewContext(builders+'\n({centers:cupolaWindowCenters,surface:cupolaSurface})',{THREE});
+  const windows = centers.map(([cx,cz],i)=>{
+    const pos=surface(i,0).attributes.position;
+    return Array.from({length:pos.count},(_,j)=>[cx+pos.getX(j),cz-pos.getY(j)]);
+  });
   const SPAN = Number(/var ISS_CUPOLA_VIEW_SPAN = ([\d.]+);/.exec(source)[1]);
   // Canvas fraction (x right, y down) -> cluster offset (x, z), as the pane UVs map it.
   const offset = (u, v) => [(u - 0.5) * SPAN, (v - 0.5) * SPAN];
-  const inWindow = ([x, z]) => windows.findIndex(([wx, wz, r]) => Math.hypot(x - wx, z - wz) < r);
+  const inWindow = ([x,z]) => windows.findIndex(poly=>poly.every(([ax,az],i)=>{
+    const [bx,bz]=poly[(i+1)%poly.length];
+    return (bx-ax)*(z-az)-(bz-az)*(x-ax)<=1e-7;
+  }));
+  it('fits six tilted side windows around a level central pane and covers all seven',()=>{
+    expect(windows).toHaveLength(7);
+    windows.forEach((poly,i)=>{
+      const pane=surface(i,0), cover=surface(i,-.006);
+      pane.computeBoundingBox();
+      expect(pane.boundingBox.max.z).toBeCloseTo(i?.1269:0,5);
+      expect(inWindow(centers[i])).toBe(i);
+      poly.forEach(([x,z],j)=>{
+        const p=cover.attributes.position;
+        expect(Math.hypot(p.getX(j),p.getY(j))).toBeGreaterThan(Math.hypot(x-centers[i][0],z-centers[i][1]));
+      });
+    });
+  });
   function sampler(target) {
     const img = helpers.cupolaView(target).img, W = img.width, d = img.data;
     return (u, v) => { const i = (Math.floor(v * W) * W + Math.floor(u * W)) * 4; return [d[i], d[i + 1], d[i + 2]]; };
@@ -629,10 +649,15 @@ describe('space station interior Cupola window views', () => {
     const at = sampler('night');
     const cairo = project('night', 30.04, 31.24);
     expect(Math.hypot(cairo[0] - 0.319, cairo[1] - 0.814)).toBeLessThan(0.01);
-    expect(inWindow(offset(...cairo))).toBe(3);
+    has(source,'cupolaViewTextures.night.rotation = -Math.PI/6;');
+    const nightWindow = uv => {
+      const [x,z] = offset(...uv);
+      return inWindow([x*Math.cos(Math.PI/6)-z*.5,x*.5+z*Math.cos(Math.PI/6)]);
+    };
+    expect(nightWindow(cairo)).toBe(4);
     expect(lum(at(...cairo))).toBeGreaterThan(600);
     // The valley's towns light a thread south to Luxor, in the centre window.
-    expect(inWindow(offset(...project('night', 25.69, 32.64)))).toBe(0);
+    expect(nightWindow(project('night', 25.69, 32.64))).toBe(0);
     const valley = [[28.11, 30.74], [27.18, 31.18], [26.56, 31.70], [25.69, 32.64]].map(([lat, lon]) => peakNear(at, project('night', lat, lon), 0.008));
     // Each town is its own blaze, well above the thread between towns
     // (measured 1.6x; the thread alone gives 1.1x).
@@ -656,13 +681,13 @@ describe('space station interior Cupola window views', () => {
     expect(peakNear(at, project('night', 27.5, 28.0), 0.01)).toBeLessThan(Math.min(...valley) * 0.7);
   });
 
-  it('runs a thin green auroral ribbon through the windows either side of the aurora reticle', () => {
+  it('runs a thin green auroral ribbon through the target window and the adjacent pane', () => {
     const at = sampler('aurora');
     for (const k of [1, 6]) {
-      const [wx, wz, r] = windows[k];
       let green = 0;
-      for (let a = 0; a < 360; a += 6) for (const rr of [0.2, 0.5, 0.8]) {
-        const c = at(0.5 + (wx + Math.cos(a * Math.PI / 180) * r * rr) / SPAN, 0.5 + (wz + Math.sin(a * Math.PI / 180) * r * rr) / SPAN);
+      for (let x=-1;x<=1;x+=.025) for (let z=-1;z<=1;z+=.025) {
+        if(inWindow([x,z])!==k)continue;
+        const c = at(0.5+x/SPAN,0.5+z/SPAN);
         if (c[1] > 150 && c[1] > c[0] * 1.6) green++;
       }
       expect(green, 'window ' + k).toBeGreaterThan(3);

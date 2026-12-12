@@ -100,7 +100,16 @@ test.describe('Raptor canopy view clarity',()=>{
     await canvas.evaluate((c:any)=>c._rhCommand('view'));expect(await canvas.evaluate((c:any)=>c._rhSnapshot().canopyViewClearance)).toBe(true);
     await canvas.evaluate((c:any)=>c._rhCommand('study'));expect(await canvas.evaluate((c:any)=>c._rhSnapshot().studyActive)).toBe(true);expect(await canvas.evaluate((c:any)=>c._rhSnapshot().canopyViewClearance)).toBe(false);
     await page.locator('.rh-study-close').click();expect(await canvas.evaluate((c:any)=>c._rhSnapshot().studyActive)).toBe(false);expect(await canvas.evaluate((c:any)=>c._rhSnapshot().canopyViewClearance)).toBe(true);
-    const cleanup=await canvas.evaluate((c:any)=>{const w=window as any;const stable=JSON.stringify(w.canopyVersions)===JSON.stringify(w.canopyFoliage.map((o:any)=>[o.uuid,o.geometry.uuid,o.material.uuid,o.instanceMatrix.version,o.geometry.attributes.position.version]));c._rhCommand('pause');w.skipCanopyRender=true;for(let i=0;i<28;i++)w.stepCanopy(50);return {stable,remaining:c._rhSnapshot().carriedPreyMs,disposed:w.canopyDisposed};});
+    const cleanup=await canvas.evaluate((c:any)=>{
+      const w=window as any;
+      const stable=JSON.stringify(w.canopyVersions)===JSON.stringify(w.canopyFoliage.map((o:any)=>[o.uuid,o.geometry.uuid,o.material.uuid,o.instanceMatrix.version,o.geometry.attributes.position.version]));
+      // Advance through the remaining carry animation before checking disposal.
+      const remainingMs=c._rhSnapshot().carriedPreyMs;
+      if(remainingMs<=0||remainingMs>4200)throw Error('Unexpected carry time: '+remainingMs);
+      c._rhCommand('pause');w.skipCanopyRender=true;
+      for(let i=0;i<Math.ceil(remainingMs/50)+2;i++)w.stepCanopy(50);
+      return {stable,remaining:c._rhSnapshot().carriedPreyMs,disposed:w.canopyDisposed};
+    });
     expect(cleanup.stable).toBe(true);expect(cleanup.remaining).toBe(0);expect(cleanup.disposed).toHaveLength(7);expect(new Set(cleanup.disposed).size).toBe(7);
     await testInfo.attach('canopy-lifecycle',{body:JSON.stringify({model:model.label,...caught,imagesShareMotionTime:true,stableFoliage:cleanup.stable,pause:true,reducedMotion:true,firstPersonGate:true,studyGate:true,disposed:cleanup.disposed.length}),contentType:'application/json'});expect(errors).toEqual([]);expect(await page.evaluate(()=>(window as any).__events.errors)).toEqual([]);
   });

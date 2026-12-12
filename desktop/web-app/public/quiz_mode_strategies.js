@@ -258,6 +258,11 @@
   // Shared, deterministic authoring contracts. The panel and generator use the
   // same recipes and coverage rules so a short check never silently expands.
   function durationRecipe(mode, duration) {
+    if (mode === 'poll') {
+      if (duration === 'two') return { itemTypes: { likert: 2, 'opinion-mcq': 2 }, reflectionCount: 0 };
+      if (duration === 'five') return { itemTypes: { likert: 5, 'opinion-mcq': 5 }, reflectionCount: 0 };
+      if (duration === 'reasoning') return { itemTypes: { likert: 2, 'opinion-mcq': 2 }, reflectionCount: 2 };
+    }
     if (duration === 'two') return { itemTypes: { mcq: 1, 'fill-blank': 1 }, reflectionCount: 0 };
     if (duration === 'five') return { itemTypes: { mcq: 1, 'short-answer': 1 }, reflectionCount: 0 };
     if (duration === 'reasoning') return { itemTypes: { 'answer-evidence': 1, 'self-explanation': 1 }, reflectionCount: 0 };

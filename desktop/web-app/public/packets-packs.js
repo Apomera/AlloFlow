@@ -543,7 +543,7 @@
     if (!packCopy.buildConfig) packCopy.buildConfig = {};
     if (udl.bilingualLang) {
       var prevLangs = Array.isArray(packCopy.buildConfig.homeLanguages) ? packCopy.buildConfig.homeLanguages : [];
-      packCopy.buildConfig.homeLanguages = [udl.bilingualLang].concat(prevLangs.filter(function (c) { return c !== udl.bilingualLang; })).slice(0, 10);
+      packCopy.buildConfig.homeLanguages = [udl.bilingualLang].concat(prevLangs.filter(function (c) { return c !== udl.bilingualLang; })).slice(0, 14);
     }
     if (udl.form !== 'A' && !packCopy.canonicalBenchmark) {
       packCopy.buildConfig.form = udl.form === 'mix' ? 'Form Mix' : ('Form ' + udl.form);
@@ -556,7 +556,7 @@
         if (udl.bilingualLang && nextLesson && typeof nextLesson === 'object') {
           var existing = Array.isArray(nextOpts.homeLanguages) ? nextOpts.homeLanguages
             : (Array.isArray(nextLesson.homeLanguages) ? nextLesson.homeLanguages : []);
-          var merged = [udl.bilingualLang].concat(existing.filter(function (c) { return c !== udl.bilingualLang; })).slice(0, 10);
+          var merged = [udl.bilingualLang].concat(existing.filter(function (c) { return c !== udl.bilingualLang; })).slice(0, 14);
           nextLesson.homeLanguages = merged;
           nextOpts.homeLanguages = merged;
           if (!nextOpts.stationBilingual && window.AlloPacketStationBilingual) {
@@ -1072,8 +1072,8 @@
       if (vocExHtml) extraBlocks.push(vocExHtml);
       if (extraBlocks.length && typeof vocHtml === 'string') {
         var extraCss = '.ws-glossary,.ws-examples{margin:10px 0 14px;padding:8px 10px;border:1.5px solid #000000;background:#ffffff;color:#000000;break-inside:avoid;}'
-          + '.ws-glossary .ws-bilingual-head,.ws-examples .ws-bilingual-head{margin:0 0 6px;font-weight:700;font-size:.94em;}'
-          + '.ws-gloss-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:.92em;}'
+          + '.ws-glossary .ws-bilingual-head,.ws-examples .ws-bilingual-head{margin:0 0 6px;font-weight:700;font-size:max(12pt,1em);line-height:1.5;overflow-wrap:anywhere;}'
+          + '.ws-gloss-grid{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:4px 14px;font-size:max(12pt,1em);line-height:1.5;overflow-wrap:anywhere;}'
           + '.ws-gloss-item,.ws-examples-item{margin:0;break-inside:avoid;}'
           + '.ws-examples-list{margin:4px 0 0;padding-left:1.3em;display:grid;gap:4px;font-size:.9em;}';
         if (vocHtml.indexOf('</style>') >= 0) vocHtml = vocHtml.replace('</style>', '\n' + extraCss + '\n</style>');
@@ -1759,7 +1759,7 @@
         if (udl.bilingualLang) {
           draftCopy.bilingualLang = udl.bilingualLang;
           var prev = Array.isArray(draftCopy.homeLanguages) ? draftCopy.homeLanguages : [];
-          draftCopy.homeLanguages = [udl.bilingualLang].concat(prev.filter(function (c) { return c !== udl.bilingualLang; })).slice(0, 10);
+          draftCopy.homeLanguages = [udl.bilingualLang].concat(prev.filter(function (c) { return c !== udl.bilingualLang; })).slice(0, 14);
         }
         if (udl.selfReflection) {
           draftCopy.selfReflection = true;

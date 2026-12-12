@@ -151,10 +151,31 @@ test.describe('Raptor saved 3D observations', () => {
     expect(colors[0]).not.toBe(colors[1]);
     const saved = await page.evaluate(() => (window as any).__toolData);
     await harness.destroy(page);
-    await page.evaluate(data => (window as any).__mount(data), saved);
+    await page.evaluate(data => {
+      // Let the notebook open before a slow scene's initial focus request.
+      // Leave unrelated timers, including the journal handoff, untouched.
+      const w = window as any, schedule = window.setTimeout.bind(window);
+      let delayed: (() => void) | null = null;
+      w.setTimeout = (fn: TimerHandler, delay: number, ...args: any[]) => {
+        if (delay === 80 && typeof fn === 'function' && /canvas\.focus/.test(String(fn))) {
+          delayed = () => fn(...args);
+          return 0;
+        }
+        return schedule(fn, delay, ...args);
+      };
+      w.finishInitialFlightFocus = () => {
+        w.setTimeout = schedule;
+        if (!delayed) return false;
+        delayed(); return true;
+      };
+      w.__mount(data);
+    }, saved);
+    await page.waitForFunction(() => !!(document.querySelector('[data-raptor-canvas]') as any)?._rhSnapshot, null, { polling: 50 });
     await expect(page.locator('.rh-moment-card')).toHaveCount(2);
     await expect(page.locator('[data-study-moment=A]').getByRole('textbox')).toHaveValue(first.note);
     await page.getByRole('button', { name: 'Open dive investigation', exact: true }).click();
+    await expect(page.locator('#rh-journal-title')).toBeFocused();
+    expect(await page.evaluate(() => (window as any).finishInitialFlightFocus())).toBe(true);
     await expect(page.locator('#rh-journal-title')).toBeFocused();
     expect((await state(page)).investigations?.speed?.evidence || []).toHaveLength(0);
     await page.getByLabel('My prediction', { exact: true }).fill('I think the wings will change shape during a dive.');

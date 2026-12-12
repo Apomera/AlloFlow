@@ -1,3 +1,5 @@
+import { withLiveRouting } from './helpers/live_session_routing.js';
+import { mailboxLiveSource } from './helpers/mailbox_live.js';
 // Phase C — mailbox session-document bridge (single-pathway unification).
 // Server tests evaluate the REAL apps_script/session_mailbox/Code.gs (v6 doc
 // store: dget/dset/dpatch/ddel + collection indexes) with mocked Google
@@ -777,7 +779,7 @@ describe('three-copy sync pins (Phase C sections)', () => {
         anti,
         readSourceFile(path.join(ROOT, 'desktop/web-app', 'src', 'AlloFlowANTI.txt'), 'utf8'),
         readSourceFile(path.join(ROOT, 'desktop/web-app', 'src', 'App.jsx'), 'utf8'),
-    ].map(source => source.replace(/\r\n/g, '\n'));
+    ].map(source => (withLiveRouting(source) + mailboxLiveSource).replace(/\r\n/g, '\n'));
     it('the bridge block and the unified wiring are identical in all three copies', () => {
         const sections = source => [
             sliceBetween(source, '// ── Class Mailbox session-document bridge (Phase C: single-pathway unification) ──', 'let WebSearchProvider = null;'),
@@ -921,7 +923,7 @@ describe('mailbox live-resource parity: durable packRef self-heal', () => {
         anti,
         readSourceFile(path.join(ROOT, 'desktop/web-app', 'src', 'AlloFlowANTI.txt'), 'utf8'),
         readSourceFile(path.join(ROOT, 'desktop/web-app', 'src', 'App.jsx'), 'utf8'),
-    ];
+    ].map(source => withLiveRouting(source) + mailboxLiveSource);
 
     it('every copy hosts the whole pack + advertises packRef, and students getpack-heal', () => {
         NEW_COPIES.forEach(source => {
@@ -929,7 +931,7 @@ describe('mailbox live-resource parity: durable packRef self-heal', () => {
             expect(source).toContain("a: 'putpack', admin: mbConfig.admin, id, k, part: i + 1, of: parts.length, title: 'Live pack', data: parts[i]");
             // Stage 3: packRef write = injected publishPackRef op (cycle
             // algorithm module-owned in SessionTransport).
-            expect(source).toContain('await updateDoc(sessionRef, { packRef: { id: ref.id, k: ref.k, n: ref.n, t: ref.t } });');
+            expect(source).toContain('await deps.updateDoc(sessionRef, { packRef: { id: ref.id, k: ref.k, n: ref.n, t: ref.t } });');
             // Stage 3: the fingerprint gate lives in SessionTransport's
             // runMailboxPackCycle; the host injects get/setHostedFp.
             expect(source).toContain('getHostedFp: () => mbHostedPackFpRef.current');

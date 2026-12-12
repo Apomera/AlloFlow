@@ -82,6 +82,22 @@ describe('(b) one file for each student', () => {
     expect(page.files.some((blob) => blob.type === 'application/zip')).toBe(false);
   });
 
+  it('puts a single code from follow-up practice in the saved file without requiring a manual edit', async () => {
+    const draft = { kind: 'word_sounds', title: 'Phonics practice', words: ['map', 'cat'], activities: ['isolation'], studentCodes: ['Blue Heron7'] };
+    const page = await openMaker({
+      hash: '?from=returns#import-draft',
+      before(w) { w.sessionStorage.setItem('alloflow-packets-return-practice/1', JSON.stringify({ at: Date.now(), draft })); }
+    });
+    await page.ready();
+    expect(page.w.sessionStorage.length).toBe(0);
+    expect(page.$('f-batch-names').value).toBe('Blue Heron7');
+    expect(manifestOf(page.built()).learner).toBe('Blue Heron7');
+    page.$('save').click();
+    expect(page.downloads.at(-1).name).toBe('Phonics-practice__Blue-Heron7.html');
+    expect(JSON.stringify(page.w.localStorage)).not.toContain('Blue Heron7');
+    page.dom.window.close();
+  });
+
   it('each file is what a single make with that code name and version gives, byte for byte', async () => {
     const page = await openMaker();
     await toStep3(page);

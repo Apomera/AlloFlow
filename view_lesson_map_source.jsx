@@ -889,10 +889,11 @@ function _lmDetectSubtypesFromText(low) {
   else if (/\bpixel\s*art\b/.test(low)) out.visualStyle = 'Pixel Art';
   else if (/\bwatercolor\b/.test(low)) out.visualStyle = 'Watercolor';
 
-  if (/\bpre-?check\b/.test(low)) out.quizMode = 'pre-check';
-  else if (/\bspaced\s*review\b/.test(low)) out.quizMode = 'review';
-  else if (/\bstudent-?voice\s*poll\b|\bclass\s*poll\b/.test(low)) out.quizMode = 'poll';
-  else if (/\bformative\s*(?:check|quiz|assessment)\b/.test(low)) out.quizMode = 'formative';
+  if (/\bpre[\s-]*check\b/.test(low)) out.quizMode = 'pre-check';
+  else if (/\bspaced[\s-]*review\b/.test(low)) out.quizMode = 'review';
+  else if (/\b(?:student[\s-]*voice|class)[\s-]*poll\b/.test(low)) out.quizMode = 'poll';
+  else if (/\bsummative[\s-]*(?:test|quiz|assessment|exam)\b/.test(low)) out.quizMode = 'summative';
+  else if (/\bformative[\s-]*(?:check|quiz|assessment)\b/.test(low)) out.quizMode = 'formative';
 
   if (/\bparagraph\s*frame\b/.test(low)) out.frameType = 'Paragraph Frame';
   else if (/\bdiscussion\s*prompts?\b/.test(low)) out.frameType = 'Discussion Prompts';
@@ -955,13 +956,54 @@ function _lmContextBotPrompts(roleKey, { hasMaterial, safeHistory, topGap, hasAu
   return out.slice(0, 3);
 }
 
+// Remove only named resources following an exclusion. Keep the rest of the
+// request for positive matches, including a later "but add ..." clause.
+function _lmStripResourceExclusions(query) {
+  const names = [
+    /(?:summative|formative)[\s-]+(?:test|quiz|assessment|exam|check)|pre[\s-]*check|exit[\s-]*ticket|spaced[\s-]*review/,
+    /(?:student[\s-]*voice|class)[\s-]*poll|source[\s-]*(?:check|analysis)|quiz(?:zes)?|tests?|questions?|assessments?/,
+    /glossar(?:y|ies)|vocab(?:ulary)?(?:\s+list)?|word\s+list|timeline|lesson\s+plan|study\s+guide|concept\s+map/,
+    /sentence\s+frames?|anchor\s+chart|outline|faq|passage|illustration|image|discussion\s+prompts?/
+  ].map(pattern => pattern.source).join('|');
+  const resource = new RegExp('^(?:(?:a|an|the|any)\\s+)?(' + names + ')\\b', 'i');
+  const mentions = new RegExp('\\b(?:' + names + ')\\b', 'gi');
+  const normalize = name => name.toLowerCase().replace(/[\s-]+/g, ' ');
+  const exclusion = /\b(?:without|no|not|skip|omit|exclude|leave\s+out|(?:do\s+not|don['’]t)\s+(?:include|add|make|create|generate))\s+/gi;
+  let result = '', start = 0, match;
+  while ((match = exclusion.exec(query))) {
+    const first = resource.exec(query.slice(exclusion.lastIndex));
+    if (!first) continue;
+    result += query.slice(start, match.index);
+    const excluded = new Set([normalize(first[1])]);
+    start = exclusion.lastIndex + first[0].length;
+    // "Without a quiz or glossary" excludes both, but "no quiz, add a glossary" does not.
+    while (true) {
+      const join = /^\s*(?:,\s*)?(?:or|and|&)\s+/i.exec(query.slice(start));
+      if (!join) break;
+      const next = resource.exec(query.slice(start + join[0].length));
+      if (!next) break;
+      excluded.add(normalize(next[1]));
+      start += join[0].length + next[0].length;
+    }
+    // A correction such as "quiz and glossary, but skip the glossary" wins.
+    result = result.replace(mentions, name => excluded.has(normalize(name)) ? '' : name);
+    exclusion.lastIndex = start;
+  }
+  return (result + query.slice(start)).trim();
+}
+
 // Pure-JS local fallback parser when AI is temporarily unreachable or returns unparseable text.
 // Extracts grade, language, format, offline packets, word-list grab, agentic Lesson Map actions,
 // or connected lesson boxes straight from natural language so the user never loses what they typed.
 function parseLocalLessonMapGoal(rawQuery, hasMaterial = false, workspaceCtx = null) {
-  const q = _lmSafeText(rawQuery, 800);
+  const raw = _lmSafeText(rawQuery, 800);
+  // A word list after a colon is teacher content, not planning instructions.
+  const colon = raw.indexOf(':');
+  const q = colon > 0 && /\b(glossary|word\s*list|vocab|vocabulary|spelling\s*words)\b/i.test(raw.slice(0, colon))
+    ? _lmStripResourceExclusions(raw.slice(0, colon)) + raw.slice(colon)
+    : _lmStripResourceExclusions(raw);
   if (!q || q.length < 3) return null;
-  const low = _lmFoldText(q).toLowerCase();
+  const low = _lmFoldText(q).toLowerCase().replace(/[\u2010-\u2014]/g, '-');
 
   let gradeLevel = null;
   const gMatch = low.match(/\b(kindergarten|kinder|k[\s-]*grade|pre[\s-]*k|(?:1[0-2]|[1-9])(?:st|nd|rd|th)?[\s-]*(?:grade|grader|graders)|grade[\s-]*(?:1[0-2]|[1-9])|(?:first|second|third|fourth|fifth|sixth|seventh|eighth|ninth|tenth|eleventh|twelfth)[\s-]*(?:grade|grader)|middle\s+school|high\s+school|college|undergrad(?:uate)?|graduate(?:\s+level|\s+school)?|grad\s*school)\b/i);
@@ -1100,7 +1142,8 @@ function parseLocalLessonMapGoal(rawQuery, hasMaterial = false, workspaceCtx = n
   const boxes = [];
   if (/\b(reading|passage|adapted|leveled|simplified|article|poem|podcast)\b/.test(low) || (/\bstory\b/.test(low) && !/\bstory\s*map\b|\bsocial\s*story\b|\binteractive\s*story\b/.test(low))) boxes.push('simplified');
   if (/\b(vocab|vocabulary|glossary|words|terms)\b/.test(low)) boxes.push('glossary');
-  if (/\b(quiz|check|questions|comprehension|exit\s*ticket|pre-?check|formative|spaced\s*review|student-?voice\s*poll|test)\b/.test(low)) boxes.push('quiz');
+  const quizRequest = low.replace(/\bsource[\s-]*check\b/g, ' ');
+  if (/\b(quiz|check|questions|comprehension|exit[\s-]*ticket|formative|test)\b/.test(quizRequest)) boxes.push('quiz');
   if (/\b(writing|scaffold|sentence\s*frame|paragraph\s*frame|sentence\s*starter|discussion\s*prompt|frames|prompt|essay|cer)\b/.test(low)) boxes.push('sentence-frames');
   if (/\b(faq|study\s*guide|q&a)\b/.test(low)) boxes.push('faq');
   if (/\b(lesson\s*plan|udl\s*plan)\b/.test(low)) boxes.push('lesson-plan');
@@ -1117,7 +1160,7 @@ function parseLocalLessonMapGoal(rawQuery, hasMaterial = false, workspaceCtx = n
   if (/\b(concept\s*sort|categoriz)/i.test(low)) boxes.push('concept-sort');
   if (/\b(dbq|document-?based\s*question|competing\s*perspectives)\b/.test(low)) boxes.push('dbq');
   if (/\b(math\s*practice|worked\s*example|spiral\s*review|difficulty\s*ladder)\b/.test(low)) boxes.push('math');
-  if (/\b(source\s*analysis|source\s*check)\b/.test(low)) boxes.push('analysis');
+  if (/\bsource[\s-]*(?:analysis|check)\b/.test(low)) boxes.push('analysis');
   if (/\b(curriculum\s*audit|lesson\s*audit|standards\s*audit|alignment\s*report|audit\s+this\s+lesson)\b/.test(low)) boxes.push('alignment-report');
   const subtypes = _lmDetectSubtypesFromText(low);
   if (subtypes) {
@@ -4587,10 +4630,10 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
         <textarea
           rows={2}
           data-lesson-map-suboption="dbq-links"
-          aria-label={tx('dbq.urls_aria', 'Document URLs (one per line)')}
+          aria-label={tx('dbq.links_hint', 'Paste document URLs, one per line')}
           value={state.dbqTeacherLinks}
           onChange={(e) => state.setDbqTeacherLinks(e.target.value)}
-          placeholder="https://www.loc.gov/... (one URL per line)"
+          placeholder={tx('dbq.links_hint', 'Paste document URLs, one per line')}
           className={`${inputCls} mt-1.5 font-mono`}
         />
       );
@@ -4599,10 +4642,10 @@ function LessonMapCardControls({ box, state, isOpen, onToggleOpen, tx, panelProp
         <textarea
           rows={2}
           data-lesson-map-suboption="dbq-custom-docs"
-          aria-label={tx('dbq.mode_custom_label', 'Paste documents separated by ---')}
+          aria-label={tx('dbq.sources_hint', 'Paste primary sources separated by ---')}
           value={state.dbqCustomDocs}
           onChange={(e) => state.setDbqCustomDocs(e.target.value)}
-          placeholder="Paste primary sources separated by ---"
+          placeholder={tx('dbq.sources_hint', 'Paste primary sources separated by ---')}
           className={`${inputCls} mt-1.5`}
         />
       );
@@ -5904,8 +5947,9 @@ function LessonMapView(props) {
       if (snap && snap.scoringPolicy && typeof snap.scoringPolicy === 'object') out.scoringPolicy = snap.scoringPolicy;
       if (snap && snap.assessmentOptions && typeof snap.assessmentOptions === 'object') out.assessmentOptions = snap.assessmentOptions;
       if (snap && Array.isArray(snap.reviewSourceIds) && snap.reviewSourceIds.length) out.reviewSourceIds = snap.reviewSourceIds;
-      if (snap && Array.isArray(snap.reviewConcepts) && snap.reviewConcepts.length) out.reviewConcepts = snap.reviewConcepts;
-      if (snap && Array.isArray(snap.criterionIds) && snap.criterionIds.length) out.criterionIds = snap.criterionIds;
+      // Empty arrays opt out. Omitting them would restore automatic sampling.
+      if (Array.isArray(snap?.reviewConcepts)) out.reviewConcepts = snap.reviewConcepts;
+      if (mode !== 'review' && Array.isArray(snap?.criterionIds)) out.criterionIds = snap.criterionIds;
       if (cardOptState.imageStyle) out.imageStyle = cardOptState.imageStyle;
       if (touched || cardOptState.mcqVisualMode !== 'none') out.mcqVisualMode = cardOptState.mcqVisualMode;
       if (cardOptState.dokLevel) out.dokLevel = cardOptState.dokLevel;
@@ -6122,7 +6166,7 @@ function LessonMapView(props) {
           ao.sequenceMaxSteps === 3 ||
           (ao.numericSettings && (ao.numericSettings.allowEquivalentUnits || ao.numericSettings.valueWeight !== 0.5)) ||
           (Array.isArray(snap?.reviewSourceIds) && snap.reviewSourceIds.length > 0) ||
-          (Array.isArray(snap?.criterionIds) && snap.criterionIds.length > 0)
+          (snap?.quizMode !== 'review' && Array.isArray(snap?.criterionIds))
         );
         if (hasExtra) touchedToolsRef.current.add('quiz');
         setPanelExtraFlags(prev => (prev.quiz === hasExtra ? prev : { ...prev, quiz: hasExtra }));
@@ -8364,7 +8408,7 @@ function LessonMapView(props) {
           const botAiReady = aiUsable && typeof callGemini === 'function';
           const planRunnableOffline = _lmPlanRunsWithoutAi(pendingBotPlan, ['glossary', 'ui-tool-wordsounds', 'math-fluency-probe', 'math-fluency-maze']);
           return (
-          <div data-lesson-map-allobot className="lm-subpanel rounded-2xl border border-indigo-200 bg-indigo-50/70 p-3.5 shadow-sm">
+          <div data-lesson-map-allobot data-help-key="lesson_map_allobot" className="lm-subpanel rounded-2xl border border-indigo-200 bg-indigo-50/70 p-3.5 shadow-sm">
             <div className="mb-1.5 flex flex-wrap items-center justify-between gap-2">
               <label htmlFor="lesson-map-bot-input" className={startCompact ? 'sr-only' : 'lm-heading block text-xs font-bold text-indigo-950'}>
                 <span aria-hidden="true">🤖 </span>{tx('lesson_map.bot_label', 'Or just tell AlloBot what you need (you review and approve every box before anything runs):')}
@@ -8619,6 +8663,7 @@ function LessonMapView(props) {
         {/* Quiet Instant Tool Finder (expands only when typing or focused with recents — zero visual clutter at rest) */}
         <div
           data-lesson-map-tool-finder
+          data-help-key="lesson_map_tool_finder"
           className="mt-3"
           onBlur={(e) => {
             if (!e.currentTarget.contains(e.relatedTarget)) setFinderFocused(false);
@@ -8745,7 +8790,7 @@ function LessonMapView(props) {
         grabTools.forEach(b => { if (!boxMetaMap[b.id]) boxMetaMap[b.id] = b; });
         roleBoxes.forEach(b => { boxMetaMap[b.id] = b; });
         return (
-          <div data-lesson-map-built-shelf className="lm-surface rounded-2xl border border-emerald-200 bg-emerald-50/50 px-4 py-2.5 shadow-sm space-y-2.5">
+          <div data-lesson-map-built-shelf data-help-key="lesson_map_built_shelf" className="lm-surface rounded-2xl border border-emerald-200 bg-emerald-50/50 px-4 py-2.5 shadow-sm space-y-2.5">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <div className="flex min-w-[200px] flex-1 flex-wrap items-center gap-1.5">
                 <span className="lm-heading text-[11px] font-black uppercase tracking-wider text-emerald-900">
@@ -8964,7 +9009,7 @@ function LessonMapView(props) {
 
       {/* BRANCH B: TAKE-HOME & OFFLINE PACKETS */}
       {branch === 'packets' && (
-        <section data-lesson-map-packets className="lm-surface rounded-2xl border border-amber-200 bg-white p-5 shadow-sm space-y-5">
+        <section data-lesson-map-packets data-help-key="lesson_map_packets" className="lm-surface rounded-2xl border border-amber-200 bg-white p-5 shadow-sm space-y-5">
           <div>
             <h3 className="lm-heading text-base font-black text-slate-900">{tx('lesson_map.packets_heading', 'Offline & No-AI Practice Tools')}</h3>
             <p className="lm-muted text-xs text-slate-600">{tx('lesson_map.packets_sub', 'No student accounts and no AI required — run right inside AlloFlow or open the standalone AlloFlow Packets makers in a new tab.')}</p>
@@ -9088,7 +9133,7 @@ function LessonMapView(props) {
 
       {/* BRANCH C: QUICK SINGLE TOOL (GRAB & GO) */}
       {branch === 'grab' && (
-        <section data-lesson-map-grab className="lm-surface rounded-2xl border border-teal-200 bg-white p-5 shadow-sm space-y-4">
+        <section data-lesson-map-grab data-help-key="lesson_map_grab" className="lm-surface rounded-2xl border border-teal-200 bg-white p-5 shadow-sm space-y-4">
           <div>
             <h3 className="lm-heading text-base font-black text-slate-900">{tx('lesson_map.grab_heading', 'Quick Single Tool (Grab & Go)')}</h3>
             <p className="lm-muted text-xs text-slate-600">
@@ -9665,6 +9710,7 @@ function LessonMapView(props) {
           {/* STEP 1: BRING YOUR MATERIAL */}
           <section
             data-lesson-map-step="1"
+            data-help-key="lesson_map_step1"
             onDragEnter={(e) => {
               if (typeof handleSourceFileUpload !== 'function') return;
               if (e.dataTransfer && Array.from(e.dataTransfer.types || []).includes('Files')) {
@@ -10433,7 +10479,7 @@ function LessonMapView(props) {
               {_lmFlowConnector(true)}
 
               {/* STEP 2: QUICK TUNE */}
-              <section data-lesson-map-step="2" className="lm-surface rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
+              <section data-lesson-map-step="2" data-help-key="lesson_map_step2" className="lm-surface rounded-2xl border border-slate-200 bg-white p-5 shadow-sm">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-xs font-black text-white">2</span>
@@ -10615,7 +10661,7 @@ function LessonMapView(props) {
                           </label>
                         )}
                         {typeof setTranslationMode === 'function' && (leveledTextLanguage !== 'English' || (Array.isArray(selectedLanguages) && selectedLanguages.some(l => l && l !== 'English'))) && (
-                          <label className="lm-muted inline-flex items-center gap-2 text-xs font-bold text-slate-700">
+                          <label data-help-key="lesson_map_step2_translation" className="lm-muted inline-flex items-center gap-2 text-xs font-bold text-slate-700">
                             <span>{tx('universal.translation_glosses', 'Translation glosses')}</span>
                             <LmMiniSelect
                               data-lesson-map-step2-translation-mode
@@ -10835,7 +10881,7 @@ function LessonMapView(props) {
               {_lmFlowConnector(true)}
 
               {/* STEP 3: BUILD BOXES */}
-              <section data-lesson-map-step="3" className="lm-surface rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
+              <section data-lesson-map-step="3" data-help-key="lesson_map_step3" className="lm-surface rounded-2xl border border-slate-200 bg-white p-5 shadow-sm space-y-4">
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div className="flex items-center gap-2">
                     <span className={`inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full text-xs font-black ${builtCount + builtExtraCount > 0 ? 'bg-emerald-700 text-white' : 'bg-indigo-700 text-white'}`}>
@@ -12178,7 +12224,7 @@ function LessonMapView(props) {
               {safeHistory.length > 0 && (
                 <>
                   {_lmFlowConnector(true)}
-                  <section data-lesson-map-step="4" className="lm-surface rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm">
+                  <section data-lesson-map-step="4" data-help-key="lesson_map_step4" className="lm-surface rounded-2xl border border-emerald-200 bg-white p-5 shadow-sm">
                     <div className="flex flex-wrap items-center justify-between gap-2 mb-3">
                       <div className="flex items-center gap-2">
                         <span className="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-emerald-700 text-xs font-black text-white">4</span>
@@ -12540,6 +12586,7 @@ function LessonMapRail(props) {
   return (
     <div
       data-lesson-map-rail="true"
+      data-help-key="lesson_map_rail"
       role="navigation"
       aria-label={tx('lesson_map.rail_nav_aria', 'Lesson Map navigation')}
       className="sm:sticky sm:top-0 z-20 mb-3 flex flex-wrap items-center justify-between gap-2 rounded-2xl border border-indigo-200 bg-white/95 px-3 py-2 shadow-sm backdrop-blur no-print"
@@ -12982,3 +13029,129 @@ function LessonMapRail(props) {
 
 LessonMapView.formatLessonSummary = _lmFormatLessonSummary;
 LessonMapView.buildPrintableHtml = _lmBuildPrintableHtml;
+
+// Rebuild these callbacks from the current render. No workspace state is cached by the module.
+LessonMapView.createWorkspaceActions = function createWorkspaceActions({
+  t, addToast, inputText, setInputText, gradeLevel, handleReadOriginal, openFluencyItem,
+  setLessonMapMode, setLessonMapSurface, isCanvas, loadProjectFromJson,
+  setShowStemLab, setShowLitLab, setShowLearningHub, setShowEducatorHub, setShowClassAnalytics,
+  showUDLGuide, setShowUDLGuide, setIsBotVisible,
+  InteractiveBlueprintCard, activeBlueprint, blueprintExecutionResult, isExecutingBlueprint,
+  isChatProcessing, persistedLessonDNA, setPersistedLessonDNA, handleSendUDLMessage,
+  handleBlueprintUIUpdate, handleExecuteBlueprint, handleStopBlueprintRun,
+  handleRebuildBlueprintStep, handlePreviewBlueprintStep, handleOpenGenerationErrorLog,
+  handleCopyBlueprintDiagnostics, handleDownloadBlueprintDiagnostics, summarizeFailureReason,
+  handleSaveLessonTemplate, archiveLivePlan, setActiveBlueprint, setBlueprintExecutionResult,
+}) {
+  function launchFluency(type, idPrefix, label) {
+    try { window.__alloLazyMathFluency?.(); } catch (_) {}
+    const now = Date.now();
+    openFluencyItem({
+      id: idPrefix + now, type, title: label + ' · ' + gradeLevel, timestamp: new Date(now),
+      data: { gradeLevel, launchedAt: now }, config: { grade: gradeLevel },
+    });
+    setLessonMapSurface('viewer');
+  }
+
+  function prepareChat() {
+    try { window.__alloPromoteModule?.('MiscModals'); window.__alloPromoteModule?.('UdlChatModule'); } catch (_) {}
+  }
+  function openChat() {
+    try { setIsBotVisible(true); } catch (_) {}
+    prepareChat();
+    setShowUDLGuide(true);
+  }
+
+  return {
+    onOpenViewer: () => setLessonMapSurface('viewer'),
+    onReadOriginal: typeof handleReadOriginal === 'function' ? () => {
+      handleReadOriginal();
+      if (String(inputText || '').trim()) setLessonMapSurface('viewer');
+    } : null,
+    onExitToFullWorkspace: () => {
+      setLessonMapMode(false);
+      try { localStorage.setItem('alloflow_lesson_map_mode', 'off'); } catch (_) {}
+      try { localStorage.setItem('alloflow_teacher_workspace', 'full'); } catch (_) {}
+    },
+    onLaunchMathFluency: () => launchFluency('math-fluency-probe', 'math-fluency-', '⏱️ Math Fluency'),
+    onLaunchFluencyMaze: () => launchFluency('math-fluency-maze', 'fluency-maze-', '🏰 Fluency Maze'),
+    onLoadFinishedExample: async () => {
+      const packRel = 'allopacks/current/photosynthesis_grade7.allopack.json';
+      const urls = isCanvas
+        ? [`https://alloflow-cdn.pages.dev/${packRel}`]
+        : [`./${packRel}`, `../${packRel}`, `https://alloflow-cdn.pages.dev/${packRel}`];
+      let loadedPack = null;
+      for (let ui = 0; ui < urls.length; ui += 1) {
+        try {
+          const res = await fetch(urls[ui], { credentials: 'omit', referrerPolicy: 'no-referrer' });
+          if (res && res.ok) { loadedPack = await res.json(); break; }
+        } catch (_) {}
+      }
+      if (!loadedPack || !Array.isArray(loadedPack.history)) {
+        addToast(t('lesson_map.example_unavailable') || 'Could not load the example lesson right now — try Ready-made lessons instead.', 'warning');
+        return { ok: false };
+      }
+      const imported = await loadProjectFromJson(loadedPack.sampleSourceCheck ? { ...loadedPack, history: [loadedPack.sampleSourceCheck, ...loadedPack.history] } : loadedPack);
+      if (imported && imported.success !== false) {
+        const packInputText = typeof loadedPack.inputText === 'string' && loadedPack.inputText.trim().length >= 20 ? loadedPack.inputText : '';
+        if (!packInputText) {
+          const simp = loadedPack.history.find(h => h && h.type === 'simplified' && h.data);
+          const fallbackText = typeof simp?.data === 'string' ? simp.data : (simp?.data?.text || simp?.data?.passage || loadedPack.sourceTopic || 'Photosynthesis');
+          if (fallbackText && (!inputText || String(inputText).trim().length < 20)) setInputText(String(fallbackText).slice(0, 6000));
+        }
+        setLessonMapMode(true);
+        setLessonMapSurface('map');
+        addToast(t('lesson_map.example_loaded') || 'Loaded a complete Photosynthesis example lesson — click any green box to preview it.', 'success');
+        return { ok: true };
+      }
+      return { ok: false };
+    },
+    onOpenStudio: {
+      stemLab: () => setShowStemLab(true),
+      litLab: () => setShowLitLab(true),
+      learningHub: () => setShowLearningHub(true),
+      educatorHub: () => setShowEducatorHub(true),
+      classAnalytics: () => setShowClassAnalytics(true),
+    },
+    onToggleAlloBotChat: () => {
+      try { setIsBotVisible(true); } catch (_) {}
+      setShowUDLGuide(prev => {
+        if (!prev) prepareChat();
+        return !prev;
+      });
+    },
+    onOpenAlloBotChat: openChat,
+    blueprint: {
+      InteractiveBlueprintCard,
+      activeBlueprint,
+      blueprintExecutionResult,
+      isExecutingBlueprint,
+      isChatProcessing,
+      persistedLessonDNA,
+      onClearLessonDNA: () => setPersistedLessonDNA(null),
+      onCreateBlueprint: ({ targetCount = 'Auto', focus = '' } = {}) => handleSendUDLMessage({ action: 'lesson-map-create-blueprint', targetCount, focus }),
+      onReviseBlueprint: (instruction) => handleSendUDLMessage({ action: 'lesson-map-revise-blueprint', instruction }),
+      onUpdate: handleBlueprintUIUpdate,
+      onExecute: () => window.AlloModules?.UdlChat?.supportsReviewedBlueprintExecution === true
+        ? handleSendUDLMessage({ action: 'command-approved-blueprint', blueprint: activeBlueprint })
+        : handleExecuteBlueprint(),
+      onStopRun: handleStopBlueprintRun,
+      onRebuildStep: handleRebuildBlueprintStep,
+      onPreviewStep: (...args) => {
+        if (!showUDLGuide) openChat();
+        return handlePreviewBlueprintStep(...args);
+      },
+      onOpenErrorLog: handleOpenGenerationErrorLog,
+      onCopyDiagnostics: handleCopyBlueprintDiagnostics,
+      onDownloadDiagnostics: handleDownloadBlueprintDiagnostics,
+      summarizeFailureReason,
+      onSaveTemplate: handleSaveLessonTemplate,
+      onCancel: () => {
+        if (isExecutingBlueprint) { addToast(t('blueprint.cancel_while_running') || 'This plan is still generating. Wait for it to finish.', 'info'); return; }
+        if (typeof archiveLivePlan === 'function') archiveLivePlan();
+        setActiveBlueprint(null);
+        if (typeof setBlueprintExecutionResult === 'function') setBlueprintExecutionResult(null);
+      },
+    },
+  };
+};

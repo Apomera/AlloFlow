@@ -33,11 +33,13 @@ function channelBus() {
 }
 class KeepBlob { constructor(parts, opts) { this.parts = parts || []; this.type = opts && opts.type; this.body = this.parts.join(''); } }
 
-async function preview({ fullscreen = false, fetchOk = true } = {}) {
+async function preview({ fullscreen = false, fetchOk = true, together = false, named = false } = {}) {
   const Bus = channelBus();
   const previewId = 'blob:https://packets.test/preview-present';
   const lesson = mathPracticeBuilder.lessonFromMathPractice({ loader, mode: 'ccc', facts: '2+2, 3+3, 4+4' });
-  const html = mathPracticeBuilder.buildMathPracticePacket({ lesson, loader }).html;
+  const shared = mathPracticeBuilder.buildMathPracticePacket({ lesson, loader }).html;
+  const personalized = mathPracticeBuilder.withCodeName(shared, 'BlueHeron7');
+  const html = named ? personalized : shared;
   const labels = ['Blend Sounds — cat', 'Blend Sounds — map', 'Blend Sounds — sun'];
   const ctx = { TextEncoder, TextDecoder, BroadcastChannel: Bus };
   ctx.window = ctx;
@@ -47,7 +49,7 @@ async function preview({ fullscreen = false, fetchOk = true } = {}) {
     describe: (l) => l.blocks[0].items.map((item, i) => ({ itemId: String(item.id), activity: 'blending', word: 'w' + i, sample: false, label: labels[i], canSwap: false, canTogglePicture: false, noPicture: false })),
     onAction: async () => ({ said: 'No change made.' }),
   });
-  const dom = new JSDOM(read('packets-try.html'), { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://packets.test/packets-try.html#' + previewId });
+  const dom = new JSDOM(read('packets-try.html'), { runScripts: 'outside-only', pretendToBeVisual: true, url: 'https://packets.test/packets-try.html' + (together ? '?present=1' : '') + '#' + previewId });
   const w = dom.window, d = w.document;
   opened.push(w);
   w.BroadcastChannel = Bus;
@@ -71,10 +73,47 @@ async function preview({ fullscreen = false, fetchOk = true } = {}) {
   const where = () => $('try-edit').querySelector('.try-edit-where').textContent;
   const hide = () => $('try-edit').querySelector('[data-preview-hide]');
   const esc = () => d.dispatchEvent(new w.KeyboardEvent('keydown', { key: 'Escape', bubbles: true }));
-  return { w, d, $, body, where, hide, esc, full, session };
+  function reloadNamed() {
+    const sender = new Bus('alloflow-packets-preview');
+    sender.postMessage({ type: 'preview-reload', id: previewId, html: personalized });
+    sender.close();
+  }
+  return { w, d, $, body, where, hide, esc, full, session, reloadNamed };
 }
 
 describe('Present on the Preview page', () => {
+  it('opens Together in a tab with answers covered and a keyboard exit', async () => {
+    const p = await preview({ together: true, fullscreen: true });
+    expect(p.full.asked).toBe(0);
+    expect(p.body().contains('try-present')).toBe(true);
+    expect(p.hide().getAttribute('aria-pressed')).toBe('true');
+    expect(p.where()).not.toContain('cat');
+    expect(p.d.activeElement).toBe(p.d.querySelector('iframe.try-frame'));
+    p.esc();
+    expect(p.body().contains('try-present')).toBe(false);
+    expect(p.$('try-tab').hidden).toBe(true);
+    p.session.stop();
+  });
+
+  it('keeps a student code out of both a new and an already open Together tab', async () => {
+    const first = await preview({ together: true, named: true });
+    const live = await preview({ together: true });
+    expect(live.d.querySelector('iframe.try-frame')).toBeTruthy();
+    live.reloadNamed();
+    for (const p of [first, live]) {
+      expect(p.d.querySelector('iframe.try-frame')).toBeNull();
+      expect(p.$('try-problem').hidden).toBe(false);
+      expect(p.$('try-problem').textContent).toContain('Use a shared file');
+      expect(p.d.body.textContent).not.toContain('BlueHeron7');
+      expect(p.body().contains('try-present')).toBe(false);
+      expect(p.$('try-tab').hidden).toBe(true);
+      p.session.stop();
+    }
+    const teacher = await preview({ named: true });
+    expect(teacher.d.querySelector('iframe.try-frame')).toBeTruthy();
+    teacher.session.stop();
+  });
+
   it('the button appears only once there is a file to show; the top keeps its words', async () => {
     const gone = await preview({ fetchOk: false });
     expect(gone.$('try-present').hidden).toBe(true);
@@ -106,6 +145,10 @@ describe('Present on the Preview page', () => {
     expect(p.where()).toBe('Question 1 of 3: Blend Sounds');
     expect(p.hide().getAttribute('aria-pressed')).toBe('true');
     const tab = p.$('try-tab');
+    const position = tab.querySelector('progress');
+    expect(position.max).toBe(3);
+    expect(position.value).toBe(0); // The student file is still on its start screen.
+    expect(tab.textContent).not.toContain('cat');
     // 2026-11-26 (Wave K): try-tab aria-label now reminds users that Escape exits Present mode.
     expect([tab.hidden, tab.type, tab.getAttribute('aria-label'), tab.getAttribute('aria-expanded'), tab.getAttribute('aria-controls')]).toEqual([false, 'button', 'Top bar (press Escape to exit)', 'false', 'try-top']);
     tab.click();

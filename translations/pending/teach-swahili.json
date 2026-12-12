@@ -1,0 +1,20 @@
+{
+  "teacher.local_only": "Kwenye kifaa hiki pekee",
+  "teacher.quiz_routing.when_answer_label": "Jibu likiwa",
+  "teacher.quiz_routing.answer_option_aria": "Chaguo la jibu",
+  "teacher.quiz_routing.target_group_aria": "Kikundi kinacholengwa",
+  "teacher.research.report_title": "Mfumo wa AlloFlow UDL — Ripoti ya data za utafiti",
+  "teacher.research.table1_heading": "Jedwali 1. Takwimu elezi za vipengele vinavyopimwa katika utafiti wa TAM",
+  "teacher.research.table2_heading": "Jedwali 2. Takwimu elezi za kipimo kifupi cha ufasaha wa kusoma kwa sauti",
+  "teacher.research.measure_wcpm": "Maneno yaliyosomwa kwa usahihi kwa dakika (WCPM)",
+  "teacher.research.measure_dcpm": "Tarakimu sahihi kwa dakika (DCPM)",
+  "teacher.research.table3_heading": "Jedwali 3. Muhtasari wa utekelezaji kulingana na mpango",
+  "teacher.research.appendix_a_heading": "Kiambatisho A. Data za kila mwanafunzi",
+  "teacher.research.probe_history_wcpm_label": "Historia ya vipimo vifupi (WCPM):",
+  "teacher.research.quiz_scores_label": "Alama za majaribio mafupi:",
+  "teacher.research.export_footer": "Imetolewa na moduli ya kuhamisha data za utafiti ya mfumo wa AlloFlow UDL",
+  "teacher.research.export_btn_aria": "Hamisha ripoti ya utafiti",
+  "teacher.stem_stations.section_title": "🔬 Shughuli ya kituo cha STEM",
+  "teacher.stem_stations.unique_tools_used": "Zana tofauti zilizotumiwa",
+  "teacher.stem_stations.station_xp_events": "Matukio ya XP katika kituo"
+}

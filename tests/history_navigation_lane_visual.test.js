@@ -50,7 +50,9 @@ describe('calm History/Create navigation lane', () => {
     // single Save Project dialog (3-option radio chooser) rather than two separate menu rows.
     expect(historySource).not.toContain('data-help-key="history_save_student"');
     const host = read('AlloFlowANTI.txt');
-    const saveModal = host.slice(host.indexOf('{showSaveModal && ('), host.indexOf('{isTranslateModalOpen && '));
+    const dialog = host.slice(host.indexOf('{showSaveModal && ('), host.indexOf('{isTranslateModalOpen && '));
+    expect(dialog).toContain('moduleKey="SidebarPanels.SaveProjectForm"');
+    const saveModal = read('view_sidebar_panels_source.jsx').split('function SaveProjectForm(')[1];
     expect(saveModal).toContain('value="full"');
     expect(saveModal).toContain('value="lesson"');
     expect(saveModal).toContain('value="student"');
@@ -65,7 +67,7 @@ describe('calm History/Create navigation lane', () => {
     const renderersBuilt = read('view_renderers_module.js');
     const renderersPublic = read('desktop/web-app/public/view_renderers_module.js');
     expect(renderersSource).not.toContain('_alloW2T("renderers.ui.bull"');
-    expect(renderersSource).toContain('<span aria-hidden="true">•</span> {it}');
+    expect(renderersSource).toContain('<span aria-hidden="true">•</span> {resolveOutlineText(it, items_en?.[i])}');
     expect(renderersBuilt).not.toContain('"&bull;"');
     expect(renderersBuilt).toBe(renderersPublic);
   });

@@ -623,7 +623,27 @@
     var n = _dgStr(needle).replace(/\s+/g, ' ').trim();
     if (!Array.isArray(pages) || !n || n.length > 200) return out;
     var esc = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/ /g, '\\s+');
-    var re = /^[\d.,%$]+$/.test(n) ? new RegExp('(?<![\\d.,])' + esc + '(?![\\d]|[.,]\\d)', 'g') : new RegExp(esc, 'gi');
+    // Sign and operator are part of a measurement. Show the printed glyph,
+    // including a PDF's spaced minus, and never locate "3" inside "-3" or "30".
+    var value = n.match(/^([<>≤≥≠]?)([+±-]?)(\p{Sc}?)([.,]?\p{Nd}+(?:[.,:\/\u066b\u066c]\p{Nd}+)*)(°[cfk]|[%\u066a]|\p{Sc}|kg|mg|km|cm|mm|ml|ms|mph|lbs?|oz|ft|hz|g|m|l)?$/iu);
+    var re;
+    if (value) {
+      var op = ({ '≤': '(?:≤|<=)', '≥': '(?:≥|>=)', '≠': '(?:≠|!=)' })[value[1]] || value[1];
+      var sign = value[2] === '-' ? '[-\\u2010-\\u2015\\u2212]' : value[2] === '+' ? '\\+' : value[2];
+      var currency = value[3] === '$' ? '\\$' : value[3];
+      var prefix = sign && currency ? '(?:' + sign + '\\s*' + currency + '|' + currency + '\\s*' + sign + ')' : sign || currency;
+      var number = value[4].replace(/^0(?=[.,])/, '0?').replace(/\./g, '[.\\u066b]');
+      number = number.replace(/\//g, '\\s*[/\\u2044\\u2215]\\s*').replace(/:/g, '\\s*:\\s*');
+      number += value[4].indexOf('.') >= 0 ? '0*' : '(?:[.\\u066b]0+)?';
+      var unit = value[5] ? '\\s*' + value[5].replace('$', '\\$').replace('°', '°\\s*').replace(/^lb$/, 'lbs?') + '(?!\\p{L})' : '';
+      if (value[4].includes('/')) {
+        var glyph = Array.from('¼½¾⅐⅑⅒⅓⅔⅕⅖⅗⅘⅙⅚⅛⅜⅝⅞').find(function (f) { return f.normalize('NFKC').replace('⁄', '/') === value[4]; });
+        if (glyph) number = '(?:' + number + '|' + glyph + ')';
+      }
+      var prior = '(?<![\\p{Nd}.,\\u066b\\u066c])(?<![\\p{Sc}+±<>≤≥≠\\u2010-\\u2015\\u2212-]\\s?)(?<!\\p{Nd}\\s?[:/\\u2044\\u2215]\\s?)';
+      var end = '(?!\\p{Nd}|[.,\\u066b\\u066c]\\p{Nd}|\\s?[:/\\u2044\\u2215]\\s?\\p{Nd})';
+      re = new RegExp(prior + (op ? op + '\\s*' : '') + (prefix ? prefix + '\\s*' : '') + number + end + unit, 'giu');
+    } else re = new RegExp(esc, 'gi');
     var maxPages = Math.min(pages.length, 5000);
     for (var i = 0; i < maxPages && out.length < max; i++) {
       var pg = pages[i], text = _dgStr(pg && pg.text).slice(0, 500000).replace(/\s+/g, ' ');

@@ -31,7 +31,7 @@ describe('Dynamic check can be found from the pages a teacher starts on', () => 
   it('the hub has one short link under Word Sounds, and the results box says what comes back', () => {
     const doc = parse(HUB);
     const first = doc.querySelector('.goal-picker > .goal-grid > .goal-item');
-    expect(first.querySelector('.goal-btn').getAttribute('href')).toBe('packets-make.html');
+    expect(first.querySelector('.goal-btn').getAttribute('href')).toBe('packets-make.html#help=standard');
     expect([...first.querySelectorAll('a.goal-pack')].map((a) => [a.textContent, a.getAttribute('href')])).toEqual([
       ['Or start from a ready pack', 'packets-packs.html#pack=oer_phonics_cvc_k2'],
       ['Or teach on a miss: Dynamic check with a Teacher script', DEEP_LINK], // 2026-12-09: Dynamic check name (owner)
@@ -145,6 +145,19 @@ describe('Dynamic check can be found from the pages a teacher starts on', () => 
         const [target, anchor] = href.split('#');
         const page = target || file;
         expect(existsSync(path.join(ROOT, page)), file + ' -> ' + href).toBe(true);
+        // The three goal cards open a subject picker via the hub script. Check the rendered destination.
+        if (file === HUB && a.matches('.guide-choice')) {
+          const dom = new JSDOM(read(HUB), { url: 'https://packets.test/' + HUB + href, runScripts: 'outside-only' });
+          try {
+            dom.window.eval(read('packets-page.js'));
+            const doc = dom.window.document;
+            expect(doc.querySelector('#start').hidden, href).toBe(false);
+            expect(doc.querySelector('.guide-next').hidden, href).toBe(false);
+            expect([...doc.querySelectorAll('.guide-subjects a')].map(link => link.lastChild.textContent), href)
+              .toEqual(['Language and literacy', 'Math']);
+          } finally { dom.window.close(); }
+          continue;
+        }
         // An anchor that is a plain id must be on the page. Anchors with "=" or a "from-" tag are read by the page's script.
         if (anchor && !/=/.test(anchor) && !/^(from-|practice-mode$|check-mode$)/.test(anchor)) {
           expect(parse(page).getElementById(anchor), file + ' -> ' + href).toBeTruthy();

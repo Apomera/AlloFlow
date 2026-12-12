@@ -153,9 +153,24 @@ describe('Nutrition Lab myths rotation', () => {
 
 describe('Raptor Hunt shuffles', () => {
   it('no biased Math.random comparator sorts remain (jitter preserved)', () => {
-    expect(/\)\.sort\(function\(\) \{ return Math\.random/.test(rap)).toBe(false);
-    // Physics jitter like `(Math.random() - 0.5) * k` is legitimate and stays.
-    expect(rap.split('(Math.random() - 0.5) *').length - 1).toBeGreaterThanOrEqual(30);
+    const code = rap.replace(/^\s*\/\/[^\n]*$/gm, '');
+    expect(code).not.toMatch(/\.sort\s*\(\s*(?:function\s*)?\([^)]*\)\s*(?:=>\s*)?(?:\{\s*return\s*)?\(?Math\.random\s*\(/);
+    // Exercise both directions of the weather drift. Counting random
+    // expressions also counted unrelated scenery and particle effects.
+    const start = rap.indexOf('if (weather.changeTimer <= 0) {');
+    const end = rap.indexOf('energyEventLog.push(', start);
+    expect(start).toBeGreaterThan(0);
+    expect(end).toBeGreaterThan(start);
+    const drift = Function('Math', 'weather', 'mission', rap.slice(start, end) + '}');
+    for (const sample of [0.25, 0.5, 0.75]) {
+      const weather = { windDir: 1, windSpeed: 6, cloudCover: 0.5, changeTimer: 0 };
+      drift({ min: Math.min, max: Math.max, random: () => sample }, weather, { id: 'open' });
+      const offset = sample - 0.5;
+      expect(weather.windDir).toBeCloseTo(1 + offset * 0.4);
+      expect(weather.windSpeed).toBeCloseTo(6 + offset * 2);
+      expect(weather.cloudCover).toBeCloseTo(0.5 + offset * 0.15);
+      expect(weather.changeTimer).toBeCloseTo(40 + sample * 60);
+    }
   });
 
   it('rhShuffle is a fair Fisher-Yates (element-preserving, roughly uniform)', () => {
@@ -312,8 +327,10 @@ describe('Raptor Hunt contested-science softening', () => {
     const strings = JSON.parse(fs.readFileSync('ui_strings.js', 'utf8'));
     const rh = strings.stem.raptorhunt;
     expect(rh.which_family_of_raptor_can_see_ultravi).toContain('now-debated');
-    expect(rh.american_kestrels_falco_sparverius_can).toContain('Lind et al. 2013');
-    expect(rh.american_kestrels_falco_sparverius_can).toContain('debated');
+    expect(rap).toContain("__alloT('stem.raptorhunt.kestrel_family_evidence'");
+    expect(rh.kestrel_family_evidence).toContain('common kestrels');
+    expect(rh.kestrel_family_evidence).toContain('Lind et al. (2013) questioned');
+    expect(rh.uv_evidence).toContain('little support');
   });
 
   it('the optical demo distinguishes diffraction from practical visual acuity', () => {

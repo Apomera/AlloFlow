@@ -1,8 +1,9 @@
+import { withLiveRouting } from './helpers/live_session_routing.js';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import fs from 'node:fs';
 import { React, ReactDOMClient, act, loadGames, mountGame } from './helpers/games_live_harness.js';
 
-const host = fs.readFileSync('AlloFlowANTI.txt','utf8');
+const host = withLiveRouting(fs.readFileSync('AlloFlowANTI.txt','utf8'));
 const start=host.indexOf('const LIVE_ORGANIZER_TYPES =');
 const end=host.indexOf('const normalizeLiveOrganizerProgress =',start);
 if(start<0 || end<0) throw Error('Organizer contracts missing');

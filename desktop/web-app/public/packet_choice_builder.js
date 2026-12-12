@@ -709,7 +709,7 @@
     };
     var title = str(cfg.title || (items[0] && items[0].word) || defaultTitles[activity], 80);
     var homeLanguages = Array.isArray(cfg.homeLanguages)
-      ? cfg.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(Boolean).slice(0, 10)
+      ? cfg.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(Boolean).slice(0, 14)
       : [];
     var bilingualGlossary = {};
     var isProtoKey = function (k) { return k === '__proto__' || k === 'constructor' || k === 'prototype'; };

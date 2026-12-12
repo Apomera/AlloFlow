@@ -10609,7 +10609,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
             }, tr("word_sounds.present_think_seconds", "{n} sec", { n: seconds })))),
             typeof onSpeed === "function" ? h("label", { className: "flex items-center gap-3 text-sm font-semibold" },
               tr("word_sounds.tts_speed", "Speed"),
-              h("input", { type: "range", min: "0.5", max: "1.5", step: "0.25", value: speed, "data-present-speed": "true", "aria-valuetext": tr("word_sounds.present_speed_value", "{speed}x", { speed }), onChange: (e) => onSpeed(parseFloat(e.target.value)), className: "w-32" }),
+              h("input", { type: "range", min: "0.5", max: "1.5", step: "0.05", value: speed, "data-present-speed": "true", "aria-valuetext": tr("word_sounds.present_speed_value", "{speed}x", { speed }), onChange: (e) => onSpeed(parseFloat(e.target.value)), className: "w-32" }),
               h("span", { className: "font-mono" }, tr("word_sounds.present_speed_value", "{speed}x", { speed }))) : null),
           h("div", { role: "group", "aria-labelledby": "ws-present-look-label", className: "mb-4", "data-present-look": "true" },
             h("p", { id: "ws-present-look-label", className: "mb-2 font-bold" }, tr("word_sounds.present_look", "Look")),
@@ -11957,10 +11957,10 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
       const [ttsSpeed, setTtsSpeed] = React.useState(incomingTtsSpeed);
       const ttsSpeedRef = React.useRef(incomingTtsSpeed);
       ttsSpeedRef.current = ttsSpeed;
-      // 2026-11-17: space between a word's sounds in blending (Some 500 ms, More 800, Less 250).
+      // Keep fixed-form pauses stable. Practice spacing is independent of speech speed.
       const [soundSpace, setSoundSpace] = React.useState(() => { try { const v = localStorage.getItem('allo_ws_sound_space'); return v === 'more' || v === 'less' ? v : 'some'; } catch (_) { return 'some'; } });
       const soundGapRef = React.useRef(500);
-      soundGapRef.current = isFixedForm ? 500 : soundSpace === 'more' ? 800 : soundSpace === 'less' ? 250 : 500;
+      soundGapRef.current = isFixedForm ? 500 : soundSpace === 'more' ? 800 : soundSpace === 'less' ? 250 : 350;
       // Space between spoken syllables in Syllable Blending (Some 350 ms, More 650 ms, Less 180 ms).
       const syllableGapRef = React.useRef(350);
       syllableGapRef.current = isFixedForm ? 350 : soundSpace === 'more' ? 650 : soundSpace === 'less' ? 180 : 350;
@@ -12067,6 +12067,8 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
           return next;
         });
       }, []);
+      const studentSpeedRef = React.useRef(null);
+      const focusSpeedOnOpen = React.useRef(false);
       const studentMoreButtonRef = React.useRef(null);
       const studentMoreWrapRef = React.useRef(null);
       const studentProgressRef = React.useRef(null);
@@ -12076,6 +12078,10 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
       }, []);
       React.useEffect(() => {
         if (!studentMoreOpen) return undefined;
+        if (focusSpeedOnOpen.current) {
+          focusSpeedOnOpen.current = false;
+          studentSpeedRef.current?.focus();
+        }
         // A press elsewhere in this dialog closes the panel. A press outside
         // the dialog (a host dialog the panel opened) leaves it alone.
         const onDown = (event) => {
@@ -13327,6 +13333,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
         // A stalled clip may not hold the activity forever. Stop it before
         // releasing the channel so a timeout can never introduce overlap.
         timer = setTimeout(() => { audio.pause(); pending.finish(); }, 30000);
+        if (!isFixedForm) audio.playbackRate = ttsSpeedRef.current;
         audio.play().catch(pending.finish);
       };
       // ── Durable audio teardown ──────────────────────────────────────────────
@@ -13481,15 +13488,37 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
           };
           // All stimulus clips share one audible channel and settle on actual
           // completion, not a short duration estimate that cuts across speech.
-          const playClip = async (audio) => {
+          const playClip = async (audio, source = audio.src) => {
             if (!(await waitForFeedback()) || playbackStale()) return { ok: false, status: "cancelled" };
             const previousAudio = currentActiveAudio.current;
             if (activePlaybackRef.current) activePlaybackRef.current.finish("cancelled");
             if (previousAudio) previousAudio.pause();
             currentActiveAudio.current = audio;
             audio.currentTime = 0;
-            // Presenting: one speed for every clip, recorded phonemes included.
+            // A sequence can outlive the render that started it. Read the live
+            // speed for each new clip, including raw bank URLs and phonemes.
+            const explicitRate = Number(requestedInput?.playbackRate);
+            if (Number.isFinite(explicitRate) && explicitRate >= 0.25 && explicitRate <= 4) audio.playbackRate = explicitRate;
+            else if (!isFixedForm) audio.playbackRate = ttsSpeedRef.current;
+            // Presenting uses the same requested pace as practice.
             if (typeof presentRateRef !== "undefined" && presentRateRef.current >= 0.25 && presentRateRef.current <= 4) audio.playbackRate = presentRateRef.current;
+            // Short releases can pop or buzz when a browser stretches them.
+            // Match the original English recording (before WebM conversion), so
+            // aliases and direct clip requests get the same listening limits.
+            const requestedPace = audio.playbackRate;
+            if (!isFixedForm && englishPhonemeAudio && !explicitWordRequest && source && requestedPace < 1) {
+              const bank = window.__ALLO_PHONEME_AUDIO_BANK;
+              const key = bank && Object.keys(bank).find(k => bank[k] === source);
+              const minimum = key && ({
+                b: 1, d: 1, l: 1, ue: 1,
+                g: .85, m: .85, ng: .85, ar: .85, ay: .85, ear: .85, ee: .85,
+                ie: .85, er: .85, ir: .85, ur: .85, err: .85, o: .85, oa: .85, r: .85, z: .85,
+                a: .75, e: .75, h: .75, oo: .75, oy: .75, ph: .75, f: .75,
+                v: .75, w: .75, wh: .75, y: .75,
+              })[key];
+              if (requestedPace < minimum) audio.playbackRate = minimum;
+            }
+            const extraSecondsPerSecond = 1 / requestedPace - 1 / audio.playbackRate;
             return new Promise((resolve) => {
               let settled = false;
               let timer;
@@ -13512,7 +13541,16 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
                 resolve({ ok: status === "ready", status });
               };
               activePlaybackRef.current = { audio, finish };
-              audio.onended = () => finish("ready");
+              audio.onended = () => {
+                // Preserve the selected onset-to-onset pace. Keep this wait
+                // cancellable by the same owner as the clip. WebM can have
+                // infinite duration, so prefer the actual end position.
+                const seconds = audio.currentTime || audio.duration;
+                if (!settled && extraSecondsPerSecond > 0 && Number.isFinite(seconds) && seconds > 0) {
+                  clearTimeout(timer);
+                  timer = setTimeout(() => finish("ready"), Math.round(1000 * seconds * extraSecondsPerSecond));
+                } else finish("ready");
+              };
               // Native media emits pause immediately before ended on natural completion.
               // Let ended settle success; only an interrupted clip is cancellation.
               audio.onpause = () => { if (audio.paused && !audio.ended) finish("cancelled"); };
@@ -13546,9 +13584,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
                 : source;
               if (playbackStale()) return { ok: false, status: "cancelled" };
               const audio = new Audio(playableSource || source);
-              const rate = Number(input.playbackRate);
-              if (Number.isFinite(rate) && rate >= 0.25 && rate <= 4) audio.playbackRate = rate;
-              const outcome = await playClip(audio);
+              const outcome = await playClip(audio, source);
               if (!outcome.ok && outcome.status !== "cancelled" && !playbackStale()) notifyAudioUnavailable();
               return outcome;
             } catch (error) {
@@ -13662,7 +13698,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
             return { ok: false, status: 'unavailable' };
           }
           if (
-            englishPhonemeAudio && !countingAudio?.source &&
+            englishPhonemeAudio && !explicitWordRequest && !countingAudio?.source &&
             typeof window.__ALLO_PHONEME_AUDIO_BANK !== "undefined" &&
             window.__ALLO_PHONEME_AUDIO_BANK[text]
           ) {
@@ -13672,16 +13708,15 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
               ? await window.ensurePlayableAudioUrl(rawPhonemeSrc)
               : rawPhonemeSrc;
             if (playbackStale()) return { ok: false, status: "cancelled" };
-            return playClip(new Audio(playablePhonemeSrc || rawPhonemeSrc));
+            return playClip(new Audio(playablePhonemeSrc || rawPhonemeSrc), rawPhonemeSrc);
           }
           if (!text) return !englishPhonemeAudio && phonemeObject ? nativePhonemeUnavailable() : Promise.resolve();
           if (playImmediately) setIsPlayingAudio(true);
-          const playInstance = async (audio) => {
+          const playInstance = async (audio, source) => {
             try {
               if (playbackStale()) return { ok: false, status: "cancelled" };
-              const requestedRate = typeof input === "object" ? Number(input.playbackRate) : NaN;
-              audio.playbackRate = Number.isFinite(requestedRate) && requestedRate >= 0.25 && requestedRate <= 4 ? requestedRate : ttsSpeed;
-              return await playClip(audio);
+              if (isFixedForm) audio.playbackRate = ttsSpeed;
+              return await playClip(audio, source);
             } finally {
               if (!playbackStale()) if (playImmediately) setIsPlayingAudio(false);
             }
@@ -13725,7 +13760,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
             audioInstances.current.set(text, audio);
             if (options.prepared) preparedAudioInstances.current.add(audio);
             if (playImmediately) {
-              const outcome = await playInstance(audio);
+              const outcome = await playInstance(audio, src);
               if (outcome.status === "cancelled") return outcome;
               if (options.prepared) reportPreparedRuntimePlayback(outcome.status);
               if (!outcome.ok) {
@@ -13858,7 +13893,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
                 ? normalizedKey
                 : lower;
           if (
-            englishPhonemeAudio && typeof window.__ALLO_PHONEME_AUDIO_BANK !== "undefined" &&
+            englishPhonemeAudio && !explicitWordRequest && typeof window.__ALLO_PHONEME_AUDIO_BANK !== "undefined" &&
             window.__ALLO_PHONEME_AUDIO_BANK[bankKey]
           ) {
             if (bankKey !== lower)
@@ -14097,7 +14132,9 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
             }
           }
           if (playImmediately && !isPhoneme && ttsWholeWord && wsStudentDeviceVoiceOnly() && !playbackStale() && (await waitForFeedback())) {
-            const spoken = await wsSpeakDeviceVoice(text, wordSoundsLanguage, ttsSpeed);
+            const replayRate = Number(requestedInput?.playbackRate);
+            const spoken = await wsSpeakDeviceVoice(text, wordSoundsLanguage,
+              Number.isFinite(replayRate) && replayRate >= 0.5 && replayRate <= 1.5 ? replayRate : ttsSpeed);
             if (playbackStale()) return { ok: false, status: 'cancelled' };
             if (spoken) {
               if (onDeviceFailed) clearAudioNotice();
@@ -14140,6 +14177,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
           wordSoundsActivity,
           currentWordSoundsWord,
           wordSoundsPhonemes,
+          isFixedForm,
           ttsSpeed,
           wordSoundsAudioLibrary,
           notifyAudioUnavailable,
@@ -14182,9 +14220,10 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
         const named = __wsIsoPosition(position, soundCount);
         const instruction = "What is the " + named.word + " sound?";
         const bankAudio = window.__ALLO_ISOLATION_AUDIO?.[named.clip];
+        const instructionRate = isFixedForm ? 0.9 : Math.max(0.5, 0.9 * ttsSpeedRef.current);
         try {
           if (bankAudio) {
-            const outcome = await handleAudio({ audioSrc: bankAudio, playbackRate: 0.9 });
+            const outcome = await handleAudio({ audioSrc: bankAudio, playbackRate: instructionRate });
             if (stale() || outcome?.ok !== false) return outcome;
           }
           const voice = wordSoundsVoiceRef.current || selectedVoice;
@@ -14196,14 +14235,14 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
               language: "English",
             }) : null);
           if (stale()) return;
-          if (source) return handleAudio({ audioSrc: source, playbackRate: 0.9 });
-          if (wsStudentDeviceVoiceOnly() && await wsSpeakDeviceVoice(instruction, "en-US", 0.9)) return;
+          if (source) return handleAudio({ audioSrc: source, playbackRate: instructionRate });
+          if (wsStudentDeviceVoiceOnly() && await wsSpeakDeviceVoice(instruction, "en-US", instructionRate)) return;
           if (stale()) return;
           notifyAudioUnavailable();
         } catch (error) {
           if (!stale()) { warnLog("Instruction audio failed:", error); notifyAudioUnavailable(); }
         }
-      }, [beginIsolationPlayback, handleAudio, portableTtsSrcFor, callTTS, selectedVoice, notifyAudioUnavailable]);
+      }, [beginIsolationPlayback, handleAudio, portableTtsSrcFor, callTTS, selectedVoice, notifyAudioUnavailable, isFixedForm]);
       const playSyllables = React.useCallback(async (outerStale = () => false) => {
         const run = audioRunIdRef.current;
         const data = syllableDataRef.current;
@@ -14333,7 +14372,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
         },
         [handleAudio],
       );
-      const playBlending = React.useCallback(async () => {
+      const playBlending = React.useCallback(async (replay) => {
         if (!wordSoundsPhonemes?.phonemes) return;
         // Run-id contract: bail between clips when an answer/activity-switch
         // bumps the token — this loop previously had NO cancellation at all,
@@ -14346,9 +14385,14 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
             if (audioRunIdRef.current !== myRun || audioCancelledRef.current) return;
             const phoneme = wordSoundsPhonemes?.phonemes?.[i];
             await handleAudio(phoneme);
-            await new Promise((r) => setTimeout(r, soundGapRef.current));
+            const last = i === wordSoundsPhonemes.phonemes.length - 1;
+            // Space the same phonemes differently without stretching their releases
+            // further or speaking the target word before the learner answers.
+            const gap = isFixedForm ? 500 : replay === "apart" ? soundGapRef.current + 300
+              : replay === "together" ? 120 : soundGapRef.current;
+            const pause = last ? (isFixedForm ? 700 : Math.max(400, gap)) : gap;
+            await new Promise((r) => setTimeout(r, pause));
           }
-          await new Promise((r) => setTimeout(r, 200));
           if (audioRunIdRef.current !== myRun || audioCancelledRef.current) return;
           // Guard the global (it can be undefined before audio_banks loads).
           // Route through handleAudio (data-URI path) so the clip registers in
@@ -14368,7 +14412,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
         } finally {
           if (isMountedRef.current && audioRunIdRef.current === myRun && !audioCancelledRef.current) setIsPlayingAudio(false);
         }
-      }, [wordSoundsPhonemes]);
+      }, [wordSoundsPhonemes, isFixedForm]);
       const PhonologyView = React.useCallback(
         ({
           activity,
@@ -14377,6 +14421,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
           onPlayAudio,
           onStartPlayback,
           onPlayInstruction,
+          renderReplay,
           onCheckAnswer,
           isEditing,
           onUpdateOption,
@@ -14549,6 +14594,7 @@ function WordSoundsSyllableCountReview({ word, language, resolution, audioContex
                     /*#__PURE__*/ React.createElement(RefreshCw, { size: 18 }),
                   ),
                 ),
+                renderReplay?.(stopSequence),
                 showLetterHints &&
                   /*#__PURE__*/ React.createElement(
                   "div",
@@ -23766,6 +23812,41 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
           });
         }
       };
+      const renderPracticeReplay = (stopSequence) => {
+        if (isFixedForm || !currentWordSoundsWord || isEditing ||
+            !["counting", "isolation", "segmentation", "blending", "syllable_counting", "mapping",
+              "orthography", "rhyming", "word_scramble", "missing_letter", "word_families"].includes(wordSoundsActivity)) return null;
+        const blend = wordSoundsActivity === "blending";
+        if (blend && !wordSoundsPhonemes?.phonemes?.length) return null;
+        if (!blend && ttsSpeed <= 0.5) return null;
+        const requestReplay = (mode) => {
+          if (submissionLockRef.current || audioCancelledRef.current) return;
+          stopSequence?.();
+          const key = `${advanceEpochRef.current}|${itemPresentation}|${wordSoundsActivity}|${currentWordSoundsWord}`;
+          const previous = supportSeenRef.current.key === key ? supportSeenRef.current : {};
+          const evidence = previous.taskEvidence || {};
+          const clue = blend ? (mode === "apart" ? "sounds_apart_requested" : "sounds_together_requested") : "slow_replay_requested";
+          supportSeenRef.current = { ...previous, key, taskEvidence: {
+            ...evidence, cluesShown: [...new Set([...(evidence.cluesShown || []), clue])],
+          } };
+          lastPlayedWord.current = currentWordSoundsWord + "-" + wordSoundsActivity +
+            (wordSoundsActivity === "syllable_counting" ? "-" + syllableCountPresentation : "");
+          if (blend) {
+            if (beginIsolationPlayback() !== null) return playBlending(mode);
+          } else {
+            const playbackRate = Math.max(0.5, Math.round(ttsSpeed * 80) / 100);
+            return handleManualAudio({ word: currentWordSoundsWord, playbackRate });
+          }
+        };
+        const button = (mode, icon, label) => React.createElement("button", {
+          type: "button", "data-ws-practice-replay": mode, disabled: !stopSequence && isPlayingAudio,
+          className: "inline-flex min-h-11 items-center gap-2 rounded-full border border-violet-300 bg-white px-3 py-2 text-sm font-semibold text-violet-800 hover:bg-violet-50 focus-visible:ring-2 focus-visible:ring-violet-700 disabled:opacity-60",
+          onClick: () => requestReplay(mode),
+        }, React.createElement("span", { "aria-hidden": "true" }, icon), label);
+        return React.createElement("div", { className: "mt-2 flex flex-wrap justify-center gap-2" },
+          button(blend ? "apart" : "slow", "🐢", ts("word_sounds.take_home_player_spelling_bee_slow") || "Hear it slowly"),
+          blend && button("together", "→", ts("word_sounds.blending_desc") || "Put sounds together"));
+      };
       const renderPrompt = () =>
         /*#__PURE__*/ React.createElement(
         "div",
@@ -23899,6 +23980,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
               ts("word_sounds.tap_to_hear") || "Tap to hear",
             ),
           ),
+        renderPracticeReplay(),
         wordSoundsActivity !== "counting" &&
             /*#__PURE__*/ React.createElement(
           "div",
@@ -24448,6 +24530,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                 onPlayAudio: handleAudio,
                 onStartPlayback: beginIsolationPlayback,
                 onPlayInstruction: playIsolationInstruction,
+                renderReplay: renderPracticeReplay,
                 onCheckAnswer: (ans) => checkAnswer(ans, correctSound),
                 cards: buildAnswerCards({
                   answer: correctSound, same: soundSame, grade: (ans) => checkAnswer(ans, correctSound),
@@ -29523,11 +29606,12 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                     type: "range",
                     min: "0.5",
                     max: "1.5",
-                    step: "0.25",
+                    step: "0.05",
+                    ref: studentSpeedRef,
                     value: ttsSpeed,
                     onChange: (e) => changeTtsSpeed(parseFloat(e.target.value)),
                     className:
-                      "w-20 accent-white h-1 bg-white/30 rounded-lg appearance-none cursor-pointer",
+                      "w-28 h-11 accent-white cursor-pointer focus-visible:ring-2 focus-visible:ring-white",
                     title: ts("word_sounds.tts_speed") || "Speech Speed",
                   }),
                   /*#__PURE__*/ React.createElement(
@@ -29539,7 +29623,7 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
                     "span",
                     {
                       className:
-                        "text-xs font-mono w-6 text-right border-l border-white/20 pl-2 ml-1 font-bold",
+                        "text-xs font-mono min-w-12 text-right border-l border-white/20 pl-2 font-bold",
                     },
                     ttsSpeed,
                     "x",
@@ -29831,7 +29915,21 @@ Use digraphs (sh,ch,th) as single sounds. Use ā,ē,ī,ō,ū for long vowels.`;
         ),
         React.createElement(
           "div",
-          { ref: studentMoreWrapRef, className: "ws-stu-more-wrap" },
+          { ref: studentMoreWrapRef, className: "ws-stu-more-wrap gap-1" },
+          !isFixedForm && React.createElement("button", {
+            type: "button", "data-ws-speed-shortcut": "true", "aria-controls": "ws-student-more-panel",
+            "aria-label": (ts("word_sounds.tts_speed") || "Speech speed") + " " + ttsSpeed + "×",
+            title: ts("word_sounds.tts_speed") || "Speech speed",
+            className: "ws-stu-btn rounded-full bg-white/20 px-2 text-sm font-bold tabular-nums hover:bg-white/30" + studentHeaderFocusRing,
+            onClick: () => {
+              if (studentMoreOpen) studentSpeedRef.current?.focus();
+              else {
+                focusSpeedOnOpen.current = true;
+                setStudentMoreOpen(true);
+              }
+            },
+          }, React.createElement("span", { className: "ws-stu-more-label", "aria-hidden": "true" }, "🐢"),
+          React.createElement("span", { dir: "ltr" }, ttsSpeed + "×")),
           React.createElement(
             "button",
             {

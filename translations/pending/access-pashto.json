@@ -1,0 +1,23 @@
+{
+  "reading_settings.ruler": "د لوستلو خط‌کش",
+  "roles.title": "AlloFlow ته ښه راغلاست",
+  "roles.mic_denied": "لاسرسی رد شو (د براوزر تنظیمات وګورئ)",
+  "roles.mic_requesting": "د لاسرسي غوښتنه کېږي...",
+  "roles.mic_enable": "مایکروفون ته لاسرسی فعال کړئ",
+  "roles.mic_tip": "سپارښتنه کېږي چې د راتلونکو ځنډونو د مخنیوي لپاره پورته کلیک وکړئ.",
+  "roles.voice_not_supported": "دا براوزر د غږیزو ځانګړنو ملاتړ نه کوي.",
+  "roles.voice_access_tip": "ستاسو براوزر یا عامل سیسټم ممکن یو ځل د مایکروفون فعالولو ته اړتیا ولري. له اجازې وروسته، د غږیزو قوماندو پرله‌پسې اورېدل فعالېږي. غږیز لاسرسی اختیاري دی. لا هم له لمس، نښه‌ګر یا کیبورډ څخه کار اخیستلای شئ.",
+  "modals.entry.subtitle": "د پیل لپاره د ټولګي خپل رمزي نوم یا مستعار نوم ولیکئ.",
+  "modals.entry.start": "نوی ماجرايي سفر پیل کړئ",
+  "modals.entry.load": "خوندي شوې دوتنه پرانیزئ",
+  "codenames.pick_animal": "یو حیوان وټاکئ",
+  "settings.letter_spacing": "د تورو ترمنځ واټن",
+  "settings.theme": "تېم",
+  "settings.text.spacing": "د تورو ترمنځ واټن",
+  "settings.text.dyslexia": "د لوستلو ملاتړ",
+  "settings.text.dyslexia_sub": "په اسانه لوستل کېدونکی فونټ",
+  "settings.reading_theme": "🎨 د لوستلو تېم",
+  "settings.voice.helper": "دا د متن په غږ لوستلو، په ماجرايي حالت کې کیسه ویلو، د فلش‌کارټونو غږ او د AI مرستیال لپاره کارول کېږي.",
+  "speech_setup.ui.storage_available": "شته ځای: {free} MB",
+  "speech_setup.ui.include_voice_clips": "زما د ثبت شوي غږ ټوټې هم ورسره شاملې کړئ ({count})"
+}

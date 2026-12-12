@@ -1,3 +1,4 @@
+import { packetHandlers } from './helpers/packet_exports.js';
 // Wave 3 (w3-voice-clips): Dictation Studio -> Read-Along Packet Recorded Teacher Voice Clips Handoff.
 // Verifies:
 //   1. SpeechSetup._pure.alignSegmentsToSentences (exact, punctuation/case, Whisper overlap, merged-blob skip,
@@ -79,37 +80,7 @@ function makeSyntheticSizedWavBlob(byteLength) {
 }
 
 function extractHandleSendToReadAlongPacket(deps = {}) {
-  const src = read('AlloFlowANTI.txt');
-  const startMarker = '  const handleSendToReadAlongPacket = async (opts = {}) => {';
-  const endMarker = '\n  useEffect(() => {\n    window.__alloRunDictationTextCleanup = runDictationTextCleanup;';
-  const start = src.indexOf(startMarker);
-  expect(start, 'handleSendToReadAlongPacket start marker').toBeGreaterThan(0);
-  const end = src.indexOf(endMarker, start);
-  expect(end, 'handleSendToReadAlongPacket end marker').toBeGreaterThan(start);
-  const fnSource = src.slice(start, end) + '\nreturn handleSendToReadAlongPacket;';
-  const factory = new Function(
-    'window', 'FileReader', 'inputText', 'addToast', 't', 'sourceTopic',
-    'leveledTextLanguage', 'currentUiLanguage', 'history', 'stickers',
-    'stickersMapRef', 'generatedContent', 'warnLog', '_isCanvasEnv',
-    fnSource
-  );
-  return factory(
-    deps.window || window,
-    'FileReader' in deps ? deps.FileReader : window.FileReader,
-    deps.inputText ?? '',
-    deps.addToast || vi.fn(),
-    deps.t || (() => ''),
-    deps.sourceTopic ?? 'Science Reading',
-    deps.leveledTextLanguage ?? 'English',
-    deps.currentUiLanguage ?? 'English',
-    deps.history ?? [],
-    deps.stickers ?? [],
-    deps.stickersMapRef ?? { current: {} },
-    deps.generatedContent ?? null,
-    deps.warnLog || vi.fn(),
-    // 43c7828ff7: the handler reads the app-scope _isCanvasEnv flag; these tests run the hosted (non-Canvas) path.
-    deps._isCanvasEnv ?? false
-  );
+  return packetHandlers({ window, sourceTopic: 'Science Reading', ...deps }).handleSendToReadAlongPacket;
 }
 
 function makeMemoryIdb(backingMap = new Map()) {

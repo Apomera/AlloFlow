@@ -2,7 +2,7 @@
 //
 // The bot's accessories are a hand-maintained pipeline: SVG art in
 // allobot_source.jsx is compiled to allobot_module.js (+ a public mirror),
-// while the activeView -> accessory mapping lives in AlloFlowANTI.txt
+// alongside the activeView -> accessory mapping in allobot_source.jsx
 // (getBotAccessoryInternal). Several invariants make the system work and are
 // easy to break silently in a future edit:
 //   1. every accessory the mapping can return has a render block in BOTH
@@ -33,12 +33,15 @@ const ANTI = read('AlloFlowANTI.txt');
 // Accessory keys the bot can actually display: everything getBotAccessoryInternal
 // can return, plus the two override poses (sleep-cap when sleeping, grad-cap for
 // interactive flashcards — both already covered by the mapping scan / explicit add).
+function mappingBody() {
+  const start = SRC.indexOf('function getBotAccessoryInternal(');
+  expect(start).toBeGreaterThan(-1);
+  const end = SRC.indexOf('\n}', SRC.indexOf('}) {', start));
+  expect(end).toBeGreaterThan(start);
+  return SRC.slice(start, end + 2);
+}
 function mappingKeys() {
-  const start = ANTI.indexOf('getBotAccessoryInternal');
-  expect(start, 'getBotAccessoryInternal not found in AlloFlowANTI.txt').toBeGreaterThan(-1);
-  const end = ANTI.indexOf('\n  };', start);
-  expect(end, 'getBotAccessoryInternal end not found in AlloFlowANTI.txt').toBeGreaterThan(start);
-  const body = ANTI.slice(start, end);
+  const body = mappingBody();
   const keys = new Set(['sleep-cap']); // isSleeping override pose
   for (const m of body.matchAll(/return '([a-z][a-z-]+)'/g)) keys.add(m[1]);
   return keys;
@@ -60,6 +63,20 @@ function accessoryBlock(source, key) {
 }
 
 describe('AlloBot accessory integrity', () => {
+  it('honors host mode priority before choosing a view accessory', () => {
+    const pick = new Function(mappingBody() + '\nreturn getBotAccessoryInternal;')();
+    const state = { activeView: 'output', generatedContent: { type: 'word-sounds' } };
+    expect(pick(state)).toBe('phoneme-headset');
+    state.isReadingLibraryOpen = true;
+    expect(pick(state)).toBe('librarian-kit');
+    state.isInteractiveFlashcards = true;
+    expect(pick(state)).toBe('grad-cap');
+    state.isTestPrepHubOpen = true;
+    expect(pick(state)).toBe('test-prep-kit');
+    state.isBlueprintMode = true;
+    expect(pick(state)).toBe('hard-hat');
+    expect(pick({ activeView: 'unknown' })).toBeNull();
+  });
   it('mapping returns a sensible, non-trivial set of accessory keys', () => {
     expect(KEYS.size).toBeGreaterThanOrEqual(15);
     for (const k of KEYS) expect(k).toMatch(/^[a-z][a-z-]+$/);
@@ -337,7 +354,7 @@ describe('AlloBot accessory integrity', () => {
     };
     for (const [view, accessory] of Object.entries(expectedMappings)) {
       const mappingPattern = new RegExp(`case '${view}':[\\s\\S]{0,120}?return '${accessory}';`);
-      expect(ANTI, `${view} should map to ${accessory}`).toMatch(mappingPattern);
+      expect(SRC, `${view} should map to ${accessory}`).toMatch(mappingPattern);
     }
 
     const placements = {
@@ -364,11 +381,16 @@ describe('AlloBot accessory integrity', () => {
     };
     for (const [view, accessory] of Object.entries(expectedMappings)) {
       const mappingPattern = new RegExp(`case '${view}':[\\s\\S]{0,120}?return '${accessory}';`);
-      expect(ANTI, `${view} should map to ${accessory}`).toMatch(mappingPattern);
+      expect(SRC, `${view} should map to ${accessory}`).toMatch(mappingPattern);
     }
-    expect(ANTI).toContain("if (isTestPrepHubOpen) return 'test-prep-kit';");
-    expect(ANTI).toContain("activeView === 'output' && generatedContent?.type === 'word-sounds'");
-    expect(ANTI).toContain('[activeView, isInteractiveFlashcards, isReadingLibraryOpen, isTestPrepHubOpen, generatedContent?.type]');
+    expect(SRC).toContain("if (isTestPrepHubOpen) return 'test-prep-kit';");
+    expect(SRC).toContain("activeView === 'output' && generatedContent?.type === 'word-sounds'");
+    const bot = ANTI.slice(ANTI.indexOf('<AlloBot'), ANTI.indexOf('/>', ANTI.indexOf('<AlloBot')));
+    expect(bot).toContain('accessoryFromView');
+    expect(bot).toContain('isBlueprintMode={!!activeBlueprint}');
+    for (const key of ['activeView', 'isInteractiveFlashcards', 'isReadingLibraryOpen', 'isTestPrepHubOpen', 'generatedContent']) {
+      expect(bot).toContain(key + '={' + key + '}');
+    }
 
     for (const source of [SRC, MOD]) {
       for (const key of ['test-prep-kit', 'source-inbox', 'progress-orbit', 'maze-scroll', 'resource-folder']) {

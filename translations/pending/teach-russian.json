@@ -1,0 +1,10 @@
+{
+  "teacher.research.table2_heading": "Таблица 2. Описательная статистика проб на беглость чтения вслух",
+  "teacher.research.probe_history_wcpm_label": "История проб (WCPM):",
+  "teacher.ui.activit": "задание",
+  "teacher.ui.earned_your_first_xp": "Получены первые XP",
+  "teacher.ui.stem_stations": "🔬 Станции STEM",
+  "teacher.ui.their_peer_connection_was_unavailable_so": "Прямое соединение было недоступно, поэтому AlloFlow отметил участие, не сохраняя содержание ответа.",
+  "teacher.ui.this_prompt_remains_distribution_only": "По этому вопросу отображается только распределение ответов.",
+  "teacher.ui.xp_to_next": "XP до следующего уровня"
+}

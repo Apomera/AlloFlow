@@ -59,8 +59,10 @@ function currentEngineDigest(env) {
   const files = [
     SERVER,
     DRIVER_PATH,
-    ...['remediation_chromium_pdf.cjs', 'remediation_pdf_core.cjs', 'offline_export_shims.cjs', 'remediation_narration_plan.cjs', 'accessible_html_edit.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_ace_worker.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_browser.cjs'].map((name) => join(dirname(SERVER), name)),
+    ...['remediation_chromium_pdf.cjs', 'remediation_pdf_core.cjs', 'offline_export_shims.cjs', 'remediation_narration.cjs', 'remediation_narration_plan.cjs', 'accessible_html_edit.cjs', 'scan_reading_corrections.cjs', 'pdf_annotations.cjs', 'remediation_verification.cjs', 'remediation_epub_validation.cjs', 'remediation_ace_worker.cjs', 'remediation_epub_archive.cjs', 'remediation_ace_browser.cjs'].map((name) => join(dirname(SERVER), name)),
+    ...(existsSync(join(dirname(SERVER), 'remediation_node_exporters.cjs')) ? [join(dirname(SERVER), 'remediation_node_exporters.cjs')] : []),
     ...Driver.MODULE_FILES.map((name) => join(Driver.ASSETS_ROOT, name)),
+    ...(existsSync(join(Driver.ASSETS_ROOT, 'document_exporters_module.js')) ? [join(Driver.ASSETS_ROOT, 'document_exporters_module.js')] : []),
     ...['document_runtime_integrity.json', 'runtime_graph_delivery_policy.js', 'runtime_graph_host.js'].map((name) => join(Driver.ASSETS_ROOT, name)),
     vendorManifest,
   ];

@@ -4,6 +4,34 @@ const source=readFileSync('stem_lab/stem_tool_raptorhunt.js','utf8');
 const start=source.indexOf('function layoutTargetLabel('),end=source.indexOf('        canvasEl._rhCommand',start);
 const layout=Function('return ('+source.slice(start,end).trim()+')')();
 describe('Raptor target caption placement',()=>{
+  // Use the same cached rectangles as the flight loop without a WebGL scene.
+  const geometry=source.slice(source.indexOf('function freeTargetRegions('),source.indexOf('function clampProjectedTarget('));
+  const place=Function(geometry+'\nreturn placeEdgeIndicator;')();
+
+  it('keeps a bearing clear of a low flying pilot, meters, and controls as the camera moves',()=>{
+    const hud={width:568,height:210,instruments:[
+      {left:157,right:411,top:0,bottom:68},
+      {left:236,right:332,top:73,bottom:137},
+      {left:419,right:558,top:160,bottom:206}
+    ]};
+    const pilot={left:228,right:340,top:126,bottom:207},prev={edge:''};
+    const clear=({x,y},r)=>x+24<=r.left || x-24>=r.right || y+24<=r.top || y-24>=r.bottom;
+    const blocked=[...hud.instruments,pilot];
+    for(const [edge,x,y] of [['top',284,34],['right-bottom',534,176],['left',34,85],['bottom',284,176]]){
+      const point=place(edge,x,y,hud,pilot,prev);
+      expect(blocked.every(r=>clear(point,r))).toBe(true);
+      expect(point.x).toBeGreaterThanOrEqual(32);
+      expect(point.x).toBeLessThanOrEqual(hud.width-32);
+      expect(point.y).toBeGreaterThanOrEqual(32);
+      expect(point.y).toBeLessThanOrEqual(hud.height-32);
+    }
+    const regions=hud.markerRegions;
+    const xs=[282,285,281,286,285,287].map(x=>place('bottom',x,176,hud,pilot,prev).x);
+    expect(Math.max(...xs)-Math.min(...xs)).toBeLessThan(10);
+    expect(place('bottom',461,108,hud,pilot,prev)).toMatchObject({x:461,y:108});
+    expect(hud.markerRegions).toBe(regions);
+  });
+
   it('keeps the complete caption inside narrow and wide viewports at every edge',()=>{
     for(const [width,height] of [[240,240],[320,420],[420,620],[1100,760]]){
       for(const x of [34,width/2,width-34])for(const y of [34,height/2,height-34]){

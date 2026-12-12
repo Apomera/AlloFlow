@@ -189,6 +189,7 @@ describe('Symbol Studio cloud and hidden-session resilience', () => {
     const deps = {
       useCallback: (callback) => callback, cloudSync: { load }, isCanvasEnv: false,
       activeProfileIdRef: { current: live.activeProfileId }, symbolWorkRef: { current: { epoch: 1 } }, cloudLoadEpochRef: { current: 0 },
+      savedStoryLibraryRef: { current: { profileId: live.activeProfileId, rows: live.stories || [] } }, setSavedStoryLibrary: vi.fn(),
       backupStateRef: { current: live }, profiles: live.profiles, savedBoards: live.boards, savedSchedules: live.schedules,
       ...h, generateCodename: () => 'Gentle Fox', MAX_PROFILES: 8, uid: () => 'new-cell',
       scopedKey: (key) => `${key}__${live.activeProfileId}`, STORAGE_PROFILES: 'alloStudentProfiles', STORAGE_BOARDS: 'alloSymbolBoards', STORAGE_SCHEDULES: 'alloSchedules',
@@ -207,6 +208,27 @@ describe('Symbol Studio cloud and hidden-session resilience', () => {
     expect(deps.setProfiles).toHaveBeenCalledWith([expect.objectContaining({ name: 'Local student', description: 'Local description', image: 'portrait', codename: 'Fox' })]);
     expect(deps.setSavedBoards).toHaveBeenCalledWith([expect.objectContaining({ pages: [expect.objectContaining(board.pages[0])], speechAudioRef: 'local-audio', words: [expect.objectContaining({ id: 'cell', action: 'navigate', linkPage: 1, image: 'local-image' })] })]);
     expect(deps.setSavedSchedules).toHaveBeenCalledWith([expect.objectContaining({ nowId: 'step', items: [expect.objectContaining({ complete: true, image: 'step-image' })] })]);
+  });
+
+  it('restores only missing stories and keeps local media and the live story library in sync', async () => {
+    const local = { id: 'one', title: 'Local', pages: [{ id: 'p', text: 'Hello', image: 'illustration' }] };
+    const added = { id: 'two', title: 'Remote', pages: [{ id: 'q', text: 'Welcome' }] };
+    const { run, deps } = cloudHarness(async () => ({ storyProfileId: 'a', stories: [{ ...local, title: 'Remote' }, added] }), liveState({ stories: [local] }));
+    await run();
+    const stored = JSON.parse(localStorage.getItem('alloSavedStories__a'));
+    expect(stored).toEqual([local, expect.objectContaining({ id: 'two', title: 'Remote' })]);
+    expect(deps.savedStoryLibraryRef.current).toEqual({ profileId: 'a', rows: stored });
+    expect(deps.setSavedStoryLibrary).toHaveBeenCalledWith(deps.savedStoryLibraryRef.current);
+  });
+
+  it('leaves other learners and ambiguous legacy story backups out of the current library', async () => {
+    for (const owner of [{ storyProfileId: 'b' }, { profiles: [{ id: 'a' }, { id: 'b' }] }]) {
+      const { run, deps } = cloudHarness(async () => ({ ...owner, stories: [{ id: 'other', pages: [{ text: 'Private' }] }] }), liveState());
+      await run();
+      expect(deps.setSyncStatus).toHaveBeenLastCalledWith('synced');
+      expect(deps.setSavedStoryLibrary).not.toHaveBeenCalled();
+      expect(localStorage.getItem('alloSavedStories__a')).toBeNull();
+    }
   });
 
   it('discards cloud responses after a student switch away and back', async () => {

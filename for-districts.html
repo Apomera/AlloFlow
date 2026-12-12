@@ -15,7 +15,7 @@
     <meta property="og:type" content="website">
     <meta property="og:site_name" content="AlloFlow">
     <meta property="og:url" content="https://apomera.github.io/AlloFlow/for-districts.html">
-    <meta property="og:title" content="AlloFlow for Districts - Open-Source Classroom AI">
+    <meta property="og:title" content="AlloFlow for Districts | Plan a classroom pilot">
     <meta property="og:description" content="Explore AlloFlow classroom tools, deployment choices, accessibility evidence, and practical questions for a district pilot.">
     <meta property="og:image" content="https://apomera.github.io/AlloFlow/assets/alloflow-social-preview.png">
     <meta property="og:image:type" content="image/png">
@@ -52,6 +52,15 @@
     }
     </script>
     <style>
+        #student-ai th, #student-ai td { padding: 10px; vertical-align: top; }
+        #student-ai table { overflow-wrap: anywhere; }
+        main .card { line-height: 1.55; }
+        main .card :is(h3, h4) { margin-bottom: 6px; }
+        #student-ai h2 { margin-bottom: 12px; }
+        @media (max-width: 600px) {
+            #student-ai th, #student-ai td { padding: 6px 2px; font-size: .88rem; }
+            #student-ai { padding-inline: 10px; }
+        }
         /* Theme, reading-theme, dark, and high-contrast parity (consumes --site-* tokens from shared.css) */
         :is(html[data-theme="warm"], html[data-reading-theme="warm"], html[data-theme="sepia"], html[data-reading-theme="sepia"], html[data-theme="dim"], html[data-reading-theme="dim"], html[data-theme="dark"], html[data-reading-theme="dark"], html.dark, html.theme-dark, html[data-theme="contrast"], html[data-reading-theme="highContrast"], html.theme-contrast) :is(header.section, main > section.section, main > .section, .jump-nav) {
             background: var(--site-bg) !important;
@@ -118,7 +127,7 @@
                 <a href="tools.html">Find a Tool</a>
                 <a href="packets.html">Quick Practice &amp; Checks</a>
                 <a href="features.html">Features</a>
-                <a href="remediation.html">Remediation</a>
+                <a href="remediation.html">Accessible Documents</a>
                 <a href="ways-to-use.html">Ways to Use</a>
                 <a href="for-districts.html" aria-current="page">For Districts</a>
                 <a href="manuals.html">Manuals</a>
@@ -142,7 +151,7 @@
         </section>
         <section class="mobile-nav-group" aria-label="Accessibility and setup">
             <span class="mobile-nav-heading">Accessibility &amp; Setup</span>
-            <a href="remediation.html">Remediation</a>
+            <a href="remediation.html">Accessible Documents</a>
             <a href="accessibility_demo.html">Accessibility Lab</a>
             <a href="whitepaper.html">White Paper</a>
             <a href="ways-to-use.html">Ways to Use</a>
@@ -161,7 +170,7 @@
     <noscript>
         <style>.mobile-menu-btn{display:none!important}</style>
         <nav class="noscript-nav" aria-label="Site navigation without JavaScript">
-            <a href="./">Home</a><a href="tools.html">Find a Tool</a><a href="packets.html">Quick Practice &amp; Checks</a><a href="remediation.html">Remediation</a><a href="ways-to-use.html">Ways to Use</a><a href="feedback.html">Feedback</a><a href="manuals.html">Manuals</a><a href="launch.html">Launch AlloFlow</a>
+            <a href="./">Home</a><a href="tools.html">Find a Tool</a><a href="packets.html">Quick Practice &amp; Checks</a><a href="remediation.html">Accessible Documents</a><a href="ways-to-use.html">Ways to Use</a><a href="feedback.html">Feedback</a><a href="manuals.html">Manuals</a><a href="launch.html">Launch AlloFlow</a>
         </nav>
     </noscript>
 <!-- shared mobile nav:end -->
@@ -172,9 +181,10 @@
         <h1 style="font-size:2.75rem;font-weight:900;margin-bottom:12px">AlloFlow for <span
                 class="gradient-text">districts</span></h1>
         <p style="font-size:1.05rem;color:#475569;max-width:640px;margin:0 auto">
-            A one-page brief for district decision-makers. Planning considerations, privacy, accessibility, and the pilot path.
+            Try one lesson alongside your existing curriculum. Decide what helps, what needs review and what to leave off.
         </p>
-        <p style="font-size:0.85rem;color:#475569;margin-top:10px">Updated November 2026</p>
+        <p style="margin-top:14px"><a href="readiness.html" class="btn-primary">Choose a pilot setup</a> <a href="families.html" class="btn-secondary">Print the family guide</a></p>
+        <p style="margin-top:18px;line-height:2;font-weight:700"><a href="trust.html">Trust center</a> &nbsp; · &nbsp; <a href="evidence.html">Evidence center</a> &nbsp; · &nbsp; <a href="advocacy.html">Leadership kit</a></p>
         <div style="margin-top:16px" class="no-print">
             <button type="button" class="btn-secondary" onclick="window.print()" style="padding:10px 18px;font-size:0.88rem">
                 <i data-lucide="printer" aria-hidden="true" style="width:16px;height:16px"></i> Print / Save District Brief (PDF)
@@ -185,15 +195,16 @@
     <!-- Jump Navigation -->
     <nav class="jump-nav" aria-label="Jump to section">
         <div class="jump-nav-inner">
-            <a href="#problem" class="jump-pill">The Problem</a>
-            <a href="#solution" class="jump-pill">License &amp; Cost</a>
-            <a href="#free" class="jump-pill">Why It's Free</a>
+            <a href="#problem" class="jump-pill">Try a lesson in ten minutes</a>
+            <a href="#solution" class="jump-pill">Classroom tools</a>
+            <a href="#free" class="jump-pill">Costs</a>
+            <a href="#student-ai" class="jump-pill">Student AI</a>
             <a href="#privacy" class="jump-pill">Privacy &amp; FERPA</a>
             <a href="#allowlist" class="jump-pill">IT Allowlist</a>
             <a href="#included" class="jump-pill">What's Included</a>
             <a href="#deploy" class="jump-pill">Deployment</a>
             <a href="#access" class="jump-pill">Accessibility</a>
-            <a href="#ask" class="jump-pill">The Ask</a>
+            <a href="#ask" class="jump-pill">Plan a pilot</a>
             <a href="#contact" class="jump-pill">Contact</a>
         </div>
     </nav>
@@ -204,27 +215,22 @@
             <div class="section-inner">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px">
                     <div style="width:6px;height:32px;background:#dc2626;border-radius:4px"></div>
-                    <h2 style="font-size:1.75rem;font-weight:900">The Problem</h2>
+                    <h2 style="font-size:1.75rem;font-weight:900">Try a lesson in ten minutes</h2>
                 </div>
                 <p style="font-size:1rem;color:#475569;line-height:1.7;max-width:800px;margin-bottom:20px">
-                    Your teachers are juggling 5&ndash;7 different EdTech subscriptions:
+                    Bring a reading your teachers already use. Could a glossary or a choice of response help more students explain the same idea? Try the <a href="./#classroom-example">water-cycle example</a> before choosing a setup.
                 </p>
                 <div class="grid-3" style="margin-bottom:24px">
-                    <div class="card"><strong>Text leveling</strong><br><span style="font-size:0.85rem;color:#475569">Adapted versions of a reading</span></div>
-                    <div class="card"><strong>Gamified quizzes</strong><br><span style="font-size:0.85rem;color:#475569">Live review games</span></div>
-                    <div class="card"><strong>Interactive lessons</strong><br><span style="font-size:0.85rem;color:#475569">Teacher-paced slides and activities</span></div>
-                    <div class="card"><strong>Accessibility tools</strong><br><span style="font-size:0.85rem;color:#475569">Read-aloud and reading supports</span></div>
-                    <div class="card"><strong>Reading assessment</strong><br><span style="font-size:0.85rem;color:#475569">Oral fluency checks</span></div>
-                    <div class="card"><strong>AI content generation</strong><br><span style="font-size:0.85rem;color:#475569">Drafting lesson materials</span></div>
+                    <div class="card"><h3>Minutes 1–3</h3>Read the passage and pick one learning goal. Start with sample material so you need no student details.</div>
+                    <div class="card"><h3>Minutes 4–7</h3>Compare two versions of the reading. Did the shorter version keep the science intact?</div>
+                    <div class="card"><h3>Minutes 8–10</h3>Try the exit ticket with a drawing or spoken answer. Agree on what would show understanding.</div>
                 </div>
                 <p
                     style="font-size:1.1rem;font-weight:800;color:#1e293b;background:#fef3c7;padding:14px 18px;border-radius:10px;border-left:4px solid #f59e0b;max-width:800px">
                     District costs vary by enrollment, product tier, negotiated contract, hosting, support, and AI usage. Compare current written quotes before making a purchasing decision.
                 </p>
                 <p style="font-size:0.95rem;color:#475569;line-height:1.7;margin-top:16px;max-width:800px">
-                    Each tool requires separate logins, separate training, separate data-sharing agreements, and
-                    separate renewal negotiations. Most collect student data your district is already struggling to
-                    govern.
+                    Choose just the tools you need. Teachers can keep their curriculum and usual grading process. Classroom use requires no staff evaluation or specialist records.
                 </p>
             </div>
         </section>
@@ -235,12 +241,10 @@
             <div class="section-inner">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px">
                     <div style="width:6px;height:32px;background:#059669;border-radius:4px"></div>
-                    <h2 style="font-size:1.75rem;font-weight:900">The Solution: One Open Platform</h2>
+                    <h2 style="font-size:1.75rem;font-weight:900">Choose your classroom tools</h2>
                 </div>
                 <p style="font-size:1rem;color:#475569;line-height:1.7;max-width:800px;margin-bottom:20px">
-                    <strong>AlloFlow</strong> is a single, open-source platform that combines those core categories with
-                    specialty accessibility, clinical, STEM, SEL, and local-first tools that districts often cannot
-                    afford separately.
+                    Pick one activity and test it on school devices. Use the same learning goal and success criteria across response formats.
                 </p>
                 <div style="overflow-x:auto">
                     <table
@@ -253,48 +257,39 @@
                         </thead>
                         <tbody style="color:#334155">
                             <tr style="border-top:1px solid #e2e8f0">
-                                <td style="padding:12px 16px">Text leveling</td>
-                                <td style="padding:12px 16px">Included</td>
+                                <td style="padding:12px 16px">Reading options</td>
+                                <td style="padding:12px 16px">Compare the original with a shorter draft. Check vocabulary and meaning.</td>
                             </tr>
                             <tr style="border-top:1px solid #e2e8f0;background:#f8fafc">
-                                <td style="padding:12px 16px">Gamification</td>
-                                <td style="padding:12px 16px">Included</td>
+                                <td style="padding:12px 16px">Learning games</td>
+                                <td style="padding:12px 16px">Try a cooperative puzzle or choose untimed vocabulary practice.</td>
                             </tr>
                             <tr style="border-top:1px solid #e2e8f0">
                                 <td style="padding:12px 16px">Interactive lessons</td>
-                                <td style="padding:12px 16px">Included</td>
+                                <td style="padding:12px 16px">Lead a class activity or share a prepared lesson.</td>
                             </tr>
                             <tr style="border-top:1px solid #e2e8f0;background:#f8fafc">
                                 <td style="padding:12px 16px">Reading and accessibility support</td>
-                                <td style="padding:12px 16px">Included, with workflow-specific verification still required</td>
+                                <td style="padding:12px 16px">Test voices, languages and keyboard controls with learners.</td>
                             </tr>
                             <tr style="border-top:1px solid #e2e8f0">
                                 <td style="padding:12px 16px">Oral fluency workflows</td>
-                                <td style="padding:12px 16px">Included; automated estimates stay alongside teacher corrections</td>
-                            </tr>
+                                <td style="padding:12px 16px">Oral reading</td><td style="padding:12px 16px">Review microphone use first. A teacher checks and corrects estimates.</td>
                             <tr style="border-top:1px solid #e2e8f0;background:#f8fafc">
                                 <td style="padding:12px 16px">AI content generation</td>
                                 <td style="padding:12px 16px">Included when a configured AI provider is available</td>
                             </tr>
-                            <tr style="border-top:1px solid #e2e8f0">
-                                <td style="padding:12px 16px">AAC / symbol boards</td>
-                                <td style="padding:12px 16px">Symbol Studio included; not a substitute for an individualized AAC evaluation</td>
-                            </tr>
+
                             <tr style="border-top:1px solid #e2e8f0;background:#f8fafc">
-                                <td style="padding:12px 16px">PDF accessibility remediation</td>
-                                <td style="padding:12px 16px">Audit and remediation pipeline plus an expert-review path</td>
+                                <td style="padding:12px 16px">Accessible documents</td>
+                                <td style="padding:12px 16px">Find barriers and review suggested repairs. Test the finished document with readers.</td>
                             </tr>
-                            <tr style="border-top:1px solid #e2e8f0">
-                                <td style="padding:12px 16px">Psychoeducational report workflows</td>
-                                <td style="padding:12px 16px">Report Writer included; licensed test content is not bundled</td>
-                            </tr>
+
                         </tbody>
                     </table>
                 </div>
                 <p style="font-size:0.95rem;color:#475569;line-height:1.7;margin-top:16px;max-width:800px">
-                    AlloFlow can reduce category overlap, but it is not a drop-in replacement for every licensed content
-                    library, assessment instrument, clinical service, or specialist review. There is no AlloFlow license
-                    fee. Use the <a href="calculator.html">Cost Planner</a> with current district quotes and local assumptions.
+                    There is no AlloFlow license fee. Compare your actual costs in the <a href="calculator.html">Cost Planner</a>. Allow for existing content licenses, assessments and specialist services you still need.
                 </p>
             </div>
         </section>
@@ -304,10 +299,10 @@
             <div class="section-inner">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px">
                     <div style="width:6px;height:32px;background:#7c3aed;border-radius:4px"></div>
-                    <h2 style="font-size:1.75rem;font-weight:900">Why It's Free</h2>
+                    <h2 style="font-size:1.75rem;font-weight:900">Costs and licensing</h2>
                 </div>
                 <p style="font-size:1rem;color:#475569;line-height:1.7;max-width:800px;margin-bottom:20px">
-                    AlloFlow is licensed under <strong>AGPL v3</strong>, a strong copyleft license designed to keep modified versions open under the same terms.
+                    The <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL v3 open-source license</a> explains how schools can inspect, run, share and modify the software.
                 </p>
                 <div class="grid-3" style="margin-bottom:20px">
                     <div class="card">
@@ -321,16 +316,30 @@
                     </div>
                     <div class="card">
                         <div style="font-weight:700;color:#7c3aed;margin-bottom:6px">Reduced vendor lock-in</div>
-                        <p style="font-size:0.85rem;color:#475569">Self-host or fork where your deployment permits; provider and support dependencies still vary.</p>
+                        <p style="font-size:0.85rem;color:#475569">Run your own copy if your team can maintain it. Check which outside services you still need.</p>
                     </div>
                 </div>
                 <p style="font-size:0.95rem;color:#475569;line-height:1.7;max-width:800px;font-style:italic">
-                    Built by a school psychologist, for educators. The trade-off is transparent: software is free, while deployment, support, hosting, hardware, and provider usage can still carry costs.
+                    Built by a school psychologist, for educators. Choose a setup your school can support over time.
                 </p>
             </div>
         </section>
 
-        <!-- Privacy -->
+                <section id="student-ai" class="section" aria-labelledby="ai-title" style="scroll-margin-top:150px">
+            <div class="section-inner">
+                <h2 id="ai-title">When do students interact with AI?</h2>
+                <p>Teachers can use AI during preparation and share a reviewed lesson with student AI off. Check the actual student view before class.</p>
+                <table style="width:100%;margin:20px 0;text-align:left;border-spacing:8px;line-height:1.5">
+                    <thead><tr><th scope="col">Activity</th><th scope="col">Preparation</th><th scope="col">Student use</th></tr></thead>
+                    <tbody>
+                        <tr style="background:#ecfdf5"><th scope="row">Offline vocabulary file</th><td>Enter words and clues without AI.</td><td>No live AI or sign-in.</td></tr>
+                        <tr><th scope="row">Shared reading</th><td>Optional AI drafts a glossary. The teacher checks each word.</td><td>AI is off by default on prepared links.</td></tr>
+                        <tr style="background:#eef2ff"><th scope="row">Live tutor or AI story</th><td>Review school approval and project settings.</td><td>Students can receive new, unreviewed replies. The tutor can start on in Gemini Canvas or with a local model.</td></tr>
+                    </tbody>
+                </table>
+                <p>For a class without live AI, use offline practice or reviewed links. In project settings, choose <strong>Hide student AI tools</strong> and verify the result. Connecting a student’s own AI provider requires teacher confirmation that everyone in the project is 18 or older. <a href="principles.html#teachers-generate-first">Review student AI controls</a>.</p>
+            </div>
+        </section>
         <section id="privacy" class="section reveal"
             style="background:#f8fafc;border-bottom:1px solid #e2e8f0">
             <div class="section-inner">
@@ -338,7 +347,7 @@
                     <div style="width:6px;height:32px;background:#0891b2;border-radius:4px"></div>
                     <h2 style="font-size:1.75rem;font-weight:900">Privacy &amp; Compliance</h2>
                 </div>
-                <p style="margin-bottom:16px;color:#475569">Three documents answer most district review questions directly: the <a href="privacy-architecture.html" style="color:var(--indigo,#4f46e5)">printable 1-page District Privacy &amp; Architecture Disclosure</a> (exact endpoints, Live Class Share E2EE handshake audit links, and 3 deployment tiers), the <a href="guide/for-your-it-department.html" style="color:var(--indigo,#4f46e5)">technical brief written for IT departments</a> (architecture, accounts, data residency, the three AI backend options, and a verify-it-yourself list), and the full <a href="guide/index.html" style="color:var(--indigo,#4f46e5)">teacher guide</a>, whose privacy chapter includes the complete data-path table for line-by-line review with a privacy officer. For why teachers generate first and how student AI stays off by default on shared links, see <a href="principles.html#teachers-generate-first" style="color:var(--indigo,#4f46e5)">How AlloFlow is designed</a>.</p>
+                <p style="margin-bottom:16px">Review the <a href="privacy.html">privacy policy</a>, <a href="privacy-architecture.html">network and storage details</a>, <a href="guide/for-your-it-department.html">IT brief</a> and <a href="guide/privacy-and-responsible-ai.html">teacher guide</a> for your chosen activity.</p>
                 <div style="overflow-x:auto;margin-bottom:20px">
                     <table
                         style="width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden;box-shadow:0 1px 3px rgba(15,23,42,0.08);font-size:0.95rem">
@@ -351,32 +360,23 @@
                         <tbody style="color:#334155">
                             <tr style="border-top:1px solid #e2e8f0">
                                 <td style="padding:12px 16px;font-weight:700">Where does student data go?</td>
-                                <td style="padding:12px 16px">For local-first paths, work can stay in browser storage,
-                                    local files, Desktop, or school-controlled infrastructure. Cloud paths depend on the
-                                    selected provider and deployment.</td>
+                                <td style="padding:12px 16px"><strong>Device</strong> · Drafts and offline work can stay in a browser or file.<br><strong>School</strong> · Shared results and records can reach school-managed storage.<br><strong>AI provider</strong> · Online services receive submitted content under their own terms.<br><strong>AlloFlow</strong> · Optional services process connection details, searches and submitted feedback. AlloFlow operates no central student records database.</td>
                             </tr>
                             <tr style="border-top:1px solid #e2e8f0;background:#f8fafc">
                                 <td style="padding:12px 16px;font-weight:700">Do students need accounts?</td>
-                                <td style="padding:12px 16px">No student accounts are required for local session flows.
-                                    Student-identifying data should still be governed by district configuration and policy.
-                                </td>
+                                <td style="padding:12px 16px">Students can open a practice file without an account. External services may require sign-in. Codenames can still be linked to individuals.</td>
                             </tr>
                             <tr style="border-top:1px solid #e2e8f0">
-                                <td style="padding:12px 16px;font-weight:700">Can it support FERPA-aligned deployment?</td>
-                                <td style="padding:12px 16px">Yes, when configured appropriately. Final compliance depends
-                                    on district policy, contracts, retention settings, and actual use.</td>
+                                <td style="padding:12px 16px;font-weight:700">What should our privacy team review?</td><td style="padding:12px 16px">Check access, retention, deletion, provider agreements and actual classroom use against district policy and applicable requirements, including FERPA.</td>
                             </tr>
                             <tr style="border-top:1px solid #e2e8f0;background:#f8fafc">
                                 <td style="padding:12px 16px;font-weight:700">Google Workspace for Education integration?
                                 </td>
-                                <td style="padding:12px 16px">Can run inside Gemini Canvas or district-hosted paths.
-                                    Workspace DPA coverage and data-processing obligations should be confirmed by the
-                                    district.</td>
+                                <td style="padding:12px 16px">Confirm Gemini Canvas access and data processing terms with your Google Workspace administrator before entering student information.</td>
                             </tr>
                             <tr style="border-top:1px solid #e2e8f0">
                                 <td style="padding:12px 16px;font-weight:700">Can we self-host?</td>
-                                <td style="padding:12px 16px">Yes &mdash; Canvas, Desktop, Firebase, and optional School
-                                    Box/server paths are documented.</td>
+                                <td style="padding:12px 16px">Yes. Districts can host their own copy or run School Box on school hardware. Desktop can also run locally.</td>
                             </tr>
                             <tr style="border-top:1px solid #e2e8f0;background:#f8fafc">
                                 <td style="padding:12px 16px;font-weight:700">What AI model powers it?</td>
@@ -440,7 +440,7 @@
                                 <tr style="border-top:1px solid #e2e8f0">
                                     <td style="padding:11px 16px"><code>signal.alloflow.dev</code><br><code>stun.cloudflare.com:3478</code></td>
                                     <td style="padding:11px 16px">Optional (Live Class Share P2P)</td>
-                                    <td style="padding:11px 16px">Ephemeral ~2-second encrypted WebRTC handshake only (zero storage, zero logging, lessons &amp; answers stay browser-to-browser). Districts can <a href="https://github.com/Apomera/AlloFlow/tree/main/services/live-share-matchmaker" target="_blank" rel="noopener noreferrer" style="color:var(--indigo);text-decoration:underline;text-underline-offset:0.18em">1-click self-host their own ~200-line Worker</a> or disable the default relay via <code>ALLOFLOW_DISABLE_DEFAULT_MATCHMAKER</code> (<a href="privacy-architecture.html" style="color:var(--indigo);text-decoration:underline;text-underline-offset:0.18em">1-page brief</a>).</td>
+                                    <td style="padding:11px 16px">An encrypted introduction connects browsers. Temporary room information can remain in memory for up to six hours. Lessons and answers travel directly between browsers. Districts can <a href="https://github.com/Apomera/AlloFlow/tree/main/services/live-share-matchmaker" target="_blank" rel="noopener noreferrer" style="color:var(--indigo);text-decoration:underline;text-underline-offset:0.18em">host their own relay</a> or disable the default relay via <code>ALLOFLOW_DISABLE_DEFAULT_MATCHMAKER</code> (<a href="privacy-architecture.html" style="color:var(--indigo);text-decoration:underline;text-underline-offset:0.18em">1-page brief</a>).</td>
                                 </tr>
                                 <tr style="border-top:1px solid #e2e8f0;background:#f8fafc">
                                     <td style="padding:11px 16px"><code>api.alloflow.dev</code></td>
@@ -467,50 +467,30 @@
                     <h2 style="font-size:1.75rem;font-weight:900">What's Included</h2>
                 </div>
                 <p style="font-size:1rem;color:#475569;line-height:1.7;max-width:800px;margin-bottom:24px">
-                    <strong>400+ documented capabilities on a single UDL-aligned platform</strong>, spanning:
+                    Start with classroom activities. Review additional tools separately when a team has a specific need.
                 </p>
                 <div class="grid-3" style="margin-bottom:8px">
                     <div class="card">
                         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#2563eb">
                             <i data-lucide="graduation-cap" aria-hidden="true" style="width:18px;height:18px"></i> For teachers
                         </div>
-                        <p style="font-size:0.85rem;color:#475569;line-height:1.6"><strong>Fullpack</strong> drafts a set of resources from source material for teacher review. <strong>Live Session</strong> supports connected delivery and group differentiation. Interface language packs and read-aloud options vary in coverage; test the selected language, voice, and device, including any offline setup.</p>
+                        <p>Draft a glossary and practice questions from a reading. Review them together, then lead a class discussion.</p>
                     </div>
                     <div class="card">
                         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#7c3aed">
-                            <i data-lucide="swords" aria-hidden="true" style="width:18px;height:18px"></i> For students
+                            <i data-lucide="graduation-cap" aria-hidden="true" style="width:18px;height:18px"></i> For students
                         </div>
                         <p style="font-size:0.85rem;color:#475569;line-height:1.6">
-                            Adventure Mode RPG with XP + AI-illustrated scenes. Boss Battle / Puzzle Challenge /
-                            Democracy / Jeopardy cooperative learning games. Immersive Reader with RSVP, karaoke
-                            highlighting, bionic reading, oral fluency coach.
+                            Follow a story, solve a puzzle with a partner or read with synchronized highlighting. Offer a noncompetitive choice.
                         </p>
                     </div>
-                    <div class="card">
-                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#db2777">
-                            <i data-lucide="heart-pulse" aria-hidden="true" style="width:18px;height:18px"></i> For SPED, SLPs, BCBAs
-                        </div>
-                        <p style="font-size:0.85rem;color:#475569;line-height:1.6">
-                            <strong>Symbol Studio</strong> (AAC): AI-generated PCS symbols, board builder, Carol Gray
-                            social stories, 14-language boards. <strong>BehaviorLens</strong>: full FBA/BIP suite with 6
-                            IOA methods, 5 sampling types, preference assessments. Word Sounds, StoryForge.
-                        </p>
-                    </div>
-                    <div class="card">
-                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#047857">
-                            <i data-lucide="brain" aria-hidden="true" style="width:18px;height:18px"></i> For school psychologists
-                        </div>
-                        <p style="font-size:0.85rem;color:#475569;line-height:1.6"><strong>Report Writer</strong> offers assessment presets, custom entry, reviewer verification, and AI-assisted consistency checks. A qualified professional must verify scores and interpretations; identifier scrubbing can miss details. <strong>Student Analytics</strong> supports reviewing recorded evidence. The <strong>PDF Accessibility Pipeline</strong> supports document review and remediation; automated findings do not establish conformance.</p>
-                    </div>
+
                     <div class="card">
                         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#92400e">
                             <i data-lucide="flask-conical" aria-hidden="true" style="width:18px;height:18px"></i> STEM Lab
                         </div>
                         <p style="font-size:0.85rem;color:#475569;line-height:1.6">
-                            <strong>152 STEM plugin files and 154 registered STEM IDs</strong> across math, life/earth/space science, physics/chemistry,
-                            CS/tech, and creative/applied labs. Includes RoadReady driver's ed, Space Explorer
-                            roguelike, LLM Literacy Lab, AppLab generative-AI mini-app builder.
-                            <a href="tools.html#directory-heading" style="color:#92400e;font-weight:700;text-decoration:underline;display:inline-block;margin-top:6px">Browse all 152 shareable Cloudflare links &rarr;</a>
+                            Track a water droplet, model a fraction or explore the night sky. <a href="tools.html#directory-heading">Browse the labs →</a>
                         </p>
                     </div>
                     <div class="card">
@@ -518,27 +498,16 @@
                             <i data-lucide="heart-handshake" aria-hidden="true" style="width:18px;height:18px"></i> SEL Hub
                         </div>
                         <p style="font-size:0.85rem;color:#475569;line-height:1.6">
-                            <strong>72 SEL tools</strong> aligned to CASEL's 5 competencies: self-awareness,
-                            self-management, social awareness, relationship skills, responsible decision-making. Growth
-                            Mindset Workshop, Restorative Circle, Ethical Reasoning Lab, Culture Explorer.
+                            Practice asking for help, resolving a disagreement or handling frustration. Use fictional scenarios. <a href="features.html#sel">Review check-ins and AI options</a> before use.
                         </p>
                     </div>
-                    <div class="card">
-                        <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#0f766e">
-                            <i data-lucide="building-2" aria-hidden="true" style="width:18px;height:18px"></i> For school leaders
-                        </div>
-                        <p style="font-size:0.85rem;color:#475569;line-height:1.6">
-                            <strong><a href="educator-evaluation.html" style="color:inherit">Educator Growth &amp; Evaluation</a></strong>: walkthroughs, the full observation cycle, and growth trends in a private on-device workspace.
-                            <strong>School Rewards</strong>: staff recognize students with points, students track progress and choose a prize, cashiers run a store with a live ledger and receipts, administrators manage windows and access. Runs on your own Google Apps Script deployment; try it first with
-                            <a href="https://alloflow-cdn.pages.dev/school-rewards-practice" style="color:inherit">fictional data</a> and read the <a href="school-rewards-manual.html" style="color:inherit">manual</a>. English and Spanish.
-                        </p>
-                    </div>
+
                     <div class="card">
                         <div style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-weight:700;color:#3730a3">
                             <i data-lucide="package" aria-hidden="true" style="width:18px;height:18px"></i> Quick Practice &amp; Checks (No AI)
                         </div>
                         <p style="font-size:0.85rem;color:#475569;line-height:1.6">
-                            <strong><a href="packets.html" style="color:inherit">AlloFlow Packets</a></strong> creates offline-ready Word Sounds, vocabulary, math facts, Symbol Runner, AAC, and focus files directly in the browser with no AI, no student accounts, and 25 ready-made starter packs. See the <a href="packets-it.html" style="color:inherit">guide for school IT</a>.
+                            <a href="packets.html">Make a practice file</a> for word sounds, vocabulary or math facts. Students can practice offline without an account. <a href="packets-it.html">Read the IT guide</a>.
                         </p>
                     </div>
                     <div class="card">
@@ -546,14 +515,22 @@
                             <i data-lucide="file-check-2" aria-hidden="true" style="width:18px;height:18px"></i> Document Accessibility
                         </div>
                         <p style="font-size:0.85rem;color:#475569;line-height:1.6">
-                            <strong><a href="remediation.html" style="color:inherit">Remediation Pipeline</a></strong> audits inherited PDFs and worksheets, drafts accessible rebuilds, preserves source fidelity for human review, and exports a traceable evidence report aligned with ADA Title II workflows. Read the <a href="whitepaper.html" style="color:inherit">white paper</a>.
+                            <a href="remediation.html">Check a worksheet</a> for barriers. Review suggested changes, compare with the original and test the result. <a href="whitepaper.html">Read the white paper</a>.
                         </p>
                     </div>
                 </div>
                 <p style="font-size:0.9rem;color:#475569;margin-top:24px;text-align:center">
-                    See the <a href="features.html" style="color:var(--indigo);font-weight:700">full feature
-                        index</a> for every tool, grouped by UDL guideline.
+                    <a href="features.html">Explore all classroom features</a>
                 </p>
+                <h3 id="specialists" style="margin:32px 0 12px;scroll-margin-top:150px">Specialized student supports</h3>
+                <p>Optional tools for qualified school teams. Professional interpretation, diagnoses, eligibility and individual education decisions remain with authorized people. Start with fictional examples.</p>
+                <div class="grid-3" style="margin:16px 0 28px">
+                    <article class="card"><h4>Communication boards</h4><p>Choose and test symbols with the person using them. Review photo storage, communication logs and exports before adding profiles. <a href="features.html#aac">Explore Symbol Studio</a>.</p></article>
+                    <article class="card"><h4>Behavior support</h4><p>BehaviorLens helps teams organize observations and plan supports. Agree on who can record and see observations, how long to keep them and when to delete them.</p></article>
+                    <article class="card"><h4>Professional reports</h4><p>Report Writer offers optional AI consistency checks. Removing identifiers can miss details. Use approved systems and verify every score and interpretation. Licensed tests are supplied separately.</p></article>
+                </div>
+                <h3>Separate tools for school leaders</h3>
+                <p>Classroom use is independent of <a href="school-leaders.html">Educator Growth &amp; Evaluation</a>. For school-wide recognition, <a href="https://alloflow-cdn.pages.dev/school-rewards-practice">try School Rewards with fictional data</a> and <a href="school-rewards-manual.html">review its setup</a>.</p>
             </div>
         </section>
 
@@ -563,7 +540,7 @@
             <div class="section-inner">
                 <div style="display:flex;align-items:center;gap:10px;margin-bottom:24px">
                     <div style="width:6px;height:32px;background:#0d9488;border-radius:4px"></div>
-                    <h2 style="font-size:1.75rem;font-weight:900">Deployment Options</h2>
+                    <h2 style="font-size:1.75rem;font-weight:900">Ways to run AlloFlow</h2>
                 </div>
                 <div class="grid-4">
                     <div class="card">
@@ -581,8 +558,7 @@
                             <i data-lucide="monitor-down" aria-hidden="true" style="width:18px;height:18px"></i> 2. AlloFlow Desktop
                         </div>
                         <p style="font-size:0.85rem;color:#475569;line-height:1.6;margin-bottom:6px">
-                            <strong>Recommended local-first package.</strong> Runs the app locally for teacher laptops
-                            and workstation deployments without Docker.
+                            <strong>Run on a teacher’s computer.</strong> Use a local AI model on suitable hardware or connect an approved provider.
                         </p>
                         <p style="font-size:0.75rem;color:#475569">
                             <a href="https://github.com/Apomera/AlloFlow/tree/main/desktop"
@@ -608,12 +584,10 @@
                             <i data-lucide="shield" aria-hidden="true" style="width:18px;height:18px"></i> 4. Optional School Box Server
                         </div>
                         <p style="font-size:0.85rem;color:#475569;line-height:1.6;margin-bottom:6px">
-                            <strong>School-owned server stack.</strong> Docker-based services can run local model, DB,
-                            TTS, search, and gateway components on district hardware when that infrastructure is needed.
+                            <strong>Run services at school.</strong> Your IT team can manage AI, storage, read-aloud voices and search on district hardware.
                         </p>
                         <p style="font-size:0.75rem;color:#475569">
-                            Optional infrastructure path; Desktop is the simpler local-first package for most individual
-                            teachers and workstations.
+                            For a single teacher’s computer, consider Desktop first.
                         </p>
                     </div>
                 </div>
@@ -629,14 +603,14 @@
                 </div>
                 <div class="grid-2">
                     <div class="card">
-                        <div style="font-weight:700;color:#2563eb;margin-bottom:6px">WCAG 2.2 AA-Oriented Evidence</div>
+                        <div style="font-weight:700;color:#2563eb;margin-bottom:6px">What has been tested?</div>
                         <p style="font-size:0.85rem;color:#475569;line-height:1.6">
                             Published VPAT and audit evidence document keyboard, contrast, landmark, labeling, and
                             reduced-motion work. Districts should still validate the exact workflows they plan to use.
                         </p>
                     </div>
                     <div class="card">
-                        <div style="font-weight:700;color:#2563eb;margin-bottom:6px">Offline TTS</div>
+                        <div style="font-weight:700;color:#2563eb;margin-bottom:6px">Read aloud offline</div>
                         <p style="font-size:0.85rem;color:#475569;line-height:1.6">
                             Local Kokoro and Piper options can keep audio on the teacher device or school-controlled infrastructure; cloud voice options remain deployment-dependent.
                         </p>
@@ -644,8 +618,7 @@
                     <div class="card">
                         <div style="font-weight:700;color:#2563eb;margin-bottom:6px">Reading supports</div>
                         <p style="font-size:0.85rem;color:#475569;line-height:1.6">
-                            Dyslexia fonts (OpenDyslexic, Lexend), color overlays (Irlen), bionic reading, reading
-                            ruler, RSVP speed reader.
+                            Try a different font, color overlay, reading ruler or one-word-at-a-time display. Ask the reader which setting helps.
                         </p>
                     </div>
                     <div class="card">
@@ -662,33 +635,22 @@
             </div>
         </section>
 
-        <!-- The Ask -->
+        <!-- Plan a pilot -->
         <section id="ask" class="section reveal"
             style="background:linear-gradient(135deg,#f0fdfa,#fff7ed);border-bottom:1px solid #e2e8f0">
             <div class="section-inner" style="text-align:center">
-                <h2 style="font-size:2rem;font-weight:900;margin-bottom:16px">The Ask</h2>
+                <h2 style="font-size:2rem;font-weight:900;margin-bottom:16px">Plan a pilot</h2>
                 <p
                     style="font-size:1.15rem;color:#1e293b;line-height:1.7;max-width:700px;margin:0 auto 24px;font-weight:600">
-                    Pilot AlloFlow in 3&ndash;5 classrooms for one semester.
+                    Begin with a practice file. If the first trial fits, consider a semester in three to five classrooms.
                 </p>
-                <div class="grid-3" style="max-width:800px;margin:0 auto 28px">
-                    <div class="card" style="text-align:center">
-                        <div style="font-size:1.75rem;font-weight:900;color:#047857;margin-bottom:4px">$0</div>
-                        <div style="font-size:0.85rem;color:#475569">AlloFlow license fee for a pilot</div>
-                    </div>
-                    <div class="card" style="text-align:center">
-                        <div style="font-size:1.75rem;font-weight:900;color:#7c3aed;margin-bottom:4px">Open</div>
-                        <div style="font-size:0.85rem;color:#475569">source is available for review; district procurement still applies</div>
-                    </div>
-                    <div class="card" style="text-align:center">
-                        <div style="font-size:1.75rem;font-weight:900;color:#0e7490;margin-bottom:4px">Low*</div>
-                        <div style="font-size:0.85rem;color:#475569">setup burden* (Canvas is the lowest-friction path)</div>
-                    </div>
+                <div class="grid-3" style="margin-bottom:24px;text-align:left">
+                    <div class="card"><h3>What counts as success?</h3><p>Compare preparation time, access barriers and student explanations with your usual lesson. Published checks cover software behavior. Learning gains have not been established.</p></div>
+                    <div class="card"><h3>Who helps?</h3><p>Ask the creator about a free consultation and confirm capacity and response times. Assign a district contact for training and troubleshooting.</p></div>
+                    <div class="card"><h3>What if support changes?</h3><p>The source is public. Plan who could maintain your copy. Export lessons, test reopening them, and agree how to remove data and access if you stop.</p></div>
                 </div>
-                <p style="font-size:0.78rem;color:#475569;max-width:650px;margin:0 auto 14px">*Canvas is the lowest-friction pilot path; provider terms, hosting, support, accessibility review, and district procurement requirements still apply.</p>
                 <p style="font-size:1rem;color:#475569;line-height:1.7;max-width:650px;margin:0 auto 28px">
-                    If the pilot fits your needs, expand with evidence. If it does not, you retain the lessons and the option to stop. <strong>Pilots open for 2026&ndash;27</strong>
-                    &mdash; early-pilot districts receive direct support from the creator and help shape the roadmap.
+                    <a href="pilot.html">Print the pilot checklist</a>, <a href="families.html">share the family guide</a> and <a href="project-health.html">review maintenance options</a>.
                 </p>
                 <a href="mailto:aaron.pomeranz@maine.edu?subject=AlloFlow%20pilot%20interest" class="btn-primary"><i
                         data-lucide="mail" aria-hidden="true" style="width:18px;height:18px"></i> <span>Email about a pilot</span></a>
@@ -701,18 +663,15 @@
                 <h2 style="font-size:1.5rem;font-weight:900;margin-bottom:8px">Who's behind it</h2>
                 <p style="font-size:1.1rem;font-weight:700;color:#1e293b;margin-bottom:4px">Aaron Pomeranz, PsyD</p>
                 <p style="font-size:0.95rem;color:#475569;margin-bottom:16px">School Psychologist, Portland Public
-                    Schools (ME) &amp; Developer</p>
+                    Schools (ME) &amp; independent developer. Employment and academic affiliations are listed for background and do not imply endorsement.</p>
                 <ul
                     style="list-style:none;padding:0;max-width:700px;margin:0 auto 24px;font-size:0.9rem;color:#475569;line-height:1.7;text-align:left">
-                    <li style="margin-bottom:6px">&bull; Clinical focus: students with executive-function, attention,
-                        and learning differences</li>
-                    <li style="margin-bottom:6px">&bull; Automated checks cover clinical logic, rendering, security, build contracts, and accessibility evidence (including the historical April 2026 audit and current working VPAT); independent validation remains appropriate for district procurement</li>
+                    <li>&bull; Aaron works with students with attention, learning and executive function differences.</li>
                     <li style="margin-bottom:6px">&bull; Published doctoral research on game-based math
                         instruction: <em>Use of Minecraft Education to Teach 5th-Grade Common Core Math
                         Standards</em> (<a href="https://eric.ed.gov/?id=ED659551" target="_blank"
                         style="color:var(--indigo);font-weight:700" rel="noopener noreferrer">ERIC ED659551</a>)</li>
-                    <li style="margin-bottom:6px">&bull; AlloFlow Desktop is the primary local-first path; Docker School
-                        Box is optional school-owned server infrastructure</li>
+                    <li>&bull; The research above concerns a separate project. Review AlloFlow’s accessibility evidence and test your own classroom activities.</li>
                 </ul>
                 <p style="font-size:0.95rem;color:#475569;line-height:1.9">
                     <strong>Email:</strong> <a href="mailto:aaron.pomeranz@maine.edu"
@@ -738,9 +697,9 @@
             <!-- shared footer links:start -->
             <nav class="footer-links footer-link-groups" aria-label="Footer">
                 <div class="footer-link-group"><span class="footer-link-heading">Explore</span><a href="tools.html">Find a Tool</a><a href="features.html">Features</a><a href="tour.html">Visual Tour</a><a href="library.html">Lesson Library</a><a href="students.html">Students</a></div>
-                <div class="footer-link-group"><span class="footer-link-heading">Accessibility</span><a href="remediation.html">Remediation</a><a href="accessibility_demo.html">Accessibility Lab</a><a href="whitepaper.html">White Paper</a></div>
+                <div class="footer-link-group"><span class="footer-link-heading">Accessibility</span><a href="remediation.html">Accessible Documents</a><a href="accessibility_demo.html">Accessibility Lab</a><a href="whitepaper.html">White Paper</a></div>
                 <div class="footer-link-group"><span class="footer-link-heading">Get started</span><a href="launch.html">Launch AlloFlow</a><a href="ways-to-use.html">Ways to Use</a><a href="for-districts.html" aria-current="page">For Districts</a><a href="calculator.html">Cost Planner</a></div>
-                <div class="footer-link-group"><span class="footer-link-heading">Learn &amp; support</span><a href="manuals.html">Manuals &amp; Guides</a><a href="guide/index.html">Teacher Guide</a><a href="guide/quick-reference.html">Quick Reference</a><a href="educator-evaluation-manual.html">Evaluation Manual</a></div>
+                <div class="footer-link-group"><span class="footer-link-heading">Learn &amp; support</span><a href="manuals.html">Manuals &amp; Guides</a><a href="guide/index.html">Teacher Guide</a><a href="guide/quick-reference.html">Quick Reference</a><a href="families.html">Family Guide</a></div>
                 <div class="footer-link-group"><span class="footer-link-heading">Project</span><a href="about.html">About</a><a href="principles.html">Principles</a><a href="privacy.html">Privacy Policy</a><a href="feedback.html">Feedback</a><a href="https://github.com/Apomera/AlloFlow">GitHub</a><a href="https://github.com/Apomera/AlloFlow#readme">Docs</a><a href="https://www.youtube.com/@AlloFlow" target="_blank" rel="noopener noreferrer">YouTube</a><a href="mailto:aaron.pomeranz@maine.edu">Contact</a></div>
             </nav>
 <!-- shared footer links:end -->

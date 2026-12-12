@@ -47,15 +47,24 @@ afterEach(() => { vi.restoreAllMocks(); vi.unstubAllGlobals(); vi.useRealTimers(
 
 describe('live Builder Slides fidelity', () => {
   function api() { return window.AlloModules.createExport({ liveRef: { current: { history: [{ type: 'simplified', data: 'OLD_VALUE_10' }], sourceTopic: 'Lesson', gradeLevel: '5', addToast: vi.fn(), t: key => key } }, warnLog() {}, debugLog() {}, escapeXml: text => text, generateUUID: () => 'id' }); }
-  it('hands the serialized live preview to the real slide handler, replacing old History content', async () => {
+  it.each(['ready', 'standalone', 'legacy'])('hands the live preview to the real slide handler with the %s exporter', async mode => {
     const build = vi.fn(async args => ({ blob: new Blob([args.html]), fileName: 'live.pptx', message: 'Review the slides.' }));
-    window.AlloModules.AccessibleOfficeExport = { build };
+    const register = async () => {
+      await Promise.resolve();
+      window.AlloModules.AccessibleOfficeExport = { build };
+    };
+    const standalone = vi.fn(register), legacy = vi.fn(register);
+    if (mode === 'ready') await register();
+    vi.stubGlobal('__alloEnsureDocumentExporters', mode === 'legacy' ? undefined : standalone);
+    vi.stubGlobal('__alloEnsurePdfAuditView', legacy);
     vi.spyOn(URL, 'createObjectURL').mockReturnValue('blob:slides'); vi.spyOn(URL, 'revokeObjectURL').mockImplementation(() => {}); vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(() => {});
     const handler = api(), close = vi.fn(), preview = doc('<h1>LIVE_EDITED_TITLE</h1><p>LIVE_VALUE_42</p>');
     const result = await window.AlloModules.ExportHandlers.executeExportFromPreview({ _docPipeline: {}, addToast: vi.fn(), t: key => key,
       exportPreviewMode: 'slides', exportPreviewRef: { current: { contentDocument: preview } }, generateFullPackHTML: () => '', getExportableHistory: () => [], getSkippedResources: () => [],
       sourceTopic: 'Lesson', studentResponses: {}, exportConfig: {}, history: [], setShowExportPreview: close, handleExportSlides: options => handler.handleExportSlides({ ...options, history: [{ type: 'simplified', data: 'OLD_VALUE_10' }] }) });
     expect(result).toBe(true); expect(close).toHaveBeenCalledWith(false);
+    expect(standalone).toHaveBeenCalledTimes(mode === 'standalone' ? 1 : 0);
+    expect(legacy).toHaveBeenCalledTimes(mode === 'legacy' ? 1 : 0);
     expect(build).toHaveBeenCalledWith(expect.objectContaining({ format: 'pptx', html: expect.stringContaining('LIVE_VALUE_42') }));
     expect(build.mock.calls[0][0].html).not.toContain('OLD_VALUE_10'); expect(build.mock.calls[0][0].html).toContain('LIVE_EDITED_TITLE');
   });

@@ -75,7 +75,9 @@ test.describe('Raptor soft prey shadows',()=>{
       const w=window as any,T=w.THREE;c._rhCommand('environment',{windSpeed:0,dayPhase:phase,cloudCover:.18});for(let i=0;i<8;i++)w.stepShadow(25);
       const scene=w.shadowScene,renderer=w.shadowRenderer,pool=scene.getObjectByName('raptor-prey-contact-pool');w.contactPool=pool;w.contactDisposed=[];[pool.geometry,pool.material].forEach(o=>o.addEventListener('dispose',()=>w.contactDisposed.push(o.uuid)));
       w.contactBuffers=Object.values(pool.geometry.attributes).map((a:any)=>a.array);w.contactRead=()=>({positions:Array.from(pool.geometry.attributes.position.array),opacity:Array.from(pool.geometry.attributes.preyContactOpacity.array),count:pool.geometry.drawRange.count,geometry:pool.geometry.uuid,material:pool.material.uuid});
-      w.liveCamera=w.shadowCamera.clone();const roots=scene.children.filter((o:any)=>o.children.some((child:any)=>child.name.startsWith('prey-'))),chosen=roots.find((o:any)=>o.getObjectByName('prey-ground-face'));if(!chosen)throw Error('No ground prey');w.contactChosen=chosen;w.contactRoots=roots;
+      w.liveCamera=w.shadowCamera.clone();const roots=scene.children.filter((o:any)=>o.children.some((child:any)=>child.name.startsWith('prey-')));
+      // The first nocturnal animal is concealed inside a shrub in this terrain seed.
+      const chosen=roots.filter((o:any)=>o.getObjectByName('prey-ground-face'))[phase>.8?1:0];if(!chosen)throw Error('No ground prey');w.contactChosen=chosen;w.contactRoots=roots;
       // A close review camera examines the real production terrain and contact pool.
       const p=chosen.position,box=new T.Box3().setFromObject(chosen.children.find((o:any)=>o.name.startsWith('prey-'))),dimensions=box.getSize(new T.Vector3()),radius=Math.max(dimensions.x,dimensions.y,dimensions.z)*.5;const angle=Math.tan(w.shadowCamera.fov*Math.PI/360),distance=Math.max(12,radius/Math.min(angle,angle*w.shadowCamera.aspect)*1.55),offset=new T.Vector3(.5,.45,.75).normalize().multiplyScalar(distance);w.shadowCamera.position.copy(p).add(offset);w.shadowCamera.lookAt(p.x,p.y-radius*.3,p.z);c._rhCommand('scenic',true);
       w.paintContact=()=>renderer.render(scene,w.shadowCamera);w.paintContact();
@@ -84,7 +86,7 @@ test.describe('Raptor soft prey shadows',()=>{
       const after={calls:renderer.info.render.calls,textures:renderer.info.memory.textures,geometries:renderer.info.memory.geometries};pool.material.opacity=.42;w.paintContact();
       return {changed,before,after,compiled:pool.material.userData.softContactCompiled,vertices:pool.geometry.attributes.position.count,count:c._rhSnapshot().preyContactCount,drawIndices:pool.geometry.drawRange.count,identity:w.contactRead()};
     },model.phase);
-    expect(state.compiled).toBe(true);expect(state.changed).toBeGreaterThan(5);expect(state.before).toEqual(state.after);expect(state.vertices).toBe(972);expect(state.drawIndices).toBe(state.count*384);
+    expect(state.compiled).toBe(true);expect(state.changed).toBeGreaterThan(5);expect(state.before).toEqual(state.after);expect(state.vertices).toBe(12*3*81);expect(state.count).toBeLessThanOrEqual(36);if(model.label==='day-desktop')expect(state.count).toBeGreaterThan(12);expect(state.drawIndices).toBe(state.count*384);
     await stage.screenshot({path:resolve(output,model.label+'-terrain-contact.png'),timeout:90000});
     const paused=await canvas.evaluate((c:any)=>{const w=window as any;w.skipShadowRender=true;c._rhCommand('pause');const before=w.contactRead();w.stepShadow(60000);return {before,after:w.contactRead()};});expect(paused.after).toEqual(paused.before);
     await page.emulateMedia({reducedMotion:'reduce'});await expect.poll(()=>canvas.evaluate((c:any)=>c._rhSnapshot().reducedMotion)).toBe(true);expect(await page.evaluate(()=>(window as any).contactRead())).toEqual(paused.before);

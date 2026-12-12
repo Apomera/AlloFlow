@@ -155,7 +155,7 @@
     },
     {
       "id": "remediation-guide",
-      "title": "Accessibility Remediation",
+      "title": "Make a document accessible",
       "href": "remediation.html",
       "format": "workflow overview",
       "audiences": [
@@ -166,6 +166,26 @@
       "canonicalSource": "remediation.html",
       "status": "available",
       "lastVerified": "2026-08-20"
+    },
+    {
+      "id": "student-guide",
+      "title": "Start an activity and turn in work",
+      "href": "students.html#join",
+      "format": "HTML with printable checklist",
+      "audiences": ["families", "educators", "multilingual", "specialists", "leaders"],
+      "canonicalSource": "students.html",
+      "status": "available",
+      "lastVerified": "2026-12-12"
+    },
+    {
+      "id": "family-handout",
+      "title": "Family guide to a school assignment",
+      "href": "families.html",
+      "format": "Printable HTML in English and Spanish",
+      "audiences": ["families", "educators", "multilingual", "specialists", "leaders"],
+      "canonicalSource": "families.html",
+      "status": "available",
+      "lastVerified": "2026-12-12"
     },
     {
       "id": "family-mode-guide",
@@ -242,7 +262,7 @@
         "specialists"
       ],
       "canonicalSource": "stem_lab/stem_tool_watercycle.js",
-      "tryItHref": "https://alloflow-cdn.pages.dev/water-cycle",
+      "tryItHref": "https://alloflow.dev/water-cycle",
       "status": "available",
       "lastVerified": "2026-09-20"
     },
@@ -256,7 +276,7 @@
         "specialists"
       ],
       "canonicalSource": "stem_lab/stem_tool_evolab.js",
-      "tryItHref": "https://alloflow-cdn.pages.dev/evo-lab",
+      "tryItHref": "https://alloflow.dev/evo-lab",
       "status": "available",
       "lastVerified": "2026-09-20"
     },
@@ -270,7 +290,7 @@
         "specialists"
       ],
       "canonicalSource": "stem_lab/stem_tool_solarsystem.js",
-      "tryItHref": "https://alloflow-cdn.pages.dev/solar-system",
+      "tryItHref": "https://alloflow.dev/solar-system",
       "status": "available",
       "lastVerified": "2026-09-20"
     },
@@ -284,7 +304,7 @@
         "specialists"
       ],
       "canonicalSource": "stem_lab/stem_tool_kitchenlab.js",
-      "tryItHref": "https://alloflow-cdn.pages.dev/kitchen-lab",
+      "tryItHref": "https://alloflow.dev/kitchen-lab",
       "status": "available",
       "lastVerified": "2026-09-20"
     },
@@ -298,7 +318,7 @@
         "specialists"
       ],
       "canonicalSource": "stem_lab/stem_tool_coasterlab.js",
-      "tryItHref": "https://alloflow-cdn.pages.dev/coaster-lab",
+      "tryItHref": "https://alloflow.dev/coaster-lab",
       "status": "available",
       "lastVerified": "2026-09-20"
     },

@@ -1,22 +1,19 @@
-var _alloS2PropT = null;
-function _alloS2T(key, fallback, params) {
-  var fn = (typeof _alloS2PropT === 'function' ? _alloS2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
-  var val = null;
-  if (fn) {
-    try { val = params !== undefined ? fn(key, params) : fn(key); } catch (_) { val = null; }
-  }
-  var out = (typeof val === 'string' && val.trim() && val !== key) ? val : fallback;
-  if (params && typeof params === 'object' && typeof out === 'string') {
-    Object.keys(params).forEach(function (name) { out = out.split('{' + name + '}').join(String(params[name])); });
-  }
-  return out;
-}
-
-function LaunchPadView(props) { if (props && typeof props.t === 'function') _alloS2PropT = props.t; 
+function LaunchPadView(props) {
   var React = window.React;
   var useState = React.useState;
   var useContext = React.useContext;
-  var t = props.t;
+  var _langCtx = useContext(window.AlloLanguageContext) || {};
+  var t = typeof _langCtx.t === 'function' ? _langCtx.t : (typeof props.t === 'function' ? props.t : window.__alloT);
+  // Each Launch Pad owns its translator. Substitutions are values, never more
+  // translation tokens (for example, a custom language name containing braces).
+  function copy(key, fallback, params) {
+    var value;
+    try { if (typeof t === 'function') value = t(key); } catch (_) {}
+    var text = typeof value === 'string' && value.trim() && value !== key ? value : fallback;
+    return params ? text.replace(/\{(\w+)\}/g, function(token, name) {
+      return Object.prototype.hasOwnProperty.call(params, name) ? String(params[name]) : token;
+    }) : text;
+  }
   var micBannerDismissed = props.micBannerDismissed;
   var _isCanvasEnv = props._isCanvasEnv;
   var micPermissionStatus = props.micPermissionStatus;
@@ -253,10 +250,13 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
   }
   // Resolve language before the voice setup hooks: model readiness is
   // profile-specific, so changing Spanish -> English must re-check the cache.
-  var _langCtx = useContext(window.AlloLanguageContext) || {};
-  var currentUiLanguage = _langCtx.currentUiLanguage || 'English';
+  var requestedLanguage = _langCtx.currentUiLanguage || 'English';
+  var currentUiLanguage = _langCtx.appliedUiLanguage || requestedLanguage;
   var setUiLanguage = _langCtx.setUiLanguage || function(){};
   var isTranslating = !!_langCtx.isTranslating;
+  var languageBusy = isTranslating && _langCtx.languageLoadState !== 'checking';
+  var languageNotice = _langCtx.statusMessage || (isTranslating ? copy('language_selector.status_checking', 'Checking language pack...') : '');
+  var canRetryLanguage = !isTranslating && _langCtx.languageLoadState === 'error' && typeof _langCtx.regenerateLanguage === 'function';
   var _lpBionicHookRef = React.useRef(typeof window !== 'undefined' && typeof window.__alloUseBionic === 'function' ? window.__alloUseBionic : function() { return false; });
   var _lpBionicOn = _lpBionicHookRef.current();
   var bt = function(s) {
@@ -350,19 +350,62 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
   try {
     iosCanvas = window._isIOSCanvasEnv === true || !!(window.AlloFlowVoice && window.AlloFlowVoice.isIosCanvasVoiceSurface && window.AlloFlowVoice.isIosCanvasVoiceSurface());
   } catch (_) {}
+  // Keep device state independent of display text. A language change can
+  // happen while setup is open or a previous download is still finishing.
+  function initialWhisper() {
+    var loaded = false;
+    try { loaded = !!(window.AlloFlowVoice && window.AlloFlowVoice.isWhisperLoaded && window.AlloFlowVoice.isWhisperLoaded('tiny', { lang: selectedVoiceLanguageTag() })); } catch (_) {}
+    return { phase: iosCanvas ? 'unsupported' : (loaded ? 'ready' : 'idle'), progress: null };
+  }
   var _voiceSetup = useState(function() {
-    var whisperReady = false;
     var kokoroReady = false;
-    try { whisperReady = !!(window.AlloFlowVoice && window.AlloFlowVoice.isWhisperLoaded && window.AlloFlowVoice.isWhisperLoaded('tiny', { lang: selectedVoiceLanguageTag() })); } catch (_) {}
     try { kokoroReady = !!(window._kokoroTTS && window._kokoroTTS.ready); } catch (_) {}
     return {
-      whisper: { phase: iosCanvas ? 'unsupported' : (whisperReady ? 'ready' : 'idle'), progress: null },
-      kokoro: { phase: iosCanvas ? 'unsupported' : (kokoroReady ? 'ready' : 'idle'), progress: null },
-      message: iosCanvas ? _alloS2T("launch_pad.ui.on_iphone_or_ipad_canvas_use", "On iPhone or iPad Canvas, use Gemini or Browser speech and the browser read-aloud voice to keep this session stable.") : (whisperReady || kokoroReady ? _alloS2T("launch_pad.ui.previously_downloaded_offline_voice_tools_ar", "Previously downloaded offline voice tools are ready.") : '')
+      language: currentUiLanguage,
+      whisper: initialWhisper(),
+      kokoro: { phase: iosCanvas ? 'unsupported' : (kokoroReady ? 'ready' : 'idle'), progress: null }
     };
   });
   var voiceSetup = _voiceSetup[0];
   var setVoiceSetup = _voiceSetup[1];
+  if (voiceSetup.language !== currentUiLanguage) {
+    voiceSetup = Object.assign({}, voiceSetup, { language: currentUiLanguage, whisper: initialWhisper() });
+  }
+  function progressText(engine) {
+    var percent = voiceSetup[engine].progress;
+    if (percent == null) return engine === 'whisper'
+      ? copy('launch_pad.ui.preparing_whisper', 'Preparing Whisper…')
+      : copy('launch_pad.ui.preparing_kokoro', 'Preparing Kokoro…');
+    var formatted = percent + '%';
+    try { formatted = new Intl.NumberFormat(selectedVoiceLanguageTag(), { style: 'percent' }).format(percent / 100); } catch (_) {}
+    return copy('launch_pad.model_downloading', 'Downloading {model} · {percent}', {
+      model: engine === 'whisper' ? 'Whisper' : 'Kokoro', percent: formatted
+    });
+  }
+  function engineNotice(engine) {
+    var state = voiceSetup[engine];
+    var model = engine === 'whisper' ? 'Whisper' : 'Kokoro';
+    if (state.phase === 'loading') return progressText(engine);
+    if (state.phase === 'error') return state.unavailable
+      ? copy('launch_pad.model_unavailable', 'Setup for {model} is unavailable here. Open AlloFlow and try again in settings.', { model: model })
+      : copy('launch_pad.model_failed', 'Could not download {model}. Check your connection or school network filter and try again.', { model: model });
+    if (state.phase === 'unsupported') {
+      var entry = LAUNCH_PAD_LANGS.find(function(lang) { return lang.value === currentUiLanguage; });
+      return copy('launch_pad.whisper_unsupported', 'Whisper on this device does not support {language}. You may still be able to use browser speech.',
+        { language: entry && entry.endonym || currentUiLanguage });
+    }
+    if (state.justDownloaded) return engine === 'whisper'
+      ? copy('launch_pad.whisper_ready_offline', 'Whisper is ready for offline voice input.')
+      : copy('launch_pad.kokoro_ready_offline', 'Kokoro is ready to read aloud on this device.');
+    return '';
+  }
+  function voiceSetupMessage() {
+    if (iosCanvas) return copy('launch_pad.ui.on_iphone_or_ipad_canvas_use', 'On iPhone or iPad Canvas, use Gemini or Browser speech and the browser read-aloud voice to keep this session stable.');
+    var notices = ['whisper', 'kokoro'].map(engineNotice).filter(Boolean);
+    if (notices.length) return notices.join(' ');
+    return voiceSetup.whisper.phase === 'ready' || voiceSetup.kokoro.phase === 'ready'
+      ? copy('launch_pad.ui.previously_downloaded_offline_voice_tools_ar', 'Previously downloaded offline voice tools are ready.') : '';
+  }
   function getModelCache() {
     try {
       var AC = window.AlloModules && window.AlloModules.AlloCommands;
@@ -375,41 +418,34 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
     var cancelled = false;
     var retryTimer = null;
     var attempts = 0;
+    var cacheRead = 0;
+    if (_voiceSetup[0].language !== currentUiLanguage) {
+      if (speakingLpRef.current || spokeLpViaSynthRef.current) stopLaunchPadSpeech();
+      setVoiceSetup(function(previous) {
+        return Object.assign({}, previous, { language: currentUiLanguage, whisper: voiceSetup.whisper });
+      });
+    }
     function applyCachedStatus(whisper, kokoro, whisperSupported) {
       if (cancelled) return;
       setVoiceSetup(function(previous) {
+        if (previous.language !== currentUiLanguage) return previous;
         var next = Object.assign({}, previous);
-        if (iosCanvas) {
-          next.whisper = { phase: 'unsupported', progress: null };
-          next.kokoro = { phase: 'unsupported', progress: null };
-          next.message = 'On iPhone or iPad Canvas, use Gemini or Browser speech and the browser read-aloud voice to keep this session stable.';
-          return next;
-        }
-        var whisperReady = !!whisper;
-        var kokoroReady = !!kokoro || previous.kokoro.phase === 'ready';
+        // A late cache miss must not undo an active or completed download.
         if (previous.whisper.phase !== 'loading') {
-          next.whisper = Object.assign({}, previous.whisper, {
-            phase: whisperSupported === false ? 'unsupported' : (whisperReady ? 'ready' : 'idle'),
-            progress: whisperReady ? 100 : null
-          });
+          if (!whisperSupported) next.whisper = { phase: 'unsupported', progress: null };
+          else if (whisper && previous.whisper.phase !== 'ready') next.whisper = { phase: 'ready', progress: 100 };
+          else if (previous.whisper.phase === 'unsupported') next.whisper = { phase: 'idle', progress: null };
         }
-        if (previous.kokoro.phase !== 'loading') {
-          next.kokoro = Object.assign({}, previous.kokoro, {
-            phase: kokoroReady ? 'ready' : 'idle',
-            progress: kokoroReady ? 100 : null
-          });
-        }
-        if (whisperSupported === false) {
-          next.message = 'On-device Whisper does not support ' + currentUiLanguage + '; browser speech remains available when your browser supports it.';
-        } else if (whisperReady || kokoroReady) {
-          next.message = 'Previously downloaded offline voice tools are ready.';
-        } else if (next.message === 'Previously downloaded offline voice tools are ready.') {
-          next.message = '';
+        if (kokoro && previous.kokoro.phase !== 'loading' && previous.kokoro.phase !== 'ready') {
+          next.kokoro = { phase: 'ready', progress: 100 };
         }
         return next;
       });
     }
     function refreshCachedStatus() {
+      if (cancelled || iosCanvas) return;
+      var request = ++cacheRead;
+      if (retryTimer) clearTimeout(retryTimer);
       var mc = getModelCache();
       if (!mc) {
         if (attempts++ < 20) retryTimer = setTimeout(refreshCachedStatus, 250);
@@ -431,7 +467,7 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
         ? Promise.resolve().then(function() { return mc.hasKokoro(); }).catch(function() { return false; })
         : Promise.resolve(false);
       Promise.all([whisperCheck, kokoroCheck]).then(function(result) {
-        applyCachedStatus(result[0], result[1], whisperSupported);
+        if (request === cacheRead) applyCachedStatus(result[0], result[1], whisperSupported);
       }).catch(function() {});
     }
     function onModuleRegistryChanged() { refreshCachedStatus(); }
@@ -450,15 +486,16 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
       cancelled = true;
       if (retryTimer) clearTimeout(retryTimer);
       window.removeEventListener('alloflow:module-registry-changed', onModuleRegistryChanged);
+      if (activeVoiceUnsubRef.current) activeVoiceUnsubRef.current();
       try { stopWatchingModels(); } catch (_) {}
     };
   }, [currentUiLanguage]);
-  function updateVoiceSetup(engine, patch, message) {
+  function updateVoiceSetup(engine, patch) {
     if (!mountedRef.current) return;
     setVoiceSetup(function(previous) {
+      if (engine === 'whisper' && previous.language !== currentUiLanguage) return previous;
       var next = Object.assign({}, previous);
-      next[engine] = Object.assign({}, previous[engine] || {}, patch || {});
-      if (typeof message === 'string') next.message = message;
+      next[engine] = patch;
       return next;
     });
   }
@@ -466,55 +503,58 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
     if (voiceSetup.whisper.phase === 'loading' || voiceSetup.whisper.phase === 'ready' || voiceSetup.whisper.phase === 'unsupported') return;
     var voice = window.AlloFlowVoice;
     if (!voice || typeof voice.preloadWhisper !== 'function') {
-      updateVoiceSetup('whisper', { phase: 'error', progress: null }, 'Whisper setup is not available yet. Enter AlloFlow, then try again from voice settings.');
+      updateVoiceSetup('whisper', { phase: 'error', unavailable: true });
       return;
     }
-    var unsubscribe = function() {};
-    if (typeof voice.subscribeToVoiceProgress === 'function') {
-      unsubscribe = voice.subscribeToVoiceProgress(function(progress) {
-        if (!mountedRef.current) return;
-        if (!progress || !/^model-|^transformers-fetch$/.test(String(progress.phase || ''))) return;
-        var percent = typeof progress.progress === 'number' ? Math.max(0, Math.min(100, Math.round(progress.progress))) : null;
-        var detail = percent == null ? 'Preparing the Whisper speech model…' : 'Downloading Whisper speech recognition: ' + percent + '%.';
-        updateVoiceSetup('whisper', { phase: 'loading', progress: percent }, detail);
-      });
-      activeVoiceUnsubRef.current = unsubscribe;
+    var unsubscribe;
+    var active = true;
+    function release() {
+      if (!active) return;
+      active = false;
+      if (activeVoiceUnsubRef.current === release) activeVoiceUnsubRef.current = null;
+      try { if (typeof unsubscribe === 'function') unsubscribe(); } catch (_) {}
     }
-    updateVoiceSetup('whisper', { phase: 'loading', progress: null }, 'Preparing the Whisper speech-recognition download…');
+    activeVoiceUnsubRef.current = release;
+    updateVoiceSetup('whisper', { phase: 'loading', progress: null });
     try {
+      if (typeof voice.subscribeToVoiceProgress === 'function') {
+        unsubscribe = voice.subscribeToVoiceProgress(function(progress) {
+          if (!active || !progress || !/^model-|^transformers-fetch$/.test(String(progress.phase || ''))) return;
+          var percent = Number.isFinite(progress.progress) ? Math.max(0, Math.min(100, Math.round(progress.progress))) : null;
+          updateVoiceSetup('whisper', { phase: 'loading', progress: percent });
+        });
+      }
       await voice.preloadWhisper('tiny', { lang: selectedVoiceLanguageTag() });
-      updateVoiceSetup('whisper', { phase: 'ready', progress: 100 }, 'Whisper speech recognition is ready for offline-capable voice input.');
+      if (active) updateVoiceSetup('whisper', { phase: 'ready', justDownloaded: true });
     } catch (_) {
-      updateVoiceSetup('whisper', { phase: 'error', progress: null }, 'Whisper could not be downloaded. Check the connection or school network filter, then try again.');
+      if (active) updateVoiceSetup('whisper', { phase: 'error' });
     } finally {
-      if (activeVoiceUnsubRef.current === unsubscribe) activeVoiceUnsubRef.current = null;
-      try { unsubscribe(); } catch (_) {}
+      release();
     }
   }
   async function downloadKokoroFromLaunchPad() {
     if (voiceSetup.kokoro.phase === 'loading' || voiceSetup.kokoro.phase === 'ready' || voiceSetup.kokoro.phase === 'unsupported') return;
     if (typeof window.__loadKokoroTTS !== 'function') {
-      updateVoiceSetup('kokoro', { phase: 'error', progress: null }, 'Kokoro setup is not available yet. Enter AlloFlow, then try again from read-aloud settings.');
+      updateVoiceSetup('kokoro', { phase: 'error', unavailable: true });
       return;
     }
-    updateVoiceSetup('kokoro', { phase: 'loading', progress: null }, 'Preparing the Kokoro read-aloud download…');
+    var active = true;
+    updateVoiceSetup('kokoro', { phase: 'loading', progress: null });
     try {
       var ready = await window.__loadKokoroTTS(function(progress) {
-        var ratio = progress && typeof progress.pct === 'number' ? progress.pct : null;
+        if (!active) return;
+        var ratio = progress && Number.isFinite(progress.pct) ? progress.pct : null;
         var percent = ratio == null ? null : Math.max(0, Math.min(100, Math.round(ratio <= 1 ? ratio * 100 : ratio)));
-        var stage = progress && progress.stage ? String(progress.stage) : 'Downloading Kokoro read-aloud';
-        updateVoiceSetup('kokoro', { phase: 'loading', progress: percent }, stage + (percent == null ? '…' : ': ' + percent + '%.'));
+        updateVoiceSetup('kokoro', { phase: 'loading', progress: percent });
       });
       if (!ready) throw new Error('Kokoro did not become ready');
-      updateVoiceSetup('kokoro', { phase: 'ready', progress: 100 }, 'Kokoro read-aloud is ready on this device.');
+      updateVoiceSetup('kokoro', { phase: 'ready', justDownloaded: true });
     } catch (_) {
-      updateVoiceSetup('kokoro', { phase: 'error', progress: null }, 'Kokoro could not be downloaded. Check the connection or school network filter, then try again.');
+      updateVoiceSetup('kokoro', { phase: 'error' });
+    } finally {
+      active = false;
     }
   }
-  var copy = function(key, fallback) {
-    var value = t ? t(key) : '';
-    return value && value !== key ? value : fallback;
-  };
   var legacyHost = typeof onChooseRole !== 'function';
   var lastRole = null;
   var teacherPrefersFull = false;
@@ -664,13 +704,13 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
   // Mirrors the pattern in ui_language_selector_module.js.
   var FALLBACK_LANGUAGE_OPTIONS = [
   { value: "English", endonym: "English" },
-  { value: "Acholi", endonym: "Leb Acholi", provenance: "english-passthrough" },
+  { value: "Acholi", endonym: "Leb Acholi", provenance: "partial-draft" },
   { value: "Amharic", endonym: "\u12a0\u121b\u122d\u129b", provenance: "ai-drafted" },
   { value: "Arabic", endonym: "\u0627\u0644\u0639\u0631\u0628\u064a\u0629", provenance: "ai-drafted" },
   { value: "Bengali", endonym: "\u09ac\u09be\u0982\u09b2\u09be", provenance: "ai-drafted" },
   { value: "Burmese", endonym: "\u1019\u103c\u1014\u103a\u1019\u102c", provenance: "ai-drafted" },
-  { value: "Chin (Falam)", endonym: "Laiholh (Falam)", provenance: "english-passthrough" },
-  { value: "Chin (Hakha)", endonym: "Laiholh (Hakha)", provenance: "english-passthrough" },
+  { value: "Chin (Falam)", endonym: "Laiholh (Falam)", provenance: "partial-draft" },
+  { value: "Chin (Hakha)", endonym: "Laiholh (Hakha)", provenance: "partial-draft" },
   { value: "Chinese (Simplified)", endonym: "\u7b80\u4f53\u4e2d\u6587", provenance: "ai-drafted" },
   { value: "Chinese (Traditional)", endonym: "\u7e41\u9ad4\u4e2d\u6587", provenance: "ai-drafted" },
   { value: "Dari", endonym: "\u062f\u0631\u06cc", provenance: "ai-drafted" },
@@ -699,7 +739,7 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
   { value: "Korean", endonym: "\ud55c\uad6d\uc5b4", provenance: "ai-drafted" },
   { value: "Lao", endonym: "\u0e9e\u0eb2\u0eaa\u0eb2\u0ea5\u0eb2\u0ea7", provenance: "ai-drafted" },
   { value: "Latin", endonym: "Latina", provenance: "ai-drafted" },
-  { value: "Lingala", endonym: "Ling\u00e1la", provenance: "ai-drafted" },
+  { value: "Lingala", endonym: "Ling\u00e1la", provenance: "partial-draft" },
   { value: "Maay Maay", endonym: "Af-Maay", provenance: "english-passthrough" },
   { value: "Malayalam", endonym: "\u0d2e\u0d32\u0d2f\u0d3e\u0d33\u0d02", provenance: "ai-drafted" },
   { value: "Marathi", endonym: "\u092e\u0930\u093e\u0920\u0940", provenance: "ai-drafted" },
@@ -734,7 +774,7 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
   React.useEffect(function() {
     var cancelled = false;
     var activeCtrl = null;
-    var urls = [
+    var urls = window.__alloOfflineOnly === true ? ['./lang/manifest.json'] : [
       './lang/manifest.json',
       'https://alloflow-cdn.pages.dev/lang/manifest.json',
       'https://raw.githubusercontent.com/Apomera/AlloFlow/main/lang/manifest.json'
@@ -750,19 +790,27 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
           if (!r.ok) continue;
           var m = await r.json();
           if (m && Array.isArray(m.available)) {
-            // Keep the endonym next to the English display name. The VALUE handed to
-            // setUiLanguage stays the English name; only the label changes.
-            var displays = m.available
-              .filter(function(e) { return e && typeof e.display === 'string' && e.display.trim(); })
-              .map(function(e) { return {
-                value: e.display,
-                endonym: e.endonym || e.display,
-                provenance: e.provenance || 'ai-drafted'
-              }; })
-              .sort(function(a, b) { return a.value.localeCompare(b.value); });
-            // English first, then alphabetical
-            var ordered = [{ value: 'English', endonym: 'English' }]
-              .concat(displays.filter(function(d) { return d.value !== 'English'; }));
+            // A stale or filtered manifest must not remove languages bundled
+            // with the app. Review warnings apply to this UI, including offline.
+            const options = new Map(FALLBACK_LANGUAGE_OPTIONS.map(entry => [entry.value.toLowerCase(), entry]));
+            const seen = new Set();
+            for (const entry of m.available) {
+              if (typeof entry?.display !== 'string') continue;
+              const display = entry.display.trim().slice(0, 200);
+              const id = display.toLowerCase();
+              if (!id || id === 'english' || id === 'custom' || seen.has(id)) continue;
+              seen.add(id);
+              const known = options.get(id);
+              const endonym = typeof entry.endonym === 'string' && entry.endonym.trim().slice(0, 200);
+              const provenance = entry.provenance === 'needs-repair' ? entry.provenance
+                : known && known.provenance !== 'ai-drafted' ? known.provenance
+                : typeof entry.provenance === 'string' ? entry.provenance : 'ai-drafted';
+              options.set(id, { value: known?.value || display, endonym: endonym || known?.endonym || display, provenance });
+            }
+            if (!seen.size) continue;
+            options.delete('english');
+            const displays = Array.from(options.values()).sort((a, b) => a.value.localeCompare(b.value, 'en'));
+            const ordered = [FALLBACK_LANGUAGE_OPTIONS[0]].concat(displays);
             if (!cancelled) setLaunchPadLangs(ordered);
             return;
           }
@@ -831,9 +879,9 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
   // Always show both names when they differ, matching the header picker. The
   // separator avoids nested parentheses for regional language variants.
   var LP_PROVENANCE_SUFFIX = {
-    'english-passthrough': (" " + _alloS2T("launch_pad.ui.english_text_not_yet_translated", "[English text, not yet translated]")),
-    'partial-draft': (" " + _alloS2T("launch_pad.ui.partial_draft_needs_a_native_reviewer", "[partial draft, needs a native reviewer]")),
-    'needs-repair': (" " + _alloS2T("launch_pad.ui.known_errors_needs_a_native_reviewer", "[known errors, needs a native reviewer]"))
+    'english-passthrough': (" " + copy("launch_pad.ui.english_text_not_yet_translated", "[English text, not yet translated]")),
+    'partial-draft': (" " + copy("launch_pad.ui.partial_draft_needs_a_native_reviewer", "[partial draft, needs a native reviewer]")),
+    'needs-repair': (" " + copy("launch_pad.ui.known_errors_needs_a_native_reviewer", "[known errors, needs a native reviewer]"))
   };
   function lpLangLabel(entry) {
     if (!entry) return '';
@@ -849,6 +897,18 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
       }
     }
     return currentUiLanguage;
+  }
+  function lpNativeName(entry) {
+    var code;
+    try { code = window.AlloFlowLang?.bcp47Full?.(entry.value); } catch (_) {}
+    return <bdi dir="auto" lang={entry.value !== 'English' && code === 'en-US' ? undefined : code}>{entry.endonym || entry.value}</bdi>;
+  }
+  function lpLanguageOption(entry) {
+    return <>
+      {lpNativeName(entry)}
+      {entry.endonym !== entry.value && <> — <bdi lang="en" dir="ltr">{entry.value}</bdi></>}
+      {Object.prototype.hasOwnProperty.call(LP_PROVENANCE_SUFFIX, entry.provenance) && <span>{LP_PROVENANCE_SUFFIX[entry.provenance]}</span>}
+    </>;
   }
 
   React.useEffect(function() {
@@ -933,7 +993,7 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
     return <span className={iconProps.className || ''} aria-hidden="true">{iconProps.fallback || '\u25c7'}</span>;
   }
   return (
-        <div ref={launchPadRef} className="lp-root" data-alloflow-launch-pad="true" data-help-key="launch_pad_workspace" role="region" aria-label={_alloS2T("launch_pad.ui.choose_how_to_use_alloflow", "Choose how to use AlloFlow")} style={{
+        <div ref={launchPadRef} className="lp-root" data-alloflow-launch-pad="true" data-help-key="launch_pad_workspace" role="region" aria-label={copy("launch_pad.ui.choose_how_to_use_alloflow", "Choose how to use AlloFlow")} style={{
           position: 'fixed', inset: 0, zIndex: 2147483000,
           display: 'flex', flexDirection: 'column', alignItems: 'center',
           backgroundColor: '#080d1d',
@@ -954,7 +1014,10 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
             .lp-utility-btn:hover:not([disabled]) { background: rgba(30,41,67,.96); border-color: rgba(165,180,252,.42); color: #ffffff; }
             .lp-utility-btn[aria-pressed="true"] { background: #3730a3; border-color: #c7d2fe; color: #ffffff; }
             .lp-utility-btn:focus-visible { outline: 3px solid #facc15; outline-offset: 3px; }
-            .lp-lang-switcher { position: relative; }
+            .lp-lang-switcher { position: relative; min-width: 0; }
+            .lp-lang-item, .lp-download-button, .lp-utility-btn, .lp-voice-option-title { overflow-wrap: anywhere; white-space: normal; }
+            .lp-lang-notice { display: flex; flex-wrap: wrap; align-items: center; gap: 12px; padding: 12px 16px; border: 1px solid #64748b; border-radius: 12px; color: #f1f5f9; background: #1e293b; font-size: 0.875rem; line-height: 1.5; }
+            .lp-lang-notice > span { flex: 1 1 16rem; overflow-wrap: anywhere; }
             .lp-logo-block { text-align: center; }
             .lp-brand-mark { width: 64px; height: 64px; margin: 0 auto 15px; display: block; padding: 3px; border: 0; border-radius: 19px; object-fit: cover; background: linear-gradient(145deg, rgba(253,230,138,.9), rgba(129,140,248,.78) 58%, rgba(56,189,248,.7)); box-shadow: 0 0 0 1px rgba(255,255,255,.16), 0 18px 38px rgba(2,6,23,.42); }
             .lp-voice-setup { width: 100%; }
@@ -1181,7 +1244,7 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
                     ? copy('launch_pad.voice_access_starting_short', 'Starting…')
                     : voiceAccessDenied
                       ? copy('launch_pad.voice_access_retry', 'Retry Voice Access')
-                      : copy('launch_pad.voice_access_short', 'Voice Access')}
+                      : copy('launch_pad.voice_access_title', 'Voice Access')}
               </span>
             </button>
           )}
@@ -1192,18 +1255,18 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
                 data-help-key="launch_pad_ai_setup"
                 onClick={openAIBackendSettings}
                 className="lp-ai-settings"
-                aria-label={aiSettingsLoadStatus === 'error' ? _alloS2T("launch_pad.ui.retry_ai_setup", "Retry AI setup") : aiSettingsLoadStatus === 'loading' ? _alloS2T("launch_pad.ui.loading_ai_setup", "Loading AI setup") : _alloS2T("launch_pad.ui.ai_setup_ai_backend_settings", "AI setup — AI Backend Settings")}
+                aria-label={aiSettingsLoadStatus === 'error' ? copy("launch_pad.ui.retry_ai_setup", "Retry AI setup") : aiSettingsLoadStatus === 'loading' ? copy("launch_pad.ui.loading_ai_setup", "Loading AI setup") : copy("launch_pad.ui.ai_setup_ai_backend_settings", "AI setup — AI Backend Settings")}
                 aria-describedby="launch-pad-ai-settings-status"
                 aria-busy={aiSettingsLoadStatus === 'loading'}
                 aria-disabled={aiSettingsLoadStatus === 'loading'}
-                title={aiSettingsLoadStatus === 'error' ? _alloS2T("launch_pad.ui.retry_ai_setup", "Retry AI setup") : _alloS2T("launch_pad.ui.ai_setup", "AI setup")}
+                title={aiSettingsLoadStatus === 'error' ? copy("launch_pad.ui.retry_ai_setup", "Retry AI setup") : copy("launch_pad.ui.ai_setup", "AI setup")}
                 style={{ cursor: aiSettingsLoadStatus === 'loading' ? 'wait' : 'pointer', opacity: aiSettingsLoadStatus === 'loading' ? 0.75 : 1 }}
               >
                 <Unplug size={15} aria-hidden="true" />
-                <span>{aiSettingsLoadStatus === 'error' ? _alloS2T("launch_pad.ui.retry_ai_setup", "Retry AI setup") : aiSettingsLoadStatus === 'loading' ? _alloS2T("launch_pad.ui.loading_ai_setup_2", "Loading AI setup…") : _alloS2T("launch_pad.ui.ai_setup", "AI setup")}</span>
+                <span>{aiSettingsLoadStatus === 'error' ? copy("launch_pad.ui.retry_ai_setup", "Retry AI setup") : aiSettingsLoadStatus === 'loading' ? copy("launch_pad.ui.loading_ai_setup_2", "Loading AI setup…") : copy("launch_pad.ui.ai_setup", "AI setup")}</span>
               </button>
               <span id="launch-pad-ai-settings-status" className="sr-only" role="status" aria-live="polite" aria-atomic="true">
-                {aiSettingsLoadStatus === 'loading' ? _alloS2T("launch_pad.ui.loading_ai_setup_3", "Loading AI setup.") : aiSettingsLoadStatus === 'error' ? _alloS2T("launch_pad.ui.ai_setup_could_not_open_activate", "AI setup could not open. Activate Retry AI setup to try again.") : ''}
+                {aiSettingsLoadStatus === 'loading' ? copy("launch_pad.ui.loading_ai_setup_3", "Loading AI setup.") : aiSettingsLoadStatus === 'error' ? copy("launch_pad.ui.ai_setup_could_not_open_activate", "AI setup could not open. Activate Retry AI setup to try again.") : ''}
               </span>
             </>
           )}
@@ -1212,15 +1275,17 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
               type="button"
               ref={langTriggerRef}
               className="lp-lang-trigger"
-              onClick={() => { if (!isTranslating) setLangMenuOpen(!langMenuOpen); }}
-              aria-label={copy('launch_pad.change_language', 'Change language') + '. ' + copy('launch_pad.current_language', 'Current') + ': ' + currentUiLanguage}
+              onClick={() => { if (!languageBusy) setLangMenuOpen(!langMenuOpen); }}
+              aria-label={copy('launch_pad.change_language', 'Change language') + '. ' + copy('launch_pad.current_language', 'Current') + ': ' + lpCurrentLabel()}
+              title={lpCurrentLabel()}
               aria-expanded={langMenuOpen}
               aria-controls="launch-pad-language-list"
-              aria-disabled={isTranslating}
-              style={{ opacity: isTranslating ? 0.6 : 1, cursor: isTranslating ? 'wait' : 'pointer' }}
+              aria-disabled={languageBusy}
+              aria-busy={isTranslating}
+              style={{ opacity: languageBusy ? 0.6 : 1, cursor: languageBusy ? 'wait' : 'pointer' }}
             >
               <LaunchPadIcon name="Globe" size={15} strokeWidth={2} />
-              <span style={{ maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{lpCurrentLabel()}</span>
+              <span dir="auto" style={{ maxWidth: '140px', overflow: 'hidden', textOverflow: 'ellipsis', whiteSpace: 'nowrap' }}>{lpNativeName(LAUNCH_PAD_LANGS.find(lang => lang.value === currentUiLanguage) || { value: currentUiLanguage })}</span>
               <LaunchPadIcon name={langMenuOpen ? 'ChevronUp' : 'ChevronDown'} size={13} strokeWidth={2.2} />
             </button>
             {langMenuOpen && (
@@ -1230,7 +1295,7 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
                   position: 'absolute', top: 'calc(100% + 6px)', insetInlineEnd: 0,
                   background: 'rgba(15,23,42,0.96)', backdropFilter: 'blur(20px)',
                   border: '1px solid rgba(255,255,255,0.15)', borderRadius: '12px',
-                  padding: '6px', minWidth: '220px', margin: 0, listStyle: 'none',
+                  padding: '6px', width: 'min(23rem, calc(100vw - 40px))', margin: 0, listStyle: 'none',
                   boxShadow: '0 8px 32px rgba(0,0,0,0.5)',
                   maxHeight: '60vh', overflowY: 'auto', zIndex: 100001,
                 }}>
@@ -1243,18 +1308,23 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
                           type="button"
                           className="lp-lang-item"
                           aria-pressed={selected}
-                          disabled={isTranslating}
-                          onClick={() => { closeLanguageMenu(); if (!selected) setUiLanguage(langName); }}
+                        disabled={languageBusy}
+                        title={lpLangLabel(lang)}
+                        onClick={() => {
+                          closeLanguageMenu();
+                          if (langName !== requestedLanguage) setUiLanguage(langName);
+                          else if (canRetryLanguage) _langCtx.regenerateLanguage();
+                        }}
                           style={{
                             display: 'block', width: '100%', textAlign: 'start',
                             padding: '9px 12px', borderRadius: '8px', border: 'none',
                             background: selected ? 'rgba(99,102,241,0.3)' : 'transparent',
                             color: 'white', fontSize: '0.8125rem', fontWeight: selected ? 700 : 500,
-                            cursor: isTranslating ? 'wait' : 'pointer',
+                          cursor: languageBusy ? 'wait' : 'pointer',
                             transition: 'background 0.15s',
                           }}
                         >
-                          {selected ? '✓ ' : '  '}{lpLangLabel(lang)}
+                        {selected && <span aria-hidden="true">✓ </span>}{lpLanguageOption(lang)}
                         </button>
                       </li>
                     );
@@ -1265,6 +1335,17 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
           </div>
           </div>
           <div className="lp-shell">
+            {languageNotice && (
+              <div className="lp-lang-notice" data-ui-lang-status-notice="">
+                <span role="status" aria-live="polite" aria-atomic="true">{languageNotice}</span>
+                {canRetryLanguage && (
+                  <button type="button" className="lp-utility-btn" data-ui-lang-retry="" onClick={() => {
+                    langTriggerRef.current?.focus();
+                    _langCtx.regenerateLanguage();
+                  }}>{copy('live_share.try_again', 'Try again')}</button>
+                )}
+              </div>
+            )}
           <div className="lp-logo-block">
             <img className="lp-brand-mark" src="rainbow-book.jpg" alt="" aria-hidden="true" onError={(e) => { e.currentTarget.style.display = 'none'; }} />
             <h1 style={{ fontSize: 'clamp(2rem, 5vw, 2.5625rem)', lineHeight: 1, fontWeight: 900, background: 'linear-gradient(100deg,#fff7d6,#fcd34d 42%,#fb923c)', WebkitBackgroundClip: 'text', backgroundClip: 'text', color: 'transparent', margin: '0 0 10px', letterSpacing: '-1.45px' }}>AlloFlow</h1>
@@ -1364,7 +1445,7 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
                       <label htmlFor="launch-pad-class-code">{copy('launch_pad.student_code_label', 'I have a class code')}</label>
                       <p id="launch-pad-class-code-hint">{bt(copy('launch_pad.student_code_hint', 'Enter the 5 letters or numbers your teacher shared.'))}</p>
                       <div className="lp-code-row">
-                        <input ref={classCodeRef} id="launch-pad-class-code" className="lp-code-input" type="text" inputMode="text" autoComplete="off" autoCapitalize="characters" spellCheck={false}
+                        <input ref={classCodeRef} id="launch-pad-class-code" dir="ltr" className="lp-code-input" type="text" inputMode="text" autoComplete="off" autoCapitalize="characters" spellCheck={false}
                           maxLength={12} value={classCode} aria-describedby="launch-pad-class-code-hint" placeholder="ABC12"
                           onChange={function(event) { setClassCode(event.target.value); }} />
                         <button type="submit" className="lp-download-button" disabled={!classCodeReady}>{copy('launch_pad.student_code_join', 'Join class')}</button>
@@ -1423,7 +1504,8 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
                         {copy('launch_pad.voice_access_title', 'Voice Access')}
                       </p>
                       <p id="launch-pad-voice-access-description" style={{ fontSize: '0.75rem', color: '#c7d2fe', margin: 0, lineHeight: '1.5' }}>
-                        {bt(copy('launch_pad.voice_access_desc', 'Your browser or operating system may require microphone activation once. After permission, continuous voice command listening starts. Voice Access is optional; touch, pointer, and keyboard remain available.'))}
+                    {bt(copy('launch_pad.voice_access_desc', 'Your browser or operating system may require microphone activation once. After permission, continuous voice command listening starts.'))}{' '}
+                    {bt(copy('launch_pad.voice_access_optional', 'Voice Access is optional; touch, pointer, and keyboard remain available.'))}
                       </p>
                     </div>
                   </div>
@@ -1455,7 +1537,7 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
                     <button
                       type="button"
                       onClick={() => setMicBannerDismissed(true)}
-                      aria-label={_alloS2T("launch_pad.ui.skip_voice_access_setup", "Skip Voice Access setup")}
+                      aria-label={copy("launch_pad.ui.skip_voice_access_setup", "Skip Voice Access setup")}
                       style={{
                         padding: '10px 24px', borderRadius: '14px', border: '1px solid rgba(255,255,255,0.2)',
                         cursor: 'pointer', background: 'rgba(255,255,255,0.06)',
@@ -1479,15 +1561,15 @@ function LaunchPadView(props) { if (props && typeof props.t === 'function') _all
               </div>
               <div className="lp-voice-grid">
                 <div className="lp-voice-option">
-                  <div><strong className="lp-voice-option-title"><LaunchPadIcon name="Mic" size={15} />{_alloS2T("launch_pad.ui.whisper_speech_recognition", "Offline voice typing (Whisper)")}</strong><span id="launch-pad-whisper-desc" style={{ display: 'block', color: '#e0e7ff', fontSize: '0.75rem', lineHeight: 1.5, marginTop: '3px' }}>{bt(_alloS2T("launch_pad.ui.improves_private_offline_capable_voice_input", "Improves private, offline-capable voice input after the model is ready."))}</span></div>
-                  <button type="button" className="lp-download-button" aria-describedby="launch-pad-whisper-desc" aria-busy={voiceSetup.whisper.phase === 'loading'} disabled={voiceSetup.whisper.phase === 'loading' || voiceSetup.whisper.phase === 'ready' || voiceSetup.whisper.phase === 'unsupported'} onClick={downloadWhisperFromLaunchPad}>{voiceSetup.whisper.phase === 'ready' ? _alloS2T("launch_pad.ui.whisper_ready", "✓ Whisper ready") : voiceSetup.whisper.phase === 'unsupported' ? (iosCanvas ? _alloS2T("launch_pad.ui.use_gemini_on_iphone_canvas", "Use Gemini on iPhone Canvas") : _alloS2T("launch_pad.ui.whisper_unavailable_for_this_language", "Whisper unavailable for this language")) : voiceSetup.whisper.phase === 'loading' ? (voiceSetup.whisper.progress == null ? _alloS2T("launch_pad.ui.preparing_whisper", "Preparing Whisper…") : (_alloS2T("launch_pad.ui.downloading_whisper", "Downloading Whisper ·") + " ") + voiceSetup.whisper.progress + '%') : voiceSetup.whisper.phase === 'error' ? _alloS2T("launch_pad.ui.retry_whisper_download", "Retry Whisper download") : _alloS2T("launch_pad.ui.download_whisper", "Download Whisper")}</button>
+                  <div><strong className="lp-voice-option-title"><LaunchPadIcon name="Mic" size={15} />{copy("launch_pad.ui.whisper_speech_recognition", "Offline voice typing (Whisper)")}</strong><span id="launch-pad-whisper-desc" style={{ display: 'block', color: '#e0e7ff', fontSize: '0.75rem', lineHeight: 1.5, marginTop: '3px' }}>{bt(copy("launch_pad.ui.improves_private_offline_capable_voice_input", "Improves private, offline-capable voice input after the model is ready."))}</span></div>
+                  <button type="button" className="lp-download-button" aria-describedby="launch-pad-whisper-desc" aria-busy={voiceSetup.whisper.phase === 'loading'} disabled={voiceSetup.whisper.phase === 'loading' || voiceSetup.whisper.phase === 'ready' || voiceSetup.whisper.phase === 'unsupported'} onClick={downloadWhisperFromLaunchPad}>{voiceSetup.whisper.phase === 'ready' ? copy("launch_pad.ui.whisper_ready", "✓ Whisper ready") : voiceSetup.whisper.phase === 'unsupported' ? (iosCanvas ? copy("launch_pad.ui.use_gemini_on_iphone_canvas", "Use Gemini on iPhone Canvas") : copy("launch_pad.ui.whisper_unavailable_for_this_language", "Whisper unavailable for this language")) : voiceSetup.whisper.phase === 'loading' ? progressText('whisper') : voiceSetup.whisper.phase === 'error' ? copy("launch_pad.ui.retry_whisper_download", "Retry Whisper download") : copy("launch_pad.ui.download_whisper", "Download Whisper")}</button>
                 </div>
                 <div className="lp-voice-option">
-                  <div><strong className="lp-voice-option-title"><LaunchPadIcon name="Volume2" size={15} />{_alloS2T("launch_pad.ui.kokoro_read_aloud", "Natural read-aloud voice (Kokoro)")}</strong><span id="launch-pad-kokoro-desc" style={{ display: 'block', color: '#e0e7ff', fontSize: '0.75rem', lineHeight: 1.5, marginTop: '3px' }}>{bt(_alloS2T("launch_pad.ui.downloads_the_local_voice_model_about", "Downloads the local voice model (about 88 MB) for natural English narration."))}</span></div>
-                  <button type="button" className="lp-download-button" aria-describedby="launch-pad-kokoro-desc" aria-busy={voiceSetup.kokoro.phase === 'loading'} disabled={voiceSetup.kokoro.phase === 'loading' || voiceSetup.kokoro.phase === 'ready' || voiceSetup.kokoro.phase === 'unsupported'} onClick={downloadKokoroFromLaunchPad}>{voiceSetup.kokoro.phase === 'ready' ? _alloS2T("launch_pad.ui.kokoro_ready", "✓ Kokoro ready") : voiceSetup.kokoro.phase === 'unsupported' ? _alloS2T("launch_pad.ui.uses_browser_voice_on_iphone_canvas", "Uses browser voice on iPhone Canvas") : voiceSetup.kokoro.phase === 'loading' ? (voiceSetup.kokoro.progress == null ? _alloS2T("launch_pad.ui.preparing_kokoro", "Preparing Kokoro…") : (_alloS2T("launch_pad.ui.downloading_kokoro", "Downloading Kokoro ·") + " ") + voiceSetup.kokoro.progress + '%') : voiceSetup.kokoro.phase === 'error' ? _alloS2T("launch_pad.ui.retry_kokoro_download", "Retry Kokoro download") : _alloS2T("launch_pad.ui.download_kokoro", "Download Kokoro")}</button>
+                  <div><strong className="lp-voice-option-title"><LaunchPadIcon name="Volume2" size={15} />{copy("launch_pad.ui.kokoro_read_aloud", "Natural read-aloud voice (Kokoro)")}</strong><span id="launch-pad-kokoro-desc" style={{ display: 'block', color: '#e0e7ff', fontSize: '0.75rem', lineHeight: 1.5, marginTop: '3px' }}>{bt(copy("launch_pad.ui.downloads_the_local_voice_model_about", "Downloads the local voice model (about 88 MB) for natural English narration."))}</span></div>
+                  <button type="button" className="lp-download-button" aria-describedby="launch-pad-kokoro-desc" aria-busy={voiceSetup.kokoro.phase === 'loading'} disabled={voiceSetup.kokoro.phase === 'loading' || voiceSetup.kokoro.phase === 'ready' || voiceSetup.kokoro.phase === 'unsupported'} onClick={downloadKokoroFromLaunchPad}>{voiceSetup.kokoro.phase === 'ready' ? copy("launch_pad.ui.kokoro_ready", "✓ Kokoro ready") : voiceSetup.kokoro.phase === 'unsupported' ? copy("launch_pad.ui.uses_browser_voice_on_iphone_canvas", "Uses browser voice on iPhone Canvas") : voiceSetup.kokoro.phase === 'loading' ? progressText('kokoro') : voiceSetup.kokoro.phase === 'error' ? copy("launch_pad.ui.retry_kokoro_download", "Retry Kokoro download") : copy("launch_pad.ui.download_kokoro", "Download Kokoro")}</button>
                 </div>
               </div>
-              <p role="status" aria-live="polite" aria-atomic="true" style={{ minHeight: '16px', color: voiceSetup.whisper.phase === 'error' || voiceSetup.kokoro.phase === 'error' ? '#fecaca' : '#bbf7d0', fontSize: '0.75rem', fontWeight: 700, lineHeight: 1.5, margin: '10px 0 0' }}>{voiceSetup.message}</p>
+              <p role="status" aria-live="polite" aria-atomic="true" style={{ minHeight: '16px', color: voiceSetup.whisper.phase === 'error' || voiceSetup.kokoro.phase === 'error' ? '#fecaca' : '#bbf7d0', fontSize: '0.75rem', fontWeight: 700, lineHeight: 1.5, margin: '10px 0 0' }}>{voiceSetupMessage()}</p>
               {window.__alloSpeechSetupHost === true && (
                 <button type="button" className="lp-download-button" style={{ marginTop: '8px' }} onClick={function() { window.dispatchEvent(new window.CustomEvent('alloflow:open-speech-setup')); }}>{copy('speech_setup.open_launch', 'More speech options and microphone test')}</button>
               )}

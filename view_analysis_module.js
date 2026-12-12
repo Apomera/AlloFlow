@@ -2422,6 +2422,233 @@ AnalysisView.helpers = Object.freeze({
   analysisBuildBriefHtml
 });
 
+// Bundled with Analysis and Lesson Plan so direction and labels work before TextPipelineHelpers loads.
+window.AlloModules = window.AlloModules || {};
+window.AlloModules.renderBilingualField = function renderBilingualField({
+  text,
+  className,
+  artifact,
+  translationLanguage,
+  renderFormattedText,
+  getSpeechLangCode,
+  getContentDirection,
+  currentUiLanguage,
+  t
+}) {
+  const str = String(text);
+  const delimiter = "--- ENGLISH TRANSLATION ---";
+  if (str.includes(delimiter)) {
+    const [targetText, translatedText] = str.split(delimiter).map(s => s.trim());
+    // Saved content keeps its language when app or generation settings change.
+    // The fixed delimiter also occurs in legacy packs without target metadata.
+    const savedTarget = [translationLanguage, artifact?.config?.translationPolicy?.target, artifact?.translationPolicy?.target, artifact?.translationTarget, artifact?.config?.translationTarget, artifact?.config?.attachedTranslationTarget].find(value => typeof value === 'string' && value.trim() && !/^(auto|off)$/i.test(value.trim()));
+    const companionLanguage = savedTarget?.trim() || window.AlloModules?.TextPipelineHelpers?.getArtifactTranslationTarget?.(artifact) || 'English';
+    const companionDirection = getContentDirection(companionLanguage);
+    return /*#__PURE__*/React.createElement("div", {
+      className: `flex flex-col gap-3 ${className}`
+    }, /*#__PURE__*/React.createElement("div", {
+      className: "leading-relaxed"
+    }, renderFormattedText(targetText)), /*#__PURE__*/React.createElement("div", {
+      lang: getSpeechLangCode(companionLanguage),
+      dir: companionDirection,
+      className: `relative mt-2 ps-4 border-s-4 border-indigo-300 bg-slate-50 p-4 rounded-e-xl ${companionDirection === 'rtl' ? 'text-right' : 'text-left'}`
+    }, /*#__PURE__*/React.createElement("div", {
+      lang: getSpeechLangCode(currentUiLanguage),
+      dir: getContentDirection(currentUiLanguage),
+      className: "text-xs font-black text-indigo-700 uppercase tracking-widest mb-2 border-b border-indigo-100 pb-1 inline-block"
+    }, companionLanguage.toLowerCase() === 'english' ? t('output.english_translation') || 'English Translation' : (t('output.translation_into') || 'Translation ({language})').replace('{language}', companionLanguage)), /*#__PURE__*/React.createElement("div", {
+      className: "text-slate-700 leading-relaxed"
+    }, renderFormattedText(translatedText))));
+  }
+  return /*#__PURE__*/React.createElement("div", {
+    className: `leading-relaxed ${className}`
+  }, renderFormattedText(str));
+};
+
+// Bundled with Analysis and the leveled reader. No additional request to render citations.
+// The fallback parser also supports legacy packs and unavailable TextPipelineHelpers.
+window.AlloModules = window.AlloModules || {};
+const readReferenceBalancedSpan = (text, start, openChar, closeChar) => {
+  if (typeof text !== 'string' || text[start] !== openChar) return null;
+  let depth = 0;
+  let escaped = false;
+  for (let i = start; i < text.length; i++) {
+    const char = text[i];
+    if (escaped) {
+      escaped = false;
+      continue;
+    }
+    if (char === '\\') {
+      escaped = true;
+      continue;
+    }
+    if (char === openChar) depth++;else if (char === closeChar && --depth === 0) return {
+      start,
+      end: i + 1,
+      content: text.slice(start + 1, i)
+    };
+  }
+  return null;
+};
+const readReferenceMarkdownLinkAt = (text, start) => {
+  const title = readReferenceBalancedSpan(text, start, '[', ']');
+  if (!title || text[title.end] !== '(') return null;
+  const destination = readReferenceBalancedSpan(text, title.end, '(', ')');
+  if (!destination) return null;
+  return {
+    start,
+    end: destination.end,
+    title: title.content,
+    url: destination.content,
+    raw: text.slice(start, destination.end)
+  };
+};
+const parseReferenceItems = referencesText => {
+  if (!referencesText) return [];
+  const source = String(referencesText);
+  const shared = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.TextPipelineHelpers;
+  if (shared && typeof shared.parseReferenceItems === 'function') {
+    try {
+      const result = shared.parseReferenceItems(source);
+      if (Array.isArray(result) && result.length > 0) return result;
+    } catch (_) {/* Fall through to the conservative legacy parser. */}
+  }
+  const items = [];
+  const occupied = [];
+  const isOccupied = index => occupied.some(range => index >= range.start && index < range.end);
+  const numberedPrefix = /(^|[\r\n]|[ \t])(\d+)\.[ \t]*/gm;
+  let match;
+  while ((match = numberedPrefix.exec(source)) !== null) {
+    const linkStart = match.index + match[0].length;
+    const link = readReferenceMarkdownLinkAt(source, linkStart);
+    if (!link) continue;
+    const entryStart = match.index + match[1].length;
+    items.push({
+      num: match[2],
+      title: link.title.trim(),
+      url: link.url.trim(),
+      raw: source.slice(entryStart, link.end),
+      index: entryStart
+    });
+    occupied.push({
+      start: entryStart,
+      end: link.end
+    });
+    numberedPrefix.lastIndex = link.end;
+  }
+  const lines = source.match(/[^\r\n]*(?:\r\n|\n|\r|$)/g) || [];
+  let lineOffset = 0;
+  lines.forEach(rawLine => {
+    const line = rawLine.replace(/(?:\r\n|\n|\r)$/, '');
+    const plain = line.match(/^[ \t]*(\d+)\.[ \t]+(.+?)[ \t]*$/);
+    const numberOffset = plain ? lineOffset + line.indexOf(plain[1]) : -1;
+    if (plain && !isOccupied(numberOffset)) {
+      const entryStart = lineOffset + line.search(/\S/);
+      items.push({
+        num: plain[1],
+        title: plain[2].trim(),
+        url: '',
+        raw: line.trim(),
+        index: entryStart
+      });
+      occupied.push({
+        start: entryStart,
+        end: lineOffset + line.length
+      });
+    }
+    lineOffset += rawLine.length;
+  });
+  for (let cursor = 0; cursor < source.length;) {
+    const start = source.indexOf('[', cursor);
+    if (start === -1) break;
+    const link = readReferenceMarkdownLinkAt(source, start);
+    if (!link) {
+      cursor = start + 1;
+      continue;
+    }
+    if (!isOccupied(start)) items.push({
+      num: '',
+      title: link.title.trim(),
+      url: link.url.trim(),
+      raw: link.raw,
+      index: start
+    });
+    cursor = link.end;
+  }
+  return items.sort((a, b) => a.index - b.index);
+};
+const getReferenceSupplementaryText = (referencesText, items, headerPattern) => {
+  const source = String(referencesText || '');
+  if (!source) return '';
+  const characters = source.split('');
+  const mask = (start, end) => {
+    for (let i = Math.max(0, start); i < Math.min(characters.length, end); i++) {
+      if (characters[i] !== '\r' && characters[i] !== '\n') characters[i] = ' ';
+    }
+  };
+  headerPattern.lastIndex = 0;
+  const header = headerPattern.exec(source);
+  if (header) mask(header.index, header.index + header[0].length);
+  (Array.isArray(items) ? items : []).forEach(item => {
+    if (!item || typeof item.raw !== 'string' || !item.raw) return;
+    let start = Number.isSafeInteger(item.index) ? item.index : source.indexOf(item.raw);
+    if (start < 0 || source.slice(start, start + item.raw.length) !== item.raw) start = source.indexOf(item.raw);
+    if (start < 0) return;
+    let end = start + item.raw.length;
+    const lineEnd = source.slice(end).search(/[\r\n]/);
+    const suffix = source.slice(end, lineEnd === -1 ? source.length : end + lineEnd);
+    if (/^[ \t]*[.,;:]?[ \t]*$/.test(suffix)) end += suffix.length;
+    mask(start, end);
+  });
+  return characters.join('').split(/\r\n|\n|\r/).map(line => line.trim()).filter(line => line && !/^[.,;:]+$/.test(line)).join('\n').replace(/\n{3,}/g, '\n\n').trim();
+};
+const toSafeReferenceHref = value => {
+  const raw = String(value || '').trim();
+  if (!raw) return '';
+  try {
+    const parsed = new URL(raw);
+    return parsed.protocol === 'http:' || parsed.protocol === 'https:' ? raw : '';
+  } catch (_) {
+    return '';
+  }
+};
+window.AlloModules.renderSourceReferences = function renderSourceReferences({
+  referencesText,
+  className,
+  t,
+  headerPattern
+}) {
+  if (!referencesText) return null;
+  const items = parseReferenceItems(referencesText);
+  const supplementaryText = getReferenceSupplementaryText(referencesText, items, headerPattern);
+  return /*#__PURE__*/React.createElement("div", {
+    className: `mt-6 p-5 rounded-xl border border-indigo-200 bg-indigo-50/50 ${className}`
+  }, /*#__PURE__*/React.createElement("div", {
+    className: "text-xs font-black text-indigo-700 uppercase tracking-widest mb-3 pb-2 border-b border-indigo-200"
+  }, t('output.source_references') || 'Source Text References'), supplementaryText && /*#__PURE__*/React.createElement("div", {
+    className: `text-sm text-slate-700 leading-relaxed whitespace-pre-wrap ${items.length ? 'mb-4' : ''}`
+  }, supplementaryText), items.length > 0 && /*#__PURE__*/React.createElement("ol", {
+    className: "list-decimal list-inside space-y-2 text-sm text-slate-700 leading-relaxed marker:text-indigo-500 marker:font-bold"
+  }, items.map((item, i) => {
+    const parsedNumber = Number(item.num);
+    const itemNumber = /^\d+$/.test(String(item.num || '')) && Number.isSafeInteger(parsedNumber) ? parsedNumber : undefined;
+    const safeHref = toSafeReferenceHref(item.url);
+    const label = String(item.title || item.url || '');
+    return /*#__PURE__*/React.createElement("li", {
+      key: `${item.index ?? 'legacy'}:${i}`,
+      value: itemNumber,
+      className: "ps-1"
+    }, safeHref ? /*#__PURE__*/React.createElement("a", {
+      href: safeHref,
+      target: "_blank",
+      rel: "noopener noreferrer",
+      className: "text-indigo-700 underline hover:text-indigo-900 break-words"
+    }, label) : /*#__PURE__*/React.createElement("span", {
+      className: "text-slate-700 break-words"
+    }, label));
+  })));
+};
+
   window.AlloModules = window.AlloModules || {};
   window.AlloModules.AnalysisView = AnalysisView;
   window.AlloModules.ViewAnalysisModule = true;

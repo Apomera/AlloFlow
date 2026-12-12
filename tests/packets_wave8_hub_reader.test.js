@@ -721,10 +721,17 @@ describe('Wave 8 Track B: Hub, Results Reader, Handoff, Preview & My Words (F1â€
     expect(narrow).toContain('.top-menu > nav { left: 1rem; right: 1rem; top: 100%; min-width: 0; max-width: none; }');
     expect(narrow).toContain('.foot a { display: inline-flex; align-items: center; min-height: 2.75rem; }');
 
-    // Forced-colors active pressed/primary visibility
-    const forced = css.slice(css.indexOf('@media (forced-colors: active)'), css.indexOf('@media print'));
+    // Guide, class and RTI pages each have independent print rules. Inspect
+    // the actual media blocks even when a print block precedes forced colors.
+    const styles = new JSDOM('<style>' + css + '</style><style>' + read('packets-rti.css') + '</style>').window;
+    opened.push(styles);
+    const media = (index, query) => [...styles.document.styleSheets[index].cssRules]
+      .filter(rule => rule.conditionText === query).map(rule => rule.cssText).join('\n');
+    const forced = media(0, '(forced-colors: active)');
     expect(forced).toContain('.try-hide[aria-pressed="true"], .try-present-btn[aria-pressed="true"]');
     expect(forced).toContain('.btn-primary, .card-main');
+    expect(media(1, '(forced-colors: active)')).toMatch(/\.rti \.chart \.mark \{ fill: CanvasText; \}/i);
+    expect(media(1, 'print')).toContain('body.print-rti > :not(#printout) { display: none !important; }');
 
     // Print hides skip/proof/try-top and turns .card-main into white ground with black border & ink
     const print = css.slice(css.indexOf('@media print'));

@@ -192,13 +192,8 @@ describe('practice generators', () => {
 });
 
 describe('shared graph core', () => {
-  it('carries a byte-identical copy of the alloGraphAccess core v2 block', () => {
-    const start = '  // == alloGraphAccess core v2 (keep byte-identical in graphcalc + funcgrapher) ==';
-    const end = '  // == end alloGraphAccess core v2 ==';
-    const block = (s) => s.slice(s.indexOf(start), s.indexOf(end) + end.length);
-    const mine = block(fs.readFileSync(FILE, 'utf8'));
-    expect(mine.length).toBeGreaterThan(1000);
-    expect(mine).toBe(block(fs.readFileSync('stem_lab/stem_tool_graphcalc.js', 'utf8')));
+  it('uses the shared graph companion', () => {
+    expect(window.StemLab._graphAccess).toBe(window.__alloGraphAccess);
     expect(window.StemLab._graphAccess.version).toBeGreaterThanOrEqual(2);
   });
 });

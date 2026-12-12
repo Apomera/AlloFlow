@@ -77,7 +77,6 @@ function ResourceClarityFooter({ resource, history, index, teacher, sync, hasPre
     issues.push(text('resource_check.non_passage_start', 'Generated without a pasted source passage ({kind} start). Verify factual accuracy before sharing.', { kind: seedKind }));
   }
   // Slim: one row of navigation; checks open above it. Hide is remembered on this device.
-  // Called inline (not as a component), so no hooks: the toggle flips `hidden` on the DOM.
   const attention = teacher && issues.length ? text(issues.length===1?'resource_check.one_attention':'resource_check.attention',issues.length===1?'1 check needs attention':'{count} checks need attention', { count: issues.length }) : '';
   let navHidden = false;
   try { navHidden = !sync && localStorage.getItem('alloflow_resource_nav_hidden') === '1'; } catch (_) {}
@@ -90,12 +89,12 @@ function ResourceClarityFooter({ resource, history, index, teacher, sync, hasPre
     footer.querySelector(value ? '[data-resource-nav-show]' : '[data-resource-nav-hide]')?.focus();
   };
   const button = 'min-h-11 min-w-0 rounded-lg px-2 py-1 text-sm font-bold text-indigo-800 hover:bg-indigo-50 disabled:opacity-50 disabled:cursor-not-allowed focus-visible:ring-2 focus-visible:ring-indigo-600';
-  return <div key={resource?.id} data-resource-clarity-footer className="relative shrink-0 border-t border-slate-300 bg-slate-50 px-2 py-1 no-print">
+  return <div key={resource?.id} data-resource-clarity-footer className="relative shrink-0 border-t border-slate-300 bg-slate-50 px-2 py-1 pe-2 sm:pe-28 no-print">
     <div data-resource-nav-full hidden={navHidden}>
-    <nav aria-label={text('resource_nav.label', 'Resource navigation')} className="items-center" style={{display:'grid',gridTemplateColumns:'minmax(0,1fr) auto minmax(0,1fr)',gap:'0.5rem'}}>
-      <button type="button" disabled={!hasPrev || !!sync} onClick={() => navigate('prev')} className={button + ' text-start truncate'} aria-label={previous ? text('resource_nav.previous_named', 'Previous resource: {title}', { title: title(previous) }) : text('resource_nav.previous', 'Previous resource')}><span aria-hidden="true">‹ </span>{previous ? <span aria-hidden="true">{title(previous)}</span> : text('resource_nav.previous', 'Previous resource')}</button>
-      <div className="flex flex-col items-center text-center">
-        <span className="text-xs font-semibold text-slate-700">{text('resource_nav.counter', 'Resource {current} of {total}', { current: index >= 0 ? index + 1 : '—', total: history.length })}</span>
+    <nav aria-label={text('resource_nav.label', 'Resource navigation')}><div data-resource-nav-row className="grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5">
+      <button type="button" disabled={!hasPrev || !!sync} onClick={() => navigate('prev')} className={button + ' order-2 sm:order-1 text-start truncate'} aria-label={previous ? text('resource_nav.previous_named', 'Previous resource: {title}', { title: title(previous) }) : text('resource_nav.previous', 'Previous resource')}><span aria-hidden="true">‹ </span>{previous ? <span aria-hidden="true">{title(previous)}</span> : text('resource_nav.previous', 'Previous resource')}</button>
+      <div className="order-1 col-span-2 sm:order-2 sm:col-span-1 flex flex-wrap sm:flex-col items-center justify-center gap-x-2 text-center min-w-0">
+        <span className="text-xs font-semibold text-slate-700 whitespace-nowrap">{text('resource_nav.counter', 'Resource {current} of {total}', { current: index >= 0 ? index + 1 : '—', total: history.length })}</span>
         {teacher && <details data-resource-sharing-check className="text-xs text-slate-900">
           <summary className={'min-h-6 cursor-pointer rounded px-1 font-semibold focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (attention ? 'text-amber-900' : 'text-slate-700')}>{text('resource_check.title', 'Before sharing')}{attention ? ' · ' + attention : ''}</summary>
           <div className="absolute inset-x-2 bottom-full z-20 mb-1 max-h-[50vh] overflow-auto rounded-lg border border-slate-300 bg-white p-3 text-start text-sm shadow-lg">
@@ -105,13 +104,130 @@ function ResourceClarityFooter({ resource, history, index, teacher, sync, hasPre
           </div>
         </details>}
       </div>
-      <div className="flex min-w-0 items-center justify-end gap-1">
+      <div className="order-3 flex min-w-0 items-center justify-end gap-1">
         <button type="button" disabled={!hasNext || !!sync} onClick={() => navigate('next')} className={button + ' text-end truncate'} aria-label={next ? text('resource_nav.next_named', 'Next resource: {title}', { title: title(next) }) : text('resource_nav.next', 'Next resource')}>{next ? <span aria-hidden="true">{title(next)}</span> : text('resource_nav.next', 'Next resource')}<span aria-hidden="true"> ›</span></button>
         {!sync && <button type="button" data-resource-nav-hide onClick={e => setNavHidden(e, true)} aria-label={text('resource_nav.hide', 'Hide resource navigation')} title={text('resource_nav.hide', 'Hide resource navigation')} className="min-h-11 min-w-11 shrink-0 rounded-lg text-slate-600 hover:bg-slate-200 focus-visible:ring-2 focus-visible:ring-indigo-600"><span aria-hidden="true">⌄</span></button>}
       </div>
-    </nav>
+    </div></nav>
     {sync && <p role="status" className="mt-1 text-center text-xs text-slate-700">{text('resource_nav.following', 'Following your teacher’s resource. Your teacher controls navigation during this live lesson.')}</p>}
     </div>
     {!sync && <div data-resource-nav-mini hidden={!navHidden} className="text-center"><button type="button" data-resource-nav-show onClick={e => setNavHidden(e, false)} className="min-h-6 rounded px-2 text-xs font-semibold text-indigo-800 hover:underline focus-visible:ring-2 focus-visible:ring-indigo-600">{text('resource_nav.show', 'Show resource navigation')}{attention ? ' · ' + attention : ''}</button></div>}
   </div>;
 }
+
+function ResourceSeedNotice(props) {
+  const { isTeacherMode, generatedContent, activeView, t, inputText, history, handleRestoreView, aiCapability, AlloAiSetupNotice, setSourceTopic, setActiveSidebarTab, setWorkspacePane, setShowSourceGen, setExpandedTools, addToast, _alloAiSetupDoorway, isProcessing, handleGenerate, setSourceVocabulary, seedFactCheckId, seedDataSignature, handleCheckSeedFacts } = props;
+  const renderSeedFactCheck = (item) => {
+      const check = item?.lessonPath?.factCheck;
+      const busy = seedFactCheckId === item?.id;
+      const claims = Array.isArray(check?.claims) ? check.claims : [];
+      const groups = [['incorrect', t('common.seed_check_incorrect') || 'Likely wrong'], ['uncertain', t('common.seed_check_uncertain') || 'Can’t verify'], ['supported', t('common.seed_check_supported') || 'Supported']]
+          .map(([verdict, label]) => [verdict, label, claims.filter(c => c.verdict === verdict)]).filter(group => group[2].length);
+      return (
+          <div data-seed-check className="mt-2">
+              <button type="button" data-seed-check-run disabled={busy || !!seedFactCheckId || isProcessing} aria-busy={busy || undefined} onClick={handleCheckSeedFacts} className="min-h-11 rounded-lg border border-sky-700 bg-sky-700 px-3 py-2 text-xs font-bold text-white hover:bg-sky-800 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700 focus-visible:ring-offset-2">
+                  {busy ? (t('common.seed_check_running') || 'Checking the facts…') : claims.length ? (t('common.seed_check_again') || 'Check the facts again') : (t('common.seed_check_run') || 'Check the facts')}
+              </button>
+              <span role="status" aria-live="polite" className="sr-only">{busy ? (t('common.seed_check_running') || 'Checking the facts…') : ''}</span>
+              {claims.length > 0 && (
+                  <div data-seed-check-results className="mt-2 rounded-lg border border-sky-200 bg-white p-3 text-slate-900">
+                      {check.signature !== seedDataSignature(item.data) && <p data-seed-check-stale className="m-0 mb-2 text-xs font-semibold text-amber-900">{t('common.seed_check_stale') || 'This resource changed after the check. Check again to include your edits.'}</p>}
+                      {groups.map(([verdict, label, list]) => (
+                          <section key={verdict} data-seed-check-group={verdict} className="mb-2">
+                              <h4 className="m-0 text-xs font-bold">{label} ({list.length})</h4>
+                              {verdict === 'uncertain' && <p className="m-0 text-xs italic text-slate-700">{t('common.seed_check_insufficient') || 'There is as yet insufficient data for a meaningful answer.'}{' '}<span className="not-italic">{'— '}{t('common.seed_check_insufficient_by') || 'Isaac Asimov, “The Last Question”'}</span></p>}
+                              <ul className="m-0 mt-1 list-disc pl-5 text-xs">
+                                  {list.map((c, i) => <li key={i}><span className="font-semibold">{c.claim}</span>{c.note ? ' — ' + c.note : ''}</li>)}
+                              </ul>
+                          </section>
+                      ))}
+                      <p className="m-0 text-xs text-slate-700">{t('common.seed_check_caveat') || 'AI checked this against its own knowledge, not a source, and it can be wrong too. Use it as a starting point for your review.'}</p>
+                  </div>
+              )}
+          </div>
+      );
+  };
+  return (<>
+                {isTeacherMode && generatedContent && activeView === generatedContent.type && generatedContent.lessonPath?.seed?.kind === 'topic' && (
+                    <div role="note" data-help-key="topic_seed_notice" className="mb-4 rounded-xl border border-sky-300 bg-sky-50 px-4 py-3 text-sm text-sky-950">
+                        {t('common.topic_seed_notice', { topic: generatedContent.lessonPath.seed.text || '' }) || ('Made from the topic "' + (generatedContent.lessonPath.seed.text || '') + '", not from source material. Check the facts before sharing.')}
+                        {String(inputText || '').trim() && <span data-seed-source-unused className="block mt-1 text-xs">{t('common.seed_source_unused') || 'Any passage in your source box was not used.'}</span>}
+                        <span data-path-less-traveled className="block mt-1 text-xs italic font-semibold">{t('sidebar.path_fork_badge') || 'The path less traveled · experimental'}</span>
+                        {renderSeedFactCheck(generatedContent)}
+                        {(() => {
+                            const seedPath = (Array.isArray(history) ? history : []).filter(item => item && ((item.lessonPath?.seed?.kind === 'topic' && item.lessonPath.seed.text === generatedContent.lessonPath.seed.text) || (item.lessonPath?.seed?.kind === 'word-list' && !!item.lessonPath.seed.topic && item.lessonPath.seed.topic === generatedContent.lessonPath.seed.text))).slice(-12);
+                            return seedPath.length > 1 && (
+                                <nav data-seed-path aria-label={t('common.seed_path_aria') || 'Resources made from this topic'} className="mt-2">
+                                    <span className="text-xs font-semibold">{t('common.seed_path_label') || 'On this path:'}</span>
+                                    <ul className="m-0 mt-1 flex list-none flex-wrap gap-2 p-0">
+                                        {seedPath.map(item => (
+                                            <li key={item.id}>
+                                                {item.id === generatedContent.id
+                                                    ? <span aria-current="true" className="inline-flex min-h-11 items-center rounded-full border border-sky-700 bg-sky-700 px-3 text-xs font-bold text-white">{item.title || item.type}{' · '}{t('common.seed_path_here') || 'here'}</span>
+                                                    : <button type="button" onClick={() => handleRestoreView(item)} className="min-h-11 rounded-full border border-sky-400 bg-white px-3 text-xs font-bold text-sky-900 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700">{item.title || item.type}</button>}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </nav>
+                            );
+                        })()}
+                        <div className="mt-2 flex flex-wrap gap-2">
+                        {!aiCapability.text && <AlloAiSetupNotice t={t} />}
+                        <button type="button" data-seed-next="topic" onClick={() => { setSourceTopic(generatedContent.lessonPath.seed.text || ''); setActiveSidebarTab('create'); setWorkspacePane('create'); setShowSourceGen(true); setExpandedTools(prev => prev.includes('source-input') ? prev : ['source-input', ...prev]); addToast(t('common.seed_next_toast') || 'The Road goes ever on and on. Add any details, then write your passage.', 'info'); }} className="min-h-11 rounded-lg border border-sky-400 bg-white px-3 py-2 text-xs font-bold text-sky-900 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700">{t('common.seed_next_passage_topic') || 'Write a passage on this topic'}</button>
+                        {typeof window.__alloRequestSourceStart === 'function' && <button type="button" data-seed-next="words" disabled={!aiCapability.text} title={_alloAiSetupDoorway('text', t).title || undefined} onClick={() => { setActiveSidebarTab('create'); setWorkspacePane('create'); setExpandedTools(prev => prev.includes('source-input') ? prev : ['source-input', ...prev]); window.__alloRequestSourceStart('word-list', { topic: generatedContent.lessonPath.seed.text || '' }); }} className="min-h-11 rounded-lg border border-sky-400 bg-white px-3 py-2 text-xs font-bold text-sky-900 hover:bg-sky-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700">{t('common.seed_next_words_topic') || 'Pick key words for this topic'}</button>}
+                        {[['anchor-chart', t('common.seed_also_anchor_chart') || 'Also make an Anchor Chart'], ['concept-sort', t('common.seed_also_concept_sort') || 'Also make a Concept Sort'], ['quiz', t('common.seed_also_quiz') || 'Also make a Quick Quiz'], ['faq', t('common.seed_also_faq') || 'Also make a Study Guide / FAQ'], ['persona', t('common.seed_also_persona') || 'Also find interview candidates'], ['timeline', t('common.seed_also_timeline') || 'Also make a Sequence Builder']].filter(([type]) => type !== generatedContent.type).map(([type, label]) => (
+                            <button key={type} type="button" data-seed-sibling={type} disabled={isProcessing || !aiCapability.text} title={_alloAiSetupDoorway('text', t).title || undefined} onClick={() => handleGenerate(type, null, false, null, { seed: { kind: 'topic', text: generatedContent.lessonPath.seed.text || '' } })} className="min-h-11 rounded-lg border border-sky-400 bg-white px-3 py-2 text-xs font-bold text-sky-900 hover:bg-sky-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700">{label}</button>
+                        ))}
+                        </div>
+                    </div>
+                )}
+                {isTeacherMode && generatedContent && activeView === generatedContent.type && generatedContent.lessonPath?.seed?.kind === 'word-list' && (
+                    <div role="note" data-help-key="word_list_seed_notice" className="mb-4 rounded-xl border border-sky-300 bg-sky-50 px-4 py-3 text-sm text-sky-950">
+                        {generatedContent.type === 'sentence-frames' ? (t('common.word_list_scaffolds_notice') || 'Made from your word list, not from source material. Check the prompts before sharing.') : generatedContent.type === 'concept-sort' ? (t('common.word_list_sort_notice') || 'Made from your word list, not from source material. Check the categories before sharing.') : generatedContent.type === 'memory-aid' ? (t('common.word_list_memory_aid_notice') || 'Made from your word list, not from source material. Check the memory cues before sharing.') : (t('common.word_list_seed_notice') || 'Made from your word list, not from source material. Check the definitions before sharing.')}
+                        {generatedContent.lessonPath.seed.topic && <span data-seed-topic className="block mt-1 text-xs">{t('common.word_list_topic', { topic: generatedContent.lessonPath.seed.topic }) || ('Words for the topic "' + generatedContent.lessonPath.seed.topic + '"')}</span>}
+                        {String(inputText || '').trim() && <span data-seed-source-unused className="block mt-1 text-xs">{t('common.seed_source_unused') || 'Any passage in your source box was not used.'}</span>}
+                        <span data-path-less-traveled className="block mt-1 text-xs italic font-semibold">{t('sidebar.path_fork_badge') || 'The path less traveled · experimental'}</span>
+                        {renderSeedFactCheck(generatedContent)}
+                        {generatedContent.type === 'sentence-frames' && (() => {
+                            const frames = generatedContent.data || {};
+                            const written = (String(frames.text || '') + ' ' + (Array.isArray(frames.items) ? frames.items.map(item => (item && item.text) || '').join(' ') : '')).toLowerCase();
+                            const unused = (generatedContent.lessonPath.seed.terms || []).filter(term => !written.includes(String(term).toLowerCase()));
+                            return unused.length > 0 && <p data-seed-unused className="mb-0 mt-1 text-xs">{t('common.word_list_unused', { terms: unused.join(', ') }) || ('Not used in a prompt yet: ' + unused.join(', ') + '. These words are still in the word bank.')}</p>;
+                        })()}
+                        {(() => {
+                            const wordKey = JSON.stringify(generatedContent.lessonPath.seed.terms || []);
+                            const wordTopic = generatedContent.lessonPath.seed.topic || '';
+                            const seedPath = (Array.isArray(history) ? history : []).filter(item => {
+                                const seed = item && item.lessonPath?.seed;
+                                if (!seed) return false;
+                                if (seed.kind === 'word-list' && JSON.stringify(seed.terms || []) === wordKey) return true;
+                                return !!wordTopic && ((seed.kind === 'topic' && seed.text === wordTopic) || (seed.kind === 'word-list' && seed.topic === wordTopic));
+                            }).slice(-12);
+                            return seedPath.length > 1 && (
+                                <nav data-seed-path aria-label={wordTopic ? (t('common.seed_path_aria') || 'Resources made from this topic') : (t('common.seed_path_words_aria') || 'Resources made from this word list')} className="mt-2">
+                                    <span className="text-xs font-semibold">{t('common.seed_path_label') || 'On this path:'}</span>
+                                    <ul className="m-0 mt-1 flex list-none flex-wrap gap-2 p-0">
+                                        {seedPath.map(item => (
+                                            <li key={item.id}>
+                                                {item.id === generatedContent.id
+                                                    ? <span aria-current="true" className="inline-flex min-h-11 items-center rounded-full border border-sky-700 bg-sky-700 px-3 text-xs font-bold text-white">{item.title || item.type}{' · '}{t('common.seed_path_here') || 'here'}</span>
+                                                    : <button type="button" onClick={() => handleRestoreView(item)} className="min-h-11 rounded-full border border-sky-400 bg-white px-3 text-xs font-bold text-sky-900 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700">{item.title || item.type}</button>}
+                                            </li>
+                                        ))}
+                                    </ul>
+                                </nav>
+                            );
+                        })()}
+                        <div className="mt-2 flex flex-wrap gap-2">
+                        {!aiCapability.text && <AlloAiSetupNotice t={t} />}
+                        <button type="button" data-seed-next="word-list" onClick={() => { setSourceVocabulary((generatedContent.lessonPath.seed.terms || []).join(', ')); if (generatedContent.lessonPath.seed.topic) setSourceTopic(generatedContent.lessonPath.seed.topic); setActiveSidebarTab('create'); setWorkspacePane('create'); setShowSourceGen(true); setExpandedTools(prev => prev.includes('source-input') ? prev : ['source-input', ...prev]); addToast(t('common.seed_next_toast') || 'The Road goes ever on and on. Add any details, then write your passage.', 'info'); }} className="min-h-11 rounded-lg border border-sky-400 bg-white px-3 py-2 text-xs font-bold text-sky-900 hover:bg-sky-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700">{t('common.seed_next_passage_words') || 'Write a passage that uses these words'}</button>
+                        {[['glossary', t('common.seed_also_glossary_words') || 'Also make a Glossary of these words'], ['concept-sort', t('common.seed_also_concept_sort_words') || 'Also make a Concept Sort with these words'], ['sentence-frames', t('common.seed_also_scaffolds_words') || 'Also make Writing Scaffolds with these words'], ['memory-aid', t('common.seed_also_memory_aid_words') || 'Also make Memory Aids with these words']].filter(([type]) => type !== generatedContent.type).map(([type, label]) => (
+                            <button key={type} type="button" data-seed-sibling={'words-' + type} disabled={isProcessing || !aiCapability.text} title={_alloAiSetupDoorway('text', t).title || undefined} onClick={() => handleGenerate(type, null, false, null, { seed: generatedContent.lessonPath.seed })} className="min-h-11 rounded-lg border border-sky-400 bg-white px-3 py-2 text-xs font-bold text-sky-900 hover:bg-sky-100 disabled:opacity-60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-sky-700">{label}</button>
+                        ))}
+                        </div>
+                    </div>
+                )}
+  </>);
+}
+
+const ResourceContext = { ResourceClarityFooter, ResourceSeedNotice };

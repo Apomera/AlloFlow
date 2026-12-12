@@ -88,11 +88,14 @@ requireText('remediation.html', [
     ['alloflow-portable-remediation-agent-skill-v0.2.9.zip', 'neutral Skill download']
 ]);
 requireText('ways-to-use.html', [
-    ['https://alloflow-cdn.pages.dev/app/', 'browser-app launch'],
-    ['no provider billing credential', 'embedded-key boundary'],
+    ['https://alloflow.dev/app/', 'browser-app launch'],
+    ['https://alloflow-cdn.pages.dev/app/', 'older project recovery'],
+    ['does not automatically back up your lessons or give you a paid AI account', 'hosting and account boundary'],
+    ['without encryption', 'browser key storage warning'],
     ['Student AI is off by default', 'student-AI default'],
     ['Not publicly deployed', 'remote MCP status'],
-    ['not be described as free AI', 'Pages/remediation separation']
+    ['Your service may charge for use', 'AI cost warning'],
+    ['The public browser app does not include this service', 'pilot separation']
 ]);
 requireText('whitepaper.html', [['downloads/AlloFlow-Document-Accessibility-White-Paper.md', 'downloadable white-paper source']]);
 if (!fs.existsSync(path.join(root, 'downloads', 'AlloFlow-Document-Accessibility-White-Paper.md'))) fail('downloads', 'white-paper Markdown missing');

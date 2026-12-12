@@ -274,11 +274,11 @@ describe('Wave 69 — 40 Verified Starter Packs & Sound Check Level 1 Syllable H
     expect(lvl1.activityNames).toEqual(['Syllable Claps', 'Syllable Blending']);
   });
 
-  it('ships verified Starter Packs including 10-language Family Kit, 3 new direct-download packs, and 3 Wave 68 Word Sounds packs', async () => {
+  it('ships verified Starter Packs including 14-language Family Kit, 3 new direct-download packs, and 3 Wave 68 Word Sounds packs', async () => {
     // Expanded to 64 packs; stays >= 60.
     expect(SP.PACKS.length).toBeGreaterThanOrEqual(60);
 
-    // 10-language Family Kit + 3 new direct-download packs verify closed
+    // 14-language Family Kit + 3 new direct-download packs verify closed
     for (const id of [
       'oer_multilingual_family_kit',
       'oer_science_water_cycle_g35',
@@ -295,7 +295,7 @@ describe('Wave 69 — 40 Verified Starter Packs & Sound Check Level 1 Syllable H
       expect(report.counts.look, `${id} look`).toBe(0);
       if (id === 'oer_multilingual_family_kit') {
         const parts = VERIFY.readParts(built.html);
-        expect(parts.lesson.bilingual.codes).toEqual(ALL_10);
+        expect(parts.lesson.bilingual.codes).toEqual([...ALL_10, 'ln', 'rw', 'rn', 'ps']);
       }
     }
 

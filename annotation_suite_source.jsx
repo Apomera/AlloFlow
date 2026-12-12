@@ -3493,7 +3493,42 @@ function mountWorkspace(container, options) {
 // HighlightOverlay. Phase 4 will add: renderAnnotationToHTML(annotation),
 // serializeForExport(annotations) for the doc_pipeline.
 window.AlloModules = window.AlloModules || {};
+// The host owns annotation state, sidebar permissions and recording lifecycle.
+function WorkspaceLayers({
+  annotations, mode, isTeacher, onSafetyFlag, setAnnotations,
+  color, width, shape, authorName, playSound, recording, onStop, onCancel,
+  showSidebar, onClose, onImport, contentAreaRef, onSidebarDelete,
+}) {
+  const remove = id => setAnnotations(prev => removeAnnotation(prev, id));
+  const update = (id, patch) => setAnnotations(prev => updateAnnotation(prev, id, patch));
+  const commit = stroke => {
+    const next = createDrawingFromStroke(stroke, { isTeacher, authorName });
+    if (!next) return;
+    setAnnotations(prev => [...prev, next]);
+    playSound('click');
+  };
+  const focus = id => {
+    const target = (annotations || []).find(a => a && a.id === id);
+    if (target && contentAreaRef.current) focusAnnotation(contentAreaRef.current, target);
+  };
+  return (
+    <>
+      <Overlay annotations={annotations} mode={mode} isTeacher={isTeacher} onSafetyFlag={onSafetyFlag}
+        onMove={(id, x, y) => update(id, { x: Math.max(0, x), y: Math.max(0, y) })}
+        onNoteChange={update} onNoteDelete={remove} onHighlightDelete={remove}
+        onVoiceDelete={remove} onDrawDelete={remove} />
+      {mode === 'draw' && <DrawingCapture active color={color} width={width} shape={shape}
+        annotations={annotations} isTeacher={isTeacher} onCommit={commit} onErase={remove} />}
+      {recording && <RecordingOverlay x={recording.x} y={recording.y}
+        elapsedSec={recording.elapsedSec} onStop={onStop} onCancel={onCancel} />}
+      {showSidebar && <Sidebar annotations={annotations} isTeacher={isTeacher}
+        onClose={onClose} onImport={onImport} onFocus={focus} onDelete={onSidebarDelete} />}
+    </>
+  );
+}
+
 window.AlloModules.AnnotationSuite = {
+  WorkspaceLayers,
   InquiryBridge: window.AlloFlowAnnotationInquiryBridge || null,
   STICKER_ICONS: STICKER_ICONS,
   STICKER_TYPES: STICKER_TYPES,

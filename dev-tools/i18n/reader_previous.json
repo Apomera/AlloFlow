@@ -1,0 +1,386 @@
+{
+  "acholi": {
+    "immersive.close": "Lor Immersive View",
+    "immersive.pos.newline": "Pok Layin",
+    "immersive.focus_reader_hint_paused": "Tap onyo Space i tuko · ← → navigate · +/− speed · [ ] chunk size · P pause-style · Esc closes",
+    "immersive.auto_advance_aria": "Auto-advance i next lok madwong",
+    "immersive.toggle_play_aria": "Lok tuko"
+  },
+  "amharic": {
+    "immersive.focus_reader_hint_playing": "ለማቆም ጠቅ ያድርጉ · ← → ይዘዋወሩ · +/− ፍጥነት · [ ] የቁራጭ መጠን · P የማቆም-ስልት"
+  },
+  "bengali": {
+    "immersive.device_pause_restarts": "এই ডিভাইস কণ্ঠ বাক্যের মাঝখান থেকে পুনরায় শুরু করতে পারে না। চালালে এই বাক্যটি শুরু থেকে শুরু হবে।",
+    "immersive.device_speed_restart": "নতুন ডিভাইস বক্তৃতা গতিতে চালালে এই বাক্যটি শুরু থেকে শুরু হবে।",
+    "immersive.pos.newline": "বিরতি",
+    "immersive.chunk_mood_tooltip": "সক্রিয় অংশের জন্য অ্যানিমেশন মুড · Enter চাপলে টাইপরাইটার রিভিল এড়ানো যায়",
+    "immersive.playback_speed_aria": "rollback গতি",
+    "immersive.toggle_play_aria": "টগল rollback",
+    "immersive.tap_mode_badge_reset": "শব্দে-ট্যাপ শুনুনে ফিরিয়ে আনুন"
+  },
+  "burmese": {
+    "immersive.close": "ပိတ်ပါ နှစ်မြှုပ်သော ကြည့်ပါ",
+    "immersive.pos.newline": "ခွဲ",
+    "immersive.toggle_play_aria": "ဖွင့်ခြင်း/ရပ်ခြင်း ပြောင်းပါ",
+    "immersive.teleprompter": "တယ်လီပရွမ်တာ",
+    "immersive.cinematic_crawl": "တယ်လီပရွမ်တာ"
+  },
+  "chin_falam": {
+    "immersive.syllables": "Syllable hna",
+    "immersive.nouns": "Noun hna",
+    "immersive.verbs": "Verb hna",
+    "immersive.adjectives": "Adjective hna"
+  },
+  "chin_hakha": {
+    "immersive.close": "Khar Immersive View",
+    "immersive.tap_speak": "Tap biafang ah hear it",
+    "immersive.tap_define": "Tap biafang ah hmu its definition le limceu",
+    "immersive.focus_reader_hint_playing": "Tap ah pause · ← → navigate · +/− speed · [ ] chunk size · P pause-style",
+    "immersive.focus_reader_hint_paused": "Tap asilole Space ah lentecel · ← → navigate · +/− speed · [ ] chunk size · P pause-style · Esc closes",
+    "immersive.chunk_mood_tooltip": "Animation mood caah active chunk · Lut skips typewriter reveal",
+    "immersive.auto_advance_aria": "Auto-advance ah next biacheo"
+  },
+  "chinese_simplified": {
+    "immersive.words_per_chunk_aria": "每块字数",
+    "immersive.chunk_mood_tooltip": "活动分块的动画情绪 · 回车键跳过逐字显示"
+  },
+  "chinese_traditional": {
+    "immersive.words_per_chunk_aria": "每塊字數",
+    "immersive.focus_reader_hint_playing": "點擊暂停 · ← → 導航 · +/− 速度 · [ ] 分塊大小 · P 暂停樣式",
+    "immersive.focus_reader_hint_paused": "點擊或空格鍵播放 · ← → 導航 · +/− 速度 · [ ] 分塊大小 · P 暂停樣式 · Esc 關閉",
+    "immersive.chunk_mood_tooltip": "活動分塊的動畫情緒 · 回車鍵跳過逐字顯示"
+  },
+  "dari": {
+    "immersive.text_size": "حجم متن",
+    "immersive.grammar_label": "نحو:",
+    "immersive.nouns": "أسماء",
+    "immersive.verbs": "أفعال",
+    "immersive.adjectives": "صنفات",
+    "immersive.adverbs": "ظروف",
+    "immersive.pos.noun": "نام",
+    "immersive.pos.adv": "ظرف",
+    "immersive.pos.markdown": "تنسیق",
+    "immersive.pos.newline": "فاصل",
+    "immersive.tap_speak": "کلیک نمایید روی کلمه لسماعها",
+    "immersive.focus_reader_hint_playing": "کلیک نمایید لخیریست مؤقت · ← → تنقل · +/− سرعت · [ ] حجم بخش · P نمط اخیریست",
+    "immersive.toggle_play_aria": "تبدیل پخش"
+  },
+  "farsi": {
+    "immersive.text_size": "حجم متن",
+    "immersive.grammar_label": "نحو:",
+    "immersive.nouns": "أسماء",
+    "immersive.verbs": "أفعال",
+    "immersive.adjectives": "پایهات",
+    "immersive.adverbs": "ظروف",
+    "immersive.pos.noun": "نام",
+    "immersive.pos.adv": "ظرف",
+    "immersive.pos.markdown": "تنسیق",
+    "immersive.pos.newline": "فاصل",
+    "immersive.tap_speak": "کلیک کنید روی کلمه لسماعها",
+    "immersive.focus_reader_hint_playing": "کلیک کنید لخیریست مؤقت · ← → تنقل · +/− سرعت · [ ] حجم بخش · P نمط اخیریست",
+    "immersive.toggle_play_aria": "تبدیل پخش"
+  },
+  "french": {
+    "immersive.focus_reader_hint_playing": "Touche pour pauser · ← → naviguer · +/− vitesse · [ ] taille du fragment · P style de pause",
+    "immersive.focus_reader_hint_paused": "Touche ou Espace pour jouer · ← → naviguer · +/− vitesse · [ ] taille du fragment · P style de pause · Échap pour fermer",
+    "immersive.chunk_mood_tooltip": "Ambiance d'animation du fragment actif · Entrée saute la révélation à la machine à écrire"
+  },
+  "french_canadian": {
+    "immersive.focus_reader_hint_playing": "Touche pour pauser · ← → naviguer · +/− vitesse · [ ] taille du fragment · P style de pause",
+    "immersive.focus_reader_hint_paused": "Touche ou Espace pour jouer · ← → naviguer · +/− vitesse · [ ] taille du fragment · P style de pause · Échap pour fermer",
+    "immersive.chunk_mood_tooltip": "Ambiance d'animation du fragment actif · Entrée saute la révélation à la machine à écrire"
+  },
+  "german": {
+    "immersive.nouns": "Neinuns",
+    "immersive.highlight_nouns": "Hochhell Neinuns (Blue)",
+    "immersive.highlight_verbs": "Hochhell Verbs (Red)",
+    "immersive.close": "Schließen Ichmmersive Ansicht",
+    "immersive.pos.noun": "Neinun",
+    "immersive.font_lexend": "Lexend (lesaktivieren)",
+    "immersive.auto_advance_aria": "Auto-advance zu nächste gesendetence",
+    "immersive.playback_speed_aria": "Abspielenzurück Geschwindigkeit"
+  },
+  "greek": {
+    "immersive.close": "Κλείσιμο Εμβυθιστικός Προβολή",
+    "immersive.pos.newline": "Αλλαγή"
+  },
+  "gujarati": {
+    "immersive.resume_sentence": "ફરી શરૂ કરો",
+    "immersive.toggle_syllables": "સિલેબલ વિભાજન ટૉગલ કરો",
+    "immersive.pos.newline": "વિરામ",
+    "immersive.chunk_mood_tooltip": "સક્રિય ચંક માટે એનિમેશન મૂડ · Enter ટાઇપરાઇટર રીવીલ છોડે છે"
+  },
+  "hausa": {
+    "immersive.text_size": "rubutu Size",
+    "immersive.adverbs": "Bayanai",
+    "immersive.close": "Rufe Immersive Duba",
+    "immersive.pos.adv": "Bayani",
+    "immersive.auto_advance_aria": "Auto-advance zuwa na gaba jimla",
+    "immersive.playback_speed_aria": "Playback gudu"
+  },
+  "hindi": {
+    "immersive.close": "बंद करें इमर्सिव देखें",
+    "immersive.pos.newline": "विराम",
+    "immersive.chunk_mood_tooltip": "सक्रिय चंक के लिए एनिमेशन मूड · Enter टाइपराइटर रिवील को छोड़ देता है",
+    "immersive.auto_advance_aria": "स्वतः-आगे बढ़ें को अगला वाक्य",
+    "immersive.toggle_play_aria": "चलाना या रोकना बदलें",
+    "immersive.pause_teleprompter": "टेलीप्रॉम्प्टर रोकें"
+  },
+  "hmong": {
+    "immersive.speed": "ceev",
+    "immersive.text_size": "cov ntawv Size",
+    "immersive.grammar_label": "Kev sau:",
+    "immersive.adjectives": "Lus piav",
+    "immersive.adverbs": "Lus pab",
+    "immersive.highlight_adverbs": "Cim Cov Lus Piav Lus Ua (Paj Yeeb)",
+    "immersive.close": "Kaw Kiv ntsuab Saib",
+    "immersive.pos.adj": "Lus piav",
+    "immersive.pos.adv": "Lus pab",
+    "immersive.pos.newline": "So",
+    "immersive.tap_speak": "Tap lo lus mus hear it",
+    "immersive.focus_reader_hint_paused": "Kov los sis Space kom ua si · ← → txav · +/− ceev · [ ] qhov loj ntawm ntu · P hom nres · Esc kaw",
+    "immersive.auto_advance_aria": "Auto-advance mus tom ntej kab lus",
+    "immersive.playback_speed_aria": "Playback ceev"
+  },
+  "igbo": {
+    "immersive.speed": "ngwa ngwa",
+    "immersive.text_size": "ederede Size",
+    "immersive.close": "Mechie Immersive Lee",
+    "immersive.tap_speak": "Tap otu okwu na hear it",
+    "immersive.chunk_mood_tooltip": "Mmetụta animation maka akụkụ na-arụ ọrụ · Enter na-awụfe ngosipụta typewriter",
+    "immersive.auto_advance_aria": "Auto-advance na na-esote ahịrịokwu",
+    "immersive.playback_speed_aria": "Playback ngwa ngwa"
+  },
+  "indonesian": {
+    "immersive.text_size": "teks Size",
+    "immersive.close": "Tutup Immersive Lihat",
+    "immersive.pos.newline": "Jeda",
+    "immersive.focus_reader_hint_paused": "Ketuk atau Spasi untuk bermain · ← → navigasi · +/− kecepatan · [ ] ukuran potongan · P gaya jeda · Esc menutup",
+    "immersive.auto_advance_aria": "Otomatis-maju ke berikutnya kalimat",
+    "immersive.playback_speed_aria": "Playback kecepatan"
+  },
+  "italian": {
+    "immersive.text_size": "testo Size",
+    "immersive.close": "Chiudi Immersivo Visualizza",
+    "immersive.auto_advance_aria": "Auto-advance un successivo frasi",
+    "immersive.playback_speed_aria": "Playback velocità"
+  },
+  "japanese": {
+    "immersive.chunk_mood_tooltip": "アクティブチャンクのアニメーション気分 · Enterでタイプライター表示をスキップ"
+  },
+  "kannada": {
+    "immersive.pos.newline": "ವಿರಾಮ",
+    "immersive.chunk_mood_tooltip": "ಸಕ್ರಿಯ ತುಣುಕಿಗೆ ಅನಿಮೇಷನ್ ಮನಸ್ಥಿತಿ · Enter ಟೈಪ್‌ರೈಟರ್ ಪ್ರಕಟಣೆಯನ್ನು ಬಿಟ್ಟುಬಿಡುತ್ತದೆ"
+  },
+  "karen": {
+    "immersive.close": "ကးတံၢ် Immersive View",
+    "immersive.tap_speak": "Tap တၢ်ကတိၤ ဆူ hear it",
+    "immersive.tap_define": "Tap တၢ်ကတိၤ ဆူ ထံၣ်တၢ် its definition ဒီး တၢ်ဂီၤ",
+    "immersive.focus_reader_hint_playing": "Tap ဆူ pause · ← → navigate · +/− speed · [ ] chunk size · P pause-style",
+    "immersive.focus_reader_hint_paused": "Tap မ့တမ့် Space ဆူ ဂဲၤလိၥ် · ← → navigate · +/− speed · [ ] chunk size · P pause-style · Esc closes",
+    "immersive.chunk_mood_tooltip": "Animation mood လ၁် active chunk · နုၥ်လီၤ skips typewriter reveal",
+    "immersive.auto_advance_aria": "Auto-advance ဆူ next တၢ်ကတိၤထူ"
+  },
+  "khmer": {
+    "immersive.toggle_syllables": "បើក/បិទ ព្យាង្គ",
+    "immersive.close": "បិទ ជ្រាលជ្រៅ មើល",
+    "immersive.pos.newline": "បំបែក",
+    "immersive.focus_reader_hint_playing": "ប៉ះដើម្បីផ្អាក · ← → រុករក · +/− ល្បឿន · [ ] ទំហំចំណិត · P រចនាប័ទ្មផ្អាក",
+    "immersive.focus_reader_hint_paused": "ប៉ះ ឬ Space ដើម្បីលេង · ← → រុករក · +/− ល្បឿន · [ ] ទំហំចំណិត · P រចនាប័ទ្មផ្អាក · Esc បិទ",
+    "immersive.teleprompter": "ឧបករណ៍ជំនួយអានអត្ថបទ",
+    "immersive.cinematic_crawl": "ឧបករណ៍ជំនួយអានអត្ថបទ"
+  },
+  "kinyarwanda": {
+    "immersive.text_size": "inyandiko Size",
+    "immersive.close": "Funga Birimo Reba",
+    "immersive.auto_advance_aria": "Auto-advance ku cyikurikira interuro",
+    "immersive.playback_speed_aria": "Playback umuvuduko",
+    "immersive.toggle_play_aria": "Tangiza cyangwa uhagarike gukina"
+  },
+  "kirundi": {
+    "immersive.text_size": "inyandiko Size",
+    "immersive.close": "Yugara Birimo Raba",
+    "immersive.auto_advance_aria": "Auto-advance ku cikurikira umurongo w'amajambo",
+    "immersive.playback_speed_aria": "Playback umuvuduko"
+  },
+  "korean": {
+    "immersive.close": "닫기 몰입형 보기",
+    "immersive.auto_advance_aria": "자동-진출 에 다음 문장"
+  },
+  "lao": {
+    "immersive.toggle_spacing": "ເປີດ ຫຼື ປິດການເພີ່ມໄລຍະຫ່າງລະຫວ່າງຕົວອັກສອນ"
+  },
+  "latin": {
+    "immersive.text_size": "textus Size",
+    "immersive.toggle_syllables": "Syllabās mūtā",
+    "immersive.close": "Claude Immersive Aspice",
+    "immersive.pos.newline": "Intervallum",
+    "immersive.focus_reader_hint_paused": "Tange aut Space ut incipias · ← → naviga · +/− celeritas · [ ] magnitudo partis · P stilus pausae · Esc claudit",
+    "immersive.auto_advance_aria": "Auto-advance ad proximus sententia",
+    "immersive.playback_speed_aria": "Playback celeritās"
+  },
+  "lingala": {
+    "immersive.text_size": "makomi Size",
+    "immersive.toggle_syllables": "Bongolá Syllabification",
+    "immersive.close": "Kangá Mozindo Talá",
+    "immersive.chunk_mood_tooltip": "Mayoki ya animation mpo na eteni oyo ezali kosala · Enter elekaka bomonisi ya machine à écrire",
+    "immersive.auto_advance_aria": "Auto-advance na oyo elandi fraze",
+    "immersive.playback_speed_aria": "Playback mbangu"
+  },
+  "malayalam": {
+    "immersive.pos.newline": "ബ്രേക്ക്",
+    "immersive.chunk_mood_tooltip": "സജീവ ഭാഗത്തിനുള്ള ആനിമേഷൻ മൂഡ് · Enter ടൈപ്പ്റൈറ്റർ വെളിപ്പെടുത്തൽ ഒഴിവാക്കുന്നു"
+  },
+  "marathi": {
+    "immersive.resume_sentence": "पुन्हा सुरू करा",
+    "immersive.syllables": "अक्षरे",
+    "immersive.toggle_syllables": "अक्षर विभाजन चालू/बंद करा",
+    "immersive.pos.newline": "खंड",
+    "immersive.chunk_mood_tooltip": "सक्रिय विभागासाठी अॅनिमेशन मूड · Enter टाइपरायटर प्रकटीकरण वगळते",
+    "immersive.auto_advance_aria": "पुढील वाक्याकडे स्वयं-पुढे जा"
+  },
+  "marshallese": {
+    "immersive.close": "Kiili Immersive View",
+    "immersive.tap_speak": "Tap a naan ñan hear it",
+    "immersive.tap_define": "Tap a naan ñan lo its definition im pija",
+    "immersive.focus_reader_hint_playing": "Tap ñan pause · ← → navigate · +/− speed · [ ] chunk size · P pause-style",
+    "immersive.focus_reader_hint_paused": "Tap ak Space ñan ikkure · ← → navigate · +/− speed · [ ] chunk size · P pause-style · Esc closes",
+    "immersive.chunk_mood_tooltip": "Animation mood ñan active chunk · Deḷọñ skips typewriter reveal",
+    "immersive.auto_advance_aria": "Auto-advance ñan next sentence"
+  },
+  "nepali": {
+    "immersive.resume_sentence": "पुनः सुरु गर्नुहोस्",
+    "immersive.syllables": "अक्षरहरू",
+    "immersive.toggle_syllables": "अक्षरहरू देखाउनुहोस्/लुकाउनुहोस्",
+    "immersive.close": "बन्द गर्नुहोस् इमर्सिभ हेर्नुहोस्",
+    "immersive.pos.newline": "विराम",
+    "immersive.toggle_play_aria": "बजाउन वा रोक्न थिच्नुहोस्",
+    "immersive.pause_teleprompter": "टेलिप्रम्प्टर रोक्नुहोस्"
+  },
+  "pashto": {
+    "immersive.text_size": "حجم متن",
+    "immersive.grammar_label": "نحاو:",
+    "immersive.nouns": "أسماء",
+    "immersive.verbs": "أفعال",
+    "immersive.adjectives": "ټولګیات",
+    "immersive.adverbs": "ظراوف",
+    "immersive.pos.adv": "ظرف",
+    "immersive.pos.markdown": "تنسیق",
+    "immersive.pos.newline": "فاصل",
+    "immersive.tap_speak": "کلیک وکړئ په کلمه لسماعها",
+    "immersive.words_per_chunk_aria": "کلمات زه هر جزء",
+    "immersive.focus_reader_hint_playing": "کلیک وکړئ للراوکیں مؤقت · ← → تنقل · +/− سرعت · [ ] حجم جزء · P نمط راوکیں",
+    "immersive.chunk_mood_tooltip": "د فعالې برخې لپاره د انیمیشن مزاج · Enter د ټایپ رایټر کشف څخه تیریږي",
+    "immersive.toggle_play_aria": "غږول پیل/ودروئ",
+    "immersive.grammar_key": "د ګرامر کیلي"
+  },
+  "polish": {
+    "immersive.adverbs": "Namowyja",
+    "immersive.highlight_adverbs": "Zaznacz namowyja (fioletowy)",
+    "immersive.tap_speak": "Kliknij na słowo, aby usłyszeć jego",
+    "immersive.chunk_mood_tooltip": "Nastrój animacji dla aktywnego fragmentu · Enter pomija odsłanianie maszynowe"
+  },
+  "portuguese_angola": {
+    "immersive.close": "Fechar Imersivo Ver",
+    "immersive.chunk_mood_tooltip": "Humor da animação do trecho ativo · Enter pula a animação tipo máquina de escrever",
+    "immersive.tap_mode_badge_reset": "Voltar toque-na-palavra para Ouvir"
+  },
+  "portuguese_brazil": {
+    "immersive.chunk_mood_tooltip": "Humor da animação do trecho ativo · Enter pula a animação tipo máquina de escrever",
+    "immersive.tap_mode_badge_reset": "Voltar o toque na palavra para Ouvir"
+  },
+  "portuguese_portugal": {
+    "immersive.chunk_mood_tooltip": "Humor da animação do trecho ativo · Enter pula a animação tipo máquina de escrever"
+  },
+  "punjabi": {
+    "immersive.resume_sentence": "ਮੁੜ ਸ਼ੁਰੂ ਕਰੋ",
+    "immersive.close": "ਬੰਦ ਕਰੋ ਡੂੰਘਾ ਦੇਖੋ",
+    "immersive.pos.newline": "ਬ੍ਰੇਕ",
+    "immersive.toggle_play_aria": "ਚਲਾਓ ਜਾਂ ਰੋਕੋ"
+  },
+  "romanian": {
+    "immersive.text_size": "text Size",
+    "immersive.close": "Închide Imersiv Vizualizează",
+    "immersive.pos.newline": "Pauză",
+    "immersive.focus_reader_hint_playing": "Atingeți pentru pauză · ← → navigare · +/− viteză · [ ] dimensiune bucată · P stil pauză",
+    "immersive.focus_reader_hint_paused": "Atingeți sau Space pentru a juca · ← → navigare · +/− viteză · [ ] dimensiune bucată · P stil pauză · Esc pentru închidere",
+    "immersive.auto_advance_aria": "Auto-advance la următor propoziție",
+    "immersive.playback_speed_aria": "Playback viteză"
+  },
+  "russian": {
+    "immersive.multi_word_pace": "{count} слова за раз · выделение начала"
+  },
+  "somali": {
+    "immersive.focus_reader_hint_paused": "Taabo ama Space si aad u cisbiso · ← → marin-habayn · +/− xawaaraha · [ ] cabbirka qaybta · P qaab-hakad · Esc xidhid",
+    "immersive.chunk_mood_tooltip": "Dareenka sawir-gacmeedka qaybta firfircoon · Enter ayaa booda muujinta typewriter"
+  },
+  "spanish_castilian": {
+    "immersive.chunk_mood_tooltip": "Ánimo de animación para el fragmento activo · Enter omite la revelación de máquina de escribir"
+  },
+  "spanish_latin_america": {
+    "immersive.chunk_mood_tooltip": "Ánimo de animación para el fragmento activo · Enter omite la revelación de máquina de escribir",
+    "immersive.tap_mode_badge_reset": "Volver tocar-una-palabra a Escuchar"
+  },
+  "swahili": {
+    "immersive.text_size": "maandishi Size",
+    "immersive.close": "Funga Ya kuvutia Tazama",
+    "immersive.auto_advance_aria": "Otomatiki-advance kwa inayofuata sentensi",
+    "immersive.playback_speed_aria": "Playback kasi",
+    "immersive.toggle_play_aria": "Cheza au simamisha"
+  },
+  "tagalog": {
+    "immersive.text_size": "teksto Size",
+    "immersive.close": "Isara Imersibo Tingnan",
+    "immersive.focus_reader_hint_paused": "I-tap o Space para magpatugtog · ← → lumipat · +/− bilis · [ ] laki ng bahagi · P istilo ng pag-pause · Esc para isara",
+    "immersive.chunk_mood_tooltip": "Mood ng animasyon para sa aktibong chunk · Nilalaktawan ng Enter ang pagpapakitang parang makinilya",
+    "immersive.auto_advance_aria": "Awtomatiko-advance sa susunod pangungusap",
+    "immersive.playback_speed_aria": "Playback bilis",
+    "immersive.tap_mode_badge_reset": "Ibalik ang tap-ng-salita sa Makinig"
+  },
+  "tamil": {
+    "immersive.close": "மூடு மூழ்கடிக்கும் காண்",
+    "immersive.pos.newline": "இடைவெளி",
+    "immersive.toggle_play_aria": "இயக்கத்தை மாற்று"
+  },
+  "telugu": {
+    "immersive.toggle_syllables": "అక్షరాలు ఆన్/ఆఫ్ చేయండి",
+    "immersive.close": "మూసివేయి మునిగే చూడు",
+    "immersive.pos.newline": "విరామం"
+  },
+  "thai": {
+    "immersive.focus_reader_hint_playing": "แตะเพื่อหยุด · ← → นำทาง · +/- ความเร็ว · [ ] ขนาดช่วง · P สไตล์หยุด",
+    "immersive.focus_reader_hint_paused": "แตะหรือ Space เพื่อเล่น · ← → นำทาง · +/- ความเร็ว · [ ] ขนาดช่วง · P สไตล์หยุด · Esc ปิด",
+    "immersive.chunk_mood_tooltip": "อารมณ์แอนิเมชันสำหรับช่วงที่ใช้งาน · Enter ข้ามการเผยพิมพ์ดีด"
+  },
+  "tigrinya": {
+    "immersive.focus_reader_hint_playing": "ንምቕናስ ጠወቕ · ← → ምውጻእ · +/− ፍጥነት · [ ] ናይ ቅንጥቦ ስፍሓት · P ናይ ምቕናስ ኣገባብ",
+    "immersive.focus_reader_hint_paused": "ንምጽዋት ጠወቕ ወይ Space · ← → ምውጻእ · +/− ፍጥነት · [ ] ናይ ቅንጥቦ ስፍሓት · P ናይ ምቕናስ ኣገባብ · Esc ይዓጹ"
+  },
+  "ukrainian": {
+    "immersive.close": "Закрити Захоплюючий Перегляд",
+    "immersive.focus_reader_hint_paused": "Натисніть або Space для відтворення · ← → навігація · +/− швидкість · [ ] розмір блоку · P стиль паузи · Esc закриває"
+  },
+  "urdu": {
+    "immersive.grammar_label": "نحاور:",
+    "immersive.nouns": "أسماء",
+    "immersive.verbs": "أفعال",
+    "immersive.adjectives": "جماعتات",
+    "immersive.adverbs": "ظراورف",
+    "immersive.pos.noun": "نام",
+    "immersive.pos.newline": "فاصل",
+    "immersive.tap_speak": "کلک کریں پر لفظ لسماعها",
+    "immersive.words_per_chunk_aria": "فاظ میں ہر جزء",
+    "immersive.focus_reader_hint_playing": "کلک کریں للراورکیں مؤقت · ← → تنقل · +/− رفتار · [ ] حجم جزء · P نمط راورکیں",
+    "immersive.toggle_play_aria": "چلائیں یا روکیں",
+    "immersive.grammar_key": "قواعد کلید"
+  },
+  "vietnamese": {
+    "immersive.close": "Đóng Chế độ Xem Đắm chìm",
+    "immersive.chunk_mood_tooltip": "Tâm trạng hoạt ảnh cho đoạn đang hoạt động · Enter bỏ qua hiệu ứng máy đánh chữ"
+  },
+  "yoruba": {
+    "immersive.text_size": "ọrọ Size",
+    "immersive.close": "Tipa Immersive Wo",
+    "immersive.playback_speed_aria": "Playback iyara"
+  }
+}

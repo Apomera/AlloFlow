@@ -248,8 +248,8 @@ describe.each([
 // ── Panel: mode picker + writer + configOverride carriage ──────────────────
 describe.each([
   'view_sidebar_panels_source.jsx',
-  'view_sidebar_panels_module.js',
-  path.join('desktop', 'web-app', 'public', 'view_sidebar_panels_module.js'),
+  'view_sidebar_activities_module.js',
+  path.join('desktop', 'web-app', 'public', 'view_sidebar_activities_module.js'),
 ])('%s — BrainstormPanel activity modes', (relPath) => {
   const src = read(relPath);
 
@@ -442,6 +442,7 @@ describe('kind-aware ladder prompts and export (2026-08-16 follow-up)', () => {
 describe('ANTI loader pins — Activities modules', () => {
   const MODULES = [
     'view_sidebar_panels_module.js',
+    'view_sidebar_activities_module.js',
     'generate_dispatcher_module.js',
     'view_brainstorm_module.js',
     'tool_catalog_module.js',

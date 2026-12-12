@@ -113,28 +113,31 @@
 </details>
 </header>
 
-<main id="main" tabindex="-1" class="maker">
+<main id="main" tabindex="-1" class="maker" data-guided-maker>
   <div class="wrap wrap-narrow">
     <h1>Make math fact practice</h1>
-    <p class="scope" id="what-practice-is">Practice with feedback on every fact, for learning math facts by heart.</p>
-    <p class="standards-tag">Practices CCSS 1.OA.C.6 (add and subtract within 10), 2.OA.B.2 (fluently within 20 by the end of grade 2), and 3.OA.C.7 (multiply and divide within 100 by the end of grade 3).</p>
-
-    <nav class="math-mode-switch" aria-label="Math activity mode">
-      <a class="math-mode-tab is-active" href="packets-math-practice.html" aria-current="page"><strong>Math Fact Practice</strong><span>Feedback and retry on every fact</span></a>
-      <a class="math-mode-tab" href="packets-check.html" id="switch-to-math-check"><strong>Math Check</strong><span>Timed, 1 try (which number is bigger, missing number in a fact, math facts, or your own)</span></a>
-    </nav>
-
-    <div id="reopen" class="reopen" hidden>
-      <p class="reopen-row">
-        <button type="button" class="btn btn-text btn-small" id="reopen-choose" aria-describedby="reopen-hint">Open a file I made</button>
-        <span class="hint" id="reopen-hint">Start from a practice file you saved before, or drop one here.<span class="reopen-more"> Then change what you want. It is read on this device only.</span></span>
-      </p>
-      <input type="file" id="reopen-file" accept=".html,.htm,text/html" hidden aria-label="A practice file you made before">
-      <div id="reopen-note" class="note reopen-note" tabindex="-1" hidden>
-        <p id="reopen-line" class="reopen-line"></p>
-        <ul id="reopen-list"></ul>
-        <p class="row reopen-actions"><a class="btn btn-small" id="reopen-page" href="packets.html" hidden>Open that page</a><button type="button" class="btn btn-text btn-small" id="reopen-close">Close</button></p>
+    <div class="maker-tools">
+      <details class="maker-info">
+        <summary>Teaching notes</summary>
+        <p class="scope" id="what-practice-is">Practice with feedback on every fact, for learning math facts by heart.</p>
+        <p class="standards-tag">Practices CCSS 1.OA.C.6 (add and subtract within 10), 2.OA.B.2 (fluently within 20 by the end of grade 2), and 3.OA.C.7 (multiply and divide within 100 by the end of grade 3).</p>
+      </details>
+      <div id="reopen" class="reopen" hidden>
+        <p class="reopen-row">
+          <button type="button" class="btn btn-text btn-small" id="reopen-choose" aria-describedby="reopen-hint">Open a file I made</button>
+          <span class="hint" id="reopen-hint">Start from a practice file you saved before, or drop one here.<span class="reopen-more"> Then change what you want. It is read on this device only.</span></span>
+        </p>
+        <input type="file" id="reopen-file" accept=".html,.htm,text/html" hidden aria-label="A practice file you made before">
+        <div id="reopen-note" class="note reopen-note" tabindex="-1" hidden>
+          <p id="reopen-line" class="reopen-line"></p>
+          <ul id="reopen-list"></ul>
+          <p class="row reopen-actions"><a class="btn btn-small" id="reopen-page" href="packets.html" hidden>Open that page</a><button type="button" class="btn btn-text btn-small" id="reopen-close">Close</button></p>
+        </div>
       </div>
+      <nav class="math-mode-switch" aria-label="Math activity mode">
+        <a class="math-mode-tab is-active" href="packets-math-practice.html" aria-current="page"><strong>Math Fact Practice</strong><span>Feedback and retry on every fact</span></a>
+        <a class="math-mode-tab" href="packets-check.html" id="switch-to-math-check"><strong>Math Check</strong><span>Timed, 1 try (which number is bigger, missing number in a fact, math facts, or your own)</span></a>
+      </nav>
     </div>
 
     <nav aria-label="Steps">
@@ -148,7 +151,7 @@
     <noscript><p class="note note-problem">This page needs JavaScript to put the file together. Nothing is sent anywhere.</p></noscript>
 
     <div id="loading" class="sheet">
-      <p class="count-line" role="status">Getting the parts of the page, about 2.0 MB.</p>
+      <p class="count-line" role="status">Getting the parts of the page, about 2.1 MB.</p>
       <p class="hint">If this line is still here after a minute, load the page again.</p>
     </div>
 
@@ -161,15 +164,15 @@
     <section id="step-1" class="sheet" aria-labelledby="step-1-title" hidden>
       <p class="kicker">Step 1 of 3</p>
       <h2 id="step-1-title" tabindex="-1">What to practice</h2>
-      <p class="sheet-intro">Choose the kind of facts and a set of them. Or type your own facts.</p>
+      <p class="sheet-intro">Pick an operation to see the sets, or enter your own facts.</p>
       <fieldset class="block">
         <legend>Kind of facts</legend>
         <div class="radios" id="kinds">
-          <label class="radio"><input type="radio" name="kind" value="add"> Addition</label>
-          <label class="radio"><input type="radio" name="kind" value="sub"> Subtraction</label>
-          <label class="radio"><input type="radio" name="kind" value="mul"> Multiplication</label>
-          <label class="radio"><input type="radio" name="kind" value="div"> Division</label>
-          <label class="radio"><input type="radio" name="kind" value="own"> My own facts</label>
+          <label class="radio"><input type="radio" name="kind" value="add"> <span class="math-sign" aria-hidden="true" data-sign="+"></span> Addition</label>
+          <label class="radio"><input type="radio" name="kind" value="sub"> <span class="math-sign" aria-hidden="true" data-sign="−"></span> Subtraction</label>
+          <label class="radio"><input type="radio" name="kind" value="mul"> <span class="math-sign" aria-hidden="true" data-sign="×"></span> Multiplication</label>
+          <label class="radio"><input type="radio" name="kind" value="div"> <span class="math-sign" aria-hidden="true" data-sign="÷"></span> Division</label>
+          <label class="radio"><input type="radio" name="kind" value="own"> <span class="math-sign" aria-hidden="true" data-sign="…"></span> My own facts</label>
         </div>
       </fieldset>
 
@@ -199,23 +202,28 @@
         <p id="set-facts" class="result-sub"></p>
       </div>
 
-      <fieldset class="block" id="math-presets">
-        <legend>Saved presets on this device</legend>
-        <p class="hint" id="math-preset-hint">Save a setup to reuse later on this browser. Nothing leaves your device.</p>
-        <div class="starter-row">
-          <label for="math-preset-select">Saved setup</label>
-          <select id="math-preset-select" aria-describedby="math-preset-hint">
-            <option value="">Choose a saved preset</option>
-          </select>
-          <button type="button" class="btn btn-small" id="math-preset-delete" disabled>Delete</button>
+      <details class="maker-fold" id="preset-choices">
+        <summary>Save or reuse a setup</summary>
+        <div class="more-body">
+          <fieldset class="block" id="math-presets">
+            <legend>Saved presets on this device</legend>
+            <p class="hint" id="math-preset-hint">Save a setup to reuse later on this browser. Nothing leaves your device.</p>
+            <div class="starter-row">
+              <label for="math-preset-select">Saved setup</label>
+              <select id="math-preset-select" aria-describedby="math-preset-hint">
+                <option value="">Choose a saved preset</option>
+              </select>
+              <button type="button" class="btn btn-small" id="math-preset-delete" disabled>Delete</button>
+            </div>
+            <div class="starter-row">
+              <label for="math-preset-name">Preset name</label>
+              <input type="text" id="math-preset-name" maxlength="60" autocomplete="off" placeholder="Example: 7s rehearsal">
+              <button type="button" class="btn btn-small" id="math-preset-save">Save preset</button>
+            </div>
+            <p id="math-preset-status" class="result-sub" role="status"></p>
+          </fieldset>
         </div>
-        <div class="starter-row">
-          <label for="math-preset-name">Preset name</label>
-          <input type="text" id="math-preset-name" maxlength="60" autocomplete="off" placeholder="Example: 7s rehearsal">
-          <button type="button" class="btn btn-small" id="math-preset-save">Save preset</button>
-        </div>
-        <p id="math-preset-status" class="result-sub" role="status"></p>
-      </fieldset>
+      </details>
 
       <div class="actions">
         <button type="button" class="btn btn-primary push" id="next-1">Next: how to practice</button>
@@ -227,39 +235,23 @@
       <p class="kicker">Step 2 of 3</p>
       <h2 id="step-2-title" tabindex="-1">How to practice</h2>
       <p id="rehearse-note" class="note" role="status" hidden></p>
-      <p class="sheet-intro" id="when-line">Accuracy first: use cover, copy, compare until the facts are right. Practice for speed comes later.</p>
+      <p class="sheet-intro" id="method-intro">Choose how the student will learn these facts.</p>
+      <p class="hint" id="method-facts"></p>
       <fieldset class="block">
         <legend class="sr-only">How to practice</legend>
         <div class="choices" id="methods">
           <label class="choice"><input type="radio" name="method" value="ccc">
-            <span class="choice-name">Cover, copy, compare (study answer first)</span>
-            <span class="choice-line">The student looks at a fact and its answer, covers it, types the answer from memory, then sees if it matches. A wrong answer is shown again and typed again.</span>
-            <span class="choice-example">Example: 7 × 8 = 56 is shown. Cover it, then type the answer from memory. Answer: 56.</span>
+            <span class="choice-name">Cover, copy, compare</span>
+            <span class="choice-line">Practice each fact in the set. The student types an answer and sees if it matches.</span>
+            <span class="choice-example" id="ccc-example">Example: 7 × 8 = 56 is shown. Cover it, then type the answer from memory. Answer: 56.</span>
           </label>
           <label class="choice"><input type="radio" name="method" value="rehearsal">
             <span class="choice-name">Rehearsal with known facts</span>
-            <span class="choice-line">Up to 3 new facts, mixed in among facts the student already knows, so most answers are right. Based on incremental rehearsal.</span>
-            <span class="choice-example">Example: The new fact 7 × 8 = 56 is shown first. Then come 7 × 10, a fact the student knows, and 7 × 8 again. Type the answer. Answer: 70, then 56.</span>
+            <span class="choice-line">Mix up to 3 new facts with ones the student already knows.</span>
+            <span class="choice-example" id="rehearsal-example">Example: The new fact 7 × 8 = 56 is shown first. Then come 7 × 10, a fact the student knows, and 7 × 8 again. Type the answer. Answer: 70, then 56.</span>
           </label>
         </div>
       </fieldset>
-
-      <fieldset class="block" id="panel-recall">
-        <legend>When answers are shown</legend>
-        <div class="radios radios-stack" id="recall-options">
-          <label class="radio"><input type="radio" name="recall" value="study" checked>
-            <span>Study answer first <span class="radio-sub">Shows the fact and answer to study before covering it (standard cover, copy, compare or new-fact introduction).</span></span>
-          </label>
-          <label class="radio"><input type="radio" name="recall" value="memory">
-            <span>Hide answers first — answer from memory <span class="radio-sub">Every card opens covered with the number pad ready. The student answers from memory first and only sees the answer after trying.</span></span>
-          </label>
-        </div>
-      </fieldset>
-
-      <div class="block" id="teach-missed-block">
-        <label class="radio"><input type="checkbox" id="f-teach-missed" checked aria-describedby="teach-missed-hint"> <span>After a miss, teach the fact</span></label>
-        <span class="hint" id="teach-missed-hint">When all 3 tries on a card are used, the file shows the fact with its answer, a line that counts it out, and a dot picture when the numbers are small. That card asks nothing and changes no count. The saved results note which cards showed it.</span>
-      </div>
 
       <fieldset class="block" id="panel-known" hidden>
         <legend>Facts the student already knows</legend>
@@ -271,10 +263,33 @@
         </div>
       </fieldset>
 
+      <details class="maker-fold" id="math-help">
+        <summary>Answers and help <span class="more-now" id="math-help-now"></span></summary>
+        <div class="more-body">
+          <fieldset class="block" id="panel-recall">
+            <legend>When answers are shown</legend>
+            <div class="radios radios-stack" id="recall-options">
+              <label class="radio"><input type="radio" name="recall" value="study" checked>
+                <span>Study answer first <span class="radio-sub">Show the answer before the student tries a new fact.</span></span>
+              </label>
+              <label class="radio"><input type="radio" name="recall" value="memory">
+                <span>Answer from memory first <span class="radio-sub">Keep the answer covered until the student tries.</span></span>
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="block" id="teach-missed-block">
+            <label class="radio"><input type="checkbox" id="f-teach-missed" checked aria-describedby="teach-missed-hint"> <span>After a miss, teach the fact</span></label>
+            <span class="hint" id="teach-missed-hint">When all 3 tries on a card are used, the file shows the fact with its answer, a line that counts it out, and a dot picture when the numbers are small. That card asks nothing and changes no count. The saved results note which cards showed it.</span>
+          </div>
+          <p class="hint" id="when-line">Accuracy first: use cover, copy, compare until the facts are right. Practice for speed comes later.</p>
+        </div>
+      </details>
+
       <div class="actions">
         <button type="button" class="btn" id="back-2">Back</button>
         <button type="button" class="btn btn-primary push" id="next-2">Next: make the file</button>
-        <p class="actions-note" id="size-note">A practice file of math facts has no sound, so there is nothing to download. About 150 KB.</p>
+        <p class="actions-note" id="size-note">About 260 KB. The file works offline and has no sound.</p>
         <p id="step-2-problem" class="actions-note" role="alert"></p>
       </div>
     </section>
@@ -303,80 +318,87 @@
       </div>
 
       <div class="field block" id="title-field">
-        <label for="f-title">Title</label>
-        <span class="hint" id="title-hint">The student sees it at the top of the file. The results file's name starts with it.</span>
+        <label for="f-title">Title (optional)</label>
+        <span class="hint" id="title-hint">Students see this title. It also starts the results file name.</span>
         <input type="text" id="f-title" maxlength="80" autocomplete="off" aria-describedby="title-hint">
       </div>
 
       <div class="actions actions-file">
         <button type="button" class="btn" id="back-3">Back</button>
         <a class="btn push" id="try" href="packets-try.html" target="_blank" rel="noopener" hidden>Try it <span class="sr-only">(opens in a new tab)</span></a>
-        <button type="button" class="btn" id="print" aria-describedby="print-note" hidden>Print on paper</button>
-        <button type="button" class="btn" id="download-worksheet" hidden>Download worksheet</button>
-        <button type="button" class="btn" id="download-docx" hidden>Download Word (.docx)</button>
-        <button type="button" class="btn" id="download-routine" hidden>Download teacher routine (1 page)</button>
-        <button type="button" class="btn" id="download-bundle" hidden>Download classroom bundle (.zip)</button>
         <button type="button" class="btn btn-primary" id="save" hidden>Save the file</button>
-        <p class="actions-note" id="print-note" hidden>For a student with no device: a cover, copy, compare sheet with the same facts, plus an answer key on a sheet of its own.</p>
       </div>
 
-      <details class="batch" id="math-ws-options" hidden>
-        <summary>Worksheet and Word (.docx) options</summary>
-        <div class="batch-body">
-          <p class="hint">Applies to Download worksheet, Download Word (.docx), and the classroom bundle (.zip). Visual models include ten-frames, number lines, dot arrays, and equal-group boxes.</p>
-          <div class="starter-row">
-            <label for="f-ws-support">Support level</label>
-            <select id="f-ws-support">
-              <option value="scaffolded" selected>Scaffolded (with visual models)</option>
-              <option value="independent">Independent (facts only)</option>
-            </select>
+      <details class="maker-fold" id="paper-choices" hidden>
+        <summary>Print or download <span class="more-now">Worksheet, Word file, teacher guide or bundle</span></summary>
+        <div class="more-body">
+          <div class="paper-buttons">
+            <button type="button" class="btn" id="print" aria-describedby="print-note" hidden>Print on paper</button>
+            <button type="button" class="btn" id="download-worksheet" hidden>Download worksheet</button>
+            <button type="button" class="btn" id="download-docx" hidden>Download Word (.docx)</button>
+            <button type="button" class="btn" id="download-routine" hidden>Download teacher routine (1 page)</button>
+            <button type="button" class="btn" id="download-bundle" hidden>Download classroom bundle (.zip)</button>
           </div>
-          <div class="starter-row">
-            <label for="f-ws-layout">Problem layout</label>
-            <select id="f-ws-layout">
-              <option value="horizontal" selected>Horizontal (7 + 5 = ___)</option>
-              <option value="vertical">Stacked vertical</option>
-            </select>
-          </div>
-          <div class="starter-row">
-            <label for="f-ws-density">Print size</label>
-            <select id="f-ws-density">
-              <option value="standard" selected>Standard</option>
-              <option value="primary">Large print (K-1)</option>
-              <option value="compact">Compact</option>
-            </select>
-          </div>
-          <div class="starter-row">
-            <label for="f-ws-font">Print font</label>
-            <select id="f-ws-font">
-              <option value="arial" selected>Arial (Standard)</option>
-              <option value="lexend">Lexend</option>
-              <option value="atkinson">Atkinson Hyperlegible</option>
-              <option value="opendyslexic">OpenDyslexic / Comic Sans</option>
-              <option value="andika">Andika (SIL)</option>
-            </select>
-          </div>
-          <div class="starter-row">
-            <label for="f-ws-page-size">Page size</label>
-            <select id="f-ws-page-size">
-              <option value="letter" selected>US Letter</option>
-              <option value="a4">A4</option>
-            </select>
-          </div>
-          <div class="starter-row">
-            <label for="f-ws-form">Worksheet form</label>
-            <select id="f-ws-form">
-              <option value="A" selected>Form A (Standard order)</option>
-              <option value="B">Form B (Shuffled order)</option>
-              <option value="C">Form C (Shuffled order)</option>
-            </select>
-          </div>
-          <p class="row">
-            <label class="radio"><input type="checkbox" id="f-ws-key" checked> Include teacher answer key</label>
-          </p>
-          <p class="row">
-            <label class="radio"><input type="checkbox" id="f-ws-reflection"> Include student self-reflection footer</label>
-          </p>
+          <p class="actions-note" id="print-note" hidden>For a student with no device: a cover, copy, compare sheet with the same facts, plus an answer key on a sheet of its own.</p>
+          <details class="batch" id="math-ws-options" hidden>
+            <summary>Worksheet and Word (.docx) options</summary>
+            <div class="batch-body">
+              <p class="hint">Applies to Download worksheet, Download Word (.docx), and the classroom bundle (.zip). Visual models include ten-frames, number lines, dot arrays, and equal-group boxes.</p>
+              <div class="starter-row">
+                <label for="f-ws-support">Support level</label>
+                <select id="f-ws-support">
+                  <option value="scaffolded" selected>Scaffolded (with visual models)</option>
+                  <option value="independent">Independent (facts only)</option>
+                </select>
+              </div>
+              <div class="starter-row">
+                <label for="f-ws-layout">Problem layout</label>
+                <select id="f-ws-layout">
+                  <option value="horizontal" selected>Horizontal (7 + 5 = ___)</option>
+                  <option value="vertical">Stacked vertical</option>
+                </select>
+              </div>
+              <div class="starter-row">
+                <label for="f-ws-density">Print size</label>
+                <select id="f-ws-density">
+                  <option value="standard" selected>Standard</option>
+                  <option value="primary">Large print (K-1)</option>
+                  <option value="compact">Compact</option>
+                </select>
+              </div>
+              <div class="starter-row">
+                <label for="f-ws-font">Print font</label>
+                <select id="f-ws-font">
+                  <option value="arial" selected>Arial (Standard)</option>
+                  <option value="lexend">Lexend</option>
+                  <option value="atkinson">Atkinson Hyperlegible</option>
+                  <option value="opendyslexic">OpenDyslexic / Comic Sans</option>
+                  <option value="andika">Andika (SIL)</option>
+                </select>
+              </div>
+              <div class="starter-row">
+                <label for="f-ws-page-size">Page size</label>
+                <select id="f-ws-page-size">
+                  <option value="letter" selected>US Letter</option>
+                  <option value="a4">A4</option>
+                </select>
+              </div>
+              <div class="starter-row">
+                <label for="f-ws-form">Worksheet form</label>
+                <select id="f-ws-form">
+                  <option value="A" selected>Form A (Standard order)</option>
+                  <option value="B">Form B (Shuffled order)</option>
+                  <option value="C">Form C (Shuffled order)</option>
+                </select>
+              </div>
+              <p class="row">
+                <label class="radio"><input type="checkbox" id="f-ws-key" checked> Include teacher answer key</label>
+              </p>
+              <p class="row">
+                <label class="radio"><input type="checkbox" id="f-ws-reflection"> Include student self-reflection footer</label>
+              </p>
+            </div>
+          </details>
         </div>
       </details>
 
@@ -414,14 +436,14 @@
       <details class="batch" id="batch">
         <summary>Put student code names in the file</summary>
         <div class="batch-body">
-          <p class="hint">Type 1 code name to put it into the file above, or 2 to 40 (one per line) to save one file per student in a .zip. In Google Classroom, where one assignment gives every student the same file, leave this empty and each student types a code name at the start.</p>
+          <p class="hint">Open a saved list or type code names. One name fills in the file above. For a group, unzip the download and send each student only their own file. Leave the list empty for one shared file.</p>
           <div class="field">
             <label for="f-batch-names">Code names, one on each line</label>
             <span class="hint" id="batch-names-hint">Use code names or first names only, never full names. At most 40 at a time.</span>
             <textarea id="f-batch-names" rows="5" maxlength="2400" spellcheck="false" autocapitalize="none" autocomplete="off" aria-describedby="batch-names-hint batch-said"></textarea>
           </div>
           <p class="row">
-            <button type="button" class="btn btn-small" id="batch-load">Load list from a .txt file</button>
+            <button type="button" class="btn btn-small" id="batch-load">Open class list</button>
             <input type="file" id="batch-file" accept=".txt,text/plain" aria-label="A text file of code names" hidden>
           </p>
           <p id="batch-said" class="result-sub" role="status"></p>

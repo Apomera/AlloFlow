@@ -1,0 +1,20 @@
+{
+  "speech_setup.engine_gemini": "Gemini",
+  "reading_settings.scope_note": "അനുയോജ്യമാക്കിയ വാചകത്തിനും ഇമ്മേഴ്സീവ് റീഡറിനും ബാധകമാണ്.",
+  "reading_settings.section_text": "പാഠവും അകലവും",
+  "reading_settings.section_colors": "നിറങ്ങളും തീമും",
+  "reading_settings.section_aids": "വായനാസഹായികൾ",
+  "reading_settings.active_summary_prefix": "സജീവം",
+  "roles.voice_access_tip": "മൈക്രോഫോൺ ഒരിക്കൽ ഓണാക്കാൻ ബ്രൗസറോ ഓപ്പറേറ്റിങ് സിസ്റ്റമോ ആവശ്യപ്പെട്ടേക്കാം. അനുമതി നൽകിയാൽ നിങ്ങൾ പറയുന്ന നിർദേശങ്ങൾ സംവിധാനം തുടർച്ചയായി കേൾക്കാൻ തുടങ്ങും. ശബ്ദ നിയന്ത്രണം ഉപയോഗിക്കണമോ എന്ന് നിങ്ങൾക്ക് തീരുമാനിക്കാം. ടച്ച്, പോയിന്റർ അല്ലെങ്കിൽ കീബോർഡ് തുടർന്നും ഉപയോഗിക്കാം.",
+  "modals.entry.placeholder": "ഉദാ. ചുവന്ന പരുന്ത്",
+  "modals.entry.cmd_cancel": "റോൾ തിരഞ്ഞെടുക്കുന്നിടത്തേക്ക് മടങ്ങുക",
+  "modals.entry.cmd_describe": "വിദ്യാർഥിയുടെ സജ്ജീകരണം വിശദീകരിക്കുക",
+  "modals.entry.cmd_list_actions": "വിദ്യാർഥിയുടെ സജ്ജീകരണത്തിൽ ചെയ്യാവുന്ന കാര്യങ്ങൾ പട്ടികപ്പെടുത്തുക",
+  "modals.entry.cmd_randomize_codename": "മറ്റൊരു സ്വകാര്യ കോഡ് നാമം തിരഞ്ഞെടുക്കുക",
+  "modals.entry.cmd_start_new_work": "പഠിതാവിനായി പുതിയ പ്രവർത്തനസ്ഥലം ആരംഭിക്കുക",
+  "modals.entry.cmd_start_new_work_confirm": "ഈ ഉപകരണത്തിൽ കാണുന്ന സ്വകാര്യ കോഡ് നാമം ഉപയോഗിച്ച് പഠിതാവിനായി പുതിയ പ്രവർത്തനസ്ഥലം ആരംഭിക്കണോ?",
+  "settings.text.decrease_size": "അക്ഷരവലുപ്പം കുറയ്ക്കുക",
+  "settings.text.increase_size": "അക്ഷരവലുപ്പം കൂട്ടുക",
+  "speech_setup.ui.storage_available": "ലഭ്യമായ ഇടം: {free} MB",
+  "speech_setup.ui.include_voice_clips": "ഞാൻ റെക്കോർഡ് ചെയ്ത ശബ്ദ ക്ലിപ്പുകൾ ഉൾപ്പെടുത്തുക ({count})"
+}

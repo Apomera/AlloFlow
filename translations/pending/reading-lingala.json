@@ -1,0 +1,12 @@
+{
+  "read_this_page.panel_aria": "Etanda ya kotánga lokasa oyo",
+  "read_this_page.title": "Tángá lokasa oyo",
+  "read_this_page.select_text_hint": "Poná liboso eteni ya makomi na lokasa, na nsima finá Boponi.",
+  "read_this_page.stop_button": "Telemisá",
+  "read_this_page.focus_narration_label": "Kotángela yo eloko oyo okómi na yango na klavye",
+  "read_this_page.focus_narration_on_hint": "Finá Tab mpo na koyoka nkombo ya bitambwisi",
+  "immersive_reader.ui.click_or_space_pauses_r_restarts": "Finá to salelá Space mpo na kopema · R ebandisaka lisusu · M ekangaka mongongo ya nsima · Esc ekangaka",
+  "immersive_reader.ui.end": "(→ / End · Nsuka)",
+  "immersive_reader.ui.home": "(← / Home · Ebandeli)",
+  "immersive_reader.ui.space_play_pause_sentences_home_end": "Space mpo na kobanda to kopema · ← → bafraze · Home/End mpo na kokende na ebandeli to na nsuka · finá fraze mpo na kokende kuna · Esc ekangaka"
+}

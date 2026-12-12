@@ -10,7 +10,8 @@ const axePath = require.resolve('axe-core/axe.min.js');
 const mime = {
     '.css': 'text/css; charset=utf-8', '.html': 'text/html; charset=utf-8',
     '.js': 'text/javascript; charset=utf-8', '.json': 'application/json; charset=utf-8',
-    '.png': 'image/png', '.svg': 'image/svg+xml', '.xml': 'application/xml; charset=utf-8'
+    '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.xml': 'application/xml; charset=utf-8',
+    '.mp3': 'audio/mpeg', '.mp4': 'video/mp4', '.vtt': 'text/vtt'
 };
 
 function assert(condition, message) {
@@ -89,9 +90,9 @@ async function main() {
             assert(response && response.ok(), `${file} did not return HTTP 200`);
             const overflow = await page.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth);
             assert(overflow <= 1, `${file} has ${overflow}px desktop overflow`);
-            assert(await page.locator('[data-site-nav="primary"] a').count() === 7, `${file} primary navigation is not compact`);
+            assert(await page.locator('[data-site-nav="primary"] a').count() === 8, `${file} should have eight primary links including practice files`);
             const axeIncludes = {
-                'index.html': [['.navbar'], ['.home-page-nav'], ['#classroom-example'], ['#homePrinciples'], ['#homeEntryPaths'], ['.home-tool-finder-section'], ['#homeRemediation'], ['.community-feedback-band'], ['.footer']],
+                'index.html': [['.navbar'], ['.home-page-nav'], ['#classroom-example'], ['#starting-point'], ['#homePrinciples'], ['#homeEntryPaths'], ['.home-tool-finder-section'], ['#homeRemediation'], ['.community-feedback-band'], ['.footer']],
                 'about.html': [['body']],
                 'tools.html': [['.navbar'], ['main#main-content'], ['.footer']],
                 'feedback.html': [['body']]
@@ -133,6 +134,13 @@ async function main() {
         await home.keyboard.press('Space');
         assert(await exitTicket.getAttribute('open') !== null, 'sample exit ticket cannot be opened with the keyboard');
         await assertNoSeriousAxe(home, 'expanded classroom example', [['#classroom-example']]);
+        await example.locator('.cycle-check button').nth(1).click();
+        assert((await example.locator('.cycle-check [role=status]').innerText()).includes('Evaporation'), 'water cycle check lost its explanation');
+        for (let i = 0; i < 7; i++) {
+            await home.selectOption('#role-choice', String(i));
+            const story = home.locator('.role-story:visible');
+            assert(await story.count() === 1 && await story.locator('li a').count() === 3, 'role recommendations missing for ' + i);
+        }
         const sampleResponse = await context.request.get(origin + '/assets/examples/water-cycle-source.txt');
         assert(sampleResponse.ok(), 'downloadable example source is unavailable');
         assert((await sampleResponse.text()).trim() === (await home.locator('#classroom-example-source').innerText()).trim(), 'downloaded source differs from the visible example');
@@ -143,7 +151,11 @@ async function main() {
         await home.waitForFunction(() => document.getElementById('copy-example-status').textContent.startsWith('Copied.'));
         assert(await home.evaluate(() => window.exampleCopyCalls[0] === document.getElementById('classroom-example-source').textContent.trim()), 'copied sample differs from the visible source');
         assert(await copy.evaluate((node) => document.activeElement === node), 'copy action lost keyboard focus');
-        await home.evaluate(() => { window.denyExampleCopy = true; });
+        // Block both copy paths so the test cannot overwrite the system clipboard.
+        await home.evaluate(() => {
+            window.denyExampleCopy = true;
+            document.execCommand = () => false;
+        });
         await copy.click();
         await home.waitForFunction(() => document.getElementById('copy-example-status').textContent.includes('Download the text file'));
         assert(await copy.getAttribute('aria-disabled') === null, 'copy button stayed disabled after a clipboard error');
@@ -154,7 +166,10 @@ async function main() {
         await home.close();
 
         const noClipboard = await context.newPage();
-        await noClipboard.addInitScript(() => Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined }));
+        await noClipboard.addInitScript(() => {
+            Object.defineProperty(navigator, 'clipboard', { configurable: true, value: undefined });
+            document.execCommand = undefined;
+        });
         await noClipboard.goto(origin + '/index.html', { waitUntil: 'networkidle' });
         assert(await noClipboard.locator('#copy-example-source').isHidden(), 'unsupported clipboard leaves an unusable copy button');
         assert(await noClipboard.locator('.home-example-download').isVisible(), 'unsupported clipboard lost the sample download');
@@ -225,6 +240,7 @@ async function main() {
         assert(await noScriptHome.locator('#homeEntryPaths').count() === 1, 'homepage task routes disappear without JavaScript');
         assert(await noScriptHome.locator('#homeRemediation').count() === 1, 'homepage remediation disappears without JavaScript');
         assert(await noScriptHome.locator('#classroom-example').isVisible(), 'classroom example disappears without JavaScript');
+        assert(await noScriptHome.locator('.role-story:visible').count() === 7, 'role guides require JavaScript');
         await noScriptHome.locator('#classroom-example details').nth(2).locator('summary').click();
         assert(await noScriptHome.locator('#classroom-example details').nth(2).getAttribute('open') !== null, 'sample resources require JavaScript');
         assert(await noScriptHome.locator('#copy-example-source').isHidden(), 'copy button remains inert without JavaScript');
@@ -244,7 +260,7 @@ async function main() {
         assert(imageResponse.ok(), 'social preview image did not return HTTP 200');
         assert((await imageResponse.body()).length > 100000, 'social preview image appears unexpectedly small');
 
-        console.log('Promotion wave 3 browser QA: homepage shortcuts, classroom example copy/download and blocked clipboard fallback, 33-tool catalog, feedback context, breakpoints, axe, and no-JavaScript paths passed.');
+        console.log('Promotion wave 3 browser QA: lesson, role guides, copy/download, catalog, feedback, breakpoints, axe and no-JavaScript paths passed.');
     } finally {
         if (noScriptContext) await noScriptContext.close();
         if (context) await context.close();

@@ -2096,6 +2096,20 @@ HTML section ${chunkNum}/${chunks.length}:
     }
   };
 
+  // Run both deterministic accessibility engines (axe-core + IBM Equal Access) sequentially
+  // inside ONE shared neutralized iframe so UI re-audits ("Fix Remaining", Workbench edits)
+  // avoid mounting and neutralizing two separate off-screen frames.
+  const runPairedDeterministicAudits = async (htmlContent, options) => {
+    let axe = null;
+    let equalAccess = null;
+    await _withSharedAuditFrame(htmlContent, async () => {
+      try { axe = await runAxeAudit(htmlContent, options); } catch (_) { axe = null; }
+      if (options && options.signal && options.signal.aborted) return;
+      try { equalAccess = await runEqualAccessAudit(htmlContent, options); } catch (_) { equalAccess = null; }
+    });
+    return { axe, equalAccess };
+  };
+
   // ── Deterministic color-contrast fixer (comprehensive) ──
   const fixContrastViolations = (htmlContent) => {
     // Without DOM ancestry evidence, changing colors against the body can break local surfaces.
@@ -2107,7 +2121,7 @@ HTML section ${chunkNum}/${chunks.length}:
       : (targetRatio >= 7.0 ? 4.5 : Math.min(targetRatio, 3.0));
     const hexToRgb = (hex) => {
       const h = hex.replace('#', '');
-      if (h.length === 3) return [parseInt(h[0]+h[0],16), parseInt(h[1]+h[1],16), parseInt(h[2]+h[2],16)];
+      if (h.length === 3 || h.length === 4) return [parseInt(h[0]+h[0],16), parseInt(h[1]+h[1],16), parseInt(h[2]+h[2],16)];
       return [parseInt(h.substr(0,2),16), parseInt(h.substr(2,2),16), parseInt(h.substr(4,2),16)];
     };
     const rgbToHex = (r, g, b) => '#' + [r, g, b].map(c => Math.max(0, Math.min(255, Math.round(c))).toString(16).padStart(2, '0')).join('');
@@ -2187,10 +2201,18 @@ HTML section ${chunkNum}/${chunks.length}:
         if ((tok.length === 9 && parseInt(tok.slice(7), 16) < 255) || (tok.length === 5 && parseInt(tok[4], 16) < 15)) return null;
         try { const rgb = hexToRgb(tok); return rgb.every(Number.isFinite) ? rgb : null; } catch(e) { return null; }
       }
-      const rgbMatch = s.match(/^rgba?\(\s*(\d+)\s*,\s*(\d+)\s*,\s*(\d+)/);
+      const rgbMatch = s.match(/^rgba?\(\s*(\d+)\s*(?:,|\s)\s*(\d+)\s*(?:,|\s)\s*(\d+)(?:\s*(?:,|\/)\s*([\d.]+)(%?))?\s*\)/);
       // B9 (2026-06-28): clamp channels to 0–255. CSS lets rgba(300,…) parse to 300, and 300/255≈1.18
       // breaks the sRGB transfer function in luminance() → wrong contrast ratios (pass/fail flips).
-      if (rgbMatch) return [rgbMatch[1], rgbMatch[2], rgbMatch[3]].map((v) => Math.max(0, Math.min(255, parseInt(v, 10))));
+      // Translucent rgba()/rgb(... / a) is a tint, not an opaque surface (same rule as #rrggbbaa above).
+      if (rgbMatch) {
+        if (rgbMatch[4] !== undefined) {
+          const rawAlpha = parseFloat(rgbMatch[4]);
+          const alpha = rgbMatch[5] === '%' ? rawAlpha / 100 : rawAlpha;
+          if (!Number.isFinite(alpha) || alpha < 0.99) return null;
+        }
+        return [rgbMatch[1], rgbMatch[2], rgbMatch[3]].map((v) => Math.max(0, Math.min(255, parseInt(v, 10))));
+      }
       const tok = s.split(/\s+/)[0];
       if (namedColorMap[tok]) {
         try { return hexToRgb(namedColorMap[tok]); } catch(e) { return null; }
@@ -2253,7 +2275,9 @@ HTML section ${chunkNum}/${chunks.length}:
     const _inheritedColorStash = [];
     let _inheritedColorToken = 'alloflow-inherited-color';
     while (fixed.toLowerCase().includes(_inheritedColorToken)) _inheritedColorToken += '-x';
-    if (typeof DOMParser !== 'undefined') {
+    // Fast-path: the detached DOM probe only rewrites elements with an inline style="...color:..." (quoted or unquoted).
+    // Skip full tag-marking and DOMParser parse when no inline color: declaration exists.
+    if (typeof DOMParser !== 'undefined' && /\bstyle\s*=\s*(?:"[^"]*\bcolor\s*:|'[^']*\bcolor\s*:|[^\s>]*\bcolor\s*:)/i.test(fixed)) {
       try {
         const marker = 'data-' + _inheritedColorToken;
         const tags = [];
@@ -2655,7 +2679,7 @@ HTML section ${chunkNum}/${chunks.length}:
 
   // ── Deterministic list-structure fixer (no AI needed) ──
   const fixListViolations = (htmlContent) => {
-    if (!htmlContent) return { html: htmlContent, fixCount: 0 };
+    if (!htmlContent || !/<(?:ul|ol)\b/i.test(htmlContent)) return { html: htmlContent, fixCount: 0 };
     if (typeof DOMParser !== 'undefined') {
       try {
         const doc = new DOMParser().parseFromString(htmlContent, 'text/html');
@@ -2712,7 +2736,7 @@ HTML section ${chunkNum}/${chunks.length}:
             fixCount++;
           }
         }
-        warnLog(`[List Fix] Fixed ${fixCount} list-structure issues deterministically`);
+        if (fixCount > 0) warnLog(`[List Fix] Fixed ${fixCount} list-structure issues deterministically`);
         return { html: fixCount > 0 ? _serializeDomEdit(htmlContent, doc) : htmlContent, fixCount };
       } catch (e) {
         warnLog('[List Fix] DOM pass failed, falling back to regex:', e?.message);
@@ -2730,13 +2754,30 @@ HTML section ${chunkNum}/${chunks.length}:
       newContent = newContent.replace(/(^|<\/li>)\s*<br\s*\/?>\s*(?=<li|$)/gi, (m, before) => { fixCount++; return before; });
       return '<' + tag + (attrs || '') + '>' + newContent + '</' + tag + '>';
     });
-    warnLog(`[List Fix] Fixed ${fixCount} list-structure issues deterministically`);
+    if (fixCount > 0) warnLog(`[List Fix] Fixed ${fixCount} list-structure issues deterministically`);
     return { html: fixed, fixCount };
   };
 
   // ── fixFormLabels: associate every form field with a label (WCAG 1.3.1, 3.3.2) ──
   const fixFormLabels = (htmlContent) => {
-    if (!htmlContent) return { html: htmlContent, fixCount: 0 };
+    if (!htmlContent || !/<(?:input|select|textarea)\b/i.test(htmlContent)) return { html: htmlContent, fixCount: 0 };
+    // Fast-path: if every <input>/<select>/<textarea> is excluded (hidden/submit/button/image/reset)
+    // or already carries a non-empty aria-label / aria-labelledby / title, skip full DOMParser parse.
+    {
+      let _needsLabelCheck = false;
+      const _ctrlScanRe = /<(input|select|textarea)\b([^>]*?)\/?\s*>/gi;
+      let _cm;
+      while ((_cm = _ctrlScanRe.exec(htmlContent)) !== null) {
+        const _ctag = _cm[1].toLowerCase();
+        const _cattrs = _cm[2] || '';
+        if (_ctag === 'input' && /\btype\s*=\s*["']?(?:hidden|submit|button|image|reset)["']?(?=[\s/>]|$)/i.test(_cattrs)) continue;
+        if (/\saria-label(?:ledby)?\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(_cattrs)) continue;
+        if (/\stitle\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(_cattrs)) continue;
+        _needsLabelCheck = true;
+        break;
+      }
+      if (!_needsLabelCheck) return { html: htmlContent, fixCount: 0 };
+    }
     const _inferLabel = (placeholder, name, type, counter) =>
       (placeholder && placeholder.trim()) ||
       (name && name.trim().replace(/[_-]/g, ' ').replace(/\b\w/g, c => c.toUpperCase())) ||
@@ -2798,8 +2839,13 @@ HTML section ${chunkNum}/${chunks.length}:
     let fixCount = 0;
     let idCounter = 0;
     const _escHtml = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
-    fixed = fixed.replace(/<(input|select|textarea)\b([^>]*?)(\/?)>/gi, (match, tag, attrs, selfClose) => {
+    fixed = fixed.replace(/<(input|select|textarea)\b([^>]*?)(\/?)>/gi, (match, tag, attrs, selfClose, matchOffset) => {
       if (/type\s*=\s*["']?(hidden|submit|button|image|reset)["']?/i.test(attrs)) return match;
+      // Do not nest a second <label> inside an existing enclosing <label>...</label>
+      const beforeCtrl = htmlContent.slice(0, matchOffset);
+      const openLabels = (beforeCtrl.match(/<label\b[^>]*>/gi) || []).length;
+      const closeLabels = (beforeCtrl.match(/<\/label\s*>/gi) || []).length;
+      if (openLabels > closeLabels) return match;
       const hasAriaLabel = /\saria-label(?:ledby)?\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(attrs);
       const hasTitle = /\stitle\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(attrs);
       const idMatch = attrs.match(/\bid\s*=\s*["']([^"']+)["']/i);
@@ -2844,7 +2890,7 @@ HTML section ${chunkNum}/${chunks.length}:
 
     fixed = fixed.replace(/<img\b([^>]*)\/?>/gi, (match, attrs) => {
       // Already marked as decorative?
-      if (/\srole\s*=\s*["']presentation["']/i.test(attrs) && /\salt\s*=\s*["']["']/i.test(attrs)) return match;
+      if (/\srole\s*=\s*["'](?:presentation|none)["']/i.test(attrs) && /\salt\s*=\s*["']["']/i.test(attrs)) return match;
 
       // Detection heuristics
       const classMatch = attrs.match(/\bclass\s*=\s*["']([^"']+)["']/i);
@@ -2852,11 +2898,13 @@ HTML section ${chunkNum}/${chunks.length}:
       const heightMatch = attrs.match(/\bheight\s*=\s*["']?(\d+)/i);
       const srcMatch = attrs.match(/\bsrc\s*=\s*["']([^"']+)["']/i);
 
-      // BUGFIX (audit #13, 2026-06-15): never DESTROY a meaningful alt. An image the author/AI gave
-      // a non-empty alt is not decorative — leave it untouched (a 600x16 banner or a signature line
-      // must keep its description).
+      // BUGFIX (audit #13, 2026-06-15): never DESTROY a meaningful alt or ARIA label.
+      // An image the author/AI gave a non-empty alt/aria-label/aria-labelledby is not decorative —
+      // leave it untouched (a 600x16 banner or a signature line must keep its description).
       const altMatch = attrs.match(/\balt\s*=\s*["']([^"']*)["']/i);
       if (altMatch && altMatch[1].trim().length > 0) return match;
+      if (/\saria-label\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(attrs)) return match;
+      if (/\saria-labelledby\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(attrs)) return match;
 
       const isDecoratClass = classMatch && /\b(decor|decoration|separator|divider|bullet|spacer|ornament|ornamental|background|bg)\b/i.test(classMatch[1]);
       // "Tiny" requires BOTH dimensions present AND small — a single small dimension (e.g. a 600x16
@@ -2865,7 +2913,7 @@ HTML section ${chunkNum}/${chunks.length}:
       const _h = heightMatch ? parseInt(heightMatch[1], 10) : null;
       const isTiny = _w != null && _h != null && _w <= 16 && _h <= 16;
       const isTinySvg = srcMatch && /\.svg$/i.test(srcMatch[1]) && _w != null && _h != null && _w <= 24 && _h <= 24;
-      const hasPresentationRole = /\srole\s*=\s*["']presentation["']/i.test(attrs);
+      const hasPresentationRole = /\srole\s*=\s*["'](?:presentation|none)["']/i.test(attrs);
 
       if (!isDecoratClass && !isTiny && !isTinySvg && !hasPresentationRole) return match;
 
@@ -2877,9 +2925,14 @@ HTML section ${chunkNum}/${chunks.length}:
       return `<img${newAttrs} alt="" role="presentation">`;
     });
 
-    // Also handle inline <svg> elements that are decorative (by class or tiny dimensions)
-    fixed = fixed.replace(/<svg\b([^>]*)>/gi, (match, attrs) => {
-      if (/\srole\s*=\s*["']presentation["']/i.test(attrs) || /\saria-hidden\s*=\s*["']true["']/i.test(attrs)) return match;
+    // Also handle inline <svg> elements that are decorative (by class or tiny dimensions).
+    // Never silence an <svg> that has explicit author/AI accessible semantics (role="img",
+    // aria-label, aria-labelledby, title attribute, or a non-empty child <title>).
+    fixed = fixed.replace(/<svg\b([^>]*?)(?:\/>|>([\s\S]*?)<\/svg>)/gi, (match, attrs, inner) => {
+      if (/\srole\s*=\s*["'](?:presentation|none)["']/i.test(attrs) || /\saria-hidden\s*=\s*["']true["']/i.test(attrs)) return match;
+      if (/\srole\s*=\s*["']img["']/i.test(attrs)) return match;
+      if (/\s(?:aria-label|aria-labelledby|title)\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(attrs)) return match;
+      if (inner && /<title\b[^>]*>[\s\S]*?\S[\s\S]*?<\/title>/i.test(inner)) return match;
       const classMatch = attrs.match(/\bclass\s*=\s*["']([^"']+)["']/i);
       const widthMatch = attrs.match(/\bwidth\s*=\s*["']?(\d+)/i);
       const heightMatch = attrs.match(/\bheight\s*=\s*["']?(\d+)/i);
@@ -2889,9 +2942,10 @@ HTML section ${chunkNum}/${chunks.length}:
       const _sh = heightMatch ? parseInt(heightMatch[1], 10) : null;
       const isTiny = _sw != null && _sh != null && _sw <= 24 && _sh <= 24;
       if (!isDecoratClass && !isTiny) return match;
-      let newAttrs = attrs.replace(/\srole\s*=\s*["'][^"']*["']/gi, '').replace(/\saria-hidden\s*=\s*["'][^"']*["']/gi, '');
+      const cleanAttrs = attrs.replace(/\srole\s*=\s*["'][^"']*["']/gi, '').replace(/\saria-hidden\s*=\s*["'][^"']*["']/gi, '');
       fixCount++;
-      return `<svg${newAttrs} role="presentation" aria-hidden="true">`;
+      if (inner === undefined) return `<svg${cleanAttrs} role="presentation" aria-hidden="true"/>`;
+      return `<svg${cleanAttrs} role="presentation" aria-hidden="true">${inner}</svg>`;
     });
 
     if (fixCount > 0) warnLog(`[Decorative Images] Marked ${fixCount} images/SVGs as decorative deterministically`);
@@ -2941,7 +2995,18 @@ HTML section ${chunkNum}/${chunks.length}:
 
   // ── fixComplexTables: add headers="..." associations for merged-cell tables (WCAG 1.3.1) ──
   const fixComplexTables = (htmlContent) => {
-    if (!htmlContent) return { html: htmlContent, fixCount: 0 };
+    if (!htmlContent || !/<table\b/i.test(htmlContent)) return { html: htmlContent, fixCount: 0 };
+    // Fast-path: if no cell declares colspan/rowspan AND no <table> is nested inside another <table>,
+    // fixComplexTables is guaranteed to be a no-op — skip full-document DOMParser parse/walk.
+    if (!/\b(?:colspan|rowspan)\s*=/i.test(htmlContent)) {
+      let _tblDepth = 0, _hasNestedTbl = false, _tm;
+      const _tblRe = /<(\/?)table\b/gi;
+      while ((_tm = _tblRe.exec(htmlContent)) !== null) {
+        if (_tm[1]) { if (_tblDepth > 0) _tblDepth--; }
+        else { _tblDepth++; if (_tblDepth >= 2) { _hasNestedTbl = true; break; } }
+      }
+      if (!_hasNestedTbl) return { html: htmlContent, fixCount: 0 };
+    }
     let fixCount = 0;
     let tableIdx = 0;
 
@@ -3009,7 +3074,12 @@ HTML section ${chunkNum}/${chunks.length}:
           for (const th of ownThs) {
             thCounter++;
             if (!th.getAttribute('id')) {
-              th.setAttribute('id', 'docpipe-th-' + tableIdx + '-' + thCounter);
+              let cand = 'docpipe-th-' + tableIdx + '-' + thCounter;
+              while (doc.getElementById(cand)) {
+                thCounter++;
+                cand = 'docpipe-th-' + tableIdx + '-' + thCounter;
+              }
+              th.setAttribute('id', cand);
               fixCount++;
             }
           }
@@ -3179,6 +3249,11 @@ HTML section ${chunkNum}/${chunks.length}:
   // ── fixLangSpans: wrap non-Latin script runs with <span lang="..."> (WCAG 3.1.2) ──
   const fixLangSpans = (htmlContent) => {
     if (!htmlContent) return { html: htmlContent, fixCount: 0 };
+    // Fast-path: exit immediately on Latin-script documents that contain zero characters
+    // in any of the 11 non-Latin Unicode ranges handled below (avoids per-tag regex churn).
+    if (!/[\u0370-\u06FF\u0900-\u0E7F\u1200-\u137F\u3040-\u30FF\u4E00-\u9FFF\uAC00-\uD7AF]/.test(htmlContent)) {
+      return { html: htmlContent, fixCount: 0 };
+    }
     let fixed = htmlContent;
     let fixCount = 0;
 
@@ -3234,6 +3309,9 @@ HTML section ${chunkNum}/${chunks.length}:
       if (/^<\s*(?:title|style|script|textarea)\b/i.test(precedingTag)) return match;
       if (!_hasCandidate(textContent)) return match;
       _advanceTo(_matchOffset + precedingTag.length);
+      // Skip any text whose ancestor stack includes a rawtext / escapable-rawtext element
+      // (catches nested tag-like tokens inside <style>, <script>, <textarea>, or <title>).
+      if (_stack.some((e) => e.name === 'title' || e.name === 'style' || e.name === 'script' || e.name === 'textarea')) return match;
       // Skip text inside any <span lang>, whether the span is the direct parent or an ancestor
       // (e.g. <span lang="bn"><b>...</b></span>), so the pass never double-wraps (2026-06-15).
       if (_stack.some((e) => e.name === 'span' && e.lang !== null)) return match;
@@ -3298,7 +3376,7 @@ HTML section ${chunkNum}/${chunks.length}:
     // Local color math (duplicated to keep this helper self-contained).
     const hexToRgb = (hex) => {
       const h = hex.replace('#', '');
-      if (h.length === 3) return [parseInt(h[0]+h[0],16), parseInt(h[1]+h[1],16), parseInt(h[2]+h[2],16)];
+      if (h.length === 3 || h.length === 4) return [parseInt(h[0]+h[0],16), parseInt(h[1]+h[1],16), parseInt(h[2]+h[2],16)];
       return [parseInt(h.substr(0,2),16), parseInt(h.substr(2,2),16), parseInt(h.substr(4,2),16)];
     };
     const rgbToHex = (r, g, b) => '#' + [r, g, b].map(c => Math.max(0, Math.min(255, Math.round(c))).toString(16).padStart(2, '0')).join('');
@@ -3469,20 +3547,40 @@ HTML section ${chunkNum}/${chunks.length}:
       const hasAriaLabelledby = /\saria-labelledby\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(attrs);
       const hasTitle = /\stitle\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(attrs);
       if (hasAriaLabel || hasAriaLabelledby || hasTitle) return match;
-      // Extract any <img alt="..."> or child <svg aria-label="..."> / <svg><title> — those ARE accessible names
+      // Extract any <img alt="..."> or exposed child <svg> label — those ARE accessible names.
+      // An <svg aria-hidden="true"> or role="presentation"/"none" does NOT expose its label to SR,
+      // so we exclude it from hasSvgLabel and salvage its title/aria-label for the control instead.
       const imgAltMatches = [...inner.matchAll(/<img\b[^>]*\salt\s*=\s*["']([^"']*)["']/gi)];
       const altText = imgAltMatches.map(m => m[1]).filter(Boolean).join(' ').trim();
-      const hasSvgLabel = /<svg\b[^>]*\saria-label\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(inner)
-        || /<svg\b[\s\S]*?<title\b[^>]*>[^<]*\S[^<]*<\/title>/i.test(inner);
-      // Strip remaining HTML tags + entities + whitespace to see if any text remains
+      let hasSvgLabel = false;
+      let hiddenSvgHint = '';
+      for (const sm of inner.matchAll(/<svg\b([^>]*?)(?:\/>|>([\s\S]*?)<\/svg>)/gi)) {
+        const sAttrs = sm[1] || '';
+        const sInner = sm[2] || '';
+        const sHidden = /\saria-hidden\s*=\s*["']true["']/i.test(sAttrs) || /\srole\s*=\s*["'](?:presentation|none)["']/i.test(sAttrs);
+        const sLabelM = sAttrs.match(/\saria-label\s*=\s*(?:"([^"]*\S[^"]*)"|'([^']*\S[^']*)')/i);
+        const sTitleM = sInner.match(/<title\b[^>]*>([^<]*\S[^<]*)<\/title>/i);
+        const sHasLabelledBy = /\saria-labelledby\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(sAttrs);
+        const sHasText = /<text\b[^>]*>[^<]*\S[^<]*<\/text>/i.test(sInner);
+        if (!sHidden && (sLabelM || sTitleM || sHasLabelledBy || sHasText)) {
+          hasSvgLabel = true;
+          break;
+        }
+        if (sHidden && !hiddenSvgHint) {
+          hiddenSvgHint = String((sLabelM && (sLabelM[1] || sLabelM[2])) || (sTitleM && sTitleM[1]) || '').replace(/\s+/g, ' ').trim();
+        }
+      }
+      // Strip <svg> and <style> blocks + remaining HTML tags + entities + whitespace to see if any visible text remains
       const innerText = inner
+        .replace(/<(?:svg|style)\b[^>]*>[\s\S]*?<\/(?:svg|style)>/gi, '')
         .replace(/<[^>]+>/g, '')
         .replace(/&[a-z#0-9]+;/gi, '')
         .replace(/\s+/g, '')
         .trim();
       if (altText || hasSvgLabel || innerText) return match; // has visible / alt / svg / title name
       // Empty button/link with no label — infer a meaningful context-derived aria-label
-      // from href/fragment/filename or button attributes before falling back to generic Button/Link.
+      // from hidden icon title/aria-label, href/fragment/filename, or button attributes
+      // before falling back to generic Button/Link.
       const _humanize = (raw) => {
         let s = String(raw || '').trim();
         try { s = decodeURIComponent(s); } catch (_) {}
@@ -3495,8 +3593,10 @@ HTML section ${chunkNum}/${chunks.length}:
           .slice(0, 80);
       };
       const isBtn = tag.toLowerCase() === 'button';
-      let label = isBtn ? 'Button' : 'Link';
-      if (isBtn) {
+      let label = hiddenSvgHint ? hiddenSvgHint.slice(0, 100) : (isBtn ? 'Button' : 'Link');
+      if (hiddenSvgHint) {
+        // Author/icon library supplied a real label inside the aria-hidden SVG — promote it directly.
+      } else if (isBtn) {
         const attrM = attrs.match(/\s(?:data-action|data-label|name|value)\s*=\s*(?:"([^"]+)"|'([^']+)')/i);
         const rawTok = attrM ? (attrM[1] || attrM[2] || '').trim() : '';
         const cleaned = _humanize(rawTok);
@@ -3570,6 +3670,13 @@ HTML section ${chunkNum}/${chunks.length}:
     const fixed = htmlContent.replace(/<figcaption\b[^>]*>([\s\S]*?)<\/figcaption>/gi, (match, inner) => {
       const stripped = inner.replace(/<[^>]+>/g, '').replace(/&nbsp;/gi, ' ').replace(/&[a-z#0-9]+;/gi, '').trim();
       if (stripped) return match;
+      // Preserve captions whose meaning comes from labeled media or MathML rather than bare text.
+      if (/<img\b[^>]*\salt\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(inner)
+          || /<svg\b[^>]*\saria-label\s*=\s*(?:"[^"]*\S[^"]*"|'[^']*\S[^']*')/i.test(inner)
+          || /<svg\b[\s\S]*?<title\b[^>]*>[^<]*\S[^<]*<\/title>/i.test(inner)
+          || /<math\b/i.test(inner)) {
+        return match;
+      }
       fixCount++;
       return '';
     });
@@ -3595,11 +3702,14 @@ HTML section ${chunkNum}/${chunks.length}:
   // next same-level close.
   const fixHeadingHierarchy = (htmlContent) => {
     if (!htmlContent || typeof htmlContent !== 'string') return { html: htmlContent, fixCount: 0 };
-    const headingOpenRegex = /<h([1-6])\b([^>]*)>/gi;
+    // Skip HTML comments, <script>, <style>, and <template> blocks so inert markup
+    // never skews the heading stack or gets mutated.
+    const headingScanRegex = /<!--[\s\S]*?-->|<(script|style|template)\b[^>]*>[\s\S]*?<\/\1>|<h([1-6])\b([^>]*)>/gi;
     const opens = [];
     let m;
-    while ((m = headingOpenRegex.exec(htmlContent)) !== null) {
-      opens.push({ pos: m.index, openLen: m[0].length, level: parseInt(m[1], 10), attrs: m[2] });
+    while ((m = headingScanRegex.exec(htmlContent)) !== null) {
+      if (!m[2]) continue;
+      opens.push({ pos: m.index, openLen: m[0].length, level: parseInt(m[2], 10), attrs: m[3] });
     }
     if (opens.length < 2) return { html: htmlContent, fixCount: 0 };
 
@@ -3655,6 +3765,21 @@ HTML section ${chunkNum}/${chunks.length}:
       return { html: htmlContent || '', fixCount: 0 };
     }
     const filterId = (targetId != null && String(targetId).trim()) ? String(targetId).trim() : null;
+    // Fast-path pre-scan: avoid full-document DOMParser parse when every id="..." token
+    // is already distinct (and carries no HTML entity ambiguity requiring parser decoding).
+    {
+      const _idPreSeen = new Set();
+      let _maybeDup = false;
+      const _idScanRe = /\sid\s*=\s*(?:"([^"]*)"|'([^']*)'|([^\s>"']+))/gi;
+      let _im;
+      while ((_im = _idScanRe.exec(htmlContent)) !== null) {
+        const _v = (_im[1] !== undefined ? _im[1] : (_im[2] !== undefined ? _im[2] : _im[3]) || '').trim();
+        if (!_v) continue;
+        if (_v.indexOf('&') !== -1 || _idPreSeen.has(_v)) { _maybeDup = true; break; }
+        _idPreSeen.add(_v);
+      }
+      if (!_maybeDup) return { html: htmlContent, fixCount: 0 };
+    }
     if (typeof DOMParser !== 'undefined') {
       try {
         const doc = new DOMParser().parseFromString(htmlContent, 'text/html');
@@ -3788,26 +3913,26 @@ HTML section ${chunkNum}/${chunks.length}:
     // Foundations backstop FIRST (Tier 1): guarantee the universal landmarks/foundations (single <main>,
     // skip-link, <title>, <meta charset>, <html lang> fallback) when the AI-directed fixes didn't add them.
     // Fragment-safe + idempotent. Runs first so the rest of the deterministic fixes operate on a scaffolded doc.
-    try { result = fixLandmarkFoundations(result); } catch (e) { warnLog('[Det WCAG] fixLandmarkFoundations failed:', e?.message); }
-    try { result = fixDuplicateIds(result).html; } catch (e) { warnLog('[Det WCAG] fixDuplicateIds failed:', e?.message); }
-    try { result = fixFormLabels(result).html; } catch (e) { warnLog('[Det WCAG] fixFormLabels failed:', e?.message); }
-    try { result = fixDecorativeImages(result).html; } catch (e) { warnLog('[Det WCAG] fixDecorativeImages failed:', e?.message); }
+    try { result = fixLandmarkFoundations(result); } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_landmark_foundations'); warnLog('[Det WCAG] fixLandmarkFoundations failed:', e?.message); }
+    try { result = fixDuplicateIds(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_duplicate_ids'); warnLog('[Det WCAG] fixDuplicateIds failed:', e?.message); }
+    try { result = fixFormLabels(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_form_labels'); warnLog('[Det WCAG] fixFormLabels failed:', e?.message); }
+    try { result = fixDecorativeImages(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_decorative_images'); warnLog('[Det WCAG] fixDecorativeImages failed:', e?.message); }
     // Heading→caption BEFORE fixComplexTables so a heading-titled table gets its real title, not the
     // generic "Data table N" placeholder; fixComplexTables then only fills caption-less complex tables.
-    try { result = fixTableCaptionsFromHeadings(result).html; } catch (e) { warnLog('[Det WCAG] fixTableCaptionsFromHeadings failed:', e?.message); }
-    try { result = fixComplexTables(result).html; } catch (e) { warnLog('[Det WCAG] fixComplexTables failed:', e?.message); }
+    try { result = fixTableCaptionsFromHeadings(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_table_captions'); warnLog('[Det WCAG] fixTableCaptionsFromHeadings failed:', e?.message); }
+    try { result = fixComplexTables(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_complex_tables'); warnLog('[Det WCAG] fixComplexTables failed:', e?.message); }
     // Geometry-aware <th> scope (audit #14): runs EACH loop iteration so a scope-less row header an
     // AI pass re-emits gets scope="row" (not a blanket "col"). Pre-loop stamp at the inline step is
     // not enough; this is the in-loop counterpart. Fail-safe (returns input on any error).
-    try { result = _stampThScopeGeometryAware(result); } catch (e) { warnLog('[Det WCAG] th-scope geometry failed:', e?.message); }
-    try { result = _alloRestoreEscapedLangSpans(result).html; } catch (e) { warnLog('[Det WCAG] restoreEscapedLangSpans failed:', e?.message); }
-    try { result = fixLangSpans(result).html; } catch (e) { warnLog('[Det WCAG] fixLangSpans failed:', e?.message); }
-    try { result = fixHeadingHierarchy(result).html; } catch (e) { warnLog('[Det WCAG] fixHeadingHierarchy failed:', e?.message); }
+    try { result = _stampThScopeGeometryAware(result); } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'th_scope_geometry'); warnLog('[Det WCAG] th-scope geometry failed:', e?.message); }
+    try { result = _alloRestoreEscapedLangSpans(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'restore_lang_spans'); warnLog('[Det WCAG] restoreEscapedLangSpans failed:', e?.message); }
+    try { result = fixLangSpans(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_lang_spans'); warnLog('[Det WCAG] fixLangSpans failed:', e?.message); }
+    try { result = fixHeadingHierarchy(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_heading_hierarchy'); warnLog('[Det WCAG] fixHeadingHierarchy failed:', e?.message); }
     // Strict pass AFTER the lenient one so a skip the lenient fixer tolerates (h1→h3) — which an AI
     // fix pass can re-introduce every loop iteration — is still collapsed before shipping. (#8)
-    try { result = _collapseHeadingSkipsStrict(result).html; } catch (e) { warnLog('[Det WCAG] strict heading collapse failed:', e?.message); }
-    try { result = fixFormFieldAria(result).html; } catch (e) { warnLog('[Det WCAG] fixFormFieldAria failed:', e?.message); }
-    try { result = fixButtonLinkLabels(result).html; } catch (e) { warnLog('[Det WCAG] fixButtonLinkLabels failed:', e?.message); }
-    try { result = fixFigureSemantics(result).html; } catch (e) { warnLog('[Det WCAG] fixFigureSemantics failed:', e?.message); }
+    try { result = _collapseHeadingSkipsStrict(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'collapse_heading_skips'); warnLog('[Det WCAG] strict heading collapse failed:', e?.message); }
+    try { result = fixFormFieldAria(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_form_field_aria'); warnLog('[Det WCAG] fixFormFieldAria failed:', e?.message); }
+    try { result = fixButtonLinkLabels(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_button_link_labels'); warnLog('[Det WCAG] fixButtonLinkLabels failed:', e?.message); }
+    try { result = fixFigureSemantics(result).html; } catch (e) { _recordPipelineNonFatal('runDeterministicWcagFixes', 'fix_figure_semantics'); warnLog('[Det WCAG] fixFigureSemantics failed:', e?.message); }
     return result;
   };

@@ -4,6 +4,7 @@
 // Check Reopen Key Guards (Manipulatives, Timeline, Sequence, Kitchen), CSP & Bundle/DOCX Parity,
 // Mic Start Safety, Timed Math Paper Rules & CSV Formula Parity, Hidden-Word Diagram Filter, & WCAG Row Labels.
 import { describe, it, expect, afterAll } from 'vitest';
+import { PACKETS_SITE_PAGES } from './fixtures/packets_site_pages.js';
 import { readFileSync } from 'node:fs';
 import crypto from 'node:crypto';
 import path from 'node:path';
@@ -1072,7 +1073,7 @@ describe('Wave 156 Workstream D — Hidden-Word Diagram Filter, WCAG Labels & Mi
     expect(uiSrc).toContain("word_practice.remove_image_for', 'Remove image for {word}'");
   });
 
-  it('D3: all 31 Wave 156 deliverables match SHA-256 across all 3 desktop mirrors and all 33 full + 32 subset site plans succeed', () => {
+  it('D3: all 31 Wave 156 deliverables match SHA-256 across all 3 desktop mirrors and full and subset site plans succeed', () => {
     const deliverables = [
       'packets-open.js',
       'packet_sound_check_builder.js',
@@ -1116,9 +1117,9 @@ describe('Wave 156 Workstream D — Hidden-Word Diagram Filter, WCAG Labels & Mi
 
     const siteBuilder = require('../dev-tools/build_packets_site.cjs');
     const full = siteBuilder.plan();
-    expect(full.pages).toHaveLength(33);
+    expect(full.pages).toEqual(PACKETS_SITE_PAGES);
     const subPages = full.pages.filter((p) => p !== 'packets.html');
-    expect(subPages).toHaveLength(32);
+    expect(subPages).toHaveLength(PACKETS_SITE_PAGES.length - 1);
     for (const p of subPages) {
       const sub = siteBuilder.plan({ pages: ['packets.html', p] });
       const count = typeof sub.files.size === 'number' ? sub.files.size : (sub.files || []).length;

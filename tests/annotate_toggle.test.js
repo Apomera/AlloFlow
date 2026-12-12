@@ -13,9 +13,11 @@ const hosts = { ANTI: readFileSync(process.env.ALLO_ANTI_CANDIDATE || 'AlloFlowA
 const handlers = readFileSync('host_handlers_source.jsx', 'utf8');
 
 describe.each(Object.entries(hosts))('%s', (_, source) => {
-  const bar = source.slice(source.indexOf('data-annotate-toggle'), source.indexOf('{/* Annotation sidebar toggle (Phase 5).'));
+  const tools = readFileSync('view_sidebar_panels_source.jsx', 'utf8').split('function OutputAnnotationTools(')[1].split('function GenerationProgressView(')[0];
+  const bar = tools.slice(tools.indexOf('data-annotate-toggle'), tools.indexOf('{/* Annotation sidebar toggle (Phase 5).'));
   it('has an Annotate toggle that stays open while a tool is on and turns it off on close', () => {
     expect(source).toContain("const [annotateOpen, setAnnotateOpen] = useState(false);");
+    expect(source).toContain('moduleKey="SidebarPanels.OutputAnnotationTools"');
     expect(bar).toContain('aria-expanded={!!(annotateOpen || annotationMode)}');
     expect(bar).toContain("if (annotateOpen || annotationMode) { setAnnotationMode(''); setAnnotateOpen(false); } else setAnnotateOpen(true);");
   });
@@ -23,7 +25,7 @@ describe.each(Object.entries(hosts))('%s', (_, source) => {
     expect(bar).toContain('{(annotateOpen || annotationMode) && <>');
     expect(bar.indexOf('_m.Toolbar')).toBeGreaterThan(bar.indexOf('{(annotateOpen || annotationMode) && <>'));
     expect(bar.indexOf('data-allo-undo-btn')).toBeLessThan(bar.indexOf('</>}'));
-    expect(source.indexOf('setShowAnnotationSidebar(prev => !prev)')).toBeGreaterThan(source.indexOf('data-annotate-toggle'));
+    expect(tools.indexOf('setShowAnnotationSidebar(prev => !prev)')).toBeGreaterThan(tools.indexOf('data-annotate-toggle'));
   });
 });
 

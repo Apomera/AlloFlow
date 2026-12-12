@@ -63,7 +63,7 @@ function loaderHarness(manifest) {
     assets: Object.fromEntries(manifest.map(name => [name, { bytes: 1, integrity: 'sha384-' + 'A'.repeat(64) }]))
   }, { baseUrl: 'https://plugins.test/' });
   const makeEnsureLoader = new Function('window', 'document', 'CustomEvent', 'pluginCdnBase', 'pluginCdnVersion', '__alloBrowserDelivery',
-    loaderFactorySource() + '\nreturn makeEnsureLoader;')(win, doc, FakeCustomEvent, 'https://plugins.test/', 'timing-test', deliveryPolicy);
+    fs.readFileSync('hub_plugin_loader_module.js', 'utf8') + '\n' + loaderFactorySource() + '\nreturn makeEnsureLoader;')(win, doc, FakeCustomEvent, 'https://plugins.test/', 'timing-test', deliveryPolicy);
   makeEnsureLoader('Stem', manifest, () => true)();
   return { win, history };
 }

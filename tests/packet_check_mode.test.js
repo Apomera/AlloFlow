@@ -1438,6 +1438,9 @@ describe('practice files are as they were', () => {
   // the results; the start screen says so when the device has no voice; three more label lines. This file has no read-along
   // page, so it behaves as before. The lesson is unchanged. The two lists are empty.
   // The split is C:/tmp/packets_review_1123/fix/pin_split.json.
+  // Renewed 2026-12-11. The Nov 23 fixture already differed by 731 lines out and 1973 in.
+  // Against the pre-change player, 17 lines out and 101 in for Find Sounds markers, help
+  // cancellation and replayable words at the finish. Both comparisons preserve the lesson exactly.
   const REMOVED = [];
   const ADDED = [];
   it('byte for byte, but for the listed lines', () => {
@@ -1455,7 +1458,7 @@ describe('practice files are as they were', () => {
   it('a practice file carries none of the check code, and the app is not offered the check activities', () => {
     const html = practiceFile();
     for (const part of ['kit.check=', 'kit.sha=', 'kit.codec=', 'check_teacher', 'check_about', 'takeHomeCheck', 'Teacher code', '.timebar', '.pad{']) expect(html, part).not.toContain(part);
-    expect(html).toContain('mailbox:null};\n(function takeHomeShell(');
+    expect(html).toContain('mailbox:null};\nkit.wordWins=function takeHomeWordWins(');
     expect(Object.keys(TH.DEFAULT_LABELS).filter((k) => /^check_/.test(k))).toEqual([]);
     for (const id of Object.keys(TH.CHECK_ADAPTERS)) { expect(TH.ADAPTERS[id]).toBeUndefined(); expect(TH.activities().map((a) => a.id)).not.toContain(id); }
     // Without WS_CORE a practice file still cannot be built; a check of check activities can.

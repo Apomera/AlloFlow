@@ -41,9 +41,11 @@ function harness(file, { desktop = false, fallback = true } = {}) {
   const end = source.indexOf('    const loadModule = (name, url) => {', start);
   if (start < 0 || end < start) throw new Error('Missing actual core loader');
   vm.runInContext(source.slice(start, end) + '\nthis.load = __alloLoadModuleNow;', context);
-  const pluginStart = source.indexOf('        function loadOne(mod, force) {');
-  const pluginEnd = source.indexOf("        if (label === 'Stem') {", pluginStart);
-  vm.runInContext(source.slice(pluginStart, pluginEnd) + '\nthis.loadPlugin = loadOne;', context);
+  const configStart = source.indexOf('function configurePlugin(s, mod, attempt)');
+  const configEnd = source.indexOf('function attach(api)', configStart);
+  vm.runInContext(fs.readFileSync('hub_plugin_loader_module.js', 'utf8'), context);
+  vm.runInContext(source.slice(configStart, configEnd) +
+    '\nthis.loadPlugin = window.AlloModules.HubPluginLoader.create({label, states, publicState, syncLoadingFlag, fireProgress, configurePlugin}).load;', context);
   const aiStart = source.lastIndexOf('    (function() {', source.indexOf('// The hosted/desktop shell loads this bridge'));
   const aiEnd = source.indexOf("    loadModule('AlloData',", aiStart);
   if (aiStart < 0 || aiEnd < aiStart) throw new Error('Missing actual AI loader');

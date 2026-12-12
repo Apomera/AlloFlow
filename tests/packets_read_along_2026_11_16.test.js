@@ -401,6 +401,18 @@ async function openPage({ encoder = true, table = false, url = 'https://packets.
       // 2026-11-17: the shared sound helpers (packets_audio_kit.js) come first.
       if (src === 'packets_audio_kit.js') w.eval(read('packets_audio_kit.js'));
       if (src === 'runtime_graph_host.js') w._alloInstallRuntimeGraphHost = (catalog, target) => { target.__alloCreateVerifiedWorker = () => {}; };
+      if (src === 'piper_tts_loader.js') {
+        const loaded = new Set();
+        w._piperTTS = {
+          supportsLanguage: lang => ['es', 'fr'].includes(lang),
+          init: async (lang, progress) => { loaded.add(lang); progress({ stage: 'Piper', pct: 0.5 }); return true; },
+          isLanguageReady: lang => loaded.has(lang),
+          speak: async (text, lang, speed, options) => {
+            page.spoken.push({ text, lang, speed, force: options.force });
+            return 'blob:voice/' + page.spoken.length;
+          },
+        };
+      }
       if (src === 'kokoro_tts_loader.js') w._kokoroTTS = {
         init: async (onProgress) => { onProgress({ stage: 'Downloading voice model (~88MB)', pct: 0.5 }); return true; },
         speak: async (text, voice, speed, options) => {
@@ -435,6 +447,54 @@ async function openPage({ encoder = true, table = false, url = 'https://packets.
 }
 
 describe('the read-along page, run with a stand-in voice', () => {
+  it('loads Piper on request, uses the passage language for samples and saved recordings and guards language changes', async () => {
+    const page = await openPage();
+    try {
+      const { w, $ } = page;
+      const change = lang => { $('f-lang').value = lang; $('f-lang').dispatchEvent(new w.Event('change')); };
+      w.Audio = class { play() { return Promise.resolve(); } pause() {} };
+      // The teacher can set the direction before typing, without loading a voice.
+      expect($('f-lang').compareDocumentPosition($('f-text')) & w.Node.DOCUMENT_POSITION_FOLLOWING).toBeTruthy();
+      change('ar');
+      expect($('f-text').dir).toBe('rtl');
+      change('es');
+      expect($('f-text').dir).toBe('ltr');
+      page.type('f-text', 'Hoy leemos juntos.');
+      await page.until(() => page.rows().length === 1, 'sentence preview');
+      expect($('f-voice').hidden).toBe(true);
+      expect($('passage-voice').textContent).toContain('Spanish · Piper');
+      expect(page.added).toEqual([]);
+      $('get-voice').click();
+      expect($('f-lang').disabled).toBe(true);
+      await page.until(() => !$('hear-sample').disabled, 'Piper ready');
+      expect(page.added).toContain('piper_tts_loader.js');
+      expect(page.added).not.toContain('kokoro_tts_loader.js');
+      $('hear-sample').click();
+      await page.until(() => !$('hear-sample').disabled, 'sample');
+      expect(page.spoken[0]).toMatchObject({ text: 'Hoy vamos a leer juntos.', lang: 'es' });
+      $('make-all').click();
+      await page.until(() => Object.keys(w.AlloPacketReadAlongPage.state.clips).length === 1, 'Spanish recording');
+      expect(page.spoken[1]).toMatchObject({ text: 'Hoy leemos juntos.', lang: 'es', force: true });
+      const state = w.AlloPacketReadAlongPage.state;
+      expect(state.built.html).toContain('Piper text-to-speech (voice piper_es)');
+      expect(state.built.html).not.toContain('piper_tts_loader');
+      change('fr');
+      expect($('hear-sample').disabled).toBe(true);
+      expect($('get-voice').disabled).toBe(false);
+      change('ja');
+      expect($('get-voice').hidden).toBe(true);
+      expect($('voice-hint').textContent).toContain('Record your own');
+      expect(page.rows()[0].buttons).toContain('Record');
+      expect(Object.values(state.clips)[0].voice).toBe('piper_es');
+      change('es');
+      expect($('hear-sample').disabled).toBe(false);
+      change('en');
+      expect($('f-voice').hidden).toBe(false);
+      expect($('hear-sample').disabled).toBe(true);
+      expect(page.asked.filter(url => !url.startsWith('blob:'))).toEqual(['engine_runtime_integrity.json']);
+    } finally { page.dom.window.close(); }
+  });
+
   it('asks for nothing until Get the voice is pressed; then records each sentence, builds the file and saves it', async () => {
     const page = await openPage();
     try {

@@ -42,6 +42,7 @@ beforeAll(() => {
   window.React = React;
   global.IS_REACT_ACT_ENVIRONMENT = true;
   new Function('window', 'document', 'console', SIDEBAR)(window, document, console);
+  new Function('window', 'document', 'console', readFileSync('view_sidebar_practice_module.js', 'utf8'))(window, document, console);
   sidebarApi = window.AlloModules;
 }, 60000);
 afterEach(() => {

@@ -1,19 +1,21 @@
 'use strict';
 /**
- * Zero-Chromium Node fast path for deterministic MCP document exports.
+ * Zero-Chromium Node fast path for deterministic MCP document exports & read-along assembly.
  *
- * Executes the real shipped view_pdf_audit_module.js (the exact same bytes the
- * browser app and Chromium path run) inside a sandboxed vm.Context backed by
+ * Executes the React-free document_exporters_module.js (~238 KB, with fallback to
+ * view_pdf_audit_module.js when absent) inside a sandboxed vm.Context backed by
  * jsdom, with zero network egress and zero Chromium launch overhead.
  *
- * Supported formats:
+ * Supported operations:
  *   - Alt formats (exportAltFormatNode): epub, daisy, brf / braille
  *   - Accessible Office (exportAccessibleOfficeNode): docx, odt
  *     (pptx requires the external PptxGenJS library and returns { supported: false })
+ *   - Narration text / planning / cached read-along assembly:
+ *     buildNarrationTextNode, planDocumentNode, assembleReadAlongHtmlNode, assembleReadAlongEpubFilesNode
  *
  * If jsdom is unavailable, the caller explicitly opts out, or a DOM operation
  * fails with an unsupported-DOM error, this module returns { supported: false, reason }
- * so remediation_headless_driver.cjs falls back transparently to Chromium.
+ * so remediation_headless_driver.cjs / remediation_narration.cjs falls back transparently to Chromium.
  */
 
 const fs = require('fs');
@@ -23,6 +25,8 @@ const crypto = require('crypto');
 const { zipFileMap } = require('./zip_writer.cjs');
 const {
   EXPORT_MODULE,
+  LEGACY_EXPORT_MODULE,
+  resolveExportModule,
   ALT_FORMATS,
   OFFICE_FORMATS,
   OFFLINE_REACT_STUB,
@@ -35,7 +39,7 @@ const REPO_ROOT = path.resolve(__dirname, '..', '..');
 
 function defaultAssetsRoot() {
   if (process.env.ALLOFLOW_MCP_ASSETS_DIR) return path.resolve(process.env.ALLOFLOW_MCP_ASSETS_DIR);
-  if (fs.existsSync(path.join(REPO_ROOT, EXPORT_MODULE))) return REPO_ROOT;
+  if (fs.existsSync(path.join(REPO_ROOT, EXPORT_MODULE)) || fs.existsSync(path.join(REPO_ROOT, LEGACY_EXPORT_MODULE))) return REPO_ROOT;
   return path.resolve(__dirname, '..', 'assets');
 }
 
@@ -76,8 +80,9 @@ function loadExportRuntime(opts) {
     return { supported: false, reason: 'jsdom-unavailable' };
   }
   const assetsRoot = o.assetsRoot ? path.resolve(o.assetsRoot) : defaultAssetsRoot();
-  const modulePath = path.join(assetsRoot, EXPORT_MODULE);
-  if (!fs.existsSync(modulePath)) {
+  const resolved = resolveExportModule(assetsRoot);
+  const modulePath = resolved.modulePath;
+  if (resolved.missing || !fs.existsSync(modulePath)) {
     return { supported: false, reason: 'export-module-missing', modulePath };
   }
   let stat;
@@ -161,6 +166,7 @@ function loadExportRuntime(opts) {
     Set,
     WeakMap,
     WeakSet,
+    Intl,
     console: silentConsole,
     setTimeout,
     clearTimeout,
@@ -173,11 +179,13 @@ function loadExportRuntime(opts) {
   sandbox.globalThis = sandbox;
 
   const ctx = vm.createContext(sandbox);
-  vm.runInContext(OFFLINE_REACT_STUB, ctx, { filename: 'alloflow-offline-react-stub.js' });
+  if (resolved.needsReactStub) {
+    vm.runInContext(OFFLINE_REACT_STUB, ctx, { filename: 'alloflow-offline-react-stub.js' });
+  }
   vm.runInContext(OFFLINE_JSZIP_SHIM, ctx, { filename: 'alloflow-offline-jszip-shim.js' });
   vm.runInContext(OFFLINE_DOCX_SHIM, ctx, { filename: 'alloflow-offline-docx-shim.js' });
   const moduleSource = fs.readFileSync(modulePath, 'utf8');
-  vm.runInContext(moduleSource, ctx, { filename: EXPORT_MODULE });
+  vm.runInContext(moduleSource, ctx, { filename: resolved.fileName });
 
   const mods = win.AlloModules || {};
   if (!mods.AltFormatExports || typeof mods.AltFormatExports.epub !== 'function') {
@@ -187,10 +195,15 @@ function loadExportRuntime(opts) {
 
   const runtime = {
     cacheKey,
+    assetsRoot,
+    exportModule: resolved.fileName,
+    reactFree: !resolved.needsReactStub,
     dom,
+    ctx,
     window: win,
     AltFormatExports: mods.AltFormatExports,
     AccessibleOfficeExport: mods.AccessibleOfficeExport || null,
+    DocumentNarrationExports: mods.DocumentNarrationExports || null,
   };
   if (!o.freshContext) {
     resetNodeExporterCache();
@@ -224,7 +237,9 @@ async function exportAltFormatNode(opts) {
       supported: true,
       executionEngine: 'node-fast',
       format: 'brf',
-      fileName: fileStem + '.brf',
+      fileName: fileStem + (r.dropped > 0 ? '-REVIEW.brf' : '.brf'),
+      reviewRequired: r.dropped > 0,
+      deliveryStatus: r.dropped > 0 ? 'review_required' : 'generated',
       b64: buf.toString('base64'),
       bytes: buf.length,
       brf: r.brf,
@@ -323,12 +338,209 @@ function validateEpubNode(files, opts) {
   return Object.assign({ supported: true }, A.validateEpub(files));
 }
 
+function ensureSanitizerLoaded(runtime) {
+  const win = runtime && runtime.window;
+  const factory = win && win.AlloModules && win.AlloModules.createDocPipeline;
+  if (factory && typeof factory.sanitizeRemediationHtml === 'function') return true;
+  if (!runtime || !runtime.ctx || !runtime.assetsRoot) return false;
+  const pipePath = path.join(runtime.assetsRoot, 'doc_pipeline_module.js');
+  if (!fs.existsSync(pipePath)) return false;
+  // Also load DOMPurify if present in runtime_assets so sanitizeRemediationHtml uses full parser sanitization.
+  const domPurifyCandidates = [
+    path.join(runtime.assetsRoot, 'dompurify', '3.4.17', 'purify.min.js'),
+    path.join(runtime.assetsRoot, 'runtime_assets', 'document', 'dompurify-3.4.17', 'purify.min.js'),
+  ];
+  for (const dpPath of domPurifyCandidates) {
+    if (!win.DOMPurify && fs.existsSync(dpPath)) {
+      try { vm.runInContext(fs.readFileSync(dpPath, 'utf8'), runtime.ctx, { filename: 'purify.min.js' }); } catch (_) {}
+      break;
+    }
+  }
+  vm.runInContext(fs.readFileSync(pipePath, 'utf8'), runtime.ctx, { filename: 'doc_pipeline_module.js' });
+  const loadedFactory = win && win.AlloModules && win.AlloModules.createDocPipeline;
+  return !!(loadedFactory && typeof loadedFactory.sanitizeRemediationHtml === 'function');
+}
+
+function buildNarrationTextNode(opts) {
+  const o = opts || {};
+  if (typeof o.html !== 'string') throw new Error('html is required');
+  const loaded = loadExportRuntime(o);
+  if (!loaded.supported) return loaded;
+  const N = loaded.runtime.DocumentNarrationExports;
+  if (!N || typeof N.naturalText !== 'function') {
+    return { supported: false, reason: 'narration-exports-unavailable' };
+  }
+  const mode = String(o.mode || 'accessible').toLowerCase();
+  if (mode === 'sanitize' && !ensureSanitizerLoaded(loaded.runtime)) {
+    return { supported: false, reason: 'sanitizer-unavailable' };
+  }
+  const text = mode === 'natural'
+    ? N.naturalText(o.html)
+    : (mode === 'sanitize' && typeof N.sanitize === 'function' ? N.sanitize(o.html) : N.accessibleText(o.html));
+  return {
+    supported: true,
+    executionEngine: 'node-fast',
+    exportModule: loaded.runtime.exportModule,
+    reactFree: loaded.runtime.reactFree,
+    mode,
+    text: String(text || ''),
+  };
+}
+
+function planDocumentNode(opts) {
+  const o = opts || {};
+  if (typeof o.html !== 'string') throw new Error('html is required');
+  const loaded = loadExportRuntime(o);
+  if (!loaded.supported) return loaded;
+  const N = loaded.runtime.DocumentNarrationExports;
+  if (!N || typeof N.naturalText !== 'function' || typeof N.accessibleText !== 'function') {
+    return { supported: false, reason: 'narration-exports-unavailable' };
+  }
+  if (!ensureSanitizerLoaded(loaded.runtime)) {
+    return { supported: false, reason: 'sanitizer-unavailable' };
+  }
+  const Planner = require('./remediation_narration_plan.cjs');
+  const ctx = loaded.runtime.ctx;
+  if (!ctx) return { supported: false, reason: 'vm-context-unavailable' };
+  // Execute Planner.planDocument inside the jsdom VM realm so DOMParser, XMLSerializer,
+  // Intl, and window.AlloModules.DocumentNarrationExports share one realm.
+  ctx.__alloPlanFn = ctx.__alloPlanFn || vm.runInContext('(' + Planner.planDocument.toString() + ')', ctx, { filename: 'alloflow-narration-planner.js' });
+  const plan = ctx.__alloPlanFn({
+    html: o.html,
+    mode: o.mode || 'accessible',
+    language: o.language || 'auto',
+    labels: o.labels || Planner.LABELS,
+  });
+  return {
+    supported: true,
+    executionEngine: 'node-fast',
+    exportModule: loaded.runtime.exportModule,
+    reactFree: loaded.runtime.reactFree,
+    plan,
+  };
+}
+
+function assembleReadAlongHtmlNode(opts) {
+  const o = opts || {};
+  if (typeof o.html !== 'string') throw new Error('html is required');
+  const loaded = loadExportRuntime(o);
+  if (!loaded.supported) return loaded;
+  const ctx = loaded.runtime.ctx;
+  if (!ctx) return { supported: false, reason: 'vm-context-unavailable' };
+  ctx.__alloBuildReadAlongHtmlFn = ctx.__alloBuildReadAlongHtmlFn || vm.runInContext(
+    '(function ({ html, audio, mode, labels }) {' +
+    '  const doc = new DOMParser().parseFromString(html, "text/html");' +
+    '  doc.querySelectorAll("script,iframe,object,embed,base,template,meta[http-equiv=\\"refresh\\" i]").forEach(el => el.remove());' +
+    '  doc.querySelectorAll("*").forEach(el => {' +
+    '    for (const attr of Array.from(el.attributes)) {' +
+    '      const n = attr.name.toLowerCase();' +
+    '      const norm = String(attr.value || "").replace(/[\\u0000-\\u0020]+/g, "");' +
+    '      if (n.startsWith("on") || n === "srcdoc") { el.removeAttribute(attr.name); continue; }' +
+    '      if ((n === "href" || n === "src" || n === "xlink:href" || n === "formaction" || n === "action") && (/^(?:javascript|vbscript|file):/i.test(norm) || /^data:(?!image\\/(?:png|jpeg|jpg|gif|webp|avif);)/i.test(norm))) el.removeAttribute(attr.name);' +
+    '    }' +
+    '  });' +
+    '  const section = doc.createElement("section");' +
+    '  const label = doc.createElement("p");' +
+    '  label.textContent = (mode === "accessible" ? (labels && labels.playerAccessible || "Accessible narration") : (labels && labels.playerNatural || "Natural narration")) + " — " + (labels && labels.complete || "complete document");' +
+    '  section.setAttribute("aria-label", label.textContent);' +
+    '  if (!labels) section.lang = "en";' +
+    '  const player = doc.createElement("audio");' +
+    '  player.controls = true; player.preload = "none"; player.src = audio; player.setAttribute("aria-label", label.textContent);' +
+    '  section.append(label, player); doc.body.prepend(section);' +
+    '  const csp = doc.createElement("meta");' +
+    '  csp.httpEquiv = "Content-Security-Policy";' +
+    '  csp.content = "default-src \'none\'; base-uri \'none\'; form-action \'none\'; object-src \'none\'; img-src data:; style-src \'unsafe-inline\'; media-src \'self\'; font-src data:";' +
+    '  doc.head.prepend(csp);' +
+    '  return "<!doctype html>\\n" + doc.documentElement.outerHTML;' +
+    '})',
+    ctx,
+    { filename: 'alloflow-readalong-html.js' }
+  );
+  const html = ctx.__alloBuildReadAlongHtmlFn({
+    html: o.html,
+    audio: o.audio,
+    mode: o.mode || 'accessible',
+    labels: o.labels,
+  });
+  return { supported: true, executionEngine: 'node-fast', html };
+}
+
+function assembleReadAlongEpubFilesNode(opts) {
+  const o = opts || {};
+  if (!o.plan || !Array.isArray(o.durations)) throw new Error('plan and durations are required');
+  const loaded = loadExportRuntime(o);
+  if (!loaded.supported) return loaded;
+  const ctx = loaded.runtime.ctx;
+  if (!ctx) return { supported: false, reason: 'vm-context-unavailable' };
+  ctx.__alloBuildReadAlongEpubFn = ctx.__alloBuildReadAlongEpubFn || vm.runInContext(
+    '(function ({ plan, durations }) {' +
+    '  const A = window.AlloModules; const N = A.DocumentNarrationExports;' +
+    '  const pkg = A.AltFormatExports.epub(plan.html, { title: plan.title, externalizeImages: false });' +
+    '  const moCss = \'<style type="text/css">.-epub-media-overlay-active{background-color:#ffea80;color:#111;}</style>\';' +
+    '  if (/<\\/head>/i.test(pkg.files["OEBPS/content.xhtml"])) {' +
+    '    pkg.files["OEBPS/content.xhtml"] = pkg.files["OEBPS/content.xhtml"].replace(/<\\/head>/i, () => moCss + "</head>");' +
+    '  } else if (/<head\\s*\\/>/i.test(pkg.files["OEBPS/content.xhtml"])) {' +
+    '    pkg.files["OEBPS/content.xhtml"] = pkg.files["OEBPS/content.xhtml"].replace(/<head\\s*\\/>/i, () => "<head>" + moCss + "</head>");' +
+    '  }' +
+    '  const bodyDoc = new DOMParser().parseFromString("<!doctype html><html><body>" + plan.bodyHtml + "</body></html>", "text/html");' +
+    '  bodyDoc.querySelectorAll("script,iframe,object,embed,base,template,meta[http-equiv=\\"refresh\\" i],annotation,annotation-xml,button,select,input,textarea").forEach(el => el.remove());' +
+    '  bodyDoc.querySelectorAll("*").forEach(el => {' +
+    '    for (const attr of Array.from(el.attributes)) {' +
+    '      const n = attr.name.toLowerCase();' +
+    '      const norm = String(attr.value || "").replace(/[\\u0000-\\u0020]+/g, "");' +
+    '      if (n.startsWith("on") || n === "srcdoc") { el.removeAttribute(attr.name); continue; }' +
+    '      if ((n === "href" || n === "src" || n === "xlink:href" || n === "formaction" || n === "action") && (/^(?:javascript|vbscript|file):/i.test(norm) || /^data:(?!image\\/(?:png|jpeg|jpg|gif|webp|avif);)/i.test(norm))) el.removeAttribute(attr.name);' +
+    '    }' +
+    '  });' +
+    '  bodyDoc.querySelectorAll("svg").forEach(svg => {' +
+    '    if ((!svg.namespaceURI || svg.namespaceURI === "http://www.w3.org/1999/xhtml") && !svg.getAttribute("xmlns")) svg.setAttribute("xmlns", "http://www.w3.org/2000/svg");' +
+    '  });' +
+    '  const usedIds = new Set(Array.from(bodyDoc.querySelectorAll("[id]")).map(el => el.getAttribute("id")).filter(Boolean));' +
+    '  let secSeq = 0;' +
+    '  bodyDoc.querySelectorAll("h1,h2,h3").forEach(h => {' +
+    '    if (!h.getAttribute("id")) { let cand; do { cand = "sec-" + (++secSeq); } while (usedIds.has(cand)); h.setAttribute("id", cand); usedIds.add(cand); }' +
+    '  });' +
+    '  const cleanBody = Array.from(bodyDoc.body.childNodes).map(n => new XMLSerializer().serializeToString(n)).join("").replace(/\\sxmlns="([^"]+)"(?=[^<>]*\\sxmlns="\\1")/g, "").replace(/[\\u0000-\\u0008\\u000B\\u000C\\u000E-\\u001F\\uFFFE\\uFFFF]/g, "");' +
+    '  pkg.files["OEBPS/content.xhtml"] = pkg.files["OEBPS/content.xhtml"].replace(/<body([^>]*)>[\\s\\S]*<\\/body>/i, (_m, attrs) => "<body" + (attrs || "") + ">" + cleanBody + "</body>");' +
+    '  const escXml = s => String(s == null ? "" : s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;").replace(/\'/g, "&apos;");' +
+    '  const heads = Array.from(bodyDoc.querySelectorAll("h1[id],h2[id],h3[id],h4[id],h5[id],h6[id]"));' +
+    '  const isRtl = /\\bdir\\s*=\\s*[\'"]?rtl\\b/i.test(plan.html) || /^(?:ar|fa|he|iw|ps|sd|ug|ur|yi)(?:-|$)/i.test(String(plan.lang || ""));' +
+    '  const navHeadings = heads.map(h => ({ level: parseInt(String(h.tagName || "H1").slice(1), 10) || 1, id: h.getAttribute("id"), text: (h.textContent || "").replace(/\\s+/g, " ").trim() || "Section" }));' +
+    '  if (typeof N.nav === "function") {' +
+    '    pkg.files["OEBPS/nav.xhtml"] = N.nav(plan.title, plan.lang, isRtl, navHeadings);' +
+    '  } else {' +
+    '    const navItems = heads.length ? heads.map(h => \'<li><a href="content.xhtml#\' + escXml(h.getAttribute("id")) + \'">\' + (escXml((h.textContent || "").replace(/\\s+/g, " ").trim()) || "Section") + "</a></li>").join("\\n") : \'<li><a href="content.xhtml">Document</a></li>\';' +
+    '    pkg.files["OEBPS/nav.xhtml"] = \'<?xml version="1.0" encoding="UTF-8"?>\\n<html xmlns="http://www.w3.org/1999/xhtml" xmlns:epub="http://www.idpf.org/2007/ops" lang="\' + escXml(plan.lang) + \'" xml:lang="\' + escXml(plan.lang) + \'"\' + (isRtl ? \' dir="rtl"\' : "") + \'>\\n<head><title lang="en" dir="ltr">Navigation</title><style type="text/css">nav li{margin:0.5em 0}nav a{display:inline-block;min-width:24px;min-height:24px}</style></head>\\n<body><main><nav epub:type="toc" role="doc-toc"><h1 lang="en" dir="ltr">Table of Contents</h1><ol>\' + navItems + "</ol></nav></main></body>\\n</html>";' +
+    '  }' +
+    '  const present = plan.segments.map(() => true);' +
+    '  pkg.files["OEBPS/content.smil"] = N.smil(plan.segments, durations, "mp3", present);' +
+    '  const props = [];' +
+    '  if (/<svg\\b/i.test(cleanBody)) props.push("svg");' +
+    '  if (/<math\\b/i.test(cleanBody)) props.push("mathml");' +
+    '  if (/<(?:img|audio|video|source|object|iframe)\\b[^>]*(?:src|data)\\s*=\\s*["\']?(?:https?:)?\\/\\//i.test(cleanBody)) props.push("remote-resources");' +
+    '  pkg.files["OEBPS/content.opf"] = N.opf(plan.title, plan.lang, plan.segments, durations.reduce((a, b) => a + b, 0), null, "mp3", "audio/mpeg", present, props, { rtl: isRtl });' +
+    '  const check = { ...pkg.files }; for (let i = 0; i < plan.segments.length; i++) check["OEBPS/audio/seg" + (i + 1) + ".mp3"] = true;' +
+    '  const errors = A.AltFormatExports.validateEpub(check).issues.filter(x => x.severity === "error");' +
+    '  if (errors.length) throw Error("Read-along EPUB structural check failed: " + JSON.stringify(errors));' +
+    '  return pkg.files;' +
+    '})',
+    ctx,
+    { filename: 'alloflow-readalong-epub.js' }
+  );
+  const files = ctx.__alloBuildReadAlongEpubFn({ plan: o.plan, durations: o.durations });
+  return { supported: true, executionEngine: 'node-fast', files };
+}
+
 module.exports = {
   ALT_FORMATS,
   OFFICE_FORMATS,
   exportAltFormatNode,
   exportAccessibleOfficeNode,
   validateEpubNode,
+  buildNarrationTextNode,
+  planDocumentNode,
+  assembleReadAlongHtmlNode,
+  assembleReadAlongEpubFilesNode,
   isNodeExporterAvailable,
   resetNodeExporterCache,
 };

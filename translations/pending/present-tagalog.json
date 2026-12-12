@@ -1,0 +1,22 @@
+{
+  "live_aac.default_title": "Pisara ng AAC",
+  "live_aac.shortcut": "mabilisang utos",
+  "live_share.live_short": "Kasalukuyang live",
+  "session_modal.qr_ready": "Handa na ang QR code",
+  "session_modal.qr_loading": "Inihahanda ang QR code…",
+  "session_modal.tab_personal_ai": "Maaaring ikonekta ng mga mag-aaral ang sarili nilang tagapagbigay ng serbisyo ng AI para sa tab na ito.",
+  "session_modal.generation_off": "Mananatiling naka-off ang pagbuo ng nilalaman gamit ang AI.",
+  "session_modal.poster_code": "Reserbang code ng klase",
+  "session_modal.poster_invite": "I-scan ang QR code para sumali. Magagamit lang ang imbitasyong ito habang aktibo ang sesyon ng guro.",
+  "session_modal.poster_downloaded": "Na-block ang pop-up. Na-download bilang HTML file ang poster na may QR code na puwedeng i-print.",
+  "session_modal.use_direct": "Tapusin ang sesyong ito at buksan ang {method} para magbahagi ng mga pahina sa pamamagitan ng QR code, gumamit ng mga timer, at mabilis na masuri ang pag-unawa nang walang dagdag na pag-set up.",
+  "session_modal.use_mailbox": "Tapusin ang sesyong ito at simulan ang {method}. Makakasali ang mga mag-aaral sa pag-scan ng code kahit walang account.",
+  "session_modal.no_evidence": "Walang naitalang ebidensiya ng aktibidad",
+  "session_modal.no_evidence_help": "Suriin muna ang access, saka magpadala ng mas maliit o ibang materyal na pantulong.",
+  "session_modal.partial_evidence": "Bahagi lamang ng aktibidad ang nasalihan",
+  "session_modal.partial_evidence_help": "Magpadala ng karagdagang materyal na angkop sa pangangailangan o buksang muli ang aktibidad at magbigay ng dagdag na oras.",
+  "session_modal.catch_up": "Kailangang humabol sa aralin",
+  "session_modal.catch_up_help": "Maghanda o magpadala ng materyal para makahabol sa aralin sa sesyong ito o sa susunod.",
+  "session_modal.growth": "Naitala ang pag-unlad matapos ang pagwawasto",
+  "session_modal.growth_help": "Kilalanin ang mga pagbabagong nakatulong at ipagpatuloy ang mabisang paraan ng pagsuporta."
+}

@@ -43,7 +43,7 @@ const decodedAudio = () => {
   return audio;
 };
 
-for (const file of ['word_sounds_readiness_contract.js', 'view_word_sounds_preview_module.js']) {
+for (const file of ['word_sounds_readiness_contract.js', 'host_handlers_module.js']) {
   describe(file + ' native phoneme provenance', () => {
     for (const route of ['preview', 'student-pack', 'mailbox']) {
       it.each(cases)(route + ': %s', async (_label, provenance, matching) => {

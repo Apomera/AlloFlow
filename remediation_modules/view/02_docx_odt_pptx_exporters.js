@@ -173,6 +173,7 @@ function _htmlToStructuredText(html, markdown) {
     }
     if (tag === 'input') {
       const type = (node.getAttribute('type') || 'text').toLowerCase();
+      if (/^(hidden|password|file)$/.test(type)) return '';
       if (type === 'checkbox' || type === 'radio') return node.checked || node.hasAttribute('checked') ? '[x]' : '[ ]';
       return node.value || node.getAttribute('value') || node.getAttribute('placeholder') || '________';
     }
@@ -224,11 +225,11 @@ function _htmlToStructuredText(html, markdown) {
   };
   const emitList = (list, depth) => {
     const ordered = list.tagName === 'OL';
-    const startAt = ordered ? (parseInt(list.getAttribute('start'), 10) || 1) : 1;
     const items = Array.from(list.children || []).filter((item) => item.tagName === 'LI');
+    const ordinals = ordered ? _alloListOrdinals(list, items) : [];
     items.forEach((item, index) => {
       const own = Array.from(item.childNodes || []).filter((node) => !(node.nodeType === 1 && /^(UL|OL|TABLE)$/.test(node.tagName))).map(inline).join('');
-      lines.push('  '.repeat(depth || 0) + (ordered ? (startAt + index) + '. ' : '- ') + clean(own));
+      lines.push('  '.repeat(depth || 0) + (ordered ? ordinals[index] + '. ' : '- ') + clean(own));
       Array.from(item.children || []).filter((node) => /^(UL|OL)$/.test(node.tagName)).forEach((nested) => emitList(nested, (depth || 0) + 1));
       Array.from(item.children || []).filter((node) => node.tagName === 'TABLE').forEach(emitTable);
     });
@@ -313,7 +314,9 @@ function _htmlToDocxSpec(html) {
       : '.teacher-view,[data-allo-teacher-only],[data-teacher-only],.teacher-only,.answer-key,.alloflow-teacher-copy-banner,.alloflow-cs-answer-key,.alloflow-glossary-worksheet-key,.alloflow-venn-completed-reference,.alloflow-math-solution,.alloflow-fluency-key,.alloflow-teacher-plan,.alloflow-teacher-annotations,.alloflow-teacher-annotations-by-resource,.alloflow-quiz-feedback,.alloflow-quiz-explanation-reveal,.alloflow-qa-reveal,.memory-aid-coach-hint,.alloflow-dbq-thesis-starter,.alloflow-math-reveal-all,.alloflow-glossary-reveal-all,.alloflow-gm-check-btn,.alloflow-gm-feedback,.alloflow-match-check-btn,.alloflow-match-feedback,.alloflow-teacher-notes,.alloflow-rubric-key,.alloflow-model-answer,.alloflow-sample-response,.alloflow-scoring-guide,#alloflow-interactive-object-profile,[data-teacher-note],[data-answer-key]';
     doc.querySelectorAll(_docxTeacherSel).forEach((el) => el.remove());
   }
-  const title = _cleanXml(((doc.querySelector('title') || {}).textContent) || ((doc.querySelector('h1') || {}).textContent) || 'Accessible document').trim().slice(0, 200) || 'Accessible document';
+  const _headTitleText = _cleanXml((doc.querySelector('head > title') || {}).textContent || '').trim();
+  const _h1TitleText = _cleanXml((doc.querySelector('h1') || {}).textContent || '').trim();
+  const title = (_headTitleText || _h1TitleText || 'Accessible document').slice(0, 200) || 'Accessible document';
   const lang = (doc.documentElement.getAttribute('lang') || 'en').trim() || 'en';
   // RTL capture (export-format review #2, 2026-07-01): the pipeline sets dir="rtl" on the
   // accessible HTML for RTL languages, but the export spec never carried it — Arabic/
@@ -552,6 +555,7 @@ function _htmlToDocxSpec(html) {
       // Fillable fields (INPUT/TEXTAREA/SELECT) keep filled values or visible blanks.
       if (tag === 'INPUT') {
         const inType = String(n.getAttribute('type') || 'text').toLowerCase();
+        if (/^(hidden|password|file)$/.test(inType)) continue;
         if (inType === 'checkbox' || inType === 'radio') {
           const isChecked = !!(n.checked || n.hasAttribute('checked'));
           out.push({ text: isChecked ? '☑ ' : '☐ ', bold: !!fmt.bold, italic: !!fmt.italic, underline: false, link: null });
@@ -645,10 +649,13 @@ function _htmlToDocxSpec(html) {
   const listItems = (listEl, level, items, ordered) => {
     const isOrd = ordered !== undefined ? !!ordered : (String(listEl.tagName || '').toUpperCase() === 'OL');
     const kids = listEl.children || [];
+    const listRows = Array.from(kids).filter(k => k.tagName === 'LI');
+    const ordinals = isOrd ? _alloListOrdinals(listEl, listRows) : [];
+    let previous = null;
     const blockTags = new Set(['P', 'DIV', 'BLOCKQUOTE', 'PRE']);
-    for (let i = 0; i < kids.length; i++) {
-      const li = kids[i];
-      if (li.tagName !== 'LI' || _isControlEl(li)) continue;
+    for (let i = 0; i < listRows.length; i++) {
+      const li = listRows[i];
+      if (_isControlEl(li)) continue;
       // inline content + separated block children — nested lists handled recursively below
       const runs = [];
       let inlineBuf = [];
@@ -676,7 +683,16 @@ function _htmlToDocxSpec(html) {
         }
       }
       flushBuf(runs.length > 0);
-      if (_runsText(runs) || runs.some((r) => r.img)) items.push({ runs, level, ordered: isOrd });
+      if (_runsText(runs) || runs.some((r) => r.img)) {
+        const item = { runs, level, ordered: isOrd };
+        if (isOrd) {
+          // Native ascending lists only need a restart at a discontinuity.
+          const ordinal = ordinals[i];
+          if (previous === null || ordinal !== previous + 1) item.numberStart = ordinal;
+          previous = ordinal;
+        }
+        items.push(item);
+      }
       for (let j = 0; j < li.children.length; j++) {
         const chTag = String(li.children[j].tagName || '').toUpperCase();
         if (chTag === 'UL' || chTag === 'OL') listItems(li.children[j], level + 1, items, chTag === 'OL');
@@ -995,6 +1011,30 @@ function _htmlToDocxSpec(html) {
 // intermediate representation, then serialize it to OpenDocument Text (ODT) and
 // DAISY 3 (DTBook 2005-3). Pure string builders (no JSZip) so they unit-test
 // like _htmlToDocxSpec; the zip packaging lives in the export handlers.
+// Count only direct list items. A nested list has its own start and direction.
+// Keep the actual HTML ordinal even when the serializer omits a hidden item.
+function _alloListOrdinals(list, items) {
+  const reversed = list.hasAttribute('reversed');
+  const integer = (node, name, fallback) => {
+    const text = String(node.getAttribute(name) || '').trim();
+    const parsed = Number(text);
+    return /^[+-]?\d+$/.test(text) && Number.isSafeInteger(parsed) ? parsed : fallback;
+  };
+  let number = integer(list, 'start', reversed ? items.length : 1);
+  return items.map(item => {
+    const ordinal = integer(item, 'value', number);
+    number = ordinal + (reversed ? -1 : 1);
+    return ordinal;
+  });
+}
+function _alloPrefixPlainListNumbers(root) {
+  root.querySelectorAll('ol').forEach(list => {
+    const items = Array.from(list.children).filter(item => item.tagName === 'LI');
+    _alloListOrdinals(list, items).forEach((number, i) => {
+      items[i].insertBefore(list.ownerDocument.createTextNode(number + '. '), items[i].firstChild);
+    });
+  });
+}
 function _expXmlEsc(s) {
   return String(s == null ? '' : s)
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g, '')
@@ -1074,7 +1114,13 @@ function _buildNestedListXml(items, listOpenTag, itemOpen, itemCloseTag, listClo
   for (const it of (items || [])) {
     const L = Math.max(1, (it && it.level || 0) + 1);
     const itOrd = it && it.ordered !== undefined ? !!it.ordered : undefined;
-    if (depth === L && itOrd !== undefined && orderedStack[depth] !== undefined && orderedStack[depth] !== itOrd) {
+    while (depth > L) {
+      if (open[depth]) { out += itemCloseTag; open[depth] = false; }
+      out += (closeStack[depth] || closeTagFor(it));
+      depth--;
+    }
+    if (depth === L && (Number.isSafeInteger(it?.numberStart)
+        || (itOrd !== undefined && orderedStack[depth] !== undefined && orderedStack[depth] !== itOrd))) {
       if (open[depth]) { out += itemCloseTag; open[depth] = false; }
       out += (closeStack[depth] || closeTagFor(it));
       depth--;
@@ -1089,11 +1135,6 @@ function _buildNestedListXml(items, listOpenTag, itemOpen, itemCloseTag, listClo
       closeStack[depth] = closeTagFor(it);
       orderedStack[depth] = itOrd;
       open[depth] = false;
-    }
-    while (depth > L) {
-      if (open[depth]) { out += itemCloseTag; open[depth] = false; }
-      out += (closeStack[depth] || closeTagFor(it));
-      depth--;
     }
     if (open[depth]) out += itemCloseTag;
     out += itemOpen(it);
@@ -1247,7 +1288,8 @@ function _htmlToOdtContentXml(html, imageAssets, opts) {
     } else if (b.type === 'list') {
       body.push(_buildNestedListXml(b.items,
         (it) => '<text:list text:style-name="' + ((it && it.ordered !== undefined ? it.ordered : b.ordered) ? 'L_Number' : 'L_Bullet') + '">',
-        (it) => '<text:list-item><text:p text:style-name="' + _pStyle + '">' + _odtRuns(it.runs, spec.footnotes) + '</text:p>',
+        (it) => '<text:list-item' + (Number.isSafeInteger(it.numberStart) && it.numberStart >= 0 && it.numberStart !== 1
+          ? ' text:start-value="' + it.numberStart + '"' : '') + '><text:p text:style-name="' + _pStyle + '">' + _odtRuns(it.runs, spec.footnotes) + '</text:p>',
         '</text:list-item>', '</text:list>')); // nested by it.level & per-item ordered
     } else if (b.type === 'table') {
       // Merge parity (#10): ODF merges = table:number-columns/rows-spanned on the

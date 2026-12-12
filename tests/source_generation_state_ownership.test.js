@@ -147,7 +147,8 @@ describe('Guided source generation progress', () => {
 
   it('shows source generation in the output header and loading overlay', () => {
     const outputStart = canonicalHost.indexOf("${isOutputHeaderCollapsed ? 'py-1.5'");
-    const outputEnd = canonicalHost.indexOf('data-help-key="gen_loading_progress"', outputStart);
+    const outputEnd = canonicalHost.indexOf('moduleKey="SidebarPanels.GenerationProgressView"', outputStart);
+    expect(readFileSync(resolve(root, 'view_sidebar_panels_source.jsx'), 'utf8')).toContain('data-help-key="gen_loading_progress"');
     expect(outputStart).toBeGreaterThan(-1);
     expect(outputEnd).toBeGreaterThan(outputStart);
     const output = canonicalHost.slice(outputStart, outputEnd);

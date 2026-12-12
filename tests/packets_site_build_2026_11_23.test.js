@@ -17,7 +17,13 @@ let work, out, built;
 beforeAll(() => {
   work = mkdtempSync(join(tmpdir(), 'packets-site-test-'));
   out = join(work, 'site');
-  built = site.build({ out, quiet: true });
+  // On a space-constrained test machine only, an explicitly named read-only
+  // Lab build can supply byte-identical media. Never link the working tree.
+  // The default still exercises the independent copy of every file.
+  const previous = process.env.PACKETS_TEST_MEDIA_FROM;
+  const reuseMedia = previous ? require('../dev-tools/learning-bridge/reuse-media.cjs')
+    .fromRelease(resolve(previous), out) : undefined;
+  built = site.build({ out, quiet: true, reuseMedia });
 }, 300000);
 afterAll(() => { if (work) rmSync(work, { recursive: true, force: true }); });
 
@@ -38,6 +44,16 @@ const rulesFor = (text, route) => {
 const policy = (value) => Object.fromEntries(value.split(',').map((s) => s.trim().split('=')));
 
 describe('the built folder', () => {
+  it('includes class planning and practice audio even when the separate Word Sounds maker is omitted', () => {
+    const subset = site.plan({ pages: ['packets.html', 'packets-class.html', 'packets-lesson.html', 'packets-try.html', 'packets-it.html'] });
+    for (const file of ['packets_class_planning.js', 'packets_class_review_ui.js', 'packets_class_review.js', 'packets_class_materials.js',
+      'packets_class_returns.js', 'packets_class_returns_ui.js', 'packets_class_personal.js',
+      'packets_class_reading.js', 'packets_class_recordings.js', 'packets_verify_core.js',
+      'packets_class_settings.js', 'packets_class_draft.js', 'packets_class_scan.js', 'qrcode.js',
+      'word_sounds_phonemes_en.js', 'word_sounds_pronunciations.js', 'word_sounds_wordlist_en.js',
+      'audio_bank/phonemes.json', 'audio_bank/isolation.json', 'audio_bank/instructions.json', 'word_audio_kokoro_bank.json', 'audio_bank_kokoro.json'])
+      expect(subset.files.has(file), file).toBe(true);
+  });
   it('has every Packets page, byte for byte, and index.html is packets.html', () => {
     for (const p of pages()) expect(readFileSync(join(out, p)).equals(readFileSync(join(ROOT, p))), p).toBe(true);
     expect(readFileSync(join(out, 'index.html')).equals(readFileSync(join(ROOT, 'packets.html')))).toBe(true);
@@ -65,13 +81,13 @@ describe('the built folder', () => {
     for (const s of Object.values(index.shards)) expect(existsSync(join(out, 'word_audio_shards', s.file)), s.file).toBe(true);
     expect(existsSync(join(out, 'word_audio_shards/review.txt'))).toBe(false);
     const cat = JSON.parse(readFileSync(join(out, 'engine_runtime_integrity.json'), 'utf8'));
-    for (const id of cat.graphs.kokoro.assets) {
+    for (const id of [...cat.graphs.kokoro.assets, ...cat.graphs.piper.assets]) {
       const a = cat.assets[id];
       const bytes = readFileSync(join(out, a.path));
       expect(bytes.length).toBe(a.bytes);
       expect(createHash('sha384').update(bytes).digest('hex')).toBe(a.sha384);
     }
-    for (const f of ['lame.min.js', 'kokoro_tts_loader.js', 'runtime_graph_host.js', 'runtime_graph_delivery_policy.js', 'audio_bank/phonemes.json', 'audio_bank/letters.json',
+    for (const f of ['lame.min.js', 'kokoro_tts_loader.js', 'piper_tts_loader.js', 'runtime_graph_host.js', 'runtime_graph_delivery_policy.js', 'audio_bank/phonemes.json', 'audio_bank/letters.json',
       'word_audio_kokoro_bank.json', 'vendor/pptxgenjs-3.12.0.bundle.js', 'vendor/jsqr-1.4.0.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js', 'packets_vocab/en-1.json', 'packets_vocab_ext/phrases.json'])
       expect(existsSync(join(out, f)), f).toBe(true);
   });

@@ -1,0 +1,138 @@
+<dialog id="return-dialog" aria-labelledby="return-heading">
+ <div class="dialog-head between"><h2 id="return-heading">Review student work</h2><button id="close-return" aria-label="Close student review">×</button></div>
+ <div class="dialog-body">
+  <div id="return-intro">
+   <div class="between return-source"><div id="return-current"></div><button id="return-setup">Open another setup</button></div>
+   <div class="review-paths">
+    <section>
+     <h3>Digital worksheet</h3>
+     <p>Choose a saved <b>My-math HTML</b> worksheet or <b>answers JSON</b> file. Studio checks it against the open setup.</p>
+     <button id="choose-work" class="main">Choose saved work</button>
+    </section>
+    <section>
+     <h3>Paper or oral work</h3>
+     <p>Match the code to your copy. Use the key to pick problems for another try. No need to type student answers.</p>
+     <label id="paper-version-label" for="paper-version">Version and code</label>
+     <select id="paper-version"></select>
+     <button id="use-paper" class="main">Review a paper copy</button>
+    </section>
+   </div>
+   <p>Review stays on this device. Closing this window clears your selections.</p>
+  </div>
+  <input type="file" id="work-file" accept=".html,.json,text/html,application/json" hidden>
+  <div id="return-error" role="alert"></div>
+  <div id="return-sample" hidden>
+   <p id="return-match"></p>
+   <button id="return-sample-use" aria-describedby="return-match">Use sample and review</button>
+   <p>For a custom worksheet, choose Open another setup.</p>
+  </div>
+  <div id="return-content" hidden>
+   <div class="between"><h3 id="return-name" tabindex="-1"></h3>
+    <button id="change-work">Choose another file</button></div>
+   <p id="return-info"></p>
+   <p id="return-tools-opened" hidden></p>
+   <p id="return-tips"></p>
+   <div id="mark-bar" class="between">
+    <button id="mark-toggle" aria-expanded="false" aria-controls="mark-tools return-list">Mark steps</button>
+    <span id="mark-progress" role="status" aria-atomic="true"></span>
+    <button id="mark-plan" aria-haspopup="dialog" hidden>Plan from marks</button>
+   </div>
+   <div id="mark-tools" hidden>
+    <p>Compare each response with the key. Mark only what you observed. Ask about a first move if you did not see it.</p>
+    <p>Choose With a math cue if someone guided the math. A different way to read or respond can still be independent. Choose Check access if the format got in the way.</p>
+    <div class="line">
+     <button id="mark-save">Download blank checklist</button>
+     <button id="mark-load">Open marks</button>
+     <button id="mark-clear" hidden>Clear marks</button>
+     <button id="mark-undo" hidden>Undo open</button>
+     <input id="mark-file" type="file" accept=".html,text/html" hidden>
+    </div>
+    <p>Private HTML includes the key and marks. Save before changing files, creating follow-up or closing review. Reopen with the same setup. Check the learner yourself.</p>
+    <p id="mark-status" role="status"></p>
+   </div>
+   <details id="retry-options">
+    <summary>Follow-up answers · <span id="retry-format">Keep original</span></summary>
+    <label for="retry-answers">Number answers</label>
+    <select id="retry-answers">
+     <option value="keep">Keep original</option><option value="0">Write in</option>
+     <option value="2">Choose from 2</option><option value="3">Choose from 3</option><option value="4">Choose from 4</option>
+    </select>
+    <p>Changes Studio problems and equations. Free text keeps its own format. In Guide, then try, new problems always start as write-ins.</p>
+    <label for="retry-prompts">Step prompts for guided work</label>
+    <select id="retry-prompts" aria-describedby="retry-step-note">
+     <option value="keep">Keep original</option><option value="add">Add to Studio problems</option><option value="first">Add missing first moves</option><option value="off">Remove prompts</option>
+    </select>
+    <p id="retry-step-note">Add missing first moves asks for a decision on Studio problems without steps. Both add options keep your custom prompts. Independent practice and new numbers always omit prompts.</p>
+    <div id="retry-place" hidden>
+     <label for="retry-blocks">Number model for guided work</label>
+     <select id="retry-blocks" aria-describedby="retry-block-note">
+      <option value="keep">Usual guided mats</option><option value="digits">Place-value columns</option><option value="jumps">Number line jumps</option><option value="blocks">Tens and ones blocks</option><option value="skill">Use skill model</option>
+     </select>
+     <p id="retry-block-note"></p>
+    </div>
+    <div id="retry-grouping" hidden>
+     <label for="retry-groups">Group mats for guided work</label>
+     <select id="retry-groups" aria-describedby="retry-group-note">
+      <option value="keep">Usual guided mats</option><option value="counters">Counter groups</option><option value="skill">Blank sections</option>
+     </select>
+     <p id="retry-group-note"></p>
+    </div>
+   </details>
+   <div class="return-tools line">
+    <label for="return-skill" id="return-skill-label">Skill</label><select id="return-skill"></select>
+    <label for="return-part" id="return-part-label">Section</label><select id="return-part"></select>
+    <label for="return-show">Show</label>
+    <select id="return-show">
+     <option value="all">All problems</option><option value="help">Help requested</option>
+     <option value="opened">Optional tool opened</option>
+     <option value="usedMat">Work on mat</option>
+     <option value="columnEntries">Entries in columns</option>
+      <option value="columnSplit">Row and answer differ</option>
+      <option value="keptBlock">Kept block step</option>
+     <option value="writing">Written work</option>
+     <option value="partial">Step entries</option>
+     <option value="blank">No answer</option><option value="selected">Selected for practice</option>
+    </select>
+    <button id="return-all">Select shown</button><button id="return-clear">Clear selection</button>
+   </div>
+   <p id="return-empty" hidden>No problems match this filter.</p>
+   <ol id="return-list"></ol>
+   <button id="mark-bottom" aria-haspopup="dialog" hidden>Plan from these marks</button>
+  </div>
+ </div>
+ <div class="dialog-foot" id="return-foot" hidden>
+  <div class="between">
+   <span role="status" id="return-count"></span>
+   <label class="line" for="retry-mode">Practice
+    <select id="retry-mode" aria-describedby="retry-description">
+     <option value="guided">Guided retry</option>
+     <option value="coach">Guide, then try</option>
+     <option value="request">Hints on request</option>
+     <option value="alone">Independent retry</option>
+     <option value="fresh">New numbers</option>
+    </select>
+   </label>
+   <button id="teach-selected" aria-haspopup="dialog">Teach selected</button>
+   <button class="main" id="make-retry">Create follow-up</button>
+  </div>
+  <label class="check" id="retry-limits-label" hidden><input id="retry-limits" type="checkbox" checked>Keep lesson number limits for new problems</label>
+  <p id="retry-description" role="status"></p>
+ </div>
+</dialog>
+<dialog id="mark-dialog" aria-labelledby="mark-title">
+ <div class="dialog-head between">
+  <h2 id="mark-title" tabindex="-1">Plan from marks</h2>
+  <button id="mark-close" aria-label="Close observation plan">×</button>
+ </div>
+ <div class="dialog-body">
+  <strong id="mark-title-info"></strong>
+  <p>Start with access, then look for a step to model, a cue to fade or a new example to try. Each problem appears once. These suggestions use only your marks.</p>
+  <p>Choose a problem to check its marks. Selecting a group replaces the practice selection. Review the format before creating follow-up.</p>
+  <div id="mark-groups"></div>
+ </div>
+ <div class="dialog-foot between">
+  <p id="mark-download-state" role="status"></p>
+  <button id="mark-back">Back to review</button>
+  <button id="mark-download">Save private record</button>
+ </div>
+</dialog>

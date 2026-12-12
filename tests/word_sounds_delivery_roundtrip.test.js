@@ -1,3 +1,4 @@
+import { loadMailboxLive } from './helpers/mailbox_live.js';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { Blob as NodeBlob } from 'node:buffer';
@@ -171,7 +172,8 @@ function receiver(box) {
     mbReceivedRevisionRef: { current: new WeakMap() },
     t: new Function('languagePack', 'UI_STRINGS', 'WORD_SOUNDS_STRINGS', `const useCallback = fn => fn; ${between(anti, '  const t = useCallback((keyString, paramsOrFallback = {}, maybeParams) => {', '  return { t, isTranslating,')}\nreturn t;`)(null, {}, {}),
   };
-  const apply = new Function(...Object.keys(env), `${between(anti, '  const applyMbDownPayload = useCallback(', '  const createHomeworkAssignmentLink =')}\nreturn applyMbDownPayload;`)(...Object.values(env));
+  const runtime = loadMailboxLive();
+  const apply = v => runtime.applyDownPayload(env, v);
   return { state, store, apply };
 }
 function firebaseServices(win) {
@@ -610,6 +612,29 @@ describe('actual Firebase upload JSON references and hydration with mocked docum
     await expect(fb.hydrate('synthetic-app', refs)).rejects.toMatchObject({ reason: 'invalid-json-asset' });
     fb.docs.set(entry[0], saved);
     assertContentAndBytes((await fb.hydrate('synthetic-app', refs))[0], original, wave(4096));
+  });
+  it.each(['loaded', 'failed'])('waits for pending HostHandlers before sharing Word Sounds (%s)', async status => {
+    const { win } = services();
+    const api = win.AlloModules.WordSoundsReadiness;
+    delete win.AlloModules.WordSoundsReadiness;
+    const events = new EventTarget();
+    win.addEventListener = events.addEventListener.bind(events);
+    win.removeEventListener = events.removeEventListener.bind(events);
+    win.__alloModuleRegistry = { HostHandlers: { status: 'pending' } };
+    const fb = firebaseServices(win);
+    const original = resource();
+    const pending = fb.upload('synthetic-app', [original], 'SYN23');
+    expect(fb.env.setDoc).not.toHaveBeenCalled();
+    if (status === 'loaded') win.AlloModules.WordSoundsReadiness = api;
+    win.__alloModuleRegistry.HostHandlers.status = status;
+    events.dispatchEvent(new Event('alloflow:module-registry-changed'));
+    if (status === 'loaded') {
+      const refs = await pending;
+      assertContentAndBytes((await fb.hydrate('synthetic-app', refs))[0], original);
+    } else {
+      await expect(pending).rejects.toThrow('Word Sounds audio preparation is unavailable');
+      expect(fb.env.setDoc).not.toHaveBeenCalled();
+    }
   });
   it('does not silently strip raw Word Sounds clips when the portable helper is unavailable', async () => {
     const { win } = services();

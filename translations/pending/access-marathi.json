@@ -1,0 +1,20 @@
+{
+  "speech_setup.engine_gemini": "Gemini",
+  "reading_settings.scope_note": "अनुकूलित मजकूर आणि इमर्सिव्ह रीडर या दोन्हींना लागू होते.",
+  "reading_settings.section_text": "मजकूर आणि अंतर",
+  "reading_settings.section_colors": "रंग आणि थीम",
+  "reading_settings.section_aids": "वाचनासाठी सहाय्यक साधने",
+  "reading_settings.active_summary_prefix": "सक्रिय",
+  "roles.voice_access_tip": "ब्राउझर किंवा ऑपरेटिंग सिस्टीम तुम्हाला एकदा मायक्रोफोन सुरू करण्यास सांगू शकते. परवानगी मिळाल्यावर यंत्रणा तोंडी आदेश सतत ऐकू लागेल. आवाजाने नियंत्रण करणे ऐच्छिक आहे. तुम्ही स्पर्श, पॉइंटर किंवा कीबोर्ड वापरणे सुरू ठेवू शकता.",
+  "modals.entry.placeholder": "उदा. लाल ससाणा",
+  "modals.entry.cmd_cancel": "भूमिका निवडण्याच्या स्क्रीनवर परत जा",
+  "modals.entry.cmd_describe": "विद्यार्थ्याच्या सेटअपची माहिती द्या",
+  "modals.entry.cmd_list_actions": "विद्यार्थ्याच्या सेटअपमध्ये करता येणाऱ्या कृतींची यादी द्या",
+  "modals.entry.cmd_randomize_codename": "दुसरे खाजगी सांकेतिक नाव निवडा",
+  "modals.entry.cmd_start_new_work": "विद्यार्थ्यासाठी नवीन कार्यक्षेत्र सुरू करा",
+  "modals.entry.cmd_start_new_work_confirm": "या डिव्हाइसवर दिसणारे खाजगी सांकेतिक नाव वापरून विद्यार्थ्यासाठी नवीन कार्यक्षेत्र सुरू करायचे?",
+  "settings.text.decrease_size": "मजकुराचा आकार कमी करा",
+  "settings.text.increase_size": "मजकुराचा आकार वाढवा",
+  "speech_setup.ui.storage_available": "मोकळी जागा: {free} MB",
+  "speech_setup.ui.include_voice_clips": "मी रेकॉर्ड केलेल्या आवाजाच्या क्लिप समाविष्ट करा ({count})"
+}

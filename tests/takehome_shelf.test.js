@@ -1,3 +1,4 @@
+import { mailboxLiveSource } from './helpers/mailbox_live.js';
 // Take-Home Pack v1 (2026-07-19): the live mailbox session doubles as the homework hand-off.
 // Teacher: a 'directions' resource composer + a "Send home" broadcast (kind:'takehome');
 // student: the dispatcher persists the CURRENT student-safe pack to storageDB
@@ -83,9 +84,9 @@ describe('take-home: teacher side', () => {
 
 describe('take-home: student side', () => {
   it("dispatcher persists the student-safe pack on kind:'takehome' via storageDB, honoring the boolean write contract", () => {
-    const idx = anti.indexOf("if (v.kind === 'takehome') {");
+    const idx = mailboxLiveSource.indexOf("if (v.kind === 'takehome') {");
     expect(idx).toBeGreaterThan(0);
-    const branch = anti.slice(idx, idx + 2200);
+    const branch = mailboxLiveSource.slice(idx, idx + 2200);
     // f238731dd (09-05) replaced the inline TEACHER_ONLY filter with the shared student-safe rule.
     expect(branch).toContain('const items = _alloStudentSafeResources(hydratedHistoryRef.current || []);');
     expect(branch).toContain("storageDB.set('allo_homework_shelf_v1', shelf)");
@@ -120,7 +121,7 @@ describe('take-home: mirror parity', () => {
     for (const shell of [anti, mirror]) {
       expect(shell).toContain('const addDirectionsToPack = useCallback(');
       expect(shell).toContain("const _dirFirst = restoredResources.find(item => item && item.type === 'directions');");
-      expect(shell).toContain("storageDB.set('allo_homework_shelf_v1', shelf)");
+      expect(shell).toContain('mbLiveRuntime.applyDownPayload(');
       expect(shell).toContain('_alloBuildDirectionsResultAdapter');
     }
   });

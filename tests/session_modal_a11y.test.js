@@ -36,19 +36,22 @@ describe('Live session modal accessibility', () => {
   });
 
   it('exposes accurate QR readiness and connection updates', () => {
-    expect(source).toContain("const qrStatusText = liveQrSvg ? 'QR validated' : liveQrError ? 'QR unavailable' : 'QR loading';");
+    expect(source).toContain("const qrStatusText = liveQrSvg ? tr('session_modal.qr_ready'");
+    expect(source).toContain("liveQrError ? tr('project_settings.ui.qr_unavailable'");
+    expect(source).toContain("tr('session_modal.qr_loading'");
     expect(source).toContain('<ul className="mb-3 grid');
     expect(source).toContain('aria-label={_alloS2T("session_modal.ui.live_session_readiness", "Live session readiness")}');
     expect(source).toContain('role="status" aria-live="polite" aria-atomic="true">{qrStatusText}');
     expect(source).toContain('connectedStudentCount > 0');
-    expect(source).toContain('role="img" aria-label={_alloS2T("session_modal.ui.alloflow_student_join_qr", "AlloFlow student join QR")}');
+    expect(source).toContain('role="img" aria-label={qrLabel}');
+    expect(source).toContain("const qrLabel = tr('session_modal.ui.alloflow_student_join_qr'");
   });
 
   it('preserves visible names and exposes pacing as a switch', () => {
-    expect(source).toContain("aria-label={`${activeSessionCode}. ${t('session.click_to_copy')}`}");
+    expect(source).toContain("aria-label={`${activeSessionCode}. ${tr('session.click_to_copy', 'Click to Copy')}`}");
     expect(source).not.toContain("aria-label={t('common.groups')}");
-    expect(source).toContain("aria-label={`${t('common.copy')} ${lanJoinUrl}`}");
-    expect(source).toContain("aria-label={`${t('common.copy')} ${appId}`}");
+    expect(source).toContain("aria-label={`${tr('common.copy', 'Copy')} ${lanJoinUrl}`}");
+    expect(source).toContain("aria-label={`${tr('common.copy', 'Copy')} ${appId}`}");
     expect(source).toContain('role="switch"');
     expect(source.match(/<button\b/g)).toHaveLength(12);
     expect(source.match(/type="button"/g)).toHaveLength(12);

@@ -267,6 +267,10 @@ function coverageFixture() {
       + '_configureTrustedDocumentScript(script,url);'.repeat(8) + 'pdfjsLib.getDocument({isEvalSupported:false});'.repeat(10) + '}\n' : '';
     const code = item.loaders.map(([name, count]) => guard(name, count)).join('') + (item.whisper ? whisper : '') + document + (item.comparePdf ? compare : '');
     write(item.source, code); write(item.compiled, code); write('desktop/web-app/public/' + item.compiled, code); write('built/' + item.compiled, code);
+    item.browserParts?.forEach((file, index) => {
+      const part = index === 0 ? code : 'function tagDocument() {}';
+      for (const dir of ['', 'desktop/web-app/public/', 'built/']) write(dir + file, part);
+    });
   }
   for (const item of coverage.STEM) {
     const code = item.lumenPdf ? lumen : item.loaders.map(([name, count]) => guard(name, count)).join('');
@@ -281,6 +285,12 @@ function coverageFixture() {
 }
 
 describe('read-only private loader publication gate', () => {
+  it('checks the deferred tagger as well as the browser pipeline', () => {
+    const f = coverageFixture();
+    const file = 'pdf_tagging_module.js';
+    for (const dir of ['', 'desktop/web-app/public/', 'built/']) f.write(dir + file, 'pdfjsLib.getDocument({});');
+    expect(f.check().errors.some(error => error.includes(file) && error.includes('unsafePdf=1'))).toBe(true);
+  });
   it('accepts hardened callable markers and exact source/compiled/public/built fixtures', () => {
     const f = coverageFixture(), report = f.check(); expect(report.ok, report.errors.join('\n')).toBe(true);
     expect(coverage.assertPrivateLoaderCoverage({ root: f.root, buildDir: f.buildDir }).errors).toEqual([]);

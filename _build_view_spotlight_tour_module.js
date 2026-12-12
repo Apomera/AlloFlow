@@ -6,7 +6,7 @@
 const babel = require('@babel/core');
 const fs = require('fs');
 
-const source = fs.readFileSync('view_spotlight_tour_source.jsx', 'utf-8');
+function buildSpotlightTourModule(source) {
 
 const result = babel.transformSync(source, {
   plugins: [['@babel/plugin-transform-react-jsx', { useBuiltIns: false }]],
@@ -15,9 +15,9 @@ const result = babel.transformSync(source, {
   parserOpts: { sourceType: 'script', plugins: ['jsx'] },
   generatorOpts: { jsescOption: { minimal: true } },
 });
-if (!result || !result.code) { console.error('Babel transform failed'); process.exit(1); }
+if (!result || !result.code) throw new Error('Babel transform failed');
 
-const moduleSrc = `/**
+return `/**
  * AlloFlow View - Spotlight Tour Overlay
  * Extracted from AlloFlowANTI.txt isSpotlightMode block (111 lines body).
  * Renders the contextual help spotlight: backdrop dismiss, message panel
@@ -49,6 +49,12 @@ const moduleSrc = `/**
 })();
 `;
 
-fs.writeFileSync('view_spotlight_tour_module.js', moduleSrc);
-fs.writeFileSync('desktop/web-app/public/view_spotlight_tour_module.js', moduleSrc);
-console.log('Wrote view_spotlight_tour_module.js (' + moduleSrc.length + ' bytes)');
+}
+
+module.exports = { buildSpotlightTourModule };
+if (require.main === module) {
+  const moduleSrc = buildSpotlightTourModule(fs.readFileSync('view_spotlight_tour_source.jsx', 'utf-8'));
+  fs.writeFileSync('view_spotlight_tour_module.js', moduleSrc);
+  fs.writeFileSync('desktop/web-app/public/view_spotlight_tour_module.js', moduleSrc);
+  console.log('Wrote view_spotlight_tour_module.js (' + moduleSrc.length + ' bytes)');
+}

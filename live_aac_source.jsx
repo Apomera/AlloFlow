@@ -913,7 +913,8 @@ const _alloSerializeResourceForStudentPack = (item, deps = {}) => {
         const out = {};
         seen.set(value, out);
         Object.entries(value).forEach(([k, v]) => {
-            if (/_en$/.test(k)) return;
+            if (k === '__proto__' || k === 'constructor' || k === 'prototype') return;
+            if (/_en$/.test(k) || ((k === 'translation' || k === 'trans') && typeof v === 'string')) return;
             out[k] = stripCompanionTranslations(v, seen);
         });
         return out;

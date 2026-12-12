@@ -1,4 +1,5 @@
-import { describe, expect, it } from 'vitest';
+import { loadAlloModule } from './setup.js';
+import { beforeAll, describe, expect, it } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
@@ -12,37 +13,46 @@ function readHost(relativePath) {
   return readFileSync(resolve(process.cwd(), relativePath), 'utf8').replace(/\r\n/g, '\n');
 }
 
-function configRecordsBlock(source) {
-  const start = source.indexOf('configRecords: isTeacherMode');
-  expect(start, 'Lingua configRecords prop is missing').toBeGreaterThan(-1);
-  const end = source.indexOf('submissionRecords: isTeacherMode', start);
-  expect(end, 'Lingua submissionRecords prop must follow configRecords').toBeGreaterThan(start);
-  return source.slice(start, end);
+
+beforeAll(() => {
+  window.React = window.React || {};
+  loadAlloModule('lingua_practice_module.js');
+});
+
+function historyProps(source, history, isTeacherMode, appendItem) {
+  const helpers = source.slice(source.indexOf('  const linguaRecords ='), source.indexOf('  const [pendingLinguaSource,'));
+  const start = source.indexOf('...LinguaPractice.createHistoryProps(');
+  const call = source.slice(start + 3, source.indexOf('}),', start) + 2);
+  const api = window.AlloModules.LinguaPractice;
+  const invoke = new Function('history', 'isTeacherMode', 'studentNickname', 'setHistory', 'LinguaPractice', helpers + 'return ' + call);
+  return invoke(history, isTeacherMode, 'Sky', update => appendItem(update([])[0]), api);
 }
 
 describe('Lingua teacher revision-history host wiring', () => {
-  it.each(HOST_PATHS)('%s passes a bounded teacher-only config ledger', (relativePath) => {
-    const source = readHost(relativePath);
-    const block = configRecordsBlock(source);
-
-    expect(source.indexOf("initialConfig: generatedContent?.type === 'lingua-config'")).toBeLessThan(
-      source.indexOf('configRecords: isTeacherMode'),
-    );
-    expect(block).toContain('? (Array.isArray(history) ? history : [])');
-    expect(block).toContain("item.type === 'lingua-config'");
-    expect(block).toContain("item.data && typeof item.data === 'object' && !Array.isArray(item.data)");
-    expect(block).toContain('.slice(-200)');
-    expect(block).toContain("historyId: String(item.id || '').slice(0, 180)");
-    expect(block).toContain('item.timestamp instanceof Date && Number.isFinite(item.timestamp.getTime())');
-    expect(block).toContain('? item.timestamp.toISOString()');
-    expect(block).toContain("String(item.timestamp || '').slice(0, 80)");
-    expect(block).toContain('data: item.data');
-    expect(block.trimEnd()).toMatch(/:\s*\[\],$/);
-  });
-
-  it('keeps the Lingua config ledger contract identical in all host mirrors', () => {
-    const blocks = HOST_PATHS.map((relativePath) => configRecordsBlock(readHost(relativePath)));
-    expect(blocks[1]).toBe(blocks[0]);
-    expect(blocks[2]).toBe(blocks[0]);
+  it.each(HOST_PATHS)('%s bounds teacher records and preserves save metadata', file => {
+    const source = readHost(file);
+    const rows = Array.from({length: 202}, (_, id) => ({id: String(id), type: 'lingua-config', data: {id}}));
+    const date = new Date(1000);
+    rows.push({type: 'lingua-config', data: []}, {type: 'other', data: {}},
+      {type: 'lingua-submission', id: 'x'.repeat(220), data: {generatedAt: 'a'.repeat(100)}},
+      {type: 'lingua-submission', id: 'b', data: {}, timestamp: date});
+    const saved = [];
+    const teacher = historyProps(source, rows, true, item => saved.push(item));
+    expect(teacher.configRecords).toHaveLength(200);
+    expect(teacher.configRecords[0]).toEqual({historyId: '2', savedAt: '', data: {id: 2}});
+    expect(teacher.submissionRecords).toHaveLength(2);
+    expect(teacher.submissionRecords[0].historyId).toHaveLength(180);
+    expect(teacher.submissionRecords[0].savedAt).toBe('a'.repeat(80));
+    expect(teacher.submissionRecords[1].savedAt).toBe(date.toISOString());
+    teacher.onSaveConfig({assignment: {title: 'Practice', revision: 3}});
+    expect(saved[0].title).toContain('Practice');
+    expect(saved[0].meta).toContain('Revision 3');
+    const student = historyProps(source, new Proxy(rows, {get(){throw Error('student read history')}}), false, item => saved.push(item));
+    expect(student.configRecords).toEqual([]);
+    expect(student.submissionRecords).toEqual([]);
+    expect(student.onSaveConfig).toBeNull();
+    student.onSaveSubmission({activity: [{count: 4}]});
+    expect(saved[1].title).toContain('Sky');
+    expect(saved[1].meta).toContain('4 activities');
   });
 });

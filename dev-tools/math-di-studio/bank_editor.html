@@ -1,0 +1,81 @@
+<dialog id="bank-dialog" aria-labelledby="bank-title">
+ <div class="dialog-head between">
+  <h2 id="bank-title">Add from a set</h2>
+  <button id="bank-close" aria-label="Close Add from a set">×</button>
+ </div>
+ <div class="dialog-body" id="bank-body">
+  <div class="bank-from">
+   <div>
+    <h3>Choose the source</h3>
+    <p>Bring in questions from a teacher setup or a sample. The current worksheet stays open.</p>
+    <button id="bank-open" autofocus>Choose setup JSON</button>
+    <input id="bank-file" type="file" accept=".json,application/json" hidden>
+    <label for="bank-sample">Or choose a sample</label>
+    <select id="bank-sample"><option value="">Sample sets…</option></select>
+    <p id="bank-error" role="alert"></p>
+   </div>
+   <section id="bank-source" aria-labelledby="bank-name" hidden>
+    <h3 id="bank-name"></h3>
+    <p id="bank-info"></p>
+    <div id="bank-copies">
+     <label for="bank-version">Source version</label>
+     <select id="bank-version"></select>
+    </div>
+    <p>Changing the source or version clears the selection.</p>
+   </section>
+  </div>
+  <div id="bank-editor" hidden>
+   <section aria-labelledby="bank-questions">
+    <h3 id="bank-questions">Choose questions</h3>
+    <label for="bank-query">Find a question</label>
+    <input class="bank-query" type="search" id="bank-query" placeholder="Try 502 − 176, #3 or a word" maxlength="160" autocomplete="off">
+    <div id="bank-tools">
+     <label for="bank-show">Show</label><select id="bank-show"></select>
+    </div>
+    <div class="line">
+     <button id="bank-select">Select shown</button>
+     <button id="bank-clear">Clear selection</button>
+     <button id="bank-next">Skip to options</button>
+    </div>
+    <div id="bank-list" role="group" aria-labelledby="bank-questions"></div>
+    <p id="bank-empty" hidden>No questions match this filter.</p>
+   </section>
+   <section aria-labelledby="bank-destination">
+    <h3 id="bank-destination" tabindex="-1">Add to this worksheet</h3>
+    <button id="bank-previous">Back to questions</button>
+    <p id="bank-target"></p>
+    <label for="bank-at">Insert</label><select id="bank-at"></select>
+    <label for="bank-mode">Teaching support</label>
+    <select id="bank-mode">
+     <option value="keep">Keep printed supports</option>
+     <option value="review">Independent review</option>
+     <option value="sheet">Use current worksheet settings</option>
+    </select>
+    <p id="bank-about"></p>
+    <label class="check" id="bank-demo-box"><input id="bank-demo" type="checkbox">Include worked examples</label>
+    <label class="check" id="bank-room-box"><input id="bank-room" type="checkbox" checked>Include original writing areas</label>
+    <label class="check" id="bank-lock-box"><input id="bank-lock" type="checkbox" checked>Keep these numbers on every version</label>
+    <details id="bank-section">
+     <summary>Heading and page breaks</summary>
+     <label for="bank-heading">New heading <span>Optional</span></label>
+     <input type="text" id="bank-heading" maxlength="42">
+     <label for="bank-directions">New section directions</label>
+     <textarea id="bank-directions" rows="2" maxlength="88"></textarea>
+     <label class="check" id="bank-keep-box"><input id="bank-keep" type="checkbox" checked>Keep original sections and breaks</label>
+     <label class="check" id="bank-page-box"><input id="bank-page" type="checkbox">Start a new printed page</label>
+    </details>
+    <p id="bank-update" class="bank-note"></p>
+    <p id="bank-issue" role="alert"></p>
+    <details id="bank-look">
+     <summary>Preview added questions</summary>
+     <div id="bank-result"></div>
+    </details>
+    <p>Page layout, digital display and help settings follow the current worksheet. Check the directions, question order and worked key after adding.</p>
+   </section>
+  </div>
+ </div>
+ <div class="dialog-foot between">
+  <div id="bank-status" role="status" aria-atomic="true"></div>
+  <div class="line"><button id="bank-cancel">Cancel</button><button class="main" id="bank-apply" disabled>Add questions</button></div>
+ </div>
+</dialog>

@@ -25,7 +25,7 @@ const grab = (startMark) => {
 };
 
 const readerFor = (pathname, search) => {
-  const code = grab('const _ALLO_STEM_DEEP_LINK_MAP') + '\n' +
+  const code = anti.slice(anti.indexOf('const _ALLO_STEM_DEEP_LINK_MAP'), anti.indexOf('// __ALLO_STEM_DEEP_LINKS_END__')) +
     grab('const _alloReadShellDeepLinkTool') + '\nreturn _alloReadShellDeepLinkTool;';
   global.window = { location: { pathname, search } };
   return new Function(code)();

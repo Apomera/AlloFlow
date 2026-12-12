@@ -2,7 +2,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { createRequire } from 'node:module';
-const { patchHost } = createRequire(import.meta.url)('../reports/reader-preview-followup/prepare-delta.cjs');
+const patchHost = source => createRequire(import.meta.url)('../reports/reader-preview-followup/prepare-delta.cjs').patchHost(source);
 const current=readFileSync(resolve(process.env.ALLO_HOST_CANDIDATE || 'AlloFlowANTI.txt'),'utf8').replace(/\r\n/g,'\n');
 // Exercise actual integrated source when available; otherwise only apply the
 // bounded host delta in memory. Never write host files from this test.
@@ -34,7 +34,7 @@ describe('preview host boundary (candidate until integrated)',()=>{
  });
  it('lets native preview controls work while the existing Help click-capture handler is active',()=>{
    const node=modal(),action=vi.fn(),spotlight=vi.fn();node.firstChild.addEventListener('click',action);
-   effect(after,'const handleHelpClick =',{isHelpMode:true,tourSteps:[],showSpotlight:spotlight});
+   effect(after,'const handleHelpClick =',{isHelpMode:true,tourSteps:[],showSpotlight:spotlight,_tourRuntime:null,_pendingHelpTarget:{current:null}});
    node.firstChild.click();expect(action).toHaveBeenCalledOnce();expect(spotlight).not.toHaveBeenCalled();
  });
  it('does not credit progress, update focus metrics or report engagement during preview',()=>{

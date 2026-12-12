@@ -353,19 +353,21 @@
               <dt>LAN bridge</dt><dd id="live-session-lan">-</dd>
               <dt>Join base</dt><dd id="live-session-join-base">-</dd>
             </dl>
-            <label for="live-session-mode-select">Live session backend</label>
-            <select id="live-session-mode-select">
+            <label for="live-session-mode-select">Connection for Standard live sessions</label>
+            <select id="live-session-mode-select" aria-describedby="live-session-mode-help">
               <option value="schoolbox-lan">Desktop LAN / Local Network</option>
               <option value="local-preview">Local Preview Only</option>
               <option value="district-server">District Server (future)</option>
               <option value="byo-firebase">Bring Your Own Firebase</option>
             </select>
+            <p class="lan-hint" id="live-session-mode-help" aria-live="polite"></p>
+            <p class="lan-hint">For direct sharing or Google Apps Script, open Teach live in AlloFlow and choose Live Class Share or Class Mailbox. Those options work independently of this setting.</p>
             <div class="button-row">
               <button id="save-live-session" type="button">Save Live Session Mode</button>
               <button id="start-lan-share" type="button">Start LAN Share</button>
               <button id="stop-lan-share" type="button">Stop LAN Share</button>
             </div>
-            <h3 class="subhead">Classroom join tools</h3>
+            <h3 class="subhead">Desktop LAN join tools</h3>
             <label for="lan-pin">Custom join PIN (optional)</label>
             <div class="button-row">
               <input id="lan-pin" type="text" maxlength="32" autocomplete="off" placeholder="e.g. 4217">
@@ -388,7 +390,7 @@
           </section>
           <section class="panel">
             <h2>Classroom Setup Wizard</h2>
-            <p class="lan-hint">Local-first classroom in three steps. Student work stays on this computer and your school network.</p>
+            <p class="lan-hint">These three steps are for Desktop LAN only. Skip them for Firebase, Gemini Canvas, Live Class Share or Class Mailbox.</p>
             <ol id="classroom-wizard" class="setup-guide"></ol>
             <div class="button-row">
               <button id="run-classroom-check" type="button">Run classroom check</button>

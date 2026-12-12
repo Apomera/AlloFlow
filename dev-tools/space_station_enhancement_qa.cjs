@@ -1508,8 +1508,21 @@ async function capture(base, output) {
             const s = canvas._dockState;
             return { t: s.t, x: s.x, y: s.y, vx: s.vx, vy: s.vy, propellant: s.propellant, paused: s.paused, precision: s.precision, damp: s.damp };
           });
-          await page.locator('[data-dock-pause]').click();
+          const clockControl = page.locator('[data-dock-pause]');
+          const waiting = await state();
+          assert.equal(waiting.t, 0);
+          assert.equal(waiting.paused, true);
+          assert.equal(waiting.propellant, 80);
+          assert.equal(await clockControl.getAttribute('data-clock'), 'ready');
+          await page.waitForTimeout(350);
+          assert.deepEqual(await state(), waiting, 'Opening Missions must give the learner time to read');
+          await clockControl.click();
+          await page.waitForFunction(() => document.querySelector('[data-dock-canvas]')._dockState.t > .1);
+          assert.equal(await clockControl.getAttribute('data-clock'), 'running');
+          await clockControl.click();
           const paused = await state();
+          assert.equal(await clockControl.getAttribute('data-clock'), 'paused');
+          assert.equal(paused.paused, true);
           await page.waitForTimeout(350);
           assert.deepEqual(await state(), paused, 'Pause must freeze position, velocity, clock and propellant');
           await page.locator('[data-dock-precision]').click();
@@ -1794,7 +1807,35 @@ async function capture(base, output) {
           const terminalSnapshot=await readForecastInspection();assert.equal(terminalSnapshot.over,true,'Bounded drift coasts must reach first contact');const terminalInspection=terminalSnapshot.inspected;assert.equal(terminalInspection.duration,0);assert.equal(terminalInspection.time,0);assert.equal(terminalSnapshot.kind,'complete');assert(terminalSnapshot.range.disabled);assert(terminalSnapshot.nowDisabled);assert(terminalSnapshot.endDisabled);assert.equal(Number(terminalSnapshot.range.max),0);for(const key of ['x','y','vx','vy','time','range','offset','speed','closing','duration','interval'])assert(Number.isFinite(terminalInspection[key]),'Completed inspection '+key+' stays finite');for(const key of ['time','range','offset','speed','radial','along'])assert(Number.isFinite(Number(terminalSnapshot.readings[key].value)));await closeCanvas.screenshot({path:path.join(output,'docking-inspector-complete-'+viewport.width+'.png')});console.log('Docking inspector terminal passed after '+terminalCoastSteps+' coast steps at '+viewport.width+'px');
           const terminalClosest=await readClosestInspection();verifyClosestReading(terminalClosest);assert.equal(terminalClosest.disabled,true);assert.equal(terminalClosest.closest.time,0);await closeCanvas.evaluate(canvas=>canvas._dockInspectClosest());assert.deepEqual(await readClosestInspection(),terminalClosest,'Completed closest inspection must leave camera, forecast and live state unchanged');dockingInspector.closest.completed={disabled:true,closest:terminalClosest.closest};
           const completedVelocity=await readVelocityMap();verifyVelocityMap(completedVelocity);assert.equal(completedVelocity.velocity.disabled,'true');assert.equal(completedVelocity.velocity.geometry.duration,0);assert.equal(completedVelocity.velocity.geometry.pickable,false);dockingInspector.velocityMap.completed={disabled:true,pickable:false};
-          await rangeTimeline.evaluate(svg=>svg.scrollIntoView({block:'center',behavior:'instant'}));const completedRange=await readRangeTimeline();verifyRangeGeometry(completedRange);assert.equal(completedRange.disabled,'true');assert.equal(completedRange.geometry.duration,0);assert.match(completedRange.readings.motion.text,/No future coast/i);await rangeTimeline.focus();await page.keyboard.press('Home');await page.keyboard.press('ArrowRight');await page.keyboard.press('End');await rangeTimeline.evaluate(svg=>svg.scrollIntoView({block:'center',behavior:'instant'}));const disabledRangeClick=await readRangeTimeline(),completeRangePosition={x:disabledRangeClick.rect.width*.6,y:disabledRangeClick.rect.height*.5};
+          const completedRange=await readRangeTimeline();
+          verifyRangeGeometry(completedRange);
+          assert.equal(completedRange.disabled,'true');
+          assert.equal(completedRange.geometry.duration,0);
+          assert.match(completedRange.readings.motion.text,/No future coast/i);
+          for(const chart of [velocityMap,rangeTimeline]){
+            const keys=['Home','ArrowRight','PageDown','End'];
+            const top=await chart.evaluate((svg,n)=>{
+              svg.focus();
+              svg.scrollIntoView({block:'center',behavior:'instant'});
+              svg._qaKeys=[];
+              function observe(e) {
+                if(e.target!==svg)return;
+                svg._qaKeys.push([e.key,e.defaultPrevented]);
+                if(svg._qaKeys.length===n)document.removeEventListener('keydown',observe);
+              }
+              document.addEventListener('keydown',observe);
+              return window.scrollY;
+            },keys.length);
+            for(const key of keys)await page.keyboard.press(key);
+            const result=await chart.evaluate(async svg=>{
+              await new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done)));
+              return {top:window.scrollY,keys:svg._qaKeys,focused:document.activeElement===svg};
+            });
+            assert.deepEqual(result.keys,keys.map(key=>[key,true]),'Completed charts must consume their slider keys');
+            assert.equal(result.top,top,'A completed chart must stay in view during keyboard review');
+            assert.ok(result.focused);
+          }
+          const disabledRangeClick=await readRangeTimeline(),completeRangePosition={x:disabledRangeClick.rect.width*.6,y:disabledRangeClick.rect.height*.5};
           // Hover checks visibility, hit targeting and stability without requiring
           // this deliberately disabled slider to become enabled before input.
           await rangeTimeline.hover({position:completeRangePosition,timeout:5000});

@@ -1,3 +1,5 @@
+import { withLiveRouting } from './helpers/live_session_routing.js';
+import { mailboxLiveSource } from './helpers/mailbox_live.js';
 import { describe, it, expect, vi, beforeAll } from 'vitest';
 import fs from 'fs';
 import path from 'path';
@@ -28,6 +30,9 @@ beforeAll(() => {
 
 describe('Fast Wins Batch (Fixes 1-6)', () => {
   it('1. Symbol Runner and Fluency Maze trigger __alloLazyMathFluency and subscribe to module load across hosts & sidebar', () => {
+    const map = fs.readFileSync(path.join(ROOT, 'view_lesson_map_source.jsx'), 'utf8');
+    expect(map).toContain("onLaunchFluencyMaze: () => launchFluency('math-fluency-maze'");
+    expect(map.slice(map.indexOf('function launchFluency('), map.indexOf('openFluencyItem({'))).toContain('window.__alloLazyMathFluency?.()');
     const sidebar = fs.readFileSync(path.join(ROOT, 'view_sidebar_panels_source.jsx'), 'utf8');
     expect(sidebar).toMatch(/const launchMaze = \(\) => \{\s*try \{ window\.__alloLazyMathFluency\?\.\(\); \}/);
     expect(sidebar).toMatch(/const openSymbolRunner = \(\) => \{\s*try \{ window\.__alloLazyMathFluency\?\.\(\); \}/);
@@ -36,15 +41,15 @@ describe('Fast Wins Batch (Fixes 1-6)', () => {
       expect(src).toContain("activeView === 'math-fluency-maze'");
       expect(src).toContain("window.__alloLazyMathFluency?.()");
       expect(src).toContain("window.AlloModules.FluencyMaze || window.AlloModules.MathFluency");
-      expect(src).toMatch(/onLaunchFluencyMaze:\s*\(\)\s*=>\s*\{\s*try\s*\{\s*window\.__alloLazyMathFluency\?\.\(\);/);
+      expect(src).toContain('...View.createWorkspaceActions({');
     }
   });
 
   it('2. Adventure P2P scene image transfer broadcasts over WebRTC DataChannel (adv_img), welcomes late joiners, and preserves P2P image on sync', () => {
     for (const rel of ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx']) {
-      const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
-      expect(src).toContain("kind: 'adv_img'");
-      expect(src).toContain("if (v.kind === 'adv_img')");
+      const src = withLiveRouting(fs.readFileSync(path.join(ROOT, rel), 'utf8'));
+      expect(mailboxLiveSource).toContain("kind: 'adv_img'");
+      expect(mailboxLiveSource).toContain("if (v.kind === 'adv_img')");
       expect(src).toContain('_mbBroadcastAdventureSceneImage');
       expect(src).toContain('_mbSendAdventureSceneImageToChannel');
       expect(src).toContain('liveAdventureSceneImageRef');
@@ -112,6 +117,10 @@ describe('Fast Wins Batch (Fixes 1-6)', () => {
 
     for (const rel of ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt', 'desktop/web-app/src/App.jsx']) {
       const src = fs.readFileSync(path.join(ROOT, rel), 'utf8');
+      expect(src.includes('moduleKey="ResourceContext.ResourceClarityFooter"')).toBe(true);
+    }
+    {
+      const src = fs.readFileSync(path.join(ROOT, 'resource_clarity_footer_source.jsx'), 'utf8');
       expect(src.includes('grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)]')).toBe(true);
       // The grid sits on a wrapper inside the nav: the phone rule for tab strips
       // (nav[aria-label] > button, min-width: max-content) made the titles overlap.

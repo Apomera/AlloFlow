@@ -214,6 +214,7 @@ function normalizeDecisionGuides(value){
     findings:(Array.isArray(g.findings)?g.findings:[]).filter(f=>typeof f==='string'&&/^[a-zA-Z]+:[\w-]{1,60}$/.test(f)).slice(0,12),
     // (2026-10-28, phase 3) where each flagged value, word or phrase sits in the original: page + words around it
     evidence:(Array.isArray(g.evidence)?g.evidence:[]).slice(0,8).filter(e=>e&&typeof e.label==='string'&&e.label.trim()).map(e=>({label:str(e.label,80),
+      ...(typeof e.observed==='string'&&e.observed.trim()?{observed:str(e.observed,80)}:{}),
       where:(Array.isArray(e.where)?e.where:[]).slice(0,2).filter(w=>w&&Number.isSafeInteger(w.page)&&w.page>0).map(w=>({page:w.page,before:str(w.before,200),match:str(w.match,100),after:str(w.after,200)}))}))}));
 }
 // (2026-11-02) Places where the document's OWN text uses colour to carry meaning ("Wednesdays are shaded in blue",

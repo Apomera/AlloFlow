@@ -1,3 +1,4 @@
+import { withLiveRouting } from './helpers/live_session_routing.js';
 // Live Session Center + help signals (2026-07-01) — source pins on
 // AlloFlowANTI.txt and live_polling_module.js, in the style of
 // canvas_shell_live_controls.test.js.
@@ -12,7 +13,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 
-const anti = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
+const anti = withLiveRouting(readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8'));
 // Live Session dock was extracted from ANTI into its own CDN view module; pins follow the code.
 const liveDock = readFileSync(resolve(process.cwd(), 'view_live_session_dock_source.jsx'), 'utf8');
 const polling = readFileSync(resolve(process.cwd(), 'live_polling_module.js'), 'utf8');

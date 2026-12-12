@@ -17,6 +17,7 @@ const {
   shouldFingerprintPath,
 } = require('../desktop/scripts/build-desktop-web.cjs');
 
+const { EXTRA_BOOT_ASSETS, buildManifest, buildHostBlock } = require('../dev-tools/build_browser_delivery_manifest.cjs');
 const temporaryRoots = [];
 
 function write(root, relativePath, content) {
@@ -44,7 +45,18 @@ function makeValidFixture() {
   const injectedEnv = Object.entries(DESKTOP_REACT_ENV)
     .map(([name, value]) => `${name}:${JSON.stringify(value)}`)
     .join(',');
-  write(root, 'desktop/app-build/static/js/main.1234abcd.js', `const compiledEnv={${injectedEnv}};\n`);
+  // Model an actual split loader, including its integrity record and compiled release identity.
+  write(root, 'build.js', [
+    'const MODULES = [', "  {filename: 'doc_pipeline_browser_module.js'},", '];',
+    'const PLUGIN_FILES = [', '];', 'const COMPANION_ASSET_DIRS = [', '];',
+  ].join('\n'));
+  for (const file of [...EXTRA_BOOT_ASSETS, 'doc_pipeline_browser_module.js', 'pdf_remediation_module.js', 'pdf_tagging_module.js']) {
+    const code = '// synthetic asset ' + file;
+    for (const prefix of ['', 'desktop/web-app/public/', 'desktop/app-build/']) write(root, prefix + file, code);
+  }
+  const manifest = buildManifest({ root });
+  write(root, 'desktop/web-app/src/App.jsx', buildHostBlock(manifest));
+  write(root, 'desktop/app-build/static/js/main.1234abcd.js', `const release="${manifest.releaseId}";const compiledEnv={${injectedEnv}};\n`);
   write(root, 'desktop/app-build/static/css/main.5678cdef.css', 'body { color: #111; }\n');
   write(root, 'desktop/app-build/alloflow_desktop_bridge.js', 'window.__desktopBridge = true;\n');
   write(root, 'desktop/app-build/asset-manifest.json', JSON.stringify({
@@ -205,6 +217,20 @@ describe('desktop app-build deployment guard', () => {
       repoRoot: fixture.root,
       appBuildDir: fixture.appBuild,
     })).not.toThrow();
+  });
+
+  it('rejects an old loader even with current remediation asset bytes', () => {
+    const fixture = makeValidFixture();
+    const main = 'desktop/app-build/static/js/main.1234abcd.js';
+    const compiled = readFileSync(join(fixture.root, main), 'utf8');
+    write(fixture.root, main, compiled.replace(/release="[a-f0-9]{64}"/, 'release="old"'));
+    expect(() => validateDesktopAppBuild({ repoRoot: fixture.root })).toThrow(/rebuild the compiled shell/);
+  });
+
+  it('detects a changed deferred PDF module in a correctly identified shell', () => {
+    const fixture = makeValidFixture();
+    write(fixture.root, 'desktop/app-build/pdf_remediation_module.js', 'stale deferred code');
+    expect(() => validateDesktopAppBuild({ repoRoot: fixture.root })).toThrow(/Built asset bytes differ.*pdf_remediation_module/);
   });
 
   it('rejects a stale packaged remediation module', () => {

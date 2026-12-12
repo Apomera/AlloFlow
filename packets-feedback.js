@@ -141,7 +141,10 @@
     var from = /^#from-([a-z-]+)$/.exec(String(root.location && root.location.hash || ''));
     if (from) {
       if (PAGES.indexOf(from[1]) >= 0) pageSel.value = from[1];
-      else if (from[1] === 'packets-cat' || from[1] === 'packets-literacy-cbm') pageSel.value = 'other';
+      // The inbox accepts a fixed list of page names. Use its existing fallback
+      // without passing any private lesson URL, code name or class information.
+      else if (['packets-cat', 'packets-literacy-cbm', 'packets-rti', 'packets-class', 'packets-lesson'].indexOf(from[1]) >= 0)
+        pageSel.value = 'other';
     }
     var kind = function () { var on = doc.querySelector('input[name="fb-kind"]:checked'); return on ? on.value : ''; };
     var draw = function () {

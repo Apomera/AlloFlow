@@ -17,8 +17,13 @@ const path = require('node:path');
 const crypto = require('node:crypto');
 
 const ROOT = path.resolve(__dirname, '..', '..');
-const SHARD_COUNT = 3;
-const SHARD_NAMES = Object.freeze(['p1', 'p2', 'p3']);
+const SHARD_COUNT = 12;
+const SHARD_NAMES = Object.freeze(Array.from({ length: SHARD_COUNT }, (_, i) => `p${i + 1}`));
+const PINNED_TOOL_SHARDS = Object.freeze({ anatomy: 1 });
+
+function normalizeStemAlias(key) {
+  return String(key || '').trim().toLowerCase().replace(/[^a-z0-9]/g, '');
+}
 
 const isPlainObject = (v) => !!v && typeof v === 'object' && !Array.isArray(v);
 
@@ -84,20 +89,35 @@ function getSharedStemSpec(rootDir = ROOT) {
 function computeShardIndex(uiStringsObj, shardCount = SHARD_COUNT) {
   const stem = uiStringsObj && uiStringsObj.stem;
   if (!isPlainObject(stem)) throw new Error('ui_strings.js has no stem section');
-  const entries = Object.keys(stem).map((key) => ({
-    key,
-    bytes: Buffer.byteLength(JSON.stringify({ [key]: stem[key] }, null, 2)),
-  }));
-  // Longest-Processing-Time-First greedy bin-packing with deterministic tie-break.
-  entries.sort((a, b) => (b.bytes - a.bytes) || a.key.localeCompare(b.key));
+  const groups = new Map();
+  for (const key of Object.keys(stem)) {
+    const norm = normalizeStemAlias(key) || key;
+    const bytes = Buffer.byteLength(JSON.stringify({ [key]: stem[key] }));
+    const g = groups.get(norm) || { norm, keys: [], bytes: 0, pinned: null };
+    g.keys.push(key);
+    g.bytes += bytes;
+    const pin = PINNED_TOOL_SHARDS[key];
+    if (pin && pin >= 1 && pin <= shardCount) g.pinned = pin;
+    groups.set(norm, g);
+  }
+  const entries = [...groups.values()];
+  entries.sort((a, b) => (b.bytes - a.bytes) || a.norm.localeCompare(b.norm));
   const totals = new Array(shardCount).fill(0);
   const rawTools = {};
   for (const entry of entries) {
+    if (entry.pinned) {
+      const idx = entry.pinned - 1;
+      for (const k of entry.keys) rawTools[k] = entry.pinned;
+      totals[idx] += entry.bytes;
+    }
+  }
+  for (const entry of entries) {
+    if (entry.pinned) continue;
     let best = 0;
     for (let i = 1; i < shardCount; i++) {
       if (totals[i] < totals[best]) best = i;
     }
-    rawTools[entry.key] = best + 1;
+    for (const k of entry.keys) rawTools[k] = best + 1;
     totals[best] += entry.bytes;
   }
   const tools = {};

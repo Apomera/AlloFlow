@@ -149,11 +149,29 @@ test('terrain curtain and world-height profile match rendered triangles without 
   const first = await agrees(page); expect(first.min, 'lake-basin terrain below world zero remains in the profile').toBeLessThan(0);
   expect(first.drawing.visible).toEqual([true, true, true]); expect(first.state.flightPathTerrainVisible).toBe(true);
   const points = captured.flightPathSamples, middle = Math.floor(points.length / 2);
+  // Free Hunt looks across the lake. The height instrument follows the
+  // water, and the section still measures down to the actual bed.
+  expect(points[0].z).toBeLessThan(0);
+  expect(points[0].height).toBeCloseTo(points[0].y+1.5,5);
+  expect(captured.waterDepth).toBeGreaterThan(0);
+  expect(captured.surfaceClearance+captured.waterDepth).toBeCloseTo(captured.terrainClearance,5);
+  expect(captured.altitudeAboveGround).toBeCloseTo(captured.surfaceClearance,1);
+  const waterStrokes=await page.evaluate(()=>(window as any).round11Profile.shapes.filter((s:any)=>s.kind==='stroke'&&s.style==='#71ceff'));
+  const waterY=166-(-1.5-first.min)/(first.max-first.min)*142;
+  expect(waterStrokes).toHaveLength(1);
+  expect(waterStrokes[0].points.length).toBeGreaterThan(2);
+  expect(waterStrokes[0].points.every((p:any)=>Math.abs(p[2]-waterY)<.0001)).toBe(true);
   await command(page, 'pathSample', middle); await command(page, 'pathPin');
   for (const selected of [0, points.length - 1, middle]) {
     await command(page, 'pathSample', selected); await step(page); const review = await agrees(page);
     expect(review.drawing.geometry).toEqual(first.drawing.geometry); expect(review.drawing.material).toEqual(first.drawing.material); frozen(captured, review.state);
     expect(review.state.flightPathAnchorIndex).toBe(middle);
+    const waterDepth=-1.5-review.state.flightPathTerrainSamples[selected].y;
+    expect(waterDepth).toBeGreaterThan(0);
+    await expect(page.locator('[data-flight-height-reference]')).toHaveText('Above water');
+    await expect(page.locator('[data-flight-path-water]')).toContainText(waterDepth.toFixed(1)+' m deep');
+    await expect(page.locator('[data-flight-path-sample]')).toHaveAttribute('aria-valuetext',/meters above water/);
+    await expect(page.locator('[data-flight-path-profile]')).toHaveAttribute('aria-label',/Water depth/);
   }
   const expectedLowest = points.reduce((best: number, point: any, index: number) => point.y - first.state.flightPathTerrainSamples[index].y < points[best].y - first.state.flightPathTerrainSamples[best].y ? index : best, 0);
   await page.locator('[data-flight-path-lowest]').click(); await step(page);

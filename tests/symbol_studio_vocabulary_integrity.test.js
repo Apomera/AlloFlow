@@ -132,6 +132,17 @@ describe('Learner wish ownership',()=>{
     expect(gardenLabels()).toContain('B wish — Seed');
     expect(gardenLabels()).not.toContain('A wish — Seed');
   });
+  it('preserves the exact wish inside a localized assignment label', async () => {
+    const previous = window.__alloT;
+    window.__alloT = (key, fallback) => key === 'common.assign_wish' ? 'Élève pour « {wish} »' : fallback || key;
+    try {
+      await mount({tab: 'garden', wishes: [{label: 'Lire $& 漢字'}]});
+      expect(control('Élève pour « Lire $& 漢字 »')).toBeTruthy();
+    } finally {
+      if (previous === undefined) delete window.__alloT;
+      else window.__alloT = previous;
+    }
+  });
   it('assigns a legacy wish explicitly and persists its owner across learner changes',async()=>{
     await mount({tab:'garden',wishes});
     await change('Assign wish Legacy wish to learner','b');

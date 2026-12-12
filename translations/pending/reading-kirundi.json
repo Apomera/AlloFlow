@@ -1,0 +1,9 @@
+{
+  "read_this_page.panel_aria": "Agasandugu ko gusoma uru rupapuro",
+  "read_this_page.title": "Soma uru rupapuro",
+  "read_this_page.focus_narration_label": "Gusoma n'ijwi riranguruye ico ushikako ukoresheje klaviye",
+  "read_this_page.focus_narration_on_hint": "Fyonda Tab kugira wumve amazina y'ibigenzura",
+  "read_this_page.footer_stats": "Ibintu {count} · Fyonda ikintu ico ari co cose kugira ucumve · Gusoma ukoresheje Tab {state}",
+  "immersive_reader.ui.end": "(→ / End · Impera)",
+  "immersive_reader.ui.home": "(← / Home · Intango)"
+}

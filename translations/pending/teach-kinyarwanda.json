@@ -1,0 +1,18 @@
+{
+  "teacher.local_only": "Kuri iki gikoresho gusa",
+  "teacher.boss.class_fallen": "Ishuri ryatsinzwe…",
+  "teacher.research.table1_heading": "Imbonerahamwe 1. Imibare isobanura ingingo zipimwa mu bushakashatsi bwa TAM",
+  "teacher.research.table2_heading": "Imbonerahamwe 2. Imibare isobanura isuzuma rigufi ryo gusoma neza mu ijwi riranguruye",
+  "teacher.research.measure_wcpm": "Amagambo asomwe neza mu munota (WCPM)",
+  "teacher.research.measure_dcpm": "Imibare yanditswe neza mu munota (DCPM)",
+  "teacher.research.appendix_a_heading": "Umugereka A. Amakuru ya buri munyeshuri",
+  "teacher.stem_stations.section_title": "🔬 Igikorwa cyo ku kigo cy'imyitozo ya STEM",
+  "teacher.stem_stations.empty_title": "Nta kigo cy'imyitozo ya STEM kirashyirwaho.",
+  "teacher.ui.check_in_check_out_ratings_stay": "Ibipimo byo mu ntangiriro no mu mpera z'umunsi biguma kuri iki gikoresho. Ntibijya mu rutonde rwoherezwa hanze, mu masomo y'ako kanya cyangwa mu Iduka ry'Ishuri.",
+  "teacher.ui.daily_check_in_cards": "Amakarita yo gukurikirana abanyeshuri buri munsi",
+  "teacher.ui.existing_identities_match_current_groups_lea": "ibiranga abanyeshuri basanzwe birahuye. Amatsinda, kode yihariye ya buri munyeshuri, amazina y'ihimbano, amahitamo, amateka, imyanya yo kwicaramo, intego n'imfunguzo z'iyohereza biguma uko biri. Amazina y'ihimbano mashya atangira adafite itsinda.",
+  "teacher.ui.i_reviewed_these_exact_codename_and": "Nasuzumye uko buri zina ry'ihimbano rihujwe na kode yihariye y'umunyeshuri kandi nemeye ibyongeweho. Abanyeshuri batari muri dosiye baguma ku rutonde.",
+  "teacher.ui.no_cards_yet_add_a_student": "Nta makarita arahari. Ongeraho umunyeshuri itsinda ryanyu ryashyize muri gahunda yo gukurikirana abanyeshuri mu ntangiriro no mu mpera z'umunsi.",
+  "teacher.ui.remove_daily_check_in_card": "Kuraho ikarita yo gukurikirana umunyeshuri buri munsi?",
+  "teacher.ui.use_a_version_4_alloflow_export": "Koresha dosiye ya AlloFlow verisiyo ya 4 y'iri shuri irimo kode zihoraho za buri munyeshuri zasuzumwe. Guhuza ishuri risanzwe rifitanye isano na Google Classroom bitanga za kode zari zihari. Dosiye yakuwe muri Classroom itahujwe iba ifite kode nshya kandi ntishobora kuvugurura ishuri risanzweho. Igenamiterere n'amateka byazanywe ntibikoreshwa muri iri vugurura."
+}

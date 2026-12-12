@@ -11,6 +11,7 @@ import { describe, it, expect } from 'vitest';
 import { readFileSync } from './helpers/host_source.js';
 import { resolve } from 'node:path';
 
+const monitorSource = readFileSync('remediation_modules/pipeline/07_pdf_repair_monitor.js', 'utf8');
 const host = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
 const view = readFileSync(resolve(process.cwd(), 'view_pdf_audit_source.jsx'), 'utf8');
 
@@ -29,10 +30,10 @@ describe('#1 host — startNewPdfAudit fully resets, + dead-man switch for the a
   });
 
   it('a dead-man useEffect clears a stranded pdfAutoContinueRunning (mirrors the pdfFixLoading one)', () => {
-    expect(host).toContain('Dead-man switch fired: pdfAutoContinueRunning stuck');
+    expect(monitorSource).toContain('Dead-man switch fired: pdfAutoContinueRunning stuck');
     // keyed on the same (flag, step) pair so it only fires when genuinely stalled
-    const i = host.indexOf('pdfAutoContinueRunning stuck');
-    const around = host.slice(i - 600, i + 400);
+    const i = monitorSource.indexOf('pdfAutoContinueRunning stuck');
+    const around = monitorSource.slice(i - 600, i + 400);
     expect(around).toContain('if (pdfFixStep === stepAtStart)');
     expect(around).toContain('setPdfAutoContinueRunning(false)');
   });

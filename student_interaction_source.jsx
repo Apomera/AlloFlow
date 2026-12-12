@@ -221,9 +221,10 @@ function getStudentInteractionThemeStyles(themeContext = {}) {
 
 function normalizeStudentSubmitVoiceText(value) {
   return String(value == null ? '' : value)
+    .normalize('NFC')
     .toLocaleLowerCase()
     .replace(/[\u2018\u2019]/g, "'")
-    .replace(/[^\p{L}\p{N}]+/gu, ' ')
+    .replace(/[^\p{L}\p{M}\p{N}]+/gu, ' ')
     .trim()
     .replace(/\s+/g, ' ');
 }
@@ -239,7 +240,13 @@ function resolveStudentSubmitVoiceOption(options, reference) {
     seven: 7, seventh: 7, eight: 8, eighth: 8, nine: 9, ninth: 9,
     ten: 10, tenth: 10, eleven: 11, eleventh: 11, twelve: 12, twelfth: 12
   };
-  const numericMatch = normalized.match(/^(\d{1,3})(?:st|nd|rd|th)?$/);
+  const decimal = normalized.replace(/\p{Nd}/gu, digit => {
+    // Decimal digits in Unicode run from zero to nine in consecutive blocks.
+    let start = digit.codePointAt(0);
+    while (/\p{Nd}/u.test(String.fromCodePoint(start - 1))) start--;
+    return String((digit.codePointAt(0) - start) % 10);
+  });
+  const numericMatch = decimal.match(/^(\d{1,3})(?:st|nd|rd|th)?$/);
   const oneBasedIndex = numericMatch ? Number(numericMatch[1]) : (Object.prototype.hasOwnProperty.call(ordinalWords, normalized) ? ordinalWords[normalized] : undefined);
   if (Number.isInteger(oneBasedIndex) && oneBasedIndex >= 1 && oneBasedIndex <= values.length) {
     return { value: values[oneBasedIndex - 1], index: oneBasedIndex };
@@ -267,15 +274,89 @@ function parseStudentSubmitVoiceCommand(value) {
   return null;
 }
 
+function studentSubmitVoiceText(current, key, fallback, params) {
+  const template = current?.say?.('student_interaction.ui.' + key, fallback) || fallback;
+  return params ? template.replace(/\{(yes|no|count)\}/g, (match, name) => params[name] ?? match) : template;
+}
+
+function studentSubmitConfirmation(current) {
+  const { locale, yes, no, localized } = window.AlloModules?.AlloCommands?.getStudentVoiceReplies?.(current?.uiLanguage)
+    || { locale: 'english', yes: 'yes', no: 'no', localized: false };
+  const mailbox = current?.submissionMethod === 'mailbox';
+  const fallback = mailbox
+    ? "Submit your complete work to your teacher's private class mailbox? Say yes to submit, or no to keep reviewing."
+    : 'Download your complete work as a submission file on this device? Say yes to download it, or no to keep reviewing.';
+  const voiceReplies = {
+    yes, no, context: locale + '/' + (mailbox ? 'mailbox' : 'download'),
+    cancelled: studentSubmitVoiceText(current, 'voice_cancelled', 'Cancelled. Your work is still here.'),
+  };
+  if (!localized || !current?.submitHint) return { confirmMessage: fallback, voiceReplies };
+  const instruction = studentSubmitVoiceText(current, 'voice_reply',
+    'Say “{yes}” to continue or “{no}” to keep reviewing.', { yes, no });
+  return { confirmMessage: [current.submitLabel + '.', current.submitHint, instruction].join(' '), voiceReplies };
+}
+
+function studentSubmitCommands(current) {
+  return STUDENT_SUBMIT_VOICE_COMMANDS.map(({ labelKey, ...command }) => {
+    const label = studentSubmitVoiceText(current, labelKey, command.label);
+    return command.id === 'student_submit_confirm'
+      ? { ...command, label, ...studentSubmitConfirmation(current),
+          pendingNarration: studentSubmitVoiceText(current, 'submitting', 'Submitting…') }
+      : { ...command, label };
+  });
+}
+
+function parseStudentSubmitLabel(current, value) {
+  // Match one complete localized action, optionally followed by an option
+  // number. Keep script-specific marks, including vowel signs and viramas.
+  const normalize = s => String(s || '').normalize('NFC').toLowerCase().replace(/[’‘]/g, "'")
+    .replace(/[.!。！।።။]+$/u, '').trim().replace(/\s+/g, ' ');
+  const text = normalize(value);
+  if (!text || text.length > 200) return null;
+  const matches = [];
+  for (const command of studentSubmitCommands(current)) {
+    const aliases = [command.label];
+    if (command.id === 'student_submit_confirm') aliases.push(current?.submitLabel);
+    if (command.id === 'student_submit_read_summary') aliases.push(current?.workSummaryLabel);
+    for (const alias of aliases) {
+      const label = normalize(alias);
+      if (!label) continue;
+      if (text === label) {
+        matches.push({ commandId: command.id, confidence: 1 });
+        break;
+      }
+      if (command.params && text.startsWith(label)) {
+        const number = text.slice(label.length).trim();
+        if (/^\p{Nd}{1,3}$/u.test(number)) {
+          matches.push({ commandId: command.id, params: { choice: number }, confidence: 1 });
+          break;
+        }
+      }
+    }
+  }
+  return matches.length === 1 ? matches[0] : null;
+}
+
 function executeStudentSubmitVoiceCommand(scopeRef, commandId, params) {
   const current = scopeRef.current;
-  if (!current || !current.isOpen) return { ok: false, narration: 'The submission dialog is no longer open.' };
+  const voice = (key, fallback, values) => studentSubmitVoiceText(current, key, fallback, values);
+  if (!current || !current.isOpen) return { ok: false, narration: voice('voice_closed', 'The submission dialog is closed.') };
+  const privacy = voice('voice_private', 'Your codename will not be read aloud.');
   if (commandId === 'student_submit_describe') {
+    if (current.submitHint) return { ok: true, narration: [current.submitLabel + '.', privacy, current.submitHint].join(' ') };
     const destination = current.submissionMethod === 'mailbox' ? "your teacher's private class mailbox" : 'a submission file on this device';
     return { ok: true, narration: 'Submit work dialog. Your private codename is ready and will not be spoken. Your complete work will go to ' + destination + '. You can read the work summary, choose either codename part by name or number, randomize the codename, submit, or cancel.' };
   }
-  if (commandId === 'student_submit_list_actions') return { ok: true, narration: 'Available actions: read work summary; select adjective by name or number; select animal by name or number; randomize codename; submit work; or cancel.' };
+  if (commandId === 'student_submit_list_actions') {
+    const actions = studentSubmitCommands(current).map(command => {
+      if (!command.params) return command.label;
+      const count = command.id === 'student_submit_select_adjective' ? current.adjectiveCount : current.animalCount;
+      return command.label + '. ' + voice('voice_range', 'Choose a number from 1 to {count}.', { count });
+    });
+    return { ok: true, narration: actions.map(action => /[.!。！।።။]$/u.test(action) ? action : action + '.').join(' ') };
+  }
   if (commandId === 'student_submit_read_summary') {
+    if (current.readSummary) return { ok: true, narration: current.readSummary() };
     const summary = current.summary || {};
     return { ok: true, narration: 'Work summary: ' + (summary.quizzes || 0) + ' quizzes, ' + (summary.readings || 0) + ' readings, ' + (summary.adventures || 0) + ' adventures, and ' + (summary.scaffolds || 0) + ' scaffolds.' };
   }
@@ -284,19 +365,20 @@ function executeStudentSubmitVoiceCommand(scopeRef, commandId, params) {
     const choice = isAdjective ? current.selectAdjective(params && params.choice) : current.selectAnimal(params && params.choice);
     if (!choice) {
       const count = isAdjective ? current.adjectiveCount : current.animalCount;
-      return { ok: false, narration: 'That ' + (isAdjective ? 'adjective' : 'animal') + ' option was not found. Choose an accessible option name or a number from 1 to ' + count + '.' };
+      return { ok: false, narration: voice('voice_range', 'Choose a number from 1 to {count}.', { count }) };
     }
-    return { ok: true, narration: (isAdjective ? 'Adjective' : 'Animal') + ' option ' + choice.index + ' selected. The private codename was not spoken.' };
+    return { ok: true, narration: voice('voice_selected', 'Option {count} selected.', { count: choice.index }) + ' ' + privacy };
   }
   if (commandId === 'student_submit_randomize_codename') {
     current.randomize();
-    return { ok: true, narration: 'A different private codename is ready. It was not spoken.' };
+    return { ok: true, narration: (current.say?.('modals.submit_review', 'Check your codename and work summary before turning it in.') || 'A different private codename is ready.') + ' ' + privacy };
   }
   if (commandId === 'student_submit_confirm') {
-    if (current.submitting) return { ok: false, narration: 'Submission is already in progress.' };
-    if (!current.codenameReady) return { ok: false, narration: 'Both private codename choices are required before submission.' };
+    if (current.submitting) return { ok: false, narration: voice('submitting', 'Submitting…') };
+    if (!current.codenameReady) return { ok: false, narration: current.say?.('modals.student_entry_pick', 'Choose two words to make your codename.') || 'Both private codename choices are required before submission.' };
     return Promise.resolve(current.submit()).then((result) => {
-      if (result === false || (result && result.ok === false)) return { ok: false, narration: (result && result.narration) || 'Submission did not finish. Your work remains available.' };
+      if (result === false || (result && result.ok === false)) return { ok: false, narration: (result && result.narration) || current.submitErrorLabel || 'Submission did not finish. Your work remains available.' };
+      if (current.readReceipt) return { ok: true, narration: current.readReceipt(result?.delivery) };
       if (result && result.delivery === 'mailbox') return { ok: true, narration: "Submission delivered to your teacher's private class mailbox." };
       if (result && result.delivery === 'backup') return { ok: true, narration: 'The teacher mailbox could not receive the submission, so a backup submission file was downloaded to this device.' };
       if (result && result.delivery === 'standard-live-download') return { ok: true, narration: 'Live activity responses remain synced, and the complete work file was downloaded for your teacher or learning system.' };
@@ -304,28 +386,27 @@ function executeStudentSubmitVoiceCommand(scopeRef, commandId, params) {
     });
   }
   if (commandId === 'student_submit_cancel') {
-    if (current.submitting) return { ok: false, narration: 'Submission is already in progress and cannot be closed yet.' };
+    if (current.submitting) return { ok: false, narration: voice('submitting', 'Submitting…') };
     current.cancel();
-    return { ok: true, narration: 'Submission cancelled. Your work remains available.' };
+    return { ok: true, narration: voice('voice_cancelled', 'Cancelled. Your work is still here.') };
   }
   return { ok: false, narration: 'That submission action is not available.' };
 }
 
 const STUDENT_SUBMIT_VOICE_COMMANDS = Object.freeze([
-  { id: 'student_submit_describe', get label() { return _alloW2T("student_interaction.ui.describe_submission_dialog", "Describe submission dialog"); }, risk: 'none', confirmation: 'never' },
-  { id: 'student_submit_list_actions', get label() { return _alloW2T("student_interaction.ui.list_submission_actions", "List submission actions"); }, risk: 'none', confirmation: 'never' },
-  { id: 'student_submit_read_summary', get label() { return _alloW2T("student_interaction.ui.read_work_summary", "Read work summary"); }, risk: 'none', confirmation: 'never' },
-  { id: 'student_submit_select_adjective', get label() { return _alloW2T("student_interaction.ui.select_codename_adjective", "Select codename adjective"); }, params: ['choice'], risk: 'state-change', confirmation: 'never' },
-  { id: 'student_submit_select_animal', get label() { return _alloW2T("student_interaction.ui.select_codename_animal", "Select codename animal"); }, params: ['choice'], risk: 'state-change', confirmation: 'never' },
-  { id: 'student_submit_randomize_codename', get label() { return _alloW2T("student_interaction.ui.choose_a_different_private_codename", "Choose a different private codename"); }, risk: 'state-change', confirmation: 'never' },
+  { id: 'student_submit_describe', labelKey: 'describe_submission_dialog', label: 'Describe submission dialog', risk: 'none', confirmation: 'never' },
+  { id: 'student_submit_list_actions', labelKey: 'list_submission_actions', label: 'List submission actions', risk: 'none', confirmation: 'never' },
+  { id: 'student_submit_read_summary', labelKey: 'read_work_summary', label: 'Read work summary', risk: 'none', confirmation: 'never' },
+  { id: 'student_submit_select_adjective', labelKey: 'select_codename_adjective', label: 'Select codename adjective', params: ['choice'], risk: 'state-change', confirmation: 'never' },
+  { id: 'student_submit_select_animal', labelKey: 'select_codename_animal', label: 'Select codename animal', params: ['choice'], risk: 'state-change', confirmation: 'never' },
+  { id: 'student_submit_randomize_codename', labelKey: 'choose_a_different_private_codename', label: 'Choose a different private codename', risk: 'state-change', confirmation: 'never' },
   {
     id: 'student_submit_confirm',
-    get label() { return _alloW2T("student_interaction.ui.submit_work_to_the_configured_destination", "Submit work to the configured destination"); },
+    labelKey: 'submit_work_to_the_configured_destination', label: 'Submit work to the configured destination',
     risk: 'destructive',
     confirmation: 'always',
-    confirmMessage: 'Submit your complete work to the destination described in this dialog? Say yes to submit, or no to keep reviewing.',
   },
-  { id: 'student_submit_cancel', get label() { return _alloW2T("student_interaction.ui.cancel_submission", "Cancel submission"); }, risk: 'state-change', confirmation: 'never' },
+  { id: 'student_submit_cancel', labelKey: 'cancel_submission', label: 'Cancel submission', risk: 'state-change', confirmation: 'never' },
 ]);
 
 function createStudentSubmitVoiceScopeSpec(scopeRef) {
@@ -351,17 +432,8 @@ function createStudentSubmitVoiceScopeSpec(scopeRef) {
         delivery: current && current.submissionMethod === 'mailbox' ? 'teacher-mailbox' : 'device-download',
       };
     },
-    getCommands: () => STUDENT_SUBMIT_VOICE_COMMANDS.map((command) => {
-      if (command.id !== 'student_submit_confirm') return command;
-      const mailboxDelivery = !!(scopeRef.current && scopeRef.current.submissionMethod === 'mailbox');
-      return {
-        ...command,
-        confirmMessage: mailboxDelivery
-          ? "Submit your complete work to your teacher's private class mailbox? Say yes to submit, or no to keep reviewing."
-          : 'Download your complete work as a submission file on this device? Say yes to download it, or no to keep reviewing.',
-      };
-    }),
-    parse: parseStudentSubmitVoiceCommand,
+    getCommands: () => studentSubmitCommands(scopeRef.current),
+    parse: value => parseStudentSubmitVoiceCommand(value) || parseStudentSubmitLabel(scopeRef.current, value),
     execute: (commandId, params) => executeStudentSubmitVoiceCommand(scopeRef, commandId, params),
   };
 }
@@ -544,41 +616,55 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
   const submitVoiceScopeRef = useRef(null);
   const rawAdjectives = t('codenames.adjectives', { returnObjects: true });
   const rawAnimals = t('codenames.animals', { returnObjects: true });
-  const adjectives = Array.isArray(rawAdjectives) ? rawAdjectives : [];
-  const animals = Array.isArray(rawAnimals) ? rawAnimals : [];
-  const parseNickname = useCallback((nickname) => {
-    if (!nickname || typeof nickname !== 'string') return { adj: '', animal: '' };
-    const parts = nickname.trim().split(' ');
-    if (parts.length >= 2) {
-      const potentialAdj = parts[0];
-      const potentialAnimal = parts.slice(1).join(' ');
-      if (adjectives.includes(potentialAdj) && animals.includes(potentialAnimal)) {
-        return { adj: potentialAdj, animal: potentialAnimal };
-      }
-    }
-    return { adj: '', animal: '' };
-  }, [adjectives, animals]);
-  const [selectedAdj, setSelectedAdj] = useState('');
-  const [selectedAnimal, setSelectedAnimal] = useState('');
-  const randomizeName = useCallback(() => {
-    if (adjectives.length > 0 && animals.length > 0) {
-      const adj = adjectives[Math.floor(Math.random() * adjectives.length)];
-      const animal = animals[Math.floor(Math.random() * animals.length)];
-      setSelectedAdj(adj);
-      setSelectedAnimal(animal);
-    }
-  }, [adjectives, animals]);
+  const choices = raw => Array.isArray(raw)
+    ? [...new Set(raw.filter(word => typeof word === 'string').map(word => word.trim()).filter(Boolean))]
+    : [];
+  const adjectives = useMemo(() => choices(rawAdjectives), [rawAdjectives]);
+  const animals = useMemo(() => choices(rawAnimals), [rawAnimals]);
+  // Match both whole phrases against known choices. Never treat arbitrary
+  // free text from imported work as a verified classroom codename.
+  const parseNickname = (nickname, adjWords, animalWords) => {
+    if (typeof nickname !== 'string' || !nickname.trim()) return null;
+    const name = nickname.trim();
+    const adj = adjWords.find(word => name.startsWith(word + ' ') && animalWords.includes(name.slice(word.length + 1)));
+    return adj ? { adj, animal: name.slice(adj.length + 1) } : null;
+  };
+  const [confirmed, setConfirmed] = useState(null);
+  const current = useMemo(() => {
+    const match = parseNickname(currentNickname, adjectives, animals);
+    if (match || !currentNickname) return match;
+    // Older localized packs used English word lists. Recognize those pairs
+    // for existing work, without offering them for new names.
+    const previous = t('codenames', { returnObjects: true })?.previous;
+    return previous ? parseNickname(currentNickname, choices(previous.adjectives), choices(previous.animals)) : null;
+  }, [currentNickname, adjectives, animals, t]);
+  const knownName = current || (confirmed?.nickname === currentNickname ? confirmed : null) || {};
   useEffect(() => {
-    if (isOpen) {
-      const parsed = parseNickname(currentNickname);
-      if (parsed.adj && parsed.animal) {
-        setSelectedAdj(parsed.adj);
-        setSelectedAnimal(parsed.animal);
-      } else {
-        randomizeName();
-      }
+    if (!isOpen) setConfirmed(null);
+    else if (current?.adj) setConfirmed({ nickname: currentNickname, ...current });
+    else setConfirmed(prev => prev?.nickname === currentNickname ? prev : null);
+  }, [isOpen, currentNickname, current?.adj, current?.animal]);
+  const [adjIndex, setAdjIndex] = useState(0);
+  const [animalIndex, setAnimalIndex] = useState(0);
+  const selectedAdj = (!changingName && knownName.adj) || adjectives[adjIndex] || adjectives[0] || '';
+  const selectedAnimal = (!changingName && knownName.animal) || animals[animalIndex] || animals[0] || '';
+  const setSelectedAdj = word => { setChangingName(true); setAdjIndex(adjectives.indexOf(word)); };
+  const setSelectedAnimal = word => { setChangingName(true); setAnimalIndex(animals.indexOf(word)); };
+  const randomizeName = useCallback(() => {
+    if (adjectives.length && animals.length) {
+      setAdjIndex(Math.floor(Math.random() * adjectives.length));
+      setAnimalIndex(Math.floor(Math.random() * animals.length));
     }
-  }, [isOpen, currentNickname, parseNickname, randomizeName]);
+  }, [adjectives.length, animals.length]);
+  useEffect(() => {
+    if (!isOpen) return;
+    if (knownName.adj) {
+      setAdjIndex(adjectives.indexOf(knownName.adj));
+      setAnimalIndex(animals.indexOf(knownName.animal));
+    } else {
+      randomizeName();
+    }
+  }, [isOpen, currentNickname, knownName.adj, knownName.animal, randomizeName]);
   const onCloseRef = useRef(onClose);
   onCloseRef.current = onClose;
   const submittingRef = useRef(submitting);
@@ -723,6 +809,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
       return fallback;
     }
   };
+  const framesLabel = say('modals.submit_frames', "Sentence frames");
   const getSummaryString = () => {
     const parts = [];
     if (stats.quizzes > 0) {
@@ -738,19 +825,19 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
         parts.push(sayCount(key, stats.readings, `${stats.readings} ${stats.readings === 1 ? 'reading' : 'readings'}`));
     }
     if (stats.scaffolds > 0) {
-        parts.push(`${stats.scaffolds} ${stats.scaffolds === 1 ? 'scaffold' : 'scaffolds'}`);
+        parts.push(`${framesLabel} (${stats.scaffolds})`);
     }
     if (parts.length === 0) return say('modals.summary_details.empty', 'No completed activities yet');
     return parts.join(', ');
   };
   const mailboxDelivery = submissionMethod === 'mailbox';
-  const submitLabel = mailboxDelivery ? "Submit to teacher's Drive" : say('modals.download_submission', 'Download submission file');
+  const submitLabel = mailboxDelivery ? say('modals.submit_drive', "Submit to teacher's Drive") : say('modals.download_submission', 'Download submission file');
   const submitHint = mailboxDelivery
-    ? "Your complete work will be saved automatically as a JSON file in your teacher's private AlloFlow Class Mailbox Drive folder. If delivery fails, a backup file downloads instead."
+    ? say('modals.submit_hint_mailbox', "Your work goes to your teacher's private class mailbox in Google Drive as a JSON file. If delivery fails, a backup file downloads instead.")
     : submissionContext === 'standard-live'
-      ? 'Live quiz and activity responses sync during class. Your complete portfolio downloads as a file for your teacher or class website (LMS).'
-      : 'Your complete work downloads as a file. Send it to your teacher or upload it to your class website (LMS).';
-  const knownName = parseNickname(currentNickname);
+      ? say('modals.submit_hint_live', "Live answers sync during class. Download your complete work and send the file to your teacher or upload it to your class website.")
+      : say('modals.submit_hint_file', "Download your work and send the file to your teacher or upload it to your class website.");
+  const submitAction = submitting ? say('student_interaction.ui.submitting', 'Submitting…') : submitLabel;
   const hasKnownName = !!(knownName.adj && knownName.animal);
   const pickingName = !hasKnownName || changingName;
   const oldNameLabel = say('modals.student_name_label', '');
@@ -762,11 +849,12 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
     : receipt.delivery === 'backup'
       ? say('modals.submit_receipt_backup_title', 'Not sent yet')
       : say('modals.submit_receipt_file_title', 'File downloaded');
-  const receiptBody = !receipt ? '' : receipt.delivery === 'mailbox'
+  const getReceiptBody = (delivery) => delivery === 'mailbox'
     ? say('modals.submit_receipt_sent_body', 'Your teacher has your work. You do not need to send anything else.')
-    : receipt.delivery === 'backup'
+    : delivery === 'backup'
       ? say('modals.submit_receipt_backup_body', 'The class mailbox could not take your work, so a backup file was downloaded to this device. Give that file to your teacher.')
       : say('modals.submit_receipt_file_body', 'Your work is in a file on this device. Your teacher does not have it yet: send them the file or upload it to your class website (LMS).');
+  const receiptBody = receipt ? getReceiptBody(receipt.delivery) : '';
   const handleSubmit = async () => {
     const fullName = getFullName();
     if (!selectedAdj || !selectedAnimal || submitInFlightRef.current || submitting || receipt) return false;
@@ -800,8 +888,13 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
     adjectiveCount: adjectives.length,
     animalCount: animals.length,
     summary: stats,
+    say, submitLabel, submitHint, uiLanguage: langCtx.currentUiLanguage,
+    workSummaryLabel: say('modals.work_summary', 'Work Summary'),
+    readSummary: () => say('modals.work_summary', 'Work Summary') + '. ' + getSummaryString(),
+    readReceipt: delivery => getReceiptBody(delivery || (mailboxDelivery ? 'mailbox' : 'download')),
+    submitErrorLabel: say('modals.submit_error', 'Could not send your work right now. Please try again.'),
     submissionMethod,
-    randomize: randomizeName,
+    randomize: () => { setChangingName(true); randomizeName(); },
     selectAdjective: (reference) => {
       const choice = resolveStudentSubmitVoiceOption(adjectives, reference);
       if (!choice) return null;
@@ -930,7 +1023,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
             onToggleSpeak={() => {
               const spoken = receipt
                 ? [receiptTitle + '.', receiptBody].filter(Boolean).join(' ')
-                : [say('modals.submit_title', 'Submit Work') + '.', say('modals.submit_ready', 'Check your codename and work summary before turning it in.'), getSummaryString() + '.', submitHint].filter(Boolean).join(' ');
+                : [say('modals.submit_title', 'Submit Work') + '.', say('modals.submit_review', "Check your codename and work summary before turning it in."), getSummaryString() + '.', submitHint].filter(Boolean).join(' ');
               toggleSpeech(spoken);
             }}
           />
@@ -949,7 +1042,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
                 <Send size={32} className="ml-1" />
             </div>
             <h2 id={titleId} className={cx('text-2xl font-black mb-1', styles.title)}>{receipt ? receiptTitle : say('modals.submit_title', 'Submit Work')}</h2>
-            <p id={descId} className={cx('text-sm font-medium', styles.text)}>{bt(receipt ? receiptBody : say('modals.submit_ready', 'Check your codename and work summary before turning it in.'))}</p>
+            <p id={descId} className={cx('text-sm font-medium', styles.text)}>{bt(receipt ? receiptBody : say('modals.submit_review', "Check your codename and work summary before turning it in."))}</p>
         </div>
         {receipt ? (
           <div data-submit-receipt={receipt.delivery}>
@@ -998,7 +1091,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
                 </div>
                 )}
                 <div className={cx('flex items-center justify-between p-3 rounded-xl shadow-sm', styles.panel)}>
-                    <div role="status" aria-live="polite" className={cx('text-xl font-black tracking-tight truncate mr-2', styles.title)}>
+                    <div role="status" aria-live="polite" aria-atomic="true" dir="auto" className={cx('min-w-0 text-xl font-black tracking-tight break-words me-2', styles.title)}>
                         {selectedAdj} {selectedAnimal}
                     </div>
                     {pickingName ? (
@@ -1040,7 +1133,7 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
                 </div>
                 <div className={cx('flex items-center gap-2 text-sm', styles.text)}>
                     <Quote size={16} className="text-rose-600" aria-hidden="true"/>
-                    <span className="font-bold">{stats.scaffolds}</span> {say('modals.summary_scaffolds', 'Scaffolds')}
+                    <span className="font-bold">{stats.scaffolds}</span> {framesLabel}
                 </div>
             </div>
             <div className={cx('text-xs italic text-center mt-2 pt-2 border-t', styles.muted)}>
@@ -1055,14 +1148,14 @@ const StudentSubmitModal = React.memo(({ isOpen, onClose, onSubmit, history = []
             )}
             <button
                 type="button"
-                aria-label={submitLabel}
+                aria-label={submitAction}
                 aria-busy={submitting ? 'true' : undefined}
                 onClick={handleSubmit}
                 disabled={!selectedAdj || !selectedAnimal || submitting}
                 className={cx('w-full min-h-11 font-bold py-3 rounded-xl transition-all motion-reduce:transition-none disabled:opacity-60 disabled:cursor-not-allowed active:scale-95 flex items-center justify-center gap-2 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 focus-visible:ring-2 focus-visible:ring-offset-2 focus-visible:ring-indigo-500', styles.primary, styles.focusOffset)}
                 data-help-key="submit_confirm_btn"
             >
-                {mailboxDelivery ? <Send size={18} aria-hidden="true" /> : <Download size={18} aria-hidden="true" />} {submitting ? _alloW2T("student_interaction.ui.submitting", "Submitting…") : submitLabel}
+                {mailboxDelivery ? <Send size={18} aria-hidden="true" /> : <Download size={18} aria-hidden="true" />} {submitAction}
             </button>
             <p className={cx('text-xs text-center font-medium px-4', styles.text)}>
                 {bt(submitHint)}

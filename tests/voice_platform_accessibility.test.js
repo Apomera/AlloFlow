@@ -941,15 +941,21 @@ describe('Phase 10 platform-wide voice accessibility, ergonomics, and dialog sco
     }
   });
 
-  it('unifies floating voice chrome in AlloFlowANTI.txt without duplicate legacy pill and enforces WCAG min-h-11 + error recovery banner', () => {
+  it('keeps confirmation and fallback controls in the host and loads the voice UI on demand', () => {
     const host = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
+    const view = readFileSync(resolve(process.cwd(), 'view_voice_commands_source.jsx'), 'utf8');
+    expect(host).toContain('moduleKey="VoiceCommandsView" loaderName="__alloLazyVoiceCommandsView"');
+    expect(host).toContain('data-voice-confirm-no="true"');
+    expect(host).toContain('onClick={stopVoice}');
+    expect(view).toContain('min-h-11');
+    expect(view).not.toContain('fixed bottom-24 left-4 z-[11500]');
     expect(host).not.toContain('fixed bottom-24 left-4 z-[11500]');
     expect(host).toContain('data-voice-error-banner="true"');
-    expect(host).toContain('data-voice-global-dock="true"');
-    expect(host).toContain('data-voice-review-strip="true"');
+    expect(view).toContain('data-voice-global-dock="true"');
+    expect(view).toContain('data-voice-review-strip="true"');
     expect(host).toContain('data-help-key="voice_skip_audio"');
     expect(host).toContain('aria-keyshortcuts="Space"');
-    expect(host).toContain('data-voice-help-modal="true"');
+    expect(view).toContain('data-voice-help-modal="true"');
   });
 
   it('supports direct-act open_voice_help command and voice-help-dialog (priority 147) across all roles', async () => {

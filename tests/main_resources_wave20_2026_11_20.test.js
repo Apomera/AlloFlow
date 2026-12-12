@@ -94,8 +94,11 @@ describe('Round 5 Wave 20 — System Modals & Language Selector', () => {
 
   it('ui_modals guards non-array codenames, keys StudentQuizOverlay image, separates role="status" from interactive/heading nodes, and aborts mic check on unmount', () => {
     const src = readFileSync(resolve(process.cwd(), 'ui_modals_source.jsx'), 'utf8');
-    expect(src).toContain('Array.isArray(rawAdjectives)');
-    expect(src).toContain('Array.isArray(rawAnimals)');
+    // Both lists use the same array guard and normalization, exercised by
+    // localized_codenames.test.js against the built entry dialog.
+    expect(src).toContain('const choices = raw => Array.isArray(raw)');
+    expect(src).toContain('choices(rawAdjectives)');
+    expect(src).toContain('choices(rawAnimals)');
     // The image URL is vetted first, and the vetted value keys the <img>.
     expect(src).toContain('const safeQuestionImage = _uimSafeImageUrl(currentQuestion?.imageUrl);');
     expect(src).toContain('key={safeQuestionImage}');

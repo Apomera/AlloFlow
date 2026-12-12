@@ -118,8 +118,8 @@ function runSidebarHandler(entry) {
   }
   expect(end, 'handler body closes').toBeGreaterThan(open);
   const saved = [], toasts = [];
-  new Function('entry', 'setHistory', 'saveProbeResult', 'addToast', 't', src.slice(open + 1, end))(
-    entry, () => {}, (student, record) => saved.push({ student, record }), (msg, level) => toasts.push({ msg, level }), () => null);
+  new Function('MathFluencyComponent', 'entry', 'setHistory', 'saveProbeResult', 'addToast', 't', src.slice(open + 1, end))(
+    window.AlloModules.MathFluency, entry, () => {}, (student, record) => saved.push({ student, record }), (msg, level) => toasts.push({ msg, level }), () => null);
   return { saved, toasts };
 }
 

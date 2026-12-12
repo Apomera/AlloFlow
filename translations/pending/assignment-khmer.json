@@ -1,0 +1,8 @@
+{
+  "directions.map_also_ready": "ឬ",
+  "feedback.level_up_title": "ឡើងកម្រិតហើយ!",
+  "feedback.level_reached": "អ្នកបានឈានដល់កម្រិត {level}",
+  "feedback.next_milestone": "គោលដៅបន្ទាប់",
+  "feedback.continue_learning": "បន្តការរៀន",
+  "submission_inbox.ui.notes_ai_grading": "បញ្ចូលកំណត់ត្រាសិក្សាដែលបានវាយបញ្ចូលក្នុងការដាក់ពិន្ទុដោយ AI (បើបិទ អ្នកត្រូវពិនិត្យកំណត់ត្រាដោយខ្លួនឯង)"
+}

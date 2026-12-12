@@ -1,3 +1,4 @@
+import { loadMailboxLive } from './helpers/mailbox_live.js';
 import { describe, it, expect, beforeAll, afterEach, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { sliceBetween } from './helpers/anchored_slice.js';
@@ -98,6 +99,7 @@ describe('actual host retry and chunk wiring',()=>{
   vi.useFakeTimers();let cleanup;
   const push=vi.fn().mockRejectedValueOnce(new Error('temporary')).mockResolvedValue({rtcCount:0});
   const values={useEffect:fn=>{cleanup=fn();},mbLive:{code:'class-a'},mbConfig:{url:'local',admin:'test'},isTeacherMode:true,activeSessionAppId:'test-app',history:[{id:'a',type:'quiz'}],mailboxResourcePublishQueuesRef:{current:{}},mbPackItemsRef:{current:[]},mbSentPacksRef:{current:{}},mbHostedPackFpRef:{current:''},mbLivePackRef:{current:null},createLiveSessionRetryController:createRetry,enqueueLiveSessionResourcePublish:enqueue,window:{AlloModules:{SessionTransport:ST}},_alloStudentSafeResources:r=>r,TEACHER_ONLY_TYPES:[],_alloProjectStudentActivityResource:r=>r,_alloQuickHash:s=>s,_alloSerializeResourceForStudentPack:r=>r,prepareMailboxResourceImages:async r=>r,_mbPushOneResource:push,_alloMailboxCallWithRetry:vi.fn(async()=>{}),generateUUID:()=> 'id',_alloRandomToken:()=> 'key',stripUndefined:r=>r,_alloEncodeAlloPack:async s=>s,_alloSplitPackChunks:s=>[s],doc:()=>({}),db:{},updateDoc:vi.fn(async()=>{}),warnLog:vi.fn(),_alloSessionSyncTrace:vi.fn(),_alloWithoutTeacherReviewCopies:withoutReviewCopies};
+  values.mbLiveRuntime = loadMailboxLive(values.window);
   const anchor=host.indexOf('// Firestore-parity: the class pack syncs AUTOMATICALLY');const start=host.indexOf('  useEffect(() => {',anchor),end=host.indexOf('  useEffect(() => {',start+10);
   new Function(...Object.keys(values),host.slice(start,end))(...Object.values(values));
   controllers.push({dispose:()=>cleanup()});await tick(1500);expect(push).toHaveBeenCalledOnce();await tick(2000);expect(push).toHaveBeenCalledTimes(2);

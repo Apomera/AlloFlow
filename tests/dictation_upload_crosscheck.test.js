@@ -475,9 +475,11 @@ describe('Dictation i18n registration & AlloFlowANTI.txt Read-Along handoff cont
 
   it('wires uploadedAudioSegments and the alloflow-packets-handoff draft contract in AlloFlowANTI.txt', () => {
     const hostSrc = readFileSync('AlloFlowANTI.txt', 'utf8');
-    expect(hostSrc).toContain("idb.open('alloflow-packets-handoff', 1)");
-    expect(hostSrc).toContain("packets-read-along.html#import-draft");
-    expect(hostSrc).toContain("kind: 'read_along'");
+    const exportsSrc = readFileSync('packet_exports_source.js', 'utf8');
+    expect(hostSrc).toContain('window.__alloEnsurePacketExports()');
+    expect(exportsSrc).toContain("idb.open('alloflow-packets-handoff', 1)");
+    expect(exportsSrc).toContain("packets-read-along.html#import-draft");
+    expect(exportsSrc).toContain("kind: 'read_along'");
     expect(hostSrc).toContain('window.__alloSendToReadAlongPacket = handleSendToReadAlongPacket;');
     expect(hostSrc).toContain('retainAudioBlobs: selectedBackend === \'whisper\'');
     expect(hostSrc).toContain('onSendToReadAlongPacket: handleSendToReadAlongPacket, uploadedAudioSegments, onClearUploadedAudioSegments: clearUploadedAudioSegments,');

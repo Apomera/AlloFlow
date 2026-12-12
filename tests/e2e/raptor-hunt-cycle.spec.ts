@@ -31,7 +31,7 @@ test.describe('Raptor recurring hunt cycle',()=>{
   test('repeats the hunt cycle after catches and keeps the flight count through the next approach',async({page})=>{
     const panel=page.getByRole('group',{name:'Free Hunt progress',exact:true});
     const route=panel.locator('[data-raptor-mission-route]');
-    const place=async(distance:number,yaw=0)=>page.evaluate(({distance,yaw})=>{const w=window as any;w.placeHuntPrey(distance,yaw);w.stepHunt(1);},{distance,yaw});
+    const place=async(distance:number,yaw=0)=>page.evaluate(({distance,yaw})=>{const w=window as any;w.placeHuntPrey(distance,yaw);(document.querySelector('[data-raptor-canvas]') as any)._rhCommand('scenic',false);},{distance,yaw});
     await place(2000);await expect(panel).toContainText('Find your next target');await expect(route.locator('[aria-current="step"]')).toHaveAttribute('data-route-key','scan');
     await place(30,.95);await expect(panel).toContainText('Line up your approach');await expect(route.locator('[aria-current="step"]')).toHaveAttribute('data-route-key','align');
     await place(30);await expect(panel).toContainText('Close the distance');
@@ -52,7 +52,7 @@ test.describe('Raptor recurring hunt cycle',()=>{
     await expect.poll(()=>page.locator('[data-raptor-canvas]').evaluate((c:HTMLCanvasElement)=>c.width)).toBeLessThan(440);
     await page.evaluate(()=>{const w=window as any;for(let i=0;i<8;i++){w.placeHuntPrey(30,.95);w.stepHunt(25);}});
     await expect(panel).toContainText('Line up your approach');
-    const bounds=await panel.evaluate(el=>{const r=el.getBoundingClientRect(),host=el.parentElement!.getBoundingClientRect();return {left:r.left-host.left,right:host.right-r.right,overflow:el.scrollWidth-el.clientWidth,height:r.height,hostHeight:host.height};});
+    const bounds=await panel.evaluate(el=>{const r=el.getBoundingClientRect(),host=el.parentElement!.getBoundingClientRect();return {left:r.left-host.left,right:host.right-r.right,overflow:el.scrollWidth-el.clientWidth,height:r.height,hostHeight:document.querySelector('[data-raptor-flight-stage]')!.clientHeight};});
     expect(bounds.left).toBeGreaterThanOrEqual(0);expect(bounds.right).toBeGreaterThanOrEqual(0);expect(bounds.overflow).toBeLessThanOrEqual(1);expect(bounds.height).toBeLessThan(bounds.hostHeight*.35);
     await page.locator('[data-raptor-flight-stage]').screenshot({path:'scratch/raptor-flight-review/free-hunt-cycle-narrow.png',timeout:90000});
     await page.evaluate(()=>{const w=window as any,c=document.querySelector('[data-raptor-canvas]') as any;w.placeHuntPrey(4,.95);c._rhCommand('strike');w.stepHunt(1);c._rhCommand('pause');});

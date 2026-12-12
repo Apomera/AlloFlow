@@ -1,0 +1,10 @@
+{
+  "read_this_page.focus_narration_label": "کی بورڈ سے جس حصے پر جائیں اسے بلند آواز میں پڑھیں",
+  "resource_read_aloud.pause": "پڑھنے میں وقفہ دیں",
+  "resource_read_aloud.paused": "پڑھنے میں وقفہ ہے۔ تیار ہوں تو وہیں سے جاری رکھیں۔",
+  "immersive_reader.ui.click_or_space_pauses_r_restarts": "کلک یا Space سے وقفہ · R سے دوبارہ آغاز · M سے پس منظر کی آواز خاموش · Esc سے بند",
+  "immersive_reader.ui.end": "(→ / End · اختتام)",
+  "immersive_reader.ui.home": "(← / Home · آغاز)",
+  "immersive_reader.ui.pause": "وقفہ دیں",
+  "immersive_reader.ui.space_play_pause_sentences_home_end": "Space سے چلائیں یا وقفہ دیں · ← → جملے · Home/End سے آغاز یا اختتام پر جائیں · کسی جملے پر جانے کے لیے اس پر کلک کریں · Esc سے بند کریں"
+}

@@ -19,7 +19,7 @@ const dispatcherPublic = read('desktop/web-app/public/generate_dispatcher_module
 const simplified = read('view_simplified_source.jsx');
 const simplifiedModule = read('view_simplified_module.js');
 const sidebar = read('view_sidebar_panels_source.jsx');
-const sidebarModule = read('view_sidebar_panels_module.js');
+const sidebarModule = read('view_sidebar_practice_module.js');
 
 function between(text, start, end) {
     const a = text.indexOf(start);

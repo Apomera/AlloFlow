@@ -812,10 +812,13 @@ describe('karaoke capture integration contracts', () => {
 
     const phaseK = read('phase_k_helpers_module.js');
     expect(phaseK).toContain('const getStoredReadAloudUrl = (storeSentence, spokenSentence, currentVoice, options = {}) => {');
-    expect(phaseK).toContain('getStoredReadAloudUrl(readAloudUnitText(currentUnit), audioStoreSentence, currentVoice, {');
-    expect(phaseK).toContain('getStoredReadAloudUrl(readAloudUnitText(targetUnit), textToPreload, targetVoice, {');
     const phaseKSource = read('phase_k_helpers_source.jsx');
-    expect(phaseKSource).toContain('getStoredReadAloudUrl(readAloudUnitText(currentUnit), audioStoreSentence, currentVoice, {');
+    for (const code of [phaseKSource, phaseK]) {
+      expect(code).toMatch(/const segmentProfile = \{\s*voice: piperSelected \? ["']piper:["'] \+ piperCode : currentVoice,[^}]*language: segmentLanguage/);
+      expect(code).toMatch(/const targetProfile = \{\s*voice: targetPiperSelected \? ["']piper:["'] \+ targetPiperCode : targetVoice,[^}]*language: targetLanguage/);
+      expect(code).toMatch(/getStoredReadAloudUrl\(readAloudUnitText\(currentUnit\), audioStoreSentence, segmentProfile\.voice, \{[^}]*language: segmentLanguage,[^}]*profile: segmentProfile/);
+      expect(code).toMatch(/getStoredReadAloudUrl\(readAloudUnitText\(targetUnit\), textToPreload, targetProfile\.voice, \{[^}]*language: targetLanguage,[^}]*profile: targetProfile/);
+    }
     expect(phaseKSource).toContain('occurrence: segmentOccurrence,');
     expect(phaseKSource).toContain('identity: segmentIdentity,');
     expect(phaseKSource).toContain('corruptStoredKeys: playbackRuntime.corruptStoredKeys,');

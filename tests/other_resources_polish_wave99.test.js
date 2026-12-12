@@ -148,13 +148,16 @@ afterEach(async () => {
 
 describe('Other Resources Polish — Wave 99 (ViewSidebarPanels, Games, ResearchLaneHumanities, ConnectedEscapeRoom)', { timeout: 60000 }, () => {
   it('view_sidebar_panels_module.js: 4-way parity, AST 160/160 typed buttons, 1/1 slider aria-valuetext, live WCAG CSS, IME/modifier Escape guard, and 0 axe violations', async () => {
-    assertFourWayParity('view_sidebar_panels_module.js');
-    const ast = auditModuleAst('view_sidebar_panels_module.js');
-    expect(ast.reactBtnTotal).toBeGreaterThanOrEqual(160);
-    expect(ast.reactBtnUntyped).toBe(0);
-    expect(ast.reactBtnDupType).toBe(0);
-    expect(ast.rangeSliders).toBe(1);
-    expect(ast.slidersWithVt).toBe(1);
+    const audits = ['view_sidebar_panels_module.js', 'view_sidebar_activities_module.js', 'view_sidebar_practice_module.js'].map(file => {
+      assertFourWayParity(file);
+      return auditModuleAst(file);
+    });
+    const total = key => audits.reduce((sum, audit) => sum + audit[key], 0);
+    expect(total('reactBtnTotal')).toBeGreaterThanOrEqual(160);
+    expect(total('reactBtnUntyped')).toBe(0);
+    expect(total('reactBtnDupType')).toBe(0);
+    expect(total('rangeSliders')).toBe(1);
+    expect(total('slidersWithVt')).toBe(1);
 
     const t = (k) => k;
     window.AlloLanguageContext = React.createContext({ t });

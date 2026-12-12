@@ -22,6 +22,7 @@ var AlloNarrationText = (() => {
   __export(tmp_narration_text_exports, {
     accessibleText: () => _srStyleTextFromHtml,
     naturalText: () => _audioReadyText,
+    projectSpeech: () => _alloProjectSpeech,
     sanitize: () => _viewSanitizeMarkupForExport
   });
   function _viewSanitizeMarkupForExport(html, pipeline) {
@@ -31,6 +32,28 @@ var AlloNarrationText = (() => {
     const clean = helper(String(html == null ? "" : html));
     if (typeof clean !== "string" || !clean.trim()) throw new Error("The markup could not be sanitized safely.");
     return clean;
+  }
+  function _alloListOrdinals(list, items) {
+    const reversed = list.hasAttribute("reversed");
+    const integer = (node, name, fallback) => {
+      const text = String(node.getAttribute(name) || "").trim();
+      const parsed = Number(text);
+      return /^[+-]?\d+$/.test(text) && Number.isSafeInteger(parsed) ? parsed : fallback;
+    };
+    let number = integer(list, "start", reversed ? items.length : 1);
+    return items.map((item) => {
+      const ordinal = integer(item, "value", number);
+      number = ordinal + (reversed ? -1 : 1);
+      return ordinal;
+    });
+  }
+  function _alloPrefixPlainListNumbers(root) {
+    root.querySelectorAll("ol").forEach((list) => {
+      const items = Array.from(list.children).filter((item) => item.tagName === "LI");
+      _alloListOrdinals(list, items).forEach((number, i) => {
+        items[i].insertBefore(list.ownerDocument.createTextNode(number + ". "), items[i].firstChild);
+      });
+    });
   }
   var _ALLO_INTERACTIVE_CHROME_SEL = ".alloflow-cloze-controls,.alloflow-cs-controls,.alloflow-cs-actions,.alloflow-venn-controls,.alloflow-venn-status,.alloflow-venn-place-button,.alloflow-venn-screen-instructions,.alloflow-tl-controls,.alloflow-tl-arrows,.alloflow-glossary-controls,.alloflow-glossary-card-controls,.alloflow-glossary-card-actions,.alloflow-glossary-card-status,.alloflow-glossary-progress,.alloflow-glossary-progress-bar,.alloflow-glossary-mastered,.alloflow-glossary-empty-filter,.alloflow-glossary-screen-instructions,.alloflow-glossary-selftest-progress,details.alloflow-glossary-cell > summary,.alloflow-gm-controls,.alloflow-gm-status,.alloflow-faq-controls,.alloflow-dir-controls,.alloflow-cornell-controls,.alloflow-ws-controls,.alloflow-ws-toolbar,.alloflow-ws-reset,.alloflow-ws-progress,.alloflow-quiz-feedback,.alloflow-quiz-check-btn,.alloflow-math-symbolbar,.alloflow-math-symbar,.alloflow-math-controls,.alloflow-dbq-evidence-tracker,.alloflow-export-save-tools,.alloflow-save-status";
   function _alloChosenSelectText(sel) {
@@ -61,9 +84,31 @@ var AlloNarrationText = (() => {
       }
     });
   }
+  function _alloStaticContainer(doc, element, tag) {
+    const container = doc.createElement(tag);
+    for (const name of ["id", "lang", "dir", "class", "hidden", "aria-hidden"]) {
+      if (element.hasAttribute(name)) container.setAttribute(name, element.getAttribute(name));
+    }
+    while (element.firstChild) container.appendChild(element.firstChild);
+    element.replaceWith(container);
+    return container;
+  }
   function _alloReplaceFormControlsForText(doc, root, blankToken, alloFieldsOnly, emitEmptyBlank) {
     if (!doc || !root || !root.querySelectorAll) return;
     const alloSel = "input[data-allo-field],textarea[data-allo-field],select[data-allo-field],input[data-allo-response-key],textarea[data-allo-response-key],select[data-allo-response-key],.alloflow-response-input,.alloflow-response-select,.interactive-blank,.interactive-textarea,.alloflow-cs-response,.alloflow-venn-response";
+    const replaceText = (el, text) => {
+      if (alloFieldsOnly || !el.id) {
+        el.replaceWith(doc.createTextNode(text));
+        return;
+      }
+      const replacement = doc.createElement("span");
+      replacement.id = el.id;
+      if (el.lang) replacement.lang = el.lang;
+      if (el.dir) replacement.dir = el.dir;
+      replacement.textContent = text;
+      el.replaceWith(replacement);
+    };
+    if (!alloFieldsOnly) root.querySelectorAll("label").forEach((label) => _alloStaticContainer(doc, label, "span"));
     root.querySelectorAll("input,textarea,select").forEach((el) => {
       const tag = (el.tagName || "").toLowerCase();
       const isHidden = el.hasAttribute("hidden") || el.getAttribute("aria-hidden") === "true" || el.style && (el.style.display === "none" || el.style.visibility === "hidden");
@@ -74,7 +119,7 @@ var AlloNarrationText = (() => {
       }
       if (tag === "input") {
         const type = String(el.getAttribute("type") || "text").toLowerCase();
-        if (type === "hidden" || type === "button" || type === "submit" || type === "reset") {
+        if (type === "hidden" || type === "password" || type === "file" || type === "button" || type === "submit" || type === "reset") {
           el.remove();
           return;
         }
@@ -84,7 +129,7 @@ var AlloNarrationText = (() => {
             return;
           }
           const checked = el.checked || el.hasAttribute("checked");
-          if (!alloFieldsOnly) el.replaceWith(doc.createTextNode(checked ? "[x] " : "[ ] "));
+          if (!alloFieldsOnly) replaceText(el, checked ? "[x] " : "[ ] ");
           else el.remove();
           return;
         }
@@ -93,8 +138,8 @@ var AlloNarrationText = (() => {
           return;
         }
         const val = String(el.value || el.getAttribute("value") || "").trim();
-        if (val) el.replaceWith(doc.createTextNode(val));
-        else if (emitEmptyBlank !== false && isAlloField) el.replaceWith(doc.createTextNode(blankToken));
+        if (val) replaceText(el, val);
+        else if (emitEmptyBlank !== false && isAlloField) replaceText(el, blankToken);
         else el.remove();
         return;
       }
@@ -110,9 +155,10 @@ var AlloNarrationText = (() => {
           return;
         }
         if (el.closest && el.closest("p,h1,h2,h3,h4,h5,h6,li,blockquote,figcaption,caption,dt,dd,th,td")) {
-          el.replaceWith(doc.createTextNode(outTxt));
+          replaceText(el, outTxt);
         } else {
           const p = doc.createElement("p");
+          if (el.id) p.id = el.id;
           p.textContent = outTxt;
           el.replaceWith(p);
         }
@@ -122,14 +168,14 @@ var AlloNarrationText = (() => {
         const chosenTxt = _alloChosenSelectText(el);
         if (isHidden) {
           if (chosenTxt && typeof el.matches === "function" && el.matches("select.alloflow-cs-response, select.alloflow-venn-response")) {
-            el.replaceWith(doc.createTextNode(" \u2014 " + chosenTxt));
+            replaceText(el, " \u2014 " + chosenTxt);
           } else {
             el.remove();
           }
           return;
         }
-        if (chosenTxt) el.replaceWith(doc.createTextNode(chosenTxt));
-        else if (emitEmptyBlank !== false && isAlloField) el.replaceWith(doc.createTextNode(blankToken));
+        if (chosenTxt) replaceText(el, chosenTxt);
+        else if (emitEmptyBlank !== false && isAlloField) replaceText(el, blankToken);
         else el.remove();
       }
     });
@@ -389,6 +435,7 @@ var AlloNarrationText = (() => {
       const alt = isPres ? "" : (img.getAttribute("alt") || "").trim();
       img.replaceWith(options.languageRuns ? imageText(img, null, alt) : doc.createTextNode(alt ? "Image: " + alt + ". " : ""));
     });
+    _alloPrefixPlainListNumbers(root);
     root.querySelectorAll("p, h1, h2, h3, h4, h5, h6, li, blockquote, pre, dd, dt, tr, caption, figcaption, summary, .alloflow-cs-strip, .alloflow-tl-strip").forEach((el) => {
       el.appendChild(doc.createTextNode(". "));
     });
@@ -417,8 +464,64 @@ var AlloNarrationText = (() => {
     }
     return fallback || "en";
   }
+  function _alloProjectSpeech(root, fallback) {
+    const doc = root.ownerDocument || root;
+    const words = {
+      en: ["checked", "not checked", "blank", "superscript", "subscript"],
+      es: ["marcado", "sin marcar", "en blanco", "super\xEDndice", "sub\xEDndice"],
+      fr: ["coch\xE9", "non coch\xE9", "vide", "exposant", "indice"],
+      de: ["ausgew\xE4hlt", "nicht ausgew\xE4hlt", "leer", "hochgestellt", "tiefgestellt"],
+      it: ["selezionato", "non selezionato", "vuoto", "apice", "pedice"],
+      pt: ["marcado", "desmarcado", "em branco", "sobrescrito", "subscrito"],
+      ar: ["\u0645\u062D\u062F\u062F", "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F", "\u0641\u0627\u0631\u063A", "\u0631\u0645\u0632 \u0639\u0644\u0648\u064A", "\u0631\u0645\u0632 \u0633\u0641\u0644\u064A"]
+    };
+    let unsupported = 0;
+    root.querySelectorAll("input,textarea,select,sup,sub").forEach((el) => {
+      if (el.closest('math,svg,button,script,template,[hidden],[aria-hidden="true"]') || el.style.display === "none" || el.style.visibility === "hidden") return;
+      const tag = el.tagName.toLowerCase();
+      const type = (el.getAttribute("type") || "text").trim().toLowerCase();
+      const lang = _narrationLanguageOf(el, fallback);
+      const base = lang.toLowerCase().split("-")[0];
+      const local = Object.prototype.hasOwnProperty.call(words, base) ? words[base] : null;
+      const cue = (index, alt) => {
+        if (local) return local[index];
+        unsupported++;
+        return alt;
+      };
+      if (tag === "sup" || tag === "sub") {
+        if (!el.textContent.trim() || el.closest('a[role="doc-noteref"],[data-allo-footnote-ref]')) return;
+        const container = _alloStaticContainer(doc, el, "span");
+        container.prepend(" " + (tag === "sup" ? cue(3, "^") : cue(4, "_")) + " ");
+        container.append(" ");
+        return;
+      }
+      if (tag === "input" && /^(hidden|button|image|submit|reset|password|file)$/.test(type)) {
+        el.remove();
+        return;
+      }
+      if (/(?:^|\s)(?:one-time-code|current-password|new-password|cc-\S+)(?:\s|$)/i.test(el.getAttribute("autocomplete") || "")) {
+        el.remove();
+        return;
+      }
+      let value;
+      if (tag === "input" && /^(checkbox|radio)$/.test(type)) {
+        value = el.hasAttribute("checked") ? cue(0, "[x]") : cue(1, "[ ]");
+      } else {
+        value = (el.getAttribute("aria-valuetext") || (tag === "textarea" ? el.textContent : tag === "select" ? _alloChosenSelectText(el) : el.getAttribute("value")) || "").trim();
+        if (!value) value = cue(2, "___");
+      }
+      const span = doc.createElement("span");
+      if (el.id) span.id = el.id;
+      if (el.lang) span.lang = el.lang;
+      const label = !el.closest("label") && !(el.labels && el.labels.length) ? (el.getAttribute("aria-label") || "").trim() : "";
+      span.textContent = " " + (label ? label + ", " : "") + value + ". ";
+      el.replaceWith(span);
+    });
+    return unsupported;
+  }
   function _narrationPrepareDocument(doc, options) {
     _alloDedupeVennActivityDom(doc);
+    _alloProjectSpeech(doc.body || doc, options?.language);
     _alloReplaceFormControlsForText(doc, doc.body || doc, " blank ", true, !(options && options.languageRuns));
     doc.querySelectorAll("button.alloflow-inline-term").forEach((btn) => {
       const span = doc.createElement("span");
@@ -575,9 +678,10 @@ var AlloNarrationText = (() => {
             if (!listEl || listDepth > 64) return;
             const lTag = listEl.tagName.toLowerCase();
             const items = Array.from(listEl.children).filter((c) => c.tagName && c.tagName.toLowerCase() === "li");
+            const ordinals = lTag === "ol" ? _alloListOrdinals(listEl, items) : [];
             add(listEl, say(listEl, lTag === "ul" ? "list" : "numbered", (lTag === "ul" ? "List, " : "Numbered list, ") + items.length + " item" + (items.length === 1 ? "" : "s"), items.length) + ".");
             items.forEach((li, i) => {
-              const prefix = (lTag === "ul" ? say(li, "bullet", "Bullet") : say(li, "item", "Item " + (i + 1), i + 1)) + ". ";
+              const prefix = (lTag === "ul" ? say(li, "bullet", "Bullet") : say(li, "item", "Item " + ordinals[i], ordinals[i])) + ". ";
               const nestedLists = Array.from(li.querySelectorAll("ul,ol")).filter((sub) => sub.parentElement && sub.parentElement.closest("li") === li);
               if (!nestedLists.length) {
                 if (readable(li)) add(li, prefix, li, ".");

@@ -459,8 +459,61 @@ function _narrationLanguageOf(node, fallback) {
   }
   return fallback || 'en';
 }
+// Speech is derived from a detached copy of the document. Read authored
+// defaults only. Never consult a live form, password, file or hidden value.
+function _alloProjectSpeech(root, fallback) {
+  const doc = root.ownerDocument || root;
+  const words = {
+    en: ['checked', 'not checked', 'blank', 'superscript', 'subscript'],
+    es: ['marcado', 'sin marcar', 'en blanco', 'superíndice', 'subíndice'],
+    fr: ['coché', 'non coché', 'vide', 'exposant', 'indice'],
+    de: ['ausgewählt', 'nicht ausgewählt', 'leer', 'hochgestellt', 'tiefgestellt'],
+    it: ['selezionato', 'non selezionato', 'vuoto', 'apice', 'pedice'],
+    pt: ['marcado', 'desmarcado', 'em branco', 'sobrescrito', 'subscrito'],
+    ar: ['محدد', 'غير محدد', 'فارغ', 'رمز علوي', 'رمز سفلي'],
+  };
+  let unsupported = 0;
+  root.querySelectorAll('input,textarea,select,sup,sub').forEach(el => {
+    if (el.closest('math,svg,button,script,template,[hidden],[aria-hidden="true"]') || el.style.display === 'none' || el.style.visibility === 'hidden') return;
+    const tag = el.tagName.toLowerCase();
+    const type = (el.getAttribute('type') || 'text').trim().toLowerCase();
+    const lang = _narrationLanguageOf(el, fallback);
+    const base = lang.toLowerCase().split('-')[0];
+    const local = Object.prototype.hasOwnProperty.call(words, base) ? words[base] : null;
+    const cue = (index, alt) => {
+      if (local) return local[index];
+      unsupported++;
+      return alt;
+    };
+    if (tag === 'sup' || tag === 'sub') {
+      if (!el.textContent.trim() || el.closest('a[role="doc-noteref"],[data-allo-footnote-ref]')) return;
+      const container = _alloStaticContainer(doc, el, 'span');
+      container.prepend(' ' + (tag === 'sup' ? cue(3, '^') : cue(4, '_')) + ' ');
+      container.append(' ');
+      return;
+    }
+    if (tag === 'input' && /^(hidden|button|image|submit|reset|password|file)$/.test(type)) { el.remove(); return; }
+    if (/(?:^|\s)(?:one-time-code|current-password|new-password|cc-\S+)(?:\s|$)/i.test(el.getAttribute('autocomplete') || '')) { el.remove(); return; }
+    let value;
+    if (tag === 'input' && /^(checkbox|radio)$/.test(type)) {
+      value = el.hasAttribute('checked') ? cue(0, '[x]') : cue(1, '[ ]');
+    } else {
+      value = (el.getAttribute('aria-valuetext') || (tag === 'textarea' ? el.textContent
+        : tag === 'select' ? _alloChosenSelectText(el) : el.getAttribute('value')) || '').trim();
+      if (!value) value = cue(2, '___');
+    }
+    const span = doc.createElement('span');
+    if (el.id) span.id = el.id;
+    if (el.lang) span.lang = el.lang;
+    const label = !el.closest('label') && !(el.labels && el.labels.length) ? (el.getAttribute('aria-label') || '').trim() : '';
+    span.textContent = ' ' + (label ? label + ', ' : '') + value + '. ';
+    el.replaceWith(span);
+  });
+  return unsupported;
+}
 function _narrationPrepareDocument(doc, options) {
   _alloDedupeVennActivityDom(doc);
+  _alloProjectSpeech(doc.body || doc, options?.language);
   _alloReplaceFormControlsForText(doc, doc.body || doc, ' blank ', true, !(options && options.languageRuns));
   doc.querySelectorAll('button.alloflow-inline-term').forEach((btn) => {
     const span = doc.createElement('span');
@@ -593,9 +646,10 @@ function _srStyleTextFromHtml(html, spokenLabels, narrationOptions) {
           if(!listEl||listDepth>64)return;
           const lTag=listEl.tagName.toLowerCase();
           const items=Array.from(listEl.children).filter(c=>c.tagName&&c.tagName.toLowerCase()==='li');
+          const ordinals=lTag==='ol'?_alloListOrdinals(listEl,items):[];
           add(listEl,say(listEl,lTag==='ul'?'list':'numbered',(lTag==='ul'?'List, ':'Numbered list, ')+items.length+' item'+(items.length===1?'':'s'),items.length)+'.');
           items.forEach((li,i)=>{
-            const prefix=(lTag==='ul'?say(li,'bullet','Bullet'):say(li,'item','Item '+(i+1),i+1))+'. ';
+            const prefix=(lTag==='ul'?say(li,'bullet','Bullet'):say(li,'item','Item '+ordinals[i],ordinals[i]))+'. ';
             const nestedLists=Array.from(li.querySelectorAll('ul,ol')).filter(sub=>sub.parentElement&&sub.parentElement.closest('li')===li);
             if(!nestedLists.length){
               if(readable(li))add(li,prefix,li,'.');
@@ -747,7 +801,9 @@ function _deriveDocMeta(accessibleHtml, fileName) {
   let title = '', lang = '';
   try {
     const tmp = new DOMParser().parseFromString(accessibleHtml || '', 'text/html');
-    title = (tmp.querySelector('title')?.textContent || tmp.querySelector('h1')?.textContent || '').trim().substring(0, 200);
+    const _headTitle = (tmp.querySelector('head > title')?.textContent || '').trim();
+    const _h1Title = (tmp.querySelector('h1')?.textContent || '').trim();
+    title = (_headTitle || _h1Title).substring(0, 200);
     const htmlLang = tmp.documentElement?.getAttribute('lang');
     if (htmlLang) lang = htmlLang.substring(0, 10);
   } catch (_) {}

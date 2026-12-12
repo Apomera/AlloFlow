@@ -44,6 +44,7 @@ function loaderBootstrapSource() {
     // The loader reads per-file content pins from the shell scope; neither fixture file is pinned.
     `var pluginContentPins = {};`,
     `window.StemLab = { _registry: {}, registerTool: function(id, value) { this._registry[id] = value || true; }, isRegistered: function(id) { return !!this._registry[id]; } };`,
+    fs.readFileSync(path.join(process.cwd(), 'hub_plugin_loader_module.js'), 'utf8'),
     loaderFactorySource(),
     `window.__alloEnsureStemPluginsLoaded = makeEnsureLoader('Stem', ${JSON.stringify(tools.map((x) => x.file))}, function() { return true; });`,
     `window.__alloEnsureStemPluginsLoaded();`,

@@ -1,0 +1,21 @@
+{
+  "speech_setup.engine_gemini": "Gemini",
+  "reading_settings.scope_note": "Se aplica tanto al texto adaptado como al lector inmersivo.",
+  "reading_settings.section_text": "Texto y espaciado",
+  "reading_settings.section_colors": "Colores y tema",
+  "reading_settings.section_aids": "Ayudas para la lectura",
+  "reading_settings.active_summary_prefix": "Opciones activas",
+  "roles.student_description": "Únete a tu clase y aprende con un nombre en clave privado.",
+  "roles.voice_access_tip": "Tu navegador o sistema operativo puede pedir activar el micrófono una sola vez. Después de conceder el permiso, comienza la escucha continua de comandos de voz. El acceso por voz es opcional. Puedes seguir usando la pantalla táctil, un puntero o un teclado.",
+  "modals.entry.subtitle": "Para empezar, escribe el nombre en clave que usas en clase o tu apodo.",
+  "modals.entry.cmd_cancel": "Volver a la selección de rol",
+  "modals.entry.cmd_describe": "Describir la configuración para el alumnado",
+  "modals.entry.cmd_list_actions": "Enumerar las acciones de configuración para el alumnado",
+  "modals.entry.cmd_randomize_codename": "Elegir otro nombre en clave privado",
+  "modals.entry.cmd_start_new_work": "Crear un nuevo espacio de trabajo para el estudiante",
+  "modals.entry.cmd_start_new_work_confirm": "¿Crear un nuevo espacio de trabajo para el estudiante con el nombre en clave privado que aparece en este dispositivo?",
+  "settings.text.decrease_size": "Reducir el tamaño del texto",
+  "settings.text.increase_size": "Aumentar el tamaño del texto",
+  "speech_setup.ui.storage_available": "Espacio disponible: {free} MB",
+  "speech_setup.ui.include_voice_clips": "Incluir mis grabaciones de voz ({count})"
+}

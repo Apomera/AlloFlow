@@ -6,6 +6,7 @@
 // that cannot see runtime behaviour and drift into permanent redness.
 import { describe, it, expect, beforeAll } from 'vitest';
 import { readFileSync } from 'node:fs';
+const monitorSource = readFileSync('remediation_modules/pipeline/07_pdf_repair_monitor.js', 'utf8');
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
 import { buildLigatureFixturePdf } from './helpers/ligature_fixture.js';
@@ -1120,28 +1121,28 @@ describe('L5 — the reading-order claim is backed by a reading-order measuremen
 // modal.
 // ─────────────────────────────────────────────────────────────────────────────
 describe('H18/M7 — a stranded loading flag always gets cleared', () => {
-  const anti = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
+
   const misc = readFileSync(resolve(process.cwd(), 'misc_handlers_source.jsx'), 'utf8');
 
   it('M7: "no live owner" is handled as a stranded flag, not as a supersession', () => {
-    expect(anti).toContain('if (!liveOwner) {');
-    expect(anti).toContain('no pipeline run owning the host — clearing the stranded flag.');
+    expect(monitorSource).toContain('if (!liveOwner) {');
+    expect(monitorSource).toContain('no pipeline run owning the host — clearing the stranded flag.');
   });
 
   it('M7: the genuine supersession branch RE-ARMS instead of dying', () => {
     // arm() was only otherwise reachable from onActivity, which needs a pipeline heartbeat that is
     // never coming once the run has ended. `true` deliberately starts a fresh idle window for the
     // replacement owner instead of immediately replaying the already-expired timeout.
-    const fire = anti.slice(anti.indexOf('Ignoring superseded remediation watchdog timeout'));
+    const fire = monitorSource.slice(monitorSource.indexOf('Ignoring superseded remediation watchdog timeout'));
     expect(fire.slice(0, 400)).toContain('arm(true);');
   });
 
   it('M7: a missing runId is adopted from the live owner rather than disarming forever', () => {
-    expect(anti).toContain('watchdogRunId = liveOwner.runId || null;');
+    expect(monitorSource).toContain('watchdogRunId = liveOwner.runId || null;');
   });
 
   it('H18: the auto-continue watchdog clears what it strands', () => {
-    const fire = anti.slice(anti.indexOf('pdfAutoContinueRunning stuck on'));
+    const fire = monitorSource.slice(monitorSource.indexOf('pdfAutoContinueRunning stuck on'));
     const body = fire.slice(0, 2000);
     expect(body).toContain('setPdfAutoContinueRunning(false);');
     expect(body).toContain('setPdfFixLoading(false);');
@@ -1160,7 +1161,7 @@ describe('H18/M7 — a stranded loading flag always gets cleared', () => {
   });
 
   it('both watchdogs write to the log the teacher can actually copy', () => {
-    expect((anti.match(/logHostDiagnostic\('Watchdog'/g) || []).length).toBeGreaterThanOrEqual(3);
+    expect((monitorSource.match(/logHostDiagnostic\('Watchdog'/g) || []).length).toBeGreaterThanOrEqual(3);
   });
 });
 
@@ -1409,7 +1410,7 @@ describe('L10/L11 — batch continuation and hands-off retry accounting', () => 
 // page-range call sites at once".
 // ─────────────────────────────────────────────────────────────────────────────
 describe('M4 — batch files are recorded', () => {
-  const anti = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8');
+
   const view = readFileSync(resolve(process.cwd(), 'view_pdf_audit_source.jsx'), 'utf8');
 
   it('the runner emits one outcome per file, on BOTH paths', () => {
@@ -1429,20 +1430,20 @@ describe('M4 — batch files are recorded', () => {
   });
 
   it('the host listens and appends a row', () => {
-    expect(anti).toContain("window.addEventListener('alloflow:batch-file-outcome', onBatchFileOutcome);");
-    expect(anti).toContain("window.removeEventListener('alloflow:batch-file-outcome', onBatchFileOutcome);");
-    expect(anti).toContain("source: 'batch',");
+    expect(monitorSource).toContain("window.addEventListener('alloflow:batch-file-outcome', onBatchFileOutcome);");
+    expect(monitorSource).toContain("window.removeEventListener('alloflow:batch-file-outcome', onBatchFileOutcome);");
+    expect(monitorSource).toContain("source: 'batch',");
   });
 
   it('a COMPLETED batch file is classified by the same rule single files use', () => {
     // Otherwise one reliability number would mean two different things. (The target comes from a
     // ref rather than the render scope — see the M4 follow-up block below for why.)
-    expect(anti).toContain('_docPipeline.remediationOutcome(_res || {}, { targetScore: pdfTargetScoreRef.current })');
+    expect(monitorSource).toContain('_docPipeline.remediationOutcome(_res || {}, { targetScore: pdfTargetScoreRef.current })');
   });
 
   it('rows are deduped by runId so a re-render cannot double-count a file', () => {
-    expect(anti).toContain("const _k = 'batch:' + (d.runId || (d.fileName + ':' + Date.now()));");
-    expect(anti).toContain('if (prev.some((r) => r._k === _k)) return prev;');
+    expect(monitorSource).toContain("const _k = 'batch:' + (d.runId || (d.fileName + ':' + Date.now()));");
+    expect(monitorSource).toContain('if (prev.some((r) => r._k === _k)) return prev;');
   });
 
   it('the CSV distinguishes batch files from hand-run ones', () => {
@@ -1509,8 +1510,8 @@ describe('M4 follow-up — the batch listener reads a LIVE target score', () => 
     // The listener lives in a `[]`-deps effect, so anything it reads from the render scope is
     // frozen at FIRST render — it would have graded every batch row against the 95 default for a
     // teacher who changed their target.
-    expect(anti).toContain('remediationOutcome(_res || {}, { targetScore: pdfTargetScoreRef.current })');
-    expect(anti).not.toContain('remediationOutcome(_res || {}, { targetScore: pdfTargetScore })');
+    expect(monitorSource).toContain('remediationOutcome(_res || {}, { targetScore: pdfTargetScoreRef.current })');
+    expect(monitorSource).not.toContain('remediationOutcome(_res || {}, { targetScore: pdfTargetScore })');
   });
 
   it('the ref is kept in sync by its own effect', () => {

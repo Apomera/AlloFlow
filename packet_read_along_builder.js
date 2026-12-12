@@ -1185,6 +1185,9 @@
     });
     var lang = cleanLang(made.lang || lesson.language || 'en');
     var voice = made.voice || 'af_heart';
+    var voiceTags = voice.split(/, */);
+    var usesPiper = function (tag) { return /^piper_[a-z]{2,3}$/.test(tag); };
+    var engineName = voiceTags.every(usesPiper) ? 'Piper' : voiceTags.some(usesPiper) ? 'Kokoro-82M and Piper' : 'Kokoro-82M';
     var recTotal = Number(made.recorded) || 0;
     var teacherRec = Number(made.teacherRecorded) || 0;
     var computerRec = made.computerRecorded != null ? Number(made.computerRecorded) : Math.max(0, recTotal - teacherRec);
@@ -1212,13 +1215,13 @@
     } else if (teacherRec > 0 && computerRec > 0) {
       aboutNever = micPrefix + (deviceVoice ? ' The reading voice is a set of recordings made ahead of time, with an optional local-only device voice for tapping single words.' : ' The reading voice is a set of recordings made ahead of time (by the teacher and with a computer voice); this file makes no speech itself.');
       speechNote = deviceVoice ? 'The file plays recordings and uses only a local voice on this device (never an internet voice) when the learner taps a single word.' : 'The file plays recordings. It does not use the voice of the device and makes no speech.';
-      speechMade = 'recorded by the teacher (' + teacherRec + ') and ahead of time with Kokoro-82M text-to-speech (voice ' + voice + ') (' + computerRec + ')';
-      credits.push('Recordings of the sentences: ' + teacherRec + ' recorded by the teacher on their device, and ' + computerRec + ' made ahead of time with Kokoro-82M text-to-speech (voice ' + voice + '), a machine voice.');
+      speechMade = 'recorded by the teacher (' + teacherRec + ') and ahead of time with ' + engineName + ' text-to-speech (voice ' + voice + ') (' + computerRec + ')';
+      credits.push('Recordings of the sentences: ' + teacherRec + ' recorded by the teacher on their device, and ' + computerRec + ' made ahead of time with ' + engineName + ' text-to-speech (voice ' + voice + '), a machine voice.');
     } else {
       aboutNever = micPrefix + (deviceVoice ? ' The reading voice is a set of recordings made ahead of time with a computer voice, with an optional local-only device voice for tapping single words.' : ' The reading voice is a set of recordings made ahead of time with a computer voice; this file makes no speech itself.');
       speechNote = deviceVoice ? 'The file plays recordings and uses only a local voice on this device (never an internet voice) when the learner taps a single word.' : 'The file plays recordings. It does not use the voice of the device and makes no speech.';
-      speechMade = 'ahead of time, on the device of the person who made this file, with Kokoro-82M text-to-speech (voice ' + voice + '), a machine voice';
-      credits.push('Recordings of the sentences: made ahead of time, on the device of the person who made this file, with Kokoro-82M text-to-speech (voice ' + voice + '), a machine voice. No person has listened to each one.');
+      speechMade = 'ahead of time, on the device of the person who made this file, with ' + engineName + ' text-to-speech (voice ' + voice + '), a machine voice';
+      credits.push('Recordings of the sentences: made ahead of time, on the device of the person who made this file, with ' + engineName + ' text-to-speech (voice ' + voice + '), a machine voice. No person has listened to each one.');
     }
     // 2026-11-23 (owner's wording rule): the claim is "Runs without AI", never a bare "No AI". The word meanings come from
     // the Packets word list, where some meanings were checked and corrected with AI help (packets-vocab.html says so).
@@ -1245,8 +1248,8 @@
       var stRec = Number(made.supportTeacherRecorded) || 0;
       var scRec = Number(made.supportComputerRecorded) || 0;
       if (stRec > 0 && scRec === 0) credits.push('Support recordings: recorded by the teacher on their device.');
-      else if (stRec > 0 && scRec > 0) credits.push('Support recordings: ' + stRec + ' recorded by the teacher and ' + scRec + ' made ahead of time with Kokoro-82M text-to-speech (voice ' + voice + ').');
-      else credits.push('Support recordings: made ahead of time with Kokoro-82M text-to-speech (voice ' + voice + '), a machine voice.');
+      else if (stRec > 0 && scRec > 0) credits.push('Support recordings: ' + stRec + ' recorded by the teacher and ' + scRec + ' made ahead of time with ' + engineName + ' text-to-speech (voice ' + voice + ').');
+      else credits.push('Support recordings: made ahead of time with ' + engineName + ' text-to-speech (voice ' + voice + '), a machine voice.');
     }
     var htmlLabels = { intro: intro, about_never: aboutNever };
     if (introNoVoice) htmlLabels.intro_no_voice = introNoVoice;
@@ -1304,9 +1307,9 @@
     var audio = lesson.audio && typeof lesson.audio === 'object' ? lesson.audio : {};
     var images = lesson.images && typeof lesson.images === 'object' ? lesson.images : {};
     var speechMade = String((manifest.speech && manifest.speech.recordings && manifest.speech.recordings.made) || '');
-    var voiceMatch = /\(voice ([a-z0-9_]+)\)/i.exec(speechMade);
+    var voiceMatch = /\(voice ([a-z0-9_]+(?:, [a-z0-9_]+)*)\)/i.exec(speechMade);
     var voice = voiceMatch ? voiceMatch[1] : '';
-    var teacherOnly = /^recorded by the teacher/i.test(speechMade) && !/Kokoro/i.test(speechMade);
+    var teacherOnly = /^recorded by the teacher/i.test(speechMade) && !/(?:Kokoro|Piper)/i.test(speechMade);
     var teacherClipIds = Array.isArray(raMeta.teacherClips) ? raMeta.teacherClips : null;
     var supTeacherClipIds = Array.isArray(raMeta.supportTeacherClips) ? raMeta.supportTeacherClips : null;
     var savedMode = raMeta.pageMode === 'scroll' || raMeta.pageMode === 'custom' ? raMeta.pageMode : 'auto';

@@ -24,9 +24,9 @@
   // files, so the "about N MB" lines stay true. The 11 MB recorded word bank (audio_bank/words.json) is
   // not used in this version: it adds 15 words that the machine-made word bank does not have.
   var SOUND_FILES = [
-    { name: 'phonemes', url: 'audio_bank/phonemes.json', bytes: 412251 },
+    { name: 'phonemes', url: 'audio_bank/phonemes.json', bytes: 807782 },
     { name: 'isolation', url: 'audio_bank/isolation.json', bytes: 466884 },
-    { name: 'instructions', url: 'audio_bank/instructions.json', bytes: 1932845 },
+    { name: 'instructions', url: 'audio_bank/instructions.json', bytes: 1928785 },
     { name: 'kokoroWords', url: 'word_audio_kokoro_bank.json', bytes: 10188478 },
     { name: 'gapFill', url: 'audio_bank_kokoro.json', bytes: 412 },
   ];
@@ -51,6 +51,21 @@
     { lang: 'ln', name: 'Lingala', url: 'audio_bank_directions_ln.json', bytes: 1699039, reviewed: false },
     // 2026-12-09: Kinyarwanda, 48 of 48 lines (from the 8-language recorder; not checked by a speaker yet).
     { lang: 'rw', name: 'Kinyarwanda', url: 'audio_bank_directions_rw.json', bytes: 1460865, reviewed: false },
+    { lang: 'zh', name: 'Chinese', url: 'audio_bank_directions_zh.json', bytes: 1380967, reviewed: false },
+    { lang: 'vi', name: 'Vietnamese', url: 'audio_bank_directions_vi.json', bytes: 1308367, reviewed: false },
+    { lang: 'ps', name: 'Pashto', url: 'audio_bank_directions_ps.json', bytes: 1499117, reviewed: false },
+    { lang: 'fa', name: 'Dari', url: 'audio_bank_directions_fa.json', bytes: 1650992, reviewed: false },
+    { lang: 'ht', name: 'Haitian Creole', url: 'audio_bank_directions_ht.json', bytes: 1240936, reviewed: false },
+    { lang: 'sw', name: 'Swahili', url: 'audio_bank_directions_sw.json', bytes: 1691757, reviewed: false },
+    { lang: 'rn', name: 'Kirundi', url: 'audio_bank_directions_rn.json', bytes: 1453414, reviewed: false },
+    { lang: 'uk', name: 'Ukrainian', url: 'audio_bank_directions_uk.json', bytes: 1502544, reviewed: false },
+    { lang: 'ru', name: 'Russian', url: 'audio_bank_directions_ru.json', bytes: 1470414, reviewed: false },
+    { lang: 'hi', name: 'Hindi', url: 'audio_bank_directions_hi.json', bytes: 1289126, reviewed: false },
+    { lang: 'bn', name: 'Bengali', url: 'audio_bank_directions_bn.json', bytes: 1445191, reviewed: false },
+    { lang: 'ur', name: 'Urdu', url: 'audio_bank_directions_ur.json', bytes: 1403161, reviewed: false },
+    { lang: 'ne', name: 'Nepali', url: 'audio_bank_directions_ne.json', bytes: 1375751, reviewed: false },
+    { lang: 'ko', name: 'Korean', url: 'audio_bank_directions_ko.json', bytes: 1693914, reviewed: false },
+    { lang: 'tl', name: 'Tagalog', url: 'audio_bank_directions_tl.json', bytes: 1523984, reviewed: false },
   ];
   // The word store: recordings made after the word bank above, cut into many files, with one index that says
   // which file holds which word. The page gets the index, then only the files its practice words need. It
@@ -384,6 +399,10 @@
     if (!state) return;
     var mode = state.helpMode || 'standard';
     syncRadios('help-mode', mode);
+    var helpNames = { standard: 'Standard practice (2 tries)', practice: 'Guided practice', dynamic: 'Dynamic check', check: 'Check (1 try)', custom: 'Custom help' };
+    setText('help-choice-now', helpNames[mode]);
+    // Show the selected controls when a saved file or a teacher link requests extra help or a check.
+    openMore('help-choices', mode !== 'standard');
     // 2026-12-09: a choice kept in "More help choices" is shown, not hidden in a closed fold.
     if ((mode === 'practice' || mode === 'custom') && $('more-help-modes')) $('more-help-modes').open = true;
     syncRadios('dynamic-format', state.dynamicFormat === 'sandwich' ? 'sandwich' : 'graduated');
@@ -405,13 +424,10 @@
     if ($('print-di-script')) $('print-di-script').hidden = mode === 'check';
     // The line that says what the Teacher script is shows only while its button does.
     if ($('di-script-hint')) $('di-script-hint').hidden = !$('print-di-script') || $('print-di-script').hidden;
-    // 2026-12-10: under Paper and screen the two card buttons stay on show; the worksheet, the Teacher script, the audio player and
-    // the bundle wait in a closed fold (#paper-more). Its closed line names the Teacher script only when the file has one (not with
-    // Check). With Guided or Dynamic practice the adult teaches first from that script, so the fold is opened when one of them is
-    // chosen: once for each choice, so a teacher who closes it again is not overruled.
+    // Open the teacher script options once per teaching mode. Respect a teacher closing them.
     var paperFold = $('paper-more');
     if (paperFold) {
-      if ($('paper-more-now')) $('paper-more-now').textContent = mode === 'check' ? 'Activity worksheet, audio player, classroom bundle' : 'Activity worksheet, Teacher script, audio player, classroom bundle';
+      if ($('paper-more-now')) $('paper-more-now').textContent = mode === 'check' ? 'Audio player, classroom bundle' : 'Teacher script, audio player, classroom bundle';
       var teachesFirst = mode === 'practice' || mode === 'dynamic';
       if (teachesFirst && paperFold.getAttribute('data-opened-for') !== mode) { paperFold.open = true; paperFold.setAttribute('data-opened-for', mode); }
       if (!teachesFirst) paperFold.removeAttribute('data-opened-for');
@@ -538,8 +554,23 @@
     { code: 'ln', label: 'Lingala (Ling\u00e1la)' },
     { code: 'rw', label: 'Kinyarwanda (Ikinyarwanda)' },
     { code: 'rn', label: 'Kirundi (Ikirundi)' },
-    { code: 'ps', label: 'Pashto (\u067e\u069a\u062a\u0648)' }
+    { code: 'ps', label: 'Pashto (\u067e\u069a\u062a\u0648)' },
+    { code: 'uk', label: 'Ukrainian (Українська)' },
+    { code: 'ru', label: 'Russian (Русский)' },
+    { code: 'hi', label: 'Hindi (हिन्दी)' },
+    { code: 'bn', label: 'Bengali (বাংলা)' },
+    { code: 'ur', label: 'Urdu (اردو)' },
+    { code: 'ne', label: 'Nepali (नेपाली)' },
+    { code: 'ko', label: 'Korean (한국어)' },
+    { code: 'tl', label: 'Tagalog (Tagalog)' }
   ];
+  function showHomeLanguages(host, selected) {
+    var names = [];
+    Array.prototype.forEach.call(host.querySelectorAll('input[type="checkbox"]'), function (cb) {
+      if (selected.indexOf(cb.value) >= 0) names.push(cb.parentNode.textContent.split(' (')[0].trim());
+    });
+    setText('home-language-now', names.length ? listed(names) : 'English only');
+  }
   function syncStationBilingualUi() {
     var box = $('f-station-mode');
     if (box) {
@@ -559,7 +590,8 @@
       if (cb.parentNode && cb.parentNode.classList) cb.parentNode.classList.toggle('is-on', cb.checked);
     });
     var sb = window.AlloPacketStationBilingual;
-    if (sb && typeof sb.renderBilingualPreview === 'function') sb.renderBilingualPreview(doc, host, selected);
+    if (sb && typeof sb.renderBilingualPreview === 'function') sb.renderBilingualPreview(doc, host, selected, { wordSounds: true });
+    showHomeLanguages(host, selected);
     syncSpokenDirectionsUi(host, selected);
     var glossInput = $('f-glossary');
     if (glossInput) {
@@ -632,7 +664,8 @@
       review.setAttribute('role', 'status');
       review.hidden = true;
       wrap.appendChild(review);
-      if (host.parentNode) host.parentNode.insertBefore(wrap, host.nextSibling);
+      if ($('home-lang-block')) $('home-lang-block').appendChild(wrap);
+      else if (host.parentNode) host.parentNode.insertBefore(wrap, host.nextSibling);
     }
     var on = directionBankNow();
     Array.prototype.forEach.call(wrap.querySelectorAll('input[type="checkbox"]'), function (cb) {
@@ -660,6 +693,7 @@
       state.homeLanguages = cleanHomeLanguages(langs);
       // A home language taken away takes its spoken directions with it: picked again later, they start off.
       if (state.spokenDirections && state.homeLanguages.indexOf(state.spokenDirections) < 0) state.spokenDirections = '';
+      showHomeLanguages(host, state.homeLanguages);
       syncSpokenDirectionsUi(host, state.homeLanguages);
       remember();
       if (step === 3) makeSoon(0);
@@ -668,7 +702,8 @@
     if (sb && typeof sb.createBilingualPickerControl === 'function') {
       var picker = sb.createBilingualPickerControl(doc, {
         selected: cleanHomeLanguages(state && state.homeLanguages),
-        legend: "Student's home language (optional)",
+        wordSounds: true,
+        legend: 'Choose one or more languages',
         onChange: onBiChange
       });
       host.appendChild(picker && picker.node ? picker.node : picker);
@@ -945,6 +980,7 @@
     var n = state.activities.length;
     setText('activity-count', n ? count(n, 'activity', 'activities') + ' chosen.' : 'No activity is chosen yet.');
     if (n) setText('step-1-problem', '');
+    else openMore('activity-choices', true);
     syncHelpApplies();
     drawQuick();
   }
@@ -965,7 +1001,7 @@
       group.open = !any || group.querySelectorAll('input[type="checkbox"]:checked').length > 0;
     });
   }
-  // The line under "Make it with the usual settings": what the file would be made with, as chosen now.
+  // The line under "Make this file": what the file would be made with, as chosen now.
   function sameSet(a, b) {
     if (a.length !== b.length) return false;
     var sortedA = a.slice().sort(), sortedB = b.slice().sort();
@@ -1004,8 +1040,8 @@
     var levelText = stages.length >= 2 ? stages.length + ' mixed levels' : stages.length === 1 ? stageName(stages[0]) : 'Any level';
     var shapeText = shapes.length >= 2 ? ', ' + shapes.join(' + ') : shapes.length === 1 ? ', ' + shapes[0] : '';
     var words = state.mode === 'own' ? 'Your own words' : state.hand ? 'The words you chose' : levelText + shapeText + ', ' + count(fileCount(state.length), 'word');
-    setText('quick-line', acts.length ? 'Skips to step 3 and makes the file with what is chosen now: ' + listed(acts) + '. ' + words + '. You can still change anything.'
-      : 'Choose at least one activity first.');
+    setText('quick-activities', acts.length ? listed(acts) : 'Choose at least one activity first.');
+    setText('quick-words', acts.length ? words : '');
     Array.prototype.forEach.call(doc.querySelectorAll('#quick [data-recipe]'), function (btn) {
       var spec = QUICK_RECIPES[btn.getAttribute('data-recipe')];
       if (!spec) return;
@@ -2968,7 +3004,10 @@
   var teachSounds = null, teachSoundsLoading = null;
   function getTeachSounds() {
     var hp = currentHelpPlan();
-    if (!hp || hp.mode === 'check' || hp.afterMiss === false || !hasTeachableActivity()) return Promise.resolve(null);
+    if (!hp || hp.mode === 'check') return Promise.resolve(null);
+    // Show how first needs the recorded handoff even without teaching after a miss.
+    var modelFirst = hp.before && state.activities.some(loader.HELP_LADDER.supportsLadder);
+    if (!modelFirst && (!hp.afterMiss || !hasTeachableActivity())) return Promise.resolve(null);
     if (teachSounds) return Promise.resolve(teachSounds);
     if (!teachSoundsLoading) {
       teachSoundsLoading = openCache().then(function (cache) {
@@ -5826,6 +5865,7 @@
       }
     }
     show('save', true);
+    setText('practice-now', state.helpMode === 'check' || state.helpMode === 'dynamic' ? 'Open check' : 'Practice now');
     var actionsRow = $('save') && $('save').parentNode;
     if (actionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
       var plBtn = window.AlloPacketHandoff.mountAddToPlaylistButton(actionsRow, function () {
@@ -5839,11 +5879,10 @@
       var readyModeLbl = hpReady && hpReady.mode ? (readyModeMap[hpReady.mode] || hpReady.mode) : 'Practice';
       var wsGlossCount = Object.keys(cleanGlossaryObj(state.bilingualGlossary)).length;
       window.AlloPacketHandoff.renderReadinessBar(actionsRow, {
-        bytes: built.bytes,
         homeLanguages: cleanHomeLanguages(state.homeLanguages),
         stationMode: !!state.stationMode,
         qrSealed: !!(autoQrCtrl && typeof autoQrCtrl.isOn === 'function' && autoQrCtrl.isOn()),
-        extra: count(total, 'question') + (readyModeLbl ? (' \u00b7 ' + readyModeLbl) : '')
+        extra: readyModeLbl
           + (wsGlossCount ? (' \u00b7 ' + wsGlossCount + (wsGlossCount === 1 ? ' glossary term' : ' glossary terms')) : ''),
       });
     }
@@ -6541,6 +6580,8 @@
   }
   // The line under the box: 1 name personalizes the file above; 2 to 40 offer 1-click Save .zip.
   function drawBatch() {
+    var classInput = $('f-batch-names');
+    if (classInput && classInput._packetClassList) classInput._packetClassList.sync();
     if (!$('batch') || batchBusy || !state) return;
     var list = batchList(), n = list.names.length, parts = [];
     show('batch-rotate-wrap', n >= 2);
@@ -6706,6 +6747,9 @@
       $('batch-make').focus();
     });
     if ($('batch-load') && $('batch-file')) {
+      if (window.AlloPacketHandoff && window.AlloPacketHandoff.mountClassList) {
+        window.AlloPacketHandoff.mountClassList($('f-batch-names'), $('batch-load').parentNode);
+      }
       $('batch-load').addEventListener('click', function () { $('batch-file').click(); });
       $('batch-file').addEventListener('change', function () {
         var file = this.files && this.files[0];
@@ -6865,7 +6909,10 @@
     if (extraReopen && extraReopen.bilingualGlossary && typeof extraReopen.bilingualGlossary === 'object') fresh.bilingualGlossary = cleanGlossaryObj(extraReopen.bilingualGlossary);
     // 2026-12-09: the home languages are always in view now; only the shared-device and word-translation folds open.
     if (fresh.stationMode && $('station-bilingual-fold')) $('station-bilingual-fold').open = true;
-    if (Object.keys(fresh.bilingualGlossary).length && $('glossary-fold')) $('glossary-fold').open = true;
+    if (Object.keys(fresh.bilingualGlossary).length && $('glossary-fold')) {
+      if ($('home-language-choices')) $('home-language-choices').open = true;
+      $('glossary-fold').open = true;
+    }
     // The questions' order as the file had it (a file made before 2026-11-18: one activity at a time). A file of one
     // activity says nothing about it, so the usual choice stays.
     if (result.activities.length >= 2) fresh.mix = result.order !== 'blocks';
@@ -7147,7 +7194,7 @@
       ? window.AlloPacketHandoff.cleanStudentCodes(draft.studentCodes) : [];
     if (wsCodes.length && $('f-batch-names')) {
       $('f-batch-names').value = wsCodes.join('\n');
-      drawBatch();
+      batchNamesChanged();
     }
     var readyWords = chosenWords();
     goTo(readyWords.length ? 3 : 2, true);
@@ -7240,7 +7287,7 @@
     }
     if (studentCodes.length && $('f-batch-names')) {
       $('f-batch-names').value = studentCodes.join('\n');
-      drawBatch();
+      batchNamesChanged();
     }
     var focusSummary = typeof draft.focusSummary === 'string' ? draft.focusSummary.replace(/\s+/g, ' ').trim().slice(0, 240) : '';
     var items = [];
@@ -7278,6 +7325,7 @@
     var target = wanted;
     if (target >= 2 && !state.activities.length) {
       target = 1;
+      openMore('activity-choices', true);
       setText('step-1-problem', 'Choose at least one activity to go on.');
     }
     if (target === 3) {
@@ -7511,7 +7559,7 @@
     if ($('count-more')) $('count-more').addEventListener('click', function () { stepCount(1); });
     if ($('pick-shuffle')) $('pick-shuffle').addEventListener('click', pickDifferent);
     if ($('pick-common')) $('pick-common').addEventListener('click', pickCommon);
-    // "Make it with the usual settings": straight to step 3 with what is chosen now. goTo sends the teacher back with
+    // "Make this file": straight to step 3 with what is chosen now. goTo sends the teacher back with
     // the reason when there is no activity or no word yet.
     if ($('quick-make')) $('quick-make').addEventListener('click', function () { goTo(3); });
     Array.prototype.forEach.call(doc.querySelectorAll('#quick [data-recipe]'), function (btn) {
@@ -7657,7 +7705,7 @@
             var ps = typeof parsedUdl.pageSize === 'string' ? parsedUdl.pageSize.trim().toLowerCase() : '';
             if (ps === 'a4' || ps === 'letter') udl.pageSize = ps;
             var bi = typeof parsedUdl.bilingualLang === 'string' ? parsedUdl.bilingualLang.trim().toLowerCase() : '';
-            if (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa') udl.bilingualLang = bi;
+            if (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa' || bi === 'ln' || bi === 'rw' || bi === 'rn' || bi === 'ps') udl.bilingualLang = bi;
           }
         }
       } catch (_) {}
@@ -8339,7 +8387,7 @@
       var previewList = rehearseWords.slice(0, 8).join(', ') + (rehearseWords.length > 8 ? ', ...' : '');
       showReopen('Loaded ' + count(rehearseWords.length, 'missed word') + ': ' + previewList + '.',
         soundHelp.l1 ? ['Home language: ' + soundHelp.l1 + '. The home-language sound bridge is used in teaching moments (Guided practice and Dynamic check).'] : [], null);
-    } else if (soundHelp.sound || soundHelp.help || soundHelp.activities.length || soundHelp.script || soundHelp.l1) {
+    } else if (initialHash !== '#help=standard' && (soundHelp.sound || soundHelp.help || soundHelp.activities.length || soundHelp.script || soundHelp.l1)) {
       // 2026-12-07: the note names each thing the link set, in the names step 1 uses. All of it is plain text.
       var shParts = [];
       if (soundHelp.sound) shParts.push('target sound /' + soundHelp.sound + '/' + (soundHelp.confused ? ' (picked /' + soundHelp.confused + '/ instead)' : ''));

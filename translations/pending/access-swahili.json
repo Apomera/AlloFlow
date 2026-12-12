@@ -1,0 +1,23 @@
+{
+  "roles.title": "Karibu kwenye AlloFlow",
+  "roles.mic_setup": "Usanidi wa hiari",
+  "roles.mic_denied": "Ruhusa imekataliwa (angalia mipangilio ya kivinjari)",
+  "roles.mic_requesting": "Inaomba ruhusa...",
+  "roles.mic_enable": "Ruhusu matumizi ya maikrofoni",
+  "roles.voice_access_tip": "Kivinjari au mfumo wako wa uendeshaji unaweza kuhitaji kuwasha maikrofoni mara moja. Baada ya ruhusa, usikilizaji endelevu wa amri za sauti huanza. Ufikiaji wa Sauti ni wa hiari. Bado unaweza kutumia mguso, kielekezi au kibodi.",
+  "modals.entry.subtitle": "Ili kuanza, weka jina lako la siri la darasani au jina lako la utani.",
+  "modals.entry.start": "Anza safari mpya",
+  "modals.entry.load": "Fungua faili iliyohifadhiwa",
+  "settings.immersive_options": "Chaguo za usomaji wa kina",
+  "settings.text_size": "Ukubwa wa maandishi",
+  "settings.line_height": "Urefu wa mstari",
+  "settings.word_spacing": "Nafasi kati ya maneno",
+  "settings.overlay": "Tabaka la rangi",
+  "settings.text.line_height": "Urefu wa mstari",
+  "settings.text.modern": "Fonti ya kisasa",
+  "settings.text.dyslexia": "Msaada wa kusoma",
+  "settings.text.bionic": "Mtindo wa Bionic Reading",
+  "settings.reading_theme": "🎨 Mandhari ya kusoma",
+  "speech_setup.ui.storage_available": "Nafasi iliyobaki: {free} MB",
+  "speech_setup.ui.include_voice_clips": "Jumuisha vipande vya sauti yangu nilivyorekodi ({count})"
+}

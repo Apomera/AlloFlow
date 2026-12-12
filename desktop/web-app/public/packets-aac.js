@@ -169,7 +169,7 @@
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: '',
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa') ? bi : '',
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa' || bi === 'ln' || bi === 'rw' || bi === 'rn' || bi === 'ps') ? bi : '',
       };
     } catch (_) {
       return empty;
@@ -1924,6 +1924,140 @@
       goStep(1, false);
       if ($('forget-said')) $('forget-said').textContent = 'Saved choices removed from this browser.';
     });
+
+    // Hydrate any user-imported offline symbol packs from IndexedDB (shared with Symbol Studio)
+    var sharedSymBank = window.AlloSymbolBank || (window.AlloModules && window.AlloModules.SymbolBank);
+    if (sharedSymBank && typeof sharedSymBank.hydrateCustomPacksFromIndexedDB === 'function') {
+      sharedSymBank.hydrateCustomPacksFromIndexedDB().catch(function () {});
+    }
+
+    // Import Open Board Format (.obf) board from Symbol Studio or Cboard directly into packets-aac.html
+    var importObfBoard = function (rawText) {
+      var obf = typeof rawText === 'string' ? JSON.parse(rawText) : rawText;
+      if (!obf || typeof obf !== 'object' || !Array.isArray(obf.buttons)) {
+        throw new Error('Could not read this .obf file (expected Open Board Format JSON with buttons).');
+      }
+      var imagesById = Object.create(null);
+      (Array.isArray(obf.images) ? obf.images : []).forEach(function (im) {
+        if (im && im.id && typeof im.data === 'string' && /^data:image\/(?:png|jpeg|jpg|gif|webp|svg\+xml);/i.test(im.data)) {
+          imagesById[String(im.id)] = im.data;
+        }
+      });
+      var buttonsById = Object.create(null);
+      obf.buttons.forEach(function (b) { if (b && b.id != null) buttonsById[String(b.id)] = b; });
+      var orderedButtons = [];
+      if (obf.grid && Array.isArray(obf.grid.order)) {
+        obf.grid.order.forEach(function (row) {
+          if (!Array.isArray(row)) return;
+          row.forEach(function (bid) {
+            if (bid != null && buttonsById[String(bid)]) orderedButtons.push(buttonsById[String(bid)]);
+          });
+        });
+      }
+      if (!orderedButtons.length) orderedButtons = obf.buttons.slice();
+      var nextImages = Object.assign({}, state && state.images ? state.images : {});
+      var tiles = orderedButtons.slice(0, 48).map(function (b, idx) {
+        var lbl = String(b.label || b.vocalization || ('Word ' + (idx + 1))).trim().slice(0, 40);
+        var spk = String(b.vocalization || lbl).trim().slice(0, 80);
+        var tile = { id: 'obf_' + (++nextIdSeq), label: lbl, speak: spk, category: 'noun', symbol: '' };
+        var imgUri = b.image_id ? imagesById[String(b.image_id)] : '';
+        if (imgUri && imgUri.length <= 400 * 1024) {
+          var imgId = 'obfimg_' + (++nextIdSeq);
+          nextImages[imgId] = imgUri;
+          tile.imageId = imgId;
+        }
+        return tile;
+      });
+      if (!tiles.length) throw new Error('This .obf file has no buttons to import.');
+      var cols = Number(obf.grid && obf.grid.columns) || 4;
+      var layout = cols <= 2 ? '2x2' : cols === 3 ? '3x3' : cols === 4 ? '4x4' : cols === 5 ? '5x4' : '6x5';
+      state = defaultState();
+      state.title = String(obf.name || 'Imported AAC Board').trim().slice(0, 80);
+      state.gridLayout = layout;
+      state.images = nextImages;
+      state.folders = [{ id: 'core', name: state.title || 'Core Words', kind: 'core', tiles: tiles }];
+      activeFolderIdx = 0;
+      activeTileIdx = 0;
+      remember();
+      if (typeof drawStep1 === 'function') drawStep1();
+      if (typeof drawFolderEditor === 'function') drawFolderEditor();
+      goStep(2, false);
+      announce('Imported Open Board Format board "' + state.title + '" (' + tiles.length + ' buttons).');
+      return state;
+    };
+
+    // Import an offline custom symbol pack (.json) into shared AlloSymbolBank
+    var importOfflineSymbolPack = function (rawText, fallbackName) {
+      var bank = window.AlloSymbolBank || (window.AlloModules && window.AlloModules.SymbolBank);
+      if (!bank || typeof bank.registerCustomPack !== 'function') {
+        throw new Error('Offline symbol bank is not loaded on this page.');
+      }
+      var parsed = typeof rawText === 'string' ? JSON.parse(rawText) : rawText;
+      if (!parsed || typeof parsed !== 'object' || !parsed.symbols || typeof parsed.symbols !== 'object') {
+        throw new Error('Symbol pack JSON must contain a "symbols" object.');
+      }
+      var clean = Object.create(null);
+      var count = 0;
+      Object.keys(parsed.symbols).forEach(function (rawW) {
+        if (rawW === '__proto__' || rawW === 'constructor' || rawW === 'prototype') return;
+        var val = parsed.symbols[rawW];
+        if (typeof val !== 'string') return;
+        var trimmed = val.trim();
+        if (trimmed.indexOf('<svg') >= 0 && typeof bank.isSafeSvg === 'function' && bank.isSafeSvg(trimmed)) {
+          clean[rawW] = bank.toDataUri(trimmed);
+          count += 1;
+        } else if (/^data:image\/(?:png|jpeg|jpg|gif|webp);base64,/i.test(trimmed) && trimmed.length <= 512 * 1024) {
+          clean[rawW] = trimmed;
+          count += 1;
+        }
+      });
+      if (!count) throw new Error('No valid safe symbol images were found in this pack.');
+      var license = String(parsed.license || 'Custom').trim().slice(0, 60);
+      var meta = {
+        id: 'pack-' + Date.now() + '-' + Math.random().toString(36).slice(2, 6),
+        name: String(parsed.name || fallbackName || 'Custom Pack').trim().slice(0, 80),
+        license: license,
+        attribution: String(parsed.attribution || (parsed.name || 'Custom Pack')).trim().slice(0, 180),
+        nonCommercial: Boolean(parsed.nonCommercial || /\bby-nc\b/i.test(license)),
+        count: count,
+      };
+      bank.registerCustomPack(meta, clean);
+      announce('Imported offline symbol pack "' + meta.name + '" (' + count + ' symbols).');
+      return meta;
+    };
+
+    if ($('obf-import-btn') && $('obf-import-file')) {
+      $('obf-import-btn').addEventListener('click', function () { $('obf-import-file').click(); });
+      $('obf-import-file').addEventListener('change', function () {
+        var f = $('obf-import-file').files && $('obf-import-file').files[0];
+        $('obf-import-file').value = '';
+        if (!f) return;
+        f.text().then(function (txt) {
+          importObfBoard(txt);
+        }).catch(function (err) {
+          announce((err && err.message) || 'Could not import .obf file.');
+        });
+      });
+    }
+    if ($('t-sym-pack-btn') && $('t-sym-pack-file')) {
+      $('t-sym-pack-btn').addEventListener('click', function () { $('t-sym-pack-file').click(); });
+      $('t-sym-pack-file').addEventListener('change', function () {
+        var f = $('t-sym-pack-file').files && $('t-sym-pack-file').files[0];
+        $('t-sym-pack-file').value = '';
+        if (!f) return;
+        f.text().then(function (txt) {
+          var meta = importOfflineSymbolPack(txt, f.name.replace(/\.json$/i, ''));
+          if ($('t-sym-status')) $('t-sym-status').textContent = 'Imported "' + meta.name + '" (' + meta.count + ' symbols, ' + meta.license + '). Search above to use them.';
+        }).catch(function (err) {
+          if ($('t-sym-status')) $('t-sym-status').textContent = (err && err.message) || 'Could not import symbol pack.';
+        });
+      });
+    }
+
+    if (window.AlloPacketAacMaker) {
+      window.AlloPacketAacMaker.importObfBoard = importObfBoard;
+      window.AlloPacketAacMaker.importOfflineSymbolPack = importOfflineSymbolPack;
+    }
 
     window.addEventListener('pagehide', stopPreview);
     if ($('f-ws-font')) $('f-ws-font').value = normalizePrintFont(state.wsFont);

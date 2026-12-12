@@ -1,11 +1,5 @@
-// _compactBlueprintRunForStorage / _compactFullPackRunForStorage moved from
-// AlloFlowANTI.txt into pure_helpers_module.js (2026-09-04). Two guards:
-//   1. Behaviour, via the built module with stub deps.
-//   2. Drift between host and module: while the host still carries the inline
-//      bodies (pre-swap) they must equal the module's; once the host has been
-//      swapped to shims, the shims must delegate to PureHelpers with the deps bag.
 import { describe, it, expect } from 'vitest';
-import { readFileSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 
 const PH = () => window.AlloModules.PureHelpers;
 
@@ -81,35 +75,82 @@ describe('PureHelpers compact run records', () => {
   });
 });
 
-describe('host ↔ module drift for the compact run functions', () => {
+describe('host persistence with deferred PureHelpers', () => {
   const host = readFileSync('AlloFlowANTI.txt', 'utf8');
-  const moduleSrc = readFileSync('pure_helpers_source.jsx', 'utf8');
-  const builtModule = readFileSync('pure_helpers_module.js', 'utf8');
-  const publicModule = readFileSync('desktop/web-app/public/pure_helpers_module.js', 'utf8');
-
-  const hostBody = (name) => {
-    const m = host.match(new RegExp('^  const ' + name + ' = \\(run, diagnosticsOnly = false\\) => \\{\\n([\\s\\S]*?)^  \\};', 'm'));
-    return m ? m[1].replace(/^  /gm, '') : null;
-  };
-  const moduleBody = (name) => {
-    const m = moduleSrc.match(new RegExp('^const ' + name + ' = \\(run, diagnosticsOnly = false, deps = \\{\\}\\) => \\{\\n([\\s\\S]*?)^\\};', 'm'));
-    if (!m) return null;
-    // Drop the deps preamble (comment + destructure + missing-deps guard).
-    return m[1].split('\n').filter((l) => !l.startsWith('  // Host-owned') && !l.startsWith('  // AlloFlowANTI') && !l.startsWith('  // error reporter') && !l.startsWith('  const { ') && !l.startsWith('  const _missing') && !l.startsWith("  if (_missing.length)")).join('\n');
+  const slice = (start, end) => {
+    const i = host.indexOf(start);
+    const j = host.indexOf(end, i);
+    if (i < 0 || j < 0) throw Error(start);
+    return host.slice(i, j);
   };
 
-  it('built module and public mirror are identical and carry the functions', () => {
-    expect(publicModule).toBe(builtModule);
-    expect(builtModule).toContain('_compactFullPackRunForStorage,');
+  it('loads the same compactors in every desktop copy', () => {
+    expect(host).toContain("loadModule('PureHelpersModule',");
+    const built = readFileSync('pure_helpers_module.js', 'utf8');
+    for (const dir of ['desktop/web-app/public', 'desktop/web-app/build', 'desktop/app-build']) {
+      if (dir !== 'desktop/web-app/public' && !existsSync(dir)) continue;
+      expect(readFileSync(dir + '/pure_helpers_module.js', 'utf8')).toBe(built);
+    }
   });
 
-  it.each(['_compactBlueprintRunForStorage', '_compactFullPackRunForStorage'])('%s: host is either the identical inline body (pre-swap) or a PureHelpers shim (post-swap)', (name) => {
-    const inline = hostBody(name);
-    if (inline) {
-      expect(inline).toBe(moduleBody(name));
-    } else {
-      expect(host).toContain(`if (_m && typeof _m.${name} === 'function') return _m.${name}(run, diagnosticsOnly, _alloCompactRunDeps());`);
-      expect(host).toContain('const _alloCompactRunDeps = () => ({');
+  it('waits for both functions and detaches on readiness or unmount', () => {
+    const source = slice('  const [_runCompactors,', '  const _alloCompactRunDeps');
+    const mount = new Function('window', 'useState', 'useEffect', source);
+    for (const unmount of [true, false]) {
+      const target = new EventTarget();
+      const states = [];
+      let cleanup;
+      mount(target, initial => [initial, v => states.push(v)], effect => { cleanup = effect(); });
+      const notify = () => target.dispatchEvent(new Event('alloflow:module-registry-changed'));
+      target.AlloModules = { PureHelpers: { _compactBlueprintRunForStorage() {} } };
+      notify();
+      expect(states).toEqual([null]);
+      if (unmount) cleanup();
+      target.AlloModules.PureHelpers = PH();
+      notify();
+      notify();
+      expect(states).toEqual(unmount ? [null] : [null, PH()]);
+      cleanup();
+    }
+  });
+
+  it.each(['blueprint', 'fullPack'])('preserves %s storage until ready and honors explicit resets', kind => {
+    const bp = kind === 'blueprint';
+    const body = slice('    if (!_' + kind + 'HydratedRef.current) return;', bp
+      ? '  }, [activeBlueprint, blueprintExecutionResult, _runCompactors]);'
+      : '  }, [fullPackRun, _runCompactors]);');
+    const wrappers = slice('  const _alloCompactRunDeps', '  useEffect(')
+      + slice('  const _compactFullPackRunForStorage =', '  useEffect(');
+    const writes = [];
+    const ctx = {
+      ...deps, _runCompactors: undefined, activeBlueprint: null, blueprintExecutionResult: null, fullPackRun: null,
+      ['_' + kind + 'HydratedRef']: { current: true },
+      ['_' + kind + 'CompactPersistenceRef']: { current: false },
+      ['_' + kind + 'StorageWarningRef']: { current: false },
+      ALLO_BLUEPRINT_STORE_KEY: 'bp', ALLO_FULL_PACK_STORE_KEY: 'fp',
+      ALLO_BLUEPRINT_STORE_VERSION: 1, ALLO_FULL_PACK_STORE_VERSION: 1,
+      ALLO_BLUEPRINT_CAPABILITY_FINGERPRINT: 'a', ALLO_FULL_PACK_CAPABILITY_FINGERPRINT: 'b',
+      safeRemoveItem: key => writes.push(key),
+      localStorage: { setItem: (_, data) => writes.push(JSON.parse(data)) },
+    };
+    const persist = new Function('{' + Object.keys(ctx).join(',') + '}', wrappers + body);
+    persist(ctx);
+    const field = bp ? 'blueprintExecutionResult' : 'fullPackRun';
+    ctx[field] = { runId: 'saved', rows: {}, resources: {}, groups: {} };
+    ctx._runCompactors = null;
+    persist(ctx);
+    expect(writes).toEqual([]);
+    ctx._runCompactors = PH();
+    persist(ctx);
+    expect(writes[0].run.runId).toBe('saved');
+    ctx[field] = null;
+    ctx._runCompactors = null;
+    persist(ctx);
+    expect(writes[1]).toBe(bp ? 'bp' : 'fp');
+    if (bp) {
+      ctx.activeBlueprint = { resourcePlan: [] };
+      persist(ctx);
+      expect(writes[2]).toMatchObject({ plan: ctx.activeBlueprint, run: null });
     }
   });
 });

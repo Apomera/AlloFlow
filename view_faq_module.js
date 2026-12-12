@@ -743,7 +743,9 @@ function FaqView(props) {
       var bcp = typeof window !== 'undefined' && typeof window.languageToTTSCode === 'function' ? window.languageToTTSCode(effectiveLanguage) : /^english$/i.test(String(effectiveLanguage || '')) ? 'en' : '';
       var code = String(bcp || '').trim().split(/[-_]/)[0].toLowerCase();
       if (code && typeof localStorage !== 'undefined') {
-        var cfg = JSON.parse(localStorage.getItem('alloflow_ai_config') || '{}') || {};
+        var cfg = JSON.parse(localStorage.getItem('alloflow_ai_config') || '{}', function (k, v) {
+          return k === '__proto__' || k === 'constructor' || k === 'prototype' ? undefined : v;
+        }) || {};
         var explicit = cfg.piperOutputLanguages ? cfg.piperOutputLanguages[code] : undefined;
         if (typeof explicit === 'boolean' ? explicit : code !== 'en' && cfg.preferOfflineNonEnglishVoice === true) {
           audioProfile.voice = 'piper:' + code;

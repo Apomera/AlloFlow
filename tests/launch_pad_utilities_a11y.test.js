@@ -40,7 +40,9 @@ describe('Launch-pad language and setup utility accessibility', () => {
     expect(source).toContain('Microphone permission is ready, but Voice Access is not currently listening.');
     expect(source).toContain('browser or operating system may require microphone activation once');
     expect(source).toContain('Voice Access is optional; touch, pointer, and keyboard remain available.');
-    expect(source.match(/role="status" aria-live="polite" aria-atomic="true"/g)).toHaveLength(4);
+    expect(source).toContain('data-ui-lang-status-notice=""');
+    expect(source).toContain('data-ui-lang-retry=""');
+    expect(source.match(/role="status" aria-live="polite" aria-atomic="true"/g)).toHaveLength(5);
     expect(source).toContain("linear-gradient(135deg, #4f46e5, #3730a3)");
   });
 

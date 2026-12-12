@@ -341,7 +341,7 @@
       var map = raw[rawTerm];
       if (!term || isProto(term) || !map || typeof map !== 'object' || Array.isArray(map)) return;
       var kept = Object.create(null);
-      Object.keys(map).slice(0, 10).forEach(function (code) {
+      Object.keys(map).slice(0, 14).forEach(function (code) {
         if (!code || isProto(code)) return;
         var lc = String(code).trim().toLowerCase().split(/[-_]/)[0];
         var val = typeof map[code] === 'string' ? map[code].replace(/\s+/g, ' ').trim() : '';
@@ -2519,8 +2519,8 @@
     '.ws-examples-head{margin:0 0 3px;font-weight:700;font-size:12px;color:#000000}',
     '.ws-examples-list{margin:0;padding-left:18px;font-size:12px;line-height:1.35}',
     '.ws-examples-item{margin:2px 0;break-inside:avoid}',
-    '.ws-bilingual-head{margin:0 0 4px;font-size:13px;font-weight:700;color:#000000}',
-    '.ws-bilingual-text{margin:0;font-size:13.5px;line-height:1.45;color:#000000}',
+    '.ws-bilingual-head{margin:0 0 4px;font-size:max(12pt,1em);line-height:1.5;overflow-wrap:anywhere;font-weight:700;color:#000000}',
+    '.ws-bilingual-text{margin:0;font-size:max(12pt,1em);line-height:1.5;overflow-wrap:anywhere;color:#000000}',
     '.ws-family-note{margin-top:18px;border-style:dashed}',
     '.ws-self-reflect{margin:16px 0 12px;padding:10px 12px;border:1.5px solid #000000;border-radius:6px;background:#ffffff;color:#000000;break-inside:avoid;page-break-inside:avoid}',
     '.ws-self-reflect-head{margin:0 0 6px;font-size:13.5px;font-weight:700;color:#000000}',
@@ -5183,8 +5183,8 @@
     '.ws-examples-head{margin:0 0 3px;font-weight:700;font-size:12px;color:#000000}',
     '.ws-examples-list{margin:0;padding-left:18px;font-size:12px;line-height:1.35}',
     '.ws-examples-item{margin:2px 0;break-inside:avoid}',
-    '.ws-bilingual-head{margin:0 0 3px;font-size:12.5px;font-weight:700;color:#000000}',
-    '.ws-bilingual-text{margin:0;font-size:13px;line-height:1.4;color:#000000}',
+    '.ws-bilingual-head{margin:0 0 3px;font-size:max(12pt,1em);line-height:1.5;overflow-wrap:anywhere;font-weight:700;color:#000000}',
+    '.ws-bilingual-text{margin:0;font-size:max(12pt,1em);line-height:1.5;overflow-wrap:anywhere;color:#000000}',
     '.ws-family-note{margin-top:12px;border-style:dashed}',
     '.ws-check-item{display:inline-flex;align-items:center;gap:6px}',
     '.ws-checkbox{display:inline-block;width:15px;height:15px;border:1.5px solid #000000;background:#ffffff}',

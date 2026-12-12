@@ -219,9 +219,22 @@ describe('Phase 9 (1) Delivery, 4-way mirror parity & manifest integrity', () =>
     }
   });
 
+  it('builds the workspace sidebar deterministically and mirrors through the shared helper', () => {
+    // esbuild must run with Node's Uint8Array rather than jsdom's.
+    const output = require('node:child_process').execFileSync(process.execPath, ['-e', [
+      "const builder = require('./_build_view_sidebar_tabs_nav_module.js');",
+      "const source = require('fs').readFileSync('view_sidebar_tabs_nav_source.jsx', 'utf8');",
+      "process.stdout.write(builder.buildSidebarTabsNavModule(source));",
+    ].join('\n')], { cwd: rootDir, encoding: 'utf8' });
+    expect(output).toBe(read('view_sidebar_tabs_nav_module.js'));
+    expect(read('_build_view_sidebar_tabs_nav_module.js')).toContain('mirrorDeliverables([file]');
+    for (const file of HOST_FILES) {
+      expect(read(file)).toContain('view_sidebar_tabs_nav_module.js?v=' + sha256Hex(Buffer.from(output)).slice(0, 8));
+    }
+  });
+
   it('configures PUBLIC_OUTPUT to desktop/web-app/public in Wave 3 single-mirror builders', () => {
     for (const builder of [
-      '_build_view_sidebar_tabs_nav_module.js',
       '_build_view_teacher_history_tab_module.js',
       '_build_view_udl_guide_button_module.js',
     ]) {

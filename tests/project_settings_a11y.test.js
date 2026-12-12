@@ -3,6 +3,7 @@ import { createRequire } from 'node:module';
 import { readFileSync } from 'node:fs';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
+import { deliveredUI } from './helpers/delivered_ui.js';
 
 const require = createRequire(import.meta.url);
 const modulesDir = resolve(process.cwd(), 'desktop/web-app/node_modules');
@@ -91,10 +92,11 @@ afterEach(() => {
   delete window.__alloMakeQrSvg;
   delete window.AlloModules.ErrorReporter;
   delete window.ALLOFLOW_SUPPORT_REPORTING_POLICY;
+  vi.unstubAllGlobals();
   vi.restoreAllMocks();
 });
 
-async function renderDialog({ connected = false } = {}) {
+async function renderDialog({ connected = false, t, settings: initial = {} } = {}) {
   opener = document.createElement('button');
   opener.textContent = 'Open Project Settings';
   document.body.appendChild(opener);
@@ -107,12 +109,12 @@ async function renderDialog({ connected = false } = {}) {
     ? 'https://script.google.com/macros/s/AKfycb-example/exec'
     : '';
 
-  function Fixture() {
+  function Fixture({ translate }) {
     const [open, setOpen] = React.useState(true);
-    const [settings, setSettings] = React.useState(defaultSettings);
+    const [settings, setSettings] = React.useState({ ...defaultSettings, ...initial });
     if (!open) return null;
     return React.createElement(ProjectSettingsView, {
-      t: (key) => translations[key] || key,
+      t: translate || (key => translations[key] || key),
       studentProjectSettings: settings,
       setStudentProjectSettings: setSettings,
       isTeacherMode: true,
@@ -133,13 +135,81 @@ async function renderDialog({ connected = false } = {}) {
     });
   }
 
-  await act(async () => {
-    root.render(React.createElement(Fixture));
+  const language = translate => act(async () => {
+    root.render(React.createElement(Fixture, { translate }));
   });
-  return { close, dialog: host.querySelector('[role="dialog"]') };
+  await language(t);
+  return { close, dialog: host.querySelector('[role="dialog"]'), language };
 }
 
 describe('Project Settings accessibility', () => {
+  it('keeps tutor choices and reorders the setup instructions when the open dialog changes language', async () => {
+    const french = deliveredUI('french').t;
+    const arabic = deliveredUI('arabic').t;
+    const { dialog, language } = await renderDialog({ t: french });
+    const rigor = dialog.querySelector('#proj-socratic-rigor');
+    const guard = dialog.querySelector('#proj-socratic-guard');
+    const choose = (select, value) => act(async () => {
+      select.value = value;
+      select.dispatchEvent(new Event('change', { bubbles: true }));
+    });
+    await choose(rigor, 'honors');
+    await choose(guard, 'guided');
+    expect(rigor.selectedOptions[0].textContent).toBe(french('project_settings.socratic_rigor_honors'));
+    await language(arabic);
+    expect(dialog.querySelector('#proj-socratic-rigor')).toBe(rigor);
+    expect([rigor.value, guard.value]).toEqual(['honors', 'guided']);
+    expect(rigor.selectedOptions[0].textContent).toBe(arabic('project_settings.socratic_rigor_honors'));
+    expect(guard.selectedOptions[0].textContent).toBe(arabic('project_settings.socratic_guard_guided'));
+    const owner = arabic('project_settings.ui.execute_as_the_district_owner');
+    const access = arabic('project_settings.ui.who_has_access_users_in_your');
+    expect(dialog.textContent).toContain(arabic('project_settings.portal_deploy_rule', { owner, access }));
+    expect(dialog.textContent).toContain(arabic('project_settings.portal_address_instruction', { suffix: '/exec' }));
+    expect([...dialog.querySelectorAll('code[dir="ltr"]')].map(node => node.textContent))
+      .toEqual(expect.arrayContaining(['/exec', 'apps_script/educator_evaluation/README.md']));
+    expect(dialog.textContent).not.toMatch(/\{(?:access|owner|setup|file|suffix|drive|package)\}|project_settings\./);
+  });
+
+  it('translates a late copy result and a QR failure in place and keeps the underlying error private', async () => {
+    const japanese = deliveredUI('japanese').t;
+    const french = deliveredUI('french').t;
+    window.__alloMakeQrSvg = vi.fn(async () => { throw new Error('synthetic-private-detail'); });
+    let finishCopy;
+    vi.stubGlobal('alloCopyText', vi.fn(() => new Promise(resolve => { finishCopy = resolve; })));
+    const { dialog, language } = await renderDialog({ connected: true, t: japanese });
+    const copy = [...dialog.querySelectorAll('button')].find(node =>
+      node.textContent.includes(japanese('project_settings.ui.copy_portal_link')));
+    expect(dialog.textContent).toContain(japanese('project_settings.portal_qr_failed'));
+    await act(async () => copy.click());
+    await language(french);
+    await act(async () => finishCopy(true));
+    expect(dialog.textContent).toContain(french('project_settings.portal_qr_failed'));
+    expect(dialog.textContent).toContain(french('project_settings.portal_link_copied'));
+    expect(dialog.textContent).not.toContain('synthetic-private-detail');
+    expect(window.__alloMakeQrSvg).toHaveBeenCalledTimes(1);
+    await language(japanese);
+    expect(dialog.textContent).toContain(japanese('project_settings.portal_link_copied'));
+    expect(dialog.textContent).not.toContain(french('project_settings.portal_link_copied'));
+  });
+
+  it('preserves all support contacts in translated order and falls back as a unit for an incomplete message', async () => {
+    const t = deliveredUI('arabic').t;
+    const { dialog, language } = await renderDialog({ t, settings: { socraticCustomInstructions: 'self-harm' } });
+    const alert = dialog.querySelector('[role="alert"]');
+    const contacts = { lifeline: '988', keyword: 'HOME', number: '741741', emergency: '911' };
+    const field = 'project_settings.support_details';
+    const labels = () => [...alert.querySelectorAll('strong[dir="ltr"]')].map(node => node.textContent);
+    expect(alert.textContent).toContain(t(field, contacts));
+    expect(labels().sort()).toEqual(Object.values(contacts).sort());
+    await language(key => key === field ? '{emergency} {number} {keyword} {lifeline}' : t(key));
+    expect(labels()).toEqual(['911', '741741', 'HOME', '988']);
+    for (const partial of ['{lifeline}', '{keyword} {emergency} {number} {number} {lifeline}']) {
+      await language(key => key === field ? partial : t(key));
+      expect(alert.textContent).toContain(deliveredUI('en').t(field, contacts));
+      expect(labels()).toEqual(Object.values(contacts));
+    }
+  });
+
   it('moves focus inside, wraps Tab, closes on Escape, and restores its opener', async () => {
     const { close, dialog } = await renderDialog();
     expect(document.activeElement).toBe(dialog);
@@ -184,7 +254,11 @@ describe('Project Settings accessibility', () => {
       .find((button) => button.textContent.includes('Report a problem or send feedback'));
     expect(feedback).toBeTruthy();
     expect(feedback.hasAttribute('aria-label')).toBe(false);
-    expect(source).toMatch(/<code className="break-all">\{_alloS2T\("[\w.]+", "apps_script\/educator_evaluation\/README\.md"\)\}<\/code>/);
+    const path = Array.from(dialog.querySelectorAll('code')).find(el =>
+      el.textContent === 'apps_script/educator_evaluation/README.md');
+    expect(path).toBeTruthy();
+    expect(path.classList.contains('break-all')).toBe(true);
+    expect(path.dir).toBe('ltr');
     expect(source).toContain('className="allo-docsuite flex max-h-[92vh]');
   });
 

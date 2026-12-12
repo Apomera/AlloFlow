@@ -53,7 +53,7 @@ function createHarness(manifest) {
   const deliveryPolicy = createPolicy({ schemaVersion: 1, releaseId: '0'.repeat(64), fallbackCommit: null, allowDesktopRemoteFallback: false, assets: Object.fromEntries(manifest.map(name => [name, { bytes: 1, integrity: 'sha384-' + 'A'.repeat(64) }])) }, { baseUrl: 'https://plugins.test/' });
   const makeEnsureLoader = new Function(
     'window', 'document', 'CustomEvent', 'pluginCdnBase', 'pluginCdnVersion', 'pluginContentPins', 't', '__alloBrowserDelivery',
-    loaderFactorySource() + '\nreturn makeEnsureLoader;'
+    fs.readFileSync('hub_plugin_loader_module.js', 'utf8') + '\n' + loaderFactorySource() + '\nreturn makeEnsureLoader;'
   )(window, document, FakeCustomEvent, 'https://plugins.test/', 'dependency-test', {}, (k) => k, deliveryPolicy);
   const start = makeEnsureLoader('Stem', manifest, () => true);
   start();
@@ -70,13 +70,38 @@ async function flushJobs(count = 12) {
 
 const DATA_MANIFEST = [
   'data_kernel_loader.js',
+  'stem_lab/stem_graph_access.js',
   'stem_lab/stem_tool_dataplot.js',
   'stem_lab/stem_tool_statslab.js',
   'stem_lab/stem_tool_datastudio.js',
 ];
 
 describe('STEM demand-loader dependency ordering', () => {
-  it('loads Data Kernel, Data Plotter, and Data Studio serially', async () => {
+  it('rejects unknown tools, coalesces cold requests and allows retry after a loader failure', async () => {
+    const files = ['stem_lab/stem_tool_test.js', 'stem_lab/stem_tool_second.js'];
+    const { window, history } = createHarness(files);
+    const api = window.AlloModules.HubPluginLoader;
+    delete window.AlloModules.HubPluginLoader;
+    const ensure = window.__alloEnsureHubPluginLoader = vi.fn()
+      .mockRejectedValueOnce(new Error('offline')).mockResolvedValueOnce(api);
+    expect(window.__alloEnsureStemPluginLoaded('unknown')).toBe(false);
+    expect(ensure).not.toHaveBeenCalled();
+    for (const file of [...files, files[0]]) expect(window.__alloEnsureStemPluginLoaded(file)).toBe(true);
+    expect(window.__alloGetStemPluginState(files[0])).toMatchObject({ status: 'loading', phase: 'loader' });
+    expect(ensure).toHaveBeenCalledTimes(1);
+    await flushJobs();
+    expect(window.__alloStemPluginsLoading).toBe(false);
+    for (const file of files) expect(window.__alloGetStemPluginState(file)).toMatchObject({ status: 'error', error: 'offline' });
+    expect(history).toHaveLength(0);
+    window.__alloRetryStemPlugin(files[0]);
+    window.__alloEnsureStemPluginLoaded(files[0]);
+    await flushJobs();
+    expect(history.map(modulePath)).toEqual([files[0]]);
+    history[0].onload();
+    expect(window.__alloGetStemPluginState(files[0]).status).toBe('loaded');
+  });
+
+  it('loads Data Kernel and graph access before Data Plotter and Data Studio', async () => {
     const harness = createHarness(DATA_MANIFEST);
     expect(harness.window.__alloEnsureStemPluginLoaded('dataStudio')).toBe(true);
     await flushJobs();
@@ -90,22 +115,61 @@ describe('STEM demand-loader dependency ordering', () => {
 
     harness.history[0].onload();
     await flushJobs();
-    expect(harness.history.map(modulePath)).toEqual([
-      'data_kernel_loader.js',
-      'stem_lab/stem_tool_dataplot.js',
-    ]);
-
+    expect(harness.history.map(modulePath)).toEqual(['data_kernel_loader.js', 'stem_lab/stem_graph_access.js']);
     harness.history[1].onload();
     await flushJobs();
     expect(harness.history.map(modulePath)).toEqual([
       'data_kernel_loader.js',
+      'stem_lab/stem_graph_access.js',
       'stem_lab/stem_tool_dataplot.js',
-      'stem_lab/stem_tool_datastudio.js',
     ]);
 
     harness.history[2].onload();
     await flushJobs();
+    expect(harness.history.map(modulePath)).toEqual([
+      'data_kernel_loader.js',
+      'stem_lab/stem_graph_access.js',
+      'stem_lab/stem_tool_dataplot.js',
+      'stem_lab/stem_tool_datastudio.js',
+    ]);
+
+    harness.history[3].onload();
+    await flushJobs();
     expect(harness.window.__alloGetStemPluginState('dataStudio')).toMatchObject({ status: 'loaded' });
+  });
+
+  it('shares a single pending graph script across tools and reuses it for later opens', async () => {
+    const tools = ['graphcalc', 'funcgrapher', 'coordgrid', 'calculus'].map(id => 'stem_lab/stem_tool_' + id + '.js');
+    const core = 'stem_lab/stem_graph_access.js';
+    const { window, history } = createHarness([core, ...tools]);
+    tools.slice(0, 3).forEach(tool => window.__alloEnsureStemPluginLoaded(tool));
+    await flushJobs();
+    expect(history.map(modulePath)).toEqual([core]);
+    history[0].onload();
+    await flushJobs();
+    window.__alloEnsureStemPluginLoaded('calculus');
+    await flushJobs();
+    expect(history.map(modulePath)).toEqual([core, ...tools]);
+    history.slice(1).forEach(script => script.onload());
+  });
+
+  it('holds the graph calculator after a failed companion request until retry succeeds', async () => {
+    const core = 'stem_lab/stem_graph_access.js', tool = 'stem_lab/stem_tool_graphcalc.js';
+    const { window, history } = createHarness([core, tool]);
+    window.__alloEnsureStemPluginLoaded('graphCalc');
+    await flushJobs();
+    history[0].onerror();
+    await flushJobs(24);
+    expect(history.map(modulePath)).toEqual([core]);
+    expect(window.__alloGetStemPluginState('graphCalc')).toMatchObject({ status: 'error', dependency: core });
+    window.__alloRetryStemPlugin('graphCalc');
+    await flushJobs();
+    history[1].onload();
+    await flushJobs();
+    expect(history.map(modulePath)).toEqual([core, core, tool]);
+    history[2].onload();
+    await flushJobs();
+    expect(window.__alloGetStemPluginState('graphCalc').status).toBe('loaded');
   });
 
   it('loads the Lumen Evidence, Documents, Study, and tool scripts in dependency order', async () => {
@@ -170,6 +234,8 @@ describe('STEM demand-loader dependency ordering', () => {
     harness.history[2].onload();
     await flushJobs();
     harness.history[3].onload();
+    await flushJobs();
+    harness.history[4].onload();
     await flushJobs();
     expect(harness.window.__alloGetStemPluginState('dataStudio')).toMatchObject({ status: 'loaded', attempt: 2 });
   });

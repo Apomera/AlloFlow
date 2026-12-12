@@ -1734,7 +1734,72 @@
     };
   }
 
+  function boundGraphForExplorer(candidate) {
+      const raw = candidate?.graph || candidate;
+      if (!raw || raw.version !== 'acg/v1' || !Array.isArray(raw.nodes) || !Array.isArray(raw.edges)) return null;
+      try { if (JSON.stringify(raw).length > 4000000) return null; } catch (_) { return null; }
+      const normalized = normalizeGraph(raw);
+      return normalized && normalized.nodes.length <= 600 && normalized.edges.length <= 1800 ? normalized : null;
+  }
+
+  function buildExplorerPayload(scopeId, registryOverride) {
+      const empty = { version: 'learning-web-registry/v1', updatedAt: null, graphs: [] };
+      try {
+          if (typeof scopeId !== 'string' || !scopeId.trim()) return { graph: null, registrySnapshot: empty, scopeId };
+          const registry = registryOverride || getDefaultRegistry();
+          if (!registry) return { graph: null, registrySnapshot: empty, scopeId };
+          let built = null;
+          if (typeof registry.buildUnifiedGraph === 'function') built = registry.buildUnifiedGraph({ scopeId });
+          const graph = boundGraphForExplorer(built);
+          const entries = typeof registry.listGraphs === 'function' ? registry.listGraphs({ scopeId }) : [];
+          const safeGraphs = [];
+          let totalNodes = 0;
+          let totalEdges = 0;
+          let totalBytes = 0;
+          (Array.isArray(entries) ? entries : []).slice(0, 40).forEach(entry => {
+              const entryGraph = boundGraphForExplorer(entry?.graph);
+              if (!entryGraph) return;
+              const bytes = JSON.stringify(entry).length;
+              if (totalNodes + entryGraph.nodes.length > 1200 || totalEdges + entryGraph.edges.length > 3600 || totalBytes + bytes > 3000000) return;
+              totalNodes += entryGraph.nodes.length;
+              totalEdges += entryGraph.edges.length;
+              totalBytes += bytes;
+              safeGraphs.push({ ...entry, graph: entryGraph, scopeId });
+          });
+          const rawSnapshot = { version: VERSION, updatedAt: safeGraphs[0]?.updatedAt || null, graphs: safeGraphs };
+          const registrySnapshot = normalizeSnapshot(rawSnapshot) || empty;
+          return { graph, registrySnapshot, scopeId };
+      } catch (_) {
+          return { graph: null, registrySnapshot: empty, scopeId };
+      }
+  }
+
+  function alignmentRegistryRecordFromResource(resource, scopeId, isAlignmentGraph) {
+      if (!resource || resource.type !== 'alignment-report') return null;
+      const comprehensive = resource?.data?.comprehensive;
+      const graph = comprehensive?.alignmentMapGraph;
+      if (typeof isAlignmentGraph !== 'function' || !isAlignmentGraph(graph)) return null;
+      const confirmations = (graph.edges || []).flatMap(edge => Array.isArray(edge?.attributionHistory) ? edge.attributionHistory : []);
+      const confirmedAt = confirmations.map(item => Date.parse(item?.confirmedAt || '')).filter(Number.isFinite).sort((a, b) => b - a)[0];
+      const resourceTime = Date.parse(resource?.updatedAt || resource?.timestamp || graph?.meta?.alignmentAudit?.generatedAt || '') || Date.now();
+      return {
+          id: 'alignment-map:' + String(resource.id || '').slice(0, 200),
+          graph,
+          scopeId,
+          kind: 'alignment-map',
+          title: String(resource.title || 'Alignment Map').slice(0, 200),
+          resourceId: String(resource.id || '').slice(0, 200),
+          resourceType: resource.type,
+          resourceTitle: resource.title,
+          updatedAt: new Date(confirmedAt || resourceTime).toISOString(),
+          provenance: graph?.meta?.alignmentAudit || {},
+      };
+  }
+
   var API = Object.freeze({
+    boundGraphForExplorer: boundGraphForExplorer,
+    buildExplorerPayload: buildExplorerPayload,
+    alignmentRegistryRecordFromResource: alignmentRegistryRecordFromResource,
     VERSION: VERSION,
     STORAGE_KEY: STORAGE_KEY,
     LIMITS: Object.freeze({

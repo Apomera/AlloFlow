@@ -13,7 +13,8 @@ const path = require('path');
 const writeGeneratedAtomic = require('./dev-tools/write_generated_atomic.cjs');
 
 const ROOT = __dirname;
-const source = fs.readFileSync(path.join(ROOT, 'view_analysis_source.jsx'), 'utf-8');
+const source = ['view_analysis_source.jsx', 'shared_bilingual_field.jsx', 'shared_source_references.jsx']
+  .map(file => fs.readFileSync(require('path').join(__dirname, file), 'utf8')).join('\n');
 
 const result = babel.transformSync(source, {
   plugins: [['@babel/plugin-transform-react-jsx', { useBuiltIns: false }]],

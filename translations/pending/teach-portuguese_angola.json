@@ -1,0 +1,5 @@
+{
+  "teacher.quiz_routing.when_answer_label": "Quando a resposta",
+  "teacher.quiz_routing.answer_option_aria": "Opção de resposta",
+  "teacher.ui.this_prompt_remains_distribution_only": "Para esta pergunta, só se apresenta a distribuição das respostas."
+}

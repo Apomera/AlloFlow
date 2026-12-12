@@ -1,0 +1,14 @@
+{
+  "common": {
+    "u2b50": "⭐ +",
+    "explore": "Explore",
+    "operation": "Operation",
+    "difficulty": "Difficulty",
+    "volume": "Volume",
+    "surface_area": "Surface Area",
+    "enter_volume": "Enter volume...",
+    "back_to_tools": "Back to tools",
+    "exit_fullscreen": "Exit fullscreen (Esc)",
+    "fullscreen": "Fullscreen"
+  }
+}

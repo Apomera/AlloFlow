@@ -913,8 +913,61 @@ function SocraticChat({
     ))
   );
 }
+function SocraticDragLayer({
+  socraticDragOffset,
+  socraticChatRef,
+  socraticLivePos,
+  setSocraticPosition,
+  setIsSocraticDragging
+}) {
+  const socraticRafRef = React.useRef(null);
+  React.useEffect(() => () => {
+    if (socraticRafRef.current !== null) cancelAnimationFrame(socraticRafRef.current);
+  }, []);
+  const updateSocraticDragPos = (clientX, clientY) => {
+    const rawX = clientX - socraticDragOffset.current.x;
+    const rawY = clientY - socraticDragOffset.current.y;
+    const rect = socraticChatRef.current ? socraticChatRef.current.getBoundingClientRect() : null;
+    const w = rect && rect.width ? rect.width : 320;
+    const h = rect && rect.height ? rect.height : 448;
+    const maxX = Math.max(8, (typeof window !== "undefined" ? window.innerWidth : 1024) - w - 8);
+    const maxY = Math.max(8, (typeof window !== "undefined" ? window.innerHeight : 768) - h - 8);
+    const clampedX = Math.min(maxX, Math.max(8, rawX));
+    const clampedY = Math.min(maxY, Math.max(8, rawY));
+    socraticLivePos.current = { x: clampedX, y: clampedY };
+    if (socraticRafRef.current !== null) cancelAnimationFrame(socraticRafRef.current);
+    socraticRafRef.current = requestAnimationFrame(() => {
+      if (socraticChatRef.current) {
+        socraticChatRef.current.style.left = `${clampedX}px`;
+        socraticChatRef.current.style.top = `${clampedY}px`;
+        socraticChatRef.current.style.right = "auto";
+        socraticChatRef.current.style.bottom = "auto";
+      }
+    });
+  };
+  const finishSocraticDrag = () => {
+    if (socraticRafRef.current !== null) cancelAnimationFrame(socraticRafRef.current);
+    setSocraticPosition({ x: socraticLivePos.current.x, y: socraticLivePos.current.y });
+    setIsSocraticDragging(false);
+  };
+  return /* @__PURE__ */ React.createElement(
+    "div",
+    {
+      className: "fixed inset-0 z-[109] cursor-grabbing touch-none",
+      onMouseMove: (e) => updateSocraticDragPos(e.clientX, e.clientY),
+      onTouchMove: (e) => {
+        const touch = e.touches && e.touches[0];
+        if (touch) updateSocraticDragPos(touch.clientX, touch.clientY);
+      },
+      onMouseUp: finishSocraticDrag,
+      onMouseLeave: finishSocraticDrag,
+      onTouchEnd: finishSocraticDrag,
+      onTouchCancel: finishSocraticDrag
+    }
+  );
+}
 
   window.AlloModules = window.AlloModules || {};
-  window.AlloModules.SocraticChat = { SocraticChat: SocraticChat };
+  window.AlloModules.SocraticChat = { SocraticChat: SocraticChat, DragLayer: SocraticDragLayer };
   console.log('[CDN] SocraticChat loaded');
 })();

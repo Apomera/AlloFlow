@@ -181,6 +181,7 @@ body.hc .demo-cell.scan-hl { border-color: #facc15 !important; }
 .scan-bar .status { color: #facc15; font-weight: 700; }
 .scan-bar select { font-size: 12px; background: #334155; color: #fff; border: 1px solid #64748b; border-radius: 6px; padding: 6px 10px; min-height: 44px; }
 
+#hc-btn, section[id] { scroll-margin-top: 128px; }
 /* ── WCAG Checklist ── */
 .checklist { list-style: none; padding: 0; margin: 0; }
 .checklist li { padding: 10px 0; border-bottom: 1px solid var(--card-border); display: flex; align-items: flex-start; gap: 10px; font-size: 0.9rem; }
@@ -394,7 +395,7 @@ footer a { color: var(--purple); }
                 <a href="tools.html">Find a Tool</a>
                 <a href="packets.html">Quick Practice &amp; Checks</a>
                 <a href="features.html">Features</a>
-                <a href="remediation.html">Remediation</a>
+                <a href="remediation.html">Accessible Documents</a>
                 <a href="ways-to-use.html">Ways to Use</a>
                 <a href="for-districts.html">For Districts</a>
                 <a href="manuals.html">Manuals</a>
@@ -419,7 +420,7 @@ footer a { color: var(--purple); }
         </section>
         <section class="mobile-nav-group" aria-label="Accessibility and setup">
             <span class="mobile-nav-heading">Accessibility &amp; Setup</span>
-            <a href="remediation.html">Remediation</a>
+            <a href="remediation.html">Accessible Documents</a>
             <a href="accessibility_demo.html" aria-current="page">Accessibility Lab</a>
             <a href="whitepaper.html">White Paper</a>
             <a href="ways-to-use.html">Ways to Use</a>
@@ -438,7 +439,7 @@ footer a { color: var(--purple); }
     <noscript>
         <style>.mobile-menu-btn{display:none!important}</style>
         <nav class="noscript-nav" aria-label="Site navigation without JavaScript">
-            <a href="./">Home</a><a href="tools.html">Find a Tool</a><a href="packets.html">Quick Practice &amp; Checks</a><a href="remediation.html">Remediation</a><a href="ways-to-use.html">Ways to Use</a><a href="feedback.html">Feedback</a><a href="manuals.html">Manuals</a><a href="launch.html">Launch AlloFlow</a>
+            <a href="./">Home</a><a href="tools.html">Find a Tool</a><a href="packets.html">Quick Practice &amp; Checks</a><a href="remediation.html">Accessible Documents</a><a href="ways-to-use.html">Ways to Use</a><a href="feedback.html">Feedback</a><a href="manuals.html">Manuals</a><a href="launch.html">Launch AlloFlow</a>
         </nav>
     </noscript>
 <!-- shared mobile nav:end -->
@@ -446,9 +447,9 @@ footer a { color: var(--purple); }
 <!-- ════════ HERO ════════ -->
 <header class="hero">
 <div class="container">
-  <span class="badge badge-purple" style="background:rgba(255,255,255,0.15);color:#fff;">WCAG 2.2 AA-Oriented (AAC demo scope)</span>
+  <span class="badge badge-purple" style="background:rgba(255,255,255,0.15);color:#fff;">Interactive communication board</span>
   <h1 style="margin-top:12px;">Accessibility in AlloFlow</h1>
-  <p class="subtitle">An interactive demonstration of how AlloFlow's AAC communication tools serve every student, regardless of how they access technology.</p>
+  <p class="subtitle">What would you like to say? Try building a message with symbols. Explore augmentative and alternative communication (AAC) with a keyboard, a switch or a touch screen.</p>
   <div class="btn-group" style="margin-top:24px;">
     <button type="button" class="btn btn-dark" onclick="toggleHC()" aria-pressed="false" aria-label="Toggle high contrast mode" id="hc-btn" data-hc-toggle="true">Toggle High Contrast</button>
     <a href="#demo-board" class="btn" style="background:rgba(255,255,255,0.15);color:#fff;text-decoration:none;">Try the Demo Board</a>
@@ -477,33 +478,33 @@ footer a { color: var(--purple); }
 <section id="stats" class="reveal">
 <div class="container">
   <h2>Who This Is For</h2>
-  <p class="section-intro">Every accessibility feature in AlloFlow exists because a real student needs it. These are the students we build for.</p>
+  <p class="section-intro">These examples show how different learners might try a board. Ask each person what works for them.</p>
   <div class="card-grid" style="margin-bottom:32px;">
     <div class="card">
       <div style="font-size:28px;margin-bottom:8px;" aria-hidden="true">&#9855;</div>
       <h3>The student who communicates with a switch</h3>
-      <p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0 0;">She has cerebral palsy and uses a single head switch to interact with technology. Without scanning mode, a communication board is a picture on a wall. With it, she can build sentences, tell her teacher she needs a break, and ask her mom for water at home, using the same exported board on any device.</p>
+      <p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0 0;">A learner uses a head switch. Try automatic scanning and check whether the highlight pauses long enough to choose the intended word.</p>
     </div>
     <div class="card">
       <div style="font-size:28px;margin-bottom:8px;" aria-hidden="true">&#127758;</div>
       <h3>The student whose family speaks Arabic</h3>
-      <p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0 0;">He's learning English at school but thinks in Arabic. His communication board needs to work right-to-left, with translated labels his parents can read, and arrow keys that move in the direction his family reads. At school he uses the English board. At home, his mom opens the Arabic export and hears his voice in their language.</p>
+      <p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0 0;">A family wants familiar words in Arabic and English. Review the vocabulary, reading direction and pronunciation together before using a translated board. This demo is in English.</p>
     </div>
     <div class="card">
       <div style="font-size:28px;margin-bottom:8px;" aria-hidden="true">&#128065;</div>
       <h3>The student with low vision</h3>
-      <p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0 0;">She can see shapes and colors but can't read small text. High contrast mode with Atkinson Hyperlegible font, 44px touch targets, and a 3px focus ring mean she can find and select symbols independently. The board doesn't need to be adapted for her, it adapts to her.</p>
+      <p style="font-size:0.85rem;color:var(--text-muted);margin:6px 0 0;">A learner wants larger labels. Try zoom and high contrast together. Can they still find a symbol and follow the message as it grows?</p>
     </div>
   </div>
   <div class="card-grid">
     <div class="card">
-      <div class="stat"><span class="stat-num">44px</span><span class="stat-label">Minimum touch target (WCAG 2.5.5)</span></div>
+      <div class="stat"><span class="stat-num">H</span><span class="stat-label">Toggle high contrast</span></div>
     </div>
     <div class="card">
-      <div class="stat"><span class="stat-num">14</span><span class="stat-label">Languages with RTL support</span></div>
+      <div class="stat"><span class="stat-num">S</span><span class="stat-label">Start scanning</span></div>
     </div>
     <div class="card">
-      <div class="stat"><span class="stat-num">Yes</span><span class="stat-label">Keyboard-first AAC board controls</span></div>
+      <div class="stat"><span class="stat-num">Enter</span><span class="stat-label">Select a symbol</span></div>
     </div>
     <div class="card">
       <div class="stat"><span class="stat-num">2</span><span class="stat-label">Switch-access scanning modes</span></div>
@@ -516,7 +517,7 @@ footer a { color: var(--purple); }
 <section id="demo-board" class="reveal">
 <div class="container">
   <h2>Interactive AAC Board</h2>
-  <p class="section-intro">This is a working communication board. Every feature below is built into AlloFlow's standalone HTML exports, no app or internet required.</p>
+  <p class="section-intro">Choose a few symbols to build a message. Speech depends on the voices available on your device. Use sample words and test any downloaded board separately.</p>
 
   <div class="try-it" role="note"><span class="icon" aria-hidden="true">&#9000;</span> <strong>Try it:</strong>&nbsp;Click a symbol, or use <kbd>Tab</kbd> to focus the grid, then <kbd>Arrow keys</kbd> to navigate and <kbd>Enter</kbd> to select. Press <kbd>S</kbd> to start scanning.</div>
 
@@ -562,7 +563,7 @@ footer a { color: var(--purple); }
     <div class="sr-panel" role="region" aria-label="Screen reader announcement log">
       <div class="sr-panel-header"><span class="dot" aria-hidden="true"></span> Live Screen Reader Announcements</div>
       <div class="sr-log" id="sr-log" tabindex="0" role="log" aria-label="Screen reader announcement entries">
-        <div class="entry" style="color:#94a3b8;font-style:italic;">Interact with the board above to see what a screen reader would announce&hellip;</div>
+        <div class="entry" style="color:#94a3b8;font-style:italic;">Interact with the board above to see example announcements&hellip;</div>
       </div>
     </div>
     <!-- Focus Inspector -->
@@ -578,13 +579,13 @@ footer a { color: var(--purple); }
 <section id="keyboard" class="reveal">
 <div class="container">
   <h2>Keyboard Navigation</h2>
-  <p class="section-intro">Every function in AlloFlow is operable without a mouse. The grid uses the WAI-ARIA grid pattern with roving tabindex, only one cell is in the Tab order at a time.</p>
+  <p class="section-intro">Press Tab to enter the board, then use the arrow keys to move between symbols. Press Enter to add a word to your message.</p>
   <div class="card">
     <dl class="keymap">
       <dt><kbd>&larr;</kbd> <kbd>&uarr;</kbd> <kbd>&rarr;</kbd> <kbd>&darr;</kbd></dt><dd>Navigate between symbols in the grid</dd>
       <dt><kbd>Enter</kbd> / <kbd>Space</kbd></dt><dd>Select the focused symbol (speaks it aloud and adds to message)</dd>
       <dt><kbd>Home</kbd> / <kbd>End</kbd></dt><dd>Jump to start or end of the current row</dd>
-      <dt><kbd>S</kbd></dt><dd>Toggle scanning mode on/off</dd>
+      <dt><kbd>S</kbd> / <kbd>Esc</kbd></dt><dd>Start scanning / stop scanning</dd>
       <dt><kbd>Tab</kbd> <span style="font-weight:400;color:var(--text-muted);">(in 2-switch scan)</span></dt><dd>Advance to next cell</dd>
       <dt><kbd>H</kbd></dt><dd>Toggle high contrast mode</dd>
       <dt><kbd>Backspace</kbd></dt><dd>Delete last word from message</dd>
@@ -598,15 +599,15 @@ footer a { color: var(--purple); }
 <section id="scanning" class="reveal">
 <div class="container">
   <h2>Switch-Access Scanning</h2>
-  <p class="section-intro">Students who use switch devices can communicate using automatic or manual scanning, built directly into every exported board.</p>
+  <p class="section-intro">Try automatic or manual scanning on this board. Check the switch settings and timing on the device the learner will use.</p>
   <div class="card-grid">
     <div class="card">
       <h3>1-Switch (Automatic)</h3>
-      <p style="font-size:0.9rem;color:var(--text-muted);margin:8px 0 0;">The highlight advances automatically at a configurable speed (1-4 seconds per cell). The student presses their single switch when the desired symbol is highlighted. Best for students with very limited motor control.</p>
+      <p style="font-size:0.9rem;color:var(--text-muted);margin:8px 0 0;">The highlight moves automatically. Choose Fast, Medium or Slow. Press Space when the word you want lights up.</p>
     </div>
     <div class="card">
       <h3>2-Switch (Manual)</h3>
-      <p style="font-size:0.9rem;color:var(--text-muted);margin:8px 0 0;">Switch 1 advances the highlight. Switch 2 selects. No timer, the student controls the pace. Best for students who have enough motor control for two inputs and want faster communication.</p>
+      <p style="font-size:0.9rem;color:var(--text-muted);margin:8px 0 0;">Move the highlight with Tab and choose a word with Space. Press Escape to stop scanning.</p>
     </div>
   </div>
 </div>
@@ -616,7 +617,7 @@ footer a { color: var(--purple); }
 <section id="visual" class="reveal">
 <div class="container">
   <h2>Visual Accessibility</h2>
-  <p class="section-intro">AlloFlow respects your operating system's accessibility preferences automatically, and provides manual overrides.</p>
+  <p class="section-intro">Try the same message with different display settings. Ask which combination makes the labels easiest to find.</p>
   <div class="card-grid">
     <div class="card">
       <h3>High Contrast Mode</h3>
@@ -626,14 +627,14 @@ footer a { color: var(--purple); }
     <div class="card">
       <h3>OS Preferences</h3>
       <p style="font-size:0.9rem;color:var(--text-muted);margin:4px 0 0;">
-        <strong>prefers-reduced-motion</strong>, disables all animations<br>
-        <strong>forced-colors</strong>, respects Windows High Contrast<br>
-        <strong>prefers-color-scheme: dark</strong>, automatic dark mode
+        Reduce motion and check transitions.<br>
+        Try Windows High Contrast.<br>
+        Compare light and dark settings.
       </p>
     </div>
     <div class="card">
       <h3>Focus Indicators</h3>
-      <p style="font-size:0.9rem;color:var(--text-muted);margin:4px 0 0;">Every interactive element has a visible 3px focus ring with a contrasting glow. Uses <code>:focus-visible</code> so mouse users aren't distracted, but keyboard users always see where they are.</p>
+      <p style="font-size:0.9rem;color:var(--text-muted);margin:4px 0 0;">Use Tab and the arrow keys. Can you follow the focus indicator across the board and back to the controls?</p>
     </div>
   </div>
 </div>
@@ -643,7 +644,7 @@ footer a { color: var(--purple); }
 <section id="screenreader" class="reveal">
 <div class="container">
   <h2>Screen Reader Support</h2>
-  <p class="section-intro">The board uses semantic HTML and ARIA to provide a complete non-visual experience. Try the demo board above, the live panel shows every announcement in real time.</p>
+  <p class="section-intro">Compare the sample log with what you hear on your own screen reader. Listen for each symbol, then check whether you can review and clear your message.</p>
   <div class="card-grid">
     <div class="card">
       <h3>ARIA Roles</h3>
@@ -670,21 +671,21 @@ footer a { color: var(--purple); }
 <!-- ── WCAG Checklist ── -->
 <section id="wcag" class="reveal">
 <div class="container">
-  <h2>WCAG 2.2 AA Evidence (AAC demo scope)</h2>
-  <p class="section-intro">Self-assessed against this AAC demo export; these checks describe this page, not product-wide conformance. We welcome independent validation.</p>
+  <h2>Accessibility checks for this demo</h2>
+  <p class="section-intro">Use these questions to guide a review against selected Web Content Accessibility Guidelines (WCAG). A full assessment also needs testing with people who use assistive technology.</p>
   <div class="card">
     <ul class="checklist" role="list">
-      <li><span class="check check-pass" aria-hidden="true">&#10003;</span><div><strong>1.1.1 Non-text Content</strong>, Every symbol has descriptive alt text (label + context)</div></li>
-      <li><span class="check check-pass" aria-hidden="true">&#10003;</span><div><strong>1.3.1 Info and Relationships</strong>, Semantic landmarks, ARIA grid/tab roles, heading hierarchy</div></li>
-      <li><span class="check check-pass" aria-hidden="true">&#10003;</span><div><strong>1.4.3 Contrast</strong>, All text exceeds 4.5:1 ratio; High Contrast mode for maximum visibility</div></li>
-      <li><span class="check check-pass" aria-hidden="true">&#10003;</span><div><strong>1.4.11 Non-text Contrast</strong>: Borders, focus rings, and scan highlight exceed 3:1</div></li>
-      <li><span class="check check-pass" aria-hidden="true">&#10003;</span><div><strong>2.1.1 Keyboard</strong>: Keyboard operable AAC board interactions: grid nav, scanning, controls, and shortcuts</div></li>
-      <li><span class="check check-pass" aria-hidden="true">&#10003;</span><div><strong>2.4.1 Bypass Blocks</strong>, Skip-to-content link on every exported page</div></li>
-      <li><span class="check check-pass" aria-hidden="true">&#10003;</span><div><strong>2.4.7 Focus Visible</strong>, 3px focus ring with glow on all interactive elements</div></li>
-      <li><span class="check check-pass" aria-hidden="true">&#10003;</span><div><strong>2.5.5 Target Size</strong>, Minimum 44&times;44px on all touch targets (AAA level)</div></li>
-      <li><span class="check check-pass" aria-hidden="true">&#10003;</span><div><strong>3.1.1 Language of Page</strong>, Dynamic <code>lang</code> attribute matching board language, RTL support</div></li>
-      <li><span class="check check-pass" aria-hidden="true">&#10003;</span><div><strong>4.1.2 Name, Role, Value</strong>: All ARIA roles, labels, and states correctly implemented</div></li>
-      <li><span class="check check-pass" aria-hidden="true">&#10003;</span><div><strong>4.1.3 Status Messages</strong>, <code>aria-live</code> regions announce all state changes to screen readers</div></li>
+      <li><span class="check" aria-hidden="true">&#9675;</span><div><strong>1.1.1 Non-text Content</strong> &mdash; Does each symbol have a clear spoken name?</div></li>
+      <li><span class="check" aria-hidden="true">&#9675;</span><div><strong>1.3.1 Info and Relationships</strong> &mdash; Can you identify the board, rows and cells?</div></li>
+      <li><span class="check" aria-hidden="true">&#9675;</span><div><strong>1.4.3 Contrast</strong> &mdash; Can you read labels in both display modes?</div></li>
+      <li><span class="check" aria-hidden="true">&#9675;</span><div><strong>1.4.11 Non-text Contrast</strong> &mdash; Can you distinguish the focus and scanning highlights?</div></li>
+      <li><span class="check" aria-hidden="true">&#9675;</span><div><strong>2.1.1 Keyboard</strong> &mdash; Can you build and clear a message with the keyboard?</div></li>
+      <li><span class="check" aria-hidden="true">&#9675;</span><div><strong>2.4.1 Bypass Blocks</strong> &mdash; Can you skip the navigation?</div></li>
+      <li><span class="check" aria-hidden="true">&#9675;</span><div><strong>2.4.7 Focus Visible</strong> &mdash; Can you see which control has focus?</div></li>
+      <li><span class="check" aria-hidden="true">&#9675;</span><div><strong>2.5.5 Target Size</strong> &mdash; Can you select one symbol without touching another?</div></li>
+      <li><span class="check" aria-hidden="true">&#9675;</span><div><strong>3.1.1 Language of Page</strong> &mdash; Does the screen reader use the right language?</div></li>
+      <li><span class="check" aria-hidden="true">&#9675;</span><div><strong>4.1.2 Name, Role, Value</strong> &mdash; Can you tell which controls are active?</div></li>
+      <li><span class="check" aria-hidden="true">&#9675;</span><div><strong>4.1.3 Status Messages</strong> &mdash; Do you hear when scanning starts and stops?</div></li>
     </ul>
   </div>
 </div>
@@ -700,11 +701,11 @@ footer a { color: var(--purple); }
       <h3>With NVDA (Windows, Free)</h3>
       <ol style="font-size:0.85rem;color:var(--text-muted);margin:8px 0 0;padding-left:20px;line-height:1.8;">
         <li>Download NVDA from <strong>nvaccess.org</strong> (free)</li>
-        <li>Press <kbd>Insert</kbd>+<kbd>Space</kbd> to enter browse mode</li>
-        <li>Press <kbd>Tab</kbd> to move through the demo board</li>
+        <li>Use <kbd>Insert</kbd>+<kbd>Space</kbd> to switch between browse and focus modes if needed</li>
+        <li>Press Tab to reach the board. Use the arrow keys to move between symbols in focus mode.</li>
         <li>Listen for "Communication symbols, grid" and cell labels</li>
         <li>Press <kbd>Enter</kbd> on a cell &mdash; listen for the live region announcement</li>
-        <li>Press <kbd>S</kbd> &mdash; listen for "Scanning started"</li>
+        <li>Press <kbd>S</kbd> &mdash; listen for "Scanning started", then press <kbd>Esc</kbd> to stop</li>
       </ol>
     </div>
     <div class="card">
@@ -726,13 +727,13 @@ footer a { color: var(--purple); }
         <li>Reach the demo board, press arrow keys to navigate cells</li>
         <li>Press <kbd>Enter</kbd> to select (hear it speak)</li>
         <li>Press <kbd>S</kbd> to start scanning &mdash; watch the yellow highlight</li>
-        <li>Press <kbd>H</kbd> to toggle high contrast</li>
+        <li>Press <kbd>Esc</kbd> to stop scanning, then <kbd>H</kbd> to toggle high contrast</li>
       </ol>
     </div>
     <div class="card">
       <h3>Automated Tools</h3>
       <div style="font-size:0.85rem;color:var(--text-muted);margin:8px 0 0;line-height:1.8;">
-        <p><strong>axe DevTools</strong> (free Chrome extension) &mdash; Run a scan on this page. AlloFlow's Document Builder runs axe-core on every export.</p>
+        <p>Run an automated scan with axe DevTools, then test the board with a keyboard and screen reader.</p>
         <p style="margin-top:8px;"><strong>WAVE</strong> (free browser extension) &mdash; Visual overlay showing heading structure, ARIA landmarks, contrast issues.</p>
         <p style="margin-top:8px;"><strong>Lighthouse</strong> (built into Chrome DevTools) &mdash; Run an Accessibility audit under the Lighthouse tab.</p>
       </div>
@@ -744,17 +745,17 @@ footer a { color: var(--purple); }
 <!-- ── CTA ── -->
 <section style="text-align:center;" class="reveal">
 <div class="container">
-  <h2 style="color:var(--text);">Built for the Students Who Need It Most</h2>
-  <p style="color:var(--text-muted);max-width:580px;margin:8px auto 12px;font-size:0.95rem;">AlloFlow is open-source classroom software with FERPA-aligned local-first deployment paths. Its current inventory includes AAC, STEM, SEL, behavioral analysis, and clinical reporting workflows built by a school psychologist for students who fall through the cracks of one-size-fits-all edtech.</p>
+  <h2 style="color:var(--text);">Would this board work in your classroom?</h2>
+  <p style="color:var(--text-muted);max-width:580px;margin:8px auto 12px;font-size:0.95rem;">Try a familiar request together. Can the learner choose the words, correct a mistake and share the message in a way that works for them?</p>
   <p style="color:var(--text-muted);max-width:580px;margin:0 auto 24px;font-size:0.85rem;">We welcome independent accessibility audits, usability testing with assistive technology users, and partnership with organizations working to make education accessible for everyone.</p>
   <div class="card-grid" style="max-width:640px;margin:0 auto 28px;">
     <div class="card" style="text-align:left;">
       <h3>For School Districts</h3>
-      <p style="font-size:0.85rem;color:var(--text-muted);margin:4px 0 0;">The DOJ Title II web and mobile accessibility rule dates are April 26, 2027 for larger public entities and April 26, 2028 for smaller public entities and special district governments. AlloFlow is designed toward accessible workflows, exports, and interactions.</p>
+      <p style="font-size:0.85rem;color:var(--text-muted);margin:4px 0 0;"><a href="readiness.html">Plan a staff rehearsal</a> with sample words. Check the exact device, downloaded file, voice settings and school policies before classroom use.</p>
     </div>
     <div class="card" style="text-align:left;">
       <h3>For Accessibility Professionals</h3>
-      <p style="font-size:0.85rem;color:var(--text-muted);margin:4px 0 0;">We don't want a rubber stamp. We want the work to actually be right. If you evaluate accessibility tools, we'd welcome your scrutiny and feedback.</p>
+      <p style="font-size:0.85rem;color:var(--text-muted);margin:4px 0 0;">Tell us which browser, device and assistive technology you tested, what you expected and what happened. Leave out personal details.</p>
     </div>
   </div>
   <div class="btn-group" style="justify-content:center;">
@@ -773,9 +774,9 @@ footer a { color: var(--purple); }
 <!-- shared footer links:start -->
             <nav class="footer-links footer-link-groups" aria-label="Footer">
                 <div class="footer-link-group"><span class="footer-link-heading">Explore</span><a href="tools.html">Find a Tool</a><a href="features.html">Features</a><a href="tour.html">Visual Tour</a><a href="library.html">Lesson Library</a><a href="students.html">Students</a></div>
-                <div class="footer-link-group"><span class="footer-link-heading">Accessibility</span><a href="remediation.html">Remediation</a><a href="accessibility_demo.html" aria-current="page">Accessibility Lab</a><a href="whitepaper.html">White Paper</a></div>
+                <div class="footer-link-group"><span class="footer-link-heading">Accessibility</span><a href="remediation.html">Accessible Documents</a><a href="accessibility_demo.html" aria-current="page">Accessibility Lab</a><a href="whitepaper.html">White Paper</a></div>
                 <div class="footer-link-group"><span class="footer-link-heading">Get started</span><a href="launch.html">Launch AlloFlow</a><a href="ways-to-use.html">Ways to Use</a><a href="for-districts.html">For Districts</a><a href="calculator.html">Cost Planner</a></div>
-                <div class="footer-link-group"><span class="footer-link-heading">Learn &amp; support</span><a href="manuals.html">Manuals &amp; Guides</a><a href="guide/index.html">Teacher Guide</a><a href="guide/quick-reference.html">Quick Reference</a><a href="educator-evaluation-manual.html">Evaluation Manual</a></div>
+                <div class="footer-link-group"><span class="footer-link-heading">Learn &amp; support</span><a href="manuals.html">Manuals &amp; Guides</a><a href="guide/index.html">Teacher Guide</a><a href="guide/quick-reference.html">Quick Reference</a><a href="families.html">Family Guide</a></div>
                 <div class="footer-link-group"><span class="footer-link-heading">Project</span><a href="about.html">About</a><a href="principles.html">Principles</a><a href="privacy.html">Privacy Policy</a><a href="feedback.html">Feedback</a><a href="https://github.com/Apomera/AlloFlow">GitHub</a><a href="https://github.com/Apomera/AlloFlow#readme">Docs</a><a href="https://www.youtube.com/@AlloFlow" target="_blank" rel="noopener noreferrer">YouTube</a><a href="mailto:aaron.pomeranz@maine.edu">Contact</a></div>
             </nav>
 <!-- shared footer links:end -->
@@ -983,7 +984,7 @@ footer a { color: var(--purple); }
         var kbSec = document.getElementById("keyboard");
         var reduce = window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches;
         if (kbSec && typeof kbSec.scrollIntoView === "function") kbSec.scrollIntoView({ behavior: reduce ? "auto" : "smooth", block: "start" });
-        ann("Keyboard shortcuts: Arrow keys navigate symbols, Enter or Space selects, S toggles scanning, H toggles high contrast, Backspace removes last word.");
+        ann("Keyboard shortcuts: Arrow keys navigate symbols, Enter or Space selects, S starts scanning, Escape stops scanning, H toggles high contrast, Backspace removes last word.");
       }
     }
   }

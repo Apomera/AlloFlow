@@ -3,6 +3,7 @@
 // - Workstream B: Utility, IT, Pictures, QR & Try P1 fixes (packets-pictures literal script allowlist + Studio mount/CSS + dark/contrast variables, packets-try control-char URL sanitizer, packets-qr Advanced key-file unlock / section A-B copy alignment, packets-it accurate storage & CSP host disclosures)
 // - Workstream C: Full 318-suite regressions (Vocab Check verifyPacket closed with zero dead speechSynthesis, Word Reading CAT verifyPacket stores claim agree, offline MB accuracy across all 11 makers, packets-literacy-cbm.html in check_packets_a11y.cjs, audio_bank_teach.json in build_packets_site.cjs, 60/60 SHA-256 desktop mirror parity, 64/44 Starter Pack cap)
 import { describe, expect, it } from 'vitest';
+import { PACKETS_SITE_PLAN } from './fixtures/packets_site_pages.js';
 import { createHash } from 'node:crypto';
 import { existsSync, readdirSync, readFileSync, statSync } from 'node:fs';
 import path from 'node:path';
@@ -379,7 +380,7 @@ describe('Wave 164 Workstream C: Verifier fixes, MB copy, a11y gate, site plans,
     expect(loaderCheck).toContain('take-home loader is current');
 
     const sitePlan = execFileSync(process.execPath, [path.join(ROOT, 'dev-tools/build_packets_site.cjs'), '--plan'], { cwd: ROOT, encoding: 'utf8' });
-    expect(sitePlan).toContain('Packets site plan OK (33 pages)');
+    expect(sitePlan).toContain(PACKETS_SITE_PLAN);
     expect(read('dev-tools/build_packets_site.cjs')).toContain("'audio_bank_teach.json'");
 
     const mirrors = presentCopies(['desktop/web-app/public', 'desktop/app-build', 'desktop/web-app/build']);

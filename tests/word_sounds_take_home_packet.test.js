@@ -627,3 +627,250 @@ describe('a file with a class mailbox', () => {
     expect(t.sent).toEqual([]);
   });
 });
+
+describe('assigned class files', () => {
+  const mod = { exports: {} };
+  new Function('module', readFileSync('packets_station_bilingual.js', 'utf8'))(mod);
+  function file(code, extra = {}) {
+    const { lesson } = TH.lessonFromPack(PACK(), { core, banks: BANKS, lessonId: 'personal-practice' });
+    const html = TH.buildHtml(lesson, { core, assignedPractice: true, homeLanguages: ['es'], stationBilingual: mod.exports, ...extra });
+    const manifest = manifestOf(html);
+    return code ? html.replace(JSON.stringify(manifest), JSON.stringify({ ...manifest, learner: code })) : html;
+  }
+  it('offers one bilingual Start, a named English choice and one real Save, with the class code fixed', async () => {
+    const html = file('BlueFox');
+    const t = open({ html, hash: '#learner=Other' });
+    await settle();
+    const get = sel => t.d.querySelector(sel);
+    expect(get('[data-assigned-code]').textContent).toContain('BlueFox');
+    expect(get('[data-name-mode], [data-codename-picker], .bi-chips')).toBeNull();
+    expect(get('#learner-name').hidden).toBe(true);
+    expect(get('button.primary').getAttribute('data-bi-label')).toBe('Comenzar');
+    expect(get('details[data-bilingual-banner=start]').open).toBe(false);
+    expect(get('[data-bilingual-family]')).toBeTruthy();
+    get('[data-bilingual-lang=""]').click();
+    expect(get('[data-bilingual-region=start]').hidden).toBe(true);
+    expect(get('button.primary').hasAttribute('data-bi-label')).toBe(false);
+    get('[data-bilingual-lang=es]').click();
+    t.start('Other');
+    expect(get('[data-bilingual-banner=item]').textContent).toMatch(/elige el sonido/);
+    t.pick(0); t.next(0); t.pick(1); t.next(1);
+    await settle();
+    expect(get('.bi-chips')).toBeNull();
+    expect(get('[data-assigned-return] [data-save-csv]').getAttribute('data-bi-label')).toBe('Guardar mi trabajo');
+    expect(get('[data-class-note=file]').hidden).toBe(false);
+    expect(get('[data-class-note=file]').previousElementSibling.hidden).toBe(true);
+    get('[data-bilingual-lang=""]').click();
+    expect(get('[data-class-note=file]').hidden).toBe(true);
+    expect(get('[data-class-note=file]').previousElementSibling.hidden).toBe(false);
+    expect(t.saveJson().learner).toBe('BlueFox');
+    expect(get('[data-last-step]').hidden).toBe(true);
+    expect(t.sent).toHaveLength(0);
+    t.w.close();
+  });
+  it('keeps an answer on question one and refuses another name’s stored work', () => {
+    const html = file('BlueFox'), a = open({ html });
+    a.start(); a.pick(0);
+    const saved = a.storageDump(), key = Object.keys(saved)[0];
+    const b = open({ html, storage: saved });
+    expect(b.d.querySelector('[data-continue-progress]').textContent).toContain('1');
+    b.d.querySelector('[data-start-over]').click();
+    expect(b.d.querySelector('[data-start-over-confirm]').hidden).toBe(false);
+    b.d.querySelector('[data-start-over-keep]').click();
+    b.d.querySelector('[data-continue]').click();
+    b.next(0); b.pick(1); b.next(1);
+    expect(b.saveJson()).toMatchObject({learner:'BlueFox', summary:{done:2, firstTry:2}});
+    saved[key] = JSON.stringify({...JSON.parse(saved[key]),name:'Other'});
+    const c = open({ html, storage: saved });
+    expect(c.d.querySelector('[data-continue]')).toBeNull();
+    expect(c.d.querySelector('#app').textContent).not.toContain('Other');
+    a.w.close(); b.w.close(); c.w.close();
+  });
+  it('shows teachers the assigned layout with a preview label that cannot match a child', () => {
+    const t = open({ html:file(''), hash:'#learner=BlueFox' });
+    expect(t.d.querySelector('[data-assigned-code]').textContent).toBe('Teacher preview');
+    expect(t.d.querySelector('[data-name-mode]')).toBeNull();
+    t.finish();
+    expect(t.saveJson().learner).toBe('(Teacher preview)');
+    expect(t.sent).toEqual([]);
+    t.w.close();
+  });
+  it('keeps the name picker in ordinary shared handouts and stations', () => {
+    for (const html of [file('BlueFox',{assignedPractice:false}), file('BlueFox',{stationMode:true})]) {
+      const t = open({html});
+      expect(t.d.querySelector('[data-name-mode]')).toBeTruthy();
+      expect(t.d.querySelector('[data-assigned-code]')).toBeNull();
+      t.w.close();
+    }
+  });
+});
+
+describe('personalized connected practice', () => {
+  const connected = (target = {}, options = {}) => {
+    const submit = { ...MAILBOX, auto: true, secret: 'example_test_key', ...target };
+    const { lesson } = TH.lessonFromPack(PACK(), { core, banks: BANKS, lessonId: 'connected-test', submit });
+    lesson.skipStartScreen = true;
+    const html = TH.buildHtml(lesson, { core, ...options });
+    // Just as withCodeName does, put a code in the data block outside the hashed script.
+    const manifest = manifestOf(html);
+    return html.replace(JSON.stringify(manifest), JSON.stringify({ ...manifest, learner: 'BlueFox' }));
+  };
+
+  it('discloses automatic return first, then sends one complete result and acknowledges a receipt', async () => {
+    const html = connected();
+    const t = open({ html, hash: '#learner=WrongCode' });
+    expect(manifestOf(html).network.when).toMatch(/automatically on completion/);
+    expect(t.d.querySelector('[data-auto-return]').textContent).toContain('automatically');
+    expect(t.d.querySelector('[data-assigned-code]').textContent).toContain('BlueFox');
+    expect(t.d.querySelector('#learner-name').hidden).toBe(true);
+    expect(t.d.querySelector('[data-codename-picker]')).toBeNull();
+    expect(t.d.querySelector('[data-about]').textContent).toContain('automatically');
+    t.start('WrongCode');
+    t.pick(0); t.next(0); t.pick(1);
+    await settle();
+    expect(t.sent).toEqual([]);
+    t.next(1);
+    t.w.dispatchEvent(new t.w.Event('online'));
+    await settle();
+    expect(t.sent).toHaveLength(1);
+    const envelope = JSON.parse(t.sent[0].body.data);
+    expect(envelope).toMatchObject({ assignmentId: MAILBOX.packId, studentName: 'BlueFox',
+      takeHomeResult: { learner: 'BlueFox', summary: { done: 2, firstTry: 2 } } });
+    expect(TH.parseResult(envelope).integrity).toBe('ok');
+    expect(t.d.querySelector('#app').textContent).toContain('received your work');
+    expect(t.d.querySelector('[data-last-step]')).toBeNull();
+    expect(t.d.querySelector('[data-retry-send]').hidden).toBe(true);
+    const reopened = open({ html, storage: t.storageDump() });
+    expect(reopened.d.querySelector('#app').textContent).toContain('received your work');
+    expect(reopened.sent).toEqual([]);
+    t.w.close(); reopened.w.close();
+  });
+
+  it('keeps the file fallback and retries unconfirmed uploads with the same id, even after reopening', async () => {
+    const html = connected();
+    const calls = [];
+    const t = open({ html, beforeParse(w) {
+      w.fetch = async (_, init) => {
+        calls.push(JSON.parse(init.body));
+        if (calls.length === 1) throw new Error('offline');
+        return { json: async () => ({ ok: true, part: 1 }) };
+      };
+    } });
+    t.finish();
+    await settle();
+    expect(t.d.querySelector('#app').textContent).toContain('No receipt yet');
+    expect(t.saveJson().learner).toBe('BlueFox');
+    t.d.querySelector('[data-retry-send]').click();
+    await settle();
+    expect(t.d.querySelector('[data-retry-send]').hidden).toBe(false);
+    expect(calls).toHaveLength(2);
+    expect(calls[1].sid).toBe(calls[0].sid);
+    const storage = t.storageDump();
+    expect(JSON.stringify(storage)).not.toContain('example_test_key');
+    t.w.close();
+    const reopened = open({ html, storage });
+    const other = open({ html: connected({ url: MAILBOX.url.replace('AKfycbTEST', 'DIFFERENT') }), storage });
+    await new Promise(r => setTimeout(r, 500));
+    expect(reopened.sent).toHaveLength(1);
+    expect(reopened.sent[0].body.sid).toBe(calls[0].sid);
+    expect(other.sent).toEqual([]);
+    expect(other.d.querySelector('[data-auto-return]')).toBeTruthy();
+    reopened.w.close(); other.w.close();
+  });
+
+  it('waits while offline, retries on reconnect, and never sends an expired assignment', async () => {
+    const active = open({ html: connected(), beforeParse(w) {
+      Object.defineProperty(w.navigator, 'onLine', { configurable: true, value: false });
+    } });
+    const expired = open({ html: connected({ expiresAt: '2000-01-01T00:00:00Z' }) });
+    active.finish(); expired.finish();
+    await settle();
+    expect(active.sent).toHaveLength(0);
+    expect(expired.d.querySelector('[data-retry-send]')).toBeNull();
+    expect(expired.d.querySelector('#app').textContent).toContain('Sending closed');
+    Object.defineProperty(active.w.navigator, 'onLine', { configurable: true, value: true });
+    for (const t of [active, expired]) t.w.dispatchEvent(new t.w.Event('online'));
+    await settle();
+    expect(active.sent).toHaveLength(1);
+    expect(expired.sent).toHaveLength(0);
+    active.w.close(); expired.w.close();
+  });
+
+  it('leaves station practice manual and requires a closing date for automatic submission', () => {
+    expect(manifestOf(connected({}, { stationMode: true })).network.when).toBe('only when the learner presses Send');
+    expect(() => connected({ expiresAt: '' })).toThrow(/closing date/);
+  });
+
+  it('keeps the home-language option without telling families that automatic delivery stays offline', () => {
+    const mod = { exports: {} };
+    new Function('module', readFileSync('packets_station_bilingual.js', 'utf8'))(mod);
+    const t = open({ html: connected({}, { homeLanguages: ['es'], stationBilingual: mod.exports }) });
+    const spanish = t.lesson.bilingual.packs.es.strings;
+    expect(spanish.start).toBe('Comenzar');
+    expect(spanish.save_work).toBe('Guardar mi trabajo');
+    for (const key of ['offline_badge', 'family_note', 'done_last_step', 'station_next']) expect(spanish[key]).toBeUndefined();
+    expect(mod.exports.bilingualBundle(['es']).packs.es.strings.offline_badge).toBeTruthy();
+    t.w.close();
+  });
+
+  it('keeps the file fallback visible until a real receipt, in the language currently selected', async () => {
+    const mod = { exports: {} };
+    new Function('module', readFileSync('packets_station_bilingual.js', 'utf8'))(mod);
+    const html = connected({}, {homeLanguages:['es'], stationBilingual:mod.exports});
+    const calls = [];
+    const t = open({ html, beforeParse(w) {
+      w.fetch = async (_,init) => {
+        calls.push(JSON.parse(init.body));
+        return { json: async () => calls.length === 1 ? {ok:true,part:1} : {ok:true,filename:'confirmed.json'} };
+      };
+    } });
+    const get = sel => t.d.querySelector(sel);
+    await settle();
+    expect(get('[data-class-note=auto_intro]').textContent).toMatch(/nombre clave.*automáticamente/);
+    expect(get('[data-class-note=auto_intro]').hidden).toBe(false);
+    t.finish();
+    await settle();
+    expect(calls).toHaveLength(1);
+    expect(get('[data-retry-send]').getAttribute('data-bi-label')).toBe('Volver a enviar');
+    expect(get('[data-assigned-return] [data-save-csv]')).toBeTruthy();
+    expect(get('[data-class-note=wait]').textContent).toContain('Aún no hay confirmación');
+    expect(get('[data-class-note=received]')).toBeNull();
+    get('[data-bilingual-lang=""]').click();
+    expect(get('[data-class-note=wait]').hidden).toBe(true);
+    expect(get('[data-class-note=wait]').previousElementSibling.textContent).toContain('No receipt yet');
+    expect(get('[data-class-note=wait]').previousElementSibling.hidden).toBe(false);
+    get('[data-bilingual-lang=es]').click();
+    expect(calls).toHaveLength(1);
+    get('[data-retry-send]').click();
+    await settle();
+    expect(calls).toHaveLength(2);
+    expect(calls[0].sid).toBe(calls[1].sid);
+    expect(get('[data-class-note=received]').textContent).toContain('Tu trabajo llegó');
+    expect(get('[data-class-note=received]').hidden).toBe(false);
+    expect(get('[data-class-note=wait], [data-assigned-return] [data-save-csv]')).toBeNull();
+    expect(get('[data-grown-ups] [data-save-csv]')).toBeTruthy();
+    const b = open({html,storage:t.storageDump()});
+    await settle();
+    expect(b.d.querySelector('[data-class-note=received]').hidden).toBe(false);
+    expect(b.sent).toHaveLength(0);
+    t.w.close(); b.w.close();
+  });
+
+  it('offers a file when sending is unavailable and never submits a partial attempt', async () => {
+    const html = connected();
+    const t = open({ html, beforeParse(w) { delete w.fetch; } });
+    expect(t.d.querySelector('[data-auto-return]').textContent).toContain('cannot send');
+    t.finish();
+    expect(t.d.querySelector('[data-save-csv]').classList.contains('primary')).toBe(true);
+    const storage = t.storageDump();
+    const key = Object.keys(storage)[0], partial = JSON.parse(storage[key]);
+    partial.items[0].done = false;
+    storage[key] = JSON.stringify(partial);
+    const recovered = open({ html, storage });
+    expect(recovered.d.querySelector('[data-save-csv]').classList.contains('primary')).toBe(true);
+    recovered.w.dispatchEvent(new recovered.w.Event('online'));
+    await settle();
+    expect(recovered.sent).toHaveLength(0);
+    t.w.close(); recovered.w.close();
+  });
+});

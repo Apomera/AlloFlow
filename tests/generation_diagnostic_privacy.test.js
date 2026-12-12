@@ -45,10 +45,10 @@ const extractCompactor = marker => {
   return host.slice(start, end);
 };
 const compactorSource = [
-  extractCompactor('  const _compactBlueprintRunForStorage = (run, diagnosticsOnly = false) => {'),
-  extractCompactor('  const _compactFullPackRunForStorage = (run, diagnosticsOnly = false) => {'),
+  extractCompactor('  const _alloCompactRunDeps = () => ({'),
+  extractCompactor('  const _compactFullPackRunForStorage = (run, diagnosticsOnly = false) =>'),
 ].join('\n');
-const { compactBlueprint, compactFullPack } = new Function(`
+const { compactBlueprint, compactFullPack } = new Function('_runCompactors', `
   const ALLO_FULL_PACK_CAPABILITY_FINGERPRINT = 'full-pack-plan-v2';
   const ALLO_GENERATION_MAX_RESOURCES = 1000;
   const ALLO_GENERATION_MAX_GROUPS = 100;
@@ -58,7 +58,7 @@ const { compactBlueprint, compactFullPack } = new Function(`
     compactBlueprint: _compactBlueprintRunForStorage,
     compactFullPack: _compactFullPackRunForStorage,
   };
-`)();
+`)(window.AlloModules.PureHelpers);
 
 describe('generation diagnostic privacy', () => {
   it('keeps the Full Pack diagnostic implementation in GenerationHelpers', () => {

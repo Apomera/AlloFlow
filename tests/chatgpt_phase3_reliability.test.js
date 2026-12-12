@@ -171,7 +171,7 @@ describe('#15 — run identity + honest outcome + honest counters', () => {
 
 // ── #12: intake preflight, extracted from the view with a toast collector ──
 const _ps2 = view.indexOf('const _BATCH_MAX_FILES = 60;');
-const _maxFilesEnd = view.indexOf('\n', _ps2) + 1;
+const _maxFilesEnd = view.indexOf('\n', view.indexOf('const _BATCH_BROWSER_MAX_FILE_BYTES', _ps2)) + 1;
 const _budgetStart = view.indexOf('const _BATCH_MAX_FILE_BYTES', _maxFilesEnd);
 const _pe2 = view.indexOf('// One file', _budgetStart);
 // The preflight words its toasts through the view's own `__t` (a closure over the host `t` and the
@@ -190,13 +190,19 @@ const _preflightSource = _viewTSource + view.slice(_ps2, _maxFilesEnd) + view.sl
 // The host `t` when no string is registered for a key (AlloFlowANTI.txt `const t = useCallback(`):
 // the string fallback if one was passed, otherwise undefined.
 const _hostTMiss = (key, paramsOrFallback) => (!key ? '' : typeof paramsOrFallback === 'string' ? paramsOrFallback : undefined);
-function makePreflight() {
+function makePreflight(deviceMemory) {
   const toasts = [];
-  const fn = new Function('addToast', 'navigator', 't', _preflightSource + '\nreturn _alloBatchPreflight;')(
+  const prepare = new Function('addToast', 'navigator', 't', _preflightSource + '\nreturn _alloBatchPreflight;')(
     (m) => toasts.push(String(m)),
-    {},
+    { deviceMemory },
     _hostTMiss,
   );
+  const fn = (files, existing, desktop) => {
+    const budget = prepare(existing, desktop);
+    const accepted = files.filter(file => budget.fits(file) && budget.admit(file, 'YQ=='));
+    budget.report();
+    return accepted;
+  };
   return { fn, toasts };
 }
 const _mb = (n) => n * 1024 * 1024;
@@ -215,6 +221,14 @@ describe('#12 — batch intake budgets run BEFORE any read', () => {
     expect(accepted.map((f) => f.name)).toEqual(['ok.pdf']);
     expect(toasts.join(' ')).toMatch(/per-file limit/);
   });
+  it('reserves browser slots only for files the reader accepts, without lowering desktop limits', () => {
+    const { fn, toasts } = makePreflight(8);
+    const files = [50, 50.01, 64].map(n => ({ name: n + '.pdf', size: _mb(n) }));
+    expect(fn(files, []).map(f => f.name)).toEqual(['50.pdf']);
+    expect(toasts.join(' ')).toContain('50 MB');
+    expect(fn(files.slice(1), [], true)).toHaveLength(2);
+    expect(makePreflight(4).fn(files, [])).toEqual([]);
+  });
   it('BEHAVIORAL: the aggregate budget counts the EXISTING queue too', () => {
     const { fn, toasts } = makePreflight();
     const queue = [{ fileSize: _mb(250) }];
@@ -222,8 +236,48 @@ describe('#12 — batch intake budgets run BEFORE any read', () => {
     expect(accepted.length).toBe(1); // 250 + 40 = 290 ok; +40 more would cross 300
     expect(toasts.join(' ')).toMatch(/memory budget/);
   });
+  it('reclaims failed browser reads and desktop reads in the actual intake loops', async () => {
+    const read = [], queued = [], notices = [];
+    const makeFile = (name, size) => ({ path: name, name, size: _mb(size), sizeBytes: _mb(size) });
+    const files = [makeFile('locked.pdf', 50), makeFile('a.pdf', 50), makeFile('b.pdf', 50)];
+    class Reader {
+      readAsDataURL(file) {
+        read.push(file.name);
+        if (file === files[0]) throw new Error('locked');
+        this.result = 'data:application/pdf;base64,JVBERg==';
+        this.onload();
+      }
+    }
+    const remediation = {
+      selectFolder: async () => ({ files: [...files, makeFile('grew.pdf', 2), makeFile('c.pdf', 20)] }),
+      readFileBase64: async name => {
+        read.push(name);
+        if (name === 'locked.pdf') throw new Error('locked');
+        return { base64: 'JVBERg==', sizeBytes: name === 'grew.pdf' ? _mb(65) : 4 };
+      }
+    };
+    const args = {
+      t: _hostTMiss, navigator: { deviceMemory: 8 }, addToast: m => notices.push(m),
+      useRef: current => ({ current }), useEffect: () => {}, useState: v => [v, () => {}],
+      pdfBatchQueue: [], pdfAuditLoading: false, _modalHasActiveWork: () => false,
+      _viewIsRemediationImage: () => false, _viewRemediationMimeType: () => 'application/pdf',
+      FileReader: Reader, window: { alloAPI: { remediation } }, _requireRemediationReady: () => true,
+      setPdfBatchQueue: fn => queued.push(typeof fn === 'function' ? fn([]) : fn),
+      runPdfBatchRemediation: ({ resumeQueue }) => expect(resumeQueue).toBe(queued[1]),
+    };
+    const source = view.slice(_ps2, view.indexOf('// M24', _pe2));
+    const actions = new Function(...Object.keys(args), _viewTSource + source +
+      '\nreturn { pick: _alloEnqueueBatchFilesOwned, folder: _alloLoadDesktopFolder };')(...Object.values(args));
+    expect(await actions.pick([makeFile('oversized.pdf', 60), ...files])).toBe(2);
+    expect(read).toEqual(['locked.pdf', 'a.pdf', 'b.pdf']);
+    expect(queued[0].map(f => f.fileName)).toEqual(['a.pdf', 'b.pdf']);
+    await actions.folder();
+    expect(queued[1].map(f => f.fileName)).toEqual(['a.pdf', 'b.pdf', 'c.pdf']);
+    expect(notices.join(' ')).toMatch(/50 MB.*64 MB/);
+    expect(notices.join(' ')).toContain('1 file(s) could not be read');
+  });
   it('wiring: reads are SEQUENTIAL and the cache eviction is byte-budgeted', () => {
-    expect(view).toMatch(/for \(const file of accepted\) \{[\s\S]{0,300}?await _alloReadBatchFileOwned\(file, session\);/);
+    expect(view).toMatch(/for \(const file of files\) \{[\s\S]{0,300}?await _alloReadBatchFileOwned\(file, session\);/);
     expect(dp).toContain('const _PDF_CACHE_MAX_BYTES = 150 * 1024 * 1024;');
     expect(dp).toContain('while (i < survivors.length && (survivors.length - i > _PDF_CACHE_MAX_ENTRIES || _totalBytes > _PDF_CACHE_MAX_BYTES))');
   });
@@ -265,7 +319,12 @@ describe('#16 — audit-frame neutralization + pinned engines + fail-closed sani
     expect(dp).toContain("if (tag === 'iframe' || tag === 'frame' || tag === 'embed' || tag === 'object') {");
     expect(dp).toContain("default-src 'none'; img-src data: blob:; style-src 'unsafe-inline'; font-src data:;");
     expect(dp).toContain('const _safeHtml = _neutralizeForAuditFrame(htmlContent);');
-    expect(dp).toContain('doc.write(_neutralizeForAuditFrame(htmlContent)); doc.close();');
+    expect(dp).toContain('iframeDoc.write(_safeHtml);');
+    expect(dp).toContain('const _safeHtml = _sharedFrame ? _sharedFrame.safeHtml : _neutralizeForAuditFrame(htmlContent);');
+    expect(dp).toContain('doc.write(_safeHtml); doc.close();');
+    expect(dp).toContain('const safeHtml = _neutralizeForAuditFrame(htmlContent);');
+    expect(dp).toContain('doc.write(safeHtml);');
+    expect(dp).not.toMatch(/(?:doc|iframeDoc)\.write\(htmlContent\)/);
   });
   it('the Equal Access engine and its cache namespace are PINNED', () => {
     expect(dp).toContain('https://cdn.jsdelivr.net/npm/accessibility-checker-engine@3.1.83/ace.js');

@@ -1,0 +1,348 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self'; connect-src 'self' https://script.google.com https://script.googleusercontent.com; form-action 'none'; base-uri 'none'">
+<meta name="referrer" content="no-referrer">
+<title>Make for my class</title>
+<link rel="icon" type="image/svg+xml" href="packets-mark.svg">
+<link rel="stylesheet" href="packets.css">
+<link rel="stylesheet" href="packets-class.css">
+<script src="packets-page.js" defer></script>
+<script src="word_sounds_core.js" defer></script>
+<script src="word_sounds_take_home_loader.js" defer></script>
+<script src="word_sounds_packet_builder.js" defer></script>
+<script src="packets_station_bilingual.js" defer></script>
+<script src="packets_audio_kit.js" defer></script>
+<script src="packets_vocab_media.js" defer></script>
+<script src="packets_vocab_bank_en.js" defer></script>
+<script src="packet_vocab_builder.js" defer></script>
+<script src="packet_read_along_builder.js" defer></script>
+<script src="packets_class_recordings.js" defer></script>
+<script src="packets_class_reading.js" defer></script>
+<script src="packet_math_practice_builder.js" defer></script>
+<script src="packets_zip.js" defer></script>
+<script src="packets_results_reader.js" defer></script>
+<script src="packets_class_levels.js" defer></script>
+<script src="packets_class.js" defer></script>
+<script src="packets_class_settings.js" defer></script>
+<script src="packets_class_draft.js" defer></script>
+<script src="packets_class_import.js" defer></script>
+<script src="packets_class_returns.js" defer></script>
+<script src="packets_class_scan.js" defer></script>
+<script src="packets_class_returns_ui.js" defer></script>
+<script src="packets_class_review.js" defer></script>
+<script src="packets_class_planning.js" defer></script>
+<script src="packets_class_review_ui.js" defer></script>
+<script src="packets_class_build.js" defer></script>
+<script src="packets_class_personal.js" defer></script>
+<script src="packets_class_materials.js" defer></script>
+<script src="packets_class_mailbox.js" defer></script>
+<script src="packets-class.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to class practice</a>
+<header class="top">
+  <div class="wrap wrap-narrow top-row">
+    <a class="brand" href="packets.html"><img src="packets-mark.svg" width="26" height="26" alt=""><span id="product-name">AlloFlow Packets</span></a>
+    <a class="top-link" href="packets-results.html">Add up results</a>
+  </div>
+</header>
+<main class="wrap wrap-narrow classroom" id="main">
+  <div class="class-head">
+    <h1>Make for my class</h1>
+    <p>Enter the material once. Each student gets practice that fits their settings.</p>
+  </div>
+  <ol class="steps" aria-label="Make class practice">
+    <li aria-current="step">Class</li><li>Materials</li><li>Review</li><li>Share</li>
+  </ol>
+  <noscript>This page needs JavaScript. Turn it on to make practice.</noscript>
+  <section class="sheet" id="class">
+    <h2 tabindex="-1" id="class-title">Choose your class</h2>
+    <p id="class-boot" role="status" class="small">Opening class tools… <a href="packets-class.html">Reload</a></p>
+    <div id="empty" hidden>
+      <p>Open a saved class or lesson draft. You can also start with up to 40 code names.</p>
+      <div class="actions"><button class="btn btn-primary" id="open">Open class file</button><button class="btn" id="sample">Try a sample class</button></div>
+      <details>
+        <summary>Start with code names</summary>
+        <label for="codes">One code name per line. Leave out real names.</label>
+        <textarea id="codes" rows="4" placeholder="BlueFox&#10;RedPanda" spellcheck="false" autocomplete="off" maxlength="2500"></textarea>
+        <button class="btn" id="use">Use these students</button>
+      </details>
+      <details><summary>Which files can I open?</summary>
+        <p>To finish a lesson, open its draft file by itself. To use the same materials with a different class, open that class first and choose Add materials.</p>
+        <p>In AlloFlow, open Roster and look for Packets class list. Save the class settings file for individual preferences or the text list for code names only.</p>
+        <p>Open a teacher copy with student results to check who returned a file. For several days of practice, select the class file and its CSV, JSON or ZIP results. For Class Mailbox, select the class and its tracking files, then connect.</p>
+        <p>Use the same class throughout. Check that each code name still belongs to the same student.</p>
+      </details>
+    </div>
+    <input type="file" id="source" multiple accept=".txt,.json,.csv,.zip,text/plain,application/json" hidden>
+    <div id="students" hidden>
+      <p class="brief" id="roll"></p>
+      <p class="small" id="sample-start" hidden>Try a lesson with the sample words or review fictional results.</p>
+      <button class="bare" id="class-checklist" hidden>Check returned files</button>
+      <p id="draft-note" class="small" hidden></p>
+      <div id="first-practice" hidden></div>
+      <details id="defaults" name="class-settings">
+        <summary>Class defaults<span id="default-summary" class="small" hidden></span></summary>
+        <div id="common"></div>
+      </details>
+      <details id="personal" name="class-settings">
+        <summary>Individual learning settings</summary>
+        <p>Change just what each student needs. Everything else follows the class.</p>
+        <label id="find-box" hidden>Find a code name<input type="search" id="find" autocomplete="off" spellcheck="false"></label>
+        <div class="class-tools">
+          <span id="find-count" class="small" role="status"></span>
+          <button id="find-clear" class="bare" hidden>Show everyone</button>
+        </div>
+        <div id="individuals"></div>
+        <button class="bare" id="find-more" hidden>Show more students</button>
+      </details>
+      <details id="setting-edits" name="class-settings" hidden>
+        <summary id="setting-edits-title">Review unsaved changes</summary>
+        <div id="setting-edits-list"></div>
+      </details>
+      <div class="actions"><button class="btn btn-primary" id="next">Add materials</button><button class="btn" id="progress-open">Review progress</button></div>
+      <div class="class-tools"><button class="bare" id="save-class">Save class settings</button><button class="bare" id="clear">Change class</button></div>
+      <label class="ack" id="class-totals-option" hidden><input type="checkbox" id="class-totals">Include earlier first-try totals when I save class settings</label>
+      <p class="small" id="class-save-note" role="status">Save class settings to reuse them next time.</p>
+    </div>
+  </section>
+  <section class="sheet" id="progress" hidden aria-labelledby="progress-title">
+    <h2 id="progress-title" tabindex="-1">Review progress</h2>
+    <input type="file" hidden id="progress-files" multiple accept=".json,.zip,.csv">
+    <input type="file" hidden id="progress-class" accept=".json,application/json">
+    <div id="progress-content"></div>
+  </section>
+  <section class="sheet" id="materials" hidden>
+    <h2 id="materials-title" tabindex="-1">What are you teaching?</h2>
+    <div class="draft-resumed" id="draft-resumed" hidden>
+      <strong id="draft-caption"></strong>
+      <p id="draft-instructions" class="small"></p>
+    </div>
+    <label for="today" id="today-label">Practice for this lesson</label>
+    <select id="today"><option value="">Use each student’s focus</option></select>
+    <p id="mix" class="small"></p>
+    <details id="lesson-students">
+      <summary id="lesson-summary">Choose students or adjust practice for today</summary>
+      <p class="small">Check who gets this lesson. Open a code name to change their practice for today only.</p>
+      <div class="class-tools" id="pick-tools">
+        <button id="pick-all" class="bare">Select all</button>
+        <button id="pick-none" class="bare">Clear selection</button>
+        <button id="pick-reset" class="bare" hidden>Reset today</button>
+      </div>
+      <label id="pick-group-label" hidden>Select by usual practice<select id="pick-group"></select></label>
+      <label id="pick-search-label" hidden>Find a code name<input type="search" id="pick-search" autocomplete="off" spellcheck="false"></label>
+      <div id="pick-list"></div>
+      <p id="pick-empty" class="small" hidden>No matching code name.</p>
+      <button class="btn" id="pick-done">Done</button>
+    </details>
+    <p class="small" id="pick-status" role="status" hidden></p>
+    <div id="personal-lists" hidden>
+      <p id="personal-explain" class="small">Each list starts with items this student retried in the last seven days. Repeated retries come first. A later first-try success removes an item.</p>
+      <details id="personal-help">
+        <summary>How to edit a list</summary>
+        <p class="small">Open a code name to edit the words or facts for that student. Put the most important ones first. Use Choose or adjust to change who is included, the activity or the number of items.</p>
+        <p class="small">These lists use the latest matching work on up to three days. Check each lesson before sharing. Your saved class stays the same.</p>
+      </details>
+      <label id="personal-find-label" hidden>Find a list by code name<input type="search" id="personal-find" autocomplete="off" spellcheck="false"></label>
+      <p class="small" id="personal-count" role="status"></p>
+      <div id="personal-rows"></div>
+      <button class="bare" id="personal-more" hidden>Show more lists</button>
+    </div>
+    <div id="passage-box" hidden>
+      <label for="passage">Passage</label>
+      <textarea rows="4" id="passage" maxlength="6000" dir="auto" aria-describedby="passage-status recording-status"></textarea>
+      <p class="small material-status" id="passage-status" role="status"></p>
+      <label for="lang">Language of the passage</label>
+      <select id="lang"></select>
+      <p class="small" id="recording-status" role="status">Uses a matching device voice when available.</p>
+      <details id="recording">
+        <summary id="recording-label">Add a recording (optional)</summary>
+        <p id="recording-help" class="small"></p>
+        <div class="actions">
+          <button type="button" class="btn" id="recording-make">Record in Read-Along ↗</button>
+          <button type="button" class="bare" id="recording-open">Use a saved Read-Along</button>
+          <input type="file" id="recording-file" accept=".html,.htm,text/html" aria-label="Recorded Read-Along file" hidden>
+          <button type="button" class="bare" id="recording-remove" hidden>Remove recording</button>
+        </div>
+        <p class="small" id="recording-tip" role="status"></p>
+        <p class="small">Only the passage and sentence recordings go to everyone reading this passage. Leave out names and personal details.</p>
+      </details>
+    </div>
+    <div id="word-box">
+      <label for="words" id="words-label">English words</label>
+      <p class="small" id="word-hint">Use spaces or commas.</p>
+      <textarea rows="2" id="words" spellcheck="false" maxlength="1800" aria-describedby="word-hint words-status" placeholder="cat, hat, bat, mat, sun, run, fish, dish"></textarea>
+      <details id="class-choice-tools" hidden>
+        <summary>Choose other possible answers</summary>
+        <label for="class-choices">Extra words for answer choices only</label>
+        <textarea rows="1" id="class-choices" spellcheck="false" maxlength="1800" aria-describedby="choices-hint words-status"></textarea>
+        <p id="choices-hint" class="small">Leave this blank to use the word bank. These extra words never become questions.</p>
+      </details>
+      <p class="small material-status" id="words-status" role="status"></p>
+      <button class="bare" id="from-passage" hidden>Start with words from the passage</button>
+    </div>
+    <div id="fact-box" hidden>
+      <label for="facts" id="facts-label">Math facts</label>
+      <textarea rows="2" id="facts" maxlength="1000" aria-describedby="facts-status" placeholder="2 + 3, 6 - 4, 3 × 5, 8 ÷ 2"></textarea>
+      <p class="small material-status" id="facts-status" role="status"></p>
+    </div>
+    <details id="weekly-retries" hidden>
+      <summary id="weekly-retry-heading">Check retry lists</summary>
+      <p class="small">Open a code name to edit the list or use class materials instead. A retry list stays with its original activity.</p>
+    </details>
+    <p class="small" id="targeted-note" hidden>This lesson tracks individual items. Difficulty suggestions use regular lessons.</p>
+    <div class="actions"><button class="btn btn-primary" id="make">Review lessons</button><button class="bare" id="back">Back to class</button></div>
+    <details id="draft-tools">
+      <summary id="draft-summary">Save for later or reuse materials</summary>
+      <p class="small" id="draft-privacy">Keep this file private. It includes class settings and materials, even unfinished lists for students left out today. Results, return checklists and private links stay out.</p>
+      <label for="draft-name">Lesson name (optional)</label>
+      <input id="draft-name" maxlength="60" autocomplete="off" aria-describedby="draft-name-help" placeholder="Week 3 short vowels">
+      <p id="draft-name-help" class="small">Appears in the file name. Leave out student names.</p>
+      <label class="ack" id="draft-clips-label" hidden><input type="checkbox" id="draft-clips" checked> <span id="draft-clips-text">Include matching recordings</span></label>
+      <div class="actions">
+        <button class="btn" id="save-draft" aria-describedby="draft-privacy">Save lesson draft</button>
+        <button class="bare" id="reuse-draft">Use materials from a draft</button>
+      </div>
+      <input type="file" id="draft-file" hidden accept=".json,application/json" aria-label="Lesson draft">
+      <p id="draft-status" class="small" role="status"></p>
+      <div id="reuse-preview" hidden></div>
+    </details>
+  </section>
+  <section class="sheet" id="review" hidden>
+    <h2 tabindex="-1">Check the lessons</h2>
+    <p id="summary" class="brief"></p>
+    <div id="checks" hidden></div>
+    <label id="version-search" hidden>Find a student’s lesson<input type="search" id="version-find" autocomplete="off" spellcheck="false"></label>
+    <p id="version-missing" class="small" hidden>No matching student in this lesson.</p>
+    <p id="version-status" class="small" role="status" hidden></p>
+    <div id="versions"></div>
+    <label class="ack" hidden id="approval"><input type="checkbox" id="approve"> <span id="acknowledge">I reviewed these lessons.</span></label>
+    <div class="actions"><button class="btn btn-primary" id="share">Choose how to share</button><button class="bare" id="revise">Change materials</button><button class="bare" id="revise-students">Change settings</button></div>
+  </section>
+  <section class="sheet" id="share-panel" hidden>
+    <h2 tabindex="-1">Share with students</h2>
+    <details id="recipients"><summary id="recipient-label">Who gets a lesson?</summary><p id="recipient-names"></p><p class="small" id="not-included"></p></details>
+    <div id="offline">
+      <p id="file-count"></p>
+      <button class="btn btn-primary" id="download">Save student files (.zip)</button>
+      <details id="zip-groups" hidden>
+        <summary>Save smaller ZIPs</summary>
+        <p class="small">Download one group at a time. Each student appears once. Use the same teacher copy to check all returns.</p>
+        <div id="zip-options"></div>
+      </details>
+      <details id="one-file"><summary>Save one student’s file</summary>
+        <label for="one-code">Student code name</label><select id="one-code"></select>
+        <button class="btn" id="download-one">Save this file</button>
+      </details>
+      <p class="small" id="offline-tip">Unzip the folder. Give each student only their own file. They can work offline and return a results file.</p>
+      <details id="file-tracking">
+        <summary>Track returned files</summary>
+        <p id="file-plan" class="small"></p>
+        <p class="small">Keep the teacher copy private. It includes class settings and a return checklist. Open it with student results to check who finished.</p>
+        <div class="class-tools">
+          <button class="btn" id="save-checklist">Save teacher copy</button>
+          <button class="bare" id="file-dashboard">Check returns now</button>
+        </div>
+      </details>
+    </div>
+    <details id="connected">
+      <summary>Make private links with automatic returns · Pilot</summary>
+      <p>Use a school-approved full Class Mailbox. Try fictional students first. The mailbox stores each lesson with its code name, supports and materials. Finishing sends answers, time and help used back to that mailbox.</p>
+      <p class="brief" id="recording-link" hidden>The mailbox will also store the sentence recordings in each reading lesson.</p>
+      <p>Anyone with a link can open and submit that lesson until it closes. Share each link privately. Links do not verify a student’s identity.</p>
+      <div id="credentials">
+        <p id="reconnect-note" class="brief" hidden></p>
+        <label for="endpoint">Class Mailbox web app address</label>
+        <input id="endpoint" type="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
+        <label for="owner">Admin token (private)</label>
+        <input id="owner" type="password" autocomplete="off" spellcheck="false">
+        <p class="small">Use the matching address and admin token from your own AlloFlow Class Mailbox setup, version 29 or later. Check both the Packets site and mailbox address before entering the token. This connection lasts only in this tab.</p>
+        <button class="btn" id="connect">Connect to my mailbox</button>
+      </div>
+      <div id="publishing" hidden>
+        <label for="life">Keep links open for</label>
+        <select id="life"><option value="1">1 day</option><option selected value="7">7 days</option><option value="14">14 days</option></select>
+        <div class="actions"><button class="btn btn-primary" id="publish">Create student links</button><button class="bare" id="cancel">Disconnect</button></div>
+      </div>
+    </details>
+    <button class="bare" id="return">Back</button>
+  </section>
+  <section class="sheet" id="dashboard" hidden>
+    <h2 tabindex="-1">Class returns</h2>
+    <div id="return-overview">
+      <p class="small"><span id="return-date"></span><span id="return-checked"></span></p>
+      <p id="received" role="status"></p>
+      <progress id="return-bar" aria-labelledby="received" value="0" max="1"></progress>
+      <p id="return-help" class="small"></p>
+      <p id="copy-status" class="small" role="status" hidden></p>
+    </div>
+    <div class="class-tools" id="return-actions">
+      <button class="btn btn-primary" id="add-returns">Add result files</button>
+      <button class="btn" id="progress-returns" hidden>Review progress</button>
+      <button class="btn" id="track">Save tracking file</button>
+      <button class="bare" id="refresh">Check now</button>
+      <details id="return-more" hidden>
+        <summary>More options</summary>
+        <p id="keep" class="small">Share each private link or QR code before you leave. The tracking file lets you check returns later, but it cannot reopen links.</p>
+        <div class="class-tools">
+          <button class="bare" id="import-fallback">Add saved results</button>
+          <button class="bare" id="results" hidden>Save mailbox results (.zip)</button>
+        </div>
+      </details>
+    </div>
+    <input type="file" id="return-files" multiple accept=".json,.zip,.csv" hidden>
+    <p id="receipt" role="status" class="small"></p>
+    <p id="file-report" role="status" class="small" hidden></p>
+    <div id="return-filters" role="group" aria-label="Show lessons">
+      <button type="button" id="view-all" aria-pressed="true">All</button>
+      <button type="button" id="view-waiting" aria-pressed="false">Waiting</button>
+      <button type="button" id="view-received" aria-pressed="false">Received</button>
+      <button type="button" id="view-copy" aria-pressed="false" hidden>To share</button>
+    </div>
+    <label id="return-search" hidden><input type="search" id="return-find" aria-label="Find a code name" placeholder="Find a code name" autocomplete="off" spellcheck="false"></label>
+    <div id="no-returns" hidden><p id="return-empty" class="small" role="status"></p><button id="return-show-all" class="bare">Show all lessons</button></div>
+    <div id="returns"></div>
+    <button type="button" class="bare" id="more-returns" hidden>Show more students</button>
+    <div class="actions"><button class="btn" id="retry" hidden>Make remaining links</button><button class="bare" id="disconnect">Disconnect and close</button></div>
+    <p id="poll-note" class="small">Checks for new work every minute while this tab is visible. Open saved results in <a href="packets-results.html">Add up results</a> to plan follow-up practice.</p>
+  </section>
+  <p id="notice" role="status" aria-live="polite"></p>
+  <p id="problem" role="alert" tabindex="-1"></p>
+  <div id="resume" hidden>
+    <button class="bare" id="reopen">Check a previous assignment</button>
+    <input type="file" id="tracking-file" multiple accept=".json,.csv,.zip,.txt" hidden>
+  </div>
+  <footer class="small" id="local">
+    <p>Your class file stays in this tab. Practice files work offline.</p>
+    <div class="class-tools">
+      <a href="packets-it.html#class-links" target="_blank" rel="noopener noreferrer" aria-label="How private links work (opens in a new tab)">How private links work</a>
+      <a href="packets-feedback.html#from-packets-class" target="_blank" rel="noopener noreferrer" aria-label="Send feedback (opens in a new tab)">Send feedback</a>
+    </div>
+  </footer>
+  <dialog id="practice-backup" aria-labelledby="backup-title" aria-describedby="backup-instructions backup-private">
+    <h2 id="backup-title" tabindex="-1" autofocus>The new tab couldn’t open</h2>
+    <p id="backup-instructions"></p>
+    <p id="backup-private" class="small">Includes code names, settings and materials. Results and private links stay out.</p>
+    <label id="backup-audio" hidden><input type="checkbox" id="backup-clips"> Include matching recordings</label>
+    <div class="actions">
+      <button id="backup-save" class="btn btn-primary" type="button">Save lesson draft</button>
+      <button id="backup-close" class="btn" type="button">Back to review</button>
+    </div>
+    <p id="backup-status" role="status" class="small"></p>
+  </dialog>
+  <dialog id="scan" aria-labelledby="scan-heading" aria-describedby="scan-instructions">
+    <h2 id="scan-heading">Practice for <bdi id="scan-code"></bdi></h2>
+    <p id="scan-instructions">Scan with your camera, then open the link.</p>
+    <div id="scan-image"></div>
+    <p id="scan-message" class="small" role="status"></p>
+    <div class="actions">
+      <button type="button" id="scan-shared" class="btn btn-primary" hidden>I shared it</button>
+      <button type="button" id="scan-close" class="btn" autofocus>Hide code</button>
+    </div>
+  </dialog>
+</main>
+</body>
+</html>

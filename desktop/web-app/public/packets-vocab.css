@@ -28,18 +28,54 @@
 .v-meanings .radios-stack .radio { font-weight: 400; }
 .v-own { margin-top: 0.45rem; }
 .v-out { margin: 0.4rem 0 0; color: var(--muted); font-size: 0.9375rem; }
-/* 2026-11-13 (teacher-journey L7): on a phone, each word's buttons (Edit, Swap, Change meaning, Undo) wait behind one
-   Change button, so 12 words are fewer screens. On a wider screen the buttons are always there and Change is not. */
-.v-change { display: none; }
+/* Step 2. Show the meaning by default and keep the editor next to its word. */
+.v-review-info { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .3rem 1rem; margin-top: .75rem; }
+.v-labels > summary { color: var(--accent); cursor: pointer; min-height: 2.75rem; padding-block: .6rem; }
+.v-labels[open] { flex-basis: 100%; padding-bottom: .75rem; }
+#rows { margin-top: .25rem; }
+.v-row[data-row] { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; column-gap: 1rem; padding: .75rem .25rem; }
+.v-brief { grid-column: 1; margin-top: .15rem; overflow-wrap: anywhere; }
+.v-change { grid-area: 1 / 2 / 3 / 3; gap: .65rem; color: var(--accent); border-color: var(--line); }
+.v-change::after { content: ""; width: .5rem; height: .5rem; border: solid currentColor; border-width: 0 2px 2px 0; transform: translateY(-.1rem) rotate(45deg); }
+.v-change[aria-expanded="true"]::after { transform: translateY(.1rem) rotate(225deg); }
+.v-row[data-row].is-changing { padding-inline: .9rem; border-radius: .65rem; background: var(--accent-soft); }
+.v-review { grid-column: 1 / -1; min-width: 0; }
+.v-review .v-line { grid-template-columns: minmax(0, 1fr) auto; }
+.v-review .v-meanings > summary { text-decoration: underline; text-underline-offset: .2em; }
+.v-attention { font-size: .9rem; font-weight: 700; color: var(--ink); }
+.v-correct-lock { font-size: .9rem; font-weight: 700; margin-block: .9rem .45rem; }
+.v-wrong .v-line { padding-top: .5rem; border-top: 1px solid var(--line); }
+.v-wrong .v-tools { align-items: center; }
+.v-pick-wrong { min-height: 2.75rem; max-width: 10rem; padding: .35rem; background: var(--surface); color: var(--ink); border: 1px solid var(--line-strong); border-radius: .5rem; }
+.v-add-wrong { margin-top: .65rem; }
+#step-2 .actions { gap: .45rem; padding-block: .75rem; margin: 0; background: var(--surface); }
+#step-2 #next-2 { flex: 0 1 auto; }
+#step-2 .skip { position: fixed; }
+#step-2-problem:empty { display: none; }
+#summary[hidden] ~ .readiness-bar, #summary[hidden] ~ .actions-file :is([data-add-to-playlist], #practice-now), #summary[hidden] ~ #practice-now-hint { display: none; }
+#step-3 .maker-fold:first-of-type { margin-top: 1.4rem; }
+#step-3 .maker-fold .more-now { overflow-wrap: anywhere; }
+#step-3 .maker-fold .more-body { min-width: 0; }
+#more.maker-fold { margin-top: .7rem; border-color: var(--line); border-radius: .75rem; }
+@media (min-height: 30rem) {
+  #step-2 .actions { position: sticky; bottom: 0; z-index: 1; }
+  #rows .v-row, #rows :is(button, input, textarea, select, summary, a, h3) { scroll-margin-bottom: 7rem; }
+}
+@media (max-width: 40rem) {
+  #step-2 { padding: 1rem .85rem; }
+  #step-2 .kicker { display: none; }
+  #step-2 .actions .btn { font-size: .92rem; padding-inline: .6rem; }
+  .v-row[data-row] { column-gap: .55rem; padding-inline: 0; }
+  .v-row[data-row].is-changing { padding-inline: .6rem; }
+  .v-change { grid-area: 1 / 2 / 2 / 3; padding-inline: .6rem; gap: .45rem; }
+  .v-head { gap: .3rem .5rem; }
+  .v-brief { grid-column: 1 / -1; }
+  .v-review .v-line { grid-template-columns: minmax(0, 1fr); }
+  .v-tools { justify-content: flex-start; }
+  .v-pick-wrong { max-width: 100%; }
+}
 @media (max-width: 29.99rem) {
   .v-line { grid-template-columns: 1fr; }
-  .v-tools { justify-content: flex-start; }
-  .v-head .v-change { display: inline-flex; margin-left: auto; }
-  /* Only the rows of step 2 (data-row): they have the Change button. Until 2026-11-16 this also hid Edit and Swap in the
-     Fill the blank, picture and own-picture rows of step 3, which have no Change button, so a phone could not use them. */
-  .v-row[data-row]:not(.is-changing) .v-tools, .v-row[data-row]:not(.is-changing) .v-meanings, .v-row[data-row]:not(.is-changing) .v-undo { display: none; }
-  .v-row[data-row]:not(.is-changing) .v-wrong .v-line { margin-top: 0.2rem; }
-  .v-row[data-row]:not(.is-changing) .v-own .hint { display: none; }
 }
 
 /* Picture questions (2026-11-12): each word's picture, then the 3 others; white behind each drawing, as in a file. */

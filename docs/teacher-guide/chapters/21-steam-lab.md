@@ -40,7 +40,7 @@ Most tools follow this shape: a named workspace, a set of modes rather than a si
 
 **The interface runs in the browser, but data paths are feature-specific.** Many simulations compute locally. AI extras, online lookups, live coordination, camera or microphone features, imports, LMS launches, and configured school services can use a network or create records elsewhere. Check the tool's disclosure and the approved deployment before entering student-related content.
 
-**AI is optional for many core simulations, not necessarily every feature.** When no backend is connected, the lab can show an **AI extras: off** notice and AI-dependent hints, coaching, generation, or drills remain unavailable. Verify that the exact activity you plan to use has a complete non-AI path, and keep a fallback when it does not.
+**AI is optional for many core simulations, not necessarily every feature.** When no AI service is connected, the lab can show an **AI extras: off** notice and AI-dependent hints, coaching, generation, or drills remain unavailable. Verify that the exact activity you plan to use has a complete non-AI path, and keep a fallback when it does not.
 
 **They are instruments, not answer keys.** The tools show what happens; the interpretation is the lesson. A simulation that produces a surprising result is usually the most valuable moment in the class, not a bug to be fixed.
 
@@ -56,7 +56,7 @@ Most tools follow this shape: a named workspace, a set of modes rather than a si
 
 ## When something does not work
 
-Common causes include a tool that did not finish loading, blocked assets or APIs, unavailable permissions, unsupported graphics, an AI-dependent option with no backend, or a stale direct link. Protect any local work, check the visible error and required permissions, retry the verified catalog route, then use the full recovery sequence in [Troubleshooting](08-troubleshooting.md).
+Common causes include a tool that did not finish loading, blocked downloads or online services, unavailable permissions, unsupported graphics, a missing AI connection, or a stale direct link. Protect any local work, check the visible error and required permissions, retry the verified catalog route, then use the full recovery sequence in [Troubleshooting](08-troubleshooting.md).
 
 ## For leaders planning wider use
 

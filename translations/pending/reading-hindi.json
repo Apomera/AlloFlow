@@ -1,0 +1,11 @@
+{
+  "voice_engine.kokoro_preparing": "Kokoro आवाज़ मॉडल तैयार हो रहा है (पहले से सहेजा नहीं है तो ~88 MB डाउनलोड होगा)...",
+  "voice_engine.kokoro_ready": "Kokoro आवाज़ मॉडल तैयार है। वाक्यों की ऑडियो क्लिप अलग से तैयार और सहेजी जाती हैं।",
+  "read_this_page.panel_aria": "“यह पृष्ठ पढ़ें” पैनल",
+  "read_this_page.title": "यह पृष्ठ पढ़ें",
+  "read_this_page.read_all_button": "सभी पढ़ें",
+  "resource_read_aloud.pause": "पठन थोड़ी देर रोकें",
+  "immersive_reader.ui.click_or_space_pauses_r_restarts": "क्लिक या Space से विराम · R से शुरुआत से चलाएँ · M से पृष्ठभूमि की धुन म्यूट करें · Esc से बंद करें",
+  "immersive_reader.ui.pause": "विराम दें",
+  "immersive_reader.ui.space_play_pause_sentences_home_end": "Space से चलाएँ या विराम दें · ← → से वाक्य बदलें · Home/End से शुरू या अंत में जाएँ · किसी वाक्य पर जाने के लिए उस पर क्लिक करें · Esc से बंद करें"
+}

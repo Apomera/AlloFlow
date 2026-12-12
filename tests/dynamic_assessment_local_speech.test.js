@@ -3,13 +3,12 @@ import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
 import { loadAlloModule } from './setup.js';
-import { sliceTopLevelBlock } from './helpers/host_source.js';
+import { playerSource } from './helpers/speech_player.js';
 import { createRealDaWorkspaceFixture } from './helpers/dynamic_assessment_workspace_fixture.js';
 const require = createRequire(import.meta.url), React = require(resolve('desktop/web-app/node_modules/react'));
 const { createRoot } = require(resolve('desktop/web-app/node_modules/react-dom/client'));
 const canary = 'SYNTHETIC PRIVATE STUDENT CUSTOM PROMPT';
 const source = readFileSync('dynamic_assessment_module.js', 'utf8');
-const playerSource = sliceTopLevelBlock(readFileSync('AlloFlowANTI.txt', 'utf8'), "if (typeof window !== 'undefined' && !window.AlloSpeechPlayer)", { file: 'AlloFlowANTI.txt' });
 const active = []; let realWorkspaceApi;
 beforeAll(() => { globalThis.React = window.React = React; globalThis.IS_REACT_ACT_ENVIRONMENT = true; loadAlloModule('sensitive_workspace_module.js'); realWorkspaceApi = window.AlloModules.SensitiveWorkspace; loadAlloModule('identifier_redaction_module.js'); loadAlloModule('dynamic_assessment_module.js'); });
 afterEach(async () => {

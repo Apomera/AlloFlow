@@ -35,7 +35,7 @@ const DEFAULT_BASELINE_PATH = path.join(ROOT, 'tests', 'fixtures', 'remediation_
 const PORTABLE_ENGINE = path.join(ROOT, 'agent_skills', 'alloflow-portable-remediation', 'scripts', 'alloflow_portable.py');
 const DOC_PIPELINE_MODULE = path.join(ROOT, 'doc_pipeline_module.js');
 const DOC_BUILDER_MODULE = path.join(ROOT, 'doc_builder_renderer_module.js');
-const VIEW_PDF_AUDIT_MODULE = path.join(ROOT, 'view_pdf_audit_module.js');
+const DOCUMENT_EXPORTERS_MODULE = path.join(ROOT, 'document_exporters_module.js');
 const VIEW_PDF_VALIDATOR_MODULE = path.join(ROOT, 'view_pdf_validator_module.js');
 const CHROMIUM_PDF_MODULE = path.join(ROOT, 'desktop', 'mcp', 'remediation_chromium_pdf.cjs');
 const NODE_EXPORTERS_MODULE = path.join(ROOT, 'desktop', 'mcp', 'remediation_node_exporters.cjs');
@@ -105,19 +105,6 @@ function createOfflineRuntime() {
     debug: () => {},
   };
 
-  // Minimal inert React stub so view_pdf_audit_module.js registers AltFormatExports cleanly offline.
-  win.React = {
-    useState: (v) => [typeof v === 'function' ? v() : v, () => {}],
-    useEffect: () => {},
-    useRef: (v) => ({ current: v }),
-    useMemo: (fn) => fn(),
-    useCallback: (fn) => fn,
-    useContext: () => null,
-    Fragment: Symbol('Fragment'),
-    createElement: () => null,
-  };
-  win.ReactDOM = {};
-
   const loadScript = (filePath) => {
     const code = fs.readFileSync(filePath, 'utf8');
     vm.runInContext(code, ctx, { filename: filePath });
@@ -132,11 +119,11 @@ function createOfflineRuntime() {
   loadScript(VENDOR_ASSETS.pdflib);
   loadScript(VENDOR_ASSETS.dompurify);
 
-  // Load real compiled AlloFlow modules.
+  // Load real compiled AlloFlow modules (document_exporters_module.js is React-free — no stub needed).
   const docPipelineSrc = fs.readFileSync(DOC_PIPELINE_MODULE, 'utf8');
   vm.runInContext(docPipelineSrc, ctx, { filename: DOC_PIPELINE_MODULE });
   loadScript(DOC_BUILDER_MODULE);
-  loadScript(VIEW_PDF_AUDIT_MODULE);
+  loadScript(DOCUMENT_EXPORTERS_MODULE);
   loadScript(VIEW_PDF_VALIDATOR_MODULE);
 
   const factory = win.AlloModules && win.AlloModules.createDocPipeline;
@@ -812,7 +799,7 @@ async function runAltFormatExports(rt, fixturePath, mode, failures) {
   const t0 = performance.now();
   const html = fs.readFileSync(fixturePath, 'utf8');
   const alt = rt.win.AlloModules && rt.win.AlloModules.AltFormatExports;
-  if (!alt) throw new Error('window.AlloModules.AltFormatExports did not register from view_pdf_audit_module.js');
+  if (!alt) throw new Error('window.AlloModules.AltFormatExports did not register from document_exporters_module.js');
 
   const title = 'Watershed Accessibility Report';
 

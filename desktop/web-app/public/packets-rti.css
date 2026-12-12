@@ -1,0 +1,97 @@
+/* Reuse the Packets palette, type, menu, buttons and reading themes. */
+.rti { padding-block: 2rem 3rem; }
+.rti [hidden], #printout, #staff-print-note { display: none !important; }
+.rti h1 { font-size: clamp(1.95rem, 5vw, 2.7rem); letter-spacing: -.035em; line-height: 1.14; margin: .35rem 0 .8rem; }
+.rti h3, .rti legend { font-size: 1.14rem; font-weight: 700; color: var(--ink); margin-block: 1.35rem .45rem; }
+.rti p, .rti li { line-height: 1.55; max-width: 82ch; margin: .5rem 0; overflow-wrap: anywhere; }
+.rti .intro { font-size: 1.07rem; color: var(--muted); }
+.rti .rti-cap { color: var(--accent); font-size: .83rem; letter-spacing: .09em; font-weight: 750; text-transform: uppercase; }
+.rti .sub, .rti .boundary, #state { color: var(--muted); font-size: .94rem; }
+.rti .boundary { margin: 1.6rem auto 0; }
+.workbar, .steps, .rti-actions { display: flex; gap: .6rem; flex-wrap: wrap; align-items: center; }
+.workbar { justify-content: space-between; margin: 1.35rem 0 1rem; padding: 1rem; background: var(--accent-soft); border-radius: var(--radius); overflow-wrap: anywhere; }
+.workbar p { margin: .15rem 0 0; }
+.rti-actions { margin: 1rem 0; }
+.workbar .rti-actions { margin: 0; }
+.steps { gap: .3rem; border-bottom: 1px solid var(--line); }
+.steps button { padding: .8rem 1rem; min-height: 44px; border: 0; border-bottom: 3px solid transparent; color: var(--text); background: none; font: inherit; font-weight: 600; cursor: pointer; }
+.steps button:hover { background: var(--note); }
+.steps [aria-current] { color: var(--accent); border-color: currentColor; }
+.rti .sheet { margin-top: 1.15rem; }
+.rti fieldset { border: none; padding: 0; min-width: 0; margin: 1rem 0; }
+.rti legend { padding: 0; }
+.rti .fields, .rti .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 12rem), 1fr)); gap: .75rem 1rem; margin: .85rem 0; }
+.rti .fields { align-items: end; }
+.rti .window { display: grid; grid-template-columns: 10rem 1fr 1fr; gap: .6rem; align-items: center; padding: .4rem 0; border-bottom: 1px solid var(--line); }
+.rti label { display: grid; gap: .25rem; font-weight: 600; min-width: 0; }
+.rti label:not(.fields label, .window label) { margin-top: .8rem; }
+.rti input:not([type=checkbox]), .rti select, .rti textarea {
+  font: inherit; font-weight: 400; line-height: 1.35; width: 100%; max-width: 24rem; min-width: 0; min-height: 46px; color: var(--ink); background: var(--surface);
+  padding: .55rem .6rem; border: 1px solid var(--line-strong); border-radius: 7px;
+}
+.rti textarea { max-width: 48rem; margin-bottom: .6rem; resize: vertical; }
+.rti input[type=checkbox] { flex: none; width: 1.3rem; height: 1.3rem; margin: .15rem 0; accent-color: var(--accent); }
+.rti label.tick { display: flex; align-items: flex-start; gap: .65rem; font-weight: 500; max-width: 76ch; line-height: 1.5; cursor: pointer; padding-block: .45rem; }
+.rti .weekdays { display: flex; flex-wrap: wrap; gap: .25rem 1rem; }
+.rti .weekdays label.tick { margin: 0; min-height: 44px; }
+.rti #rule-state, .rti .delivery-note { background: var(--note); border-left: .25rem solid var(--accent); padding: .7rem 1rem; }
+.rti details { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: .5rem; }
+.rti summary { padding: .6rem .12rem; min-height: 44px; cursor: pointer; font-weight: 650; color: var(--accent); }
+.rti details[open] summary { color: var(--ink); }
+.rti .protocol, .rti .stat-grid > div, #status:not(:empty) { background: var(--note); padding: 1rem; border-radius: .55rem; }
+.rti .protocol h3 { margin-top: 0; }
+.rti blockquote { border-left: 3px solid var(--accent); padding-left: 1rem; margin: .7rem 0; font-size: 1.1rem; max-width: 70ch; }
+.rti .stat-grid > div { display: grid; gap: .25rem; font-size: .93rem; }
+.rti .stat-grid b { font-size: 1.6rem; color: var(--ink); font-variant-numeric: tabular-nums; }
+.rti .stat-grid { grid-template-columns: repeat(auto-fit, minmax(min(100%, 9rem), 1fr)); }
+.rti .table-box { margin: 1rem 0; overflow: auto; max-height: 30rem; }
+.rti table, #printout table { width: 100%; border-collapse: collapse; text-align: left; font-size: .95rem; font-variant-numeric: tabular-nums; }
+.rti caption, #printout caption { text-align: left; padding: .4rem 0; font-weight: 650; }
+.rti td, .rti th, #printout td, #printout th { text-align: left; padding: .6rem; border-bottom: 1px solid var(--line); vertical-align: top; }
+.rti th { background: var(--note); position: sticky; top: 0; }
+.rti .chart { display: block; width: 100%; max-width: 38rem; height: auto; color: var(--text); margin-block: 1rem; }
+.rti .chart .mark { fill: var(--accent); }
+#clock { font-size: 1.65rem; font-variant-numeric: tabular-nums; font-weight: 700; }
+#status:not(:empty) { margin: .8rem 0; max-width: none; border-left: .28rem solid var(--accent); }
+#status.problem { font-weight: 650; border-left-color: var(--ink); }
+#status:empty { padding: 0; margin: 0; }
+@media (max-width: 39rem) {
+  .rti { padding-block: 1.1rem; }
+  .rti .sheet { padding: .9rem; }
+  .rti .window { grid-template-columns: minmax(0, 1fr); }
+  .steps button { padding-inline: .53rem; font-size: .94rem; }
+  .workbar .btn { flex: 1 1 auto; }
+}
+@media (forced-colors: active) {
+  .steps [aria-current] { border-color: Highlight; }
+  .rti .chart .mark { fill: CanvasText; }
+}
+@media print {
+  body { background: white; color: black; }
+  body:not(.print-rti) > :not(#staff-print-note) { display: none !important; }
+  body:not(.print-rti) #staff-print-note { display: block !important; color: black; font: 12pt/1.45 Arial, sans-serif; }
+  body.print-rti > :not(#printout) { display: none !important; }
+  body.print-rti #printout { display: block !important; color: black; font: 11pt/1.35 Arial, sans-serif; }
+  #printout .paper + .paper { break-before: page; }
+  #printout h2, #printout h3 { color: black; break-after: avoid; margin: .35em 0; }
+  #printout p { margin: .5em 0; overflow-wrap: anywhere; }
+  #printout table { font-size: 10pt; }
+  #printout th, #printout td { padding: .28rem; border-color: #777; }
+  #printout .stat-grid { display: flex; flex-wrap: wrap; gap: .8rem; }
+  #printout .stat-grid b { margin-left: .3rem; }
+  #printout .chart { display: block; width: 4.5in; }
+  #printout .reading { font-size: 14pt; line-height: 1.48; }
+  #printout .gridline { display: grid; grid-template-columns: repeat(5, 1fr); justify-items: center; padding-block: .035in; font-size: 17pt; line-height: 2; }
+  #printout .gridline.letters { grid-template-columns: repeat(10, 1fr); }
+  #printout .gridline.scoring { flex: 1; font-size: 13pt; justify-items: start; }
+  #printout .gridline img { height: .42in; }
+  #printout .guide-line { display: flex; justify-content: space-between; gap: .3rem; border-bottom: 1px solid #bbb; line-height: 1.38; }
+  #printout .guide-line b { flex: 0 0 2.5em; text-align: right; align-self: center; }
+  #printout .sub, #printout .note { color: black; max-width: none; }
+  #printout tr, #printout .chart, #printout .gridline, #printout .guide-line, #printout .form-comparisons { break-inside: avoid; }
+  #printout button, #printout .no-print { display: none; }
+  #printout caption, #printout thead { break-after: avoid; }
+  #printout .room-sheet { font-size: 11.5pt; }
+  #printout .room-sheet h3 { margin-top: .9em; }
+  #printout .room-sheet p { margin: .62em 0; }
+}

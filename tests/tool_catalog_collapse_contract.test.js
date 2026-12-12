@@ -22,7 +22,7 @@ function sourceBetween(start, end) {
 
 const toggleToolBlock = sourceBetween(
   '  const toggleTool = (id) => {',
-  '  // The full catalog remains available'
+  '  const [toolCatalogGroup, setToolCatalogGroup]'
 );
 const catalogStateBlock = sourceBetween(
   "  const [toolCatalogGroup, setToolCatalogGroup] = useState('essentials');",
@@ -80,7 +80,7 @@ describe('Create a resource catalog collapse contract', () => {
     );
     const openBlock = sourceBetween(
       '  const openToolCatalog = () => {',
-      '  const isToolCatalogItemVisible = (id) => {'
+      '  const [workspacePane, setWorkspacePane]'
     );
     for (const block of [toggleToolBlock, selectionBlock, openBlock]) {
       expect(block).not.toContain('setToolCatalogQuery(');
@@ -107,7 +107,7 @@ describe('Create a resource catalog collapse contract', () => {
   it('reopens through Change tool and focuses the retained search field', () => {
     const openBlock = sourceBetween(
       '  const openToolCatalog = () => {',
-      '  const isToolCatalogItemVisible = (id) => {'
+      '  const [workspacePane, setWorkspacePane]'
     );
     expect(openBlock).toContain('setIsToolCatalogExpanded(true);');
     expect(openBlock).toContain("requestAnimationFrame(() => document.getElementById('tool-catalog-search')?.focus());");
@@ -128,8 +128,9 @@ describe('Create a resource catalog collapse contract', () => {
     expect(catalogStateBlock).toContain('if (guidedMode || !id) return;');
     // L9/N3 (2026-08-16): the app tour is exempt from catalog filtering too, or it
     // spotlights tool cards the default 'essentials' group has set to display:none.
-    expect(catalogStateBlock).toContain('if (guidedMode || runTour) return true;');
-    expect(catalogStateBlock).toContain("const hiddenToolCatalogSelector = (guidedMode || runTour || !hasToolCatalogControls) ? ''");
+    expect(app).toContain('...View.createToolCatalog({');
+    expect(sidebarSource).toContain('if (guidedMode || runTour) return true;');
+    expect(sidebarSource).toContain("const hiddenToolCatalogSelector = (guidedMode || runTour || !hasToolCatalogControls) ? ''");
     expect(toggleToolBlock).toContain("if (isOpening && id !== 'source-input' && !guidedMode)");
   });
 
@@ -255,14 +256,30 @@ describe('collapsed tool finder, as rendered by the shipped module', () => {
 describe('the finder names the selected tool the way its sidebar card does', () => {
   const english = JSON.parse(readFileSync('ui_strings.js', 'utf8'));
   const t = (key) => { const value = String(key || '').split('.').reduce((node, part) => node && node[part], english); return typeof value === 'string' ? value : undefined; };
-  const labelBlock = sourceBetween('  const toolCatalogCardNameKey = (id) => ({', '  const selectToolFromCatalog = (id) => {');
+  const labelBlock = sourceBetweenIn(sidebarSource, '  const toolCatalogCardNameKey = (id) => ({', '  const isToolCatalogItemVisible = (id) => {');
   const GUIDED_STEPS = [{ id: 'simplified', label: 'Original with Supports' }, { id: 'analysis', label: 'Analyze source material' }];
   const labelFor = (selectedToolCatalogId, modes = {}) => new Function(
     'isParentMode', 'isIndependentMode', 't', 'GUIDED_STEPS', 'selectedToolCatalogId',
     labelBlock + '\nreturn { key: toolCatalogCardNameKey(selectedToolCatalogId), label: selectedToolCatalogLabel };'
   )(!!modes.parent, !!modes.independent, modes.t || t, GUIDED_STEPS, selectedToolCatalogId);
-  const allIds = new Function('return ' + sourceBetween("    all: ['glossary'", '\n  };').replace(/^\s*all:/, '').replace(/,\s*$/, ''))();
-  const cardSources = sidebarSource + readFileSync('view_full_pack_run_source.jsx', 'utf8');
+  const win = { React: {}, AlloModules: {} };
+  vm.runInNewContext(readFileSync('view_sidebar_panels_module.js', 'utf8'), { window: win, console });
+  const catalog = (opts = {}) => win.AlloModules.SidebarPanels.GeneratorActionsView.createToolCatalog({
+    t, GUIDED_STEPS, GUIDED_TOUR_MAP: { math: 'math-card' }, toolCatalogGroup: 'essentials', ...opts,
+  });
+  const allIds = catalog().TOOL_CATALOG_GROUPS.all;
+  const cardSources = sidebarSource.replace(labelBlock, '') + readFileSync('view_full_pack_run_source.jsx', 'utf8');
+
+  it('filters by group and search, leaving guided and tour targets visible', () => {
+    expect(catalog().hiddenToolCatalogSelector).toContain('#math-card');
+    expect(catalog({ toolCatalogGroup: 'engage' }).isToolCatalogItemVisible('math')).toBe(true);
+    expect(catalog({ toolCatalogQuery: ' MaTH ' }).isToolCatalogItemVisible('math')).toBe(true);
+    for (const mode of [{ runTour: true }, { guidedMode: true }]) {
+      const state = catalog({ toolCatalogQuery: 'no-such-tool', ...mode });
+      expect(state.hiddenToolCatalogSelector).toBe('');
+      expect(allIds.every(state.isToolCatalogItemVisible)).toBe(true);
+    }
+  });
 
   it('uses the card title, not the Guided Mode step label', () => {
     expect(labelFor('simplified').label).toBe('Text Adaptation');

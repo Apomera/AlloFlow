@@ -106,6 +106,9 @@ function runStartupRestoreEffect({ epochRef, rehydrate, setPdfFixResult }) {
   // audit-result ref in the 2026-08 cache work — inject light stands-ins.
   const cacheFacade = {
     latestStorageKey: () => 'saved-audit-key',
+    purgeExpired: () => {},
+    sessionOnly: () => false,
+    readEntry: keyStorage => ({ ...JSON.parse(payload), savedAt: 'same-save' }),
     ENTRY_PREFIX: 'allo.lastPdfAudit.entry.',
     listSummaries: () => [],
   };
@@ -256,7 +259,9 @@ describe('host document-selection lifecycle', () => {
     }
     const returnMatch = reset.match(/return\s+(?:documentIntakeEpoch|pdfDocumentSelectionEpochRef\.current)\s*;/);
     expect(returnMatch).not.toBeNull();
-    expect(host).toContain('const eventIsCurrent = (e) => Number.isInteger(e && e.detail && e.detail.documentEpoch)');
+    expect(host).toContain('withPdfRepairMonitor(monitor => monitor.observeProgress(');
+    expect(docSource).toContain('const eventIsCurrent = (e) => Number.isInteger(e && e.detail && e.detail.documentEpoch)');
+    expect(docSource).toContain('&& e.detail.documentEpoch === pdfDocumentSelectionEpochRef.current;');
     expect(host).toContain('if (!Number.isInteger(eventEpoch) || eventEpoch !== pdfDocumentSelectionEpochRef.current) return;');
     expect(reset.indexOf(returnMatch[0])).toBeGreaterThan(reset.indexOf('setPendingPdfFile(null)'));
   });

@@ -740,7 +740,52 @@
     });
     return dictLoading;
   }
+  // Only offer voices present in both piper_tts_loader.js and the bundled runtime.
+  // A language change must never silently send non-English text to an English voice.
+  var piperSamples = {
+    es: 'Hoy vamos a leer juntos.', fr: "Aujourd’hui, nous allons lire ensemble.",
+    de: 'Heute lesen wir zusammen.', ar: 'اليوم سنقرأ معًا.',
+    pt: 'Hoje vamos ler juntos.', sw: 'Leo tutasoma pamoja.',
+    zh: '今天我们一起读书。', vi: 'Hôm nay chúng ta cùng đọc sách.'
+  };
+  function voiceForPassage() {
+    if (isEnglish()) return ($('f-voice') && $('f-voice').value) || 'af_heart';
+    var lang = passageLang().split('-')[0];
+    return piperSamples[lang] ? 'piper_' + lang : '';
+  }
+  function syncVoiceUi() {
+    var lang = passageLang(), en = isEnglish(), available = !!voiceForPassage();
+    var sel = $('f-lang'), label = sel && sel.options[sel.selectedIndex];
+    var name = label ? label.textContent.split(' (')[0] : lang;
+    if (state.voiceLang !== lang) {
+      state.voiceLang = lang;
+      state.ready = !!(available && engine && engine.isReady && engine.isReady(lang));
+      setText('voice-problem', '');
+      setText('voice-said', '');
+      setText('sample-said', '');
+    }
+    var busy = !!(state.getting || state.making || state.rec || state.sampling);
+    if (sel) sel.disabled = busy;
+    if ($('f-voice')) $('f-voice').disabled = busy || !en;
+    show('english-voice-label', en);
+    show('f-voice', en);
+    show('passage-voice', !en);
+    setText('passage-voice', available ? name + ' · Piper' : 'No computer voice for ' + name);
+    setText('voice-hint', available
+      ? (en ? 'Kokoro reads English.' : 'Piper reads ' + name + '.') + ' Existing recordings keep their original voice. Use Make again to replace one.'
+      : 'Record your own voice in step 3, or save the passage without recordings.');
+    show('get-voice-hint', available);
+    show('get-voice', available);
+    show('hear-sample', available);
+    if ($('get-voice')) {
+      $('get-voice').disabled = !available || busy || state.ready;
+      setText('get-voice', state.ready ? 'The voice is ready' : state.getting ? 'Getting the voice…'
+        : en ? 'Get the voice (about 88 MB)' : 'Get the ' + name + ' voice');
+    }
+    if ($('hear-sample')) $('hear-sample').disabled = !state.ready || busy;
+  }
   function syncLangUi() {
+    syncVoiceUi();
     var en = isEnglish();
     var es = isSpanish();
     var rtl = typeof builder.isRtlLang === 'function' && builder.isRtlLang(passageLang());
@@ -1267,7 +1312,10 @@
       var isThisRec = !!(state.rec && state.rec.key === key);
       var item = el('li', 'voice-row' + (clip ? ' is-made' : '') + (row.para ? ' ra-para' : ''));
       item.setAttribute('data-line', String(n));
-      item.appendChild(el('span', 'ra-text', row.text));
+      var sentenceText = el('span', 'ra-text', row.text);
+      sentenceText.lang = passageLang();
+      sentenceText.dir = 'auto';
+      item.appendChild(sentenceText);
       item.appendChild(el('span', 'voice-state', stateLine(row)));
       if (clip && !isThisRec) {
         var play = el('button', 'btn btn-small', 'Play');
@@ -1334,17 +1382,14 @@
       }
     }
     show('stop', state.making);
-    var getVoiceBtn = $('get-voice');
-    if (getVoiceBtn) {
-      getVoiceBtn.disabled = state.getting || state.ready;
-      if (state.ready) getVoiceBtn.textContent = 'The voice is ready';
-    }
-    if ($('hear-sample')) $('hear-sample').disabled = !state.ready || state.making || busyMic || !!state.sampling;
+    syncVoiceUi();
     if (!state.making && !busyMic) {
       if (!state.sentences.length) setText('make-said', state.ready ? 'Type a passage in step 1.' : 'Type a passage in step 1 first.');
+      else if (!voiceForPassage()) setText('make-said', 'Record with your microphone or save the passage without recordings.');
       else if (!state.ready) setText('make-said', 'Record any sentence with your microphone below, get the computer voice in step 2, or save as a reading file without recordings in step 4.');
       else if (need === state.sentences.length) setText('make-said', 'The voice is ready. Press the button to make ' + (need === 1 ? 'the recording' : 'the ' + need + ' recordings') + '.');
     }
+    if (classPassage) drawClassRecording();
   }
 
   function syncSupportLineOptions() {
@@ -1574,7 +1619,7 @@
     });
   }
   function makeOneSupport(sup, signal) {
-    var voice = $('f-voice').value || 'af_heart';
+    var voice = voiceForPassage();
     var spoken = supportSpeechKey(sup);
     if (!spoken) return Promise.resolve();
     if (signal && signal.aborted) return Promise.reject(abortError());
@@ -2081,9 +2126,9 @@
       qVoiceBtn.disabled = !state.ready || state.making || !!state.rec;
       qVoiceBtn.addEventListener('click', function () {
         if (!state.ready || state.making || state.rec || !engine) return;
-        var voice = ($('f-voice') && $('f-voice').value) || 'af_heart';
+        var voice = voiceForPassage();
         state.making = true;
-        drawQuestions();
+        draw();
         setText('chk-problem', '');
         setText('chk-said', 'Making question voice...');
         engine.speak(q.prompt, voice).then(function (wav) {
@@ -2094,12 +2139,12 @@
           state.unsaved = true;
           state.making = false;
           setText('chk-said', 'Recorded voice for question ' + (idx + 1) + '.');
-          drawQuestions();
+          draw();
           refreshFile();
         }).catch(function () {
           state.making = false;
           setText('chk-problem', 'Could not make the voice for that question.');
-          drawQuestions();
+          draw();
         });
       });
       li.appendChild(qVoiceBtn);
@@ -2352,6 +2397,7 @@
   // The voice engine's own messages are plain sentences ("The list of voice files did not arrive."). Anything else is the
   // browser's wording ("Failed to fetch" when the download host is blocked) and is not shown.
   function voiceProblemText(error) {
+    if (classPassage) return 'The voice could not load. Try again, choose My voice, or go back to the class tab to continue without recordings.';
     var why = said(error);
     var plain = /^The [^<>]{8,120}\.$/.test(why);
     var download = !plain || /did not arrive|timed out|did not start/.test(why);
@@ -2362,20 +2408,23 @@
       + ' A file with no recordings still shows the passage with the Reading tools, and if you tick "Tap a word to hear it (local device voice)" in step 4 it can read with a voice already on the student\'s device.';
   }
   function getVoice() {
-    if (state.getting || state.ready) return;
+    if (state.getting || state.ready || !voiceForPassage()) return;
+    var lang = passageLang();
     state.getting = true;
     setText('voice-problem', '');
     setText('voice-said', 'Getting the voice. Keep this tab open.');
     progress({ stage: 'Starting', pct: 0 });
     draw();
-    engine.get(progress)
+    engine.get(progress, lang)
       .then(function () { return engine.getMp3(); })
       .then(function (mp3) {
-        state.mp3 = !!mp3;
-        state.ready = true;
         state.getting = false;
         show('voice-making', false);
-        setText('voice-said', 'The voice is ready. It stays in this browser, so next time it starts faster.' + (state.mp3 ? '' : ' The part that makes recordings smaller did not arrive, so the file will be larger than usual.'));
+        if (lang !== passageLang()) { draw(); return; }
+        state.mp3 = !!mp3;
+        state.ready = true;
+        setText('voice-said', classPassage ? (state.mp3 ? 'Ready to record.' : 'Ready to record. The file will be larger than usual.') :
+          'The voice is ready. It stays in this browser, so next time it starts faster.' + (state.mp3 ? '' : ' The part that makes recordings smaller did not arrive, so the file will be larger than usual.'));
         draw();
         var next = $('make-all');
         if (next && !next.disabled) next.focus();
@@ -2387,18 +2436,18 @@
         // 2026-11-23: plain words, not the browser's own ("Failed to fetch"). What still works is said too.
         $('voice-bar').value = 0;
         setText('voice-line', '');
-        setText('voice-problem', voiceProblemText(error));
+        if (lang === passageLang()) setText('voice-problem', voiceProblemText(error));
         draw();
       });
   }
 
   function hearSample() {
     if (!state.ready || state.making || state.rec || state.sampling) return;
-    var voice = ($('f-voice') && $('f-voice').value) || 'af_heart';
+    var voice = voiceForPassage();
     state.sampling = true;
     setText('sample-said', 'Making a short sample...');
     draw();
-    engine.speak('The quick fox jumped over the brown log.', voice, {}).then(function (wav) {
+    engine.speak(isEnglish() ? 'The quick fox jumped over the brown log.' : piperSamples[voice.slice(6)], voice, {}).then(function (wav) {
       state.sampling = false;
       draw();
       var uri = engine.toDataUri(wav, 'audio/wav');
@@ -2469,7 +2518,7 @@
   // Step 3: one recording for each sentence (computer voice)
   // ---------------------------------------------------------------------------
   function makeOne(row, signal) {
-    var voice = $('f-voice').value || 'af_heart';
+    var voice = voiceForPassage();
     if (signal && signal.aborted) return Promise.reject(abortError());
     return engine.speak(row.text, voice, { signal: signal }).then(function (wav) {
       if (signal && signal.aborted) throw abortError();
@@ -2482,7 +2531,7 @@
     });
   }
   function makeOneGlossary(entry, signal) {
-    var voice = $('f-voice').value || 'af_heart';
+    var voice = voiceForPassage();
     var spoken = entry && entry.spoken ? String(entry.spoken).trim() : '';
     if (!spoken) return Promise.resolve();
     if (signal && signal.aborted) return Promise.reject(abortError());
@@ -2497,7 +2546,7 @@
     });
   }
   // rows: the sentences to record. one: the number of the sentence whose own button was pressed, when it was one.
-  // supports: optional array of custom supports to synthesize with the same Kokoro voice.
+  // supports: optional array of custom supports to synthesize with the selected voice.
   // glossaryEntries: optional array of auto-glossary entries (capped at MAX_GLOSSARY_CLIPS) to synthesize.
   function makeSome(rows, one, supports, glossaryEntries) {
     var sentList = Array.isArray(rows) ? rows : [];
@@ -2548,7 +2597,8 @@
       if (supFailed) setText('sup-problem', count(supFailed, 'custom support recording') + ' could not be made. Try again or record with your microphone.');
       if (glossFailed && !failed.length) setText('make-problem', count(glossFailed, 'word meaning recording') + ' could not be made. The remaining word meanings still show as text.');
       refreshFile();
-      var focus = one ? doc.querySelector('[data-play="' + one + '"]') || doc.querySelector('[data-make="' + one + '"]') : $('save');
+      var focus = one ? doc.querySelector('[data-play="' + one + '"]') || doc.querySelector('[data-make="' + one + '"]') :
+        classPassage ? doc.querySelector('[data-play]') : $('save');
       if (!focus || focus.hidden || focus.disabled) focus = $('make-all');
       if (focus && !focus.disabled && !focus.hidden) focus.focus();
     });
@@ -2670,6 +2720,8 @@
     show('download-bundle', !!(win.AlloPacketZip && typeof win.AlloPacketZip.create === 'function'));
   }
   function drawBatch() {
+    var classInput = $('f-batch-names');
+    if (classInput && classInput._packetClassList) classInput._packetClassList.sync();
     var list = batchList(), n = list.names.length, parts = [];
     var btn = $('batch-make');
     if (n === 0) {
@@ -3282,8 +3334,8 @@
       '.ws-directions{margin:0;font-size:13px;color:#000000}',
       '.ws-bilingual-box{margin:8px 0 12px;padding:8px 10px;border:1.5px solid #000000;border-left:4px solid #000000;background:#ffffff;color:#000000;break-inside:avoid;page-break-inside:avoid}',
       '.ws-bilingual-box[dir="rtl"]{direction:rtl;text-align:right;border-left:1.5px solid #000000;border-right:4px solid #000000}',
-      '.ws-bilingual-head{margin:0 0 3px;font-weight:700;font-size:13.5px;color:#000000}',
-      '.ws-bilingual-text{margin:0;font-size:13px;color:#000000}',
+      '.ws-bilingual-head{margin:0 0 3px;font-weight:700;font-size:max(12pt,1em);line-height:1.5;overflow-wrap:anywhere;color:#000000}',
+      '.ws-bilingual-text{margin:0;font-size:max(12pt,1em);line-height:1.5;overflow-wrap:anywhere;color:#000000}',
       '.ws-self-reflect{margin:16px 0 12px;padding:10px 12px;border:1.5px solid #000000;border-radius:6px;background:#ffffff;color:#000000;break-inside:avoid;page-break-inside:avoid}',
       '.ws-self-reflect-head{margin:0 0 6px;font-size:13.5px;font-weight:700;color:#000000}',
       '.ws-self-reflect-checks{display:flex;flex-wrap:wrap;gap:8px 18px;font-size:13px;color:#000000;margin-bottom:8px}',
@@ -4540,15 +4592,7 @@
     setText('file-sub', '');
     setText('file-problem', '');
   }
-  function refreshFile() {
-    if (!$('f-text') || !$('f-title')) return;
-    clearBuilt();
-    if (state.making || state.rec) return;
-    if (!state.sentences.length) {
-      setText('file-said', 'Type a passage in step 1 to build the file.');
-      drawBatch();
-      return;
-    }
+  function sentenceAudio() {
     var clips = Object.create(null), clipSources = Object.create(null), timings = Object.create(null), voices = [];
     state.sentences.forEach(function (row) {
       var clip = clipOf(row);
@@ -4558,6 +4602,22 @@
       clipSources[k] = clip.source === 'teacher' ? 'teacher' : 'computer';
       if (Array.isArray(clip.timings) && clip.timings.length) timings[k] = clip.timings;
       if (clip.voice && voices.indexOf(clip.voice) < 0) voices.push(clip.voice);
+    });
+    return { clips: clips, clipSources: clipSources, timings: timings, voices: voices };
+  }
+  function refreshFile() {
+    if (!$('f-text') || !$('f-title')) return;
+    clearBuilt();
+    if (state.making || state.rec) return;
+    if (!state.sentences.length) {
+      setText('file-said', 'Type a passage in step 1 to build the file.');
+      drawBatch();
+      return;
+    }
+    var audio = sentenceAudio(), clips = audio.clips, clipSources = audio.clipSources, timings = audio.timings, voices = audio.voices;
+    (state.questions || []).forEach(function (q) {
+      var clip = state.questionClips[q.prompt];
+      if (clip && clip.voice && voices.indexOf(clip.voice) < 0) voices.push(clip.voice);
     });
     var bankReady = !!(win.AlloVocabBank && typeof win.AlloVocabBank.ready === 'function' && win.AlloVocabBank.ready());
     var esDictReady = isSpanish() && useDict() && typeof builder.esGlossFor === 'function';
@@ -5059,6 +5119,9 @@
     });
     if ($('batch-make')) $('batch-make').addEventListener('click', saveBatchZip);
     if ($('batch-load') && $('batch-file')) {
+      if (window.AlloPacketHandoff && window.AlloPacketHandoff.mountClassList) {
+        window.AlloPacketHandoff.mountClassList($('f-batch-names'), $('batch-load').parentNode);
+      }
       $('batch-load').addEventListener('click', function () { $('batch-file').value = ''; $('batch-file').click(); });
       $('batch-file').addEventListener('change', function () {
         var file = this.files && this.files[0];
@@ -5110,6 +5173,7 @@
         dropHost.addEventListener('dragleave', function (e) { if (!e.relatedTarget || !dropHost.contains(e.relatedTarget)) $('reopen').classList.remove('is-dropping'); });
         dropHost.addEventListener('drop', function (e) {
           $('reopen').classList.remove('is-dropping');
+          if (classPassage) { e.preventDefault(); return; }
           if (!hasFiles(e) || $('reopen').hidden) return;
           var file = e.dataTransfer.files && e.dataTransfer.files[0];
           if (!file) return;
@@ -5145,7 +5209,125 @@
         onChange: function () { refreshFile(); },
       });
     }
-    takeHanded();
+    if (!takeClassPassage()) takeHanded();
+  }
+
+  // A class teacher only needs the voice and the sentence controls. The rest of
+  // the maker stays available on a normal visit, with its own independent draft.
+  var classPassage = null;
+  function drawClassRecording() {
+    var mic = classPassage.mic, busy = !!(state.making || state.rec || state.getting || state.sampling || classPassage.sending);
+    var total = state.sentences.length;
+    var recorded = state.sentences.filter(function (row) { return !!clipOf(row); }).length;
+    var voice = $('voice-title').closest('section'), panel = $('make-title').closest('section');
+    $('class-mic').setAttribute('aria-pressed', String(mic));
+    $('class-computer').setAttribute('aria-pressed', String(!mic));
+    $('class-mic').disabled = $('class-computer').disabled = busy;
+    voice.hidden = mic;
+    panel.hidden = !mic && !state.ready;
+    setText('voice-title', state.ready ? 'Reading voice' : 'Get the reading voice');
+    show('hear-sample', state.ready);
+    show('get-voice', !state.ready);
+    show('get-voice-hint', !state.ready);
+    show('voice-hint', false);
+    setText('make-title', mic ? 'Record each sentence' : (recorded === total ? 'Listen and check' : 'Make the recordings'));
+    panel.querySelector('.sheet-intro').textContent = mic ?
+      'Choose Record next to a sentence. Choose Stop when you finish.' :
+      'Listen for words the voice may misread. You can record any sentence yourself.';
+    panel.querySelector('.ra-rec-opt').hidden = !mic;
+    show('make-all', !mic && recorded < total && !state.making);
+    if (!mic && recorded < total) setText('make-all', recorded ? 'Make the remaining recordings' : 'Make recordings');
+    panel.querySelectorAll('[data-record]').forEach(function (btn) { btn.hidden = !mic; });
+    panel.querySelectorAll('[data-make]').forEach(function (btn) { btn.hidden = mic || !state.ready || !recorded; });
+    if (!state.making && !state.rec) setText('make-said', recorded ? recorded + ' of ' + total + ' recorded.' : '');
+    show('class-recording', recorded > 0);
+    $('class-use').disabled = $('class-save').disabled = !recorded || busy;
+  }
+  function takeClassPassage() {
+    if (!win.location || win.location.hash !== '#class-passage' || !$('class-recording')) return false;
+    var key = 'packets-class-passage/1', draft, channel;
+    try {
+      var raw = win.sessionStorage.getItem(key);
+      win.sessionStorage.removeItem(key);
+      win.history.replaceState(null, '', win.location.href.split('#')[0]);
+      draft = JSON.parse(raw);
+      if (!draft || !Number.isFinite(draft.at) || Math.abs(Date.now() - draft.at) > 120000 ||
+          typeof draft.text !== 'string' || !draft.text.trim() || draft.text.length > builder.MAX_CHARS ||
+          builder.sentenceCount(draft.text) > builder.MAX_SENTENCES ||
+          !Array.from($('f-lang').options).some(function (o) { return o.value === draft.lang; })) throw Error();
+    } catch (_) {
+      show('reopen', true);
+      reopenNote('Open Read-Along again from your class passage. The original lesson is still in the class tab.');
+      return true;
+    }
+    try {
+      if (/^[a-f0-9]{32}$/.test(draft.token)) channel = new win.BroadcastChannel('packets-reading-' + draft.token);
+    } catch (_) {}
+    $('f-text').value = draft.text;
+    $('f-lang').value = draft.lang;
+    classPassage = { sending: false, mic: !voiceForPassage() };
+    syncLangUi();
+    readPassage();
+    $('main').classList.add('record-for-class');
+    doc.title = 'Record for my class';
+    doc.querySelector('main h1').textContent = 'Record for my class';
+    doc.querySelector('.maker-tools').hidden = true;
+    $('text-title').closest('section').hidden = true;
+    $('file-title').closest('section').hidden = true;
+    show('custom-supports-panel', false);
+    show('check-questions-panel', false);
+    show('class-passage', true);
+    setText('class-passage-title', $('f-lang').selectedOptions[0].textContent.split(' (')[0] + ' · ' + count(state.sentences.length, 'sentence') + ' · View passage');
+    setText('class-passage-text', draft.text);
+    $('class-passage-text').lang = draft.lang;
+    $('class-passage-text').tabIndex = 0;
+    $('voice-title').closest('section').querySelector('.sheet-intro').hidden = true;
+    show('class-voice-choice', !!voiceForPassage());
+    $('class-computer').onclick = function () { classPassage.mic = false; draw(); };
+    $('class-mic').onclick = function () { classPassage.mic = true; draw(); };
+    show('class-use', !!channel);
+    var fallback = 'Save an HTML copy, then choose Use a saved Read-Along in the class tab.';
+    setText('class-recording-help', channel ?
+      'Use in class adds the recordings to your lesson and closes this tab.' : fallback);
+    $('class-save').onclick = function () {
+      refreshFile();
+      saveFile();
+      setText('class-reply', !state.built || state.unsaved ? 'The copy could not be saved. Try again.' :
+        'Keep this copy to use the recording again.');
+    };
+    if (channel) {
+      var timer;
+      function reply(message) {
+        win.clearTimeout(timer);
+        classPassage.sending = false;
+        setText('class-reply', message);
+        draw();
+      }
+      channel.onmessage = function (event) {
+        if (!classPassage.sending || !event.data) return;
+        if (!event.data.received) return reply(event.data.error || fallback);
+        win.clearTimeout(timer);
+        state.unsaved = false;
+        channel.close();
+        setText('class-reply', 'Recording added. Go back to your class tab to review it.');
+        win.close();
+      };
+      win.addEventListener('pagehide', function () { channel.close(); });
+      $('class-use').onclick = function () {
+        if (state.making || state.rec || classPassage.sending) return;
+        var audio = sentenceAudio();
+        classPassage.sending = true;
+        $('class-use').disabled = $('class-save').disabled = true;
+        setText('class-reply', 'Adding the recording to the class lesson…');
+        timer = win.setTimeout(function () { reply(fallback); }, 5000);
+        try {
+          channel.postMessage({ kind: 'recording', text: $('f-text').value, lang: passageLang(),
+            voice: audio.voices.join(', '), clips: audio.clips, clipSources: audio.clipSources, timings: audio.timings });
+        } catch (_) { reply(fallback); }
+      };
+    }
+    draw();
+    return true;
   }
 
   function readSharedUdlDefaults() {

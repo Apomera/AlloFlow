@@ -696,8 +696,8 @@
       if (biHtml) {
         extraCss.push('.ws-bilingual-box{margin:8px 0 12px;padding:8px 10px;border:1.5px solid #000000;border-left:4px solid #000000;background:#ffffff;color:#000000;break-inside:avoid;page-break-inside:avoid}');
         extraCss.push('.ws-bilingual-box[dir="rtl"]{direction:rtl;text-align:right;border-left:1.5px solid #000000;border-right:4px solid #000000}');
-        extraCss.push('.ws-bilingual-head{margin:0 0 3px;font-weight:700;font-size:13.5px;color:#000000}');
-        extraCss.push('.ws-bilingual-text{margin:0;font-size:13px;color:#000000}');
+        extraCss.push('.ws-bilingual-head{margin:0 0 3px;font-weight:700;font-size:max(12pt,1em);line-height:1.5;overflow-wrap:anywhere;color:#000000}');
+        extraCss.push('.ws-bilingual-text{margin:0;font-size:max(12pt,1em);line-height:1.5;overflow-wrap:anywhere;color:#000000}');
       }
     }
 
@@ -897,7 +897,8 @@
     h = h.replace(/<html\b/i, '<html data-present-font="' + fid + '" data-pe-projector="1"');
     var css = ':root{--pe-font:' + fcss + '}body,.awp,.awp-stage,.awp-card,.awp-word,.awp-detail,.awp-phonemes,.awp-choices button,.awp-feedback,.awp-note{font-family:var(--pe-font)!important}'
       + '.pe-proj-bar{display:flex;flex-wrap:wrap;align-items:center;gap:.5rem;margin:.5rem 0}.pe-proj-bar button[aria-pressed=true]{background:#1e3a8a;color:#ffffff;border-color:#1e3a8a}'
-      + '.pe-curtain-masked{visibility:hidden!important}.pe-curtain-mask{margin:.85rem auto 0;padding:.75rem 1rem;max-width:28rem;border:2px dashed #808080;border-radius:10px;background:#ffffff;color:#000000;font-weight:700;text-align:center}'
+      + '.pe-curtain-masked{visibility:hidden!important}.pe-curtain-mask{font-size:.94rem;font-weight:600;margin-inline-end:auto}'
+      + '.awp-player .pe-proj-bar button:disabled,.awp-player .awp-controls .awp-reveal:disabled{display:none}.pe-proj-bar:not(:has(button:enabled,.pe-curtain-mask:not([hidden],.awp-sr))){margin:0}'
       + '@media print{body,.awp,.awp-stage,.pe-curtain-mask{background:#ffffff!important;color:#000000!important;border-color:#000000!important}.pe-proj-bar{display:none!important}}';
     var si = h.indexOf('</style>');
     if (si >= 0) h = h.slice(0, si) + css + h.slice(si);
@@ -906,11 +907,13 @@
       + 'function mb(id,a,t){var b=d.createElement("button");b.type="button";b.id=id;b.setAttribute(a,"true");b.textContent=t;bar.appendChild(b);return b;}'
       + 'var cb=mb("pe-curtain-toggle","data-pe-curtain-toggle","Show Answer"),rb=mb("pe-read-aloud","data-pe-read-aloud","Read slide aloud"),sb=mb("pe-read-slow","data-pe-read-slow","0.75\\u00d7 slow"),nt=d.createElement("span");'
       + 'cb.setAttribute("aria-pressed","false");sb.setAttribute("aria-pressed","false");nt.id="pe-speech-note";nt.className="awp-note";nt.setAttribute("role","status");bar.appendChild(nt);'
-      + 'st.parentNode?st.parentNode.insertBefore(bar,st):m.appendChild(bar);'
+      + 'var controls=m.querySelector(".awp-controls"),reveal=m.querySelector(".awp-reveal");'
+      + 'if(controls&&reveal){controls.insertBefore(cb,reveal);controls.after(bar);}else if(st.parentNode)st.parentNode.insertBefore(bar,st);else m.appendChild(bar);'
+      + 'var help=m.querySelector(".awp-key-help p");if(help)help.textContent=help.textContent.replace(/Space: [^·]+/,"A or Space: show or hide answer ");'
       + 'var mk=d.createElement("div");mk.className="pe-curtain-mask";mk.setAttribute("data-pe-curtain","true");mk.textContent="Answer hidden \\u2014 press A or Space to reveal";'
       + 'var hd=true,sl=false,sp=false,bs=false,AS=".awp-definition,.awp-example,.awp-origin,.awp-feedback,.awp-translation,.awp-answer,[data-answer-block]";'
-      + 'function fR(){var b=m.querySelectorAll(".awp-row button");for(var i=0;i<b.length;i++)if(/^(Reveal answer|Show meaning|Show word)$/i.test((b[i].textContent||"").trim()))return b[i];return null;}'
-      + 'function ap(){if(bs)return;bs=true;try{st.setAttribute("data-answer-curtain",hd?"hidden":"shown");cb.textContent=hd?"Show Answer":"Hide Answer";cb.setAttribute("aria-pressed",hd?"false":"true");var n=cd.querySelectorAll(AS);for(var i=0;i<n.length;i++){n[i].classList.toggle("pe-curtain-masked",hd);hd?n[i].setAttribute("aria-hidden","true"):n[i].removeAttribute("aria-hidden");}if(!mk.parentNode&&st)st.appendChild(mk);mk.hidden=!hd;}finally{bs=false;}}'
+      + 'function fR(){if(reveal)return reveal;var b=m.querySelectorAll(".awp-row button");for(var i=0;i<b.length;i++)if(/^(Reveal answer|Show meaning|Show word)$/i.test((b[i].textContent||"").trim()))return b[i];return null;}'
+      + 'function ap(){if(bs)return;bs=true;try{st.setAttribute("data-answer-curtain",hd?"hidden":"shown");cb.textContent=hd?"Show Answer":"Hide Answer";cb.setAttribute("aria-pressed",hd?"false":"true");var n=cd.querySelectorAll(AS);for(var i=0;i<n.length;i++){n[i].classList.toggle("pe-curtain-masked",hd);hd?n[i].setAttribute("aria-hidden","true"):n[i].removeAttribute("aria-hidden");}if(!mk.parentNode)bar.insertBefore(mk,bar.firstChild);mk.hidden=!hd;cb.hidden=!!(reveal&&!reveal.disabled);mk.classList.toggle("awp-sr",cb.hidden);}finally{bs=false;}}'
       + 'function tg(){hd=!hd;if(!hd){var r=fR();if(r&&!r.hidden&&!r.disabled)r.click();}ap();}'
       + 'cb.addEventListener("click",tg);'
       + 'm.addEventListener("click",function(e){var b=e.target&&e.target.closest?e.target.closest("button"):null;if(!b||b===cb||b===rb||b===sb)return;if(b===fR()||(b.closest&&b.closest(".awp-choices"))){hd=false;ap();}},true);'
@@ -918,12 +921,12 @@
       + 'var ss=window.speechSynthesis;'
       + 'function lv(){if(!ss||typeof ss.getVoices!=="function"||typeof window.SpeechSynthesisUtterance!=="function")return null;var v=[];try{v=ss.getVoices()||[];}catch(_){}var l=v.filter(function(x){return x&&x.localService===true;});if(!l.length)return null;var lg=(d.documentElement.lang||"en").toLowerCase().split("-")[0];return l.find(function(x){return x.default&&String(x.lang||"").toLowerCase().indexOf(lg)===0;})||l.find(function(x){return String(x.lang||"").toLowerCase().indexOf(lg)===0;})||l[0];}'
       + 'function stS(){sp=false;if(ss&&ss.cancel)try{ss.cancel();}catch(_){}rb.textContent="Read slide aloud";}'
-      + 'function rfS(){var ok=!!lv();rb.disabled=!ok;sb.disabled=!ok;nt.textContent=ok?"":"No on-device voice available.";if(!ok&&sp)stS();}'
+      + 'function rfS(){var ok=!!lv();rb.disabled=!ok;sb.disabled=!ok;nt.classList.toggle("awp-sr",!ok);nt.textContent=ok?"":"No on-device voice available.";if(!ok&&sp)stS();}'
       + 'function sT(){var p=[];(function w(n){if(!n)return;if(n.nodeType===3){var s=String(n.nodeValue||"").trim();if(s)p.push(s);return;}if(n.nodeType!==1||n.hidden||n.getAttribute("aria-hidden")==="true"||(n.classList&&(n.classList.contains("pe-curtain-masked")||n.classList.contains("pe-curtain-mask"))))return;for(var c=n.firstChild;c;c=c.nextSibling)w(c);})(cd);return p.join(". ");}'
       + 'sb.addEventListener("click",function(){if(!sb.disabled){sl=!sl;sb.setAttribute("aria-pressed",sl?"true":"false");}});'
       + 'rb.addEventListener("click",function(){if(rb.disabled)return;if(sp){stS();return;}var v=lv();if(!v){rfS();return;}var t=sT();if(!t)return;stS();var u=new window.SpeechSynthesisUtterance(t);u.voice=v;u.lang=v.lang||d.documentElement.lang||"en-US";u.rate=sl?0.75:1;sp=true;rb.textContent="Stop reading";u.onend=u.onerror=function(){sp=false;rb.textContent="Read slide aloud";};ss.speak(u);});'
       + 'if(ss){if(ss.addEventListener)ss.addEventListener("voiceschanged",rfS);else try{ss.onvoiceschanged=rfS;}catch(_){}}'
-      + 'window.addEventListener("pagehide",stS);var pg=m.querySelector(".awp-progress");if(typeof MutationObserver==="function"){if(pg)new MutationObserver(function(){hd=true;stS();ap();}).observe(pg,{childList:true,characterData:true,subtree:true});if(cd)new MutationObserver(function(){if(!bs)ap();}).observe(cd,{childList:true,subtree:true});}'
+      + 'window.addEventListener("pagehide",stS);var pg=m.querySelector(".awp-progress");if(typeof MutationObserver==="function"){if(pg)new MutationObserver(function(){hd=true;stS();ap();}).observe(pg,{childList:true,characterData:true,subtree:true});if(cd)new MutationObserver(function(){if(!bs)ap();}).observe(cd,{childList:true,subtree:true});if(reveal)new MutationObserver(function(){if(reveal.disabled&&!reveal.hidden)hd=false;ap();}).observe(reveal,{attributes:true,attributeFilter:["disabled"]});}'
       + 'ap();rfS();})();</script>';
     var bi = h.lastIndexOf('</body>');
     return bi >= 0 ? h.slice(0, bi) + rt + h.slice(bi) : h + rt;

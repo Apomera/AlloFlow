@@ -21,6 +21,35 @@ test.describe('Raptor independent night stars',()=>{
   });
 
 
+  test('moonlit terrain stays distinct from daylight and the star field shares the camera origin',async({page})=>{
+    const samples=await page.locator('[data-raptor-canvas]').evaluate((c:any)=>{
+      const w=window as any,stars=w.huntScene.getObjectByName('raptor-night-stars');
+      const copy=document.createElement('canvas');copy.width=c.width;copy.height=c.height;
+      const ctx=copy.getContext('2d')!;
+      const sample=(dayPhase:number)=>{
+        c._rhCommand('environment',{windSpeed:0,dayPhase,cloudCover:.18});
+        w.stepHunt(25);
+        ctx.drawImage(c,0,0);
+        // Sample the forest to the left of the owl, away from the HUD and sky.
+        const data=ctx.getImageData(0,Math.floor(c.height*.53),Math.floor(c.width*.28),Math.floor(c.height*.4)).data;
+        const rgb=[0,0,0];
+        for(let i=0;i<data.length;i+=4)for(let j=0;j<3;j++)rgb[j]+=data[i+j];
+        const [red,green,blue]=rgb.map(v=>v*4/data.length);
+        return {red,green,blue,light:.2126*red+.7152*green+.0722*blue,offset:stars.position.distanceTo(w.huntCamera.position)};
+      };
+      const noon=sample(.5),dusk=sample(.79),night=sample(.93);
+      c._rhCommand('view');const eye=sample(.93);
+      return {noon,dusk,night,eye};
+    });
+    const {noon,dusk,night,eye}=samples;
+    expect(noon.green).toBeGreaterThan(noon.blue);
+    expect(night.blue).toBeGreaterThan(night.red);
+    expect(night.light).toBeGreaterThan(16);expect(dusk.light).toBeGreaterThan(14);
+    expect(night.light).toBeLessThan(noon.light*.63);
+    for(const shot of [noon,dusk,night,eye])expect(shot.offset).toBeLessThan(.001);
+    expect(await page.evaluate(()=>(window as any).__events.errors)).toEqual([]);
+  });
+
   test('twinkles independently in rendered pixels and stays steady with reduced motion',async({page})=>{
     const canvas=page.locator('[data-raptor-canvas]');
     await canvas.evaluate((c:any)=>{c._rhCommand('assist');c._rhCommand('environment',{windSpeed:0,dayPhase:.93,cloudCover:.1});(window as any).advanceHunt(200);c._rhCommand('pause');});

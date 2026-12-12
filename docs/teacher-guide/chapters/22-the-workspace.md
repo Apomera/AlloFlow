@@ -201,7 +201,7 @@ If a lesson matters, save the project. Browser data clearing removes on-device w
 
 You will sometimes see a line on a tool panel reading *Needs AI setup*, offering to connect an AI or to use AlloFlow inside Gemini Canvas. Nothing is broken. AlloFlow separates the things that need a model from the things that do not.
 
-AI-dependent generation needs a configured backend. Browsing the catalog, Universal Settings, saving, exports, existing resources, and many core simulations remain available without one; an activity that generates content, calls a model, or performs an online lookup may not. Test the exact route you intend to use.
+Creating new material with AI requires an AI connection. Browsing the catalog, Universal Settings, saving, exports, existing resources, and many core simulations remain available without one; an activity that generates content, calls a model, or performs an online lookup may not. Test the exact route you intend to use.
 
 For the connection routes available in the current deployment, see [Troubleshooting](08-troubleshooting.md); for what leaves the device when you use one, see [Privacy and responsible AI](07-privacy-and-responsible-ai.md).
 

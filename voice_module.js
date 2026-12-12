@@ -101,7 +101,7 @@
         result = window.__alloT(key, params);
       }
     } catch (_) {}
-    result = result && result !== key ? String(result) : String(fallback || '');
+    result = typeof result === 'string' && result.trim() && result !== key ? result : String(fallback || '');
     if (params && typeof params === 'object') {
       Object.keys(params).forEach(function (name) {
         result = result.split('{' + name + '}').join(String(params[name]));
@@ -109,6 +109,27 @@
     }
     return result;
   };
+
+  // Classify failures using stable browser codes. Keep provider messages for
+  // the existing error callback, never for a toast or a screen reader.
+  function voiceInputReason(error) {
+    var reason = error && (error.original || error);
+    if ((error && error.alloMicLeftOff) || (reason && reason.alloMicLeftOff)) return 'mic-left-off';
+    var code = String(reason && (reason.error || reason.name || reason.code) || '').toLowerCase();
+    if (/^(?:not-allowed|permission-denied|notallowederror|securityerror)$/.test(code)) return 'permission-denied';
+    return code;
+  }
+
+  function voiceInputIssue(error, fallback) {
+    var code = voiceInputReason(error);
+    if (code === 'mic-left-off') return translateVoiceText('launch_pad.mic_gate_left_off', 'The microphone was left off.');
+    if (code === 'permission-denied') return translateVoiceText('voice.microphone_permission_denied', 'Microphone access was denied. Voice input stopped.');
+    if (/^(?:audio-capture|notfounderror|devicesnotfounderror)$/.test(code)) return translateVoiceText('voice.microphone_not_detected', "No microphone was detected. Check your microphone or headset connection, then try Voice Access again.");
+    if (/^(?:notreadableerror|trackstarterror|invalidstateerror)$/.test(code)) return translateVoiceText('voice.microphone_busy', "The microphone is busy. Close other apps using it and try again.");
+    if (code === 'network') return translateVoiceText('voice.network_error', "Browser speech lost its connection. Check your internet connection or switch Voice Input to On-device Whisper.");
+    if (code === 'aborted' || code === 'aborterror') return translateVoiceText('voice.input_cancelled', "Voice input cancelled.");
+    return fallback || translateVoiceText('voice.microphone_failed', "The microphone could not start. Check its connection and permissions.");
+  }
 
   function normalizeVoiceEngine(value) {
     var engine = String(value || '').trim().toLowerCase();
@@ -275,23 +296,23 @@
     opts = opts || {};
     var normalized = normalizeVoiceEngine(engine);
     if (normalized === 'whisper') return {
-      engine: 'browser-whisper', requestedEngine: 'whisper', engineLabel: 'On-device Whisper',
-      privacy: 'Audio stays on this device.'
+      engine: 'browser-whisper', requestedEngine: 'whisper', engineLabel: translateVoiceText('voice.engine_whisper', "On-device Whisper"),
+      privacy: translateVoiceText('voice.audio_local', "Audio stays on this device.")
     };
     if (normalized === 'gemini') return {
-      engine: 'gemini-audio', requestedEngine: 'gemini', engineLabel: 'Gemini cloud transcription',
-      privacy: 'Audio is sent to Gemini for transcription.'
+      engine: 'gemini-audio', requestedEngine: 'gemini', engineLabel: translateVoiceText('voice.engine_gemini', "Gemini cloud transcription"),
+      privacy: translateVoiceText('voice.audio_gemini', "Audio is sent to Gemini for transcription.")
     };
     if (normalized === 'off') return {
-      engine: 'off', requestedEngine: 'off', engineLabel: 'Voice input off', privacy: 'The microphone stays off.'
+      engine: 'off', requestedEngine: 'off', engineLabel: translateVoiceText('voice.engine_off', "Voice input off"), privacy: translateVoiceText('voice.audio_off', "The microphone stays off.")
     };
     if (opts.desktopWhisper) return {
-      engine: 'local-whisper', requestedEngine: 'webspeech', engineLabel: 'On-device Whisper',
-      privacy: 'Audio stays on this device.'
+      engine: 'local-whisper', requestedEngine: 'webspeech', engineLabel: translateVoiceText('voice.engine_whisper', "On-device Whisper"),
+      privacy: translateVoiceText('voice.audio_local', "Audio stays on this device.")
     };
     return {
-      engine: 'web-speech', requestedEngine: 'webspeech', engineLabel: 'Browser speech service',
-      privacy: 'Your browser may send audio to its speech provider.'
+      engine: 'web-speech', requestedEngine: 'webspeech', engineLabel: translateVoiceText('voice.engine_browser', "Browser speech service"),
+      privacy: translateVoiceText('voice.audio_browser', "Your browser may send audio to its speech provider.")
     };
   }
 
@@ -343,7 +364,7 @@
     var preparedTier = preparedWhisperTier(tier, lang);
     var result = { requested: requested, resolved: 'off', supported: false, reason: '', tier: preparedTier || tier, lang: lang, capabilities: caps };
 
-    if (requested === 'off') { result.reason = 'Voice input is turned off in settings.'; return result; }
+    if (requested === 'off') { result.reason = translateVoiceText('voice.input_disabled', "Voice input is turned off in settings."); return result; }
     if (caps.desktopWhisper && requested !== 'gemini') {
       result.resolved = 'desktop-whisper'; result.supported = true; return result;
     }
@@ -352,11 +373,11 @@
     if (isLocalSpeechOnly() && requested !== 'gemini') {
       result.resolved = 'whisper';
       if (iosCanvas) {
-        result.reason = 'On-device Whisper is paused inside Gemini Canvas on iPhone or iPad. Choose Gemini transcription.';
+        result.reason = translateVoiceText('voice.canvas_whisper_local', "On-device Whisper is paused inside Gemini Canvas on iPhone or iPad. Choose Gemini transcription.");
       } else if (!pcmCapable || !caps.dynamicImport) {
-        result.reason = 'On-device Whisper needs microphone, Web Audio, and modern module support.';
+        result.reason = translateVoiceText('voice.whisper_requirements', "On-device Whisper needs microphone, Web Audio, and modern module support.");
       } else if (requested !== 'whisper' && !preparedTier) {
-        result.reason = 'Voice input needs the on-device speech model. Download it in Speech setup.';
+        result.reason = translateVoiceText('voice.model_needed', "Voice input needs the on-device speech model. Download it in Speech setup.");
       } else {
         result.supported = true;
       }
@@ -364,24 +385,24 @@
     }
     if (requested === 'webspeech') {
       result.resolved = 'webspeech'; result.supported = caps.webSpeech;
-      result.reason = result.supported ? '' : 'Browser speech recognition is unavailable.';
+      result.reason = result.supported ? '' : translateVoiceText('voice.web_unavailable', "Browser speech recognition is unavailable.");
       return result;
     }
     if (requested === 'whisper') {
       result.resolved = 'whisper'; result.supported = pcmCapable && caps.dynamicImport;
       if (iosCanvas) {
         result.supported = false;
-        result.reason = 'On-device Whisper is paused inside Gemini Canvas on iPhone or iPad to prevent the Canvas from restarting. Choose Gemini or Browser speech.';
+        result.reason = translateVoiceText('voice.canvas_whisper', "On-device Whisper is paused inside Gemini Canvas on iPhone or iPad to prevent the Canvas from restarting. Choose Gemini or Browser speech.");
       } else {
-        result.reason = result.supported ? '' : 'On-device Whisper needs microphone, Web Audio, and modern module support.';
+        result.reason = result.supported ? '' : translateVoiceText('voice.whisper_requirements', "On-device Whisper needs microphone, Web Audio, and modern module support.");
       }
       return result;
     }
     if (requested === 'gemini') {
       result.resolved = 'gemini'; result.supported = geminiCapable;
       result.reason = result.supported ? '' : (geminiAudioCapability.reason === 'missing-gemini-key'
-        ? 'Gemini transcription needs a configured Gemini cloud-services key.'
-        : 'Gemini transcription needs microphone access and a configured Gemini audio bridge.');
+        ? translateVoiceText('voice.gemini_key_needed', "Gemini transcription needs a configured Gemini cloud-services key.")
+        : translateVoiceText('voice.gemini_bridge_needed', "Gemini transcription needs microphone access and a configured Gemini audio bridge."));
       return result;
     }
     if (!iosCanvas && preparedTier && pcmCapable && caps.dynamicImport) {
@@ -394,8 +415,8 @@
       result.resolved = 'whisper'; result.supported = true; return result;
     }
     result.reason = iosCanvas
-      ? 'On-device Whisper is paused inside Gemini Canvas on iPhone or iPad. Choose Gemini transcription or Browser speech.'
-      : 'Speech-to-text is not available on this device.';
+      ? translateVoiceText('voice.canvas_auto', "On-device Whisper is paused inside Gemini Canvas on iPhone or iPad. Choose Gemini transcription or Browser speech.")
+      : translateVoiceText('voice.device_unavailable', "Speech-to-text is not available on this device.");
     return result;
   }
 
@@ -819,7 +840,7 @@
       }).catch(function (err) {
         cleanup();
         var msg = (err && err.name === 'NotAllowedError' && !err.alloMicLeftOff)
-          ? 'Microphone access denied. Enable it in your browser settings to use voice input.'
+          ? translateVoiceText('voice.permission_help', "Microphone access denied. Enable it in your browser settings to use voice input.")
           : (err && err.message) || 'Could not start microphone';
         var wrapped = new Error(msg);
         wrapped.original = err;
@@ -1417,7 +1438,7 @@
       if (!AC) { reject(new Error('Web Audio is unavailable.')); return; }
       lease = acquireVoiceSession('speech-setup', {
         mode: 'microphone', label: 'Microphone test', engine: 'browser-whisper',
-        engineLabel: 'On-device test', privacy: 'Audio stays on this device.', onStop: cancel
+        engineLabel: translateVoiceText('voice.engine_test', "On-device test"), privacy: translateVoiceText('voice.audio_local', "Audio stays on this device."), onStop: cancel
       });
       navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } }).then(function (opened) {
         if (cancelled) {
@@ -1802,8 +1823,8 @@
         mode: 'microphone',
         label: 'Dictation Studio',
         engine: 'browser-whisper',
-        engineLabel: 'On-device Whisper',
-        privacy: 'Audio stays on this device unless you choose Gemini check.',
+        engineLabel: translateVoiceText('voice.engine_whisper', "On-device Whisper"),
+        privacy: translateVoiceText('voice.audio_check', "Audio stays on this device unless you choose Gemini check."),
         onStop: function () { stop(); }
       });
       emitStatus('recording', { elapsedSec: elapsedSec });
@@ -2405,6 +2426,8 @@
       // alloMicLeftOff: the person chose "Not now" in the Canvas microphone dialog. Nothing was denied or blocked.
       var err = error instanceof Error ? error : new Error(String(error && error.alloMicLeftOff && error.message || error && error.error || error || 'Speech recognition failed.'));
       var errorDetail = Object.assign({ fatal: false }, detail || {});
+      var cause = voiceInputReason(error);
+      if (cause === 'permission-denied' || cause === 'mic-left-off') errorDetail.reason = cause;
       _recordHandsFreeError(errorDetail.engine || engineMeta.engine || (engineChoice && engineChoice.resolved), err, errorDetail);
       if (typeof opts.onError === 'function') {
         try { opts.onError(err, errorDetail); } catch (_) {}
@@ -2426,11 +2449,15 @@
     }
 
     function failStart(error, message) {
-      var err = emitError(error, { fatal: true, phase: 'starting', engine: engineChoice && engineChoice.resolved });
+      message = voiceInputIssue(error, message);
+      var err = emitError(error, { fatal: true, phase: 'starting', engine: engineChoice && engineChoice.resolved, message: message });
       active = false;
       generation += 1;
       cleanupCapture();
-      setState('error', { reason: 'unavailable', message: message || err.message, error: err });
+      var reason = voiceInputReason(error);
+      setState(reason === 'mic-left-off' ? 'idle' : 'error', {
+        reason: reason === 'mic-left-off' || reason === 'permission-denied' ? reason : 'unavailable', message: message, error: err
+      });
       if (typeof opts.onEnd === 'function') {
         try { opts.onEnd({ reason: 'unavailable', error: err }); } catch (_) {}
       }
@@ -2660,21 +2687,18 @@
           if (code === 'aborted') return;
           errorStreak += 1;
           var fatal = code === 'not-allowed' || code === 'service-not-allowed' || code === 'audio-capture' || errorStreak >= 3;
-          emitError(error, { fatal: fatal, phase: 'listening', engine: engineMeta.engine });
+          var spokenIssue = voiceInputIssue(error, code === 'service-not-allowed'
+            ? translateVoiceText('voice.web_unavailable', "Browser speech recognition is unavailable.")
+            : translateVoiceText('voice.engine_repeated_errors', '{engine} stopped after repeated errors.', { engine: engineMeta.engineLabel }));
+          emitError(error, { fatal: fatal, phase: 'listening', engine: engineMeta.engine, message: fatal ? spokenIssue : '' });
           if (fatal) {
             active = false;
             generation += 1;
             cleanupCapture();
-            var fatalMessage = error && error.alloMicLeftOff ? error.message : code === 'not-allowed' || code === 'service-not-allowed'
-              ? translateVoiceText('voice.microphone_permission_denied', 'Microphone permission was not granted.')
-              : code === 'audio-capture'
-                ? translateVoiceText('voice.microphone_not_detected', 'No microphone was detected. Check your microphone or headset connection, then try Voice Access again.')
-                : code === 'network'
-                  ? translateVoiceText('voice.network_error', 'Browser speech lost its connection. Check your internet connection or switch Voice Input to On-device Whisper.')
-                  : translateVoiceText('voice.engine_repeated_errors', '{engine} stopped after repeated errors.', { engine: engineMeta.engineLabel });
-            setState('error', {
-              reason: code,
-              message: fatalMessage,
+            var leftOff = voiceInputReason(error) === 'mic-left-off';
+            setState(leftOff ? 'idle' : 'error', {
+              reason: leftOff ? 'mic-left-off' : code,
+              message: spokenIssue,
               error: error
             });
             if (typeof opts.onEnd === 'function') {
@@ -2720,11 +2744,11 @@
       try {
         if (engineChoice.resolved === 'webspeech' || engineChoice.resolved === 'desktop-whisper') return startWeb(myGeneration);
         Promise.resolve(startPcm(myGeneration)).catch(function (error) {
-          if (active && generation === myGeneration) failStart(error, error && error.message ? error.message : 'Voice input could not start.');
+          if (active && generation === myGeneration) failStart(error, translateVoiceText('voice.control_start_failed', "Voice input could not start."));
         });
         return true;
       } catch (error) {
-        return failStart(error, error && error.message ? error.message : 'Voice input could not start.');
+        return failStart(error, translateVoiceText('voice.control_start_failed', "Voice input could not start."));
       }
     }
 
@@ -2774,7 +2798,7 @@
       if (!active || paused || !outputSuspended) return false;
       outputSuspended = false;
       if (engineChoice.resolved === 'webspeech' || engineChoice.resolved === 'desktop-whisper') {
-        try { startWeb(generation); } catch (error) { failStart(error, 'Voice input could not resume after playback.'); return false; }
+        try { startWeb(generation); } catch (error) { failStart(error, translateVoiceText('voice.resume_after_playback_failed', "Voice input could not resume after playback.")); return false; }
       } else {
         transitionPcmContextForOutput(false);
         setState('listening', { message: translateVoiceText('voice.engine_listening', '{engine} is listening.', { engine: engineMeta.engineLabel }) });
@@ -3284,13 +3308,13 @@
     }
     function fail(error, fallbackMessage) {
       var leftOff = !!(error && error.alloMicLeftOff);
-      if (leftOff) fallbackMessage = error.message;
+      if (leftOff) fallbackMessage = voiceInputIssue(error);
       var err = error instanceof Error ? error : new Error((error && error.error) || fallbackMessage || 'Dictation unavailable');
       releaseActive();
       // Choosing "Not now" is not a failure: the controls go back to rest, with one line saying the microphone is off.
       setState(leftOff ? 'idle' : 'error', {
-        message: fallbackMessage || err.message || translateVoiceText('voice.dictation_unavailable', 'Dictation unavailable.'),
-        reason: leftOff ? 'mic-left-off' : (error && error.error) || 'error',
+        message: fallbackMessage || translateVoiceText('voice.dictation_unavailable', 'Dictation unavailable.'),
+        reason: leftOff ? 'mic-left-off' : (error && error.error) || (voiceInputReason(error) === 'permission-denied' ? 'permission-denied' : 'error'),
         error: err
       });
       if (typeof opts.onError === 'function') {
@@ -3311,7 +3335,7 @@
           }
         }
       });
-      if (!session.supported) return fail(new Error('Audio recording is not supported.'), 'Audio recording is not supported in this browser.');
+      if (!session.supported) return fail(new Error('Audio recording is not supported.'), translateVoiceText('voice.recording_unsupported', "Audio recording is not supported in this browser."));
       session.result.then(function (audio) {
         if (generation !== myGeneration || activeDictationController !== controller) return;
         // The microphone is closed by now. Drop the meter here rather than
@@ -3341,7 +3365,7 @@
           setState('idle', { message: '', reason: 'cancelled' });
           return;
         }
-        fail(error, error && error.message ? error.message : 'Could not transcribe that recording.');
+        fail(error, voiceInputIssue(error, translateVoiceText('voice.dictation_failed', "Dictation failed. Please try again.")));
       });
       return true;
     }
@@ -3367,9 +3391,7 @@
             }
             return;
           }
-          fail(error, code === 'not-allowed' || code === 'permission-denied'
-            ? 'Microphone permission was not granted.'
-            : meta.engineLabel + ' is unavailable.');
+          fail(error, voiceInputIssue(error, translateVoiceText('voice.engine_unavailable', '{engine} is unavailable.', { engine: meta.engineLabel })));
         },
         onEnd: function () {
           if (generation !== myGeneration) return;
@@ -3421,39 +3443,39 @@
       var localOnly = isLocalSpeechOnly();
       var iosCanvas = isIosCanvasVoiceSurface();
 
-      if (requested === 'off') return fail(new Error('Voice input is off'), 'Voice input is turned off in settings.');
+      if (requested === 'off') return fail(new Error('Voice input is off'), translateVoiceText('voice.input_disabled', "Voice input is turned off in settings."));
       if (localDesktopWhisper && requested !== 'gemini') {
-        return startWebSpeech({ engine: 'local-whisper', engineLabel: 'On-device Whisper', privacy: 'Audio stays on this device.' }, myGeneration);
+        return startWebSpeech({ engine: 'local-whisper', engineLabel: translateVoiceText('voice.engine_whisper', "On-device Whisper"), privacy: translateVoiceText('voice.audio_local', "Audio stays on this device.") }, myGeneration);
       }
       if ((requested === 'whisper' || (requested === 'auto' && isWhisperLoaded())) && caps.mediaRecorder && !iosCanvas) {
-        return startRecordedEngine('whisper', { engine: 'browser-whisper', engineLabel: 'Browser Whisper', privacy: 'Audio stays in this browser.' }, myGeneration);
+        return startRecordedEngine('whisper', { engine: 'browser-whisper', engineLabel: translateVoiceText('voice.engine_local_browser', "Browser Whisper"), privacy: translateVoiceText('voice.audio_in_browser', "Audio stays in this browser.") }, myGeneration);
       }
       // Blocked host fns are truthy; host policy (student AI off, audio not approved) decides.
       if (requested === 'gemini') {
         if (caps.mediaRecorder && typeof opts.callGeminiAudio === 'function' && !opts.callGeminiAudio._alloQrBlocked && getGeminiAudioCapability(opts).available) {
-          return startRecordedEngine('gemini', { engine: 'gemini-audio', engineLabel: 'Cloud AI transcription', privacy: 'Audio is sent to the configured AI provider.' }, myGeneration);
+          return startRecordedEngine('gemini', { engine: 'gemini-audio', engineLabel: translateVoiceText('voice.engine_cloud', "Cloud AI transcription"), privacy: translateVoiceText('voice.audio_provider', "Audio is sent to the configured AI provider.") }, myGeneration);
         }
-        return fail(new Error('Cloud AI transcription unavailable'), 'Cloud AI transcription is not available right now.');
+        return fail(new Error('Cloud AI transcription unavailable'), translateVoiceText('voice.cloud_unavailable', "Cloud AI transcription is not available right now."));
       }
       if (localOnly) {
         if (caps.mediaRecorder && !iosCanvas) {
-          return startRecordedEngine('whisper', { engine: 'browser-whisper', engineLabel: 'Browser Whisper', privacy: 'Audio stays in this browser.' }, myGeneration);
+          return startRecordedEngine('whisper', { engine: 'browser-whisper', engineLabel: translateVoiceText('voice.engine_local_browser', "Browser Whisper"), privacy: translateVoiceText('voice.audio_in_browser', "Audio stays in this browser.") }, myGeneration);
         }
-        return fail(new Error('Local speech-to-text unavailable'), 'Local speech-to-text is not available on this device.');
+        return fail(new Error('Local speech-to-text unavailable'), translateVoiceText('voice.local_unavailable', "Local speech-to-text is not available on this device."));
       }
       if (caps.webSpeech) {
-        return startWebSpeech({ engine: 'web-speech', engineLabel: 'Browser speech service', privacy: 'Your browser may send audio to its speech provider.' }, myGeneration);
+        return startWebSpeech({ engine: 'web-speech', engineLabel: translateVoiceText('voice.engine_browser', "Browser speech service"), privacy: translateVoiceText('voice.audio_browser', "Your browser may send audio to its speech provider.") }, myGeneration);
       }
       if (requested === 'whisper' && !caps.mediaRecorder) {
-        return fail(new Error('MediaRecorder unavailable'), 'Browser Whisper needs audio recording support.');
+        return fail(new Error('MediaRecorder unavailable'), translateVoiceText('voice.whisper_recording', "Browser Whisper needs audio recording support."));
       }
-      return fail(new Error('No speech engine available'), 'Speech-to-text is not available on this device.');
+      return fail(new Error('No speech engine available'), translateVoiceText('voice.device_unavailable', "Speech-to-text is not available on this device."));
     }
     function stop() {
       if (state === 'idle' || state === 'error') return;
       stoppedByUser = true;
       if (session && typeof session.stop === 'function') {
-        try { session.stop(); } catch (e) { fail(e, 'Could not stop dictation.'); return; }
+        try { session.stop(); } catch (e) { fail(e, translateVoiceText('voice.stop_failed', "Could not stop dictation.")); return; }
       }
       if (engineMeta.engine === 'browser-whisper' || engineMeta.engine === 'gemini-audio') {
       setState('transcribing', { message: translateVoiceText('voice.transcribing_with', 'Transcribing with {engine}...', { engine: engineMeta.engineLabel }) });

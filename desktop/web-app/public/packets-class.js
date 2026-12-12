@@ -1,0 +1,1085 @@
+(function (w, doc) {
+  'use strict';
+  const kit = w.AlloPacketClass, build = w.AlloPacketClassBuild, service = w.AlloPacketClassMailbox;
+  const levels = w.AlloPacketClassLevels;
+  const returns = w.AlloPacketClassReturns;
+  const $ = id => doc.getElementById(id);
+  const show = (id, on) => { $(id).hidden = !on; };
+  const say = (id, text) => { $(id).textContent = text; };
+  const pages = ['class', 'materials', 'review', 'share-panel', 'dashboard', 'progress'];
+  let sampleClass = false, startingWithNames = false;
+  const previews = [];
+  let group, variants = [], page = 'class', busy = false, requiresReview = false;
+  let pendingTitle;
+  let client, tracking, reopening = false, remaining = [], timer, polling, lastCheck = 0;
+  let prepared, filePlan, fileFrom;
+  const links = new Map(), submissions = new Map(), latest = new Map(), closed = new Set();
+  const many = (n, one, more) => n + ' ' + (n === 1 ? one : more || one + 's');
+  function add(parent, tag, text, name) {
+    const el = doc.createElement(tag);
+    if (text !== undefined) el.textContent = text;
+    if (name) el.className = name;
+    parent.appendChild(el);
+    return el;
+  }
+  function button(parent, text, action) {
+    const el = add(parent, 'button', text, 'btn');
+    el.type = 'button';
+    el.onclick = action;
+    return el;
+  }
+  function fill(el, choices) {
+    Object.entries(choices).forEach(([k, v]) => el.add(new Option(v, k)));
+  }
+  function focuses(el) {
+    for (const [label, keys] of [
+      ['Phonological awareness', ['rhyming', 'syllable_counting']],
+      ['Phonemic awareness', ['isolation', 'blending', 'segmentation']],
+      ['Phonics and reading', ['missing_letter', 'vocab_meaning', 'read_along']],
+      ['Mathematics', ['math_ccc']]
+    ]) {
+      const group = add(el, 'optgroup');
+      group.label = label;
+      for (const key of keys) group.appendChild(new Option(kit.focus[key], key));
+    }
+  }
+  function problem(text) {
+    say('problem', text);
+    if (text) $('problem').focus();
+  }
+  function go(name) {
+    problem('');
+    say('notice', '');
+    page = name;
+    pages.forEach(id => show(id, name === id));
+    drafts.visit(name);
+    show('resume', name === 'class' && !group);
+    const making = name !== 'dashboard' && name !== 'progress';
+    show('local', name === 'class' || name === 'share-panel');
+    doc.querySelector('.steps').hidden = !making;
+    doc.querySelector('.class-head p').hidden = name !== 'class' || !!group;
+    const step = Math.min(3, pages.indexOf(name));
+    doc.querySelectorAll('.steps li').forEach((li, i) => {
+      if (i === step) li.setAttribute('aria-current', 'step');
+      else li.removeAttribute('aria-current');
+      li.classList.toggle('done', i < step);
+    });
+    const title = $(name).querySelector('h2');
+    // A file picker can replace the contents of the same busy panel. Wait
+    // for the task to release it before returning keyboard focus inside.
+    if ($(name).inert) pendingTitle = title;
+    else title.focus({ preventScroll: true });
+    title.scrollIntoView({ block: 'nearest' });
+  }
+  async function task(job) {
+    if (busy) return;
+    busy = true;
+    problem('');
+    const locked = $(page), trigger = doc.activeElement;
+    locked.inert = true;
+    try { await job(); }
+    catch (e) { problem(e.message || 'Something went wrong. Try again.'); }
+    finally {
+      busy = false;
+      locked.inert = false;
+      say('notice', '');
+      const next = pendingTitle || trigger;
+      pendingTitle = null;
+      if ($(page) === locked && locked.contains(next) && (doc.activeElement === trigger || doc.activeElement === doc.body))
+        next.focus({preventScroll:true});
+    }
+  }
+  function save(name, contents, type) {
+    const blob = contents instanceof Blob ? contents : new Blob([contents], { type: type || 'application/json' });
+    const href = URL.createObjectURL(blob), a = doc.createElement('a');
+    a.download = name;
+    a.href = href;
+    doc.body.appendChild(a);
+    a.click();
+    a.remove();
+    setTimeout(() => URL.revokeObjectURL(href), 30000);
+  }
+  function openFile(source, handle) {
+    const el = $(source);
+    el.onchange = () => {
+      const file = el.files[0];
+      el.value = '';
+      if (!file) return;
+      task(async () => {
+        if (file.size > 65536) throw Error('Choose the small teacher file with up to 40 students.');
+        handle(await file.text());
+      });
+    };
+    el.click();
+  }
+  function brief(p) {
+    const tools = Object.keys(kit.supports).filter(k => p[k]).map(k => kit.supports[k]);
+    return [kit.focus[p.focus], kit.difficulty[levels.effective(p.focus, p.difficulty)],
+      p.focus === 'read_along' ? 'Full passage' : 'Up to ' + p.count, kit.language[p.language], ...tools].filter(Boolean).join(' · ');
+  }
+  function levelOptions(el, focus, chosen, inherited, scope = 'Class') {
+    const ids = levels.levels(focus);
+    el.replaceChildren();
+    el.parentElement.hidden = !ids.length;
+    if (!ids.length) return;
+    if (inherited) el.add(new Option(scope + ' · ' + kit.difficulty[levels.effective(focus, inherited.difficulty)], ''));
+    for (const id of ids) el.add(new Option(kit.difficulty[id], id));
+    el.value = !chosen && inherited ? '' : levels.effective(focus, chosen);
+  }
+  function fields(parent, target, inherited, change, scope = 'Class') {
+    const grid = add(parent, 'div', undefined, 'setting-grid');
+    const current = k => target[k] ?? (inherited || kit.defaults)[k];
+    function one(key, title, opts, section) {
+      const field = add(section, 'label', title), el = add(field, 'select');
+      el.dataset.setting = key;
+      const bool = key in kit.supports;
+      const text = val => bool ? (val ? 'On' : 'Off') : opts[val];
+      if (inherited) el.add(new Option(scope + ' · ' + text(inherited[key]), ''));
+      if (key === 'focus') focuses(el);
+      else fill(el, opts);
+      el.value = key in target ? String(target[key]) : inherited ? '' : String(kit.defaults[key]);
+      el.onchange = () => {
+        if (el.value === '') delete target[key];
+        else target[key] = bool ? el.value === 'true' : el.value;
+        if (key === 'focus' || key === 'difficulty') adapt();
+        change();
+      };
+      return el;
+    }
+    const first = parent.id === 'common' && startingWithNames;
+    const prompt = first && group.students.length === 1 ? 'What will this student practice?' : 'What will most students practice?';
+    const activity = one('focus', first ? prompt : 'Practice', kit.focus, first ? $('first-practice') : grid);
+    if (first) activity.setAttribute('aria-describedby','default-summary');
+    const difficulty = one('difficulty', 'Difficulty', kit.difficulty, grid);
+    const hint = add(grid, 'p', '', 'small level-hint');
+    hint.setAttribute('role', 'status');
+    const cap = add(grid, 'label', 'Item limit (1–40)'), count = add(cap, 'input');
+    count.dataset.setting = 'count';
+    count.type = 'number'; count.min = 1; count.max = 40;
+    if (inherited) count.placeholder = scope + ' · ' + inherited.count;
+    count.value = target.count ?? (inherited ? '' : kit.defaults.count);
+    count.onchange = () => {
+      if (!count.checkValidity()) {
+        count.value = target.count ?? (inherited ? '' : kit.defaults.count);
+        return problem('Use a whole number from 1 to 40. The previous limit is still in place.');
+      }
+      problem('');
+      if (!count.value) {
+        delete target.count;
+        if (!inherited) count.value = kit.defaults.count;
+      } else target.count = Number(count.value);
+      change();
+    };
+    function adapt() {
+      const focus = current('focus');
+      cap.hidden = focus === 'read_along';
+      levelOptions(difficulty, focus, target.difficulty, inherited, scope);
+      hint.textContent = levels.describe(focus, current('difficulty'));
+    }
+    adapt();
+    if (scope === 'Class') {
+      one('language', 'Offer home-language help', kit.language, grid);
+      add(parent, 'p', 'Students can switch written help back to English. Audio stays in the lesson language.', 'small');
+    }
+    const panel = add(parent, 'details');
+    add(panel, 'summary', scope === 'Lesson' ? 'Language and reading supports' : 'Reading supports');
+    const supports = add(panel, 'div', undefined, 'setting-grid');
+    if (scope === 'Lesson') one('language', 'Offer home-language help', kit.language, supports);
+    Object.entries(kit.supports).forEach(([k, name]) => one(k, name, { false: 'Off', true: 'On' }, supports));
+    add(panel, 'p', 'Students can adjust these tools while practicing.', 'small');
+  }
+  function listStudents() {
+    const host = $('individuals');
+    host.replaceChildren();
+    const rows = [];
+    let visible = 8, matches = [];
+    show('find-box', group.students.length > 7);
+    function filter() {
+      const match = $('find').value.trim().toLowerCase();
+      matches = rows.filter(r => r.code.toLowerCase().includes(match));
+      const first = new Set(matches.slice(0,visible));
+      for (const r of rows) {
+        r.row.hidden = !first.has(r);
+        if (r.row.hidden) r.row.open = false;
+        if (r.next) r.next.hidden = matches.indexOf(r) === matches.length - 1;
+      }
+      say('find-count', !matches.length ? 'No matching code name.' :
+        match || rows.length > 8 ? 'Showing ' + Math.min(matches.length,visible) + ' of ' + many(matches.length,'student') : '');
+      show('find-more', matches.length > visible);
+      show('find-clear', !!match);
+    }
+    $('find').oninput = () => { visible = 8; filter(); };
+    $('find-clear').onclick = () => {
+      $('find').value = '';
+      $('find').oninput();
+      $('find').focus();
+    };
+    $('find-more').onclick = () => {
+      const first = matches[visible];
+      visible += 8;
+      filter();
+      first?.label.focus();
+    };
+    const base = { ...kit.defaults, ...group.defaults };
+    for (const student of group.students) {
+      const row = add(host, 'details'), label = add(row, 'summary');
+      row.setAttribute('name','student-editor');
+      const r = { code:student.code, row, label };
+      rows.push(r);
+      add(label, 'strong', student.code);
+      const info = add(label, 'span', '', 'small');
+      const update = () => { info.textContent = brief(kit.resolve(group, student)); refreshRoll(); };
+      info.textContent = brief(kit.resolve(group, student));
+      row.ontoggle = () => {
+        if (!row.open || !row.isConnected) return;
+        if (label.getBoundingClientRect().top < 0) label.scrollIntoView({block:'start'});
+        if (row.childElementCount > 1) return;
+        fields(row, student.profile, base, update);
+        const tools = add(row, 'div', '', 'class-tools');
+        r.next = button(tools, 'Next student', () => {
+          const i = matches.indexOf(r) + 1, next = matches[i];
+          if (!next) return;
+          if (i >= visible) { visible += 8; filter(); }
+          row.open = false;
+          next.row.open = true;
+          next.label.focus({preventScroll:true});
+          next.label.scrollIntoView({block:'start'});
+        });
+        r.next.hidden = matches.indexOf(r) === matches.length - 1;
+        button(tools, 'Done', () => {
+          row.open = false;
+          $('personal').open = false;
+          $('personal').querySelector('summary').focus();
+        }).className = 'bare';
+      };
+    }
+    filter();
+  }
+  for (const panel of doc.querySelectorAll('details[name="class-settings"]')) panel.ontoggle = () => {
+    if (panel.open && panel.getBoundingClientRect().top < 0) panel.scrollIntoView({block:'start'});
+  };
+  function refreshRoll() {
+    const plans = kit.plan(group);
+    say('class-title', sampleClass ? 'Sample class' : 'Your class');
+    show('sample-start', sampleClass);
+    if (startingWithNames) {
+      const p = { ...kit.defaults, ...group.defaults };
+      const level = levels.effective(p.focus,p.difficulty);
+      say('default-summary', [level && kit.difficulty[level], p.focus !== 'read_along' && 'Up to ' + many(p.count,'item'),
+        p.language === 'en' ? 'English directions' : kit.language[p.language] + ' help'].filter(Boolean).join(' · '));
+    }
+    const pending = [];
+    for (const student of group.students) {
+      const c = kit.checkInFor(student, kit.resolve(group, student));
+      if (c && !c.reviewed) pending.push(c);
+    }
+    say('roll', many(group.students.length, 'student') + ' · ' + many(plans.length, 'practice version') +
+      (pending.length ? ' · ' + many(pending.length, 'follow-up') : ''));
+    show('class-totals-option', !sampleClass && pending.some(c => c.totals));
+    edits.update();
+  }
+  function clearVersions() {
+    prepared = null;
+    for (const url of previews.splice(0)) URL.revokeObjectURL(url);
+    $('versions').replaceChildren();
+    $('checks').replaceChildren();
+    $('one-code').replaceChildren();
+    $('zip-options').replaceChildren();
+    $('zip-groups').open = false;
+    $('download').onclick = null;
+    $('version-find').value = '';
+    say('recipient-names', '');
+    say('not-included', '');
+    variants = [];
+  }
+  function rebuildSettings() {
+    $('common').replaceChildren();
+    $('first-practice').replaceChildren();
+    show('first-practice',startingWithNames);
+    show('default-summary',startingWithNames);
+    fields($('common'), group.defaults, null, () => { refreshRoll(); listStudents(); });
+    listStudents();
+    refreshRoll();
+  }
+  function renderClass(next, fresh = false) {
+    const same = !fresh && group && next && group.students.length === next.students.length &&
+      group.students.every((s,i) => s.code === next.students[i].code);
+    group = next;
+    if (!same) {
+      drafts.reset();
+      edits.reset(group);
+      materials.clear();
+    } else materials.refresh();
+    $('class-totals').checked = false;
+    clearVersions();
+    $('find').value = '';
+    show('empty', !next);
+    show('students', !!next);
+    if (!next) {
+      say('class-title','Choose your class');
+      $('first-practice').replaceChildren();
+    }
+    for (const el of $('class').querySelectorAll('details')) el.open = false;
+    $('common').replaceChildren();
+    $('individuals').replaceChildren();
+    if (next) rebuildSettings();
+  }
+  function setClass(next, sample) {
+    progress.clear();
+    filePlan = fileFrom = null;
+    show('class-checklist', false);
+    sampleClass = !!sample;
+    // Lists of code names start with a single visible activity choice.
+    // Keep that same control in place while editing, saving and undoing.
+    startingWithNames = !!next && !Object.keys(next.defaults).length && next.students.every(s => !Object.keys(s.profile).length);
+    for (const id of ['words', 'class-choices', 'passage', 'facts', 'today', 'codes']) $(id).value = '';
+    $('class-choice-tools').open = false;
+    $('lang').value = 'en';
+    reading.clear();
+    if (sample) $('words').value = 'cat, hat, bat, mat, sun, run, fish, dish';
+    renderClass(next, true);
+    go('class');
+  }
+  const materials = w.AlloPacketClassMaterials.create({
+    $, add, button, show, say, many, brief, fields, getClass: () => group, go, problem
+  });
+  const edits = w.AlloPacketClassSettings.mount({
+    $, add, button, show, say, many, getClass: () => group, rebuild:rebuildSettings, isSample: () => sampleClass
+  });
+  function detail(parent, heading, lines) {
+    const box = add(parent, 'details');
+    add(box, 'summary', heading);
+    const ul = add(box, 'ul');
+    lines.forEach(t => add(ul, 'li', t));
+    return box;
+  }
+  function adjustLesson(parent, codes, listType) {
+    if (codes.length === 1) {
+      if (listType) button(parent, 'Edit list for ' + codes[0], () => materials.editMaterial(listType, codes[0])).className = 'bare';
+      button(parent, 'Adjust for ' + codes[0] + ' today', () => materials.editStudent(codes[0])).className = 'bare';
+      return;
+    }
+    const box = add(parent, 'details');
+    add(box, 'summary', 'Adjust one student for today');
+    const select = add(add(box, 'label', 'Student code name'), 'select');
+    for (const code of codes) select.add(new Option(code, code));
+    if (listType) button(box, 'Edit this list', () => materials.editMaterial(listType, select.value)).className = 'bare';
+    button(box, 'Edit this lesson', () => materials.editStudent(select.value));
+  }
+  async function make(lesson) {
+    const data = { recording: reading.recording };
+    for (const id of ['words', 'facts', 'passage', 'lang']) data[id] = $(id).value;
+    // Shared vocabulary alternatives must never reach spelling or sound
+    // activities which happen to use the same class word list.
+    const source = v => v.input || (v.profile.focus === 'vocab_meaning' && lesson.wordPool) || data;
+    for (const v of lesson.variants) {
+      const type = kit.material(v.profile.focus);
+      const input = source(v);
+      if (input === lesson.wordPool) v.profile.count = Math.min(v.profile.count,input.count);
+      v.targeted = !!(lesson.targeted || v.targeted);
+      v.key = JSON.stringify([v.profile, input[type], input.choiceCount,
+        type === 'passage' ? [data.lang, reading.serial] : '', v.targeted, lesson.trial]);
+      // Once shared, even an identical new assignment needs its own return checklist.
+      const same = !prepared && variants.find(old => old.key === v.key && old.ready && !old.ready.notes.length);
+      // The generic preview has no learner identity. Names are attached only at delivery.
+      if (same) v.ready = same.ready;
+    }
+    clearVersions();
+    variants = lesson.variants;
+    const host = $('versions');
+    const issues = new Map(), meanings = new Set(), cards = [];
+    function issue(v, message, blocked) {
+      const type = kit.material(v.profile.focus);
+      const key = JSON.stringify([type, message, blocked, v.input && v.codes]);
+      if (!issues.has(key)) issues.set(key, { type, message, blocked, codes: [] });
+      issues.get(key).codes.push(...v.codes);
+    }
+    let ready = 0, skipped = false, incompleteAudio = false;
+    requiresReview = false;
+    for (const [i, v] of variants.entries()) {
+      say('notice', 'Preparing version ' + (i + 1) + ' of ' + variants.length + '…');
+      await new Promise(resolve => setTimeout(resolve, 1));
+      const row = add(host, 'details', undefined, 'version');
+      const p = v.profile;
+      const heading = add(row, 'summary');
+      const description = [kit.focus[p.focus], kit.difficulty[levels.effective(p.focus, p.difficulty)],
+        v.input && !(lesson.mixed && v.targeted) && 'Individual list'].filter(Boolean);
+      let title, names;
+      if (lesson.mixed) {
+        const recipients = add(heading, 'span', '', 'version-students');
+        names = add(recipients, 'strong', v.codes.join(', '));
+        add(recipients, 'span', v.targeted ? 'Retry list' : 'Regular practice', v.targeted ? 'retry-kind' : 'regular-kind');
+        title = add(heading, 'span', description.join(' · '), 'small');
+      } else {
+        title = add(heading, 'strong', description.join(' · '));
+        names = add(heading, 'span', v.codes.join(', '), 'small');
+      }
+      try {
+        if (!v.ready) v.ready = await build.make(p, source(v), returns.packetId(), v.targeted, lesson.trial);
+        const r = v.ready;
+        ready += v.codes.length;
+        title.textContent = description.concat(p.focus === 'read_along' ? r.sample :
+          many(r.total, p.focus === 'math_ccc' ? 'fact' : 'word')).join(' · ');
+        if (p.focus === 'read_along') {
+          const passage = add(row, 'p', data.passage, 'passage-sample');
+          passage.lang = data.lang;
+          passage.dir = 'auto';
+          if (data.passage.length > 300) passage.tabIndex = 0;
+        }
+        else add(row, 'p', r.sample);
+        const settings = [levels.describe(p.focus, p.difficulty),
+          p.focus === 'read_along' && 'Passage in ' + $('lang').selectedOptions[0].text,
+          p.language === 'en' ? 'English directions' : 'Help in ' + kit.language[p.language],
+          ...Object.keys(kit.supports).filter(k => p[k]).map(k => kit.supports[k])].filter(Boolean);
+        add(row, 'p', settings.join(' · '), 'small');
+        if (r.choices?.length) {
+          const options = add(row,'details');
+          add(options,'summary','Check answer choices');
+          add(options,'p',source(v).choiceCount ?
+            'Extra words are used when their meanings fit. Other choices come from the word bank or the practice list.' :
+            'Other choices come from the word bank or the practice list.','small');
+          const examples = [...new Set(r.choices.map(c => c.example).filter(Boolean))];
+          if (examples.length === 1) add(options,'p','Example students can open — ' + examples[0],'small');
+          for (const choice of r.choices) {
+            add(options,'strong',choice.word + ' — ' + choice.answer);
+            if (choice.hint) add(options,'p','Hint — ' + choice.hint,'small');
+            if (examples.length > 1) add(options,'p','Example — ' + choice.example,'small');
+            const other = add(options,'ul');
+            for (const line of choice.alternatives) add(other,'li',line);
+          }
+        }
+        for (const meaning of r.meanings) meanings.add(meaning);
+        for (const note of r.notes) issue(v, note, false);
+        if (r.notes.length && p.focus === 'read_along') incompleteAudio = true;
+        else if (r.notes.length) skipped = true;
+        row.open = variants.length === 1;
+        const actions = add(row, 'div', '', 'actions');
+        if (/^https?:$/.test(location.protocol)) {
+          // Avoid a second copy of every audio-rich lesson on a large class list.
+          row.ontoggle = () => {
+            if (!row.open || !row.isConnected) return;
+            row.ontoggle = null;
+            const url = URL.createObjectURL(new Blob([r.html], { type: 'text/html' }));
+            previews.push(url);
+            const peek = add(actions, 'a', 'Try this lesson', 'btn');
+            peek.href = 'packets-try.html#' + url;
+            peek.target = '_blank';
+            peek.rel = 'noopener';
+            actions.prepend(peek);
+          };
+        }
+        button(actions, 'Save a preview', () => save('Preview.html', r.html, 'text/html')).className = 'bare';
+      } catch (e) {
+        const reason = e.message || 'Change the material or choose a different activity.';
+        issue(v, reason, true);
+        title.textContent += ' · Needs a fix';
+        add(row, 'p', reason);
+      }
+      const edit = add(row, 'div');
+      const listType = v.input && kit.material(p.focus);
+      adjustLesson(edit, v.codes, listType);
+      cards.push({ row, names, edit, codes: v.codes, listType });
+    }
+    const total = lesson.included.length, all = ready === total;
+    const checks = $('checks'), definitions = meanings.size > 0;
+    show('checks', !!issues.size || definitions);
+    const labels = {words:'Edit words', facts:'Edit math facts', passage:'Edit passage'};
+    for (const item of [...issues.values()].sort((a,b) => Number(b.blocked) - Number(a.blocked))) {
+      const notice = add(checks, 'div', '', 'warning');
+      add(notice, 'strong', (item.blocked ? 'Needs a fix' : item.type === 'passage' ? 'Check the recording' : 'Words left out') + ' · ' + item.codes.join(', '));
+      add(notice, 'p', item.message);
+      button(notice, labels[item.type], () => materials.editMaterial(item.type, item.codes[0])).className = 'bare';
+      adjustLesson(notice, item.codes);
+    }
+    if (definitions) {
+      detail(checks, 'Review word meanings (' + meanings.size + ')', [...meanings]).open = true;
+      const sets = variants.filter(v => v.profile.focus === 'vocab_meaning');
+      const separate = sets.filter(v => v.input).flatMap(v => v.codes);
+      const wordActions = add(checks,'div','','class-tools');
+      if (sets.some(v => !v.input))
+        button(wordActions, separate.length ? 'Edit class words' : 'Edit vocabulary words',
+          () => materials.editMaterial('words')).className = 'bare';
+      if (separate.length === 1)
+        button(wordActions, 'Edit words for ' + separate[0], () => materials.editMaterial('words', separate[0])).className = 'bare';
+      else if (separate.length) button(wordActions, 'Edit individual lists', materials.open).className = 'bare';
+    }
+    say('summary', (lesson.trial ? 'One-lesson trial · ' : '') + ready + ' of ' + total + ' ready · ' + many(variants.length, 'version') +
+      (lesson.mixed ? ' · ' + many(lesson.retries,'retry list') + ' · ' + (total - lesson.retries) + ' regular' : '') +
+      (total < group.students.length ? ' · ' + (group.students.length - total) + ' not selected' : '') +
+      (all ? '' : '. Fix the items below before sharing.'));
+    show('version-search', total > 6);
+    show('version-missing', false);
+    show('version-status', false);
+    $('version-find').oninput = () => {
+      const text = $('version-find').value.trim().toLowerCase();
+      let matches = 0;
+      for (const { row, names, edit, codes, listType } of cards) {
+        const found = codes.filter(code => code.toLowerCase().includes(text));
+        row.hidden = !found.length;
+        names.textContent = found.join(', ');
+        // A shared version can have several students. Only offer edits for the names in view.
+        if (codes.length > 1 && found.length) {
+          edit.replaceChildren();
+          adjustLesson(edit, found, listType);
+        }
+        matches += found.length;
+      }
+      show('version-missing', !matches);
+      show('version-status', matches < total);
+      say('version-status', 'Showing ' + matches + ' of ' + total + '. Sharing still includes all ' + total + ' selected students.');
+    };
+    $('approve').checked = false;
+    requiresReview = definitions || skipped || incompleteAudio;
+    const checksDone = [definitions && 'the word meanings', skipped && 'the words left out', incompleteAudio && 'the sentences without a recording'].filter(Boolean);
+    say('acknowledge', 'I reviewed ' + checksDone.join(' and ') + '.');
+    show('approval', requiresReview && all);
+    show('share', all);
+    $('share').disabled = requiresReview;
+    go('review');
+  }
+  focuses($('today'));
+  const languages = w.AlloPacketClassDraft.languages;
+  fill($('lang'), languages);
+  const reading = w.AlloPacketClassReading.mount({
+    $, say, show, task, problem, languages, refresh: materials.refresh,
+    changed: () => drafts.changed(),
+    canAttach: () => !busy && page === 'materials' && !$('passage-box').hidden
+  });
+  const drafts = w.AlloPacketClassDraft.mount({
+    $, add, button, say, show, save, task, problem, reading, materials, edits,
+    getClass: () => group, setClass, isSample: () => sampleClass
+  });
+  for (const name of ['input','change','click']) $('materials').addEventListener(name,event => {
+    if (!group || event.composedPath().includes($('draft-tools'))) return;
+    if (name === 'click' && (!event.target.closest('button') ||
+        ['make','back','recording-open','recording-make','pick-done','personal-more'].includes(event.target.id))) return;
+    if (event.target.type === 'search') return;
+    drafts.changed();
+  });
+  function openTeacherFiles(id) {
+    const picker = $(id);
+    picker.onchange = () => {
+      const files = Array.from(picker.files);
+      picker.value = '';
+      if (!files.length) return;
+      task(async () => {
+        say('notice', 'Checking the selected files…');
+        const opened = await w.AlloPacketClassImport.openSelection(files, kit, w.AlloPacketResults);
+        if (opened.draft) return drafts.resume(opened.draft);
+        setClass(opened.group);
+        progress.prime(opened.work);
+        if (opened.checklist) rememberChecklist(opened.checklist);
+        if (opened.tracking) {
+          tracking = opened.tracking;
+          const note = many(tracking.assignments, 'assignment') + ' · ' + many(tracking.rows.length, 'student lesson') +
+            (opened.work.sessions.length ? ' · ' + many(opened.work.sessions.length, 'local result') : '');
+          say('reconnect-note', note + '. Connect to check returns. Only use files from the same class.');
+          share(true);
+        } else if (filePlan) fileDashboard(filePlan, 'class');
+        else if (opened.work.sessions.length) progress.open('class', [], false);
+      });
+    };
+    picker.click();
+  }
+  $('open').onclick = () => openTeacherFiles('source');
+  $('use').onclick = () => task(() => setClass(kit.parse($('codes').value)));
+  $('sample').onclick = () => setClass(kit.roster({ kind: kit.kind, version: 1, defaults: { count: 8 },
+    students: [{ code: 'BlueFox', profile: { focus: 'blending', language: 'es', largeText: true } },
+      { code: 'RedPanda', profile: { focus: 'isolation', count: 4, difficulty: 'easy' } },
+      { code: 'GreenOwl', profile: { focus: 'rhyming', spacing: true } },
+      { code: 'GoldFinch', profile: { focus: 'isolation', difficulty: 'medium', count: 4, readingGuide: true },
+        checkIn: { since: Date.now() - 4 * 86400000, before: { focus: 'isolation', difficulty: 'stretch' },
+          after: { focus: 'isolation', difficulty: 'medium' }, totals: { days: 2, count: 8, right: 3 } } }] }), true);
+  $('clear').onclick = () => { if (edits.canLeave(drafts.dirty())) setClass(null); };
+  function classFile() {
+    const file = kit.teacherFile(group, !sampleClass && $('class-totals').checked);
+    if (sampleClass) for (const s of file.students) { delete s.checkIn; delete s.kept; }
+    return file;
+  }
+  function saveClass() {
+    save('Packets-class-settings.json', JSON.stringify(classFile(), null, 2));
+    edits.saved();
+  }
+  $('save-class').onclick = saveClass;
+  const progress = w.AlloPacketClassReviewUI.mount({
+    $, add, button, many, focuses, levelOptions, task, save, go, openFile, renderClass, followup, nextLesson,
+    getClass: () => group,
+    saveClass, onReturns:draw, preparePersonal, differentList
+  });
+  $('progress-open').onclick = () => progress.open('class', [], sampleClass);
+  const mailResults = () => Array.from(submissions.values(),r=>r.session);
+  async function reviewReturns() {
+    const active = client;
+    if (!active || fileFrom) throw Error('Go back to Class returns to reconnect.');
+    say('notice','Checking for new work…');
+    const status = await refresh(true);
+    if (active !== client || !status) throw Error('Go back to Class returns to reconnect.');
+    if (status.error) throw Error(status.error);
+    return {sessions:mailResults(), warning:status.message};
+  }
+  $('progress-returns').onclick = () => progress.open('dashboard', mailResults(), false,
+    client && !fileFrom ? reviewReturns : null);
+  $('next').onclick = $('revise').onclick = materials.open;
+  $('back').onclick = $('revise-students').onclick = () => go('class');
+  $('from-passage').onclick = () => {
+    const words = kit.passageWords($('passage').value);
+    if (!words.length) return problem('Enter the English passage first.');
+    if ($('words').value.trim() && !w.confirm('Replace the current word list with words from this passage?')) return;
+    $('words').value = words.join(', ');
+    $('class-choices').value = '';
+    $('class-choice-tools').open = false;
+    materials.refresh();
+    problem('');
+    $('words').focus();
+  };
+  $('make').onclick = () => {
+    const lesson = materials.validate();
+    if (lesson) task(() => make(lesson));
+  };
+  $('approve').onchange = () => { $('share').disabled = requiresReview && !$('approve').checked; };
+  function zipChoices(plan) {
+    const size = bytes => bytes < 1000000 ? Math.ceil(bytes/1000) + ' KB' : (bytes/1000000).toFixed(1) + ' MB';
+    const host = $('zip-options');
+    host.replaceChildren();
+    show('zip-groups', plan.parts.length > 1);
+    const download = (name, rows, end) => task(async () => {
+      const zip = await build.archive(rows, (done,total) =>
+        say('notice', 'Preparing the ZIP · ' + done + ' of ' + total + ' files ready…'));
+      save(name, zip);
+      if (rows.length === plan.rows.length) drafts.completed();
+      if (end) end();
+    });
+    say('file-count', many(plan.rows.length, 'personalized practice file') + ' ready · about ' + size(plan.bytes));
+    $('download').onclick = () => download('Packets-student-files.zip',plan.rows);
+    if (plan.parts.length < 2) return;
+    for (const [i,part] of plan.parts.entries()) {
+      const line = add(host,'div','','zip-option');
+      const label = 'Group ' + (i+1) + ' of ' + plan.parts.length;
+      add(line,'strong',label + ' · about ' + size(part.bytes));
+      add(line,'p',part.rows.map(r=>r.code).join(', '),'small');
+      const action = button(line, 'Save group ' + (i+1), () => download('Packets-student-files-' +
+        String(i+1).padStart(2,'0') + '.zip',part.rows, () => {
+        action.textContent = 'Save group ' + (i+1) + ' again';
+        say('receipt-zip-' + i,'Download requested');
+      }));
+      const result = add(line,'span','','small');
+      result.id = 'receipt-zip-' + i;
+      result.setAttribute('role','status');
+    }
+  }
+  $('share').onclick = () => {
+    if (!variants.length || variants.some(v => !v.ready) || (requiresReview && !$('approve').checked)) return;
+    const selected = new Set(variants.flatMap(v => v.codes));
+    const codes = group.students.map(s => s.code).filter(code => selected.has(code));
+    const others = group.students.map(s => s.code).filter(code => !selected.has(code));
+    if (!prepared) {
+      prepared = returns.prepare(group, variants);
+      zipChoices(build.downloads(variants));
+      $('file-tracking').open = false;
+    }
+    say('file-plan', 'Track ' + many(codes.length, 'selected student') + '. Answers and scores stay out of the teacher copy.');
+    show('recording-link', variants.some(v => v.ready.lesson.classReading));
+    $('recipients').open = !!others.length && group.students.length <= 8;
+    say('recipient-label', 'For ' + codes.length + ' of ' + many(group.students.length, 'student'));
+    say('recipient-names', codes.join(', '));
+    say('not-included', others.length ? 'Not included today · ' + others.join(', ') : '');
+    const select = $('one-code');
+    select.replaceChildren(new Option('Choose a student…', ''));
+    for (const code of codes) select.add(new Option(code, code));
+    const single = codes.length === 1;
+    say('download', single ? 'Save a ZIP copy' : 'Save student files (.zip)');
+    $('download').classList.toggle('btn', !single);
+    $('download').classList.toggle('bare', single);
+    say('offline-tip', single ? 'Share the HTML file privately. The student can work offline and return a results file.' :
+      'Unzip the folder. Give each student only their own file. They can work offline and return a results file.');
+    $('one-file').open = single;
+    $('one-file').classList.toggle('single', single);
+    $('download').classList.toggle('btn-primary', !single);
+    $('download-one').classList.toggle('btn-primary', single);
+    select.hidden = $('one-file').querySelector('label').hidden = single;
+    if (single) {
+      select.value = codes[0];
+      $('download').before($('one-file'));
+    } else $('download').after($('one-file'));
+    select.onchange = () => {
+      $('download-one').disabled = !select.value;
+      say('download-one', select.value ? 'Save file for ' + select.value : 'Save this file');
+    };
+    select.onchange();
+    share(false);
+  };
+  $('download-one').onclick = () => task(() => {
+    const code = $('one-code').value, v = variants.find(item => item.codes.includes(code));
+    if (!v || !v.ready) throw Error('Choose one student from this lesson.');
+    save('Practice-' + code + '.html', build.individual(v, code), 'text/html');
+    if ($('one-code').options.length === 2) drafts.completed();
+  });
+
+  // The checklist is a separate teacher download. It never enters the student ZIP.
+  function rememberChecklist(plan) {
+    filePlan = plan;
+    show('class-checklist', true);
+  }
+  function saveChecklist(plan) {
+    const {received} = returns.reconcile(plan.rows, progress.work().sessions);
+    const file = returns.teacherCopy(classFile(), plan, received);
+    const stamp = new Date(plan.created).toISOString().slice(0,10);
+    save('Packets-teacher-copy-' + stamp + '.json', JSON.stringify(file, null, 2));
+    edits.saved();
+    rememberChecklist(file.fileReturns);
+    if (plan === prepared) prepared = filePlan;
+    if (fileFrom) tracking = filePlan;
+    say('notice', 'Keep this teacher copy private. Reopen it with the original results to review scores.');
+  }
+  function fileDashboard(plan, from) {
+    reset();
+    rememberChecklist(plan);
+    fileFrom = from;
+    tracking = plan;
+    go('dashboard');
+    draw();
+  }
+  $('class-checklist').onclick = () => fileDashboard(filePlan, 'class');
+  $('file-dashboard').onclick = () => fileDashboard(prepared, 'share-panel');
+  $('save-checklist').onclick = () => saveChecklist(prepared);
+  $('import-fallback').onclick = $('add-returns').onclick = () => $('return-files').click();
+  $('return-files').onchange = () => {
+    const files = Array.from($('return-files').files);
+    $('return-files').value = '';
+    if (!files.length) return;
+    task(async () => {
+      say('notice', 'Checking the selected results…');
+      await progress.addFiles(files);
+      clearExample();
+      if ($('return-more').open) {
+        $('return-more').open = false;
+        $('return-more').querySelector('summary').focus();
+      }
+      draw();
+    });
+  };
+
+  // Connected delivery is a separate, explicit path. Never persist links or the owner credential.
+  function reset() {
+    clearInterval(timer);
+    returnList.clear();
+    polling = null;
+    $('refresh').disabled = false;
+    fileFrom = null;
+    links.clear(); latest.clear(); submissions.clear(); closed.clear();
+    client = null; tracking = null; remaining = [];
+    $('endpoint').value = $('owner').value = '';
+    say('receipt', '');
+    say('return-checked', '');
+    $('return-more').open = false;
+  }
+  function share(reopen) {
+    reopening = reopen;
+    show('recipients', !reopen);
+    show('reconnect-note', reopen);
+    show('offline', !reopen);
+    show('credentials', true);
+    show('publishing', false);
+    $('connected').open = reopen;
+    $('share-panel').querySelector('h2').textContent = reopen ? 'Reconnect to check returns' : 'Share with students';
+    $('connected').querySelector('summary').textContent = reopen ? 'Connect to the same Class Mailbox' : 'Make private links with automatic returns · Pilot';
+    go('share-panel');
+  }
+  $('return').onclick = () => { reset(); go(reopening ? 'class' : 'review'); };
+  $('reopen').onclick = () => openTeacherFiles('tracking-file');
+  $('connect').onclick = () => task(async () => {
+    if (!w.isSecureContext || !/^https?:$/.test(location.protocol)) throw Error('Open the trusted HTTPS version of Packets to connect.');
+    const url = $('endpoint').value.trim(), token = $('owner').value.trim();
+    $('owner').value = '';
+    const mailboxHash = w.AlloWordSoundsTakeHome.sha256(url).hex;
+    if (reopening && mailboxHash !== tracking.mailboxHash) throw Error('Use the mailbox address that created these links.');
+    say('notice', 'Connecting to your Class Mailbox…');
+    client = await service.connect(url, token);
+    if (reopening) return dashboard();
+    tracking = { kind: 'alloflow-packets-assignment', version: 1, mailboxHash, rows: [] };
+    remaining = variants.flatMap(v => v.codes.map(code => ({ code, variant: v })));
+    show('credentials', false);
+    show('offline', false);
+    show('publishing', true);
+  });
+  $('cancel').onclick = () => { reset(); share(false); };
+  function clearExample() {
+    // Even when testing the mailbox with the sample roster, only actual returns belong in this review.
+    if (sampleClass && group) {
+      for (const student of group.students) { delete student.checkIn; delete student.kept; }
+      sampleClass = false;
+      refreshRoll();
+    }
+  }
+  function dashboard() {
+    clearExample();
+    go('dashboard');
+    draw();
+    clearInterval(timer);
+    timer = setInterval(() => { if (page === 'dashboard' && !doc.hidden && !busy) refresh(); }, 60000);
+    lastCheck = Date.now();
+    if (reopening) refresh();
+  }
+  async function publish() {
+    const end = new Date(Date.now() + Number($('life').value) * 86400000).toISOString();
+    while (remaining.length) {
+      say('notice', 'Preparing private links. ' + many(remaining.length, 'student') + ' left…');
+      const { code, variant } = remaining[0];
+      let result;
+      try { result = await client.publish({ ...variant.ready.lesson, classCode: code }, end); }
+      catch (e) {
+        if (tracking.rows.length) dashboard();
+        throw Error((e.message || 'Could not create the link.') + ' ' + many(remaining.length, 'student') + ' still waiting for a link.');
+      }
+      const url = new URL('packets-lesson.html', location.href);
+      url.hash = result.fragment;
+      links.set(result.packId, url.href);
+      tracking.rows.push({ packId: result.packId, expiresAt: result.expiresAt, code, focus: variant.profile.focus, total: variant.ready.total });
+      remaining.shift();
+    }
+    drafts.completed();
+    dashboard();
+  }
+  $('retry').onclick = $('publish').onclick = () => task(publish);
+  $('track').onclick = () => {
+    if (fileFrom) saveChecklist(tracking);
+    else save('Packets-teacher-tracking.json', JSON.stringify(kit.track(tracking), null, 2));
+  };
+  $('results').onclick = () => {
+    const zip = w.AlloPacketZip.create();
+    let i = 0;
+    for (const result of submissions.values()) zip.add('result-' + (++i) + '.json', JSON.stringify(result.takeHomeResult));
+    save('Packets-class-results.zip', new Blob(zip.finish(), { type: 'application/zip' }));
+  };
+  $('disconnect').onclick = () => {
+    if (fileFrom) {
+      const to = fileFrom === 'share-panel' && variants.length ? 'share-panel' : 'class';
+      reset();
+      go(to);
+      return;
+    }
+    if (links.size && !w.confirm('Close this dashboard? Save your tracking file and copy the student links first. Active links will keep working.')) return;
+    reset();
+    go(variants.length ? 'review' : 'class');
+  };
+  // Use a single-use handoff to a new tab so reviewing an item cannot clear the dashboard or class.
+  const followupKey = 'packets-class-followup/2';
+  function nextLesson(codes, rows, trial) {
+    const inputs = drafts.inputs();
+    try { openDraft(w.AlloPacketClassReview.nextLesson(group, codes, rows, inputs, trial)); }
+    catch (e) { problem(e.message || 'Check the selected students and try again.'); }
+  }
+  function followup(r, review, codes) {
+    let roster;
+    if (codes) roster = w.AlloPacketClassReview.practiceGroup(group, r, codes);
+    else {
+      const student = group && group.students.find(s => s.code === r.code);
+      const settings = student ? kit.resolve(group, student) : {};
+      const profile = { ...settings, focus: r.focus, count: Math.min(40, review.length, settings.count || 40) };
+      roster = kit.roster({ kind: kit.kind, version: 1, students: [{ code: r.code, profile }] });
+    }
+    openDraft({roster, inputs:{ [kit.material(r.focus)]: [...new Set(review)].slice(0,40).join(', ') }, targeted:true});
+  }
+  function preparePersonal(lists, includeClass = false) {
+    const review = w.AlloPacketClassReview;
+    try {
+      const inputs = drafts.inputs();
+      openDraft(includeClass ? review.mixedDraft(group,lists,inputs) : review.personalDraft(group, lists));
+    }
+    catch (e) { problem(e.message || 'Check the individual lists and try again.'); }
+  }
+  function differentList(row) {
+    const type = kit.material(row.profile.focus);
+    let items = [];
+    // The class may have an unfinished list or no material at all. The new
+    // editor can always start empty. Never copy a student's private retry list.
+    if (type !== 'passage' && $(type).value.trim()) {
+      try {
+        const parsed = build.inspect(type,$(type).value);
+        items = type === 'words' ? parsed.words :
+          parsed.facts.map(f => w.AlloPacketMathPractice.factWord(f,w.AlloWordSoundsTakeHome).word);
+      } catch (_) { items = []; }
+    }
+    try { openDraft(w.AlloPacketClassReview.differentList(group,row,items)); }
+    catch (e) { problem(e.message || 'Check the code name and try again.'); }
+  }
+  function offerPracticeFile(draft) {
+    const dialog = $('practice-backup'), saveButton = $('backup-save');
+    const clips = $('backup-clips'), trigger = doc.activeElement;
+    const dashboard = page === 'dashboard';
+    say('backup-close',dashboard ? 'Back to class returns' : 'Back to review');
+    clips.checked = !!draft.recording;
+    show('backup-audio',!!draft.recording);
+    say('backup-status','');
+    say('backup-instructions','Save a private draft for ' + many(draft.group.students.length,'student') +
+      '. To continue, choose Open class file in Make for my class. ' +
+      (dashboard ? 'Class returns stay here.' : 'Your review stays here.'));
+    saveButton.onclick = () => {
+      try {
+        const result = w.AlloPacketClassDraft.encode({...draft,recording:clips.checked ? draft.recording : undefined});
+        save(result.name,result.body);
+        say('backup-status','Download requested. Keep this teacher file private.');
+        $('backup-close').focus();
+      } catch (e) { say('backup-status',e.message); }
+    };
+    const close = () => {
+      saveButton.onclick = null;
+      if (dialog.open && dialog.close) dialog.close();
+      else { dialog.removeAttribute('open'); trigger?.focus(); }
+    };
+    $('backup-close').onclick = close;
+    dialog.onclose = () => { if (!dialog.open) saveButton.onclick = null; };
+    if (dialog.showModal) dialog.showModal();
+    else {
+      dialog.setAttribute('open','');
+      dialog.onkeydown = event => { if (event.key === 'Escape') close(); };
+    }
+    // Start before the optional recording checkbox and both actions. The
+    // teacher can read the privacy note before making a download choice.
+    $('backup-title').focus();
+  }
+  function openDraft(source) {
+    const {inputs,roster} = source;
+    const audio = inputs.passage && w.AlloPacketClassRecordings.match(reading.recording,inputs.passage,inputs.lang);
+    let draft;
+    try {
+      draft = w.AlloPacketClassDraft.practice({...source,recording:audio?.options || undefined});
+    } catch (e) { problem(e.message); return; }
+    let tab;
+    try {
+      tab = w.open('', '_blank');
+      if (!tab) throw Error();
+      tab.opener = null;
+      // Send only recordings matching the draft text and language. Some
+      // managed browsers also block session storage or limit audio size.
+      tab.sessionStorage.setItem(followupKey, JSON.stringify({...source,at:Date.now(),recording:draft.recording}));
+      tab.location.replace('packets-class.html#follow-up');
+      say(page === 'progress' ? 'notice' : 'receipt', 'Opened practice for ' + many(roster.students.length, 'student') + ' in a new tab.');
+    } catch (_) {
+      if (tab) try { tab.close(); } catch (_) {}
+      offerPracticeFile(draft);
+    }
+  }
+  const returnList = w.AlloPacketClassReturnsUI.mount({
+    $, add, button, detail, many, show, say, followup,
+    closeLink(id, code, heading) {
+      if (!client || !links.has(id) ||
+          !w.confirm('Close the link for ' + code + '? It will stop opening and accepting results.')) return;
+      task(async () => {
+        await client.revoke(id);
+        closed.add(id);
+        links.delete(id);
+        draw();
+        say('receipt', 'Link closed for ' + code + '.');
+      }).then(() => {
+        if (heading.closest('[hidden]')) $('view-all').focus();
+        else heading.focus();
+      });
+    }
+  });
+  function draw() {
+    if (!tracking) return;
+    const offline = !!fileFrom, combined = tracking.assignments > 1;
+    const work = progress.work();
+    const {received, unmatched, duplicates, conflicts} = returns.reconcile(tracking.rows, work.sessions, latest);
+    const canReview = (latest.size > 0 || work.sessions.length > 0) && !remaining.length;
+    const report = [unmatched && many(unmatched, 'result') + ' did not match this assignment',
+      duplicates && many(duplicates, 'duplicate') + ' ignored', conflicts && many(conflicts, 'conflict') + ' left out',
+      work.skipped && many(work.skipped, 'file or result', 'files or results') + ' skipped'].filter(Boolean);
+    show('file-report', report.length);
+    say('file-report', report.join(' · ') + (unmatched ? '. Review progress can use other practice from this class.' : ''));
+    show('keep', !offline && !reopening);
+    show('retry', remaining.length > 0);
+    show('track', !combined);
+    show('refresh', !offline);
+    show('add-returns', offline);
+    show('return-more', !offline);
+    show('poll-note', !offline);
+    show('results', submissions.size > 0);
+    show('progress-returns', canReview);
+    say('return-date', offline ? 'File assignment · ' + new Date(tracking.created).toLocaleDateString() : 'Class Mailbox');
+    say('return-help', offline ? (received.size === tracking.rows.length ?
+      'All files accounted for. A teacher copy saves checkmarks without scores.' :
+      'Add CSV, JSON or ZIP results. Save a teacher copy to keep the checkmarks.') :
+      (reopening ? 'Only the original tab can share student links.' : 'Share each link or QR code privately. Save the tracking file to check later.'));
+    say('track', offline ? 'Save teacher copy' : 'Save tracking file');
+    say('disconnect', offline ? (fileFrom === 'share-panel' && variants.length ? 'Back to sharing' : 'Back to class') : 'Disconnect and close');
+    $('progress-returns').classList.toggle('btn-primary', canReview);
+    $('track').className = !canReview && !offline && !reopening ? 'btn btn-primary' : 'bare';
+    $('add-returns').className = offline && !canReview ? 'btn btn-primary' : 'bare';
+    returnList.update({rows:tracking.rows, assignments:tracking.assignments, received, links, closed,
+      offline, combined, live:!offline && !reopening});
+  }
+  // A review opened during a dashboard check can share that same request.
+  // Keep its snapshot stable until the teacher asks for new work.
+  function refresh(manual = false) {
+    if (!client || polling) return polling;
+    const active = client;
+    polling = collectReturns(active,manual).finally(() => {
+      if (active === client) { polling = null; $('refresh').disabled = false; }
+    });
+    return polling;
+  }
+  async function collectReturns(active, manual) {
+    lastCheck = Date.now();
+    $('refresh').disabled = true;
+    if (manual) say('receipt', 'Checking for new work…');
+    try {
+      const rows = await active.collect(tracking.rows.map(r => r.packId), Array.from(submissions.keys()));
+      if (active !== client) return;
+      const accepted = [];
+      let rejected = false;
+      for (const item of rows) {
+        const r = tracking.rows.find(s => s.packId === item.packId);
+        const answer = item.submission.takeHomeResult;
+        const parsed = await w.AlloPacketResults.read(JSON.stringify(answer), { name: item.name });
+        if (active !== client) return;
+        const s = parsed.ok && parsed.sessions[0];
+        if (!returns.matches(r, s) || answer.learner !== r.code) {
+          rejected = true;
+          continue;
+        }
+        accepted.push({item,answer,s,r});
+      }
+      // Commit a complete check together. The dashboard shows the newest
+      // receipt for each link. Review needs all accepted days.
+      for (const {item,answer,s,r} of accepted) {
+        submissions.set(item.name, { takeHomeResult: answer, session: s });
+        const received = Date.parse(item.submission.mailboxReceipt.receivedAt) || 0;
+        if (!latest.has(r.packId) || latest.get(r.packId).received < received) {
+          latest.set(r.packId, { session: s, received });
+        }
+      }
+      draw();
+      say('return-checked', ' · Checked ' + new Date().toLocaleTimeString([], {hour:'numeric', minute:'2-digit'}));
+      const message = rows.more || rows.incomplete || rejected
+        ? 'Some returns could not be matched or are outside the latest 300 submissions. Check the AlloFlow inbox before following up.'
+        : '';
+      if ($('receipt').textContent !== message) say('receipt', message);
+      return {message};
+    } catch (e) {
+      const error = e.message || 'Try checking again.';
+      if (active === client) say('receipt',error);
+      return {error};
+    }
+  }
+  $('refresh').onclick = () => refresh(true);
+  doc.addEventListener('visibilitychange', () => {
+    if (!doc.hidden && page === 'dashboard' && !busy && Date.now() - lastCheck >= 60000) refresh();
+  });
+  // A slow connection can leave the DOM visible long before deferred scripts run.
+  show('class-boot', false);
+  show('empty', true);
+  show('resume', true);
+  if (location.hash === '#follow-up') {
+    try {
+      const raw = sessionStorage.getItem(followupKey);
+      sessionStorage.removeItem(followupKey);
+      history.replaceState(null, '', location.pathname);
+      const fromReview = JSON.parse(raw);
+      if (!fromReview || !Number.isFinite(fromReview.at) || Math.abs(Date.now() - fromReview.at) > 60000) throw Error();
+      const draft = w.AlloPacketClassDraft.practice(fromReview);
+      task(() => drafts.resume(draft,{fresh:fromReview.fresh}));
+    } catch (_) { problem('Open the practice draft again from Review progress or Class returns.'); }
+  }
+})(window, document);

@@ -1978,6 +1978,26 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
     });
   });
 
+  it('uses localized source instructions for both visible and accessible DBQ hints', () => {
+    const pack = JSON.parse(require('node:fs').readFileSync(resolve('lang/spanish_latin_america.js'), 'utf8'));
+    mount(Mod.LessonMapView, {
+      inputText: 'Compare the two accounts of the same historical event.',
+      handleGenerate: vi.fn(), aiTextAvailable: true,
+      t: key => key.split('.').reduce((o, k) => o?.[k], pack) || key,
+    });
+    act(() => host.querySelector('[data-lesson-map-more-activities-toggle]').click());
+    const select = host.querySelector('[data-lesson-map-subtype="dbq"]');
+    for (const [mode, name, hint] of [['links', 'dbq-links', pack.dbq.links_hint], ['custom', 'dbq-custom-docs', pack.dbq.sources_hint]]) {
+      act(() => {
+        select.value = mode;
+        select.dispatchEvent(new Event('change', { bubbles: true }));
+      });
+      const field = host.querySelector('[data-lesson-map-suboption="' + name + '"]');
+      expect(field.placeholder).toBe(hint);
+      expect(field.getAttribute('aria-label')).toBe(hint);
+    }
+  });
+
   it('exposes subtype pickers across all configurable Lesson Map boxes (formats, notes, anchor, quiz, frames, math, memory, applied, image, timeline, dbq, sort, persona, adventure, glossary, faq, analysis, plan, audit)', async () => {
     const handleGenerate = vi.fn(async () => {});
     const onLaunchMathFluency = vi.fn();
@@ -3393,7 +3413,7 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
 describe('LessonMapView full left-panel customization integration (zero drift & scoped IDs)', () => {
   const savedModules = {};
   const loadedKeys = [
-    'QuizModeStrategies', 'ViewSidebarPanelsModule', 'SidebarPanels',
+    'QuizModeStrategies', 'ViewSidebarPanelsModule', 'SidebarPanels', 'SidebarActivities', 'SidebarPractice',
     'AdventurePanel', 'SimplifiedPanel', 'ReadingSourceChoice', 'UniversalSettingsPanel',
     'MathPanel', 'DbqPanel', 'SourceInputPanel', 'GlossaryPanel', 'QuizPanel',
     'TimelinePanel', 'ConceptSortPanel', 'BrainstormPanel', 'ImagePanel', 'PersonaPanel',
@@ -3408,6 +3428,8 @@ describe('LessonMapView full left-panel customization integration (zero drift & 
     loadedKeys.forEach((k) => { savedModules[k] = window.AlloModules[k]; });
     loadAlloModule('quiz_mode_strategies.js');
     loadAlloModule('view_sidebar_panels_module.js');
+    loadAlloModule('view_sidebar_practice_module.js');
+    loadAlloModule('view_sidebar_activities_module.js');
     loadAlloModule('memory_aid_module.js');
     loadAlloModule('applied_challenge_module.js');
   });
@@ -4205,8 +4227,10 @@ describe('Lesson Map hardening pass — flow, batch, bilingual, intent, popup & 
     const hostSrc = fs.readFileSync(resolve('AlloFlowANTI.txt'), 'utf8');
     expect(hostSrc).toContain("onOpenWordSounds: typeof handleOpenWordSounds === 'function' ? () => { handleOpenWordSounds(); setLessonMapSurface('viewer'); } : null");
     expect(hostSrc).toContain("openSourceView: (opts) => { openSourceView(opts); setLessonMapSurface('viewer'); }");
-    expect(hostSrc).toContain("localStorage.setItem('alloflow_lesson_map_mode', 'off')");
-    expect(hostSrc).toContain('handlePreviewBlueprintStep(...args)');
+    expect(hostSrc).toContain('...View.createWorkspaceActions({');
+    const viewSrc = fs.readFileSync(resolve('view_lesson_map_source.jsx'), 'utf8');
+    expect(viewSrc).toContain("localStorage.setItem('alloflow_lesson_map_mode', 'off')");
+    expect(viewSrc).toContain('handlePreviewBlueprintStep(...args)');
 
     mount(Mod.LessonMapView, {
       inputText: 'Photosynthesis converts sunlight and water into glucose inside plant chloroplasts.',

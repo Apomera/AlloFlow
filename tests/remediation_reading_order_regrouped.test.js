@@ -95,6 +95,7 @@ const verdictFn = new Function('window', 'var PIPELINE_DEFAULTS = { targetScore:
 
 describe('the verdict', () => {
   const clean = (notes) => ({
+    verificationAudit: { score: 100, issues: [] },
     afterScore: 98, axeAudit: { score: 100, totalViolations: 0, totalIncomplete: 0 }, integrityCoverage: 100, fidelityNotes: notes,
     secondEngineAudit: { score: 100, failViolations: 0, potentialViolations: 0, manualViolations: 0, potentialFindings: [], manualFindings: [] },
   });

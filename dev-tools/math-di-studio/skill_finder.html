@@ -1,0 +1,71 @@
+<dialog id="guide-dialog" aria-labelledby="guide-title">
+ <div class="dialog-head between">
+  <h2 id="guide-title">Find a skill</h2>
+  <button id="guide-back" aria-controls="guide-search-panel">Back to results</button>
+  <button id="guide-close" aria-label="Close skill finder">×</button>
+ </div>
+ <div class="guide-grid">
+  <div id="guide-search-panel">
+   <div class="guide-search-box">
+    <label for="guide-query">Problem, skill or what you noticed</label>
+    <input type="search" id="guide-query" autocomplete="off" maxlength="120" aria-describedby="guide-tip" placeholder="Try 42 − 17 or counting jumps">
+    <p id="guide-tip">Use ? for a missing number. Leave names out.</p>
+    <div class="guide-select">
+     <select id="guide-topic" aria-label="Math topic"><option value="">All topics</option></select>
+     <button id="guide-clear">Clear</button>
+    </div>
+    <div class="between">
+     <div id="guide-count" role="status"></div>
+     <button id="guide-jump">View example</button>
+    </div>
+   </div>
+   <div id="guide-list" role="group" aria-label="Matching skills"></div>
+   <div id="guide-none" hidden>
+    <p id="guide-reason"></p>
+    <button id="guide-all">Show all topics</button>
+    <button id="guide-custom">Edit this equation</button>
+    <p id="guide-block"></p>
+   </div>
+  </div>
+  <div id="guide-detail" tabindex="0" role="region" aria-labelledby="guide-name">
+   <div id="guide-card">
+    <small id="guide-domain"></small>
+    <h3 id="guide-name" tabindex="-1"></h3>
+    <p id="guide-notice"></p>
+    <section class="guide-example">
+     <h4>1 · Model</h4>
+     <div class="guide-model">
+      <div>
+       <strong id="guide-math"></strong>
+       <p id="guide-show"></p>
+       <div id="guide-proof"></div>
+      </div>
+      <div id="guide-art" class="ws-copy"></div>
+     </div>
+    </section>
+    <section class="guide-invite">
+     <h4>2 · Try together</h4>
+     <strong id="guide-task"></strong>
+     <p id="guide-ask"></p>
+     <details id="guide-look"><summary>What to look for</summary>
+      <p id="guide-answer"></p>
+      <p><b>If needed</b> · <span id="guide-correct"></span></p>
+     </details>
+    </section>
+    <section class="guide-alone">
+     <h4>3 · Let the learner try</h4>
+     <p>After two together, give two without prompts. Ask the learner to show the first move on a final problem. They can speak, point, write or use objects.</p>
+    </section>
+    <nav class="guide-links" aria-label="Related skills">
+     <button id="guide-prior"></button>
+     <button id="guide-next"></button>
+    </nav>
+   </div>
+   <div id="guide-actions">
+    <div class="line"><button class="main" id="guide-plan" aria-haspopup="dialog">Preview lesson</button>
+     <button id="guide-add" aria-haspopup="dialog">Add this problem</button></div>
+    <div id="guide-action-note"></div>
+   </div>
+  </div>
+ </div>
+</dialog>

@@ -165,7 +165,10 @@ describe('Wave 105 polish — PdfAuditView, HeaderBar, LessonPlanView, ProjectSe
       loadModule('view_pdf_audit_module.js');
       const PdfAuditView = window.AlloModules.PdfAuditView;
       const closeAudit = vi.fn();
+      const toggleHelp = vi.fn();
       const baseProps = {
+        onTogglePdfHelp: toggleHelp,
+        pdfHelpActive: false,
         t: () => '',
         theme: 'light',
         pdfAuditResult: { _choosing: true },
@@ -215,6 +218,15 @@ describe('Wave 105 polish — PdfAuditView, HeaderBar, LessonPlanView, ProjectSe
 
       const dialog = host.querySelector('[role="dialog"]');
       expect(dialog).toBeTruthy();
+      const help = dialog.querySelector('.pdf-workspace-window-actions .pdf-workspace-help');
+      expect(help?.getAttribute('aria-label')).toBe('Help mode');
+      expect(help?.getAttribute('aria-pressed')).toBe('false');
+      await act(async () => { help.click(); });
+      expect(toggleHelp).toHaveBeenCalledTimes(1);
+      const exitHelp = new KeyboardEvent('keydown', { key: 'Escape', bubbles: true, cancelable: true });
+      exitHelp.preventDefault(); // The host's capture handler already consumed Escape.
+      await act(async () => { help.dispatchEvent(exitHelp); });
+      expect(closeAudit).not.toHaveBeenCalled();
       const styleText = Array.from(host.querySelectorAll('style')).map((s) => s.textContent).join('\n');
       expect(styleText).toMatch(/touch-action\s*:\s*manipulation/);
       expect(styleText).toMatch(/@media\s*\(\s*forced-colors\s*:\s*active\s*\)/);

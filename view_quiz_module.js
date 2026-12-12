@@ -23,7 +23,7 @@
 function _quizTranslationAttributes(artifact) {
   const api = window.AlloModules?.TextPipelineHelpers;
   if (typeof api?.getArtifactTranslationTextAttributes === 'function') return api.getArtifactTranslationTextAttributes(artifact);
-  const target = [artifact?.config?.translationPolicy?.target, artifact?.translationPolicy?.target, artifact?.translationTarget, artifact?.config?.translationTarget, artifact?.config?.attachedTranslationTarget].find(value => typeof value === 'string' && value.trim()) || 'English';
+  const target = _quizTranslationTarget(artifact);
   const helpers = window.AlloModules?.ModuleScopeExtras;
   const lang = helpers?.getSpeechLangCode?.(target) || window.AlloFlowLang?.bcp47Full?.(target) || (/^[a-z]{2,3}(?:-[a-z0-9]+)*$/i.test(target) ? target : target === 'English' ? 'en' : 'und');
   return {
@@ -34,7 +34,13 @@ function _quizTranslationAttributes(artifact) {
     }
   };
 }
+function _quizTranslationTarget(artifact) {
+  const resolve = window.AlloModules?.TextPipelineHelpers?.getArtifactTranslationTarget;
+  if (typeof resolve === 'function') return resolve(artifact);
+  return [artifact?.config?.translationPolicy?.target, artifact?.translationPolicy?.target, artifact?.translationTarget, artifact?.config?.translationTarget, artifact?.config?.attachedTranslationTarget].find(value => typeof value === 'string' && value.trim() && !/^(auto|off)$/i.test(value.trim()))?.trim() || 'English';
+}
 var QuizTranslationContext = React.createContext(null);
+var QuizTranslationTargetContext = React.createContext('English');
 // True while the person viewing has chosen "Hide translations". The editing boxes always stay.
 var QuizTranslationsHiddenContext = React.createContext(false);
 function QuizTranslationText(props) {
@@ -50,6 +56,95 @@ function QuizTranslationText(props) {
     ...textProps,
     ...(saved || _quizTranslationAttributes(artifact))
   });
+}
+function QuizTranslationListenButton(props) {
+  const hidden = React.useContext(QuizTranslationsHiddenContext);
+  const targetLang = React.useContext(QuizTranslationTargetContext) || 'English';
+  const tag = React.useContext(QuizTranslationContext)?.lang;
+  const locale = tag && tag !== 'und' ? tag : '';
+  const [speaking, setSpeaking] = React.useState(false);
+  const stopRef = React.useRef(null);
+  React.useEffect(() => {
+    setSpeaking(false);
+    return () => stopRef.current?.();
+  }, [hidden, targetLang, locale, props.text]);
+  const blank = window.AlloModules?.KaraokeResourceReadAloud?.spokenCues?.(targetLang)?.blank || 'blank';
+  const label = (speaking ? _quizGradedCopy('common.stop', 'Stop') : _quizGradedCopy('common.listen', 'Listen')) + ' (' + targetLang + ')';
+  const text = String(props.text || '').replace(/_{2,}|\[\s*blank\s*\]/gi, ' ' + blank + ' ').replace(/\s+/g, ' ').trim();
+  if (hidden || !text) return null;
+  const onClick = () => {
+    const player = typeof window !== 'undefined' ? window.AlloSpeechPlayer : null;
+    if (stopRef.current) {
+      stopRef.current();
+      setSpeaking(false);
+      return;
+    }
+    const finish = () => {
+      if (stopRef.current !== stop) return;
+      stop(false);
+      setSpeaking(false);
+    };
+    let detach = () => {};
+    let cancel = () => {};
+    const stop = (interrupt = true) => {
+      stopRef.current = null;
+      detach();
+      if (interrupt) cancel();
+    };
+    try {
+      if (typeof window !== 'undefined' && (typeof window.__alloIsGlobalMuted === 'function' && window.__alloIsGlobalMuted() || window._alloGlobalMute === true || window.__alloMuted === true || typeof window.__alloIsTtsOff === 'function' && window.__alloIsTtsOff())) return;
+    } catch (_) {}
+    if (player && typeof player.speak === 'function') {
+      let ourId = null;
+      const onState = e => {
+        const d = e.detail || {};
+        if (ourId === null) {
+          if (d.isPlaying) ourId = d.currentId;
+          return;
+        }
+        if (!d.isPlaying || d.currentId !== ourId) finish();
+      };
+      stopRef.current = stop;
+      detach = () => window.removeEventListener('allo-speech-state', onState);
+      cancel = () => {
+        if (ourId != null && player.getCurrentId?.() === ourId) player.stop?.();
+      };
+      window.addEventListener('allo-speech-state', onState);
+      setSpeaking(true);
+      try {
+        Promise.resolve(player.speak(text, {
+          language: targetLang,
+          locale
+        })).then(res => {
+          if (res == null) finish();
+        }, finish);
+      } catch (_) {
+        finish();
+      }
+    } else if (typeof window !== 'undefined' && window.speechSynthesis && typeof window.SpeechSynthesisUtterance === 'function') {
+      setSpeaking(true);
+      window.speechSynthesis.cancel();
+      const u = new window.SpeechSynthesisUtterance(text);
+      stopRef.current = stop;
+      cancel = () => window.speechSynthesis.cancel();
+      if (locale) u.lang = locale;
+      u.onend = finish;
+      u.onerror = finish;
+      window.speechSynthesis.speak(u);
+    }
+  };
+  return /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-quiz-listen-translation": "true",
+    "data-help-key": "quiz_listen_translation",
+    "aria-pressed": speaking,
+    onClick: onClick,
+    "aria-label": label,
+    title: label,
+    className: 'no-print min-w-9 min-h-9 shrink-0 inline-flex items-center justify-center rounded-md border px-2 text-xs font-semibold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (speaking ? 'border-rose-300 bg-rose-100 text-rose-900 hover:bg-rose-200' : 'border-slate-200 bg-slate-50 text-slate-600 hover:bg-indigo-50 hover:text-indigo-700')
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, speaking ? '⏹' : '🔊'));
 }
 
 // Does this assessment carry any companion-language text at all?
@@ -605,11 +700,15 @@ function _quizAuthoredImageAlt(value) {
 function AssessmentQuestionSupport(p) {
   var q = p.q || {};
   var criteria = Array.isArray(q.studentCriteria) ? q.studentCriteria.filter(value => typeof value === 'string' && value.trim()) : [];
-  return /*#__PURE__*/React.createElement(React.Fragment, null, p.translation !== false && q.question_en && /*#__PURE__*/React.createElement(QuizTranslationText, {
+  return /*#__PURE__*/React.createElement(React.Fragment, null, p.translation !== false && q.question_en && /*#__PURE__*/React.createElement("div", {
+    className: "mt-2 flex items-start gap-1.5"
+  }, /*#__PURE__*/React.createElement(QuizTranslationText, {
     as: "p",
     "data-assessment-question-translation": true,
-    className: "mt-2 text-sm font-normal italic text-slate-600"
-  }, _quizRich(q.question_en)), q.imageUrl && /*#__PURE__*/React.createElement("img", {
+    className: "text-sm font-normal italic text-slate-600 flex-1 min-w-0"
+  }, _quizRich(q.question_en)), /*#__PURE__*/React.createElement(QuizTranslationListenButton, {
+    text: q.question_en
+  })), q.imageUrl && /*#__PURE__*/React.createElement("img", {
     "data-assessment-question-image": true,
     src: q.imageUrl,
     alt: _quizAuthoredImageAlt(q.imageAltText),
@@ -2842,6 +2941,7 @@ function AssessmentDeliveryPanel(p) {
     apply(next);
   }
   return /*#__PURE__*/React.createElement("section", {
+    "data-help-key": "quiz_delivery_panel",
     className: "rounded-xl border-2 border-violet-200 bg-violet-50 p-4",
     "aria-labelledby": "assessment-delivery-heading"
   }, /*#__PURE__*/React.createElement("div", {
@@ -3370,6 +3470,7 @@ function AssessmentSubmittedPanel(p) {
   }, [p.restartError]);
   return /*#__PURE__*/React.createElement("section", {
     "data-assessment-submitted": true,
+    "data-help-key": "quiz_submitted_panel",
     "aria-labelledby": "assessment-submitted-title",
     className: "rounded-2xl border-2 border-indigo-300 bg-indigo-50 p-5 text-indigo-950"
   }, /*#__PURE__*/React.createElement("h2", {
@@ -4012,6 +4113,7 @@ function SequenceSenseCard(p) {
     return '"' + a + '"';
   }).join(' or ');
   return /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "quiz_card_sequence_sense",
     className: "bg-white p-5 rounded-xl border border-slate-300 shadow-sm"
   }, /*#__PURE__*/React.createElement("p", {
     "data-assessment-step-status": true,
@@ -4598,6 +4700,7 @@ function RelationMismatchCard(p) {
   var statusColor = grade && grade.status === 'correct' ? 'emerald' : grade && grade.status === 'partially-correct' ? 'amber' : grade ? 'rose' : 'slate';
   var wrongPairLeft = pairs[wrongPairIndex] ? pairs[wrongPairIndex].left : '';
   return /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "quiz_card_relation_mismatch",
     className: "bg-white p-5 rounded-xl border border-slate-300 shadow-sm"
   }, /*#__PURE__*/React.createElement("p", {
     "data-assessment-step-status": true,
@@ -7078,6 +7181,7 @@ function MultiSelectCard(p) {
   var color = grade && grade.status === 'correct' ? 'emerald' : grade && grade.status === 'partially-correct' ? 'amber' : grade && grade.status === 'idk' ? 'sky' : grade ? 'rose' : 'slate';
   var progress = checkError || (grade ? '' : revisionNotice || (selected.length ? selected.length + ' option' + (selected.length === 1 ? ' selected.' : 's selected.') + ' Ready to check selections.' : 'Select at least one option before checking.'));
   return /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "quiz_card_multi_select",
     className: "bg-white p-5 rounded-xl border border-slate-300 shadow-sm"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-start gap-3 mb-3"
@@ -7522,6 +7626,7 @@ function AnswerEvidenceCard(p) {
     }));
   }
   return /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "quiz_card_answer_evidence",
     className: "bg-white p-5 rounded-xl border border-slate-300 shadow-sm"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-start gap-3 mb-3"
@@ -8065,6 +8170,7 @@ function NumericResponseCard(p) {
   var color = grade && grade.status === 'correct' ? 'emerald' : grade && grade.status === 'partially-correct' ? 'amber' : grade && grade.status === 'idk' ? 'sky' : grade ? 'rose' : 'slate';
   var liveParsed = (!grade || grade.status === 'invalid') && String(response || '').trim() ? _quizParseNumericResponse(response) : null;
   return /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "quiz_card_numeric",
     className: "bg-white p-5 rounded-xl border border-slate-300 shadow-sm"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-start gap-3 mb-3"
@@ -9915,6 +10021,7 @@ function AssessmentEmptyAddPanel(p) {
     role: "group",
     "aria-label": t('quiz.authoring.empty_label'),
     "data-assess-empty-add": true,
+    "data-help-key": "quiz_empty_add_panel",
     className: "rounded-xl border-2 border-dashed border-indigo-300 bg-indigo-50/60 p-4 space-y-2"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-sm font-bold text-slate-800"
@@ -11554,6 +11661,7 @@ function FreeformItemCard(p) {
   var statusLabel = grade.status === 'correct' ? _quizGradedCopy('quiz.student.status_correct', 'Correct') : grade.status === 'partially-correct' ? _quizGradedCopy('quiz.student.status_close', 'Close') : grade.status === 'submitted' ? _quizGradedCopy('quiz.student.status_submitted', 'Submitted for review') : grade.status === 'incorrect' ? _quizGradedCopy('quiz.student.status_not_yet', 'Not yet') : grade.status === 'unclear' ? _quizGradedCopy('quiz.student.status_unclear', 'Unclear') : grade.status === 'safety-pause' ? 'Support available' : grade.status === 'error' ? _quizGradedCopy('quiz.student.status_error', 'Error') : grade.status === 'idk' ? _quizGradedCopy('quiz.student.status_idk', 'Marked I do not know') : '';
   var typeLabel = q.type === 'fill-blank' ? _quizGradedCopy('quiz.student.type_fill_blank', 'Fill-in-the-blank') : q.type === 'self-explanation' ? _quizGradedCopy('quiz.student.type_self_explanation', 'Explain your reasoning') : _quizGradedCopy('quiz.student.type_short_answer', 'Brief written response');
   return /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "quiz_card_freeform",
     className: "bg-white p-5 rounded-xl border border-slate-300 shadow-sm"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-start gap-3 mb-3"
@@ -12295,10 +12403,14 @@ function AssessmentPresentationItem(p) {
     className: "text-xs uppercase tracking-wider font-black text-teal-800 mb-1"
   }, _quizPresentationTypeLabel(type)), /*#__PURE__*/React.createElement("h3", {
     className: 'font-bold text-slate-800 leading-tight ' + (cleanView ? 'text-3xl sm:text-4xl' : 'text-2xl')
-  }, renderText(q.question || '')), q.question_en && /*#__PURE__*/React.createElement(QuizTranslationText, {
+  }, renderText(q.question || '')), q.question_en && /*#__PURE__*/React.createElement("div", {
+    className: "mt-2 flex items-start gap-1.5"
+  }, /*#__PURE__*/React.createElement(QuizTranslationText, {
     as: "p",
-    className: "text-lg text-slate-600 italic mt-2"
-  }, renderText(q.question_en))), /*#__PURE__*/React.createElement(QuizListenButton, {
+    className: "text-lg text-slate-600 italic flex-1 min-w-0"
+  }, renderText(q.question_en)), /*#__PURE__*/React.createElement(QuizTranslationListenButton, {
+    text: q.question_en
+  }))), /*#__PURE__*/React.createElement(QuizListenButton, {
     q: q,
     questionIdx: p.index,
     itemNumber: p.index + 1,
@@ -13801,11 +13913,15 @@ function DeferredAssessmentItem(p) {
     id: controlId + '-question',
     tabIndex: -1,
     className: "font-bold text-slate-800"
-  }, _quizRich(q.question)), q.question_en && /*#__PURE__*/React.createElement(QuizTranslationText, {
+  }, _quizRich(q.question)), q.question_en && /*#__PURE__*/React.createElement("div", {
+    className: "mt-1 flex items-start gap-1.5"
+  }, /*#__PURE__*/React.createElement(QuizTranslationText, {
     as: "p",
     id: controlId + '-translation',
-    className: "mt-1 text-sm text-slate-600"
-  }, _quizRich(q.question_en)))), /*#__PURE__*/React.createElement(AssessmentQuestionSupport, {
+    className: "text-sm text-slate-600 flex-1 min-w-0"
+  }, _quizRich(q.question_en)), /*#__PURE__*/React.createElement(QuizTranslationListenButton, {
+    text: q.question_en
+  })))), /*#__PURE__*/React.createElement(AssessmentQuestionSupport, {
     q: q,
     translation: false,
     criteriaId: controlId + '-criteria'
@@ -14143,6 +14259,8 @@ function QuizView(props) {
   }, _quizGradedCopy("quiz.ui.restoring_saved_assessment_responses", "Restoring saved assessment responses…"));
   return /*#__PURE__*/React.createElement(QuizTranslationContext.Provider, {
     value: _quizTranslationAttributes(props.generatedContent)
+  }, /*#__PURE__*/React.createElement(QuizTranslationTargetContext.Provider, {
+    value: _quizTranslationTarget(props.generatedContent)
   }, /*#__PURE__*/React.createElement(QuizTranslationsHiddenContext.Provider, {
     value: translationsHidden
   }, /*#__PURE__*/React.createElement("div", {
@@ -14163,7 +14281,7 @@ function QuizView(props) {
     className: "min-h-11 rounded-lg border border-indigo-300 bg-indigo-50 px-3 py-2 text-sm font-bold text-indigo-900"
   }, preview ? previewCopy('quiz.exit_preview', 'Exit student preview') : previewCopy('quiz.preview_as_student', 'Preview as student'))), /*#__PURE__*/React.createElement(QuizViewContent, _extends({
     key: contentIdentity + ':' + (preview ? previewNonce : 'actual') + (!props.isTeacherMode && !props.isParentMode || preview ? ':' + _quizFeedbackSignature(props.generatedContent?.data) : '')
-  }, contentProps)))));
+  }, contentProps))))));
 }
 function QuizViewContent(props) {
   var authoringPropsRef = React.useRef(props);
@@ -14255,7 +14373,7 @@ function QuizViewContent(props) {
   var setAttemptReceipt = attemptReceiptState[1];
   var krRef = React.useRef(typeof window !== 'undefined' && window.AlloModules ? window.AlloModules.KaraokeResourceReadAloud : null);
   var KR = krRef.current;
-  var quizKaraokeLang = props.effectiveLanguage || props.leveledTextLanguage || props.generatedContent && props.generatedContent.config && props.generatedContent.config.language || 'English';
+  var quizKaraokeLang = props.effectiveLanguage || window.AlloModules?.TextPipelineHelpers?.getArtifactPrimaryLanguage?.(props.generatedContent, props.leveledTextLanguage) || props.generatedContent?.config?.language || props.generatedContent?.language || props.leveledTextLanguage || 'English';
   var quizKaraokeModel = React.useMemo(function () {
     if (!KR || !props.generatedContent) return {
       entries: [],
@@ -18838,10 +18956,12 @@ function QuizViewContent(props) {
     }, _quizGradedCopy("quiz.ui.assessment_question", "Assessment question") + " " + (activeReviewQuestion.originalIndex + 1)), /*#__PURE__*/React.createElement("h3", {
       id: "quiz-review-question-title",
       className: "text-2xl font-bold leading-tight text-white sm:text-3xl"
-    }, formatInlineText(activeReviewQuestion.question || '', false, true)), activeReviewQuestion.question_en && /*#__PURE__*/React.createElement(QuizTranslationText, {
+    }, formatInlineText(activeReviewQuestion.question || '', false, true)), activeReviewQuestion.question_en && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(QuizTranslationText, {
       as: "p",
       className: "mt-4 text-lg italic text-blue-200"
-    }, formatInlineText(activeReviewQuestion.question_en, false, true))), activeReviewQuestion.imageUrl && /*#__PURE__*/React.createElement("img", {
+    }, formatInlineText(activeReviewQuestion.question_en, false, true)), /*#__PURE__*/React.createElement(QuizTranslationListenButton, {
+      text: activeReviewQuestion.question_en
+    }))), activeReviewQuestion.imageUrl && /*#__PURE__*/React.createElement("img", {
       src: activeReviewQuestion.imageUrl,
       alt: _quizAuthoredImageAlt(activeReviewQuestion.imageAltText),
       className: "mb-5 max-h-80 w-full rounded-lg bg-white object-contain"
@@ -19236,10 +19356,14 @@ function QuizViewContent(props) {
       className: "flex-grow min-w-0"
     }, /*#__PURE__*/React.createElement("h3", {
       className: 'font-bold text-slate-800 leading-tight ' + (presentationCleanView ? 'text-3xl sm:text-4xl' : 'text-2xl')
-    }, formatInlineText(q.question, false)), q.question_en && /*#__PURE__*/React.createElement(QuizTranslationText, {
+    }, formatInlineText(q.question, false)), q.question_en && /*#__PURE__*/React.createElement("div", {
+      className: "mt-2 flex items-start gap-1.5"
+    }, /*#__PURE__*/React.createElement(QuizTranslationText, {
       as: "p",
-      className: "text-lg text-slate-600 italic mt-2"
-    }, formatInlineText(q.question_en, false))), /*#__PURE__*/React.createElement(QuizListenButton, {
+      className: "text-lg text-slate-600 italic flex-1 min-w-0"
+    }, formatInlineText(q.question_en, false)), /*#__PURE__*/React.createElement(QuizTranslationListenButton, {
+      text: q.question_en
+    }))), /*#__PURE__*/React.createElement(QuizListenButton, {
       q: q,
       questionIdx: i,
       itemNumber: i + 1,
@@ -19451,10 +19575,12 @@ function QuizViewContent(props) {
     "data-quiz-question-stem": i,
     onMouseUp: () => handleQuestionTextSelect(i, q),
     className: "font-bold text-slate-800 px-2 py-1 break-words"
-  }, _quizRich(q.question)), q.question_en && /*#__PURE__*/React.createElement(QuizTranslationText, {
+  }, _quizRich(q.question)), q.question_en && /*#__PURE__*/React.createElement(React.Fragment, null, /*#__PURE__*/React.createElement(QuizTranslationText, {
     as: "p",
     className: "text-sm text-slate-600 italic px-2 break-words"
-  }, _quizRich(q.question_en)), _aiExplainerEnabled && highlightExplain && highlightExplain.qIdx === i && /*#__PURE__*/React.createElement("div", {
+  }, _quizRich(q.question_en)), /*#__PURE__*/React.createElement(QuizTranslationListenButton, {
+    text: q.question_en
+  })), _aiExplainerEnabled && highlightExplain && highlightExplain.qIdx === i && /*#__PURE__*/React.createElement("div", {
     "data-quiz-highlight-explainer": i,
     className: "mt-1.5 rounded-lg border border-indigo-200 bg-indigo-50/95 p-2.5 text-xs text-slate-800 shadow-sm"
   }, /*#__PURE__*/React.createElement("div", {

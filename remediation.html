@@ -7,7 +7,7 @@
   <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline'; img-src 'self' data:; font-src 'self' data:; media-src 'self' data: blob:; connect-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none';">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="theme-color" content="#4f46e5">
-    <title>Document Remediation Pipeline | AlloFlow</title>
+    <title>Make Documents Accessible | AlloFlow</title>
     <meta name="description"
         content="See how AlloFlow rebuilds and verifies more accessible documents, explains privacy boundaries and current deadlines, and distributes its portable Skill.">
     <meta name="robots" content="index, follow">
@@ -137,7 +137,7 @@
                 <a href="tools.html">Find a Tool</a>
                 <a href="packets.html">Quick Practice &amp; Checks</a>
                 <a href="features.html">Features</a>
-                <a href="remediation.html" aria-current="page">Remediation</a>
+                <a href="remediation.html" aria-current="page">Accessible Documents</a>
                 <a href="ways-to-use.html">Ways to Use</a>
                 <a href="for-districts.html">For Districts</a>
                 <a href="manuals.html">Manuals</a>
@@ -162,7 +162,7 @@
         </section>
         <section class="mobile-nav-group" aria-label="Accessibility and setup">
             <span class="mobile-nav-heading">Accessibility &amp; Setup</span>
-            <a href="remediation.html" aria-current="page">Remediation</a>
+            <a href="remediation.html" aria-current="page">Accessible Documents</a>
             <a href="accessibility_demo.html">Accessibility Lab</a>
             <a href="whitepaper.html">White Paper</a>
             <a href="ways-to-use.html">Ways to Use</a>
@@ -181,7 +181,7 @@
     <noscript>
         <style>.mobile-menu-btn{display:none!important}</style>
         <nav class="noscript-nav" aria-label="Site navigation without JavaScript">
-            <a href="./">Home</a><a href="tools.html">Find a Tool</a><a href="packets.html">Quick Practice &amp; Checks</a><a href="remediation.html">Remediation</a><a href="ways-to-use.html">Ways to Use</a><a href="feedback.html">Feedback</a><a href="manuals.html">Manuals</a><a href="launch.html">Launch AlloFlow</a>
+            <a href="./">Home</a><a href="tools.html">Find a Tool</a><a href="packets.html">Quick Practice &amp; Checks</a><a href="remediation.html">Accessible Documents</a><a href="ways-to-use.html">Ways to Use</a><a href="feedback.html">Feedback</a><a href="manuals.html">Manuals</a><a href="launch.html">Launch AlloFlow</a>
         </nav>
     </noscript>
 <!-- shared mobile nav:end -->
@@ -190,12 +190,9 @@
         <header class="promo-hero">
             <div class="promo-hero-inner">
                 <div>
-                    <p class="promo-kicker">Document accessibility remediation</p>
-                    <h1>Repair the structure. <span class="gradient-text">Keep the evidence.</span></h1>
-                    <p class="promo-hero-lede">AlloFlow turns a document into a reviewable accessibility package:
-                        a semantic rebuild, automated findings, a tagged-PDF pathway, and an explicit record of what
-                        still needs human judgment. It is designed to support remediation work, not to manufacture a
-                        one-click compliance claim.</p>
+                    <p class="promo-kicker">Document accessibility</p>
+                    <h1>Make a worksheet <span class="gradient-text">easier to use.</span></h1>
+                    <p class="promo-hero-lede">Find barriers, review suggested repairs and compare the result with the original. Reading order, image descriptions and the meaning of a lesson need human judgment. Test the finished document with the people who use it.</p>
                     <div class="promo-actions">
                         <a class="promo-button" href="#downloads">Get the portable Skill</a>
                         <a class="promo-button-secondary" href="whitepaper.html">Read the technical white paper</a>
@@ -269,42 +266,37 @@
         <section class="promo-section" aria-labelledby="pipeline-heading">
             <div class="promo-section-inner">
                 <div class="promo-section-head">
-                    <p class="promo-kicker">How the pipeline functions</p>
-                    <h2 id="pipeline-heading">A staged repair loop with separate evidence layers</h2>
-                    <p>The application pipeline escalates from deterministic repair to AI-supported diagnosis only
-                        where needed. It keeps HTML accessibility evidence separate from PDF structural validation, and
-                        it can roll back changes that make the evidence worse.</p>
+                    <p class="promo-kicker">From original to reviewed copy</p>
+                    <h2 id="pipeline-heading">How document repair works</h2>
+                    <p>AlloFlow checks the web page and PDF separately. It can suggest changes with AI when needed and undo changes that make the checks worse.</p>
                 </div>
                 <ol class="pipeline">
                     <li>
                         <h3>Assess</h3>
-                        <p>Inspect the source, detect the format, and identify likely structural and content risks.</p>
+                        <p>Check the file type and flag problems such as missing headings or a confusing reading order.</p>
                     </li>
                     <li>
                         <h3>Extract</h3>
-                        <p>Recover text, layout signals, links, images, and OCR content when a page is image-based.</p>
+                        <p>Find the text, links and images. For a scanned page, use text recognition to read the words.</p>
                     </li>
                     <li>
                         <h3>Rebuild</h3>
-                        <p>Create semantic HTML and apply deterministic fixes before more invasive repair.</p>
+                        <p>Organize the web version into headings, paragraphs and lists. Apply built-in repair rules first.</p>
                     </li>
                     <li>
                         <h3>Verify</h3>
-                        <p>Combine rubric review with axe-core and IBM Equal Access checks on the exact HTML.</p>
+                        <p>Check the web version against review criteria and run automated accessibility tests.</p>
                     </li>
                     <li>
                         <h3>Improve</h3>
-                        <p>Run a bounded keep-best loop; stop on a plateau and revert evidence regressions.</p>
+                        <p>Check each change. Undo changes that make results worse and stop when scores stop improving.</p>
                     </li>
                     <li>
                         <h3>Package</h3>
-                        <p>Produce reviewable HTML, reports, and tagged PDF; optionally validate PDF/UA structure with
-                            local veraPDF.</p>
+                        <p>Prepare a web page, a report and a PDF with reading structure. Teams can also check the PDF structure with veraPDF.</p>
                     </li>
                 </ol>
-                <div class="pipeline-note"><strong>One score cannot prove accessibility.</strong> AlloFlow reports the
-                    weakest available evidence layer and keeps semantic review, browser checks, PDF structure, and
-                    human source comparison distinct.</div>
+                <div class="pipeline-note"><strong>One score cannot prove accessibility.</strong> Compare the original with the repaired copy. Do the headings still make sense? Are the numbers in the right table cells? Can a reader understand each image description?</div>
             </div>
         </section>
 
@@ -320,9 +312,7 @@
                     <article class="path-card">
                         <span class="status-chip status-ready">Download available</span>
                         <h3>Portable Agent Skill</h3>
-                        <p>Upload a PDF to a compatible AI workspace, let the host model create a strict repair plan,
-                            and use bundled deterministic scripts to rebuild and verify outputs. No AlloFlow server,
-                            Cloudflare document service, remote MCP, or separate model key is used by the scripts.</p>
+                        <p>Your AI assistant receives the PDF and proposes repairs. The included scripts rebuild and check the document without a separate AI key. Use a school-approved workspace and review the result before sharing.</p>
                         <a href="#downloads">Choose a Skill package</a>
                     </article>
                     <article class="path-card">
@@ -503,9 +493,9 @@
             <!-- shared footer links:start -->
             <nav class="footer-links footer-link-groups" aria-label="Footer">
                 <div class="footer-link-group"><span class="footer-link-heading">Explore</span><a href="tools.html">Find a Tool</a><a href="features.html">Features</a><a href="tour.html">Visual Tour</a><a href="library.html">Lesson Library</a><a href="students.html">Students</a></div>
-                <div class="footer-link-group"><span class="footer-link-heading">Accessibility</span><a href="remediation.html" aria-current="page">Remediation</a><a href="accessibility_demo.html">Accessibility Lab</a><a href="whitepaper.html">White Paper</a></div>
+                <div class="footer-link-group"><span class="footer-link-heading">Accessibility</span><a href="remediation.html" aria-current="page">Accessible Documents</a><a href="accessibility_demo.html">Accessibility Lab</a><a href="whitepaper.html">White Paper</a></div>
                 <div class="footer-link-group"><span class="footer-link-heading">Get started</span><a href="launch.html">Launch AlloFlow</a><a href="ways-to-use.html">Ways to Use</a><a href="for-districts.html">For Districts</a><a href="calculator.html">Cost Planner</a></div>
-                <div class="footer-link-group"><span class="footer-link-heading">Learn &amp; support</span><a href="manuals.html">Manuals &amp; Guides</a><a href="guide/index.html">Teacher Guide</a><a href="guide/quick-reference.html">Quick Reference</a><a href="educator-evaluation-manual.html">Evaluation Manual</a></div>
+                <div class="footer-link-group"><span class="footer-link-heading">Learn &amp; support</span><a href="manuals.html">Manuals &amp; Guides</a><a href="guide/index.html">Teacher Guide</a><a href="guide/quick-reference.html">Quick Reference</a><a href="families.html">Family Guide</a></div>
                 <div class="footer-link-group"><span class="footer-link-heading">Project</span><a href="about.html">About</a><a href="principles.html">Principles</a><a href="privacy.html">Privacy Policy</a><a href="feedback.html">Feedback</a><a href="https://github.com/Apomera/AlloFlow">GitHub</a><a href="https://github.com/Apomera/AlloFlow#readme">Docs</a><a href="https://www.youtube.com/@AlloFlow" target="_blank" rel="noopener noreferrer">YouTube</a><a href="mailto:aaron.pomeranz@maine.edu">Contact</a></div>
             </nav>
 <!-- shared footer links:end -->

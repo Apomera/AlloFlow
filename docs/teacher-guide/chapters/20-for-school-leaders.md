@@ -118,4 +118,4 @@ A school-owned points economy for positive recognition: staff award points with 
 
 ## Troubleshooting and support
 
-The hub tools are ordinary AlloFlow modules: if a card opens to a loading screen that never resolves, the recovery sequence in [Troubleshooting](08-troubleshooting.md) applies. AI drafting and translation require a configured backend. Without one, local forms, calculations, saved records, and manual routes that do not call AI may remain available, but verify the exact tool and export path. For the rollout conversation with staff, pair this chapter with [School rollout and coaching](10-school-rollout-and-coaching.md).
+The hub tools are ordinary AlloFlow modules: if a card opens to a loading screen that never resolves, the recovery sequence in [Troubleshooting](08-troubleshooting.md) applies. AI drafting and translation need an approved AI connection. Without one, local forms, calculations, saved records, and manual routes that do not call AI may remain available, but verify the exact tool and export path. For the rollout conversation with staff, pair this chapter with [School rollout and coaching](10-school-rollout-and-coaching.md).

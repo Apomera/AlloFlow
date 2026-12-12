@@ -38,6 +38,14 @@
     rw: 'Kinyarwanda',
     rn: 'Kirundi',
     ps: 'Pashto',
+    uk: 'Ukrainian',
+    ru: 'Russian',
+    hi: 'Hindi',
+    bn: 'Bengali',
+    ur: 'Urdu',
+    ne: 'Nepali',
+    ko: 'Korean',
+    tl: 'Tagalog',
   };
 
   var core = win.AlloPacketVerify;

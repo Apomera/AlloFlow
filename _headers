@@ -115,6 +115,51 @@
 /dompurify/*
   Access-Control-Allow-Origin: *
   Cache-Control: public, max-age=31536000, immutable
+# Content-hashed/versioned runtime engines, third-party assets, audio shards, and immutable book JSONs.
+/runtime_assets/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable
+/vendor/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable
+/duckdb-assets/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable
+/mathlive-assets/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable
+/sre-assets/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable
+/temml/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable
+/word_audio_shards/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable
+/reading_library/books/*
+  Access-Control-Allow-Origin: *
+  Cache-Control: public, max-age=31536000, immutable
+# Hash-query-busted (?v=<git-hash>) JS modules and string shards: instant cache hits across a school day
+# while still revalidating within 24h for any unversioned standalone caller.
+/*_module.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/stem_lab/*.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/sel_hub/*.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/lang/*.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/lang/stem/*.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/ui_strings_boot.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/ui_strings_studios.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/ui_strings_core.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/ui_strings_stem*.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
 # Lets the device speed check test threads. Applies to this one page only.
 /speech_device_test
   Document-Isolation-Policy: isolate-and-credentialless

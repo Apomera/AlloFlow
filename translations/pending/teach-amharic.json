@@ -1,0 +1,23 @@
+{
+  "teacher.local_only": "በዚህ መሣሪያ ላይ ብቻ",
+  "teacher.quiz_routing.when_answer_label": "መልሱ ከሆነ",
+  "teacher.quiz_routing.answer_option_aria": "የመልስ አማራጭ",
+  "teacher.quiz_routing.target_group_aria": "የሚመደቡበት ቡድን",
+  "teacher.quiz_routing.remove_rule_aria": "ደንብ አስወግድ",
+  "teacher.boss.class_fallen": "ክፍሉ ተሸንፏል…",
+  "teacher.research.report_title": "የAlloFlow UDL መድረክ — የምርምር ውሂብ ሪፖርት",
+  "teacher.research.table1_heading": "ሰንጠረዥ 1. የTAM ዳሰሳ መጠይቅ መለኪያዎች ገላጭ ስታቲስቲክስ",
+  "teacher.research.table2_heading": "ሰንጠረዥ 2. የአቀላጥፎ ጮክ ብሎ ማንበብ አጭር ምዘና ገላጭ ስታቲስቲክስ",
+  "teacher.research.measure_wcpm": "በደቂቃ በትክክል የተነበቡ ቃላት (WCPM)",
+  "teacher.research.measure_dcpm": "በደቂቃ ትክክለኛ አሃዞች (DCPM)",
+  "teacher.research.table3_heading": "ሰንጠረዥ 3. አተገባበሩ ዕቅዱን ምን ያህል እንደተከተለ የሚያሳይ ማጠቃለያ",
+  "teacher.research.appendix_a_heading": "አባሪ A፦ የእያንዳንዱ ተማሪ ውሂብ",
+  "teacher.research.probe_history_wcpm_label": "የአጭር ምዘና ታሪክ (WCPM)፦",
+  "teacher.research.quiz_scores_label": "የአጭር ፈተና ውጤቶች፦",
+  "teacher.research.export_footer": "በAlloFlow UDL መድረክ የምርምር ውሂብ መላኪያ ክፍል የተዘጋጀ",
+  "teacher.research.export_btn_aria": "የምርምር ሪፖርት ወደ ውጭ ላክ",
+  "teacher.stem_stations.section_title": "🔬 የSTEM ጣቢያ ተግባር",
+  "teacher.stem_stations.empty_title": "ገና ምንም የSTEM ጣቢያዎች አልተፈጠሩም።",
+  "teacher.stem_stations.unique_tools_used": "ጥቅም ላይ የዋሉ የተለያዩ መሣሪያዎች",
+  "teacher.stem_stations.station_xp_events": "በጣቢያ የተገኙ የXP ክስተቶች"
+}

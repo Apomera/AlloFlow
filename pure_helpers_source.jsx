@@ -1,5 +1,5 @@
 // pure_helpers_source.jsx - Phase I.1 of CDN modularization.
-// Four low-coupling helpers (3 fully pure + generateBingoCards which has 3 deps).
+// Low-coupling helpers shared by the host and lazy-loaded modules.
 
 const repairSourceMarkdown = (rawText, deps) => {
   // No closure deps — fully pure helper.
@@ -628,6 +628,47 @@ const _compactFullPackRunForStorage = (run, diagnosticsOnly = false, deps = {}) 
   );
 };
 
+// Session summaries are stored by code. Rebuild their display labels on each
+// view, including summaries saved before a language change. Only fixed keys
+// reach the translator. Teacher notes, codenames and answers stay untouched.
+const localizeSessionInsightBrief = (brief, translate) => {
+  if (!brief || typeof brief !== 'object' || typeof translate !== 'function') return brief;
+  const cohorts = {
+    'no-recorded-evidence': ['session_modal.no_evidence', 'session_modal.no_evidence_help'],
+    'incomplete-participation': ['session_modal.partial_evidence', 'session_modal.partial_evidence_help'],
+    'absent-catch-up': ['session_modal.catch_up', 'session_modal.catch_up_help'],
+    'revision-growth': ['session_modal.growth', 'session_modal.growth_help'],
+  };
+  const moves = {
+    'activity-follow-up': 'session_modal.ui.review_incomplete_activity_participation_and',
+    'absent-catch-up': 'session_modal.ui.prepare_a_catch_up_resource_for',
+    'revision-opportunity': 'session_modal.ui.leave_time_for_learners_to_act',
+    'resolve-codenames': 'session_modal.ui.resolve_unmatched_codenames_before_using_thi',
+    'review-evidence': 'session_modal.ui.review_the_recorded_participation_evidence_w',
+  };
+  const readLabel = (key, fallback) => {
+    try {
+      const text = translate(key);
+      if (typeof text === 'string' && text.trim() && text.trim() !== key && !/[{}]/.test(text)) return text;
+    } catch (_) {}
+    return fallback;
+  };
+  const localized = { ...brief };
+  if (Array.isArray(brief.evidenceCohorts)) {
+    localized.evidenceCohorts = brief.evidenceCohorts.map(item => {
+      if (!item || !Object.hasOwn(cohorts, item.code)) return item;
+      const [labelKey, helpKey] = cohorts[item.code];
+      return { ...item, label: readLabel(labelKey, item.label), recommendedAction: readLabel(helpKey, item.recommendedAction) };
+    });
+  }
+  if (Array.isArray(brief.nextMoves)) {
+    localized.nextMoves = brief.nextMoves.map(item => item && Object.hasOwn(moves, item.code)
+      ? { ...item, label: readLabel(moves[item.code], item.label) }
+      : item);
+  }
+  return localized;
+};
+
 window.AlloModules = window.AlloModules || {};
 window.AlloModules.PureHelpers = {
   repairSourceMarkdown,
@@ -637,4 +678,5 @@ window.AlloModules.PureHelpers = {
   _applyTextSurgery,
   _compactBlueprintRunForStorage,
   _compactFullPackRunForStorage,
+  localizeSessionInsightBrief,
 };

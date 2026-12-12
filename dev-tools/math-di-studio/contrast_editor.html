@@ -1,0 +1,50 @@
+<dialog id="contrast-dialog" aria-labelledby="contrast-title">
+ <div class="dialog-head between">
+  <h2 id="contrast-title">Reteach one step</h2><button id="contrast-close" aria-label="Close reteaching plan">×</button>
+ </div>
+ <div class="dialog-body" id="contrast-body">
+  <section aria-labelledby="contrast-start">
+   <h3 id="contrast-start">Choose the comparison</h3>
+   <label for="contrast-pick">Start from a problem</label><select id="contrast-pick" autofocus></select>
+   <p id="contrast-original"></p>
+   <label for="contrast-skill">Skill to revisit</label><select id="contrast-skill"></select>
+   <p id="contrast-mapping"></p>
+   <label id="contrast-limited" class="check"><input id="contrast-keep" type="checkbox" checked>Keep lesson number limits</label>
+   <label for="contrast-focus">What should stay the same?</label><select id="contrast-focus"></select>
+   <div class="contrast-coach" id="contrast-coach">
+    <h4>Ask first</h4><p id="contrast-ask"></p>
+    <p>Listen or watch for the learner’s method. Accept speech, pointing, writing or AAC.</p>
+   </div>
+   <label for="contrast-count">Practice after the example</label>
+   <select id="contrast-count">
+    <option value="4">4 · Together, try, review and check</option>
+    <option value="2">2 · Together and try</option>
+    <option value="1">1 · Work together</option>
+   </select>
+   <details id="contrast-adjust">
+    <summary>Teaching options</summary>
+    <label for="contrast-display">Digital example</label>
+    <select id="contrast-display"><option value="ask">Open in steps</option><option value="open">Show in full</option></select>
+    <label class="check"><input id="contrast-mat" type="checkbox" checked>Work mat on the first problem</label>
+    <label class="check"><input id="contrast-steps" type="checkbox" checked>Step prompts on the first problem</label>
+    <div id="contrast-full">
+     <label for="contrast-review">Review skill</label><select id="contrast-review"></select>
+     <label class="check"><input id="contrast-story" type="checkbox" checked>Finish with a new story</label>
+    </div>
+   </details>
+  </section>
+  <section aria-labelledby="contrast-look">
+   <div class="between"><h3 id="contrast-look">Your teaching sequence</h3><button id="contrast-next">Another example</button></div>
+   <div id="contrast-model" class="ws-copy"></div>
+   <p class="contrast-question" id="contrast-question"></p>
+   <ol id="contrast-list"></ol>
+   <p id="contrast-repeat"></p>
+   <p id="contrast-help">If a step stalls, show the first move. Do it together, then hide the cue and ask again. Return to it after two other problems or a short break.</p>
+   <p>Open an editable worksheet for teaching, printing or digital HTML. Only generated math and display settings carry over.</p>
+  </section>
+ </div>
+ <div class="dialog-foot">
+  <div id="contrast-status" role="status"></div>
+  <div class="line"><button id="contrast-cancel">Cancel</button><button class="main" id="contrast-apply">Use this set</button></div>
+ </div>
+</dialog>

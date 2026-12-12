@@ -3029,8 +3029,12 @@ function SourceGenPanel(props) {
   const [confirmReplace, setConfirmReplace] = React.useState(false);
   const replaceKeepRef = React.useRef(null);
   const writeButtonRef = React.useRef(null);
+  const standardsSearchButton = React.useRef(null);
+  const restoreWriteFocus = React.useRef(false);
   React.useEffect(() => {
-    if (confirmReplace && replaceKeepRef.current) replaceKeepRef.current.focus();
+    if (confirmReplace) replaceKeepRef.current?.focus();
+    else if (restoreWriteFocus.current) writeButtonRef.current?.focus();
+    restoreWriteFocus.current = false;
   }, [confirmReplace]);
   const existingSourceWords = typeof inputText === "string" && inputText.trim() ? inputText.trim().split(/\s+/).length : 0;
   const sourceText = (key, fallback, values) => {
@@ -3129,7 +3133,7 @@ function SourceGenPanel(props) {
       return;
     }
     if (!canGenerateSource) return;
-    if (existingSourceWords > 0 && confirmed !== true) {
+    if (existingSourceWords > 0 && !props.reviewNewDraft && confirmed !== true) {
       setConfirmReplace(true);
       return;
     }
@@ -3137,7 +3141,7 @@ function SourceGenPanel(props) {
     const result = await handleGenerateSource({
       researchConfig,
       selectedOwnSourceIds: selectedIds,
-      replaceConfirmed: existingSourceWords > 0,
+      replaceConfirmed: existingSourceWords > 0 && confirmed === true,
       ...researchConfig.enabled && reviewPacket?.topic === sourceTopic.trim() ? { researchPacket: reviewPacket } : {}
     });
     if (researchConfig.enabled && result?.packet) setReviewPacket(result.packet);
@@ -3357,7 +3361,7 @@ function SourceGenPanel(props) {
     const values = { source: gradeName(sourceGradeMismatch.sourceGrade), other: gradeName(sourceGradeMismatch.instructionalGrade) };
     return String(sourceText(key, fallback, values)).replace(/\{(source|other)\}/g, (_, name) => values[name]);
   };
-  return /* @__PURE__ */ React.createElement("div", { "data-source-writer": true, "data-misc-panel": "true", className: "p-4 bg-violet-50/60 border-b border-violet-200 animate-in motion-reduce:animate-none slide-in-from-top-2 space-y-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-bold text-violet-950" }, sourceText("input.write_source_heading", "Write a new source passage with AI")), /* @__PURE__ */ React.createElement("p", { "data-source-writer-intro": true, className: "mt-1 text-xs text-violet-900" }, existingSourceWords > 0 ? sourceText("input.write_source_intro_existing", "This writes new text from the topic below. It does not use your current source. To make resources from your own text, close this and open your source.") : sourceText("input.write_source_intro", "AI writes a new passage from the topic below. To use your own text instead, choose Paste or type your own text."))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: "allo-source-topic", className: "block text-xs font-medium text-indigo-900 mb-1" }, t("input.topic")), /* @__PURE__ */ React.createElement(
+  return /* @__PURE__ */ React.createElement("div", { "data-source-writer": true, "data-misc-panel": "true", className: "p-4 bg-violet-50/60 border-b border-violet-200 animate-in motion-reduce:animate-none slide-in-from-top-2 space-y-3" }, /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("h3", { className: "text-sm font-bold text-violet-950" }, sourceText("input.write_source_heading", "Write a new source passage with AI")), /* @__PURE__ */ React.createElement("p", { "data-source-writer-intro": true, className: "mt-1 text-xs text-violet-900" }, props.reviewNewDraft ? sourceText("input.write_source_review_draft", "AI writes a new draft from your topic. Review it before deciding whether to replace your current source.") : existingSourceWords > 0 ? sourceText("input.write_source_intro_existing", "This writes new text from the topic below. It does not use your current source. To make resources from your own text, close this and open your source.") : sourceText("input.write_source_intro", "AI writes a new passage from the topic below. To use your own text instead, choose Paste or type your own text."))), /* @__PURE__ */ React.createElement("div", null, /* @__PURE__ */ React.createElement("label", { htmlFor: "allo-source-topic", className: "block text-xs font-medium text-indigo-900 mb-1" }, t("input.topic")), /* @__PURE__ */ React.createElement(
     "input",
     {
       id: "allo-source-topic",
@@ -3468,8 +3472,9 @@ function SourceGenPanel(props) {
       value: aiStandardQuery,
       onChange: (e) => setAiStandardQuery(e.target.value),
       onKeyDown: (e) => {
-        if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
-        if (e.key === "Enter" && aiTextAvailable) handleFindStandards(finderGrade);
+        if (e.key !== "Enter" || e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229 || e.ctrlKey || e.metaKey || e.altKey) return;
+        e.preventDefault();
+        if (!e.repeat) standardsSearchButton.current?.click();
       },
       placeholder: t("standards.finder_placeholder"),
       className: "flex-grow text-xs border border-slate-400 rounded p-1.5 focus:border-indigo-500 focus:ring-4 focus:ring-indigo-500/30 outline-none transition-shadow duration-300"
@@ -3479,6 +3484,7 @@ function SourceGenPanel(props) {
     {
       type: "button",
       "aria-label": t("standards.search_button_title") || "Find relevant standards",
+      ref: standardsSearchButton,
       onClick: () => handleFindStandards(finderGrade),
       disabled: !aiStandardQuery.trim() || isFindingStandards || !aiTextAvailable,
       className: "bg-indigo-600 hover:bg-indigo-700 text-white p-1.5 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-colors",
@@ -3722,8 +3728,8 @@ function SourceGenPanel(props) {
     const fill = (text, values2) => String(text).replace(/\{(\w+)\}/g, (match, name) => values2[name] == null ? match : String(values2[name]));
     const values = { words: existingSourceWords, topic: sourceTopic.trim() || sourceText("input.replace_source_standards", "your attached standards") };
     const keepText = () => {
+      restoreWriteFocus.current = true;
       setConfirmReplace(false);
-      if (writeButtonRef.current) writeButtonRef.current.focus();
     };
     return /* @__PURE__ */ React.createElement(
       "div",
@@ -3745,16 +3751,18 @@ function SourceGenPanel(props) {
       },
       /* @__PURE__ */ React.createElement("h4", { id: "allo-source-replace-title", className: "text-sm font-bold text-amber-950" }, sourceText("input.replace_source_title", "Replace your source text?")),
       /* @__PURE__ */ React.createElement("p", { id: "allo-source-replace-desc", className: "mt-1 text-xs text-amber-950" }, fill(sourceText("input.replace_source_body", "Your source has {words} words. A new passage about \u201C{topic}\u201D will replace them. You can undo this afterwards.", values), values)),
-      /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", ref: replaceKeepRef, "data-source-replace-keep": true, onClick: keepText, className: "min-h-11 rounded-md border border-slate-400 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-50" }, sourceText("input.replace_source_keep", "Keep my text")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-source-replace-confirm-button": true, onClick: () => submitSource(true), className: "min-h-11 rounded-md bg-amber-800 px-3 text-sm font-bold text-white hover:bg-amber-900" }, sourceText("input.replace_source_confirm", "Replace with a new passage")))
+      /* @__PURE__ */ React.createElement("div", { className: "mt-2 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", ref: replaceKeepRef, "data-source-replace-keep": true, onClick: keepText, className: "min-h-11 rounded-md border border-slate-400 bg-white px-3 text-sm font-bold text-slate-800 hover:bg-slate-50" }, sourceText("sidebar.source_change_cancel", "Keep my source")), /* @__PURE__ */ React.createElement("button", { type: "button", "data-source-replace-confirm-button": true, onClick: () => submitSource(true), disabled: !canGenerateSource || !aiTextAvailable, className: "min-h-11 rounded-md bg-amber-800 px-3 text-sm font-bold text-white hover:bg-amber-900 disabled:opacity-50" }, sourceText("input.replace_source_confirm", "Replace with a new passage")))
     );
   })(), /* @__PURE__ */ React.createElement(
     "button",
     {
       type: "button",
       ref: writeButtonRef,
+      hidden: confirmReplace,
+      style: confirmReplace ? { display: "none" } : void 0,
       "data-help-key": "source_generate_button",
       onClick: submitSource,
-      disabled: !aiTextAvailable || (reviewBeforeWriting ? ownSourceControlsBusy || !sourceTopic.trim() : !canGenerateSource),
+      disabled: confirmReplace || !aiTextAvailable || (reviewBeforeWriting ? ownSourceControlsBusy || !sourceTopic.trim() : !canGenerateSource),
       "aria-busy": isGeneratingSource,
       title: aiDisabledTitle,
       className: "w-full bg-violet-700 text-white text-sm font-medium py-2 rounded-md hover:bg-violet-800 transition-colors disabled:opacity-50 disabled:cursor-not-allowed flex items-center justify-center gap-2"

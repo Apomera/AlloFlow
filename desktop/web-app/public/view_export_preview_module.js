@@ -1488,8 +1488,98 @@ function _builderDispatchTrackedInput(doc, inputType) {
   } catch (_) {
   }
 }
-function _builderReplaceRangeWithTrackedNodes(doc, range, markers, focusMode) {
+const _builderBatchHistories = /* @__PURE__ */ new WeakMap();
+function _builderCaptureBatch(doc, edit) {
+  const observer = new doc.defaultView.MutationObserver(() => {
+  });
+  observer.observe(doc.body, { subtree: true, childList: true, characterDataOldValue: true });
+  let records;
+  try {
+    edit();
+  } finally {
+    records = observer.takeRecords();
+    observer.disconnect();
+  }
+  if (!records.length) return null;
+  const values = /* @__PURE__ */ new Map(), children = /* @__PURE__ */ new Map();
+  for (const change of records) {
+    const node = change.target;
+    if (change.type === "characterData") {
+      if (!values.has(node)) values.set(node, node.data);
+    } else if (!children.has(node)) children.set(node, Array.from(node.childNodes));
+  }
+  const expectedText = doc.body.textContent;
+  const formatting = () => {
+    const nodes = doc.createTreeWalker(doc.body, 1 | 4);
+    const parts = [];
+    for (let el = nodes.nextNode(); el; el = nodes.nextNode()) {
+      if (el.nodeType === 3) {
+        parts.push(el.length);
+        continue;
+      }
+      parts.push(el.localName, el.childNodes.length, el.getAttribute("style"), el.getAttribute("align"));
+      if (el.localName === "font") parts.push(el.color, el.face, el.size);
+    }
+    return JSON.stringify(parts);
+  };
+  const expectedFormatting = formatting();
+  return {
+    matches() {
+      if (doc.body.textContent !== expectedText || formatting() !== expectedFormatting) return false;
+      for (const [node, value] of values) if (!node.isConnected || node.data !== value) return false;
+      for (const [node, list] of children) {
+        if (!node.isConnected || node.childNodes.length !== list.length || list.some((child, i) => child !== node.childNodes[i])) return false;
+      }
+      return true;
+    },
+    reverse() {
+      for (let i = records.length - 1; i >= 0; i--) {
+        const change = records[i], node = change.target;
+        if (change.type === "characterData") node.data = change.oldValue;
+        else {
+          for (const added of change.addedNodes) node.removeChild(added);
+          for (const removed of change.removedNodes) node.insertBefore(removed, change.nextSibling);
+        }
+      }
+    }
+  };
+}
+function _builderRunReplaceBatch(doc, edit) {
+  const entry = _builderCaptureBatch(doc, edit);
+  if (!entry) return;
+  let history = _builderBatchHistories.get(doc);
+  if (!history) {
+    history = { undo: [], redo: [] };
+    _builderBatchHistories.set(doc, history);
+    doc.addEventListener("input", (event) => {
+      if (!["historyUndo", "historyRedo"].includes(event.inputType)) history.redo.length = 0;
+    }, true);
+  }
+  history.redo.length = 0;
+  history.undo.push(entry);
+  if (history.undo.length > 20) history.undo.shift();
+  _builderDispatchTrackedInput(doc, "insertReplacementText");
+}
+function _builderReplayBatch(doc, command) {
+  if (command !== "undo" && command !== "redo") return false;
+  const history = _builderBatchHistories.get(doc);
+  const entry = history?.[command].at(-1);
+  if (!entry?.matches()) return false;
+  const inverse = _builderCaptureBatch(doc, entry.reverse);
+  history[command].pop();
+  if (inverse) history[command === "undo" ? "redo" : "undo"].push(inverse);
+  _builderDispatchTrackedInput(doc, command === "undo" ? "historyUndo" : "historyRedo");
+  return true;
+}
+function _builderReplaceRangeWithTrackedNodes(doc, range, markers, focusMode, batch = false) {
   if (!doc || !range || !markers?.length) return [];
+  if (batch) {
+    const fragment = doc.createDocumentFragment();
+    markers.forEach((marker) => fragment.appendChild(marker));
+    range.deleteContents();
+    range.insertNode(fragment);
+    return markers;
+  }
   const ids = markers.map((marker) => marker.getAttribute("data-allo-change-id"));
   _builderSetTrackedSelection(doc, range);
   let inserted = [];
@@ -1529,7 +1619,7 @@ function _builderReplaceRangeWithTrackedNodes(doc, range, markers, focusMode) {
   _builderDispatchTrackedInput(doc, focusMode === "insert" ? "insertTrackedChange" : "deleteTrackedChange");
   return inserted;
 }
-function _builderTrackTextInsertion(doc, text, suppliedRange) {
+function _builderTrackTextInsertion(doc, text, suppliedRange, batch = false) {
   const value = String(text ?? "");
   if (!doc?.body || !value) return { ok: false, error: "There is no text to insert." };
   const selection = doc.getSelection?.();
@@ -1543,9 +1633,9 @@ function _builderTrackTextInsertion(doc, text, suppliedRange) {
       range.insertNode(marker2);
       range.setStartAfter(marker2);
       range.collapse(true);
-      _builderSetTrackedSelection(doc, range);
+      if (!batch) _builderSetTrackedSelection(doc, range);
       _builderPrepareTrackedChangeMarker(existingInsertion, "insert");
-      _builderDispatchTrackedInput(doc, "insertTrackedChange");
+      if (!batch) _builderDispatchTrackedInput(doc, "insertTrackedChange");
       return { ok: true, id: existingInsertion.getAttribute("data-allo-change-id"), marker: existingInsertion };
     } catch (_) {
       return { ok: false, error: "The insertion could not be tracked." };
@@ -1557,11 +1647,11 @@ function _builderTrackTextInsertion(doc, text, suppliedRange) {
   if (!range.collapsed) markers.push(_builderCreateTrackedChange(doc, "delete", range.cloneContents()));
   const insertion = _builderCreateTrackedChange(doc, "insert", value);
   markers.push(insertion);
-  const live = _builderReplaceRangeWithTrackedNodes(doc, range, markers, "insert");
+  const live = _builderReplaceRangeWithTrackedNodes(doc, range, markers, "insert", batch);
   const marker = live.find((item) => _builderTrackedChangeType(item) === "insert") || null;
   return marker ? { ok: true, id: marker.getAttribute("data-allo-change-id"), marker } : { ok: false, error: "The insertion could not be tracked." };
 }
-function _builderTrackTextDeletion(doc, direction = "backward", suppliedRange) {
+function _builderTrackTextDeletion(doc, direction = "backward", suppliedRange, batch = false) {
   if (!doc?.body) return { ok: false, error: "The editable document is not ready." };
   const selection = doc.getSelection?.();
   let range = suppliedRange?.cloneRange ? suppliedRange.cloneRange() : selection?.rangeCount ? selection.getRangeAt(0).cloneRange() : null;
@@ -1572,8 +1662,10 @@ function _builderTrackTextDeletion(doc, direction = "backward", suppliedRange) {
   if (existingInsertion) {
     try {
       range.deleteContents();
-      _builderSetTrackedSelection(doc, range);
-      _builderDispatchTrackedInput(doc, "deleteTrackedInsertion");
+      if (!batch) {
+        _builderSetTrackedSelection(doc, range);
+        _builderDispatchTrackedInput(doc, "deleteTrackedInsertion");
+      }
       return { ok: true, revertedInsertion: true, id: existingInsertion.getAttribute("data-allo-change-id") || "" };
     } catch (_) {
       return { ok: false, error: "The inserted text could not be removed." };
@@ -1582,7 +1674,7 @@ function _builderTrackTextDeletion(doc, direction = "backward", suppliedRange) {
   if (!_builderTrackedRangeBlock(range)) return { ok: false, blocked: true, error: "Track Changes handles deletions within one paragraph at a time." };
   if (_builderRangeContainsTrackedChange(range)) return { ok: false, blocked: true, error: "Accept or reject the selected revision before deleting it." };
   const deletion = _builderCreateTrackedChange(doc, "delete", range.cloneContents());
-  const live = _builderReplaceRangeWithTrackedNodes(doc, range, [deletion], "delete");
+  const live = _builderReplaceRangeWithTrackedNodes(doc, range, [deletion], "delete", batch);
   const marker = live[0] || null;
   return marker ? { ok: true, id: marker.getAttribute("data-allo-change-id"), marker } : { ok: false, error: "The deletion could not be tracked." };
 }
@@ -6341,7 +6433,7 @@ function ExportPreviewView(props) {
   const expertRunRef = React.useRef(0);
   const exportActionLockRef = React.useRef(false);
   const mountedRef = React.useRef(true);
-  const findCursorRef = React.useRef({ node: null, offset: 0 });
+  const findCursorRef = React.useRef(null);
   const editorSelectionRangeRef = React.useRef(null);
   const formatPainterRef = React.useRef(null);
   const rulerRef = React.useRef(null);
@@ -7407,7 +7499,7 @@ ${_builderEditorZoomCss(zoom)}`;
         _builderRecordInsertedStructure(rule, "Inserted horizontal rule");
         doc.execCommand("insertHTML", false, rule.outerHTML);
         _builderDispatchTrackedInput(doc, "structureTrackedChange");
-      } else doc.execCommand(command, false, value);
+      } else if (!_builderReplayBatch(doc, command)) doc.execCommand(command, false, value);
       exportPreviewRef.current?.contentWindow?.focus();
       refreshFormattingState();
       refreshDocumentStats();
@@ -9389,157 +9481,115 @@ ${_builderEditorZoomCss(zoom)}`;
     }
     return result;
   }, [exportPreviewRef, exportPreviewMode, addToast, exportConfig, builderViewFilter, builderResourceIds]);
-  const collectFindTextNodes = React.useCallback((doc) => {
-    if (!doc?.body) return [];
-    const win = doc.defaultView;
-    const NF = win?.NodeFilter || NodeFilter;
-    const walker = doc.createTreeWalker(doc.body, NF.SHOW_TEXT, {
-      acceptNode(node) {
-        const parent = node.parentElement;
-        return parent && !parent.closest("script,style,.allo-block-controls,.allo-block-remove,[data-allo-crop-ui],[data-allo-page-element],[data-allo-citation],[data-allo-bibliography],del[data-allo-change-id]") && node.nodeValue ? NF.FILTER_ACCEPT : NF.FILTER_REJECT;
-      }
-    });
-    const nodes = [];
-    while (walker.nextNode()) nodes.push(walker.currentNode);
-    return nodes;
-  }, []);
-  const findMatchesInText = React.useCallback((textValue, needleValue) => {
-    const text = String(textValue || "");
-    const needle = String(needleValue || "");
-    if (!needle) return [];
-    const searchableText = findOptions.matchCase ? text : text.toLocaleLowerCase();
-    const searchableNeedle = findOptions.matchCase ? needle : needle.toLocaleLowerCase();
-    const isWordCharacter = (value) => value ? /[\p{L}\p{M}\p{N}_]/u.test(value) : false;
-    const matches = [];
-    let at = 0;
-    while ((at = searchableText.indexOf(searchableNeedle, at)) >= 0) {
-      const end = at + searchableNeedle.length;
-      if (!findOptions.wholeWord || !isWordCharacter(text[at - 1]) && !isWordCharacter(text[end])) matches.push(at);
-      at += Math.max(1, searchableNeedle.length);
-    }
-    return matches;
-  }, [findOptions.matchCase, findOptions.wholeWord]);
-  const countFindMatches = React.useCallback((doc, needle) => collectFindTextNodes(doc).reduce((total, node) => total + findMatchesInText(node.nodeValue, needle).length, 0), [collectFindTextNodes, findMatchesInText]);
-  const clearFindHighlights = React.useCallback((doc) => {
-    try {
-      doc?.defaultView?.CSS?.highlights?.delete("allo-builder-find");
-    } catch (_) {
-    }
-  }, []);
-  const refreshFindHighlights = React.useCallback((doc, needle) => {
-    clearFindHighlights(doc);
-    if (!findOptions.highlightAll || !doc || !needle) return;
-    const win = doc.defaultView;
-    const registry = win?.CSS?.highlights;
-    if (!registry || typeof win.Highlight !== "function") return;
+  const findRanges = React.useCallback((doc, needle) => {
+    if (!doc?.body || !needle) return [];
+    const escaped = needle.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/ {2,}/g, (spaces) => "[ \\u00a0]{" + spaces.length + "}");
+    const pattern = new RegExp(escaped, findOptions.matchCase ? "gu" : "giu");
     const ranges = [];
-    collectFindTextNodes(doc).forEach((node) => {
-      findMatchesInText(node.nodeValue, needle).forEach((at) => {
+    const excluded = 'script,style,template,button,input,select,textarea,br,hr,img,svg,canvas,iframe,[hidden],[contenteditable="false"],.allo-block-controls,.allo-block-remove,[data-allo-crop-ui],[data-allo-page-element],[data-allo-citation],[data-allo-bibliography],del[data-allo-change-id]';
+    const blocks = "address,article,aside,blockquote,caption,dd,div,dl,dt,fieldset,figcaption,figure,footer,form,h1,h2,h3,h4,h5,h6,header,li,main,nav,ol,p,pre,section,table,td,th,tr,ul";
+    const parts = [];
+    let text = "";
+    const flush = () => {
+      if (!text) return;
+      let first = 0;
+      for (const hit of text.matchAll(pattern)) {
+        const start = hit.index, end = start + hit[0].length;
+        if (findOptions.wholeWord && (!/^\s/u.test(needle) && /[\p{L}\p{M}\p{N}_]$/u.test(text.slice(Math.max(0, start - 2), start)) || !/\s$/u.test(needle) && /^[\p{L}\p{M}\p{N}_]/u.test(text.slice(end, end + 2)))) continue;
+        while (first + 1 < parts.length && parts[first + 1].start <= start) first++;
+        let last = first;
+        while (last + 1 < parts.length && parts[last + 1].start < end) last++;
         const range = doc.createRange();
-        range.setStart(node, at);
-        range.setEnd(node, at + needle.length);
+        range.setStart(parts[first].node, start - parts[first].start);
+        range.setEnd(parts[last].node, end - parts[last].start);
         ranges.push(range);
-      });
-    });
-    if (ranges.length) registry.set("allo-builder-find", new win.Highlight(...ranges));
-  }, [clearFindHighlights, collectFindTextNodes, findMatchesInText, findOptions.highlightAll]);
+      }
+      parts.length = 0;
+      text = "";
+    };
+    const visit = (node) => {
+      if (node.nodeType === 3 && node.nodeValue) {
+        parts.push({ node, start: text.length });
+        text += node.nodeValue;
+      } else if (node.nodeType === 1) {
+        const style = doc.defaultView?.getComputedStyle(node);
+        if (node.matches(excluded) || style?.display === "none" || style?.visibility === "hidden" || style?.visibility === "collapse" || style?.contentVisibility === "hidden") {
+          flush();
+          return;
+        }
+        const separate = node.matches(blocks);
+        if (separate) flush();
+        for (const child of node.childNodes) visit(child);
+        if (separate) flush();
+      }
+    };
+    visit(doc.body);
+    flush();
+    return ranges;
+  }, [findOptions.matchCase, findOptions.wholeWord]);
+  const countFindMatches = React.useCallback((doc, needle) => findRanges(doc, needle).length, [findRanges]);
   React.useEffect(() => {
     const doc = exportPreviewRef.current?.contentDocument;
-    const needle = findQuery.trim();
-    const count = needle ? countFindMatches(doc, needle) : 0;
-    findCursorRef.current = { node: null, offset: 0 };
-    setFindMatchState({ count, current: 0 });
-    refreshFindHighlights(doc, needle);
-    return () => clearFindHighlights(doc);
-  }, [findQuery, findDocumentRevision, exportPreviewRef, countFindMatches, refreshFindHighlights, clearFindHighlights]);
+    const ranges = findRanges(doc, findQuery);
+    findCursorRef.current = null;
+    setFindMatchState({ count: ranges.length, current: 0 });
+    const win = doc?.defaultView;
+    const registry = win?.CSS?.highlights;
+    if (registry && typeof win.Highlight === "function" && findOptions.highlightAll && ranges.length) {
+      const highlight = new win.Highlight();
+      ranges.forEach((range) => highlight.add(range));
+      registry.set("allo-builder-find", highlight);
+      return () => win.CSS?.highlights?.delete("allo-builder-find");
+    }
+  }, [findQuery, findDocumentRevision, exportPreviewRef, findRanges, findOptions.highlightAll, builderViewFilter, exportConfig?.includeTeacherKey]);
   const findInPreview = React.useCallback((direction = 1) => {
-    const needle = findQuery.trim();
+    const needle = findQuery;
     const doc = exportPreviewRef.current?.contentDocument;
     if (!doc || !needle) return;
-    const win = doc.defaultView;
-    const selection = win?.getSelection();
-    const nodes = collectFindTextNodes(doc);
-    const totalMatches = countFindMatches(doc, needle);
-    if (!selection || !nodes.length || !totalMatches) {
+    const selection = doc.defaultView?.getSelection();
+    const ranges = findRanges(doc, needle);
+    if (!selection || !ranges.length) {
       addToast && addToast("\u201C" + needle + builderText("export_preview.ui.was_not_found", "\u201D was not found."), "info");
       return;
     }
-    let startIndex = nodes.indexOf(findCursorRef.current.node);
-    let startOffset = Number(findCursorRef.current.offset) || 0;
-    if (startIndex < 0) {
-      startIndex = selection.anchorNode ? nodes.indexOf(selection.anchorNode) : -1;
-      startOffset = startIndex >= 0 ? Math.max(selection.anchorOffset || 0, selection.focusOffset || 0) : direction > 0 ? 0 : Number.MAX_SAFE_INTEGER;
-    }
-    let foundNode = null;
-    let foundAt = -1;
-    if (direction > 0) {
-      for (let pass = 0; pass < 2 && !foundNode; pass += 1) {
-        const first = pass ? 0 : Math.max(0, startIndex);
-        for (let i = first; i < nodes.length; i += 1) {
-          const from = !pass && i === startIndex ? startOffset : 0;
-          const at = findMatchesInText(nodes[i].nodeValue, needle).find((matchAt) => matchAt >= from) ?? -1;
-          if (at >= 0) {
-            foundNode = nodes[i];
-            foundAt = at;
-            break;
-          }
-        }
-      }
-    } else {
-      for (let pass = 0; pass < 2 && !foundNode; pass += 1) {
-        const first = pass ? nodes.length - 1 : startIndex >= 0 ? Math.min(nodes.length - 1, startIndex) : nodes.length - 1;
-        for (let i = first; i >= 0; i -= 1) {
-          const text = String(nodes[i].nodeValue || "");
-          const limit = !pass && i === startIndex ? Math.min(text.length, Math.max(0, startOffset - needle.length)) : text.length;
-          const candidates = findMatchesInText(text, needle).filter((matchAt) => matchAt < limit);
-          const at = candidates.length ? candidates[candidates.length - 1] : -1;
-          if (at >= 0) {
-            foundNode = nodes[i];
-            foundAt = at;
+    const cursor = findCursorRef.current || (selection.rangeCount ? selection.getRangeAt(0) : null);
+    let index = direction > 0 ? 0 : ranges.length - 1;
+    if (cursor?.startContainer?.ownerDocument === doc && cursor.startContainer.isConnected) {
+      const point = cursor.cloneRange();
+      point.collapse(direction < 0);
+      if (direction > 0) {
+        const next = ranges.findIndex((range2) => range2.compareBoundaryPoints(0, point) >= 0);
+        if (next !== -1) index = next;
+      } else {
+        for (let i = ranges.length - 1; i >= 0; i--) {
+          if (ranges[i].compareBoundaryPoints(2, point) <= 0) {
+            index = i;
             break;
           }
         }
       }
     }
-    if (!foundNode) {
-      addToast && addToast("\u201C" + needle + builderText("export_preview.ui.was_not_found", "\u201D was not found."), "info");
-      return;
-    }
-    const range = doc.createRange();
-    range.setStart(foundNode, foundAt);
-    range.setEnd(foundNode, foundAt + needle.length);
+    const range = ranges[index];
     selection.removeAllRanges();
     selection.addRange(range);
-    const prefersReducedMotion = _builderPrefersReducedMotion();
-    foundNode.parentElement?.scrollIntoView({ behavior: prefersReducedMotion ? "instant" : "smooth", block: "center" });
-    findCursorRef.current = { node: foundNode, offset: foundAt + needle.length };
-    let exactCurrent = 1;
-    let runningMatches = 0;
-    for (let i = 0; i < nodes.length; i += 1) {
-      const nodeHits = findMatchesInText(nodes[i].nodeValue, needle);
-      if (nodes[i] === foundNode) {
-        const hitIdx = nodeHits.indexOf(foundAt);
-        exactCurrent = runningMatches + (hitIdx >= 0 ? hitIdx + 1 : 1);
-        break;
-      }
-      runningMatches += nodeHits.length;
-    }
-    setFindMatchState({ count: totalMatches, current: exactCurrent });
-  }, [findQuery, exportPreviewRef, addToast, collectFindTextNodes, countFindMatches, findMatchesInText]);
+    range.startContainer.parentElement?.scrollIntoView?.({ behavior: _builderPrefersReducedMotion() ? "instant" : "smooth", block: "center" });
+    findCursorRef.current = range.cloneRange();
+    setFindMatchState({ count: ranges.length, current: index + 1 });
+  }, [findQuery, exportPreviewRef, addToast, findRanges]);
   const findNextInPreview = React.useCallback(() => findInPreview(1), [findInPreview]);
   const findPreviousInPreview = React.useCallback(() => findInPreview(-1), [findInPreview]);
   const replaceCurrentInPreview = React.useCallback(() => {
-    const needle = findQuery.trim();
+    const needle = findQuery;
     const doc = exportPreviewRef.current?.contentDocument;
     const win = doc?.defaultView;
     if (!doc || !needle || !win) return;
     resumeTrackedEditingView(true);
     let selection = win.getSelection();
+    const ranges = findRanges(doc, needle);
     const selectionIsMatch = () => {
       if (!selection || selection.rangeCount !== 1 || selection.isCollapsed) return false;
-      const range = selection.getRangeAt(0);
-      if (range.startContainer !== range.endContainer || range.startContainer.nodeType !== 3) return false;
-      return range.endOffset - range.startOffset === needle.length && findMatchesInText(range.startContainer.nodeValue, needle).includes(range.startOffset);
+      const selected = selection.getRangeAt(0);
+      return ranges.some((range) => range.compareBoundaryPoints(0, selected) === 0 && range.compareBoundaryPoints(2, selected) === 0);
     };
     if (!selectionIsMatch()) {
       findInPreview(1);
@@ -9550,15 +9600,24 @@ ${_builderEditorZoomCss(zoom)}`;
     let replaced = false;
     if (tracking) {
       const selectedRange = selection.getRangeAt(0).cloneRange();
-      const result = replaceQuery ? _builderTrackTextInsertion(doc, replaceQuery, selectedRange) : _builderTrackTextDeletion(doc, "backward", selectedRange);
+      let result;
+      _builderRunReplaceBatch(doc, () => {
+        result = replaceQuery ? _builderTrackTextInsertion(doc, replaceQuery, selectedRange, true) : _builderTrackTextDeletion(doc, "backward", selectedRange, true);
+      });
       if (!result.ok) {
         if (result.error) addToast && addToast(result.error, result.blocked ? "info" : "error");
         return;
       }
+      if (result.marker?.isConnected) {
+        const caret = doc.createRange();
+        caret.setStartAfter(result.marker);
+        caret.collapse(true);
+        _builderSetTrackedSelection(doc, caret);
+      }
       replaced = true;
       refreshTrackedChanges();
     } else {
-      replaced = doc.execCommand("insertText", false, replaceQuery);
+      replaced = typeof doc.execCommand === "function" && doc.execCommand("insertText", false, replaceQuery);
       if (!replaced) {
         const range = selection.getRangeAt(0);
         range.deleteContents();
@@ -9576,54 +9635,43 @@ ${_builderEditorZoomCss(zoom)}`;
       }
     }
     if (!replaced) return;
-    selection = win.getSelection();
-    findCursorRef.current = { node: selection?.anchorNode || null, offset: selection?.anchorOffset || 0 };
+    findCursorRef.current = null;
     setFindDocumentRevision((value) => value + 1);
     addToast && addToast(tracking ? builderText("export_preview.ui.replacement_recorded_as_a_tracked_change", "Replacement recorded as a tracked change.") : builderText("export_preview.ui.replaced_the_current_match", "Replaced the current match."), "success");
-  }, [findQuery, replaceQuery, exportPreviewRef, resumeTrackedEditingView, addToast, findInPreview, findMatchesInText, refreshTrackedChanges]);
+  }, [findQuery, replaceQuery, exportPreviewRef, resumeTrackedEditingView, addToast, findInPreview, findRanges, refreshTrackedChanges]);
   const replaceAllInPreview = React.useCallback(() => {
-    const needle = findQuery.trim();
+    const needle = findQuery;
     const doc = exportPreviewRef.current?.contentDocument;
     if (!doc || !needle) return;
     resumeTrackedEditingView(true);
-    const win = doc.defaultView;
     const tracking = doc.body?.getAttribute("data-allo-track-changes") === "1";
     let count = 0;
-    collectFindTextNodes(doc).forEach((node) => {
-      const before = node.nodeValue || "";
-      const matches = findMatchesInText(before, needle);
-      if (!matches.length) return;
+    const ranges = findRanges(doc, needle);
+    let blocked = "";
+    _builderRunReplaceBatch(doc, () => ranges.reverse().forEach((range) => {
       if (tracking) {
-        matches.slice().reverse().forEach((at) => {
-          if (!node.isConnected || at + needle.length > String(node.nodeValue || "").length) return;
-          const range = doc.createRange();
-          range.setStart(node, at);
-          range.setEnd(node, at + needle.length);
-          const result = replaceQuery ? _builderTrackTextInsertion(doc, replaceQuery, range) : _builderTrackTextDeletion(doc, "backward", range);
-          if (result.ok) count += 1;
-        });
-      } else {
-        let after = before;
-        matches.slice().reverse().forEach((at) => {
-          after = after.slice(0, at) + replaceQuery + after.slice(at + needle.length);
-          count += 1;
-        });
-        node.nodeValue = after;
-      }
-    });
-    if (count) {
-      if (!tracking) {
-        try {
-          doc.body.dispatchEvent(new (win?.Event || Event)("input", { bubbles: true }));
-        } catch (_) {
+        const result = replaceQuery ? _builderTrackTextInsertion(doc, replaceQuery, range, true) : _builderTrackTextDeletion(doc, "backward", range, true);
+        if (!result.ok) {
+          blocked = result.error || "A tracked change prevented replacement.";
+          return;
         }
-      } else refreshTrackedChanges();
-      findCursorRef.current = { node: null, offset: 0 };
+      } else {
+        const start = range.startContainer;
+        const offset = range.startOffset;
+        range.deleteContents();
+        if (replaceQuery) start.insertData(offset, replaceQuery);
+      }
+      count++;
+    }));
+    if (count) {
+      if (tracking) refreshTrackedChanges();
+      findCursorRef.current = null;
       setFindDocumentRevision((value) => value + 1);
       setFindMatchState({ count: countFindMatches(doc, needle), current: 0 });
       addToast && addToast(tracking ? builderText("export_preview.ui.recorded", "Recorded") + " " + count + (" " + builderText("export_preview.ui.replacement", "replacement")) + (count === 1 ? "" : "s") + (" " + builderText("export_preview.ui.as_tracked_changes", "as tracked changes.")) : builderText("export_preview.ui.replaced", "Replaced") + " " + count + (" " + builderText("export_preview.ui.occurrence", "occurrence")) + (count === 1 ? "" : "s") + ".", "success");
-    } else addToast && addToast("\u201C" + needle + builderText("export_preview.ui.was_not_found", "\u201D was not found."), "info");
-  }, [findQuery, replaceQuery, exportPreviewRef, resumeTrackedEditingView, addToast, collectFindTextNodes, countFindMatches, findMatchesInText, refreshTrackedChanges]);
+    } else if (!blocked) addToast && addToast("\u201C" + needle + builderText("export_preview.ui.was_not_found", "\u201D was not found."), "info");
+    if (blocked && addToast) addToast(blocked, "info");
+  }, [findQuery, replaceQuery, exportPreviewRef, resumeTrackedEditingView, addToast, countFindMatches, findRanges, refreshTrackedChanges]);
   const getCleanBuilderDocument = React.useCallback((options = {}) => {
     const doc = exportPreviewRef.current?.contentDocument;
     if (!doc?.documentElement) return null;
@@ -10493,9 +10541,8 @@ ${_builderEditorZoomCss(zoom)}`;
     try {
       let api = window.AlloModules?.AccessibleOfficeExport;
       if (!api || typeof api.build !== "function") {
-        if (typeof window.__alloEnsurePdfAuditView === "function") {
-          await window.__alloEnsurePdfAuditView();
-        }
+        const ensureOffice = window.__alloEnsureDocumentExporters || window.__alloEnsurePdfAuditView;
+        if (typeof ensureOffice === "function") await ensureOffice();
         api = window.AlloModules?.AccessibleOfficeExport;
       }
       if (!api || typeof api.build !== "function") {
@@ -14309,20 +14356,20 @@ ${_builderEditorZoomCss(zoom)}`;
       window.setTimeout(() => document.querySelector('[data-help-key="doc_builder_wcag_audit_btn"]')?.focus(), 0);
     }, className: "ml-auto min-h-8 rounded px-2 text-xs font-bold text-violet-800 hover:bg-violet-50" }, builderText("export_preview.ui.accessibility_audit_results", "Accessibility audit & results"), exportAuditResult?.score >= 0 ? " \xB7 " + exportAuditResult.score + "/100" : "")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-2 border-b border-slate-200 bg-slate-50 px-3 py-1.5", role: "group", "aria-label": t("export_preview.accessibility.review_tools") || "Review tools" }, /* @__PURE__ */ React.createElement("button", { id: "builder-track-changes", type: "button", onMouseDown: (event) => event.preventDefault(), onClick: () => toggleTrackChanges(), "aria-pressed": trackChangesEnabled, "aria-keyshortcuts": "Control+Shift+E", className: `h-8 rounded px-2.5 text-[11px] font-bold shadow-sm ${trackChangesEnabled ? "bg-violet-700 text-white hover:bg-violet-800" : "border border-violet-500 bg-white text-violet-800 hover:bg-violet-50"}`, title: t("export_preview.accessibility.toggle_track_changes_ctrl_shift_e") || "Toggle Track Changes (Ctrl+Shift+E)" }, builderText("export_preview.ui.track_changes", "Track Changes:"), " ", trackChangesEnabled ? builderText("export_preview.ui.on", "On") : builderText("export_preview.ui.off", "Off")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => openTrackedChanges(activeTrackedChangeId), "aria-pressed": showNavigationPane && navigationPaneTab === "changes", "aria-controls": showNavigationPane ? "document-builder-navigation" : void 0, className: "h-8 rounded border border-violet-500 bg-white px-2.5 text-[11px] font-bold text-violet-800 hover:bg-violet-50" }, builderText("export_preview.ui.changes_2", "Changes ("), pendingTrackedChangeCount, ")"), /* @__PURE__ */ React.createElement("label", { className: "sr-only", htmlFor: "builder-ribbon-markup-view" }, builderText("export_preview.ui.markup_view", "Markup view")), /* @__PURE__ */ React.createElement("select", { id: "builder-ribbon-markup-view", value: trackedMarkupView, onChange: (event) => setTrackedMarkupView(event.target.value), className: "h-8 rounded border border-violet-400 bg-white px-1.5 text-[11px] font-bold text-violet-800", title: t("export_preview.accessibility.choose_how_revisions_appear") || "Choose how revisions appear" }, /* @__PURE__ */ React.createElement("option", { value: "simple" }, builderText("export_preview.ui.simple_markup", "Simple Markup")), /* @__PURE__ */ React.createElement("option", { value: "all" }, builderText("export_preview.ui.all_markup", "All Markup")), /* @__PURE__ */ React.createElement("option", { value: "none" }, builderText("export_preview.ui.no_markup", "No Markup")), /* @__PURE__ */ React.createElement("option", { value: "original" }, builderText("export_preview.ui.original", "Original"))), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: !activeTrackedChange, onClick: () => activeTrackedChange && applyTrackedChangeDecision(activeTrackedChange.id, "accept"), className: "h-8 rounded border border-emerald-500 bg-white px-2 text-[11px] font-bold text-emerald-800 hover:bg-emerald-50 disabled:opacity-40" }, builderText("export_preview.ui.accept", "Accept")), /* @__PURE__ */ React.createElement("button", { type: "button", disabled: !activeTrackedChange, onClick: () => activeTrackedChange && applyTrackedChangeDecision(activeTrackedChange.id, "reject"), className: "h-8 rounded border border-red-400 bg-white px-2 text-[11px] font-bold text-red-700 hover:bg-red-50 disabled:opacity-40" }, builderText("export_preview.ui.reject", "Reject")), /* @__PURE__ */ React.createElement("span", { className: "mx-0.5 h-6 w-px bg-slate-300", "aria-hidden": "true" }), /* @__PURE__ */ React.createElement("button", { id: "builder-new-comment", type: "button", onMouseDown: (event) => event.preventDefault(), onClick: addReviewComment, "aria-keyshortcuts": "Control+Alt+M", className: "h-8 rounded bg-amber-700 px-2.5 text-[11px] font-bold text-white shadow-sm hover:bg-amber-800", title: t("export_preview.accessibility.comment_on_the_selected_text_ctrl_alt_m") || "Comment on the selected text (Ctrl+Alt+M)" }, builderText("export_preview.ui.new_comment_2", "New Comment")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => openReviewComments(activeCommentId), "aria-pressed": showNavigationPane && navigationPaneTab === "comments", "aria-controls": showNavigationPane ? "document-builder-navigation" : void 0, className: "h-8 rounded border border-amber-500 bg-white px-2.5 text-[11px] font-bold text-amber-800 hover:bg-amber-50" }, builderText("export_preview.ui.comments", "Comments ("), unresolvedReviewCommentCount, ")"), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: openWordCountDetails, "aria-expanded": showWordCountDetails, "aria-controls": "builder-word-count-panel", "aria-keyshortcuts": "Control+Shift+G", className: "h-8 rounded border border-indigo-500 bg-white px-2.5 text-[11px] font-bold text-indigo-700 hover:bg-indigo-50" }, builderText("export_preview.ui.word_count", "Word Count")), /* @__PURE__ */ React.createElement("span", { className: "text-[10px] font-medium text-slate-600" }, pendingTrackedChangeCount ? builderText("export_preview.ui.pending_change", "{v1} pending change{v2}", { v1: pendingTrackedChangeCount, v2: pendingTrackedChangeCount === 1 ? "" : "s" }) : selectionStatistics.active ? builderText("export_preview.ui.selected_total_words", "{v1} selected / {v2} total words", { v1: selectionStatistics.words.toLocaleString(), v2: wordCount.toLocaleString() }) : `${wordCount.toLocaleString()} words`, " \xB7 ", documentStatistics.readingMinutes || 0, " ", builderText("export_preview.ui.min_reading_time", "min reading time")), /* @__PURE__ */ React.createElement("span", { className: "ml-auto text-[10px] text-slate-500" }, builderText("export_preview.ui.ctrl_shift_e_track_ctrl_alt", "Ctrl+Shift+E track \xB7 Ctrl+Alt+M comment \xB7 Ctrl+Alt+F footnote \xB7 Ctrl+Shift+G word count"))), /* @__PURE__ */ React.createElement("details", { id: "builder-find-tools", className: "bg-white border-b border-slate-200 shrink-0" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-50" }, builderText("export_preview.ui.find_replace_heading_outline", "Find / Replace | Heading Outline ("), headingOutline.length, ") ", /* @__PURE__ */ React.createElement("span", { className: "font-normal text-slate-500" }, findMatchState.count ? builderText("export_preview.ui.matches", "{v1}/{v2} matches", { v1: findMatchState.current || 0, v2: findMatchState.count }) : builderText("export_preview.ui.no_matches", "No matches"), " ", builderText("export_preview.ui.ctrl_f_ctrl_h", "| Ctrl+F / Ctrl+H"))), /* @__PURE__ */ React.createElement("div", { className: "grid gap-2 border-t border-slate-200 bg-slate-50 p-2 lg:grid-cols-2" }, /* @__PURE__ */ React.createElement("div", { className: "space-y-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "builder-find", className: "sr-only" }, builderText("export_preview.ui.find_text", "Find text")), /* @__PURE__ */ React.createElement("input", { id: "builder-find", value: findQuery, onChange: (e) => {
       setFindQuery(e.target.value);
-      findCursorRef.current = { node: null, offset: 0 };
+      findCursorRef.current = null;
     }, onKeyDown: (e) => {
       if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
       if (e.key === "Enter") {
         e.preventDefault();
         e.shiftKey ? findPreviousInPreview() : findNextInPreview();
       }
-    }, placeholder: builderText("export_preview.ui.find", "Find"), className: "min-w-32 flex-1 rounded border border-slate-400 px-2 py-1 text-xs" }), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: findPreviousInPreview, disabled: !findQuery.trim(), className: "rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40", "aria-label": t("export_preview.accessibility.find_previous_match") || "Find previous match" }, builderText("export_preview.ui.prev", "Prev")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: findNextInPreview, disabled: !findQuery.trim(), className: "rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40", "aria-label": t("export_preview.accessibility.find_next_match") || "Find next match" }, builderText("export_preview.ui.next", "Next")), /* @__PURE__ */ React.createElement("span", { className: "min-w-16 px-1 text-[10px] font-semibold text-slate-500", role: "status", "aria-live": "polite" }, findMatchState.count ? `${findMatchState.current || 0} of ${findMatchState.count}` : builderText("export_preview.ui.0_matches", "0 matches"))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "builder-replace", className: "sr-only" }, builderText("export_preview.replace_with", "Replace with")), /* @__PURE__ */ React.createElement("input", { id: "builder-replace", value: replaceQuery, onChange: (e) => setReplaceQuery(e.target.value), onKeyDown: (e) => {
+    }, placeholder: builderText("export_preview.ui.find", "Find"), className: "min-w-32 flex-1 rounded border border-slate-400 px-2 py-1 text-xs" }), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: findPreviousInPreview, disabled: !findQuery, className: "rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40", "aria-label": t("export_preview.accessibility.find_previous_match") || "Find previous match" }, builderText("export_preview.ui.prev", "Prev")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: findNextInPreview, disabled: !findQuery, className: "rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40", "aria-label": t("export_preview.accessibility.find_next_match") || "Find next match" }, builderText("export_preview.ui.next", "Next")), /* @__PURE__ */ React.createElement("span", { className: "min-w-16 px-1 text-[10px] font-semibold text-slate-500", role: "status", "aria-live": "polite" }, findMatchState.count ? `${findMatchState.current || 0} of ${findMatchState.count}` : builderText("export_preview.ui.0_matches", "0 matches"))), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center gap-1" }, /* @__PURE__ */ React.createElement("label", { htmlFor: "builder-replace", className: "sr-only" }, builderText("export_preview.replace_with", "Replace with")), /* @__PURE__ */ React.createElement("input", { id: "builder-replace", value: replaceQuery, onChange: (e) => setReplaceQuery(e.target.value), onKeyDown: (e) => {
       if (e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) return;
       if (e.key === "Enter") {
         e.preventDefault();
         replaceCurrentInPreview();
       }
-    }, placeholder: t("export_preview.accessibility.replace_with") || "Replace with", className: "min-w-32 flex-1 rounded border border-slate-400 px-2 py-1 text-xs" }), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: replaceCurrentInPreview, disabled: !findQuery.trim() || !findMatchState.count, className: "rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40" }, builderText("export_preview.ui.replace_current", "Replace current")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: replaceAllInPreview, disabled: !findQuery.trim() || !findMatchState.count, className: "rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40" }, builderText("export_preview.ui.replace_all", "Replace all"))), /* @__PURE__ */ React.createElement("fieldset", { className: "flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-medium text-slate-600", "aria-label": t("export_preview.accessibility.find_options") || "Find options" }, /* @__PURE__ */ React.createElement("label", { className: "inline-flex cursor-pointer items-center gap-1" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: findOptions.matchCase, onChange: (e) => setFindOptions((options) => ({ ...options, matchCase: e.target.checked })), className: "accent-indigo-700" }), builderText("export_preview.ui.match_case", "Match case")), /* @__PURE__ */ React.createElement("label", { className: "inline-flex cursor-pointer items-center gap-1" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: findOptions.wholeWord, onChange: (e) => setFindOptions((options) => ({ ...options, wholeWord: e.target.checked })), className: "accent-indigo-700" }), builderText("export_preview.ui.whole_words", "Whole words")), /* @__PURE__ */ React.createElement("label", { className: "inline-flex cursor-pointer items-center gap-1" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: findOptions.highlightAll, onChange: (e) => setFindOptions((options) => ({ ...options, highlightAll: e.target.checked })), className: "accent-indigo-700" }), builderText("export_preview.ui.highlight_all", "Highlight all")))), /* @__PURE__ */ React.createElement("nav", { "aria-label": t("export_preview.accessibility.document_heading_outline") || "Document heading outline", className: "max-h-24 overflow-y-auto rounded border border-slate-300 bg-white p-1" }, headingOutline.length ? headingOutline.map((heading) => /* @__PURE__ */ React.createElement("button", { key: heading.index + "-" + heading.text, type: "button", onClick: () => jumpToHeading(heading), "aria-current": activeHeadingIndex === heading.index ? "location" : void 0, className: `block w-full truncate rounded px-2 py-1 text-left text-[11px] ${activeHeadingIndex === heading.index ? "bg-indigo-100 font-bold text-indigo-800 ring-1 ring-indigo-200" : "text-slate-700 hover:bg-indigo-50"}`, style: { paddingLeft: Math.min(28, 4 + (heading.level - 1) * 6) }, title: heading.text }, "H", heading.level, " - ", heading.text)) : /* @__PURE__ */ React.createElement("span", { className: "block px-2 py-1 text-[11px] text-slate-500" }, builderText("export_preview.ui.no_headings_yet", "No headings yet."))))), /* @__PURE__ */ React.createElement("details", { id: "builder-version-history", className: "bg-white border-b border-slate-200 shrink-0" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-50" }, builderText("export_preview.ui.version_history", "Version History ("), versionHistory.length, ") ", /* @__PURE__ */ React.createElement("span", { className: "font-normal text-slate-500" }, builderText("export_preview.ui.stored_on_this_device", "Stored on this device"))), /* @__PURE__ */ React.createElement("div", { className: "border-t border-slate-200 bg-slate-50 p-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-[10px] text-slate-500" }, builderText("export_preview.ui.recent_restore_points_stay_on_this", "Recent restore points stay on this device.")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-builder-open-backup": true, onClick: chooseBuilderBackup, className: "min-h-9 rounded border border-indigo-500 bg-white px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50" }, builderText("export_preview.ui.open_html_backup", "Open HTML backup")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: downloadBuilderBackup, className: "min-h-9 rounded border border-slate-400 bg-white px-2 text-xs font-semibold text-slate-700" }, builderText("export_preview.ui.download_html_backup", "Download HTML backup")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: saveVersionSnapshot, className: "rounded bg-indigo-700 px-2 py-1 text-[11px] font-bold text-white hover:bg-indigo-800" }, builderText("export_preview.ui.save_snapshot", "Save snapshot")))), backupRollback && /* @__PURE__ */ React.createElement("div", { className: "my-2 rounded border border-amber-400 bg-amber-50 p-2 text-xs text-amber-950" }, /* @__PURE__ */ React.createElement("p", null, backupRollback.saved ? builderText("export_preview.ui.your_previous_document_was_saved_as", "Your previous document was saved as a restore point.") : builderText("export_preview.ui.your_previous_document_is_kept_for", "Your previous document is kept for this session only. Download it before closing the builder.")), /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: undoBuilderBackupRestore, className: "min-h-9 rounded border border-amber-700 px-2 font-bold" }, builderText("export_preview.ui.undo_backup_restore", "Undo backup restore")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: downloadPreviousBuilderDocument, className: "min-h-9 rounded border border-amber-700 px-2 font-bold" }, builderText("export_preview.ui.download_previous_document", "Download previous document")))), /* @__PURE__ */ React.createElement("div", { className: "mt-2 max-h-36 space-y-1 overflow-y-auto" }, versionHistory.length ? versionHistory.map((snapshot) => /* @__PURE__ */ React.createElement("div", { key: snapshot.id, className: "flex items-center gap-2 rounded border border-slate-200 bg-white px-2 py-1" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("div", { className: "truncate text-[11px] font-semibold text-slate-700" }, snapshot.label), /* @__PURE__ */ React.createElement("time", { className: "text-[10px] text-slate-500", dateTime: new Date(snapshot.at).toISOString() }, new Date(snapshot.at).toLocaleString())), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => compareVersionSnapshot(snapshot), "aria-pressed": versionComparison?.snapshotId === snapshot.id, className: "rounded border border-violet-400 px-2 py-1 text-[10px] font-bold text-violet-700 hover:bg-violet-50" }, builderText("export_preview.ui.compare", "Compare")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => restoreVersionSnapshot(snapshot), className: "rounded border border-indigo-500 px-2 py-1 text-[10px] font-bold text-indigo-700 hover:bg-indigo-50" }, builderText("export_preview.ui.restore", "Restore")))) : /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-500" }, builderText("export_preview.ui.no_snapshots_yet_editing_will_save", "No snapshots yet. Editing will save recent versions automatically."))), versionComparison && /* @__PURE__ */ React.createElement("section", { "aria-label": builderText("export_preview.ui.version_comparison_with", "Version comparison with") + " " + versionComparison.label, className: "mt-2 rounded-lg border border-violet-300 bg-violet-50 p-2 text-[10px] text-violet-950" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-start justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("h4", { className: "font-black" }, builderText("export_preview.ui.text_compared_with", "Text compared with"), " ", versionComparison.label), /* @__PURE__ */ React.createElement("p", { className: "text-violet-700" }, new Date(versionComparison.at).toLocaleString(), " \xB7 ", versionComparison.changed, " ", builderText("export_preview.ui.changed_block", "changed block"), versionComparison.changed === 1 ? "" : "s")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
+    }, placeholder: t("export_preview.accessibility.replace_with") || "Replace with", className: "min-w-32 flex-1 rounded border border-slate-400 px-2 py-1 text-xs" }), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: replaceCurrentInPreview, disabled: !findQuery || !findMatchState.count, className: "rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40" }, builderText("export_preview.ui.replace_current", "Replace current")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: replaceAllInPreview, disabled: !findQuery || !findMatchState.count, className: "rounded border border-indigo-500 bg-white px-2 py-1 text-xs font-bold text-indigo-700 disabled:opacity-40" }, builderText("export_preview.ui.replace_all", "Replace all"))), /* @__PURE__ */ React.createElement("fieldset", { className: "flex flex-wrap items-center gap-x-3 gap-y-1 text-[10px] font-medium text-slate-600", "aria-label": t("export_preview.accessibility.find_options") || "Find options" }, /* @__PURE__ */ React.createElement("label", { className: "inline-flex cursor-pointer items-center gap-1" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: findOptions.matchCase, onChange: (e) => setFindOptions((options) => ({ ...options, matchCase: e.target.checked })), className: "accent-indigo-700" }), builderText("export_preview.ui.match_case", "Match case")), /* @__PURE__ */ React.createElement("label", { className: "inline-flex cursor-pointer items-center gap-1" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: findOptions.wholeWord, onChange: (e) => setFindOptions((options) => ({ ...options, wholeWord: e.target.checked })), className: "accent-indigo-700" }), builderText("export_preview.ui.whole_words", "Whole words")), /* @__PURE__ */ React.createElement("label", { className: "inline-flex cursor-pointer items-center gap-1" }, /* @__PURE__ */ React.createElement("input", { type: "checkbox", checked: findOptions.highlightAll, onChange: (e) => setFindOptions((options) => ({ ...options, highlightAll: e.target.checked })), className: "accent-indigo-700" }), builderText("export_preview.ui.highlight_all", "Highlight all")))), /* @__PURE__ */ React.createElement("nav", { "aria-label": t("export_preview.accessibility.document_heading_outline") || "Document heading outline", className: "max-h-24 overflow-y-auto rounded border border-slate-300 bg-white p-1" }, headingOutline.length ? headingOutline.map((heading) => /* @__PURE__ */ React.createElement("button", { key: heading.index + "-" + heading.text, type: "button", onClick: () => jumpToHeading(heading), "aria-current": activeHeadingIndex === heading.index ? "location" : void 0, className: `block w-full truncate rounded px-2 py-1 text-left text-[11px] ${activeHeadingIndex === heading.index ? "bg-indigo-100 font-bold text-indigo-800 ring-1 ring-indigo-200" : "text-slate-700 hover:bg-indigo-50"}`, style: { paddingLeft: Math.min(28, 4 + (heading.level - 1) * 6) }, title: heading.text }, "H", heading.level, " - ", heading.text)) : /* @__PURE__ */ React.createElement("span", { className: "block px-2 py-1 text-[11px] text-slate-500" }, builderText("export_preview.ui.no_headings_yet", "No headings yet."))))), /* @__PURE__ */ React.createElement("details", { id: "builder-version-history", className: "bg-white border-b border-slate-200 shrink-0" }, /* @__PURE__ */ React.createElement("summary", { className: "cursor-pointer px-3 py-1.5 text-[11px] font-bold text-slate-700 hover:bg-slate-50" }, builderText("export_preview.ui.version_history", "Version History ("), versionHistory.length, ") ", /* @__PURE__ */ React.createElement("span", { className: "font-normal text-slate-500" }, builderText("export_preview.ui.stored_on_this_device", "Stored on this device"))), /* @__PURE__ */ React.createElement("div", { className: "border-t border-slate-200 bg-slate-50 p-2" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-center justify-between gap-2" }, /* @__PURE__ */ React.createElement("span", { className: "text-[10px] text-slate-500" }, builderText("export_preview.ui.recent_restore_points_stay_on_this", "Recent restore points stay on this device.")), /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", "data-builder-open-backup": true, onClick: chooseBuilderBackup, className: "min-h-9 rounded border border-indigo-500 bg-white px-2 text-xs font-bold text-indigo-700 hover:bg-indigo-50" }, builderText("export_preview.ui.open_html_backup", "Open HTML backup")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: downloadBuilderBackup, className: "min-h-9 rounded border border-slate-400 bg-white px-2 text-xs font-semibold text-slate-700" }, builderText("export_preview.ui.download_html_backup", "Download HTML backup")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: saveVersionSnapshot, className: "rounded bg-indigo-700 px-2 py-1 text-[11px] font-bold text-white hover:bg-indigo-800" }, builderText("export_preview.ui.save_snapshot", "Save snapshot")))), backupRollback && /* @__PURE__ */ React.createElement("div", { className: "my-2 rounded border border-amber-400 bg-amber-50 p-2 text-xs text-amber-950" }, /* @__PURE__ */ React.createElement("p", null, backupRollback.saved ? builderText("export_preview.ui.your_previous_document_was_saved_as", "Your previous document was saved as a restore point.") : builderText("export_preview.ui.your_previous_document_is_kept_for", "Your previous document is kept for this session only. Download it before closing the builder.")), /* @__PURE__ */ React.createElement("div", { className: "mt-1 flex flex-wrap gap-2" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: undoBuilderBackupRestore, className: "min-h-9 rounded border border-amber-700 px-2 font-bold" }, builderText("export_preview.ui.undo_backup_restore", "Undo backup restore")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: downloadPreviousBuilderDocument, className: "min-h-9 rounded border border-amber-700 px-2 font-bold" }, builderText("export_preview.ui.download_previous_document", "Download previous document")))), /* @__PURE__ */ React.createElement("div", { className: "mt-2 max-h-36 space-y-1 overflow-y-auto" }, versionHistory.length ? versionHistory.map((snapshot) => /* @__PURE__ */ React.createElement("div", { key: snapshot.id, className: "flex items-center gap-2 rounded border border-slate-200 bg-white px-2 py-1" }, /* @__PURE__ */ React.createElement("div", { className: "min-w-0 flex-1" }, /* @__PURE__ */ React.createElement("div", { className: "truncate text-[11px] font-semibold text-slate-700" }, snapshot.label), /* @__PURE__ */ React.createElement("time", { className: "text-[10px] text-slate-500", dateTime: new Date(snapshot.at).toISOString() }, new Date(snapshot.at).toLocaleString())), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => compareVersionSnapshot(snapshot), "aria-pressed": versionComparison?.snapshotId === snapshot.id, className: "rounded border border-violet-400 px-2 py-1 text-[10px] font-bold text-violet-700 hover:bg-violet-50" }, builderText("export_preview.ui.compare", "Compare")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => restoreVersionSnapshot(snapshot), className: "rounded border border-indigo-500 px-2 py-1 text-[10px] font-bold text-indigo-700 hover:bg-indigo-50" }, builderText("export_preview.ui.restore", "Restore")))) : /* @__PURE__ */ React.createElement("p", { className: "text-[11px] text-slate-500" }, builderText("export_preview.ui.no_snapshots_yet_editing_will_save", "No snapshots yet. Editing will save recent versions automatically."))), versionComparison && /* @__PURE__ */ React.createElement("section", { "aria-label": builderText("export_preview.ui.version_comparison_with", "Version comparison with") + " " + versionComparison.label, className: "mt-2 rounded-lg border border-violet-300 bg-violet-50 p-2 text-[10px] text-violet-950" }, /* @__PURE__ */ React.createElement("div", { className: "flex flex-wrap items-start justify-between gap-2" }, /* @__PURE__ */ React.createElement("div", { role: "status", "aria-live": "polite" }, /* @__PURE__ */ React.createElement("h4", { className: "font-black" }, builderText("export_preview.ui.text_compared_with", "Text compared with"), " ", versionComparison.label), /* @__PURE__ */ React.createElement("p", { className: "text-violet-700" }, new Date(versionComparison.at).toLocaleString(), " \xB7 ", versionComparison.changed, " ", builderText("export_preview.ui.changed_block", "changed block"), versionComparison.changed === 1 ? "" : "s")), /* @__PURE__ */ React.createElement("div", { className: "flex items-center gap-1" }, /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => {
       const snapshot = versionHistory.find((item) => item.id === versionComparison.snapshotId);
       if (snapshot) restoreVersionSnapshot(snapshot);
     }, className: "rounded border border-indigo-400 bg-white px-2 py-1 font-bold text-indigo-800 hover:bg-indigo-50" }, builderText("export_preview.ui.restore_full_version", "Restore full version")), /* @__PURE__ */ React.createElement("button", { type: "button", onClick: () => setVersionComparison(null), className: "rounded px-1.5 py-1 font-bold text-violet-700 hover:bg-violet-100", "aria-label": t("export_preview.accessibility.close_version_comparison") || "Close version comparison" }, builderText("export_preview.ui.close", "Close")))), /* @__PURE__ */ React.createElement("div", { className: "mt-2 grid grid-cols-4 gap-1 text-center" }, /* @__PURE__ */ React.createElement("span", { className: "rounded bg-white px-1 py-1" }, /* @__PURE__ */ React.createElement("strong", { className: "block text-emerald-700" }, versionComparison.added), builderText("export_preview.ui.added", "Added")), /* @__PURE__ */ React.createElement("span", { className: "rounded bg-white px-1 py-1" }, /* @__PURE__ */ React.createElement("strong", { className: "block text-red-700" }, versionComparison.removed), builderText("export_preview.ui.removed_2", "Removed")), /* @__PURE__ */ React.createElement("span", { className: "rounded bg-white px-1 py-1" }, /* @__PURE__ */ React.createElement("strong", { className: "block text-amber-700" }, versionComparison.modified), builderText("export_preview.ui.modified", "Modified")), /* @__PURE__ */ React.createElement("span", { className: "rounded bg-white px-1 py-1" }, /* @__PURE__ */ React.createElement("strong", { className: "block text-slate-700" }, versionComparison.unchanged), builderText("export_preview.ui.unchanged", "Unchanged"))), /* @__PURE__ */ React.createElement("p", { className: "mt-2 font-semibold" }, builderText("export_preview.ui.words", "Words:"), " ", versionComparison.beforeWords.toLocaleString(), " \u2192 ", versionComparison.afterWords.toLocaleString(), " (", versionComparison.wordDelta >= 0 ? "+" : "", versionComparison.wordDelta, builderText("export_preview.ui.headings", ") \xB7 Headings:"), " ", versionComparison.beforeHeadings, " \u2192 ", versionComparison.afterHeadings), versionComparison.excerpts.length > 0 ? /* @__PURE__ */ React.createElement("div", { role: "group", className: "mt-2 overflow-hidden rounded border border-violet-200 bg-white", "aria-label": t("export_preview.accessibility.side_by_side_version_comparison") || "Side-by-side version comparison" }, /* @__PURE__ */ React.createElement("div", { className: "grid grid-cols-2 border-b border-violet-200 bg-violet-100 font-black uppercase tracking-wide text-violet-800" }, /* @__PURE__ */ React.createElement("span", { className: "px-2 py-1" }, builderText("export_preview.ui.saved_version", "Saved version")), /* @__PURE__ */ React.createElement("span", { className: "border-l border-violet-200 px-2 py-1" }, builderText("export_preview.ui.current_document", "Current document"))), /* @__PURE__ */ React.createElement("ol", { className: "max-h-72 divide-y divide-violet-100 overflow-y-auto" }, versionComparison.excerpts.map((excerpt, index) => {
@@ -15234,6 +15281,10 @@ ${_builderEditorZoomCss(zoom)}`;
             }, true);
             doc.addEventListener("beforeinput", (event) => {
               try {
+                if (event.cancelable && !event.defaultPrevented && (event.inputType === "historyUndo" || event.inputType === "historyRedo") && _builderReplayBatch(doc, event.inputType === "historyUndo" ? "undo" : "redo")) {
+                  event.preventDefault();
+                  return;
+                }
                 if (doc.body?.getAttribute("data-allo-tracked-view") === "original") {
                   _builderSetTrackedMarkupView(doc, "all");
                   const hostDoc = window.parent && window.parent.document;
@@ -15903,12 +15954,11 @@ ${_builderEditorZoomCss(_editorZoom)}`;
               window.parent.document.dispatchEvent(new window.parent.CustomEvent("alloflow-builder-save-snapshot"));
             } catch (_) {
             }
-          } else if (!e.altKey && (e.key === "z" || e.key === "Z")) {
+          } else if (!e.altKey && (e.key === "z" || e.key === "Z" || e.key === "y" || e.key === "Y")) {
             e.preventDefault();
-            doc2.execCommand(e.shiftKey ? "redo" : "undo");
-          } else if (!e.altKey && (e.key === "y" || e.key === "Y")) {
-            e.preventDefault();
-            doc2.execCommand("redo");
+            _resumeKeyboardReviewView();
+            const command = e.key.toLowerCase() === "y" || e.shiftKey ? "redo" : "undo";
+            if (!_builderReplayBatch(doc2, command)) doc2.execCommand(command);
           } else if (!e.altKey && !e.shiftKey && (e.key === "b" || e.key === "B")) {
             e.preventDefault();
             _runKeyboardFormat("bold", null, "Bold formatting", "inline");

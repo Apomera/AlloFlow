@@ -6,7 +6,7 @@ Schools run on inherited documents: the scanned packet, the district PDF, the wo
 
 1. **Upload the document.** PDFs, including scanned or image-based ones, which are routed through text recognition. Word and PowerPoint files, photos and screenshots of a page, and text-family files (markdown, plain text, CSV or TSV, and spreadsheets) also work. Anything that is not already a PDF is rebuilt as accessible HTML plus the alternate formats, rather than being forced back into a page layout it never had.
 2. **Read the audit.** The tool checks the document against accessibility rules and shows what it found, before anything is changed.
-3. **Run Make Accessible.** The pipeline rebuilds the document as structured, accessible content, applying safe deterministic fixes first and AI-assisted repairs only where diagnosis is needed. Improvement is bounded: each change is kept only if fresh checks show it helped, rolled back if it made things worse, and the process stops when results stop improving.
+3. **Run Make Accessible.** AlloFlow applies built-in rules to repair the document structure. Some repairs may use AI. The tool checks each pass and can undo changes that lower the score. Compare the result with the original, especially headings, tables and image descriptions.
 4. **Review the result against the source.** This step is yours and it is not optional. The comparison view exists so you can confirm nothing was dropped or distorted; a document can pass every automated check and still misrepresent the original.
 5. **Export what you need**: accessible HTML, a tagged PDF, and alternate formats including DOCX, ODT, EPUB 3, DAISY 3, and Grade-1 braille (BRF), each with its own stated validation boundary.
 
@@ -48,7 +48,7 @@ Open **Full Platform**, choose **Teacher** if the role prompt appears, and use *
 
 *Local app capture, September 4, 2026. Choose Full Platform for this walkthrough. AI Backend Settings is available from the launch screen; your Canvas host may present setup differently.*
 
-Use **Make Accessible** for the one-click workflow, or **Run Audit** if you want to inspect the opening findings first. If the app requests an AI connection, configure an approved backend before proceeding. A missing connection is a setup condition, not evidence that the document failed an accessibility check.
+Use **Make Accessible** for the one-click workflow, or **Run Audit** if you want to inspect the opening findings first. If the app requests an AI connection, connect an approved AI service before proceeding. A missing connection is a setup condition, not evidence that the document failed an accessibility check.
 
 ![Audit start controls with rainfall-practice-worksheet.pdf uploaded, showing Make Accessible, collapsed pipeline and output settings, an unchecked Run fresh box, Run Audit, and Skip to Text Extraction.](../assets/document-practice/audit-start-controls.png)
 
@@ -91,9 +91,9 @@ A thorough run on a long document takes a while, and there are three things wort
 
 ## Doing this without the app
 
-If you already use a compatible desktop MCP host, the optional local connector can run the pipeline on your computer. You install it once, then ask in plain language to audit a document, remediate it, or export a supported format. The connector reads the file from disk; deterministic processing does not require an AlloFlow upload, but the host, configured AI provider, logging, and export destination still need their own review.
+If your school approves a compatible desktop AI assistant, you can install a connector that lets the assistant work with documents on your computer. Ask it to check a file, repair it or export a copy. Review what the assistant, AI service and activity logs can retain before opening a private file.
 
-Two things make it worth knowing about. The deterministic tools (validation, text extraction, redaction, structure checks, exports) work with no AI key at all, and the AI-assisted repair runs on a key you supply yourself. Your IT department may prefer this path for exactly that reason. See [For your IT department](17-for-your-it-department.md).
+Built-in tools can extract text and check structure without an AI key. AI-assisted repairs may send the document to an outside service. Check with your technology team before connecting an account. See [For your IT department](17-for-your-it-department.md).
 
 ## What the evidence report is for
 
@@ -107,7 +107,7 @@ Every run produces a report bound to the exact files it describes: what was foun
 
 ## Confidential documents
 
-The workflow can use a local AI endpoint instead of a cloud provider, and its deterministic validation tools run locally. For sensitive documents, verify that the chosen endpoint is actually on the device, that the desktop host and model do not send telemetry or retain prompts, and that exports stay in an approved location before describing the route as no-egress. Set the endpoint in AI Backend Settings and see [Privacy and responsible AI](07-privacy-and-responsible-ai.md) for the handling rules that still apply to the files themselves.
+In **AI Backend Settings**, you can choose an AI model running on the same computer. Ask IT to confirm where the model runs, whether the assistant sends usage reports or saves requests, and where the repaired files go. See [Privacy and responsible AI](07-privacy-and-responsible-ai.md) for handling guidance.
 
 ## Where this connects
 

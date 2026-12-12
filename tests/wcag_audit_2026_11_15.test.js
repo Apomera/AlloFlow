@@ -498,13 +498,14 @@ describe('WCAG 2.2 AA Nov 15, 2026 audit remediations (Wave 2: held-file closure
     const PREV_BTN = "aria-label={previous ? text('resource_nav.previous_named', 'Previous resource: {title}', { title: title(previous) }) : text('resource_nav.previous', 'Previous resource')}><span aria-hidden=\"true\">‹ </span>{previous ? <span aria-hidden=\"true\">{title(previous)}</span> : text('resource_nav.previous', 'Previous resource')}</button>";
     const NEXT_BTN = "aria-label={next ? text('resource_nav.next_named', 'Next resource: {title}', { title: title(next) }) : text('resource_nav.next', 'Next resource')}>{next ? <span aria-hidden=\"true\">{title(next)}</span> : text('resource_nav.next', 'Next resource')}<span aria-hidden=\"true\"> ›</span></button>";
     const anti = readFileSync('AlloFlowANTI.txt', 'utf8');
-    expect(anti).toContain(PREV_BTN);
-    expect(anti).toContain(NEXT_BTN);
+    const footer = readFileSync('resource_clarity_footer_source.jsx', 'utf8');
+    expect(footer).toContain(PREV_BTN);
+    expect(footer).toContain(NEXT_BTN);
+    expect(anti.includes('moduleKey="ResourceContext.ResourceClarityFooter"')).toBe(true);
     expect(anti).toMatch(/<div\s+data-toast-region\s+className="fixed inset-x-4 z-\[170\]/);
     const app = readFileSync('desktop/web-app/src/App.jsx', 'utf8');
     expect(app).toMatch(/<div\s+data-toast-region\s+className="fixed inset-x-4 z-\[170\]/);
-    expect(app).toContain(PREV_BTN);
-    expect(app).toContain(NEXT_BTN);
+    expect(app.includes('moduleKey="ResourceContext.ResourceClarityFooter"')).toBe(true);
   });
 
   it('never swallows forward Tab in the Document Builder editable preview when the first inner target cannot take focus (2.1.2 / 2.4.3)', () => {

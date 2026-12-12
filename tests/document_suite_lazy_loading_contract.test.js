@@ -17,15 +17,14 @@ const SHELLS = [
 const TARGETS = [
   {
     moduleKey: 'DocPipelineModule',
-    fileName: 'doc_pipeline_module.js',
+    fileName: 'doc_pipeline_browser_module.js',
     globalHint: 'DocPipeline',
   },
   {
     moduleKey: 'PdfAuditView',
     fileName: 'view_pdf_audit_module.js',
     globalHint: 'PdfAudit',
-    // The on-demand consumer moved into the (itself lazily-loaded) Export
-    // Preview module in the 2026-08 modularization.
+    // Older shells can still use the PDF view for Office exports.
     consumerFiles: ['view_export_preview_source.jsx'],
   },
   {
@@ -235,7 +234,45 @@ describe('document-suite heavy modules are safely demand-loaded', () => {
     }
   });
 
-  it('awaits PDF-audit registration before a visible Office export resolves its API', () => {
+  it.each(SHELLS)('loads only the Office builders unless delivery fails in $file', async shell => {
+    const source = read(shell.file);
+    const assignments = windowGlobalAssignments(source);
+    const ensure = assignments.find(entry => entry.name === '__alloEnsureDocumentExporters');
+    expect(ensure.text).toContain('document_exporters_module.js?v=');
+    expect(coreBootList(source)).not.toContain('DocumentExportersModule');
+    const requests = [];
+    const api = { build() {} };
+    const host = {
+      AlloModules: {},
+      __alloEnsureDocPipeline: async () => { requests.push('pipeline'); },
+      __alloEnsurePdfAuditView: async () => { requests.push('audit'); host.AlloModules.AccessibleOfficeExport = api; },
+      __alloEnsureLazyModule: async (name, load, key) => {
+        if (!host.AlloModules[key]) load();
+        return host.AlloModules[key];
+      },
+    };
+    let fail = false;
+    new Function('window', 'loadModule', ensure.text)(host, name => {
+      requests.push(name);
+      if (fail) throw Error('unavailable');
+      host.AlloModules.AccessibleOfficeExport = api;
+    });
+    expect(requests).toEqual([]);
+    expect(await host.__alloEnsureDocumentExporters()).toBe(api);
+    expect(requests).toEqual(['pipeline', 'DocumentExportersModule']);
+    requests.length = 0;
+    await host.__alloEnsureDocumentExporters();
+    expect(requests).toEqual(['pipeline']);
+    requests.length = 0;
+    delete host.AlloModules.AccessibleOfficeExport;
+    fail = true;
+    expect(await host.__alloEnsureDocumentExporters()).toBe(api);
+    expect(requests).toEqual(['pipeline', 'DocumentExportersModule', 'audit']);
+    host.__alloEnsureDocPipeline = async () => { throw Error('pipeline failed'); };
+    await expect(host.__alloEnsureDocumentExporters()).rejects.toThrow('pipeline failed');
+  });
+
+  it('awaits exporter registration before a visible Office export resolves its API', () => {
     const source = read('view_export_preview_source.jsx');
     const officeControlsAreVisible = /runOfficeExport\s*\(\s*['"](?:docx|pptx)['"]\s*\)/i.test(source);
     if (!officeControlsAreVisible) return;
@@ -246,15 +283,13 @@ describe('document-suite heavy modules are safely demand-loaded', () => {
     const end = assignmentEnd(source, expressionStart);
     const callback = source.slice(start, end);
 
-    const root = read(SHELLS[0].file);
-    const pdfContract = findTargetContract(root, SHELLS[0], TARGETS[1]);
-    const ensureName = pdfContract.ensure.name;
+    const ensureName = '__alloEnsureDocumentExporters';
     const ensureIndex = callback.indexOf(ensureName);
     // The callback may fast-path an already-registered API before the ensure;
     // the invariant is that after awaiting readiness it RE-resolves the API.
     const apiAfterEnsure = callback.indexOf('AccessibleOfficeExport', ensureIndex);
 
-    expect(ensureIndex, 'Office export must invoke the PDF-audit ensure global').toBeGreaterThan(0);
+    expect(ensureIndex, 'Office export must prefer the standalone exporter').toBeGreaterThan(0);
     expect(apiAfterEnsure, 'Office export must re-resolve AccessibleOfficeExport after readiness').toBeGreaterThan(ensureIndex);
     expect(callback.slice(Math.max(0, ensureIndex - 300), ensureIndex + ensureName.length + 300), 'Office export must await readiness').toMatch(/\bawait\b/);
   });

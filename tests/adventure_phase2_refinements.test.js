@@ -479,12 +479,19 @@ describe('Adventure Phase 2 Refinements', () => {
         }));
       });
       expect(host.innerHTML).toContain('transition: none');
+      const css = host.querySelector('style#dice-3d-styles').textContent;
+      expect(host.querySelectorAll('[data-adventure-dice] .face')).toHaveLength(20);
+      for (let face = 1; face <= 20; face++) {
+        expect(css).toContain(':where([data-adventure-dice]) .face-' + face + ' { transform:');
+      }
       const skipBtn = Array.from(host.querySelectorAll('button')).find((b) => /Skip|Continue/i.test(b.textContent || ''));
       if (skipBtn) {
         await act(async () => { skipBtn.click(); });
       }
       await act(async () => { vi.runAllTimers(); });
       expect(onComplete).toHaveBeenCalledTimes(1);
+      await act(async () => { root.render(null); });
+      expect(document.getElementById('dice-3d-styles')).toBeNull();
     });
   });
 

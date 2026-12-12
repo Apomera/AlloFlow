@@ -2615,12 +2615,11 @@ Respond with ONLY a JSON object: {"score": NUMBER, "issues": ["issue1", "issue2"
             warnLog(!_aiFixApplied
               ? `[Auto-fix] Pass ${fixPass + 1}: no AI chunk applied (deterministic-only changes) — skipping the AI re-audit; axe verifies the deterministic fixes locally (no API calls)`
               : `[Auto-fix] Pass ${fixPass + 1}: fixer chunks were throttle-deferred this pass — deferring the 3-call AI re-audit instead of firing it into the same storm (axe still verifies locally; the final audit completes AI coverage)`);
-            const _localDeterministicAudits = await Promise.all([
-              runAxeAudit(_deterministicPassHtml),
-              runEqualAccessAudit(_deterministicPassHtml),
-            ]);
-            _reAxeFresh = _localDeterministicAudits[0];
-            _reEaFresh = _localDeterministicAudits[1];
+            await _withSharedAuditFrame(_deterministicPassHtml, async () => {
+              _reAxeFresh = await runAxeAudit(_deterministicPassHtml);
+              if (_shouldAbort()) return;
+              _reEaFresh = await runEqualAccessAudit(_deterministicPassHtml);
+            });
           } else {
             // A failed fixer wave can trip the breaker immediately. Do not launch the next audit
             // wave into that same storm; wait for representative recovery confirmation first.
@@ -7289,10 +7288,13 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
       // stop unless AI, axe-core, and Equal Access all completed for these bytes.
       let loopEqualAccessResults = null;
       const _loopAuditHtml = _stripChromeForAudit(accessibleHtml);
-      const [_loopAxe, _loopEa] = await Promise.all([
-        runAxeAudit(_loopAuditHtml),
-        runEqualAccessAudit(_loopAuditHtml),
-      ]);
+      let _loopAxe = null;
+      let _loopEa = null;
+      await _withSharedAuditFrame(_loopAuditHtml, async () => {
+        _loopAxe = await runAxeAudit(_loopAuditHtml);
+        _throwIfRunCancelled();
+        _loopEa = await runEqualAccessAudit(_loopAuditHtml);
+      });
       if (_loopAxe) axeResults = _loopAxe;
       if (_loopEa) loopEqualAccessResults = _loopEa;
 
@@ -7555,8 +7557,13 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
         const _triageHealthy = !_remediationThrottlePaused && !(_triageInfo && (_triageInfo.recentlyThrottled || _triageInfo.storming));
         if (!_triageOff && _triageHealthy) {
           _throwIfRunCancelled();
-          const _triageAxe = await runAxeAudit(accessibleHtml).catch(() => null);
-          const _triageEa = await runEqualAccessAudit(accessibleHtml).catch(() => null);
+          let _triageAxe = null;
+          let _triageEa = null;
+          await _withSharedAuditFrame(accessibleHtml, async () => {
+            _triageAxe = await runAxeAudit(accessibleHtml).catch(() => null);
+            _throwIfRunCancelled();
+            _triageEa = await runEqualAccessAudit(accessibleHtml).catch(() => null);
+          });
           const _triageFindings = _alloCollectReviewFindings(_triageAxe, _triageEa);
           if (_triageFindings.length > 0 && _triageFindings.length <= _ALLO_REVIEW_TRIAGE_CAP) {
             updateProgress(4, 'Asking the AI to resolve ' + _triageFindings.length + ' review finding' + (_triageFindings.length === 1 ? '' : 's') + ' the checkers could not decide...');
@@ -7577,6 +7584,12 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
         warnLog('[Review triage] failed (non-fatal): ' + (_triErr && _triErr.message));
       }
 
+      // Audit the same static HTML the batch will save. A deferred image still
+      // has a temporary src here. Wait for hydration before sanitizing it.
+      const _prepareArchiveHtml = !!(batchOverrides && batchOverrides.prepareArchiveHtml);
+      if (_prepareArchiveHtml && !Object.keys(_deferredImageMap).length) {
+        accessibleHtml = _alloSanitizeRemediationHtml(accessibleHtml);
+      }
       // ── Final authoritative audit: re-run ONE clean audit on the finished HTML ──
       // The verification from the fix loop may have stale issues from an earlier pass.
       // This ensures the issues list matches what the user actually gets.
@@ -8241,16 +8254,16 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
         } catch (_ftErr) { try { window.__alloFigureText = null; warnLog('[Integrity] figure-text pass skipped: ' + (_ftErr && _ftErr.message)); } catch (_) {} }
         try {
           const _outPlainV = htmlToPlainText(_finalForIntegrity);
+          const _comparedValues = new Map();
           const _lostVals = _numericFidelityLosses(_srcRaw, _outPlainV + ' ' + _alloListMarkerNumbers(_srcRaw, _finalForIntegrity) + ' ' + _alloFolioNumbers(typeof window !== 'undefined' ? window.__lastGroundTruthPageMap : null) + ' ' + _alloFurnitureNumbers() + ' ' + _alloFigureTextNumbers()
-            + ' ' + (typeof _alloPreservedHrefUrlNumbers === 'function' ? _alloPreservedHrefUrlNumbers(_srcRaw, _finalForIntegrity) : '')
-            + ' ' + _alloRepeatedRunNumbers(typeof window !== 'undefined' ? window.__lastGroundTruthPageMap : null, _srcRaw, _outPlainV)
-            + ' ' + _alloAxisScaleNumbers(typeof window !== 'undefined' ? window.__lastGroundTruthPageMap : null, _srcRaw, _outPlainV));
+            + ' ' + (typeof _alloPreservedHrefUrlNumbers === 'function' ? _alloPreservedHrefUrlNumbers(_srcRaw, _finalForIntegrity) : ''),
+            null, _outPlainV, _comparedValues, typeof window !== 'undefined' && window.__lastGroundTruthPageMap || null);
           if (_lostVals.length) {
             const _vsample = _lostVals.slice(0, 8).join(', ') + (_lostVals.length > 8 ? ', …' : '');
             const _valWarn = _lostVals.length + ' source numeric value(s) not found unchanged in the output (' + _vsample + '). A remediation should never change numbers — review the Diff to confirm scores, dates, and percentages are intact.' + _alloAxisSeriesHint(_lostVals);
             integrityWarning = integrityWarning ? (integrityWarning + ' ' + _valWarn) : _valWarn;
             _numericLossWarn = _valWarn; // also surface in the persistent fidelity panel + fidelityLimited (below)
-            try { _numericLossEvidence = _alloValueEvidence(_lostVals); } catch (_) {}
+            try { _numericLossEvidence = _alloValueEvidence(_lostVals, _comparedValues); } catch (_) {}
             if (!_silentMode) addToast('⚠ ' + _valWarn, 'warning');
             warnLog('[Integrity] VALUE-FIDELITY — ' + _alloLogSafeFidelityMsg(_valWarn)); // FERPA: the VALUES are for the teacher's panel/Diff, never the copyable log
           }
@@ -8764,6 +8777,9 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
       // re-run the cheap deterministic engines, and leave AI verification explicitly pending. The
       // deterministic re-score remains gated so the common no-op path keeps identical behavior + cost.
       // Fail-soft: on any error the pre-restore numbers stand.
+      // Changes after the authoritative pass flow through the existing bounded
+      // re-audit below. Never re-bind a transformed result to stale evidence.
+      if (_prepareArchiveHtml) accessibleHtml = _alloSanitizeRemediationHtml(accessibleHtml);
       const _imageRecoveryInjected = accessibleHtml.indexOf('data-image-recovery="true"') !== -1;
       // Image description adds only data-allo-kind after the final audit (keyless 11-02 worksheet, civics,
       // notifications: 2 wasted audit calls each), on top of the deterministic token -> data URL restore and
@@ -8973,6 +8989,10 @@ If no errors found, return: {"corrections": [], "totalErrors": 0}`, true);
         verificationAudit: verification,
         verificationState: _verificationState.verificationState,
         requiresManualReview: _verificationState.requiresManualReview,
+        needsExpertReview,
+        verificationReviewCount: _verificationState.reviewCount,
+        fullyVerifiedSuccess: _verificationState.fullyVerifiedSuccess,
+        afterScoreVerified: _verificationState.afterScoreVerified,
         _aiVerificationIncomplete: !_finalAiEvidenceAvailable,
       }, { targetScore: _runTargetScore });
       // sourceText + finalText feed the "Diff view" button in the remediation UI so

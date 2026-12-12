@@ -32,6 +32,7 @@ function createSaveScopeFromAppSource(source, current) {
   const localWindow = {
     AlloModules: {
       AlloCommands: {
+        getStudentVoiceReplies: window.AlloModules.AlloCommands?.getStudentVoiceReplies,
         registerCommandScope(scope) {
           registeredScope = scope;
           return () => {};
@@ -74,12 +75,90 @@ beforeAll(() => {
   window.AlloLanguageContext = React.createContext({ t: (key) => key });
   window.AlloIcons = new Proxy({}, { get: () => () => null });
   loadAlloModule('student_interaction_module.js');
+  loadAlloModule('allo_commands_module.js');
   parse = window.AlloModules.parseStudentSubmitVoiceCommand;
   resolveOption = window.AlloModules.resolveStudentSubmitVoiceOption;
   createScope = window.AlloModules.createStudentSubmitVoiceScopeSpec;
 });
 
 describe('student save and submission semantic voice workflows', () => {
+  it('pairs the save warning with recognized replies and commands in every eligible language', async () => {
+    const source = readFileSync('AlloFlowANTI.txt', 'utf8');
+    const { available } = JSON.parse(readFileSync('lang/manifest.json', 'utf8'));
+    const { EXCLUDE } = require('../dev-tools/i18n/lang_src_lib.cjs');
+    const AC = window.AlloModules.AlloCommands;
+    for (const { slug, display } of available.filter(row => !EXCLUDE.has(row.slug))) {
+      const labels = JSON.parse(readFileSync('translations/pending/classroom-' + slug + '.json', 'utf8'));
+      const current = {
+        language: display, translate: key => labels[key], isOpen: true, consent: Symbol(),
+        filenameReady: true, filename: 'HiddenName', filenameContainsPrivateCodename: true,
+        save: vi.fn(async () => ({ ok: true })), setFilename: vi.fn(), cancel: vi.fn(),
+      };
+      const scope = createSaveScopeFromAppSource(source, current);
+      const unregister = AC.registerCommandScope(scope);
+      const kernel = AC.createCommandKernel({}, { channel: 'voice' });
+      try {
+        const commands = scope.getCommands();
+        expect(commands).toHaveLength(6);
+        for (const command of commands) expect(scope.parse(command.label)?.commandId, slug).toBe(command.id);
+        const confirm = commands.find(c => c.id === 'student_save_confirm');
+        const { yes, no } = confirm.voiceReplies;
+        const ask = () => kernel.handleUtterance(confirm.label, { allowAi: false });
+        expect((await ask()).narration, slug).toBe(labels['save_dialog.cmd_save_confirm']);
+        expect(confirm.confirmMessage.toLowerCase(), slug).toContain(yes);
+        expect(confirm.confirmMessage.toLowerCase(), slug).toContain(no);
+        expect(JSON.stringify(kernel.getState())).not.toContain(current.filename);
+        expect(kernel.confirm(no)).toMatchObject({ cancelled: true });
+        expect(current.save).not.toHaveBeenCalled();
+        await ask();
+        current.consent = Symbol();
+        expect(kernel.confirm(yes)).toMatchObject({ ok: false, unavailable: true });
+        expect(current.save).not.toHaveBeenCalled();
+        await ask();
+        const result = kernel.confirm(yes);
+        expect(result.narration).toBe(labels['common.saving']);
+        expect(await result.completion).toMatchObject({ ok: true, narration: labels['save_dialog.download_started'] });
+        expect(current.save).toHaveBeenCalledOnce();
+        expect(scope.execute('student_save_describe').narration).toContain('.html');
+        expect(scope.execute('student_save_read_filename').narration).toBe(labels['save_dialog.private_filename']);
+      } finally { kernel.destroy(); unregister(); }
+    }
+  });
+
+  it('checks the real filename for localized and older sanitized codenames before reading it aloud', () => {
+    const source = readFileSync('AlloFlowANTI.txt', 'utf8');
+    const start = source.indexOf('  const _studentSavePrivateFilenameTokens =');
+    const end = source.indexOf('  studentSaveVoiceScopeRef.current =', start);
+    const hidden = new Function('studentNickname', 'studentProjectSettings', 'saveFileName', 'saveType',
+      source.slice(start, end) + 'return _saveFilenameContainsPrivateCodename;');
+    expect(hidden('هادئ ثعلب', {}, 'عملي_هادئ_ثعلب.html', 'student')).toBe(true);
+    expect(hidden('', { nickname: '青い 鳥' }, '青い-鳥.html', 'student')).toBe(true);
+    expect(hidden('Léon Bleu', {}, 'Léon Bleu'.normalize('NFD'), 'student')).toBe(true);
+    expect(hidden('Brave Otter', {}, 'file_Brave_Otter', 'student')).toBe(true);
+    expect(hidden('青い 鳥', {}, 'project_____', 'student')).toBe(true);
+    expect(hidden('青い 鳥', {}, 'biology_notes', 'student')).toBe(false);
+  });
+
+  it('uses a new language without reopening, preserves the dictated name and handles a failed save', async () => {
+    const state = { isOpen: true, filenameReady: false, filename: '', setFilename: vi.fn(), save: vi.fn() };
+    const scope = createSaveScopeFromAppSource(readFileSync('AlloFlowANTI.txt', 'utf8'), state);
+    for (const [slug, language] of [['french_canadian', 'French (Canadian)'], ['arabic', 'Arabic']]) {
+      const labels = JSON.parse(readFileSync('translations/pending/classroom-' + slug + '.json', 'utf8'));
+      state.translate = key => labels[key];
+      state.language = language;
+      const name = 'Lune  ٢ Été';
+      const rename = scope.parse(labels['save_dialog.cmd_set_filename'] + ' ' + name);
+      expect(scope.execute(rename.commandId, rename.params).narration).toBe(labels['save_dialog.name_changed']);
+      expect(state.setFilename).toHaveBeenCalledWith(name);
+      state.filenameReady = false;
+      expect(scope.execute('student_save_confirm')).toEqual({ ok: false, narration: labels['save_dialog.name_needed'] });
+      state.filenameReady = true;
+      state.save.mockRejectedValueOnce(new Error('mock failure'));
+      expect(await scope.execute('student_save_confirm')).toEqual({ ok: false, narration: labels['save_dialog.save_failed'] });
+      expect(state.saving).toBe(false);
+    }
+  });
+
   it('parses orientation, option choices, confirmation, and cancel', () => {
     expect(parse('describe submission').commandId).toBe('student_submit_describe');
     expect(parse('choose adjective number 2')).toMatchObject({ commandId: 'student_submit_select_adjective', params: { choice: '2' } });
@@ -210,7 +289,9 @@ describe('student save and submission semantic voice workflows', () => {
       const end = source.indexOf('{isTranslateModalOpen && ', start);
       expect(start, label).toBeGreaterThan(-1);
       expect(end, label).toBeGreaterThan(start);
-      const modalSource = source.slice(start, end);
+      const dialog = source.slice(start, end);
+      expect(dialog, label).toContain('moduleKey="SidebarPanels.SaveProjectForm"');
+      const modalSource = dialog + readFileSync('view_sidebar_panels_source.jsx', 'utf8').split('function SaveProjectForm(')[1];
       const cancelButton = openingButtonTag(modalSource, 'handleSetShowSaveModalToFalse', 1);
       const saveButton = openingButtonTag(modalSource, 'executeSaveFile');
       expect(cancelButton, label).toContain("aria-label={t('common.cancel')}");
@@ -255,7 +336,10 @@ describe('student save and submission semantic voice workflows', () => {
     }
     expect(root).toContain("confirmation: 'always'");
     expect(root).toContain('codename-linked voice recordings or private reflections');
-    expect(root).toContain("if (!current.filenameReady) return { ok: false, narration: 'A filename is required before saving.' }");
+    const save = vi.fn();
+    const scope = createSaveScopeFromAppSource(root, { isOpen: true, filenameReady: false, filename: '', save });
+    expect(scope.execute('student_save_confirm')).toEqual({ ok: false, narration: 'A filename is required before saving.' });
+    expect(save).not.toHaveBeenCalled();
     expect(mirror).toBe(app);
   });
 });

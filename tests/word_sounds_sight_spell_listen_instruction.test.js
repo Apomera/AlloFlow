@@ -4,8 +4,8 @@
 import { describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 
-const files = ['word_sounds_module.js', 'word_sounds_readiness_contract.js', 'module_scope_extras_module.js',
-  'view_word_sounds_preview_module.js', 'host_handlers_module.js', 'word_sounds_take_home_loader.js', 'word_sounds_take_home/adapters/orthography.js'];
+const files = ['word_sounds_module.js', 'word_sounds_readiness_contract.js',
+  'host_handlers_module.js', 'word_sounds_take_home_loader.js', 'word_sounds_take_home/adapters/orthography.js'];
 
 describe('Sight & Spell instruction', () => {
   for (const file of files) {

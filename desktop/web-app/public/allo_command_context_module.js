@@ -6,24 +6,56 @@ var React = window.React;
 if (!React) { console.error('[AlloCommandContext] React not found on window'); return; }
 window.AlloModules = window.AlloModules || {};
 if (window.AlloModules.AlloCommandContext) return;
-var _alloS2PropT = null;
-function _alloS2T(key, fallback, params) {
-  var fn = (typeof _alloS2PropT === 'function' ? _alloS2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
-  var val = null;
-  if (fn) {
+// Only include phrases accepted by the corresponding command scopes.
+// Translation of an arbitrary command label does not add a parser alias.
+const _alloSpanishCommandExamples = {
+  'confirm': 'confirmar',
+  'cancel': 'cancelar',
+  'enter': 'escribir',
+  'close': 'cerrar',
+  'save and close': 'guardar y cerrar',
+  'discard and close': 'descartar y cerrar',
+  'start timer': 'iniciar temporizador',
+  'pause timer': 'pausar temporizador',
+  'set timer to 15 minutes': 'poner temporizador a 15 minutos',
+  'how much time is left': 'cuánto tiempo queda',
+  'prepare live lesson': 'preparar lección en vivo',
+  'share by QR': 'compartir por QR',
+  'print or export': 'imprimir o exportar',
+  'preview walkthrough': 'vista previa',
+  'done': 'volver a opciones',
+  'set topic to': 'tema',
+  'set level to': 'nivel',
+  'set length to': 'extensión',
+  'set tone to': 'tono',
+  'generate passage': 'generar texto',
+  'search for': 'buscar sobre',
+  'set url to': 'enlace',
+  'import url': 'importar enlace',
+  'Teach a class': 'enseñar una clase',
+  'Help my child': 'ayudar a mi hijo',
+  'Learn independently': 'aprender por mi cuenta',
+  'Student': 'soy estudiante',
+  'read this': 'leer esto',
+  'next step': 'siguiente paso',
+  'previous step': 'paso anterior',
+  'exit preview': 'salir de la vista previa',
+  'preview my lesson': 'vista previa de la lección',
+  'back to lesson map': 'volver al mapa de lección'
+};
+
+// Each context can outlive the render that created it. Keep the translator local.
+function _alloCommandText(translate) {
+  const fields = text => (text.match(/\{\w+\}/g) || []).sort().join(' ');
+  return (key, fallback, params) => {
+    let value;
     try {
-      val = params !== undefined ? fn(key, params) : fn(key);
-    } catch (_) {
-      val = null;
-    }
-  }
-  var out = typeof val === 'string' && val.trim() && val !== key ? val : fallback;
-  if (params && typeof params === 'object' && typeof out === 'string') {
-    Object.keys(params).forEach(function (name) {
-      out = out.split('{' + name + '}').join(String(params[name]));
-    });
-  }
-  return out;
+      if (typeof translate === 'function') value = translate(key);
+    } catch (_) {}
+    if (typeof value !== 'string' || !value.trim() || value.trim() === key || fields(value) !== fields(fallback) || /[{}]/.test(value.replace(/\{\w+\}/g, ''))) value = fallback;
+    // Insert authored text once. Dollar signs and braces in a title are literal.
+    return params ? value.replace(/\{(\w+)\}/g, (_, name) => String(params[name] ?? '')) : value;
+  };
 }
 // Auto-extracted from AlloFlowANTI.txt (_alloCmdCtx, the AlloBot command context).
 // Edit this file, then rebuild its CDN module. The host shim passes every free
@@ -35,7 +67,6 @@ function _alloS2T(key, fallback, params) {
 const _alloCommandScopeOwners = new WeakMap();
 let _alloCommandScopeSequence = 0;
 function _alloCommandScopeToken(deps) {
-  if (deps && typeof deps.t === 'function') _alloS2PropT = deps.t;
   const owner = deps && deps._alloCmdCtxRef;
   if (!owner || typeof owner !== 'object') return '';
   const current = [deps.canvasRecoveryCurrentIdRef && deps.canvasRecoveryCurrentIdRef.current, deps.inputText, deps.generatedContent, deps.history, deps.activeView, deps.activeBlueprint, deps.fullPackRun, deps.isTeacherMode, deps.isStudentLinkMode, deps.isIndependentMode, deps.isParentMode, deps.isProcessing, deps.isGeneratingSource, deps.isGeneratingPersona, deps.isExtracting, deps.gradeLevel, deps.leveledTextLanguage, deps.dokLevel, deps.targetStandards, deps.studentInterests, deps.studentProjectSettings, deps.sourceTopic, deps.sourceTone, deps.sourceLength, deps.hasSourceOrAnalysis, deps.standardsInput, deps.standardInputValue, deps.studentAiPolicyForShare, deps.homeworkExpiryDays, deps.latestStudentPreviewShare, deps.latestLessonPlan];
@@ -53,7 +84,6 @@ let _alloCommandWorkspaceSequence = 0;
 let _alloBrainstormOpenGeneration = 0;
 let _alloBrainstormOpenTimer = null;
 function _alloCommandWorkspaceToken(deps) {
-  if (deps && typeof deps.t === 'function') _alloS2PropT = deps.t;
   const owner = deps && deps._alloCmdCtxRef;
   if (!owner || typeof owner !== 'object') return '';
   const current = [deps.canvasRecoveryCurrentIdRef && deps.canvasRecoveryCurrentIdRef.current, deps.inputText, deps.isTeacherMode, deps.isStudentLinkMode, deps.isParentMode, deps.isIndependentMode];
@@ -103,7 +133,6 @@ function _alloLessonRevisionResources(getter) {
   }
 }
 function buildAlloCommandContext(deps) {
-  if (deps && typeof deps.t === 'function') _alloS2PropT = deps.t;
   const {
     GUIDED_TOUR_MAP,
     LIVE_SIGNAL_OPTIONS,
@@ -485,6 +514,29 @@ function buildAlloCommandContext(deps) {
     showUrlInput
   } = deps;
   const __live = deps.__live;
+  const _alloS2T = _alloCommandText(t);
+  // Keep the recognizer's phrases intact, and localize the sentence and list around them.
+  const spanish = /^(?:es\b|spanish|español|espanol)/i.test(String(currentUiLanguage || ''));
+  const spokenExample = phrase => spanish && _alloSpanishCommandExamples[phrase] || phrase;
+  const spokenOptions = (...phrases) => {
+    const examples = phrases.map(spokenExample);
+    try {
+      const locale = __live?.getSpeechLangCode?.(currentUiLanguage) || typeof document !== 'undefined' && document.documentElement.lang || 'en';
+      return new Intl.ListFormat(locale, {
+        type: 'disjunction'
+      }).format(examples);
+    } catch (_) {
+      return examples.join(', ');
+    }
+  };
+  const resourceLabel = type => {
+    let label;
+    try {
+      if (type && typeof getDefaultTitle === 'function') label = getDefaultTitle(type);
+    } catch (_) {}
+    if (typeof label === 'string' && label.trim() && !/^[\w-]+\.[\w.-]+$/.test(label)) return label;
+    return type ? String(type).replace(/[-_]/g, ' ') : _alloS2T("common.resource", "Resource");
+  };
   const commandAudience = isStudentLinkMode || !isTeacherMode ? 'student' : isIndependentMode ? 'independent' : isParentMode ? 'parent' : 'teacher';
   const assignmentDirections = generatedContent && generatedContent.type === 'directions' ? generatedContent : [...(Array.isArray(history) ? history : [])].reverse().find(item => item && item.type === 'directions') || null;
   const getAssignmentProgress = () => {
@@ -492,7 +544,7 @@ function buildAlloCommandContext(deps) {
     const normalized = _alloNormalizeDirectionsData(assignmentDirections.data);
     const evaluated = _alloEvaluateObjectives(normalized.objectives, _alloObjectiveSignals, directionsProgress[assignmentDirections.id]);
     return {
-      title: assignmentDirections.title || t('directions.title') || 'Assignment Directions',
+      title: assignmentDirections.title || _alloS2T('directions.title', 'Assignment Directions'),
       done: evaluated.filter(goal => goal.done).length,
       total: evaluated.length
     };
@@ -512,7 +564,7 @@ function buildAlloCommandContext(deps) {
     const openGoal = evaluated.find(goal => !goal.done);
     return openGoal ? {
       item: assignmentDirections,
-      title: assignmentDirections.title || t('directions.title') || 'Assignment Directions',
+      title: assignmentDirections.title || _alloS2T('directions.title', 'Assignment Directions'),
       goalLabel: openGoal.label || ''
     } : null;
   };
@@ -520,7 +572,7 @@ function buildAlloCommandContext(deps) {
     if (assignmentDirections) {
       const goals = _alloNormalizeDirectionsData(assignmentDirections.data).objectives.map(goal => String(goal.label || '').trim()).filter(Boolean);
       if (goals.length) return {
-        title: assignmentDirections.title || t('directions.your_goals') || 'Your goals',
+        title: assignmentDirections.title || _alloS2T('directions.your_goals', 'Your goals'),
         criteria: goals
       };
     }
@@ -533,13 +585,13 @@ function buildAlloCommandContext(deps) {
       });
       for (const rubric of rubrics) {
         if (typeof rubric === 'string' && rubric.trim()) return {
-          title: item.title || t('directions.success_criteria') || 'Success criteria',
+          title: item.title || _alloS2T('directions.success_criteria', 'Success criteria'),
           criteria: [rubric.replace(/\s+/g, ' ').trim().slice(0, 900)]
         };
         if (rubric && Array.isArray(rubric.criteria)) {
           const criteria = rubric.criteria.map(criterion => String(criterion && (criterion.criterion || criterion.name || criterion.label) || '').trim()).filter(Boolean);
           if (criteria.length) return {
-            title: rubric.title || item.title || t('directions.success_criteria') || 'Success criteria',
+            title: rubric.title || item.title || _alloS2T('directions.success_criteria', 'Success criteria'),
             criteria
           };
         }
@@ -564,7 +616,7 @@ function buildAlloCommandContext(deps) {
       for (const value of values) {
         const text = asText(value);
         if (text) return {
-          title: item.title || t('feedback.review_teacher') || 'Teacher feedback',
+          title: item.title || _alloS2T('feedback.review_teacher', 'Teacher feedback'),
           text: text.slice(0, 1400)
         };
       }
@@ -616,7 +668,11 @@ function buildAlloCommandContext(deps) {
         canSkip: guidedStep < steps.length - 1 && !required,
         canFocus: !!(step.id && GUIDED_TOUR_MAP[step.id]),
         busy,
-        nextReason: required && !completed ? _alloS2T("cmd_context.ui.complete_this_required_guided_milestone_befo", "Complete this required Guided milestone before moving on. Say focus guided tool to return to it.") : _alloS2T("cmd_context.ui.complete_the_current_guided_step_before", "Complete the current Guided step before moving on, or say skip guided step.")
+        nextReason: required && !completed ? _alloS2T("cmd_context.orientation.guided_required", "Complete this required Guided milestone before moving on. Say {focus} to return to it.", {
+          focus: 'focus guided tool'
+        }) : _alloS2T("cmd_context.orientation.guided_skip", "Complete the current Guided step before moving on, or say {skip}.", {
+          skip: 'skip guided step'
+        })
       };
     }
     return {};
@@ -625,7 +681,10 @@ function buildAlloCommandContext(deps) {
     const state = getTutorialVoiceState();
     if (!state.kind) return false;
     if (action === 'describe') {
-      const position = state.stepTotal ? ' Step ' + (state.stepIndex + 1) + ' of ' + state.stepTotal + '.' : '';
+      const position = state.stepTotal ? ' ' + _alloS2T("cmd_context.orientation.step", "Step {current} of {total}.", {
+        current: state.stepIndex + 1,
+        total: state.stepTotal
+      }) : '';
       const text = String(state.stepText || '').replace(/\s+/g, ' ').trim();
       return (state.kind === 'guided' ? _alloS2T("cmd_context.ui.guided_mode", "Guided Mode.") : _alloS2T("cmd_context.ui.app_tutorial", "App tutorial.")) + position + (state.stepTitle ? ' ' + state.stepTitle + '.' : '') + (text ? ' ' + text : '');
     }
@@ -661,7 +720,7 @@ function buildAlloCommandContext(deps) {
       handleRestoreView(item, {
         suppressLiveFollow: true
       });
-      return _alloS2T("cmd_context.ui.opening_the_latest_guided_resource", "Opening the latest Guided resource,") + " " + String(item.title || item.type || 'resource') + '.';
+      return _alloS2T("cmd_context.ui.opening_the_latest_guided_resource", "Opening the latest Guided resource,") + " " + String(item.title || resourceLabel(item.type)) + '.';
     }
     if (action === 'exit') {
       if (state.kind === 'guided') {
@@ -801,9 +860,18 @@ function buildAlloCommandContext(deps) {
   // @section VOICE_SEMANTIC_HOST
   // State-derived orientation: direct app state only, never simulated clicks.
   const describeCurrentScreen = () => {
-    if (confirmDialog) return _alloS2T("cmd_context.ui.confirm_dialog_is_open", "A confirmation dialog is open: ") + String(confirmDialog.message || confirmDialog.title || '') + ' ' + _alloS2T("cmd_context.ui.confirm_dialog_hint", "Say confirm or cancel.");
-    if (promptDialog) return _alloS2T("cmd_context.ui.prompt_dialog_is_open", "An input prompt is open: ") + String(promptDialog.message || promptDialog.title || '') + ' ' + _alloS2T("cmd_context.ui.prompt_dialog_hint", "Say enter followed by your answer, or cancel.");
-    if (showCloseConfirm) return _alloS2T("cmd_context.ui.audit_close_confirm_is_open", "Unsaved PDF remediation close guard is open. Say save and close, discard and close, or cancel.");
+    if (confirmDialog) return _alloS2T("cmd_context.orientation.confirm", "A confirmation dialog is open. {message} Say {choices}.", {
+      message: String(confirmDialog.message || confirmDialog.title || ''),
+      choices: spokenOptions('confirm', 'cancel')
+    });
+    if (promptDialog) return _alloS2T("cmd_context.orientation.prompt", "An input prompt is open. {message} Say {enter} followed by your answer, or {cancel}.", {
+      message: String(promptDialog.message || promptDialog.title || ''),
+      enter: spokenExample('enter'),
+      cancel: spokenExample('cancel')
+    });
+    if (showCloseConfirm) return _alloS2T("cmd_context.orientation.audit_close", "Unsaved PDF changes. Say {choices}.", {
+      choices: spokenOptions('save and close', 'discard and close', 'cancel')
+    });
     if (showSaveModal) return saveType === 'student' ? _alloS2T("cmd_context.ui.save_my_work_is_open_review", "Save My Work is open. Review or edit the file name, save, or cancel.") : _alloS2T("cmd_context.ui.save_project_is_open_review_or", "Save Project is open. Review or edit the file name, save, or cancel.");
     if (showSubmitModal) return _alloS2T("cmd_context.ui.submit_work_is_open_review_the", "Submit Work is open. Review the submission details, submit, or cancel.");
     if (showStudentEntry && hasSelectedRole && !isTeacherMode) return _alloS2T("cmd_context.ui.student_entry_is_open_enter_the", "Student Entry is open. Enter the learner name or nickname, continue, or close the dialog.");
@@ -811,7 +879,9 @@ function buildAlloCommandContext(deps) {
     if (showAIBackendModal) return _alloS2T("cmd_context.ui.ai_setup_is_open_choose_a", "AI setup is open. Choose a provider and model, test the connection, or close the dialog.");
     if (showTextSettings) return _alloS2T("cmd_context.ui.text_settings_is_open_change_text", "Text Settings is open. Change text size, spacing, font, reading theme, or color support.");
     if (showVoiceSettings) return _alloS2T("cmd_context.ui.voice_audio_settings_is_open_choose", "Voice & Audio Settings is open. Choose voice input, spoken output, speed, or volume.");
-    if (showStudyTimerModal) return _alloS2T("cmd_context.ui.study_timer_is_open", "Study Timer is open. Say start timer, pause timer, set timer to 15 minutes, how much time is left, or close.");
+    if (showStudyTimerModal) return _alloS2T("cmd_context.orientation.timer", "Study Timer is open. Say {choices}.", {
+      choices: spokenOptions('start timer', 'pause timer', 'set timer to 15 minutes', 'how much time is left', 'close')
+    });
     if (isTranslateModalOpen) return _alloS2T("cmd_context.ui.the_translation_dialog_is_open_choose", "The Translation dialog is open. Choose a language, translate the current resource, or close the dialog.");
     if (isGateOpen) return _alloS2T("cmd_context.ui.protected_educator_access_is_open_enter", "Protected educator access is open. Enter the access code or cancel. Voice commands will not speak or expose the code.");
     if (isProjectSettingsOpen) return _alloS2T("cmd_context.ui.project_settings_is_open_for_learner", "Project Settings is open for learner permissions, accessibility supports, and project options.");
@@ -823,18 +893,33 @@ function buildAlloCommandContext(deps) {
     if (showLiveDock) return _alloS2T("cmd_context.ui.the_live_dashboard_is_open_with", "The Live Dashboard is open with polls, understanding checks, groups, and classroom activities.");
     if (showExportPreview) return _alloS2T("cmd_context.ui.document_builder_is_open_for_reviewing", "Document Builder is open for reviewing, differentiating, and exporting the current resource.");
     if (showExportMenu) return _alloS2T("cmd_context.ui.the_export_menu_is_open_choose", "The Export Menu is open. Choose an available download or sharing format.");
-    if (showSessionStartOptions) return _alloS2T("cmd_context.ui.teach_live_options_open", "Teach live and share options are open for review. Nothing has been sent to students yet. Say prepare live lesson, share by QR, print or export, or cancel.");
-    if (showLiveLessonPrep) return _alloS2T("cmd_context.ui.prepare_live_lesson_open", "Prepare live lesson is open for private presenter cues and preview. Nothing has been sent to students yet. Say preview walkthrough, done, or close.");
-    if (showLiveSharePanel) return _alloS2T("cmd_context.ui.live_class_share_open", "Live Class Share is open. Review the QR code and controls or say close to return.");
+    if (showSessionStartOptions) return _alloS2T("cmd_context.orientation.live_options", "Teach live and share options are open for review. Nothing has been sent to students yet. Say {choices}.", {
+      choices: spokenOptions('prepare live lesson', 'share by QR', 'print or export', 'cancel')
+    });
+    if (showLiveLessonPrep) return _alloS2T("cmd_context.orientation.live_prep", "Prepare live lesson is open for private presenter cues and preview. Nothing has been sent to students yet. Say {choices}.", {
+      choices: spokenOptions('preview walkthrough', 'done', 'close')
+    });
+    if (showLiveSharePanel) return _alloS2T("cmd_context.orientation.live_share", "Live Class Share is open. Review the QR code and controls or say {close} to return.", {
+      close: spokenExample('close')
+    });
     if (showSessionModal) return _alloS2T("cmd_context.ui.the_class_session_dialog_is_open", "The Class Session dialog is open for starting, joining, or managing a live class.");
     if (showRecentQrShares) return _alloS2T("cmd_context.ui.share_and_collect_is_open_with", "Share and Collect is open with recent links, polls, surveys, and response results.");
     if (isResearchSuiteOpen && !showClassAnalytics) return _alloS2T("cmd_context.ui.research_suite_is_open_with_study", "Research Suite is open with study design, consent provenance, instruments, fidelity logs, and research exports.");
     if (showClassAnalytics) return _alloS2T("cmd_context.ui.class_analytics_is_open_with_learner", "Class Analytics is open with learner progress and classroom evidence.");
     if (isAdminHubOpen) return _alloS2T("cmd_context.ui.leadership_hub_is_open_with_administrative", "Leadership Hub is open with administrative planning, coaching, and program tools.");
     if (showNotebook) return _alloS2T("cmd_context.ui.the_notebook_is_open_with_saved", "The Notebook is open with saved notes and entries.");
-    if (showSourceGen) return _alloS2T("cmd_context.ui.source_generator_is_open", "The Source Generator is open. Say set topic to, set level to, set length to, set tone to, generate passage, or close.");
-    if (showUrlInput) return _alloS2T("cmd_context.ui.url_source_is_open", "The Online Resource Finder is open. Say search for a topic, set url to an address, import url, or close.");
-    if (!hasSelectedMode) return _alloS2T("cmd_context.ui.alloflow_launch_pad_choose_full_platform", "AlloFlow launch pad. Say Teach a class, Help my child, Learn independently, or Student. You can also enable Voice Access.");
+    if (showSourceGen) return _alloS2T("cmd_context.orientation.source_generator", "The Source Generator is open. Say {choices}.", {
+      choices: spokenOptions('set topic to', 'set level to', 'set length to', 'set tone to', 'generate passage', 'close')
+    });
+    if (showUrlInput) return _alloS2T("cmd_context.orientation.online_finder", "The Online Resource Finder is open. Say {search} followed by a topic, {setUrl} followed by an address, {importUrl}, or {close}.", {
+      search: spokenExample('search for'),
+      setUrl: spokenExample('set url to'),
+      importUrl: spokenExample('import url'),
+      close: spokenExample('close')
+    });
+    if (!hasSelectedMode) return _alloS2T("cmd_context.orientation.launch", "AlloFlow launch pad. Say {choices}. You can also enable Voice Access.", {
+      choices: spokenOptions('Teach a class', 'Help my child', 'Learn independently', 'Student')
+    });
     if (!hasSelectedRole) return _alloS2T("cmd_context.ui.role_selection_choose_student_teacher_parent", "Role selection. Choose Student, Teacher, Parent, or Independent Learner. Protected roles may ask for an access code.");
     if (showReadThisPage) return _alloS2T("cmd_context.ui.read_this_page_is_open_read", "Read This Page is open. Read everything, move between items, pause or resume, stop, or close the reader.");
     if (isTestPrepHubOpen) return _alloS2T("cmd_context.ui.test_prep_hub_is_open_choose", "Test Prep Hub is open. Choose a practice set, study resource, or hands-free practice session.");
@@ -846,7 +931,9 @@ function buildAlloCommandContext(deps) {
     if (showLearningWebExplorer) return _alloS2T("cmd_context.ui.learning_web_explore_is_open_for", "Learning Web: Explore is open for standards, concepts, lessons, evidence, and word connections.");
     if (showMindMap) return _alloS2T("cmd_context.ui.learning_web_unit_path_is_open", "Learning Web: Unit Path is open for connected lessons, standards, and evidence.");
     if (showPoetTree) return _alloS2T("cmd_context.ui.poet_tree_is_open_for_guided", "Poet Tree is open for guided poetry writing.");
-    if (showStemLab) return stemLabTool ? _alloS2T("cmd_context.ui.steam_lab_is_open_to", "STEAM Lab is open to") + " " + String(stemLabTool).replace(/[-_]/g, ' ') + '.' : _alloS2T("cmd_context.ui.steam_lab_is_open_choose_a", "STEAM Lab is open. Choose a tool to explore.");
+    if (showStemLab) return stemLabTool ? _alloS2T("cmd_context.orientation.steam", "STEAM Lab is open to {tool}.", {
+      tool: String(stemLabTool).replace(/[-_]/g, ' ')
+    }) : _alloS2T("cmd_context.ui.steam_lab_is_open_choose_a", "STEAM Lab is open. Choose a tool to explore.");
     if (showStoryForge) return _alloS2T("cmd_context.ui.storyforge_is_open_for_creating_and", "StoryForge is open for creating and reviewing a story.");
     if (isAlloHavenOpen) return _alloS2T("cmd_context.ui.allohaven_is_open", "AlloHaven is open.");
     if (showBehaviorLens) return _alloS2T("cmd_context.ui.behaviorlens_is_open_for_reviewing_behavior", "BehaviorLens is open for reviewing behavior evidence and supports.");
@@ -865,33 +952,51 @@ function buildAlloCommandContext(deps) {
     if (walkthroughActive && typeof getWalkthroughVoiceState === 'function') {
       const ws = getWalkthroughVoiceState() || {};
       if (ws.active && ws.total > 0) {
-        return `Private lesson preview walkthrough, step ${(Number(ws.index) || 0) + 1} of ${ws.total}: ${ws.currentTitle || 'resource'}. Say read this, next step, previous step, or exit preview.`;
+        return _alloS2T("cmd_context.orientation.preview", "Private lesson preview, step {current} of {total}, {title}. Say {choices}.", {
+          current: (Number(ws.index) || 0) + 1,
+          total: ws.total,
+          title: ws.currentTitle || resourceLabel(),
+          choices: spokenOptions('read this', 'next step', 'previous step', 'exit preview')
+        });
       }
     }
     if (isTeacherMode && lessonMapMode && lessonMapSurface === 'map') {
       const lm = lessonMapVoiceSurfaceRef && lessonMapVoiceSurfaceRef.current && typeof lessonMapVoiceSurfaceRef.current.getState === 'function' ? lessonMapVoiceSurfaceRef.current.getState() : null;
       if (lm) {
         if (lm.pendingBotPlan) {
-          return `Lesson Map with a draft plan ready to review: ${lm.pendingBotPlan.summary || 'plan ready'}. Say build it, change grade or language, or cancel plan.`;
+          return _alloS2T("cmd_context.orientation.draft", "Lesson Map has a draft ready to review. {summary} Say {build}, ask to change the grade or language, or say {cancel}.", {
+            summary: lm.pendingBotPlan.summary || '',
+            build: 'build it',
+            cancel: 'cancel plan'
+          });
         }
-        const branchLabel = lm.branch === 'grab' ? 'Quick Single Tool' : lm.branch === 'packets' ? 'Take-Home and Offline Packets' : lm.branch === 'lesson' ? 'Connected Lesson' : 'Path Chooser';
-        const builtNote = lm.builtCount > 0 ? ` ${lm.builtCount} resource${lm.builtCount === 1 ? '' : 's'} built. Say preview my lesson to hear a walkthrough.` : ' Tell me what lesson you want to build and I will draft a plan for review.';
-        return `Lesson Map, ${branchLabel}.${builtNote}`;
+        const path = lm.branch === 'grab' ? _alloS2T("cmd_context.orientation.map_grab", "Quick Single Tool") : lm.branch === 'packets' ? _alloS2T("cmd_context.orientation.map_packets", "Take-Home and Offline Packets") : lm.branch === 'lesson' ? _alloS2T("cmd_context.orientation.map_lesson", "Connected Lesson") : _alloS2T("cmd_context.orientation.map_choose", "Path Chooser");
+        return lm.builtCount > 0 ? _alloS2T("cmd_context.orientation.map_built", "Lesson Map, {path}. Resources built: {count}. Say {preview} to hear a walkthrough.", {
+          path,
+          count: lm.builtCount,
+          preview: spokenExample('preview my lesson')
+        }) : _alloS2T("cmd_context.orientation.map_start", "Lesson Map, {path}. Tell me what lesson you want to build and I will draft a plan for review.", {
+          path
+        });
       }
-      return _alloS2T("cmd_context.ui.lesson_map_is_open", "Lesson Map is open. Tell me what lesson you want to build, choose a path, or open Full Workspace.");
+      return _alloS2T("cmd_context.orientation.lesson_map", "Lesson Map is open. Tell me what lesson you want to build, choose a path, or open Full Workspace.");
     }
     if (activeView === 'dashboard') return _alloS2T("cmd_context.ui.alloflow_dashboard_is_open", "AlloFlow dashboard is open.");
     if (activeView === 'input') return _alloS2T("cmd_context.ui.source_input_is_open", "Source input is open.");
     if (activeView === 'history' || activeSidebarTab === 'history' && !generatedContent) return _alloS2T("cmd_context.ui.history_is_open_with_saved_and", "History is open with saved and recent work.");
     if (isTeacherMode && lessonMapMode && lessonMapSurface === 'viewer' && generatedContent) {
       const title = String(generatedContent.title || generatedContent.name || '').trim();
-      const type = String(generatedContent.type || 'resource').replace(/[-_]/g, ' ');
-      return (title ? title + '. ' : '') + 'Viewing this ' + type + ' from Lesson Map. Say read this page, preview my lesson, or back to lesson map.';
+      const type = resourceLabel(generatedContent.type);
+      return [title, type].filter((item, index, list) => item && list.indexOf(item) === index).join('. ') + '. ' + _alloS2T("cmd_context.orientation.viewing_lesson", "Viewing a resource from Lesson Map. Say {choices}.", {
+        choices: spokenOptions('read this', 'preview my lesson', 'back to lesson map')
+      });
     }
     if (generatedContent) {
       const title = String(generatedContent.title || generatedContent.name || '').trim();
-      const type = String(generatedContent.type || 'resource').replace(/[-_]/g, ' ');
-      return (title ? title + '. ' : '') + 'A ' + type + (" " + _alloS2T("cmd_context.ui.resource_is_open", "resource is open."));
+      const type = resourceLabel(generatedContent.type);
+      return (title ? title + '. ' : '') + _alloS2T("cmd_context.orientation.viewing_resource", "Resource open: {type}.", {
+        type
+      });
     }
     return _alloS2T("cmd_context.ui.alloflow_workspace_is_open", "AlloFlow workspace is open.");
   };
@@ -1037,7 +1142,7 @@ function buildAlloCommandContext(deps) {
     if (showLivePollingPanel) return [_alloS2T("cmd_context.ui.review_the_poll", "review the poll"), _alloS2T("cmd_context.ui.broadcast_the_poll", "broadcast the poll"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
     if (showStudentSignals) return [_alloS2T("cmd_context.ui.send_a_help_signal", "send a help signal"), _alloS2T("cmd_context.ui.ask_for_more_time", "ask for more time"), _alloS2T("cmd_context.ui.send_a_ready_signal", "send a ready signal"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
     if (showReadThisPage) return [_alloS2T("cmd_context.ui.read_everything", "read everything"), _alloS2T("cmd_context.ui.next_reading_item", "next reading item"), _alloS2T("cmd_context.ui.previous_reading_item", "previous reading item"), _alloS2T("cmd_context.ui.repeat_this_item", "repeat this item"), _alloS2T("cmd_context.ui.pause_reading", "pause reading"), _alloS2T("cmd_context.ui.resume_reading", "resume reading"), _alloS2T("cmd_context.ui.stop_reading", "stop reading"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
-    if (!hasSelectedMode) return ['Teach a class', 'Help my child', 'Learn independently', _alloS2T("cmd_context.ui.choose_student", "choose Student"), _alloS2T("cmd_context.ui.enable_voice_access", "enable Voice Access")];
+    if (!hasSelectedMode) return [_alloS2T("cmd_context.orientation.teach_class", "Teach a class"), _alloS2T("cmd_context.orientation.help_child", "Help my child"), _alloS2T("launch_pad.learn_independently", "Learn independently"), _alloS2T("cmd_context.ui.choose_student", "choose Student"), _alloS2T("cmd_context.ui.enable_voice_access", "enable Voice Access")];
     if (!hasSelectedRole) return [_alloS2T("cmd_context.ui.choose_student", "choose Student"), _alloS2T("cmd_context.ui.choose_teacher", "choose Teacher"), _alloS2T("cmd_context.ui.choose_parent", "choose Parent"), _alloS2T("cmd_context.ui.choose_independent_learner", "choose Independent Learner"), _alloS2T("cmd_context.ui.enable_voice_access", "enable Voice Access")];
     if (isTestPrepHubOpen) return [_alloS2T("cmd_context.ui.choose_a_practice_set", "choose a practice set"), _alloS2T("cmd_context.ui.start_hands_free_practice", "start hands-free practice"), _alloS2T("cmd_context.ui.open_progress", "open progress"), _alloS2T("cmd_context.ui.describe_the_current_screen", "describe the current screen"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
     if (showLearningHub) return [_alloS2T("cmd_context.ui.open_test_prep_hub", "open Test Prep Hub"), _alloS2T("cmd_context.ui.open_reading_library", "open Reading Library"), _alloS2T("cmd_context.ui.open_steam_lab", "open STEAM Lab"), _alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface")];
@@ -1053,19 +1158,19 @@ function buildAlloCommandContext(deps) {
     }
     if (generatedContent) {
       const actions = [_alloS2T("cmd_context.ui.read_this_page", "read this page")];
-      if (assignmentDirections) actions.push('check assignment progress', 'go to the next assignment step');
+      if (assignmentDirections) actions.push(_alloS2T("cmd_context.orientation.check_progress", "check assignment progress"), _alloS2T("cmd_context.orientation.next_step", "go to the next assignment step"));
       if (commandAudience === 'student') {
-        if (Array.isArray(history) && history.length > 0) actions.push('save my work');
-        actions.push('submit work', 'review teacher feedback');
+        if (Array.isArray(history) && history.length > 0) actions.push(_alloS2T("cmd_context.orientation.save", "save my work"));
+        actions.push(_alloS2T("cmd_context.orientation.submit", "submit work"), _alloS2T("cmd_context.orientation.feedback", "review teacher feedback"));
       } else {
-        actions.push('open the export menu', 'open translation');
+        actions.push(_alloS2T("cmd_context.orientation.export", "open the export menu"), _alloS2T("cmd_context.orientation.translate", "open translation"));
       }
-      actions.push('close the current surface');
+      actions.push(_alloS2T("cmd_context.ui.close_the_current_surface", "close the current surface"));
       return actions;
     }
     if (activeSidebarTab === 'history') return [_alloS2T("cmd_context.ui.review_recent_work", "review recent work"), _alloS2T("cmd_context.ui.open_saved_work", "open saved work"), _alloS2T("cmd_context.ui.go_back", "go back")];
     if (activeView === 'input') return [_alloS2T("cmd_context.ui.write_source_text", "write source text"), _alloS2T("cmd_context.ui.find_a_resource_online", "find a resource online"), _alloS2T("cmd_context.ui.generate_source_from_a_topic", "generate source from a topic"), _alloS2T("cmd_context.ui.go_back", "go back")];
-    return commandAudience === 'student' ? ['open Learning Hub', 'open Test Prep Hub', 'open my notebook', 'describe the current screen'] : ['open Educator Hub', 'open Learning Hub', 'open source input', 'open history', 'describe the current screen'];
+    return commandAudience === 'student' ? [_alloS2T("cmd_context.orientation.learning", "open Learning Hub"), _alloS2T("cmd_context.ui.open_test_prep_hub", "open Test Prep Hub"), _alloS2T("voice.actions.command_open_my_notebook", "Open my notebook"), _alloS2T("cmd_context.ui.describe_the_current_screen", "describe the current screen")] : [_alloS2T("cmd_context.orientation.educator", "open Educator Hub"), _alloS2T("cmd_context.orientation.learning", "open Learning Hub"), _alloS2T("cmd_context.ui.open_source_input", "open source input"), _alloS2T("cmd_context.orientation.history", "open history"), _alloS2T("cmd_context.ui.describe_the_current_screen", "describe the current screen")];
   };
   const closeCurrentSurface = () => {
     if (showSaveModal) {
@@ -2280,6 +2385,7 @@ function buildAlloCommandContext(deps) {
     setVoiceActive: setAlloVoiceActive,
     // The UI stores friendly names ("Spanish", "French (Canadian)"), while
     // recognition engines require BCP-47. Reuse the shared language map.
+    appLanguage: currentUiLanguage || 'English',
     voiceLang: (() => {
       try {
         return __live.getSpeechLangCode(currentUiLanguage) || 'en-US';
@@ -2297,7 +2403,7 @@ function buildAlloCommandContext(deps) {
     startVoiceLoop: () => {
       const AC = window.AlloModules && window.AlloModules.AlloCommands;
       if (!AC || !AC.createVoiceLoop) {
-        addToast(t('toasts.voice_module_missing') || 'Voice control is still loading — try again in a moment.', 'info');
+        addToast(_alloS2T('toasts.voice_module_missing', 'Voice control is still loading — try again in a moment.'), 'info');
         return;
       }
       const startNow = () => {
@@ -2314,7 +2420,7 @@ function buildAlloCommandContext(deps) {
           return started !== false && !!(window.__alloVoiceLoop.isActive && window.__alloVoiceLoop.isActive());
         } catch (error) {
           setAlloVoiceActive(false);
-          addToast(error && error.message || t('toasts.voice_start_failed') || 'Voice control could not start.', 'error');
+          addToast(error && error.message || _alloS2T('toasts.voice_start_failed', 'Voice control could not start.'), 'error');
           return false;
         }
       };
@@ -2397,7 +2503,7 @@ function buildAlloCommandContext(deps) {
           }
         });
         if (!best || bestScore < 30) {
-          return (t('agent.where_miss') || 'I don’t see “') + query + (t('agent.where_miss2') || '” on this screen — it may live in a different view. Try opening Educator Tools or the Learning Hub first.');
+          return _alloS2T('agent.where_miss', 'I don’t see “') + query + _alloS2T('agent.where_miss2', '” on this screen — it may live in a different view. Try opening Educator Tools or the Learning Hub first.');
         }
         const label = best.getAttribute('aria-label') || best.getAttribute('title') || (best.textContent || '').trim().slice(0, 40) || query;
         let helpText = '';
@@ -2410,8 +2516,8 @@ function buildAlloCommandContext(deps) {
             block: 'center'
           });
         } catch (_) {}
-        showSpotlight(best, '📍 ' + label, helpText || t('agent.where_found_text') || 'Here it is.');
-        return (t('agent.where_found') || 'Found it — spotlighting “') + label + (t('agent.where_found2') || '” on screen.');
+        showSpotlight(best, '📍 ' + label, helpText || _alloS2T('agent.where_found_text', 'Here it is.'));
+        return _alloS2T('agent.where_found', 'Found it — spotlighting “') + label + _alloS2T('agent.where_found2', '” on screen.');
       } catch (_) {
         return null;
       }
@@ -2427,23 +2533,23 @@ function buildAlloCommandContext(deps) {
         if (!isTeacherMode && !isIndependentMode && typeof setCustomTourSteps === 'function') {
           setCustomTourSteps([{
             helpKey: 'read_this_page_toggle',
-            title: t('header.read_this_page') || 'Read This Page',
+            title: _alloS2T('header.read_this_page', 'Read This Page'),
             text: _alloS2T("cmd_context.ui.tap_read_this_page_anytime_to", "Tap **Read This Page** anytime to hear the lesson read aloud with synchronized highlighting so you can follow along at your own pace.")
           }, {
             helpKey: 'header_settings_text',
-            title: t('header.text_settings') || 'Reading & Display Settings',
+            title: _alloS2T('header.text_settings', 'Reading & Display Settings'),
             text: _alloS2T("cmd_context.ui.adjust_font_size_dyslexia_friendly_fonts", "Adjust **font size**, **dyslexia-friendly fonts**, **line spacing**, **color themes**, and **reading voice speed** to make text comfortable for your eyes.")
           }, {
             helpKey: 'fab_toggle',
-            title: t('student_tools.title') || 'Student tools',
+            title: _alloS2T('student_tools.title', 'Student tools'),
             text: _alloS2T("cmd_context.ui.open_the_reading_tools_button_for", "Open the **Student tools** button for Reading aids (Reading Ruler, Page Magnifier, Bionic Reading, Paragraph spotlight, Visual Supports), Focus Timer, and Dictation.")
           }, {
             helpKey: 'socratic_toggle',
-            title: t('socratic.title') || 'Study Helper',
+            title: _alloS2T('socratic.title', 'Study Helper'),
             text: _alloS2T("cmd_context.ui.ask_for_hints_and_guiding_questions", "Ask for hints and guiding questions without giving away the answer whenever you feel stuck.")
           }, {
             helpKey: 'header_student_actions',
-            title: t('header.save_work') || 'Save & Share Your Work',
+            title: _alloS2T('header.save_work', 'Save & Share Your Work'),
             text: _alloS2T("cmd_context.ui.save_your_work_file_when_you", "Save your work file when you finish so you can reopen it later or turn it in to your teacher.")
           }]);
         } else if (typeof setCustomTourSteps === 'function') {
@@ -2507,10 +2613,10 @@ function buildAlloCommandContext(deps) {
     openQuickCheck: () => {
       setLivePollPreset({
         type: 'rating',
-        prompt: t('live_dock.quick_check_prompt') || 'How is this landing for you right now?',
+        prompt: _alloS2T('live_dock.quick_check_prompt', 'How is this landing for you right now?'),
         ratingMin: 1,
         ratingMax: 3,
-        ratingLabels: t('live_dock.quick_check_labels') || '1 = Confused\n2 = Okay\n3 = Ready',
+        ratingLabels: _alloS2T('live_dock.quick_check_labels', '1 = Confused\n2 = Okay\n3 = Ready'),
         afterSubmitMode: 'dismiss'
       });
       setShowLivePollingPanel(true);
@@ -2614,7 +2720,7 @@ function buildAlloCommandContext(deps) {
         }
       } catch (_) {}
       try {
-        addToast(t('toasts.error_reporter_loading') || 'The problem reporter is still loading — try again in a moment.', 'info');
+        addToast(_alloS2T('toasts.error_reporter_loading', 'The problem reporter is still loading — try again in a moment.'), 'info');
       } catch (_) {}
     },
     // ── Nested-tool launchers (2026-06-13) ── open a workspace that normally lives behind a
@@ -2962,7 +3068,7 @@ function buildAlloCommandContext(deps) {
         pdfAutoContinueAbortRef.current = true;
       } catch (_) {}
       try {
-        addToast(t('toasts.stopping_after_round') || 'Stopping after the current round — what’s done is kept.', 'info');
+        addToast(_alloS2T('toasts.stopping_after_round', 'Stopping after the current round — what’s done is kept.'), 'info');
       } catch (_) {}
     },
     pipelineFixRunning: pdfAutoContinueRunning,
@@ -2981,7 +3087,7 @@ function buildAlloCommandContext(deps) {
           });
         } catch (_) {}
         try {
-          showSpotlight(el, '🌐 ' + (t('cmd.set_ui_language') || 'Interface language'), t('cmd.set_ui_language_hint') || 'Pick your language here.');
+          showSpotlight(el, '🌐 ' + _alloS2T('cmd.set_ui_language', 'Interface language'), _alloS2T('cmd.set_ui_language_hint', 'Pick your language here.'));
         } catch (_) {}
         return true;
       } catch (_) {

@@ -723,8 +723,12 @@ function atomicWriteJson(finalPath, value, mode = 0o600, documentPath = false) {
 }
 
 function checkpointEngineFiles() {
-  const files = [__filename, path.join(__dirname, 'remediation_headless_driver.cjs'), path.join(__dirname, 'remediation_chromium_pdf.cjs'), path.join(__dirname, 'remediation_pdf_core.cjs'), path.join(__dirname, 'offline_export_shims.cjs'), path.join(__dirname,'remediation_narration_plan.cjs'), path.join(__dirname,'accessible_html_edit.cjs'), path.join(__dirname,'scan_reading_corrections.cjs'), path.join(__dirname,'pdf_annotations.cjs'), path.join(__dirname,'remediation_verification.cjs'), path.join(__dirname,'remediation_epub_validation.cjs'), path.join(__dirname,'remediation_ace_worker.cjs'), path.join(__dirname,'remediation_epub_archive.cjs'), path.join(__dirname,'remediation_ace_browser.cjs')];
+  const files = [__filename, path.join(__dirname, 'remediation_headless_driver.cjs'), path.join(__dirname, 'remediation_chromium_pdf.cjs'), path.join(__dirname, 'remediation_pdf_core.cjs'), path.join(__dirname, 'offline_export_shims.cjs'), path.join(__dirname, 'remediation_narration.cjs'), path.join(__dirname,'remediation_narration_plan.cjs'), path.join(__dirname,'accessible_html_edit.cjs'), path.join(__dirname,'scan_reading_corrections.cjs'), path.join(__dirname,'pdf_annotations.cjs'), path.join(__dirname,'remediation_verification.cjs'), path.join(__dirname,'remediation_epub_validation.cjs'), path.join(__dirname,'remediation_ace_worker.cjs'), path.join(__dirname,'remediation_epub_archive.cjs'), path.join(__dirname,'remediation_ace_browser.cjs')];
+  const nodeExportersFile = path.join(__dirname, 'remediation_node_exporters.cjs');
+  if (fs.existsSync(nodeExportersFile)) files.push(nodeExportersFile);
   for (const name of Driver.MODULE_FILES) files.push(path.join(Driver.ASSETS_ROOT, name));
+  const exportersModuleFile = path.join(Driver.ASSETS_ROOT, 'document_exporters_module.js');
+  if (fs.existsSync(exportersModuleFile)) files.push(exportersModuleFile);
   for (const name of ['document_runtime_integrity.json', 'runtime_graph_delivery_policy.js', 'runtime_graph_host.js']) {
     files.push(path.join(Driver.ASSETS_ROOT, name));
   }
@@ -4870,6 +4874,8 @@ const TOOL_HANDLERS = {
       Object.assign(res, {
         grade: out.grade, code: out.code,
         droppedCharacters: out.droppedCharacters, sourceCharacters: out.sourceCharacters,
+        reviewRequired: out.reviewRequired === true || out.droppedCharacters > 0,
+        deliveryStatus: out.droppedCharacters > 0 ? 'review_required' : (out.deliveryStatus || 'generated'),
         note: 'Uncontracted (Grade 1) braille. Most experienced braille readers expect contracted UEB (Grade 2), which this connector cannot produce — say so rather than implying this is the finished article. Have a certified transcriber review anything going to a student.',
       });
     } else {

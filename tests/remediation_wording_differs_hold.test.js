@@ -10,7 +10,7 @@ import { resolve } from 'node:path';
 const V = createRequire(import.meta.url)(resolve(process.cwd(), 'desktop/mcp/remediation_verification.cjs'));
 const PIPE = readFileSync(resolve('doc_pipeline_source.jsx'), 'utf8');
 const body = (start) => { const a = PIPE.indexOf(start); expect(a, start).toBeGreaterThan(-1); return PIPE.slice(a, PIPE.indexOf('\n}', a) + 3); };
-const { diff, verdict } = new Function(body('var _alloWordingFlat = function') + '\n' + body('var _alloWordingDifference = function') + '\n'
+const { diff, verdict } = new Function(body('var _alloReadingNotation = function') + '\n' + body('var _alloWordingFlat = function') + '\n' + body('var _alloWordingDifference = function') + '\n'
   + body('function _alloOcrTextLayerVerdict(') + '\n' + body('function _alloTaggedPdfDeliveryVerdict(')
   + '\nreturn { diff: _alloWordingDifference, verdict: _alloTaggedPdfDeliveryVerdict };')();
 
@@ -22,6 +22,18 @@ describe('what counts as different wording', () => {
     ['a swapped name', 'Jane Martin, Principal', 'Jane Morton, Principal'],
     ['a moved decimal point', 'A fee of $1.50 applies', 'A fee of $15.0 applies'],
     ['a percent sign for a dollar sign', 'A late fee of 5% applies', 'A late fee of $5 applies'],
+    ['a moved minus', 'At dawn 5 degrees. Later -3 degrees.', 'At dawn -5 degrees. Later 3 degrees.'],
+    ['a sign in a table', '5', '−5'],
+    ['an added minus', 'Measure −2.5 m', 'Measure 2.5 m'],
+    ['a changed operator', 'x ≥ 2', 'x ≤ 2'],
+    ['a flattened exponent', 'x2', 'x²'],
+    ['a misplaced chemical subscript', 'H2O', 'H₂O'],
+    ['a wrong decimal comma', 'Rate −2,5', 'Rate −25'],
+    ['a missing leading decimal', 'Use 5 mg', 'Use .5 mg'],
+    ['a negative balance', 'Balance $5', 'Balance −$5'],
+    ['a mixed number', '11/2', '1½'],
+    ['a flattened fraction', '12', '½'],
+    ['a moved minus in RTL text', 'حرارة ٥ ثم −٣', 'حرارة −٥ ثم ٣'],
   ])('%s', (_n, spoken, printed) => { expect(diff(spoken, printed)).toMatchObject({ orderOnly: false }); });
 
   it.each([
@@ -29,6 +41,14 @@ describe('what counts as different wording', () => {
     ['a word broken at a line end', 'Regular attendance matters', ['Regular atten-', 'dance matters']],
     ['a phone number broken at a line end', 'Call 207-555-0142', ['Call 207-', '555-0142']],
     ['a time drawn in two pieces', 'At 8:55 am', ['At 8:', '55 am']],
+    ['a split minus', 'At -5 degrees', ['At −', '5 degrees']],
+    ['a power written in text', 'x^12', 'x¹²'],
+    ['an equivalent operator', 'x >= 2', 'x ≥ 2'],
+    ['a signed decimal', 'Rate −.25', 'Rate -.25'],
+    ['a leading zero', 'Use 0.5 mg', 'Use .5 mg'],
+    ['a spaced balance', 'Balance $−5', 'Balance − $ 5'],
+    ['a fraction slash', '1 / 2', '½'],
+    ['a mixed number written out', '1 1/2', '1½'],
     ['dashes, quotes and commas', 'Open 9-3, \u201cdaily\u201d', 'Open 9\u20133 "daily"'],
     ['Arabic vowel marks', '\u0645\u0630\u0647\u0644\u0627', '\u0645\u0630\u0647\u0644\u0627\u064B'],
   ])('not %s', (_n, spoken, printed) => { expect(diff(spoken, printed)).toBeNull(); });

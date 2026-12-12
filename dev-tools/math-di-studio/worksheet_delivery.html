@@ -1,0 +1,53 @@
+<dialog id="export-dialog" aria-labelledby="export-title" aria-describedby="export-info">
+ <div class="dialog-head between">
+  <h2 id="export-title" tabindex="-1">Export set</h2>
+  <button id="export-close" aria-label="Close export options">×</button>
+ </div>
+ <div class="dialog-body" id="export-body">
+  <p id="export-info"></p>
+  <div class="export-grid">
+   <section aria-labelledby="export-students">
+    <h3 id="export-students">Student files</h3>
+    <p>Unzip the folder. Give each learner their version. Files open offline in a browser.</p>
+    <label for="export-format">Include in student ZIP</label>
+    <select id="export-format" aria-describedby="export-description">
+     <option value="both">Digital and print HTML</option>
+     <option value="digital">Digital HTML only</option>
+     <option value="print">Print HTML only</option>
+    </select>
+    <p id="export-description"></p>
+    <details id="export-choose">
+     <summary>Choose versions <span id="export-count"></span></summary>
+     <div class="line">
+      <button id="export-all">Select all</button><button id="export-current">Previewed only</button>
+     </div>
+     <fieldset><legend>Versions to include</legend><div id="export-list"></div></fieldset>
+    </details>
+    <p id="export-duplicates" hidden></p>
+    <p id="export-total" role="status"></p>
+    <button class="main export-action" id="export-student-zip">Download student ZIP</button>
+   </section>
+   <section aria-labelledby="export-teachers" class="export-private">
+    <h3 id="export-teachers">Private teacher files</h3>
+    <p>Keep these files with you. They include your setup and keys for every version.</p>
+    <h4>Reopen this lesson</h4>
+    <p>Open the teacher HTML file to edit, teach or review saved work. Download a fresh copy after changes.</p>
+    <button id="export-editor" class="export-action">Save teacher HTML</button>
+    <h4>Keep a complete backup</h4>
+    <p>Includes that editor, your setup JSON and a printable key for each version. Excludes returned work and class marks.</p>
+    <button id="export-teacher-zip" class="export-action">Download private ZIP</button>
+   </section>
+  </div>
+  <details id="export-names">
+   <summary>File names</summary>
+   <label for="export-label">Optional label for downloads</label>
+   <input type="text" maxlength="30" id="export-label" placeholder="Week 2" autocomplete="off" aria-describedby="export-rule">
+   <p id="export-rule">Leave names out. The version number and worksheet code stay in student filenames.</p>
+   <p id="export-example"></p>
+  </details>
+ </div>
+ <div class="dialog-foot between">
+  <p id="export-status" role="status" aria-atomic="true"></p>
+  <button id="export-done">Done</button>
+ </div>
+</dialog>

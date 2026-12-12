@@ -1,0 +1,6 @@
+{
+  "roles.voice_access_tip": "ブラウザーまたは OS でマイクを一度有効にするよう求められる場合があります。許可すると、音声コマンドの継続的な聞き取りが始まります。 音声アクセスの利用は任意です。タッチ操作、ポインター、キーボードも引き続き使えます。",
+  "modals.entry.placeholder": "例：赤いハヤブサ",
+  "speech_setup.ui.storage_available": "空き容量：{free} MB",
+  "speech_setup.ui.include_voice_clips": "自分で録音した音声クリップを含める（{count} 件）"
+}

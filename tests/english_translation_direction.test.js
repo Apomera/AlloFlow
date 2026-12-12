@@ -20,7 +20,8 @@ function renderer(file, generatedContent, currentUiLanguage = 'French') {
   const start = source.indexOf('  const BilingualFieldRenderer =');
   const end = source.indexOf('  const REFERENCES_HEADER_RE =', start);
   if (start < 0 || end < start) throw new Error(`${file}: bilingual renderer boundaries changed`);
-  const compiled = transformSync(source.slice(start, end) + '\nreturn BilingualFieldRenderer;', {
+  const shared = readFileSync('shared_bilingual_field.jsx', 'utf8');
+  const compiled = transformSync('const window = {};\n' + shared + '\n' + source.slice(start, end) + '\nreturn BilingualFieldRenderer;', {
     plugins: ['@babel/plugin-transform-react-jsx'], babelrc: false, configFile: false, parserOpts: { allowReturnOutsideFunction: true },
   }).code;
   return new Function('React', 'renderFormattedText', 't', 'generatedContent', 'currentUiLanguage',

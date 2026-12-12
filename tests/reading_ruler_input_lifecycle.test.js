@@ -9,6 +9,8 @@ function section(start,end){const a=source.indexOf(start),b=source.indexOf(end,a
 beforeAll(()=>{
  React=require(resolve('desktop/web-app/node_modules/react'));({createRoot}=require(resolve('desktop/web-app/node_modules/react-dom/client')));act=React.act;
  global.IS_REACT_ACT_ENVIRONMENT=true;
+ window.React=React;
+ new Function(readFileSync('misc_components_module.js','utf8'))();
  const state=section('  const [readingRuler, setReadingRuler]','  const [fontTheme, setFontTheme]');
  const effect=section('  // Reading Ruler input lifecycle:','  // End Reading Ruler input lifecycle.');
  const bands=section('{readingRuler && !rulerSuspended && (() => {','          {/* End Reading Ruler viewport bands. */}');
@@ -115,6 +117,18 @@ describe('main Reading Ruler actual host lifecycle',()=>{
   await mount({showTools:true});const toggle=host.querySelector('[data-ruler-toggle]');
   act(()=>{toggle.focus();toggle.click();});expect(localStorage.getItem('allo_reading_ruler')).toBe('1');expect(band()).toBeNull();
   await render({showTools:false});flushFrames();expect(band()).not.toBeNull();expect(y()).toBe(400);
+ });
+ it('waits for the core module and attaches only once after a delayed load',async()=>{
+  const registry=window.AlloModules,install=registry.installReadingRulerInput;
+  delete registry.installReadingRulerInput;
+  try{
+   await savedOn();expect(band()).toBeNull();
+   const spy=vi.fn(install);registry.installReadingRulerInput=spy;
+   act(()=>window.dispatchEvent(new Event('alloflow:module-registry-changed')));
+   act(()=>window.dispatchEvent(new Event('alloflow:module-registry-changed')));
+   expect(spy).toHaveBeenCalledTimes(1);expect(band()).not.toBeNull();
+   move(host.querySelector('[data-reading]'),550);flushFrames();expect(y()).toBe(550);
+  }finally{registry.installReadingRulerInput=install;}
  });
  it('uses useLayoutEffect so enabling from an exempt toolbar/dialog suspends before paint without flashing',()=>{
   const lifecycle=section('  // Reading Ruler input lifecycle:','  // End Reading Ruler input lifecycle.');

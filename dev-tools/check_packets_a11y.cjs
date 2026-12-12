@@ -463,6 +463,348 @@ function siteStates() {
   // to verify @media (prefers-color-scheme: dark) contrast without doubling runtime on intermediate steps.
   const site = (name, url, steps, dark = false) => S.push({ name, url, steps, isFile: false, dark });
   site('hub', '/packets.html', async () => {});
+  site('class practice: choose class', '/packets-class.html', async () => {}, true);
+  site('class practice: start with code names', '/packets-class.html', async p => {
+    await p.getByText('Start with code names',{exact:true}).click();
+    await p.fill('#codes','Brook\nRidge\nSun');
+    await p.click('#use');
+    await p.selectOption('#first-practice select','math_ccc');
+  }, true);
+  site('class practice: student settings', '/packets-class.html', async (p) => {
+    await p.click('#sample');
+    await p.click('#personal > summary');
+    await p.locator('#individuals > details > summary').first().click();
+    await p.locator('#individuals details[open] details > summary').first().click();
+  }, true);
+  site('class practice: review unsaved settings', '/packets-class.html', async p => {
+    await p.click('#sample');
+    await p.click('#personal > summary');
+    const last = p.locator('#individuals > details').last();
+    await last.locator('summary').first().click();
+    await last.locator('[data-setting=difficulty]').selectOption('easy');
+    await p.click('#defaults > summary');
+    await p.locator('#common [data-setting=language]').selectOption('es');
+    await p.click('#setting-edits-title');
+  }, true);
+  site('class practice: progress review', '/packets-class.html', async (p) => {
+    await p.click('#sample');
+    await p.click('#progress-open');
+    const row = p.locator('article.progress-card').first();
+    await row.locator('.work-samples > summary').click();
+    await row.getByRole('button', {name: /Adjust practice/}).click();
+    await row.locator('.pathways > summary').click();
+  }, true);
+  site('class practice: weekly group', '/packets-class.html', async (p) => {
+    await p.click('#sample');
+    await p.click('#progress-open');
+    await p.click('#weekly-overview');
+    await p.locator('.practice-group > summary').first().click();
+  }, true);
+  site('class practice: include regular practice with retries', '/packets-class.html', async p => {
+    await p.click('#sample');
+    await p.click('#progress-open');
+    await p.click('#weekly-overview');
+    await p.check('#weekly-include-class');
+  }, true);
+  site('class practice: blocked new tab', '/packets-class.html', async p => {
+    await p.click('#sample');
+    await p.click('#progress-open');
+    await p.click('#weekly-overview');
+    await p.evaluate(()=>{window.open=()=>null;});
+    await p.click('#weekly-lists');
+    await p.waitForSelector('#practice-backup[open]');
+  }, true);
+  site('class practice: individual vocabulary list', '/packets-class.html', async p => {
+    await p.evaluate(() => {
+      const students = Array.from({length:10}, (_,i) => ({code:'Leaf' + i,profile:{focus:'vocab_meaning'}}));
+      const roster = {kind:'alloflow-packets-class', version:1, students};
+      const personal = students.map(({code},i)=>({code,focus:'vocab_meaning',items:['sun'],
+        choices:i === 9 ? ['unreadable1'] : ['cat','dog','hat']}));
+      sessionStorage.setItem('packets-class-followup/2',JSON.stringify({roster,personal,inputs:{},at:Date.now()}));
+      history.replaceState(null,'','#follow-up');
+    });
+    await p.reload();
+    await p.click('#make');
+    await p.waitForSelector('.personal-list[open] textarea[aria-invalid=true]');
+  }, true);
+  site('class practice: one student at a time', '/packets-class.html', async p => {
+    const [pick] = await Promise.all([p.waitForEvent('filechooser'),p.click('#open')]);
+    await pick.setFiles(require('./packets_class_examples.cjs').classFiles(10));
+    await p.getByRole('button',{name:/Select suggestion/}).first().click();
+    await p.click('#review-next');
+    await p.locator('.progress-card:visible .work-samples > summary').click();
+  }, true);
+  site('class practice: revisit a choice after new results', '/packets-class.html', async p => {
+    const files = require('./packets_class_examples.cjs').classFiles(2,true);
+    const [pick] = await Promise.all([p.waitForEvent('filechooser'),p.click('#open')]);
+    await pick.setFiles(files.filter(f=>!f.name.endsWith('-1.csv')));
+    await p.getByRole('button',{name:'Select suggestion for Cedar01'}).click();
+    await p.getByRole('button',{name:'Keep current practice for Cedar02'}).click();
+    const [more] = await Promise.all([p.waitForEvent('filechooser'),p.click('#progress-import')]);
+    await more.setFiles(files.filter(f=>f.name === 'Cedar01-1.csv'));
+    await p.locator('#review-update button').click();
+    await p.getByRole('button',{name:'Review earlier choice for Cedar01'}).click();
+  }, true);
+  site('class practice: compare a returned trial', '/packets-class.html', async p => {
+    const [pick] = await Promise.all([p.waitForEvent('filechooser'),p.click('#open')]);
+    await pick.setFiles(require('./packets_class_examples.cjs').classFiles(6,true));
+    await p.getByRole('button',{name:'Review trial settings for Cedar01'}).click();
+    await p.locator('.progress-card:visible .work-samples > summary').click();
+  }, true);
+  site('class practice: keep one student’s practice and change another', '/packets-class.html', async p => {
+    await p.click('#sample');
+    await p.click('#progress-open');
+    await p.getByRole('button',{name:'Keep current practice for BlueFox'}).click();
+    await p.getByRole('button',{name:'Select suggestion for RedPanda'}).click();
+    await p.click('#review-selected');
+  }, true);
+  site('class practice: check a change', '/packets-class.html', async (p) => {
+    await p.click('#sample');
+    await p.click('#progress-open');
+    await p.locator('[data-code="GoldFinch"] > summary').click();
+    await p.locator('[data-code="GoldFinch"] .work-samples > summary').click();
+  }, true);
+  site('class practice: other activity for review', '/packets-class.html', async (p) => {
+    await p.click('#sample');
+    await p.click('#progress-open');
+    await p.click('.other-students > summary');
+    const card = p.locator('[data-code="GreenOwl"]');
+    await card.locator('summary').first().click();
+    await card.locator('.work-samples > summary').click();
+    await card.getByRole('button', {name:'Review these settings'}).click();
+  }, true);
+  site('class practice: confirm changes', '/packets-class.html', async (p) => {
+    await p.click('#sample');
+    await p.click('#progress-open');
+    await p.getByRole('button', {name: /Select suggestion/}).first().click();
+    await p.click('#review-selected');
+  }, true);
+  site('class practice: prepare the next lesson', '/packets-class.html', async (p) => {
+    await p.click('#sample');
+    await p.click('#progress-open');
+    await p.getByRole('button', {name: /Select suggestion/}).first().click();
+    await p.click('#review-selected');
+    await p.click('#apply-changes');
+    await p.waitForSelector('#prepare-next');
+  }, true);
+  site('class practice: materials', '/packets-class.html', async (p) => {
+    await p.click('#sample');
+    await p.click('#next');
+  });
+  const savedLesson = () => {
+    const group = {kind:'alloflow-packets-class',version:1,students:[{code:'Lake'},{code:'Oak'}]};
+    const people = group.students.map(({code},i)=>({code,included:!i,profile:{}}));
+    const draft = {kind:'alloflow-packets-lesson-draft',version:1,saved:Date.now(),sample:false,
+      title:'Short vowels',group,lesson:{mode:'regular',people,today:'blending'},
+      input:{words:'cat, bat, mat, hat',lang:'en',passage:'',facts:''}};
+    return {name:'lesson.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(draft))};
+  };
+  site('class practice: retry lists and shared materials', '/packets-class.html', async p => {
+    const file = savedLesson(), data = JSON.parse(file.buffer);
+    data.lesson.people[1].included = true;
+    data.lesson.mode = 'mixed';
+    data.lesson.today = '';
+    data.lesson.lists = [{code:'Lake',focus:'isolation',words:'rain, lake',facts:'',choices:'',useClass:false}];
+    const [pick] = await Promise.all([p.waitForEvent('filechooser'),p.click('#open')]);
+    await pick.setFiles({...file,buffer:Buffer.from(JSON.stringify(data))});
+    await p.click('#weekly-retry-heading');
+    await p.click('.personal-list > summary');
+  }, true);
+  site('class practice: regular and retry versions by student', '/packets-class.html', async p => {
+    const file = savedLesson(), data = JSON.parse(file.buffer);
+    data.group.students = [{code:'Lake',profile:{focus:'vocab_meaning',difficulty:'guided'}},
+      {code:'Valley',profile:{focus:'vocab_meaning',difficulty:'medium'}}];
+    data.lesson = {mode:'mixed',today:'',people:data.group.students.map(s=>({code:s.code,profile:{},included:true})),
+      lists:[{code:'Lake',focus:'vocab_meaning',words:'cat',facts:'',choices:'',useClass:false}]};
+    data.input = {words:'fish, dog, cat, sun',facts:'',passage:'',lang:'en'};
+    const [pick] = await Promise.all([p.waitForEvent('filechooser'),p.click('#open')]);
+    await pick.setFiles({...file,buffer:Buffer.from(JSON.stringify(data))});
+    await p.click('#make');
+    await p.locator('#versions .retry-kind').click();
+    await p.getByText('Check answer choices',{exact:true}).first().click();
+    await p.waitForSelector('#approve:visible');
+  }, true);
+  site('class practice: resume a private draft', '/packets-class.html', async p => {
+    const [pick] = await Promise.all([p.waitForEvent('filechooser'),p.click('#open')]);
+    await pick.setFiles(savedLesson());
+    await p.waitForSelector('#draft-resumed');
+    await p.click('#draft-summary');
+  }, true);
+  site('class practice: inspect materials before reuse', '/packets-class.html', async p => {
+    await p.click('#sample');
+    await p.click('#next');
+    await p.click('#draft-summary');
+    await p.setInputFiles('#draft-file',savedLesson());
+    await p.waitForSelector('#reuse-preview label');
+    await p.check('#reuse-preview input');
+  }, true);
+  site('class practice: recording choices', '/packets-class.html', async p => {
+    await p.click('#sample');
+    await p.click('#next');
+    await p.selectOption('#today', 'read_along');
+    await p.selectOption('#lang', 'es');
+    await p.fill('#passage', 'Una casa. La casa es azul.');
+    await p.click('#recording-label');
+  }, true);
+  for (const mic of [false, true]) {
+    site('class practice: recording with ' + (mic ? 'my voice' : 'Piper'), '/packets-class.html', async p => {
+      await p.evaluate(() => sessionStorage.setItem('packets-class-passage/1',JSON.stringify({
+        lang:'es',text:'Una casa. La casa es azul.',at:Date.now(),token:'1'.repeat(32)
+      })));
+      await p.goto(new URL('packets-read-along.html#class-passage',p.url()).href);
+      await p.click('#class-passage-title');
+      if (mic) await p.click('#class-mic');
+    }, !mic);
+  }
+  site('class practice: choose students for a lesson', '/packets-class.html', async (p) => {
+    await p.click('#sample');
+    await p.click('#next');
+    await p.click('#lesson-summary');
+    await p.selectOption('#pick-group', 'isolation');
+    const row = p.locator('.lesson-person').filter({hasText:'RedPanda'});
+    await row.locator('summary').first().click();
+    await row.locator('details details > summary').click();
+  }, true);
+  site('class practice: fix one student’s list', '/packets-class.html', async (p) => {
+    await p.click('#sample');
+    await p.click('#next');
+    await p.selectOption('#today','math_ccc');
+    await p.fill('#facts','2 + 3, 8 - 5');
+    await p.click('#lesson-summary');
+    const row = p.locator('.lesson-person').filter({hasText:'RedPanda'});
+    await row.locator('summary').first().click();
+    await row.getByRole('checkbox',{name:'Use different math facts for RedPanda'}).check();
+    await row.locator('.lesson-targets').fill('2 + 2, 4 / 0');
+    await p.click('#pick-done');
+    await p.click('#make');
+    await row.locator('textarea[aria-invalid=true]').waitFor();
+  }, true);
+  site('class practice: one vocabulary word with optional answers', '/packets-class.html', async p => {
+    await p.click('#sample');
+    await p.click('#next');
+    await p.selectOption('#today','vocab_meaning');
+    await p.fill('#words','sun');
+    await p.click('#class-choice-tools summary');
+    await p.fill('#class-choices','fish, hat');
+  }, true);
+  site('class practice: separate vocabulary choices', '/packets-class.html', async (p) => {
+    await p.click('#sample');
+    await p.click('#next');
+    await p.selectOption('#today','vocab_meaning');
+    await p.fill('#words','cat, dog, fish, sun');
+    await p.click('#lesson-summary');
+    const row = p.locator('.lesson-person').filter({hasText:'RedPanda'});
+    await row.locator('summary').first().click();
+    await row.getByRole('checkbox',{name:'Use different words for RedPanda'}).check();
+    await row.locator('.lesson-targets').fill('cat, dog');
+    await row.getByRole('button',{name:'Use 2 words from the class list'}).waitFor();
+  }, true);
+  site('class practice: fix a fact', '/packets-class.html', async (p) => {
+    await p.click('#sample');
+    await p.click('#next');
+    await p.selectOption('#today','math_ccc');
+    await p.fill('#facts','2 + 3, 7 / 0');
+    await p.click('#make');
+    await p.waitForSelector('#facts[aria-invalid=true]');
+  }, true);
+  const checkClassLessons = async p => {
+    await p.click('#sample');
+    await p.click('#next');
+    await p.selectOption('#today','math_ccc');
+    await p.fill('#facts','2 + 3, 9 - 6');
+    await p.click('#make');
+    await p.waitForSelector('#review:not([hidden])');
+  };
+  site('class practice: review versions', '/packets-class.html', async p => {
+    await checkClassLessons(p);
+    await p.locator('#versions > details > summary').first().click();
+  }, true);
+  site('class practice: save one student file', '/packets-class.html', async p => {
+    await checkClassLessons(p);
+    await p.click('#share');
+    await p.click('#one-file > summary');
+    await p.selectOption('#one-code','BlueFox');
+  }, true);
+  site('class practice: private QR for one student', '/packets-class.html', async p => {
+    await checkClassLessons(p);
+    await p.click('#share');
+    await p.evaluate(() => {
+      let id=0;
+      window.AlloPacketClassMailbox.connect = async () => ({
+        publish:async (lesson,expiresAt)=>({packId:'example-'+(++id),fragment:'#practice=demo'+id,expiresAt}),
+        collect:async () => []
+      });
+    });
+    await p.click('#connected > summary');
+    await p.fill('#endpoint','https://example.test/mock');
+    await p.fill('#owner','fictional');
+    await p.click('#connect');
+    await p.click('#publish');
+    await p.getByRole('button',{name:'Show QR for BlueFox'}).click();
+    await p.waitForSelector('#scan canvas');
+  }, true);
+  site('class practice: check connected returns during review', '/packets-class.html', async p => {
+    const endpoint = 'https://example.test/mock';
+    const mailboxHash = await p.evaluate(url => {
+      window.AlloPacketClassMailbox.connect = async () => ({collect:async()=>[]});
+      return window.AlloWordSoundsTakeHome.sha256(url).hex;
+    },endpoint);
+    const tracking = {kind:'alloflow-packets-assignment',version:1,mailboxHash,rows:[
+      {packId:'PK-'+'a'.repeat(36),code:'Cedar01',focus:'isolation',total:4,expiresAt:new Date(Date.now()+86400000).toISOString()}
+    ]};
+    const [pick] = await Promise.all([p.waitForEvent('filechooser'),p.click('#open')]);
+    await pick.setFiles([...require('./packets_class_examples.cjs').classFiles(2),
+      {name:'tracking.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(tracking))}]);
+    await p.fill('#endpoint',endpoint);
+    await p.fill('#owner','fictional');
+    await p.click('#connect');
+    await p.click('#progress-returns');
+    await p.getByRole('button',{name:'Select suggestion for Cedar01'}).click();
+    await p.click('#review-check-returns');
+    await p.waitForSelector('#review-receipt:visible');
+  }, true);
+  site('class practice: save smaller ZIPs', '/packets-class.html', async p => {
+    await checkClassLessons(p);
+    await p.evaluate(() => {
+      const kit = window.AlloPacketClassBuild, original = kit.downloads;
+      kit.downloads = versions => original(versions, 1);
+    });
+    await p.click('#share');
+    await p.click('#zip-groups > summary');
+  }, true);
+  site('class practice: only one recipient', '/packets-class.html', async p => {
+    await p.click('#sample');
+    await p.click('#next');
+    await p.click('#lesson-summary');
+    await p.selectOption('#pick-group', 'blending');
+    await p.click('#pick-done');
+    await p.selectOption('#today', 'math_ccc');
+    await p.fill('#facts', '8 - 5');
+    await p.click('#make');
+    await p.click('#share');
+    await p.waitForSelector('#download-one:visible');
+  }, true);
+  site('class practice: missing results', '/packets-class.html', async p => {
+    await checkClassLessons(p);
+    await p.click('#share');
+    await p.click('#file-tracking > summary');
+    await p.click('#file-dashboard');
+    await p.click('#view-received');
+    await p.waitForSelector('#no-returns:visible');
+  }, true);
+  site('class practice: saved return checklist', '/packets-class.html', async p => {
+    const students = Array.from({length:10}, (_,i) => ({code:'Leaf' + i,profile:{focus:'math_ccc'}}));
+    const saved = {kind:'alloflow-packets-class', version:1, defaults:{}, students,
+      fileReturns:{version:1, created:Date.now(), rows:students.map(({code},i)=>({
+        code, focus:'math_ccc', total:5, packetId:'pf-' + '1'.repeat(32), revision:'v1-p11111111', received:i < 4
+      }))}};
+    const [choose] = await Promise.all([p.waitForEvent('filechooser'),p.click('#reopen')]);
+    await choose.setFiles({name:'teacher.json',mimeType:'application/json',buffer:Buffer.from(JSON.stringify(saved))});
+    await p.waitForSelector('#returns .returned:visible');
+  }, true);
+  site('class practice: return to an incomplete link', '/packets-lesson.html', async (p) => {
+    await p.waitForSelector('#again:not([hidden])');
+  }, true);
   site('hub: proof open', '/packets.html', async (p) => { await p.locator('details.proof > summary').first().click(); }, true);
   site('about', '/packets-about.html', async () => {});
   site('about: proof open', '/packets-about.html', async (p) => { await p.locator('details.proof > summary').first().click(); }, true);
@@ -512,6 +854,24 @@ function siteStates() {
   site('vocab: step 3', '/packets-vocab.html', v3);
   site('vocab: step 3, check chosen, options open', '/packets-vocab.html', async (p) => { await v3(p); const radios = p.locator('#modes label'); if (await radios.count() > 1) await radios.nth(1).click(); await wait(p, 600); await p.evaluate(() => document.querySelectorAll('#step-3 details, #about-page').forEach((d) => { d.open = true; })); }, true);
   // Results
+  site('RTI: study setup', '/packets-rti.html', async p => {
+    await p.waitForSelector('#measure option[value="maze"]', { state: 'attached' });
+  }, true);
+  site('RTI: sample local norms', '/packets-rti.html', async p => {
+    await p.click('#demo');
+    await p.waitForSelector('#summary table');
+  }, true);
+  site('RTI: intervention review', '/packets-rti.html', async p => {
+    await p.click('#demo');
+    await p.click('[data-step="support"]');
+    await p.waitForSelector('#progress .chart');
+  }, true);
+  site('RTI: evidence summary', '/packets-rti.html', async p => {
+    await p.click('#demo');
+    await p.click('[data-step="evidence"]');
+    await p.click('#analyze');
+    await p.waitForSelector('#research .chart');
+  }, true);
   site('results: empty', '/packets-results.html', async (p) => { await p.waitForSelector('#state-empty'); });
   const r1 = async (p) => { await p.click('#samples'); await p.waitForSelector('#state-check:not([hidden]), #state-results:not([hidden])', { timeout: 15000 }); };
   site('results: samples read', '/packets-results.html', r1);

@@ -14,6 +14,7 @@ beforeAll(() => {
   ReactDOMClient = require(resolve(modules, 'react-dom/client'));
   ({ act } = require(resolve(modules, 'react-dom/test-utils')));
   global.React = window.React = React;
+  loadAlloModule('view_spotlight_tour_module.js');
   global.IS_REACT_ACT_ENVIRONMENT = true;
   loadAlloModule('view_misc_panels_module.js');
   TourOverlay = window.AlloModules.TourOverlay;
@@ -131,6 +132,7 @@ describe('Tour navigation across unavailable targets', () => {
     const setStep=vi.fn(),setRunning=vi.fn(),setCustom=vi.fn(),setRect=vi.fn();
     const api = new Function('ctx', `
       const {steps:tourSteps,current:tourStep,context:_tourRunContextRef,travel:_tourTravelDirectionRef,resolveTarget:_resolveTourEl,setStep:setTourStep,setRunning:setRunTour,setCustom:setCustomTourSteps,setRect:setTourRect,toolMap:DOM_TO_TOOL_ID_MAP}=ctx;
+      const _tourRuntime=window.AlloModules.TourRuntime,setBotSpotlightPos=()=>{};
       const runTour=true,spotlightMessage=null,customTourSteps=null,alloBotRef={current:null},_tourInSection=()=>true,_tourMarkSkipped=()=>{};
       const useCallback=fn=>fn;
       ${slice('  const _findTourStepIndex =','  const updateTourMetrics =')}

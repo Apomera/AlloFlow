@@ -1,0 +1,556 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; media-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Portland Learning Lab</title>
+<link rel="icon" href="mark.svg"><link rel="stylesheet" href="lab.css">
+<link rel="stylesheet" href="staff.css">
+<script defer src="themes.js"></script><script defer src="brand.js"></script>
+<script defer src="samples.js"></script><script defer src="lab.js"></script><script defer src="collection.js"></script>
+<script defer src="word_sounds_take_home_loader.js"></script>
+<script defer src="packet_math_practice_builder.js"></script>
+<script defer src="packet_maze_builder.js"></script>
+<script defer src="packet_read_along_builder.js"></script>
+<script defer src="packets_station_bilingual.js"></script>
+<script defer src="packets_zip.js"></script>
+<script defer src="library-text.js"></script>
+<script defer src="home-guide.js"></script>
+<script defer src="math-family.js"></script>
+<script defer src="literacy.js"></script>
+<script defer src="family.js"></script>
+<script defer src="linear.js"></script>
+<script defer src="instruction.js"></script>
+<script defer src="workspace.js"></script>
+<script defer src="practice-catalog.js"></script>
+<script defer src="featured.js"></script>
+<script defer src="student-edition.js"></script>
+<script defer src="district.js"></script>
+<script defer src="library.js"></script>
+</head><body>
+<a class="skip" href="#main">Skip to main content</a>
+<header><div class="wrap row">
+<div class="identity"><img src="mark.svg" width="52" height="52" alt=""><div><strong id="product-name">Portland Learning Lab</strong><small id="organization">Portland Public Schools</small></div></div>
+<nav aria-label="Choose your view"><button aria-pressed="true">Students</button><button aria-pressed="false">Educators</button><button aria-pressed="false">Families</button></nav>
+<button class="outline" id="settings" aria-haspopup="dialog" title="District preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3m5 0h10M3 12h10m5 0h3M3 18h3m5 0h10"/><circle cx="8.5" cy="6" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="8.5" cy="18" r="2.5"/></svg><span>District preview</span></button>
+</div></header>
+<main class="wrap" id="main">
+<section class="hero">
+<div class="intro"><div class="eyebrow" id="locality"><i></i><span>Portland, Maine</span></div>
+<h1>What will you<br>learn today?</h1>
+<p id="lead">Practice a skill, listen in your home language or open a file from your teacher.</p>
+<div class="launch heroActions"><a id="browseLibrary" class="primary" href="#libraryTitle">Choose an activity ↓</a>
+<a id="action" href="packets-open.html">Open a Packets file →</a>
+<a id="catalogLink" href="packets.html#tools">All Packets tools →</a></div>
+<button class="helpLink" id="openGuide" aria-haspopup="dialog">How to open and return schoolwork</button>
+</div><img src="coast.svg" alt="" class="coast">
+</section>
+<section id="library" aria-labelledby="libraryTitle">
+<div class="row"><h2 id="libraryTitle" tabindex="-1">Practice library</h2>
+<button class="helpLink" id="jumpShort">Short lessons ↓</button></div>
+<p id="libraryLead">Start a full activity in a new tab. Download a copy to practice offline.</p>
+<div class="librarySearch" role="search" aria-label="Find an activity">
+<label for="activityQuery" class="visuallyHidden">Search activities</label>
+<input id="activityQuery" type="search" placeholder="Search for fractions, buses, timers…" autocomplete="off" maxlength="80" dir="auto">
+<select id="activityTopic" aria-label="Subject"><option value="">All subjects</option></select>
+<select id="activityBand" aria-label="Grade band" hidden><option value="">All grade bands</option></select>
+<div class="libraryTools">
+<label class="libraryLanguage"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><ellipse cx="12" cy="12" rx="4" ry="9"/><path d="M3 12h18"/></svg><span class="visuallyHidden">Library language</span><select id="activityLocale"></select></label>
+<button class="outline" id="activitySize" aria-pressed="false" aria-controls="library homeGuide">Larger text</button>
+</div>
+<button class="outline" id="activityReset" hidden>Clear</button>
+</div>
+<div class="libraryLanguages" id="libraryLanguages" hidden>
+<button class="helpLink" id="activityToggle" aria-controls="activityList libraryHint"></button>
+<p id="libraryHint"></p>
+<p id="libraryLanguageNote"></p>
+</div>
+<p id="libraryCount" aria-live="polite" aria-atomic="true"></p>
+<div id="activityList"></div>
+<div class="launch libraryMore"><button class="outline" id="activityMore" aria-controls="activityList">More activities</button>
+<button class="helpLink" id="activityTop" hidden>Back to search ↑</button></div>
+<p id="libraryStatus" role="status"></p>
+<!--PRACTICE-STUDIO-->
+</section>
+<section id="explore" aria-labelledby="section">
+<div class="row heading"><h2 id="section" tabindex="-1">Short sample activities</h2><button id="seeTools" class="helpLink">Find a full tool ↓</button></div>
+<div id="cards"></div>
+</section>
+<div id="workspace">
+<div role="tablist" id="teacherTabs" aria-label="Educator tasks" hidden>
+<button id="tabDirectory" role="tab" aria-controls="directory">Full tools</button>
+<button id="tabStudio" role="tab" aria-controls="studio">Math Studio</button>
+<button id="tabPlan" role="tab" aria-controls="planner">Lesson planner</button>
+<button id="tabReturns" role="tab" aria-controls="returns">Review work</button>
+</div>
+<!--STUDIO-->
+<section id="planner" aria-labelledby="planHeading" hidden>
+<div class="row"><h2 id="planHeading">Plan a short lesson</h2>
+<div><label for="lessonGoal">Teaching goal</label><select id="lessonGoal"></select></div></div>
+<div id="planBody" aria-live="polite">
+<p id="success"></p>
+<div id="boardLaunch" class="launch" hidden>
+<button class="primary" id="presentBoard">Teach with a visual model →</button>
+<button class="outline" id="paperBoard">Print model worksheet</button>
+</div>
+<details id="mathSets" class="handoff" hidden>
+<summary>Independent math worksheets</summary>
+<label for="setChoice">Choose a set</label>
+<select id="setChoice"></select>
+<p>Choose a problem to work through it on screen.</p>
+<div id="setProblems" class="launch"></div>
+<label><input type="checkbox" id="setPictures" checked> Include diagrams on student pages</label>
+<label><input type="checkbox" id="setAll"> Print all sets for this goal</label>
+<div class="launch"><button class="primary" id="setPaper">Print worksheets</button>
+<button class="outline" id="setKeys">Print worked keys</button></div>
+</details>
+<div class="teachingSteps">
+<div><h3>1 · Model</h3><p id="modelText"></p></div>
+<div><h3>2 · Try together</h3><p id="guidedText"></p></div>
+<div><h3>3 · Exit ticket</h3><p id="exitText"></p></div>
+</div>
+<details id="keyPanel"><summary>Teacher key &amp; next steps</summary><p id="answerText"></p><p id="reteachText"></p></details>
+<div class="launch"><button class="outline" id="printTicket">Print student exit ticket</button>
+<button class="outline" id="printPlan">Print teacher guide</button></div>
+<button id="teachMath" hidden class="helpLink">Explore more math lessons →</button>
+<div class="followup"><h3>Choose a practice file</h3>
+<fieldset id="practiceOptions"><legend>What would help next?</legend>
+<label><input type="radio" name="pathway" value="core" checked> Core practice</label>
+<label><input type="radio" name="pathway" value="support"> More support</label>
+<label><input type="radio" name="pathway" value="extend"> New challenge</label>
+</fieldset>
+<p id="packetPreview"></p>
+<details class="handoff" id="practicePreview"><summary>Preview questions and answers</summary>
+<p id="practicePassage"></p><ol id="practiceKey"></ol></details>
+<div class="launch"><button class="primary" id="saveLesson">Download student practice ↓</button>
+<button class="outline" id="sendPractice" aria-haspopup="dialog">Add family directions</button>
+<a href="packets-open.html">Open a practice file</a><a href="packets-results.html">Review returned files</a></div>
+<p id="packetStatus" role="status"></p>
+<details class="handoff" id="practicePrint"><summary>Print practice sheets and answer keys</summary>
+<label for="practiceRange">Pages to prepare</label>
+<select id="practiceRange"><option value="one">Selected activity</option><option value="all">All three activities for this goal</option></select>
+<p>Each activity starts on a new page. Print the teacher keys separately.</p>
+<div class="launch"><button class="outline" id="practicePaper">Print student practice</button>
+<button class="outline" id="practiceAnswers">Print teacher keys</button></div></details>
+<details class="handoff"><summary>How do I collect and review work?</summary>
+<ol>
+<li>Share the downloaded HTML file. Students open it in a browser and use a code name.</li>
+<li>After finishing, students choose <strong>Save my work</strong> and send the results file back using your usual school channel.</li>
+<li>Choose <strong>Review returned files</strong> and add the results file. Choose <strong>One student</strong> to see individual work.</li>
+</ol>
+<p>These downloads are for practice. A completed file alone doesn’t show mastery. Use the exit ticket to check the student’s reasoning.</p></details>
+<h3>Use the full tool</h3><p id="makerTip"></p>
+<a id="makerLink"></a></div>
+</div></section>
+<section id="directory" aria-labelledby="fullTitle" class="directory">
+<div class="row directoryHeading"><h2 id="fullTitle" tabindex="-1">Full tools</h2>
+<a href="packets.html#tools">Browse the catalog →</a></div>
+<div class="destinations">
+<div><h3>Words &amp; reading</h3>
+<a href="packets-make.html">Word Sounds maker</a>
+<a href="packets-vocab.html">Vocabulary maker</a>
+<a href="packets-maze.html">Reading Maze maker</a>
+<a href="packets-read-along.html">Read-along maker</a></div>
+<div><h3>Math tools</h3>
+<a href="packets-manipulatives.html">Visual math manipulatives</a>
+<a href="packets-math-practice.html">Math facts maker</a>
+<a href="packets-check.html">Timed math check</a></div>
+<div><h3>Classroom</h3>
+<a href="packets-class.html">Make for my class</a>
+<a href="packets-playlist.html">Build a unit playlist</a>
+<a href="packets-results.html">Review returned work</a></div>
+</div>
+<details id="featurePlan" class="handoff">
+<summary>Choose three activities for the week</summary>
+<p>Pick three activities and preview the order students will see. You can send all three home with directions in one ZIP.</p>
+<div class="featureFields">
+<label>First activity<select id="feature1"></select></label>
+<label>Second activity<select id="feature2"></select></label>
+<label>Third activity<select id="feature3"></select></label>
+</div>
+<!--FEATURE-LESSON-->
+<div class="launch">
+<button class="primary" id="featurePreview">Preview below ↓</button>
+<button class="outline" id="featureBundle" aria-haspopup="dialog">Send all three home</button>
+<button class="helpLink" id="featureReset">Use school selection</button>
+</div>
+<p id="featureStatus" role="status"></p>
+<details><summary>Update the school site</summary>
+<p>Give <strong>featured.json</strong> to the person who manages the site. Replacing that file changes the three featured activities the next time someone opens the hosted library. This page only downloads the file.</p>
+<div class="launch"><button id="featureExport" class="outline">Download featured.json ↓</button>
+<button id="featureCheck" class="helpLink">Check school selection</button></div>
+<p id="featureSource" role="status"></p>
+</details>
+</details>
+</section>
+<section id="returns" hidden>
+<h2>What did the student return?</h2>
+<p>Use the file type and the activity you assigned to choose where to review it.</p>
+<div class="returnOptions">
+<article>
+<div class="eyebrow">Packets · CSV or JSON</div>
+<h3>Practice or check results</h3>
+<p>Choose the files students sent back. In Results, select <strong>One student</strong> to see individual responses.</p>
+<a class="primary" href="packets-results.html">Open Packets Results →</a>
+<p class="note">For an ungraded activity, review the work and discuss the student’s reasoning.</p>
+</article>
+<article id="studioReturns" hidden>
+<div class="eyebrow">Math Studio · My-math HTML</div>
+<h3>Saved math worksheets</h3>
+<p>Use the saved worksheet, not the original blank copy. Keep the teacher setup for any worksheet you customized.</p>
+<a class="primary" id="reviewStudio" href="math-studio/Worksheets.html" target="_blank" rel="noopener">Review Studio work ↗</a>
+<p class="note" id="reviewStudioNote">Choose Review student work in the worksheet editor.</p>
+</article>
+<article>
+<div class="eyebrow">Paper or oral response</div>
+<h3>Compare with a key</h3>
+<p>For a Lab lesson, select the same teaching goal and open the teacher key. Use what you observe to choose follow-up practice.</p>
+<button class="outline" id="reviewPlan">Find a lesson key →</button>
+<button class="helpLink" id="reviewPaper" hidden>Review Studio paper copies →</button>
+</article>
+</div>
+</section>
+</div>
+<section class="news" aria-labelledby="newsTitle">
+<div><div class="eyebrow">Sample lesson · Student newsroom</div>
+<h2 id="newsTitle">Can we print that headline?</h2>
+<p>Check a claim about how students get to school. Use a fictional survey to decide what the numbers support.</p></div>
+<div class="newsActions"><button class="primary" id="investigate">Check the headline →</button>
+<button class="outline" id="newsFile">Take home ↓</button></div>
+<details><summary>Teaching notes &amp; discussion</summary>
+<p><strong>Goal</strong> · Distinguish the largest group from a majority and explain whose views a survey represents.</p>
+<p><strong>Ask</strong> · If we surveyed students at a bus stop instead of a club meeting, how might the headline change?</p>
+<p><strong>Try together</strong> · Have one partner read the counts and the other suggest a headline. Swap roles and ask which words the evidence supports.</p>
+<p><strong>Exit question</strong> · What would you change about the survey before publishing a claim about the whole school?</p></details>
+</section>
+<section class="local"><div><div class="eyebrow">Sample story · Around Portland</div><h2>A day on Casco Bay</h2>
+<p>Read a short ferry story and find the missing words.</p></div>
+<div class="row"><button class="primary" id="story">Try the story →</button>
+<button class="outline" id="takeHome">Take home ↓</button></div></section>
+</main>
+<footer class="wrap row"><span>District concept preview · Powered by <a href="packets-about.html">AlloFlow Packets</a></span><a href="packets-it.html">Privacy &amp; school IT</a></footer>
+<dialog id="panel"><button class="close" aria-label="Close">×</button>
+<div id="lessonBoard" hidden>
+<div class="eyebrow" id="boardStage"></div>
+<h2 id="boardHeading"></h2>
+<p id="boardStory"></p>
+<div aria-live="polite" aria-atomic="true">
+<div id="boardPicture"></div>
+<p id="boardFormula"></p>
+<p id="boardQuestion"></p>
+</div>
+<div id="boardTry">
+<div class="launch">
+<input id="boardAnswer" type="text" inputmode="numeric" autocomplete="off" maxlength="6" aria-label="Your answer" aria-describedby="boardQuestion boardFeedback" placeholder="Answer">
+<button id="boardCheck" class="primary">Check</button>
+<button id="boardHint" class="outline">Show a clue</button>
+</div>
+<p id="boardFeedback" role="status"></p>
+</div>
+<div class="launch">
+<button class="outline" id="boardBack">← Back</button>
+<button class="primary" id="boardNext"></button>
+<button class="outline" id="boardFresh">Try on your own</button>
+<button class="outline" id="boardReset">Start over</button>
+<button class="outline" id="boardMenu" hidden>Math menu</button>
+</div>
+</div>
+<div id="mathMenu" hidden>
+<h2>Math</h2>
+<section class="related" aria-label="Full math tools"></section>
+<h3>Try a visual model</h3>
+<div class="skillList">
+<button id="tryTens"><strong>Make ten</strong><span>Move rings into a frame and count what’s left.</span></button>
+<button id="tryBalance"><strong>Balance an equation</strong><span>Use tiles and counters to find the value of x.</span></button>
+</div>
+<h3>Try a sample lesson</h3>
+<p>See how it works, practice with help, then solve a new problem on your own. Go at your own pace.</p>
+<div id="skills" class="skillList">
+<button id="rates"><strong>Compare unit prices</strong><span>Find the cost of one item to compare two deals.</span></button>
+<button id="discount"><strong>Calculate discounts</strong><span>Use percentages to find the sale price.</span></button>
+<button id="algebra"><strong>Solve two-step equations</strong><span>Keep both sides equal and check the value of x.</span></button>
+<button id="linear"><strong>Graph a linear relationship</strong><span>Connect a starting fee and an hourly rate to a line.</span></button>
+<button id="comparePlans"><strong>Compare two plans</strong><span>Find where two lines meet and decide which plan costs less.</span></button>
+<button id="ferry"><strong>Ferry Math</strong><span>Add and subtract with a number line.</span></button>
+</div>
+</div>
+<div id="teach" hidden>
+<div class="eyebrow" id="mathStage"></div>
+<h2 id="mathTitle" tabindex="-1"></h2>
+<div id="mathPath" aria-hidden="true"><span>Learn</span><span>Together</span><span>Practice</span><span>Apply</span></div>
+<p id="mathGoal"></p>
+<div id="strategySlot">
+<details id="strategy"><summary>Strategy in another language</summary>
+<label for="strategyLang">Choose a language</label>
+<select id="strategyLang"></select>
+<p id="strategyText" aria-live="polite"></p>
+<small>Draft translation · Problems stay in English.</small>
+</details>
+</div>
+<div id="mathBoard">
+<strong id="mathPrompt"></strong>
+<div id="mathPicture" aria-hidden="true"></div>
+<div id="mathStep" tabindex="-1"></div>
+</div>
+<div id="mathResponses"></div>
+<div id="mathEntry" hidden>
+<label id="mathUnit" for="mathNumber"></label>
+<input id="mathNumber" type="text" inputmode="decimal" autocomplete="off" maxlength="12" aria-describedby="mathPrompt mathCoach">
+<button class="primary" id="mathCheck">Check answer</button>
+<button class="outline" id="mathHint">Hint</button>
+</div>
+<p id="mathCoach" role="status"></p>
+<div class="lessonButtons"><button class="outline" id="mathPrev">Back</button><button class="primary" id="mathGo">Next step →</button></div>
+<div class="lessonButtons lessonLinks"><button id="mathSkip">Skip to practice</button><button id="mathHome">Take home ↓</button><button id="mathMenuLink">All skills</button></div>
+</div>
+<div id="family" hidden>
+<div class="eyebrow">Around Portland</div><h2>Take a lesson home</h2>
+<p>Choose a math or reading activity for offline practice or printing. The problems and passages stay in English.</p>
+<label for="book">Activity</label><select id="book"></select>
+<label for="support">Written directions</label><select id="support"><option value="">English only</option></select>
+<div id="sample"><strong id="length"></strong><p id="instruction"></p>
+<p id="translated" hidden></p></div>
+<div class="row"><button class="primary" id="download">Save offline file ↓</button><button class="outline" id="paper">Print or save PDF</button></div>
+<button class="outline" hidden id="keyPrint">Print teacher key separately</button>
+<div id="mathPrint" hidden><h3>Direct instruction</h3>
+<p>Print the lesson guide for the teacher and the two independent problems for the student. These pages are in English.</p>
+<button class="outline" id="guidePrint">Print lesson guide</button>
+<button class="outline" id="ticketPrint">Print exit ticket</button></div>
+<p role="status" id="saved"></p>
+<p>Open the saved HTML file in a browser. On a phone, use <a href="packets-open.html">Open a practice file</a>. Translations are drafts.</p>
+</div>
+<div id="admin" hidden><div class="eyebrow">District preview</div><h2>Explore the pilot</h2>
+<div id="sections" role="group" aria-label="District options">
+<button aria-pressed="true">Tour</button><button aria-pressed="false">Branding</button><button aria-pressed="false">Updates</button>
+</div>
+<section id="tour">
+<div class="pilotIntro">
+<p>Can students start an activity, work independently and bring it back with less help? Try the workflow with fictional examples.</p>
+<button id="pilotPrint" class="outline">Print pilot overview</button>
+</div>
+<div class="team" role="group" aria-label="Project team">
+<div><strong>Aaron Pomeranz, PsyD</strong><span>Creator and Developer</span>School Psychologist</div>
+<div><strong>Michael Boyd</strong><span>Project Contributor</span>Special Education Coordinator, Portland High School</div>
+</div>
+<div class="tourSteps">
+<div><h3>Start a full activity</h3>
+<p>Plan a trip using a fictional transit schedule. Choose a code name and try the first question.</p>
+<a class="primary" id="tourTransit" href="practice/life_skills_transit_g912.html" target="_blank" rel="noopener">Plan a bus trip ↗</a></div>
+<!--REVIEW-TOUR-->
+<div><h3>Hear a direction</h3>
+<p>Try a direction in one of 22 home languages. Slow it down, hide the text or open the full activity. Families can choose the recording in a shared class ZIP.</p>
+<button class="primary" id="hear">Try Word Sounds →</button></div>
+<div><h3>Send the week home</h3>
+<p>Choose three activities and a home language. Download the student files together with a printable starting page.</p>
+<button class="primary" id="tourWeek">Choose activities →</button></div>
+</div>
+<h3>Try a short lesson</h3>
+<p>Test a school newspaper headline against the evidence or read a story set on Casco Bay.</p>
+<div class="launch"><button class="outline" id="tourNews">Try the high school lesson →</button>
+<button class="outline" id="read">Read together →</button>
+<button class="helpLink" id="tourShare">Take a story home ↓</button></div>
+<h3>A possible two-week pilot</h3>
+<p>Invite one class to try one routine. Ask where students needed help, whether families could open the files and what teachers would change before a second trial.</p>
+<div class="launch"><button id="staffPrint" class="outline" aria-describedby="staffPages">Print staff packet</button>
+<a href="packets-it.html">Explore the IT guide ↗</a></div>
+<p id="staffPages">Three pages for your meeting. Includes the overview, a blank classroom check-in and a guide to hosting the student site.</p>
+</section>
+<section id="branding" hidden>
+<div class="designGrid">
+<div><label for="theme">Starting design</label><select id="theme"></select></div>
+<div id="swatch"><strong></strong><small></small></div>
+<div><label for="titleInput">Site name</label><input id="titleInput" maxlength="48" required></div>
+<div><label for="orgInput">School or district</label><input id="orgInput" maxlength="64" required></div>
+<div><label for="placeInput">Location (optional)</label><input id="placeInput" maxlength="64"></div>
+<div><label for="palette">Colors</label><select id="palette"></select></div>
+</div>
+<button class="primary" id="apply">Apply to this tab</button>
+<button class="outline" id="export">Export design</button>
+<p id="designStatus" role="status">Export a reusable design file or download a ready-to-use student site below.</p>
+<section id="studentExport" aria-labelledby="schoolCopy">
+<h3 id="schoolCopy">Create a student site</h3>
+<p>Download the whole practice library with the design above and your three featured activities. Teacher tools, answer keys and submitted work stay out of this ZIP.</p>
+<p id="schoolSelection"></p>
+<div class="launch"><button class="primary" id="downloadStudents">Download student site ↓</button>
+<button class="outline" id="cancelStudents" hidden>Cancel</button></div>
+<progress id="schoolProgress" hidden aria-label="Preparing student library"></progress>
+<p id="schoolStatus" role="status"></p>
+<details><summary>How to use the student site</summary>
+<ol><li>Extract the ZIP. Keep all files together. Open <strong>index.html</strong> in a browser to try it offline.</li>
+<li>For school access, ask IT to host just that extracted folder at an approved address. Keep the educator folder private.</li>
+<li>To change the three featured activities later, replace <strong>featured.json</strong> on the student site. Students see the selection when they reopen the hosted page. Offline copies keep their original choices.</li></ol>
+</details>
+</section>
+</section>
+<section id="updates" hidden>
+<h3>Featured activities</h3>
+<p>Pick three activities for the student library. Hosted copies check the school's selection when they open. Offline copies keep the selection they shipped with.</p>
+<button class="outline" id="featureShortcut">Choose this week’s activities →</button>
+<h3>Reading collection</h3>
+<p>Try adding a story while keeping your school design. This preview checks a collection on this site. It sends no student answers.</p>
+<label for="policy">When this page opens</label>
+<select id="policy"><option value="review">Let me review first</option><option value="auto">Apply new collections automatically</option><option value="off">Check only when I ask</option></select>
+<p role="status" id="version"></p>
+<button class="primary" id="update">Apply collection</button>
+<button class="outline" id="check">Check now</button>
+<button class="outline" id="undo" hidden>Restore original</button>
+<p>Story changes last for this tab. Restoring the original pauses automatic story updates. The student site uses the separate featured activity selection.</p>
+</section></div>
+<div id="literacyMenu" hidden>
+<h2 id="subject"></h2>
+<section class="related" aria-label="Full literacy tools"></section>
+<h3>Try a sample lesson</h3>
+<div class="skillList" id="literacyChoices"></div></div>
+<div id="literacy" hidden>
+<div class="eyebrow" id="litStep"></div><h2 id="litTitle"></h2>
+<div id="sourceText" hidden></div>
+<div id="readActions" hidden><button class="outline" id="evidence" aria-pressed="false">Show evidence</button>
+<button class="outline" id="readFile">Take home ↓</button></div>
+<p id="litQuestion" tabindex="-1"></p>
+<div id="soundControls">
+<button class="primary" id="playClips">Play sounds</button>
+<button class="outline" id="showParts" aria-expanded="false" aria-controls="parts">Show letters</button>
+<div id="parts" hidden></div>
+<p id="clipStatus" role="status"></p>
+</div>
+<div id="litAnswers"></div>
+<p id="litFeedback" role="status"></p>
+<button id="litNext" class="primary" hidden>Next →</button>
+<button id="litBack" class="outline">Choose another skill</button>
+</div>
+<div id="sound" hidden><div class="eyebrow">Word Sounds</div><h2>Listen to a direction</h2>
+<p>Hear the directions students will use. The words they practice are in English.</p>
+<label for="language">Home language</label><select id="language"></select>
+<div class="soundChoice" role="group" aria-label="Practice direction">
+<button id="soundBlend" aria-pressed="true">Blend sounds</button>
+<button id="soundRhyme" aria-pressed="false">Find a rhyme</button></div>
+<div id="voiceCard" aria-live="polite" aria-atomic="true">
+<p id="voicePrompt">Blend these sounds together!</p>
+<p id="translation"></p>
+<p id="rhymeNote" hidden>In the activity, an English word comes right after this recording.</p>
+</div>
+<audio controls preload="none" aria-label="Recorded direction"></audio>
+<div class="launch voiceChoices">
+<button id="slowVoice" class="outline" aria-pressed="false">Play slower</button>
+<button id="voiceSize" class="outline" aria-pressed="false" aria-controls="voiceCard">Larger text</button>
+<button class="outline" id="toggle" aria-controls="translation" aria-expanded="true">Hide translation</button>
+</div>
+<p>Draft recordings. Ask a fluent speaker to check the directions before using them with students.</p>
+<div class="launch"><a id="soundFull" class="primary" rel="noopener" target="_blank">Open all 12 questions ↗</a>
+<button class="outline" id="soundSend" aria-haspopup="dialog">Send this practice home</button>
+<button class="helpLink" id="hearStory">Try a short lesson →</button></div></div>
+<div id="quiz" hidden><div class="eyebrow" id="progress"></div><h2 id="question"></h2>
+<figure id="poll" hidden>
+<figcaption>“Most students at our school take the bus”</figcaption>
+<p>Fictional survey · 40 students at one club meeting</p>
+<div><span>Bus</span><meter min="0" max="40" value="18" aria-label="Bus riders"></meter><strong>18</strong></div>
+<div><span>Walk</span><meter min="0" max="40" value="12" aria-label="Walkers"></meter><strong>12</strong></div>
+<div><span>Car</span><meter min="0" max="40" value="10" aria-label="Car riders"></meter><strong>10</strong></div>
+</figure>
+<div id="practiceStrategy" hidden></div>
+<details id="example" hidden><summary>See a worked example</summary>
+<p id="demo"></p><div id="model" aria-hidden="true"></div><p id="reason"></p></details>
+<p id="passage" tabindex="-1"></p><div id="options"></div><p id="feedback" role="status"></p>
+<div id="rewrite" hidden><label for="headline">Write a headline the survey supports</label>
+<textarea id="headline" maxlength="150" rows="3" autocomplete="off"></textarea>
+<details id="compare"><summary>Compare with one editor’s version</summary>
+<p>Bus tops travel choices among 40 students surveyed at club meeting</p>
+<p>Does your headline identify the group and avoid claiming that more than half rode the bus?</p></details>
+<p>Your draft clears when you close the activity.</p></div>
+<button class="primary" id="next" hidden>Next →</button>
+<button class="outline" id="backMath" hidden>More math skills</button>
+<button class="outline" id="mathFile" hidden>Take home ↓</button></div>
+</dialog>
+<dialog id="homeGuide" aria-labelledby="guideHeading">
+<button class="close" id="guideClose" aria-label="Close directions">×</button>
+<div class="eyebrow" id="guideEyebrow">Practice at home</div>
+<h2 id="guideHeading">Open, save and return work</h2>
+<div id="guideSource">
+<label for="guideKind">What did the teacher share?</label>
+<select id="guideKind"><option value="packets">Packets</option><option value="studio">Math Studio</option></select>
+</div>
+<p id="guideTitle"></p>
+<p id="guideAudioType" hidden></p>
+<label for="guideLang">Directions in another language</label>
+<select id="guideLang"><option value="en">English only</option></select>
+<div class="launch">
+<button class="helpLink" id="guideToggle" aria-expanded="true" aria-controls="guideSteps" hidden>Hide translation</button>
+<button class="helpLink" id="guideSpeak" hidden>Listen to directions</button>
+</div>
+<p id="guideDraft" hidden>Draft translation · The activity stays in English.</p>
+<div id="guideSteps"></div>
+<p id="guideReturn"></p>
+<div class="launch">
+<button class="primary" id="guideZip" hidden>Download family ZIP ↓</button>
+<a class="primary" href="packets-open.html" id="guideOpen">Open a Packets file →</a>
+<button class="outline" id="printHomeDirections">Print directions</button>
+</div>
+<p role="status" id="guideStatus"></p>
+</dialog>
+<template id="pilotOverview">
+<div class="pilotPage">
+<div class="pilotMast"><img width="50" height="50" src="mark.svg" alt=""><div><strong class="pilotLabel"></strong><div class="pilotOrg"></div></div><b>Proposal for discussion</b></div>
+<div class="pilotQuestion"><h1>A two-week classroom pilot</h1>
+<p>Can students start, complete and return practice with less adult help?</p>
+<img alt="" src="coast.svg"></div>
+<p class="pilotPitch">A teacher picks three activities. Students practice in a browser, with optional language support. A downloaded copy works offline. Students share saved work through a channel the school approves.</p>
+<h2>Try it in a staff meeting</h2>
+<div class="pilotStep"><b>1</b><div><h3>Open a full student activity</h3>
+<p>Choose <strong>Plan a bus trip</strong> and use a fictional code name. Ask a colleague to find a trip that arrives on time and explain how they decided.</p></div></div>
+<div class="pilotStep"><b>2</b><div><h3>Make directions easier to follow</h3>
+<p>Open <strong>Word Sounds</strong>. Try one of 22 home languages. Play a direction slowly, then hide the text. The practice words stay in English. Ask a fluent speaker to review the draft recordings before use.</p></div></div>
+<div class="pilotStep"><b>3</b><div><h3>Choose what to teach next</h3>
+<p class="pilotReview"></p></div></div>
+<div class="pilotMeasures"><h2>What to look for</h2>
+<div><p><strong>Student independence</strong>Count starts and returns that needed a prompt. Ask which step was confusing.</p>
+<p><strong>Family access</strong>Check whether a family can open the file offline and find the directions they prefer.</p>
+<p><strong>Teacher time</strong>Note preparation and review time. Identify one change before trying the routine again.</p></div></div>
+<div class="pilotRequest"><strong>Proposed next step</strong> Choose one volunteer teacher, one practice routine and a date to review the results. Share only the student edition. Keep teacher keys and responses private.</div>
+<div class="pilotCredits"></div>
+</div>
+</template>
+<template id="staffPagesTemplate">
+<div class="pilotPage staffPage">
+<div class="pilotQuestion"><h1>Classroom check-in</h1>
+<p>Try the same routine twice. Where did students need a prompt?</p>
+<img alt="" src="coast.svg"></div>
+<div class="staffFields"><strong>Activity or lesson</strong><strong>Review date</strong></div>
+<h2>Count the class, one step at a time</h2>
+<p>Keep usual supports available both weeks. Count each student once per step they reach. Use <strong>With help</strong> for a step completed after an adult prompt. Use <strong>Not yet</strong> for unfinished steps. Leave out names, codes and individual scores.</p>
+<table class="staffCounts" aria-label="Class totals by week">
+<thead><tr><th scope="col" rowspan="2">Step</th><th scope="colgroup" colspan="3">Week 1</th><th scope="colgroup" colspan="3">Week 2</th></tr>
+<tr><th scope="col">On own</th><th scope="col">With help</th><th scope="col">Not yet</th><th scope="col">On own</th><th scope="col">With help</th><th scope="col">Not yet</th></tr></thead>
+<tbody>
+<tr><th scope="row">Open the activity</th><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><th scope="row">Finish the practice</th><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><th scope="row">Save a copy</th><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+<tr><th scope="row">Return the file</th><td></td><td></td><td></td><td></td><td></td><td></td></tr>
+</tbody></table>
+<p class="staffHint">Compare how many worked independently out of everyone who reached that step. Note any changes in the group or task before interpreting a difference.</p>
+<div class="staffFields staffMinutes"><strong>Week 1 prep and review (min)</strong><strong>Week 2 prep and review (min)</strong></div>
+<h2>Ask before deciding</h2>
+<div class="staffAnswer"><strong>Students</strong> Which step was confusing? What helped?</div>
+<div class="staffAnswer"><strong>Families</strong> Could you open the file offline and find the directions you wanted?</div>
+<div class="staffAnswer"><strong>Teacher</strong> What would you keep or change next time?</div>
+<div class="pilotRequest staffChoice"><strong>Circle one</strong> Repeat the routine &nbsp; / &nbsp; Change one step &nbsp; / &nbsp; Pause and review</div>
+</div>
+<div class="pilotPage staffPage">
+<div class="pilotQuestion"><h1>Share the student site</h1>
+<p>Give students one school address. Keep the educator copy private.</p>
+<img alt="" src="coast.svg"></div>
+<p class="pilotPitch"><strong>Start with fictional work.</strong> Agree on a return channel with the school. Saved files can include names and responses. Switching to the Students view in the educator copy leaves teacher tools available.</p>
+<h2>Prepare a school copy</h2>
+<div class="pilotStep"><b>1</b><div><h3>Teacher &nbsp;·&nbsp; Pick the work</h3>
+<p>Open <strong>Educators → Full tools → Choose three activities for the week</strong>. Pick three different activities<span class="staffMath"> and, if you like, one featured math lesson</span>. Preview the selection.</p></div></div>
+<div class="pilotStep"><b>2</b><div><h3>School lead &nbsp;·&nbsp; Set the name and colors</h3>
+<p>In <strong>District preview → Branding</strong>, enter the school details and choose a palette. Select <strong>Download student site</strong>. Extract <strong>Student-library.zip</strong> and open <strong>index.html</strong> to try it offline.</p></div></div>
+<div class="pilotStep"><b>3</b><div><h3>IT &nbsp;·&nbsp; Host only that extracted student folder</h3>
+<p>Keep its folders and file names together at a school-approved static web address. Serve HTML, CSS, JavaScript, SVG and JSON. Keep the last working student ZIP for rollback.</p></div></div>
+<div class="pilotStep"><b>4</b><div><h3>Teacher and IT &nbsp;·&nbsp; Try a student device</h3>
+<p>Open the address. Check that there is no Educators menu. Try a language and larger text. <span class="staffTry">Start a featured activity.</span> Save fictional work, reopen it and test the agreed return channel.</p></div></div>
+<div class="pilotMeasures staffUpdate"><h2>Next week, change one file</h2>
+<p>Under the weekly choices, open <strong>Update the school site</strong> and select <strong>Download featured.json</strong>. Ask IT to replace that file on the student site and allow it to refresh on each visit. Reopen the hosted library to verify the picks.</p></div>
+<div class="pilotRequest"><strong>What updates?</strong> Only the featured choices on the hosted site. Offline copies keep their original choices. For new branding or new activities, share a fresh student site. Students return their own files.</div>
+</div>
+</template>
+<article id="sheet" hidden></article>
+</body></html>

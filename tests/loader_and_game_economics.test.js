@@ -1,3 +1,4 @@
+import { mailboxLiveSource } from './helpers/mailbox_live.js';
 // Module-readiness loader + sort-game scoring economics.
 // Loader: registry tracks pending/loaded/failed, splash holds for a core set,
 // pill + retry exist. Economics: awards are once-per-item, hint-assisted
@@ -86,6 +87,7 @@ describe('module readiness loader', () => {
 });
 
 describe('mailbox live-session parity', () => {
+    const transport = fs.readFileSync(path.join(ROOT, 'mailbox_transport_source.js'), 'utf8');
     it('nickname announces are not gated behind first-poll completion', () => {
         const start = anti.indexOf('// Keep the announced nickname current');
         const effect = anti.slice(start, anti.indexOf('}, [studentNickname, mbStudent]);', start));
@@ -104,18 +106,18 @@ describe('mailbox live-session parity', () => {
     it('full-pack sharing delivers quietly without yanking the student view (async parity)', () => {
         expect(anti).toMatch(/shareFullPackToMailbox/);
         expect(anti).toMatch(/_mbPushOneResource\(item, \{ open: false, quiet: true \}\)/);
-        expect(anti).toMatch(/if \(v\.open !== false\) setPendingQrAssignmentResource\(resource\);/);
+        expect(mailboxLiveSource).toMatch(/if \(v\.open !== false\) setPendingQrAssignmentResource\(resource\);/);
         expect(anti).toMatch(/kind: 'packdone'/);
     });
 
     it('pack auto-syncs like syncResourcesToSession: incremental, removals, no button needed', () => {
         expect(anti).toMatch(/the exact analogue\s*\n\s*\/\/ of syncResourcesToSession/);
         // 2026-07-20: fingerprints ride SessionTransport ops (serialize-based).
-        expect(anti).toMatch(/fingerprint: \(item\) => _alloQuickHash\(JSON\.stringify\(_alloSerializeResourceForStudentPack\(item\)\)/);
-        expect(anti).toMatch(/kind: 'res-remove', ids/);
-        expect(anti).toMatch(/v\.kind === 'res-remove' && Array\.isArray\(v\.ids\)/);
+        expect(mailboxLiveSource).toMatch(/fingerprint: \(item\) => _alloQuickHash\(JSON\.stringify\(_alloSerializeResourceForStudentPack\(item\)\)/);
+        expect(mailboxLiveSource).toMatch(/kind: 'res-remove', ids/);
+        expect(mailboxLiveSource).toMatch(/v\.kind === 'res-remove' && Array\.isArray\(v\.ids\)/);
         // Late joiners get the pack over their own channel (post-45min replay).
-        expect(anti).toMatch(/Late-joiner welcome/);
+        expect(mailboxLiveSource).toMatch(/Late-joiner welcome/);
         // Mode semantics match Firestore: teacher-paced gates auto-follow.
         expect(anti).toMatch(/mbLive && mbMode === 'sync'/);
         expect(shareSurfaces).toMatch(/Teacher-led: students follow your screen/);
@@ -128,14 +130,14 @@ describe('mailbox live-session parity', () => {
         expect(anti).toMatch(/localStorage\.setItem\(ALLO_MB_LIVE_KEY/);
         expect((anti.match(/localStorage\.removeItem\(ALLO_MB_LIVE_KEY\)/g) || []).length).toBeGreaterThanOrEqual(2);
         // RTC retries forever with capped backoff + visibility nudge.
-        expect(anti).toMatch(/Math\.min\(15000 \* Math\.pow\(2, Math\.max\(0, tries - 1\)\), 60000\)/);
-        expect(anti).toMatch(/onRtcVisible/);
-        expect(anti).not.toMatch(/tries >= 4/);
+        expect(mailboxLiveSource).toMatch(/Math\.min\(15000 \* Math\.pow\(2, Math\.max\(0, tries - 1\)\), 60000\)/);
+        expect(mailboxLiveSource).toMatch(/onRtcVisible/);
+        expect(mailboxLiveSource).not.toMatch(/tries >= 4/);
         // Cursor self-heal on server counter eviction, both directions.
-        expect((anti.match(/box\.latest === 'number' && box\.latest < mb/g) || []).length).toBe(2);
+        expect((mailboxLiveSource.match(/box\.latest === 'number' && box\.latest < mb/g) || []).length).toBe(2);
         // Live-join students start with a clean pack (Firestore parity), but the
         // reset is idempotent so it can't wipe a live pack that already arrived.
-        const entry = anti.slice(anti.indexOf('// Mailbox live-session student entry'), anti.indexOf('setMbStudent({ url: entry.u'));
+        const entry = anti.slice(anti.indexOf('// Mailbox live-session student entry'), anti.indexOf('setMbStudent(student)'));
         expect(entry).toMatch(/setHistory\(prev => \(Array\.isArray\(prev\) && prev\.length \? prev : \[\]\)\);/);
     });
 
@@ -150,9 +152,9 @@ describe('mailbox live-session parity', () => {
     });
 
     it('flaky-connection hardening: fetch timeout + auto-retries', () => {
-        expect(anti).toMatch(/controller\.abort\(\)/);
-        expect(anti).toMatch(/allo\/mailbox-' \+ \(fetchErr\?\.name === 'AbortError' \? 'timeout' : 'unreachable'\)/);
-        expect(anti).toMatch(/code\.includes\('timeout'\)/);
+        expect(transport).toMatch(/controller\.abort\(\)/);
+        expect(transport).toMatch(/allo\/mailbox-' \+ \(fetchErr\?\.name === 'AbortError' \? 'timeout' : 'unreachable'\)/);
+        expect(transport).toMatch(/code\.includes\('timeout'\)/);
         expect(anti).toMatch(/splashAutoRetried = true/);
         expect(anti).toMatch(/moduleAutoRetryRef\.current = true/);
         // Hosted homework fetches ride the retry wrapper too: the retrying call is

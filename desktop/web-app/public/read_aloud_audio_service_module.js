@@ -1864,6 +1864,128 @@ const enumerateGlossaryReadAloudSegments = (resource, options = {}) => {
     return segments;
 };
 
+// The host supplies saved language policy and any supplemental narration.
+// Keep the same segment keys across UI languages, capture, and regeneration.
+const enumerateReadingSegments = (resource, {
+    getSavedResourceLanguage, getSavedCompanionLanguage, splitTextToSentences, getSideBySideContent, supportSegments,
+}) => {
+    const splitPart = (part) => {
+      try {
+        const KS = window.AlloModules && window.AlloModules.KaraokeAudioStore;
+        if (KS && typeof KS.splitSentences === 'function') return KS.splitSentences(part);
+      } catch (_) {}
+      return splitTextToSentences(String(part || ''));
+    };
+    const KR = window.AlloModules && window.AlloModules.KaraokeResourceReadAloud;
+    if (KR && typeof KR.enumerateSegments === 'function' && ['dbq', 'lesson-plan', 'note-taking', 'outline', 'timeline', 'quiz', 'brainstorm', 'sentence-frames', 'concept-sort', 'math', 'analysis', 'image'].includes(resource.type)) {
+      return KR.enumerateSegments(resource, { language: getSavedResourceLanguage(resource), splitPart });
+    }
+    if (resource.type !== 'simplified' && resource.type !== 'faq' && resource.type !== 'anchor-chart') return [];
+    const segments = [];
+    const resourceLanguage = getSavedResourceLanguage(resource);
+    const addPart = (part, prefix, language = resourceLanguage) => {
+      if (!part || String(part).trim().startsWith('|') || String(part).includes('\n|')) return;
+      splitPart(part).forEach((text, sentenceIndex) => {
+        if (String(text || '').trim()) segments.push({ text, segmentId: prefix + '/' + sentenceIndex, scopeId: 'main', language });
+      });
+    };
+    if (resource.type === 'faq') {
+      (Array.isArray(resource.data) ? resource.data : []).forEach((item, faqIndex) => {
+        if (!item) return;
+        addPart(item.question, 'faq/' + faqIndex + '/question');
+        addPart(item.answer, 'faq/' + faqIndex + '/answer');
+      });
+      return segments;
+    }
+    if (resource.type === 'anchor-chart') {
+      const d = resource.data && typeof resource.data === 'object' ? resource.data : {};
+      addPart(d.title, 'anchor/title');
+      addPart(d.subtitle, 'anchor/subtitle');
+      (Array.isArray(d.sections) ? d.sections : []).forEach((sec, secIdx) => {
+        if (!sec || typeof sec !== 'object') return;
+        addPart(sec.label, 'anchor/section/' + secIdx + '/label');
+        (Array.isArray(sec.bullets) ? sec.bullets : []).forEach((b, bIdx) => {
+          addPart(b, 'anchor/section/' + secIdx + '/bullet/' + bIdx);
+        });
+      });
+      addPart(d.footer, 'anchor/footer');
+      return segments;
+    }
+    const raw = typeof resource.data === 'string' ? resource.data : String(resource.data || '');
+    const paired = getSideBySideContent(raw);
+    if (paired) {
+      (paired.source || []).forEach((part, paragraphIndex) => addPart(part, 'source/' + paragraphIndex, resourceLanguage));
+      (paired.target || []).forEach((part, paragraphIndex) => addPart(part, 'target/' + paragraphIndex, getSavedCompanionLanguage(resource)));
+    } else {
+      raw.split(/\n{2,}/).forEach((part, paragraphIndex) => addPart(part, 'body/' + paragraphIndex, resourceLanguage));
+    }
+    return segments.concat(supportSegments);
+};
+
+const findGlossarySegment = (segments, request, normalize) => {
+    const query = request && typeof request === 'object' ? request : { spokenText: request };
+    const requestedSegmentId = String(query.segmentId || '').trim();
+    const requestedEntryId = String(query.entryId || query.glossaryEntryId || '').trim();
+    const requestedField = String(query.field || '').trim().toLowerCase();
+    const requestedLanguage = String(query.language || '').trim().toLowerCase();
+    const requestedText = normalize(query.spokenText != null ? query.spokenText : query.text);
+    if (!requestedSegmentId && !requestedEntryId && !requestedField && !requestedLanguage && !requestedText) return null;
+    return segments.find(segment => {
+      if (requestedSegmentId && String(segment.segmentId) !== requestedSegmentId) return false;
+      if (requestedEntryId && String(segment.entryId || '') !== requestedEntryId) return false;
+      if (requestedField && String(segment.field || '').toLowerCase() !== requestedField) return false;
+      if (requestedLanguage && String(segment.language || '').toLowerCase() !== requestedLanguage) return false;
+      if (requestedText && normalize(segment.spokenText || segment.text) !== requestedText) return false;
+      return true;
+    }) || null;
+};
+
+const prepareGlossarySegments = async (segments, config, onProgress, prepareOptions) => {
+    const suppliedConfig = config && typeof config === 'object' ? config : {};
+    const includeTerms = suppliedConfig.includeTerms !== false;
+    const includeDefinitions = suppliedConfig.includeDefinitions === true;
+    const requestedLanguages = Array.isArray(suppliedConfig.languages)
+      ? suppliedConfig.languages.map(language => String(language || '').trim().toLowerCase()).filter(Boolean)
+      : [];
+    const languageSet = new Set(requestedLanguages);
+    const includeAllTranslations = languageSet.has('*');
+    const entries = segments.filter(segment => {
+      if (segment.field === 'term') return includeTerms;
+      if (segment.field === 'definition') return includeDefinitions;
+      if (segment.field === 'translation') {
+        return includeAllTranslations || languageSet.has(String(segment.language || '').trim().toLowerCase());
+      }
+      return false;
+    });
+    if (!entries.length || typeof window.__alloPrepareReadAloud !== 'function') {
+      return {
+        ok: entries.length === 0,
+        prepared: 0,
+        generated: 0,
+        ready: 0,
+        failed: 0,
+        remaining: entries.length,
+        cancelled: false,
+        attempted: 0,
+        total: entries.length,
+        bytes: 0,
+        estimatedBytes: 0,
+      };
+    }
+    const result = await window.__alloPrepareReadAloud(undefined, onProgress,
+      Object.assign({}, prepareOptions || {}, { entries }));
+    return Object.assign({}, result, {
+      total: entries.length,
+      prepared: Number(result && result.generated || 0),
+      ready: Math.max(0, entries.length - Number(result && result.remaining || 0)),
+      estimatedBytes: Number(result && result.bytes || 0),
+      error: result && result.failure && result.failure.reason,
+    });
+};
+
+window.AlloModules.readAloudResourceHelpers = {
+    enumerate: enumerateReadingSegments, findGlossarySegment, prepareGlossarySegments,
+};
 window.AlloModules.inspectReadAloudAudioBytes = inspectReadAloudAudioBytes;
 window.AlloModules.createGlossaryEntryId = createGlossaryEntryId;
 window.AlloModules.normalizeGlossaryEntries = normalizeGlossaryEntries;

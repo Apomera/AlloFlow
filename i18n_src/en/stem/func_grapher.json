@@ -1,0 +1,13 @@
+{
+  "func_grapher": {
+    "ud83dudcc8": "📈 ",
+    "correct_it": "✅ Correct! It\\",
+    "that": "❌ That\\",
+    "linear": "Linear",
+    "quadratic": "Quadratic",
+    "cubic": "Cubic",
+    "trig": "Trig",
+    "exponential": "Exponential",
+    "absolute": "Absolute"
+  }
+}

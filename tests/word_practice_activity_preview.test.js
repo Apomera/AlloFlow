@@ -23,6 +23,22 @@ const words = [
 ];
 
 describe.each(sources)('activity-aware preview (%s)', (_, source) => {
+  it('explains an empty vocabulary reveal when the only translation is hidden, without changing the source', () => {
+    const input = {words:[{word:'leaf', translations:{Spanish:'hoja'}}, {word:'root',definition:'A part of a plant.'}],
+      options:{mode:'vocabulary',translationLanguages:[],shuffle:false}};
+    const {win, preview, controls, doc} = open(source, input);
+    button(controls,'Show meaning').click();
+    expect(preview.textContent).toContain('No meaning or example');
+    expect(preview.textContent).not.toContain('hoja');
+    expect(doc.body.textContent).toContain('Words without a meaning, example or translation: 1');
+    const offline = new JSDOM(win.AlloModules.WordPractice.buildHtml(input),{runScripts:'dangerously'}).window;
+    windows.push(offline);
+    button(offline.document,'Show meaning').click();
+    const stage = offline.document.querySelector('.awp-stage');
+    expect(stage.textContent).toContain('No meaning or example');
+    expect(stage.textContent).not.toContain('hoja');
+    expect(input.words[0].translations.Spanish).toBe('hoja');
+  });
   it('matches each activity’s first stage and reveals answers only on request', () => {
     const { win, doc, preview, controls, activity } = open(source, { words, options: { mode: 'vocabulary', shuffle: false } });
     expect(preview.textContent).toBe('hoja');

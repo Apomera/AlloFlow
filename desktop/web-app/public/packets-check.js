@@ -106,7 +106,7 @@
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: '',
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa') ? bi : ''
+        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa' || bi === 'ln' || bi === 'rw' || bi === 'rn' || bi === 'ps') ? bi : ''
       };
     } catch (_) {
       return empty;
@@ -588,7 +588,7 @@
   function drawTitle() {
     var field = $('f-title'), typed = state.check === OWN ? state.title : state.readyTitle;
     if (field && field.value !== typed) field.value = typed;
-    setText('title-hint', 'The student sees it at the top of the file. The results file\'s name starts with it. Left empty, it is "' + titleFallback() + '".');
+    if (field) field.placeholder = titleFallback();
   }
   function syncCodeName() {
     var field = $('f-batch-names');
@@ -876,6 +876,7 @@
       }
     }
     show('save', true);
+    setText('practice-now', 'Open check');
     var chkActionsRow = $('save') && $('save').parentNode;
     if (chkActionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.mountAddToPlaylistButton === 'function') {
       var chkPlBtn = window.AlloPacketHandoff.mountAddToPlaylistButton(chkActionsRow, function () {
@@ -884,13 +885,10 @@
       if (chkPlBtn) chkPlBtn.hidden = false;
     }
     if (chkActionsRow && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderReadinessBar === 'function') {
-      var readyTime = limit ? minutes(limit) : usual ? 'Untimed' : 'No clock';
       window.AlloPacketHandoff.renderReadinessBar(chkActionsRow, {
-        bytes: built.bytes,
         homeLanguages: Array.isArray(state.homeLanguages) ? state.homeLanguages : [],
         stationMode: !!state.stationMode,
         qrSealed: !!(autoQrCtrl && typeof autoQrCtrl.isOn === 'function' && autoQrCtrl.isOn()),
-        extra: count(items, item) + ' \u00b7 ' + readyTime,
       });
     }
     // The paper copy comes from the same lesson, under the file's title. If it cannot be drawn, there is no print button.
@@ -960,6 +958,8 @@
     return out;
   }
   function drawBatch() {
+    var classInput = $('f-batch-names');
+    if (classInput && classInput._packetClassList) classInput._packetClassList.sync();
     var list = batchList(), n = list.names.length, parts = [];
     show('batch-rotate-wrap', n >= 2 && state.check !== OWN && versionsNow().length > 1);
     show('batch-make', n >= 2);
@@ -1308,6 +1308,7 @@
     show('print', false);
     show('download-docx', false);
     show('download-bundle', false);
+    show('paper-choices', false);
     show('check-docx-options', false);
     show('paper-score-fold', false);
     show('print-note', false);
@@ -1447,6 +1448,7 @@
     show('print', true);
     show('download-docx', true);
     show('download-bundle', !!(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function'));
+    show('paper-choices', true);
     show('check-docx-options', true);
     show('paper-score-fold', true);
     if ($('f-ps-seconds') && !Number($('f-ps-seconds').getAttribute('data-edited'))) {
@@ -1930,8 +1932,8 @@
       '.paper-time{margin:1mm 0 5mm;font-size:' + scaleHow + ';font-weight:700}',
       '.ws-bilingual-box{margin:2mm 0 4mm;padding:2.5mm 3.5mm;border:0.4mm solid #000000;border-left:1.2mm solid #000000;background:#ffffff;color:#000000;break-inside:avoid;page-break-inside:avoid}',
       '.ws-bilingual-box[dir="rtl"]{direction:rtl;text-align:right;border-left:0.4mm solid #000000;border-right:1.2mm solid #000000}',
-      '.ws-bilingual-head{margin:0 0 1mm;font-weight:700;font-size:11pt;color:#000000}',
-      '.ws-bilingual-text{margin:0;font-size:10.5pt;color:#000000}',
+      '.ws-bilingual-head{margin:0 0 1mm;font-weight:700;font-size:max(12pt,1em);line-height:1.5;overflow-wrap:anywhere;color:#000000}',
+      '.ws-bilingual-text{margin:0;font-size:max(12pt,1em);line-height:1.5;overflow-wrap:anywhere;color:#000000}',
       '.paper-sub{margin:0 0 1.5mm;font-size:12pt;line-height:1.3}',
       '.paper-turn{height:8mm;margin:0;padding-top:2mm;font-size:12pt;font-weight:700;text-align:right}',
       '.paper-items{display:grid;margin:0;padding:0;list-style:none}',
@@ -2454,6 +2456,9 @@
     $('f-batch-rotate').addEventListener('change', function () { this.parentNode.classList.toggle('is-on', this.checked); batchNamesChanged(); });
     $('batch-make').addEventListener('click', makeBatch);
     if ($('batch-load') && $('batch-file')) {
+      if (window.AlloPacketHandoff && window.AlloPacketHandoff.mountClassList) {
+        window.AlloPacketHandoff.mountClassList($('f-batch-names'), $('batch-load').parentNode);
+      }
       $('batch-load').addEventListener('click', function () { $('batch-file').click(); });
       $('batch-file').addEventListener('change', function () {
         var file = this.files && this.files[0];

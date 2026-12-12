@@ -1,8 +1,10 @@
 import { describe, it, expect, afterEach } from 'vitest';
+import { PACKETS_SITE_PLAN } from './fixtures/packets_site_pages.js';
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
 import vm from 'node:vm';
+import { createRequire } from 'node:module';
 import { execFileSync } from 'node:child_process';
 import { JSDOM } from 'jsdom';
 import { presentCopies } from './helpers/build_mirrors.js';
@@ -22,7 +24,7 @@ function loadCjs(rel) {
   const code = read(rel);
   const mod = { exports: {} };
   const abs = path.join(ROOT, rel);
-  new Function('require', 'module', 'exports', '__filename', '__dirname', code)(require, mod, mod.exports, abs, path.dirname(abs));
+  new Function('require', 'module', 'exports', '__filename', '__dirname', code)(createRequire(abs), mod, mod.exports, abs, path.dirname(abs));
   return mod.exports;
 }
 
@@ -530,7 +532,7 @@ describe('Wave 167 — Mirror Parity, Starter Cap & Build Checks', () => {
     expect(checked).toBe(18 * MIRRORS.length);
   });
 
-  it('preserves Starter Pack Library cap (64 packs / 44 RTL kits), take-home loader freshness, and 33-page site plan', () => {
+  it('preserves Starter Pack Library cap (64 packs / 44 RTL kits), take-home loader freshness, and site plan', () => {
     const packsMod = loadCjs('packets_starter_packs.js');
     expect(packsMod.PACKS).toHaveLength(67); // 2026-12-07 round 4: 67 packs (two Dynamic practice packs for Portuguese speakers)
     const rtlCount = packsMod.PACKS.filter((p) => /"(?:ar|fa)"|RTL/.test(JSON.stringify(p))).length;
@@ -540,6 +542,6 @@ describe('Wave 167 — Mirror Parity, Starter Cap & Build Checks', () => {
     expect(loaderOut).toContain('take-home loader is current');
 
     const planOut = execFileSync(process.execPath, ['dev-tools/build_packets_site.cjs', '--plan'], { cwd: ROOT, encoding: 'utf8' });
-    expect(planOut).toContain('Packets site plan OK (33 pages)');
+    expect(planOut).toContain(PACKETS_SITE_PLAN);
   });
 });

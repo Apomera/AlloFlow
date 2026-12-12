@@ -22,6 +22,7 @@ import { sliceBetween } from './helpers/anchored_slice.js';
 
 const dp =readFileSync(resolve(process.cwd(), 'doc_pipeline_source.jsx'), 'utf8');
 const view = readFileSync(resolve(process.cwd(), 'view_pdf_audit_source.jsx'), 'utf8');
+const monitorSource = readFileSync('remediation_modules/pipeline/07_pdf_repair_monitor.js', 'utf8');
 const anti = readFileSync(resolve(process.cwd(), 'AlloFlowANTI.txt'), 'utf8') /* extracted-sources appended 2026-07-20 */ + ['misc_handlers_source.jsx','view_export_preview_source.jsx','udl_chat_source.jsx'].map(f => readFileSync(resolve(process.cwd(), f), 'utf8')).join('\n');
 
 describe('M3 — busy gate keeps its earned storm state at run entry', () => {
@@ -89,12 +90,12 @@ describe('M9 — a stale run never stomps the fresh run\'s UI', () => {
 describe('M7 — the 12-min dead-man is heartbeat-aware', () => {
   it('re-arms on alloflow:pipeline-warn and fires only after 12 SILENT minutes', () => {
     // Anchor on the listener itself — the watchdog body was relocated in the file.
-    const at = anti.indexOf("window.addEventListener('alloflow:pipeline-warn', onActivity)");
+    const at = monitorSource.indexOf("window.addEventListener('alloflow:pipeline-warn', onActivity)");
     expect(at).toBeGreaterThan(-1);
     // Widened from +1600: onActivity grew a run-identity check, which pushed the
     // listener registration past the old window and made this read as "the
     // listener is gone" when it had only moved down.
-    const block = anti.slice(at - 2600, at + 600);
+    const block = monitorSource.slice(at - 2600, at + 600);
     expect(block).toContain("window.addEventListener('alloflow:pipeline-warn', onActivity);");
     // The heartbeat must belong to THIS run before it re-arms. Previously any
     // pipeline-warn re-armed the watchdog, so a superseded or unrelated run's
@@ -105,9 +106,9 @@ describe('M7 — the 12-min dead-man is heartbeat-aware', () => {
     // limit lives in IDLE_LIMIT and the timer still routes through fire.
     expect(block).toContain('const arm = (deferFromNow = false) => {');
     expect(block).toContain('id = setTimeout(fire, delay);');
-    expect(anti).toContain('IDLE_LIMIT');
+    expect(monitorSource).toContain('IDLE_LIMIT');
     // The fire message lives with the (relocated) fire body, not the listener.
-    expect(anti).toContain('no pipeline heartbeat');
+    expect(monitorSource).toContain('no pipeline heartbeat');
   });
 });
 

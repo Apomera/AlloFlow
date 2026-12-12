@@ -133,7 +133,7 @@
                 <a href="tools.html">Find a Tool</a>
                 <a href="packets.html">Quick Practice &amp; Checks</a>
                 <a href="features.html">Features</a>
-                <a href="remediation.html">Remediation</a>
+                <a href="remediation.html">Accessible Documents</a>
                 <a href="ways-to-use.html">Ways to Use</a>
                 <a href="for-districts.html">For Districts</a>
                 <a href="manuals.html">Manuals</a>
@@ -163,12 +163,12 @@
         </div>
 
         <section class="pa-section" aria-labelledby="arch-heading">
-            <h2 id="arch-heading">1. Architecture at a Glance</h2>
+            <h2 id="arch-heading">1. Where classroom information goes</h2>
             <ul class="pa-list">
-                <li><strong>Zero student accounts &amp; zero AlloFlow backend database:</strong> Core tools run in the browser or AlloFlow Desktop with local device storage (<code>IndexedDB</code> / <code>localStorage</code>) and offline-safe CSP-hardened HTML exports.</li>
-                <li><strong>No analytics, ad trackers, or external font CDNs:</strong> Static JS, CSS, fonts, and icons are self-hosted with <code>Referrer-Policy: no-referrer</code>.</li>
-                <li><strong>Teacher-first AI defaults:</strong> Shared student links keep runtime AI off by default unless a teacher/district explicitly configures an AI provider (Gemini Canvas under district Workspace terms, a district API key, or local Ollama models via Desktop).</li>
-                <li><strong>Peer-to-peer Live Class Share (optional):</strong> Lessons, codenames, PINs, and student responses travel directly between classroom browsers over <strong>DTLS-encrypted WebRTC DataChannels with an additional application-layer 258-bit post-quantum <code>HKDF-SHA-256 + AES-256-GCM</code> layer</strong>&mdash;never through an AlloFlow database or TURN media relay.</li>
+                <li><strong>Independent practice.</strong> Students can open a prepared offline practice file without an AlloFlow account. Work may stay in the browser profile or in a downloaded file. Check the device before another student uses it.</li>
+                <li><strong>Opening the site.</strong> The host receives ordinary web requests for pages, scripts, fonts and images. Review the <a href="privacy.html">privacy notice</a> for details about these requests and optional services.</li>
+                <li><strong>Student AI</strong> is off by default on teacher-prepared links. In direct Gemini Canvas or local AI sessions, the tutor can start on. <a href="for-districts.html#student-ai">Check the activity and project settings</a>.</li>
+                <li><strong>Live Class Share.</strong> A connection service helps the teacher and student browsers find each other. In a direct session, the browsers exchange lessons, responses and feedback. Other ways to run a live lesson can use different services. <a href="guide/live-sessions.html">Compare live lesson options</a>.</li>
             </ul>
         </section>
 
@@ -213,7 +213,7 @@
                             <td><strong>Direct WebRTC DataChannel</strong> <em>(classroom Wi-Fi/LAN)</em></td>
                             <td>Active Live Class Share session</td>
                             <td>Lesson packs, student codenames (<code>hello</code>), optional join PIN, responses, and feedback</td>
-                            <td><strong>No</strong> (DTLS + application-layer 258-bit <code>HKDF-SHA-256 + AES-256-GCM</code> browser-to-browser)</td>
+                            <td><strong>No</strong> (direct browser connection using DTLS and <code>AES-256-GCM</code>)</td>
                         </tr>
                         <tr>
                             <td><code>gemini.google.com</code> / district AI / <code>script.google.com</code> / district Firebase</td>

@@ -2,6 +2,7 @@ import { beforeAll, afterEach, describe, it, expect } from 'vitest';
 import { readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import { applyPatch } from 'diff';
+import { routingSource } from './helpers/live_session_routing.js';
 import { loadAlloModule } from './setup.js';
 const require = createRequire(import.meta.url);
 const React = require('../desktop/web-app/node_modules/react');
@@ -66,7 +67,9 @@ describe('recipient integration artifact',()=>{
     expect(source).toBeTruthy();
     expect(source).toContain('resources={receivedDeliveryResources}');
     expect(source).not.toContain('resources={history}\n          currentResourceId={generatedContent?.id}');
-    for (const name of ['hydrated','merged','restoredResources','rawResources']) expect(source).toContain('setReceivedDeliveryResources('+name+');');
+    expect(source).toContain('return routing.routeStudent({');
+    for (const name of ['hydrated','merged']) expect(routingSource).toContain('setReceivedDeliveryResources('+name+');');
+    for (const name of ['restoredResources','rawResources']) expect(source).toContain('setReceivedDeliveryResources('+name+');');
     expect(source).toContain('currentResourceId={generatedContent?.id}');
     expect(source).toContain('revisionReceipts={true}');
     expect(source).toContain('getPreparedMailboxResource: item => mbPreparedImagesRef.current.get(item)?.resource || null');

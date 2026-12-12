@@ -1,4 +1,4 @@
-// Shared by the Packets pages. Five small jobs, no network, nothing stored:
+// Shared by the Packets pages. No network, nothing stored:
 // 1. The product name is written once on each page (in #product-name); it is put in front of the page title.
 // 2. The page's own Content-Security-Policy is shown, word for word, wherever [data-show-rule] asks for it.
 // 3. The Open page's address is filled in where a page names it (below).
@@ -18,6 +18,104 @@
     var open = at.host + at.pathname.replace(/[^/]*$/, '') + 'packets-open.html';
     Array.prototype.forEach.call(document.querySelectorAll('[data-open-address]'), function (node) { node.textContent = open; });
   }
+  // One set of routes for the home questions and the links back from makers.
+  function guideSteps() {
+    // Give subject choices the same order under every goal. Where there is
+    // just one maker (e.g. math checks), go straight there without another step.
+    var subjects = function (goal, title, literacy, math, shortcut) {
+      return { goal: goal, title: title, subjects: true, choices: [['Language and literacy', literacy], ['Math', math]], shortcut: shortcut };
+    };
+    return {
+      practice: subjects('Make practice', 'What should students practice?', '#reading', '#math-practice', ['Browse ready-made activities', 'packets-packs.html']),
+      progress: subjects('Check progress', 'What would you like to check?', '#reading-checks', 'packets-check.html', ['Check quick naming', 'packets-symbol-runner.html#check-mode']),
+      teach: subjects('Teach together', 'What are you teaching?', '#reading-together', 'packets-manipulatives.html', ['Other classroom tools', '#tools']),
+      reading: { parent: 'practice', title: 'What should students work on?', choices: [
+        ['Letter sounds, rhyming or spelling', 'packets-make.html#help=standard'],
+        ['Vocabulary', 'packets-vocab.html#practice-mode'],
+        ['Listen and read along', 'packets-read-along.html'],
+        ['Choose missing words in a passage', 'packets-maze.html#practice-mode'],
+        ['Name letters or sounds quickly', 'packets-symbol-runner.html#mode=letter_sounds']
+      ] },
+      'math-practice': { parent: 'practice', title: 'Which math skill?', choices: [
+        ['Practice math facts', 'packets-math-practice.html'],
+        ['Name numbers from 0 to 9', 'packets-symbol-runner.html#mode=digits_single'],
+        ['Find the number that makes 10', 'packets-symbol-runner.html#mode=math_make_10']
+      ] },
+      'reading-checks': { parent: 'progress', title: 'Which skill would you like to check?', choices: [
+        ['Hearing sounds in words', 'packets-sound-check.html'],
+        ['Reading word patterns', 'packets-cat.html'],
+        ['Vocabulary', 'packets-vocab.html#check-mode'],
+        ['Reading fluently or naming letters quickly', 'packets-literacy-cbm.html'],
+        ['Understanding a passage', 'packets-maze.html#check-mode']
+      ] },
+      'reading-together': { parent: 'teach', title: 'What would help your class?', choices: [
+        ['Present or print word cards', 'packets-present-export.html'],
+        ['Read a passage aloud', 'packets-read-along.html'],
+        ['Make a choice board or writing activity', 'packets-choice.html'],
+        ['Teach a sound after a mistake', 'packets-make.html#help=dynamic']
+      ] }
+    };
+  }
+  // The question is a fixed route name. The maker still owns the fragment
+  // and can consume its starting choices without losing the way back.
+  function guidedHref(id, href) {
+    return href.replace('.html', '.html?via=' + id);
+  }
+  var guide = document.getElementById('start');
+  if (guide && guide.classList.contains('home-guide')) {
+    var tools = document.getElementById('tools'), results = document.getElementById('results');
+    var question = guide.querySelector('h2'), shortcut = guide.querySelector('.guide-shortcut');
+    var first = guide.querySelector('.guide-choices'), next = guide.querySelector('.guide-next');
+    var back = guide.querySelector('.guide-back'), links = guide.querySelector('.guide-links');
+    var homeTitle = question.textContent, steps = guideSteps();
+    var showPath = function (event) {
+      var id = (at.hash || '').slice(1), target = id && document.getElementById(id);
+      var step = Object.prototype.hasOwnProperty.call(steps, id) ? steps[id] : null;
+      var all = !!target && tools.contains(target), scores = !!target && results.contains(target);
+      var home = !step && !all && !scores;
+      document.querySelector('.student-door').hidden = !home;
+      tools.hidden = !all;
+      results.hidden = !scores && !all;
+      first.hidden = !home;
+      links.hidden = !home;
+      back.hidden = home;
+      back.href = '#' + (step && step.parent || 'start');
+      back.textContent = step && step.parent ? 'Back' : 'Back to start';
+      question.textContent = step ? step.title : all ? 'All tools' : scores ? 'View student results' : homeTitle;
+      shortcut.hidden = !(step && step.subjects);
+      if (shortcut.hidden) {
+        shortcut.removeAttribute('href');
+        shortcut.textContent = '';
+      } else {
+        shortcut.textContent = step.shortcut[0];
+        shortcut.href = guidedHref(id, step.shortcut[1]);
+      }
+      next.classList.toggle('guide-subjects', !!(step && step.subjects));
+      next.textContent = '';
+      next.hidden = !step;
+      if (step) step.choices.forEach(function (choice, index) {
+        var link = document.createElement('a');
+        if (step.subjects) {
+          var symbol = document.createElement('span');
+          symbol.setAttribute('aria-hidden', 'true');
+          symbol.textContent = index === 0 ? 'Aa' : '1 + 2';
+          link.appendChild(symbol);
+        }
+        link.appendChild(document.createTextNode(choice[0]));
+        link.setAttribute('href', guidedHref(id, choice[1]));
+        next.appendChild(link);
+      });
+      guide.hidden = false;
+      if (event && (step || id === 'start' || id === 'tools' || id === 'results' || !id)) {
+        question.focus({ preventScroll: true });
+        if (guide.scrollIntoView) guide.scrollIntoView({ block: 'nearest' });
+      } else if (all && target !== tools && target.scrollIntoView) target.scrollIntoView();
+    };
+    document.getElementById('main').classList.add('home-guided');
+    showPath();
+    window.addEventListener('hashchange', showPath);
+  }
+
   // 4. On arrival and when a link on the page goes to the fold. Without this script the link still lands on the fold's summary.
   var openNamed = function () {
     var named = at && at.hash && at.hash.length > 1 ? document.getElementById(at.hash.slice(1)) : null;
@@ -82,11 +180,168 @@
       label: 'Results',
       links: [
         ['packets-results.html', 'Add up results'],
+        ['packets-rti.html', 'RTI studies and local norms'],
         ['packets-qr.html', 'Collect results by QR code'],
       ],
     },
   ];
   var currentFile = String((at && at.pathname) || '').split('/').pop().toLowerCase();
+  // The standalone site serves both /packets-make and /packets-make.html.
+  if (/^packets-[a-z0-9-]+$/.test(currentFile)) currentFile += '.html';
+  function showGuideTrail(id) {
+    var routes = guideSteps(), heading = document.querySelector('main h1');
+    if (!heading || !Object.prototype.hasOwnProperty.call(routes, id)) return;
+    var step = routes[id], goal = step.parent || id;
+    function opensHere(choice) { return choice[1].split('#')[0] === currentFile; }
+    if (!step.choices.some(opensHere) && !(step.shortcut && opensHere(step.shortcut))) return;
+    var subject = routes[goal].choices.find(function (choice) {
+      return step.parent ? choice[1] === '#' + id : opensHere(choice);
+    });
+    var tool;
+    TOP_MENU_GROUPS.forEach(function (group) {
+      group.links.forEach(function (pair) { if (pair[0] === currentFile) tool = pair[1]; });
+    });
+    if (!tool) return;
+    var trail = document.createElement('nav');
+    trail.className = 'guide-trail';
+    trail.setAttribute('aria-label', 'Your path from Packets');
+    function part(label, target) {
+      var item = document.createElement(target ? 'a' : 'span');
+      item.textContent = label;
+      if (target) item.href = 'packets.html#' + target;
+      trail.appendChild(item);
+    }
+    part(routes[goal].goal, goal);
+    if (subject) part(subject[0], step.parent && id);
+    part(tool);
+    trail.lastChild.setAttribute('aria-current', 'page');
+    heading.parentNode.insertBefore(trail, heading);
+  }
+  var via = /^\?via=([a-z-]+)$/.exec(at && at.search);
+  if (via) showGuideTrail(via[1]);
+
+  // Each maker still builds the file and wires its own controls. Keep the same
+  // nodes (and any edited settings) when the teacher changes how to use it.
+  function setupOutput() {
+    var save = document.getElementById('save') || document.getElementById('sr-save-html');
+    if (!save || !save.parentNode.classList.contains('actions-file')) return;
+    var row = save.parentNode, sheet = row.parentNode;
+    var preview = row.querySelector('#try, #sr-try-packet');
+    var paper = sheet.querySelector('#paper-choices, #paper, #sr-more, #ra-paper-exports, #print-options, details[id^="paper-"][id$="-fold"]');
+    if (!preview || !paper || typeof window.MutationObserver !== 'function') return;
+    var names = sheet.querySelector('#f-batch-names, #sr-learners');
+    var teaching = via && (via[1] === 'teach' || via[1] === 'reading-together') && document.querySelector('.guide-trail');
+    function node(tag, cls, label) {
+      var el = document.createElement(tag);
+      if (cls) el.className = cls;
+      if (label) el.textContent = label;
+      if (tag === 'button') el.type = 'button';
+      return el;
+    }
+    var picker = node('fieldset', 'output-picker no-print');
+    picker.appendChild(node('legend', '', 'How will students use this?'));
+    var choices = node('div', 'output-options');
+    picker.appendChild(choices);
+    sheet.insertBefore(picker, row);
+    paper.classList.add('output-paper');
+    sheet.insertBefore(paper, row);
+    row.classList.add('output-actions');
+
+    var together = node('div', 'output-together no-print');
+    var message = node('p', 'hint');
+    message.setAttribute('role', 'status');
+    var buttons = node('div', 'output-buttons');
+    var runner = preview.id === 'sr-try-packet';
+    var present = node(runner ? 'button' : 'a', 'btn btn-primary', 'Present activity');
+    present.id = 'present-class';
+    present.appendChild(node('span', 'sr-only', ' (opens in a new tab)'));
+    if (runner) present.addEventListener('click', function () { preview.click(); });
+    else { present.target = '_blank'; present.rel = 'noopener'; }
+    var share = node('button', 'btn btn-primary', 'Use one shared file');
+    share.addEventListener('click', function () {
+      var toggle = sheet.querySelector('[data-class-switch]');
+      if (toggle && !toggle.hidden && names && names.value.trim()) toggle.click();
+      sync();
+      if (names && names.value.trim()) message.textContent = 'Finish making student files under On a device before switching.';
+      else if (!present.hidden) present.focus();
+    });
+    buttons.append(present, share);
+    // Keep the maker's actual word list, export handlers and availability rules.
+    ['open-present-export', 'sr-open-present-export', 'sr-save-pptx'].forEach(function (id) {
+      var action = document.getElementById(id);
+      if (action) buttons.appendChild(action);
+    });
+    together.append(message, buttons);
+    sheet.insertBefore(together, row);
+    var more = node('details', 'output-more');
+    more.appendChild(node('summary', '', 'More file options'));
+    var extras = node('div', 'output-buttons');
+    var quickNaming = sheet.querySelector('#open-symbol-runner');
+    if (quickNaming) extras.appendChild(quickNaming);
+    more.appendChild(extras);
+    row.appendChild(more);
+    // Practice now and Add to Unit Playlist arrive only after a successful build.
+    function collectActions() {
+      var hint = sheet.querySelector('#practice-now-hint');
+      if (hint && hint.parentNode === sheet) more.appendChild(hint);
+      Array.prototype.forEach.call(row.querySelectorAll(':scope > :is(#practice-now, #make-second-form, [data-add-to-playlist])'), function (action) {
+        extras.appendChild(action);
+      });
+    }
+    function sync() {
+      picker.hidden = save.hidden;
+      var named = names && !!names.value.trim();
+      var url = preview.getAttribute('href') || '';
+      var ready = !preview.hidden && !preview.disabled && (runner || /^packets-try\.html#blob:/.test(url));
+      var toggle = sheet.querySelector('[data-class-switch]');
+      share.hidden = !named || !toggle || toggle.hidden;
+      buttons.classList.toggle('needs-shared-file', !!named);
+      present.hidden = !!named || !ready;
+      if (!runner) {
+        if (present.hidden) present.removeAttribute('href');
+        else present.href = url.replace('.html#', '.html?present=1#');
+      }
+      message.textContent = named
+        ? (share.hidden ? 'Clear the code names under On a device before presenting.' : 'Switch to a shared file to keep student code names off the screen. You can restore your selection under On a device.')
+        : ready ? 'Keep this tab open. In the new tab, use the arrow at the top for teacher tools or to end the presentation.' : 'The presentation needs a working preview.';
+    }
+    function choose(value) {
+      sheet.setAttribute('data-output', value);
+      if (value === 'paper' && paper.tagName === 'DETAILS') paper.open = true;
+      sync();
+    }
+    [['device', 'On a device'], ['paper', 'On paper'], ['together', 'Together']].forEach(function (pair) {
+      var label = node('label'), radio = node('input');
+      radio.type = 'radio';
+      radio.name = 'packet-output';
+      radio.value = pair[0];
+      radio.checked = pair[0] === (teaching ? 'together' : 'device');
+      radio.addEventListener('change', function () { if (radio.checked) choose(radio.value); });
+      label.append(radio, node('span', '', pair[1]));
+      choices.appendChild(label);
+    });
+    collectActions();
+    new window.MutationObserver(collectActions).observe(row, { childList: true });
+    var availability = new window.MutationObserver(sync);
+    availability.observe(preview, { attributes: true, attributeFilter: ['href', 'hidden', 'disabled'] });
+    availability.observe(save, { attributes: true, attributeFilter: ['hidden'] });
+    if (names) names.addEventListener('input', function () {
+      // The maker and class-list controls update from this same event.
+      Promise.resolve().then(sync);
+    });
+    choose(teaching ? 'together' : 'device');
+
+    var contents = sheet.querySelector('#summary-more, #summary-list');
+    if (contents) {
+      var review = node('details', 'output-review');
+      review.appendChild(node('summary', '', contents.id === 'summary-more' ? 'Review words and activities' : 'Review what is in the file'));
+      contents.parentNode.insertBefore(review, contents);
+      review.appendChild(contents);
+      var omitted = sheet.querySelector('a[href="#summary-list"]');
+      if (omitted) omitted.addEventListener('click', function () { review.open = true; });
+    }
+  }
+  setupOutput();
   // 2026-12-10: each subject is a real group (role="group", named by its label), so a screen reader says the subject a link
   // belongs to. The label was hidden from assistive technology before, which left 22 links in one unbroken list.
   Array.prototype.forEach.call(document.querySelectorAll('details.top-menu > nav'), function (nav, navIndex) {

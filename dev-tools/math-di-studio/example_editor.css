@@ -1,0 +1,29 @@
+#demo-dialog{width:min(940px,96%)}
+#demo-body{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px;overflow-wrap:anywhere}
+#demo-body h3{font-size:18px;margin:0}
+#demo-body section,#demo-body select{min-width:0}
+#demo-body select{text-overflow:ellipsis}
+#demo-body input::placeholder,#demo-body textarea::placeholder{color:#46655e;opacity:1}
+#demo-body .check{min-height:38px;cursor:pointer}
+#demo-practice{border-left:3px solid #387766;background:#eef6f0;padding:8px 12px}
+.demo-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;align-items:end}
+#demo-preview .ws-example{display:block}
+#demo-preview .ws-art{width:min(100%,230px);display:block;margin:10px auto 0}
+.demo-line{margin-block:15px 10px}
+#demo-remove{font-size:14px;min-height:38px;padding:5px 9px;border-color:#af837d;color:#8c2c17}
+#demo-remove:hover{background:#ffede6}
+#demo-dialog .dialog-foot{display:flex;flex-wrap:wrap;align-items:center;gap:10px}
+#demo-dialog .dialog-foot .line{margin-left:auto}
+#demo-info{flex:1 1 260px;font-size:14px;line-height:1.4;font-weight:600;overflow-wrap:anywhere}
+#demo-info.error{color:#882811}
+#demo-body :focus{scroll-margin-block:10px}
+@media(max-width:740px){
+ #demo-body{grid-template-columns:minmax(0,1fr);gap:14px}
+ #demo-body section+section{padding-top:12px;border-top:1px solid #b0c5bb}
+ #demo-dialog .dialog-foot .line{width:100%}
+ #demo-dialog .dialog-foot button{flex:auto;font-size:15px;padding-inline:7px}
+}
+@media(max-height:485px){
+ #demo-dialog .dialog-head,#demo-dialog .dialog-foot{padding-block:5px}
+ #demo-dialog .dialog-foot .line{width:auto}
+}

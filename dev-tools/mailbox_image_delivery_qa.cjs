@@ -12,7 +12,7 @@ assert.equal(call({a:'open',admin,c:code,k:secret}).ok,true);
 const joined=call({a:'join',c:code,k:secret});
 assert.equal(call({a:'dset',admin,c:code,p:'s',d:{mode:'sync',roster:{[joined.uid]:{uid:joined.uid,name:'Local learner'}}}}).ok,true);
 const compiled=require('../_build_live_aac_module.js').buildLiveAacModule(read('live_aac_source.jsx'));
-const helperSource=slice('function _alloBase64UrlEncode(value)','function _alloValidFirebaseConfig(config)');
+const helperSource=read('mailbox_transport_module.js')+'\nlet _alloMbBridgeState=null;\n'+slice('function _alloBase64UrlEncode(value)','function _alloValidFirebaseConfig(config)');
 const sender=slice('const _mbPushOneResource = useCallback(', 'const pushResourceToMailbox = useCallback(');
 const retrySource=slice('const retryMailboxImagesForStudent = async', 'const toggleMbHand = useCallback(');
 const receiver=slice('const applyMbDownPayload = useCallback(', 'const createHomeworkAssignmentLink = useCallback(');

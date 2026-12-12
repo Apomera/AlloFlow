@@ -4,7 +4,7 @@
 const { execFileSync: rawExecFileSync } = require('child_process');
 const fs = require('fs');
 const path = require('path');
-const zlib = require('zlib');
+const { createHash } = require('node:crypto');
 const esbuild = require('esbuild');
 const waitBuffer = new Int32Array(new SharedArrayBuffer(4));
 function execFileSync(file,args,options){let error;for(let attempt=1;attempt<=12;attempt++){try{return rawExecFileSync(file,args,options)}catch(caught){error=caught;if(attempt<12)Atomics.wait(waitBuffer,0,0,Math.min(1000,200*attempt))}}throw error}
@@ -156,28 +156,6 @@ const postExpansionQaPaths = [
 const outputPath = path.join(root, 'test_prep_hub_module.js');
 const deployOutputPath = path.join(root, 'desktop/web-app', 'public', 'test_prep_hub_module.js');
 const eppp2027PreviewRegistration = 'registerTestPrepPack(EPPP_INTEGRATED_2027_PREVIEW_PACK);';
-const paraProRegistration = 'registerTestPrepPack(PARAPRO_PRACTICE_PACK);';
-const specialEducation5355Registration = 'registerTestPrepPack(SPECIAL_EDUCATION_5355_PRACTICE_PACK);';
-const schoolCounselor5422Registration = 'registerTestPrepPack(SCHOOL_COUNSELOR_5422_PRACTICE_PACK);';
-const schoolPsychologist5403Registration = 'registerTestPrepPack(SCHOOL_PSYCHOLOGIST_5403_PRACTICE_PACK);';
-const speechLanguagePathology5331Registration = 'registerTestPrepPack(SPEECH_LANGUAGE_PATHOLOGY_5331_PRACTICE_PACK);';
-const audiology5343Registration = 'registerTestPrepPack(AUDIOLOGY_5343_PRACTICE_PACK);';
-const readingSpecialist5302Registration = 'registerTestPrepPack(READING_SPECIALIST_5302_PRACTICE_PACK);';
-const educationalLeadership5412Registration = 'registerTestPrepPack(EDUCATIONAL_LEADERSHIP_5412_PRACTICE_PACK);';
-const pltK65622Registration = 'registerTestPrepPack(PLT_K6_5622_PRACTICE_PACK);';
-const praxisCore5752Registration = 'registerTestPrepPack(PRAXIS_CORE_5752_PRACTICE_PACK);';
-const esol5362Registration = 'registerTestPrepPack(ESOL_5362_PRACTICE_PACK);';
-const teachingReading5205Registration = 'registerTestPrepPack(TEACHING_READING_5205_PRACTICE_PACK);';
-const earlyChildhood5025Registration = 'registerTestPrepPack(EARLY_CHILDHOOD_5025_PRACTICE_PACK);';
-const pltEarlyChildhood5621Registration='registerTestPrepPack(PLT_EARLY_CHILDHOOD_5621_PRACTICE_PACK);';
-const specialEducationEarlyChildhood5692Registration='registerTestPrepPack(SPECIAL_EDUCATION_EARLY_CHILDHOOD_5692_PRACTICE_PACK);';
-const specialEducationSevereProfound5547Registration='registerTestPrepPack(SPECIAL_EDUCATION_SEVERE_PROFOUND_5547_PRACTICE_PACK);';
-const specialEducationLearningDisabilities5383Registration='registerTestPrepPack(SPECIAL_EDUCATION_LEARNING_DISABILITIES_5383_PRACTICE_PACK);';
-const specialEducationBehaviorEmotional5372Registration='registerTestPrepPack(SPECIAL_EDUCATION_BEHAVIOR_EMOTIONAL_5372_PRACTICE_PACK);';
-const specialEducationIntellectualDisabilities5322Registration='registerTestPrepPack(SPECIAL_EDUCATION_INTELLECTUAL_DISABILITIES_5322_PRACTICE_PACK);';
-const plt595623Registration='registerTestPrepPack(PLT_5_9_5623_PRACTICE_PACK);';
-const plt7125624Registration='registerTestPrepPack(PLT_7_12_5624_PRACTICE_PACK);';
-const schoolLibrarian5312Registration='registerTestPrepPack(SCHOOL_LIBRARIAN_5312_PRACTICE_PACK);';
 
 if (!fs.existsSync(sourcePath)) throw new Error('Test Prep Hub source not found.');
 if (!fs.existsSync(buildTestPrepPackManifestPath)) throw new Error('Test Prep pack manifest builder not found.');
@@ -333,71 +311,53 @@ execFileSync(process.execPath,[buildTestPrepPackManifestPath,...(skipPackRebuild
 
 const originalSource = fs.readFileSync(sourcePath, 'utf8');
 if (originalSource.includes('EPPP_PART_ONE_SCAFFOLD') || originalSource.includes('EPPP_NATIVE_ITEMS')) throw new Error('Test Prep Hub source must not embed the lazy EPPP Part 1 bank.');
-// 2026-08-16: the hub refactored most static `registerTestPrepPack(<CONST>);`
-// calls into manifest-driven lazy loading (testPrepRegisterManifestPack over
-// test_prep/pack_manifest.json, which build_test_prep_pack_manifest just
-// regenerated above). A pack is available if EITHER form exists. The old
-// literal-string assertions predate that refactor and were never reached in
-// any build since, because the reviewer aborted first — clearing the reviewer
-// exposed them. Static registration is still accepted so the few packs that
-// kept it (e.g. the 2027 preview) pass unchanged.
-const _manifestForRegCheck = JSON.parse(fs.readFileSync(path.join(root, 'test_prep', 'pack_manifest.json'), 'utf8'));
-const _manifestPackIds = new Set((_manifestForRegCheck.entries || []).map((entry) => entry.id));
-const assertPackAvailable = (registration, manifestId, label) => {
-  if (originalSource.includes(registration)) return;
-  if (_manifestPackIds.has(manifestId)) return;
-  throw new Error('Test Prep Hub must register the ' + label + ' pack: no static registration in source and no pack_manifest.json entry "' + manifestId + '".');
-};
-assertPackAvailable(eppp2027PreviewRegistration, 'eppp-integrated-2027-preview', 'Integrated EPPP 2027 preview');
-assertPackAvailable(paraProRegistration, 'parapro-1755-practice-1', 'ParaPro');
+// The preview is registered directly. Practice banks are fetched by manifest
+// descriptor only. Validate the same bytes that the client will request.
+if (!originalSource.includes(eppp2027PreviewRegistration)) throw Error('Missing integrated EPPP preview registration.');
+if (/\b[A-Z0-9_]+_PRACTICE_PACK\b/.test(originalSource)) throw Error('Practice packs must load through the manifest.');
 const source = originalSource;
 const eppp2027PreviewPack = JSON.parse(fs.readFileSync(eppp2027PreviewPackPath, 'utf8'));
 if (!eppp2027PreviewPack || eppp2027PreviewPack.id !== 'eppp-integrated-2027-preview' || eppp2027PreviewPack.status !== 'preview' || eppp2027PreviewPack.items?.length !== 20) throw new Error('Integrated EPPP 2027 preview pack is invalid.');
 const referenceCatalog = JSON.parse(fs.readFileSync(referenceCatalogPath, 'utf8'));
-assertPackAvailable(specialEducation5355Registration, 'praxis-special-education-5355', 'Praxis Special Education 5355');
-assertPackAvailable(schoolCounselor5422Registration, 'praxis-school-counselor-5422', 'Praxis School Counselor 5422');
-assertPackAvailable(schoolPsychologist5403Registration, 'praxis-school-psychologist-5403', 'Praxis School Psychologist 5403');
-assertPackAvailable(speechLanguagePathology5331Registration, 'praxis-speech-language-pathology-5331', 'Praxis Speech-Language Pathology 5331');
-const paraProPack = JSON.parse(fs.readFileSync(paraProSourcePath, 'utf8'));
-assertPackAvailable(audiology5343Registration, 'praxis-audiology-5343', 'Praxis Audiology 5343');
-assertPackAvailable(readingSpecialist5302Registration, 'praxis-reading-specialist-5302', 'Praxis Reading Specialist 5302');
-assertPackAvailable(educationalLeadership5412Registration, 'praxis-educational-leadership-5412', 'Praxis Educational Leadership 5412');
-assertPackAvailable(pltK65622Registration, 'praxis-plt-k6-5622', 'Praxis PLT K-6 5622');
-assertPackAvailable(praxisCore5752Registration, 'praxis-core-5752', 'Praxis Core 5752');
-assertPackAvailable(esol5362Registration, 'praxis-esol-5362', 'Praxis ESOL 5362');
-assertPackAvailable(teachingReading5205Registration, 'praxis-teaching-reading-5205', 'Teaching Reading 5205');
-assertPackAvailable(earlyChildhood5025Registration, 'praxis-early-childhood-5025', 'Early Childhood 5025');
-assertPackAvailable(pltEarlyChildhood5621Registration, 'praxis-plt-early-childhood-5621', 'PLT Early Childhood 5621');
-assertPackAvailable(specialEducationEarlyChildhood5692Registration, 'praxis-special-education-early-childhood-5692', 'Special Education EC/EI 5692');
-assertPackAvailable(specialEducationSevereProfound5547Registration, 'praxis-special-education-severe-profound-5547', 'Special Education Severe to Profound 5547');
-assertPackAvailable(specialEducationLearningDisabilities5383Registration, 'praxis-special-education-learning-disabilities-5383', 'Learning Disabilities 5383');
-assertPackAvailable(specialEducationBehaviorEmotional5372Registration, 'praxis-special-education-behavior-emotional-5372', 'EBD 5372');
-assertPackAvailable(specialEducationIntellectualDisabilities5322Registration, 'praxis-special-education-intellectual-disabilities-5322', 'Intellectual Disabilities 5322');
-assertPackAvailable(plt595623Registration, 'praxis-plt-grades-5-9-5623', 'PLT Grades 5-9 5623');
-assertPackAvailable(plt7125624Registration, 'praxis-plt-grades-7-12-5624', 'PLT Grades 7-12 5624');
-assertPackAvailable(schoolLibrarian5312Registration, 'praxis-school-librarian-5312', 'School Librarian 5312');
-const specialEducation5355Pack = JSON.parse(fs.readFileSync(specialEducation5355SourcePath, 'utf8'));
-const schoolCounselor5422Pack = JSON.parse(fs.readFileSync(schoolCounselor5422SourcePath, 'utf8'));
-const schoolPsychologist5403Pack = JSON.parse(fs.readFileSync(schoolPsychologist5403SourcePath, 'utf8'));
-const speechLanguagePathology5331Pack = JSON.parse(fs.readFileSync(speechLanguagePathology5331SourcePath, 'utf8'));
 if (!fs.existsSync(epppPartOnePackPath)) throw new Error('Generated EPPP Part 1 lazy pack is missing.');
-const audiology5343Pack = JSON.parse(fs.readFileSync(audiology5343SourcePath, 'utf8'));
-const readingSpecialist5302Pack = JSON.parse(fs.readFileSync(readingSpecialist5302SourcePath, 'utf8'));
-const educationalLeadership5412Pack = JSON.parse(fs.readFileSync(educationalLeadership5412SourcePath, 'utf8'));
-const pltK65622Pack = JSON.parse(fs.readFileSync(pltK65622SourcePath, 'utf8'));
-const praxisCore5752Pack = JSON.parse(fs.readFileSync(praxisCore5752SourcePath, 'utf8'));
-const esol5362Pack = JSON.parse(fs.readFileSync(esol5362SourcePath, 'utf8'));
-const teachingReading5205Pack = JSON.parse(fs.readFileSync(teachingReading5205SourcePath, 'utf8'));
-const earlyChildhood5025Pack = JSON.parse(fs.readFileSync(earlyChildhood5025SourcePath, 'utf8'));
-const pltEarlyChildhood5621Pack=JSON.parse(fs.readFileSync(pltEarlyChildhood5621SourcePath,'utf8'));
-const specialEducationEarlyChildhood5692Pack=JSON.parse(fs.readFileSync(specialEducationEarlyChildhood5692SourcePath,'utf8'));
-const specialEducationSevereProfound5547Pack=JSON.parse(fs.readFileSync(specialEducationSevereProfound5547SourcePath,'utf8'));
-const specialEducationLearningDisabilities5383Pack=JSON.parse(fs.readFileSync(specialEducationLearningDisabilities5383SourcePath,'utf8'));
-const specialEducationBehaviorEmotional5372Pack=JSON.parse(fs.readFileSync(specialEducationBehaviorEmotional5372SourcePath,'utf8'));
-const specialEducationIntellectualDisabilities5322Pack=JSON.parse(fs.readFileSync(specialEducationIntellectualDisabilities5322SourcePath,'utf8'));
-const plt595623Pack=JSON.parse(fs.readFileSync(plt595623SourcePath,'utf8'));
-const plt7125624Pack=JSON.parse(fs.readFileSync(plt7125624SourcePath,'utf8'));
-const schoolLibrarian5312Pack=JSON.parse(fs.readFileSync(schoolLibrarian5312SourcePath,'utf8'));
+
+const manifest = JSON.parse(fs.readFileSync(path.join(root, 'test_prep', 'pack_manifest.json'), 'utf8'));
+function readLazyPack(file) {
+  const bytes = fs.readFileSync(file);
+  const pack = JSON.parse(bytes.toString('utf8'));
+  const entries = manifest.entries.filter(entry => entry.id === pack.id);
+  const entry = entries[0];
+  const url = './test_prep/' + path.basename(file);
+  if (entries.length !== 1 || entry.loadMode !== 'lazy' || entry.visibility !== 'public' ||
+      entry.packUrl !== url || entry.itemCount !== pack.items?.length ||
+      entry.sha256 !== createHash('sha256').update(bytes).digest('hex')) {
+    throw Error('Missing or stale lazy Test Prep manifest entry for ' + url);
+  }
+  return pack;
+}
+
+const paraProPack = readLazyPack(paraProSourcePath);
+const specialEducation5355Pack = readLazyPack(specialEducation5355SourcePath);
+const schoolCounselor5422Pack = readLazyPack(schoolCounselor5422SourcePath);
+const schoolPsychologist5403Pack = readLazyPack(schoolPsychologist5403SourcePath);
+const speechLanguagePathology5331Pack = readLazyPack(speechLanguagePathology5331SourcePath);
+const audiology5343Pack = readLazyPack(audiology5343SourcePath);
+const readingSpecialist5302Pack = readLazyPack(readingSpecialist5302SourcePath);
+const educationalLeadership5412Pack = readLazyPack(educationalLeadership5412SourcePath);
+const pltK65622Pack = readLazyPack(pltK65622SourcePath);
+const praxisCore5752Pack = readLazyPack(praxisCore5752SourcePath);
+const esol5362Pack = readLazyPack(esol5362SourcePath);
+const teachingReading5205Pack = readLazyPack(teachingReading5205SourcePath);
+const earlyChildhood5025Pack = readLazyPack(earlyChildhood5025SourcePath);
+const pltEarlyChildhood5621Pack = readLazyPack(pltEarlyChildhood5621SourcePath);
+const specialEducationEarlyChildhood5692Pack = readLazyPack(specialEducationEarlyChildhood5692SourcePath);
+const specialEducationSevereProfound5547Pack = readLazyPack(specialEducationSevereProfound5547SourcePath);
+const specialEducationLearningDisabilities5383Pack = readLazyPack(specialEducationLearningDisabilities5383SourcePath);
+const specialEducationBehaviorEmotional5372Pack = readLazyPack(specialEducationBehaviorEmotional5372SourcePath);
+const specialEducationIntellectualDisabilities5322Pack = readLazyPack(specialEducationIntellectualDisabilities5322SourcePath);
+const plt595623Pack = readLazyPack(plt595623SourcePath);
+const plt7125624Pack = readLazyPack(plt7125624SourcePath);
+const schoolLibrarian5312Pack = readLazyPack(schoolLibrarian5312SourcePath);
 if (!paraProPack || paraProPack.id !== 'parapro-1755-practice-1' || paraProPack.batchSize !== 100 || !Array.isArray(paraProPack.items) || paraProPack.items.length !== 500) {
   throw new Error('ParaPro release pack is empty or invalid.');
 }
@@ -443,76 +403,11 @@ if(specialEducationIntellectualDisabilities5322Pack.id!=='praxis-special-educati
 if(plt595623Pack.id!=='praxis-plt-grades-5-9-5623'||plt595623Pack.items?.length!==500)throw Error('PLT Grades 5–9 5623 release pack invalid');
 if(plt7125624Pack.id!=='praxis-plt-grades-7-12-5624'||plt7125624Pack.items?.length!==500)throw Error('PLT Grades 7–12 5624 release pack invalid');
 if(schoolLibrarian5312Pack.id!=='praxis-school-librarian-5312'||schoolLibrarian5312Pack.items?.length!==500)throw Error('School Librarian 5312 release pack invalid');
-// Split-payload release: retain every source-reviewed and independently
-// authored item in the module, but reconstruct deterministic guided-review
-// banks at registration. The complete 500-item JSON remains deployed beside
-// the module. Parity-gate every omitted item before writing the release.
+// Keep the guided-review API for callers that register compact packs.
 const guidedCore = require('./test_prep_guided_expansion_core.cjs');
-function embedPack(pack) {
-  if (!pack || !Array.isArray(pack.items) || pack.items.length !== 500) return pack;
-  const batchSize = Math.max(1, Number(pack.batchSize) || 100);
-  const guidedItemCount = Math.max(0, Number(pack.guidedReviewBatchCount) || 0) * batchSize;
-  if (!guidedItemCount) return pack;
-  const embeddedItemCount = pack.items.length - guidedItemCount;
-  const sourceItemCount = Math.max(batchSize * 2, Number(pack.sourceQuestionItems) || 0);
-  const derived = guidedCore
-    .deriveGuidedReviewItems(pack.items.slice(0, sourceItemCount))
-    .slice(0, guidedItemCount);
-  if (JSON.stringify(derived) !== JSON.stringify(pack.items.slice(embeddedItemCount))) {
-    // Derivation no longer reproduces the shipped guided items, so omitting them
-    // would make the runtime reconstruct DIFFERENT questions than the reviewed
-    // JSON — a silent content change. Ship the pack whole instead.
-    //
-    // This used to throw, which blocked the release build entirely. That was the
-    // wrong trade once measured: omission saves 0.02 MiB across all 24 packs
-    // (5.52 -> 5.50 compressed) while the compression in compressedPackExpression
-    // saves ~42 MiB. Refusing to build over a 0.4% optimisation left the module
-    // stale and UNCOMPRESSED at 49.2 MiB — double Cloudflare's 25 MiB per-file
-    // limit, which is the class that froze the CDN for three days in July.
-    // Embedding the full pack is also strictly safer for students: they get the
-    // exact independently reviewed items, not a runtime derivation of them.
-    //
-    // The divergence is still real and still worth fixing at the source (update
-    // test_prep_guided_expansion_core.cjs so it reproduces the shipped items, or
-    // re-run the expansion and refresh the bound review evidence). It is reported
-    // loudly here rather than silently swallowed.
-    console.warn('[test-prep] ' + (pack.id || 'pack') + ': guided-review derivation diverges from the shipped items JSON — embedding the full pack (no omission). Fix test_prep_guided_expansion_core.cjs to re-enable the split payload.');
-    return pack;
-  }
-  return { ...pack, items: pack.items.slice(0, embeddedItemCount) };
-}
-const pakoInflateSource = fs.readFileSync(path.join(root, 'node_modules', 'pako', 'dist', 'pako_inflate.min.js'), 'utf8').trim();
-function compressedPackExpression(pack) {
-  const payload = zlib.deflateRawSync(Buffer.from(JSON.stringify(embedPack(pack)), 'utf8'), { level: 9 }).toString('base64');
-  return 'TEST_PREP_DECODE_PACK(' + JSON.stringify(payload) + ')';
-}
-const prelude = 'const TEST_PREP_PACK_INFLATE = (function () { var module = { exports: {} }; var exports = module.exports; ' + pakoInflateSource + '; return module.exports.inflateRaw; })();\n'
-  + 'const TEST_PREP_DECODE_PACK = function (value) { const binary = typeof atob === \'function\' ? atob(value) : Buffer.from(value, \'base64\').toString(\'binary\'); const bytes = new Uint8Array(binary.length); for (let index = 0; index < binary.length; index += 1) bytes[index] = binary.charCodeAt(index); return JSON.parse(new TextDecoder(\'utf-8\').decode(TEST_PREP_PACK_INFLATE(bytes))); };\n\n'
-  + 'const TEST_PREP_GUIDED_EXPANSION = (' + guidedCore.factorySource + ')();\n\n'
+const prelude = 'const TEST_PREP_GUIDED_EXPANSION = (' + guidedCore.factorySource + ')();\n\n'
   + 'const TEST_PREP_REFERENCE_CATALOG = ' + JSON.stringify(referenceCatalog) + ';\n\n'
-  + 'const EPPP_INTEGRATED_2027_PREVIEW_PACK = ' + JSON.stringify(eppp2027PreviewPack) + ';\n\n'
-  + 'const PARAPRO_PRACTICE_PACK = ' + compressedPackExpression(paraProPack) + ';\n\n'
-  + 'const SPECIAL_EDUCATION_5355_PRACTICE_PACK = ' + compressedPackExpression(specialEducation5355Pack) + ';\n\n'
-  + 'const SCHOOL_COUNSELOR_5422_PRACTICE_PACK = ' + compressedPackExpression(schoolCounselor5422Pack) + ';\n\n'
-  + 'const SCHOOL_PSYCHOLOGIST_5403_PRACTICE_PACK = ' + compressedPackExpression(schoolPsychologist5403Pack) + ';\n\n'
-  + 'const SPEECH_LANGUAGE_PATHOLOGY_5331_PRACTICE_PACK = ' + compressedPackExpression(speechLanguagePathology5331Pack) + ';\n\n'
-  + 'const AUDIOLOGY_5343_PRACTICE_PACK = ' + compressedPackExpression(audiology5343Pack) + ';\n\n'
-  + 'const READING_SPECIALIST_5302_PRACTICE_PACK = ' + compressedPackExpression(readingSpecialist5302Pack) + ';\n\n'
-  + 'const EDUCATIONAL_LEADERSHIP_5412_PRACTICE_PACK = ' + compressedPackExpression(educationalLeadership5412Pack) + ';\n\n'
-  + 'const PLT_K6_5622_PRACTICE_PACK = ' + compressedPackExpression(pltK65622Pack) + ';\n\n'
-  + 'const PRAXIS_CORE_5752_PRACTICE_PACK = ' + compressedPackExpression(praxisCore5752Pack) + ';\n\n'
-  + 'const ESOL_5362_PRACTICE_PACK = ' + compressedPackExpression(esol5362Pack) + ';\n\n'
-  + 'const TEACHING_READING_5205_PRACTICE_PACK = ' + compressedPackExpression(teachingReading5205Pack) + ';\n\n'
-  + 'const EARLY_CHILDHOOD_5025_PRACTICE_PACK = ' + compressedPackExpression(earlyChildhood5025Pack) + ';\n\n'
-  + 'const PLT_EARLY_CHILDHOOD_5621_PRACTICE_PACK = ' + compressedPackExpression(pltEarlyChildhood5621Pack) + ';\n\n'
-  + 'const SPECIAL_EDUCATION_EARLY_CHILDHOOD_5692_PRACTICE_PACK = ' + compressedPackExpression(specialEducationEarlyChildhood5692Pack) + ';\n\n'
-  + 'const SPECIAL_EDUCATION_SEVERE_PROFOUND_5547_PRACTICE_PACK = ' + compressedPackExpression(specialEducationSevereProfound5547Pack) + ';\n\n'
-  + 'const SPECIAL_EDUCATION_LEARNING_DISABILITIES_5383_PRACTICE_PACK = ' + compressedPackExpression(specialEducationLearningDisabilities5383Pack) + ';\n\n'
-  + 'const SPECIAL_EDUCATION_BEHAVIOR_EMOTIONAL_5372_PRACTICE_PACK = ' + compressedPackExpression(specialEducationBehaviorEmotional5372Pack) + ';\n\n'
-  + 'const SPECIAL_EDUCATION_INTELLECTUAL_DISABILITIES_5322_PRACTICE_PACK = ' + compressedPackExpression(specialEducationIntellectualDisabilities5322Pack) + ';\n\n'
-  + 'const PLT_5_9_5623_PRACTICE_PACK = ' + compressedPackExpression(plt595623Pack) + ';\n\n'
-  + 'const PLT_7_12_5624_PRACTICE_PACK = ' + compressedPackExpression(plt7125624Pack) + ';\n\n'
-  + 'const SCHOOL_LIBRARIAN_5312_PRACTICE_PACK = ' + compressedPackExpression(schoolLibrarian5312Pack) + ';\n\n';
+  + 'const EPPP_INTEGRATED_2027_PREVIEW_PACK = ' + JSON.stringify(eppp2027PreviewPack) + ';\n\n';
 // Compile only the JSX source. Keeping the already-serialized data prelude
 // out of esbuild prevents its printer from re-inserting megabytes of optional
 // whitespace into otherwise compact JSON literals. The in-process API avoids
@@ -530,7 +425,7 @@ const compiled = esbuild.transformSync(
 const output = `/**
  * AlloFlow Test Prep Hub Module
  * Auto-generated by dev-tools/build_test_prep_hub_release.cjs.
- * Source: test_prep_hub_source.jsx + reviewed source-question and guided-review packs.
+ * Source: test_prep_hub_source.jsx + reference catalog and EPPP preview. Practice packs load on demand.
  */
 (function () {
   'use strict';
@@ -666,4 +561,4 @@ if(checkOnly){
 writeGeneratedFile(outputPath, output);
 fs.mkdirSync(path.dirname(deployOutputPath), { recursive: true });
 writeGeneratedFile(deployOutputPath, output);
-console.log('Built Test Prep Hub release with ParaPro, Praxis Special Education 5355, Praxis School Counselor 5422, Praxis School Psychologist 5403, Praxis Speech-Language Pathology 5331, Praxis Audiology 5343, Praxis Reading Specialist 5302, Praxis Educational Leadership 5412, Praxis PLT K?6 5622, Praxis Core 5752, Praxis ESOL 5362, Teaching Reading 5205, Early Childhood 5025, and PLT Early Childhood 5621 (' + output.split('\n').length + ' lines).');
+console.log('Built Test Prep Hub with manifest-loaded practice banks (' + Buffer.byteLength(output) + ' bytes).');

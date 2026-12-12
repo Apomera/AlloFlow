@@ -1,0 +1,8 @@
+{
+  "read_this_page.panel_aria": "Панель «Читати цю сторінку»",
+  "read_this_page.title": "Читати цю сторінку",
+  "read_this_page.read_all_button": "Читати все",
+  "read_this_page.read_selection_title": "Озвучити виділений текст на будь-якому екрані (без ШІ)",
+  "read_this_page.focus_narration_label": "Озвучення елементів під час навігації клавіатурою",
+  "immersive_reader.ui.presentation_pace_not_a_fluency_score": "Це темп показу тексту, а не оцінка плавності читання. Межі слів залежать від мови."
+}

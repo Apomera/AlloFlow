@@ -42,6 +42,50 @@ function mount(role, extra = {}) {
 }
 const toggle = () => host.querySelector('[data-compact-view-toggle]');
 
+describe('student status translations', () => {
+  it.each([
+    ['french_canadian', false], ['hebrew', false],
+    ['chin_hakha', true], ['karen', true]
+  ])('uses the %s pack for the compact status button and dialog', (slug, homework) => {
+    const pack = JSON.parse(readFileSync(resolve('lang', slug + '.js'), 'utf8'));
+    const t = key => key.split('.').reduce((v, k) => v?.[k], pack);
+    mount({ isTeacherMode: false, isIndependentMode: false, isParentMode: false }, {
+      t, activeSessionCode: homework ? null : 'Q7P3T',
+      liveStatus: homework ? { mode: 'homework' } : {
+        signals: { current: 'ok', options: [{ id: 'ok', label: '✓' }], send: vi.fn() },
+        changeCodename: vi.fn()
+      }
+    });
+    const trigger = host.querySelector('[data-live-status-trigger]');
+    expect(trigger.title).toBe(homework ? pack.header.homework_status : pack.header.live_session_status);
+    expect(trigger.textContent).toContain(homework ? pack.common.student : pack.header.signal_sent_prefix);
+    act(() => trigger.click());
+    const title = document.getElementById('header-live-status-title');
+    expect(title.textContent).toBe(homework ? pack.header.homework : pack.header.live_session_title);
+    if (!homework) {
+      const dialog = title.closest('[role="dialog"]');
+      expect(dialog.textContent).toContain(pack.header.connection_label);
+      expect(dialog.textContent).toContain(pack.header.set_codename);
+    }
+  });
+  it.each(['hebrew', 'french_canadian'])('keeps the expanded %s header and disconnect control localized', slug => {
+    const pack = JSON.parse(readFileSync(resolve('lang', slug + '.js'), 'utf8'));
+    const t = (key, args) => key.split('.').reduce((v, k) => v?.[k], pack)?.replace?.('{code}', args?.code);
+    const leave = vi.fn();
+    localStorage.setItem('allo_header_collapsed', 'false');
+    mount({ isTeacherMode: false, isIndependentMode: false, isParentMode: false }, {
+      UiLanguageSelector: () => null, GlobalMuteButton: () => null, AnimatedNumber: () => null,
+      t, activeSessionCode: 'Q7P3T', sessionData: {}, liveStatus: { leave }
+    });
+    const header = host.querySelector('header');
+    expect(header.getAttribute('aria-label')).toBe(pack.common.main_application_header);
+    expect(header.textContent).toContain(pack.header.synced_session_code.replace('{code}', 'Q7P3T'));
+    const disconnect = [...header.querySelectorAll('button')].find(el => el.getAttribute('aria-label') === pack.common.disconnect);
+    act(() => disconnect.click());
+    expect(leave).toHaveBeenCalledOnce();
+  });
+});
+
 describe('compact header view switch', () => {
   it('switches a teacher to student view in one click, labeled', () => {
     const setIsTeacherMode = vi.fn();

@@ -112,7 +112,9 @@ describe('builder honesty + editor safety (review A2/A4)', () => {
     // chunks can come back and still be unattributable, leaving the document
     // un-sourced. The disclosure fires in strictly more of the cases that
     // deserve it.
-    expect(ce).toMatch(/if \(!effIncludeCitations \|\| _publishedSourceCount === 0\) \{/);
+    expect(ce).toContain('publishedSources = _renum.reorderedChunks');
+    expect(ce).toContain('additionalWebSources([...researchLinks, ...allGroundingChunks], publishedSources,');
+    expect(ce).toContain("if (cited.length) return { list, notice: '' };");
     expect(ce).toMatch(/drafted with AI assistance/);
     expect(ce).toMatch(/review for accuracy before classroom use/);
   });

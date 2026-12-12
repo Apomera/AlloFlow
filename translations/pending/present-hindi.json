@@ -1,0 +1,19 @@
+{
+  "session_modal.qr_ready": "QR कोड तैयार है",
+  "session_modal.qr_loading": "QR कोड तैयार हो रहा है…",
+  "session_modal.tab_personal_ai": "छात्र इस टैब के लिए अपना AI सेवा प्रदाता जोड़ सकते हैं।",
+  "session_modal.generation_off": "AI से सामग्री बनाना बंद रहेगा।",
+  "session_modal.poster_code": "वैकल्पिक कक्षा कोड",
+  "session_modal.poster_invite": "जुड़ने के लिए QR कोड स्कैन करें। यह निमंत्रण केवल शिक्षक का सत्र चालू रहने तक काम करेगा।",
+  "session_modal.poster_downloaded": "पॉप-अप ब्लॉक हो गया। प्रिंट करने योग्य QR पोस्टर HTML फ़ाइल के रूप में डाउनलोड हो गया है।",
+  "session_modal.use_direct": "यह सत्र समाप्त करके {method} खोलें। बिना किसी अतिरिक्त सेटअप के QR कोड से पेज साझा करें, टाइमर इस्तेमाल करें और समझ की त्वरित जाँच करें।",
+  "session_modal.use_mailbox": "यह सत्र समाप्त करके {method} शुरू करें। छात्र बिना खाते के कोड स्कैन करके जुड़ सकते हैं।",
+  "session_modal.no_evidence": "गतिविधि का कोई प्रमाण दर्ज नहीं है",
+  "session_modal.no_evidence_help": "पहले पहुँच की जाँच करें, फिर छोटी या वैकल्पिक सहायक सामग्री भेजें।",
+  "session_modal.partial_evidence": "गतिविधि में आंशिक भागीदारी",
+  "session_modal.partial_evidence_help": "ज़रूरत के अनुसार अतिरिक्त सामग्री भेजें या अधिक समय देकर गतिविधि फिर से खोलें।",
+  "session_modal.catch_up": "छूटा हुआ काम पूरा करना है",
+  "session_modal.catch_up_help": "इस या अगले सत्र में छूटा हुआ काम पूरा करने के लिए सामग्री तैयार करें या भेजें।",
+  "session_modal.growth": "संशोधन से हुई प्रगति दर्ज हुई",
+  "session_modal.growth_help": "उपयोगी संशोधनों की सराहना करें और मदद का जो तरीका कारगर रहा उसे जारी रखें।"
+}

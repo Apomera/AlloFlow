@@ -6,24 +6,18 @@ var React = window.React;
 if (!React) { console.error('[LiveSessionDockView] React not found on window'); return; }
 window.AlloModules = window.AlloModules || {};
 if (window.AlloModules.LiveSessionDockView) return;
-var _alloW2PropT = null;
-function _alloW2T(key, fallback, params) {
-  var fn = (typeof _alloW2PropT === 'function' ? _alloW2PropT : null) || (typeof window !== 'undefined' && typeof window.__alloT === 'function' ? window.__alloT : null);
-  var val = null;
-  if (fn) {
+// A mounted dialog keeps its own translator. Names, links and numbers
+// substitute in one pass so user text is never interpreted as a template.
+function makeSessionText(translate) {
+  return (key, fallback, params) => {
+    const fn = typeof translate === 'function' ? translate : typeof window !== 'undefined' && window.__alloT;
+    let value;
     try {
-      val = params !== undefined ? fn(key, params) : fn(key);
-    } catch (_) {
-      val = null;
-    }
-  }
-  var out = typeof val === 'string' && val.trim() && val !== key ? val : fallback;
-  if (params && typeof params === 'object' && typeof out === 'string') {
-    Object.keys(params).forEach(function (name) {
-      out = out.split('{' + name + '}').join(String(params[name]));
-    });
-  }
-  return out;
+      if (typeof fn === 'function') value = fn(key);
+    } catch (_) {}
+    const message = typeof value === 'string' && value.trim() && value !== key ? value : fallback;
+    return params ? message.replace(/\{(\w+)\}/g, (token, name) => Object.hasOwn(params, name) ? String(params[name]) : token) : message;
+  };
 }
 // Auto-extracted cold-path view source. Edit this file, then rebuild its CDN module.
 
@@ -38,7 +32,19 @@ function _ensureLiveSessionDockA11yCss() {
 }
 _ensureLiveSessionDockA11yCss();
 function LiveSessionDockView(props) {
-  if (props && typeof props.t === 'function') _alloW2PropT = props.t;
+  const _alloW2T = makeSessionText(props.t);
+  const formatCount = value => {
+    try {
+      return Number(value).toLocaleString(document.documentElement.lang || 'en', {
+        useGrouping: false
+      });
+    } catch (_) {
+      return String(value);
+    }
+  };
+  // Preserve the reading order of codenames and group names in mixed scripts.
+  const displayName = value => /[\u0590-\u08ff]/.test(String(value)) || typeof document !== 'undefined' && document.documentElement?.dir === 'rtl' ? '\u2068' + value + '\u2069' : String(value);
+  const studentName = entry => displayName(entry.name || _alloW2T('live_dock.ui.student_2', 'student'));
   React.useEffect(() => {
     _ensureLiveSessionDockA11yCss();
   }, []);
@@ -483,7 +489,11 @@ function LiveSessionDockView(props) {
           fontWeight: 600,
           opacity: 0.85
         }
-      }, problemIsCurrent ? t('live_dock.sync_problem') || 'sync problem — tap' : lastSync ? (t('live_dock.synced') || 'synced') + ' ' + (ageSec < 90 ? ageSec + 's' : Math.round(ageSec / 60) + 'm') + ' ' + (t('live_dock.ago') || 'ago') : t('live_dock.no_sync_yet') || 'no sync yet'));
+      }, problemIsCurrent ? t('live_dock.sync_problem') || 'sync problem — tap' : lastSync ? ageSec < 90 ? _alloW2T('live_dock.synced_seconds', 'Last sync: {count} s ago', {
+        count: formatCount(ageSec)
+      }) : _alloW2T('live_dock.synced_minutes', 'Last sync: {count} min ago', {
+        count: formatCount(Math.round(ageSec / 60))
+      }) : t('live_dock.no_sync_yet') || 'no sync yet'));
     } catch (e) {
       return null;
     }
@@ -587,9 +597,8 @@ function LiveSessionDockView(props) {
         marginTop: 2,
         color: '#4f46e5'
       }
-    }, liveOrganizerSummary.total ? _alloW2T("live_dock.ui.student_in_session", "{v1} student{v2} in session", {
-      v1: liveOrganizerSummary.total,
-      v2: liveOrganizerSummary.total === 1 ? '' : 's'
+    }, liveOrganizerSummary.total ? _alloW2T('live_dock.session_count', 'Students in session: {count}', {
+      count: formatCount(liveOrganizerSummary.total)
     }) : _alloW2T("live_dock.ui.waiting_for_students_to_join", "Waiting for students to join"))), /*#__PURE__*/React.createElement("div", {
       style: {
         display: 'flex',
@@ -946,7 +955,9 @@ function LiveSessionDockView(props) {
       "data-live-dock-send-group-current": selectedGroupObj.id,
       disabled: !canPushCurrentToGroup,
       onClick: () => canPushCurrentToGroup && handleSetGroupResource(selectedGroupObj.id, generatedContent.id),
-      "aria-label": (t('live_dock.send_current_to_group_aria') || 'Send current resource to group') + ' ' + selectedGroupObj.name,
+      "aria-label": _alloW2T('live_dock.send_current_to_group_aria', 'Send the current resource to group {group}', {
+        group: displayName(selectedGroupObj.name)
+      }),
       style: {
         minHeight: 34,
         flex: '1 1 160px',
@@ -959,11 +970,15 @@ function LiveSessionDockView(props) {
         fontWeight: 800,
         cursor: canPushCurrentToGroup ? 'pointer' : 'not-allowed'
       }
-    }, '→ ' + (t('live_dock.send_to_group_short') || 'Send to') + ' ' + selectedGroupObj.name + (currentTitleForGroup ? ': ' + currentTitleForGroup.slice(0, 22) : '')), selectedGroupObj.resourceId ? /*#__PURE__*/React.createElement("button", {
+    }, '→ ' + _alloW2T('live_dock.send_to_group_short', 'Send to {group}', {
+      group: displayName(selectedGroupObj.name)
+    }) + (currentTitleForGroup ? ': ' + currentTitleForGroup.slice(0, 22) : '')), selectedGroupObj.resourceId ? /*#__PURE__*/React.createElement("button", {
       type: "button",
       "data-live-dock-clear-group-resource": selectedGroupObj.id,
       onClick: () => handleSetGroupResource(selectedGroupObj.id, null),
-      "aria-label": (t('live_dock.clear_group_resource_aria') || 'Clear assigned resource for group') + ' ' + selectedGroupObj.name,
+      "aria-label": _alloW2T('live_dock.clear_group_resource_aria', 'Clear the assigned resource for group {group}', {
+        group: displayName(selectedGroupObj.name)
+      }),
       style: {
         minHeight: 34,
         padding: '0.25rem 0.5rem',
@@ -2672,7 +2687,9 @@ function LiveSessionDockView(props) {
         "data-live-dock-student-group": uid,
         value: entry.groupId && sessionGroupsObj[entry.groupId] ? entry.groupId : '',
         onChange: event => handleAssignStudent(uid, event.target.value || null),
-        "aria-label": (t('live_dock.assign_student_group_aria') || 'Assign group for') + ' ' + (entry.name || _alloW2T("live_dock.ui.student_2", "student")),
+        "aria-label": _alloW2T('live_dock.assign_student_group_aria', 'Assign a group to {name}', {
+          name: studentName(entry)
+        }),
         style: {
           minHeight: 28,
           maxWidth: 112,
@@ -2693,7 +2710,9 @@ function LiveSessionDockView(props) {
       }, grp.name))) : null, entry.resourceId ? /*#__PURE__*/React.createElement("button", {
         type: "button",
         onClick: () => handleSetStudentResource(uid, null),
-        "aria-label": (t('live_dock.clear_student_resource_aria') || 'Clear individual resource for') + ' ' + (entry.name || _alloW2T("live_dock.ui.student_2", "student")),
+        "aria-label": _alloW2T('live_dock.clear_student_assignment', 'Clear the individual resource for {name}', {
+          name: studentName(entry)
+        }),
         title: t('live_dock.clear_student_resource') || 'Clear individual resource',
         style: {
           background: 'white',
@@ -2727,7 +2746,9 @@ function LiveSessionDockView(props) {
         type: "button",
         onClick: () => canPushCurrent && handleSetStudentResource(uid, generatedContent.id),
         disabled: !canPushCurrent,
-        "aria-label": (t('live_dock.push_student_resource_aria') || 'Send the current resource to') + ' ' + (entry.name || _alloW2T("live_dock.ui.student_2", "student")),
+        "aria-label": _alloW2T('live_dock.send_student_resource', 'Send the current resource to {name}', {
+          name: studentName(entry)
+        }),
         title: canPushCurrent ? t('live_dock.push_student_resource') || 'Send current resource to this student' : t('live_dock.push_student_resource_none') || 'Open a student-facing resource first',
         style: {
           background: canPushCurrent ? '#1e3a8a' : '#e2e8f0',
@@ -2787,7 +2808,9 @@ function LiveSessionDockView(props) {
     }, t('live_signals.' + entry.signal) || meta.label), /*#__PURE__*/React.createElement("button", {
       type: "button",
       onClick: () => clearSignal(uid),
-      "aria-label": (t('live_dock.clear_signal_aria') || 'Clear signal from') + ' ' + (entry.name || _alloW2T("live_dock.ui.student_2", "student")),
+      "aria-label": _alloW2T('live_dock.clear_student_signal', 'Clear the signal from {name}', {
+        name: studentName(entry)
+      }),
       style: {
         marginLeft: 'auto',
         background: 'white',

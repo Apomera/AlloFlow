@@ -24,7 +24,7 @@ Clinical or specialist tools do not create an exception to this rule. Only autho
 ## Ask five questions before adding content
 
 1. **Is the information necessary?** If the task works with de-identified text or a fictional example, use that.
-2. **Where will it be processed?** Confirm whether the selected AI backend is local, district-managed, or an external service.
+2. **Where will it be processed?** Ask whether the AI runs on this computer, on a school server or at an outside company. The app calls this choice **AI Backend Settings**.
 3. **Where will it be stored?** Consider browser storage, cloud coordination, project files, exports, shared links, LMS copies, and backups.
 4. **Who can receive it?** Check the live-session target, group, share permissions, and whether students can see one another’s content.
 5. **How will it be removed?** Know the district retention rule and the deletion controls for that deployment before beginning.
@@ -39,11 +39,11 @@ AlloFlow can run in more than one environment. Features and data handling differ
 |---|---|---|
 | AI generation | The prompt and source may be sent to the selected AI provider | Use de-identified content and confirm the provider is district-approved |
 | Local or desktop generation | Processing may stay on the teacher device, but browser storage, project files, and local logs can still contain content | Use a managed device and approved storage; verify the actual backend status |
-| Live Session | Session coordination, delivery, responses, or fallback data may use local peer connections or a configured backend | Use the district-approved live deployment and the approved codename or roster practice |
+| Live Session | Session coordination, delivery, responses, or fallback data may use local peer connections or a service your school has set up | Use the district-approved live deployment and the approved codename or roster practice |
 | Browser drafts and saved state | Work may persist on that browser or device | Do not use a shared profile for sensitive work; clear data according to policy |
 | AlloFlow project file | The downloaded file can contain source material, generated resources, settings, notes, and other included state | Use a neutral filename and protect the file as an instructional record |
 | Export, QR code, or share link | A new copy or access path is created outside the authoring view | Preview without teacher privileges, limit access, and remove the copy when no longer needed |
-| Microphone, image, or portrait feature | Audio or images may be captured or sent to a provider depending on the feature and backend | Obtain required approval, provide a non-recording alternative, and verify the destination |
+| Microphone, image, or portrait feature | Audio or images may be captured or sent to a provider depending on the feature and AI service | Obtain required approval, provide a non-recording alternative, and verify the destination |
 | LMS launch | Course, role, or assignment context may be supplied by the LMS | Use only the district-configured integration and follow LMS retention rules |
 
 “Local” is not the same as “risk-free.” A lost laptop, shared Windows profile, synced Downloads folder, browser backup, or copied project file can expose local content.
@@ -53,11 +53,11 @@ AlloFlow can run in more than one environment. Features and data handling differ
 The main live-session paths have different operational boundaries:
 
 - **Desktop or local-network path:** classroom traffic may remain on the local network, but devices must be able to reach the teacher host and the school must approve the local setup.
-- **District-owned web deployment:** the district can configure hosting, authentication, backend rules, retention, and monitoring. Those controls still need to be deployed and tested.
+- **District-owned web deployment:** the district can configure hosting, authentication, access rules, retention, and monitoring. Those controls still need to be deployed and tested.
 - **Provider-hosted or Canvas-style authoring environment:** the surrounding platform controls important account, processing, and retention terms. Platform assurances do not automatically cover every app data flow or live-session design.
 - **LMS-integrated path:** the LMS can add course and assignment context and may create its own records and copies.
 
-Do not infer that a feature is approved merely because it opens. Ask the district which URL, desktop package, AI backend, live-session mode, and storage location teachers should use.
+Do not infer that a feature is approved merely because it opens. Ask the district which URL, desktop app, AI service, live-session mode, and storage location teachers should use.
 
 For student sessions:
 
@@ -178,7 +178,7 @@ Do not paste the sensitive content into a support ticket. Use a redacted screens
 
 Before generation or delivery, confirm:
 
-- I am on the district-approved deployment and backend.
+- I am using the version of AlloFlow and the AI service my district approved.
 - My source is de-identified and permitted for this use.
 - I know where drafts, responses, project files, and exports will be stored.
 - I reviewed the generated content for accuracy, bias, safety, and accessibility.

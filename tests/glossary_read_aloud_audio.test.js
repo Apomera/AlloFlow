@@ -179,9 +179,40 @@ describe('glossary audio host contract', () => {
     expect(host).toContain('window.__alloPrepareGlossaryAudio = async (config, onProgress, prepareOptions)');
     expect(host).toContain('return bridge.resolve(segment, _glossaryReadAloudOptions(segment, options))');
     expect(host).toContain('return bridge.regenerate(segment, supplied)');
-    expect(host).toContain('window.__alloPrepareReadAloud(undefined, onProgress');
-    expect(host).toContain('Object.assign({}, prepareOptions || {}, { entries })');
-    expect(host).toContain('total: entries.length');
+    expect(host).toContain('helpers.prepareGlossarySegments(segments, config, onProgress, prepareOptions)');
+    const service = readFileSync('read_aloud_audio_service_source.jsx', 'utf8');
+    expect(service).toContain('window.__alloPrepareReadAloud(undefined, onProgress');
+    expect(service).toContain('Object.assign({}, prepareOptions || {}, { entries })');
+    expect(service).toContain('total: entries.length');
+  });
+
+  it('selects exact glossary identities and forwards only requested audio to Prepare', async () => {
+    const helpers = window.AlloModules.readAloudResourceHelpers;
+    const segments = [
+      { entryId: 'a', field: 'term', text: 'Water' },
+      { entryId: 'b', field: 'term', text: 'Water' },
+      { entryId: 'a', field: 'definition', text: 'A liquid' },
+      { entryId: 'a', field: 'translation', language: 'Spanish', text: 'Agua' },
+      { entryId: 'a', field: 'translation', language: 'French', text: 'Eau' },
+    ];
+    const normalize = value => String(value || '').trim();
+    expect(helpers.findGlossarySegment(segments, { entryId: 'b', text: 'Water' }, normalize)).toBe(segments[1]);
+    expect(helpers.findGlossarySegment(segments, { entryId: 'b', field: 'definition' }, normalize)).toBeNull();
+    const original = window.__alloPrepareReadAloud;
+    const progress = vi.fn();
+    const signal = new AbortController().signal;
+    const prepare = vi.fn(async () => ({ generated: 1, remaining: 1, bytes: 32 }));
+    window.__alloPrepareReadAloud = prepare;
+    try {
+      const result = await helpers.prepareGlossarySegments(segments, {
+        includeTerms: false, includeDefinitions: true, languages: [' spanish '],
+      }, progress, { signal });
+      expect(prepare).toHaveBeenCalledWith(undefined, progress, { signal, entries: [segments[2], segments[3]] });
+      expect(result).toMatchObject({ total: 2, prepared: 1, ready: 1, estimatedBytes: 32 });
+    } finally {
+      if (original === undefined) delete window.__alloPrepareReadAloud;
+      else window.__alloPrepareReadAloud = original;
+    }
   });
 
   it('keeps the built and deployed audio-service artifacts synchronized', () => {
