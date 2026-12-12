@@ -18673,7 +18673,7 @@
     "rebuild_lesson_step_missing": "ယတဘၣ်ထွဲတဆီအံၤလၢ plan အပူၤဘၣ်.",
     "rebuild_lesson_step_none": "plan အပူၤဒံးတအိၣ်တဆီဘၣ်.",
     "rebuild_lesson_step_which": "တဆီမနုၤလဲၣ်?",
-    "run_lesson_blueprint": "Generate the lesson plan",
+    "run_lesson_blueprint": "တ့ထီၣ် lesson plan",
     "run_lesson_blueprint_done": "plan တ့ထီၣ်အံၤ — နကွၢ်တဆီတဆီလၢ card အဖီခိၣ်သ့.",
     "run_lesson_blueprint_hint": "တ့ထီၣ် resource ခဲလၢာ်လၢ plan အခဲအံၤအပူၤ",
     "cancelled": "Ta bluh htee. Ta htee ha k’thu ta ta hku bluh htee.",

@@ -1,6 +1,6 @@
 {
   "version": 2,
-  "generated": "2026-12-12T21:25:30.339Z",
+  "generated": "2026-12-12T21:43:45.037Z",
   "count": 63,
   "total_keys_expected": 222907,
   "stemShards": 12,
@@ -319,7 +319,7 @@
       "endonym": "ကညီကျိာ်",
       "provenance": "partial-draft",
       "keys": 104680,
-      "bytes": 3282189,
+      "bytes": 3282195,
       "updated": "2026-12-12",
       "stemShards": 12,
       "stemBytes": 6401841

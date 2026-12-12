@@ -431,6 +431,7 @@ describe('runtime graph future-build integration', () => {
     expect(first).toBeGreaterThan(-1); expect(last).toBeGreaterThan(first);
     const writes = vi.fn(), primary = vi.fn(() => ({ assets: { fixture: {} }, releaseId: 'fixture' }));
     const scope = vm.createContext({ ROOT: 'fixture', mode: 'dev', gitHash: 'a'.repeat(40), content: 'host', console: { log() {} },
+      dryRun: false, hasFlag: () => false,
       assertPrivateLoaderCoverage: () => { throw Error('uncompiled private guard'); }, buildBrowserDeliveryManifest: primary,
       buildBrowserDeliveryHostBlock: () => 'primary', replaceBrowserDeliveryHostBlock: (before, block) => before + '|' + block,
       assertVendorAssets: () => ({ catalog: {} }), buildOptionalDeliveryBlock: () => 'optional', replaceOptionalDeliveryBlock: (before, block) => before + '|' + block,
@@ -441,5 +442,15 @@ describe('runtime graph future-build integration', () => {
     expect(() => scope.finalize(false)).toThrow(/uncompiled private guard/); expect(primary).not.toHaveBeenCalled(); expect(writes).not.toHaveBeenCalled();
     scope.assertPrivateLoaderCoverage = () => ({}); scope.finalize(false);
     expect(scope.content).toBe('host|primary|optional|runtime'); expect(writes).not.toHaveBeenCalled();
+    const sounds = vi.fn(), pipeline = vi.fn();
+    scope.require = name => ({
+      './dev-tools/build_word_sounds_shared.cjs': { run: sounds },
+      './dev-tools/build_doc_pipeline_browser.cjs': { sync: pipeline },
+    })[name];
+    scope.dryRun = true;
+    scope.finalize(false);
+    expect(sounds).toHaveBeenCalledWith(true);
+    expect(pipeline).toHaveBeenCalledWith(true);
+    expect(writes).not.toHaveBeenCalled();
   });
 });

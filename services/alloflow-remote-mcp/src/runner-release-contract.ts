@@ -10,7 +10,7 @@ export const RUNNER_RELEASE_CONTRACT = {
   },
   "build": {
     "runnerBuildSha256": "e3301e55bd9154a15c34a0b73411e150726efd1c22eed5a5e64c043114280ba8",
-    "manifestSha256": "0970381eeda37147a61f877abd761af5a4cef72b1fb7388755d76d5bbc38a557"
+    "manifestSha256": "4ed52c5dd638fbf509b2747650e16e567f7c97be019d56413c2feb11a3574056"
   },
   "modelConfig": {
     "geminiBase": "http://gemini.internal/v1beta/models"

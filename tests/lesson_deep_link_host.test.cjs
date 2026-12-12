@@ -112,6 +112,7 @@ test('only a completed successful linked import opens Class & Materials without 
   const lesson = { title: 'Approved example', history: [{ id: 'new-resource' }] };
   let complete;
   const context = vm.createContext({
+    window: { React: {} },
     communityCatalogLessonSlug: slug,
     loadProjectFromJson: value => { calls.push(['import', value]); return new Promise(resolve => { complete = resolve; }); },
     setHasSelectedMode: value => calls.push(['mode', value]),
@@ -121,6 +122,10 @@ test('only a completed successful linked import opens Class & Materials without 
     setGuidedMode: value => calls.push(['guided', value]),
     setActiveSidebarTab: value => calls.push(['sidebar', value]),
   });
+  // Exercise the host forwarder with the shipped handler and the same live dependencies.
+  vm.runInContext(fs.readFileSync(path.join(root, 'host_handlers_module.js'), 'utf8'), context);
+  const handlers = context.window.AlloModules.createHostHandlers(context);
+  context._alloHostHandlers = () => handlers;
   vm.runInContext(section(source, 'IMPORT') + '\nthis.importLesson = handleImportCatalogLesson;', context);
   assert.deepEqual(calls, [], 'Defining the import callback must not invoke it');
   const pending = context.importLesson(lesson);
