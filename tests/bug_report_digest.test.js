@@ -1,7 +1,10 @@
 import { afterEach, describe, expect, it, vi } from 'vitest';
 import { readFileSync } from 'node:fs';
-import { DatabaseSync } from 'node:sqlite';
+import { createRequire } from 'node:module';
 import { webcrypto } from 'node:crypto';
+
+// Keep the native SQLite module out of Vitest's browser bundler.
+const { DatabaseSync } = createRequire(import.meta.url)('node:sqlite');
 
 // Execute the production class against actual SQLite. Only the Workers base
 // class/binding transport is replaced; no SQL matching mock or live services.

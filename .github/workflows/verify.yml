@@ -85,6 +85,8 @@ jobs:
           node-version: '24'
           cache: 'npm'
       - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Install manifest-verified EPUBCheck files for headless remediation
+        run: node desktop/mcp/fetch_epubcheck.cjs
       - name: Install React 18 for remediation browser harnesses
         run: npm ci --ignore-scripts --no-audit --no-fund --prefix desktop/web-app
       - name: Install local-fixture browser
