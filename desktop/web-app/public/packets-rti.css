@@ -95,3 +95,11 @@
   #printout .room-sheet h3 { margin-top: .9em; }
   #printout .room-sheet p { margin: .62em 0; }
 }
+
+/* Study lock dialogs */
+.rti-lock { box-sizing: border-box; width: min(34rem, calc(100vw - 2rem)); max-height: calc(100dvh - 2rem); overflow: auto; border: 1px solid var(--line-strong); border-radius: var(--radius); padding: 1.25rem 1.4rem; color: var(--text); background: var(--surface); }
+@media print { dialog.rti-lock { display: none !important; } }
+.rti-lock::backdrop { background: rgb(0 0 0 / .45); }
+.rti-lock h2 { font-size: 1.3rem; margin: 0 0 .5rem; color: var(--ink); }
+.rti-lock .rti-code { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; font-size: 1.35rem; letter-spacing: .06em; font-weight: 700; padding: .6rem .8rem; background: var(--note); border-radius: 7px; user-select: all; overflow-wrap: anywhere; }
+.rti-lock .rti-lock-note { min-height: 1.5em; color: var(--muted); }

@@ -40,6 +40,68 @@
     var v = String(word == null ? '' : word).trim();
     return !/^[a-zA-Z]+$/.test(v) || v.length < 2 || v.length > MAX_LETTERS || !/[aeiouy]/i.test(v);
   }
+  // The dictionary blocklist handles whole words. These short English lists also
+  // cover generated tile orders, wrong letters and partially built answers.
+  // Keep the prefix list narrower so ordinary words such as "button" still work.
+  var RUDE_RUNS = ['anal', 'anus', 'arse', 'ass', 'bitch', 'boob', 'butt', 'cock', 'crap', 'cum', 'cunt', 'damn', 'dick', 'dildo',
+    'dyke', 'fag', 'fuck', 'fuk', 'jizz', 'kike', 'nazi', 'nigg', 'penis', 'piss', 'poop', 'porn', 'pube', 'pussy', 'rape',
+    'sex', 'shit', 'slut', 'spic', 'tits', 'turd', 'twat', 'vagina', 'wank', 'whore'];
+  var RUDE_PREFIXES = ['anal', 'anus', 'arse', 'ass', 'bitch', 'cock', 'cum', 'cunt', 'damn', 'dick', 'dyke', 'fag', 'fuck',
+    'nazi', 'nigg', 'penis', 'piss', 'porn', 'pube', 'rape', 'sex', 'shit', 'slut', 'turd', 'twat', 'wank', 'whore'];
+  // Built letter by letter in the student's file: its first letters are on the screen alone for a moment.
+  var BUILT_IN_ORDER = ['word_scramble', 'spelling_bee', 'orthography'];
+  function visibleLetters(text) {
+    return String(text == null ? '' : text).toLowerCase().replace(/['’\- .]/g, '');
+  }
+  function rudeRun(text, original) {
+    var t = visibleLetters(text), before = visibleLetters(original);
+    // Ignore only a run already present in the target at this exact position.
+    // Even if the target contains one, a replacement can introduce a second.
+    for (var i = 0; i < RUDE_RUNS.length; i++) {
+      var run = RUDE_RUNS[i];
+      for (var at = t.indexOf(run); at >= 0; at = t.indexOf(run, at + 1)) {
+        if (before.slice(at, at + run.length) !== run) return run;
+      }
+    }
+    return null;
+  }
+  function rudePrefix(word) {
+    var t = visibleLetters(word);
+    for (var i = 0; i < RUDE_PREFIXES.length; i++) if (t.length > RUDE_PREFIXES[i].length && t.indexOf(RUDE_PREFIXES[i]) === 0) return RUDE_PREFIXES[i];
+    return null;
+  }
+  // Only these activities show an unfinished answer from left to right.
+  function wordStartActivities(activities) {
+    return BUILT_IN_ORDER.filter(function (id) { return Array.isArray(activities) && activities.indexOf(id) >= 0; });
+  }
+  function wordsToReview(words) {
+    return words.filter(function (word) { return !!rudePrefix(word); });
+  }
+  // Every run of 3 or more letters inside a string of letters that is a blocked dictionary word (tiles "stit": "tit").
+  function blockedRun(text, isBlocked) {
+    var t = visibleLetters(text);
+    if (typeof isBlocked !== 'function') return null;
+    if (t.length < 3 && isBlocked(t)) return t;
+    for (var a = 0; a < t.length; a++) for (var b = a + 3; b <= t.length; b++) if (isBlocked(t.slice(a, b))) return t.slice(a, b);
+    return null;
+  }
+  // Word Scramble tiles in a first order that spells nothing rude: the order given when it is clean, else the first
+  // clean turn of it (each tile moved one place on, then pairs swapped), else null. Never the word itself.
+  function cleanTiles(letters, word, isBlocked) {
+    var answer = visibleLetters(word);
+    var bad = function (ls) {
+      var t = visibleLetters(ls.join(''));
+      return t === answer || !!rudeRun(t) || !!blockedRun(t, isBlocked);
+    };
+    if (!bad(letters)) return letters;
+    var n = letters.length;
+    for (var r = 1; r < n; r++) { var turned = letters.slice(r).concat(letters.slice(0, r)); if (!bad(turned)) return turned; }
+    for (var i = 0; i < n; i++) for (var j = i + 1; j < n; j++) {
+      var swapped = letters.slice(); var t = swapped[i]; swapped[i] = swapped[j]; swapped[j] = t;
+      if (!bad(swapped)) return swapped;
+    }
+    return null;
+  }
   // The older rule (place in the reading-library frequency list, built from old books). It applies
   // only when the word list carries no child-book column, or when the caller passes maxRank.
   var DEFAULT_MAX_RANK = 4000;
@@ -727,7 +789,16 @@
       var w = String(word || '').toLowerCase(), k = key(w);
       return k && own(familiar, k) ? familiar[k].filter(function (x) { return x !== w; }) : [];
     };
-    return { pron: pron, sameSound: sameSound, rhymes: rhymes, lastRime: lastRime, homophones: homophones, maySound: maySound, mayRhyme: mayRhyme };
+    function nearBlocked(word) {
+      var row = wordlist && typeof wordlist.get === 'function' && wordlist.get(word);
+      return !!row && row.nearBlocked === true;
+    }
+    function unsafeSpelling(other, word) {
+      return (wordlist && typeof wordlist.isBlocked === 'function' && wordlist.isBlocked(other)) ||
+        nearBlocked(other) || !!rudeRun(other, word);
+    }
+    return { pron: pron, sameSound: sameSound, rhymes: rhymes, lastRime: lastRime, homophones: homophones, maySound: maySound, mayRhyme: mayRhyme,
+      nearBlocked: nearBlocked, unsafeSpelling: unsafeSpelling };
   }
   var REROLL_SOUNDS = 'b d f g k l m n p r s t v w y z h j a e i o u sh ch th ng ar or er ee ay oa oo'.split(' ');
   var REROLL_CHIPS = 's t m p k n r l b g f h d sh ch th a e i o u v z j w y'.split(' ');
@@ -941,11 +1012,18 @@
     var letter = boards.missing_letter;
     if (letter && Array.isArray(letter.options) && letter.correctLetter) {
       var at = letter.hiddenIndex, ok = letter.correctLetter;
-      var spells = function (o) { var other = word.slice(0, at) + o + word.slice(at + 1); return tools.homophones(word).indexOf(other) >= 0; };
+      // Pick replacements once. A second filter must not put a homophone
+      // back into a board while replacing an unsafe spelling, or vice versa.
+      var similar = tools.homophones(word), unsafe = false;
+      var spells = function (o) {
+        var other = word.slice(0, at) + o + word.slice(at + 1);
+        if (tools.unsafeSpelling(other, word)) { unsafe = true; return true; }
+        return similar.indexOf(other) >= 0;
+      };
       var vowel = 'aeiou'.indexOf(ok) >= 0 || (ok === 'y' && !/[aeiou]/.test(word));
       var spare = (vowel ? 'aeiou' : 'bcdfghjklmnprstvwz').split('').filter(function (o) { return o !== ok && letter.options.indexOf(o) < 0 && !spells(o); });
       letter.options = letter.options.map(function (o) { return o !== ok && spells(o) ? spare.shift() || null : o; }).filter(Boolean);
-      if (letter.options.length < 2) drop('missing_letter', 'every other letter spells a word that sounds the same');
+      if (letter.options.length < 2) drop('missing_letter', unsafe ? 'no suitable alternative letter' : 'every other letter spells a word that sounds the same');
     }
     var same = (boards.spelling_bee || boards.orthography) ? tools.homophones(word) : [];
     if (same.length) {
@@ -1493,6 +1571,9 @@
     var except = function (word, activity, reason) { exceptions.push({ word: word, activity: activity, reason: reason }); };
     var asked = (Array.isArray(opts.words) ? opts.words : String(opts.words || '').split(/[\s,]+/)).map(function (w) { return String(w || '').trim().toLowerCase(); }).filter(Boolean);
     var askedActivities = (Array.isArray(opts.activities) && opts.activities.length ? opts.activities : ['isolation']).map(String).filter(function (id, i, all) { return all.indexOf(id) === i; });
+    // These choices belong to the maker. Keep them out of the student file and
+    // never let them override the dictionary or the checks on generated choices.
+    var reviewed = Array.isArray(opts.reviewedWordStarts) ? opts.reviewedWordStarts : [];
     var adapters = loader.ADAPTERS || {};
     var activities = askedActivities.filter(function (id) {
       if (SUPPORTED.indexOf(id) >= 0 && own(adapters, id)) return true;
@@ -1759,10 +1840,24 @@
         oneRightAnswer(item, soundCore, tools, function (id, reason) { delete item.activityItems[id]; guarded[id + '|' + item.word] = true; except(item.word, id, reason); });
         // Last guard: a blocked word on a board removes that board. So does a soft word, unless it is one
         // of the words the teacher gave (their own word may sit among the choices of another of their words).
+        // Preserve deliberate teacher words, but check all generated choices.
+        var refuse = function (id, reason) { delete item.activityItems[id]; guarded[id + '|' + item.word] = true; except(item.word, id, reason); };
+        var soundsBlocked = function (word) { return words.indexOf(word) < 0 && tools.nearBlocked(word); };
         activities.forEach(function (id) {
-          var shown = boardWords(id, item.activityItems[id]);
-          if (shown.some(blocked)) { delete item.activityItems[id]; guarded[id + '|' + item.word] = true; except(item.word, id, 'an answer choice is on the blocklist'); }
-          else if (shown.some(function (word) { return softWord(word) && words.indexOf(word) < 0; })) { delete item.activityItems[id]; guarded[id + '|' + item.word] = true; except(item.word, id, 'an answer choice is a word the picker does not offer'); }
+          var board = item.activityItems[id];
+          if (!board) return;
+          var shown = boardWords(id, board);
+          if (shown.some(blocked)) return refuse(id, 'an answer choice is on the blocklist');
+          if (shown.some(function (word) { return softWord(word) && words.indexOf(word) < 0; })) return refuse(id, 'an answer choice is a word the picker does not offer');
+          if (shown.some(soundsBlocked)) return refuse(id, 'an answer choice sounds like a word this tool does not use');
+          if (shown.some(function (word) { return words.indexOf(word) < 0 && !!rudeRun(word) && !(wordlist && typeof wordlist.get === 'function' && wordlist.get(word)); })) return refuse(id, 'an answer choice has letters that read as a rude word');
+          if (opts.filterWordStarts !== false && BUILT_IN_ORDER.indexOf(id) >= 0 && rudePrefix(item.word)
+              && reviewed.indexOf(item.word) < 0) return refuse(id, 'built letter by letter, its first letters spell a word this tool does not show');
+          if (id === 'word_scramble' && Array.isArray(board.letters) && board.letters.length > 1) {
+            var tiles = cleanTiles(board.letters, item.word, blocked);
+            if (!tiles) return refuse(id, 'no suitable tile order');
+            board.letters = tiles;
+          }
         });
         // A split the teacher gave is theirs to judge.
         if (item.activityItems.mapping && !spelledByTeacher(item.word) && suspectSplit(wordUnits(core, item.word, item.phonemes))) {
@@ -2576,6 +2671,13 @@
 
   function pickWords(criteria, context) {
     var c = criteria || {}, ctx = context || {};
+    var filterStarts = c.filterWordStarts !== false && wordStartActivities(c.activities).length > 0;
+    // Before sampling, so a skipped word can be replaced even in a mixed pick.
+    function skipWordStart(word, reasons) {
+      if (!filterStarts || !rudePrefix(word)) return false;
+      reasons.wordStarts = (reasons.wordStarts || 0) + 1;
+      return true;
+    }
     var wordlist = ctx.wordlist, core = ctx.core, dictionary = ctx.dictionary;
     if (!wordlist || typeof wordlist.rows !== 'function') throw new Error('pickWords needs wordlist (word_sounds_wordlist_en.js)');
     if (!core || typeof core.soundAnalysis !== 'function') throw new Error('pickWords needs core (createWordSoundsCore)');
@@ -2744,6 +2846,7 @@
         }
         if (requireClip && !row.hasClip) { mReasons.noRecording++; return; }
         if (exclude[row.word]) { mReasons.excluded++; return; }
+        if (skipWordStart(row.word, mReasons)) return;
         mPool.push(row.word);
         mSoundCount[row.word] = row.sounds;
         mCommon[row.word] = hasChildBooks ? Number(row.zipf) || 0 : row.rank > 0 ? -row.rank : -1e9;
@@ -2863,6 +2966,7 @@
       }
       if (requireClip && !row.hasClip) { reasons.noRecording++; return; }
       if (exclude[row.word]) { reasons.excluded++; return; }
+      if (skipWordStart(row.word, reasons)) return;
       pool.push(row.word);
       soundCount[row.word] = row.sounds;
       // How common the word is: its Zipf in the children's books (CYP-LEX), else its reading-library rank.
@@ -2942,6 +3046,7 @@
     var any = function () { return true; };
     return buildPacket({ words: opts.words, activities: opts.activities, seed: opts.seed, core: opts.core, loader: opts.loader, wordlist: opts.wordlist,
       knownWords: opts.knownWords, length: opts.length, noFile: true,
+      filterWordStarts: opts.filterWordStarts, reviewedWordStarts: opts.reviewedWordStarts,
       banks: { phonemes: standIn(any), isolation: standIn(any), instructions: standIn(any), kokoroWords: standIn(voiced) } }).then(function (result) {
       var by = {};
       result.manifest.activities.asked.forEach(function (id) { by[id] = { questions: result.manifest.items.byActivity[id] || 0, noRecording: 0, other: 0 }; });
@@ -2959,6 +3064,7 @@
     CHOICE_LEVELS: CHOICE_LEVELS.slice(),
     trialBuild: trialBuild,
     DEFAULT_MAX_RANK: DEFAULT_MAX_RANK, DEFAULT_MIN_ZIPF: DEFAULT_MIN_ZIPF, DEFAULT_MIN_BOOKS: DEFAULT_MIN_BOOKS, CMUDICT_NOTICE: CMUDICT_NOTICE,
+    wordStartActivities: wordStartActivities, wordsToReview: wordsToReview,
     buildPacket: buildPacket, pickWords: pickWords, MAX_LETTERS: MAX_LETTERS, GRADE_MAX_LETTERS: GRADE_MAX_LETTERS, WIDER_LEVELS: WIDER_LEVELS.slice(), stageList: stageList, pcmToWavUri: pcmToWavUri,
     // A student's code name in a file (the file fills it in when it opens).
     codeName: codeName, withCodeName: withCodeName,
@@ -2967,7 +3073,7 @@
     OPENMOJI_CREDIT: OPENMOJI_CREDIT, openMojiCredit: openMojiCredit, openMojiNotice: openMojiNotice,
     // The teacher's own material (opts.own): what it may hold, and the credit sentence for a picture.
     SOUND_LABELS: SOUND_LABELS.slice(), OWN_LIMITS: OWN_LIMITS, OPEN_LICENSE: OPEN_LICENSE, SHARE_ALIKE_NOTICE: SHARE_ALIKE_NOTICE, OWN_PICTURE_LINE: OWN_PICTURE_LINE, creditLine: creditLine,
-    _internals: { questionOrder: questionOrder, mixedOrder: mixedOrder, createPackLogic: createPackLogic, mulberry32: mulberry32, seedFor: seedFor, wordUnits: wordUnits, fitsStage: fitsStage, suspectSplit: suspectSplit, stageOf: stageOf, compileStages: compileStages, withCredits: withCredits, svgDataUri: svgDataUri, readOwn: readOwn },
+    _internals: { rudeRun: rudeRun, rudePrefix: rudePrefix, blockedRun: blockedRun, cleanTiles: cleanTiles, RUDE_RUNS: RUDE_RUNS, RUDE_PREFIXES: RUDE_PREFIXES, questionOrder: questionOrder, mixedOrder: mixedOrder, createPackLogic: createPackLogic, mulberry32: mulberry32, seedFor: seedFor, wordUnits: wordUnits, fitsStage: fitsStage, suspectSplit: suspectSplit, stageOf: stageOf, compileStages: compileStages, withCredits: withCredits, svgDataUri: svgDataUri, readOwn: readOwn },
   };
   if (root) root.AlloPacketBuilder = api;
   if (typeof module !== 'undefined' && module.exports) module.exports = api;

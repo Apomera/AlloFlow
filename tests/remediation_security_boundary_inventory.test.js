@@ -78,8 +78,12 @@ describe('remediation security-boundary inventory', () => {
   });
 
   it('sanitizes every executable remediation HTML download boundary', () => {
-    const batchZip = sliceAround(pipeline, '_accessible.html`', 1800, 1400);
-    expect(batchZip).toContain('_alloSanitizeRemediationHtml');
+    const batchZip = sliceBetween(pipeline, 'const downloadBatchResults = async', 'const _addBatchPdf = async');
+    expect(batchZip).toContain('const html = _alloSanitizeRemediationHtml(f.result.accessibleHtml);');
+    expect(batchZip).toContain('await _alloCreateVerificationHtmlBinding(html)');
+    expect(batchZip).toContain("const name = safeName + '_accessible.html';");
+    expect(batchZip).toContain('zip.file(name, html);');
+    expect(batchZip).not.toMatch(/zip\.file\([^\n]+,\s*f\.result\.accessibleHtml\s*\)/);
 
     const multiSession = sliceAround(view, 'Download progress so far', 1800, 500);
     expect(multiSession).toContain('_viewSanitizeMarkupForExport');

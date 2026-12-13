@@ -526,6 +526,16 @@
         </div>
       </details>
 
+      <fieldset id="word-start-filter" hidden>
+        <legend>Spelling word filter</legend>
+        <label class="radio"><input type="checkbox" id="f-word-start-filter" checked autocomplete="off" aria-describedby="word-start-hint"> <span>Skip words with potentially vulgar beginnings in automatic picks</span></label>
+        <p id="word-start-hint" class="hint"></p>
+        <div id="word-start-review" class="note" hidden>
+          <p id="word-start-warning" role="status" aria-atomic="true"></p>
+          <label id="word-start-keep" class="radio"><input type="checkbox" id="f-keep-word-starts" autocomplete="off" aria-describedby="word-start-warning"> <span>Keep the listed words in this packet</span></label>
+        </div>
+      </fieldset>
+
       <div class="actions">
         <button type="button" class="btn" id="back-2">Back</button>
         <button type="button" class="btn btn-primary push" id="next-2">Next: make the file</button>

@@ -347,3 +347,7 @@ __pycache__/
 /docs/reflective_journal_chatgpt_entry_2026-07-04.md
 /_journal_paths.txt
 /_skill_journal.txt
+
+# Pilot branding stays on the builder's machine (see dev-tools/learning-bridge/README.md, Pilot pages)
+dev-tools/learning-bridge/brands.local.json
+dev-tools/learning-bridge/README.pilot.local.md

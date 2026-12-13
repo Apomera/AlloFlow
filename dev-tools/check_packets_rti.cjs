@@ -9,12 +9,23 @@ const http = require('node:http');
 const assert = require('node:assert/strict');
 const { chromium } = require('playwright');
 const zip = require('../packets_zip.js');
-const { plan } = require('./build_packets_site.cjs');
+const { plan, MANIFEST } = require('./build_packets_site.cjs');
 const asset = arg => process.argv.find(a => a.startsWith('--' + arg + '='))?.split('=').slice(1).join('=');
 const root = path.resolve(asset('root') || path.join(__dirname, '..'));
 const capture = asset('capture');
 const pages = ['packets.html', 'packets-results.html', 'packets-rti.html'];
-const allowed = plan({ pages }).files;
+const allowed = new Set(plan({ pages }).files.keys());
+// A Learning Lab build adds these assets to Packets pages. Serve exactly
+// those declared additions so the HTTP test exercises the same UI as file:.
+if (asset('root') && fs.existsSync(path.join(root, MANIFEST))) {
+  const built = JSON.parse(fs.readFileSync(path.join(root, MANIFEST), 'utf8'));
+  if (built.source === 'dev-tools/learning-bridge/build.cjs') {
+    for (const name of ['themes.js', 'brand.js', 'mark.svg']) {
+      assert(built.entries.some(entry => entry.path === name), 'Missing Lab asset ' + name);
+      allowed.add(name);
+    }
+  }
+}
 const server = http.createServer((request, reply) => {
   const file = request.url.slice(1).split('?')[0];
   if (!allowed.has(file) || !fs.existsSync(path.join(root, file))) return reply.writeHead(404).end();
@@ -47,6 +58,46 @@ async function run() {
       await click(selector);
       return fs.readFileSync(await (await dl).path(), encoding);
     };
+    // These fixtures never use real staff or student records. Check the downloaded
+    // file, not just the status message, and decrypt it only inside this test page.
+    const testPass = 'maple river window seven';
+    const lockBox = page.locator('dialog.rti-lock[open]');
+    const plainStudy = (text, pass = testPass) => page.evaluate(async ([raw, secret]) =>
+      (await window.AlloRTIVault.unlock(JSON.parse(raw), secret)).file, [text, pass]);
+    async function setLock(pass = testPass) {
+      const fields = lockBox.locator('input[type=password]');
+      await fields.nth(0).fill(pass);
+      await fields.nth(1).fill(pass);
+      await fields.nth(1).press('Enter');
+      const code = await lockBox.locator('.rti-code').textContent();
+      assert.match(code, /^([A-Z0-9]{4}-){4}[A-Z0-9]{4}$/);
+      assert.equal(await lockBox.getByRole('button', { name: 'Save study' }).isDisabled(), true);
+      assert.equal(await lockBox.locator('h2').evaluate(el => el === document.activeElement), true);
+      return code;
+    }
+    async function firstSave(selector, pass = testPass) {
+      await click(selector);
+      const code = await setLock(pass);
+      await lockBox.getByRole('checkbox').check();
+      const [dl] = await Promise.all([page.waitForEvent('download'), lockBox.getByRole('button', { name: 'Save study' }).click()]);
+      assert.doesNotMatch(dl.suggestedFilename(), /TESTONLY|TRIAL|EAST|P001|arithmetic|maze/);
+      const text = fs.readFileSync(await dl.path(), 'utf8');
+      assert.equal(JSON.parse(text).kind, 'packets-rti-locked/1');
+      assert.equal(text.includes(pass) || text.includes(code), false);
+      return { text, code };
+    }
+    async function unlockStudy(secret = testPass) {
+      const field = lockBox.locator('input[type=password]');
+      await field.fill(secret);
+      await field.press('Enter');
+      await lockBox.waitFor({ state: 'hidden' });
+      await page.locator('#main[aria-busy]').waitFor({ state: 'hidden' });
+    }
+    const allowExport = () => page.once('dialog', async d => {
+      const message = d.message();
+      await d.accept();
+      assert.match(message, /not encrypted/);
+    });
     const printReport = async (selector, name) => {
       await page.evaluate(() => { window.print = () => {}; });
       await click(selector);
@@ -300,6 +351,10 @@ async function run() {
     await upload('#load-reference', 'practice-reference.json', ref);
     await page.waitForSelector('#comparison table');
     assert.match(await page.locator('#comparison').innerText(), /Below P10/);
+    page.once('dialog', d => d.dismiss());
+    await click('#export-scores');
+    assert.match(await page.locator('#status').innerText(), /Nothing was downloaded/);
+    allowExport();
     const exportsBefore = await download('#export-scores');
     assert.match(exportsBefore, /"REV1","Below P10"/);
     await click('#stability-fold > summary');
@@ -337,13 +392,38 @@ async function run() {
     await click('#alternate-zip');
     assert.match(await page.locator('#status').innerText(), /eligible codes/);
     await check('order', 'order-list', '4 assigned');
-    const withOrder = await download('#save-study');
+    let abortedDownloads = 0;
+    const countAborted = () => { abortedDownloads++; };
+    page.on('download', countAborted);
+    await click('#save-study');
+    await lockBox.waitFor();
+    await page.keyboard.press('Escape');
+    await lockBox.waitFor({ state: 'hidden' });
+    await click('#save-study');
+    await setLock();
+    await lockBox.getByRole('button', { name: 'Cancel' }).click();
+    await lockBox.waitFor({ state: 'hidden' });
+    page.off('download', countAborted);
+    assert.equal(abortedDownloads, 0);
+    const { text: withOrder } = await firstSave('#save-study');
+    await upload('#verify-study', 'unencrypted.json', priorStudy);
+    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('not locked'));
     await upload('#verify-study', 'order.json', withOrder);
     await page.waitForFunction(() => document.querySelector('#state').textContent.includes('Saved copy verified'));
     await click('#clear');
     await upload('#open', 'order.json', withOrder);
+    await lockBox.waitFor();
+    await page.keyboard.press('Escape');
+    await lockBox.waitFor({ state: 'hidden' });
+    await page.waitForFunction(() => document.querySelector('#status').textContent.includes('Not opened'));
+    await upload('#open', 'order.json', withOrder);
+    await lockBox.locator('input').fill('a different test passphrase');
+    await lockBox.getByRole('button', { name: 'Open' }).click();
+    await lockBox.getByRole('alert').filter({ hasText: 'does not open' }).waitFor();
+    await unlockStudy();
     await step('evidence');
     await click('#order-fold summary');
+    allowExport();
     assert.equal(await download('#order-save'), orders);
     await click('#analysis-fold > summary');
     await page.fill('#allocation-share', '30');
@@ -381,6 +461,8 @@ async function run() {
     await page.waitForFunction(() => document.querySelector('#state').textContent.includes('Saved copy verified'));
     await click('#clear');
     await upload('#open', 'planned.json', locked);
+    await unlockStudy();
+    allowExport();
     await step('evidence');
     await click('#analysis-fold > summary');
     assert.equal(await download('#allocation-save'), splitCsv);
@@ -395,15 +477,17 @@ async function run() {
     await upload('#roster', 'roster.csv', 'code,site\nP001,EAST\nP002,EAST');
     await page.waitForFunction(() => document.querySelector('#state').textContent.includes('2 eligible'));
     await click('#partner-setup summary');
-    const second = await download('#partner-save');
-    assert.equal(JSON.parse(second).data.config.measure, 'arithmetic');
-    assert.equal(JSON.parse(second).data.roster.length, 2);
-    assert.equal(JSON.parse(second).data.rows.length, 0);
+    const { text: second, code: recovery } = await firstSave('#partner-save');
+    const partner = await plainStudy(second);
+    assert.equal(partner.data.config.measure, 'arithmetic');
+    assert.equal(partner.data.roster.length, 2);
+    assert.equal(partner.data.rows.length, 0);
     const emptyStaff = await download('#save-study');
     await upload('#verify-study', 'empty.json', emptyStaff);
     await page.waitForFunction(() => document.querySelector('#state').textContent.includes('Saved copy verified'));
     await step('checks');
     await check('checks', 'form-meta', '180 seconds');
+    allowExport();
     const html = await download('#download');
     assert.ok(html.includes('rti1-maze-g9-a'));
     await page.selectOption('#recipient', 'P002');
@@ -586,17 +670,18 @@ async function run() {
     await click('#analyze');
     assert.match(await page.locator('#research').innerText(), /NEAR.*0 matched/);
     const staff = await download('#save-study');
-    assert.equal(JSON.parse(staff).data.plans.length, 1);
-    assert.equal(JSON.parse(staff).data.visits.length, 2);
-    assert.equal(JSON.parse(staff).data.unscored.length, 1);
-    assert.equal(JSON.parse(staff).data.rows.length, 1);
-    assert.equal(JSON.parse(staff).data.outcomes.length, 2);
-    assert.equal(JSON.parse(staff).data.rooms.length, 2);
-    assert.equal(JSON.parse(staff).data.schedule.length, 3);
-    assert.equal(JSON.parse(staff).data.instruction.length, 4);
-    assert.equal(JSON.parse(staff).data.allocation.method, 'list');
-    assert.equal(staff.includes('arithmetic'), false);
-    assert.equal(staff.includes('responses'), false);
+    const reopened = await plainStudy(staff);
+    assert.equal(reopened.data.plans.length, 1);
+    assert.equal(reopened.data.visits.length, 2);
+    assert.equal(reopened.data.unscored.length, 1);
+    assert.equal(reopened.data.rows.length, 1);
+    assert.equal(reopened.data.outcomes.length, 2);
+    assert.equal(reopened.data.rooms.length, 2);
+    assert.equal(reopened.data.schedule.length, 3);
+    assert.equal(reopened.data.instruction.length, 4);
+    assert.equal(reopened.data.allocation.method, 'list');
+    assert.equal(JSON.stringify(reopened).includes('arithmetic'), false);
+    assert.equal(JSON.stringify(reopened).includes('responses'), false);
     await upload('#verify-study', 'stale.json', emptyStaff);
     await page.waitForFunction(() => document.querySelector('#status').textContent.includes('does not match'));
     page.once('dialog', d => d.dismiss());
@@ -606,6 +691,7 @@ async function run() {
     await page.waitForFunction(() => document.querySelector('#state').textContent.includes('Saved copy verified'));
     await click('#clear');
     await upload('#open', 'staff.json', staff);
+    await unlockStudy(recovery);
     await page.waitForFunction(() => document.querySelector('#state').textContent.includes('1 record'));
     await step('norms');
     await check('reopen', 'summary', '50%');
@@ -616,6 +702,11 @@ async function run() {
     assert.match(await page.locator('#pilot-report').innerText(), /Schedule 1/);
     assert.equal(await page.isHidden('#pair-fold'), true);
     assert.deepEqual(await page.evaluate(() => [localStorage.length, sessionStorage.length]), [0, 0]);
+    const again = await firstSave('#save-study', 'meadow river chalk board');
+    assert.notEqual(again.code, recovery);
+    assert.deepEqual((await plainStudy(again.text, again.code)).data, reopened.data);
+    await upload('#verify-study', 'saved-again.json', again.text);
+    await page.waitForFunction(() => document.querySelector('#state').textContent.includes('Saved copy verified'));
     await click('#clear');
     await page.fill('#study', 'READ');
     await page.selectOption('#measure', 'orf');
@@ -648,7 +739,7 @@ async function run() {
     await local.close();
     assert.deepEqual(errors, []);
     assert.deepEqual(issues, []);
-    console.log('RTI browser checks passed • hub, planner, rehearsal, paired studies, room logs, scheduling, instruction calendar, volunteer orders, planned comparisons, holdout, linkage, growth, ZIPs, timed return, backup checks, oral scoring, phone width, axe');
+    console.log('RTI browser checks passed • hub, planner, rehearsal, paired studies, room logs, scheduling, instruction calendar, volunteer orders, planned comparisons, holdout, linkage, growth, ZIPs, timed return, encrypted saves, recovery, cancellation, backup checks, oral scoring, phone width, axe');
   } finally { await browser.close(); }
 }
 run().catch(e => { console.error(e); process.exitCode = 1; }).finally(() => server.close());

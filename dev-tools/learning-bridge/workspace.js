@@ -84,6 +84,7 @@
     byId('feature1').focus({preventScroll:true});
   };
   function printPilot(includeStaff){
+    if(!window.labPilot)return;
     const sheet=byId('sheet'),page=byId('pilotOverview').content.cloneNode(true);
     page.querySelector('.pilotLabel').textContent=byId('product-name').textContent;
     page.querySelector('.pilotOrg').textContent=byId('organization').textContent;
@@ -92,7 +93,9 @@
       byId('tourReview')?
       'Open Review math work. Two fictional learners asked about 32 − 5. Compare their saved block models, then try the same problem together with a fresh model.':
       'In the lesson planner, choose Make ten to add. Model one example, ask students to explain a second, then use the exit ticket to choose a follow-up.';
-    page.querySelector('.pilotCredits').append(document.querySelector('.team').cloneNode(true));
+    const credits=byId('team').cloneNode(true);
+    credits.removeAttribute('id');
+    page.querySelector('.pilotCredits').append(credits);
     if(includeStaff){
       const extra=byId('staffPagesTemplate').content.cloneNode(true);
       const mast=page.querySelector('.pilotMast');
@@ -126,7 +129,7 @@
   }
   document.addEventListener('lab:view',layout);
   layout();
-  if(location.hash==='#district-tour'){
+  if(location.hash==='#district-tour'&&document.documentElement.dataset.pilot==='on'){
     byId('settings').click();
   }else if(location.hash==='#educators'){
     document.querySelectorAll('nav button')[1].click();

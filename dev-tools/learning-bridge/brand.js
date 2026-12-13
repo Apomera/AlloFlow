@@ -1,5 +1,6 @@
 (() => {
-  const key = 'lab-theme-v1';
+  const pilot=Boolean(window.labPilot);
+  const key = pilot?'lab-pilot-theme-v2':'lab-theme-v2';
   const themes=window.labThemes;
   const select = document.querySelector('#theme');
   const byId = id=>document.getElementById(id);
@@ -17,6 +18,32 @@
     if(location){
       location.hidden=!theme.place;
       location.querySelector('span').textContent=theme.place||'';
+    }
+    // Pilot parts (district tour, pilot overview, staff packet, team credits) show only in a build made with a local
+    // pilot brand file (build.cjs sets window.labPilot). The public build opens School setup on Branding instead.
+    document.documentElement.dataset.pilot=pilot?'on':'off';
+    // The root stores the mode too. Only toggle controls inside the page.
+    for(const node of document.body.querySelectorAll('[data-pilot]'))node.hidden=!pilot;
+    const heading=document.querySelector('#admin [data-setup-heading]');
+    if(heading)heading.textContent=pilot?'Explore the pilot':'Set up a student site';
+    const team=byId('team');
+    if(team){
+      team.replaceChildren();
+      for(const person of pilot&&Array.isArray(window.labPilot.team)?window.labPilot.team:[]){
+        const row=document.createElement('div'),strong=document.createElement('strong'),role=document.createElement('span');
+        strong.textContent=person.name;role.textContent=person.role;
+        row.append(strong,role,person.detail||'');
+        team.append(row);
+      }
+      team.hidden=!team.childElementCount;
+    }
+    const tabs=byId('sections')?[...byId('sections').children]:[];
+    if(tabs.length===3){
+      if(!pilot&&tabs[0].getAttribute('aria-pressed')==='true'){
+        tabs.forEach((tab,i)=>tab.setAttribute('aria-pressed',i===1));
+        ['branding','updates'].forEach((id,i)=>{if(byId(id))byId(id).hidden=i!==0;});
+      }
+      if(byId('tour'))byId('tour').hidden=!pilot||tabs[0].getAttribute('aria-pressed')!=='true';
     }
     const style = document.documentElement.style;
     style.setProperty('--sea',theme.color);

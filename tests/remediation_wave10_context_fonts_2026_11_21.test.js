@@ -455,8 +455,10 @@ describe('Wave 10A — First-party-first fontkit & font loaders + offline fallba
     // Case 2: fontkit available, but Noto font mirrors all blocked / returning SPA HTML -> records unicodeFontUnavailable
     const fakeWin2 = { fontkit: { create() {} } };
     const notoAttempts = [];
+    const recorded = [];
     const sb2 = vm.createContext({
       window: fakeWin2,
+      _recordPipelineNonFatal: (stage, code) => recorded.push([stage, code]),
       AbortController,
       setTimeout,
       clearTimeout,
@@ -494,6 +496,7 @@ describe('Wave 10A — First-party-first fontkit & font loaders + offline fallba
     expect(notoAttempts[0]).toBe('vendor/fonts/noto/NotoSansArabic-Regular.ttf');
     expect(notoAttempts[1]).toBe('https://alloflow-cdn.pages.dev/vendor/fonts/noto/NotoSansArabic-Regular.ttf');
     expect(notoAttempts.length).toBe(4);
+    expect(recorded).toContainEqual(['createTaggedPdf', 'unicode_font_embed']);
     expect(sb2.notes.some((n) => n.kind === 'unicodeFontUnavailable' && n.script === 'arabic' && n.fallback === 'Helvetica')).toBe(true);
     expect(fakeWin2.__alloFontFallbackNotes.some((n) => n.kind === 'unicodeFontUnavailable' && n.script === 'arabic')).toBe(true);
 

@@ -6,7 +6,7 @@
 //   node dev-tools/make_word_sounds_packet.cjs --sound sh --position first --shape CVC --count 10 --stage "G1 early" --activities isolation,counting --out packet.html
 // Other flags: --sounds 3  --spelling a_e  --max-rank 4000  --any-word (no recording needed)  --title "..."  --learner "..."
 //   --length 10  --show-letters  --keep-webm (ship WebM clips as they are when ffmpeg is missing)
-// WebM clips are converted to WAV with ffmpeg when it is on PATH.
+//   --keep-word-starts (allow reviewed --words with potentially vulgar initial letters in spelling activities)
 // Words voiced into word_audio_shards/ are read too, by following that store's index (any file layout).
 const fs = require('node:fs');
 const path = require('node:path');
@@ -100,7 +100,7 @@ function parseArgs(argv) {
     const name = argv[i];
     if (!/^--[a-z-]+$/.test(name)) throw new Error('Unexpected argument: ' + name);
     const key = name.slice(2);
-    if (['any-word', 'keep-webm', 'show-letters', 'help'].includes(key)) args[key] = true;
+    if (['any-word', 'keep-webm', 'show-letters', 'keep-word-starts', 'help'].includes(key)) args[key] = true;
     else { if (i + 1 >= argv.length) throw new Error('Missing value for ' + name); args[key] = argv[++i]; }
   }
   return args;
@@ -134,16 +134,26 @@ async function main(argv) {
   const { dictionary, core, loader, wordlist, builder } = loadParts();
   const seed = args.seed == null ? 1 : (/^\d+$/.test(args.seed) ? Number(args.seed) : args.seed);
   let words = args.words ? args.words.split(',').map(word => word.trim()).filter(Boolean) : null;
+  const activities = (args.activities || 'isolation').split(',').map(id => id.trim()).filter(Boolean);
+  const reviewedWordStarts = [];
+  if (words && builder.wordStartActivities(activities).length) {
+    const flagged = builder.wordsToReview(words.map(w => w.toLowerCase()));
+    if (flagged.length) {
+      console.warn('These words may briefly spell a vulgar word during spelling practice: ' + flagged.join(', ') + '. ' +
+        (args['keep-word-starts'] ? 'Keeping the reviewed words.' : 'Skipping them in those activities. Review and pass --keep-word-starts to include them.'));
+      if (args['keep-word-starts']) reviewedWordStarts.push(...flagged);
+    }
+  }
   let picked = null;
   if (!words) {
-    picked = builder.pickWords({ count: args.count ? Number(args.count) : 10, sounds: args.sounds ? Number(args.sounds) : undefined, shape: args.shape,
+    picked = builder.pickWords({ activities, count: args.count ? Number(args.count) : 10, sounds: args.sounds ? Number(args.sounds) : undefined, shape: args.shape,
       targetSound: args.sound, spellingPattern: args.spelling, position: args.position, stage: args.stage,
       maxRank: args['max-rank'] ? Number(args['max-rank']) : undefined, requireClip: !args['any-word'] }, { wordlist, core, dictionary, seed });
     words = picked.words;
   }
   const hasFfmpeg = ffmpegOnPath();
   if (!hasFfmpeg) console.log(args['keep-webm'] ? 'ffmpeg is not on PATH: WebM clips ship unconverted.' : 'ffmpeg is not on PATH: items whose clips are WebM become exceptions (or pass --keep-webm).');
-  const result = await builder.buildPacket({ words, activities: (args.activities || 'isolation').split(',').map(id => id.trim()).filter(Boolean),
+  const result = await builder.buildPacket({ words, activities, reviewedWordStarts,
     length: args.length ? Number(args.length) : undefined, title: args.title, learnerLabel: args.learner, seed, core, dictionary, banks: loadBanks(), loader, wordlist,
     showLetters: !!args['show-letters'], toWav: hasFfmpeg ? ffmpegToWav() : undefined, allowUnconverted: !!args['keep-webm'], picked });
   console.log(summary(result, picked));

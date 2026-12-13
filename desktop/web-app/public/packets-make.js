@@ -1013,6 +1013,7 @@
     if (!spec) return;
     var acts = order.filter(function (act) { return spec.activities.indexOf(act) >= 0; });
     if (!acts.length) return;
+    wordStartPacket = null;
     state.activities = acts;
     state.mode = 'pick';
     state.hand = false;
@@ -1086,6 +1087,48 @@
   }
   // How many words the picker lists: enough for a Long file, or for Custom when that is more.
   function pickTarget() { return Math.max(fileCount('long'), state.length === 'custom' ? fileCount('custom') : 0); }
+  // Deliberately outside saved settings, links and student files. A fresh packet
+  // (including one reopened from a file) always starts with the filter on.
+  var wordStartPacket = null, filterWordStarts = true, reviewedStarts = '';
+  function filterStartsOn() { return wordStartPacket !== state || filterWordStarts; }
+  function pickSettings(asked) {
+    asked.activities = state.activities;
+    asked.filterWordStarts = filterStartsOn();
+    return asked;
+  }
+  function screenWordStarts() { return filterStartsOn() && builder.wordStartActivities(state.activities).length > 0; }
+  function allowAutomaticWord(word) {
+    return !screenWordStarts() || !builder.wordsToReview([word]).length;
+  }
+  function wordStartReview() {
+    var acts = builder.wordStartActivities(state.activities);
+    var manual = state.mode === 'own' || state.hand;
+    var on = filterStartsOn();
+    var words = !acts.length || (on && !manual) ? [] : builder.wordsToReview(manual ? chosenWords() : fileWords());
+    var key = words.length && on ? JSON.stringify([state.mode, acts, words]) : '';
+    var kept = !!key && wordStartPacket === state && reviewedStarts === key;
+    return { acts: acts, words: words, key: key, kept: kept, pending: !!key && !kept };
+  }
+  function drawWordStartReview() {
+    var review = wordStartReview();
+    if (!review.kept) reviewedStarts = '';
+    if (wordStartPacket && wordStartPacket !== state) wordStartPacket = null;
+    show('word-start-filter', !!review.acts.length);
+    var active = $('f-word-start-filter'), keep = $('f-keep-word-starts');
+    if (active) active.checked = filterStartsOn();
+    if (keep) keep.checked = review.kept;
+    show('word-start-review', !!review.words.length);
+    show('word-start-keep', !!review.key);
+    if (review.acts.length) {
+      setText('word-start-hint', 'Applies to ' + listed(review.acts.map(core.activityLabel)) +
+        '. You can type or select a word and review it here. Turning this off affects only this packet. Checks on blocked words, shuffled tiles and wrong answers stay on.');
+    }
+    var message = review.words.length ? 'As students spell ' + listed(review.words) +
+      ', the first letters may briefly form a vulgar word. ' +
+      (review.key ? 'Keep the listed words below or change your selection.' : 'The filter is off for this packet.') : '';
+    if ($('word-start-warning') && $('word-start-warning').textContent !== message) setText('word-start-warning', message);
+    return review;
+  }
   function criteria(change) {
     var now = { sound: state.sound, position: state.position, shapes: activeShapes(), stages: activeStages() };
     Object.keys(change || {}).forEach(function (key) {
@@ -1096,7 +1139,7 @@
       else now[key] = change[key];
     });
     // The words the teacher removed are NOT handed to the picker (see pick): a few more words are asked for instead.
-    var asked = { count: pickTarget() + state.removed.length, exclude: recordedOnly.slice() };
+    var asked = pickSettings({ count: pickTarget() + state.removed.length, exclude: recordedOnly.slice() });
     if (now.sound) { asked.targetSound = now.sound; asked.position = now.position; }
     if (now.shapes.length >= 2) asked.shapes = now.shapes.slice();
     else if (now.shapes.length === 1) asked.shape = now.shapes[0];
@@ -1143,7 +1186,7 @@
   }
   function groupsOn() { return state.mode === 'pick' && !state.hand && state.groups.length > 0; }
   function pickGroup(group, taken, index) {
-    var asked = { count: MAX_GROUP_WORDS + state.removed.length + taken.length, exclude: recordedOnly.concat(taken) };
+    var asked = pickSettings({ count: MAX_GROUP_WORDS + state.removed.length + taken.length, exclude: recordedOnly.concat(taken) });
     if (group.sound) { asked.targetSound = group.sound; asked.position = 'any'; }
     if (group.shape) asked.shape = group.shape;
     if (levelRow(group.stage)) asked.level = levelRow(group.stage).level; else if (group.stage) asked.stage = group.stage;
@@ -1207,10 +1250,10 @@
       return union;
     }
     if (!stage) return null;
-    var key = stage + '|' + recordedOnly.length;
+    var key = stage + '|' + recordedOnly.length + '|' + screenWordStarts();
     if (!soundsAtStage[key]) {
       var have = {};
-      var ask = { count: 100000, exclude: recordedOnly };
+      var ask = pickSettings({ count: 100000, exclude: recordedOnly });
       if (levelRow(stage)) ask.level = levelRow(stage).level; else ask.stage = stage;
       builder.pickWords(ask, { wordlist: wordlist, core: core, dictionary: dictionary, seed: 1 }).words.forEach(function (word) {
         var taught = dictionary.lookup(word)[0];
@@ -1376,7 +1419,7 @@
         sbNote.setAttribute('data-mix', 'syllable_blending');
         sbNote.appendChild(el('span', '', core.activityLabel('syllable_blending') + ' uses two-part compound words (like sunset, cupcake, starfish). '
           + (compReady ? compReady + ' of ' + words.length + ' words here fit.' : 'None of the words here are compound words.')));
-        var compPool = (typeof core.compoundWords === 'function' ? core.compoundWords() : []).filter(function (w) { return usable(w); });
+        var compPool = (typeof core.compoundWords === 'function' ? core.compoundWords() : []).filter(function (w) { return allowAutomaticWord(w) && usable(w); });
         if (compPool.length >= 2) {
           var sbFix = el('button', 'btn btn-small', 'Use compound words');
           sbFix.type = 'button';
@@ -1407,7 +1450,7 @@
         scNote.setAttribute('data-mix', 'syllable_counting');
         scNote.appendChild(el('span', '', core.activityLabel('syllable_counting') + ': every word here has ' + count(sylNums[0], 'syllable') + ', so the answer is always ' + sylNums[0] + '.'));
         var longerPool = (typeof core.longerSyllableWords === 'function' ? core.longerSyllableWords() : []).filter(function (w) {
-          if (!usable(w)) return false;
+          if (!allowAutomaticWord(w) || !usable(w)) return false;
           var sc = core.resolveSyllableCount(w, { language: 'en' });
           return !!(sc && sc.supported && sc.count >= 2);
         });
@@ -1452,7 +1495,7 @@
           });
           if (pictured.length < Math.min(4, wantCount)) {
             try {
-              var broader = builder.pickWords({ count: 60, exclude: recordedOnly.slice() }, { wordlist: wordlist, core: core, dictionary: dictionary, seed: seed() }).words;
+              var broader = builder.pickWords(pickSettings({ count: 60, exclude: recordedOnly.slice() }), { wordlist: wordlist, core: core, dictionary: dictionary, seed: seed() }).words;
               broader.forEach(function (w) {
                 if (pictured.length < wantCount && pictured.indexOf(w) < 0 && usable(w) && !noPicture(w) && (ownPicture(w) || indexHasPicture(w))) pictured.push(w);
               });
@@ -1482,7 +1525,7 @@
     delete asked.spread; delete asked.mix;
     asked.count = 100000;
     asked.exclude = recordedOnly.slice();
-    var key = JSON.stringify([asked.targetSound || '', asked.position || '', asked.stage || '', asked.level || '', asked.stages || [], recordedOnly.length]);
+    var key = JSON.stringify([asked.targetSound || '', asked.position || '', asked.stage || '', asked.level || '', asked.stages || [], recordedOnly.length, asked.activities, asked.filterWordStarts]);
     if (key !== mixPoolKey) {
       var seen = {};
       try { builder.pickWords(asked, { wordlist: wordlist, core: core, dictionary: dictionary, seed: 1 }).words.forEach(function (word) { var n = soundsIn(word); if (n >= 2 && n <= 6) seen[n] = true; }); } catch (_) { /* no words: no numbers */ }
@@ -1828,6 +1871,7 @@
     // What also matched and why it is not offered: counted, never dropped silently.
     var reasons = picked.reasons, also = [];
     var silent = reasons.noRecording + reasons.excluded;
+    if (reasons.wordStarts) also.push(count(reasons.wordStarts, 'word') + ' skipped by the spelling word filter');
     if (reasons.notFamiliarEnough) also.push(count(reasons.notFamiliarEnough, 'less common word'));
     if (silent) also.push(silent + ' with no recording yet');
     if (reasons.britishSpellingOrWord) also.push(count(reasons.britishSpellingOrWord, 'British spelling or word', 'British spellings or words'));
@@ -1836,6 +1880,7 @@
     // The counts wait, closed, behind "Why not more words?".
     setText('pick-out', also.length ? 'Also matched, but not offered: ' + also.join(', ') + '.' : '');
     show('pick-out-box', also.length > 0);
+    if (state.mode === 'pick') drawWordStartReview();
     if (state.mode === 'pick' && (state.hand ? handWords().length > 0 : fit > 0)) setText('step-2-problem', '');
     if (step === 2) soundsNote();
     drawWordList();
@@ -2168,6 +2213,7 @@
       }).map(function (row) { return row.word; }).slice(0, 40);
       voiceLink.setAttribute('href', needVoice.length ? 'packets-voice.html#words=' + needVoice.join(',') : 'packets-voice.html');
     }
+    if (state.mode === 'own') drawWordStartReview();
     if (ready && state.mode === 'own') setText('step-2-problem', '');
     if (step === 2) soundsNote();
     remember();
@@ -2222,6 +2268,9 @@
   // Every word the picker would offer now, A to Z (the picker's rules, not its count). Worked out again only when a choice changes.
   function poolWords() {
     var asked = criteria();
+    // This is the teacher's searchable checklist. An explicit selection gets
+    // the same review as a typed word, even with automatic filtering on.
+    asked.filterWordStarts = false;
     var key = JSON.stringify([asked.targetSound || '', asked.position || '', asked.shape || '', asked.shapes || [], asked.stage || '', asked.level || '', asked.stages || []]);
     if (key !== listKey) {
       listKey = key;
@@ -2367,6 +2416,7 @@
     // The chips and the lines follow; the list itself is not drawn again, so the focus stays on the box.
     drawChips();
     drawListSaid();
+    drawWordStartReview();
     if (handWords().length) setText('step-2-problem', '');
     if (step === 2) soundsNote();
   }
@@ -4576,7 +4626,9 @@
         }
       });
     }
-    var options = { words: plan.words, activities: plan.activities, seed: plan.seed, title: plan.title, core: core, dictionary: dictionary, banks: withWords, loader: activeLoader,
+    var review = wordStartReview();
+    var options = { filterWordStarts: filterStartsOn(), reviewedWordStarts: review.kept ? review.words : [],
+      words: plan.words, activities: plan.activities, seed: plan.seed, title: plan.title, core: core, dictionary: dictionary, banks: withWords, loader: activeLoader,
       wordlist: wordlist, toWav: toWav, toMp3: toMp3, clipsAtOnce: 3, picked: plan.picked, pictures: pictures, symbols: pictures && symbols && symbols.ready() ? symbols : null, matcher: pictures ? getStrictMatcher() : null };
     if (own) options.own = own;
     if (learner) options.learnerLabel = learner;
@@ -4658,6 +4710,11 @@
     clearTimeout(buildTimer);
     clearBuilt();
     var run = buildRun;
+    if (wordStartReview().pending) {
+      goTo(2);
+      setText('step-2-problem', 'Review the listed words before making your file.');
+      return Promise.resolve({ html: null, said: 'Review your words first.' });
+    }
     var words = fileWords();
     var activities = order.filter(function (id) { return state.activities.indexOf(id) >= 0; });
     var title = titleNow();
@@ -4719,6 +4776,11 @@
     var text = String(reason || '');
     if (/answer choice is on the blocklist/.test(text)) return 'an answer choice is on the list of words this tool does not use';
     if (/answer choice is a word the picker does not offer/.test(text)) return 'an answer choice is a word the picker does not offer';
+    if (/answer choice sounds like a word this tool does not use/.test(text)) return 'an answer choice sounds like a blocked word';
+    if (/answer choice has letters that read as a rude word/.test(text)) return 'an answer choice contains a blocked combination of letters';
+    if (/its first letters spell a word this tool does not show/.test(text)) return 'the first letters would briefly show a rude word as the student spells it';
+    if (/no suitable alternative letter/.test(text)) return 'none of the other letters gives a safe, distinct answer';
+    if (/no suitable tile order/.test(text)) return 'the tiles could not be shuffled safely without giving away the answer';
     if (/answer choice/.test(text)) return 'an answer choice has no recording yet';
     if (/could not be converted to WAV|WebM and no converter/.test(text)) return 'this browser could not prepare a recording';
     if (text === 'no recording for this word') return 'no recording yet';
@@ -6619,6 +6681,7 @@
     drawBatch();
   }
   function makeBatch() {
+    if (wordStartReview().pending) { goTo(2); return; }
     var list = batchList(), zipKit = window.AlloPacketZip;
     setText('batch-problem', '');
     if (list.names.length < 2) { setText('batch-problem', 'Type at least two code names for a .zip file, or press Save the file above for one student.'); $('f-batch-names').focus(); return; }
@@ -7330,7 +7393,10 @@
     }
     if (target === 3) {
       if (state.mode === 'own') drawOwn(); else drawPick();
-      if (!chosenWords().length) {
+      if (drawWordStartReview().pending) {
+        target = 2;
+        setText('step-2-problem', 'Review the listed words and choose whether to keep them before making your file.');
+      } else if (!chosenWords().length) {
         target = 2;
         setText('step-2-problem', state.mode === 'own' ? 'None of your words can be used yet. The note beside each word says why.'
           : state.hand ? 'None of the words you chose can be used yet. Check words in Choose the words yourself, or press Pick for me again there.'
@@ -7352,7 +7418,9 @@
     if (step === 1) { syncActivities(); openStrands(); }
     if (step === 2) { drawWords(); soundsNote(); }
     if (step === 3) { drawPictures(); drawLengths(); syncStationBilingualUi(); makeSoon(0); drawBatch(); }
-    if (!quiet && !stayed) {
+    if (target === 2 && wanted === 3 && wordStartReview().pending && !quiet) {
+      $('f-keep-word-starts').focus();
+    } else if (!quiet && !stayed) {
       var heading = $('step-' + step + '-title');
       if (heading) { heading.focus(); if (typeof heading.scrollIntoView === 'function') heading.scrollIntoView({ block: 'start' }); }
     }
@@ -7365,6 +7433,22 @@
     $('next-1').addEventListener('click', function () { goTo(2); });
     $('back-2').addEventListener('click', function () { goTo(1); });
     $('next-2').addEventListener('click', function () { goTo(3); });
+    $('f-word-start-filter').addEventListener('change', function () {
+      wordStartPacket = state;
+      filterWordStarts = this.checked;
+      reviewedStarts = '';
+      setText('step-2-problem', '');
+      drawPick();
+      drawWordStartReview();
+    });
+    $('f-keep-word-starts').addEventListener('change', function () {
+      var review = wordStartReview();
+      filterWordStarts = filterStartsOn();
+      wordStartPacket = state;
+      reviewedStarts = this.checked ? review.key : '';
+      setText('step-2-problem', '');
+      drawWordStartReview();
+    });
     $('back-3').addEventListener('click', function () { goTo(2); });
     $('fix-words').addEventListener('click', function () { goTo(2); });
     $('fix-activities').addEventListener('click', function () { goTo(1); });

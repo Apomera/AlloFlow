@@ -2,10 +2,10 @@
 <html lang="en"><head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'self'; script-src 'self'; img-src 'self'; media-src data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
-<title>Portland Learning Lab</title>
+<title>AlloFlow Packets</title>
 <link rel="icon" href="mark.svg"><link rel="stylesheet" href="lab.css">
 <link rel="stylesheet" href="staff.css">
-<script defer src="themes.js"></script><script defer src="brand.js"></script>
+<script defer src="themes.js"></script><script defer src="lab-pilot.js"></script><script defer src="brand.js"></script>
 <script defer src="samples.js"></script><script defer src="lab.js"></script><script defer src="collection.js"></script>
 <script defer src="word_sounds_take_home_loader.js"></script>
 <script defer src="packet_math_practice_builder.js"></script>
@@ -29,13 +29,13 @@
 </head><body>
 <a class="skip" href="#main">Skip to main content</a>
 <header><div class="wrap row">
-<div class="identity"><img src="mark.svg" width="52" height="52" alt=""><div><strong id="product-name">Portland Learning Lab</strong><small id="organization">Portland Public Schools</small></div></div>
+<div class="identity"><img src="mark.svg" width="52" height="52" alt=""><div><strong id="product-name">AlloFlow Packets</strong><small id="organization">AlloFlow</small></div></div>
 <nav aria-label="Choose your view"><button aria-pressed="true">Students</button><button aria-pressed="false">Educators</button><button aria-pressed="false">Families</button></nav>
-<button class="outline" id="settings" aria-haspopup="dialog" title="District preview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3m5 0h10M3 12h10m5 0h3M3 18h3m5 0h10"/><circle cx="8.5" cy="6" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="8.5" cy="18" r="2.5"/></svg><span>District preview</span></button>
+<button class="outline" id="settings" aria-haspopup="dialog" title="School setup"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 6h3m5 0h10M3 12h10m5 0h3M3 18h3m5 0h10"/><circle cx="8.5" cy="6" r="2.5"/><circle cx="15.5" cy="12" r="2.5"/><circle cx="8.5" cy="18" r="2.5"/></svg><span>School setup</span></button>
 </div></header>
 <main class="wrap" id="main">
 <section class="hero">
-<div class="intro"><div class="eyebrow" id="locality"><i></i><span>Portland, Maine</span></div>
+<div class="intro"><div class="eyebrow" id="locality" hidden><i></i><span></span></div>
 <h1>What will you<br>learn today?</h1>
 <p id="lead">Practice a skill, listen in your home language or open a file from your teacher.</p>
 <div class="launch heroActions"><a id="browseLibrary" class="primary" href="#libraryTitle">Choose an activity ↓</a>
@@ -318,19 +318,16 @@
 <p role="status" id="saved"></p>
 <p>Open the saved HTML file in a browser. On a phone, use <a href="packets-open.html">Open a practice file</a>. Translations are drafts.</p>
 </div>
-<div id="admin" hidden><div class="eyebrow">District preview</div><h2>Explore the pilot</h2>
-<div id="sections" role="group" aria-label="District options">
-<button aria-pressed="true">Tour</button><button aria-pressed="false">Branding</button><button aria-pressed="false">Updates</button>
+<div id="admin" hidden><div class="eyebrow">School setup</div><h2 data-setup-heading>Set up a student site</h2>
+<div id="sections" role="group" aria-label="School setup options">
+<button aria-pressed="true" data-pilot hidden>Tour</button><button aria-pressed="false">Branding</button><button aria-pressed="false">Updates</button>
 </div>
-<section id="tour">
+<section id="tour" hidden>
 <div class="pilotIntro">
 <p>Can students start an activity, work independently and bring it back with less help? Try the workflow with fictional examples.</p>
 <button id="pilotPrint" class="outline">Print pilot overview</button>
 </div>
-<div class="team" role="group" aria-label="Project team">
-<div><strong>Aaron Pomeranz, PsyD</strong><span>Creator and Developer</span>School Psychologist</div>
-<div><strong>Michael Boyd</strong><span>Project Contributor</span>Special Education Coordinator, Portland High School</div>
-</div>
+<div class="team" id="team" role="group" aria-label="Project team" hidden></div>
 <div class="tourSteps">
 <div><h3>Start a full activity</h3>
 <p>Plan a trip using a fictional transit schedule. Choose a code name and try the first question.</p>
@@ -542,7 +539,7 @@
 <div class="pilotStep"><b>1</b><div><h3>Teacher &nbsp;·&nbsp; Pick the work</h3>
 <p>Open <strong>Educators → Full tools → Choose three activities for the week</strong>. Pick three different activities<span class="staffMath"> and, if you like, one featured math lesson</span>. Preview the selection.</p></div></div>
 <div class="pilotStep"><b>2</b><div><h3>School lead &nbsp;·&nbsp; Set the name and colors</h3>
-<p>In <strong>District preview → Branding</strong>, enter the school details and choose a palette. Select <strong>Download student site</strong>. Extract <strong>Student-library.zip</strong> and open <strong>index.html</strong> to try it offline.</p></div></div>
+<p>In <strong>School setup → Branding</strong>, enter the school details and choose a palette. Select <strong>Download student site</strong>. Extract <strong>Student-library.zip</strong> and open <strong>index.html</strong> to try it offline.</p></div></div>
 <div class="pilotStep"><b>3</b><div><h3>IT &nbsp;·&nbsp; Host only that extracted student folder</h3>
 <p>Keep its folders and file names together at a school-approved static web address. Serve HTML, CSS, JavaScript, SVG and JSON. Keep the last working student ZIP for rollback.</p></div></div>
 <div class="pilotStep"><b>4</b><div><h3>Teacher and IT &nbsp;·&nbsp; Try a student device</h3>

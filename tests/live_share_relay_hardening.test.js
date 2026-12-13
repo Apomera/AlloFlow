@@ -478,7 +478,7 @@ describe('Live Class Share — Zero-Secret Relay Auth, Opaque Buckets, Mandatory
           await Promise.resolve();
           await Promise.resolve();
         });
-        expect(relayChecker).toHaveBeenCalledWith('signal.other.edu');
+        expect(relayChecker).toHaveBeenCalledWith('signal.other.edu', { t: expect.any(Function) });
         expect(hostEl.querySelector('[data-live-share-blur-relay-status]')?.textContent).toContain('Relay signal.other.edu reachable');
       } finally {
         await React.act(async () => { root2.unmount(); });

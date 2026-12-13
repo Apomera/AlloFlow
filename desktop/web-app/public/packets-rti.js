@@ -1,7 +1,7 @@
 // Local staff workspace. Never forward files to another page or remember a study.
 (function () {
   'use strict';
-  const T = window.AlloRTI, F = window.AlloRTIForms, S = window.AlloRTIStats;
+  const T = window.AlloRTI, F = window.AlloRTIForms, S = window.AlloRTIStats, V = window.AlloRTIVault;
   const practiceOnly = document.documentElement.hasAttribute('data-rehearsal-only');
   const $ = id => document.getElementById(id);
   const all = selector => Array.from(document.querySelectorAll(selector));
@@ -86,6 +86,10 @@
     return parent;
   }
   let db = null, dirty = false, busy = false, refs = [], priorYears = [], selecting = null, copyState = '', paired = null;
+  // The key that locks this study's saved copies. Memory only: cleared when the study closes or another opens.
+  let lockSession = null, exportWarned = false;
+  // A district that hosts its own copy may add its recovery public key here. Empty means no district lock.
+  const districtKey = (document.querySelector('meta[name="alloflow-rti-district-key"]')?.content || '').trim();
   const season = () => $('season').selectedIndex;
   const studyLabel = () => [db.demo ? 'Sample only' : db.config.rehearsal ? 'Staff rehearsal only' : db.config.study, 'Grade ' + db.config.grade,
     F.specs[db.config.measure].name, db.config.year + '–' + (db.config.year + 1)].join(' · ');
@@ -103,6 +107,12 @@
   }
   function on(id, fn, type = 'click') { $(id).addEventListener(type, guard(fn)); }
   function download(data, file, type = 'application/json') {
+    // Study files are locked. Spreadsheets, staff packets and forms are not, so say so once per study.
+    if (type !== 'application/json' && file !== 'RTI-roster-template.csv' && db && !db.demo && !db.config.rehearsal && !exportWarned) {
+      if (!confirm('This file is not encrypted. Anyone who gets it can read the student codes in it, and any scores. ' +
+        'Save it only to approved school storage. Continue?')) throw new Error('Not saved. Nothing was downloaded.');
+      exportWarned = true;
+    }
     const a = el('a');
     const url = URL.createObjectURL(new Blob([data], { type }));
     a.download = file;
@@ -132,14 +142,147 @@
     try { await callback(files); }
     finally { busy = false; $('main').removeAttribute('aria-busy'); }
   }, 'change');
-  function chooseJson(callback) {
+  // Locked studies open with this tab's key when it fits (a copy just saved, a companion file), otherwise with a
+  // passphrase, recovery code or district key. sessionOnly is for Verify saved copy, which must match this tab.
+  function chooseJson(callback, sessionOnly = false) {
     choose('.json', async ([file]) => {
-      let data;
+      let data, unlocked = null;
       try { data = JSON.parse((await file.text()).replace(/^\uFEFF/, '')); }
       catch (_) { throw new Error('Choose a readable RTI JSON file.'); }
+      if (!V && data?.kind?.startsWith?.('packets-rti-locked/')) throw new Error('The study lock is unavailable. Reopen the complete RTI page.');
+      if (V && V.isLocked(data)) {
+        if (practiceOnly) throw new Error('This staff rehearsal opens fictional practice studies only.');
+        unlocked = V.openWithSession(data, lockSession);
+        if (!unlocked && sessionOnly) throw new Error('This file was locked for a different study. Choose the copy you just saved.');
+        if (!unlocked) unlocked = await askUnlock(data);
+        data = unlocked.file;
+      } else if (sessionOnly && lockSession) {
+        throw new Error('This copy is not locked. Choose the copy you just saved.');
+      }
       if (practiceOnly && data?.data?.config?.rehearsal !== true) throw new Error('This staff rehearsal opens fictional practice studies only.');
-      callback(data);
+      await callback(data, unlocked);
     });
+  }
+  function lockDialog(title, intro) {
+    const d = el('dialog', null, 'rti rti-lock');
+    d.setAttribute('aria-labelledby', 'rti-lock-title');
+    const h = el('h2', title);
+    h.id = 'rti-lock-title';
+    const description = el('p', intro);
+    description.id = 'rti-lock-intro';
+    d.setAttribute('aria-describedby', description.id);
+    d.append(h, description);
+    // File reads mark the workspace busy. Keep the modal outside it so that
+    // assistive technology can announce the prompt before the read finishes.
+    document.body.append(d);
+    return d;
+  }
+  function field(label, type = 'password') {
+    const l = el('label', label), input = el('input');
+    input.type = type;
+    input.autocomplete = 'off';
+    input.maxLength = 512;
+    input.autocapitalize = 'none';
+    input.spellcheck = false;
+    l.append(input);
+    return [l, input];
+  }
+  function buttons(d, primaryText, onPrimary, onCancel) {
+    const row = el('div', null, 'rti-actions'), go = el('button', primaryText, 'btn btn-primary'), stop = el('button', 'Cancel', 'btn');
+    go.type = stop.type = 'button';
+    go.addEventListener('click', onPrimary);
+    stop.addEventListener('click', onCancel);
+    d.oncancel = e => { e.preventDefault(); onCancel(); };
+    row.append(go, stop);
+    d.append(row);
+    return go;
+  }
+  // Ask for the passphrase, recovery code or district key that opens a locked file.
+  function askUnlock(vault) {
+    return new Promise((resolve, reject) => {
+      const d = lockDialog('Open a locked study', 'Enter the study passphrase or recovery code.' +
+        (districtKey && V.hasDistrictLock(vault) ? ' District IT can also use its recovery key on this copy.' : ''));
+      const [label, input] = field('Passphrase or recovery code');
+      const note = el('p', '', 'rti-lock-note');
+      note.setAttribute('role', 'alert');
+      d.append(label, note);
+      const finish = (fn, value) => { d.close(); d.remove(); fn(value); };
+      const go = buttons(d, 'Open', async () => {
+        go.disabled = true;
+        note.textContent = 'Checking…';
+        try {
+          if (!districtKey && input.value.trim().startsWith('AFSK1.')) throw new Error('Use the district recovery key only on a trusted district copy.');
+          const opened = await V.unlock(vault, input.value);
+          if (!d.open) return;
+          input.value = '';
+          finish(resolve, opened);
+        } catch (e) {
+          if (!d.open) return;
+          note.textContent = e.message;
+          go.disabled = false;
+          input.select();
+        }
+      }, () => finish(reject, new Error('Not opened.')));
+      input.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } });
+      d.showModal();
+      input.focus();
+    });
+  }
+  // First save of a study: choose a passphrase, then keep the one-time recovery code.
+  function setUpLock() {
+    return new Promise((resolve, reject) => {
+      const d = lockDialog('Lock this study', 'Choose a unique passphrase of at least 8 characters. Use several unrelated words. ' +
+        'Capital letters and extra spaces do not matter. Keep the recovery code separate from the study.' +
+        (districtKey ? ' District IT can also recover this file.' : ''));
+      const [l1, first] = field('Study passphrase'), [l2, second] = field('Type it again');
+      const note = el('p', '', 'rti-lock-note');
+      note.setAttribute('role', 'alert');
+      d.append(l1, l2, note);
+      const finish = (fn, value) => { d.close(); d.remove(); fn(value); };
+      const go = buttons(d, 'Lock and continue', async () => {
+        const check = V.checkPassphrase(first.value);
+        if (!check.ok) { note.textContent = 'Use at least 8 characters. Three or more words are best.'; first.focus(); return; }
+        if (window.AlloPacketQrCrypto.normalizePassword(first.value) !== window.AlloPacketQrCrypto.normalizePassword(second.value)) { note.textContent = 'The two passphrases do not match.'; second.focus(); return; }
+        go.disabled = true;
+        note.textContent = 'Locking…';
+        let made;
+        try { made = await V.create(first.value, { districtKey }); }
+        catch (e) { if (d.open) { note.textContent = e.message; go.disabled = false; } return; }
+        if (!d.open) return;
+        first.value = second.value = '';
+        d.replaceChildren();
+        d.removeAttribute('aria-describedby');
+        showRecovery(d, made, value => finish(resolve, value), () => finish(reject, new Error('Not saved. The study is still open in this tab.')));
+      }, () => finish(reject, new Error('Not saved. The study is still open in this tab.')));
+      first.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); second.focus(); } });
+      second.addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); go.click(); } });
+      d.showModal();
+      first.focus();
+    });
+  }
+  function showRecovery(d, made, done, cancel) {
+    const h = el('h2', 'Keep your recovery code');
+    h.id = 'rti-lock-title';
+    const code = el('p', made.recoveryCode, 'rti-code');
+    const copy = el('button', 'Copy code', 'btn');
+    copy.type = 'button';
+    copy.addEventListener('click', async () => {
+      try { await navigator.clipboard.writeText(made.recoveryCode); copy.textContent = 'Copied'; }
+      catch (_) { getSelection().selectAllChildren(code); copy.textContent = 'Selected. Copy it now'; }
+    });
+    const tick = el('label', null, 'tick'), box = el('input');
+    box.type = 'checkbox';
+    tick.append(box, document.createTextNode(' I stored the recovery code somewhere safe.'));
+    d.append(h,
+      el('p', 'If the passphrase is lost, this code opens the study instead. It is shown only now. Store it in the district ' +
+        'password manager or on paper kept with other restricted records, not next to the study file.'),
+      code, copy, tick);
+    if (V.hasDistrictLock(made.session)) d.append(el('p', 'District IT can also open this study with the district recovery key.'));
+    const go = buttons(d, 'Save study', () => { if (box.checked) done(made.session); else box.focus(); }, cancel);
+    go.disabled = true;
+    box.addEventListener('change', () => { go.disabled = !box.checked; });
+    h.tabIndex = -1;
+    h.focus();
   }
   function needRoster() {
     if (!db.roster.length) throw new Error('Load the coded roster under Study setup first.');
@@ -252,6 +395,8 @@
   function load(next, target = 'setup') {
     if (practiceOnly && next && !next.demo && !next.config.rehearsal) throw new Error('Use a fictional rehearsal study in this edition.');
     db = next;
+    lockSession = null;
+    exportWarned = false;
     refs = [];
     priorYears = [];
     dirty = false;
@@ -355,23 +500,36 @@
   window.addEventListener('beforeunload', e => {
     if (dirty || timer) { e.preventDefault(); e.returnValue = ''; }
   });
-  on('open', () => chooseJson(file => {
+  on('open', () => chooseJson((file, unlocked) => {
     load(T.open(file));
-    notify(db.config.bindReturns ? 'Study opened. Verify the roster and window.'
-      : 'Earlier study format. This study uses the original check IDs. Verify each return belongs to this study before importing.');
+    // After a recovery code or district key, the next save asks for a new passphrase and gives a new recovery code.
+    const recovered = unlocked && (unlocked.via === 'district' || unlocked.via === 'recovery');
+    lockSession = unlocked && !recovered ? unlocked.session : null;
+    const reset = recovered ? ' When you save, choose a new passphrase. You will get a new recovery code.' :
+      !unlocked && !db.config.rehearsal ? ' This older file is unencrypted. Save a locked copy and keep the original secure.' : '';
+    notify((db.config.bindReturns ? 'Study opened. Verify the roster and window.'
+      : 'Earlier study format. This study uses the original check IDs. Verify each return belongs to this study before importing.') + reset);
   }));
   on('merge', () => chooseJson(file => {
-    const joined = T.merge(db, file);
+    const joined = T.merge(db, file), keep = lockSession;
     load(joined);
+    lockSession = keep;
     changed();
     notify('Combined matching studies. Review the roster and exclusions before saving.');
   }));
-  function saveStaff(source, prefix = 'staff') {
-    const c = source.config;
-    download(JSON.stringify(T.save(source)), 'RTI-' + prefix + '-' + c.study + '-G' + c.grade + '-' + c.measure + '-' + today() + '.json');
+  // Real studies are saved locked. Fictional rehearsal studies stay readable for training.
+  async function saveStaff(source, prefix = 'staff') {
+    const c = source.config, file = T.save(source);
+    if (!c.rehearsal && (!V || !window.AlloPacketQrCrypto)) throw new Error('The study lock is unavailable. Keep this tab open and restore the study lock scripts.');
+    if (!c.rehearsal && !lockSession) lockSession = await setUpLock();
+    const data = c.rehearsal ? file : V.lock(file, lockSession);
+    const text = JSON.stringify(data);
+    if (new Blob([text]).size > 67108864) throw new Error('This study is too large to reopen. Nothing was downloaded.');
+    const label = c.rehearsal ? c.study + '-G' + c.grade + '-' + c.measure : 'locked';
+    download(text, 'RTI-' + prefix + '-' + label + '-' + today() + '.json');
   }
-  on('save-study', () => {
-    saveStaff(db);
+  on('save-study', async () => {
+    await saveStaff(db);
     copyState = 'Download requested · Verify saved copy';
     top();
     notify('Download requested. Choose Verify saved copy and select the saved staff file before closing.');
@@ -381,11 +539,12 @@
     dirty = false;
     copyState = 'Saved copy verified';
     top();
-    notify('This copy reopens and matches the study in this tab. Keep it in restricted storage.');
-  }));
-  on('partner-save', () => {
+    notify(lockSession ? 'This locked copy reopens and matches the study in this tab. Keep it in restricted storage.'
+      : 'This copy reopens and matches the study in this tab. Keep it in restricted storage.');
+  }, true));
+  on('partner-save', async () => {
     const next = T.companion(db, val('partner-measure'));
-    saveStaff(next, 'blank');
+    await saveStaff(next, 'blank');
     notify('Separate ' + F.specs[next.config.measure].name + ' file requested with ' + next.roster.length +
       ' codes and no results. The current study still needs its own saved copy.');
   });
