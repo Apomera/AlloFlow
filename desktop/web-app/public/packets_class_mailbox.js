@@ -326,7 +326,7 @@
 
   async function connect(url, admin) {
     checkDomainLock(url, 'connects to');
-    check(validUrl(url) && typeof admin === 'string' && /^[A-Za-z0-9_-]{24,96}$/.test(admin) && !admin.startsWith('lite1_'), AUTH);
+    check(validUrl(url) && typeof admin === 'string' && /^[A-Za-z0-9_-]{24,96}$/.test(admin), AUTH);
     cryptoApi();
     var hello = await post(url, { a: 'hello' });
     if (hello.lite === true) {
