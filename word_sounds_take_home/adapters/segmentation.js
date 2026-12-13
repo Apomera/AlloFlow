@@ -198,7 +198,7 @@ module.exports = {
       tray.appendChild(li);
       return { li: li, pick: pick };
     });
-    var putBackBtn = ctx.el('button', { type: 'button', 'data-seg-put-back': '', 'aria-label': L.segmentation_put_back_label || 'Put back in sound pool',
+    var putBackBtn = ctx.el('button', { type: 'button', 'data-seg-put-back': '', 'data-bi-key': 'put_back', 'aria-label': L.segmentation_put_back_label || 'Put back in sound pool',
       style: 'min-width:var(--seg-sz,64px);min-height:var(--seg-sz,64px);padding:0 16px;border-radius:16px;font-size:1.05rem;font-weight:800;border:3px dashed var(--accent);background:var(--soft);color:var(--accent);box-shadow:0 0 0 3px var(--accent)',
       on: { click: function (e) {
         if (locked() || picked == null || pickedFrom < 0) return;
@@ -287,7 +287,7 @@ module.exports = {
       } else { picked = null; pickedFrom = -1; draw(); }
     };
     var checkBtn = ctx.el('button', { type: 'button', class: 'primary', on: { click: function () { onCheck(); } }, text: L.segmentation_check });
-    var clearBtn = ctx.el('button', { type: 'button', on: { click: function () {
+    var clearBtn = ctx.el('button', { type: 'button', 'data-bi-key': 'clear', on: { click: function () {
       if (locked()) return;
       halt(); picked = null; pickedFrom = -1; errors = [];
       for (var i = 0; i < n; i++) boxes[i] = null;
@@ -295,7 +295,7 @@ module.exports = {
       if (chipEls[0] && chipEls[0].pick) { try { chipEls[0].pick.focus({ preventScroll: true }); } catch (_) { try { chipEls[0].pick.focus(); } catch (_) {} } }
     } }, text: L.segmentation_clear });
     // "Test Sequence" (:18795-18815): each box's sound spaced by ctx.soundGap() (500/800/250 ms); +100 ms for an empty box.
-    var playBoxes = ctx.el('button', { type: 'button', on: { click: function () {
+    var playBoxes = ctx.el('button', { type: 'button', 'data-bi-key': 'play_my_sounds', on: { click: function () {
       ctx.support('sequenceReplays');
       halt();
       var mine = ++token, i = 0;

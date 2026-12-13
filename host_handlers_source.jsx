@@ -12546,7 +12546,7 @@ const submitGradingSession = async () => {
         // A revision is graded beside the draft it revises, so "improved" can be checked.
         const previousDraft = session.status === 'revision' ? String(session.previousDraft || '') : '';
         const result = await __d.handleMasteryGrading(draftText, rubric, topic, { draftCount: submittedDraft, previousDraft });
-        const mastered = result.status === 'mastery';
+        const mastered = result.status === 'mastery' || result.status === 'supported_criteria_met';
         let xpAwarded = null;
         if (mastered && resourceId != null) {
             const awarded = __d.handleScoreUpdate(100, "Mastery Writing", resourceId);

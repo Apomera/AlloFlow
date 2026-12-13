@@ -1418,9 +1418,26 @@
       try { window.__alloAuditStage = detail; } catch (_) {}
       window.dispatchEvent(new CustomEvent('alloflow:audit-progress', { detail }));
     });
+    const _auditTelemetryMon = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.PdfRepairMonitor) || null;
+    let _auditTelemetryType = 'unknown';
+    let _auditTelemetryToken = null;
+    let _auditTelemetryDone = false;
+    const _endAuditTelemetry = (status, pageCount, calls) => {
+      if (_auditTelemetryDone || !_auditTelemetryToken || !_auditTelemetryMon || typeof _auditTelemetryMon.endStageTelemetry !== 'function') return;
+      _auditTelemetryDone = true;
+      try {
+        _auditTelemetryMon.endStageTelemetry(_auditTelemetryToken, {
+          status,
+          inputType: _auditTelemetryType,
+          pageCount: Number.isFinite(pageCount) && pageCount > 0 ? Math.floor(pageCount) : 0,
+          calls: Number.isFinite(calls) && calls >= 0 ? Math.floor(calls) : 1,
+        });
+      } catch (_) {}
+    };
     const _finishAuditUi = () => {
       if (_auditUiFinished) return true;
       _auditUiFinished = true;
+      _endAuditTelemetry(_auditSignal && _auditSignal.aborted ? 'cancelled' : 'completed', 0, 1);
       for (const signal of _auditParentSignals) signal.removeEventListener('abort', _abortAudit);
       _auditSignal.removeEventListener('abort', _finishAuditUi);
       if (_activePdfAuditRun === _auditOwner) {
@@ -1450,6 +1467,12 @@
     const _outputLanguage = (options && options.outputLanguage) || _run.outputLanguage;
     const _runFile = _run.file;
     const _runBase64 = _run.base64;
+    _auditTelemetryType = (_auditTelemetryMon && typeof _auditTelemetryMon.normalizeTelemetryInputType === 'function')
+      ? _auditTelemetryMon.normalizeTelemetryInputType((options && options.mimeType) || (_runFile && _runFile.type) || (options && options.fileName) || (_runFile && _runFile.name) || '')
+      : 'unknown';
+    _auditTelemetryToken = (_auditTelemetryMon && typeof _auditTelemetryMon.startStageTelemetry === 'function')
+      ? _auditTelemetryMon.startStageTelemetry('audit', { inputType: _auditTelemetryType })
+      : null;
     _publishAuditUi(() => setPdfAuditLoading(true));
     _publishAuditStage('prepare', 'Preparing the document…');
     // Estimate audit time based on data size (rough proxy for page count before we know it)
@@ -1490,6 +1513,7 @@
             // result still returns to the caller. Name it in the log the teacher can copy.
             warnLog('[PDF Audit] Cache hit NOT published — the document intake epoch changed between the click and the cache read, so the modal will not open this attempt (a second attempt after intake settles publishes normally).');
           }
+          _endAuditTelemetry(_auditCancelled() ? 'cancelled' : 'completed', cachedForDocument && cachedForDocument.pageCount, 0);
           _finishAuditUi();
           return _auditCancelled() ? null : cachedForDocument;
         }
@@ -2469,10 +2493,12 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
       _publishAuditStage('finalize', 'Finalizing the score…');
       triangulated._auditFinalized = true;
       if (_cacheKey && !_auditedViaSlices) { try { _writeAuditCache(_cacheKey, triangulated); } catch (_) {} }
+      _endAuditTelemetry(_auditCancelled() ? 'cancelled' : 'completed', triangulated && triangulated.pageCount, _auditorCount || 1);
       _publishAuditUi(() => setPdfAuditResult({ ...triangulated }));
       _finishAuditUi();
       return _auditCancelled() ? null : triangulated;
     } catch (err) {
+      _endAuditTelemetry(_auditCancelled() ? 'cancelled' : 'failed', 0, 1);
       warnLog('[PDF Audit] Failed:', err?.message || err);
       console.error('[PDF Audit] Full error:', err);
       const failureResult = { documentDigest: _runDocumentDigest, score: -1, summary: `Audit failed: ${err?.message || 'Unknown error'}. Retry the audit before starting remediation; a completed baseline audit is required.`, critical: [], serious: [], moderate: [], minor: [], passes: [] };
@@ -3534,19 +3560,36 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         }
 
         try { setPdfBatchStep('Tagging ' + f.fileName + '…'); } catch (_) {}
+        const _batchExportMon = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.PdfRepairMonitor) || null;
+        const _batchExportTok = (_batchExportMon && typeof _batchExportMon.startStageTelemetry === 'function')
+          ? _batchExportMon.startStageTelemetry('export', { inputType: 'pdf', pageCount: (f.result && f.result.pageCount) || 0 })
+          : null;
         const bytes = _b64ToBytes(f.base64);
         const tagged = await createTaggedPdf(bytes, f.result, { title: f.fileName.replace(/\.pdf$/i, ''), lang: _fileLang, subject: 'Prepared with AlloFlow accessibility tools (batch); not a certification of conformance' });
         const tBytes = tagged && tagged.bytes ? tagged.bytes : tagged;
-        if (!tBytes) { _taggedNotes.set(f.id, 'failed (no bytes returned)'); continue; }
+        if (!tBytes) {
+          if (_batchExportTok && _batchExportMon) _batchExportMon.endStageTelemetry(_batchExportTok, { status: 'failed', calls: 1 });
+          _taggedNotes.set(f.id, 'failed (no bytes returned)'); continue;
+        }
         const _taggedVerdict = _alloTaggedPdfDeliveryVerdict(tagged);
-        if (!_taggedVerdict.ok) { _taggedNotes.set(f.id, 'EXCLUDED (verification unavailable/failed: ' + _taggedVerdict.reason + ')'); continue; }
+        if (!_taggedVerdict.ok) {
+          if (_batchExportTok && _batchExportMon) _batchExportMon.endStageTelemetry(_batchExportTok, { status: 'failed', calls: 1 });
+          _taggedNotes.set(f.id, 'EXCLUDED (verification unavailable/failed: ' + _taggedVerdict.reason + ')'); continue;
+        }
         await _addBatchPdf(f, '_tagged.pdf', tBytes);
         _taggedCount++;
+        if (_batchExportTok && _batchExportMon) _batchExportMon.endStageTelemetry(_batchExportTok, { status: 'completed', calls: 1, pageCount: (f.result && f.result.pageCount) || 0 });
         const s = tagged && tagged.summary;
         const _tgNote = s && s.uaDeclared ? 'yes (PDF/UA-1 declared)' : 'yes (declaration withheld — partial linkage)';
         _taggedNotes.set(f.id, _tgNote);
         if (_tagStamp) _batchTaggedCachePut(f.id, { stamp: _tagStamp, bytes: tBytes, note: _tgNote, suffix: '_tagged.pdf' }); // C4
-      } catch (te) { _taggedNotes.set(f.id, 'failed (' + (((te && te.message) || 'error')).slice(0, 80) + ')'); }
+      } catch (te) {
+        try {
+          const _errExportMon = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.PdfRepairMonitor) || null;
+          if (_errExportMon && typeof _errExportMon.recordStageTelemetry === 'function') _errExportMon.recordStageTelemetry('export', { status: 'failed', calls: 1, inputType: 'pdf' });
+        } catch (_) {}
+        _taggedNotes.set(f.id, 'failed (' + (((te && te.message) || 'error')).slice(0, 80) + ')');
+      }
     }
     try { setPdfBatchStep(''); } catch (_) {}
 

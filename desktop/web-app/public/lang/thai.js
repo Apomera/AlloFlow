@@ -32028,7 +32028,7 @@
     "previous_read_this_page_hint": "ย้อนกลับและอ่านรายการก่อนหน้าของหน้านี้",
     "previous_read_this_page_start": "คุณอยู่ที่รายการอ่านแรกแล้ว",
     "read_this_page_no_content": "ไม่มีเนื้อหาที่อ่านได้บนหน้าจอนี้",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " จาก ",
     "read_this_page_opened": "เปิดตัวอ่านหน้านี้แล้ว เลือกจุดที่จะเริ่มอ่าน",
     "repeat_last_response": "ทวนคำตอบล่าสุด",
     "repeat_last_response_done": "ทวนคำตอบล่าสุดแล้ว",

@@ -31584,7 +31584,7 @@
     "previous_read_this_page_hint": "Przejdź do poprzedniego elementu strony i przeczytaj go",
     "previous_read_this_page_start": "Jesteś już przy pierwszym elemencie do czytania.",
     "read_this_page_no_content": "Na tym ekranie nie ma treści do odczytania.",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " z ",
     "read_this_page_opened": "Otwarto czytnik strony. Wybierz miejsce startu.",
     "repeat_last_response": "Powtórz ostatnią odpowiedź",
     "repeat_last_response_done": "Powtórzono ostatnią odpowiedź.",

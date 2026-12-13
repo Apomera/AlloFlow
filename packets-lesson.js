@@ -4,7 +4,22 @@
   const $ = id => doc.getElementById(id), loader = w.AlloWordSoundsTakeHome;
   const kind = 'alloflow-packet-store', fragment = location.hash;
   const fail = 'This lesson could not open. Ask your teacher to check the link.';
-  function render(lesson, submit) {
+  const loaded = new Map();
+  function needScript(src, ready) {
+    if (ready()) return Promise.resolve();
+    if (loaded.has(src)) return loaded.get(src);
+    const p = new Promise((resolve, reject) => {
+      const s = doc.createElement('script');
+      s.src = src;
+      s.async = false;
+      s.onerror = () => { loaded.delete(src); s.remove(); reject(Error(fail)); };
+      s.onload = () => ready() ? resolve() : s.onerror();
+      doc.head.appendChild(s);
+    });
+    loaded.set(src, p);
+    return p;
+  }
+  async function render(lesson, submit) {
     const kit = w.AlloPacketClass, id = lesson.blocks[0].activity;
     if (!kit.codeValid(lesson.classCode) || lesson.blocks.length !== 1 ||
         !Object.prototype.hasOwnProperty.call(kit.focus, id) || lesson.blocks[0].items.length > 120 ||
@@ -16,10 +31,16 @@
     const opts = { loader, homeLanguages: lesson.homeLanguages, stationBilingual: w.AlloPacketStationBilingual };
     let html;
     if (id === 'math_ccc') {
+      await needScript('packet_math_practice_builder.js', () => !!w.AlloPacketMathPractice);
       html = w.AlloPacketMathPractice.buildMathPracticePacket({ ...opts, lesson }).html;
     } else if (id === 'read_along') {
+      await Promise.all([
+        needScript('packet_read_along_builder.js', () => !!w.AlloPacketReadAlong),
+        needScript('packets_class_recordings.js', () => !!w.AlloPacketClassRecordings),
+      ]);
       html = w.AlloPacketReadAlong.buildReadAlongPacket({ ...opts, made: w.AlloPacketClassRecordings.forPlayer(lesson) }).html;
     } else {
+      await needScript('word_sounds_core.js', () => typeof w.createWordSoundsCore === 'function');
       opts.core = w.createWordSoundsCore({});
       opts.attributions = Array.isArray(lesson.classCredits) ? lesson.classCredits.filter(t => typeof t === 'string') : [];
       if (id === 'vocab_meaning') opts.labels = { intro: loader.CHECK_ADAPTERS[id].labels.vocab_meaning_intro };
@@ -77,7 +98,8 @@
     let ready;
     try {
       ready = await w.AlloPacketClassMailbox.open(fragment);
-      play(render({ ...ready.lesson }, ready.submit), ready.lesson);
+      const html = await render({ ...ready.lesson }, ready.submit);
+      play(html, ready.lesson);
     } catch (e) {
       $('status').textContent = ready ? fail : e.message || fail;
       $('again').hidden = false;

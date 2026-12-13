@@ -463,12 +463,12 @@
     },
     {
       id: 'oer_multilingual_family_kit',
-      title: 'Multilingual Family Home-Practice Kit (14 Languages)',
+      title: 'Multilingual Family Home-Practice Kit (22 Languages)',
       subject: 'Science',
       gradeBand: '3-5',
       standards: 'NGSS 5-PS1-1 · WIDA ELD · Bilingual Family Access',
       features: ['Practice', 'Bilingual Family Kit', 'Print-Ready'],
-      summary: 'States of Matter concept sort bundled with ready-made offline family directions and a 6-term glossary in Spanish, Portuguese, French, Arabic (RTL), Vietnamese, Simplified Chinese, Somali, Haitian Creole, Swahili, Farsi / Dari (RTL), Lingala, Kinyarwanda, Kirundi, and Pashto (RTL).',
+      summary: 'States of Matter concept sort bundled with ready-made offline family directions and a 6-term glossary in Spanish, Portuguese, French, Arabic (RTL), Vietnamese, Simplified Chinese, Somali, Haitian Creole, Swahili, Farsi / Dari (RTL), Lingala, Kinyarwanda, Kirundi, Pashto (RTL), Ukrainian, Russian, Hindi, Bengali, Urdu (RTL), Nepali, Korean, and Tagalog.',
       makerName: 'Choice, Sort & Write',
       makerHref: 'packets-choice.html',
       appHome: 'https://alloflow.dev/packs',
@@ -478,14 +478,14 @@
         templateId: 'sci_states_matter_sort',
         title: 'States of Matter Family Practice Kit',
         mode: 'practice',
-        homeLanguages: ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'],
+        homeLanguages: ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl'],
         bilingualGlossary: {
-          Solid: { es: 'S\u00f3lido', pt: 'S\u00f3lido', fr: 'Solide', ar: '\u0635\u0644\u0628', vi: 'Ch\u1ea5t r\u1eafn', zh: '\u56fa\u4f53', so: 'Adke', ht: 'Solid', sw: 'Mango', fa: '\u062c\u0627\u0645\u062f', ln: 'Eloko ya makasi', rw: 'Ikintu gikomeye', rn: 'Ikintu gikomeye', ps: 'جامد' },
-          Liquid: { es: 'L\u00edquido', pt: 'L\u00edquido', fr: 'Liquide', ar: '\u0633\u0627\u0626\u0644', vi: 'Ch\u1ea5t l\u1ecfng', zh: '\u6db2\u4f53', so: 'Dareere', ht: 'Likid', sw: 'Kimiminika', fa: '\u0645\u0627\u06cc\u0639', ln: 'Eloko oyo etíyolaka lokola mai', rw: 'Igisukika', rn: 'Igisukika', ps: 'مایع' },
-          Gas: { es: 'Gas', pt: 'G\u00e1s', fr: 'Gaz', ar: '\u063a\u0627\u0632', vi: 'Ch\u1ea5t kh\u00ed', zh: '\u6c14\u4f53', so: 'Neef', ht: 'Gaz', sw: 'Gesi', fa: '\u06af\u0627\u0632', ln: 'Gaze', rw: 'Gazi', rn: 'Umwuka wa gaze', ps: 'ګاز' },
-          Matter: { es: 'Materia', pt: 'Mat\u00e9ria', fr: 'Mati\u00e8re', ar: '\u0627\u0644\u0645\u0627\u062f\u0629', vi: 'V\u1eadt ch\u1ea5t', zh: '\u7269\u8d28', so: 'Maaddo', ht: 'Maty\u00e8', sw: 'Maada', fa: '\u0645\u0627\u062f\u0647', ln: 'Eloko oyo ezali na masse mpe ezwi esika', rw: 'Ikintu gifite misa kandi gifata umwanya', rn: 'Ikintu gifise misa kandi gifata ikibanza', ps: 'ماده' },
-          Melt: { es: 'Derretir', pt: 'Derreter', fr: 'Fondre', ar: '\u064a\u0630\u0648\u0628', vi: 'Tan ch\u1ea3y', zh: '\u878d\u5316', so: 'Dhalaali', ht: 'Fonn', sw: 'Yeyuka', fa: '\u0630\u0648\u0628 \u0634\u062f\u0646', ln: 'Konyangwa', rw: 'Gushonga', rn: 'Gushonga', ps: 'ویلې کېدل' },
-          Freeze: { es: 'Congelar', pt: 'Congelar', fr: 'Geler', ar: '\u064a\u062a\u062c\u0645\u062f', vi: '\u0110\u00f4ng \u0111\u1eb7c', zh: '\u51bb\u7ed3', so: 'Barafow', ht: 'Jele', sw: 'Ganda', fa: '\u06cc\u062e \u0632\u062f\u0646', ln: 'Kokóma makasi na malili', rw: 'Gukonja bigahinduka urubura', rn: 'Gukanya bigacika ibarafu', ps: 'کنګل کېدل' },
+          Solid: { es: 'S\u00f3lido', pt: 'S\u00f3lido', fr: 'Solide', ar: '\u0635\u0644\u0628', vi: 'Ch\u1ea5t r\u1eafn', zh: '\u56fa\u4f53', so: 'Adke', ht: 'Solid', sw: 'Mango', fa: '\u062c\u0627\u0645\u062f', ln: 'Eloko ya makasi', rw: 'Ikintu gikomeye', rn: 'Ikintu gikomeye', ps: 'جامد', uk: "Тверде тіло", ru: "Твёрдое тело", hi: "ठोस", bn: "কঠিন", ur: "ٹھوس", ne: "ठोस", ko: "고체", tl: "Solido" },
+          Liquid: { es: 'L\u00edquido', pt: 'L\u00edquido', fr: 'Liquide', ar: '\u0633\u0627\u0626\u0644', vi: 'Ch\u1ea5t l\u1ecfng', zh: '\u6db2\u4f53', so: 'Dareere', ht: 'Likid', sw: 'Kimiminika', fa: '\u0645\u0627\u06cc\u0639', ln: 'Eloko oyo etíyolaka lokola mai', rw: 'Igisukika', rn: 'Igisukika', ps: 'مایع', uk: "Рідина", ru: "Жидкость", hi: "द्रव", bn: "তরল", ur: "مائع", ne: "तरल", ko: "액체", tl: "Likido" },
+          Gas: { es: 'Gas', pt: 'G\u00e1s', fr: 'Gaz', ar: '\u063a\u0627\u0632', vi: 'Ch\u1ea5t kh\u00ed', zh: '\u6c14\u4f53', so: 'Neef', ht: 'Gaz', sw: 'Gesi', fa: '\u06af\u0627\u0632', ln: 'Gaze', rw: 'Gazi', rn: 'Umwuka wa gaze', ps: 'ګاز', uk: "Газ", ru: "Газ", hi: "गैस", bn: "গ্যাস", ur: "گیس", ne: "ग्यास", ko: "기체", tl: "Gas" },
+          Matter: { es: 'Materia', pt: 'Mat\u00e9ria', fr: 'Mati\u00e8re', ar: '\u0627\u0644\u0645\u0627\u062f\u0629', vi: 'V\u1eadt ch\u1ea5t', zh: '\u7269\u8d28', so: 'Maaddo', ht: 'Maty\u00e8', sw: 'Maada', fa: '\u0645\u0627\u062f\u0647', ln: 'Eloko oyo ezali na masse mpe ezwi esika', rw: 'Ikintu gifite misa kandi gifata umwanya', rn: 'Ikintu gifise misa kandi gifata ikibanza', ps: 'ماده', uk: "Речовина", ru: "Вещество", hi: "पदार्थ", bn: "পদার্থ", ur: "مادہ", ne: "पदार्थ", ko: "물질", tl: "Materya" },
+          Melt: { es: 'Derretir', pt: 'Derreter', fr: 'Fondre', ar: '\u064a\u0630\u0648\u0628', vi: 'Tan ch\u1ea3y', zh: '\u878d\u5316', so: 'Dhalaali', ht: 'Fonn', sw: 'Yeyuka', fa: '\u0630\u0648\u0628 \u0634\u062f\u0646', ln: 'Konyangwa', rw: 'Gushonga', rn: 'Gushonga', ps: 'ویلې کېدل', uk: "Танути", ru: "Таять", hi: "पिघलना", bn: "গলে যাওয়া", ur: "پگھلنا", ne: "पग्लनु", ko: "녹다", tl: "Matunaw" },
+          Freeze: { es: 'Congelar', pt: 'Congelar', fr: 'Geler', ar: '\u064a\u062a\u062c\u0645\u062f', vi: '\u0110\u00f4ng \u0111\u1eb7c', zh: '\u51bb\u7ed3', so: 'Barafow', ht: 'Jele', sw: 'Ganda', fa: '\u06cc\u062e \u0632\u062f\u0646', ln: 'Kokóma makasi na malili', rw: 'Gukonja bigahinduka urubura', rn: 'Gukanya bigacika ibarafu', ps: 'کنګل کېدل', uk: "Замерзати", ru: "Замерзать", hi: "जमना", bn: "জমে যাওয়া", ur: "جمنا", ne: "जम्नु", ko: "얼다", tl: "Nagyelo" },
         },
       },
     },
@@ -1908,6 +1908,14 @@
     rw: 'kinyarwanda ikinyarwanda rwanda',
     rn: 'kirundi ikirundi rundi burundi',
     ps: 'pashto pushto pukhto rtl right-to-left',
+    uk: 'ukrainian ukrainska ukraine',
+    ru: 'russian russkiy',
+    hi: 'hindi',
+    bn: 'bengali bangla',
+    ur: 'urdu rtl right-to-left',
+    ne: 'nepali',
+    ko: 'korean hangul',
+    tl: 'tagalog filipino',
   };
 
   function languageSearchText(pack) {
@@ -2016,21 +2024,21 @@
   };
 
   var MATH_PRACTICE_ADD_SUB_GLOSSARY = {
-    Add: { es: 'Sumar', ar: '\u064a\u062c\u0645\u0639', fr: 'Additionner', zh: '\u52a0', vi: 'C\u1ed9ng', pt: 'Somar', fa: '\u062c\u0645\u0639 \u06a9\u0631\u062f\u0646', so: 'Isku dar', ht: 'Ajoute', sw: 'Jumlisha', ln: 'Bakisá', rw: 'Guteranya', rn: 'Guteranya', ps: 'جمع کول' },
-    Sum: { es: 'Suma', ar: '\u0645\u062c\u0645\u0648\u0639', fr: 'Somme', zh: '\u548c', vi: 'T\u1ed5ng', pt: 'Soma', fa: '\u0645\u062c\u0645\u0648\u0639', so: 'Wadarta', ht: 'Sòm', sw: 'Jumla', ln: 'Motángo ya nyonso', rw: 'Igiteranyo', rn: 'Igiteranyo', ps: 'ټولګه' },
-    Subtract: { es: 'Restar', ar: '\u064a\u0637\u0631\u062d', fr: 'Soustraire', zh: '\u51cf', vi: 'Tr\u1eeb', pt: 'Subtrair', fa: '\u062a\u0641\u0631\u06cc\u0642 \u06a9\u0631\u062f\u0646', so: 'Ka jar', ht: 'Retire', sw: 'Toa', ln: 'Longolá', rw: 'Gukuramo', rn: 'Gukuramwo', ps: 'منفي کول' },
-    Difference: { es: 'Diferencia', ar: '\u0627\u0644\u0641\u0631\u0642', fr: 'Diff\u00e9rence', zh: '\u5dee', vi: 'Hi\u1ec7u', pt: 'Diferen\u00e7a', fa: '\u062a\u0641\u0627\u0636\u0644', so: 'Farqiga', ht: 'Diferans', sw: 'Tofauti', ln: 'Oyo etikali nsima ya kolongola', rw: 'Ikinyuranyo', rn: 'Ikinyuranyo', ps: 'توپیر' },
-    Equal: { es: 'Igual', ar: '\u064a\u0633\u0627\u0648\u064a', fr: '\u00c9gal', zh: '\u7b49\u4e8e', vi: 'B\u1eb1ng', pt: 'Igual', fa: '\u0645\u0633\u0627\u0648\u06cc', so: 'Isku mid ah', ht: 'Egal', sw: 'Sawa', ln: 'Ekókokana', rw: 'Bingana', rn: 'Bingana', ps: 'مساوي' },
-    'Ten frame': { es: 'Marco de diez', ar: '\u0625\u0637\u0627\u0631 \u0627\u0644\u0639\u0634\u0631\u0629', fr: 'Cadre de dix', zh: '\u5341\u683c\u9635', vi: 'Khung m\u01b0\u1eddi', pt: 'Quadro de dez', fa: '\u0642\u0627\u0628 \u062f\u0647\u200c\u062a\u0627\u06cc\u06cc', so: 'Shax toban sanduuq leh', ht: 'Kad ki gen dis kare', sw: 'Fremu ya visanduku kumi', ln: 'Etanda ya bakare zomi', rw: 'Imbonerahamwe y’utuzu icumi', rn: 'Imbonerahamwe y’utuzu cumi', ps: 'د لسو خانو چوکاټ' },
+    Add: { es: 'Sumar', ar: '\u064a\u062c\u0645\u0639', fr: 'Additionner', zh: '\u52a0', vi: 'C\u1ed9ng', pt: 'Somar', fa: '\u062c\u0645\u0639 \u06a9\u0631\u062f\u0646', so: 'Isku dar', ht: 'Ajoute', sw: 'Jumlisha', ln: 'Bakisá', rw: 'Guteranya', rn: 'Guteranya', ps: 'جمع کول', uk: "Додавати", ru: "Складывать", hi: "जोड़ना", bn: "যোগ করা", ur: "جمع کرنا", ne: "जोड्नु", ko: "더하기", tl: "Magdagdag" },
+    Sum: { es: 'Suma', ar: '\u0645\u062c\u0645\u0648\u0639', fr: 'Somme', zh: '\u548c', vi: 'T\u1ed5ng', pt: 'Soma', fa: '\u0645\u062c\u0645\u0648\u0639', so: 'Wadarta', ht: 'Sòm', sw: 'Jumla', ln: 'Motángo ya nyonso', rw: 'Igiteranyo', rn: 'Igiteranyo', ps: 'ټولګه', uk: "Сума", ru: "Сумма", hi: "योगफल", bn: "যোগফল", ur: "مجموعہ", ne: "योगफल", ko: "합", tl: "Kabuuan" },
+    Subtract: { es: 'Restar', ar: '\u064a\u0637\u0631\u062d', fr: 'Soustraire', zh: '\u51cf', vi: 'Tr\u1eeb', pt: 'Subtrair', fa: '\u062a\u0641\u0631\u06cc\u0642 \u06a9\u0631\u062f\u0646', so: 'Ka jar', ht: 'Retire', sw: 'Toa', ln: 'Longolá', rw: 'Gukuramo', rn: 'Gukuramwo', ps: 'منفي کول', uk: "Віднімати", ru: "Вычитать", hi: "घटाना", bn: "বিয়োগ করা", ur: "تفریق کرنا", ne: "घटाउनु", ko: "빼기", tl: "Magbawas" },
+    Difference: { es: 'Diferencia', ar: '\u0627\u0644\u0641\u0631\u0642', fr: 'Diff\u00e9rence', zh: '\u5dee', vi: 'Hi\u1ec7u', pt: 'Diferen\u00e7a', fa: '\u062a\u0641\u0627\u0636\u0644', so: 'Farqiga', ht: 'Diferans', sw: 'Tofauti', ln: 'Oyo etikali nsima ya kolongola', rw: 'Ikinyuranyo', rn: 'Ikinyuranyo', ps: 'توپیر', uk: "Різниця", ru: "Разность", hi: "अंतर", bn: "বিয়োগফল", ur: "فرق", ne: "अन्तर", ko: "차", tl: "Kaibahan" },
+    Equal: { es: 'Igual', ar: '\u064a\u0633\u0627\u0648\u064a', fr: '\u00c9gal', zh: '\u7b49\u4e8e', vi: 'B\u1eb1ng', pt: 'Igual', fa: '\u0645\u0633\u0627\u0648\u06cc', so: 'Isku mid ah', ht: 'Egal', sw: 'Sawa', ln: 'Ekókokana', rw: 'Bingana', rn: 'Bingana', ps: 'مساوي', uk: "Дорівнює", ru: "Равно", hi: "बराबर", bn: "সমান", ur: "برابر", ne: "बराबर", ko: "같다", tl: "Katumbas" },
+    'Ten frame': { es: 'Marco de diez', ar: '\u0625\u0637\u0627\u0631 \u0627\u0644\u0639\u0634\u0631\u0629', fr: 'Cadre de dix', zh: '\u5341\u683c\u9635', vi: 'Khung m\u01b0\u1eddi', pt: 'Quadro de dez', fa: '\u0642\u0627\u0628 \u062f\u0647\u200c\u062a\u0627\u06cc\u06cc', so: 'Shax toban sanduuq leh', ht: 'Kad ki gen dis kare', sw: 'Fremu ya visanduku kumi', ln: 'Etanda ya bakare zomi', rw: 'Imbonerahamwe y’utuzu icumi', rn: 'Imbonerahamwe y’utuzu cumi', ps: 'د لسو خانو چوکاټ', uk: "Рамка з десяти клітинок", ru: "Рамка из десяти клеток", hi: "दस खानों का ढाँचा", bn: "দশ ঘরের ছক", ur: "دس خانوں کا فریم", ne: "दस कोठाको फ्रेम", ko: "십 배열판", tl: "Sampung kahon na gabay" },
   };
 
   var MATH_PRACTICE_MUL_DIV_GLOSSARY = {
-    Multiply: { es: 'Multiplicar', ar: '\u064a\u0636\u0631\u0628', fr: 'Multiplier', zh: '\u4e58', vi: 'Nh\u00e2n', pt: 'Multiplicar', fa: '\u0636\u0631\u0628 \u06a9\u0631\u062f\u0646', so: 'Isku dhufo', ht: 'Miltipliye', sw: 'Zidisha', ln: 'Bakisá mbala mingi', rw: 'Gukuba', rn: 'Gukuba', ps: 'ضرب کول' },
-    Product: { es: 'Producto', ar: '\u062d\u0627\u0635\u0644 \u0627\u0644\u0636\u0631\u0628', fr: 'Produit', zh: '\u79ef', vi: 'T\u00edch', pt: 'Produto', fa: '\u062d\u0627\u0635\u0644\u200c\u0636\u0631\u0628', so: 'Natiijada isku dhufashada', ht: 'Rezilta miltiplikasyon', sw: 'Zao la kuzidisha', ln: 'Eyano ya multiplication', rw: 'Igikubo', rn: 'Igikubo', ps: 'د ضرب حاصل' },
-    Factor: { es: 'Factor', ar: '\u0639\u0627\u0645\u0644', fr: 'Facteur', zh: '\u56e0\u6570', vi: 'Th\u1eeba s\u1ed1', pt: 'Fator', fa: '\u0639\u0627\u0645\u0644', so: 'Tiro la isku dhufto', ht: 'Faktè', sw: 'Kizidishi', ln: 'Motángo oyo basaleli na multiplication', rw: 'Umubare ukubwa n’undi', rn: 'Igitigiri gikubishwa ikindi', ps: 'ضربي عامل' },
-    Divide: { es: 'Dividir', ar: '\u064a\u0642\u0633\u0645', fr: 'Diviser', zh: '\u9664', vi: 'Chia', pt: 'Dividir', fa: '\u062a\u0642\u0633\u06cc\u0645 \u06a9\u0631\u062f\u0646', so: 'Qaybi', ht: 'Divize', sw: 'Gawa', ln: 'Kabólá', rw: 'Kugabanya', rn: 'Kugabura', ps: 'وېشل' },
-    Quotient: { es: 'Cociente', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0642\u0633\u0645\u0629', fr: 'Quotient', zh: '\u5546', vi: 'Th\u01b0\u01a1ng', pt: 'Quociente', fa: '\u062e\u0627\u0631\u062c \u0642\u0633\u0645\u062a', so: 'Natiijada qaybinta', ht: 'Rezilta divizyon', sw: 'Jibu la kugawanya', ln: 'Eyano ya bokaboli', rw: 'Igabanyo', rn: 'Inyishu yo kugabura', ps: 'د وېش حاصل' },
-    'Equal groups': { es: 'Grupos iguales', ar: '\u0645\u062c\u0645\u0648\u0639\u0627\u062a \u0645\u062a\u0633\u0627\u0648\u064a\u0629', fr: 'Groupes \u00e9gaux', zh: '\u76f8\u7b49\u7684\u7ec4', vi: 'C\u00e1c nh\u00f3m b\u1eb1ng nhau', pt: 'Grupos iguais', fa: '\u06af\u0631\u0648\u0647\u200c\u0647\u0627\u06cc \u0645\u0633\u0627\u0648\u06cc', so: 'Kooxo tiro isku mid ah leh', ht: 'Gwoup ki gen menm kantite', sw: 'Vikundi vyenye idadi sawa', ln: 'Bituluku ya motángo moko', rw: 'Amatsinda anganya umubare', rn: 'Imigwi inganya igitigiri', ps: 'مساوي ډلې' },
+    Multiply: { es: 'Multiplicar', ar: '\u064a\u0636\u0631\u0628', fr: 'Multiplier', zh: '\u4e58', vi: 'Nh\u00e2n', pt: 'Multiplicar', fa: '\u0636\u0631\u0628 \u06a9\u0631\u062f\u0646', so: 'Isku dhufo', ht: 'Miltipliye', sw: 'Zidisha', ln: 'Bakisá mbala mingi', rw: 'Gukuba', rn: 'Gukuba', ps: 'ضرب کول', uk: "Множити", ru: "Умножать", hi: "गुणा करना", bn: "গুণ করা", ur: "ضرب دینا", ne: "गुणन गर्नु", ko: "곱하기", tl: "Magparami" },
+    Product: { es: 'Producto', ar: '\u062d\u0627\u0635\u0644 \u0627\u0644\u0636\u0631\u0628', fr: 'Produit', zh: '\u79ef', vi: 'T\u00edch', pt: 'Produto', fa: '\u062d\u0627\u0635\u0644\u200c\u0636\u0631\u0628', so: 'Natiijada isku dhufashada', ht: 'Rezilta miltiplikasyon', sw: 'Zao la kuzidisha', ln: 'Eyano ya multiplication', rw: 'Igikubo', rn: 'Igikubo', ps: 'د ضرب حاصل', uk: "Добуток", ru: "Произведение", hi: "गुणनफल", bn: "গুণফল", ur: "حاصل ضرب", ne: "गुणनफल", ko: "곱", tl: "Produkto" },
+    Factor: { es: 'Factor', ar: '\u0639\u0627\u0645\u0644', fr: 'Facteur', zh: '\u56e0\u6570', vi: 'Th\u1eeba s\u1ed1', pt: 'Fator', fa: '\u0639\u0627\u0645\u0644', so: 'Tiro la isku dhufto', ht: 'Faktè', sw: 'Kizidishi', ln: 'Motángo oyo basaleli na multiplication', rw: 'Umubare ukubwa n’undi', rn: 'Igitigiri gikubishwa ikindi', ps: 'ضربي عامل', uk: "Множник", ru: "Множитель", hi: "गुणनखंड", bn: "উৎপাদক", ur: "ضربی جزو", ne: "गुणनखण्ड", ko: "인수", tl: "Salik" },
+    Divide: { es: 'Dividir', ar: '\u064a\u0642\u0633\u0645', fr: 'Diviser', zh: '\u9664', vi: 'Chia', pt: 'Dividir', fa: '\u062a\u0642\u0633\u06cc\u0645 \u06a9\u0631\u062f\u0646', so: 'Qaybi', ht: 'Divize', sw: 'Gawa', ln: 'Kabólá', rw: 'Kugabanya', rn: 'Kugabura', ps: 'وېشل', uk: "Ділити", ru: "Делить", hi: "भाग देना", bn: "ভাগ করা", ur: "تقسیم کرنا", ne: "भाग गर्नु", ko: "나누기", tl: "Maghati" },
+    Quotient: { es: 'Cociente', ar: '\u0646\u0627\u062a\u062c \u0627\u0644\u0642\u0633\u0645\u0629', fr: 'Quotient', zh: '\u5546', vi: 'Th\u01b0\u01a1ng', pt: 'Quociente', fa: '\u062e\u0627\u0631\u062c \u0642\u0633\u0645\u062a', so: 'Natiijada qaybinta', ht: 'Rezilta divizyon', sw: 'Jibu la kugawanya', ln: 'Eyano ya bokaboli', rw: 'Igabanyo', rn: 'Inyishu yo kugabura', ps: 'د وېش حاصل', uk: "Частка", ru: "Частное", hi: "भागफल", bn: "ভাগফল", ur: "حاصل تقسیم", ne: "भागफल", ko: "몫", tl: "Kuwosyent" },
+    'Equal groups': { es: 'Grupos iguales', ar: '\u0645\u062c\u0645\u0648\u0639\u0627\u062a \u0645\u062a\u0633\u0627\u0648\u064a\u0629', fr: 'Groupes \u00e9gaux', zh: '\u76f8\u7b49\u7684\u7ec4', vi: 'C\u00e1c nh\u00f3m b\u1eb1ng nhau', pt: 'Grupos iguais', fa: '\u06af\u0631\u0648\u0647\u200c\u0647\u0627\u06cc \u0645\u0633\u0627\u0648\u06cc', so: 'Kooxo tiro isku mid ah leh', ht: 'Gwoup ki gen menm kantite', sw: 'Vikundi vyenye idadi sawa', ln: 'Bituluku ya motángo moko', rw: 'Amatsinda anganya umubare', rn: 'Imigwi inganya igitigiri', ps: 'مساوي ډلې', uk: "Рівні групи", ru: "Равные группы", hi: "बराबर समूह", bn: "সমান দল", ur: "برابر گروہ", ne: "बराबर समूहहरू", ko: "똑같은 묶음", tl: "Pantay na mga pangkat" },
   };
 
   function resolveSuggestedGlossary(kind, cfg, deps) {

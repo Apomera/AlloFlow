@@ -38,6 +38,9 @@ module.exports = {
     read_along_define_words: 'Words on this page',
     read_along_define_close: 'Close meaning',
     read_along_hear_meaning: 'Hear meaning',
+    read_along_preteach_heading: 'Key words to know before reading ({n})',
+    read_along_preteach_hint: 'Preview these words before you read the passage.',
+    read_along_preteach_hear: 'Hear',
     read_along_with_supports: 'Read with supports',
     read_along_supports_heading: 'Notes & supports',
     read_along_support_hint: 'Tap a note below to read or listen to a teacher support.',
@@ -1163,6 +1166,69 @@ module.exports = {
       ctx.root.appendChild(ctx.el('div', { class: 'ra-tools-bar', role: 'group', 'aria-label': L.read_along_helpers || 'Reading helpers', 'data-read-along-tools-bar': '' }, coreStudy.concat(extraStudy)));
     }
     if (posLegend) ctx.root.appendChild(posLegend);
+    // 2026-12-12: Practice-only collapsible "Key words to know before reading" pre-reading box on Page 1.
+    // Mirrors the Read-Along Teacher script's Before-reading key words list; never rendered in Check mode.
+    if (pageIdx === 0 && !ctx.check) {
+      var preSeen = Object.create(null), preList = [];
+      var addPre = function (word, meaning, audio, example) {
+        var w = String(word || '').replace(/\s+/g, ' ').trim();
+        var m = String(meaning || '').replace(/\s+/g, ' ').trim();
+        var wk = w.toLowerCase();
+        if (!w || !m || preSeen[wk] || preList.length >= 8) return;
+        preSeen[wk] = true;
+        preList.push({ word: w, meaning: m, audio: audio || '', example: String(example || '').replace(/\s+/g, ' ').trim() });
+      };
+      allPages.forEach(function (pg) {
+        if (!pg || !Array.isArray(pg.supports)) return;
+        pg.supports.forEach(function (s) {
+          if (s && s.quote && s.text) addPre(s.quote, s.text, s.audio || '', '');
+        });
+      });
+      allPages.forEach(function (pg) {
+        if (!pg || !pg.glossary || typeof pg.glossary !== 'object') return;
+        Object.keys(pg.glossary).forEach(function (k) {
+          var e = pg.glossary[k];
+          if (e && e.c === true && e.d) addPre(e.w || k, e.d, e.a || '', e.e || '');
+        });
+      });
+      allPages.forEach(function (pg) {
+        if (!pg || !pg.glossary || typeof pg.glossary !== 'object') return;
+        Object.keys(pg.glossary).forEach(function (k) {
+          var e = pg.glossary[k];
+          if (e && e.d) addPre(e.w || k, e.d, e.a || '', e.e || '');
+        });
+      });
+      if (preList.length) {
+        var preItems = preList.map(function (entry) {
+          var rowBits = [
+            ctx.el('span', { class: 'ra-preteach-text' }, [
+              ctx.el('strong', { text: entry.word }),
+              doc.createTextNode(': ' + entry.meaning),
+              entry.example ? ctx.el('span', { class: 'muted', text: ' ("' + entry.example + '")' }) : null,
+            ]),
+          ];
+          if (entry.audio || hasDevVoice) {
+            var hearBtn = B({ class: 'ra-preteach-hear', 'data-ra-preteach-hear': entry.word.toLowerCase(), 'aria-label': (L.read_along_preteach_hear || 'Hear') + ' ' + entry.word, text: L.read_along_preteach_hear || 'Hear' });
+            hearBtn.addEventListener('click', function () {
+              halt(false);
+              if (entry.audio) ctx.play(entry.audio, 0, null, 0);
+              else if (hasDevVoice) devVoice.speak(entry.word + '. ' + entry.meaning);
+            });
+            rowBits.push(hearBtn);
+          }
+          return ctx.el('li', { class: 'ra-preteach-item', 'data-ra-preteach-word': entry.word.toLowerCase() }, rowBits);
+        });
+        var preDetails = ctx.el('details', { class: 'ra-preteach', 'data-ra-preteach': '1' }, [
+          ctx.el('summary', { class: 'ra-preteach-summary', text: ctx.fmt(L.read_along_preteach_heading || 'Key words to know before reading ({n})', { n: preList.length }) }),
+          ctx.el('p', { class: 'muted', style: 'margin:6px 0 8px', text: L.read_along_preteach_hint || 'Preview these words before you read the passage.' }),
+          ctx.el('ul', { class: 'ra-preteach-list' }, preItems),
+        ]);
+        preDetails.addEventListener('toggle', function () {
+          if (preDetails.open) use('preteachWords');
+        });
+        ctx.root.appendChild(preDetails);
+      }
+    }
     var handleWordClick = function (ev) {
       if (!ev || !ev.target || typeof ev.target.closest !== 'function') return false;
       if (showDef) {

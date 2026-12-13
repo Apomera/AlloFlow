@@ -34,11 +34,13 @@
     '.b10-ctrls button{flex:1;min-height:44px;font-weight:700}',
     '.b10-trades{display:flex;flex-wrap:wrap;gap:8px}',
     '.b10-trades button{min-height:44px;font-size:.92rem}',
+    '.b10-trade-pulse{border:2.5px solid var(--accent)!important;box-shadow:0 0 0 2px var(--accent)}',
     /* Fraction Bars */
     '.fb-ref-list{display:grid;gap:8px}',
     '.fb-bar-block{display:grid;gap:6px;padding:10px 12px;border:1px solid var(--line);border-radius:12px;background:var(--soft)}',
     '.fb-bar-label{margin:0;font-size:.92rem;font-weight:700;color:var(--muted)}',
-    '.fb-strip{display:flex;width:100%;min-height:52px;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}',
+    '.fb-strip{position:relative;display:flex;width:100%;min-height:52px;border:2px solid var(--ink);border-radius:10px;overflow:hidden;background:var(--card)}',
+    '.fb-align-guide{position:absolute;top:0;bottom:0;width:0;border-inline-start:3px dashed var(--ink);pointer-events:none;z-index:2}',
     '.fb-part{flex:1 1 0;min-width:0;min-height:48px;border:0;border-inline-end:1.5px solid var(--line);border-radius:0;padding:4px 1px;background:var(--card);color:var(--ink);font-size:clamp(.62rem,2vw,.86rem);font-weight:700;display:flex;align-items:center;justify-content:center;cursor:pointer;overflow:hidden;white-space:nowrap}',
     '@media (max-width:480px){.fb-part{font-size:.66rem;padding:2px 0}}',
     '.fb-part:last-child{border-inline-end:0}',
@@ -89,6 +91,8 @@
     '.bal-fulcrum{width:0;height:0;border-left:18px solid transparent;border-right:18px solid transparent;border-bottom:24px solid var(--ink)}',
     '.bal-ops{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}',
     '.bal-ops button{min-height:44px;font-weight:700}',
+    '.bal-lock-note{margin:0;text-align:center;color:var(--muted);font-size:.9rem;font-weight:600}',
+    '.bal-lock-note[hidden]{display:none}',
     '.bal-log{margin:0;padding:8px 12px;list-style:none;border-radius:10px;background:var(--soft);border:1px solid var(--line);display:flex;flex-wrap:wrap;gap:6px 12px;font-size:.9rem;font-variant-numeric:tabular-nums}',
     '.bal-solve-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center}',
     '.bal-solve-row input{width:96px;min-height:44px;text-align:center;font-size:1.15rem;font-weight:700}',
@@ -100,6 +104,8 @@
     '.clk-mark-hr{stroke:var(--ink);stroke-width:3;stroke-linecap:round}',
     '.clk-mark-min{stroke:var(--muted);stroke-width:1.4;stroke-linecap:round}',
     '.clk-num{fill:var(--ink);font-size:16px;font-weight:700;font-family:inherit}',
+    '.clk-min-ring{fill:var(--muted);font-size:9.5px;font-weight:700;font-family:inherit}',
+    '.clk-min-ring[hidden]{display:none}',
     '.clk-hand-hour{stroke:var(--ink);stroke-width:6.5;stroke-linecap:round}',
     '.clk-hand-min{stroke:var(--accent);stroke-width:4;stroke-linecap:round}',
     '.clk-pivot{fill:var(--ink)}',
@@ -119,7 +125,9 @@
     '.am-dim-grp button{min-width:44px;min-height:44px;font-weight:700;font-size:1.05rem}',
     '.am-grid-scroll{overflow-x:auto;-webkit-overflow-scrolling:touch;max-width:100%;display:flex;justify-content:center}',
     '.am-grid{display:grid;gap:3px;padding:6px;border:2px solid var(--ink);border-radius:10px;background:var(--soft)}',
-    '.am-cell{width:36px;height:36px;min-width:36px;min-height:36px;padding:0;border:1.5px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700}',
+    '.am-cell{width:36px;height:36px;min-width:36px;min-height:36px;padding:0;box-sizing:border-box;border:1.5px solid var(--line);border-radius:5px;background:var(--card);color:var(--ink);cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:.72rem;font-weight:700}',
+    '.am-cell-b5r{border-bottom:3px solid var(--ink)}',
+    '.am-cell-b5c{border-right:3px solid var(--ink)}',
     '.am-cell[aria-pressed=true]{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}',
     '.am-cell:focus-visible{outline:3px solid var(--focus);outline-offset:1px}',
     '.am-split-wrap{display:grid;grid-template-columns:auto 1fr;gap:8px;align-items:stretch}',
@@ -134,6 +142,11 @@
     '.am-box-title{margin:0;font-weight:700;font-size:.96rem;text-align:center;font-variant-numeric:tabular-nums}',
     '.am-box input,.am-sum-row input{width:96px;min-height:44px;text-align:center;font-size:1.15rem;font-weight:700;font-variant-numeric:tabular-nums}',
     '.am-sum-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-size:1.08rem;font-weight:700;font-variant-numeric:tabular-nums}',
+    '.am-grid-2x2{display:grid;grid-template-columns:auto repeat(2,minmax(120px,1fr));gap:8px;align-items:stretch}',
+    '.am-side-part{display:flex;align-items:center;justify-content:center;padding:4px 8px;font-size:1.1rem;font-weight:700;font-variant-numeric:tabular-nums}',
+    '.clk-read-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center;justify-content:center;font-weight:700}',
+    '.clk-read-row input,.clk-read-row select{min-height:44px;font-size:1.15rem;font-weight:700;text-align:center;padding:4px 10px}',
+    '.clk-read-row input{width:116px}',
     '@media (prefers-reduced-motion:reduce){.nl-marker,.bal-beam{transition:none}}',
     '@media (forced-colors:active){.b10-flat,.b10-rod,.b10-cube,.fb-part[aria-pressed=true],.fb-part.fb-on,.fb-denoms button[aria-pressed=true],.fb-cmp-row button[aria-pressed=true],.nl-stop[aria-pressed=true],.nl-marker,.bal-xbox,.am-cell[aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border-color:CanvasText}.fb-strip,.b10-col,.nl-stage,.bal-stage,.bal-pan,.clk-stage,.clk-digital,.am-stage,.am-grid,.am-box{border:2px solid CanvasText}.clk-dial{fill:Canvas;stroke:CanvasText}.clk-mark-hr,.clk-mark-min,.clk-hand-hour{stroke:CanvasText}.clk-hand-min{stroke:Highlight}.clk-num,.clk-pivot{fill:CanvasText}.nl-rail{background:CanvasText}.bal-beam{border-bottom-color:CanvasText}.bal-fulcrum{border-bottom-color:CanvasText}[data-read-aloud-btn][aria-pressed=true]{forced-color-adjust:none;background:Highlight;color:HighlightText;border:2px solid Highlight}}',
     '.mn-read-row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}',
@@ -238,6 +251,7 @@
     var targetT = item.targetBlocks ? Math.floor(Number(item.targetBlocks.tens) || 0) : Math.floor((targetVal % 100) / 10);
     var targetO = item.targetBlocks ? Math.floor(Number(item.targetBlocks.ones) || 0) : (targetVal % 10);
     var locked = false;
+    var tradeNeed = '';
 
     var totalOf = function () { return state.h * 100 + state.t * 10 + state.o; };
     var wrap = ctx.el('div', { class: 'mn-wrap', 'data-manip': 'base_ten' });
@@ -290,6 +304,7 @@
       on: { click: function () {
         if (locked || state.o < 10 || state.t >= maxT) return;
         state.o -= 10; state.t += 1;
+        tradeNeed = '';
         ctx.support('regroup');
         paint(true);
       } },
@@ -301,6 +316,7 @@
       on: { click: function () {
         if (locked || state.t < 1 || state.o + 10 > maxO) return;
         state.t -= 1; state.o += 10;
+        tradeNeed = '';
         ctx.support('regroup');
         paint(true);
       } },
@@ -312,6 +328,7 @@
       on: { click: function () {
         if (locked || state.t < 10 || state.h >= maxH) return;
         state.t -= 10; state.h += 1;
+        tradeNeed = '';
         ctx.support('regroup');
         paint(true);
       } },
@@ -323,6 +340,7 @@
       on: { click: function () {
         if (locked || state.h < 1 || state.t + 10 > maxT) return;
         state.h -= 1; state.t += 10;
+        tradeNeed = '';
         ctx.support('regroup');
         paint(true);
       } },
@@ -397,17 +415,43 @@
         var ok = exact
           ? (state.h === targetH && state.t === targetT && state.o === targetO)
           : (val === targetVal);
+        tradeNeed = '';
         var retryMsg = 'Check your hundreds, tens, and ones columns and try again.';
         if (!ok && exact && val === targetVal) {
-          retryMsg = 'Your blocks match the target value, but they are not regrouped yet. Use a Trade button so each column has fewer than 10 blocks.';
+          tradeNeed = state.o >= 10 ? 'o2t' : (state.t >= 10 ? 't2h' : '');
+          retryMsg = 'Your blocks match the target value, but they are not regrouped yet. Use the highlighted Trade button so each column has fewer than 10 blocks.';
+          if (typeof ctx.support === 'function') ctx.support('diag_regroup_trade');
+        } else if (!ok && targetVal < 100 && state.h === 0 && targetT !== targetO && state.t === targetO && state.o === targetT) {
+          retryMsg = 'You placed ' + state.t + ' tens and ' + state.o + ' ones (' + val + '). Check the tens digit first, then the ones digit.';
+          if (typeof ctx.support === 'function') ctx.support('diag_digit_swap');
+        } else if (!ok && targetH > 0 && targetT === 0 && state.h === 0 && state.t === targetH && state.o === targetO) {
+          retryMsg = 'Notice the 0 in the tens place: use ' + targetH + ' hundreds and 0 tens, not ' + targetH + ' tens.';
+          if (typeof ctx.support === 'function') ctx.support('diag_zero_placeholder');
         } else if (!ok && val < targetVal) {
           retryMsg = 'Your mat needs more value. Check your hundreds, tens, and ones columns, add blocks, and try again.';
         } else if (!ok && val > targetVal) {
-          retryMsg = 'Your mat has too much value. Check your hundreds, tens, and ones columns, remove blocks, and try again.';
+          var initTotal = (Math.floor(Number(init.hundreds) || 0) * 100) + (Math.floor(Number(init.tens) || 0) * 10) + Math.floor(Number(init.ones) || 0);
+          if (initTotal > targetVal && state.o < targetO && state.t >= 1 && state.o + 10 <= maxO) {
+            tradeNeed = 't2o';
+            retryMsg = 'Need more ones before taking away? Use the highlighted Break 1 ten \u2192 10 ones button, then remove the ones you need.';
+            if (typeof ctx.support === 'function') ctx.support('diag_regroup_trade');
+          } else if (initTotal > targetVal && state.t < targetT && state.h >= 1 && state.t + 10 <= maxT) {
+            tradeNeed = 'h2t';
+            retryMsg = 'Need more tens before taking away? Use the highlighted Break 1 hundred \u2192 10 tens button, then subtract.';
+            if (typeof ctx.support === 'function') ctx.support('diag_regroup_trade');
+          } else {
+            retryMsg = 'Your mat has too much value. Check your hundreds, tens, and ones columns, remove blocks, and try again.';
+          }
         }
+        if (!ok && tradeNeed) paint(false);
+        var expParts = [];
+        if (state.h > 0) expParts.push(String(state.h * 100));
+        if (state.t > 0) expParts.push(String(state.t * 10));
+        if (state.o > 0 || !expParts.length) expParts.push(String(state.o));
+        var expandedBridge = expParts.length > 1 ? (' (' + expParts.join(' + ') + ' = ' + val + ')') : '';
         var targetLabel = targetVal + ' (' + targetH + ' hundreds, ' + targetT + ' tens, ' + targetO + ' ones)';
         ctx.answer(summary, ok, {
-          correctText: 'Right! Your blocks show ' + val + '.',
+          correctText: 'Right! Your blocks show ' + val + expandedBridge + '.',
           retryText: retryMsg,
           missedText: 'Target model: ' + targetLabel + '.',
         });
@@ -434,6 +478,10 @@
       breakT2O.disabled = locked || state.t < 1 || state.o + 10 > maxO;
       tradeT2H.disabled = locked || state.t < 10 || state.h >= maxH;
       breakH2T.disabled = locked || state.h < 1 || state.t + 10 > maxT;
+      if (tradeO2T.classList) tradeO2T.classList.toggle('b10-trade-pulse', !ctx.check && !locked && tradeNeed === 'o2t' && !tradeO2T.disabled);
+      if (breakT2O.classList) breakT2O.classList.toggle('b10-trade-pulse', !ctx.check && !locked && tradeNeed === 't2o' && !breakT2O.disabled);
+      if (tradeT2H.classList) tradeT2H.classList.toggle('b10-trade-pulse', !ctx.check && !locked && tradeNeed === 't2h' && !tradeT2H.disabled);
+      if (breakH2T.classList) breakH2T.classList.toggle('b10-trade-pulse', !ctx.check && !locked && tradeNeed === 'h2t' && !breakH2T.disabled);
       resetBtn.disabled = locked;
       submitBtn.disabled = locked;
       var activeEl = ctx.root.ownerDocument && ctx.root.ownerDocument.activeElement;
@@ -475,6 +523,7 @@
     var shaded = [];
     var chosenCmp = '';
     var locked = false;
+    var showAlignGuide = false;
 
     var targetNum = Math.max(0, Math.floor(Number(item.targetNum) || 0));
     var targetDen = Math.max(1, Math.floor(Number(item.targetDen) || 1));
@@ -622,9 +671,19 @@
           if (ctx.check) { ctx.answer(chosenCmp); return; }
           var wantSym = String(item.targetSymbol || item.target || '=');
           var okCmp = chosenCmp === wantSym;
+          var cmpRetry = 'Compare the shaded lengths on both bars and try again.';
+          if (!okCmp && Array.isArray(item.referenceBars) && item.referenceBars.length >= 2) {
+            var r0 = item.referenceBars[0], r1 = item.referenceBars[1];
+            var v0 = Number(r0.den) > 0 ? Number(r0.num) / Number(r0.den) : 0;
+            var v1 = Number(r1.den) > 0 ? Number(r1.num) / Number(r1.den) : 0;
+            if ((chosenCmp === '>' && v0 <= v1 && Number(r0.den) > Number(r1.den)) || (chosenCmp === '<' && v0 >= v1 && Number(r1.den) > Number(r0.den))) {
+              cmpRetry = 'A larger denominator cuts the whole into smaller pieces. Compare the shaded lengths edge-to-edge and try again.';
+              if (typeof ctx.support === 'function') ctx.support('diag_whole_num_bias');
+            }
+          }
           ctx.answer(chosenCmp, okCmp, {
             correctText: 'Right! ' + (item.word || 'Comparison') + ' uses ' + wantSym + '.',
-            retryText: 'Compare the shaded lengths on both bars and try again.',
+            retryText: cmpRetry,
             missedText: 'The matching symbol is ' + wantSym + '.',
           });
           return;
@@ -640,8 +699,21 @@
           if (ok && item.forbidDenom && denom === Number(item.forbidDenom)) ok = false;
         }
         var retryText = 'You shaded ' + num + '/' + denom + '. Check how it lines up with the target and try again.';
-        if (!ok && item.forbidDenom && denom === Number(item.forbidDenom) && num * targetDen === targetNum * denom) {
-          retryText = 'You shaded ' + num + '/' + denom + '. Pick a different bar size to build an equivalent fraction.';
+        if (!ok) {
+          var refs = Array.isArray(item.referenceBars) ? item.referenceBars : [];
+          if (item.forbidDenom && denom === Number(item.forbidDenom) && num * targetDen === targetNum * denom) {
+            retryText = 'You shaded ' + num + '/' + denom + '. Pick a different bar size to build an equivalent fraction.';
+          } else if (mode === 'add' && refs.length >= 2 && denom === (Number(refs[0].den) + Number(refs[1].den)) && num === (Number(refs[0].num) + Number(refs[1].num))) {
+            retryText = 'Do not add denominators together. Pick a shared bar size and combine the shaded lengths.';
+            if (typeof ctx.support === 'function') ctx.support('diag_added_denoms');
+          } else if (denom !== targetDen && num > 0 && (num - targetNum) === (denom - targetDen)) {
+            retryText = 'Adding the same amount to top and bottom changes the fraction size. Match the shaded length instead.';
+            if (typeof ctx.support === 'function') ctx.support('diag_additive_equiv');
+          }
+          if (mode === 'build' && refs.length === 1 && Number(refs[0].den) > 0) {
+            showAlignGuide = true;
+            paint(false);
+          }
         }
         ctx.answer(ansStr, ok, {
           correctText: 'Right! ' + ansStr + ' matches the target fraction.',
@@ -702,6 +774,12 @@
           partBtns.push(pb);
           workStrip.appendChild(pb);
         })(i);
+      }
+      if (showAlignGuide && !ctx.check && mode === 'build' && Array.isArray(item.referenceBars) && item.referenceBars.length === 1 && Number(item.referenceBars[0].den) > 0) {
+        var guidePct = Math.max(0, Math.min(100, (Number(item.referenceBars[0].num) / Number(item.referenceBars[0].den)) * 100));
+        var guideEl = ctx.el('span', { class: 'fb-align-guide', 'data-fb-align-guide': '', 'aria-hidden': 'true' });
+        guideEl.style.left = guidePct.toFixed(3) + '%';
+        workStrip.appendChild(guideEl);
       }
       if (typeof focusIdx === 'number' && partBtns[focusIdx] && !locked) {
         try { partBtns[focusIdx].focus(); } catch (_) {}
@@ -954,6 +1032,15 @@
           : (cur < targetVal
             ? ('Your point is at ' + ans + '. Hop right (positive) to get closer and try again.')
             : ('Your point is at ' + ans + '. Hop left (negative) to get closer and try again.'));
+        if (!ok) {
+          if (Math.abs(targetVal - startVal) > 0.005 && Math.abs((cur - startVal) + (targetVal - startVal)) < 0.01) {
+            retryText = 'You hopped the right distance in the opposite direction. Positive hops move right; negative hops move left.';
+            if (typeof ctx.support === 'function') ctx.support('diag_wrong_direction');
+          } else if (Math.abs(Math.abs(cur - targetVal) - step) < 0.005) {
+            retryText = 'You are off by 1 jump. Count the spaces between marks, not the starting dot, and try again.';
+            if (typeof ctx.support === 'function') ctx.support('diag_tick_count');
+          }
+        }
         ctx.answer(ans, ok, {
           correctText: 'Right! Your point landed on ' + ans + '.',
           retryText: retryText,
@@ -1147,6 +1234,8 @@
       text: 'Reset scale',
     });
     wrap.appendChild(ctx.el('div', { class: 'bal-ops', role: 'group', 'aria-label': 'Balance operations on both sides' }, [sub5Btn, sub1Btn, add1Btn, add5Btn, divBtn, undoBtn, resetBtn]));
+    var divNote = !ctx.check ? ctx.el('p', { class: 'bal-lock-note', 'data-bal-div-note': '', hidden: true }) : null;
+    if (divNote) wrap.appendChild(divNote);
 
     var xInputId = 'bal-x-' + String(item.id || '1').replace(/[^A-Za-z0-9_-]/g, '');
     var xInput = ctx.el('input', {
@@ -1200,6 +1289,17 @@
       });
     }
 
+    var verifyBox = !ctx.check ? ctx.el('p', { class: 'mn-hint-box', 'data-bal-verify': '', role: 'status', hidden: true }) : null;
+    var formatVerify = function (xVal) {
+      var prod = initA * xVal;
+      var lhsExpr = (initA === 1 ? String(xVal) : (initA + '(' + xVal + ')'))
+        + (initB > 0 ? (' + ' + initB) : initB < 0 ? (' \u2212 ' + Math.abs(initB)) : '');
+      var midExpr = initA > 1 && initB !== 0
+        ? (' = ' + prod + (initB > 0 ? (' + ' + initB) : (' \u2212 ' + Math.abs(initB))))
+        : '';
+      return 'Check by substitution: ' + lhsExpr + midExpr + ' = ' + initC + ' (both pans match).';
+    };
+
     var submitBtn = ctx.el('button', {
       type: 'button',
       class: 'primary',
@@ -1221,9 +1321,21 @@
         var checkLeft = initA * guessed + initB;
         var retryText = 'If x = ' + guessed + ', the left pan weighs ' + checkLeft + ' while the right pan weighs ' + initC + '. Adjust your steps and try again.';
         if (!ok) {
+          var panLine = 'If x = ' + guessed + ', the left pan weighs ' + checkLeft + ' while the right pan weighs ' + initC + '. ';
+          if (initA > 1 && Math.abs(guessed - (initC - initB)) < 0.01) {
+            retryText = panLine + 'You found ' + initA + 'x = ' + (initC - initB) + '. Now split both pans into ' + initA + ' equal groups to find one x.';
+            if (typeof ctx.support === 'function') ctx.support('diag_forgot_divide');
+          } else if (initB !== 0 && Math.abs(guessed - ((initC + initB) / initA)) < 0.01) {
+            retryText = panLine + 'Check the inverse step: to undo ' + (initB > 0 ? ('+ ' + initB) : ('\u2212 ' + Math.abs(initB))) + ', use the opposite operation on both pans.';
+            if (typeof ctx.support === 'function') ctx.support('diag_inverse_sign');
+          }
           beam.setAttribute('data-tilt', checkLeft > initC ? 'left' : 'right');
         } else {
           beam.setAttribute('data-tilt', 'level');
+          if (verifyBox) {
+            verifyBox.textContent = formatVerify(targetX);
+            verifyBox.hidden = false;
+          }
         }
         ctx.answer(ansStr, ok, {
           correctText: 'Balanced! x = ' + targetX + ' makes ' + eqText(initA, initB, initC) + ' true.',
@@ -1235,6 +1347,7 @@
     });
 
     wrap.appendChild(ctx.el('div', { class: 'mn-actions' }, [submitBtn, hintBtn, exampleBtn]));
+    if (verifyBox) wrap.appendChild(verifyBox);
     if (hintBox) wrap.appendChild(hintBox);
     if (exampleBox) wrap.appendChild(exampleBox);
     ctx.root.appendChild(wrap);
@@ -1285,6 +1398,13 @@
       divBtn.disabled = ctx.check
         ? (locked || curA <= 1)
         : (locked || curA <= 1 || curB !== 0 || (curC % curA !== 0));
+      if (divNote) {
+        var needsClear = !locked && curA > 1 && (curB !== 0 || (curC % curA !== 0));
+        divNote.hidden = !needsClear;
+        divNote.textContent = needsClear
+          ? ('Clear the loose unit weights on the left pan first to unlock Split into ' + curA + ' equal groups.')
+          : '';
+      }
       undoBtn.disabled = locked || !history.length;
       resetBtn.disabled = locked || !history.length;
       xInput.disabled = locked;
@@ -1306,6 +1426,10 @@
         if (!ctx.check) {
           curA = 1; curB = 0; curC = targetX;
           xInput.value = String(targetX);
+          if (verifyBox) {
+            verifyBox.textContent = formatVerify(targetX);
+            verifyBox.hidden = false;
+          }
         }
         paint(false);
       },
@@ -1360,14 +1484,15 @@
       return (delta > 0 ? '+' : '\u2212') + Math.abs(delta) + 'm';
     };
 
-    var task = item.task === 'elapsed' ? 'elapsed' : 'set';
+    var task = item.task === 'elapsed' ? 'elapsed' : item.task === 'read' ? 'read' : 'set';
+    var isRead = task === 'read';
     var useAmPm = item.useAmPm === true || (task === 'elapsed' && item.useAmPm !== false);
     var startMin = parseTime(item.startMin != null ? item.startMin : item.startTime, 720);
-    var targetMin = parseTime(item.targetMin != null ? item.targetMin : item.target, 720);
-    var curMin = startMin;
+    var targetMin = parseTime(item.targetMin != null ? item.targetMin : item.target, startMin);
+    var curMin = isRead ? targetMin : startMin;
     var hops = [];
     var locked = false;
-    var digitalHidden = ctx.check ? (item.hideDigital !== false) : (item.hideDigital === true);
+    var digitalHidden = isRead ? true : (ctx.check ? (item.hideDigital !== false) : (item.hideDigital === true));
 
     var doc = ctx.root.ownerDocument;
     var SVG_NS = ['ht', 'tp', ':', '/', '/', 'www.', 'w3.org', '/2000/svg'].join('');
@@ -1382,11 +1507,11 @@
       return node;
     };
 
-    var wrap = ctx.el('div', { class: 'mn-wrap', 'data-manip': 'clock' });
+    var wrap = ctx.el('div', { class: 'mn-wrap', 'data-manip': 'clock', 'data-clk-task': task });
     wrap.appendChild(ctx.el('p', {
       class: 'mn-prompt',
       'data-mn-prompt': '',
-      text: item.prompt || ('Set the clock to ' + fmtTime(targetMin, useAmPm) + '.'),
+      text: item.prompt || (isRead ? 'Read the analog clock and enter the digital time.' : ('Set the clock to ' + fmtTime(targetMin, useAmPm) + '.')),
     }));
 
     var svg = svgEl('svg', {
@@ -1423,13 +1548,29 @@
     }
     var hourHand = svgEl('line', { class: 'clk-hand-hour', 'data-clk-hand': 'hour', x1: 110, y1: 110, x2: 110, y2: 60 });
     var minHand = svgEl('line', { class: 'clk-hand-min', 'data-clk-hand': 'minute', x1: 110, y1: 110, x2: 110, y2: 38 });
+    var minRingGroup = null;
+    if (!ctx.check) {
+      minRingGroup = svgEl('g', { class: 'clk-min-ring', 'data-clk-min-ring': '', hidden: '' });
+      for (var mn5 = 1; mn5 <= 12; mn5++) {
+        var r5 = (mn5 * 30 * Math.PI) / 180;
+        var mVal = (mn5 * 5) % 60;
+        var mLbl = ':' + (mVal < 10 ? '0' + mVal : String(mVal));
+        minRingGroup.appendChild(svgEl('text', {
+          x: (110 + 104 * Math.sin(r5)).toFixed(2),
+          y: (110 - 104 * Math.cos(r5)).toFixed(2),
+          'text-anchor': 'middle',
+          'dominant-baseline': 'central',
+        }, mLbl));
+      }
+      svg.appendChild(minRingGroup);
+    }
     svg.appendChild(hourHand);
     svg.appendChild(minHand);
     svg.appendChild(svgEl('circle', { class: 'clk-pivot', cx: 110, cy: 110, r: 5.5 }));
 
     var digitalEl = ctx.el('p', { class: 'clk-digital', 'data-clk-digital': '' });
     var toggleDigBtn = null;
-    if (!ctx.check) {
+    if (!ctx.check && !isRead) {
       toggleDigBtn = ctx.el('button', {
         type: 'button',
         'data-clk-toggle-digital': '',
@@ -1443,7 +1584,7 @@
       });
     }
     var amPmBtn = null;
-    if (useAmPm) {
+    if (useAmPm && !isRead) {
       amPmBtn = ctx.el('button', {
         type: 'button',
         'data-clk-ampm': '',
@@ -1458,22 +1599,26 @@
       });
     }
     var digitalRow = ctx.el('div', { class: 'clk-digital-row' }, [digitalEl, toggleDigBtn, amPmBtn]);
-    var trail = ctx.el('div', { class: 'clk-trail', 'data-clk-trail': '', 'aria-label': 'Elapsed time steps' });
+    var trail = isRead ? null : ctx.el('div', { class: 'clk-trail', 'data-clk-trail': '', 'aria-label': 'Elapsed time steps' });
 
     var stepBy = function (delta) {
-      if (locked || !delta) return;
+      if (locked || isRead || !delta) return;
       curMin = normMin(curMin + delta);
       hops.push(delta);
       paint(true);
     };
 
-    var stage = ctx.el('div', {
+    var stageAttrs = {
       class: 'clk-stage',
       'data-clk-stage': '',
-      tabindex: '0',
       role: 'group',
-      'aria-label': 'Interactive analog clock. Use Left and Right arrow keys for 1 minute, Up and Down arrows for 5 minutes, PageUp and PageDown for 60 minutes.',
-      on: {
+      'aria-label': isRead
+        ? 'Analog clock face to read'
+        : 'Interactive analog clock. Use Left and Right arrow keys for 1 minute, Up and Down arrows for 5 minutes, PageUp and PageDown for 60 minutes.',
+    };
+    if (!isRead) {
+      stageAttrs.tabindex = '0';
+      stageAttrs.on = {
         keydown: function (e) {
           if (locked) return;
           if (e.key === 'ArrowRight') { e.preventDefault(); stepBy(e.shiftKey ? 5 : 1); }
@@ -1483,32 +1628,58 @@
           else if (e.key === 'PageUp') { e.preventDefault(); stepBy(60); }
           else if (e.key === 'PageDown') { e.preventDefault(); stepBy(-60); }
         },
-      },
-    }, [svg, digitalRow, trail]);
+      };
+    }
+    var stage = ctx.el('div', stageAttrs, [svg, digitalRow, trail]);
     wrap.appendChild(stage);
+
+    var readInput = null, readPeriodSel = null;
+    if (isRead) {
+      var readId = 'clk-in-' + String(item.id || '1').replace(/[^A-Za-z0-9_-]/g, '');
+      readInput = ctx.el('input', {
+        id: readId,
+        type: 'text',
+        autocomplete: 'off',
+        'data-clk-input': '',
+        placeholder: 'H:MM',
+        'aria-label': 'Enter the digital time shown on the clock, such as 3:15',
+        on: { keydown: function (e) { if (e.key === 'Enter') { e.preventDefault(); submitBtn.click(); } } },
+      });
+      var rChildren = [ctx.el('label', { for: readId, text: 'Digital time (H:MM):' }), readInput];
+      if (useAmPm) {
+        readPeriodSel = ctx.el('select', { 'data-clk-period-sel': '', 'aria-label': 'AM or PM' }, [
+          ctx.el('option', { value: 'AM', text: 'AM' }),
+          ctx.el('option', { value: 'PM', text: 'PM' }),
+        ]);
+        rChildren.push(readPeriodSel);
+      }
+      wrap.appendChild(ctx.el('div', { class: 'clk-read-row', 'data-clk-read-row': '' }, rChildren));
+    }
 
     var readout = ctx.el('p', { class: 'mn-readout', 'data-clk-readout': '' });
     wrap.appendChild(readout);
 
     var hopSpecs = [-60, -15, -5, -1, 1, 5, 15, 60];
     var hopBtns = [];
-    var hopsRow = ctx.el('div', { class: 'clk-hops', role: 'group', 'aria-label': 'Elapsed time hop buttons' });
-    hopSpecs.forEach(function (delta) {
-      var lbl = (delta > 0 ? '+' : '\u2212') + Math.abs(delta) + 'm';
-      var aria = (delta > 0 ? 'Add ' : 'Subtract ') + Math.abs(delta) + (Math.abs(delta) === 1 ? ' minute' : ' minutes');
-      var b = ctx.el('button', {
-        type: 'button',
-        'data-clk-hop': String(delta),
-        'aria-label': aria,
-        on: { click: function () { stepBy(delta); } },
-        text: lbl,
+    var hopsRow = isRead ? null : ctx.el('div', { class: 'clk-hops', role: 'group', 'aria-label': 'Elapsed time hop buttons' });
+    if (!isRead) {
+      hopSpecs.forEach(function (delta) {
+        var lbl = (delta > 0 ? '+' : '\u2212') + Math.abs(delta) + 'm';
+        var aria = (delta > 0 ? 'Add ' : 'Subtract ') + Math.abs(delta) + (Math.abs(delta) === 1 ? ' minute' : ' minutes');
+        var b = ctx.el('button', {
+          type: 'button',
+          'data-clk-hop': String(delta),
+          'aria-label': aria,
+          on: { click: function () { stepBy(delta); } },
+          text: lbl,
+        });
+        hopBtns.push(b);
+        hopsRow.appendChild(b);
       });
-      hopBtns.push(b);
-      hopsRow.appendChild(b);
-    });
-    wrap.appendChild(hopsRow);
+      wrap.appendChild(hopsRow);
+    }
 
-    var undoBtn = ctx.el('button', {
+    var undoBtn = isRead ? null : ctx.el('button', {
       type: 'button',
       'data-clk-undo': '',
       on: { click: function () {
@@ -1519,7 +1690,7 @@
       } },
       text: 'Undo hop',
     });
-    var resetBtn = ctx.el('button', {
+    var resetBtn = isRead ? null : ctx.el('button', {
       type: 'button',
       'data-clk-reset': '',
       on: { click: function () {
@@ -1574,16 +1745,56 @@
       'data-mn-submit': '',
       on: { click: function () {
         if (locked || ctx.isDone()) return;
+        var checkMin = curMin;
         var ans = fmtTime(curMin, useAmPm);
+        if (isRead) {
+          var rawRead = String((readInput && readInput.value) || '').trim();
+          var rm = /^(\d{1,2})\s*:\s*(\d{2})(?:\s*(AM|PM))?$/i.exec(rawRead);
+          if (!rm) {
+            var badMsg = 'Enter the digital time using hours and minutes (for example, 3:15) first.';
+            if (typeof ctx.feedback === 'function') ctx.feedback(badMsg);
+            else { readout.textContent = badMsg; ctx.announce(badMsg); }
+            if (readInput) readInput.focus();
+            return;
+          }
+          var rh = Math.floor(Number(rm[1])), rmn = Math.floor(Number(rm[2]));
+          if (rh < 1 || rh > 12 || rmn < 0 || rmn > 59) {
+            var rngMsg = 'Use an hour from 1 to 12 and minutes from 00 to 59 (for example, 3:15).';
+            if (typeof ctx.feedback === 'function') ctx.feedback(rngMsg);
+            else { readout.textContent = rngMsg; ctx.announce(rngMsg); }
+            if (readInput) readInput.focus();
+            return;
+          }
+          var rAp = rm[3] ? rm[3].toUpperCase() : (readPeriodSel ? String(readPeriodSel.value || 'AM').toUpperCase() : '');
+          var rh24 = useAmPm ? ((rh % 12) + (rAp === 'PM' ? 12 : 0)) : (rh === 12 ? 12 : rh);
+          checkMin = normMin(rh24 * 60 + rmn);
+          ans = fmtTime(checkMin, useAmPm);
+        }
         if (ctx.check) {
           ctx.answer(ans);
           return;
         }
-        var ok = useAmPm ? (curMin === targetMin) : ((curMin % 720) === (targetMin % 720));
+        var ok = useAmPm ? (checkMin === targetMin) : ((checkMin % 720) === (targetMin % 720));
         var wantLabel = fmtTime(targetMin, useAmPm);
-        var retryText = 'Your clock shows ' + ans + '. Check both the hour and minute hands' + (useAmPm ? ' (and AM/PM)' : '') + ' and try again.';
-        if (!ok && useAmPm && (curMin % 720) === (targetMin % 720)) {
-          retryText = 'The hands match, but check AM vs. PM when crossing 12:00.';
+        var retryText = (isRead ? ('You entered ' + ans + '. ') : ('Your clock shows ' + ans + '. '))
+          + 'Check both the hour and minute hands' + (useAmPm ? ' (and AM/PM)' : '') + ' and try again.';
+        if (!ok) {
+          if (minRingGroup) minRingGroup.removeAttribute('hidden');
+          var tM = targetMin % 60, cM = checkMin % 60;
+          var tH = Math.floor((targetMin % 720) / 60), cH = Math.floor((checkMin % 720) / 60);
+          if (useAmPm && (checkMin % 720) === (targetMin % 720)) {
+            retryText = 'The hands match, but check AM vs. PM when crossing 12:00.';
+            if (typeof ctx.support === 'function') ctx.support('diag_clock_ampm');
+          } else if ((tM > 0 && tM <= 12 && cM === (tM * 5) % 60) || (cM > 0 && cM <= 12 && tM === (cM * 5) % 60)) {
+            retryText = 'Each big clock number counts 5 minutes (1 = :05, 2 = :10, 3 = :15). Check the 5-minute labels around the dial and try again.';
+            if (typeof ctx.support === 'function') ctx.support('diag_clock_numeral_min');
+          } else if (tM >= 45 && cM === tM && cH === ((tH + 1) % 12)) {
+            retryText = 'Near the top of the hour, the hour hand gets close to the next number. Check which hour it just passed and try again.';
+            if (typeof ctx.support === 'function') ctx.support('diag_clock_drift');
+          } else if (tM % 5 === 0 && cM % 5 === 0 && ((tM / 5) % 12) === cH && tH === ((cM / 5) % 12) && cH !== tH) {
+            retryText = 'The short hand shows the hour and the long hand counts minutes by 5s. Check which hand is which and try again.';
+            if (typeof ctx.support === 'function') ctx.support('diag_clock_hand_swap');
+          }
         }
         ctx.answer(ans, ok, {
           correctText: 'Right! The clock shows ' + wantLabel + '.',
@@ -1591,7 +1802,7 @@
           missedText: 'Target time: ' + wantLabel + '.',
         });
       } },
-      text: ctx.check ? 'Submit time' : 'Check clock',
+      text: ctx.check ? 'Submit time' : (isRead ? 'Check time' : 'Check clock'),
     });
 
     wrap.appendChild(ctx.el('div', { class: 'mn-actions' }, [submitBtn, undoBtn, resetBtn, hintBtn, exampleBtn]));
@@ -1633,28 +1844,34 @@
         amPmBtn.setAttribute('aria-label', 'Currently ' + period + '. Switch AM and PM');
       }
 
-      while (trail.firstChild) trail.removeChild(trail.firstChild);
-      if (hops.length) {
-        trail.appendChild(ctx.el('span', { class: 'fb-bar-label', text: 'Steps:' }));
-        hops.slice(-8).forEach(function (d) {
-          trail.appendChild(ctx.el('span', { class: 'clk-pill', text: d === 720 ? 'AM/PM' : fmtHop(d) }));
-        });
-      } else {
-        trail.appendChild(ctx.el('span', { class: 'fb-bar-label', text: 'Started at ' + fmtTime(startMin, useAmPm) + '. Use hop buttons or arrow keys.' }));
+      if (trail) {
+        while (trail.firstChild) trail.removeChild(trail.firstChild);
+        if (hops.length) {
+          trail.appendChild(ctx.el('span', { class: 'fb-bar-label', text: 'Steps:' }));
+          hops.slice(-8).forEach(function (d) {
+            trail.appendChild(ctx.el('span', { class: 'clk-pill', text: d === 720 ? 'AM/PM' : fmtHop(d) }));
+          });
+        } else {
+          trail.appendChild(ctx.el('span', { class: 'fb-bar-label', text: 'Started at ' + fmtTime(startMin, useAmPm) + '. Use hop buttons or arrow keys.' }));
+        }
       }
 
       hopBtns.forEach(function (b) { b.disabled = locked; });
-      undoBtn.disabled = locked || !hops.length;
-      resetBtn.disabled = locked || (curMin === startMin && !hops.length);
+      if (undoBtn) undoBtn.disabled = locked || !hops.length;
+      if (resetBtn) resetBtn.disabled = locked || (curMin === startMin && !hops.length);
+      if (readInput) readInput.disabled = locked;
+      if (readPeriodSel) readPeriodSel.disabled = locked;
       submitBtn.disabled = locked;
       var activeClk = ctx.root.ownerDocument && ctx.root.ownerDocument.activeElement;
       if (activeClk && activeClk.disabled && ctx.root.contains(activeClk) && !locked) {
         try { (hopBtns[4] && !hopBtns[4].disabled ? hopBtns[4] : submitBtn).focus(); } catch (_) {}
       }
 
-      var line = showDigital
-        ? ('Clock shows ' + shortLabel + (hops.length ? (' (' + hops.length + (hops.length === 1 ? ' step)' : ' steps)')) : ''))
-        : ('Started at ' + fmtTime(startMin, useAmPm) + (hops.length ? (', ' + hops.length + (hops.length === 1 ? ' step taken (' : ' steps taken (') + hops.slice(-6).map(function (d) { return d === 720 ? 'AM/PM' : fmtHop(d); }).join(', ') + ')') : ' (0 steps taken)') + '. ' + handDesc(curMin, useAmPm));
+      var line = isRead
+        ? (showDigital ? ('Clock shows ' + shortLabel) : (handDesc(curMin, useAmPm) + '. Enter the digital time above.'))
+        : showDigital
+          ? ('Clock shows ' + shortLabel + (hops.length ? (' (' + hops.length + (hops.length === 1 ? ' step)' : ' steps)')) : ''))
+          : ('Started at ' + fmtTime(startMin, useAmPm) + (hops.length ? (', ' + hops.length + (hops.length === 1 ? ' step taken (' : ' steps taken (') + hops.slice(-6).map(function (d) { return d === 720 ? 'AM/PM' : fmtHop(d); }).join(', ') + ')') : ' (0 steps taken)') + '. ' + handDesc(curMin, useAmPm));
       readout.textContent = line;
       if (say) ctx.announce(line);
     };
@@ -1663,7 +1880,11 @@
     return {
       reveal: function () {
         locked = true;
-        if (!ctx.check) curMin = targetMin;
+        if (!ctx.check) {
+          curMin = targetMin;
+          if (readInput) readInput.value = fmtTime(targetMin, false);
+          if (readPeriodSel) readPeriodSel.value = Math.floor(targetMin / 60) < 12 ? 'AM' : 'PM';
+        }
         paint(false);
       },
     };
@@ -1673,13 +1894,15 @@
   // Adapter 6: Area Model / Multiplication Array Builder (manip_area_model)
   // ---------------------------------------------------------------------------
   function renderAreaModel(item, ctx) {
-    var task = item.task === 'partial' ? 'partial' : 'array';
+    var task = item.task === 'partial2x2' ? 'partial2x2' : item.task === 'partial' ? 'partial' : 'array';
     var locked = false;
 
-    var wrap = ctx.el('div', { class: 'mn-wrap', 'data-manip': 'area_model' });
-    var promptText = item.prompt || (task === 'partial'
-      ? ('Use the Tens and Ones area boxes to solve ' + (item.factorA || 14) + ' \u00d7 ' + (item.factorB || 6) + '.')
-      : ('Build a ' + (item.targetRows || 4) + ' \u00d7 ' + (item.targetCols || 6) + ' multiplication array.'));
+    var wrap = ctx.el('div', { class: 'mn-wrap', 'data-manip': 'area_model', 'data-am-task': task });
+    var promptText = item.prompt || (task === 'partial2x2'
+      ? ('Use the 4-box area model to solve ' + (item.factorA || 14) + ' \u00d7 ' + (item.factorB || 23) + '.')
+      : task === 'partial'
+        ? ('Use the Tens and Ones area boxes to solve ' + (item.factorA || 14) + ' \u00d7 ' + (item.factorB || 6) + '.')
+        : ('Build a ' + (item.targetRows || 4) + ' \u00d7 ' + (item.targetCols || 6) + ' multiplication array.'));
     wrap.appendChild(ctx.el('p', { class: 'mn-prompt', 'data-mn-prompt': '', text: promptText }));
 
     var eqEl = ctx.el('p', { class: 'am-eq', 'data-am-eq': '' });
@@ -1720,6 +1943,149 @@
         } },
         text: 'See worked example',
       });
+    }
+
+    if (task === 'partial2x2') {
+      var fA = Math.max(11, Math.min(99, Math.floor(Number(item.factorA) || 14)));
+      var fB = Math.max(11, Math.min(99, Math.floor(Number(item.factorB) || 23)));
+      var aT = Math.floor(fA / 10) * 10, aO = fA % 10;
+      var bT = Math.floor(fB / 10) * 10, bO = fB % 10;
+      var eTT = aT * bT, eTO = aT * bO, eOT = aO * bT, eOO = aO * bO, eTot = fA * fB;
+      var uid2 = String(item.id || '2').replace(/[^A-Za-z0-9_-]/g, '');
+      var onEnter2 = function (e) { if (e.key === 'Enter') { e.preventDefault(); submit2Btn.click(); } };
+      var mkIn = function (key, aria) {
+        var inAttrs = {
+          id: 'am2-' + key + '-' + uid2,
+          type: 'text',
+          inputmode: 'numeric',
+          autocomplete: 'off',
+          'aria-label': aria,
+          placeholder: '?',
+          on: { keydown: onEnter2, input: function () { paint2x2(false); } },
+        };
+        inAttrs['data-am-' + key] = '';
+        return ctx.el('input', inAttrs);
+      };
+      var inTT = mkIn('tt', aT + ' times ' + bT);
+      var inTO = mkIn('to', aT + ' times ' + bO);
+      var inOT = mkIn('ot', aO + ' times ' + bT);
+      var inOO = mkIn('oo', aO + ' times ' + bO);
+      var inTot = mkIn('total', 'Combined total product for ' + fA + ' times ' + fB);
+      var mkBox = function (key, title, inp) {
+        return ctx.el('div', { class: 'am-box', 'data-am-box': key }, [
+          ctx.el('label', { class: 'am-box-title', for: inp.id, text: title }),
+          inp,
+        ]);
+      };
+      var boxTT = mkBox('tt', aT + ' \u00d7 ' + bT, inTT);
+      var boxTO = mkBox('to', aT + ' \u00d7 ' + bO, inTO);
+      var boxOT = mkBox('ot', aO + ' \u00d7 ' + bT, inOT);
+      var boxOO = mkBox('oo', aO + ' \u00d7 ' + bO, inOO);
+      var grid2 = ctx.el('div', { class: 'am-grid-2x2', 'data-am-2x2': '' }, [
+        ctx.el('div', { class: 'am-side-part', 'aria-hidden': 'true', text: '\u00d7' }),
+        ctx.el('div', { class: 'am-top-part', 'aria-hidden': 'true', text: String(bT) }),
+        ctx.el('div', { class: 'am-top-part', 'aria-hidden': 'true', text: String(bO) }),
+        ctx.el('div', { class: 'am-side-part', 'aria-hidden': 'true', text: String(aT) }),
+        boxTT,
+        boxTO,
+        ctx.el('div', { class: 'am-side-part', 'aria-hidden': 'true', text: String(aO) }),
+        boxOT,
+        boxOO,
+      ]);
+      var sumLbl2 = ctx.el('span', { 'data-am-sum-preview': '', text: '(Box 1) + (Box 2) + (Box 3) + (Box 4) =' });
+      var sumRow2 = ctx.el('div', { class: 'am-sum-row', 'data-am-sum-row': '' }, [
+        ctx.el('label', { for: inTot.id }, [sumLbl2]),
+        inTot,
+      ]);
+      wrap.appendChild(ctx.el('div', { class: 'am-stage' }, [eqEl, grid2, sumRow2]));
+      wrap.appendChild(readout);
+
+      var clear2Btn = ctx.el('button', {
+        type: 'button',
+        'data-am-reset': '',
+        on: { click: function () {
+          if (locked) return;
+          [inTT, inTO, inOT, inOO, inTot].forEach(function (el) { el.value = ''; });
+          [boxTT, boxTO, boxOT, boxOO].forEach(function (el) { el.removeAttribute('data-state'); });
+          paint2x2(true);
+        } },
+        text: 'Clear boxes',
+      });
+      var submit2Btn = ctx.el('button', {
+        type: 'button',
+        class: 'primary',
+        'data-mn-submit': '',
+        on: { click: function () {
+          if (locked || ctx.isDone()) return;
+          var vals = [inTT, inTO, inOT, inOO, inTot].map(function (el) {
+            var s = String(el.value || '').trim();
+            return s !== '' ? Number(s) : NaN;
+          });
+          if (vals.some(function (v) { return !isFinite(v); })) {
+            var msg2 = 'Fill in all four area boxes and the combined total first.';
+            if (typeof ctx.feedback === 'function') ctx.feedback(msg2);
+            else { readout.textContent = msg2; ctx.announce(msg2); }
+            var firstBad = [inTT, inTO, inOT, inOO, inTot][vals.findIndex(function (v) { return !isFinite(v); })];
+            if (firstBad) firstBad.focus();
+            return;
+          }
+          var ans2 = vals[0] + '+' + vals[1] + '+' + vals[2] + '+' + vals[3] + '=' + vals[4];
+          if (ctx.check) { ctx.answer(ans2); return; }
+          var okTT = vals[0] === eTT, okTO = vals[1] === eTO, okOT = vals[2] === eOT, okOO = vals[3] === eOO, okS2 = vals[4] === eTot;
+          var ok2 = okTT && okTO && okOT && okOO && okS2;
+          boxTT.setAttribute('data-state', okTT ? 'ok' : 'retry');
+          boxTO.setAttribute('data-state', okTO ? 'ok' : 'retry');
+          boxOT.setAttribute('data-state', okOT ? 'ok' : 'retry');
+          boxOO.setAttribute('data-state', okOO ? 'ok' : 'retry');
+          var retry2 = 'Check your four partial products and combined sum and try again.';
+          var droppedZero = (!okTT && (vals[0] === (aT / 10) * (bT / 10) || vals[0] === (aT / 10) * bT || vals[0] === aT * (bT / 10)))
+            || (!okTO && vals[1] === (aT / 10) * bO)
+            || (!okOT && vals[2] === aO * (bT / 10));
+          var addedSides = (!okTT && vals[0] === aT + bT) || (!okTO && vals[1] === aT + bO) || (!okOT && vals[2] === aO + bT) || (!okOO && vals[3] === aO + bO);
+          if (droppedZero) {
+            retry2 = 'Watch place-value zeros when multiplying tens (for example, ' + aT + ' \u00d7 ' + bT + ' has two tens zeros). Check the dashed box and try again.';
+            if (typeof ctx.support === 'function') ctx.support('diag_tens_zero');
+          } else if (addedSides) {
+            retry2 = 'Multiply the side lengths of each rectangle rather than adding them, then try again.';
+            if (typeof ctx.support === 'function') ctx.support('diag_add_not_mul');
+          } else if (okTT && okTO && okOT && okOO && !okS2) {
+            retry2 = 'All four partial products are right. Add ' + eTT + ' + ' + eTO + ' + ' + eOT + ' + ' + eOO + ' for the total.';
+          }
+          ctx.answer(ans2, ok2, {
+            correctText: 'Right! ' + fA + ' \u00d7 ' + fB + ' = ' + eTT + ' + ' + eTO + ' + ' + eOT + ' + ' + eOO + ' = ' + eTot + '.',
+            retryText: retry2,
+            missedText: 'Area model solution: ' + eTT + ' + ' + eTO + ' + ' + eOT + ' + ' + eOO + ' = ' + eTot + '.',
+          });
+        } },
+        text: ctx.check ? 'Submit area model' : 'Check area model',
+      });
+      wrap.appendChild(ctx.el('div', { class: 'mn-actions' }, [submit2Btn, clear2Btn, hintBtn, exampleBtn]));
+      if (hintBox) wrap.appendChild(hintBox);
+      if (exampleBox) wrap.appendChild(exampleBox);
+      ctx.root.appendChild(wrap);
+
+      var paint2x2 = function (say) {
+        var r1 = String(inTT.value || '').trim(), r2 = String(inTO.value || '').trim(), r3 = String(inOT.value || '').trim(), r4 = String(inOO.value || '').trim(), rS = String(inTot.value || '').trim();
+        eqEl.textContent = fA + ' \u00d7 ' + fB + ' = (' + aT + ' + ' + aO + ') \u00d7 (' + bT + ' + ' + bO + ')';
+        sumLbl2.textContent = (r1 || 'Box 1') + ' + ' + (r2 || 'Box 2') + ' + ' + (r3 || 'Box 3') + ' + ' + (r4 || 'Box 4') + ' =';
+        [inTT, inTO, inOT, inOO, inTot].forEach(function (el) { el.disabled = locked; });
+        clear2Btn.disabled = locked || (!r1 && !r2 && !r3 && !r4 && !rS);
+        submit2Btn.disabled = locked;
+        var line = '4-box area model for ' + fA + ' \u00d7 ' + fB + ': ' + (r1 || '?') + ' + ' + (r2 || '?') + ' + ' + (r3 || '?') + ' + ' + (r4 || '?') + ' = ' + (rS || '?');
+        readout.textContent = line;
+        if (say) ctx.announce(line);
+      };
+      paint2x2(false);
+      return {
+        reveal: function () {
+          locked = true;
+          if (!ctx.check) {
+            inTT.value = String(eTT); inTO.value = String(eTO); inOT.value = String(eOT); inOO.value = String(eOO); inTot.value = String(eTot);
+            [boxTT, boxTO, boxOT, boxOO].forEach(function (el) { el.setAttribute('data-state', 'ok'); });
+          }
+          paint2x2(false);
+        },
+      };
     }
 
     if (task === 'partial') {
@@ -1851,7 +2217,13 @@
           tensBox.setAttribute('data-state', okT ? 'ok' : 'retry');
           onesBox.setAttribute('data-state', okO ? 'ok' : 'retry');
           var retryMsg = 'Check your partial products and combined sum and try again.';
-          if (!okT && !okO) retryMsg = 'Check both area boxes: multiply ' + tensPart + ' \u00d7 ' + factorB + ' and ' + onesPart + ' \u00d7 ' + factorB + '.';
+          if (!okT && gT === (tensPart / 10) * factorB) {
+            retryMsg = 'The ' + (tensPart / 10) + ' in ' + factorA + ' stands for ' + tensPart + ' (tens), so multiply ' + tensPart + ' \u00d7 ' + factorB + ', not ' + (tensPart / 10) + ' \u00d7 ' + factorB + '.';
+            if (typeof ctx.support === 'function') ctx.support('diag_tens_zero');
+          } else if ((!okT && gT === tensPart + factorB) || (!okO && gO === onesPart + factorB)) {
+            retryMsg = 'Multiply the two sides of each rectangle rather than adding them, then try again.';
+            if (typeof ctx.support === 'function') ctx.support('diag_add_not_mul');
+          } else if (!okT && !okO) retryMsg = 'Check both area boxes: multiply ' + tensPart + ' \u00d7 ' + factorB + ' and ' + onesPart + ' \u00d7 ' + factorB + '.';
           else if (!okT) retryMsg = 'Check your Tens box (' + tensPart + ' \u00d7 ' + factorB + ') and try again.';
           else if (!okO) retryMsg = 'Check your Ones box (' + onesPart + ' \u00d7 ' + factorB + ') and try again.';
           else if (!okS) retryMsg = 'Both partial products are right. Add ' + expTens + ' + ' + expOnes + ' for the combined total.';
@@ -1961,11 +2333,15 @@
       for (var c = 1; c <= maxCols; c++) {
         (function (rr, cc) {
           var myIdx = (rr - 1) * maxCols + (cc - 1);
+          var cellCls = 'am-cell'
+            + (!ctx.check && rr === 5 && maxRows > 5 ? ' am-cell-b5r' : '')
+            + (!ctx.check && cc === 5 && maxCols > 5 ? ' am-cell-b5c' : '');
           var cb = ctx.el('button', {
             type: 'button',
-            class: 'am-cell',
+            class: cellCls,
             tabindex: myIdx === 0 ? '0' : '-1',
             'data-am-cell': rr + '-' + cc,
+            'data-am-bench': (!ctx.check && ((rr === 5 && maxRows > 5) || (cc === 5 && maxCols > 5))) ? '5' : null,
             'aria-pressed': 'false',
             'aria-label': 'Shade ' + rr + ' by ' + cc + ' rectangle',
             on: {
@@ -2374,7 +2750,7 @@
           var mn = n % 60;
           return h12 + ':' + (mn < 10 ? '0' + mn : String(mn)) + (withPeriod ? (' ' + (h24 < 12 ? 'AM' : 'PM')) : '');
         };
-        var task = raw.task === 'elapsed' ? 'elapsed' : 'set';
+        var task = raw.task === 'elapsed' ? 'elapsed' : raw.task === 'read' ? 'read' : 'set';
         var useAmPm = raw.useAmPm === true || (task === 'elapsed' && raw.useAmPm !== false);
         var startM = parseMin(raw.startMin != null ? raw.startMin : raw.startTime, 720);
         var targetM = parseMin(raw.targetMin != null ? raw.targetMin : raw.target, NaN);
@@ -2383,12 +2759,12 @@
         return {
           item: {
             id: str(raw.id, 40) || 'clk-1',
-            word: str(raw.word || (task === 'elapsed' ? 'Elapsed time' : 'Set clock'), 60),
-            prompt: str(raw.prompt || (task === 'elapsed' ? ('Start at ' + fmtMin(startM, useAmPm) + ' and find the new time.') : ('Set the clock to ' + ans + '.')), 220),
+            word: str(raw.word || (task === 'elapsed' ? 'Elapsed time' : task === 'read' ? 'Read clock' : 'Set clock'), 60),
+            prompt: str(raw.prompt || (task === 'elapsed' ? ('Start at ' + fmtMin(startM, useAmPm) + ' and find the new time.') : task === 'read' ? 'Read the analog clock and enter the digital time.' : ('Set the clock to ' + ans + '.')), 220),
             task: task,
-            startMin: startM,
+            startMin: task === 'read' ? targetM : startM,
             useAmPm: useAmPm,
-            hideDigital: raw.hideDigital !== false,
+            hideDigital: task === 'read' ? true : (raw.hideDigital !== false),
             answer: ans,
           },
         };
@@ -2428,7 +2804,28 @@
         manip_area_model_practice_wrong: 'Target area model: {answer}.',
       },
       prepare: function (raw) {
-        var task = raw.task === 'partial' ? 'partial' : 'array';
+        var task = raw.task === 'partial2x2' ? 'partial2x2' : raw.task === 'partial' ? 'partial' : 'array';
+        if (task === 'partial2x2') {
+          var rawFa2 = Math.floor(Number(raw.factorA));
+          var rawFb2 = Math.floor(Number(raw.factorB));
+          if (!(isFinite(rawFa2) && rawFa2 >= 11 && isFinite(rawFb2) && rawFb2 >= 11)) return { missing: ['factorA', 'factorB'] };
+          var fa2 = Math.min(99, rawFa2);
+          var fb2 = Math.min(99, rawFb2);
+          var aT2 = Math.floor(fa2 / 10) * 10, aO2 = fa2 % 10;
+          var bT2 = Math.floor(fb2 / 10) * 10, bO2 = fb2 % 10;
+          var ansP2 = 'partial2x2:' + (aT2 * bT2) + '+' + (aT2 * bO2) + '+' + (aO2 * bT2) + '+' + (aO2 * bO2) + '=' + (fa2 * fb2);
+          return {
+            item: {
+              id: str(raw.id, 40) || 'am-1',
+              word: str(raw.word || (fa2 + ' x ' + fb2), 60),
+              prompt: str(raw.prompt || ('Use the 4-box area model to solve ' + fa2 + ' \u00d7 ' + fb2 + '.'), 220),
+              task: 'partial2x2',
+              factorA: fa2,
+              factorB: fb2,
+              answer: ansP2,
+            },
+          };
+        }
         if (task === 'partial') {
           var rawFa = Math.floor(Number(raw.factorA));
           var rawFb = Math.floor(Number(raw.factorB));
@@ -2474,6 +2871,12 @@
       score: function (item, expected, given) {
         var exp = String(expected || '').trim();
         var got = String(given || '').trim();
+        var pm2 = /^partial2x2:(\d+)\+(\d+)\+(\d+)\+(\d+)=(\d+)$/.exec(exp);
+        if (pm2) {
+          var gm2 = /^(\d+)\s*\+\s*(\d+)\s*\+\s*(\d+)\s*\+\s*(\d+)\s*=\s*(\d+)$/.exec(got);
+          if (!gm2) return { correct: false };
+          return { correct: Number(gm2[1]) === Number(pm2[1]) && Number(gm2[2]) === Number(pm2[2]) && Number(gm2[3]) === Number(pm2[3]) && Number(gm2[4]) === Number(pm2[4]) && Number(gm2[5]) === Number(pm2[5]) };
+        }
         var pm = /^partial:(\d+)\+(\d+)=(\d+)$/.exec(exp);
         if (pm) {
           var gm = /^(\d+)\s*\+\s*(\d+)\s*=\s*(\d+)$/.exec(got);
@@ -2518,13 +2921,13 @@
         place_value: 'Count hundreds first, then tens rods, then ones cubes.',
       },
       adaptiveExamples: {
-        place_value: 'Worked example: 134 = 1 hundred, 3 tens, and 4 ones.',
+        place_value: 'Parallel example (build 148): 148 = 1 hundred flat, 4 tens rods, and 8 ones cubes.',
       },
       items: [
-        { id: 'b10-1', skill: 'place_value', word: '34', prompt: 'Build 34 with base-ten blocks.', targetValue: 34, target: '34', match: 'value', hint: '34 has 3 tens and 4 ones.', workedExample: '30 + 4 = 3 tens + 4 ones.' },
-        { id: 'b10-2', skill: 'place_value', word: '57', prompt: 'Build 57 with base-ten blocks.', targetValue: 57, target: '57', match: 'value', hint: 'Start with 5 tens rods (50), then add 7 ones cubes.', workedExample: '50 + 7 = 5 tens + 7 ones.' },
-        { id: 'b10-3', skill: 'place_value', word: '126', prompt: 'Build 126 with base-ten blocks.', targetValue: 126, target: '126', match: 'value', hint: 'Use 1 hundred flat, 2 tens rods, and 6 ones cubes.', workedExample: '100 + 20 + 6 = 1 hundred + 2 tens + 6 ones.' },
-        { id: 'b10-4', skill: 'place_value', word: '205', prompt: 'Build 205 with base-ten blocks.', targetValue: 205, target: '205', match: 'value', hint: 'Notice the 0 in the tens place: 2 hundreds, 0 tens, and 5 ones.', workedExample: '200 + 0 + 5 = 2 hundreds + 0 tens + 5 ones.' },
+        { id: 'b10-1', skill: 'place_value', word: '34', prompt: 'Build 34 with base-ten blocks.', targetValue: 34, target: '34', match: 'value', hint: '34 has 3 tens and 4 ones.', workedExample: 'Parallel example (build 42): 42 = 40 + 2 -> place 4 tens rods and 2 ones cubes.' },
+        { id: 'b10-2', skill: 'place_value', word: '57', prompt: 'Build 57 with base-ten blocks.', targetValue: 57, target: '57', match: 'value', hint: 'Start with 5 tens rods (50), then add 7 ones cubes.', workedExample: 'Parallel example (build 63): 63 = 60 + 3 -> place 6 tens rods and 3 ones cubes.' },
+        { id: 'b10-3', skill: 'place_value', word: '126', prompt: 'Build 126 with base-ten blocks.', targetValue: 126, target: '126', match: 'value', hint: 'Use 1 hundred flat, 2 tens rods, and 6 ones cubes.', workedExample: 'Parallel example (build 143): 143 = 100 + 40 + 3 -> 1 hundred flat, 4 tens rods, and 3 ones cubes.' },
+        { id: 'b10-4', skill: 'place_value', word: '205', prompt: 'Build 205 with base-ten blocks.', targetValue: 205, target: '205', match: 'value', hint: 'Notice the 0 in the tens place: 2 hundreds, 0 tens, and 5 ones.', workedExample: 'Parallel example (build 308): 308 = 300 + 0 + 8 -> 3 hundreds flats, 0 tens rods, and 8 ones cubes.' },
       ],
       stretchItems: [
         { id: 'b10-st1', word: '342', prompt: 'Stretch Challenge: Build 342 with hundreds, tens, and ones.', targetValue: 342, target: '342', match: 'value' },
@@ -2549,16 +2952,47 @@
         regroup: 'Whenever you have 10 or more ones, press Trade 10 ones -> 1 ten.',
       },
       adaptiveExamples: {
-        regroup: 'Worked example: 2 tens + 13 ones -> trade 10 ones -> 3 tens + 3 ones = 33.',
+        regroup: 'Parallel example (2T 16O): trade 10 ones for 1 ten -> 3 tens + 6 ones = 36.',
       },
       items: [
-        { id: 'reg-1', skill: 'regroup', word: 'Regroup 2T 14O', prompt: 'Regroup 2 tens and 14 ones into standard place-value blocks.', start: { hundreds: 0, tens: 2, ones: 14 }, targetValue: 34, target: '34', match: 'exact', hint: 'Trade 10 ones for 1 ten so 4 ones remain.', workedExample: '2 tens + 14 ones -> trade 10 ones for 1 ten -> 3 tens + 4 ones = 34.' },
-        { id: 'reg-2', skill: 'regroup', word: '18 + 15', prompt: 'Start at 18, add 15 more, and regroup into standard form.', start: { hundreds: 0, tens: 1, ones: 8 }, targetValue: 33, target: '33', match: 'exact', hint: 'Add 1 ten and 5 ones to get 13 ones, then trade 10 ones for 1 ten.', workedExample: '18 + 15 = 2 tens + 13 ones -> trade 10 ones -> 3 tens + 3 ones = 33.' },
-        { id: 'reg-3', skill: 'regroup', word: '47 + 26', prompt: 'Start at 47, add 26 more, and regroup into standard form.', start: { hundreds: 0, tens: 4, ones: 7 }, targetValue: 73, target: '73', match: 'exact', hint: '7 ones + 6 ones = 13 ones. Trade 10 ones for 1 ten.', workedExample: '47 + 26 = 6 tens + 13 ones -> trade 10 ones -> 7 tens + 3 ones = 73.' },
-        { id: 'reg-4', skill: 'regroup', word: 'Regroup 11T 5O', prompt: 'Regroup 11 tens and 5 ones into standard place-value blocks.', start: { hundreds: 0, tens: 11, ones: 5 }, targetValue: 115, target: '115', match: 'exact', hint: 'Trade 10 tens for 1 hundred.', workedExample: '11 tens + 5 ones -> trade 10 tens for 1 hundred -> 1 hundred + 1 ten + 5 ones = 115.' },
+        { id: 'reg-1', skill: 'regroup', word: 'Regroup 2T 14O', prompt: 'Regroup 2 tens and 14 ones into standard place-value blocks.', start: { hundreds: 0, tens: 2, ones: 14 }, targetValue: 34, target: '34', match: 'exact', hint: 'Trade 10 ones for 1 ten so 4 ones remain.', workedExample: 'Parallel example (2T 16O): 2 tens + 16 ones -> trade 10 ones for 1 ten -> 3 tens + 6 ones = 36.' },
+        { id: 'reg-2', skill: 'regroup', word: '18 + 15', prompt: 'Start at 18, add 15 more, and regroup into standard form.', start: { hundreds: 0, tens: 1, ones: 8 }, targetValue: 33, target: '33', match: 'exact', hint: 'Add 1 ten and 5 ones to get 13 ones, then trade 10 ones for 1 ten.', workedExample: 'Parallel example (27 + 16): 3 tens + 13 ones -> trade 10 ones for 1 ten -> 4 tens + 3 ones = 43.' },
+        { id: 'reg-3', skill: 'regroup', word: '47 + 26', prompt: 'Start at 47, add 26 more, and regroup into standard form.', start: { hundreds: 0, tens: 4, ones: 7 }, targetValue: 73, target: '73', match: 'exact', hint: '7 ones + 6 ones = 13 ones. Trade 10 ones for 1 ten.', workedExample: 'Parallel example (38 + 25): 5 tens + 13 ones -> trade 10 ones for 1 ten -> 6 tens + 3 ones = 63.' },
+        { id: 'reg-4', skill: 'regroup', word: 'Regroup 11T 5O', prompt: 'Regroup 11 tens and 5 ones into standard place-value blocks.', start: { hundreds: 0, tens: 11, ones: 5 }, targetValue: 115, target: '115', match: 'exact', hint: 'Trade 10 tens for 1 hundred.', workedExample: 'Parallel example (12T 4O): 12 tens + 4 ones -> trade 10 tens for 1 hundred -> 1 hundred + 2 tens + 4 ones = 124.' },
       ],
       stretchItems: [
         { id: 'reg-st1', word: '68 + 57', prompt: 'Stretch Challenge: Start at 68, add 57, and regroup into standard form.', start: { hundreds: 0, tens: 6, ones: 8 }, targetValue: 125, target: '125', match: 'exact' },
+      ],
+    },
+    {
+      id: 'b10_regroup_sub_g3',
+      activity: 'manip_base_ten',
+      gradeBand: 'Grades 2-3',
+      name: 'Subtraction with Regrouping (Break a Ten or Hundred)',
+      title: 'Base-Ten Subtraction Regrouping',
+      summary: 'Start with blocks on the mat, break 1 ten into 10 ones (or 1 hundred into 10 tens), and subtract cleanly.',
+      suggestedGlossary: {
+        Subtract: { es: 'Restar', ar: '\u0637\u0631\u062d' },
+        Regroup: { es: 'Reagrupar', ar: '\u0625\u0639\u0627\u062f\u0629 \u0627\u0644\u062a\u062c\u0645\u064a\u0639' },
+        Difference: { es: 'Diferencia', ar: '\u0641\u0631\u0642' },
+        Hundred: { es: 'Centena', ar: '\u0645\u0626\u0629' },
+        Ten: { es: 'Decena', ar: '\u0639\u0634\u0631\u0629' },
+        One: { es: 'Unidad', ar: '\u0648\u0627\u062d\u062f' },
+      },
+      adaptiveHints: {
+        regroup_sub: 'When you do not have enough ones (or tens) to take away, press Break 1 ten -> 10 ones or Break 1 hundred -> 10 tens first.',
+      },
+      adaptiveExamples: {
+        regroup_sub: 'Parallel example (52 - 18): break 1 ten into 10 ones (4T 12O), subtract 1 ten and 8 ones -> 3T 4O = 34.',
+      },
+      items: [
+        { id: 'rsub-1', skill: 'regroup_sub', word: '42 - 17', prompt: 'Start at 42 and subtract 17. Break 1 ten into 10 ones first so you can take away 7 ones.', start: { hundreds: 0, tens: 4, ones: 2 }, targetValue: 25, target: '25', match: 'exact', hint: 'Break 1 ten into 10 ones (3 tens, 12 ones), then remove 1 ten and 7 ones.', workedExample: 'Parallel example (52 - 18): break 1 ten into 10 ones (4T 12O), take away 1 ten and 8 ones -> 3T 4O = 34.' },
+        { id: 'rsub-2', skill: 'regroup_sub', word: '63 - 28', prompt: 'Start at 63 and subtract 28. Break 1 ten into 10 ones before subtracting.', start: { hundreds: 0, tens: 6, ones: 3 }, targetValue: 35, target: '35', match: 'exact', hint: 'Break 1 ten into 10 ones (5 tens, 13 ones), then remove 2 tens and 8 ones.', workedExample: 'Parallel example (74 - 29): break 1 ten into 10 ones (6T 14O), take away 2 tens and 9 ones -> 4T 5O = 45.' },
+        { id: 'rsub-3', skill: 'regroup_sub', word: '103 - 28', prompt: 'Start at 103 and subtract 28. Break 1 hundred into 10 tens, then break 1 ten into 10 ones.', start: { hundreds: 1, tens: 0, ones: 3 }, targetValue: 75, target: '75', match: 'exact', hint: 'Break 1 hundred -> 10 tens (0H 10T 3O), then break 1 ten -> 10 ones (0H 9T 13O), then take away 2 tens and 8 ones.', workedExample: 'Parallel example (102 - 36): break 1 hundred -> 10 tens, then 1 ten -> 10 ones (9T 12O), remove 3T 6O -> 6T 6O = 66.' },
+        { id: 'rsub-4', skill: 'regroup_sub', word: '214 - 57', prompt: 'Start at 214 and subtract 57 using regrouping across tens and hundreds.', start: { hundreds: 2, tens: 1, ones: 4 }, targetValue: 157, target: '157', match: 'exact', hint: 'Break 1 ten -> 10 ones (14 ones - 7 = 7 ones), then break 1 hundred -> 10 tens (10 tens - 5 = 5 tens).', workedExample: 'Parallel example (212 - 46): break 1 ten -> 10 ones (12 - 6 = 6 ones), break 1 hundred -> 10 tens (10 - 4 = 6 tens) -> 166.' },
+      ],
+      stretchItems: [
+        { id: 'rsub-st1', word: '305 - 68', prompt: 'Stretch Challenge: Start at 305 and subtract 68 with regrouping.', start: { hundreds: 3, tens: 0, ones: 5 }, targetValue: 237, target: '237', match: 'exact' },
       ],
     },
     {
@@ -2580,13 +3014,13 @@
         equiv: 'Line up the right edge of your shaded parts with the reference bar above.',
       },
       adaptiveExamples: {
-        equiv: 'Worked example: 1/2 lines up with 2/4, 3/6, and 4/8.',
+        equiv: 'Parallel example (1/5): multiply top and bottom by 2 -> 1/5 = 2/10 covers the exact same length.',
       },
       items: [
-        { id: 'fe-1', skill: 'equiv', word: 'Equivalent to 1/2', prompt: 'Build a fraction equivalent to 1/2 using a different bar size.', task: 'build', match: 'equivalent', forbidDenom: 2, targetNum: 1, targetDen: 2, target: '2/4', denominators: [2, 3, 4, 6, 8, 12], startDenom: 4, referenceBars: [{ label: 'Reference: 1/2', num: 1, den: 2 }], hint: 'Try fourths (2/4), sixths (3/6), or eighths (4/8).', workedExample: '1/2 = (1 x 2)/(2 x 2) = 2/4, so shade 2 parts on the fourths bar.' },
-        { id: 'fe-2', skill: 'equiv', word: 'Equivalent to 1/3', prompt: 'Build a fraction equivalent to 1/3 using a different bar size.', task: 'build', match: 'equivalent', forbidDenom: 3, targetNum: 1, targetDen: 3, target: '2/6', denominators: [3, 4, 6, 8, 12], startDenom: 6, referenceBars: [{ label: 'Reference: 1/3', num: 1, den: 3 }], hint: 'Split each third in half to make sixths (2/6) or twelfths (4/12).', workedExample: '1/3 = (1 x 2)/(3 x 2) = 2/6, which lines up with the 1/3 bar.' },
-        { id: 'fe-3', skill: 'equiv', word: 'Equivalent to 3/4', prompt: 'Build a fraction equivalent to 3/4 using eighths or twelfths.', task: 'build', match: 'equivalent', forbidDenom: 4, targetNum: 3, targetDen: 4, target: '6/8', denominators: [4, 6, 8, 12], startDenom: 8, referenceBars: [{ label: 'Reference: 3/4', num: 3, den: 4 }], hint: 'Multiply top and bottom of 3/4 by 2 to get 6/8.', workedExample: '3/4 = (3 x 2)/(4 x 2) = 6/8 (or 9/12 on the twelfths bar).' },
-        { id: 'fe-4', skill: 'equiv', word: 'Equivalent to 2/3', prompt: 'Build a fraction equivalent to 2/3 using a different bar size.', task: 'build', match: 'equivalent', forbidDenom: 3, targetNum: 2, targetDen: 3, target: '4/6', denominators: [3, 4, 6, 9, 12], startDenom: 6, referenceBars: [{ label: 'Reference: 2/3', num: 2, den: 3 }], hint: 'Two thirds equals four sixths (4/6).', workedExample: '2/3 = (2 x 2)/(3 x 2) = 4/6 (or 8/12 on the twelfths bar).' },
+        { id: 'fe-1', skill: 'equiv', word: 'Equivalent to 1/2', prompt: 'Build a fraction equivalent to 1/2 using a different bar size.', task: 'build', match: 'equivalent', forbidDenom: 2, targetNum: 1, targetDen: 2, target: '2/4', denominators: [2, 3, 4, 6, 8, 12], startDenom: 4, referenceBars: [{ label: 'Reference: 1/2', num: 1, den: 2 }], hint: 'Try fourths (2/4), sixths (3/6), or eighths (4/8).', workedExample: 'Parallel example (1/5): multiply top and bottom by 2 -> 1/5 = 2/10, so shade 2 parts on the tenths bar.' },
+        { id: 'fe-2', skill: 'equiv', word: 'Equivalent to 1/3', prompt: 'Build a fraction equivalent to 1/3 using a different bar size.', task: 'build', match: 'equivalent', forbidDenom: 3, targetNum: 1, targetDen: 3, target: '2/6', denominators: [3, 4, 6, 8, 12], startDenom: 6, referenceBars: [{ label: 'Reference: 1/3', num: 1, den: 3 }], hint: 'Split each third in half to make sixths (2/6) or twelfths (4/12).', workedExample: 'Parallel example (1/4): multiply top and bottom by 2 -> 1/4 = 2/8, which lines up with the 1/4 bar.' },
+        { id: 'fe-3', skill: 'equiv', word: 'Equivalent to 3/4', prompt: 'Build a fraction equivalent to 3/4 using eighths or twelfths.', task: 'build', match: 'equivalent', forbidDenom: 4, targetNum: 3, targetDen: 4, target: '6/8', denominators: [4, 6, 8, 12], startDenom: 8, referenceBars: [{ label: 'Reference: 3/4', num: 3, den: 4 }], hint: 'Multiply top and bottom of 3/4 by 2 to get 6/8.', workedExample: 'Parallel example (2/5): multiply top and bottom by 2 -> 2/5 = 4/10, lining up the shaded right edges.' },
+        { id: 'fe-4', skill: 'equiv', word: 'Equivalent to 2/3', prompt: 'Build a fraction equivalent to 2/3 using a different bar size.', task: 'build', match: 'equivalent', forbidDenom: 3, targetNum: 2, targetDen: 3, target: '4/6', denominators: [3, 4, 6, 9, 12], startDenom: 6, referenceBars: [{ label: 'Reference: 2/3', num: 2, den: 3 }], hint: 'Two thirds equals four sixths (4/6).', workedExample: 'Parallel example (3/5): multiply top and bottom by 2 -> 3/5 = 6/10, covering the same length.' },
       ],
       stretchItems: [
         { id: 'fe-st1', word: 'Equivalent to 5/6', prompt: 'Stretch Challenge: Build a fraction equivalent to 5/6 using twelfths.', task: 'build', match: 'exact', targetNum: 10, targetDen: 12, target: '10/12', denominators: [6, 8, 10, 12], startDenom: 12, referenceBars: [{ label: 'Reference: 5/6', num: 5, den: 6 }] },
@@ -2611,13 +3045,13 @@
         frac_ops: 'Compare total shaded width, or pick a common denominator bar to combine parts.',
       },
       adaptiveExamples: {
-        frac_ops: 'Worked example: 1/2 + 1/4 = 2/4 + 1/4 = 3/4.',
+        frac_ops: 'Parallel example (1/5 + 2/5): keep the shared denominator and combine shaded parts -> 3/5.',
       },
       items: [
-        { id: 'fc-1', skill: 'frac_ops', word: '2/3 ? 3/6', prompt: 'Compare 2/3 and 3/6. Choose <, =, or >.', task: 'compare', targetSymbol: '>', target: '>', referenceBars: [{ label: 'First bar: 2/3', num: 2, den: 3 }, { label: 'Second bar: 3/6', num: 3, den: 6 }], hint: '2/3 equals 4/6, which is longer than 3/6.', workedExample: 'Rewrite 2/3 as 4/6. Since 4/6 > 3/6, choose >.' },
-        { id: 'fc-2', skill: 'frac_ops', word: '2/4 ? 4/8', prompt: 'Compare 2/4 and 4/8. Choose <, =, or >.', task: 'compare', targetSymbol: '=', target: '=', referenceBars: [{ label: 'First bar: 2/4', num: 2, den: 4 }, { label: 'Second bar: 4/8', num: 4, den: 8 }], hint: 'Both bars cover exactly half the strip.', workedExample: '2/4 = 1/2 and 4/8 = 1/2, so the shaded lengths match (=).' },
-        { id: 'fc-3', skill: 'frac_ops', word: '1/2 + 1/4', prompt: 'Shade the sum of 1/2 + 1/4 on your fraction bar.', task: 'add', match: 'equivalent', targetNum: 3, targetDen: 4, target: '3/4', denominators: [2, 4, 6, 8], startDenom: 4, referenceBars: [{ label: 'First addend: 1/2', num: 1, den: 2 }, { label: 'Second addend: 1/4', num: 1, den: 4 }], hint: '1/2 is 2/4, so 2/4 + 1/4 = 3/4.', workedExample: 'Convert 1/2 to 2/4, then add 2/4 + 1/4 = 3/4 (shade 3 fourths).' },
-        { id: 'fc-4', skill: 'frac_ops', word: '1/3 + 1/6', prompt: 'Shade the sum of 1/3 + 1/6 on your fraction bar.', task: 'add', match: 'equivalent', targetNum: 3, targetDen: 6, target: '3/6', denominators: [2, 3, 6, 12], startDenom: 6, referenceBars: [{ label: 'First addend: 1/3', num: 1, den: 3 }, { label: 'Second addend: 1/6', num: 1, den: 6 }], hint: '1/3 equals 2/6. Combine 2/6 + 1/6 = 3/6 (or 1/2).', workedExample: 'Convert 1/3 to 2/6, then add 2/6 + 1/6 = 3/6 (shade 3 sixths).' },
+        { id: 'fc-1', skill: 'frac_ops', word: '2/3 ? 3/6', prompt: 'Compare 2/3 and 3/6. Choose <, =, or >.', task: 'compare', targetSymbol: '>', target: '>', referenceBars: [{ label: 'First bar: 2/3', num: 2, den: 3 }, { label: 'Second bar: 3/6', num: 3, den: 6 }], hint: '2/3 equals 4/6, which is longer than 3/6.', workedExample: 'Parallel example (compare 1/4 and 3/4): same bar size, so compare shaded lengths edge-to-edge (1 part vs. 3 parts).' },
+        { id: 'fc-2', skill: 'frac_ops', word: '2/4 ? 4/8', prompt: 'Compare 2/4 and 4/8. Choose <, =, or >.', task: 'compare', targetSymbol: '=', target: '=', referenceBars: [{ label: 'First bar: 2/4', num: 2, den: 4 }, { label: 'Second bar: 4/8', num: 4, den: 8 }], hint: 'Both bars cover exactly half the strip.', workedExample: 'Parallel example (compare 1/3 and 2/6): convert 1/3 to 2/6 and check whether the shaded lengths line up.' },
+        { id: 'fc-3', skill: 'frac_ops', word: '1/2 + 1/4', prompt: 'Shade the sum of 1/2 + 1/4 on your fraction bar.', task: 'add', match: 'equivalent', targetNum: 3, targetDen: 4, target: '3/4', denominators: [2, 4, 6, 8], startDenom: 4, referenceBars: [{ label: 'First addend: 1/2', num: 1, den: 2 }, { label: 'Second addend: 1/4', num: 1, den: 4 }], hint: '1/2 is 2/4, so 2/4 + 1/4 = 3/4.', workedExample: 'Parallel example (1/5 + 3/10): rewrite 1/5 as 2/10, then combine 2/10 + 3/10 = 5/10.' },
+        { id: 'fc-4', skill: 'frac_ops', word: '1/3 + 1/6', prompt: 'Shade the sum of 1/3 + 1/6 on your fraction bar.', task: 'add', match: 'equivalent', targetNum: 3, targetDen: 6, target: '3/6', denominators: [2, 3, 6, 12], startDenom: 6, referenceBars: [{ label: 'First addend: 1/3', num: 1, den: 3 }, { label: 'Second addend: 1/6', num: 1, den: 6 }], hint: '1/3 equals 2/6. Combine 2/6 + 1/6 = 3/6 (or 1/2).', workedExample: 'Parallel example (1/4 + 3/8): rewrite 1/4 as 2/8, then combine 2/8 + 3/8 = 5/8.' },
       ],
       stretchItems: [
         { id: 'fc-st1', word: '1/4 + 3/8', prompt: 'Stretch Challenge: Shade the sum of 1/4 + 3/8 on your bar.', task: 'add', match: 'equivalent', targetNum: 5, targetDen: 8, target: '5/8', denominators: [4, 6, 8, 12], startDenom: 8, referenceBars: [{ label: 'First addend: 1/4', num: 1, den: 4 }, { label: 'Second addend: 3/8', num: 3, den: 8 }] },
@@ -2642,13 +3076,13 @@
         nl_ops: 'Hop right (+) to add and hop left (-) to subtract. Break bigger jumps into 5s and 1s.',
       },
       adaptiveExamples: {
-        nl_ops: 'Worked example: 7 + 6 -> start at 7, hop +5 to 12, then hop +1 to 13.',
+        nl_ops: 'Parallel example (5 + 6): start at 5, hop +5 to 10, then hop +1 to land on 11.',
       },
       items: [
-        { id: 'nl-1', skill: 'nl_ops', word: '6 + 7', prompt: 'Start at 6 and hop +7 to model 6 + 7.', min: 0, max: 20, step: 1, denom: 1, start: 6, targetValue: 13, target: '13', hops: [-5, -1, 1, 5], hint: 'From 6, hop +5 to 11, then +1 twice to land on 13.', workedExample: '6 + 5 = 11; 11 + 1 = 12; 12 + 1 = 13.' },
-        { id: 'nl-2', skill: 'nl_ops', word: '15 - 6', prompt: 'Start at 15 and hop back 6 to model 15 - 6.', min: 0, max: 20, step: 1, denom: 1, start: 15, targetValue: 9, target: '9', hops: [-5, -1, 1, 5], hint: 'From 15, hop -5 to 10, then -1 to 9.', workedExample: '15 - 5 = 10; 10 - 1 = 9.' },
-        { id: 'nl-3', skill: 'nl_ops', word: '8 + 11', prompt: 'Start at 8 and hop +11 to model 8 + 11.', min: 0, max: 20, step: 1, denom: 1, start: 8, targetValue: 19, target: '19', hops: [-5, -1, 1, 5, 10], hint: 'From 8, hop +10 to 18, then +1 to 19.', workedExample: '8 + 10 = 18; 18 + 1 = 19.' },
-        { id: 'nl-4', skill: 'nl_ops', word: '18 - 9', prompt: 'Start at 18 and hop back 9 to model 18 - 9.', min: 0, max: 20, step: 1, denom: 1, start: 18, targetValue: 9, target: '9', hops: [-5, -1, 1, 5], hint: 'Hop -5 to 13, then -1 four times to land on 9.', workedExample: '18 - 5 = 13; 13 - 4 = 9.' },
+        { id: 'nl-1', skill: 'nl_ops', word: '6 + 7', prompt: 'Start at 6 and hop +7 to model 6 + 7.', min: 0, max: 20, step: 1, denom: 1, start: 6, targetValue: 13, target: '13', hops: [-5, -1, 1, 5], hint: 'From 6, hop +5 to 11, then +1 twice to land on 13.', workedExample: 'Parallel example (5 + 6): start at 5, hop +5 to 10, then hop +1 to land on 11.' },
+        { id: 'nl-2', skill: 'nl_ops', word: '15 - 6', prompt: 'Start at 15 and hop back 6 to model 15 - 6.', min: 0, max: 20, step: 1, denom: 1, start: 15, targetValue: 9, target: '9', hops: [-5, -1, 1, 5], hint: 'From 15, hop -5 to 10, then -1 to 9.', workedExample: 'Parallel example (14 - 6): start at 14, hop -5 to 9, then hop -1 to land on 8.' },
+        { id: 'nl-3', skill: 'nl_ops', word: '8 + 11', prompt: 'Start at 8 and hop +11 to model 8 + 11.', min: 0, max: 20, step: 1, denom: 1, start: 8, targetValue: 19, target: '19', hops: [-5, -1, 1, 5, 10], hint: 'From 8, hop +10 to 18, then +1 to 19.', workedExample: 'Parallel example (4 + 12): start at 4, hop +10 to 14, then hop +1 twice to land on 16.' },
+        { id: 'nl-4', skill: 'nl_ops', word: '18 - 9', prompt: 'Start at 18 and hop back 9 to model 18 - 9.', min: 0, max: 20, step: 1, denom: 1, start: 18, targetValue: 9, target: '9', hops: [-5, -1, 1, 5], hint: 'Hop -5 to 13, then -1 four times to land on 9.', workedExample: 'Parallel example (17 - 7): start at 17, hop -5 to 12, then hop -1 twice to land on 10.' },
       ],
       stretchItems: [
         { id: 'nl-st1', word: '7 + 12', prompt: 'Stretch Challenge: Start at 7 and model 7 + 12.', min: 0, max: 20, step: 1, denom: 1, start: 7, targetValue: 19, target: '19', hops: [-5, -1, 1, 5, 10] },
@@ -2673,13 +3107,13 @@
         signed_nl: 'Negative hops move left past zero; positive hops move right.',
       },
       adaptiveExamples: {
-        signed_nl: 'Worked example: 2 + (-5) -> start at 2, hop left 2 to 0, then left 3 more to -3.',
+        signed_nl: 'Parallel example (2 + (-5)): start at 2, hop left 2 to 0, then left 3 more to land on -3.',
       },
       items: [
-        { id: 'nli-1', skill: 'signed_nl', word: '3 + (-5)', prompt: 'Start at 3 and hop -5 to model 3 + (-5).', min: -6, max: 6, step: 1, denom: 1, start: 3, targetValue: -2, target: '-2', hops: [-5, -1, 1, 5], hint: 'Move 3 steps left to 0, then 2 more steps left to -2.', workedExample: '3 - 3 = 0, then 0 - 2 = -2.' },
-        { id: 'nli-2', skill: 'signed_nl', word: '-4 + 7', prompt: 'Start at -4 and hop +7 to model -4 + 7.', min: -6, max: 6, step: 1, denom: 1, start: -4, targetValue: 3, target: '3', hops: [-5, -1, 1, 5], hint: 'From -4, move 4 right to 0 and 3 more right to 3.', workedExample: '-4 + 5 = 1; 1 + 1 + 1 = 3.' },
-        { id: 'nli-3', skill: 'signed_nl', word: '1/4 + 1/2', prompt: 'Start at 1/4 and hop +1/2 on the fourths number line.', min: 0, max: 2, step: 0.25, denom: 4, start: 0.25, targetValue: 0.75, target: '3/4', hops: [-0.25, 0.25, 0.5], hint: '1/2 is two fourths (2/4). From 1/4, hop +1/2 to 3/4.', workedExample: '1/4 + 2/4 = 3/4 (one +1/2 hop from 1/4).' },
-        { id: 'nli-4', skill: 'signed_nl', word: 'Plot 5/4', prompt: 'Start at 0 and place the point at 5/4 (1 and 1/4).', min: 0, max: 2, step: 0.25, denom: 4, start: 0, targetValue: 1.25, target: '5/4', hops: [-0.25, 0.25, 0.5, 1], hint: '4/4 equals 1 whole, so 5/4 is one fourth past 1.', workedExample: '0 + 1 = 4/4, then + 1/4 = 5/4.' },
+        { id: 'nli-1', skill: 'signed_nl', word: '3 + (-5)', prompt: 'Start at 3 and hop -5 to model 3 + (-5).', min: -6, max: 6, step: 1, denom: 1, start: 3, targetValue: -2, target: '-2', hops: [-5, -1, 1, 5], hint: 'Move 3 steps left to 0, then 2 more steps left to -2.', workedExample: 'Parallel example (2 + (-5)): start at 2, hop left 2 to 0, then left 3 more to land on -3.' },
+        { id: 'nli-2', skill: 'signed_nl', word: '-4 + 7', prompt: 'Start at -4 and hop +7 to model -4 + 7.', min: -6, max: 6, step: 1, denom: 1, start: -4, targetValue: 3, target: '3', hops: [-5, -1, 1, 5], hint: 'From -4, move 4 right to 0 and 3 more right to 3.', workedExample: 'Parallel example (-3 + 5): start at -3, hop right 3 to 0, then right 2 more to land on 2.' },
+        { id: 'nli-3', skill: 'signed_nl', word: '1/4 + 1/2', prompt: 'Start at 1/4 and hop +1/2 on the fourths number line.', min: 0, max: 2, step: 0.25, denom: 4, start: 0.25, targetValue: 0.75, target: '3/4', hops: [-0.25, 0.25, 0.5], hint: '1/2 is two fourths (2/4). From 1/4, hop +1/2 to 3/4.', workedExample: 'Parallel example (2/4 + 1/2): 1/2 is two fourths, so from 2/4 hop +2/4 to land on 4/4 (1).' },
+        { id: 'nli-4', skill: 'signed_nl', word: 'Plot 5/4', prompt: 'Start at 0 and place the point at 5/4 (1 and 1/4).', min: 0, max: 2, step: 0.25, denom: 4, start: 0, targetValue: 1.25, target: '5/4', hops: [-0.25, 0.25, 0.5, 1], hint: '4/4 equals 1 whole, so 5/4 is one fourth past 1.', workedExample: 'Parallel example (plot 7/4): 4/4 equals 1 whole, so hop +1 to 4/4 and then three +1/4 hops to 7/4.' },
       ],
       stretchItems: [
         { id: 'nli-st1', word: '-5 + 9', prompt: 'Stretch Challenge: Start at -5 and model -5 + 9.', min: -6, max: 6, step: 1, denom: 1, start: -5, targetValue: 4, target: '4', hops: [-5, -1, 1, 5] },
@@ -2704,13 +3138,13 @@
         one_step: 'Do the exact same step to both pans so the beam stays level until one x is alone.',
       },
       adaptiveExamples: {
-        one_step: 'Worked example: x + 3 = 7 -> subtract 1 three times from both pans -> x = 4.',
+        one_step: 'Parallel example (x + 4 = 9): subtract 4 from both pans so x stays balanced -> x = 5.',
       },
       items: [
-        { id: 'b1-1', skill: 'one_step', word: 'x + 3 = 7', prompt: 'Balance both pans to solve x + 3 = 7.', a: 1, b: 3, c: 7, targetX: 4, target: 'x=4', hint: 'Remove 1 from both sides three times until x is alone.', workedExample: 'Subtract 3 from both pans: x + 3 - 3 = 7 - 3, so x = 4.' },
-        { id: 'b1-2', skill: 'one_step', word: 'x + 5 = 11', prompt: 'Balance both pans to solve x + 5 = 11.', a: 1, b: 5, c: 11, targetX: 6, target: 'x=6', hint: 'Remove 5 unit weights from both sides.', workedExample: 'Subtract 5 from both pans: x + 5 - 5 = 11 - 5, so x = 6.' },
-        { id: 'b1-3', skill: 'one_step', word: '2x = 8', prompt: 'Split both pans into equal groups to solve 2x = 8.', a: 2, b: 0, c: 8, targetX: 4, target: 'x=4', hint: 'Use Split into 2 equal groups (divide both sides by 2).', workedExample: 'Divide both pans into 2 equal groups: 2x / 2 = 8 / 2, so x = 4.' },
-        { id: 'b1-4', skill: 'one_step', word: '3x = 12', prompt: 'Split both pans into equal groups to solve 3x = 12.', a: 3, b: 0, c: 12, targetX: 4, target: 'x=4', hint: 'Divide both sides by 3 to find one x.', workedExample: 'Divide both pans into 3 equal groups: 3x / 3 = 12 / 3, so x = 4.' },
+        { id: 'b1-1', skill: 'one_step', word: 'x + 3 = 7', prompt: 'Balance both pans to solve x + 3 = 7.', a: 1, b: 3, c: 7, targetX: 4, target: 'x=4', hint: 'Remove 1 from both sides three times until x is alone.', workedExample: 'Parallel example (x + 4 = 9): subtract 4 from both pans -> x + 4 - 4 = 9 - 4, so x = 5.' },
+        { id: 'b1-2', skill: 'one_step', word: 'x + 5 = 11', prompt: 'Balance both pans to solve x + 5 = 11.', a: 1, b: 5, c: 11, targetX: 6, target: 'x=6', hint: 'Remove 5 unit weights from both sides.', workedExample: 'Parallel example (x + 2 = 9): subtract 2 from both pans -> x + 2 - 2 = 9 - 2, so x = 7.' },
+        { id: 'b1-3', skill: 'one_step', word: '2x = 8', prompt: 'Split both pans into equal groups to solve 2x = 8.', a: 2, b: 0, c: 8, targetX: 4, target: 'x=4', hint: 'Use Split into 2 equal groups (divide both sides by 2).', workedExample: 'Parallel example (2x = 10): split both pans into 2 equal groups -> 2x / 2 = 10 / 2, so x = 5.' },
+        { id: 'b1-4', skill: 'one_step', word: '3x = 12', prompt: 'Split both pans into equal groups to solve 3x = 12.', a: 3, b: 0, c: 12, targetX: 4, target: 'x=4', hint: 'Divide both sides by 3 to find one x.', workedExample: 'Parallel example (3x = 15): split both pans into 3 equal groups -> 3x / 3 = 15 / 3, so x = 5.' },
       ],
       stretchItems: [
         { id: 'b1-st1', word: '4x = 20', prompt: 'Stretch Challenge: Solve 4x = 20 on the balance scale.', a: 4, b: 0, c: 20, targetX: 5, target: 'x=5' },
@@ -2735,16 +3169,47 @@
         two_step: 'First clear the extra unit weights (+ or - on both sides), then divide both sides by the number of x boxes.',
       },
       adaptiveExamples: {
-        two_step: 'Worked example: 2x + 2 = 10 -> remove 2 from both pans (2x = 8) -> divide by 2 (x = 4).',
+        two_step: 'Parallel example (2x + 3 = 15): remove 3 from both pans (2x = 12), then divide by 2 (x = 6).',
       },
       items: [
-        { id: 'b2-1', skill: 'two_step', word: '2x + 2 = 10', prompt: 'Solve 2x + 2 = 10 on the balance scale.', a: 2, b: 2, c: 10, targetX: 4, target: 'x=4', hint: 'Remove 2 ones from both pans to get 2x = 8, then divide by 2.', workedExample: 'Step 1: 2x + 2 - 2 = 10 - 2 -> 2x = 8. Step 2: divide by 2 -> x = 4.' },
-        { id: 'b2-2', skill: 'two_step', word: '3x + 1 = 10', prompt: 'Solve 3x + 1 = 10 on the balance scale.', a: 3, b: 1, c: 10, targetX: 3, target: 'x=3', hint: 'Remove 1 from both pans (3x = 9), then split into 3 equal groups.', workedExample: 'Step 1: 3x + 1 - 1 = 10 - 1 -> 3x = 9. Step 2: divide by 3 -> x = 3.' },
-        { id: 'b2-3', skill: 'two_step', word: '2x + 4 = 14', prompt: 'Solve 2x + 4 = 14 on the balance scale.', a: 2, b: 4, c: 14, targetX: 5, target: 'x=5', hint: 'Remove 4 from both pans (2x = 10), then divide by 2.', workedExample: 'Step 1: 2x + 4 - 4 = 14 - 4 -> 2x = 10. Step 2: divide by 2 -> x = 5.' },
-        { id: 'b2-4', skill: 'two_step', word: '4x + 2 = 14', prompt: 'Solve 4x + 2 = 14 on the balance scale.', a: 4, b: 2, c: 14, targetX: 3, target: 'x=3', hint: 'Remove 2 from both pans (4x = 12), then divide by 4.', workedExample: 'Step 1: 4x + 2 - 2 = 14 - 2 -> 4x = 12. Step 2: divide by 4 -> x = 3.' },
+        { id: 'b2-1', skill: 'two_step', word: '2x + 2 = 10', prompt: 'Solve 2x + 2 = 10 on the balance scale.', a: 2, b: 2, c: 10, targetX: 4, target: 'x=4', hint: 'Remove 2 ones from both pans to get 2x = 8, then divide by 2.', workedExample: 'Parallel example (2x + 3 = 15): Step 1 subtract 3 from both pans (2x = 12). Step 2 split into 2 groups -> x = 6.' },
+        { id: 'b2-2', skill: 'two_step', word: '3x + 1 = 10', prompt: 'Solve 3x + 1 = 10 on the balance scale.', a: 3, b: 1, c: 10, targetX: 3, target: 'x=3', hint: 'Remove 1 from both pans (3x = 9), then split into 3 equal groups.', workedExample: 'Parallel example (3x + 2 = 17): Step 1 subtract 2 from both pans (3x = 15). Step 2 split into 3 groups -> x = 5.' },
+        { id: 'b2-3', skill: 'two_step', word: '2x + 4 = 14', prompt: 'Solve 2x + 4 = 14 on the balance scale.', a: 2, b: 4, c: 14, targetX: 5, target: 'x=5', hint: 'Remove 4 from both pans (2x = 10), then divide by 2.', workedExample: 'Parallel example (2x + 3 = 15): Step 1 subtract 3 from both pans (2x = 12). Step 2 split into 2 groups -> x = 6.' },
+        { id: 'b2-4', skill: 'two_step', word: '4x + 2 = 14', prompt: 'Solve 4x + 2 = 14 on the balance scale.', a: 4, b: 2, c: 14, targetX: 3, target: 'x=3', hint: 'Remove 2 from both pans (4x = 12), then divide by 4.', workedExample: 'Parallel example (4x + 3 = 23): Step 1 subtract 3 from both pans (4x = 20). Step 2 split into 4 groups -> x = 5.' },
       ],
       stretchItems: [
         { id: 'b2-st1', word: '3x + 4 = 19', prompt: 'Stretch Challenge: Solve 3x + 4 = 19 on the balance scale.', a: 3, b: 4, c: 19, targetX: 5, target: 'x=5' },
+      ],
+    },
+    {
+      id: 'bal_neg_const_g7',
+      activity: 'manip_balance_scale',
+      gradeBand: 'Grades 6-8',
+      name: 'Equations with Subtraction (Add to Both Pans)',
+      title: 'Balance-Scale Equations with Subtraction',
+      summary: 'Undo negative unit weights (-b) by adding equal positive weights to both pans, then split equal groups.',
+      suggestedGlossary: {
+        Equation: { es: 'Ecuaci\u00f3n', ar: '\u0645\u0639\u0627\u062f\u0644\u0629' },
+        Inverse: { es: 'Operaci\u00f3n inversa', ar: '\u0639\u0645\u0644\u064a\u0629 \u0639\u0643\u0633\u064a\u0629' },
+        Negative: { es: 'Negativo', ar: '\u0633\u0627\u0644\u0628' },
+        ZeroPair: { es: 'Par cero', ar: '\u0632\u0648\u062c \u0635\u0641\u0631\u064a' },
+        Isolate: { es: 'Despejar', ar: '\u0639\u0632\u0644' },
+        Solution: { es: 'Soluci\u00f3n', ar: '\u062d\u0644' },
+      },
+      adaptiveHints: {
+        neg_const: 'To clear a negative weight (such as -4), add +4 to both pans so the beam stays level, then divide if needed.',
+      },
+      adaptiveExamples: {
+        neg_const: 'Parallel example (2x - 3 = 9): add +3 to both pans (2x = 12), then split into 2 equal groups (x = 6).',
+      },
+      items: [
+        { id: 'bn-1', skill: 'neg_const', word: 'x - 5 = 7', prompt: 'Add matching weights to both pans to solve x - 5 = 7.', a: 1, b: -5, c: 7, targetX: 12, target: 'x=12', hint: 'Press +5 on both sides to clear -5 from the left pan.', workedExample: 'Parallel example (x - 4 = 9): add +4 to both pans -> x - 4 + 4 = 9 + 4, so x = 13.' },
+        { id: 'bn-2', skill: 'neg_const', word: '2x - 4 = 10', prompt: 'Solve 2x - 4 = 10 on the balance scale.', a: 2, b: -4, c: 10, targetX: 7, target: 'x=7', hint: 'Add +4 to both pans to get 2x = 14, then split into 2 equal groups.', workedExample: 'Parallel example (2x - 3 = 9): Step 1 add +3 to both pans (2x = 12). Step 2 split into 2 groups -> x = 6.' },
+        { id: 'bn-3', skill: 'neg_const', word: '3x - 2 = 13', prompt: 'Solve 3x - 2 = 13 on the balance scale.', a: 3, b: -2, c: 13, targetX: 5, target: 'x=5', hint: 'Add +2 to both pans (3x = 15), then divide both pans by 3.', workedExample: 'Parallel example (3x - 4 = 14): Step 1 add +4 to both pans (3x = 18). Step 2 split into 3 groups -> x = 6.' },
+        { id: 'bn-4', skill: 'neg_const', word: '4x - 3 = 17', prompt: 'Solve 4x - 3 = 17 on the balance scale.', a: 4, b: -3, c: 17, targetX: 5, target: 'x=5', hint: 'Add +3 to both pans (4x = 20), then split into 4 equal groups.', workedExample: 'Parallel example (4x - 2 = 22): Step 1 add +2 to both pans (4x = 24). Step 2 split into 4 groups -> x = 6.' },
+      ],
+      stretchItems: [
+        { id: 'bn-st1', word: '3x - 5 = 16', prompt: 'Stretch Challenge: Solve 3x - 5 = 16 on the balance scale.', a: 3, b: -5, c: 16, targetX: 7, target: 'x=7' },
       ],
     },
     {
@@ -2766,13 +3231,13 @@
         set_time: 'Count around the dial by 5s for each number (1 = 5m, 3 = 15m, 6 = 30m, 9 = 45m), then add single minutes.',
       },
       adaptiveExamples: {
-        set_time: 'Worked example: 3:45 = 3 hours and 45 minutes. The hour hand moves past 3 toward 4, and the minute hand points to 9.',
+        set_time: 'Parallel example (set 2:30): move the hour hand past 2, then count 30 minutes by 5s so the minute hand points to 6.',
       },
       items: [
-        { id: 'clk-1', skill: 'set_time', task: 'set', word: 'Show 3:45', prompt: 'Show 3:45 on the analog clock.', startMin: 720, targetMin: 945, useAmPm: false, target: '3:45', hint: 'Add 3 hours (+60m three times) and 45 minutes (+15m three times).', workedExample: '12:00 + 3 hours = 3:00, then +45 minutes = 3:45 (minute hand on 9).' },
-        { id: 'clk-2', skill: 'set_time', task: 'set', word: 'Show 7:20', prompt: 'Show 7:20 on the analog clock.', startMin: 720, targetMin: 1160, useAmPm: false, target: '7:20', hint: '20 minutes puts the minute hand on 4 (4 x 5 = 20).', workedExample: 'Move the hour hand past 7 and hop +15m then +5m to reach 7:20.' },
-        { id: 'clk-3', skill: 'set_time', task: 'set', word: 'Show 10:05', prompt: 'Show 10:05 on the analog clock.', startMin: 720, targetMin: 605, useAmPm: false, target: '10:05', hint: '05 minutes puts the minute hand on 1.', workedExample: 'Subtract 2 hours from 12:00 to get 10:00, then add +5m for 10:05.' },
-        { id: 'clk-4', skill: 'set_time', task: 'set', word: 'Show 4:37', prompt: 'Show 4:37 on the analog clock.', startMin: 720, targetMin: 997, useAmPm: false, target: '4:37', hint: 'Reach 4:35 (minute hand on 7), then add +1m twice.', workedExample: '4:30 + 5m = 4:35, then +1m + 1m = 4:37.' },
+        { id: 'clk-1', skill: 'set_time', task: 'set', word: 'Show 3:45', prompt: 'Show 3:45 on the analog clock.', startMin: 720, targetMin: 945, useAmPm: false, target: '3:45', hint: 'Add 3 hours (+60m three times) and 45 minutes (+15m three times).', workedExample: 'Parallel example (set 2:30): start at 12:00, add 2 hours to 2:00, then +30 minutes so the minute hand points to 6.' },
+        { id: 'clk-2', skill: 'set_time', task: 'set', word: 'Show 7:20', prompt: 'Show 7:20 on the analog clock.', startMin: 720, targetMin: 1160, useAmPm: false, target: '7:20', hint: '20 minutes puts the minute hand on 4 (4 x 5 = 20).', workedExample: 'Parallel example (set 5:15): move the hour hand past 5, then count by 5s (5, 10, 15) so the minute hand points to 3.' },
+        { id: 'clk-3', skill: 'set_time', task: 'set', word: 'Show 10:05', prompt: 'Show 10:05 on the analog clock.', startMin: 720, targetMin: 605, useAmPm: false, target: '10:05', hint: '05 minutes puts the minute hand on 1.', workedExample: 'Parallel example (set 8:10): move the hour hand to 8, then add +10m so the minute hand points to 2.' },
+        { id: 'clk-4', skill: 'set_time', task: 'set', word: 'Show 4:37', prompt: 'Show 4:37 on the analog clock.', startMin: 720, targetMin: 997, useAmPm: false, target: '4:37', hint: 'Reach 4:35 (minute hand on 7), then add +1m twice.', workedExample: 'Parallel example (set 6:28): reach 6:25 (minute hand on 5), then add +1m three times to reach 6:28.' },
       ],
       stretchItems: [
         { id: 'clk-st1', task: 'set', word: 'Show 11:52', prompt: 'Stretch Challenge: Show 11:52 on the analog clock.', startMin: 720, targetMin: 712, useAmPm: false, target: '11:52' },
@@ -2797,16 +3262,47 @@
         elapsed_time: 'Break elapsed time into friendly hops (+60m, +15m, +5m, +1m) and watch AM switch to PM when crossing 12:00.',
       },
       adaptiveExamples: {
-        elapsed_time: 'Worked example: 2:15 PM + 45 minutes -> +15m is 2:30 PM, +15m is 2:45 PM, +15m is 3:00 PM.',
+        elapsed_time: 'Parallel example (1:20 PM + 40m): +15m is 1:35 PM, +15m is 1:50 PM, +10m is 2:00 PM.',
       },
       items: [
-        { id: 'el-1', skill: 'elapsed_time', task: 'elapsed', word: '2:15 PM + 45m', prompt: 'Start at 2:15 PM. Add 45 minutes. What time is it?', startMin: 855, targetMin: 900, useAmPm: true, target: '3:00 PM', hint: '15 minutes + 45 minutes = 60 minutes (1 full hour).', workedExample: '2:15 PM + 15m = 2:30 PM; +15m = 2:45 PM; +15m = 3:00 PM.' },
-        { id: 'el-2', skill: 'elapsed_time', task: 'elapsed', word: '11:30 AM + 45m', prompt: 'Start at 11:30 AM. Add 45 minutes. What time is it?', startMin: 690, targetMin: 735, useAmPm: true, target: '12:15 PM', hint: 'Add 30 minutes to reach 12:00 PM (noon), then 15 minutes more.', workedExample: '11:30 AM + 30m = 12:00 PM (rolls to PM), then +15m = 12:15 PM.' },
-        { id: 'el-3', skill: 'elapsed_time', task: 'elapsed', word: '4:10 PM - 25m', prompt: 'Start at 4:10 PM. Subtract 25 minutes. What time was it?', startMin: 970, targetMin: 945, useAmPm: true, target: '3:45 PM', hint: 'Go back 10 minutes to 4:00 PM, then back 15 more minutes.', workedExample: '4:10 PM - 5m - 5m = 4:00 PM; 4:00 PM - 15m = 3:45 PM.' },
-        { id: 'el-4', skill: 'elapsed_time', task: 'elapsed', word: '9:40 AM + 1h 35m', prompt: 'Start at 9:40 AM. Add 1 hour and 35 minutes. What time is it?', startMin: 580, targetMin: 675, useAmPm: true, target: '11:15 AM', hint: 'Add +60m to reach 10:40 AM, then +20m to 11:00 AM, then +15m.', workedExample: '9:40 AM + 60m = 10:40 AM; +15m = 10:55 AM; +5m = 11:00 AM; +15m = 11:15 AM.' },
+        { id: 'el-1', skill: 'elapsed_time', task: 'elapsed', word: '2:15 PM + 45m', prompt: 'Start at 2:15 PM. Add 45 minutes. What time is it?', startMin: 855, targetMin: 900, useAmPm: true, target: '3:00 PM', hint: '15 minutes + 45 minutes = 60 minutes (1 full hour).', workedExample: 'Parallel example (1:20 PM + 40m): +15m is 1:35 PM, +15m is 1:50 PM, +10m is 2:00 PM.' },
+        { id: 'el-2', skill: 'elapsed_time', task: 'elapsed', word: '11:30 AM + 45m', prompt: 'Start at 11:30 AM. Add 45 minutes. What time is it?', startMin: 690, targetMin: 735, useAmPm: true, target: '12:15 PM', hint: 'Add 30 minutes to reach 12:00 PM (noon), then 15 minutes more.', workedExample: 'Parallel example (11:40 AM + 30m): +20m reaches 12:00 PM (rolls to PM), then +10m is 12:10 PM.' },
+        { id: 'el-3', skill: 'elapsed_time', task: 'elapsed', word: '4:10 PM - 25m', prompt: 'Start at 4:10 PM. Subtract 25 minutes. What time was it?', startMin: 970, targetMin: 945, useAmPm: true, target: '3:45 PM', hint: 'Go back 10 minutes to 4:00 PM, then back 15 more minutes.', workedExample: 'Parallel example (5:15 PM - 35m): -15m reaches 5:00 PM, then -20m reaches 4:40 PM.' },
+        { id: 'el-4', skill: 'elapsed_time', task: 'elapsed', word: '9:40 AM + 1h 35m', prompt: 'Start at 9:40 AM. Add 1 hour and 35 minutes. What time is it?', startMin: 580, targetMin: 675, useAmPm: true, target: '11:15 AM', hint: 'Add +60m to reach 10:40 AM, then +20m to 11:00 AM, then +15m.', workedExample: 'Parallel example (8:35 AM + 1h 30m): +60m is 9:35 AM, +25m is 10:00 AM, +5m is 10:05 AM.' },
       ],
       stretchItems: [
         { id: 'el-st1', task: 'elapsed', word: '11:20 PM + 55m', prompt: 'Stretch Challenge: Start at 11:20 PM. Add 55 minutes. What time is it?', startMin: 1400, targetMin: 15, useAmPm: true, target: '12:15 AM' },
+      ],
+    },
+    {
+      id: 'clk_read_time_g2',
+      activity: 'manip_clock',
+      gradeBand: 'Grades 1-3',
+      name: 'Read the Analog Clock (Tell Time)',
+      title: 'Read the Analog Clock Practice',
+      summary: 'Read the short hour hand and long minute hand to write exact digital times (including :55 hour-hand drift).',
+      suggestedGlossary: {
+        Clock: { es: 'Reloj', ar: '\u0633\u0627\u0639\u0629' },
+        Hour: { es: 'Hora', ar: '\u0633\u0627\u0639\u0629' },
+        Minute: { es: 'Minuto', ar: '\u062f\u0642\u064a\u0642\u0629' },
+        Hand: { es: 'Manecilla', ar: '\u0639\u0642\u0631\u0628 \u0627\u0644\u0633\u0627\u0639\u0629' },
+        Digital: { es: 'Digital', ar: '\u0631\u0642\u0645\u064a' },
+        Analog: { es: 'Anal\u00f3gico', ar: '\u062a\u0646\u0627\u0638\u0631\u064a' },
+      },
+      adaptiveHints: {
+        read_time: 'Find which hour number the short hand just passed first, then skip-count by 5s from 12 to read the long minute hand.',
+      },
+      adaptiveExamples: {
+        read_time: 'Parallel example (reading 2:35): the short hand is between 2 and 3 (hour is 2); the long hand on 7 counts 7 x 5 = 35 minutes -> 2:35.',
+      },
+      items: [
+        { id: 'rclk-1', skill: 'read_time', task: 'read', word: 'Read 3:15', prompt: 'Read the analog clock and enter the digital time (H:MM).', startMin: 915, targetMin: 915, useAmPm: false, target: '3:15', hint: 'Short hand just passed 3; long hand on 3 counts 3 x 5 = 15 minutes.', workedExample: 'Parallel example (reading 5:10): short hand just passed 5; long hand on 2 counts 2 x 5 = 10 -> 5:10.' },
+        { id: 'rclk-2', skill: 'read_time', task: 'read', word: 'Read 7:40', prompt: 'Read the analog clock and enter the digital time (H:MM).', startMin: 1180, targetMin: 1180, useAmPm: false, target: '7:40', hint: 'Short hand is between 7 and 8 (still 7); long hand on 8 counts 8 x 5 = 40 minutes.', workedExample: 'Parallel example (reading 6:35): short hand is between 6 and 7 (hour is 6); long hand on 7 counts 35 -> 6:35.' },
+        { id: 'rclk-3', skill: 'read_time', task: 'read', word: 'Read 10:55', prompt: 'Read the analog clock carefully. Watch the hour hand near the top of the hour.', startMin: 655, targetMin: 655, useAmPm: false, target: '10:55', hint: 'The minute hand has not reached 12 yet (it is on 11 = :55), so the hour is still 10, not 11.', workedExample: 'Parallel example (reading 8:50): minute hand on 10 (:50) has not reached 12 yet, so the hour is still 8 -> 8:50.' },
+        { id: 'rclk-4', skill: 'read_time', task: 'read', word: 'Read 4:27', prompt: 'Read the analog clock to the nearest minute and enter the digital time.', startMin: 987, targetMin: 987, useAmPm: false, target: '4:27', hint: 'Count by 5s to 5 (:25), then count 2 single minute marks past 5.', workedExample: 'Parallel example (reading 2:18): count by 5s to 3 (:15), then count 3 single minute marks past 3 -> 2:18.' },
+      ],
+      stretchItems: [
+        { id: 'rclk-st1', task: 'read', word: 'Read 11:48', prompt: 'Stretch Challenge: Read the analog clock to the exact minute.', startMin: 708, targetMin: 708, useAmPm: false, target: '11:48' },
       ],
     },
     {
@@ -2829,14 +3325,14 @@
         partial_products: 'Break the 2-digit number into Tens + Ones, multiply each box, then add both partial products.',
       },
       adaptiveExamples: {
-        array_model: 'Worked example: 4 x 6 = 4 rows with 6 squares in each row = 24 squares.',
-        partial_products: 'Worked example: 14 x 6 = (10 x 6) + (4 x 6) = 60 + 24 = 84.',
+        array_model: 'Parallel example (5 x 4): shade 5 rows with 4 squares in each row = 20 squares.',
+        partial_products: 'Parallel example (13 x 5): Tens (10 x 5 = 50) + Ones (3 x 5 = 15) = 65.',
       },
       items: [
-        { id: 'am-1', skill: 'array_model', task: 'array', word: '4 x 6', prompt: 'Build a 4 \u00d7 6 rectangular array to model 4 \u00d7 6.', targetRows: 4, targetCols: 6, maxRows: 8, maxCols: 8, target: '4x6=24', hint: 'Shade 4 rows with 6 columns in each row (24 total squares).', workedExample: '4 rows of 6 squares: 6 + 6 + 6 + 6 = 24.' },
-        { id: 'am-2', skill: 'array_model', task: 'array', word: '3 x 7', prompt: 'Build a 3 \u00d7 7 rectangular array to model 3 \u00d7 7.', targetRows: 3, targetCols: 7, maxRows: 8, maxCols: 8, target: '3x7=21', hint: 'Shade 3 rows across 7 columns.', workedExample: '3 rows of 7 squares: 7 + 7 + 7 = 21.' },
-        { id: 'am-3', skill: 'partial_products', task: 'partial', word: '14 x 6', prompt: 'Split 14 \u00d7 6 into Tens (10 \u00d7 6) and Ones (4 \u00d7 6), then enter each partial product and the combined total.', factorA: 14, factorB: 6, target: '60+24=84', hint: '10 x 6 = 60 and 4 x 6 = 24. Now add 60 + 24.', workedExample: 'Tens: 10 x 6 = 60. Ones: 4 x 6 = 24. Total: 60 + 24 = 84.' },
-        { id: 'am-4', skill: 'partial_products', task: 'partial', word: '23 x 4', prompt: 'Split 23 \u00d7 4 into Tens (20 \u00d7 4) and Ones (3 \u00d7 4), then enter each partial product and the combined total.', factorA: 23, factorB: 4, target: '80+12=92', hint: '20 x 4 = 80 and 3 x 4 = 12. Add 80 + 12.', workedExample: 'Tens: 20 x 4 = 80. Ones: 3 x 4 = 12. Total: 80 + 12 = 92.' },
+        { id: 'am-1', skill: 'array_model', task: 'array', word: '4 x 6', prompt: 'Build a 4 \u00d7 6 rectangular array to model 4 \u00d7 6.', targetRows: 4, targetCols: 6, maxRows: 8, maxCols: 8, target: '4x6=24', hint: 'Shade 4 rows with 6 columns in each row (24 total squares).', workedExample: 'Parallel example (5 x 4): shade 5 equal rows of 4 squares -> 4 + 4 + 4 + 4 + 4 = 20.' },
+        { id: 'am-2', skill: 'array_model', task: 'array', word: '3 x 7', prompt: 'Build a 3 \u00d7 7 rectangular array to model 3 \u00d7 7.', targetRows: 3, targetCols: 7, maxRows: 8, maxCols: 8, target: '3x7=21', hint: 'Shade 3 rows across 7 columns.', workedExample: 'Parallel example (2 x 8): shade 2 equal rows of 8 squares -> 8 + 8 = 16.' },
+        { id: 'am-3', skill: 'partial_products', task: 'partial', word: '14 x 6', prompt: 'Split 14 \u00d7 6 into Tens (10 \u00d7 6) and Ones (4 \u00d7 6), then enter each partial product and the combined total.', factorA: 14, factorB: 6, target: '60+24=84', hint: '10 x 6 = 60 and 4 x 6 = 24. Now add 60 + 24.', workedExample: 'Parallel example (13 x 5): Tens (10 x 5 = 50) + Ones (3 x 5 = 15) = 65.' },
+        { id: 'am-4', skill: 'partial_products', task: 'partial', word: '23 x 4', prompt: 'Split 23 \u00d7 4 into Tens (20 \u00d7 4) and Ones (3 \u00d7 4), then enter each partial product and the combined total.', factorA: 23, factorB: 4, target: '80+12=92', hint: '20 x 4 = 80 and 3 x 4 = 12. Add 80 + 12.', workedExample: 'Parallel example (22 x 3): Tens (20 x 3 = 60) + Ones (2 x 3 = 6) = 66.' },
       ],
       stretchItems: [
         { id: 'am-st1', task: 'partial', word: '36 x 5', prompt: 'Stretch Challenge: Split 36 \u00d7 5 into Tens and Ones partial products.', factorA: 36, factorB: 5, target: '150+30=180' },
@@ -2861,16 +3357,47 @@
         partial_products: 'Multiply the Tens part first (ends in 0), multiply the Ones part next, then add both products.',
       },
       adaptiveExamples: {
-        partial_products: 'Worked example: 16 x 5 = (10 x 5) + (6 x 5) = 50 + 30 = 80.',
+        partial_products: 'Parallel example (15 x 4): Tens (10 x 4 = 40) + Ones (5 x 4 = 20) = 60.',
       },
       items: [
-        { id: 'pp-1', skill: 'partial_products', task: 'partial', word: '16 x 5', prompt: 'Use the Tens and Ones area boxes to solve 16 \u00d7 5.', factorA: 16, factorB: 5, target: '50+30=80', hint: '10 x 5 = 50 and 6 x 5 = 30.', workedExample: '50 + 30 = 80.' },
-        { id: 'pp-2', skill: 'partial_products', task: 'partial', word: '24 x 3', prompt: 'Use the Tens and Ones area boxes to solve 24 \u00d7 3.', factorA: 24, factorB: 3, target: '60+12=72', hint: '20 x 3 = 60 and 4 x 3 = 12.', workedExample: '60 + 12 = 72.' },
-        { id: 'pp-3', skill: 'partial_products', task: 'partial', word: '37 x 4', prompt: 'Use the Tens and Ones area boxes to solve 37 \u00d7 4.', factorA: 37, factorB: 4, target: '120+28=148', hint: '30 x 4 = 120 and 7 x 4 = 28.', workedExample: '120 + 28 = 148.' },
-        { id: 'pp-4', skill: 'partial_products', task: 'partial', word: '48 x 6', prompt: 'Use the Tens and Ones area boxes to solve 48 \u00d7 6.', factorA: 48, factorB: 6, target: '240+48=288', hint: '40 x 6 = 240 and 8 x 6 = 48.', workedExample: '240 + 48 = 288.' },
+        { id: 'pp-1', skill: 'partial_products', task: 'partial', word: '16 x 5', prompt: 'Use the Tens and Ones area boxes to solve 16 \u00d7 5.', factorA: 16, factorB: 5, target: '50+30=80', hint: '10 x 5 = 50 and 6 x 5 = 30.', workedExample: 'Parallel example (15 x 4): Tens (10 x 4 = 40) + Ones (5 x 4 = 20) = 60.' },
+        { id: 'pp-2', skill: 'partial_products', task: 'partial', word: '24 x 3', prompt: 'Use the Tens and Ones area boxes to solve 24 \u00d7 3.', factorA: 24, factorB: 3, target: '60+12=72', hint: '20 x 3 = 60 and 4 x 3 = 12.', workedExample: 'Parallel example (25 x 4): Tens (20 x 4 = 80) + Ones (5 x 4 = 20) = 100.' },
+        { id: 'pp-3', skill: 'partial_products', task: 'partial', word: '37 x 4', prompt: 'Use the Tens and Ones area boxes to solve 37 \u00d7 4.', factorA: 37, factorB: 4, target: '120+28=148', hint: '30 x 4 = 120 and 7 x 4 = 28.', workedExample: 'Parallel example (32 x 5): Tens (30 x 5 = 150) + Ones (2 x 5 = 10) = 160.' },
+        { id: 'pp-4', skill: 'partial_products', task: 'partial', word: '48 x 6', prompt: 'Use the Tens and Ones area boxes to solve 48 \u00d7 6.', factorA: 48, factorB: 6, target: '240+48=288', hint: '40 x 6 = 240 and 8 x 6 = 48.', workedExample: 'Parallel example (43 x 5): Tens (40 x 5 = 200) + Ones (3 x 5 = 15) = 215.' },
       ],
       stretchItems: [
         { id: 'pp-st1', task: 'partial', word: '54 x 7', prompt: 'Stretch Challenge: Split 54 \u00d7 7 into Tens and Ones partial products.', factorA: 54, factorB: 7, target: '350+28=378' },
+      ],
+    },
+    {
+      id: 'am_partial_2x2_g5',
+      activity: 'manip_area_model',
+      gradeBand: 'Grades 4-5',
+      name: '2-Digit x 2-Digit Area Model (4-Box Partial Products)',
+      title: '2-Digit by 2-Digit Area Model',
+      summary: 'Split both 2-digit factors into Tens + Ones across 4 area boxes, then add all four partial products.',
+      suggestedGlossary: {
+        Decompose: { es: 'Descomponer', ar: '\u062a\u062d\u0644\u064a\u0644' },
+        Partial: { es: 'Parcial', ar: '\u062c\u0632\u0626\u064a' },
+        Product: { es: 'Producto', ar: '\u062d\u0627\u0635\u0644 \u0627\u0644\u0636\u0631\u0628' },
+        Factor: { es: 'Factor', ar: '\u0639\u0627\u0645\u0644' },
+        Hundreds: { es: 'Centenas', ar: '\u0645\u0626\u0627\u062a' },
+        Total: { es: 'Total', ar: '\u0627\u0644\u0645\u062c\u0645\u0648\u0639' },
+      },
+      adaptiveHints: {
+        partial_2x2: 'Break each factor into Tens + Ones. Multiply the top and side numbers for all 4 boxes, then add all 4 partial products.',
+      },
+      adaptiveExamples: {
+        partial_2x2: 'Parallel example (13 x 22): (10x20=200) + (10x2=20) + (3x20=60) + (3x2=6) = 286.',
+      },
+      items: [
+        { id: 'pp2-1', skill: 'partial_2x2', task: 'partial2x2', word: '12 x 13', prompt: 'Use the 4-box area model to solve 12 \u00d7 13.', factorA: 12, factorB: 13, target: '100+30+20+6=156', hint: 'Multiply 10x10, 10x3, 2x10, and 2x3, then add all four boxes.', workedExample: 'Parallel example (11 x 14): (10x10=100) + (10x4=40) + (1x10=10) + (1x4=4) = 154.' },
+        { id: 'pp2-2', skill: 'partial_2x2', task: 'partial2x2', word: '14 x 23', prompt: 'Use the 4-box area model to solve 14 \u00d7 23.', factorA: 14, factorB: 23, target: '200+30+80+12=322', hint: '10x20=200, 10x3=30, 4x20=80, and 4x3=12. Now add all four partial products.', workedExample: 'Parallel example (13 x 22): (10x20=200) + (10x2=20) + (3x20=60) + (3x2=6) = 286.' },
+        { id: 'pp2-3', skill: 'partial_2x2', task: 'partial2x2', word: '25 x 16', prompt: 'Use the 4-box area model to solve 25 \u00d7 16.', factorA: 25, factorB: 16, target: '200+120+50+30=400', hint: 'Multiply 20x10, 20x6, 5x10, and 5x6, then combine the four sums.', workedExample: 'Parallel example (24 x 15): (20x10=200) + (20x5=100) + (4x10=40) + (4x5=20) = 360.' },
+        { id: 'pp2-4', skill: 'partial_2x2', task: 'partial2x2', word: '32 x 24', prompt: 'Use the 4-box area model to solve 32 \u00d7 24.', factorA: 32, factorB: 24, target: '600+120+40+8=768', hint: '30x20=600 (watch both zeros!), 30x4=120, 2x20=40, and 2x4=8.', workedExample: 'Parallel example (31 x 23): (30x20=600) + (30x3=90) + (1x20=20) + (1x3=3) = 713.' },
+      ],
+      stretchItems: [
+        { id: 'pp2-st1', task: 'partial2x2', word: '43 x 26', prompt: 'Stretch Challenge: Solve 43 \u00d7 26 using the 4-box area model.', factorA: 43, factorB: 26, target: '800+240+60+18=1118' },
       ],
     },
   ];
@@ -2949,6 +3476,7 @@
       };
       return list.map(function (it) {
         var isEl = it.task === 'elapsed';
+        var isRd = it.task === 'read';
         var ap = it.useAmPm === true || (isEl && it.useAmPm !== false);
         var startStr = fmtClockTok(it.startMin != null ? it.startMin : 720, ap);
         var tgtStr = it.targetMin != null
@@ -2956,8 +3484,10 @@
           : (it.target != null && String(it.target).trim() !== '' ? String(it.target) : '?');
         var cols = isEl
           ? ['elapsed', startStr, tgtStr, it.prompt || ('Start at ' + startStr + ' and find the new time.')]
-          : ['set', tgtStr, it.prompt || ('Show ' + tgtStr + ' on the analog clock.')];
-        if (!isEl && it.startMin != null && it.startMin !== 720) cols.push('start=' + startStr);
+          : isRd
+            ? ['read', tgtStr, it.prompt || 'Read the analog clock and enter the digital time (H:MM).']
+            : ['set', tgtStr, it.prompt || ('Show ' + tgtStr + ' on the analog clock.')];
+        if (!isEl && !isRd && it.startMin != null && it.startMin !== 720) cols.push('start=' + startStr);
         if (it.hint) cols.push(it.hint);
         if (it.workedExample) cols.push('example=' + str(it.workedExample, 220).replace(/\|/g, '/'));
         return cols.join(' | ');
@@ -2965,11 +3495,15 @@
     }
     if (activity === 'manip_area_model') {
       return list.map(function (it) {
+        var isP2 = it.task === 'partial2x2';
         var isPart = it.task === 'partial';
-        var dims = isPart
-          ? ((it.factorA || 14) + 'x' + (it.factorB || 6))
-          : ((it.targetRows != null && it.targetCols != null) ? (it.targetRows + 'x' + it.targetCols) : '?');
-        var cols = [isPart ? 'partial' : 'array', dims, it.prompt || (isPart ? ('Use the Tens and Ones area boxes to solve ' + dims + '.') : ('Build a ' + dims + ' multiplication array.'))];
+        var dims = isP2
+          ? ((it.factorA || 14) + 'x' + (it.factorB || 23))
+          : isPart
+            ? ((it.factorA || 14) + 'x' + (it.factorB || 6))
+            : ((it.targetRows != null && it.targetCols != null) ? (it.targetRows + 'x' + it.targetCols) : '?');
+        var kindTok = isP2 ? 'partial2x2' : isPart ? 'partial' : 'array';
+        var cols = [kindTok, dims, it.prompt || (isP2 ? ('Use the 4-box area model to solve ' + dims + '.') : isPart ? ('Use the Tens and Ones area boxes to solve ' + dims + '.') : ('Build a ' + dims + ' multiplication array.'))];
         if (it.hint) cols.push(it.hint);
         if (it.workedExample) cols.push('example=' + str(it.workedExample, 220).replace(/\|/g, '/'));
         return cols.join(' | ');
@@ -3198,6 +3732,23 @@
           if (cParts[4]) elItem.hint = cParts[4];
           if (clkEx) elItem.workedExample = clkEx;
           out.push(elItem);
+        } else if (kind === 'read') {
+          var rdTok = parseClkTok(cParts[1]);
+          if (!rdTok) return;
+          var rdItem = {
+            id: 'clk-' + (i + 1),
+            skill: 'read_time',
+            task: 'read',
+            word: 'Read ' + rdTok.label,
+            prompt: cParts[2] || 'Read the analog clock and enter the digital time (H:MM).',
+            startMin: rdTok.min,
+            targetMin: rdTok.min,
+            useAmPm: rdTok.hasAmPm,
+            target: rdTok.label,
+          };
+          if (cParts[3]) rdItem.hint = cParts[3];
+          if (clkEx) rdItem.workedExample = clkEx;
+          out.push(rdItem);
         } else {
           var tTok = parseClkTok(kind === 'set' ? cParts[1] : cParts[0]);
           if (!tTok) return;
@@ -3227,13 +3778,32 @@
           else aParts.push(seg);
         });
         var aKind = String(aParts[0] || '').toLowerCase();
-        var dimStr = (aKind === 'array' || aKind === 'partial') ? (aParts[1] || '') : (aParts[0] || '');
+        var hasKind = aKind === 'array' || aKind === 'partial' || aKind === 'partial2x2';
+        var dimStr = hasKind ? (aParts[1] || '') : (aParts[0] || '');
         var dm = /^(\d+)\s*[x\u00d7*]\s*(\d+)$/i.exec(dimStr);
         if (!dm) return;
         var d1 = Math.floor(Number(dm[1])), d2 = Math.floor(Number(dm[2]));
-        var isPart = aKind === 'partial' || (aKind !== 'array' && d1 >= 11 && d2 >= 2 && d2 <= 9);
-        var pAt = (aKind === 'array' || aKind === 'partial') ? 2 : 1;
-        if (isPart) {
+        var isPart2 = aKind === 'partial2x2' || (aKind === 'partial' && d1 >= 11 && d2 >= 11) || (aKind !== 'array' && d1 >= 11 && d2 >= 11);
+        var isPart = !isPart2 && (aKind === 'partial' || (aKind !== 'array' && d1 >= 11 && d2 >= 2 && d2 <= 9));
+        var pAt = hasKind ? 2 : 1;
+        if (isPart2) {
+          if (d1 < 11 || d1 > 99 || d2 < 11 || d2 > 99) return;
+          var aT2 = Math.floor(d1 / 10) * 10, aO2 = d1 % 10;
+          var bT2 = Math.floor(d2 / 10) * 10, bO2 = d2 % 10;
+          var p2Item = {
+            id: 'am-' + (i + 1),
+            skill: 'partial_2x2',
+            task: 'partial2x2',
+            word: d1 + ' x ' + d2,
+            prompt: aParts[pAt] || ('Use the 4-box area model to solve ' + d1 + ' \u00d7 ' + d2 + '.'),
+            factorA: d1,
+            factorB: d2,
+            target: (aT2 * bT2) + '+' + (aT2 * bO2) + '+' + (aO2 * bT2) + '+' + (aO2 * bO2) + '=' + (d1 * d2),
+          };
+          if (aParts[pAt + 1]) p2Item.hint = aParts[pAt + 1];
+          if (amEx) p2Item.workedExample = amEx;
+          out.push(p2Item);
+        } else if (isPart) {
           if (d1 < 11 || d1 > 99 || d2 < 2 || d2 > 9) return;
           var tp = Math.floor(d1 / 10) * 10;
           var op = d1 % 10;
@@ -3323,7 +3893,7 @@
         if (activity === 'manip_base_ten') copy.word = 'Base-ten ' + (idx + 1);
         else if (activity === 'manip_number_line') copy.word = 'Number line ' + (idx + 1);
         else if (activity === 'manip_fraction_bars') copy.word = 'Fraction bar ' + (idx + 1);
-        else if (activity === 'manip_clock' && copy.task === 'elapsed') copy.word = 'Elapsed time ' + (idx + 1);
+        else if (activity === 'manip_clock' && (copy.task === 'elapsed' || copy.task === 'read')) copy.word = (copy.task === 'read' ? 'Read clock ' : 'Elapsed time ') + (idx + 1);
       }
       return copy;
     });

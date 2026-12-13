@@ -200,7 +200,7 @@ const UiLanguageSelector = (props = {}) => {
     { value: "Nepali", endonym: "\u0928\u0947\u092A\u093E\u0932\u0940", provenance: "ai-drafted" },
     { value: "Pashto", endonym: "\u067E\u069A\u062A\u0648", provenance: "ai-drafted" },
     { value: "Polish", endonym: "Polski", provenance: "ai-drafted" },
-    { value: "Portuguese (Angola)", endonym: "Portugu\xEAs (Angola)", provenance: "needs-repair" },
+    { value: "Portuguese (Angola)", endonym: "Portugu\xEAs (Angola)", provenance: "ai-drafted" },
     { value: "Portuguese (Brazil)", endonym: "Portugu\xEAs (Brasil)", provenance: "ai-drafted" },
     { value: "Portuguese (Portugal)", endonym: "Portugu\xEAs (Portugal)", provenance: "ai-drafted" },
     { value: "Punjabi", endonym: "\u0A2A\u0A70\u0A1C\u0A3E\u0A2C\u0A40", provenance: "ai-drafted" },

@@ -22,7 +22,7 @@
   var MAX_ROSTER_BYTES = 256 * 1024;
   var PRESET_KEY = 'alloflow-ra-presets/1', MAX_PRESETS = 20, MAX_QUESTIONS = 10;
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
-  var SHARED_BI_LANGS = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
+  var SHARED_BI_LANGS = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl'];
   var AUDIO_CLIP_RE = /^data:audio\/(?:mpeg|mp3|wav);base64,[A-Za-z0-9+/]+=*$/;
   // The app's English syllable table. A word it marks "check" (it is not sure of the break) is left whole.
   var table = (win.AlloModules && win.AlloModules.SyllableTableEn) || null;
@@ -97,7 +97,15 @@
     { code: 'ln', label: 'Lingala (Ling\u00e1la)' },
     { code: 'rw', label: 'Kinyarwanda (Ikinyarwanda)' },
     { code: 'rn', label: 'Kirundi (Ikirundi)' },
-    { code: 'ps', label: 'Pashto (\u067e\u069a\u062a\u0648)' }
+    { code: 'ps', label: 'Pashto (\u067e\u069a\u062a\u0648)' },
+    { code: 'uk', label: "Ukrainian (Українська)" },
+    { code: 'ru', label: "Russian (Русский)" },
+    { code: 'hi', label: "Hindi (हिन्दी)" },
+    { code: 'bn', label: "Bengali (বাংলা)" },
+    { code: 'ur', label: "Urdu (اردو)" },
+    { code: 'ne', label: "Nepali (नेपाली)" },
+    { code: 'ko', label: "Korean (한국어)" },
+    { code: 'tl', label: "Tagalog (Tagalog)" }
   ];
   function resolveStarterPassageGlossary() {
     if (!Array.isArray(STARTER_PASSAGES) || !STARTER_PASSAGES.length) return null;
@@ -147,7 +155,7 @@
       if (cb.parentNode && cb.parentNode.classList) cb.parentNode.classList.toggle('is-on', cb.checked);
     });
     var sb = win.AlloPacketStationBilingual;
-    if (sb && typeof sb.renderBilingualPreview === 'function') sb.renderBilingualPreview(doc, host, selected);
+    if (sb && typeof sb.renderBilingualPreview === 'function') sb.renderBilingualPreview(doc, host, selected, { allLanguages: true });
     var glossInput = $('f-glossary');
     if (glossInput) {
       var glossText = formatGlossaryText(state.bilingualGlossary);
@@ -186,6 +194,7 @@
     var sb = win.AlloPacketStationBilingual;
     if (sb && typeof sb.createBilingualPickerControl === 'function') {
       var picker = sb.createBilingualPickerControl(doc, {
+        allLanguages: true,
         selected: cleanHomeLanguages(state.homeLanguages),
         onChange: onBiChange
       });
@@ -2790,6 +2799,7 @@
     show('print', false);
     show('preview-worksheet', false);
     show('download-worksheet', false);
+    show('preview-script', false);
     show('download-script', false);
     show('download-docx', false);
     show('download-cornell', false);
@@ -2959,6 +2969,7 @@
     show('print', true);
     show('preview-worksheet', true);
     show('download-worksheet', true);
+    show('preview-script', !isReadAlongCheckMode());
     show('download-script', !isReadAlongCheckMode());
     show('download-docx', true);
     show('download-cornell', true);
@@ -3070,7 +3081,7 @@
       ? o.homeLanguages
       : (o.bilingualLang ? [o.bilingualLang] : []);
     var raBiLangs = rawRaBi.map(function (c) { return String(c || '').trim().toLowerCase().split(/[-_]/)[0]; })
-      .filter(function (c, i, arr) { return /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c) && arr.indexOf(c) === i; });
+      .filter(function (c, i, arr) { return /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(c) && arr.indexOf(c) === i; });
     var raBiBannerHtml = (raBiLangs.length && win.AlloPacketHandoff && typeof win.AlloPacketHandoff.renderBilingualDirectionsHtml === 'function')
       ? win.AlloPacketHandoff.renderBilingualDirectionsHtml(raBiLangs, 'read_along', { mode: isRaCheck ? 'probe' : 'practice' })
       : '';
@@ -3526,13 +3537,56 @@
       return html;
     });
     var n = list.length;
+    var preteach = [];
+    var seenKw = Object.create(null);
+    var glossMap = o.bilingualGlossary && typeof o.bilingualGlossary === 'object' ? o.bilingualGlossary : null;
+    var glossFor = function (word) {
+      if (!glossMap) return '';
+      var hit = glossMap[word] || glossMap[String(word || '').toLowerCase()];
+      if (!hit || typeof hit !== 'object') return '';
+      return Object.keys(hit).map(function (lc) { return hit[lc] ? (lc + ': ' + hit[lc]) : ''; }).filter(Boolean).join(', ');
+    };
+    if (Array.isArray(o.customSupports)) {
+      o.customSupports.forEach(function (sup) {
+        if (!sup || typeof sup !== 'object' || preteach.length >= 8) return;
+        var qTxt = String(sup.quote || '').replace(/\s+/g, ' ').trim();
+        var sTxt = String(sup.text || '').replace(/\s+/g, ' ').trim();
+        if (!qTxt || !sTxt) return;
+        var k = qTxt.toLowerCase();
+        if (seenKw[k]) return;
+        seenKw[k] = true;
+        preteach.push({ word: qTxt, text: sTxt, gloss: glossFor(qTxt) });
+      });
+    }
+    if (o.wordMeanings && typeof o.wordMeanings === 'object') {
+      Object.keys(o.wordMeanings).forEach(function (wKey) {
+        if (preteach.length >= 8) return;
+        var wClean = String(wKey || '').replace(/\s+/g, ' ').trim();
+        var def = typeof o.wordMeanings[wKey] === 'string'
+          ? o.wordMeanings[wKey]
+          : (o.wordMeanings[wKey] && typeof o.wordMeanings[wKey].def === 'string' ? o.wordMeanings[wKey].def : '');
+        def = String(def || '').replace(/\s+/g, ' ').trim();
+        if (!wClean || !def) return;
+        var k = wClean.toLowerCase();
+        if (seenKw[k]) return;
+        seenKw[k] = true;
+        preteach.push({ word: wClean, text: def, gloss: glossFor(wClean) });
+      });
+    }
     var before = ['<li>Sit where the student can see the words.</li>'];
     if (title) before.push('<li>Say: &ldquo;We are going to read ' + wsEsc(title) + '.&rdquo;</li>');
+    if (preteach.length) before.push('<li>Preview the key words below. Say: &ldquo;Before we read, let&rsquo;s look at these words.&rdquo; Point to each word, read it aloud, and read its meaning.</li>');
     before.push('<li>Say: &ldquo;Listen and follow along while I read.' + (n ? ' I will stop and ask you ' + (n === 1 ? 'a question' : 'some questions') + '.' : '') + '&rdquo;</li>');
+    var preteachHtml = preteach.length
+      ? '<h3>Key words to preview</h3>\n<ul class="kw-list" data-script-preteach="1">\n'
+        + preteach.map(function (item) {
+          return '<li><strong>' + wsEsc(item.word) + ':</strong> ' + wsEsc(item.text) + (item.gloss ? ' (' + wsEsc(item.gloss) + ')' : '') + '</li>';
+        }).join('\n') + '\n</ul>\n'
+      : '';
     var css = '@page{margin:12mm}*{box-sizing:border-box}' +
       'body{margin:0;padding:14px 18px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:14px;line-height:1.45;color:#000000;background:#ffffff}' +
       'h1{font-size:1.45em;margin:0 0 2px}h2{font-size:1.15em;margin:16px 0 4px;border-bottom:1px solid #000000}h3{font-size:1em;margin:10px 0 2px}p{margin:4px 0}' +
-      '.sub{color:#333333}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}' +
+      '.sub,.tip{color:#333333}ol,ul{margin:4px 0 0;padding-left:1.4em}ol li,ul li{margin:3px 0}' +
       '.passage{font-size:1.1em;line-height:1.6;margin:6px 0}' +
       '.stop{border:1.5px solid #000000;border-radius:6px;padding:5px 8px;margin:6px 0;font-weight:600}' +
       '.q{break-inside:avoid;border-top:1px solid #808080;margin-top:8px;padding-top:2px}' +
@@ -3543,8 +3597,9 @@
       '<h1>Teacher script: read-aloud</h1>\n' +
       '<p class="sub">' + (title ? wsEsc(title) + '. ' : '') + 'For the adult who reads with the student. Say the words in quotes. The passage and the questions are your own, as you typed them.</p>\n' +
       '<p class="screen">To print this page, use Print in your browser&rsquo;s menu.</p>\n' +
-      '<h2>Before reading</h2>\n<ol>\n' + before.join('\n') + '\n</ol>\n' +
-      '<h2>During reading</h2>\n<p>Read the passage aloud.' + (n ? ' Stop at each boxed line and ask the question.' : '') + '</p>\n' + during +
+      '<h2>Before reading</h2>\n<ol>\n' + before.join('\n') + '\n</ol>\n' + preteachHtml +
+      '<h2>During reading</h2>\n<p>Read the passage aloud.' + (n ? ' Stop at each boxed line and ask the question.' : '') + '</p>\n' +
+      '<p class="tip">Echo option: read one sentence at a time and have the student read it back after you.</p>\n' + during +
       '<h2>After reading</h2>\n' +
       (n ? '<p>Ask any question you have not asked yet. Each question has its answer and what to say after a miss. The steps have the same names as the step-by-step help in the student file.</p>\n' + blocks.join('\n') + '\n'
         : '<p>This passage has no questions yet. Add comprehension questions in the maker and they will be here.</p>\n') +
@@ -3567,7 +3622,329 @@
       pages = [state.sentences.slice()];
       questions = typeof builder.cleanQuestions === 'function' ? builder.cleanQuestions(state.questions || [], { maxSentences: state.sentences.length }) : [];
     }
-    return { title: String(($('f-title') && $('f-title').value) || '').replace(/\s+/g, ' ').trim(), lang: passageLang(), mode: isReadAlongCheckMode() ? 'check' : 'practice', pages: pages, questions: questions };
+    var checkOn = isReadAlongCheckMode();
+    var scriptMeanings = {};
+    if (!checkOn && $('f-dict') && $('f-dict').checked && state.made && state.made.dictionary && typeof state.made.dictionary === 'object') {
+      var dictKeys = Object.keys(state.made.dictionary);
+      var picked = 0;
+      dictKeys.forEach(function (k) {
+        if (picked >= 8) return;
+        var entry = state.made.dictionary[k];
+        var def = typeof entry === 'string' ? entry : (entry && typeof entry.def === 'string' ? entry.def : '');
+        if (def && k.length >= 4) { scriptMeanings[k] = def; picked++; }
+      });
+    }
+    var sups = checkOn ? [] : activeCustomSupports();
+    var biGloss = checkOn ? {} : cleanGlossaryObj(state.bilingualGlossary);
+    return {
+      title: String(($('f-title') && $('f-title').value) || '').replace(/\s+/g, ' ').trim(),
+      lang: passageLang(),
+      mode: checkOn ? 'check' : 'practice',
+      pages: pages,
+      questions: questions,
+      wordMeanings: scriptMeanings,
+      customSupports: sups,
+      bilingualGlossary: biGloss,
+    };
+  }
+  var raScriptView = null, raScriptOpener = null, raScriptEscBound = false;
+  function closeReadAloudScriptPreview() {
+    if (!raScriptView || raScriptView.hidden) return;
+    raScriptView.hidden = true;
+    doc.body.classList.remove('pc-on');
+    if (raScriptEscBound) {
+      doc.removeEventListener('keydown', onRaScriptKeyDown);
+      raScriptEscBound = false;
+    }
+    if (raScriptOpener && typeof raScriptOpener.focus === 'function' && doc.contains(raScriptOpener)) {
+      raScriptOpener.focus();
+    }
+  }
+  function onRaScriptKeyDown(ev) {
+    if (ev && ev.key === 'Escape' && raScriptView && !raScriptView.hidden) {
+      ev.preventDefault();
+      closeReadAloudScriptPreview();
+    }
+  }
+  function renderReadAloudScriptView(opts) {
+    var o = opts && typeof opts === 'object' ? opts : {};
+    if (!raScriptView) {
+      raScriptView = el('section', 'pc');
+      raScriptView.id = 'preview-ra-script-view';
+      raScriptView.setAttribute('aria-labelledby', 'pc-ra-script-heading');
+      raScriptView.hidden = true;
+      var bar = el('div', 'pc-bar');
+      var heading = el('h1', '', 'Teacher script (read-aloud)');
+      heading.id = 'pc-ra-script-heading';
+      heading.tabIndex = -1;
+      var actions = el('div', 'pc-actions');
+      var printBtn = el('button', 'btn btn-primary', 'Print');
+      printBtn.type = 'button';
+      printBtn.addEventListener('click', function () { if (typeof win.print === 'function') win.print(); });
+      var copyBtn = el('button', 'btn', 'Copy text');
+      copyBtn.type = 'button';
+      copyBtn.id = 'pc-ra-script-copy';
+      copyBtn.addEventListener('click', function () {
+        var hostNow = $('pc-ra-script-host');
+        var statusNow = $('pc-ra-script-status');
+        var plain = hostNow ? String(hostNow.getAttribute('data-ra-plain') || '').trim() : '';
+        if (!plain) return;
+        var done = function () { if (statusNow) statusNow.textContent = 'Copied the Teacher script (read-aloud).'; };
+        try {
+          if (win.navigator && win.navigator.clipboard && typeof win.navigator.clipboard.writeText === 'function') {
+            win.navigator.clipboard.writeText(plain).then(done, function () { if (statusNow) statusNow.textContent = 'Copy unavailable in this browser; use Print or Download HTML.'; });
+            return;
+          }
+        } catch (_) {}
+        if (statusNow) statusNow.textContent = 'Copy unavailable in this browser; use Print or Download HTML.';
+      });
+      var dlBtn = el('button', 'btn', 'Download HTML');
+      dlBtn.type = 'button';
+      dlBtn.addEventListener('click', downloadReadAloudScript);
+      var backBtn = el('button', 'btn btn-text', 'Back to maker');
+      backBtn.type = 'button';
+      backBtn.addEventListener('click', closeReadAloudScriptPreview);
+      actions.append(printBtn, copyBtn, dlBtn, backBtn);
+      var status = el('p', 'pc-said', '');
+      status.id = 'pc-ra-script-status';
+      status.setAttribute('role', 'status');
+      status.setAttribute('aria-live', 'polite');
+      bar.append(heading, actions, status);
+      var host = el('div', 'pc-sheets');
+      host.id = 'pc-ra-script-host';
+      raScriptView.append(bar, host);
+      doc.body.appendChild(raScriptView);
+    }
+    var hostNode = $('pc-ra-script-host');
+    var statusNode = $('pc-ra-script-status');
+    hostNode.textContent = '';
+    var title = String(o.title || '').replace(/\s+/g, ' ').trim();
+    var pages = (Array.isArray(o.pages) ? o.pages : []).map(function (p) { return (Array.isArray(p) ? p : []).map(function (s) { return s && typeof s === 'object' ? String(s.text || '') : String(s == null ? '' : s); }); });
+    var all = [];
+    pages.forEach(function (p) { p.forEach(function (s) { all.push(s); }); });
+    var list = (Array.isArray(o.questions) ? o.questions : []).filter(function (q) { return q && q.prompt; }).map(function (q, at) {
+      var ev = (Array.isArray(q.evidence) ? q.evidence : []).map(function (n) { return Math.floor(Number(n)); }).filter(function (n) { return n >= 0 && n < all.length; }).sort(function (a, b) { return a - b; });
+      return { q: q, at: at, ev: ev, stop: ev.length ? ev[ev.length - 1] : -1 };
+    });
+    list.sort(function (a, b) { return (a.stop < 0 ? all.length : a.stop) - (b.stop < 0 ? all.length : b.stop) || a.at - b.at; });
+    list.forEach(function (row, i) { row.n = i + 1; });
+    var stopsAt = Object.create(null), atEnd = [];
+    list.forEach(function (row) { if (row.stop < 0) atEnd.push(row); else (stopsAt[row.stop] = stopsAt[row.stop] || []).push(row); });
+    var sheet = el('article', 'pc-sheet pc-ws-sheet pc-di-sheet');
+    var missedOrder = [], missedByRow = Object.create(null), rowControls = [], rowSeq = 0;
+    var missedBar = el('div', 'pc-di-missed-bar no-print');
+    missedBar.setAttribute('data-di-missed-bar', '1');
+    missedBar.setAttribute('role', 'status');
+    missedBar.setAttribute('aria-live', 'polite');
+    missedBar.hidden = true;
+    var updateMissedBar = function () {
+      var unique = [], seen = Object.create(null);
+      missedOrder.forEach(function (rid) {
+        var lbl = missedByRow[rid];
+        if (lbl && !seen[lbl]) { seen[lbl] = true; unique.push(lbl); }
+      });
+      missedBar.textContent = '';
+      if (!unique.length) { missedBar.hidden = true; return; }
+      missedBar.hidden = false;
+      missedBar.appendChild(el('strong', '', 'Ask again before closing (' + unique.length + '): '));
+      missedBar.appendChild(el('span', 'pc-di-missed-words', unique.join(', ')));
+      var clearBtn = el('button', 'btn btn-text btn-small pc-di-clear-marks', 'Clear marks');
+      clearBtn.type = 'button';
+      clearBtn.addEventListener('click', function () {
+        missedOrder = [];
+        missedByRow = Object.create(null);
+        rowControls.forEach(function (rc) {
+          rc.node.classList.remove('is-tally-ok', 'is-tally-miss');
+          rc.okBtn.setAttribute('aria-pressed', 'false');
+          rc.missBtn.setAttribute('aria-pressed', 'false');
+        });
+        updateMissedBar();
+      });
+      missedBar.appendChild(clearBtn);
+    };
+    var makeLiveTally = function (rowNode, labelText) {
+      var rid = 'ra' + (++rowSeq);
+      var wrap = el('span', 'pc-di-tally pc-di-tally-live no-print');
+      wrap.setAttribute('role', 'group');
+      wrap.setAttribute('aria-label', 'Record ' + labelText);
+      var okBtn = el('button', 'pc-di-tally-btn', '+');
+      okBtn.type = 'button';
+      okBtn.setAttribute('data-di-mark', 'ok');
+      okBtn.setAttribute('aria-pressed', 'false');
+      okBtn.setAttribute('aria-label', labelText + ': right on first try');
+      var missBtn = el('button', 'pc-di-tally-btn', '\u2212');
+      missBtn.type = 'button';
+      missBtn.setAttribute('data-di-mark', 'miss');
+      missBtn.setAttribute('aria-pressed', 'false');
+      missBtn.setAttribute('aria-label', labelText + ': missed, ask again');
+      okBtn.addEventListener('click', function () {
+        var next = okBtn.getAttribute('aria-pressed') !== 'true';
+        okBtn.setAttribute('aria-pressed', String(next));
+        missBtn.setAttribute('aria-pressed', 'false');
+        rowNode.classList.toggle('is-tally-ok', next);
+        rowNode.classList.remove('is-tally-miss');
+        delete missedByRow[rid];
+        updateMissedBar();
+      });
+      missBtn.addEventListener('click', function () {
+        var next = missBtn.getAttribute('aria-pressed') !== 'true';
+        missBtn.setAttribute('aria-pressed', String(next));
+        okBtn.setAttribute('aria-pressed', 'false');
+        rowNode.classList.toggle('is-tally-miss', next);
+        rowNode.classList.remove('is-tally-ok');
+        if (next) {
+          if (missedOrder.indexOf(rid) < 0) missedOrder.push(rid);
+          missedByRow[rid] = labelText;
+        } else {
+          delete missedByRow[rid];
+        }
+        updateMissedBar();
+      });
+      rowControls.push({ node: rowNode, okBtn: okBtn, missBtn: missBtn });
+      wrap.append(okBtn, missBtn);
+      return wrap;
+    };
+    var plainLines = ['TEACHER SCRIPT: READ-ALOUD', title || 'Read-Along Passage', ''];
+    var head = el('header', 'pc-di-head');
+    head.appendChild(el('h3', 'pc-di-title', 'Teacher script: read-aloud'));
+    head.appendChild(el('p', 'pc-di-sub', (title ? title + ' · ' : '') + all.length + (all.length === 1 ? ' sentence' : ' sentences') + (list.length ? (' · ' + list.length + (list.length === 1 ? ' question' : ' questions')) : '')));
+    head.appendChild(el('p', 'pc-di-howto', 'For the adult who reads with the student. Say the words in quotes.'));
+    sheet.appendChild(head);
+
+    var secBefore = el('section', 'pc-di-sec');
+    secBefore.appendChild(el('h4', '', 'Before reading'));
+    var olBefore = el('ol', 'pc-di-steps');
+    olBefore.appendChild(el('li', '', 'Sit where the student can see the words.'));
+    if (title) olBefore.appendChild(el('li', '', 'Say: “We are going to read ' + title + '.”'));
+    var preteach = [];
+    var seenKw = Object.create(null);
+    if (Array.isArray(o.customSupports)) {
+      o.customSupports.forEach(function (sup) {
+        if (!sup || !sup.quote || !sup.text || preteach.length >= 8) return;
+        var k = String(sup.quote).trim().toLowerCase();
+        if (seenKw[k]) return;
+        seenKw[k] = true;
+        preteach.push({ word: String(sup.quote).trim(), text: String(sup.text).trim() });
+      });
+    }
+    if (o.wordMeanings && typeof o.wordMeanings === 'object') {
+      Object.keys(o.wordMeanings).forEach(function (wKey) {
+        if (preteach.length >= 8) return;
+        var def = typeof o.wordMeanings[wKey] === 'string' ? o.wordMeanings[wKey] : (o.wordMeanings[wKey] && o.wordMeanings[wKey].def);
+        if (!def) return;
+        var k = String(wKey).trim().toLowerCase();
+        if (seenKw[k]) return;
+        seenKw[k] = true;
+        preteach.push({ word: String(wKey).trim(), text: String(def).trim() });
+      });
+    }
+    if (preteach.length) olBefore.appendChild(el('li', '', 'Preview the key words below. Point to each word, read it aloud, and read its meaning.'));
+    olBefore.appendChild(el('li', '', 'Say: “Listen and follow along while I read.' + (list.length ? ' I will stop and ask you ' + (list.length === 1 ? 'a question' : 'some questions') + '.' : '') + '”'));
+    secBefore.appendChild(olBefore);
+    if (preteach.length) {
+      plainLines.push('BEFORE READING: KEY WORDS TO PREVIEW');
+      var ulKw = el('ul', 'pc-di-items');
+      preteach.forEach(function (kw) {
+        var li = el('li', 'pc-di-item');
+        li.appendChild(el('strong', 'pc-di-item-main', kw.word));
+        li.appendChild(el('span', 'pc-di-item-sub', kw.text));
+        li.appendChild(makeLiveTally(li, kw.word));
+        ulKw.appendChild(li);
+        plainLines.push('  - ' + kw.word + ': ' + kw.text);
+      });
+      plainLines.push('');
+      secBefore.appendChild(ulKw);
+    }
+    sheet.appendChild(secBefore);
+
+    var secDuring = el('section', 'pc-di-sec');
+    secDuring.appendChild(el('h4', '', 'During reading'));
+    secDuring.appendChild(el('p', 'pc-di-intent', 'Read the passage aloud.' + (list.length ? ' Stop at each boxed line and ask the question.' : '') + ' Echo option: read one sentence at a time and have the student read it back after you.'));
+    var cursor = 0;
+    pages.forEach(function (p, pi) {
+      if (pages.length > 1) secDuring.appendChild(el('p', 'pc-di-label', 'Page ' + (pi + 1)));
+      var run = [];
+      var flush = function () {
+        if (!run.length) return;
+        var pNode = el('p', 'pc-ra-script-passage', run.join(' '));
+        pNode.setAttribute('dir', 'auto');
+        secDuring.appendChild(pNode);
+        run = [];
+      };
+      p.forEach(function (s) {
+        run.push(s);
+        if (stopsAt[cursor]) {
+          flush();
+          secDuring.appendChild(el('p', 'pc-ra-script-stop', 'Stop and ask ' + stopsAt[cursor].map(function (r) { return 'question ' + r.n + ': “' + r.q.prompt + '”'; }).join(' Then ')));
+        }
+        cursor++;
+      });
+      flush();
+    });
+    if (atEnd.length) {
+      secDuring.appendChild(el('p', 'pc-ra-script-stop', 'After the passage, ask ' + atEnd.map(function (r) { return 'question ' + r.n + ': “' + r.q.prompt + '”'; }).join(' Then ')));
+    }
+    sheet.appendChild(secDuring);
+
+    var secAfter = el('section', 'pc-di-sec');
+    secAfter.appendChild(el('h4', '', 'After reading'));
+    if (!list.length) {
+      secAfter.appendChild(el('p', '', 'This passage has no questions yet. Add comprehension questions in the maker and they will be here.'));
+    } else {
+      secAfter.appendChild(el('p', 'pc-di-intent', 'Each question has its answer and step-by-step help after a miss, matching the student file.'));
+      list.forEach(function (row) {
+        var q = row.q, kind = q.kind === 'mc' || q.kind === 'tf' || q.kind === 'order' ? q.kind : 'open';
+        var evText = row.ev.map(function (n) { return all[n]; }).join(' ');
+        var right = (kind === 'mc' || kind === 'tf') && Array.isArray(q.choices) && typeof q.answer === 'number' && q.choices[q.answer] != null ? String(q.choices[q.answer]) : '';
+        var qBox = el('div', 'pc-ra-script-q');
+        var qHeadRow = el('div', 'pc-di-sec-head');
+        qHeadRow.appendChild(el('h5', '', 'Question ' + row.n));
+        qHeadRow.appendChild(makeLiveTally(qBox, 'Question ' + row.n));
+        qBox.appendChild(qHeadRow);
+        qBox.appendChild(el('p', '', 'Ask: “' + q.prompt + '”'));
+        plainLines.push('Question ' + row.n + ': ' + q.prompt + (right ? (' | Answer: ' + right) : ''));
+        if (right) qBox.appendChild(el('p', '', 'Answer: “' + right + '”'));
+        else if (kind === 'order' && Array.isArray(q.events)) qBox.appendChild(el('p', '', 'Answer, in order: ' + q.events.map(function (e, i) { return (i + 1) + '. “' + e + '”'; }).join(' ')));
+        else qBox.appendChild(el('p', '', 'Answer: open question — listen for an answer that fits the passage.'));
+        qBox.appendChild(el('p', 'pc-di-intent', evText ? ('Where it is in the passage: “' + evText + '”') : 'No sentence of the passage is marked for this question.'));
+        var ol = el('ol', 'pc-di-steps');
+        ol.appendChild(el('li', '', 'Listen again: “Listen again.” Read the question once more.'));
+        ol.appendChild(el('li', '', 'Look back: “Let’s look back.” ' + (evText ? 'Point to: “' + evText + '”' : 'Read the passage again.')));
+        if (kind === 'mc' && Array.isArray(q.choices) && q.choices.length > 2 && right) {
+          var keep = scriptKeptWrong(q), pair = [q.answer, keep].sort(function (a, b) { return a - b; });
+          if (keep >= 0) ol.appendChild(el('li', '', 'Fewer choices: “It is one of these two.” Read only: “' + q.choices[pair[0]] + '” and “' + q.choices[pair[1]] + '”.'));
+        }
+        if (kind === 'order' && Array.isArray(q.events)) ol.appendChild(el('li', '', 'Fewer choices: “This one comes first.” Read: “' + q.events[0] + '”'));
+        if (right) ol.appendChild(el('li', '', 'Show me: “Here is the answer.” Read: “' + right + '”'));
+        else if (kind === 'order' && Array.isArray(q.events)) ol.appendChild(el('li', '', 'Show me: “Here is the order.” Read the events in order.'));
+        qBox.appendChild(ol);
+        secAfter.appendChild(qBox);
+      });
+    }
+    sheet.appendChild(secAfter);
+    sheet.appendChild(missedBar);
+    hostNode.setAttribute('data-ra-plain', plainLines.join('\n'));
+    hostNode.appendChild(sheet);
+    if (statusNode) statusNode.textContent = 'Teacher script (read-aloud) ready for ' + (title || 'this passage') + '.';
+  }
+  function openReadAloudScriptPreview() {
+    if (!state.sentences.length || isReadAlongCheckMode()) return;
+    setText('file-problem', '');
+    raScriptOpener = doc.activeElement && doc.activeElement !== doc.body ? doc.activeElement : $('preview-script');
+    var opts = currentReadAloudScriptOpts();
+    var showView = function () {
+      renderReadAloudScriptView(opts);
+      raScriptView.hidden = false;
+      doc.body.classList.add('pc-on');
+      if (!raScriptEscBound) {
+        doc.addEventListener('keydown', onRaScriptKeyDown);
+        raScriptEscBound = true;
+      }
+      if (typeof win.scrollTo === 'function') { try { win.scrollTo(0, 0); } catch (_) {} }
+      var h = $('pc-ra-script-heading');
+      if (h && typeof h.focus === 'function') h.focus();
+    };
+    ensurePrintCards().then(showView, showView);
   }
   function downloadReadAloudScript() {
     if (!state.sentences.length || isReadAlongCheckMode()) return;
@@ -3647,6 +4024,14 @@
     rw: { code: 'rw', name: 'Kinyarwanda', nativeName: 'Ikinyarwanda', dir: 'ltr', heading: 'Amabwiriza (Ikinyarwanda)', text: 'Koresha inkingi y\'ibumoso ku magambo y\'ingenzi n\'ibibazo, iy\'iburyo ku byo wanditse n\'ibimenyetso biva mu mwandiko, hanyuma wandike incamake ngufi hasi.' },
     rn: { code: 'rn', name: 'Kirundi', nativeName: 'Ikirundi', dir: 'ltr', heading: 'Amabwirizwa (Ikirundi)', text: 'Koresha inkingi y\'ibubamfu ku majambo ahambaye n\'ibibazo, iy\'iburyo ku vyo wanditse n\'ibimenyamenya bivuye mu gisomwa, hanyuma wandike incamake ngufi hepfo.' },
     ps: { code: 'ps', name: 'Pashto', nativeName: '\u067e\u069a\u062a\u0648', dir: 'rtl', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u06a9\u06cc\u06bc \u0633\u062a\u0648\u0646 \u062f \u0645\u0647\u0645\u0648 \u06a9\u0644\u0645\u0648 \u0627\u0648 \u067e\u0648\u069a\u062a\u0646\u0648 \u0644\u067e\u0627\u0631\u0647 \u0648\u06a9\u0627\u0631\u0648\u0626\u060c \u069a\u06cc \u0633\u062a\u0648\u0646 \u062f \u062e\u067e\u0644\u0648 \u06cc\u0627\u062f\u069a\u062a\u0648\u0646\u0648 \u0627\u0648 \u062f \u0645\u062a\u0646 \u062f \u062b\u0628\u0648\u062a\u0648\u0646\u0648 \u0644\u067e\u0627\u0631\u0647 \u0648\u06a9\u0627\u0631\u0648\u0626\u060c \u0627\u0648 \u067e\u0647 \u067e\u0627\u06cc \u06a9\u06d0 \u06cc\u0648 \u0644\u0646\u0689 \u0644\u0646\u0689\u06cc\u0632 \u0648\u0644\u06cc\u06a9\u0626.' },
+    uk: { code: 'uk', name: "Ukrainian", nativeName: "Українська", dir: 'ltr', heading: "Вказівки (Українська)", text: "У лівій колонці записуй ключові слова й запитання, у правій — нотатки та докази з тексту, а внизу напиши короткий підсумок." },
+    ru: { code: 'ru', name: "Russian", nativeName: "Русский", dir: 'ltr', heading: "Инструкции (Русский)", text: "В левой колонке записывай ключевые слова и вопросы, в правой — заметки и доказательства из текста, а внизу напиши краткий итог." },
+    hi: { code: 'hi', name: "Hindi", nativeName: "हिन्दी", dir: 'ltr', heading: "निर्देश (हिन्दी)", text: "बाएँ कॉलम में मुख्य शब्द और सवाल लिखो, दाएँ कॉलम में नोट्स और पाठ के प्रमाण लिखो, और नीचे छोटा सारांश लिखो।" },
+    bn: { code: 'bn', name: "Bengali", nativeName: "বাংলা", dir: 'ltr', heading: "নির্দেশনা (বাংলা)", text: "বাম কলামে মূল শব্দ ও প্রশ্ন লেখো, ডান কলামে নোট ও পাঠের প্রমাণ লেখো, এবং নিচে একটি সংক্ষিপ্ত সারসংক্ষেপ লেখো।" },
+    ur: { code: 'ur', name: "Urdu", nativeName: "اردو", dir: 'rtl', heading: "ہدایات (اردو)", text: "بائیں کالم میں اہم الفاظ اور سوالات لکھو، دائیں کالم میں نوٹس اور متن کے شواہد لکھو، اور نیچے مختصر خلاصہ لکھو۔" },
+    ne: { code: 'ne', name: "Nepali", nativeName: "नेपाली", dir: 'ltr', heading: "निर्देशन (नेपाली)", text: "बायाँ स्तम्भमा मुख्य शब्द र प्रश्न लेख, दायाँ स्तम्भमा टिपोट र पाठको प्रमाण लेख, अनि तल छोटो सारांश लेख।" },
+    ko: { code: 'ko', name: "Korean", nativeName: "한국어", dir: 'ltr', heading: "안내 (한국어)", text: "왼쪽 칸에는 핵심 낱말과 질문을, 오른쪽 칸에는 메모와 글의 근거를 적고 아래에 짧은 요약을 써 보세요." },
+    tl: { code: 'tl', name: "Tagalog", nativeName: "Tagalog", dir: 'ltr', heading: "Mga tagubilin (Tagalog)", text: "Gamitin ang kaliwang hanay para sa mahahalagang salita at tanong, ang kanang hanay para sa tala at ebidensya mula sa teksto, at magsulat ng maikling buod sa ibaba." }
   };
   var DEFAULT_CORNELL_FRAMES = [
     'The main idea of this passage is...',
@@ -3855,7 +4240,7 @@
         var code = ordered[pi];
         var val = String(map[code] || '').trim();
         if (!val) continue;
-        pairs.push({ code: code, val: val, dir: (code === 'ar' || code === 'fa' || code === 'ps' || /[\u0590-\u06FF\u0750-\u077F]/.test(val)) ? 'rtl' : 'ltr' });
+        pairs.push({ code: code, val: val, dir: (code === 'ar' || code === 'fa' || code === 'ps' || code === 'ur' || /[\u0590-\u06FF\u0750-\u077F]/.test(val)) ? 'rtl' : 'ltr' });
       }
       if (pairs.length) cnGlossByKey[k] = pairs;
     });
@@ -4580,6 +4965,7 @@
     show('ra-copy-summary-row', false);
     show('preview-worksheet', false);
     show('download-worksheet', false);
+    show('preview-script', false);
     show('download-script', false);
     show('download-docx', false);
     show('download-cornell', false);
@@ -5078,6 +5464,7 @@
     if ($('print')) $('print').addEventListener('click', function () { drawPaper(); if (typeof win.print === 'function') win.print(); });
     if ($('preview-worksheet')) $('preview-worksheet').addEventListener('click', openReadAlongWorksheetPreview);
     if ($('download-worksheet')) $('download-worksheet').addEventListener('click', downloadWorksheet);
+    if ($('preview-script')) $('preview-script').addEventListener('click', openReadAloudScriptPreview);
     if ($('download-script')) $('download-script').addEventListener('click', downloadReadAloudScript);
     if ($('download-docx')) $('download-docx').addEventListener('click', downloadReadAlongDocx);
     if ($('download-cornell')) $('download-cornell').addEventListener('click', function () { downloadReadAlongCornellHtml(); });
@@ -5557,6 +5944,7 @@
     currentReadAlongPreviewPayload: currentReadAlongPreviewPayload,
     buildReadAloudScriptHtml: buildReadAloudScriptHtml,
     currentReadAloudScriptOpts: currentReadAloudScriptOpts,
+    openReadAloudScriptPreview: openReadAloudScriptPreview,
     downloadReadAlongDocx: downloadReadAlongDocx,
     buildReadAlongDocxPayload: buildReadAlongDocxPayload,
   };

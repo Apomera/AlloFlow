@@ -25739,7 +25739,7 @@
     "previous_read_this_page_hint": "Moviĝi al kaj legi la antaŭan paĝeron",
     "previous_read_this_page_start": "Vi jam estas ĉe la unua lega ero.",
     "read_this_page_no_content": "Ne estas legebla enhavo sur ĉi tiu ekrano.",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " el ",
     "read_this_page_opened": "Paĝlegilo malfermita. Elektu kie komenci.",
     "repeat_last_response": "Ripeti la lastan respondon",
     "repeat_last_response_done": "Ripetis la lastan respondon.",

@@ -5,11 +5,20 @@ const path = require('path');
 // remain available for natural narration; they are never spoken with English cues.
 const LABELS = {
   en: null,
-  es: {heading:'Encabezado de nivel {n}',list:'Lista de {n} elementos',numbered:'Lista numerada de {n} elementos',bullet:'Viñeta',item:'Elemento {n}',listEnd:'Fin de la lista',table:'Tabla',rows:'{n} filas',columns:'{n} columnas',row:'Fila {n}',tableEnd:'Fin de la tabla',image:'Imagen',disclosure:'Sección desplegable'},
-  fr: {heading:'Titre de niveau {n}',list:'Liste de {n} éléments',numbered:'Liste numérotée de {n} éléments',bullet:'Puce',item:'Élément {n}',listEnd:'Fin de la liste',table:'Tableau',rows:'{n} lignes',columns:'{n} colonnes',row:'Ligne {n}',tableEnd:'Fin du tableau',image:'Image',disclosure:'Section dépliable'},
-  de: {heading:'Überschrift der Ebene {n}',list:'Liste mit {n} Einträgen',numbered:'Nummerierte Liste mit {n} Einträgen',bullet:'Aufzählungspunkt',item:'Eintrag {n}',listEnd:'Ende der Liste',table:'Tabelle',rows:'{n} Zeilen',columns:'{n} Spalten',row:'Zeile {n}',tableEnd:'Ende der Tabelle',image:'Bild',disclosure:'Aufklappbarer Abschnitt'},
-  pt: {heading:'Título de nível {n}',list:'Lista com {n} itens',numbered:'Lista numerada com {n} itens',bullet:'Marcador',item:'Item {n}',listEnd:'Fim da lista',table:'Tabela',rows:'{n} linhas',columns:'{n} colunas',row:'Linha {n}',tableEnd:'Fim da tabela',image:'Imagem',disclosure:'Seção expansível'},
-  it: {heading:'Titolo di livello {n}',list:'Elenco di {n} elementi',numbered:'Elenco numerato di {n} elementi',bullet:'Punto elenco',item:'Elemento {n}',listEnd:'Fine elenco',table:'Tabella',rows:'{n} righe',columns:'{n} colonne',row:'Riga {n}',tableEnd:'Fine tabella',image:'Immagine',disclosure:'Sezione espandibile'},
+  es: {heading:'Encabezado de nivel {n}',codeBlock:'Bloque de código',list:'Lista de {n} elementos',numbered:'Lista numerada de {n} elementos',bullet:'Viñeta',item:'Elemento {n}',listEnd:'Fin de la lista',table:'Tabla',rows:'{n} filas',columns:'{n} columnas',row:'Fila {n}',tableEnd:'Fin de la tabla',image:'Imagen',disclosure:'Sección desplegable'},
+  fr: {heading:'Titre de niveau {n}',codeBlock:'Bloc de code',list:'Liste de {n} éléments',numbered:'Liste numérotée de {n} éléments',bullet:'Puce',item:'Élément {n}',listEnd:'Fin de la liste',table:'Tableau',rows:'{n} lignes',columns:'{n} colonnes',row:'Ligne {n}',tableEnd:'Fin du tableau',image:'Image',disclosure:'Section dépliable'},
+  de: {heading:'Überschrift der Ebene {n}',codeBlock:'Codeblock',list:'Liste mit {n} Einträgen',numbered:'Nummerierte Liste mit {n} Einträgen',bullet:'Aufzählungspunkt',item:'Eintrag {n}',listEnd:'Ende der Liste',table:'Tabelle',rows:'{n} Zeilen',columns:'{n} Spalten',row:'Zeile {n}',tableEnd:'Ende der Tabelle',image:'Bild',disclosure:'Aufklappbarer Abschnitt'},
+  pt: {heading:'Título de nível {n}',codeBlock:'Bloco de código',list:'Lista com {n} itens',numbered:'Lista numerada com {n} itens',bullet:'Marcador',item:'Item {n}',listEnd:'Fim da lista',table:'Tabela',rows:'{n} linhas',columns:'{n} colunas',row:'Linha {n}',tableEnd:'Fim da tabela',image:'Imagem',disclosure:'Seção expansível'},
+  it: {heading:'Titolo di livello {n}',codeBlock:'Blocco di codice',list:'Elenco di {n} elementi',numbered:'Elenco numerato di {n} elementi',bullet:'Punto elenco',item:'Elemento {n}',listEnd:'Fine elenco',table:'Tabella',rows:'{n} righe',columns:'{n} colonne',row:'Riga {n}',tableEnd:'Fine tabella',image:'Immagine',disclosure:'Sezione espandibile'},
+  ar: {heading:'عنوان من المستوى {n}',codeBlock:'كتلة برمجية',list:'قائمة من {n} عناصر',numbered:'قائمة مرقمة من {n} عناصر',bullet:'نقطة',item:'العنصر {n}',listEnd:'نهاية القائمة',table:'جدول',rows:'{n} صفوف',columns:'{n} أعمدة',row:'الصف {n}',tableEnd:'نهاية الجدول',image:'صورة',disclosure:'قسم قابل للطي'},
+  ru: {heading:'Заголовок уровня {n}',codeBlock:'Блок кода',list:'Список из {n} элементов',numbered:'Нумерованный список из {n} элементов',bullet:'Маркер',item:'Пункт {n}',listEnd:'Конец списка',table:'Таблица',rows:'строк: {n}',columns:'столбцов: {n}',row:'Строка {n}',tableEnd:'Конец таблицы',image:'Изображение',disclosure:'Раскрывающийся раздел'},
+  uk: {heading:'Заголовок рівня {n}',codeBlock:'Блок коду',list:'Список із {n} елементів',numbered:'Нумерований список із {n} елементів',bullet:'Маркер',item:'Пункт {n}',listEnd:'Кінець списку',table:'Таблиця',rows:'рядків: {n}',columns:'стовпців: {n}',row:'Рядок {n}',tableEnd:'Кінець таблиці',image:'Зображення',disclosure:'Розгортаний розділ'},
+  vi: {heading:'Tiêu đề cấp {n}',codeBlock:'Khối mã',list:'Danh sách gồm {n} mục',numbered:'Danh sách đánh số gồm {n} mục',bullet:'Đầu dòng',item:'Mục {n}',listEnd:'Hết danh sách',table:'Bảng',rows:'{n} hàng',columns:'{n} cột',row:'Hàng {n}',tableEnd:'Hết bảng',image:'Hình ảnh',disclosure:'Phần có thể mở rộng'},
+  zh: {heading:'第{n}级标题',codeBlock:'代码块',list:'包含{n}项的列表',numbered:'包含{n}项的编号列表',bullet:'项目符号',item:'第{n}项',listEnd:'列表结束',table:'表格',rows:'{n}行',columns:'{n}列',row:'第{n}行',tableEnd:'表格结束',image:'图片',disclosure:'可展开部分'},
+  nl: {heading:'Kop niveau {n}',codeBlock:'Codeblok',list:'Lijst met {n} items',numbered:'Genummerde lijst met {n} items',bullet:'Opsommingsteken',item:'Item {n}',listEnd:'Einde van lijst',table:'Tabel',rows:'{n} rijen',columns:'{n} kolommen',row:'Rij {n}',tableEnd:'Einde van tabel',image:'Afbeelding',disclosure:'Uitklapbare sectie'},
+  pl: {heading:'Nagłówek poziomu {n}',codeBlock:'Blok kodu',list:'Lista, elementów: {n}',numbered:'Lista numerowana, elementów: {n}',bullet:'Punkt',item:'Element {n}',listEnd:'Koniec listy',table:'Tabela',rows:'wierszy: {n}',columns:'kolumn: {n}',row:'Wiersz {n}',tableEnd:'Koniec tabeli',image:'Obraz',disclosure:'Rozwijana sekcja'},
+  tr: {heading:'Düzey {n} başlık',codeBlock:'Kod bloğu',list:'{n} öğeli liste',numbered:'{n} öğeli numaralı liste',bullet:'Madde işareti',item:'Öğe {n}',listEnd:'Liste sonu',table:'Tablo',rows:'{n} satır',columns:'{n} sütun',row:'Satır {n}',tableEnd:'Tablo sonu',image:'Görsel',disclosure:'Açılır bölüm'},
+  sv: {heading:'Rubrik nivå {n}',codeBlock:'Kodblock',list:'Lista med {n} objekt',numbered:'Numrerad lista med {n} objekt',bullet:'Punkt',item:'Objekt {n}',listEnd:'Slut på lista',table:'Tabell',rows:'{n} rader',columns:'{n} kolumner',row:'Rad {n}',tableEnd:'Slut på tabell',image:'Bild',disclosure:'Utfällbart avsnitt'},
 };
 const SINGULARS={
  es:{listOne:'Lista de un elemento',numberedOne:'Lista numerada de un elemento',rowsOne:'una fila',columnsOne:'una columna',playerAccessible:'Narración accesible',playerNatural:'Narración natural',complete:'documento completo'},
@@ -17,6 +26,15 @@ const SINGULARS={
  de:{listOne:'Liste mit einem Eintrag',numberedOne:'Nummerierte Liste mit einem Eintrag',rowsOne:'eine Zeile',columnsOne:'eine Spalte',playerAccessible:'Barrierefreie Sprachausgabe',playerNatural:'Natürliche Sprachausgabe',complete:'vollständiges Dokument'},
  pt:{listOne:'Lista com um item',numberedOne:'Lista numerada com um item',rowsOne:'uma linha',columnsOne:'uma coluna',playerAccessible:'Narração acessível',playerNatural:'Narração natural',complete:'documento completo'},
  it:{listOne:'Elenco di un elemento',numberedOne:'Elenco numerato di un elemento',rowsOne:'una riga',columnsOne:'una colonna',playerAccessible:'Narrazione accessibile',playerNatural:'Narrazione naturale',complete:'documento completo'},
+ ar:{listOne:'قائمة من عنصر واحد',numberedOne:'قائمة مرقمة من عنصر واحد',rowsOne:'صف واحد',columnsOne:'عمود واحد',playerAccessible:'سرد صوتي ميسر',playerNatural:'سرد صوتي طبيعي',complete:'المستند كامل'},
+ ru:{listOne:'Список из одного элемента',numberedOne:'Нумерованный список из одного элемента',rowsOne:'одна строка',columnsOne:'один столбец',playerAccessible:'Доступная озвучка',playerNatural:'Естественная озвучка',complete:'весь документ'},
+ uk:{listOne:'Список з одного елемента',numberedOne:'Нумерований список з одного елемента',rowsOne:'один рядок',columnsOne:'один стовпець',playerAccessible:'Доступне озвучення',playerNatural:'Природне озвучення',complete:'увесь документ'},
+ vi:{listOne:'Danh sách gồm một mục',numberedOne:'Danh sách đánh số gồm một mục',rowsOne:'một hàng',columnsOne:'một cột',playerAccessible:'Thuyết minh hỗ trợ tiếp cận',playerNatural:'Thuyết minh tự nhiên',complete:'toàn bộ tài liệu'},
+ zh:{listOne:'包含1项的列表',numberedOne:'包含1项的编号列表',rowsOne:'1行',columnsOne:'1列',playerAccessible:'无障碍朗读',playerNatural:'自然朗读',complete:'完整文档'},
+ nl:{listOne:'Lijst met één item',numberedOne:'Genummerde lijst met één item',rowsOne:'één rij',columnsOne:'één kolom',playerAccessible:'Toegankelijke voorlezing',playerNatural:'Natuurlijke voorlezing',complete:'volledig document'},
+ pl:{listOne:'Lista z jednym elementem',numberedOne:'Lista numerowana z jednym elementem',rowsOne:'jeden wiersz',columnsOne:'jedna kolumna',playerAccessible:'Dostępna narracja',playerNatural:'Naturalna narracja',complete:'cały dokument'},
+ tr:{listOne:'Bir öğeli liste',numberedOne:'Bir öğeli numaralı liste',rowsOne:'bir satır',columnsOne:'bir sütun',playerAccessible:'Erişilebilir seslendirme',playerNatural:'Doğal seslendirme',complete:'tüm belge'},
+ sv:{listOne:'Lista med ett objekt',numberedOne:'Numrerad lista med ett objekt',rowsOne:'en rad',columnsOne:'en kolumn',playerAccessible:'Tillgänglig uppläsning',playerNatural:'Naturlig uppläsning',complete:'hela dokumentet'},
 };
 for(const [language,values] of Object.entries(SINGULARS))Object.assign(LABELS[language],values);
 function normalizeLanguage(value) {
@@ -56,7 +74,7 @@ function selectVoice({language,provider='auto',voice='auto',mode='accessible'}, 
   return {provider:engine,language:lang,voice:entry.voiceId,modelCard:entry.modelCard};
 }
 // Runs in Chromium. Keep dependencies explicit so tests can exercise the same planner.
-function planDocument({html,mode,language='auto',labels={}}, helpers) {
+function planDocument({html,mode,language='auto',labels={},repeatTableHeaders=false,announceTableHeaders=false}, helpers) {
   const A=helpers||window.AlloNarrationText||window.AlloModules.DocumentNarrationExports;
   const doc=new DOMParser().parseFromString(A.sanitize(html),'text/html');
   const requested=language!=='auto';const original=doc.documentElement.lang;
@@ -120,7 +138,8 @@ function planDocument({html,mode,language='auto',labels={}}, helpers) {
     if(/^(MAIN|ARTICLE|SECTION|DIV|HEADER|FOOTER|ASIDE|NAV)$/.test(el.tagName)) {Array.from(el.childNodes).forEach(visit);return;}
     const blockLanguage=(el.closest('[lang]')?.lang||canonical);
     const blockBase=new Intl.Locale(blockLanguage).language;
-    const options={languageRuns:true,language:blockLanguage,labelsByLanguage:labels};
+    const repeatHeaders=Boolean(repeatTableHeaders||announceTableHeaders);
+    const options={languageRuns:true,language:blockLanguage,labelsByLanguage:labels,repeatTableHeaders:repeatHeaders};
     const blockLabels=labels&&Object.prototype.hasOwnProperty.call(labels,blockBase)?labels[blockBase]:undefined;
     let runs=mode==='accessible'?A.accessibleText(el.outerHTML,blockLabels,options):A.naturalText(el.outerHTML,options);
     if(!runs.length&&mode==='accessible')runs=A.naturalText(el.outerHTML,options);

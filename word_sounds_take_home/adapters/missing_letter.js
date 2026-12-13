@@ -89,11 +89,12 @@ module.exports = {
       }).filter(function (l) { return String(l).trim(); }).join(', ') });
     };
     var shownWord = ctx.el('p', { class: 'letters', hidden: true, text: ctx.fmt(ctx.L.missing_letter_word_is, { word: wordText }) });
-    var showButton = ctx.el('button', { type: 'button', 'data-ws-hint': 'true', hidden: true, 'aria-disabled': 'true', 'aria-pressed': 'false', on: { click: function () {
+    var showButton = ctx.el('button', { type: 'button', 'data-ws-hint': 'true', 'data-bi-key': 'show_word', hidden: true, 'aria-disabled': 'true', 'aria-pressed': 'false', on: { click: function () {
       if (ctx.isDone() || ctx.check || ctx.attempts() <= 0) return;
       var on = shownWord.hidden;
       shownWord.hidden = !on;
       showButton.setAttribute('aria-pressed', on ? 'true' : 'false');
+      showButton.setAttribute('data-bi-key', on ? 'hide_word' : 'show_word');
       showButton.textContent = on ? ctx.L.missing_letter_hide_word : ctx.L.missing_letter_show_word;
       // The app records this support once per item.
       if (on && !shownOnce) { shownOnce = true; ctx.support('wordShown'); }

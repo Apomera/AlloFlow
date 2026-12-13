@@ -205,7 +205,7 @@ function HomeworkQrDialogView(props) {
     };
   }, [activeQrDialogRef, setQrShareModal]);
   return (
-<div ref={activeQrDialogRef} tabIndex={-1} data-share-session-surface="true" className="bg-gradient-to-b from-violet-50 to-white rounded-3xl shadow-2xl border border-violet-200 p-6 text-center max-w-md w-full relative max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
+<div ref={activeQrDialogRef} tabIndex={-1} data-share-session-surface="true" data-help-key="homework_qr_dialog_panel" className="bg-gradient-to-b from-violet-50 to-white rounded-3xl shadow-2xl border border-violet-200 p-6 text-center max-w-md w-full relative max-h-[90vh] overflow-y-auto" onClick={e => e.stopPropagation()}>
             <button type="button" onClick={() => setQrShareModal(null)} className={`absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:bg-slate-100 ${qrFocusBtn}`} aria-label={t('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
             <div aria-hidden="true" className="mx-auto mb-3 w-14 h-14 rounded-2xl bg-violet-700 text-white flex items-center justify-center shadow-lg shadow-violet-200"><ClipboardList size={28} aria-hidden="true"/></div>
             <div className="inline-flex items-center gap-1.5 rounded-full bg-amber-100 border border-amber-300 px-3 py-1 text-xs font-black uppercase tracking-wider text-amber-900 mb-2"><BookOpen size={13} aria-hidden="true"/> {t('share_collect.take_home_assignment') || 'Take-home assignment'}</div>
@@ -301,6 +301,7 @@ function HomeworkQrDialogView(props) {
             <button
               type="button"
               data-homework-link-action="copy"
+              data-help-key="homework_qr_copy_link"
               onClick={() => {
                 if (typeof copyToClipboard === 'function') copyToClipboard(qrShareModal.url);
                 setCopiedHomeworkLink(true);
@@ -318,17 +319,17 @@ function HomeworkQrDialogView(props) {
                 {deliveryText('share_collect.link_copied_announce', 'Homework link copied to clipboard.')}
               </p>
             )}
-            <input aria-label={t('share_collect.link_aria') || 'Selectable homework link'} readOnly value={qrShareModal.url || ''} onFocus={event => event.target.select()} className="mt-2 min-h-11 w-full rounded-lg border border-violet-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:ring-2 focus:ring-violet-600" />
+            <input data-help-key="homework_qr_link_input" aria-label={t('share_collect.link_aria') || 'Selectable homework link'} readOnly value={qrShareModal.url || ''} onFocus={event => event.target.select()} className="mt-2 min-h-11 w-full rounded-lg border border-violet-200 bg-white px-3 py-2 text-xs text-slate-700 outline-none focus:ring-2 focus:ring-violet-600" />
             <div className="mt-2 grid grid-cols-2 gap-2">
-              <button type="button" data-homework-link-action="test" onClick={testHomeworkAsStudent} className={`flex min-h-11 items-center justify-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 p-2 text-xs font-bold text-emerald-900 hover:border-emerald-500 ${qrFocusBtn}`}>
+              <button type="button" data-homework-link-action="test" data-help-key="homework_qr_test_student" onClick={testHomeworkAsStudent} className={`flex min-h-11 items-center justify-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 p-2 text-xs font-bold text-emerald-900 hover:border-emerald-500 ${qrFocusBtn}`}>
                 {t('share_collect.test_as_student') || 'Test as student'} <ExternalLink size={12} aria-hidden="true"/>
               </button>
-              <button type="button" data-homework-link-action="print" onClick={() => printQrSheet(qrShareSvg, 'AlloFlow homework assignment', qrShareModal.title, `${deliveryText('share_collect.print_sheet_resources', 'Teacher-prepared resources')} · ${qrShareModal.aiPolicy === 'student-byok' ? deliveryText('share_collect.personal_ai_optional', 'Personal AI optional') : deliveryText('share_collect.student_ai_off', 'Student AI off')} · ${deliveryText('share_collect.no_live_session', 'No live session')}`)} disabled={!qrShareSvg} className={`flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white p-2 text-xs font-bold text-slate-800 hover:border-slate-500 disabled:cursor-not-allowed disabled:opacity-50 ${qrFocusBtn}`}>
+              <button type="button" data-homework-link-action="print" data-help-key="homework_qr_print" onClick={() => printQrSheet(qrShareSvg, 'AlloFlow homework assignment', qrShareModal.title, `${deliveryText('share_collect.print_sheet_resources', 'Teacher-prepared resources')} · ${qrShareModal.aiPolicy === 'student-byok' ? deliveryText('share_collect.personal_ai_optional', 'Personal AI optional') : deliveryText('share_collect.student_ai_off', 'Student AI off')} · ${deliveryText('share_collect.no_live_session', 'No live session')}`)} disabled={!qrShareSvg} className={`flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white p-2 text-xs font-bold text-slate-800 hover:border-slate-500 disabled:cursor-not-allowed disabled:opacity-50 ${qrFocusBtn}`}>
                 {t('share_collect.print_qr') || 'Print QR'} <Printer size={12} aria-hidden="true"/>
               </button>
             </div>
             {qrShareModal.type !== 'assignment-pack' && (
-              <button type="button" onClick={revokeHomeworkAssignment} className={`w-full min-h-11 mt-2 flex items-center justify-center gap-2 text-xs font-bold text-red-800 bg-red-50 border border-red-300 hover:border-red-500 rounded-lg p-2 ${qrFocusBtn}`}>
+              <button type="button" data-help-key="homework_qr_revoke" onClick={revokeHomeworkAssignment} className={`w-full min-h-11 mt-2 flex items-center justify-center gap-2 text-xs font-bold text-red-800 bg-red-50 border border-red-300 hover:border-red-500 rounded-lg p-2 ${qrFocusBtn}`}>
                 {t('share_collect.revoke_homework_link') || 'Revoke homework link'} <Trash2 size={12} aria-hidden="true"/>
               </button>
             )}
@@ -351,11 +352,11 @@ function HomeworkQrDialogView(props) {
                     ? deliveryText('share_collect.convert_saved_selection', 'Another link type uses the current saved versions of these resources and keeps this link’s student AI setting.')
                     : deliveryText('share_collect.reselect_for_conversion', 'To create another link type, select the resources again in History. This saved link does not have a reusable selection.')}</p>
                   {qrShareModal.type === 'assignment' && (
-                    <button type="button" onClick={() => { if (canConvertSelection) createSelfContainedHomeworkLink(conversionIds.slice(), buildConversionOptions(false)); }} disabled={!canConvertSelection} className={`w-full min-h-11 mt-2 flex items-center justify-center gap-2 text-xs font-bold text-emerald-800 hover:text-emerald-900 bg-emerald-50 border border-emerald-300 hover:border-emerald-400 rounded-lg p-2 disabled:opacity-60 disabled:cursor-not-allowed ${qrFocusBtn}`}>
+                    <button type="button" data-help-key="homework_qr_convert_self_contained" onClick={() => { if (canConvertSelection) createSelfContainedHomeworkLink(conversionIds.slice(), buildConversionOptions(false)); }} disabled={!canConvertSelection} className={`w-full min-h-11 mt-2 flex items-center justify-center gap-2 text-xs font-bold text-emerald-800 hover:text-emerald-900 bg-emerald-50 border border-emerald-300 hover:border-emerald-400 rounded-lg p-2 disabled:opacity-60 disabled:cursor-not-allowed ${qrFocusBtn}`}>
                       {t('share_collect.make_self_contained_version_no_accounts') || 'Make self-contained version (no accounts needed)'} <Share2 size={12} aria-hidden="true"/>
                     </button>
                   )}
-                  <button type="button" onClick={() => { if (canConvertSelection) hostPackOnMailbox(conversionIds.slice(), buildConversionOptions(true)); }} disabled={mbBusy || !canConvertSelection} className={`w-full min-h-11 mt-2 flex items-center justify-center gap-2 text-xs font-bold text-indigo-800 hover:text-indigo-900 bg-indigo-50 border border-indigo-300 hover:border-indigo-400 rounded-lg p-2 disabled:opacity-60 ${qrFocusBtn}`}>
+                  <button type="button" data-help-key="homework_qr_host_mailbox" onClick={() => { if (canConvertSelection) hostPackOnMailbox(conversionIds.slice(), buildConversionOptions(true)); }} disabled={mbBusy || !canConvertSelection} className={`w-full min-h-11 mt-2 flex items-center justify-center gap-2 text-xs font-bold text-indigo-800 hover:text-indigo-900 bg-indigo-50 border border-indigo-300 hover:border-indigo-400 rounded-lg p-2 disabled:opacity-60 ${qrFocusBtn}`}>
                     {mbBusy ? deliveryText('share_collect.uploading_to_mailbox', 'Uploading to your mailbox…') : deliveryText('share_collect.host_on_mailbox', 'Host on Class Mailbox (small QR, images OK)')} <Share2 size={12} aria-hidden="true"/>
                   </button>
                 </React.Fragment>
@@ -447,6 +448,7 @@ function ClassMailboxSetupView(props) {
   return (
 <div
   data-share-session-surface="true"
+  data-help-key="class_mailbox_setup_panel"
   className="bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full relative text-start max-h-[90vh] overflow-y-auto"
   onClick={e => e.stopPropagation()}
   onKeyDown={event => {
@@ -462,10 +464,10 @@ function ClassMailboxSetupView(props) {
             <button type="button" ref={closeButtonRef} onClick={closeSetup} className={`absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:bg-slate-100 ${mbFocusBtn}`} aria-label={t('common.close') || 'Close'}><X size={20} aria-hidden="true"/></button>
             <h2 className="pr-10 text-xl font-black text-slate-900 mb-1">{t('mailbox.live_class_without_accounts') || 'Live class without accounts'} <span className="text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 rounded px-1.5 py-0.5 align-middle">{tx('mailbox.beta_badge', 'beta')}</span></h2>
             {!mbConfig && !pendingMailboxShare && (
-              <fieldset className="my-3">
+              <fieldset data-help-key="class_mailbox_mode_choice" className="my-3">
                 <legend className="font-bold text-sm text-slate-800">{tx('mailbox.choose_type', 'Choose a mailbox')}</legend>
                 <div className="grid grid-cols-2 gap-2 mt-2">
-                  {[true, false].map(isLite => <button key={String(isLite)} type="button" aria-pressed={lite === isLite}
+                  {[true, false].map(isLite => <button key={String(isLite)} type="button" data-help-key="class_mailbox_mode_choice" aria-pressed={lite === isLite}
                     disabled={mbBusy} className={mbFocusBtn + ' p-3 rounded-xl text-start text-xs border ' + (lite === isLite ? 'border-indigo-600 bg-indigo-50 text-indigo-950' : 'border-slate-300 bg-white text-slate-700')}
                     onClick={() => {
                       if (lite === isLite) return;
@@ -511,7 +513,7 @@ function ClassMailboxSetupView(props) {
                 </div>
               </details></>}
               <details className="rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-xs text-indigo-950">
-                <summary className="cursor-pointer font-black">{t('mailbox.k_12_privacy_ferpa_checklist_is') || 'K–12 privacy / FERPA checklist: is this appropriate for my class?'}</summary>
+                <summary data-help-key="class_mailbox_privacy_checklist" className="cursor-pointer font-black">{t('mailbox.k_12_privacy_ferpa_checklist_is') || 'K–12 privacy / FERPA checklist: is this appropriate for my class?'}</summary>
                 <div className="mt-2 space-y-2 leading-relaxed">
                   <p><b>{t('mailbox.a_google_account_alone_does_not') || 'A Google account alone does not make a workflow FERPA-compliant.'}</b> {t('mailbox.use_a_school_managed_google_workspace') || 'Use a school-managed Google Workspace for Education account when available, confirm that Apps Script and this workflow are approved by your school or district, and follow local consent, records, security, and retention policies. If your administrator blocks “Anyone” web apps, ask IT rather than bypassing that control with a personal account.'}</p>
                   <ul className="list-disc ml-4 space-y-1">
@@ -546,7 +548,7 @@ function ClassMailboxSetupView(props) {
             {!mbConfig && (
               <div>
                 {lite ? <ol className="list-decimal ml-5 space-y-3 mb-4 text-sm text-slate-800">
-                  <li>{tx('mailbox.lite_account', 'Use a district-approved school account.')} <button type="button" className={mbFocusBtn + ' font-bold underline text-indigo-700 min-h-11'} onClick={copyLite}>{tx('mailbox.lite_copy_script', 'Copy private Lite script')}</button>
+                  <li>{tx('mailbox.lite_account', 'Use a district-approved school account.')} <button type="button" data-help-key="class_mailbox_copy_script" className={mbFocusBtn + ' font-bold underline text-indigo-700 min-h-11'} onClick={copyLite}>{tx('mailbox.lite_copy_script', 'Copy private Lite script')}</button>
                     <br/>{tx('mailbox.lite_copy_warning', 'The copy contains your key. Keep it private and leave this tab open.')}</li>
                   <li><a className="font-bold text-indigo-700 underline" href="https://script.new" target="_blank" rel="noopener noreferrer">{tx('mailbox.lite_project', 'Open a new Apps Script project')}</a>. {tx('mailbox.lite_save', 'Replace the starter code, review it, name it Mailbox Lite and save. Keep your full mailbox separate.')}</li>
                   <li>{tx('mailbox.lite_deploy', 'Choose Deploy → New deployment → Web app. Execute as Me. Choose Anyone only if approved by IT. If unavailable, stop and contact IT. Lite needs no Drive, email or external request permissions. Stop if Google requests them or warns that the app is unverified.')}</li>
@@ -555,7 +557,7 @@ function ClassMailboxSetupView(props) {
 <p className="text-xs text-slate-700 mb-2 font-bold">{t('mailbox.one_time_setup_about_3_5') || 'One-time setup (about 3–5 minutes):'}</p>
                 <ol className="text-xs text-slate-600 list-decimal ml-4 space-y-1.5 mb-3">
                   <li>{t('mailbox.sign_into_the') || 'Sign into the'} <b>{t('mailbox.school_managed_google_account') || 'school-managed Google account'}</b> {t('mailbox.that_should_own_the_mailbox_and') || 'that should own the mailbox and confirm this use is allowed by your school or district.'}</li>
-                  <li>{t('mailbox.copy_and_review_the_mailbox_script') || 'Copy and review the mailbox script:'} <button type="button" onClick={copyMailboxScriptSource} disabled={mailboxScriptState.status !== 'ready'} aria-busy={mailboxScriptState.status === 'loading'} className="font-bold text-indigo-700 underline underline-offset-2 disabled:cursor-wait disabled:text-slate-500">{mailboxScriptState.status === 'loading' ? _alloS2T("share_surfaces.ui.preparing_script_code", "preparing script code…") : mailboxScriptState.status === 'error' ? _alloS2T("share_surfaces.ui.script_unavailable", "script unavailable") : _alloS2T("share_surfaces.ui.copy_script_code", "copy script code")}</button>{mailboxScriptState.status === 'error' && <> (<button type="button" onClick={retryMailboxScriptSource} className="font-bold text-indigo-700 underline underline-offset-2">{t('mailbox.retry_loading') || 'retry loading'}</button>)</>} {t('mailbox.or') || '(or'} <a href="https://alloflow-cdn.pages.dev/apps_script/session_mailbox/Code.gs" target="_blank" rel="noopener noreferrer" className="font-bold text-indigo-700 underline underline-offset-2">{t('mailbox.view_the_same_source_online') || 'view the same source online'}</a>). {tx('mailbox.auto_token_note', 'A private admin token is automatically baked into the copied script and pre-filled below.')}</li>
+                  <li>{t('mailbox.copy_and_review_the_mailbox_script') || 'Copy and review the mailbox script:'} <button type="button" data-help-key="class_mailbox_copy_script" onClick={copyMailboxScriptSource} disabled={mailboxScriptState.status !== 'ready'} aria-busy={mailboxScriptState.status === 'loading'} className="font-bold text-indigo-700 underline underline-offset-2 disabled:cursor-wait disabled:text-slate-500">{mailboxScriptState.status === 'loading' ? _alloS2T("share_surfaces.ui.preparing_script_code", "preparing script code…") : mailboxScriptState.status === 'error' ? _alloS2T("share_surfaces.ui.script_unavailable", "script unavailable") : _alloS2T("share_surfaces.ui.copy_script_code", "copy script code")}</button>{mailboxScriptState.status === 'error' && <> (<button type="button" onClick={retryMailboxScriptSource} className="font-bold text-indigo-700 underline underline-offset-2">{t('mailbox.retry_loading') || 'retry loading'}</button>)</>} {t('mailbox.or') || '(or'} <a href="https://alloflow-cdn.pages.dev/apps_script/session_mailbox/Code.gs" target="_blank" rel="noopener noreferrer" className="font-bold text-indigo-700 underline underline-offset-2">{t('mailbox.view_the_same_source_online') || 'view the same source online'}</a>). {tx('mailbox.auto_token_note', 'A private admin token is automatically baked into the copied script and pre-filled below.')}</li>
                   <li>{scriptEditorStep()} {tx('mailbox.replace_starter', 'In Code.gs, select all the starter code with Ctrl+A (Cmd+A on a Mac). Paste the copied script and save it. Rename the project “AlloFlow Class Mailbox”.')}</li>
                   <li>{t('mailbox.choose_deploy_new_deployment_web_app') || 'Choose Deploy → New deployment → Web app → Execute as'} <b>{tx('mailbox.execute_me', 'Me')}</b> {t('mailbox.access') || '→ access'} <b>{t('mailbox.anyone') || 'Anyone'}</b> {t('mailbox.deploy_review_the_authorization_prompt_if') || '→ Deploy. Review the authorization prompt; if Google shows the unpublished-app warning, use the explanation above before deciding whether to continue.'}</li>
                   <li>{t('mailbox.copy_the_web_app_url_ending') || 'Copy the web app URL ending in'} <b dir="ltr">/exec</b>{t('mailbox.paste_it_below_then_run_the') || ', paste it below, then run the self-test.'}</li>
@@ -568,9 +570,9 @@ function ClassMailboxSetupView(props) {
                     <li>{tx('mailbox.admin_from_properties', 'In Project Settings → Script properties, copy admin into the Admin token field below. Keep it private. Public web requests cannot create a token.')}</li>
                   </ul>
                 </details></>}
-                <input dir="ltr" value={mbUrlInput} onChange={e => setMbUrlInput(e.target.value)} placeholder="https://script.google.com/macros/s/…/exec" className="min-h-11 w-full text-xs border border-slate-300 rounded-lg p-2 mb-2 font-mono placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-600" aria-label={t('mailbox.webapp_url_aria') || 'Class Mailbox web app URL'} />
-                <input dir="ltr" type="password" autoComplete="off" spellCheck={false} value={mbAdminInput} onChange={e => setMbAdminInput(e.target.value)} placeholder={tx('mailbox.admin_autofill', 'Admin token (filled when you copy the script, or paste an existing token)')} className="min-h-11 w-full text-xs border border-slate-300 rounded-lg p-2 mb-2 font-mono placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-600" aria-label={tx('mailbox.owner_admin_token_aria', 'Class Mailbox admin token')} />
-                <button type="button" ref={connectionButtonRef} onClick={connectMailbox} disabled={mbBusy} className={`w-full min-h-11 flex items-center justify-center gap-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg p-2.5 disabled:opacity-60 ${mbFocusBtn}`}>
+                <input dir="ltr" data-help-key="class_mailbox_webapp_url" value={mbUrlInput} onChange={e => setMbUrlInput(e.target.value)} placeholder="https://script.google.com/macros/s/…/exec" className="min-h-11 w-full text-xs border border-slate-300 rounded-lg p-2 mb-2 font-mono placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-600" aria-label={t('mailbox.webapp_url_aria') || 'Class Mailbox web app URL'} />
+                <input dir="ltr" data-help-key="class_mailbox_admin_token_input" type="password" autoComplete="off" spellCheck={false} value={mbAdminInput} onChange={e => setMbAdminInput(e.target.value)} placeholder={tx('mailbox.admin_autofill', 'Admin token (filled when you copy the script, or paste an existing token)')} className="min-h-11 w-full text-xs border border-slate-300 rounded-lg p-2 mb-2 font-mono placeholder:text-slate-600 focus:outline-none focus:ring-2 focus:ring-indigo-600" aria-label={tx('mailbox.owner_admin_token_aria', 'Class Mailbox admin token')} />
+                <button type="button" data-help-key="class_mailbox_connect_test" ref={connectionButtonRef} onClick={connectMailbox} disabled={mbBusy} className={`w-full min-h-11 flex items-center justify-center gap-2 text-xs font-bold text-white bg-indigo-600 hover:bg-indigo-700 rounded-lg p-2.5 disabled:opacity-60 ${mbFocusBtn}`}>
                   {connectLabel}
                 </button>
                 {typeof importMailboxConfig === 'function' && (
@@ -627,7 +629,7 @@ function ClassMailboxSetupView(props) {
                 <p className="text-xs font-bold text-emerald-800 mb-2">{mbResumable.length === 1 ? _alloS2T("share_surfaces.ui.a_live_session_is_still_running", "A live session is still running:") : mbResumable.length + (" " + _alloS2T("share_surfaces.ui.live_sessions_are_still_running", "live sessions are still running:"))}</p>
                 {mbResumable.map(s => (
                   lite && !String(s.k).startsWith('L1.') ? <p key={s.c} className="text-sm">{tx('mailbox.lite_missing_key', 'Class {code} needs its original teacher browser and class key.', { code: s.c })}</p> :
-                  <button type="button" key={s.c} onClick={() => resumeMailboxLiveSession(s)} className="w-full flex items-center justify-between gap-2 text-sm font-black text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg p-2.5 transition-all mb-1">
+                  <button type="button" key={s.c} data-help-key="class_mailbox_resume_session" onClick={() => resumeMailboxLiveSession(s)} className="w-full flex items-center justify-between gap-2 text-sm font-black text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg p-2.5 transition-all mb-1">
                     <span>{t('mailbox.resume_class') || 'Resume class'} <bdi dir="ltr">{String(s.c).toUpperCase()}</bdi></span>
                     <span aria-hidden="true">↻</span>
                   </button>
@@ -642,7 +644,7 @@ function ClassMailboxSetupView(props) {
                   <p className="mt-1 font-semibold text-emerald-700">{t('mailbox.script_v') || 'Script v'}{mbConfig.v || '?'} · {mbConfig.latencyMs || '?'}{t('mailbox.ms_round_trip_security_check_ready') || 'ms round trip · security check ready'}</p>
                 </div>
                 {mbConfig.admin && (
-                  <div className="mb-3 bg-slate-50 border border-slate-200 rounded-lg p-2">
+                  <div data-help-key="class_mailbox_admin_token_panel" className="mb-3 bg-slate-50 border border-slate-200 rounded-lg p-2">
                     <p className="text-xs font-bold uppercase tracking-wider text-slate-600 mb-1">{t('mailbox.admin_token_save_it_like_a') || 'Admin token — save it like a password'}</p>
                     <div className="flex items-center gap-1">
                       <span dir="ltr" className="text-xs font-mono text-slate-700 truncate flex-1" title={mbShowAdmin ? mbConfig.admin : _alloS2T("share_surfaces.ui.hidden", "Hidden")}>
@@ -694,12 +696,12 @@ function ClassMailboxSetupView(props) {
                   </div>
                 )}
 {!lite && <><p className="mb-3 rounded-lg border border-emerald-200 bg-emerald-50 p-2 text-xs font-semibold text-emerald-900">{t('mailbox.completed_student_submissions_save_automatically') || 'Completed student submissions save automatically as JSON files in your private Drive mailbox folder. Students receive a local backup download if delivery fails. To review them, download the JSON files from Drive and import them through AlloFlow’s Submission Inbox.'} {tx('mailbox.inbox_pickup_v29', 'With mailbox script v29 or newer, skip the Drive download: in the Submission Inbox, choose Get submissions from Class Mailbox.')}</p></>}
-                <button type="button" onClick={startMailboxLiveSession} disabled={mbBusy} className={`w-full min-h-11 flex items-center justify-center gap-2 text-sm font-black text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl p-3 disabled:opacity-60 ${mbFocusBtn}`}>
+                <button type="button" data-help-key="class_mailbox_start_live" onClick={startMailboxLiveSession} disabled={mbBusy} className={`w-full min-h-11 flex items-center justify-center gap-2 text-sm font-black text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl p-3 disabled:opacity-60 ${mbFocusBtn}`}>
                   {mbBusy ? _alloS2T("share_surfaces.ui.starting", "Starting…") : _alloS2T("share_surfaces.ui.teach_live", "Teach live")}
                 </button>
                 <div className="mt-2 flex flex-wrap gap-2">
-                  <button type="button" onClick={exportMailboxConfig} className={`flex-1 min-h-11 rounded-lg px-2 text-xs font-bold text-sky-700 underline underline-offset-2 hover:text-sky-900 ${mbFocusBtn}`}>{t('mailbox.save_setup_to_a_file') || 'Save setup to a file'}</button>
-                  <label className="flex-1 min-h-11 inline-flex items-center justify-center cursor-pointer rounded-lg px-2 text-center text-xs font-bold text-sky-700 underline underline-offset-2 hover:text-sky-900 focus-within:ring-2 focus-within:ring-indigo-600">
+                  <button type="button" data-help-key="class_mailbox_backup_restore" onClick={exportMailboxConfig} className={`flex-1 min-h-11 rounded-lg px-2 text-xs font-bold text-sky-700 underline underline-offset-2 hover:text-sky-900 ${mbFocusBtn}`}>{t('mailbox.save_setup_to_a_file') || 'Save setup to a file'}</button>
+                  <label data-help-key="class_mailbox_backup_restore" className="flex-1 min-h-11 inline-flex items-center justify-center cursor-pointer rounded-lg px-2 text-center text-xs font-bold text-sky-700 underline underline-offset-2 hover:text-sky-900 focus-within:ring-2 focus-within:ring-indigo-600">
                     {t('mailbox.restore_from_a_file') || 'Restore from a file'}
                     <input
                       type="file"
@@ -713,7 +715,7 @@ function ClassMailboxSetupView(props) {
                   {t('mailbox.the_saved_file_holds_an_access') || 'The saved file holds an access key for your mailbox. Keep it somewhere you would keep a password, and it will restore this setup on another device or after storage is cleared.'}
                 </p>
                 <div className="flex flex-wrap gap-2 mt-2">
-                  <button type="button" onClick={() => { setMbUrlInput(mbConfig.url); setMbConfig(null); setMbStatus(''); }} className={`flex-1 min-h-11 rounded-lg px-2 text-xs font-bold text-slate-600 hover:text-slate-800 underline underline-offset-2 ${mbFocusBtn}`}>{t('mailbox.change_mailbox') || 'Change mailbox'}</button>
+                  <button type="button" data-help-key="class_mailbox_forget_change" onClick={() => { setMbUrlInput(mbConfig.url); setMbConfig(null); setMbStatus(''); }} className={`flex-1 min-h-11 rounded-lg px-2 text-xs font-bold text-slate-600 hover:text-slate-800 underline underline-offset-2 ${mbFocusBtn}`}>{t('mailbox.change_mailbox') || 'Change mailbox'}</button>
                   {confirmForgetMailbox ? (
                     <>
                       <button
@@ -753,7 +755,7 @@ function ClassMailboxSetupView(props) {
             )}
             {mbConfig && mbLive && (
               <div>
-                <button type="button" className={`w-full min-h-11 bg-indigo-50 border-2 border-indigo-200 hover:border-indigo-400 rounded-2xl p-4 mb-3 text-center cursor-pointer ${mbFocusBtn}`} onClick={() => copyWithFeedback(mbLive.code, 'code', tx('mailbox.class_code_copied', 'Class code copied to clipboard.'))} title={t('mailbox.copy_class_code') || 'Copy class code'}>
+                <button type="button" data-help-key="class_mailbox_live_code" className={`w-full min-h-11 bg-indigo-50 border-2 border-indigo-200 hover:border-indigo-400 rounded-2xl p-4 mb-3 text-center cursor-pointer ${mbFocusBtn}`} onClick={() => copyWithFeedback(mbLive.code, 'code', tx('mailbox.class_code_copied', 'Class code copied to clipboard.'))} title={t('mailbox.copy_class_code') || 'Copy class code'}>
                   <span className="block text-xs font-bold uppercase tracking-widest text-indigo-800 mb-1">
                     {copiedState.kind === 'code' ? (t('mailbox.class_code_copied_short') || 'Class code copied!') : (t('mailbox.class_code_tap_to_copy') || 'Class code (tap to copy)')}
                   </span>
@@ -800,11 +802,11 @@ function ClassMailboxSetupView(props) {
                     );
                   })}</ul>}
                 </div>
-                <button type="button" role="switch" aria-checked={mbMode === 'sync'} onClick={() => setMbMode(m => m === 'sync' ? 'async' : 'sync')} className={`w-full min-h-11 flex items-center justify-between gap-2 text-xs font-bold rounded-lg px-3 py-2 mb-2 border text-start ${mbFocusBtn} ${mbMode === 'sync' ? 'text-emerald-900 bg-emerald-50 border-emerald-300' : 'text-sky-900 bg-sky-50 border-sky-300'}`}>
+                <button type="button" role="switch" data-help-key="class_mailbox_pacing_switch" aria-checked={mbMode === 'sync'} onClick={() => setMbMode(m => m === 'sync' ? 'async' : 'sync')} className={`w-full min-h-11 flex items-center justify-between gap-2 text-xs font-bold rounded-lg px-3 py-2 mb-2 border text-start ${mbFocusBtn} ${mbMode === 'sync' ? 'text-emerald-900 bg-emerald-50 border-emerald-300' : 'text-sky-900 bg-sky-50 border-sky-300'}`}>
                   <span>{mbMode === 'sync' ? _alloS2T("share_surfaces.ui.teacher_led_students_follow_your_screen", "Teacher-led: students follow your screen (tap to switch)") : _alloS2T("share_surfaces.ui.student_paced_students_explore_independently", "Student-paced: students explore independently (tap to switch)")}</span>
                   <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-black uppercase ${mbMode === 'sync' ? 'bg-emerald-700 text-white' : 'bg-sky-700 text-white'}`}>{mbMode === 'sync' ? _alloS2T("share_surfaces.ui.sync", "Sync") : _alloS2T("share_surfaces.ui.self_paced", "Self-paced")}</span>
                 </button>
-                <button type="button" onClick={shareFullPackToMailbox} disabled={mbBusy} className={`w-full min-h-11 flex items-center justify-center gap-2 text-xs font-bold text-indigo-800 hover:text-indigo-900 bg-indigo-50 border border-indigo-300 hover:border-indigo-400 rounded-lg p-2 disabled:opacity-60 mb-2 ${mbFocusBtn}`}>
+                <button type="button" data-help-key="class_mailbox_resend_pack" onClick={shareFullPackToMailbox} disabled={mbBusy} className={`w-full min-h-11 flex items-center justify-center gap-2 text-xs font-bold text-indigo-800 hover:text-indigo-900 bg-indigo-50 border border-indigo-300 hover:border-indigo-400 rounded-lg p-2 disabled:opacity-60 mb-2 ${mbFocusBtn}`}>
                   {t('mailbox.re_send_full_pack_troubleshooting_it') || 'Re-send full pack (troubleshooting — it already syncs automatically)'}
                 </button>
                 <p className="text-xs text-slate-600 mb-2 text-center">{t('mailbox.your_resource_pack_shares_to_the') || 'Your resource pack shares to the class automatically, like a regular live session.'}</p>
@@ -838,11 +840,11 @@ function ClassMailboxSetupView(props) {
                       </div>
                     </div>
                   ) : (
-                    <button type="button" onClick={() => setMbDirectionsDraft({})} className={`w-full min-h-11 flex items-center justify-center gap-2 text-xs font-bold text-emerald-900 hover:text-emerald-950 bg-emerald-50 border border-emerald-300 hover:border-emerald-400 rounded-lg p-2 mb-1.5 ${mbFocusBtn}`}>
+                    <button type="button" data-help-key="class_mailbox_directions_send_home" onClick={() => setMbDirectionsDraft({})} className={`w-full min-h-11 flex items-center justify-center gap-2 text-xs font-bold text-emerald-900 hover:text-emerald-950 bg-emerald-50 border border-emerald-300 hover:border-emerald-400 rounded-lg p-2 mb-1.5 ${mbFocusBtn}`}>
                       <ClipboardList size={13} aria-hidden="true" /> {t('mailbox.write_assignment_directions') || 'Write assignment directions'}
                     </button>
                   )}
-                  <button type="button" onClick={sendPackHome} disabled={mbBusy} className={`w-full min-h-11 flex items-center justify-center gap-2 text-xs font-bold text-amber-900 hover:text-amber-950 bg-amber-50 border border-amber-300 hover:border-amber-400 rounded-lg p-2 disabled:opacity-60 ${mbFocusBtn}`}>
+                  <button type="button" data-help-key="class_mailbox_directions_send_home" onClick={sendPackHome} disabled={mbBusy} className={`w-full min-h-11 flex items-center justify-center gap-2 text-xs font-bold text-amber-900 hover:text-amber-950 bg-amber-50 border border-amber-300 hover:border-amber-400 rounded-lg p-2 disabled:opacity-60 ${mbFocusBtn}`}>
                     <FolderDown size={13} aria-hidden="true" /> {t('mailbox.send_home_saves_on_student_devices') || 'Send home (saves on student devices)'}
                   </button>
                   <p className="text-xs text-slate-600 mt-1 text-center">{t('mailbox.students_keep_the_pack_directions_on') || 'Students keep the pack + directions on their device for homework — no code needed at home.'}</p>
@@ -877,7 +879,7 @@ function ClassMailboxSetupView(props) {
                     </div>
                   )}
                 </div></>}
-                <button type="button" onClick={requestEndLiveSession} className={`w-full min-h-11 text-xs font-bold text-rose-800 hover:bg-rose-100 bg-rose-50 border border-rose-300 rounded-lg p-2 ${mbFocusBtn}`}>{t('mailbox.end_session') || 'End session'}</button>
+                <button type="button" data-help-key="class_mailbox_end_session" onClick={requestEndLiveSession} className={`w-full min-h-11 text-xs font-bold text-rose-800 hover:bg-rose-100 bg-rose-50 border border-rose-300 rounded-lg p-2 ${mbFocusBtn}`}>{t('mailbox.end_session') || 'End session'}</button>
               </div>
             )}
             {copiedState.message && <p role="status" aria-live="polite" aria-atomic="true" className="sr-only">{copiedState.message}</p>}

@@ -285,7 +285,7 @@
                     </li>
                     <li>
                         <h3>Verify</h3>
-                        <p>Check the web version against review criteria and run automated accessibility tests.</p>
+                        <p>Check the web version against review criteria, run automated accessibility tests, and compare signed numbers, units, and wording against the source.</p>
                     </li>
                     <li>
                         <h3>Improve</h3>
@@ -296,7 +296,7 @@
                         <p>Prepare a web page, a report and a PDF with reading structure. Teams can also check the PDF structure with veraPDF.</p>
                     </li>
                 </ol>
-                <div class="pipeline-note"><strong>One score cannot prove accessibility.</strong> Compare the original with the repaired copy. Do the headings still make sense? Are the numbers in the right table cells? Can a reader understand each image description?</div>
+                <div class="pipeline-note"><strong>One score cannot prove accessibility &mdash; even a score of 100.</strong> Compare the original with the exact downloaded file. Check signed values, units, and row labels, answer the original question from the accessible reading order alone, and review every outstanding hold in a batch report before sharing.</div>
             </div>
         </section>
 
@@ -339,6 +339,18 @@
                         invoked. Do not use either route for protected data unless your organization has approved the
                         complete environment and workflow.</p>
                 </aside>
+                <aside class="boundary-panel" aria-labelledby="remediation-storage-heading" style="margin-top:16px">
+                    <h3 id="remediation-storage-heading">Shared-device storage controls in the browser workspace</h3>
+                    <p>Before choosing files, set <strong>Save work on this device</strong> (your choice is remembered):
+                        choose <strong>This tab only</strong> on a shared computer to stop new automatic document copies
+                        and recovery downloads (save manually before leaving; earlier stored copies, manual downloads,
+                        and provider policies stay separate); choose <strong>Resume for 24 hours</strong> to reopen
+                        recent results on the device without extending their original expiry on reopen; or choose
+                        <strong>Resume and download a project</strong> for single documents to download a portable
+                        project file after completed ranges. See the
+                        <a href="guide/make-a-document-accessible.html">teacher remediation guide</a> and
+                        <a href="guide/saving-and-storage.html">saving and storage guide</a>.</p>
+                </aside>
             </div>
         </section>
 
@@ -358,16 +370,27 @@
                             coherent structure?</p>
                     </article>
                     <article class="evidence-card"><strong>02</strong>
-                        <h3>HTML checks</h3>
-                        <p>What do the current rubric review, axe-core, and IBM Equal Access runs find in the exact
-                            rendered HTML?</p>
+                        <h3>HTML &amp; numeric checks</h3>
+                        <p>What do the current rubric review, axe-core, IBM Equal Access, and signed-value, unit, and
+                            wording checks find in the exact rendered HTML and reading order?</p>
                     </article>
                     <article class="evidence-card"><strong>03</strong>
                         <h3>PDF structure</h3>
-                        <p>Does the exported PDF pass internal preflight and, when available, independent local PDF/UA-1
-                            validation with veraPDF?</p>
+                        <p>Does the exported PDF pass internal preflight, wording comparison, and &mdash; when available
+                            &mdash; independent local PDF/UA-1 validation with veraPDF?</p>
                     </article>
                 </div>
+                <aside class="boundary-panel" aria-labelledby="remediation-alt-formats-heading" style="margin-top:20px">
+                    <h3 id="remediation-alt-formats-heading">Check signed values, batch holds, and <code>-REVIEW.brf</code> braille warnings</h3>
+                    <p>Automated checks flag moved minus signs, changed units, altered fractions or operators, and
+                        wording shifts as requiring human review &mdash; even when an automated score reaches 100.
+                        Inspect flagged source excerpts, verify list numbering and accessible form alternatives in
+                        static exports, and check batch counts before sharing. When uncontracted Grade-1 braille
+                        fallback omits unsupported (such as non-Latin) characters, AlloFlow appends
+                        <code>-REVIEW.brf</code> to the filename and reports the omitted count: arrange review by a
+                        proficient braille reader and provide a usable alternative (such as accessible HTML, DOCX, EPUB,
+                        or narration) before distribution.</p>
+                </aside>
             </div>
         </section>
 

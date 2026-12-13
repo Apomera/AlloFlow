@@ -295,7 +295,7 @@ describe('Wave 69 — 40 Verified Starter Packs & Sound Check Level 1 Syllable H
       expect(report.counts.look, `${id} look`).toBe(0);
       if (id === 'oer_multilingual_family_kit') {
         const parts = VERIFY.readParts(built.html);
-        expect(parts.lesson.bilingual.codes).toEqual([...ALL_10, 'ln', 'rw', 'rn', 'ps']);
+        expect(parts.lesson.bilingual.codes).toEqual([...ALL_10, 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl']);
       }
     }
 

@@ -1,4 +1,4 @@
-import { mailboxLiveSource } from './helpers/mailbox_live.js';
+import { loadMailboxLive, mailboxLiveSource } from './helpers/mailbox_live.js';
 // Mailbox poll cadence (2026-07-28).
 //
 // `_alloNextPollDelay` has two relaxations — a park while the tab is hidden and
@@ -189,5 +189,67 @@ describe('the session-doc pump follows the same policy', () => {
     const close = mailboxLiveSource.slice(mailboxLiveSource.indexOf('dc.onclose = () => {'), mailboxLiveSource.indexOf('scheduleRetry();', mailboxLiveSource.indexOf('dc.onclose = () => {')));
     expect(close).toContain('_alloMbSetRtcOpen(false);');
     expect(close).toContain('mbPollNowRef.current?.();');
+  });
+
+  it('widens the doc-poll piggyback window for WebRTC so upgraded students skip standalone dget', () => {
+    // Regression guard: README once documented a broken 8s RTC poll vs 4s feedWindow
+    // that triggered 1.8s standalone dget polls. With ALLO_MB_RTC_POLL_MS = 20000 and
+    // feedWindow = ALLO_MB_RTC_POLL_MS * 1.4 (28000ms), max-jitter recv (22000ms) stays
+    // inside the piggyback window and never hammers standalone dget.
+    expect(anti).toContain('const feedWindow = st.rtcOpen ? ALLO_MB_RTC_POLL_MS * 1.4 : 4000;');
+    vi.spyOn(Math, 'random').mockReturnValue(1); // worst-case +10% jitter
+    const maxRtcPollMs = nextPollDelay({ baseMs: 20000, idleMs: 0 });
+    expect(maxRtcPollMs).toBe(22000);
+    expect(20000 * 1.4).toBeGreaterThan(maxRtcPollMs + 5000); // >5s RTT headroom
+  });
+
+  it('immediately marks rtcOpen on dc.onopen and clears it on failed connection or teardown', () => {
+    const win = new EventTarget();
+    const live = loadMailboxLive(win);
+    const channel = { readyState: 'connecting', send: vi.fn(), close: vi.fn() };
+    const pc = {
+      connectionState: 'connecting',
+      createDataChannel: () => channel,
+      createOffer: () => new Promise(() => {}),
+      setLocalDescription: vi.fn(),
+      close: vi.fn(),
+    };
+    vi.stubGlobal('RTCPeerConnection', class { constructor() { return pc; } });
+    const setRtcOpen = vi.fn();
+    const pollNow = vi.fn();
+    const dispose = live.connectStudent({
+      mbStudent: { code: 'AB2CD', url: 'https://example.test/exec', uid: 'mb-student1', participant: 'pt' },
+      mbRtcRef: { current: null },
+      _alloMailboxRtcConfig: () => ({}),
+      warnLog: vi.fn(),
+      mbNicknameRef: { current: 'Fox' },
+      mbHandRef: { current: false },
+      applyMbDownPayload: vi.fn(),
+      _alloMbSetRtcOpen: setRtcOpen,
+      mbPollNowRef: { current: pollNow },
+      _alloWaitIceComplete: vi.fn(),
+      _alloMailboxCallWithRetry: vi.fn(),
+    });
+    try {
+      // Opening the data channel widens the bridge piggyback window immediately,
+      // without waiting for the next recv poll cycle.
+      channel.readyState = 'open';
+      channel.onopen();
+      expect(setRtcOpen).toHaveBeenLastCalledWith(true);
+
+      // Connection failure before dc.onclose immediately reverts to fast mailbox polling.
+      pc.connectionState = 'failed';
+      pc.onconnectionstatechange();
+      expect(setRtcOpen).toHaveBeenLastCalledWith(false);
+      expect(pollNow).toHaveBeenCalledOnce();
+
+      // Re-open, then dispose without dc.onclose firing: cleanupPeer still clears rtcOpen.
+      channel.onopen();
+      expect(setRtcOpen).toHaveBeenLastCalledWith(true);
+    } finally {
+      dispose();
+      vi.unstubAllGlobals();
+    }
+    expect(setRtcOpen).toHaveBeenLastCalledWith(false);
   });
 });

@@ -9,19 +9,19 @@ narrative lives in `FEATURE_INVENTORY.md`; this file is the count-and-name layer
 
 | Registry | Count |
 | --- | ---: |
-| commands | 204 |
+| commands | 416 |
 | panels | 34 |
 | resourceTypes | 25 |
-| sidebarControls | 19 |
+| sidebarControls | 18 |
 | stemTools | 152 |
 | selTools | 72 |
-| alloPacks | 67 |
-| hubCards | 77 |
+| alloPacks | 101 |
+| hubCards | 82 |
 | appsScripts | 6 |
-| modules | 222 |
+| modules | 246 |
 | langPacks | 63 |
-| unitTestFiles | 9654 |
-| e2eSpecs | 1956 |
+| unitTestFiles | 10710 |
+| e2eSpecs | 1964 |
 
 ## Command palette
 
@@ -30,28 +30,86 @@ Every user-reachable action has a palette entry. `roles` is who may run it; `ope
 | id | label | roles | opens | gated |
 | --- | --- | --- | --- | --- |
 | advice |  |  |  |  |
+| ai_setup_close | Close AI setup |  |  |  |
+| ai_setup_describe | Read AI setup status |  |  |  |
+| ai_setup_list_actions | List AI setup actions |  |  |  |
+| ai_setup_open_recovery | Open Canvas recovery manager |  |  |  |
 | app_tour | Show me around the app | all |  |  |
 | apply_lesson_template | Start from a saved template | teacher |  |  |
-| assumptions | Assumptions and uncertainties |  |  |  |
+| assumptions |  |  |  |  |
+| audit_close_cancel | Cancel and keep editing audit |  |  |  |
+| audit_close_describe | Describe unsaved audit dialog |  |  |  |
+| audit_close_discard | Discard audit work and close |  |  |  |
+| audit_close_list_actions | List unsaved audit actions |  |  |  |
+| audit_close_save | Save project and close audit |  |  |  |
 | check_assignment_progress | Check assignment progress | student |  |  |
 | clear_my_answers | Clear my answers (start over) | all |  |  |
 | clear_workspace | Clear everything and start fresh | teacher |  |  |
 | close_current_surface | Close the current surface | all |  |  |
 | close_read_this_page | Close the page reader | all |  |  |
+| confirm_dialog_accept | Confirm dialog action |  |  |  |
+| confirm_dialog_cancel | Cancel confirmation dialog |  |  |  |
+| confirm_dialog_describe | Read confirmation dialog |  |  |  |
+| confirm_dialog_list_actions | List confirmation dialog actions |  |  |  |
 | create_activity_rubric | Create a rubric for this activity | teacher |  | yes |
 | create_lesson | Create a lesson (tell me the topic) | teacher |  |  |
+| creator_save_cancel | Cancel save |  |  |  |
+| creator_save_confirm | Save lesson file to this device |  |  |  |
+| creator_save_describe | Describe save lesson dialog |  |  |  |
+| creator_save_list_actions | List save dialog actions |  |  |  |
+| creator_save_read_filename | Read filename |  |  |  |
+| creator_save_set_filename | Set filename |  |  |  |
+| creator_save_set_scope | Choose lesson only or full project |  |  |  |
 | cycle_reading_theme | Change the reading theme | all |  |  |
+| delivery_cancel | Close delivery review |  |  |  |
+| delivery_describe | Describe live delivery review options |  |  |  |
+| delivery_launch_live | Open a student-facing live sharing option |  |  |  |
+| delivery_list_actions | List delivery review actions |  |  |  |
+| delivery_open_export | Open Print, PDF, or Lesson File export |  |  |  |
+| delivery_open_options | Return to live connection options |  |  |  |
+| delivery_open_prep | Open private live lesson preparation |  |  |  |
+| delivery_start_walkthrough | Preview private spoken walkthrough |  |  |  |
 | describe_current_media | Describe the current media | all |  |  |
 | describe_current_screen | Describe the current screen | all |  |  |
+| directions_add_goal | Add a student goal |  |  |  |
+| directions_auto_draft | Auto-draft directions and goals |  |  |  |
+| directions_cancel | Close assignment directions |  |  |  |
+| directions_describe | Read assignment directions draft |  |  |  |
+| directions_list_actions | List assignment directions actions |  |  |  |
+| directions_save | Save directions to lesson |  |  |  |
+| directions_set_body | Dictate directions text |  |  |  |
+| directions_set_due | Set directions due date |  |  |  |
+| directions_set_title | Set directions title |  |  |  |
 | edit_assignment_directions | Edit assignment directions | teacher |  | yes |
-| evidence | Evidence and lesson connections |  |  |  |
+| educator_hub_close | Close Educator Hub |  |  |  |
+| educator_hub_describe | Describe Educator Hub tools |  |  |  |
+| educator_hub_list_actions | List Educator Hub actions |  |  |  |
+| educator_hub_open_tool | Open an Educator Hub tool |  |  |  |
+| end_session_confirm | End live session now |  |  |  |
+| end_session_describe | Describe end-session review |  |  |  |
+| end_session_keep_open | Keep live session open |  |  |  |
+| end_session_list_actions | List end-session actions |  |  |  |
+| evidence |  |  |  |  |
+| export_cancel | Close Print and Export review |  |  |  |
+| export_confirm | Print or download the reviewed export |  |  |  |
+| export_describe | Describe Print and Export review |  |  |  |
+| export_list_actions | List Print and Export actions |  |  |  |
+| export_menu_close | Close export menu |  |  |  |
+| export_menu_describe | Describe export menu |  |  |  |
+| export_menu_ims | Download IMS Common Cartridge package |  |  |  |
+| export_menu_list_actions | List export menu choices |  |  |  |
+| export_menu_preview | Open Document Builder preview mode |  |  |  |
+| export_menu_qti | Download QTI package |  |  |  |
 | export_pack | Download the lesson pack | all |  |  |
+| export_set_mode | Switch export format (Print, Worksheet, HTML, or Slides) |  |  |  |
+| export_set_theme | Switch export visual theme |  |  |  |
+| export_toggle_answer_key | Include or hide the teacher answer key |  |  |  |
 | find_reading | Find the right book | all | readingLibrary |  |
 | font_bigger | Make the text bigger | all |  |  |
 | font_reset | Reset the text size | all |  |  |
 | font_smaller | Make the text smaller | all |  |  |
 | generate_analysis | Analyze this source | student |  |  |
-| generate_full_pack | Generate the Full Pack | teacher |  |  |
+| generate_full_pack | Generate the Full Pack |  |  |  |
 | generate_glossary | Make a vocabulary glossary |  |  |  |
 | generate_outline | Make a concept outline |  |  |  |
 | generate_quiz | Make a quiz from this |  |  |  |
@@ -59,14 +117,38 @@ Every user-reachable action has a palette entry. `roles` is who may run it; `ope
 | generate_simplified | Simplify this text |  |  |  |
 | go_back | Go back | all |  |  |
 | go_dashboard | Go to the dashboard | all | dashboard |  |
+| group_session_close | Close class groups |  |  |  |
+| group_session_create | Create a new class group |  |  |  |
+| group_session_describe | List class groups and member counts |  |  |  |
+| group_session_list_actions | List class group actions |  |  |  |
+| hints_modal_apply_hint | Apply a hint by number |  |  |  |
+| hints_modal_clear_messages | Clear recent messages |  |  |  |
+| hints_modal_close | Close hints and messages |  |  |  |
+| hints_modal_describe | Summarize hints and recent messages |  |  |  |
+| hints_modal_list_actions | List hints and messages actions |  |  |  |
+| hints_modal_read_hints | Read available hints |  |  |  |
+| hints_modal_read_messages | Read recent messages |  |  |  |
+| info_modal_close | Close info dialog |  |  |  |
+| info_modal_describe | Describe info dialog |  |  |  |
+| info_modal_list_actions | List info dialog actions |  |  |  |
+| info_modal_tab | Switch info tab |  |  |  |
 | jump_to_lesson_plan | Jump to my lesson plan |  |  |  |
 | launch_flashcards | Study with flashcards | all |  |  |
+| learning_hub_close | Close Learning Hub |  |  |  |
+| learning_hub_describe | Describe Learning Hub studios |  |  |  |
+| learning_hub_list_actions | List Learning Hub actions |  |  |  |
+| learning_hub_open_tool | Open a Learning Hub studio |  |  |  |
 | lesson |  |  |  |  |
 | line_spacing_less | Decrease line spacing | all | selHub |  |
 | line_spacing_more | Increase line spacing | all |  |  |
 | list_current_actions | List available actions | all |  |  |
 | next_assignment_step | What should I do next? | student |  |  |
 | next_read_this_page | Read the next item | all |  |  |
+| notebook_close | Close notebook |  |  |  |
+| notebook_describe | Describe notebook |  |  |  |
+| notebook_list_actions | List notebook actions |  |  |  |
+| notebook_list_entries | List notebook entries |  |  |  |
+| notebook_open_entry | Open notebook entry |  |  |  |
 | onboarding_educator_tools | Choose Educator Tools | all |  |  |
 | onboarding_full_platform | Choose Full Platform | all |  |  |
 | onboarding_guided_setup | Choose Guided Setup | all |  |  |
@@ -93,7 +175,7 @@ Every user-reachable action has a palette entry. `roles` is who may run it; `ope
 | open_discussion_builder | Build a class discussion |  |  |  |
 | open_document_builder | Open the Document Builder |  | exportPreview |  |
 | open_dynamic_assessment | Open Dynamic Assessment | teacher | dynamicAssessment |  |
-| open_educator_hub | Open the Educator Hub | teacher | educatorHub |  |
+| open_educator_hub | Open Educator Tools | teacher | educatorHub |  |
 | open_export_menu | Open the export menu |  | exportMenu |  |
 | open_fluency_maze | Open the Fluency Maze |  |  |  |
 | open_free_forms | Open Free Forms | all | stemLab |  |
@@ -104,6 +186,7 @@ Every user-reachable action has a palette entry. `roles` is who may run it; `ope
 | open_leadership_hub | Open the Leadership Hub | teacher |  |  |
 | open_learning_hub | Open the Learning Hub | all | learningHub |  |
 | open_learning_web_explorer | Open Learning Web: Explore | all | learningWebExplorer |  |
+| open_lesson_map | Open Lesson Map |  |  |  |
 | open_lesson_revision | Revise an existing lesson | teacher |  |  |
 | open_lingua_practice | Open Lingua Practice | all | linguaPractice |  |
 | open_lit_lab | Open Lit Lab | all | litLab |  |
@@ -155,14 +238,25 @@ Every user-reachable action has a palette entry. `roles` is who may run it; `ope
 | pipeline_stop | Stop the running fix | teacher |  |  |
 | pipeline_tour | Show me around these results | teacher |  |  |
 | pipeline_verification | Go to pipeline verification | teacher |  |  |
-| plan_full_pack | Plan a Full Pack | teacher |  |  |
-| possibilities | Possibilities |  |  |  |
+| plan_full_pack | Plan a Full Pack |  |  |  |
+| possibilities |  |  |  |  |
 | preview_assignment_as_student | Preview the shared assignment as a student | teacher |  | yes |
 | previous_read_this_page | Read the previous item | all |  |  |
+| project_settings_close | Close project settings |  |  |  |
+| project_settings_describe | Read project settings |  |  |  |
+| project_settings_list_actions | List project settings actions |  |  |  |
+| project_settings_preset | Apply learner preset |  |  |  |
+| project_settings_toggle | Toggle a learner permission or support |  |  |  |
+| prompt_dialog_accept_default | Accept current prompt value |  |  |  |
+| prompt_dialog_cancel | Cancel prompt dialog |  |  |  |
+| prompt_dialog_choose | Choose a prompt option |  |  |  |
+| prompt_dialog_describe | Read prompt dialog |  |  |  |
+| prompt_dialog_list_actions | List prompt dialog actions |  |  |  |
+| prompt_dialog_submit | Enter prompt value |  |  |  |
 | read_assignment_directions | Read my directions aloud | student |  |  |
 | read_media_descriptions | Read all media descriptions | all |  |  |
 | read_this_page | Read this page to me | all | readThisPage |  |
-| rebuild_lesson_step | Rebuild one step of the plan | teacher |  |  |
+| rebuild_lesson_step | Rebuild one step of the plan |  |  |  |
 | repeat_last_response | Repeat the last response | all | educatorHub |  |
 | repeat_read_this_page | Repeat the current item | all |  |  |
 | report_problem | Report a problem | all |  |  |
@@ -176,15 +270,31 @@ Every user-reachable action has a palette entry. `roles` is who may run it; `ope
 | resource_previous | Open the previous resource |  |  |  |
 | resource_read | Read the current resource |  |  |  |
 | resource_read_media | Read media descriptions |  |  |  |
-| response | Draft deliverable |  |  |  |
+| response |  |  |  |  |
 | resume_latest_work | Resume my latest work | all |  |  |
 | resume_read_this_page | Resume page reading | all |  |  |
 | return_to_start | Return to Start | all |  |  |
 | review_teacher_feedback | Review teacher feedback | student |  |  |
-| revision | Revision |  |  |  |
-| run_lesson_blueprint | Generate the lesson plan | teacher |  |  |
+| revision |  |  |  |  |
+| rtp_close | Close Read This Page |  |  |  |
+| rtp_describe | Describe Read This Page |  |  |  |
+| rtp_list_actions | List reader actions |  |  |  |
+| rtp_next | Next reader item |  |  |  |
+| rtp_pause | Pause reader |  |  |  |
+| rtp_play | Start reading this page |  |  |  |
+| rtp_previous | Previous reader item |  |  |  |
+| rtp_repeat | Repeat current item |  |  |  |
+| rtp_resume | Resume reader |  |  |  |
+| rtp_stop | Stop reading |  |  |  |
+| run_lesson_blueprint | Generate the lesson plan |  |  |  |
 | save_my_work | Save my work | student |  |  |
 | send_teacher_signal | Ask my teacher for help | student |  |  |
+| session_modal_close | Close live session dialog |  |  |  |
+| session_modal_describe | Read live class session status |  |  |  |
+| session_modal_list_actions | List live session actions |  |  |  |
+| session_modal_open_groups | Open class groups |  |  |  |
+| session_modal_request_end | Review ending live session |  |  |  |
+| session_modal_toggle_mode | Switch teacher or student pacing mode |  |  |  |
 | set_adventure_reading_practice | Set Adventure scene reading practice | all |  |  |
 | set_adventure_typing_pace | Set Adventure typing pace | all |  |  |
 | set_font_size | Set the text size (say a number) | all |  |  |
@@ -195,29 +305,69 @@ Every user-reachable action has a palette entry. `roles` is who may run it; `ope
 | set_ui_language | Change the interface language | all |  |  |
 | share_assignment | Share this assignment | teacher |  | yes |
 | show_success_criteria | Show the success criteria | student |  |  |
-| stakeholders | People, systems, and constraints |  |  |  |
-| start_lesson_blueprint | Blueprint Mode — build a lesson | teacher |  |  |
+| signal_clear | Clear active signal |  |  |  |
+| signal_close | Close teacher signal panel |  |  |  |
+| signal_describe | Describe teacher signal panel |  |  |  |
+| signal_list_actions | List teacher signal choices |  |  |  |
+| signal_send | Send a teacher signal |  |  |  |
+| source_gen_close | Close source generator |  |  |  |
+| source_gen_describe | Describe source generator |  |  |  |
+| source_gen_generate | Generate source passage |  |  |  |
+| source_gen_list_actions | List source generator actions |  |  |  |
+| source_gen_set_length | Set passage length |  |  |  |
+| source_gen_set_level | Set reading level |  |  |  |
+| source_gen_set_tone | Set passage tone |  |  |  |
+| source_gen_set_topic | Set passage topic |  |  |  |
+| stakeholders |  |  |  |  |
+| start_lesson_blueprint | Blueprint Mode — build a lesson |  |  |  |
+| start_lesson_walkthrough | Preview walkthrough of this lesson |  |  |  |
 | start_test_prep_hands_free | Start hands-free Test Prep | all |  |  |
 | stop_reading | Stop reading aloud | all |  |  |
+| storybook_export_close | Close Storybook Export |  |  |  |
+| storybook_export_describe | Describe Adventure Storybook export |  |  |  |
+| storybook_export_list_actions | List storybook export actions |  |  |  |
+| storybook_export_run | Export Adventure Storybook |  |  |  |
 | submit_work | Submit my work | student |  |  |
 | suggest_contextual_next_steps | Suggest 3 next steps |  |  |  |
 | surprise_me_contextually | Surprise me with a useful next step |  |  |  |
 | switch_theme | Switch the theme (light / dark / high contrast) | all |  |  |
 | test_prep_hands_free_status | Check Test Prep voice status | all | researchHub |  |
+| text_settings_close | Close text settings |  |  |  |
+| text_settings_describe | Read text settings |  |  |  |
+| text_settings_font | Change reading font |  |  |  |
+| text_settings_list_actions | List text settings actions |  |  |  |
+| text_settings_size | Adjust text size |  |  |  |
+| text_settings_spacing | Adjust line spacing |  |  |  |
+| text_settings_theme | Change reading theme |  |  |  |
+| text_settings_toggle | Toggle reading support |  |  |  |
+| timer_close | Close study timer |  |  |  |
+| timer_describe | Read study timer status |  |  |  |
+| timer_list_actions | List study timer actions |  |  |  |
+| timer_pause | Pause study timer |  |  |  |
+| timer_reset | Reset study timer |  |  |  |
+| timer_set_minutes | Set study timer duration |  |  |  |
+| timer_set_task | Set study timer task label |  |  |  |
+| timer_start | Start study timer |  |  |  |
 | toggle_animations | Turn animations off (reduced motion) | all |  |  |
 | toggle_bot | Show or hide AlloBot | all |  |  |
 | toggle_cloud_sync | Turn cloud sync on or off | teacher |  |  |
 | toggle_color_overlay | Toggle the color overlay | all |  |  |
 | toggle_dictation | Toggle dictation | all |  |  |
-| toggle_focus_mode | Toggle focus mode | all |  |  |
+| toggle_focus_mode | Toggle Bionic Reading | all |  |  |
 | toggle_help_mode | Toggle help mode | all |  |  |
-| toggle_line_focus | Toggle line focus | all |  |  |
+| toggle_line_focus | Toggle Paragraph Spotlight | all |  |  |
 | toggle_mute | Mute or unmute all audio | all |  |  |
 | toggle_reading_ruler | Toggle the reading ruler | all |  |  |
 | toggle_socratic | Toggle the Socratic chat | student |  |  |
 | toggle_visual_supports | Toggle visual supports | all |  |  |
-| tradeoffs | Tradeoffs and alternatives |  |  |  |
+| tradeoffs |  |  |  |  |
+| translate_cancel | Close translation dialog |  |  |  |
+| translate_confirm | Start translation |  |  |  |
+| translate_describe | Describe translation dialog |  |  |  |
 | translate_document | Translate this document (say a language) | teacher |  |  |
+| translate_list_actions | List translation actions |  |  |  |
+| translate_set_language | Choose target language |  |  |  |
+| translate_set_scope | Choose translation scope |  |  |  |
 | tutorial_describe | Describe the tutorial step |  |  |  |
 | tutorial_exit | Exit the tutorial |  |  |  |
 | tutorial_focus | Focus the current guided tool |  |  |  |
@@ -226,13 +376,75 @@ Every user-reachable action has a palette entry. `roles` is who may run it; `ope
 | tutorial_previous | Go to the previous tutorial step |  |  |  |
 | tutorial_review_latest | Review the latest guided resource |  |  |  |
 | tutorial_skip | Skip the current guided step |  |  |  |
+| udl_guide_ask | Ask AI Guide a question |  |  |  |
+| udl_guide_close | Close AI Guide |  |  |  |
+| udl_guide_describe | Describe AI Guide and Assistant |  |  |  |
+| udl_guide_list_actions | List AI Guide actions |  |  |  |
+| udl_guide_read_reply | Read last assistant reply |  |  |  |
+| udl_guide_save_chat | Save guide advice or chat |  |  |  |
+| udl_guide_toggle_expand | Expand or collapse AI Guide |  |  |  |
 | undo_settings | Undo my last settings change | teacher |  |  |
+| url_source_close | Close resource finder |  |  |  |
+| url_source_describe | Describe resource finder |  |  |  |
+| url_source_fetch | Import article from URL |  |  |  |
+| url_source_list_actions | List resource finder actions |  |  |  |
+| url_source_pick_result | Select a search result |  |  |  |
+| url_source_run_search | Search online for educational resources |  |  |  |
+| url_source_set_query | Set online search topic |  |  |  |
+| url_source_set_url | Set URL to import |  |  |  |
 | use_contextual_suggestion | Use a suggested next step |  | videoStudio |  |
 | use_gemini_canvas | Use AlloFlow inside Gemini Canvas |  |  |  |
+| viewer_back_to_map | Return to Lesson Map |  |  |  |
+| viewer_deliver | Save, export, share, or open live review |  |  |  |
+| viewer_describe | Describe the open Lesson Map resource |  |  |  |
+| viewer_list_actions | List Lesson Viewer voice actions |  |  |  |
+| viewer_next | Open next built resource |  |  |  |
+| viewer_previous | Open previous built resource |  |  |  |
+| viewer_read | Read this resource aloud |  |  |  |
+| viewer_start_walkthrough | Start private spoken walkthrough preview |  |  |  |
+| visual_supports_close | Close visual supports |  |  |  |
+| visual_supports_describe | Describe visual supports |  |  |  |
+| visual_supports_list_actions | List visual supports actions |  |  |  |
+| visual_supports_tab | Switch visual supports tab |  |  |  |
+| voice_help_close | Close Voice Commands guide |  |  |  |
+| voice_help_describe | Read Voice Commands guide |  |  |  |
+| voice_help_list_actions | List guide actions |  |  |  |
+| voice_settings_close | Close voice settings |  |  |  |
+| voice_settings_describe | Read voice settings |  |  |  |
+| voice_settings_list_actions | List voice settings actions |  |  |  |
+| voice_settings_set_engine | Switch voice input engine |  |  |  |
+| voice_settings_speed | Adjust read-aloud speed |  |  |  |
+| voice_settings_toggle_patient | Toggle patient listening mode |  |  |  |
+| voice_settings_toggle_replies | Toggle spoken replies |  |  |  |
+| voice_settings_volume | Adjust voice volume |  |  |  |
 | voice_start | Start voice control | all |  |  |
 | voice_stop | Stop voice control | all |  |  |
-| zen_off | Exit focus view | all |  |  |
-| zen_on | Enter focus view | all |  |  |
+| walkthrough_autoplay | Play or pause continuous auto-preview walkthrough |  |  |  |
+| walkthrough_clear_cue | Clear private presenter cue on this step |  |  |  |
+| walkthrough_deliver | Save, export, share, or prepare live delivery |  |  |  |
+| walkthrough_describe | Describe current walkthrough step |  |  |  |
+| walkthrough_exit | Exit preview walkthrough |  |  |  |
+| walkthrough_jump | Jump to a specific walkthrough step |  |  |  |
+| walkthrough_list_cues | Review all private presenter cues |  |  |  |
+| walkthrough_list_steps | List all steps in this walkthrough |  |  |  |
+| walkthrough_move_step | Reorder the current step in this lesson |  |  |  |
+| walkthrough_next | Move to the next walkthrough step |  |  |  |
+| walkthrough_previous | Move to the previous walkthrough step |  |  |  |
+| walkthrough_read | Read the current step aloud |  |  |  |
+| walkthrough_readiness_check | Run a spoken lesson readiness check |  |  |  |
+| walkthrough_regenerate_current | Regenerate the current resource |  |  |  |
+| walkthrough_remove_current | Remove the current step from this lesson |  |  |  |
+| walkthrough_set_cue | Add a private presenter transition cue |  |  |  |
+| walkthrough_stop_build | Stop remaining background pack build |  |  |  |
+| walkthrough_student_filter | Toggle student-facing view or full teacher deck |  |  |  |
+| walkthrough_tweak_current | Adjust grade or language for this step |  |  |  |
+| whiteboard |  |  |  |  |
+| xp_modal_close | Close XP progress |  |  |  |
+| xp_modal_describe | Read level and XP progress |  |  |  |
+| xp_modal_list_actions | List XP dialog actions |  |  |  |
+| xp_modal_read_history | Read recent XP activities |  |  |  |
+| zen_off | Exit full-page reading | all |  |  |
+| zen_on | Enter full-page reading | all |  |  |
 
 ## Panels (surfaces a command can open)
 
@@ -247,7 +459,7 @@ Every user-reachable action has a palette entry. `roles` is who may run it; `ope
 | communityCatalog | Open the Community Catalog |
 | dashboard | Go to the dashboard |
 | dynamicAssessment | Open Dynamic Assessment |
-| educatorHub | Open the Educator Hub; Repeat the last response |
+| educatorHub | Open Educator Tools; Repeat the last response |
 | exportMenu | Open the export menu |
 | exportPreview | Open the Document Builder; Save project |
 | learningHub | Open the Learning Hub |
@@ -294,12 +506,11 @@ Every user-reachable action has a palette entry. `roles` is who may run it; `ope
 | simplified_format | Dialogue Script, Keep Source Format and Tone, Mock Advertisement, Narrative Story, News Report, Podcast Script, Poetry, Social Media Thread, Standard Text |
 | simplified_grade_level | 10th Grade, 11th Grade, 12th Grade, 1st Grade, 2nd Grade, 3rd Grade, 4th Grade, 5th Grade, 6th Grade, 7th Grade, 8th Grade, 9th Grade, College, Graduate Level, Kindergarten |
 | simplified_language | All Selected Languages, __app__ |
-| simplified_length | Condense (50%), Double (200%), Expand (125%), Extend (150%), Same as Source, Shorten (75%) |
+| simplified_length | Condense (50%), Double (200%), Expand (125%), Extend (150%), Same as Source, Shorten (75%), __custom__ |
 | simplified.diff_label | 1, 2, Both, Custom, None |
 | timeline.settings.mode_label | auto, cause-effect, chronological, hierarchy, intensity, lifecycle, narrative, procedural, size |
-| visuals_art_style | 3D Render, Comic Book Style, Isometric Diagram, Line Art, Pixel Art, Technical Blueprint, Watercolor, custom |
+| visuals_art_style | 3D Render, Comic Book Style, Default, Isometric Diagram, Line Art, Pixel Art, Technical Blueprint, Watercolor, custom |
 | visuals_layout_mode | auto, before-after, comparison, labeled-diagram, sequence, single |
-| visuals.image_style_source_aria | inherit, override |
 
 ## STEM Lab tools (152)
 
@@ -415,7 +626,7 @@ Every user-reachable action has a palette entry. `roles` is who may run it; `ope
 | perception | Perception Lab |
 | pets | Science of Pets Lab |
 | physics | Physics Simulator |
-| platetectonics | Plate Tectonics |
+| platetectonics | Plate Tectonics Earth Lab hero workbench, opaque starter chips & High-Contrast parity |
 | playlab | Sports Play & Coverage Lab |
 | printingpress | PrintingPress |
 | printlab | Print Lab |
@@ -535,77 +746,111 @@ Every user-reachable action has a palette entry. `roles` is who may run it; `ope
 | windowoftolerance | Window of Tolerance |
 | zones | Emotion Zones Plugin (Enhanced v2) |
 
-## AlloPacks (67)
+## AlloPacks (101)
 
 | file | title | grade | standards |
 | --- | --- | --- | --- |
 | academic_discourse_more_practice_grade6 | Thinking Together: More Practice | 6th Grade | CCSS.ELA-LITERACY.SL.6.1 (engage effectively in a range of collaborative discussions with diverse partners on grade 6 topics, texts and issues, building on othe |
 | academic_discourse_reading_space_grade6 | Thinking Together: A Reading-Space Decision | 6th Grade | CCSS.ELA-LITERACY.SL.6.1 (engage effectively in a range of collaborative discussions with diverse partners on grade 6 topics, texts and issues, building on othe |
+| acids_bases_buffers_titration_grade10_12 | Acids, Bases, Buffers & Titration Curves — Illustrated Edition | Grades 10-12 | NGSS HS-PS1-6 (refine the design of a chemical system by specifying a change in conditions that would produce increased amounts of products at equilibrium); NGS |
+| ai_literacy_verification_grade7_12 | AI Literacy, Verification & Lateral Reading — Illustrated Edition | Grades 7-12 | CCSS.ELA-LITERACY.RI.8.8 (delineate and evaluate the argument and specific claims in a text, assessing whether the reasoning is sound and the evidence is releva |
 | american_revolution_causes_grade5 | Causes of the American Revolution — How a Fight Becomes a War — Illustrated Edition | 5th Grade | C3 D2.His.1.3-5 (create and use a chronological sequence of related events); C3 D2.His.14.3-5 (explain probable causes and effects of events and developments); |
 | ancient_egypt_grade6 | Why Cities Grew on the Nile — Surplus, Specialists, and Writing — Illustrated Edition | 6th Grade | C3 Framework D2.His.14.6-8 (explain multiple causes and effects of events and developments in the past); C3 Framework D2.Geo.5.6-8 (analyze the combinations of |
 | area_perimeter_grade4 | Area and Perimeter — The Fence and the Floor — Illustrated Edition | 3rd-4th Grade | CCSS.MATH.CONTENT.3.MD.C.7 (relate area to the operations of multiplication and addition); CCSS.MATH.CONTENT.3.MD.D.8 (solve real world problems involving perim |
 | argument_evidence_grade6 | Says Who? — Claims, Evidence, and the Reasoning in Between — Illustrated Edition | 6th Grade | CCSS.ELA-LITERACY.RI.6.8 (trace and evaluate the argument and specific claims in a text, distinguishing claims that are supported by reasons and evidence from c |
+| argumentative_writing_counterclaims_grade10_12 | Argumentative Writing: Claims, Counterclaims & Synthesis — Illustrated Edition | Grades 10-12 | CCSS.ELA-LITERACY.W.11-12.1 (write arguments to support claims in an analysis of substantive topics or texts, using valid reasoning and relevant and sufficient |
 | body_systems_grade6 | Body Systems — The Team That Keeps You Alive — Illustrated Edition | 6th Grade | NGSS MS-LS1-3 (use argument supported by evidence for how the body is a system of interacting subsystems composed of groups of cells); CCSS.ELA-LITERACY.RST.6-8 |
 | cell_structure_grade7 | The Cell — The Smallest Living Factory — Illustrated Edition | 7th Grade | NGSS MS-LS1-1 (conduct an investigation to provide evidence that living things are made of cells, either one cell or many); NGSS MS-LS1-2 (develop and use a mod |
 | central_idea_grade7 | Central Idea and Evidence — Reading Like a Detective — Illustrated Edition | 7th Grade | CCSS.ELA-LITERACY.RI.7.2 (determine two or more central ideas in a text and analyze their development over the course of the text); CCSS.ELA-LITERACY.RI.7.1 (ci |
+| checks_balances_constitution_grade9_12 | Checks, Balances & Constitutional Interpretation — Illustrated Edition | Grades 9-12 | C3 Framework D2.Civ.1.9-12 (distinguish the powers and responsibilities of local, state, tribal, national, and international civic and political institutions); |
 | chemical_reactions_grade8 | Did Anything New Actually Form? — Reactions and Conservation of Mass — Illustrated Edition | 8th Grade | NGSS MS-PS1-2 (analyze and interpret data on the properties of substances before and after the substances interact to determine if a chemical reaction has occur |
+| chemistry_stoichiometry_reactions_grade10_12 | Chemical Reactions, Conservation of Mass & Stoichiometry — Illustrated Edition | Grades 10-12 | NGSS HS-PS1-7 (use mathematical representations to support the claim that atoms, and therefore mass, are conserved during a chemical reaction); NGSS HS-PS1-2 (c |
+| community_helpers_grade_k | Community Helpers, Goods & Services — Illustrated Edition | Kindergarten | C3 Framework D2.Civ.2.K-2 (explain how all people, not just official leaders, play important roles in a community); C3 Framework D2.Eco.3.K-2 (describe the good |
 | constitution_grade8 | The Constitution — Rules for the Rule-Makers — Illustrated Edition | 8th Grade | C3 D2.Civ.4.6-8 (explain the powers and limits of government institutions); C3 D2.Civ.3.6-8 (examine the origins and purposes of rules, laws, and key constituti |
 | context_clues_grade3 | The Words Around the Word — Working Out What It Means — Illustrated Edition | 3rd Grade | CCSS.ELA-LITERACY.L.3.4.A (use sentence-level context as a clue to the meaning of a word or phrase); CCSS.ELA-LITERACY.L.3.4.B (determine the meaning of a new w |
-| crew_ask_grade6_8 | Crew Launch Week 5: Asking for What You Need — Illustrated Edition | 6th-8th Grade | King Middle School HOWL Perseverance (advocate for learning through questions); CASEL Relationship Skills (communicating effectively; seeking or offering suppor |
-| crew_attention_grade6_8 | Crew Launch Week 9: Where Your Attention Goes — Illustrated Edition | 6th-8th Grade | King Middle School HOWL Responsibility (participate fully and mindfully); CASEL Self-Management (managing one's emotions; using planning and organizational skil |
-| crew_feedback_grade6_8 | Crew Launch Week 6: Feedback Is Information, Not a Verdict — Illustrated Edition | 6th-8th Grade | King Middle School HOWL Perseverance (self-assess work using targets and rubrics; learn from feedback and revise); CASEL Self-Awareness (having a growth mindset |
-| crew_halfway_grade6_8 | Crew Launch Week 10: The Six-Week Check — Illustrated Edition | 6th-8th Grade | King Middle School HOWL Responsibility (arrive prepared for class; complete assignments thoughtfully and timely); CASEL Self-Management (setting personal goals; |
-| crew_norms_grade6_8 | Crew Launch Week 1: Norms We Can Name and Keep — Illustrated Edition | 6th-8th Grade | King Middle School HOWL Respect (work cooperatively with others); CASEL Relationship Skills (teamwork and collaborative problem-solving; communicating effective |
-| crew_perspective_grade6_8 | Crew Launch Week 7: Two Sides of One Story — Illustrated Edition | 6th-8th Grade | King Middle School HOWL Respect (work cooperatively with others); CASEL Social Awareness (taking others' perspectives; recognizing situational demands); CASEL R |
-| crew_repair_grade6_8 | Crew Launch Week 2: Repair When Something Goes Wrong — Illustrated Edition | 6th-8th Grade | King Middle School HOWL Respect (steward community resources and materials); CASEL Responsible Decision-Making (evaluating consequences of actions; contributing |
-| crew_story_grade6_8 | Crew Launch Week 12: The Story of Your Trimester — Illustrated Edition | 6th-8th Grade | King Middle School HOWL Perseverance (self-assess work using targets and rubrics; learn from feedback and revise); CASEL Self-Awareness (integrating personal an |
-| crew_system_grade6_8 | Crew Launch Week 4: One System for the Week — Illustrated Edition | 6th-8th Grade | King Middle School HOWL Responsibility (arrive prepared for class; complete assignments thoughtfully and timely); CASEL Self-Management (planning and organizati |
-| crew_teamwork_grade6_8 | Crew Launch Week 11: Your Part of the Whole — Illustrated Edition | 6th-8th Grade | King Middle School HOWL Perseverance (produce high quality work; advocate for learning through questions); CASEL Relationship Skills (teamwork and collaborative |
-| crew_upstander_grade6_8 | Crew Launch Week 8: Small Moves, Not Big Speeches — Illustrated Edition | 6th-8th Grade | King Middle School HOWL Respect (respectful member of the King community); CASEL Social Awareness (demonstrating empathy and compassion; understanding and expre |
-| crew_zones_grade6_8 | Crew Launch Week 3: Where Am I Right Now? — Illustrated Edition | 6th-8th Grade | King Middle School HOWL Responsibility (participate fully and mindfully); CASEL Self-Awareness (identifying one's emotions; linking feelings, values, and though |
+| counting_making_ten_grade_k | Counting, Comparing & Making Ten — Illustrated Edition | Kindergarten | CCSS.MATH.CONTENT.K.CC.B.4 (understand the relationship between numbers and quantities; connect counting to cardinality); CCSS.MATH.CONTENT.K.CC.C.6 (identify w |
+| crew_ask_grade6_8 | Crew Launch Week 5: Asking for What You Need — Illustrated Edition | 6th-8th Grade | EL Education HOWL Perseverance (advocate for learning through questions); CASEL Relationship Skills (communicating effectively; seeking or offering support and |
+| crew_attention_grade6_8 | Crew Launch Week 9: Where Your Attention Goes — Illustrated Edition | 6th-8th Grade | EL Education HOWL Responsibility (participate fully and mindfully); CASEL Self-Management (managing one's emotions; using planning and organizational skills; ex |
+| crew_feedback_grade6_8 | Crew Launch Week 6: Feedback Is Information, Not a Verdict — Illustrated Edition | 6th-8th Grade | EL Education HOWL Perseverance (self-assess work using targets and rubrics; learn from feedback and revise); CASEL Self-Awareness (having a growth mindset; exam |
+| crew_halfway_grade6_8 | Crew Launch Week 10: The Six-Week Check — Illustrated Edition | 6th-8th Grade | EL Education HOWL Responsibility (arrive prepared for class; complete assignments thoughtfully and timely); CASEL Self-Management (setting personal goals; using |
+| crew_norms_grade6_8 | Crew Launch Week 1: Norms We Can Name and Keep — Illustrated Edition | 6th-8th Grade | EL Education HOWL Respect (work cooperatively with others); CASEL Relationship Skills (teamwork and collaborative problem-solving; communicating effectively); E |
+| crew_perspective_grade6_8 | Crew Launch Week 7: Two Sides of One Story — Illustrated Edition | 6th-8th Grade | EL Education HOWL Respect (work cooperatively with others); CASEL Social Awareness (taking others' perspectives; recognizing situational demands); CASEL Relatio |
+| crew_repair_grade6_8 | Crew Launch Week 2: Repair When Something Goes Wrong — Illustrated Edition | 6th-8th Grade | EL Education HOWL Respect (steward community resources and materials); CASEL Responsible Decision-Making (evaluating consequences of actions; contributing to th |
+| crew_story_grade6_8 | Crew Launch Week 12: The Story of Your Term — Illustrated Edition | 6th-8th Grade | EL Education HOWL Perseverance (self-assess work using targets and rubrics; learn from feedback and revise); CASEL Self-Awareness (integrating personal and soci |
+| crew_system_grade6_8 | Crew Launch Week 4: One System for the Week — Illustrated Edition | 6th-8th Grade | EL Education HOWL Responsibility (arrive prepared for class; complete assignments thoughtfully and timely); CASEL Self-Management (planning and organizational s |
+| crew_teamwork_grade6_8 | Crew Launch Week 11: Your Part of the Whole — Illustrated Edition | 6th-8th Grade | EL Education HOWL Perseverance (produce high quality work; advocate for learning through questions); CASEL Relationship Skills (teamwork and collaborative probl |
+| crew_upstander_grade6_8 | Crew Launch Week 8: Small Moves, Not Big Speeches — Illustrated Edition | 6th-8th Grade | EL Education HOWL Respect (respectful member of the school community); CASEL Social Awareness (demonstrating empathy and compassion; understanding and expressin |
+| crew_zones_grade6_8 | Crew Launch Week 3: Where Am I Right Now? — Illustrated Edition | 6th-8th Grade | EL Education HOWL Responsibility (participate fully and mindfully); CASEL Self-Awareness (identifying one's emotions; linking feelings, values, and thoughts); C |
 | data_and_typical_grade6 | What Counts as Typical — Reading Data Honestly — Illustrated Edition | 6th Grade | CCSS.MATH.CONTENT.6.SP.A.1 (recognize a statistical question as one that anticipates variability in the data and accounts for it in the answers); CCSS.MATH.CONT |
 | day_night_sky_grade1 | Day Sky, Night Sky — Why the Sky Changes — Illustrated Edition | 1st Grade | NGSS 1-ESS1-1 (use observations of the sun, moon, and stars to describe patterns that can be predicted); CCSS.ELA-LITERACY.RI.1.1 (ask and answer questions abou |
 | decimal_place_value_grade5 | Same Digits, Different Values — Decimals — Illustrated Edition | 5th Grade | CCSS.MATH.CONTENT.5.NBT.A.3 (read, write, and compare decimals to thousandths using place-value reasoning) |
+| dna_protein_synthesis_grade9_10 | DNA, Transcription & Protein Synthesis — Illustrated Edition | Grades 9-10 | NGSS HS-LS1-1 (construct an explanation based on evidence for how the structure of DNA determines the structure of proteins); NGSS HS-LS3-1 (ask questions to cl |
 | ecosystems_food_webs_grade5 | Food Webs — Who Eats Whom, and What Happens Next — Illustrated Edition | 5th Grade | NGSS 5-LS2-1 (develop a model to describe the movement of matter among plants, animals, decomposers, and the environment); NGSS 5-PS3-1 (use models to describe |
 | energy_transfer_grade4 | Energy Moves — How Things Make Other Things Happen — Illustrated Edition | 4th Grade | NGSS 4-PS3-1 (use evidence to construct an explanation relating the speed of an object to the energy of that object); NGSS 4-PS3-2 (make observations to provide |
 | equal_groups_grade3 | Equal Groups — What Multiplication Really Means — Illustrated Edition | 3rd Grade | CCSS.MATH.CONTENT.3.OA.A.1 (interpret products of whole numbers, e.g., interpret 5 x 7 as the total number of objects in 5 groups of 7 objects each); CCSS.MATH. |
 | figurative_language_grade5 | Figurative Language — Say It Sideways — Illustrated Edition | 5th Grade | CCSS.ELA-LITERACY.L.5.5 (demonstrate understanding of figurative language, word relationships, and nuances); CCSS.ELA-LITERACY.L.5.5.A (interpret figurative lan |
 | forces_motion_grade3 | Forces and Motion — Illustrated Edition | 3rd Grade | NGSS 3-PS2-1 (plan and conduct an investigation to provide evidence of the effects of balanced and unbalanced forces on the motion of an object); NGSS 3-PS2-2 ( |
 | fractions_number_line_grade4 | Fractions on the Number Line — Finding the Space Between — Illustrated Edition | 3rd-4th Grade | CCSS.MATH.CONTENT.3.NF.A.2 (understand a fraction as a number on the number line); CCSS.MATH.CONTENT.3.NF.A.3 (explain equivalence of fractions and compare frac |
+| gas_laws_kinetics_equilibrium_grade10_12 | Gas Laws, Collision Kinetics & Chemical Equilibrium — Illustrated Edition | Grades 10-12 | NGSS HS-PS1-5 (apply scientific principles and evidence to explain the effects of changing temperature or concentration on reaction rate); NGSS HS-PS1-6 (refine |
 | habitats_diversity_grade2 | Who Lives Here? — Comparing Habitats — Illustrated Edition | 2nd Grade | NGSS 2-LS4-1 (observe plants and animals to compare the diversity of life in different habitats) |
+| industrial_revolution_urbanization_grade9_12 | The Industrial Revolution: Steam Power, Urbanization & Reform — Illustrated Edition | Grades 9-12 | C3 D2.His.1.9-12 (evaluate how historical events and developments were shaped by unique circumstances of time and place as well as broader historical contexts); |
+| informational_text_features_grade1_3 | Reading Nonfiction: Main Idea, Key Details & Text Features — Illustrated Edition | Grades 1-3 | CCSS.ELA-LITERACY.RI.1.2 (identify the main topic and retell key details of a text); CCSS.ELA-LITERACY.RI.1.5 (know and use various text features such as headin |
+| letter_sounds_rhyming_grade_k | Letter Sounds, Rhyming & Syllables — Illustrated Edition | Kindergarten | CCSS.ELA-LITERACY.RF.K.2.A (recognize and produce rhyming words); CCSS.ELA-LITERACY.RF.K.2.B (count, pronounce, blend, and segment syllables in spoken words); C |
 | linear_equations_grade8 | Linear Equations — Slope, Start, and the Story a Line Tells — Illustrated Edition | 8th Grade | CCSS.MATH.CONTENT.8.EE.B.5 (graph proportional relationships, interpreting the unit rate as the slope); CCSS.MATH.CONTENT.8.EE.B.6 (use similar triangles to exp |
+| living_things_needs_grade_k | Living Things & What They Need — Illustrated Edition | Kindergarten | NGSS K-LS1-1 (use observations to describe patterns of what plants and animals, including humans, need to survive); NGSS K-ESS3-1 (use a model to represent the |
 | local_government_grade4 | Who Decided That? — Local Government and How Rules Change — Illustrated Edition | 4th Grade | C3 Framework D2.Civ.2.3-5 (explain how a democracy relies on people's responsible participation); C3 Framework D2.Civ.12.3-5 (explain how rules and laws change |
 | magnetism_grade6 | Magnetism — Invisible Push and Pull — Illustrated Edition | 6th-7th Grade | NGSS MS-PS2-3 (ask questions about data to determine the factors that affect the strength of electric and magnetic forces); NGSS MS-PS2-5 (conduct an investigat |
 | main_idea_grade4 | Main Idea — What Is This Really About? — Illustrated Edition | 4th-5th Grade | CCSS.ELA-LITERACY.RI.4.2 (determine the main idea of a text and explain how it is supported by key details); CCSS.ELA-LITERACY.RI.5.2 (determine two or more mai |
 | making_ten_grade1 | Ten Is a Friendly Number — Making Ten to Add — Illustrated Edition | 1st Grade | CCSS.MATH.CONTENT.1.OA.C.6 (add and subtract within 20, using strategies such as making ten and decomposing a number leading to a ten); CCSS.MATH.CONTENT.1.OA.B |
 | map_skills_grade3 | Reading a Map — Every Map Leaves Something Out — Illustrated Edition | 3rd Grade | C3 Framework D2.Geo.1.3-5 (construct maps and other graphic representations of both familiar and unfamiliar places); C3 Framework D2.Geo.2.3-5 (use maps and oth |
+| maps_globes_places_grade_k | Maps, Globes & Where We Live — Illustrated Edition | Kindergarten | NCSS C3 D2.Geo.1.K-2 (construct maps, graphs, and other representations of familiar places); NCSS C3 D2.Geo.2.K-2 (use maps, graphs, photographs, and other repr |
 | materials_grade2 | Why Windows Are Not Wool — Illustrated Edition | 2nd Grade | NGSS 2-PS1-1 (plan and conduct an investigation to describe and classify different kinds of materials by their observable properties); NGSS 2-PS1-2 (analyze dat |
 | moon_phases_grade6 | Moon Phases and Eclipses — Why the Moon Changes Shape — Illustrated Edition | 6th Grade | NGSS MS-ESS1-1 (develop and use a model of the Earth-Sun-Moon system to describe the cyclic patterns of lunar phases, eclipses of the Sun and Moon, and seasons) |
 | natural_selection_grade8 | Nothing Is Trying — How Natural Selection Actually Works — Illustrated Edition | 8th Grade | NGSS MS-LS4-4 (construct an explanation based on evidence that describes how genetic variations of traits in a population increase some individuals' probability |
-| paper_bridge_fair_test_grade5_6 | Which Paper Bridge Holds More? Plan a Fair Test | 5th–6th Grade | No formal standards alignment asserted; educator mapping pending. |
+| needs_wants_economics_grade1_3 | Needs, Wants, Goods, Services & Smart Choices — Illustrated Edition | Grades 1-3 | NCSS C3 D2.Eco.1.K-2 (explain how scarcity necessitates decision making); NCSS C3 D2.Eco.2.K-2 (identify the benefits and costs of making various personal decis |
+| paper_bridge_fair_test_grade5_6 | Which Paper Bridge Holds More? Plan a Fair Test | 5th–6th Grade | NGSS 3-5-ETS1-3 (plan and carry out fair tests in which variables are controlled and failure points are considered to identify aspects of a model or prototype t |
+| personal_finance_budgeting_grade8_12 | Personal Finance, Budgeting & Compound Interest — Illustrated Edition | Grades 8-12 | CCSS.MATH.CONTENT.HSF-LE.A.1 (distinguish between situations modeled with linear functions and with exponential functions); CCSS.MATH.CONTENT.HSA-CED.A.1 (creat |
 | photosynthesis_grade7 | Photosynthesis — How Plants Eat Sunlight — Illustrated Edition | 7th Grade | NGSS MS-LS1-6 (construct an explanation for how photosynthesis cycles matter and flows energy); NGSS MS-LS1-7 (develop a model to describe how food is rearrange |
+| physics_forces_energy_circuits_grade9_12 | Newton’s Laws, Energy Conservation & Electric Circuits — Illustrated Edition | Grades 9-12 | NGSS HS-PS2-1 (analyze data to support the claim that Newton’s second law of motion describes the mathematical relationship among the net force on a macroscopic |
 | place_value_grade2 | Ten Is a Bundle — Place Value to 1000 — Illustrated Edition | 2nd Grade | CCSS.MATH.CONTENT.2.NBT.A.1 (understand that the three digits of a three-digit number represent amounts of hundreds, tens, and ones); CCSS.MATH.CONTENT.2.NBT.A. |
-| plant_needs_grade3 | What Plants Need — Illustrated Edition | 3rd Grade | NGSS 2-LS2-1 (plan and conduct an investigation to determine if plants need sunlight and water to grow); NGSS 3-LS1-1 (develop models to describe that organisms |
+| plant_needs_grade3 | What Plants Need — Illustrated Edition | 3rd Grade | NGSS 2-LS2-1 (plan and conduct an investigation to determine if plants need sunlight and water to grow); NGSS 5-LS1-1 (support an argument that plants get the m |
 | plate_tectonics_grade6 | Plate Tectonics — The Earth Puzzle — Illustrated Edition | 6th Grade | NGSS MS-ESS2-3 (analyze and interpret data on the distribution of fossils and rocks to provide evidence of past plate motions); NGSS MS-ESS2-2 (construct an exp |
 | point_of_view_grade4 | Point of View — Who Is Telling This Story? — Illustrated Edition | 4th Grade | CCSS.ELA-LITERACY.RL.4.6 (compare and contrast the point of view from which different stories are narrated, including the difference between first- and third-pe |
 | probability_models_grade7 | Likely Is Not Certain — Probability Models — Illustrated Edition | 7th Grade | CCSS.MATH.CONTENT.7.SP.C.5 (interpret probabilities from zero to one); CCSS.MATH.CONTENT.7.SP.C.6 (compare long-run relative frequencies with predicted probabil |
 | proportional_relationships_grade7 | Proportional Relationships — When Doubling One Doubles the Other — Illustrated Edition | 7th Grade | CCSS.MATH.CONTENT.7.RP.A.2 (recognize and represent proportional relationships between quantities); CCSS.MATH.CONTENT.7.RP.A.2.B (identify the constant of propo |
+| quadratic_functions_grade9_10 | Quadratic Functions & Parabolas — Illustrated Edition | Grades 9-10 | CCSS.MATH.CONTENT.HSA-REI.B.4 (solve quadratic equations in one variable); CCSS.MATH.CONTENT.HSF-IF.C.7a (graph quadratic functions and show intercepts, maxima, |
 | ratios_real_life_grade6 | Ratios in Real Life — Recipes, Maps, and Best Buys — Illustrated Edition | 6th Grade | CCSS.MATH.CONTENT.6.RP.A.1 (understand the concept of a ratio and use ratio language); CCSS.MATH.CONTENT.6.RP.A.2 (understand the concept of a unit rate); CCSS. |
 | reading_decisions_grade6 | A Decision We Can Explain: Plan, Discuss, Revise, Reflect | 6th Grade | CCSS.ELA-LITERACY.SL.6.1 (engage effectively in a range of collaborative discussions with diverse partners on grade 6 topics, texts and issues, building on othe |
+| rhetorical_analysis_grade9_10 | Rhetorical Analysis & Persuasion — Illustrated Edition | Grades 9-10 | CCSS.ELA-LITERACY.RI.9-10.6 (determine an author’s point of view or purpose and analyze how an author uses rhetoric to advance it); CCSS.ELA-LITERACY.RI.9-10.8 |
+| right_triangle_trigonometry_grade9_11 | Right-Triangle Trigonometry, Similarity & the Unit Circle — Illustrated Edition | Grades 9-11 | CCSS.MATH.HSG.SRT.C.6 (understand that by similarity, side ratios in right triangles are properties of the angles in the triangle, leading to definitions of tri |
 | rules_and_fairness_grade1 | Why We Have Rules — Fair, Safe, and Together — Illustrated Edition | 1st Grade | C3 Framework D2.Civ.1.K-2 (describe roles and responsibilities of people in authority); C3 Framework D2.Civ.6.K-2 (describe how communities work to accomplish c |
 | scarcity_choice_grade7 | Everything Has a Cost — Scarcity, Choice, and What You Gave Up — Illustrated Edition | 7th Grade | C3 Framework D2.Eco.1.6-8 (explain how economic decisions affect the well-being of individuals, businesses, and society); C3 Framework D2.Eco.2.6-8 (evaluate al |
+| sel_asking_help_upstander_grade3_5 | Asking for Help & Being an Upstander — Illustrated Edition | Grades 3-5 | CASEL-SA (Social Awareness: identifying diverse social norms, showing concern for others' feelings, and recognizing group needs); CASEL-RS (Relationship Skills: |
+| sel_big_feelings_tools_grade_k_3 | Big Feelings & Calm-Down Tools — Illustrated Edition | Grades K-3 | CASEL-SA (Self-Awareness: naming your own feelings and linking feelings, values, and thoughts); CASEL-SM (Self-Management: handling big feelings and using calm- |
+| sel_classroom_agreements_grade_k_2 | Classroom Agreements & Kindness Promises — Illustrated Edition | Grades K-2 | CASEL Relationship Skills (communicating effectively; developing positive relationships; practicing teamwork and collaborative problem-solving); CASEL Responsib |
+| sel_executive_function_stress_grade9_12 | Executive Function, Study Systems & Stress Management — Illustrated Edition | Grades 9-12 | CASEL-SM (Self-Management: managing stress, setting personal and collective goals, using planning and organizational skills); CASEL-SA (Self-Awareness: identify |
+| sel_healthy_boundaries_conflict_grade9_12 | Healthy Boundaries, Peer Pressure & Conflict Resolution — Illustrated Edition | Grades 9-12 | CASEL-RS (Relationship Skills: communicating clearly, listening actively, resisting negative social pressure, and resolving conflicts constructively in high sch |
+| sel_repair_mistakes_grade2_5 | Repairing Mistakes & Real Apologies — Illustrated Edition | Grades 2-5 | CASEL-RS (Relationship Skills: solving conflicts with care, speaking clearly, and building strong friendships); CASEL-SA (Social Awareness: seeing others' point |
+| shapes_sorting_size_grade_k | 2D & 3D Shapes, Sorting & Comparing Size — Illustrated Edition | Kindergarten | CCSS.MATH.CONTENT.K.G.A.2 (correctly name shapes regardless of their orientations or overall size); CCSS.MATH.CONTENT.K.G.A.3 (identify shapes as two-dimensiona |
+| silk_road_trade_networks_grade6_8 | The Silk Road, Trade Networks & Cultural Exchange — Illustrated Edition | Grades 6-8 | NCSS C3 D2.His.1.6-8 (analyze connections among events and developments in broader historical contexts); NCSS C3 D2.Geo.7.6-8 (explain how changes in transporta |
 | simple_machines_grade5 | Simple Machines — Trading Distance for Strength — Illustrated Edition | 5th-6th Grade | NGSS 3-5-ETS1-1 (define a simple design problem reflecting a need, with criteria and constraints); NGSS 3-5-ETS1-2 (generate and compare multiple possible solut |
 | sound_vibration_grade1 | Feel the Buzz — Sound and Vibration — Illustrated Edition | 1st Grade | NGSS 1-PS4-1 (investigate evidence that vibrating materials can make sound and sound can make materials vibrate) |
-| source_media_literacy_grade7_8 | Before You Share: Follow the Source, Check the Claim — Illustrated Edition | 7th–8th Grade | No formal standards alignment asserted; educator mapping pending. |
+| source_media_literacy_grade7_8 | Before You Share: Follow the Source, Check the Claim — Illustrated Edition | 7th–8th Grade | CCSS.ELA-LITERACY.RI.7.8 (trace and evaluate the argument and specific claims in a text, assessing whether the reasoning is sound and the evidence is relevant a |
 | states_of_matter_grade4 | States of Matter — Illustrated Edition | 4th-5th Grade | NGSS 5-PS1-1 (develop a model to describe that matter is made of particles too small to be seen); NGSS 5-PS1-2 (measure and graph quantities to provide evidence |
+| statistics_correlation_causation_grade9_12 | Statistics, Distributions & Correlation vs. Causation — Illustrated Edition | Grades 9-12 | CCSS.MATH.CONTENT.HSS-ID.A.1 (represent data with plots on the real number line); CCSS.MATH.CONTENT.HSS-ID.A.3 (interpret differences in shape, center, and spre |
+| story_characters_setting_grade_k | Story Characters, Setting & Key Details — Illustrated Edition | Kindergarten | CCSS.ELA-LITERACY.RL.K.1 (with prompting and support, ask and answer questions about key details in a text); CCSS.ELA-LITERACY.RL.K.2 (with prompting and suppor |
 | story_retell_grade2 | Tell It Back — Beginning, Middle, and End — Illustrated Edition | 2nd Grade | CCSS.ELA-LITERACY.RL.2.5 (describe the overall structure of a story, including how the beginning introduces it and the ending concludes the action); CCSS.ELA-LI |
 | theme_development_grade8 | What the Story Is Really Saying — Tracing Theme — Illustrated Edition | 8th Grade | CCSS.ELA-LITERACY.RL.8.2 (determine a theme or central idea of a text and analyze its development over the course of the text, including its relationship to the |
+| theme_plot_character_grade6 | Theme, Plot Structure & Character Change in Fiction — Illustrated Edition | Grade 6 | CCSS.ELA-LITERACY.RL.6.2 (determine a theme or central idea of a text and how it is conveyed through particular details; provide a summary of the text distinct |
 | then_and_now_grade2 | Then and Now — How Life Changes Over Time — Illustrated Edition | 2nd Grade | C3 Framework D2.His.1.K-2 (create a chronological sequence of multiple events); C3 Framework D2.His.2.K-2 (compare life in the past to life today); C3 Framework |
+| time_money_measurement_grade1_3 | Telling Time, Counting Coins & Measuring Length — Illustrated Edition | Grades 1-3 | CCSS.MATH.CONTENT.1.MD.A.2 (express length as a whole number of length units with no gaps or overlaps); CCSS.MATH.CONTENT.1.MD.B.3 (tell and write time in hours |
+| us_regions_geography_grade4_5 | U.S. Regions, Landforms & Geographic Resources — Illustrated Edition | Grades 4-5 | NCSS C3 D2.Geo.2.3-5 (use maps and visual representations to explain relationships between locations of places and regions and their environmental characteristi |
 | volume_grade5 | Filling Space — Volume and Why You Multiply Three Numbers — Illustrated Edition | 5th Grade | CCSS.MATH.CONTENT.5.MD.C.3 (recognize volume as an attribute of solid figures and understand concepts of volume measurement); CCSS.MATH.CONTENT.5.MD.C.4 (measur |
 | water_cycle_grade6 | The Water Cycle — Earth's Recycling System — Illustrated Pilot | 6th Grade | NGSS MS-ESS2-4 (water cycling through Earth systems driven by sunlight and gravity); CCSS.ELA-LITERACY.RST.6-8.4 (determine the meaning of symbols, key terms, a |
-| weather_vs_climate_grade5 | Weather vs. Climate — Illustrated Edition | 5th-6th Grade | NGSS 3-ESS2-2 (obtain and combine information to describe climates in different world regions); NGSS MS-ESS2-5 (collect data to provide evidence for how the mot |
+| weather_seasons_sunlight_grade_k | Weather, Seasons & Sunlight Warmth — Illustrated Edition | Kindergarten | NGSS K-ESS2-1 (use and share observations of local weather conditions to describe patterns over time); NGSS K-PS3-1 (make observations to determine the effect o |
+| weather_vs_climate_grade5 | Weather vs. Climate — Illustrated Edition | 5th-6th Grade | NGSS 3-ESS2-2 (obtain and combine information to describe climates in different world regions); CCSS.ELA-LITERACY.RI.5.9 (integrate information from several tex |
 | weathering_erosion_grade4 | Break, Move, Settle — Changing Land — Illustrated Edition | 4th Grade | NGSS 4-ESS2-1 (use observations or measurements as evidence of weathering effects or erosion rates) |
-| word_families_grade1 | Learn One, Read Many — Word Families — Illustrated Edition | 1st Grade | CCSS.ELA-LITERACY.RF.1.2.A (distinguish long from short vowel sounds in spoken single-syllable words); CCSS.ELA-LITERACY.RF.1.2.C (isolate and pronounce initial |
+| word_families_grade1 | Learn One, Read Many — Word Families — Illustrated Edition | 1st Grade | CCSS.ELA-LITERACY.RF.1.2.C (isolate and pronounce initial, medial vowel, and final sounds in spoken single-syllable words); CCSS.ELA-LITERACY.RF.1.3.A (know the |
 
 ## Hub cards
 
@@ -621,13 +866,13 @@ lumen-study (Lumen Study), reading-library (Reading Library), stem-lab (STEAM La
 
 all (All tools), announcements (Family Announcements), coaching (Instruction & Coaching), diagnosisEligibility (Diagnosis, Evaluation & School Eligibility), dispro (Disproportionality Analyzer), equity (MTSS & Equity), evaluation (Educator Evaluation), maineSldPractice (Maine SLD Case Lab), meetings (Meeting Documentation), mtss (MTSS Triage), rewards (School Rewards & Store), sped (SpEd, Meetings & Family), timelines (SpEd Timelines), walkthrough (UDL Walkthrough), walkthroughCopilot (Walkthrough Copilot)
 
-### Research Hub (9)
+### Research Hub (14)
 
-civic_policy (Civic & Policy Inquiry), community_qualitative (Community & Qualitative Inquiry), creative_cultural (Creative & Cultural Inquiry), engineering (Engineering Design), engineering_design (Engineering Design), humanistic_interpretation (Humanistic Interpretation), humanities (Humanities & Social Research), scientific (Scientific Inquiry), scientific_investigation (Scientific Investigation)
+ai_authorship, civic_policy, community_qualitative, counter_perspectives, creative_cultural, engineering, engineering_design, humanistic_interpretation, humanities, learner_interpretation, privacy_respect, scientific, scientific_investigation, source_attribution
 
 ### Test Prep Hub (15)
 
-choose_practice_set, foundations (Foundations), general (General), id, list_practice_sets, practice_help, practice_read_choices, practice_read_option, practice_read_question, practice_repeat_feedback, practice_start_hands_free_required, practice_status, start_practice, start_practice_hands_free, start_test_prep_hands_free
+choose_practice_set, foundations (Foundations), general, id, list_practice_sets, practice_help, practice_read_choices, practice_read_option, practice_read_question, practice_repeat_feedback, practice_start_hands_free_required, practice_status, start_practice, start_practice_hands_free, start_test_prep_hands_free
 
 ## Apps Scripts (teacher- or district-owned)
 
@@ -637,7 +882,7 @@ choose_practice_set, foundations (Foundations), general (General), id, list_prac
 | educator_evaluation_share |  | MYSELF / USER_DEPLOYING | userinfo.email, drive | (portal, no wire actions) |
 | leadership_hub_backup |  | ANYONE_ANONYMOUS / USER_DEPLOYING | drive.file | (portal, no wire actions) |
 | school_rewards |  | DOMAIN / USER_DEPLOYING | userinfo.email, spreadsheets, drive, script.send_mail, script.scriptapp | (portal, no wire actions) |
-| session_mailbox | 32 | ANYONE_ANONYMOUS / USER_DEPLOYING | userinfo.email, drive.file, script.external_request | activityupsert, auth, claim, clonepack, closeall, ddel, deliver, deliverform, delpack, dget, dpatch, dset, end, extendpack, fetchpage, getactivityadmin, getactivitysummary, getpack, getsubmission, hello, join, joinactivity, listsubmissions, marksubmissions, moderateactivity, mysessions, open, putpack, putsubmission, recv, rotateadmin, send |
+| session_mailbox | 35 | ANYONE_ANONYMOUS / USER_DEPLOYING | userinfo.email, drive.file, script.external_request | activityupsert, auth, claim, clonepack, closeall, ddel, deliver, deliverform, delpack, dget, dpatch, dset, end, extendpack, fetchpage, getactivityadmin, getactivitysummary, getpack, getsubmission, hello, join, joinactivity, listsubmissions, marksubmissions, moderateactivity, mysessions, open, putpack, putsubmission, recv, rotateadmin, send |
 | walkthrough_records |  | ANYONE_ANONYMOUS / USER_DEPLOYING | userinfo.email, drive.file, script.send_mail | (portal, no wire actions) |
 
 ## Export formats (Document Builder)
@@ -651,11 +896,11 @@ choose_practice_set, foundations (Foundations), general (General), id, list_prac
 
 acholi, amharic, arabic, bengali, burmese, chin_falam, chin_hakha, chinese_simplified, chinese_traditional, dari, dutch, esperanto, farsi, french, french_canadian, german, greek, gujarati, haitian_creole, hausa, hebrew, hindi, hmong, igbo, indonesian, italian, japanese, kannada, karen, khmer, kinyarwanda, kirundi, korean, lao, latin, lingala, maay_maay, malayalam, marathi, marshallese, nepali, pashto, polish, portuguese_angola, portuguese_brazil, portuguese_portugal, punjabi, romanian, russian, somali, spanish_castilian, spanish_latin_america, swahili, tagalog, tamil, telugu, thai, tigrinya, turkish, ukrainian, urdu, vietnamese, yoruba
 
-## CDN modules registered in build.js (222)
+## CDN modules registered in build.js (246)
 
-accessibility_evidence_module.js, accessibility_lab_module.js, adaptive_controller_module.js, adventure_handlers_module.js, adventure_module.js, adventure_session_handlers_module.js, agent_core_blueprint_service_module.js, agent_core_contracts_module.js, agent_core_ui_adapter_module.js, allo_command_context_module.js, allo_crypto_module.js, allo_data_module.js, allo_device_vault_module.js, allo_quest_contract_module.js, allo_recovery_vault_integration_module.js, allo_vr_module.js, allobot_module.js, allohaven_module.js, alt_text_module.js, anchor_charts_module.js, annotation_suite_module.js, app_styles_module.js, applied_challenge_module.js, audio_banks_module.js, audio_helpers_module.js, audit_remediator_module.js, behavior_lens_module.js, behavior_lens_workspace_module.js, brand_profile_editor_module.js, brand_profile_module.js, canvas_tips_module.js, catalog_module.js, cinematic_studio_module.js, concept_graph_3d_module.js, concept_graph_engine_module.js, concept_map_handlers_module.js, concept_pictionary_module.js, concept_quest_solo_module.js, concept_quest_teacher_module.js, content_engine_module.js, device_access_code_module.js, doc_builder_renderer_module.js, doc_pipeline_module.js, educator_evaluation_module.js, escape_room_module.js, export_handlers_module.js, export_module.js, firestore_sync_module.js, fluency_module.js, games_module.js, gemini_api_module.js, generate_dispatcher_module.js, generation_helpers_module.js, generation_matrix_module.js, glb_library_module.js, glossary_helpers_module.js, guided_mode_config_module.js, host_handlers_module.js, image_asset_editor_module.js, immersive_reader_module.js, instructional_context_module.js, karaoke_audio_store_module.js, key_concept_map_module.js, label_positions_module.js, landmark_module.js, large_file_module.js, learning_web_explorer_module.js, learning_web_registry_module.js, lesson_teaching_research_module.js, lesson_teaching_script_host_module.js, lesson_teaching_script_module.js, lexical_graph_module.js, lingua_practice_module.js, live_aac_module.js, live_polling_module.js, mailbox_script_source_module.js, maine_sld_practice_module.js, math_create_module.js, math_fluency_module.js, math_helpers_module.js, math_manipulative_grader_module.js, memory_aid_module.js, memory_palace_module.js, mind_map_module.js, misc_components_module.js, misc_handlers_module.js, module_scope_extras_module.js, note_taking_templates_module.js, own_sources_module.js, pd_core_module.js, persona_session_artifact_module.js, persona_ui_module.js, personas_module.js, phase_k_helpers_module.js, phase_n_misc_helpers_module.js, phase_o_misc_handlers_module.js, poet_tree_module.js, prim3d_module.js, printable_model_module.js, prompts_library_module.js, pure_helpers_module.js, question_board_contract_module.js, question_board_transport_module.js, question_board_view_module.js, quickstart_module.js, read_aloud_artifact_audio_module.js, read_aloud_artifact_contract_module.js, read_aloud_audio_service_module.js, reading_library_module.js, remediation_audio_module.js, report_writer_module.js, resource_read_aloud_module.js, review_document_session_module.js, safety_checker_module.js, school_rewards_module.js, seating_chart_module.js, semantic_review_module.js, sensitive_workspace_module.js, session_transport_module.js, shared_activity_module.js, speech_setup_module.js, standards_context_module.js, standards_provider_module.js, story_forge_module.js, story_stage_module.js, student_analytics_module.js, student_interaction_module.js, studio_module.js, studio_response_module.js, submission_crypto_module.js, symbol_studio_module.js, teacher_module.js, test_prep_hub_module.js, text_pipeline_helpers_module.js, text_utility_helpers_module.js, timeline_revision_module.js, timeline_studio_module.js, tool_catalog_module.js, tts_module.js, udl_chat_module.js, ui_font_library_module.js, ui_language_selector_module.js, ui_modals_module.js, ui_polish_module.js, utils_pure_module.js, verification_policy_module.js, video_studio_host_bridge_module.js, view_adventure_module.js, view_alignment_report_module.js, view_analysis_module.js, view_assignment_center_module.js, view_brainstorm_module.js, view_canvas_recovery_dialog_module.js, view_cloze_interaction_panel_module.js, view_cold_path_screens_module.js, view_cold_path_surfaces_module.js, view_concept_sort_module.js, view_confirm_dialog_module.js, view_dbq_module.js, view_directions_composer_module.js, view_directions_result_module.js, view_educator_hub_modal_module.js, view_end_session_preview_module.js, view_export_preview_module.js, view_fab_stack_module.js, view_faq_module.js, view_full_pack_run_module.js, view_gemini_bridge_module.js, view_global_level_up_module.js, view_glossary_module.js, view_guided_mode_banner_module.js, view_header_module.js, view_hints_modal_module.js, view_history_panel_module.js, view_image_module.js, view_info_modal_module.js, view_kokoro_offer_modal_module.js, view_launch_pad_module.js, view_learning_hub_modal_module.js, view_lesson_plan_module.js, view_lesson_teaching_script_module.js, view_live_lesson_run_module.js, view_live_session_dock_module.js, view_math_module.js, view_misc_modals_module.js, view_misc_panels_module.js, view_outline_module.js, view_pdf_audit_module.js, view_persona_chat_module.js, view_persona_workspace_module.js, view_project_settings_module.js, view_prompt_dialog_module.js, view_quiz_module.js, view_renderers_module.js, view_sentence_frames_module.js, view_session_modal_module.js, view_share_session_surfaces_module.js, view_sidebar_panels_module.js, view_sidebar_tabs_nav_module.js, view_simplified_module.js, view_socratic_chat_module.js, view_spotlight_tour_module.js, view_storybook_export_modal_module.js, view_student_join_panel_module.js, view_student_save_adventure_module.js, view_study_timer_modal_module.js, view_submission_inbox_module.js, view_teacher_history_tab_module.js, view_timeline_module.js, view_udl_guide_button_module.js, view_video_library_module.js, view_video_ref_player_module.js, view_visual_supports_modal_module.js, view_word_sounds_preview_module.js, view_xp_modal_module.js, visual_panel_module.js, voice_config_module.js, voice_module.js, word_practice_module.js, word_sounds_module.js, word_sounds_setup_module.js, word_timing_module.js
+accessibility_evidence_module.js, accessibility_lab_module.js, adaptive_controller_module.js, adventure_handlers_module.js, adventure_module.js, adventure_rubric_module.js, adventure_session_handlers_module.js, agent_core_blueprint_service_module.js, agent_core_contracts_module.js, agent_core_ui_adapter_module.js, allo_command_context_module.js, allo_commands_module.js, allo_crypto_module.js, allo_data_module.js, allo_device_vault_module.js, allo_quest_contract_module.js, allo_recovery_vault_integration_module.js, allo_vr_module.js, allobot_module.js, allohaven_module.js, alt_text_module.js, anchor_charts_module.js, annotation_suite_module.js, app_styles_module.js, applied_challenge_module.js, audio_banks_module.js, audio_helpers_module.js, audit_remediator_module.js, behavior_lens_learning_module.js, behavior_lens_module.js, behavior_lens_workspace_module.js, brand_profile_editor_module.js, brand_profile_module.js, canvas_tips_module.js, catalog_module.js, cinematic_studio_module.js, concept_graph_3d_module.js, concept_graph_engine_module.js, concept_map_handlers_module.js, concept_pictionary_module.js, concept_quest_solo_module.js, concept_quest_teacher_module.js, content_engine_module.js, device_access_code_module.js, doc_builder_renderer_module.js, doc_pipeline_browser_module.js, document_exporters_module.js, educator_evaluation_module.js, escape_room_module.js, export_handlers_module.js, export_module.js, firestore_sync_module.js, fluency_module.js, games_module.js, gemini_api_module.js, generate_dispatcher_module.js, generation_helpers_module.js, generation_matrix_module.js, glb_library_module.js, glossary_helpers_module.js, guided_mode_config_module.js, host_handlers_module.js, hub_plugin_loader_module.js, image_asset_editor_module.js, immersive_reader_module.js, instructional_context_module.js, karaoke_audio_store_module.js, karaoke_encoder_module.js, key_concept_map_module.js, label_positions_module.js, landmark_module.js, large_file_module.js, learning_web_explorer_module.js, learning_web_registry_module.js, lesson_file_envelope_module.js, lesson_file_handoff_module.js, lesson_teaching_research_module.js, lesson_teaching_script_host_module.js, lesson_teaching_script_module.js, lexical_graph_module.js, lingua_practice_module.js, live_aac_module.js, live_polling_module.js, live_session_routing_module.js, live_share_module.js, mailbox_lite_codec_module.js, mailbox_live_module.js, mailbox_script_source_module.js, mailbox_transport_module.js, maine_sld_practice_module.js, math_create_module.js, math_fluency_module.js, math_helpers_module.js, math_manipulative_grader_module.js, memory_aid_module.js, memory_palace_module.js, mind_map_module.js, misc_components_module.js, misc_handlers_module.js, module_scope_extras_module.js, note_taking_templates_module.js, own_sources_module.js, packet_exports_module.js, pd_core_module.js, pdf_remediation_module.js, pdf_tagging_module.js, persona_rigor_module.js, persona_session_artifact_module.js, persona_ui_module.js, personas_module.js, phase_k_helpers_module.js, phase_n_misc_helpers_module.js, phase_o_misc_handlers_module.js, poet_tree_module.js, prim3d_module.js, printable_model_module.js, prompts_library_module.js, pure_helpers_module.js, question_board_contract_module.js, question_board_transport_module.js, question_board_view_module.js, quickstart_module.js, read_aloud_artifact_audio_module.js, read_aloud_artifact_contract_module.js, read_aloud_audio_service_module.js, reading_library_module.js, remediation_audio_module.js, report_writer_module.js, resource_read_aloud_module.js, review_document_session_module.js, safety_checker_module.js, school_rewards_module.js, seating_chart_module.js, semantic_review_module.js, sensitive_workspace_module.js, session_transport_module.js, shared_activity_module.js, socratic_rigor_module.js, speech_setup_module.js, standards_context_module.js, standards_provider_module.js, story_forge_module.js, story_stage_module.js, student_analytics_module.js, student_interaction_module.js, studio_module.js, studio_response_module.js, submission_crypto_module.js, symbol_studio_module.js, teacher_module.js, test_prep_hub_module.js, text_pipeline_helpers_module.js, text_utility_helpers_module.js, timeline_revision_module.js, timeline_studio_module.js, tool_catalog_module.js, tts_module.js, udl_chat_module.js, ui_font_library_module.js, ui_language_selector_module.js, ui_modals_module.js, ui_polish_module.js, utils_pure_module.js, verification_policy_module.js, video_studio_host_bridge_module.js, view_adventure_module.js, view_alignment_report_module.js, view_analysis_module.js, view_assignment_center_module.js, view_brainstorm_module.js, view_canvas_recovery_dialog_module.js, view_cloze_interaction_panel_module.js, view_cold_path_screens_module.js, view_cold_path_surfaces_module.js, view_concept_sort_module.js, view_confirm_dialog_module.js, view_dbq_module.js, view_directions_composer_module.js, view_directions_result_module.js, view_educator_hub_modal_module.js, view_end_session_preview_module.js, view_export_preview_module.js, view_fab_stack_module.js, view_faq_module.js, view_full_pack_run_module.js, view_gemini_bridge_module.js, view_global_level_up_module.js, view_glossary_module.js, view_guided_mode_banner_module.js, view_header_module.js, view_hints_modal_module.js, view_history_panel_module.js, view_image_module.js, view_info_modal_module.js, view_kokoro_offer_modal_module.js, view_launch_pad_module.js, view_learning_hub_modal_module.js, view_lesson_map_module.js, view_lesson_plan_module.js, view_lesson_teaching_script_module.js, view_live_lesson_run_module.js, view_live_session_dock_module.js, view_math_module.js, view_misc_modals_module.js, view_misc_panels_module.js, view_outline_module.js, view_pdf_audit_module.js, view_persona_chat_module.js, view_persona_workspace_module.js, view_project_settings_module.js, view_prompt_dialog_module.js, view_quiz_module.js, view_renderers_module.js, view_resource_context_module.js, view_sentence_frames_module.js, view_session_modal_module.js, view_share_session_surfaces_module.js, view_sidebar_activities_module.js, view_sidebar_panels_module.js, view_sidebar_practice_module.js, view_sidebar_tabs_nav_module.js, view_simplified_module.js, view_socratic_chat_module.js, view_spotlight_tour_module.js, view_storybook_export_modal_module.js, view_student_join_panel_module.js, view_student_save_adventure_module.js, view_study_timer_modal_module.js, view_submission_inbox_module.js, view_teacher_history_tab_module.js, view_timeline_module.js, view_udl_guide_button_module.js, view_video_library_module.js, view_video_ref_player_module.js, view_visual_supports_modal_module.js, view_voice_commands_module.js, view_word_sounds_preview_module.js, view_xp_modal_module.js, visual_panel_module.js, voice_config_module.js, voice_module.js, word_audio_shard_module.js, word_practice_module.js, word_sounds_module.js, word_sounds_setup_module.js, word_timing_module.js
 
 ## Tests
 
-- Unit test files: 9654
-- End-to-end specs: 1956
+- Unit test files: 10710
+- End-to-end specs: 1964

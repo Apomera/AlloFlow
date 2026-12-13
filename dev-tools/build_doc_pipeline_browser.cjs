@@ -159,8 +159,12 @@ function sync(check = false) {
   const source = fs.readFileSync(input, 'utf8');
   const outputs = build(source);
   if (fs.readFileSync(input, 'utf8') !== source) throw Error('Document pipeline changed during browser build');
+  const targetDirs = [root, path.join(root, 'desktop/web-app/public')];
+  for (const optionalDir of [path.join(root, 'desktop/app-build'), path.join(root, 'desktop/web-app/build')]) {
+    if (fs.existsSync(optionalDir)) targetDirs.push(optionalDir);
+  }
   for (const [file, data] of Object.entries(outputs)) {
-    for (const dir of [root, path.join(root, 'desktop/web-app/public')]) {
+    for (const dir of targetDirs) {
       const target = path.join(dir, file);
       if (fs.existsSync(target) && fs.readFileSync(target, 'utf8') === data) continue;
       if (check) throw Error('Stale browser pipeline: ' + target);

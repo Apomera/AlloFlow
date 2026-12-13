@@ -2637,7 +2637,7 @@
             if (own(TEACHABLE_ACTIVITIES, missAct) && miss.activities.indexOf(missAct) < 0) miss.activities.push(missAct);
           }
         }
-        coreItems.push({ word: it.word || '', helps: helps, rightAlone: rightAlone, correct: !!it.correct, helpLevel: it.helpLevel });
+        coreItems.push({ word: it.word || '', helps: helps, rightAlone: rightAlone, correct: !!it.correct, helpLevel: it.helpLevel, modeledFirst: !!it.modeledFirst });
       });
       if (sessionHadHelp) helpSessions++;
       // Round 4: what is known about each taught sound before its first teaching moment here (the rule is in the
@@ -2927,6 +2927,19 @@
     var helpsLine = anyHelps && firstThirdAvg != null && lastThirdAvg != null && coreItems.length >= 2
       ? 'For information only: ' + firstThirdAvg + ' help steps per item in the first third of the items, ' + lastThirdAvg + ' in the last third. This follows where the hard items fell, so it does not show learning.'
       : '';
+    // 2026-12-12: Guided practice with fading (fadeAfter): show modeled-first items alongside faded independent items.
+    var modeledCore = coreItems.filter(function (c) { return c.modeledFirst === true; });
+    var indepCore = coreItems.filter(function (c) { return c.modeledFirst !== true; });
+    var fadingBreakdown = (modeledCore.length > 0 && indepCore.length > 0) ? {
+      modeledRight: modeledCore.filter(function (c) { return c.correct; }).length,
+      modeledTotal: modeledCore.length,
+      independentRightAlone: indepCore.filter(function (c) { return c.rightAlone; }).length,
+      independentTotal: indepCore.length,
+    } : null;
+    var fadingLine = fadingBreakdown
+      ? ('Guided fading: ' + fadingBreakdown.modeledRight + ' of ' + fadingBreakdown.modeledTotal + ' right after modeling first \u00b7 '
+        + fadingBreakdown.independentRightAlone + ' of ' + fadingBreakdown.independentTotal + ' right alone after modeling faded.')
+      : '';
 
     // Round 4: what the two counts of a taught sound are, said once under the list.
     var anyBeforeAfter = false, anyWholeWordMiss = false;
@@ -3002,6 +3015,8 @@
       outcomeGroups: outcomeGroups,
       outcomeLegend: OUTCOME_LEGEND,
       helpsLine: helpsLine,
+      fadingBreakdown: fadingBreakdown,
+      fadingLine: fadingLine,
       helpModes: modeLabels.slice(),
       modeLine: modeLabels.length ? 'Help used: ' + modeLabels.join(', ') + '.' : '',
       missedNotTaught: missedNotTaught,
@@ -3042,6 +3057,436 @@
     return '\ufeff' + lines.join('\r\n') + '\r\n';
   }
 
+  // ---------------------------------------------------------------------------
+  // 2026-12-12: Closed-loop math teaching response & check error classification
+  // ---------------------------------------------------------------------------
+  var MATH_DIAG_LABELS = {
+    diag_regroup_trade: 'Forgot to trade/regroup base-ten blocks',
+    diag_digit_swap: 'Swapped tens and ones digits',
+    diag_zero_placeholder: 'Skipped a zero placeholder in place value',
+    diag_whole_num_bias: 'Compared denominators as whole numbers',
+    diag_added_denoms: 'Added denominators together when combining fractions',
+    diag_additive_equiv: 'Added the same number to numerator and denominator',
+    diag_wrong_direction: 'Hopped the right distance in the wrong direction',
+    diag_tick_count: 'Off by 1 jump (counted marks instead of spaces)',
+    diag_forgot_divide: 'Stopped before dividing by the coefficient on the balance scale',
+    diag_inverse_sign: 'Used the same operation instead of the inverse on the balance scale',
+    diag_clock_ampm: 'Clock hands matched, but AM/PM did not roll over',
+    diag_clock_numeral_min: 'Read big clock numerals as single minutes instead of 5-minute steps',
+    diag_clock_drift: 'Read the next hour early near :45-:55',
+    diag_clock_hand_swap: 'Swapped the short hour hand and long minute hand',
+    diag_tens_zero: 'Dropped the zero on the tens partial product',
+    diag_add_not_mul: 'Added sides instead of multiplying in the area model',
+    diag_area_perimeter_swap: 'Swapped area (inside tiles) and perimeter (outer edges)',
+    diag_change_countup: 'Used count-up change guide while making change',
+  };
+
+  function parseSupportsBag(raw) {
+    var bag = Object.create(null);
+    if (!raw) return bag;
+    if (typeof raw === 'string') {
+      raw.split(/[;,]+/).forEach(function (tok) {
+        var m = /^([a-z0-9_]+)(?:\s*[:=]\s*(\d+))?$/i.exec(tok.trim());
+        if (!m) return;
+        var k = m[1].toLowerCase();
+        var n = m[2] != null ? Number(m[2]) : 1;
+        if (isFinite(n) && n > 0) bag[k] = (bag[k] || 0) + n;
+      });
+    } else if (Array.isArray(raw)) {
+      raw.forEach(function (tok) {
+        var k = String(tok || '').trim().toLowerCase();
+        if (k) bag[k] = (bag[k] || 0) + 1;
+      });
+    } else if (typeof raw === 'object') {
+      Object.keys(raw).forEach(function (key) {
+        var n = Number(raw[key]);
+        if (raw[key] && isFinite(n) && n > 0) {
+          var k = String(key).trim().toLowerCase();
+          if (k) bag[k] = (bag[k] || 0) + n;
+        }
+      });
+    }
+    return bag;
+  }
+
+  function mathTeachingReport(sessions) {
+    var factMap = Object.create(null);
+    var factList = [];
+    var diagMap = Object.create(null);
+    var manipMap = Object.create(null);
+    var stemDiagCounts = Object.create(null);
+    var lifeDiagCounts = Object.create(null);
+    var extActName = function (act) {
+      var entry = own(EXTENDED_ACTIVITIES, act) ? EXTENDED_ACTIVITIES[act] : null;
+      return Array.isArray(entry) ? entry[0] : (entry || act);
+    };
+    var ensureFact = function (factLabel) {
+      var k = factLabel.toLowerCase();
+      if (!factMap[k]) {
+        factMap[k] = {
+          fact: factLabel,
+          taughtCount: 0,
+          adultFlag: false,
+          afterTotal: 0,
+          afterFirstTry: 0,
+          afterRightWithHelp: 0,
+          afterMissed: 0,
+          workedExamples: 0,
+          copied: 0,
+        };
+        factList.push(factMap[k]);
+      }
+      return factMap[k];
+    };
+    var ensureManip = function (act) {
+      if (!manipMap[act]) {
+        manipMap[act] = {
+          activity: act,
+          name: extActName(act),
+          scaffolds: 0,
+          reinforceTotal: 0,
+          reinforceRight: 0,
+          stretchTotal: 0,
+          stretchRight: 0,
+          misconceptions: 0,
+        };
+      }
+      return manipMap[act];
+    };
+
+    (sessions || []).forEach(function (s) {
+      if (!s || s.mode === 'probe') return;
+      (s.items || []).forEach(function (it) {
+        if (!it) return;
+        var act = String(it.activity || '');
+        var bag = parseSupportsBag(it.supports);
+        if (act === 'math_ccc' || act === 'math_rehearsal') {
+          var label = String(it.word || it.target || '').replace(/\s+/g, ' ').trim();
+          if (!label) return;
+          var hasTeach = (bag.taughtfact || 0) > 0 || (bag.adultmathfact || 0) > 0 || (bag.afterteaching || 0) > 0;
+          if (!hasTeach) return;
+          var row = ensureFact(label);
+          if (bag.taughtfact > 0) row.taughtCount += bag.taughtfact;
+          if (bag.adultmathfact > 0) row.adultFlag = true;
+          if (bag.workedexample > 0) row.workedExamples += bag.workedexample;
+          if (bag.copied > 0) row.copied += bag.copied;
+          if (bag.afterteaching > 0 && it.attempted !== false && it.done !== false) {
+            row.afterTotal += 1;
+            if (it.correct && it.firstTry && !(bag.copied > 0)) row.afterFirstTry += 1;
+            else if (it.correct) row.afterRightWithHelp += 1;
+            else row.afterMissed += 1;
+          }
+          return;
+        }
+        if (/^(?:manip|stem|life)_/i.test(act)) {
+          var isManip = /^manip_/i.test(act);
+          var isStem = /^stem_/i.test(act);
+          var isLife = /^life_/i.test(act);
+          var mRow = null;
+          if (isManip) {
+            if (bag.adaptivescaffold > 0 || it.adaptiveReason === 'scaffold') {
+              mRow = ensureManip(act);
+              mRow.scaffolds += Math.max(1, bag.adaptivescaffold || 0);
+            }
+            if (bag.adaptivereinforce > 0 || it.adaptiveReason === 'reinforce') {
+              mRow = ensureManip(act);
+              mRow.reinforceTotal += 1;
+              if (it.correct) mRow.reinforceRight += 1;
+            }
+            if (bag.stretch > 0 || it.adaptiveReason === 'stretch') {
+              mRow = ensureManip(act);
+              mRow.stretchTotal += 1;
+              if (it.correct) mRow.stretchRight += 1;
+            }
+          }
+          Object.keys(bag).forEach(function (k) {
+            if (k.indexOf('diag_') !== 0) return;
+            var n = bag[k];
+            if (isManip) {
+              mRow = ensureManip(act);
+              mRow.misconceptions += n;
+            } else if (isStem) {
+              stemDiagCounts[act] = (stemDiagCounts[act] || 0) + n;
+            } else if (isLife) {
+              lifeDiagCounts[act] = (lifeDiagCounts[act] || 0) + n;
+            }
+            var dk = act + '\t' + k;
+            if (!diagMap[dk]) {
+              diagMap[dk] = {
+                code: k,
+                label: own(MATH_DIAG_LABELS, k) ? MATH_DIAG_LABELS[k] : k.replace(/^diag_/, '').replace(/_/g, ' '),
+                count: 0,
+                activity: act,
+                activityName: extActName(act),
+              };
+            }
+            diagMap[dk].count += n;
+          });
+        }
+      });
+    });
+
+    var verdictOrder = { 'Not yet': 0, Partly: 1, 'Taught, not checked': 2, Held: 3 };
+    var taughtFacts = factList.filter(function (r) {
+      return r.taughtCount > 0 || r.adultFlag;
+    }).map(function (r) {
+      var verdict, detail;
+      if (r.adultFlag) {
+        verdict = 'Not yet';
+        detail = 'Missed again after teaching — teach with an adult.';
+      } else if (r.afterTotal === 0) {
+        verdict = 'Taught, not checked';
+        detail = 'Teach card shown; no later card for this fact in the file.';
+      } else if (r.afterFirstTry === r.afterTotal) {
+        verdict = 'Held';
+        detail = 'Right on the first try after teaching (' + r.afterFirstTry + ' of ' + r.afterTotal + ').';
+      } else if (r.afterFirstTry > 0 || r.afterRightWithHelp > 0) {
+        verdict = 'Partly';
+        detail = 'Mixed or needed retry after teaching (' + (r.afterFirstTry + r.afterRightWithHelp) + ' of ' + r.afterTotal + ' right).';
+      } else {
+        verdict = 'Not yet';
+        detail = 'Missed again after teaching (0 of ' + r.afterTotal + ' right).';
+      }
+      return {
+        fact: r.fact,
+        taughtCount: r.taughtCount,
+        adultFlag: r.adultFlag,
+        afterTotal: r.afterTotal,
+        afterFirstTry: r.afterFirstTry,
+        afterRightWithHelp: r.afterRightWithHelp,
+        afterMissed: r.afterMissed,
+        verdict: verdict,
+        detail: detail,
+      };
+    }).sort(function (a, b) {
+      return (verdictOrder[a.verdict] - verdictOrder[b.verdict])
+        || (Number(b.adultFlag) - Number(a.adultFlag))
+        || (b.taughtCount - a.taughtCount)
+        || (a.fact < b.fact ? -1 : a.fact > b.fact ? 1 : 0);
+    });
+
+    var misconceptions = Object.keys(diagMap).map(function (k) { return diagMap[k]; }).sort(function (a, b) {
+      return (b.count - a.count) || (a.label < b.label ? -1 : a.label > b.label ? 1 : 0);
+    });
+    var manipRows = Object.keys(manipMap).map(function (k) { return manipMap[k]; }).sort(function (a, b) {
+      return ((b.misconceptions + b.scaffolds) - (a.misconceptions + a.scaffolds)) || (a.activity < b.activity ? -1 : 1);
+    });
+
+    var heldN = taughtFacts.filter(function (r) { return r.verdict === 'Held'; }).length;
+    var partlyN = taughtFacts.filter(function (r) { return r.verdict === 'Partly'; }).length;
+    var notYetN = taughtFacts.filter(function (r) { return r.verdict === 'Not yet'; }).length;
+    var notCheckedN = taughtFacts.filter(function (r) { return r.verdict === 'Taught, not checked'; }).length;
+    var summaryParts = [];
+    if (taughtFacts.length) {
+      var bits = [];
+      if (heldN) bits.push(heldN + ' held');
+      if (partlyN) bits.push(partlyN + ' partly');
+      if (notYetN) bits.push(notYetN + ' not yet');
+      if (notCheckedN) bits.push(notCheckedN + ' taught, not checked');
+      summaryParts.push('Facts taught on screen: ' + taughtFacts.length + ' (' + bits.join(', ') + ').');
+    }
+    if (misconceptions.length) {
+      var totalDiag = misconceptions.reduce(function (acc, m) { return acc + m.count; }, 0);
+      summaryParts.push('Misconception cues triggered: ' + totalDiag + ' across ' + misconceptions.length + (misconceptions.length === 1 ? ' pattern.' : ' patterns.'));
+    }
+    var factsToTeachAgain = taughtFacts.filter(function (r) {
+      return r.verdict === 'Not yet' || r.verdict === 'Partly' || r.adultFlag;
+    }).map(function (r) { return r.fact; });
+    if (!factsToTeachAgain.length && notCheckedN > 0) {
+      factsToTeachAgain = taughtFacts.filter(function (r) { return r.verdict === 'Taught, not checked'; }).map(function (r) { return r.fact; });
+    }
+    var topStemActivity = Object.keys(stemDiagCounts).sort(function (a, b) {
+      return (stemDiagCounts[b] - stemDiagCounts[a]) || (a < b ? -1 : 1);
+    })[0] || '';
+    var topLifeActivity = Object.keys(lifeDiagCounts).sort(function (a, b) {
+      return (lifeDiagCounts[b] - lifeDiagCounts[a]) || (a < b ? -1 : 1);
+    })[0] || '';
+
+    return {
+      hasData: taughtFacts.length > 0 || misconceptions.length > 0 || manipRows.length > 0,
+      taughtFacts: taughtFacts,
+      factsToTeachAgain: factsToTeachAgain.slice(0, 12),
+      adultFacts: taughtFacts.filter(function (r) { return r.adultFlag; }).map(function (r) { return r.fact; }),
+      anyNotChecked: notCheckedN > 0,
+      misconceptions: misconceptions,
+      manipRows: manipRows,
+      topManipActivity: manipRows.length ? manipRows[0].activity : '',
+      topStemActivity: topStemActivity,
+      topLifeActivity: topLifeActivity,
+      summaryLine: summaryParts.join(' '),
+      note: notCheckedN > 0 ? "Turn on 'Ask missed facts once more at the end' or use Fact rehearsal so later cards show whether teaching held." : '',
+    };
+  }
+
+  function mathTeachingCsv(sessions, learnerLabel) {
+    var who = String(learnerLabel || '').trim() || NO_NAME;
+    var rep = mathTeachingReport(sessions);
+    var pats = classifyMathCheckErrors(sessions);
+    var cols = ['student', 'section', 'item_or_pattern', 'activity', 'count', 'after_first_try', 'after_total', 'outcome_or_notes'];
+    var lines = [cols.map(csvCell).join(',')];
+    rep.taughtFacts.forEach(function (r) {
+      lines.push([
+        who,
+        'fact_teaching',
+        r.fact,
+        'Math facts',
+        String(r.taughtCount || (r.adultFlag ? 2 : 1)),
+        String(r.afterFirstTry),
+        String(r.afterTotal),
+        r.verdict + ' — ' + r.detail,
+      ].map(csvCell).join(','));
+    });
+    rep.misconceptions.forEach(function (m) {
+      lines.push([
+        who,
+        'misconception_cue',
+        m.label,
+        m.activityName,
+        String(m.count),
+        '',
+        '',
+        m.code,
+      ].map(csvCell).join(','));
+    });
+    (pats.patterns || []).forEach(function (p) {
+      lines.push([
+        who,
+        'check_error_pattern',
+        p.label,
+        'Math check',
+        String(p.count),
+        '',
+        '',
+        p.examples.join('; '),
+      ].map(csvCell).join(','));
+    });
+    return '\ufeff' + lines.join('\r\n') + '\r\n';
+  }
+
+  function classifyMathCheckErrors(sessions) {
+    var counts = {
+      operation_mixup: 0,
+      off_by_one: 0,
+      relational_equals: 0,
+      regrouping_tens: 0,
+      qd_digit_reversal: 0,
+    };
+    var examples = {
+      operation_mixup: [],
+      off_by_one: [],
+      relational_equals: [],
+      regrouping_tens: [],
+      qd_digit_reversal: [],
+    };
+    var labels = {
+      operation_mixup: 'mixed up the operation (e.g., added instead of multiplying)',
+      off_by_one: 'off by 1 (counting slip)',
+      relational_equals: 'treated = as "combine the two shown numbers" on missing-number items',
+      regrouping_tens: 'off by 1 ten (multi-digit regrouping carry/borrow)',
+      qd_digit_reversal: 'teen/decade or reversed-digit confusion on number comparison',
+    };
+    var addPat = function (code, ex) {
+      counts[code] += 1;
+      if (ex && examples[code].length < 4 && examples[code].indexOf(ex) < 0) examples[code].push(ex);
+    };
+
+    (sessions || []).forEach(function (s) {
+      if (!s) return;
+      (s.items || []).forEach(function (it) {
+        if (!it || it.practice || !it.attempted || it.correct) return;
+        var act = String(it.activity || '');
+        var wordStr = String(it.word || '').trim();
+        var rawResp = Array.isArray(it.responses) && it.responses.length
+          ? String(it.responses[it.responses.length - 1] || '').trim()
+          : '';
+        if (act === 'math_computation') {
+          var m = /^(\d+)\s*([+\-\u2212\u00D7xX*\u00F7/])\s*(\d+)$/.exec(wordStr);
+          var ansNum = /^-?\d+$/.test(rawResp) ? Number(rawResp) : NaN;
+          if (!m || !isFinite(ansNum)) return;
+          var a = Number(m[1]), op = m[2], b = Number(m[3]);
+          var expected = op === '+' ? (a + b)
+            : (op === '-' || op === '\u2212') ? (a - b)
+            : (op === '\u00D7' || op === 'x' || op === 'X' || op === '*') ? (a * b)
+            : (b !== 0 ? a / b : NaN);
+          if (!isFinite(expected)) return;
+          var exLabel = wordStr + ' -> ' + rawResp;
+          if ((op === '\u00D7' || op === 'x' || op === 'X' || op === '*') && ansNum === a + b && a + b !== expected) {
+            addPat('operation_mixup', exLabel);
+            return;
+          }
+          if (op === '+' && ((ansNum === a * b && a * b !== expected) || (b > 0 && ansNum === a - b))) {
+            addPat('operation_mixup', exLabel);
+            return;
+          }
+          if ((op === '-' || op === '\u2212') && b > 0 && ansNum === a + b) {
+            addPat('operation_mixup', exLabel);
+            return;
+          }
+          if (Math.abs(ansNum - expected) === 1) {
+            addPat('off_by_one', exLabel);
+            return;
+          }
+          if ((a >= 10 || b >= 10) && expected >= 10 && Math.abs(ansNum - expected) === 10 && (((ansNum % 10) + 10) % 10) === (((expected % 10) + 10) % 10)) {
+            addPat('regrouping_tens', exLabel);
+          }
+          return;
+        }
+        if (act === 'missing_number') {
+          var mnAns = /^-?\d+$/.test(rawResp) ? Number(rawResp) : NaN;
+          var mnExp = /^-?\d+$/.test(String(it.target == null ? '' : it.target).trim()) ? Number(it.target) : NaN;
+          if (!isFinite(mnAns)) return;
+          var eq1 = /^(?:_|__|\?)\s*\+\s*(\d+)\s*=\s*(\d+)$/.exec(wordStr);
+          var eq2 = /^(\d+)\s*\+\s*(?:_|__|\?)\s*=\s*(\d+)$/.exec(wordStr);
+          var eq3 = /^(\d+)\s*\+\s*(\d+)\s*=\s*(?:_|__|\?)\s*\+\s*(\d+)$/.exec(wordStr);
+          if (eq1 && mnAns === Number(eq1[1]) + Number(eq1[2])) {
+            addPat('relational_equals', wordStr + ' -> ' + rawResp);
+            return;
+          }
+          if (eq2 && mnAns === Number(eq2[1]) + Number(eq2[2])) {
+            addPat('relational_equals', wordStr + ' -> ' + rawResp);
+            return;
+          }
+          if (eq3 && mnAns === Number(eq3[1]) + Number(eq3[2])) {
+            addPat('relational_equals', wordStr + ' -> ' + rawResp);
+            return;
+          }
+          if (isFinite(mnExp) && Math.abs(mnAns - mnExp) === 1) {
+            addPat('off_by_one', wordStr + ' -> ' + rawResp);
+          }
+          return;
+        }
+        if (act === 'quantity_discrimination') {
+          var nums = wordStr.match(/\d+/g);
+          if (!nums || nums.length < 2) return;
+          var n1 = Number(nums[0]), n2 = Number(nums[1]);
+          if (n1 >= 10 && n1 <= 99 && n2 >= 10 && n2 <= 99 && n1 !== n2) {
+            var s1 = String(n1), s2 = String(n2);
+            var isRev = s1.charAt(0) === s2.charAt(1) && s1.charAt(1) === s2.charAt(0);
+            var isTeenDec = (n1 >= 12 && n1 <= 19 && n2 === (n1 % 10) * 10) || (n2 >= 12 && n2 <= 19 && n1 === (n2 % 10) * 10);
+            if (isRev || isTeenDec) {
+              addPat('qd_digit_reversal', n1 + ' vs ' + n2);
+            }
+          }
+        }
+      });
+    });
+
+    var patterns = Object.keys(counts).filter(function (code) { return counts[code] > 0; }).map(function (code) {
+      return { code: code, label: labels[code], count: counts[code], examples: examples[code].slice() };
+    }).sort(function (a, b) { return b.count - a.count; });
+    var totalClassified = patterns.reduce(function (acc, p) { return acc + p.count; }, 0);
+    var summaryLine = patterns.map(function (p) {
+      return p.count + (p.count === 1 ? ' miss ' : ' misses ') + p.label;
+    }).join('; ');
+    if (summaryLine) summaryLine += '.';
+    return {
+      totalClassified: totalClassified,
+      counts: counts,
+      patterns: patterns,
+      summaryLine: summaryLine,
+    };
+  }
+
   var api = {
     VERSION: VERSION, FORMAT: FORMAT, BUNDLE_KIND: BUNDLE_KIND, BUNDLE_VERSION: BUNDLE_VERSION, MAX_BYTES: MAX_BYTES, MAX_FILES: MAX_FILES, MAX_ITEMS: MAX_ITEMS,
     MAX_SESSIONS: MAX_SESSIONS, MIN_GROUP: MIN_GROUP, MIN_GROUP_HALF: MIN_GROUP_HALF, NO_NAME: NO_NAME, COLUMNS: COLUMNS.slice(), PROBE_COLUMNS: PROBE_COLUMNS.slice(), SUMMARY_COLUMNS: SUMMARY_COLUMNS.slice(),
@@ -3059,6 +3504,7 @@
     dynamicMakerLink: dynamicMakerLink, soundBridgeOf: soundBridgeOf, followupKindLabel: followupKindLabel, soundKey: soundKey, HELP_MODE_NAMES: HELP_MODE_NAMES, HELP_FORMAT_NAMES: HELP_FORMAT_NAMES,
     dynamicTeachingCsv: dynamicTeachingCsv, adultRatingLines: adultRatingLines, DATE_NOT_SAVED: DATE_NOT_SAVED,
     readAlongComprehensionReport: readAlongComprehensionReport, readAlongComprehensionCsv: readAlongComprehensionCsv, groupHelpNeededReport: groupHelpNeededReport, groupHelpNeededCsv: groupHelpNeededCsv, openMarkKey: openMarkKey, cleanOpenMarks: cleanOpenMarks,
+    MATH_DIAG_LABELS: MATH_DIAG_LABELS, mathTeachingReport: mathTeachingReport, mathTeachingCsv: mathTeachingCsv, classifyMathCheckErrors: classifyMathCheckErrors,
     summaryCsv: summaryCsv, makeBundle: makeBundle, readBundle: readBundle, cleanSession: cleanSession, unpackZip: unpackZip,
     dayText: dayText, cleanGoalDates: cleanGoalDates, cleanPaper: cleanPaper,
   };

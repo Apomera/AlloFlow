@@ -48,6 +48,24 @@
     <a class="brand" href="packets.html"><img src="packets-mark.svg" width="26" height="26" alt=""><span id="product-name">AlloFlow Packets</span></a>
     <a class="top-link" href="packets-results.html">Add up results</a>
   </div>
+<details class="proof">
+  <summary class="wrap wrap-narrow">
+    <span class="proof-line">This page runs without AI. No account. Class files stay in this tab unless you choose to connect a Class Mailbox.</span>
+    <span class="proof-open proof-open-closed">See the details</span>
+    <span class="proof-open proof-open-opened">Hide the details</span>
+  </summary>
+  <div class="wrap wrap-narrow proof-body">
+    <ul>
+      <li>Downloaded student files work offline and send nothing anywhere.</li>
+      <li>Your class settings, materials and results stay in this tab's memory and any files you save to your device. Nothing is sent to AlloFlow.</li>
+      <li>Optional private class links connect only to the Google Apps Script Class Mailbox address you enter (<code>script.google.com</code> and <code>script.googleusercontent.com</code>), after you connect and publish. See <a href="packets-it.html#class-links">Guide for school IT</a>.</li>
+      <li>Like any website, the server that sends these files can see that your browser asked for them. It receives nothing else.</li>
+    </ul>
+    <p>The rule this page gives your browser. The browser refuses anything the rule does not allow:
+      <code class="rule-text" data-show-rule>It is the Content-Security-Policy line near the top of this page's source.</code>
+    </p>
+  </div>
+</details>
 </header>
 <main class="wrap wrap-narrow classroom" id="main">
   <div class="class-head">
@@ -220,7 +238,20 @@
     <p id="version-status" class="small" role="status" hidden></p>
     <div id="versions"></div>
     <label class="ack" hidden id="approval"><input type="checkbox" id="approve"> <span id="acknowledge">I reviewed these lessons.</span></label>
-    <div class="actions"><button class="btn btn-primary" id="share">Choose how to share</button><button class="bare" id="revise">Change materials</button><button class="bare" id="revise-students">Change settings</button></div>
+    <div class="actions"><button class="btn btn-primary" id="share">Choose how to share</button><button type="button" class="btn" id="class-di-script" hidden>Teacher script</button><button class="bare" id="revise">Change materials</button><button class="bare" id="revise-students">Change settings</button></div>
+  </section>
+  <section class="sheet class-script-panel" id="class-script-panel" hidden aria-labelledby="class-script-title">
+    <h2 id="class-script-title" tabindex="-1">Class Teacher Script (I do, we do, you do)</h2>
+    <p class="small">For the teacher — keep apart from student copies.</p>
+    <div class="actions no-print">
+      <button type="button" class="btn btn-primary" id="class-script-print">Print</button>
+      <button type="button" class="btn" id="class-script-copy">Copy text</button>
+      <button type="button" class="btn" id="class-script-download">Download HTML</button>
+      <button type="button" class="bare" id="class-script-back">Back to review</button>
+    </div>
+    <p class="small" id="class-script-status" role="status" aria-live="polite"></p>
+    <div id="class-script-body"></div>
+    <div class="cs-missed-bar no-print" id="class-script-missed" data-di-missed-bar="1" role="status" aria-live="polite" hidden></div>
   </section>
   <section class="sheet" id="share-panel" hidden>
     <h2 tabindex="-1">Share with students</h2>

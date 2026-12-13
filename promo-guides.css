@@ -6,6 +6,10 @@ nav a:first-child { font-size:1.35rem; font-weight:850; text-decoration:none; ma
 a { color:#3730a3; font-weight:650; text-underline-offset:3px }
 button { font:inherit; font-weight:700; background:#3730a3; color:white; padding:10px 16px; border:0; border-radius:24px; cursor:pointer }
 :focus-visible { outline:3px solid #0369a1; outline-offset:4px }
+.skip { position:absolute; left:8px; top:-120px; z-index:100; background:white; color:#3730a3; padding:12px 16px; border-radius:10px; box-shadow:0 4px 16px #1e3a8a26 }
+.skip:focus { top:8px }
+main:focus { outline:none }
+main:focus-visible { outline:3px solid #0369a1; outline-offset:4px }
 main { background:white; padding:0 clamp(18px,5vw,52px) 24px; border-radius:26px; box-shadow:0 16px 60px #1e3a8a12; overflow-wrap:anywhere }
 header { margin:0 clamp(-52px,-5vw,-18px); border-radius:24px 24px 0 0; padding:32px clamp(18px,5vw,52px); color:white; background:linear-gradient(120deg,#27216d,#165569) }
 header strong { color:#99f6e4; font-size:.84rem; letter-spacing:.09em; text-transform:uppercase }
@@ -30,9 +34,26 @@ footer { border-top:1px solid #cbd5e1; padding-top:16px; font-size:.91em; margin
 #teacher-note button { margin:8px 0 16px }
 .assignment p { display:flex; flex-wrap:wrap; align-items:baseline; gap:0 10px }
 .assignment span { flex:1 1 11em; min-width:0; min-height:1.5em; border-bottom:1px solid #526480 }
+.spaced { margin:12px 0 }
+.lesson-diagram { display:block; width:72%; max-width:370px; margin:14px auto }
+.example-diagram { display:block; width:100%; margin:12px 0 }
+body.briefing-deck { background:#111b39; page:briefing }
+.briefing-deck nav,.briefing-deck main { max-width:72rem }
+.briefing-deck nav a,.briefing-deck nav a:first-child { color:white }
+.briefing-deck > .skip:focus,.briefing-deck nav :focus-visible { outline-color:#99f6e4 }
+.briefing-deck main { padding:0; overflow:hidden }
+.briefing-deck section { padding:clamp(24px,6vw,76px); margin:0; min-height:min(68vh,40rem); display:flex; flex-direction:column; justify-content:center; gap:1.4rem }
+.briefing-deck section[hidden],.briefing-deck footer[hidden] { display:none }
+.briefing-deck section:nth-of-type(even) { background:#e7f7f6 }
+.briefing-deck h1,.briefing-deck h2 { font-size:clamp(2rem,4.8vw,4rem); color:#232060; margin:0; line-height:1.12; letter-spacing:-.025em }
+.briefing-deck p { font-size:clamp(1.12rem,2.3vw,1.8rem); max-width:53ch }
+.briefing-deck img { width:min(100%,32rem); height:auto; border-radius:14px }
+.briefing-deck footer { display:flex; align-items:center; justify-content:space-between; padding:16px; margin:0; gap:8px }
+.briefing-deck button:disabled { color:#475569; background:#e2e8f0; cursor:default }
 @page { margin:0.55in }
+@page briefing { size:landscape; margin:0.5in }
 @media print {
-    nav { display:none }
+    nav,.skip { display:none }
     body,main,header,.example { background:white; box-shadow:none; padding:0; margin:0; color:#101828; border:0; font:11pt/1.35 system-ui,sans-serif }
     header strong,.example h2 { color:#115e59 }
     h1 { font-size:23pt; margin:6pt 0 }
@@ -45,4 +66,11 @@ footer { border-top:1px solid #cbd5e1; padding-top:16px; font-size:.91em; margin
     .family-sheet section { margin:8pt 0 }
     .family-sheet section p + p { margin-top:4pt }
     .family-sheet footer { margin-top:8pt }
+    body.briefing-deck,.briefing-deck main { background:white; max-width:none; overflow:visible }
+    .briefing-deck section,.briefing-deck section[hidden] { display:flex; padding:0; margin:0; min-height:6in; break-after:page; background:white }
+    .briefing-deck section:last-of-type { break-after:auto }
+    .briefing-deck h1,.briefing-deck h2 { font-size:32pt }
+    .briefing-deck p { font-size:17pt }
+    .briefing-deck img { max-width:4.7in }
+    .briefing-deck footer { display:none }
 }

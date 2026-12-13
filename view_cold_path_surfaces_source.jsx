@@ -208,7 +208,7 @@ function AiBackendSettingsView(props) { if (props && typeof props.t === 'functio
   _useColdSurfaceDialogLock(resolvedModalRef, true);
   return (
 <div data-cold-path-surface="true" role="presentation" onKeyDown={(e) => { if (e.key === 'Escape' && !(e.isComposing || e.nativeEvent?.isComposing || e.keyCode === 229) && !e.ctrlKey && !e.metaKey && !e.altKey && !e.shiftKey) { e.preventDefault(); setShowAIBackendModal(false); } }} className="fixed inset-0 z-[300] bg-slate-900/90 backdrop-blur-sm flex items-center justify-center p-4 animate-in motion-reduce:animate-none fade-in duration-300" onMouseDown={(e) => { backdropDownRef.current = e.target === e.currentTarget; }} onClick={(e) => { if (backdropDownRef.current && e.target === e.currentTarget) setShowAIBackendModal(false); backdropDownRef.current = false; }}>
-          <div ref={resolvedModalRef} tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 animate-in motion-reduce:animate-none zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="ai-backend-canvas-title" onClick={e => e.stopPropagation()}>
+          <div ref={resolvedModalRef} data-help-key="ai_backend_settings_panel" tabIndex={-1} className="allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 animate-in motion-reduce:animate-none zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto" role="dialog" aria-modal="true" aria-labelledby="ai-backend-canvas-title" onClick={e => e.stopPropagation()}>
             <button type="button" onClick={() => setShowAIBackendModal(false)} className="absolute top-4 right-4 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-600 hover:text-slate-900 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-1 z-10" aria-label={t('common.close') || "Close"}><X size={20} aria-hidden="true"/></button>
             <div className="flex items-center gap-2 mb-5 text-violet-900 pr-12">
                 <div className="bg-violet-100 p-2 rounded-full"><Settings size={20} className="text-violet-600" aria-hidden="true"/></div>
@@ -224,7 +224,7 @@ function AiBackendSettingsView(props) { if (props && typeof props.t === 'functio
                 {!secretsLocked && ((() => { try { return _coldSafeJsonParse(typeof localStorage !== 'undefined' ? localStorage.getItem('alloflow_ai_config') : '{}').wolframAppId || ''; } catch { return ''; } })()) ? (<div>
                     <label htmlFor="ai-canvas-wolfram" className="block text-xs font-bold text-slate-600 uppercase tracking-wider mb-1.5">{t('canvas_settings.wolfram_label') || 'Wolfram Alpha App ID'} <span className="normal-case font-normal text-slate-600">{t('common.optional_parenthetical') || '(optional)'}</span></label>
                     <input
-                        id="ai-canvas-wolfram" aria-label={t('canvas_settings.wolfram_label') || 'Wolfram Alpha App ID'}
+                        id="ai-canvas-wolfram" data-help-key="ai_backend_wolfram_id" aria-label={t('canvas_settings.wolfram_label') || 'Wolfram Alpha App ID'}
                         type="text"
                         placeholder={t('canvas_settings.wolfram_placeholder') || 'XXXXX-XXXXXXXXXX (from developer.wolframalpha.com)'}
                         defaultValue={(() => { try { return _coldSafeJsonParse(typeof localStorage !== 'undefined' ? localStorage.getItem('alloflow_ai_config') : '{}').wolframAppId || ''; } catch { return ''; } })()}
@@ -262,6 +262,7 @@ function AiBackendSettingsView(props) { if (props && typeof props.t === 'functio
                     <h3 className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">{t('canvas_settings.device_storage_label') || 'Device Storage'}</h3>
                     <p className="text-xs text-slate-700 mb-2">{t('canvas_settings.device_storage_hint2') || 'Open your saved resource packs to restore, pin, export, or erase them. Everything is kept on this device only, nothing goes to a server.'}</p>
                     <button type="button"
+                        data-help-key="ai_backend_open_saved_work"
                         onClick={openCanvasRecoveryManager}
                         className="min-h-11 bg-white text-violet-700 border-2 border-violet-200 px-4 py-2 rounded-xl font-bold text-sm hover:bg-violet-50 transition-colors motion-reduce:transition-none motion-reduce:transform-none active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-1"
                     >
@@ -280,6 +281,7 @@ function AiBackendSettingsView(props) { if (props && typeof props.t === 'functio
                     <h3 className="block text-xs font-bold text-slate-700 uppercase tracking-wider mb-1.5">{t('canvas_settings.diagnostics_label') || 'Diagnostics & Logs'}</h3>
                     <p className="text-xs text-slate-700 mb-2">{t('canvas_settings.diagnostics_hint') || 'View captured errors and the read-aloud (text-to-speech) activity trace — useful when audio stalls without a visible error.'}</p>
                     <button type="button"
+                        data-help-key="ai_backend_open_diagnostics"
                         onClick={() => {
                             if (typeof window === 'undefined' || typeof window.__alloOpenDiagnosticsLog !== 'function') return;
                             let hasErrors = false;
@@ -295,6 +297,7 @@ function AiBackendSettingsView(props) { if (props && typeof props.t === 'functio
                 })()}
                 <div className="flex justify-end pt-2">
                     <button type="button"
+                        data-help-key="ai_backend_done"
                         onClick={() => setShowAIBackendModal(false)}
                         className="min-h-11 bg-violet-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-violet-700 transition-colors motion-reduce:transition-none motion-reduce:transform-none shadow-lg shadow-violet-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-2"
                     >

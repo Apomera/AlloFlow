@@ -31570,7 +31570,7 @@
     "previous_read_this_page_hint": "మునుపటి పేజీ అంశానికి వెళ్ళి దాన్ని చదవండి",
     "previous_read_this_page_start": "మీరు ఇప్పటికే మొదటి పఠన అంశం వద్ద ఉన్నారు.",
     "read_this_page_no_content": "ఈ స్క్రీన్‌పై చదవదగిన పాఠ్యాంశం ఏదీ లేదు.",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " / ",
     "read_this_page_opened": "పేజీ రీడర్ తెరవబడింది. ఎక్కడ ప్రారంభించాలో ఎంచుకోండి.",
     "repeat_last_response": "చివరి ప్రతిస్పందనను మళ్ళీ చెప్పండి",
     "repeat_last_response_done": "చివరి ప్రతిస్పందన మళ్ళీ చెప్పబడింది.",

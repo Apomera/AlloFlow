@@ -250,7 +250,7 @@
       mix: true, questionOrder: null, mixSeed: null,
       // 2026-12-09: splitWords: with two or more activities, each gets its own words (off: they share the same words).
       splitWords: false,
-      helpMode: 'standard', dynamicFormat: 'graduated', helpBefore: false, helpAfterMiss: true, helpAfterItem: true, helpShort: false, l1Bridge: false, phase: '',
+      helpMode: 'standard', dynamicFormat: 'graduated', helpBefore: false, helpAfterMiss: true, helpAfterItem: true, helpShort: false, helpFade: false, l1Bridge: false, phase: '',
       stationMode: false, includeAttribution: true, homeLanguages: [], bilingualGlossary: {},
       // The home language the spoken directions are in ('pt'), or '' for English (DIRECTION_BANKS).
       spokenDirections: '',
@@ -265,14 +265,22 @@
   function currentHelpPlan() {
     if (!state || !state.helpMode || state.helpMode === 'standard') return null;
     var ladder = state.helpShort ? 'short' : 'full';
-    if (state.helpMode === 'practice') return { mode: 'practice', before: true, afterMiss: true, afterItem: true, ladder: ladder };
+    if (state.helpMode === 'practice') {
+      var pPlan = { mode: 'practice', before: true, afterMiss: true, afterItem: true, ladder: ladder };
+      if (state.helpFade) pPlan.fadeAfter = 2;
+      return pPlan;
+    }
     if (state.helpMode === 'dynamic') {
       var dynPlan = { mode: 'dynamic', before: false, afterMiss: true, afterItem: true, ladder: ladder };
       if (state.dynamicFormat === 'sandwich') dynPlan.format = 'sandwich';
       return dynPlan;
     }
     if (state.helpMode === 'check') return { mode: 'check', before: false, afterMiss: false, afterItem: false, ladder: 'none' };
-    if (state.helpMode === 'custom') return { mode: 'custom', before: !!state.helpBefore, afterMiss: !!state.helpAfterMiss, afterItem: !!state.helpAfterItem, ladder: state.helpAfterMiss ? ladder : 'none' };
+    if (state.helpMode === 'custom') {
+      var cPlan = { mode: 'custom', before: !!state.helpBefore, afterMiss: !!state.helpAfterMiss, afterItem: !!state.helpAfterItem, ladder: state.helpAfterMiss ? ladder : 'none' };
+      if (cPlan.before && state.helpFade) cPlan.fadeAfter = 2;
+      return cPlan;
+    }
     return null;
   }
   // ---------------------------------------------------------------------------
@@ -410,6 +418,7 @@
     if ($('f-help-after-miss')) $('f-help-after-miss').checked = state.helpAfterMiss !== false;
     if ($('f-help-after-item')) $('f-help-after-item').checked = state.helpAfterItem !== false;
     if ($('f-help-short')) $('f-help-short').checked = !!state.helpShort;
+    if ($('f-help-fade')) $('f-help-fade').checked = !!state.helpFade;
     if ($('f-l1-bridge')) {
       var canBridge = mode === 'practice' || mode === 'dynamic' || (mode === 'custom' && state.helpAfterMiss !== false);
       $('f-l1-bridge').checked = !!state.l1Bridge;
@@ -419,11 +428,16 @@
     if ($('f-phase') && $('f-phase').value !== String(state.phase || '')) $('f-phase').value = String(state.phase || '');
     show('dynamic-format-box', mode === 'dynamic');
     show('help-custom-box', mode === 'custom');
+    show('help-fade-box', mode === 'practice' || (mode === 'custom' && !!state.helpBefore));
     show('help-ladder-length-box', mode === 'practice' || (mode === 'dynamic' && state.dynamicFormat !== 'sandwich') || (mode === 'custom' && state.helpAfterMiss !== false));
     show('make-second-form', mode === 'check');
     if ($('print-di-script')) $('print-di-script').hidden = mode === 'check';
     // The line that says what the Teacher script is shows only while its button does.
     if ($('di-script-hint')) $('di-script-hint').hidden = !$('print-di-script') || $('print-di-script').hidden;
+    var hasTeachStudio = !!(window.AlloSoundTeachStudio && typeof window.AlloSoundTeachStudio.open === 'function');
+    if ($('open-sound-teach')) $('open-sound-teach').hidden = !hasTeachStudio || mode === 'check';
+    if ($('sound-teach-hint')) $('sound-teach-hint').hidden = !$('open-sound-teach') || $('open-sound-teach').hidden;
+    if ($('open-sound-teach-step1')) $('open-sound-teach-step1').hidden = !hasTeachStudio || mode === 'check';
     // Open the teacher script options once per teaching mode. Respect a teacher closing them.
     var paperFold = $('paper-more');
     if (paperFold) {
@@ -793,6 +807,7 @@
       if (state.helpAfterMiss === false) payload.helpAfterMiss = false;
       if (state.helpAfterItem === false) payload.helpAfterItem = false;
       if (state.helpShort) payload.helpShort = true;
+      if (state.helpFade) payload.helpFade = true;
       if (state.l1Bridge) payload.l1Bridge = true;
       keepExtraOptions(payload);
       if (state.phase && String(state.phase).trim()) payload.phase = String(state.phase).trim().slice(0, 60);
@@ -875,6 +890,7 @@
     if (saved.helpAfterMiss === false) fresh.helpAfterMiss = false;
     if (saved.helpAfterItem === false) fresh.helpAfterItem = false;
     if (saved.helpShort === true) fresh.helpShort = true;
+    if (saved.helpFade === true) fresh.helpFade = true;
     if (saved.l1Bridge === true) fresh.l1Bridge = true;
     if (typeof saved.phase === 'string' && saved.phase.trim()) fresh.phase = saved.phase.trim().slice(0, 60);
     if (Array.isArray(saved.homeLanguages)) fresh.homeLanguages = cleanHomeLanguages(saved.homeLanguages);
@@ -3026,7 +3042,7 @@
   }
   // 2026-12-07: what a results link or a hand-off asked to teach next: the target sound, the sound picked instead, and
   // whether to open the Teacher script once the file is made. Not kept between visits.
-  var teachFocus = { sound: '', confused: '', script: false };
+  var teachFocus = { sound: '', confused: '', script: false, teach: false };
   // A sound name the page knows (one of the sounds of step 2), or ''.
   function knownSound(raw) {
     var clean = String(raw == null ? '' : raw).trim().replace(/^\/+|\/+$/g, '').trim();
@@ -3052,12 +3068,7 @@
     return teachFocus.sound || '';
   }
   var teachSounds = null, teachSoundsLoading = null;
-  function getTeachSounds() {
-    var hp = currentHelpPlan();
-    if (!hp || hp.mode === 'check') return Promise.resolve(null);
-    // Show how first needs the recorded handoff even without teaching after a miss.
-    var modelFirst = hp.before && state.activities.some(loader.HELP_LADDER.supportsLadder);
-    if (!modelFirst && (!hp.afterMiss || !hasTeachableActivity())) return Promise.resolve(null);
+  function loadTeachSoundsDirect() {
     if (teachSounds) return Promise.resolve(teachSounds);
     if (!teachSoundsLoading) {
       teachSoundsLoading = openCache().then(function (cache) {
@@ -3074,6 +3085,14 @@
       });
     }
     return teachSoundsLoading;
+  }
+  function getTeachSounds() {
+    var hp = currentHelpPlan();
+    if (!hp || hp.mode === 'check') return Promise.resolve(null);
+    // Show how first needs the recorded handoff even without teaching after a miss.
+    var modelFirst = hp.before && state.activities.some(loader.HELP_LADDER.supportsLadder);
+    if (!modelFirst && (!hp.afterMiss || !hasTeachableActivity())) return Promise.resolve(null);
+    return loadTeachSoundsDirect();
   }
   var nonwordSounds = null, nonwordSoundsLoading = null;
   function getNonwordSounds() {
@@ -6958,6 +6977,7 @@
       fresh.helpAfterMiss = result.helpPlan.afterMiss !== false;
       fresh.helpAfterItem = result.helpPlan.afterItem !== false;
       fresh.helpShort = result.helpPlan.ladder === 'short';
+      fresh.helpFade = Number(result.helpPlan.fadeAfter) > 0;
     }
     if (result.l1Bridge && typeof result.l1Bridge === 'object' && typeof result.l1Bridge.lang === 'string' && result.l1Bridge.lang) {
       fresh.l1Bridge = true;
@@ -7475,10 +7495,11 @@
       });
     });
     if ($('f-l1-bridge')) $('f-l1-bridge').addEventListener('change', function () { state.l1Bridge = this.checked; syncHelpUi(); remember(); if (step === 3) makeSoon(0); });
-    if ($('f-help-before')) $('f-help-before').addEventListener('change', function () { state.helpBefore = this.checked; remember(); if (step === 3) makeSoon(0); });
+    if ($('f-help-before')) $('f-help-before').addEventListener('change', function () { state.helpBefore = this.checked; syncHelpUi(); remember(); if (step === 3) makeSoon(0); });
     if ($('f-help-after-miss')) $('f-help-after-miss').addEventListener('change', function () { state.helpAfterMiss = this.checked; syncHelpUi(); remember(); if (step === 3) makeSoon(0); });
     if ($('f-help-after-item')) $('f-help-after-item').addEventListener('change', function () { state.helpAfterItem = this.checked; remember(); if (step === 3) makeSoon(0); });
     if ($('f-help-short')) $('f-help-short').addEventListener('change', function () { state.helpShort = this.checked; remember(); if (step === 3) makeSoon(0); });
+    if ($('f-help-fade')) $('f-help-fade').addEventListener('change', function () { state.helpFade = this.checked; remember(); if (step === 3) makeSoon(0); });
     if ($('f-phase')) $('f-phase').addEventListener('input', function () { state.phase = this.value.slice(0, 60); remember(); if (step === 3) makeSoon(400); });
     if ($('make-second-form')) $('make-second-form').addEventListener('click', function () {
       var orderVer = ['A', 'B', 'C'];
@@ -7759,6 +7780,7 @@
         tracing: state.tracing,
         mode: state.helpMode === 'check' ? 'probe' : 'practice',
         helpMode: state.helpMode || 'standard',
+        helpFadeAfter: (state.helpFade && (state.helpMode === 'practice' || (state.helpMode === 'custom' && state.helpBefore))) ? 2 : 0,
         dynamicFormat: state.dynamicFormat === 'sandwich' ? 'sandwich' : 'graduated',
         // 2026-12-07: the sound these words are for, and the sound a student picked instead (from a results link or
         // hand-off) while that is still the sound. The built lesson is "lesson" above: a second "lesson" key here
@@ -7772,6 +7794,31 @@
     };
     if (cards && typeof cards.wireWorksheet === 'function') cards.wireWorksheet($('print-worksheet'), wordSoundsWorksheetState);
     if (cards && typeof cards.wireDirectInstructionScript === 'function') cards.wireDirectInstructionScript($('print-di-script'), wordSoundsWorksheetState);
+    var soundTeachStudioState = function () {
+      var ws = wordSoundsWorksheetState();
+      return {
+        lesson: ws.lesson,
+        blocks: ws.blocks,
+        words: ws.words,
+        title: ws.title,
+        core: core,
+        dictionary: dictionary,
+        sound: ws.sound,
+        confused: ws.confused,
+        l1Lang: ws.l1Lang,
+        loadTeachClips: loadTeachSoundsDirect,
+        loadPhonemeClip: function (label) { return phonemeClip(label); },
+        canOpenScript: state.helpMode !== 'check',
+        onOpenScript: function () {
+          var btn = $('print-di-script');
+          if (btn && !btn.hidden && typeof btn.click === 'function') btn.click();
+        }
+      };
+    };
+    if (window.AlloSoundTeachStudio && typeof window.AlloSoundTeachStudio.wireButton === 'function') {
+      window.AlloSoundTeachStudio.wireButton($('open-sound-teach'), soundTeachStudioState);
+      window.AlloSoundTeachStudio.wireButton($('open-sound-teach-step1'), soundTeachStudioState);
+    }
     // Wiring shows the button. In Check mode it is hidden again, and its one-line explanation follows it.
     syncHelpUi();
     if (cards && typeof cards.wireWorksheetAudio === 'function') cards.wireWorksheetAudio($('worksheet-audio'), wordSoundsWorksheetState);
@@ -8213,7 +8260,7 @@
       var val = part.slice(eq + 1);
       // 2026-12-07: confused, activity and script are the newer parts of a link from Results. Any other part is ignored.
       if (key === 'rehearse' || key === 'activities' || key === 'sound' || key === 'help' || key === 'format'
-        || key === 'confused' || key === 'activity' || key === 'script' || key === 'l1') out[key] = val;
+        || key === 'confused' || key === 'activity' || key === 'script' || key === 'l1' || key === 'teach') out[key] = val;
       // 2026-12-07 (round 4): three choices about the file (applyOptionsHash).
       if (key === 'hidescore' || key === 'chips' || key === 'matched' || key === 'fewer') out[key] = val;
     });
@@ -8312,7 +8359,7 @@
     // 2026-12-07: confused (the sound picked instead), activities (ids to select) and script (open the Teacher script
     // when the file is made) are read here too. Every part is checked against what this page knows; none of it is
     // written into the page as HTML.
-    var res = { sound: '', help: '', format: '', confused: '', activities: [], script: false, l1Wanted: '', l1: '' };
+    var res = { sound: '', help: '', format: '', confused: '', activities: [], script: false, teach: false, l1Wanted: '', l1: '' };
     // 2026-12-07 (round 3): l1 is the student's home language as a code (es, zh). It is only noted here: the list of
     // home languages is filled later in start(), and applyHomeLanguage checks the code against that list.
     if (segs.l1) {
@@ -8321,7 +8368,7 @@
       decodedL1 = String(decodedL1 || '').trim().toLowerCase();
       if (/^[a-z]{2,3}(-[a-z0-9]{2,8})?$/.test(decodedL1)) res.l1Wanted = decodedL1;
     }
-    if (!segs.sound && !segs.help && !segs.format && !segs.activity && !segs.script) return res;
+    if (!segs.sound && !segs.help && !segs.format && !segs.activity && !segs.script && !segs.teach) return res;
     var changed = false;
     if (segs.sound && $('f-sound')) {
       var decodedSound = '';
@@ -8398,7 +8445,8 @@
       if (confusedSound && confusedSound !== res.sound) res.confused = confusedSound;
     }
     res.script = String(segs.script || '').trim() === '1';
-    if (res.sound || res.script) teachFocus = { sound: res.sound, confused: res.confused, script: res.script };
+    res.teach = String(segs.teach || '').trim() === '1';
+    if (res.sound || res.script || res.teach) teachFocus = { sound: res.sound, confused: res.confused, script: res.script, teach: res.teach };
     if (changed) {
       if (res.sound) syncMode();
       remember();
@@ -8437,7 +8485,7 @@
     var soundHelp = applySoundHelpHash(initialHash, true);
     var optionLink = applyOptionsHash(initialHash);
     if (optionLink.any) { try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {} }
-    if (rehearseWords.length || preselectedActivities.length || soundHelp.sound || soundHelp.help || soundHelp.activities.length || soundHelp.script || soundHelp.l1Wanted) {
+    if (rehearseWords.length || preselectedActivities.length || soundHelp.sound || soundHelp.help || soundHelp.activities.length || soundHelp.script || soundHelp.teach || soundHelp.l1Wanted) {
       try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     }
     if (loader.DEFAULT_LABELS && loader.DEFAULT_LABELS.save_work) setText('csv-label', loader.DEFAULT_LABELS.save_work);
@@ -8466,7 +8514,7 @@
     goTo(rehearseWords.length || soundHelp.sound ? 2 : 1, true);
     // 2026-12-07: a link that asks for the Teacher script goes on to step 3 when the words are ready there (goTo
     // stays on step 2, and says why, when they are not). The script opens when the file is made.
-    if (teachFocus.script && soundHelp.sound && !rehearseWords.length && state.helpMode !== 'check') goTo(3, true);
+    if (teachFocus.script && (soundHelp.sound || preselectedActivities.length) && !rehearseWords.length && state.helpMode !== 'check') goTo(3, true);
     if (rehearseWords.length) {
       var previewList = rehearseWords.slice(0, 8).join(', ') + (rehearseWords.length > 8 ? ', ...' : '');
       showReopen('Loaded ' + count(rehearseWords.length, 'missed word') + ': ' + previewList + '.',
@@ -8511,6 +8559,32 @@
     }
     takeHandedDraft();
     checkSavedSounds();
+    // 2026-12-12: Direct launch (#teach=1 or #sound=sh&teach=1) opens the interactive 3-beat Sound Teaching Sequences
+    // studio immediately, outside Dynamic check, unless the link explicitly requested #help=check.
+    if (teachFocus.teach) {
+      teachFocus.teach = false;
+      if (soundHelp.help !== 'check' && window.AlloSoundTeachStudio && typeof window.AlloSoundTeachStudio.open === 'function') {
+        var teachWords = fileWords();
+        window.AlloSoundTeachStudio.open({
+          lesson: lastLesson,
+          blocks: lastLesson && Array.isArray(lastLesson.blocks) ? lastLesson.blocks : null,
+          words: teachWords,
+          title: titleNow(),
+          core: core,
+          dictionary: dictionary,
+          sound: teachSoundNow(),
+          confused: teachFocus.confused && teachFocus.sound && teachFocus.sound === teachSoundNow() ? teachFocus.confused : '',
+          l1Lang: ($('f-l1-lang') && $('f-l1-lang').value) || '',
+          loadTeachClips: loadTeachSoundsDirect,
+          loadPhonemeClip: function (label) { return phonemeClip(label); },
+          canOpenScript: state.helpMode !== 'check',
+          onOpenScript: function () {
+            var btn = $('print-di-script');
+            if (btn && !btn.hidden && typeof btn.click === 'function') btn.click();
+          }
+        });
+      }
+    }
     window.addEventListener('pagehide', function () {
       if (fileUrl) { try { URL.revokeObjectURL(fileUrl); } catch (_) {} fileUrl = ''; }
       try { dropBatchFile(); } catch (_) {}

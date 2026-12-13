@@ -716,6 +716,7 @@
         activeHolder = null;
         if (mbRtcRef.current === current) mbRtcRef.current = null;
         if (current) {
+            _alloMbSetRtcOpen(false);
             try { current.dc?.close(); } catch (_) {}
             try { current.pc?.close(); } catch (_) {}
         }
@@ -777,6 +778,7 @@
             dc.onopen = () => {
                 if (!isCurrentPeer()) return;
                 tries = 0;
+                _alloMbSetRtcOpen(true);
                 try { dc.send(JSON.stringify({ kind: 'student', uid: mbStudent.uid, name: mbNicknameRef.current, hand: mbHandRef.current })); } catch (_) {}
             };
             dc.onmessage = (ev) => {
@@ -793,7 +795,11 @@
                 scheduleRetry();
             };
             pc.onconnectionstatechange = () => {
-                if (pc.connectionState === 'failed' && isCurrentPeer()) scheduleRetry();
+                if (pc.connectionState === 'failed' && isCurrentPeer()) {
+                    _alloMbSetRtcOpen(false);
+                    mbPollNowRef.current?.();
+                    scheduleRetry();
+                }
             };
             const offer = await pc.createOffer();
             if (!isCurrentPeer()) return;

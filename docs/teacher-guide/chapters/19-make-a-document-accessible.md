@@ -4,11 +4,21 @@ Schools run on inherited documents: the scanned packet, the district PDF, the wo
 
 ## The shape of the workflow
 
-1. **Upload the document.** PDFs, including scanned or image-based ones, which are routed through text recognition. Word and PowerPoint files, photos and screenshots of a page, and text-family files (markdown, plain text, CSV or TSV, and spreadsheets) also work. Anything that is not already a PDF is rebuilt as accessible HTML plus the alternate formats, rather than being forced back into a page layout it never had.
+1. **Choose how work is saved, then upload the document.** On a shared computer, set **Save work on this device** before selecting files. You can upload PDFs (including scanned or image-based ones, which are routed through text recognition), Word and PowerPoint files, photos and screenshots of a page, and text-family files (markdown, plain text, CSV or TSV, and spreadsheets). Anything that is not already a PDF is rebuilt as accessible HTML plus the alternate formats, rather than being forced back into a page layout it never had.
 2. **Read the audit.** The tool checks the document against accessibility rules and shows what it found, before anything is changed.
-3. **Run Make Accessible.** AlloFlow applies built-in rules to repair the document structure. Some repairs may use AI. The tool checks each pass and can undo changes that lower the score. Compare the result with the original, especially headings, tables and image descriptions.
-4. **Review the result against the source.** This step is yours and it is not optional. The comparison view exists so you can confirm nothing was dropped or distorted; a document can pass every automated check and still misrepresent the original.
-5. **Export what you need**: accessible HTML, a tagged PDF, and alternate formats including DOCX, ODT, EPUB 3, DAISY 3, and Grade-1 braille (BRF), each with its own stated validation boundary.
+3. **Run Make Accessible.** AlloFlow applies built-in rules to repair the document structure. Some repairs may use AI. The tool checks each pass and can undo changes that lower the score. Compare the result with the original, especially headings, tables, numbers, and image descriptions.
+4. **Review the result against the source.** This step is yours and it is not optional. A document can score **100** and still change the answer students derive. AlloFlow compares signed values, units, and wording against the source and holds mismatches for human review; inspect every flagged item and confirm nothing was dropped or distorted.
+5. **Export what you need**: accessible HTML, a tagged PDF, and alternate formats including DOCX, ODT, EPUB 3, DAISY 3, and braille (UEB Grade 2 when available, or Grade-1 BRF fallback, which appends **`-REVIEW.brf`** if unsupported characters are omitted), each with its own stated validation boundary.
+
+## Choose how work is saved on this device
+
+Before choosing files in the document workspace, set **Save work on this device**. Your choice is remembered across visits, and each option has a clear boundary:
+
+- **This tab only**: prevents new automatic document copies and recovery downloads in this workflow. Use this on a shared or public computer, and save explicitly before closing the tab. It leaves earlier copies already in storage, manual downloads, and AI provider policies alone.
+- **Resume for 24 hours**: lets you reopen recent results on this device. Recent work may include original source text and expires after 24 hours; reopening a saved result leaves its original expiry intact rather than extending the clock. A separate opt-in may keep audit caches and page or batch progress longer.
+- **Resume and download a project** (available for single documents): combines 24-hour resume with automatically downloading a `.alloflow.json` project file after each completed page range. Downloaded project files stay on your device until you delete them separately.
+
+Recent results, audit and progress caches, and downloaded files have different lifetimes. See [Saving, loading, and managing storage](24-saving-and-storage.md) for cleanup habits on shared devices.
 
 ## Worked example: keep the rainfall data, improve access
 
@@ -81,6 +91,16 @@ Choose a format that suits the activity, then open the downloaded file outside t
 
 Keep the source, reviewed student copy, and available evidence report together with a clear version label. If a check is incomplete, preserve that limitation when sharing the result for further review. See [Documents and printing](15-documents-and-printing.md) for format choices and preview habits.
 
+## Check signed values, batch reports, and alternate formats
+
+Before sharing any repaired file, compare the source against the exact copy students will open:
+
+- **Signed values, units, and wording checks.** A score of **100** can still accompany a change to the answer. For example, moving a minus sign between **−5 °C** at sunrise and **3 °C** at midday reverses an 8 °C rise into an 8 °C drop. AlloFlow checks signed values, units, currency symbols, fractions, decimals, comparison operators, exponents, subscripts, and local labels across the source, accessible HTML, and tagged PDF reading order, flagging mismatches as **requires review** (and withholding automatic tagged PDF release in the connector).
+- **Inspecting a flagged number.** Check the highlighted value and its source excerpt; where the match is unambiguous, the review also shows the observed value. A repeated number can match several locations, so check its row and column before deciding. Answer the original student question using the accessible reading order alone, and recheck a new version even if an earlier copy passed. Because matching is conservative and the unit list is limited (a hyphen may mark a range, an identifier, or subtraction), check formulas, charts, and tightly joined text manually.
+- **Before distributing a batch.** Count the documents and review the reasons in the report. A completed repair can still carry an outstanding manual or expert review hold, which stays visible after reopening a saved result. Repeated source filenames receive separate paths; if the expected files and the archive disagree, AlloFlow stops the export rather than saving a partial batch.
+- **Alternate formats and `-REVIEW.brf` braille files.** Verify actual list numbering (including lists starting past 1), language switches, and how students will answer forms — static exports replace interactive form controls with their visible state, so students need an accessible way to respond. For braille, AlloFlow prefers UEB Grade 2 when available; if the uncontracted Grade-1 fallback omits unsupported characters (such as non-Latin scripts like Arabic or specialized symbols), AlloFlow saves the file ending in **`-REVIEW.brf`** and reports the omitted character count. Do not distribute a `-REVIEW.brf` file as-is: arrange review by a proficient braille reader and provide a usable alternative (such as accessible HTML, DOCX, EPUB, or narration) first.
+- **Keyboard help in the document workspace.** To open help with the keyboard, tab from the activity log to the help button and press Enter. Pressing Escape closes help and leaves the document workspace open.
+
 ## While a run is going
 
 A thorough run on a long document takes a while, and there are three things worth knowing.
@@ -103,7 +123,7 @@ Every run produces a report bound to the exact files it describes: what was foun
 
 - **This is repair with evidence, not magic.** The pipeline claims bounded, checkable improvement with a human decision at the end. It does not claim "guaranteed compliant," and neither should you.
 - **Structure is the hard part.** Reading order, table structure, and meaningful alt text are where automated tools most need your review, because correctness there depends on what the document *means*.
-- **A finished run can be reopened.** The results stay available on the device; the storage manager lists cached remediations, and the return pill brings you back to one you stepped away from.
+- **Reopening a finished run depends on your storage setting.** With **Resume for 24 hours** (or **Resume and download a project**), recent results stay available on the device for 24 hours and reopening a result does not extend its original expiry. Choose **This tab only** on a shared device to prevent new automatic copies, and clear earlier local caches or manual downloads separately.
 
 ## Confidential documents
 

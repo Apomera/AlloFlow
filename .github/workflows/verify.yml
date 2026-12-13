@@ -68,6 +68,34 @@ jobs:
       - name: Promotional-site accuracy, accessibility, and local links
         run: npm run audit:promo
 
+  packets-gate:
+    name: Packets delivery, standalone plan & security checks
+    runs-on: windows-latest
+    timeout-minutes: 15
+    steps:
+      - name: Enable Git long paths
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: git config --global core.longpaths true
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version: '24'
+          cache: 'npm'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Verify take-home player adapters and loader parity
+        run: node dev-tools/build_word_sounds_take_home.cjs --check
+      - name: Verify standalone Packets site plan and Cloudflare budget
+        run: node dev-tools/build_packets_site.cjs --plan
+      - name: Verify offline-only district Packets plan
+        run: node dev-tools/build_packets_site.cjs --plan --offline-only
+      - name: Verify tracked RTI math bank
+        run: node dev-tools/generate_packets_rti_math.cjs --check
+      - name: Run core Packets hardening, feedback, verify, open & voice tests
+        run: npx vitest run --maxWorkers=1 --pool=threads tests/packets_pilot_readiness_hardening_2026_12_12.test.js tests/packets_feedback_worker_2026_11_23.test.js tests/packets_feedback_page_2026_11_23.test.js tests/packets_open_page.test.js tests/packets_wave8_vocab_audio.test.js tests/packets_verify_page.test.js
+
   remediation-preservation:
     name: Remediation preservation (source + browser + export)
     runs-on: windows-latest
@@ -125,6 +153,8 @@ jobs:
         run: node dev-tools/build_data_kernel_runtime_graph.cjs --check
       - name: Block publication of stale or uncovered private loaders
         run: node dev-tools/check_private_loader_coverage.cjs --check
+      - name: Verify CDN extractions preflight (build smoke + view props + browser extraction smoke + delivery manifest)
+        run: npm run verify:extractions:preflight
       - name: Retain remediation validation evidence
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -179,6 +209,18 @@ jobs:
         run: node dev-tools/check_cloud_deploy_parity.cjs
       - name: Cloudflare Pages asset budget (18,500-file CI ceiling / 25 MiB per-file limit)
         run: node dev-tools/prune_pages_assets.cjs --check
+      # desktop/app-build/ and desktop/web-app/build/ are gitignored, so fresh CI checkouts only
+      # hold root + desktop/web-app/public/. The :ci parity scripts always require public parity
+      # and also enforce build-dir parity whenever those directories are present.
+      # verify:performance and desktop/scripts/check-desktop-app-build.cjs require compiled desktop
+      # CRA output (desktop/app-build + desktop/web-app/build) and remain deferred from this
+      # static job until a blocking build job produces those artifacts after the P0 CRA rebuild.
+      - name: SEL Hub parity across source and present mirrors
+        run: npm run verify:sel-parity:ci
+      - name: STEM Lab parity across source and present mirrors
+        run: npm run verify:stem-parity:ci
+      - name: Browser delivery manifest host parity (AlloFlowANTI.txt)
+        run: node dev-tools/build_browser_delivery_manifest.cjs --check --host=AlloFlowANTI.txt
 
   gate-backlog:
     name: Static gate backlog (non-blocking, every check reported)

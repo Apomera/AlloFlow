@@ -2050,12 +2050,35 @@
       gridEl.style.gridTemplateColumns = 'repeat(' + cols + ', minmax(0, 1fr))';
       var contigNote = el('p', { class: 'geo-contig-note', role: 'status', 'aria-live': 'polite', hidden: true, 'data-geo-contig-note': '' });
       var tileBtns = Object.create(null);
+      var showEdgeGuide = false;
+      var paintTileEdges = function () {
+        var has = function (rr, cc) { return rr >= 0 && cc >= 0 && rr < rows && cc < cols && !!shaded[rr + ',' + cc]; };
+        if (showEdgeGuide && !isCheck) gridEl.setAttribute('data-geo-edges', '1');
+        else gridEl.removeAttribute('data-geo-edges');
+        for (var er = 0; er < rows; er++) {
+          for (var ec = 0; ec < cols; ec++) {
+            var ek = er + ',' + ec;
+            var tb = tileBtns[ek];
+            if (!tb) continue;
+            var on = has(er, ec);
+            var cls = 'geo-tile' + (on ? ' is-shaded' : '');
+            if (on && showEdgeGuide && !isCheck) {
+              if (!has(er - 1, ec)) cls += ' is-edge-t';
+              if (!has(er + 1, ec)) cls += ' is-edge-b';
+              if (!has(er, ec - 1)) cls += ' is-edge-l';
+              if (!has(er, ec + 1)) cls += ' is-edge-r';
+            }
+            tb.className = cls;
+          }
+        }
+      };
 
       var syncReadout = function (showComputed) {
         var m = measure();
         var splitWarn = m.area > 1 && !m.contiguous;
         contigNote.hidden = !splitWarn;
         contigNote.textContent = splitWarn ? 'Note: Shaded tiles form separate pieces. Connect tiles edge-to-edge into one single shape.' : '';
+        if (showEdgeGuide && !isCheck) paintTileEdges();
         if (showComputed && !isCheck) {
           readout.textContent = 'Shaded Area: ' + m.area + ' sq units | Perimeter: ' + m.perimeter + ' units';
         } else {
@@ -2158,6 +2181,19 @@
             if (ok && m.area > 1 && !m.contiguous && item.requireContiguous !== false) {
               ok = false;
               retryMsg = 'Your shaded tiles form separate pieces. Connect all tiles edge-to-edge into one shape and try again.';
+            } else if (!ok) {
+              showEdgeGuide = true;
+              paintTileEdges();
+              var tArea = Number(item.targetArea), tPerim = Number(item.targetPerimeter);
+              var swapped = (item.targetType === 'area' && m.perimeter === tArea && m.area !== tArea)
+                || (item.targetType === 'perimeter' && m.area === tPerim && m.perimeter !== tPerim)
+                || (item.targetType === 'area_and_perimeter' && ((m.area === tPerim && m.area !== tArea) || (m.perimeter === tArea && m.perimeter !== tPerim)));
+              if (swapped) {
+                retryMsg = 'Area counts the shaded squares INSIDE (yours: ' + m.area + '); Perimeter counts the bold outer edges AROUND the outside (yours: ' + m.perimeter + '). Adjust your shape and try again.';
+                if (typeof ctx.support === 'function') ctx.support('diag_area_perimeter_swap');
+              } else {
+                retryMsg = 'Your shape has Area ' + m.area + ' (shaded squares inside) and Perimeter ' + m.perimeter + ' (bold outer edges). Adjust your grid and try again.';
+              }
             }
             var out = ctx.answer(resp, ok, {
               correctText: L.geo_right || 'That matches the target.',
@@ -3267,6 +3303,10 @@
     '@media (max-width:420px){.geo-grid{gap:4px}}',
     '.geo-tile{aspect-ratio:1/1;min-height:40px;min-width:0;width:100%;padding:0;border-radius:6px;border:1.5px solid var(--line);background:var(--card)}',
     '.geo-tile.is-shaded{background:var(--accent);border-color:var(--accent);box-shadow:inset 0 0 0 3px var(--card)}',
+    '.geo-tile.is-edge-t{border-top:4px solid var(--ink)}',
+    '.geo-tile.is-edge-b{border-bottom:4px solid var(--ink)}',
+    '.geo-tile.is-edge-l{border-left:4px solid var(--ink)}',
+    '.geo-tile.is-edge-r{border-right:4px solid var(--ink)}',
     '.geo-contig-note{margin:10px 0 0;padding:8px 12px;border-radius:10px;border:1.5px dashed var(--warn);background:var(--warn-bg);color:var(--warn);font-size:.9rem;font-weight:700;text-align:center}',
     '.geo-contig-note[hidden]{display:none}',
     '.geo-dims-visual{margin:8px 0 12px;display:flex;flex-direction:column;align-items:center;gap:8px}',

@@ -686,7 +686,7 @@ function ClassroomReadiness({ checkMailbox, mailboxKind, route }) {
   }[route] || tx('session.readiness.standard', 'See Standard live session below for setup.');
   return <section data-classroom-readiness className="mb-3 rounded-xl border border-slate-300 p-3 text-xs leading-relaxed text-slate-800">
     <div className="flex flex-wrap items-center gap-2">
-      <button type="button" className={button} data-classroom-check onClick={run} disabled={report?.busy || testing}>
+      <button type="button" className={button} data-classroom-check data-help-key="session_start_readiness_check" onClick={run} disabled={report?.busy || testing}>
         {report?.busy ? tx('session.readiness.checking', 'Checking…') : report ? tx('session.readiness.again', 'Check again') : tx('session.readiness.test', 'Test my classroom')}
       </button>
       <span className="flex-1 min-w-[150px]">{tx('session.readiness.scope', 'Check this browser, the connection relay and any saved mailbox. No lesson is sent.')}</span>
@@ -711,7 +711,7 @@ function ClassroomReadiness({ checkMailbox, mailboxKind, route }) {
       {trial.copied === false && <input dir="ltr" aria-label={tx('session.readiness.link', 'Private test link')} readOnly value={trial.link} onFocus={e => e.target.select()} className="w-full p-2 border rounded" />}
     </div>}
     {testing ? <button type="button" className={button} onClick={() => { stopTrial(); setTrial(null); }}>{tx('session.readiness.stop', 'Close test room')}</button>
-      : ready && <button type="button" className="mt-1 min-h-11 font-bold underline text-indigo-800" data-classroom-trial onClick={startTrial}>{tx('session.readiness.trial', 'Test with a student device · open empty room')}</button>}
+      : ready && <button type="button" className="mt-1 min-h-11 font-bold underline text-indigo-800" data-classroom-trial data-help-key="session_start_readiness_trial" onClick={startTrial}>{tx('session.readiness.trial', 'Test with a student device · open empty room')}</button>}
   </section>;
 }
 
@@ -763,7 +763,7 @@ function SessionStartOptionsView(props) { if (props && typeof props.t === 'funct
     if (e.target === e.currentTarget && allowClose) setShowSessionStartOptions(false);
   }}
 >
-          <div ref={sessionStartOptionsRef} data-cold-path-screen="true" data-session-start-dialog="true" tabIndex={-1} role="dialog" aria-modal="true" aria-label={_alloS2T('session.start_dialog_aria', 'Teach live')} aria-describedby="session-start-options-desc" className="allo-docsuite bg-white rounded-2xl shadow-2xl p-4 sm:p-6 max-w-xl w-full max-h-[90vh] overflow-y-auto relative" onClick={e => e.stopPropagation()}>
+          <div ref={sessionStartOptionsRef} data-cold-path-screen="true" data-session-start-dialog="true" data-help-key="session_start_options_panel" tabIndex={-1} role="dialog" aria-modal="true" aria-label={_alloS2T('session.start_dialog_aria', 'Teach live')} aria-describedby="session-start-options-desc" className="allo-docsuite bg-white rounded-2xl shadow-2xl p-4 sm:p-6 max-w-xl w-full max-h-[90vh] overflow-y-auto relative" onClick={e => e.stopPropagation()}>
             <button type="button" onClick={() => setShowSessionStartOptions(false)} className="absolute top-3 right-3 min-w-11 min-h-11 inline-flex items-center justify-center p-2 rounded-full text-slate-700 hover:text-slate-900 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1" aria-label={_alloS2T('common.close', 'Close')}><X size={20} aria-hidden="true"/></button>
             <div className="inline-flex items-center rounded-full bg-indigo-100 px-2.5 py-0.5 text-[11px] font-black uppercase tracking-wider text-indigo-900 mb-1">
               {_alloS2T('session.how_to_share_badge', 'How do you want to share?')}
@@ -773,7 +773,7 @@ function SessionStartOptionsView(props) { if (props && typeof props.t === 'funct
             {typeof props.checkMailbox === 'function' && <ClassroomReadiness key={props.mailboxKind + route} checkMailbox={props.checkMailbox} mailboxKind={props.mailboxKind} route={route} />}
             <div className="space-y-3">
               {typeof onOpenLiveShare === 'function' && (
-                <button type="button" data-session-start-card="true" data-session-start-live-share onClick={() => { setShowSessionStartOptions(false); onOpenLiveShare(); }} className={card + ' border-teal-400 bg-teal-50 hover:border-teal-600 hover:bg-teal-100'}>
+                <button type="button" data-session-start-card="true" data-session-start-live-share data-help-key="session_start_live_share" onClick={() => { setShowSessionStartOptions(false); onOpenLiveShare(); }} className={card + ' border-teal-400 bg-teal-50 hover:border-teal-600 hover:bg-teal-100'}>
                   <span className={line + ' text-teal-950'}>
                     <span>{tx('live_share.simple_title', 'Share to students by QR')}</span>
                     <span className={tag + ' bg-teal-700'}>{tx('session.guide.direct_badge', 'Direct · P2P')}</span>
@@ -781,7 +781,7 @@ function SessionStartOptionsView(props) { if (props && typeof props.t === 'funct
                   <span className={detail + ' text-teal-900'}>{tx('session.guide.direct', 'Try Live Class Share first for pages, timers and quick check-ins. No student accounts or mailbox setup. If the link opens but devices cannot connect, try Class Mailbox.')}</span>
                 </button>
               )}
-              <button type="button" data-session-start-card="true" data-session-start-mailbox="true" onClick={() => { setShowSessionStartOptions(false); setMbPanelOpen(true); }} className={card + ' border-emerald-200 bg-emerald-50 hover:border-emerald-400 hover:bg-emerald-100'}>
+              <button type="button" data-session-start-card="true" data-session-start-mailbox="true" data-help-key="session_start_class_mailbox" onClick={() => { setShowSessionStartOptions(false); setMbPanelOpen(true); }} className={card + ' border-emerald-200 bg-emerald-50 hover:border-emerald-400 hover:bg-emerald-100'}>
                 <span className={line + ' text-emerald-950'}>
                   <span>{tx('mailbox.class_mailbox_qr_session', 'Class Mailbox QR session')}</span>
                   <span className={tag + ' bg-emerald-700'}>{mailboxLabel}</span>
@@ -794,7 +794,7 @@ function SessionStartOptionsView(props) { if (props && typeof props.t === 'funct
                 <h3 id="session-standard-heading" data-session-start-section="true" data-session-start-standard-heading="true" className="mb-1 text-xs font-bold text-slate-700">
                   {route === 'canvas' ? tx('session.section_canvas_live', 'Live inside Gemini Canvas') : tx('session.section_school_server', 'School server or local network')}
                 </h3>
-                <button type="button" data-session-start-card="true" data-session-start-standard="true" data-session-route={route} disabled={!!standard[2] || props.hasLesson === false}
+                <button type="button" data-session-start-card="true" data-session-start-standard="true" data-session-route={route} data-help-key="session_start_standard_session" disabled={!!standard[2] || props.hasLesson === false}
                   onClick={() => { setShowSessionStartOptions(false); startClassSession(); }}
                   className={card + ' border-indigo-200 bg-indigo-50 enabled:hover:border-indigo-400 enabled:hover:bg-indigo-100 disabled:cursor-not-allowed'}>
                   <span className={line + ' text-indigo-950'}>
@@ -806,7 +806,7 @@ function SessionStartOptionsView(props) { if (props && typeof props.t === 'funct
                 </button>
               </section>
               <details data-session-connection-guide="true" className="rounded-xl border border-slate-300 px-3 text-slate-800">
-                <summary className="cursor-pointer py-3 text-sm font-bold focus-visible:ring-2 focus-visible:ring-indigo-600">{tx('session.guide.title', 'Compare connections and fix joining problems')}</summary>
+                <summary data-help-key="session_start_connection_guide" className="cursor-pointer py-3 text-sm font-bold focus-visible:ring-2 focus-visible:ring-indigo-600">{tx('session.guide.title', 'Compare connections and fix joining problems')}</summary>
                 <dl className="space-y-3 pb-3 text-xs leading-relaxed">
                   {[
                     [tx('session.guide.test_title', 'QR or link opens, but no one joins'), tx('session.guide.test', 'In Live Class Share, run Test my connection and try one student device on student Wi-Fi. Switching from QR to link alone will not fix a blocked network. Start a mailbox session and share its new invitation.')],
@@ -823,12 +823,12 @@ function SessionStartOptionsView(props) { if (props && typeof props.t === 'funct
                   {_alloS2T('session.other_ways_summary', 'Other ways to teach live or share')}
                 </summary>
                 <div className="mt-3 space-y-3">
-                  <button type="button" data-session-start-card="true" onClick={() => { setShowSessionStartOptions(false); setShowLiveLessonPrep(true); }} className="w-full min-h-11 text-start rounded-xl border-2 border-cyan-200 bg-cyan-50 p-3 hover:border-cyan-400 hover:bg-cyan-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 focus-visible:ring-offset-1">
+                  <button type="button" data-session-start-card="true" data-help-key="session_start_prepare_live_run" onClick={() => { setShowSessionStartOptions(false); setShowLiveLessonPrep(true); }} className="w-full min-h-11 text-start rounded-xl border-2 border-cyan-200 bg-cyan-50 p-3 hover:border-cyan-400 hover:bg-cyan-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-700 focus-visible:ring-offset-1">
                     <span className="block text-sm font-black text-cyan-950">{_alloS2T('share_collect.prepare_live_run', 'Prepare live lesson')} <span className="text-[10px] uppercase tracking-wide text-cyan-800">{_alloS2T('share_collect.optional_badge', 'optional')}</span></span>
                     <span className="block text-xs text-cyan-900 mt-1">{_alloS2T('share_collect.prepare_live_run_detail', 'Attach private presenter cues and quick check, Word Cloud, open-response, feedback, Sketch Response, or live-quiz checkpoints to lesson steps. Runs in Class Mailbox and Standard sessions.')}</span>
                   </button>
                   {typeof onOpenShareLater === 'function' && (
-                    <button type="button" data-session-start-card="true" data-session-start-share-later onClick={() => { setShowSessionStartOptions(false); onOpenShareLater(); }} className="w-full min-h-11 text-start rounded-xl border border-slate-300 bg-white p-3 hover:border-slate-400 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-600 focus-visible:ring-offset-1">
+                    <button type="button" data-session-start-card="true" data-session-start-share-later data-help-key="session_start_share_later" onClick={() => { setShowSessionStartOptions(false); onOpenShareLater(); }} className="w-full min-h-11 text-start rounded-xl border border-slate-300 bg-white p-3 hover:border-slate-400 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-slate-600 focus-visible:ring-offset-1">
                       <span className="block text-sm font-black text-slate-900">{_alloS2T('live_share.later_title', 'Lesson file, printable, or QR')}</span>
                       <span className="block text-xs text-slate-600 mt-0.5">{_alloS2T('live_share.later_desc', 'Send a standalone file or print packet when students work later or at home.')}</span>
                     </button>
@@ -916,6 +916,7 @@ function TranslateModalView(props) { if (props && typeof props.t === 'function')
                                 <button
                                     type="button"
                                     data-translate-clear-lang="true"
+                                    data-help-key="translate_clear_language"
                                     disabled={busy}
                                     onClick={() => setTargetTranslationLang('')}
                                     className="min-h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
@@ -950,7 +951,7 @@ function TranslateModalView(props) { if (props && typeof props.t === 'function')
                                     <span className="text-slate-600"> {'(' + _alloS2T('translate.source_unavailable', 'source unavailable') + ')'}</span>
                                 )}</li>)}
                             </ul>
-                            {retryCount > 0 && <button type="button" data-translate-retry-failed="true" disabled={busy || !aiTextUsable}
+                            {retryCount > 0 && <button type="button" data-translate-retry-failed="true" data-help-key="translate_retry_failed" disabled={busy || !aiTextUsable}
                                 onClick={() => handleTranslateAction(run.scope, { retryFailed: true })}
                                 className="mt-2 min-h-11 rounded-lg border border-indigo-600 bg-white px-3 text-xs font-bold text-indigo-700 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-indigo-600 disabled:opacity-50">
                                 {_alloS2T('translate.retry_failed', 'Retry failed ({count})', { count: retryCount })}

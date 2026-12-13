@@ -73,7 +73,7 @@ describe('Dynamic check can be found from the pages a teacher starts on', () => 
     // "a Direct Instruction script: I do, we do, you do" is said once on the page.
     expect(squash(doc.body.textContent).split('I do, we do, you do').length - 1).toBe(1);
     expect(squash(doc.body.textContent)).toContain('Sixty-seven ready-to-use packs'); // 2026-12-07 round 4: 67 packs
-    expect(doc.querySelector('time').getAttribute('datetime')).toBe('2026-12-07');
+    expect(doc.querySelector('time').getAttribute('datetime')).toBe('2026-12-12'); // 2026-12-12: pilot-readiness update
   });
 
   it('the guide says how much help to choose, with the five names, and states the limits', () => {

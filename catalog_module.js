@@ -1532,10 +1532,10 @@ function _alloE2T(key, fallback, params) {
           { key: 'license_agreed',        label: tr('catalog_i_agree_to_release_this_lesson_under_the_cho', 'I agree to release this lesson under the chosen license.') },
           { key: 'age_eligible',          label: tr('catalog_i_am_13_years_or_older_or_an_adult_is_submit', 'I am 13 years or older, OR an adult is submitting on my behalf.') },
         ].map(function (a) {
-          return e('label', { key: a.key, className: 'flex items-start gap-2 text-xs text-slate-700 mb-1.5 cursor-pointer' },
+          return e('label', { key: a.key, className: 'flex items-start gap-2.5 min-h-[24px] py-1 text-xs text-slate-700 mb-2 cursor-pointer' },
             e('input', {
               type: 'checkbox',
-              className: 'mt-0.5',
+              className: 'mt-0.5 h-4 w-4 shrink-0',
               checked: aff[a.key],
               onChange: function (ev) { var next = {}; next[a.key] = ev.target.checked; setAff(Object.assign({}, aff, next)); },
             }),
@@ -2287,12 +2287,12 @@ function _alloE2T(key, fallback, params) {
       c.body && e('p', { className: 'text-sm text-slate-700 whitespace-pre-wrap' }, c.body),
       Array.isArray(c.keyPoints) && c.keyPoints.length > 0 && e('ul', { className: 'list-disc ml-5 text-sm text-slate-600' },
         c.keyPoints.map(function (k, i) { return e('li', { key: i }, k); })),
-      Array.isArray(c.links) && c.links.length > 0 && e('div', { className: 'flex flex-col gap-1' },
+      Array.isArray(c.links) && c.links.length > 0 && e('div', { className: 'flex flex-col gap-1.5' },
         c.links.map(function (l, i) {
           if (!l || typeof l !== 'object') return null;
           var href = safeExternalHref(l.url);
           if (!href) return null;
-          return e('a', { key: i, href: href, target: '_blank', rel: 'noopener noreferrer', className: 'text-xs text-indigo-700 hover:underline' }, l.label || href);
+          return e('a', { key: i, href: href, target: '_blank', rel: 'noopener noreferrer', className: 'inline-flex items-center min-h-[24px] py-1 text-xs text-indigo-700 hover:underline' }, l.label || href);
         })),
       e('label', { className: 'flex items-center gap-2 text-sm text-slate-700 cursor-pointer mt-1' },
         e('input', { type: 'checkbox', checked: acked, onChange: function (ev) { props.onRaw({ acknowledged: ev.target.checked }); } }),
@@ -3484,10 +3484,10 @@ function _alloE2T(key, fallback, params) {
           { key: 'license_agreed',        label: tr('catalog_i_agree_to_release_this_module_under_an_open', 'I agree to release this module under an open license (e.g., CC-BY-SA-4.0).') },
           { key: 'age_eligible',          label: tr('catalog_i_am_13_years_or_older_or_an_adult_is_submit', 'I am 13 years or older, OR an adult is submitting on my behalf.') },
         ].map(function (a) {
-          return e('label', { key: a.key, className: 'flex items-start gap-2 text-xs text-slate-700 mb-1.5 cursor-pointer' },
+          return e('label', { key: a.key, className: 'flex items-start gap-2.5 min-h-[24px] py-1 text-xs text-slate-700 mb-2 cursor-pointer' },
             e('input', {
               type: 'checkbox',
-              className: 'mt-0.5',
+              className: 'mt-0.5 h-4 w-4 shrink-0',
               checked: aff[a.key],
               onChange: function (ev) { var next = {}; next[a.key] = ev.target.checked; setAff(Object.assign({}, aff, next)); },
             }),
@@ -4674,7 +4674,7 @@ function _alloE2T(key, fallback, params) {
                 pr.complete && e('span', { className: 'shrink-0 text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold' }, '✓ Complete')
               ),
               pth.summary && e('p', { className: 'text-xs text-slate-600' }, pth.summary),
-              e('div', { className: 'text-xs text-slate-500' }, pr.done + ' / ' + pr.total + ' modules complete'),
+              e('div', { className: 'text-xs text-slate-600' }, pr.done + ' / ' + pr.total + ' modules complete'),
               e('div', { className: 'mt-auto pt-1' },
                 e('button', { type: 'button', onClick: function () { setActivePath(pth); setView('path'); }, className: 'px-3 py-1.5 text-xs font-semibold border border-indigo-600 text-indigo-700 rounded hover:bg-indigo-50' }, 'View path')
               )

@@ -202,7 +202,7 @@
     });
   }
 
-  function defaults() { return { words: '', starterId: '', types: ['meaning', 'word'], mode: 'practice', title: '', readAloud: true, allowReadAloudInCheck: false, stationMode: false, homeLanguages: [], bilingualGlossary: {}, voices: true, diagrams: false, repeatMissed: false, teachMissed: true, mix: true, mixSeed: null, codeName: '' }; }
+  function defaults() { return { words: '', starterId: '', types: ['meaning', 'word'], mode: 'practice', title: '', readAloud: true, allowReadAloudInCheck: false, stationMode: false, homeLanguages: [], bilingualGlossary: {}, voices: true, diagrams: false, repeatMissed: false, teachMissed: true, previewWords: false, mix: true, mixSeed: null, codeName: '' }; }
   function cleanHomeLanguages(list) {
     var out = [];
     (Array.isArray(list) ? list : []).forEach(function (c) {
@@ -384,7 +384,7 @@
   // ---------------------------------------------------------------------------
   function remember() {
     try {
-      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, words: state.words, starterId: String(state.starterId || '').slice(0, 60), types: state.types, mode: state.mode, title: state.title, readAloud: state.readAloud, allowReadAloudInCheck: !!state.allowReadAloudInCheck, stationMode: !!state.stationMode, homeLanguages: cleanHomeLanguages(state.homeLanguages), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary), voices: state.voices, diagrams: !!state.diagrams, repeatMissed: !!state.repeatMissed, teachMissed: state.teachMissed !== false, mix: state.mix !== false, mixSeed: typeof state.mixSeed === 'number' && isFinite(state.mixSeed) ? Math.floor(state.mixSeed) : null }));
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, words: state.words, starterId: String(state.starterId || '').slice(0, 60), types: state.types, mode: state.mode, title: state.title, readAloud: state.readAloud, allowReadAloudInCheck: !!state.allowReadAloudInCheck, stationMode: !!state.stationMode, homeLanguages: cleanHomeLanguages(state.homeLanguages), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary), voices: state.voices, diagrams: !!state.diagrams, repeatMissed: !!state.repeatMissed, teachMissed: state.teachMissed !== false, previewWords: !!state.previewWords, mix: state.mix !== false, mixSeed: typeof state.mixSeed === 'number' && isFinite(state.mixSeed) ? Math.floor(state.mixSeed) : null }));
     } catch (_) { /* a browser that cannot keep them still works */ }
   }
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
@@ -429,6 +429,7 @@
     if (typeof saved.diagrams === 'boolean') fresh.diagrams = saved.diagrams;
     if (saved.repeatMissed === true) fresh.repeatMissed = true;
     if (saved.teachMissed === false) fresh.teachMissed = false;
+    if (saved.previewWords === true) fresh.previewWords = true;
     if (typeof saved.mix === 'boolean') fresh.mix = saved.mix;
     if (typeof saved.mixSeed === 'number' && isFinite(saved.mixSeed)) fresh.mixSeed = Math.floor(saved.mixSeed);
     return fresh;
@@ -2168,6 +2169,7 @@
     else parts.push(state.voices ? 'Read aloud + recordings' : 'Read aloud: device voice only');
     if (state.mode !== 'check' && state.repeatMissed) parts.push('repeat missed');
     if (state.mode !== 'check' && state.teachMissed === false) parts.push('no teaching after a miss');
+    if (state.mode !== 'check' && state.previewWords) parts.push('word preview first');
     setText('more-now', parts.join(' \u00b7 '));
   }
   function syncSymbolRunnerLink() {
@@ -2209,6 +2211,11 @@
     // 2026-12-07: a check has no second pass and no teaching, so both switches lock the moment the kind changes.
     if ($('f-repeat-missed')) $('f-repeat-missed').disabled = state.mode === 'check';
     if ($('f-teach-missed')) { $('f-teach-missed').checked = state.mode !== 'check' && state.teachMissed !== false; $('f-teach-missed').disabled = state.mode === 'check'; }
+    if ($('f-preview-words')) { $('f-preview-words').checked = state.mode !== 'check' && !!state.previewWords; $('f-preview-words').disabled = state.mode === 'check'; }
+    if ($('print-vocab-di-script')) {
+      var hasVocabScript = !!(window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openVocabDiScript === 'function');
+      $('print-vocab-di-script').hidden = state.mode === 'check' || !built || !hasVocabScript;
+    }
     if ($('f-check-read-aloud')) {
       $('f-check-read-aloud').checked = !!state.allowReadAloudInCheck;
       if ($('f-check-read-aloud').parentNode) $('f-check-read-aloud').parentNode.classList.toggle('is-on', !!state.allowReadAloudInCheck);
@@ -2233,6 +2240,7 @@
     $('f-read').checked = state.readAloud;
     if ($('f-repeat-missed')) { $('f-repeat-missed').checked = !!state.repeatMissed; $('f-repeat-missed').disabled = state.mode === 'check'; }
     if ($('f-teach-missed')) { $('f-teach-missed').checked = state.mode !== 'check' && state.teachMissed !== false; $('f-teach-missed').disabled = state.mode === 'check'; }
+    if ($('f-preview-words')) { $('f-preview-words').checked = state.mode !== 'check' && !!state.previewWords; $('f-preview-words').disabled = state.mode === 'check'; }
     if ($('f-voices')) { $('f-voices').checked = state.voices; $('f-voices').disabled = !effectiveReadAloud(); }
     syncStationBilingualUi();
     drawMoreSummary();
@@ -2247,6 +2255,7 @@
     show('try', false);
     show('save', false);
     show('download-bundle', false);
+    show('print-vocab-di-script', false);
     show('worksheet-audio', false);
     show('after-save', false);
     show('build-problem', false);
@@ -2285,7 +2294,7 @@
     if (Object.keys(previewOmit).length) vocabOpts.omitItems = previewOmit;
     var lesson = builder.lessonFromVocab(vocabOpts);
     var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
-    var packetOpts = { lesson: lesson, loader: activeLoader, rows: rows, bank: bankState === 'ready' ? bank : null, teacherCode: state.mode === 'check' ? codeNow() : '', learner: learner || '', voices: state.voices, diagrams: !!state.diagrams, repeatMissed: state.mode !== 'check' && !!state.repeatMissed, teachMissed: state.mode !== 'check' && state.teachMissed !== false };
+    var packetOpts = { lesson: lesson, loader: activeLoader, rows: rows, bank: bankState === 'ready' ? bank : null, teacherCode: state.mode === 'check' ? codeNow() : '', learner: learner || '', voices: state.voices, diagrams: !!state.diagrams, repeatMissed: state.mode !== 'check' && !!state.repeatMissed, teachMissed: state.mode !== 'check' && state.teachMissed !== false, previewWords: state.mode !== 'check' && !!state.previewWords };
     if (state.mode === 'check') packetOpts.allowReadAloudInCheck = !!state.allowReadAloudInCheck;
     // 2026-11-30: a check gets "Hear the directions" when packets_check_directions.js holds its Get ready lines.
     if (state.mode === 'check' && window.AlloPacketCheckDirections) packetOpts.directions = window.AlloPacketCheckDirections;
@@ -2742,6 +2751,7 @@
     show('summary', true);
     show('save', true);
     show('download-bundle', !!(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function' && window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.buildVocabWorksheetHtml === 'function'));
+    show('print-vocab-di-script', !!(state.mode !== 'check' && window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openVocabDiScript === 'function'));
     show('worksheet-audio', !!(clips.length && window.AlloPacketPrintCards && typeof window.AlloPacketPrintCards.openVocabAudio === 'function'));
     setText('making-said', 'The file is ready: ' + count(total, 'question') + ', ' + fileSize(built.bytes) + '.');
     drawBatch();
@@ -2933,6 +2943,7 @@
     state.diagrams = !!back.diagrams;
     state.repeatMissed = back.mode !== 'check' && !!back.repeatMissed;
     state.teachMissed = back.teachMissed !== false;
+    state.previewWords = back.mode !== 'check' && !!back.previewWords;
     if (back.mode !== 'check' && back.types.length >= 2) {
       state.mix = back.order === 'mix';
       state.mixSeed = typeof back.orderSeed === 'number' && isFinite(back.orderSeed) ? Math.floor(back.orderSeed) : null;
@@ -3313,6 +3324,7 @@
     }
     if ($('f-repeat-missed')) $('f-repeat-missed').addEventListener('change', function () { state.repeatMissed = this.checked; remember(); drawMoreSummary(); makeSoon(30); });
     if ($('f-teach-missed')) $('f-teach-missed').addEventListener('change', function () { state.teachMissed = this.checked; remember(); drawMoreSummary(); makeSoon(30); });
+    if ($('f-preview-words')) $('f-preview-words').addEventListener('change', function () { state.previewWords = this.checked; remember(); drawMoreSummary(); makeSoon(30); });
     if ($('f-check-read-aloud')) $('f-check-read-aloud').addEventListener('change', function () {
       state.allowReadAloudInCheck = this.checked;
       if (this.parentNode) this.parentNode.classList.toggle('is-on', this.checked);
@@ -3518,6 +3530,7 @@
         own: ownVocabPictures,
         homeLanguages: cleanHomeLanguages(state.homeLanguages),
         mode: state.mode === 'check' ? 'probe' : 'practice',
+        teachMissed: state.mode !== 'check' && state.teachMissed !== false,
         bilingualGlossary: state.mode !== 'check' ? cleanGlossaryObj(state.bilingualGlossary) : null,
         creditLine: myWords && typeof myWords.creditLine === 'function' ? myWords.creditLine : null,
         lesson: built && built.lesson ? built.lesson : null,
@@ -3526,6 +3539,7 @@
       };
     };
     if (cards && typeof cards.wireVocabWorksheet === 'function' && $('print-worksheet')) cards.wireVocabWorksheet($('print-worksheet'), vocabWorksheetState);
+    if (cards && typeof cards.wireVocabDiScript === 'function' && $('print-vocab-di-script')) cards.wireVocabDiScript($('print-vocab-di-script'), vocabWorksheetState);
     if (cards && typeof cards.wireVocabAudio === 'function' && $('worksheet-audio')) cards.wireVocabAudio($('worksheet-audio'), vocabWorksheetState);
     var activeVocabPrintOpts = function () {
       var udl = { fontFamily: 'arial', pageSize: 'letter', bilingualLang: '' };
@@ -3781,6 +3795,15 @@
               if (flashHtml) {
                 zip.add('11-Study-Flashcards-2Sided' + ext, flashHtml);
                 bundleFiles.push({ name: '11-Study-Flashcards-2Sided' + ext, role: 'Student paper', note: 'Printable 2-sided vocabulary flashcards' });
+              }
+            } catch (_) {}
+          }
+          if (!isVocCheckBundle && typeof cards.buildVocabDiScriptHtml === 'function' && wsState.entries && wsState.entries.length) {
+            try {
+              var diVocabHtml = cards.buildVocabDiScriptHtml(wsState, { pageSize: po.pageSize });
+              if (diVocabHtml) {
+                zip.add('12-Teacher-Script' + ext, diVocabHtml);
+                bundleFiles.push({ name: '12-Teacher-Script' + ext, role: 'Teacher script', note: 'Direct Instruction Teacher script (I do, we do, you do)' });
               }
             } catch (_) {}
           }

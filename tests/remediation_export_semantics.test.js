@@ -103,8 +103,74 @@ it('checks the spoken field value even when the label and all prose survive', ()
   });
   expect(result.contentCoverage).toMatchObject({ status: 'blocked', missingUnits: 1 });
 });
-it('marks unrepresentable braille text for review and keeps a clean control', async () => {
+it('marks unrepresentable braille text for review, reports structured non-Latin omissions, and keeps a clean control', async () => {
   const build = text => E.exportAltFormatNode({ format: 'brf', html: doc('<p>' + text + '</p>'), title: 'Weather' });
-  expect(await build('Frost')).toMatchObject({ reviewRequired: false, droppedCharacters: 0, fileName: 'Weather.brf' });
-  expect(await build('Frost ب')).toMatchObject({ reviewRequired: true, deliveryStatus: 'review_required', droppedCharacters: 1, fileName: 'Weather-REVIEW.brf' });
+  const clean = await build('Frost');
+  expect(clean).toMatchObject({
+    reviewRequired: false,
+    droppedCharacters: 0,
+    nonLatinOmitted: false,
+    fileName: 'Weather.brf',
+    recommendedAlternatives: [],
+    omissionSummary: { hasOmissions: false, hasNonLatinOmissions: false, droppedCount: 0, nonLatinDroppedCount: 0, scripts: [], nonLatinScripts: [] },
+  });
+
+  const arabic = await build('Frost مرحبا بالعالم');
+  expect(arabic).toMatchObject({
+    reviewRequired: true,
+    deliveryStatus: 'review_required',
+    droppedCharacters: 12,
+    nonLatinOmitted: true,
+    fileName: 'Weather-REVIEW.brf',
+  });
+  expect(arabic.omissionSummary).toMatchObject({
+    hasOmissions: true,
+    hasNonLatinOmissions: true,
+    droppedCount: 12,
+    nonLatinDroppedCount: 12,
+    nonLatinScripts: ['Arabic'],
+  });
+  expect(arabic.omissionSummary.scripts).toEqual([{ script: 'Arabic', count: 12, nonLatin: true }]);
+  expect(arabic.recommendedAlternatives).toEqual(expect.arrayContaining(['Tagged HTML', 'Accessible Word (DOCX)', 'EPUB 3', 'Audio Narration']));
+  expect(arabic.warnings.join(' ')).toMatch(/Arabic \(12\)/);
+  expect(arabic.warnings.join(' ')).toMatch(/Tagged HTML/);
+
+  const preflight = E.inspectBrailleExportNode({ html: doc('<p>Frost مرحبا 中</p>') });
+  expect(preflight).toMatchObject({
+    supported: true,
+    reviewRequired: true,
+    omissionSummary: {
+      hasOmissions: true,
+      hasNonLatinOmissions: true,
+      droppedCount: 6,
+      nonLatinDroppedCount: 6,
+    },
+  });
+  expect(preflight.omissionSummary.nonLatinScripts).toEqual(['Arabic', 'CJK (Chinese/Japanese)']);
+});
+
+it('supports repeatTableHeaders in Node fast-path narration planning and text export', () => {
+  const tableHtml = doc('<table><thead><tr><th scope="col">Time</th><th scope="col">Temp</th></tr></thead><tbody><tr><th scope="row">Sunrise</th><td>-5 °C</td></tr></tbody></table>');
+  const planned = E.planDocumentNode({ html: tableHtml, mode: 'accessible', language: 'en', repeatTableHeaders: true });
+  expect(planned.supported).toBe(true);
+  expect(planned.plan.contentCoverage).toMatchObject({ status: 'matched', missingUnits: 0 });
+  const spoken = planned.plan.segments.map(s => s.text).join(' ');
+  expect(spoken).toContain('Sunrise, Temp: -5 °C');
+
+  const textRes = E.buildNarrationTextNode({ html: tableHtml, mode: 'accessible', announceTableHeaders: true });
+  expect(textRes.supported).toBe(true);
+  expect(textRes.repeatTableHeaders).toBe(true);
+  expect(textRes.text).toContain('Sunrise, Temp: -5 °C');
+
+  const natPlan = E.planDocumentNode({ html: tableHtml, mode: 'natural', language: 'en', repeatTableHeaders: true });
+  expect(natPlan.supported).toBe(true);
+  expect(natPlan.plan.contentCoverage).toMatchObject({ status: 'matched', missingUnits: 0 });
+  const natSpoken = natPlan.plan.segments.map(s => s.text).join(' ');
+  expect(natSpoken).toContain('Time: Sunrise, Sunrise, Temp: -5 °C.');
+  expect(natSpoken).not.toContain('Time: Sunrise, Temp:');
+
+  const natTextRes = E.buildNarrationTextNode({ html: tableHtml, mode: 'natural', repeatTableHeaders: true });
+  expect(natTextRes.supported).toBe(true);
+  expect(natTextRes.text).toContain('Time: Sunrise, Sunrise, Temp: -5 °C.');
+  expect(natTextRes.text).not.toContain('Time: Sunrise, Temp:');
 });

@@ -559,7 +559,7 @@ const masteryConventionsPolicyNote = (policy, gradeLevel) => {
   const p = String(policy || 'coaching_0').trim().toLowerCase();
   const g = String(gradeLevel || 'target grade').trim().slice(0, 40) || 'target grade';
   if (p === 'balanced_15') return `CONVENTIONS POLICY (BALANCED — 15% WEIGHT): Primarily evaluate substance, conceptual accuracy, evidence, and reasoning (85%), plus clear sentence structure and ${g} conventions (15%, CCSS L.1–L.2).`;
-  if (p === 'strict_35') return `CONVENTIONS POLICY (STRICT GRAMMAR & MECHANICS — 35% WEIGHT): Evaluate ideas and evidence (65%) AND ${g} grammar, sentence boundaries, tense, and punctuation rigorously (35%, CCSS L.1–L.2). Pervasive mechanics errors prevent Mastery (>85).`;
+  if (p === 'strict_35') return `CONVENTIONS POLICY (STRICT GRAMMAR & MECHANICS — 35% WEIGHT): Evaluate ideas and evidence (65%) AND ${g} grammar, sentence boundaries, tense, and punctuation rigorously (35%, CCSS L.1–L.2). Pervasive mechanics errors prevent meeting supported-draft criteria (85+).`;
   if (p === 'language_50') return `CONVENTIONS POLICY (LANGUAGE FOCUS — 50% WEIGHT): Evaluate ideas and evidence (50%) AND ${g} grammar, usage, and sentence craft rigorously (50%, CCSS L.1–L.2).`;
   return 'UDL CONVENTIONS POLICY: Apply 0% weight and 0% penalty for spelling, grammar, punctuation, capitalization, or writing mechanics. Evaluate substance, conceptual accuracy, evidence, and reasoning only.';
 };
@@ -612,13 +612,18 @@ const masteryLockScoreAndBreakdown = (gradingData, opts = {}) => {
   let sumScore = 0;
   let sumMax = 0;
   let validRows = 0;
-  rows.forEach((row) => {
+  const unmetCriteria = [];
+  rows.forEach((row, idx) => {
     const s = Number(row && row.score);
-    const m = Number(row && row.max);
+    const m = Number(row && (row.max !== undefined ? row.max : row.maxScore));
     if (Number.isFinite(s) && Number.isFinite(m) && m > 0) {
-      sumScore += Math.max(0, Math.min(m, s));
+      const clamped = Math.max(0, Math.min(m, s));
+      sumScore += clamped;
       sumMax += m;
       validRows += 1;
+      if (Math.round((clamped / m) * 100) < 70) {
+        unmetCriteria.push(String((row && row.criterion) || `Criterion ${idx + 1}`).trim());
+      }
     }
   });
   if (validRows > 0 && sumMax > 0) {
@@ -638,14 +643,45 @@ const masteryLockScoreAndBreakdown = (gradingData, opts = {}) => {
     }
   }
 
+  // Honest supported-draft progress criteria:
+  // - Never inflate a score above 85 to 100; report the actual locked score.
+  // - Never label a single scaffold-supported draft as independent "mastery".
+  // - Meeting supported-draft criteria requires score >= 85, no excessive verbatim
+  //   copying, and every scored rubric criterion at or above 70%.
+  const minScoreMet = score >= 85;
+  const allRubricCriteriaMet = unmetCriteria.length === 0;
+  const originalityMet = !copyInfo.isExcessiveCopy;
+  if (minScoreMet && originalityMet && !allRubricCriteriaMet) {
+    caps.push('unmet_rubric_criterion');
+  }
+  const meetsSupportedCriteria = minScoreMet && allRubricCriteriaMet && originalityMet;
+  const status = meetsSupportedCriteria ? 'supported_criteria_met' : 'revision';
+  const progressLabel = meetsSupportedCriteria
+    ? 'Supported draft meets criteria'
+    : (score >= 65 ? 'Supported draft in progress' : 'Needs revision');
+  const criteriaCheck = {
+    threshold: 85,
+    minCriterionPct: 70,
+    minScoreMet,
+    allRubricCriteriaMet,
+    unmetCriteria,
+    originalityMet
+  };
+
   data.rawScore = score;
   data.capsApplied = caps;
-  const status = score > 85 ? 'mastery' : 'revision';
-  const finalScore = status === 'mastery' ? 100 : score;
+  data.meetsSupportedCriteria = meetsSupportedCriteria;
+  data.independentMasteryEstablished = false;
+  data.progressLabel = progressLabel;
+  data.criteriaCheck = criteriaCheck;
   return {
     status,
-    score: finalScore,
+    score,
     rawScore: score,
+    meetsSupportedCriteria,
+    independentMasteryEstablished: false,
+    progressLabel,
+    criteriaCheck,
     gradingDetails: data,
     capsApplied: caps,
     copyOverlap: copyInfo
@@ -899,7 +935,7 @@ const handleMasteryGrading = async (text, rubric, topic, draftCount = 1, deps) =
           throw new Error(crisis.message);
       }
       if (masteryIsNonEffort(text)) {
-          throw new Error('Write at least a complete response in your own words before submitting for mastery feedback.');
+          throw new Error('Write at least a complete response in your own words before submitting for supported-draft feedback.');
       }
       if (!_phaseNAiUsable('text', callGemini)) {
           const msg = typeof t === 'function' ? t('process.grading_error') : '';
@@ -1000,6 +1036,10 @@ const handleMasteryGrading = async (text, rubric, topic, draftCount = 1, deps) =
           status: locked.status,
           score: locked.score,
           rawScore: locked.rawScore,
+          meetsSupportedCriteria: locked.meetsSupportedCriteria,
+          independentMasteryEstablished: false,
+          progressLabel: locked.progressLabel,
+          criteriaCheck: locked.criteriaCheck,
           gradingDetails: locked.gradingDetails,
           capsApplied: locked.capsApplied,
           draftCount: attemptNumber

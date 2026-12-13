@@ -72,9 +72,10 @@ body.hc {
   --section-bg: #0a0a0a; --focus-ring: #facc15;
   --purple: #facc15; --purple-light: #1a1a00; --purple-dark: #facc15;
   --gray-50: #111111; --gray-100: #111111; --gray-200: #444444; --gray-800: #1f2937;
-  font-family: 'Atkinson Hyperlegible', system-ui, sans-serif;
+  font-family: 'Inter', system-ui, sans-serif;
+  letter-spacing: 0.02em;
 }
-body.hc h1, body.hc h2, body.hc h3 { color: #facc15; }
+body.hc h1, body.hc h2, body.hc h3 { color: #facc15; font-family: 'Inter', system-ui, sans-serif; }
 body.hc .hero h1, body.hc .hero .subtitle, body.hc .demo-header h3 { color: #ffffff; }
 body.hc .demo-header { background: #000000; border-bottom: 2px solid #ffffff; }
 body.hc .navbar { background: #000000; border-bottom: 2px solid #ffffff; }
@@ -172,7 +173,7 @@ body.hc .demo-board-wrap { border-color: #fff; }
 .demo-cell.flash { box-shadow: 0 0 0 4px #fbbf24; transform: scale(1.05); }
 .demo-cell.scan-hl { border-color: #facc15 !important; border-width: 3px; transform: scale(1.04); box-shadow: 0 0 0 5px rgba(250,204,21,0.35); }
 body.hc .demo-cell { background: #000; border-color: #fff; }
-body.hc .demo-cell .label { color: #fff; }
+body.hc .demo-cell .label { color: #fff; font-size: 13px; letter-spacing: 0.03em; }
 body.hc .demo-cell.scan-hl { border-color: #facc15 !important; }
 
 /* ── Scan bar ── */
@@ -621,7 +622,7 @@ footer a { color: var(--purple); }
   <div class="card-grid">
     <div class="card">
       <h3>High Contrast Mode</h3>
-      <p style="font-size:0.9rem;color:var(--text-muted);margin:4px 0 12px;">Switches to Atkinson Hyperlegible font, white-on-black, yellow highlights. Toggle with <kbd>H</kbd> or the button above.</p>
+      <p style="font-size:0.9rem;color:var(--text-muted);margin:4px 0 12px;">Switches to white-on-black contrast, yellow highlights, and bundled Inter typography with wider letter spacing and larger board labels. Toggle with <kbd>H</kbd> or the button above.</p>
       <button type="button" class="btn btn-outline btn-sm" onclick="toggleHC()" aria-pressed="false" data-hc-toggle="true">Toggle High Contrast</button>
     </div>
     <div class="card">
@@ -769,7 +770,7 @@ footer a { color: var(--purple); }
 <footer role="contentinfo">
   <div class="container">
     <p>AlloFlow &middot; Created by Aaron Pomeranz, PsyD &middot; AI Collaboration with Claude (Anthropic)</p>
-    <p style="margin-top:4px;">This page is designed toward WCAG 2.2 AA for this demo and welcomes independent validation. <a href="accessibility_brief.md" style="text-decoration:underline">View full accessibility brief</a></p>
+    <p style="margin-top:4px;">This page is designed toward WCAG 2.2 AA for this demo and welcomes independent validation. <a href="evidence.html#accessibility-review" style="text-decoration:underline">View accessibility review &amp; evidence</a></p>
 
 <!-- shared footer links:start -->
             <nav class="footer-links footer-link-groups" aria-label="Footer">
@@ -859,10 +860,43 @@ footer a { color: var(--purple); }
     cells = Array.from(grid.querySelectorAll("[role=gridcell]"));
   }
 
+  function setRovingCell(idx, shouldFocus) {
+    if (!cells.length) return;
+    var safeIdx = Math.max(0, Math.min(idx, cells.length - 1));
+    cells.forEach(function (c, i) {
+      c.setAttribute("tabindex", i === safeIdx ? "0" : "-1");
+    });
+    if (shouldFocus && cells[safeIdx]) cells[safeIdx].focus();
+  }
+
+  function focusCell(idx) {
+    setRovingCell(idx, true);
+  }
+
   // Rebuild when the column count changes, so the rows keep matching the layout.
   (function watchColumns() {
+    if (!window.matchMedia) return;
     var mq = window.matchMedia("(max-width: 640px)");
-    var onChange = function () { if (grid) { buildGrid(); if (typeof focusCell === "function") focusCell(0); } };
+    var onChange = function () {
+      if (!grid) return;
+      var activeEl = document.activeElement;
+      var focusedCell = activeEl && grid.contains(activeEl) && typeof activeEl.closest === "function"
+        ? activeEl.closest("[role=gridcell]")
+        : null;
+      var activeIdx = focusedCell ? cells.indexOf(focusedCell) : -1;
+      var rovingIdx = cells.findIndex(function (c) { return c.getAttribute("tabindex") === "0"; });
+      if (rovingIdx < 0) rovingIdx = 0;
+      buildGrid();
+      if (activeIdx >= 0) {
+        focusCell(activeIdx);
+      } else {
+        setRovingCell(rovingIdx, false);
+      }
+      if (scanOn && cells.length) {
+        scanIdx = Math.max(0, Math.min(scanIdx, cells.length - 1));
+        hlScan(scanIdx);
+      }
+    };
     if (mq.addEventListener) mq.addEventListener("change", onChange);
     else if (mq.addListener) mq.addListener(onChange);
   })();
@@ -969,7 +1003,7 @@ footer a { color: var(--purple); }
         case "Enter": case " ": e.preventDefault(); tap(idx); return;
         default: break;
       }
-      if (ni !== idx) { a.setAttribute("tabindex", "-1"); cells[ni].setAttribute("tabindex", "0"); cells[ni].focus(); }
+      if (ni !== idx) focusCell(ni);
     }
 
     // Global shortcuts (ignore when modifier keys are held or inside form inputs)

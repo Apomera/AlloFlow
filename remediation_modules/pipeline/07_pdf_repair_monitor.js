@@ -2,7 +2,429 @@
 // Both document pipeline builds register these synchronous effect bodies.
 // The React host owns state, activation and cleanup, including before the
 // deferred remediation script arrives.
+const _alloRepairStageTelemetry = (() => {
+  const STAGES = Object.freeze(['extraction', 'ocr', 'audit', 'repair', 'verification', 'export']);
+  const STATUSES = Object.freeze(['idle', 'running', 'completed', 'failed', 'cancelled', 'skipped']);
+  const INPUT_TYPES = Object.freeze(['pdf', 'docx', 'pptx', 'xlsx', 'image', 'html', 'unknown']);
+  const DEFAULT_MAX_HISTORY = 60;
+  const MAX_COUNT = 10000000;
+  const MAX_DURATION_MS = 86400000;
+  const MAX_HEAP_MB = 1048576;
+
+  const clampInt = (v, max) => {
+    const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+    if (!Number.isFinite(n) || n < 0) return 0;
+    return Math.min(Math.floor(n), max || MAX_COUNT);
+  };
+  const clampDuration = (v) => {
+    const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+    if (!Number.isFinite(n) || n < 0) return null;
+    return Math.min(Math.round(n), MAX_DURATION_MS);
+  };
+  const clampHeapMb = (v) => {
+    const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+    if (!Number.isFinite(n) || n < 0) return null;
+    return Math.round(Math.min(n, MAX_HEAP_MB) * 100) / 100;
+  };
+  const normalizeStage = (raw) => {
+    const s = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+    if (!s) return null;
+    if (STAGES.indexOf(s) !== -1) return s;
+    if (/ocr/.test(s)) return 'ocr';
+    if (/extract|parse|ingest|load/.test(s)) return 'extraction';
+    if (/audit|rubric|baseline|triangulat/.test(s)) return 'audit';
+    if (/repair|fix|remediat|chunk|polish|salvage/.test(s)) return 'repair';
+    if (/verif|fidelity|axe|equal.?access|verapdf|round.?trip|check/.test(s)) return 'verification';
+    if (/export|tag|docx|pptx|odt|epub|daisy|braille|brf|audio|download|typeset/.test(s)) return 'export';
+    return null;
+  };
+  const normalizeStatus = (raw, fallback) => {
+    const s = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+    if (STATUSES.indexOf(s) !== -1) return s;
+    if (s === 'ok' || s === 'done' || s === 'success' || s === 'passed') return 'completed';
+    if (s === 'error' || s === 'err' || s === 'timeout') return 'failed';
+    if (s === 'abort' || s === 'aborted' || s === 'stopped') return 'cancelled';
+    return fallback || 'completed';
+  };
+  // Strictly maps MIME types or extensions to a closed enum. Never retains filenames or paths.
+  const normalizeInputType = (raw) => {
+    const s = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+    if (!s) return 'unknown';
+    if (INPUT_TYPES.indexOf(s) !== -1) return s;
+    if (s === 'application/pdf' || /\.pdf$/i.test(s) || /(?:^|\/)pdf$/.test(s)) return 'pdf';
+    if (/wordprocessingml|msword|\.docx?$/i.test(s)) return 'docx';
+    if (/presentationml|powerpoint|\.pptx?$/i.test(s)) return 'pptx';
+    if (/spreadsheetml|excel|\.xlsx?$/i.test(s)) return 'xlsx';
+    if (/^image\/|\.(?:png|jpe?g|webp|gif|bmp|tiff?)$/i.test(s)) return 'image';
+    if (/text\/html|\.html?$/i.test(s)) return 'html';
+    return 'unknown';
+  };
+  const defaultNow = () => (typeof performance !== 'undefined' && typeof performance.now === 'function')
+    ? performance.now()
+    : Date.now();
+  const defaultSampleHeapMb = () => {
+    try {
+      const mem = typeof performance !== 'undefined' && performance && performance.memory;
+      if (mem && Number.isFinite(mem.usedJSHeapSize) && mem.usedJSHeapSize >= 0) {
+        return Math.round((mem.usedJSHeapSize / (1024 * 1024)) * 100) / 100;
+      }
+    } catch (_) {}
+    return null;
+  };
+  const createEmptyStage = () => ({
+    count: 0,
+    completed: 0,
+    failed: 0,
+    cancelled: 0,
+    skipped: 0,
+    retries: 0,
+    calls: 0,
+    totalDurationMs: 0,
+    lastDurationMs: null,
+    minDurationMs: null,
+    maxDurationMs: null,
+    status: 'idle',
+    peakHeapMb: null,
+  });
+
+  const createCollector = (options) => {
+    const opts = (options && typeof options === 'object') ? options : {};
+    const nowFn = typeof opts.now === 'function' ? opts.now : defaultNow;
+    const sampleHeapFn = typeof opts.sampleHeapMb === 'function' ? opts.sampleHeapMb : defaultSampleHeapMb;
+    const maxHistory = Math.max(1, Math.min(clampInt(opts.maxHistory, 500) || DEFAULT_MAX_HISTORY, 500));
+
+    let activeStage = null;
+    let contextInputType = 'unknown';
+    let contextPageCount = 0;
+    let overallPeakHeapMb = null;
+    let tokenSeq = 0;
+    let stages = {};
+    let openSpans = {};
+    let history = [];
+
+    const initStages = () => {
+      stages = {};
+      openSpans = {};
+      for (let i = 0; i < STAGES.length; i++) stages[STAGES[i]] = createEmptyStage();
+    };
+    initStages();
+
+    const readHeap = (explicitHeapMb) => {
+      const explicit = clampHeapMb(explicitHeapMb);
+      if (explicit !== null) return explicit;
+      try { return clampHeapMb(sampleHeapFn()); } catch (_) { return null; }
+    };
+    const updatePeakHeap = (stageObj, heapMb) => {
+      if (heapMb === null) return;
+      if (stageObj.peakHeapMb === null || heapMb > stageObj.peakHeapMb) stageObj.peakHeapMb = heapMb;
+      if (overallPeakHeapMb === null || heapMb > overallPeakHeapMb) overallPeakHeapMb = heapMb;
+    };
+    const setContext = (meta) => {
+      if (!meta || typeof meta !== 'object') return;
+      if (meta.inputType != null || meta.mimeType != null) {
+        const nextType = normalizeInputType(meta.inputType != null ? meta.inputType : meta.mimeType);
+        if (nextType !== 'unknown' || contextInputType === 'unknown') contextInputType = nextType;
+      }
+      if (meta.pageCount != null || meta.pages != null) {
+        const nextPages = clampInt(meta.pageCount != null ? meta.pageCount : meta.pages, 100000);
+        if (nextPages > 0 || contextPageCount === 0) contextPageCount = nextPages;
+      }
+    };
+    const refreshActiveStage = () => {
+      const openKeys = Object.keys(openSpans);
+      activeStage = openKeys.length ? openKeys[openKeys.length - 1] : null;
+    };
+    const commitRecord = (stage, meta) => {
+      const s = stages[stage];
+      if (!s) return null;
+      const m = (meta && typeof meta === 'object') ? meta : {};
+      setContext(m);
+      const status = normalizeStatus(m.status, 'completed');
+      const durationMs = clampDuration(m.durationMs);
+      const safeDuration = durationMs !== null ? durationMs : 0;
+      const retries = clampInt(m.retries, MAX_COUNT);
+      const calls = clampInt(m.calls, MAX_COUNT);
+      const pageCount = clampInt(m.pageCount != null ? m.pageCount : (m.pages != null ? m.pages : contextPageCount), 100000);
+      const inputType = m.inputType != null || m.mimeType != null
+        ? normalizeInputType(m.inputType != null ? m.inputType : m.mimeType)
+        : contextInputType;
+      const heapMb = readHeap(m.heapMb != null ? m.heapMb : m.peakHeapMb);
+
+      s.count = Math.min(MAX_COUNT, s.count + 1);
+      if (status === 'completed') s.completed = Math.min(MAX_COUNT, s.completed + 1);
+      else if (status === 'failed') s.failed = Math.min(MAX_COUNT, s.failed + 1);
+      else if (status === 'cancelled') s.cancelled = Math.min(MAX_COUNT, s.cancelled + 1);
+      else if (status === 'skipped') s.skipped = Math.min(MAX_COUNT, s.skipped + 1);
+      s.retries = Math.min(MAX_COUNT, s.retries + retries);
+      s.calls = Math.min(MAX_COUNT, s.calls + calls);
+      s.totalDurationMs = Math.min(MAX_DURATION_MS * 100, s.totalDurationMs + safeDuration);
+      s.lastDurationMs = safeDuration;
+      s.minDurationMs = s.minDurationMs === null ? safeDuration : Math.min(s.minDurationMs, safeDuration);
+      s.maxDurationMs = s.maxDurationMs === null ? safeDuration : Math.max(s.maxDurationMs, safeDuration);
+      s.status = status;
+      updatePeakHeap(s, heapMb);
+
+      const entry = {
+        stage,
+        status,
+        durationMs: safeDuration,
+        retries,
+        calls,
+        pageCount,
+        inputType,
+        peakHeapMb: heapMb,
+      };
+      history.push(entry);
+      if (history.length > maxHistory) history = history.slice(-maxHistory);
+      return Object.assign({}, entry);
+    };
+
+    const startStage = (rawStage, meta) => {
+      const stage = normalizeStage(rawStage);
+      if (!stage) return null;
+      const m = (meta && typeof meta === 'object') ? meta : {};
+      setContext(m);
+      const startedAt = Number(nowFn());
+      const safeStartedAt = Number.isFinite(startedAt) ? startedAt : 0;
+      const seq = ++tokenSeq;
+      const heapMb = readHeap(m.heapMb != null ? m.heapMb : m.peakHeapMb);
+      stages[stage].status = 'running';
+      updatePeakHeap(stages[stage], heapMb);
+      openSpans[stage] = {
+        stage,
+        seq,
+        startedAt: safeStartedAt,
+        calls: clampInt(m.calls, MAX_COUNT),
+        retries: clampInt(m.retries, MAX_COUNT),
+        inputType: m.inputType != null || m.mimeType != null
+          ? normalizeInputType(m.inputType != null ? m.inputType : m.mimeType)
+          : contextInputType,
+        pageCount: clampInt(m.pageCount != null ? m.pageCount : (m.pages != null ? m.pages : contextPageCount), 100000),
+      };
+      activeStage = stage;
+      return { stage, seq, startedAt: safeStartedAt };
+    };
+
+    const endStage = (tokenOrStage, meta) => {
+      const isToken = tokenOrStage && typeof tokenOrStage === 'object';
+      const stage = normalizeStage(isToken ? tokenOrStage.stage : tokenOrStage);
+      if (!stage) return null;
+      const m = (meta && typeof meta === 'object') ? meta : {};
+      const open = openSpans[stage] || null;
+      const matchesToken = !isToken || !open || open.seq === tokenOrStage.seq;
+      const startedAt = isToken && Number.isFinite(tokenOrStage.startedAt)
+        ? tokenOrStage.startedAt
+        : (open && Number.isFinite(open.startedAt) ? open.startedAt : null);
+      const explicitDuration = clampDuration(m.durationMs);
+      const elapsed = explicitDuration !== null
+        ? explicitDuration
+        : (startedAt !== null ? Math.max(0, Math.round(Number(nowFn()) - startedAt)) : 0);
+      const spanCalls = (matchesToken && open) ? open.calls : 0;
+      const spanRetries = (matchesToken && open) ? open.retries : 0;
+      if (matchesToken && open) delete openSpans[stage];
+      refreshActiveStage();
+      return commitRecord(stage, {
+        status: m.status || 'completed',
+        durationMs: elapsed,
+        retries: spanRetries + clampInt(m.retries, MAX_COUNT),
+        calls: spanCalls + clampInt(m.calls, MAX_COUNT),
+        pageCount: m.pageCount != null ? m.pageCount : (m.pages != null ? m.pages : (open ? open.pageCount : contextPageCount)),
+        inputType: m.inputType != null || m.mimeType != null
+          ? (m.inputType != null ? m.inputType : m.mimeType)
+          : (open ? open.inputType : contextInputType),
+        heapMb: m.heapMb != null ? m.heapMb : m.peakHeapMb,
+      });
+    };
+
+    const recordStage = (rawStage, meta) => {
+      const stage = normalizeStage(rawStage);
+      if (!stage) return null;
+      const m = (meta && typeof meta === 'object') ? meta : {};
+      if (openSpans[stage]) {
+        delete openSpans[stage];
+        refreshActiveStage();
+      }
+      return commitRecord(stage, m);
+    };
+
+    const bumpActiveStage = (rawStage, deltas) => {
+      const stage = normalizeStage(rawStage);
+      if (!stage || !deltas || typeof deltas !== 'object') return;
+      const span = openSpans[stage];
+      const addCalls = clampInt(deltas.calls, MAX_COUNT);
+      const addRetries = clampInt(deltas.retries, MAX_COUNT);
+      if (span) {
+        span.calls = Math.min(MAX_COUNT, span.calls + addCalls);
+        span.retries = Math.min(MAX_COUNT, span.retries + addRetries);
+      } else {
+        stages[stage].calls = Math.min(MAX_COUNT, stages[stage].calls + addCalls);
+        stages[stage].retries = Math.min(MAX_COUNT, stages[stage].retries + addRetries);
+      }
+      updatePeakHeap(stages[stage], readHeap(deltas.heapMb));
+    };
+
+    const recordEvent = (eventName, detail) => {
+      const name = typeof eventName === 'string' ? eventName.trim() : '';
+      const d = (detail && typeof detail === 'object') ? detail : {};
+      if (name === 'alloflow:remediation-stage-telemetry') {
+        const phase = typeof d.phase === 'string' ? d.phase.trim().toLowerCase() : 'record';
+        if (phase === 'start') return startStage(d.stage, d);
+        if (phase === 'end') return endStage(d.stage, d);
+        return recordStage(d.stage, d);
+      }
+      if (name === 'alloflow:audit-progress') {
+        const mapped = normalizeStage(d.stage) || 'audit';
+        if (!openSpans[mapped]) return startStage(mapped, { inputType: d.inputType || d.mimeType, pageCount: d.pageCount || d.pages });
+        return null;
+      }
+      if (name === 'alloflow:extraction-complete') {
+        const pages = clampInt(d.pageCount != null ? d.pageCount : (Array.isArray(d.pages) ? d.pages.length : 0), 100000);
+        const inputType = normalizeInputType(d.inputType || d.mimeType || 'pdf');
+        const extRec = openSpans.extraction
+          ? endStage('extraction', { status: 'completed', durationMs: d.durationMs, calls: 1, pageCount: pages, inputType })
+          : recordStage('extraction', { status: 'completed', durationMs: d.durationMs, calls: 1, pageCount: pages, inputType });
+        const ocrPages = clampInt(d.ocrPages != null ? d.ocrPages : (d.usedOcr ? Math.max(1, pages) : 0), 100000);
+        if (ocrPages > 0 || d.usedOcr) {
+          recordStage('ocr', { status: 'completed', durationMs: d.ocrDurationMs, calls: ocrPages || 1, pageCount: pages, inputType });
+        }
+        return extRec;
+      }
+      if (name === 'alloflow:chunk-session-start') {
+        return startStage('repair', { calls: 0, pageCount: d.pageCount });
+      }
+      if (name === 'alloflow:chunk-fixed') {
+        bumpActiveStage('repair', { calls: 1, retries: d.wasRetried ? 1 : 0 });
+        return null;
+      }
+      if (name === 'alloflow:chunk-refixed') {
+        bumpActiveStage('repair', { calls: 1, retries: 1 });
+        return null;
+      }
+      if (name === 'alloflow:chunk-session-complete') {
+        return openSpans.repair
+          ? endStage('repair', { status: 'completed', calls: 0 })
+          : recordStage('repair', { status: 'completed', calls: clampInt(d.totalChunks, MAX_COUNT) });
+      }
+      if (name === 'alloflow:batch-file-outcome') {
+        const ps = (d.pipelineStats && typeof d.pipelineStats === 'object') ? d.pipelineStats : null;
+        const res = (d.result && typeof d.result === 'object') ? d.result : null;
+        const pages = clampInt(res && res.pageCount, 100000);
+        const status = normalizeStatus(d.outcome, 'completed');
+        const calls = clampInt(ps && ps.apiCalls, MAX_COUNT) + clampInt(ps && ps.visionCalls, MAX_COUNT);
+        const retries = clampInt(ps && ps.retries, MAX_COUNT);
+        const durationMs = clampDuration(ps && ps.durationMs);
+        return recordStage('repair', {
+          status,
+          durationMs: durationMs !== null ? durationMs : 0,
+          calls,
+          retries,
+          pageCount: pages,
+          inputType: normalizeInputType((ps && ps.sourceMimeType) || (ps && ps.sourceKind) || 'pdf'),
+        });
+      }
+      return null;
+    };
+
+    const snapshot = () => {
+      const stagesOut = {};
+      let totalStagesRun = 0;
+      let totalDurationMs = 0;
+      let totalRetries = 0;
+      let totalCalls = 0;
+      for (let i = 0; i < STAGES.length; i++) {
+        const key = STAGES[i];
+        const s = stages[key];
+        stagesOut[key] = {
+          count: s.count,
+          completed: s.completed,
+          failed: s.failed,
+          cancelled: s.cancelled,
+          skipped: s.skipped,
+          retries: s.retries,
+          calls: s.calls,
+          totalDurationMs: s.totalDurationMs,
+          lastDurationMs: s.lastDurationMs,
+          minDurationMs: s.minDurationMs,
+          maxDurationMs: s.maxDurationMs,
+          status: s.status,
+          peakHeapMb: s.peakHeapMb,
+        };
+        totalStagesRun += s.count;
+        totalDurationMs += s.totalDurationMs;
+        totalRetries += s.retries;
+        totalCalls += s.calls;
+      }
+      return {
+        version: 1,
+        privacyMode: 'counts-and-durations-only',
+        activeStage,
+        inputType: contextInputType,
+        pageCount: contextPageCount,
+        totalStagesRun,
+        totalDurationMs,
+        totalRetries,
+        totalCalls,
+        peakHeapMb: overallPeakHeapMb,
+        stages: stagesOut,
+        history: history.map((h) => ({
+          stage: h.stage,
+          status: h.status,
+          durationMs: h.durationMs,
+          retries: h.retries,
+          calls: h.calls,
+          pageCount: h.pageCount,
+          inputType: h.inputType,
+          peakHeapMb: h.peakHeapMb,
+        })),
+      };
+    };
+
+    const reset = () => {
+      activeStage = null;
+      contextInputType = 'unknown';
+      contextPageCount = 0;
+      overallPeakHeapMb = null;
+      tokenSeq = 0;
+      history = [];
+      initStages();
+    };
+
+    return {
+      setContext,
+      startStage,
+      endStage,
+      recordStage,
+      recordEvent,
+      snapshot,
+      reset,
+    };
+  };
+
+  const defaultCollector = createCollector();
+  return {
+    STAGES,
+    STATUSES,
+    INPUT_TYPES,
+    normalizeStage,
+    normalizeStatus,
+    normalizeInputType,
+    createCollector,
+    defaultCollector,
+  };
+})();
+
 window.AlloModules.PdfRepairMonitor = {
+  STAGE_TELEMETRY_STAGES: _alloRepairStageTelemetry.STAGES,
+  STAGE_TELEMETRY_STATUSES: _alloRepairStageTelemetry.STATUSES,
+  STAGE_TELEMETRY_INPUT_TYPES: _alloRepairStageTelemetry.INPUT_TYPES,
+  normalizeTelemetryInputType: _alloRepairStageTelemetry.normalizeInputType,
+  createStageTelemetryCollector: _alloRepairStageTelemetry.createCollector,
+  stageTelemetry: _alloRepairStageTelemetry.defaultCollector,
+  startStageTelemetry(stage, meta) { return _alloRepairStageTelemetry.defaultCollector.startStage(stage, meta); },
+  endStageTelemetry(tokenOrStage, meta) { return _alloRepairStageTelemetry.defaultCollector.endStage(tokenOrStage, meta); },
+  recordStageTelemetry(stage, meta) { return _alloRepairStageTelemetry.defaultCollector.recordStage(stage, meta); },
+  getStageTelemetrySnapshot() { return _alloRepairStageTelemetry.defaultCollector.snapshot(); },
+  resetStageTelemetry() { _alloRepairStageTelemetry.defaultCollector.reset(); },
   watchRepair({
     pdfFixStep, pdfDocumentSelectionEpochRef, warnLog, _docPipeline, setPdfFixLoading, setPdfFixStep,
     pdfAutoContinueAbortRef, pdfAutoContinueAbortCtrlRef, addToast, t,
@@ -250,6 +672,7 @@ window.AlloModules.PdfRepairMonitor = {
         if (next.runSequence === current.runSequence && next.runId !== current.runId) return;
       }
       liveChunkSessionOwnerRef.current = next;
+      try { _alloRepairStageTelemetry.defaultCollector.recordEvent('alloflow:chunk-session-start', e && e.detail); } catch (_) {}
       setLiveChunkStream([]);
       setLiveChunkSessionActive(true);
       setLiveChunkExpanded({});
@@ -266,7 +689,20 @@ window.AlloModules.PdfRepairMonitor = {
     const onResumeAvailable = (e) => { if (chunkEventIsCurrent(e)) setChunkResumePrompt(e.detail); };
     const onResumeSettled = (e) => { if (chunkEventIsCurrent(e)) setChunkResumePrompt(null); };
     const onBoringPalette = (e) => { if (eventIsCurrent(e)) setBoringPalettePrompt(true); };
-    const onExtractionComplete = (e) => { if (!eventIsCurrent(e)) return; setExtractionData(e.detail); setFidelityResult(null); setImageReinsertionReport(null); setAutoRestoreSummary(null); };
+    const onExtractionComplete = (e) => {
+      if (!eventIsCurrent(e)) return;
+      try { _alloRepairStageTelemetry.defaultCollector.recordEvent('alloflow:extraction-complete', e && e.detail); } catch (_) {}
+      setExtractionData(e.detail); setFidelityResult(null); setImageReinsertionReport(null); setAutoRestoreSummary(null);
+    };
+    const onAuditProgress = (e) => {
+      if (!eventIsCurrent(e)) return;
+      try { _alloRepairStageTelemetry.defaultCollector.recordEvent('alloflow:audit-progress', e && e.detail); } catch (_) {}
+    };
+    const onStageTelemetry = (e) => {
+      const d = e && e.detail;
+      if (d && Number.isInteger(d.documentEpoch) && d.documentEpoch !== pdfDocumentSelectionEpochRef.current) return;
+      try { _alloRepairStageTelemetry.defaultCollector.recordEvent('alloflow:remediation-stage-telemetry', d); } catch (_) {}
+    };
     // Diff-viewer applies/reverts change the HTML the fidelity list was
     // computed against — clear it so a stale missing-words list isn't shown
     // (the fidelity panel's check button recomputes on demand).
@@ -276,6 +712,7 @@ window.AlloModules.PdfRepairMonitor = {
     const onChunkStart = (e) => { if (!chunkEventIsCurrent(e)) return; setChunkResumePrompt(null); setLiveChunkStream(prev => { const idx = e.detail.index; if (prev.find(c => c.index === idx)) return prev; return [...prev, { ...e.detail, status: 'working' }]; }); };
     const onChunkFixed = (e) => {
       if (!chunkEventIsCurrent(e)) return;
+      try { _alloRepairStageTelemetry.defaultCollector.recordEvent('alloflow:chunk-fixed', e && e.detail); } catch (_) {}
       const ownerAtEvent = liveChunkSessionOwnerRef.current;
       setLiveChunkStream(prev => {
         const idx = e.detail.index;
@@ -292,9 +729,14 @@ window.AlloModules.PdfRepairMonitor = {
             && owner.runSequence === ownerAtEvent.runSequence) setChunkSaveFlash(false);
       }, 2000);
     };
-    const onChunkRefixed = (e) => { if (chunkEventIsCurrent(e)) setLiveChunkStream(prev => prev.map(c => c.index === e.detail.index ? { ...e.detail, status: 'complete' } : c)); };
+    const onChunkRefixed = (e) => {
+      if (!chunkEventIsCurrent(e)) return;
+      try { _alloRepairStageTelemetry.defaultCollector.recordEvent('alloflow:chunk-refixed', e && e.detail); } catch (_) {}
+      setLiveChunkStream(prev => prev.map(c => c.index === e.detail.index ? { ...e.detail, status: 'complete' } : c));
+    };
     const onSessionComplete = (e) => {
       if (!chunkEventIsCurrent(e)) return;
+      try { _alloRepairStageTelemetry.defaultCollector.recordEvent('alloflow:chunk-session-complete', e && e.detail); } catch (_) {}
       setLiveChunkSessionActive(false);
       // Resolve any card still on 'working': a chunk that was throttle-deferred / failed never gets an
       // alloflow:chunk-fixed event, so without this it dangles on "Fixing…" AFTER the run finished — the
@@ -325,6 +767,7 @@ window.AlloModules.PdfRepairMonitor = {
       const _docPipeline = deps._docPipeline;
       const d = e && e.detail;
       if (!d || !d.fileName) return;
+      try { _alloRepairStageTelemetry.defaultCollector.recordEvent('alloflow:batch-file-outcome', d); } catch (_) {}
       const _ps = d.pipelineStats || null;
       const _res = d.result || null;
       const _resid = (_res && _res.axeAudit && _res.axeAudit.totalViolations != null) ? _res.axeAudit.totalViolations : null;
@@ -366,8 +809,12 @@ window.AlloModules.PdfRepairMonitor = {
     };
     window.addEventListener('alloflow:fidelity-stale', onFidelityStale);
     window.addEventListener('alloflow:batch-file-outcome', onBatchFileOutcome);
+    window.addEventListener('alloflow:audit-progress', onAuditProgress);
+    window.addEventListener('alloflow:remediation-stage-telemetry', onStageTelemetry);
     return () => {
       window.removeEventListener('alloflow:batch-file-outcome', onBatchFileOutcome);
+      window.removeEventListener('alloflow:audit-progress', onAuditProgress);
+      window.removeEventListener('alloflow:remediation-stage-telemetry', onStageTelemetry);
       window.removeEventListener('alloflow:chunk-session-start', onSessionStart);
       window.removeEventListener('alloflow:chunk-start', onChunkStart);
       window.removeEventListener('alloflow:chunk-fixed', onChunkFixed);
@@ -596,6 +1043,22 @@ window.AlloModules.PdfRepairMonitor = {
           return true;
         };
         const _commitRepairMeta = (updater) => _repairCurrent() && commitPdfFixResultIfCurrent(_repairToken, updater);
+        const _verifTelemetryToken = _alloRepairStageTelemetry.defaultCollector.startStage('verification', {
+          pageCount: (pdfFixResult && pdfFixResult.pageCount) || 0,
+        });
+        let _verifTelemetrySettled = false;
+        const _finishVerifTelemetry = (status, calls, retries) => {
+          if (_verifTelemetrySettled) return;
+          _verifTelemetrySettled = true;
+          try {
+            _alloRepairStageTelemetry.defaultCollector.endStage(_verifTelemetryToken, {
+              status,
+              calls: calls || 1,
+              retries: retries || 0,
+              pageCount: (pdfFixResult && pdfFixResult.pageCount) || 0,
+            });
+          } catch (_) {}
+        };
         const remText1 = extractText();
         const pass1 = _buildMissingList(sourceText, remText1);
         const missing1 = pass1.missing;
@@ -605,6 +1068,7 @@ window.AlloModules.PdfRepairMonitor = {
         const _pipelineFlagged = !!(pdfFixResult && pdfFixResult.integrityWarning);
         const _charCoverageOk = !pdfFixResult || (pdfFixResult.integrityCoverage == null) || pdfFixResult.integrityCoverage >= 98;
         if (missing1.length === 0 && !_pipelineFlagged && _charCoverageOk) {
+          _finishVerifTelemetry('completed', 1, 0);
           if (addToast) addToast(t('toasts.fidelity_100_words_missing'), 'success');
           try {
             if (typeof setPdfFixResult === 'function' && pdfFixResult) {
@@ -731,14 +1195,17 @@ window.AlloModules.PdfRepairMonitor = {
                 }
               } catch (e) { /* non-blocking */ }
               } finally {
+                _finishVerifTelemetry(_repairCurrent() ? 'completed' : 'cancelled', 2, stageCounts.retry > 0 ? 1 : 0);
                 _commitRepairMeta(prev => prev && (!prev.integrityFinal || !prev.integrityFinal.verifiedAt) ? { ...prev, integrityVerifying: false } : prev);
               }
             }, 500);
             } finally {
+              if (!_repairCurrent()) _finishVerifTelemetry('cancelled', 1, 0);
               _commitRepairMeta(prev => prev && (!prev.integrityFinal || !prev.integrityFinal.verifiedAt) ? { ...prev, integrityVerifying: false } : prev);
             }
           }, 200);
           } finally {
+            if (!_repairCurrent()) _finishVerifTelemetry('cancelled', 1, 0);
             _commitRepairMeta(prev => prev && (!prev.integrityFinal || !prev.integrityFinal.verifiedAt) ? { ...prev, integrityVerifying: false } : prev);
           }
         })();

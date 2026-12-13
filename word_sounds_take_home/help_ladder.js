@@ -66,8 +66,12 @@
     if (!plan || typeof plan !== 'object') return null;
     var mode = String(plan.mode || '').toLowerCase();
     var ladderChoice = (plan.ladder === 'short' || plan.shortLadder === true) ? 'short' : (plan.ladder === 'none' ? 'none' : 'full');
+    var rawFade = plan.fadeAfter != null ? Math.floor(Number(plan.fadeAfter)) : 0;
+    var fadeAfter = isFinite(rawFade) && rawFade >= 1 && rawFade <= 20 ? rawFade : 0;
     if (mode === 'practice') {
-      return { mode: 'practice', before: true, afterMiss: true, afterItem: true, ladder: ladderChoice === 'short' ? 'short' : 'full' };
+      var pOut = { mode: 'practice', before: true, afterMiss: true, afterItem: true, ladder: ladderChoice === 'short' ? 'short' : 'full' };
+      if (fadeAfter) pOut.fadeAfter = fadeAfter;
+      return pOut;
     }
     if (mode === 'dynamic') {
       var out = { mode: 'dynamic', before: false, afterMiss: true, afterItem: true, ladder: ladderChoice === 'short' ? 'short' : 'full' };
@@ -79,15 +83,25 @@
     }
     if (mode === 'custom') {
       var afterMiss = !!plan.afterMiss;
-      return {
+      var cOut = {
         mode: 'custom',
         before: !!plan.before,
         afterMiss: afterMiss,
         afterItem: !!plan.afterItem,
         ladder: afterMiss ? (ladderChoice === 'short' ? 'short' : 'full') : 'none',
       };
+      if (cOut.before && fadeAfter) cOut.fadeAfter = fadeAfter;
+      return cOut;
     }
     return null;
+  }
+
+  function shouldModelBefore(plan, itemIndexInBlock) {
+    var p = normalizePlan(plan);
+    if (!p || !p.before) return false;
+    if (!p.fadeAfter) return true;
+    var idx = Math.max(0, Math.floor(Number(itemIndexInBlock) || 0));
+    return idx < p.fadeAfter;
   }
 
   function stepsFor(plan) {
@@ -628,6 +642,7 @@
     TRANSFER_NONWORDS: TRANSFER_NONWORDS,
     supportsLadder: supportsLadder,
     normalizePlan: normalizePlan,
+    shouldModelBefore: shouldModelBefore,
     stepsFor: stepsFor,
     nextStep: nextStep,
     stepLevel: stepLevel,

@@ -40,7 +40,7 @@
       "timestamp": "2026-12-05T19:30:00.000Z",
       "meta": "Kindergarten • Read-aloud guide • 4 auto-checking goals",
       "data": {
-        "body": "**Teacher & Family Note:** Turn on **Read Aloud** so children can listen, point to objects on screen, and use real counters or fingers alongside every step!\n\n1. Listen to **Touch, Count, and Make Ten!** together and point to each group.\n2. Explore the **Picture Glossary** and play the **Crossword** or **Word Scramble** with a helper.\n3. Open the **Lesson Pictures** (*Touch-and-Count & Ten-Frame* and *Compare Rows & Make Ten*) and tap the labels to check your count.\n4. Keep the **Counting & Making Ten Poster** handy while you practice.\n5. Play **Sort It: How Are We Using Numbers?** and tell a partner why each picture fits.\n6. Try **Check Your Counting** together.\n7. Practice talking like a mathematician with **Math Talk Starters** and **Memory Tricks**.\n8. Build your own snack tray in **Design Challenge: Picnic Snack Box of Ten!**\n\nChildren can point, count aloud, draw, tap buttons, or use real blocks and counters to share their thinking.",
+        "body": "Teacher & Family Note: Turn on *Read Aloud* so children can listen, point to objects on screen, and use real counters or fingers alongside every step!\n\n1. Listen to **Touch, Count, and Make Ten!** together and point to each group.\n2. Explore **Counting & Making Ten Picture Glossary** and play the **Crossword** or **Word Scramble** with a helper.\n3. Open **Touch-and-Count & Inside a Ten-Frame** and **Comparing Rows & Ways to Make Ten**, and tap the labels to check your count.\n4. Keep **Counting & Making Ten Classroom Poster** handy while you practice.\n5. Play **Sort It: How Are We Using Numbers?** and tell a partner why each picture fits.\n6. Try **Check Your Counting & Making Ten** together.\n7. Practice talking like a mathematician with **Math Talk Starters**, **Fun Tricks to Remember Counting & Ten**, and **Curious Questions About Counting & Ten**.\n8. Build your own snack tray in **Design Challenge: Picnic Snack Box of Ten!**\n\nChildren can point, count aloud, draw, tap buttons, or use real blocks and counters to share their thinking.",
         "objectives": [
           {
             "id": "km-goal-crossword",
@@ -647,7 +647,7 @@
       "type": "quiz",
       "title": "Check Your Counting & Making Ten",
       "timestamp": "2026-12-05T19:30:07.000Z",
-      "meta": "6 MCQ + 2 oral/written reflections • read-aloud friendly",
+      "meta": "6 MCQ + 2 oral/short answer • read-aloud friendly",
       "data": {
         "questions": [
           {
@@ -721,6 +721,18 @@
             ],
             "correctAnswer": "3 green pears, because 7 and 3 make ten",
             "conceptLabel": "partners of ten"
+          },
+          {
+            "type": "shortAnswer",
+            "question": "You put 6 red counters inside a ten-frame. How many more counters do you need to make 10, and how can you tell?",
+            "expectedAnswer": "4 more counters, because there are 4 empty boxes left in the ten-frame and 6 and 4 are partners of ten.",
+            "conceptLabel": "partners of ten"
+          },
+          {
+            "type": "shortAnswer",
+            "question": "How can you check whether a group of 5 apples or a group of 7 oranges has MORE?",
+            "expectedAnswer": "Line them up in two neat rows and match partners one-to-one, or count both groups. The oranges have 2 extra left over, so 7 oranges is more than 5 apples.",
+            "conceptLabel": "comparing more and fewer"
           }
         ],
         "reflections": [

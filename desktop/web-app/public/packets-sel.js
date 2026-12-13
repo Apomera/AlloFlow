@@ -81,7 +81,7 @@
       if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
       var entry = {};
       parts.slice(1).forEach(function (seg) {
-        var m = /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)\s*:\s*(.+)$/i.exec(seg);
+        var m = /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)\s*:\s*(.+)$/i.exec(seg);
         if (m) entry[m[1].toLowerCase()] = m[2].trim();
       });
       if (Object.keys(entry).length) out[term] = entry;
@@ -218,7 +218,7 @@
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: '',
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa' || bi === 'ln' || bi === 'rw' || bi === 'rn' || bi === 'ps') ? bi : '',
+        bilingualLang: /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(bi) ? bi : '',
       };
     } catch (_) {
       return empty;
@@ -254,7 +254,7 @@
       if (parsed.calm && typeof parsed.calm === 'object') Object.assign(base.calm, parsed.calm);
       if (parsed.reflect && typeof parsed.reflect === 'object') Object.assign(base.reflect, parsed.reflect);
       if (Array.isArray(parsed.homeLanguages)) {
-        base.homeLanguages = parsed.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c); });
+        base.homeLanguages = parsed.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(c); });
       }
       if (typeof parsed.glossaryText === 'string') base.glossaryText = parsed.glossaryText;
       base.wsFont = normalizePrintFont(parsed.wsFont);
@@ -368,10 +368,10 @@
     var box = $('bilingual-langs');
     if (!box) return;
     box.textContent = '';
-    var langs = (bilingualMod && bilingualMod.SUPPORTED_LANGUAGES) || ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
+    var langs = (bilingualMod && (bilingualMod.ALL_LANGUAGES || bilingualMod.SUPPORTED_LANGUAGES)) || ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl'];
     var packs = (bilingualMod && bilingualMod.LANGUAGES) || {};
     langs.forEach(function (code) {
-      var pack = packs[code] || { name: code.toUpperCase(), nativeName: code.toUpperCase() };
+      var pack = (bilingualMod && typeof bilingualMod.getLanguagePack === 'function' ? bilingualMod.getLanguagePack(code) : null) || packs[code] || { name: code.toUpperCase(), nativeName: code.toUpperCase() };
       var lbl = el('label', 'pill');
       var cb = document.createElement('input');
       cb.type = 'checkbox';
@@ -383,7 +383,7 @@
         else if (!cb.checked && idx >= 0) state.homeLanguages.splice(idx, 1);
         remember();
         updateSupportsSummary();
-        if (bilingualMod && typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, box, state.homeLanguages);
+        if (bilingualMod && typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, box, state.homeLanguages, { allLanguages: true });
         if (built && builtCfg) {
           builtCfg.homeLanguages = state.homeLanguages.slice();
           drawPaperSheet(builtCfg, built);
@@ -393,7 +393,7 @@
       lbl.appendChild(el('span', 'pill-name', pack.name + ' (' + pack.nativeName + ')'));
       box.appendChild(lbl);
     });
-    if (bilingualMod && typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, box, state.homeLanguages);
+    if (bilingualMod && typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, box, state.homeLanguages, { allLanguages: true });
   }
 
   function updateSupportsSummary() {
@@ -742,6 +742,14 @@
     rw: { dir: 'ltr', heading: 'Amabwiriza (Ikinyarwanda)', text: 'Kurikiza buri gice ku muvuduko wawe, ushyire akamenyetso kuri buri ntambwe warangije, kandi uhitemo akaruhuko gatuje igihe ugakeneye. Ibyo wanditse ni ibanga ryawe.' },
     rn: { dir: 'ltr', heading: 'Amabwirizwa (Ikirundi)', text: 'Kurikiza igice cose ku muvuduko wawe, ushire akamenyetso ku ntambwe yose wahejeje, kandi uhitemo akaruhuko gatekanye igihe ugakeneye. Ivyo wanditse ni ibanga ryawe.' },
     ps: { dir: 'rtl', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631\u0647 \u0628\u0631\u062e\u0647 \u067e\u0647 \u062e\u067e\u0644 \u0631\u0641\u062a\u0627\u0631 \u062a\u0631\u0633\u0631\u0647 \u06a9\u0693\u0626\u060c \u0647\u0631 \u0628\u0634\u067e\u0693 \u0634\u0648\u06cc \u06ab\u0627\u0645 \u0646\u069a\u0647 \u06a9\u0693\u0626\u060c \u0627\u0648 \u06a9\u0644\u0647 \u0686\u06d0 \u0627\u0693\u062a\u06cc\u0627 \u0648\u064a \u06cc\u0648\u0647 \u0627\u0631\u0627\u0645\u0647 \u062f\u0645\u0647 \u063a\u0648\u0631\u0647 \u06a9\u0693\u0626. \u0633\u062a\u0627\u0633\u0648 \u06cc\u0627\u062f\u069a\u062a\u0648\u0646\u0647 \u0634\u062e\u0635\u064a \u062f\u064a.' },
+    uk: { dir: 'ltr', heading: "Вказівки (Українська)", text: "Виконуй кожен розділ у власному темпі, позначай завершені кроки та роби спокійну перерву за потреби. Твої нотатки особисті." },
+    ru: { dir: 'ltr', heading: "Инструкции (Русский)", text: "Выполняй каждый раздел в своём темпе, отмечай завершённые шаги и делай спокойный перерыв при необходимости. Твои записи личные." },
+    hi: { dir: 'ltr', heading: "निर्देश (हिन्दी)", text: "हर भाग अपनी गति से पूरा करो, हर पूरा चरण चिह्नित करो और ज़रूरत हो तो शांत विराम लो। तुम्हारे नोट्स निजी हैं।" },
+    bn: { dir: 'ltr', heading: "নির্দেশনা (বাংলা)", text: "প্রতিটি অংশ নিজের গতিতে করো, সম্পন্ন ধাপে চিহ্ন দাও এবং প্রয়োজনে শান্ত বিরতি নাও। তোমার নোটগুলো ব্যক্তিগত।" },
+    ur: { dir: 'rtl', heading: "ہدایات (اردو)", text: "ہر حصہ اپنی رفتار سے مکمل کرو، ہر مکمل قدم پر نشان لگاؤ اور ضرورت ہو تو پرسکون وقفہ لو۔ تمہارے نوٹس نجی ہیں۔" },
+    ne: { dir: 'ltr', heading: "निर्देशन (नेपाली)", text: "हरेक खण्ड आफ्नै गतिमा गर, सकिएको चरणमा चिन्ह लगाऊ र आवश्यक परे शान्त विश्राम लेऊ। तिम्रा टिपोट निजी हुन्।" },
+    ko: { dir: 'ltr', heading: "안내 (한국어)", text: "자신의 속도에 맞춰 각 부분을 진행하고, 마친 단계에 표시하며 필요할 때 조용히 쉬어 가세요. 작성한 내용은 비공개입니다." },
+    tl: { dir: 'ltr', heading: "Mga tagubilin (Tagalog)", text: "Sundan ang bawat bahagi sa sarili mong bilis, lagyan ng tsek ang bawat natapos na hakbang, at magpahinga nang tahimik kung kailangan. Pribado ang iyong mga tala." },
   };
 
   function selBilingualDirectionPacks(langs) {
@@ -754,11 +762,12 @@
       if (!code || seen[code] || !Object.prototype.hasOwnProperty.call(SEL_BILINGUAL_FALLBACK, code)) continue;
       seen[code] = true;
       var fb = SEL_BILINGUAL_FALLBACK[code];
-      var mp = modPacks[code] || null;
+      var modObj = bilingualMod || window.AlloPacketStationBilingual || null;
+      var mp = (modObj && typeof modObj.getLanguagePack === 'function' ? modObj.getLanguagePack(code) : null) || modPacks[code] || null;
       var str = mp && mp.strings ? mp.strings : null;
       out.push({
         code: code,
-        dir: (mp && mp.dir) || fb.dir || ((code === 'ar' || code === 'fa' || code === 'ps') ? 'rtl' : 'ltr'),
+        dir: (mp && mp.dir) || fb.dir || ((code === 'ar' || code === 'fa' || code === 'ps' || code === 'ur') ? 'rtl' : 'ltr'),
         directionsHeading: (str && str.directions_heading) || fb.heading,
         directionsText: fb.text || (str && str.intro) || '',
       });
@@ -1819,7 +1828,7 @@
     if (typeof draft.title === 'string' && draft.title.trim()) state.title = draft.title.trim().slice(0, 80);
     else if (st && st.title) state.title = st.title;
     if (Array.isArray(draft.homeLanguages)) {
-      state.homeLanguages = draft.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c); });
+      state.homeLanguages = draft.homeLanguages.map(function (c) { return String(c || '').trim().toLowerCase(); }).filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(c); });
     }
     if (draft.bilingualGlossary && typeof draft.bilingualGlossary === 'object' && !Array.isArray(draft.bilingualGlossary)) {
       state.glossaryText = formatGlossaryText(draft.bilingualGlossary);

@@ -4,18 +4,21 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="description" content="Show what students would do, name the limits of the trial and agree on one question the school wants to answer.">
     <link rel="canonical" href="https://apomera.github.io/AlloFlow/advocacy.html">
     <title>Leadership kit | AlloFlow</title>
     <link rel="stylesheet" href="promo-guides.css">
+    <script defer src="promo-print.js"></script>
 </head>
 <body>
+    <a class="skip" href="#main">Skip to main content</a>
     <nav aria-label="Guide navigation">
         <a href="./">AlloFlow</a>
         <a href="for-districts.html">For districts</a>
-        <button type="button" onclick="window.print()">Print / Save PDF</button>
+        <button type="button" data-print>Print / Save PDF</button>
     </nav>
-    <main>
+    <main id="main" tabindex="-1">
         <header>
             <strong>AlloFlow &nbsp; / &nbsp; Leadership kit</strong>
             <h1>Bring one lesson to the meeting</h1>
@@ -28,9 +31,9 @@
         <section>
             <h2>Sample email to a principal</h2>
             <p><strong>Subject</strong> · Could we try one science lesson at our next team meeting?</p>
-            <p style="margin:12px 0">Hi team,</p>
+            <p class="spaced">Hi team,</p>
             <p>I’d like to spend ten minutes trying AlloFlow with a sample water-cycle passage. We’ll compare a reading, a picture and a glossary, then see whether the same question works for a spoken or drawn answer. The rehearsal needs no student information or live AI.</p>
-            <p style="margin:12px 0">Could we put this on the next agenda and invite someone from our technology team? We can decide together what would need review before a classroom trial.</p>
+            <p class="spaced">Could we put this on the next agenda and invite someone from our technology team? We can decide together what would need review before a classroom trial.</p>
             <p>Here’s the sample lesson to preview. <a href="./#classroom-example">https://apomera.github.io/AlloFlow/#classroom-example</a></p>
         </section>
         <section>

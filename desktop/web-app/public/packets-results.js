@@ -1836,6 +1836,9 @@
     }
 
     var learnerNow = '';
+    var groupManipCounts = Object.create(null);
+    var groupStemCounts = Object.create(null);
+    var groupLifeCounts = Object.create(null);
     activeLearners.forEach(function (learner) {
       var learnerSeen = Object.create(null);
       learnerNow = learner.label;
@@ -1880,14 +1883,17 @@
             if (!mnDisp) return;
             recordMiss(learnerSeen, 'mn:' + mnDisp.toLowerCase(), mnDisp, 'mn', it);
           } else if (/^manip_/i.test(act)) {
+            groupManipCounts[act] = (groupManipCounts[act] || 0) + 1;
             var mDisp = String(it.word || it.target || '').trim();
             if (!mDisp) return;
             recordMiss(learnerSeen, 'manip:' + act + ':' + mDisp.toLowerCase(), mDisp, 'manip', it);
           } else if (/^stem_/i.test(act)) {
+            groupStemCounts[act] = (groupStemCounts[act] || 0) + 1;
             var stDisp = String(it.word || it.target || '').trim();
             if (!stDisp) return;
             recordMiss(learnerSeen, 'stem:' + act + ':' + stDisp.toLowerCase(), stDisp, 'stem', it);
           } else if (/^life_/i.test(act)) {
+            groupLifeCounts[act] = (groupLifeCounts[act] || 0) + 1;
             var lsDisp = String(it.word || it.target || '').trim();
             if (!lsDisp) return;
             recordMiss(learnerSeen, 'life:' + act + ':' + lsDisp.toLowerCase(), lsDisp, 'life', it);
@@ -2057,12 +2063,30 @@
       if (gMental.squares) groupLinks.push(navButton('Practice group multiplication squares in Quick Naming', 'packets-symbol-runner.html#mode=math_squares'));
     }
     if (hasQd || hasMn) {
-      if (hasQd) groupLinks.push(navButton('Practice group number comparison in Quick Naming', 'packets-symbol-runner.html#mode=number_size_stroop'));
-      if (hasMn) groupLinks.push(navButton('Practice group teen and decade numbers in Quick Naming', 'packets-symbol-runner.html#mode=digits_teen_decade'));
+      if (hasQd) {
+        groupLinks.push(navButton('Practice group number comparison in Quick Naming', 'packets-symbol-runner.html#mode=number_size_stroop'));
+        groupLinks.push(navButton('Practice group place value in Visual Math Manipulatives', 'packets-manipulatives.html#activity=manip_base_ten&starter=b10_place_value_g2&script=1'));
+      }
+      if (hasMn) {
+        groupLinks.push(navButton('Practice group teen and decade numbers in Quick Naming', 'packets-symbol-runner.html#mode=digits_teen_decade'));
+        groupLinks.push(navButton('Practice group number line in Visual Math Manipulatives', 'packets-manipulatives.html#activity=manip_number_line&starter=nl_add_sub_g2&script=1'));
+      }
     }
-    if (hasManip) groupLinks.push(navButton('Practice group missed items in Visual Math Manipulatives', 'packets-manipulatives.html'));
-    if (hasStem) groupLinks.push(navButton('Practice group missed items in STEM Labs', 'packets-stem-lab.html'));
-    if (hasLife) groupLinks.push(navButton('Practice group missed scenarios in Life Skills & Transition', 'packets-life-skills.html'));
+    if (hasManip) {
+      var topGroupManip = Object.keys(groupManipCounts).sort(function (a, b) { return (groupManipCounts[b] - groupManipCounts[a]) || (a < b ? -1 : 1); })[0] || '';
+      var groupManipHref = topGroupManip ? ('packets-manipulatives.html#activity=' + encodeURIComponent(topGroupManip) + '&script=1') : 'packets-manipulatives.html';
+      groupLinks.push(navButton('Practice group missed items in Visual Math Manipulatives', groupManipHref));
+    }
+    if (hasStem) {
+      var topGroupStem = Object.keys(groupStemCounts).sort(function (a, b) { return (groupStemCounts[b] - groupStemCounts[a]) || (a < b ? -1 : 1); })[0] || '';
+      var groupStemHref = topGroupStem ? ('packets-stem-lab.html#activity=' + encodeURIComponent(topGroupStem) + '&script=1') : 'packets-stem-lab.html';
+      groupLinks.push(navButton('Practice group missed items in STEM Labs', groupStemHref));
+    }
+    if (hasLife) {
+      var topGroupLife = Object.keys(groupLifeCounts).sort(function (a, b) { return (groupLifeCounts[b] - groupLifeCounts[a]) || (a < b ? -1 : 1); })[0] || '';
+      var groupLifeHref = topGroupLife ? ('packets-life-skills.html#activity=' + encodeURIComponent(topGroupLife) + '&script=1') : 'packets-life-skills.html';
+      groupLinks.push(navButton('Practice group missed scenarios in Life Skills & Transition', groupLifeHref));
+    }
     if (hasChoice) groupLinks.push(navButton('Practice group missed items in Choice, Sort & Write', 'packets-choice.html'));
     add(host, nextPracticeCard(groupLinks));
   }
@@ -2321,6 +2345,16 @@
       return link;
     }
 
+    function makeScriptBtn(groupLabel, acts, words) {
+      var scriptHref = 'packets-make.html#activities=' + encodeURIComponent(acts.join(','))
+        + (words && words.length ? '&rehearse=' + encodeURIComponent(words.slice(0, 20).join(',')) : '')
+        + '&script=1';
+      var link = navButton('Teacher script', scriptHref);
+      link.setAttribute('data-group-script', '1');
+      link.setAttribute('aria-label', 'Open Teacher script for ' + groupLabel);
+      return link;
+    }
+
     function renderAdaptiveSection(titleText, subtitleText, map, lookup, attrName) {
       var keys = Object.keys(map).sort(function (a, b) {
         if (a === 'solid') return 1;
@@ -2336,7 +2370,7 @@
         var b = map[k];
         var sorted = b.names.slice().sort(function (a, c) { return a.toLowerCase() < c.toLowerCase() ? -1 : a.toLowerCase() > c.toLowerCase() ? 1 : 0; });
         var info = lookup[Number(k)] || null;
-        var actionCell = info ? makePracticeBtn(b.label, info.acts, b.words, sorted) : 'Extension or vocabulary practice';
+        var actionCell = info ? [makePracticeBtn(b.label, info.acts, b.words, sorted), makeScriptBtn(b.label, info.acts, b.words)] : 'Extension or vocabulary practice';
         return [
           b.label,
           String(sorted.length),
@@ -4105,6 +4139,26 @@
     if (k === 'taughtword') return 'Teach card shown (the word and its meaning)';
     if (k === 'taughtfact') return 'Teach card shown (the fact, worked)';
     if (k === 'afterteaching') return 'Answered after a teach card';
+    if (k === 'adultmathfact') return 'Flagged for adult teaching (missed again after teaching)';
+    if (k === 'diag_regroup_trade') return 'Misconception cue: regrouping trade needed';
+    if (k === 'diag_digit_swap') return 'Misconception cue: tens/ones place value';
+    if (k === 'diag_zero_placeholder') return 'Misconception cue: zero placeholder';
+    if (k === 'diag_whole_num_bias') return 'Misconception cue: denominator size comparison';
+    if (k === 'diag_added_denoms') return 'Misconception cue: adding denominators';
+    if (k === 'diag_additive_equiv') return 'Misconception cue: additive fraction equivalence';
+    if (k === 'diag_wrong_direction') return 'Misconception cue: number-line hop direction';
+    if (k === 'diag_tick_count') return 'Misconception cue: line-mark vs. jump counting';
+    if (k === 'diag_forgot_divide') return 'Misconception cue: dividing by coefficient';
+    if (k === 'diag_inverse_sign') return 'Misconception cue: inverse operation sign';
+    if (k === 'diag_clock_ampm') return 'Misconception cue: AM/PM rollover';
+    if (k === 'diag_clock_numeral_min') return 'Misconception cue: 5-minute clock numerals';
+    if (k === 'diag_clock_drift') return 'Misconception cue: hour-hand drift';
+    if (k === 'diag_clock_hand_swap') return 'Misconception cue: hour vs. minute hand';
+    if (k === 'diag_tens_zero') return 'Misconception cue: tens-place zero in partial products';
+    if (k === 'diag_add_not_mul') return 'Misconception cue: multiplying vs. adding area sides';
+    if (k === 'diag_area_perimeter_swap') return 'Misconception cue: area vs. perimeter';
+    if (k === 'diag_change_countup') return 'Count-up making-change guide';
+    if (k === 'mathscaffold') return 'Visual math retry scaffold';
     if (/^(?:workedexample|worked_example)$/.test(k)) return 'Worked examples';
     if (/^(?:bilingual|bilingual_glossary|lang_|home_lang)/.test(k)) return 'Bilingual home-language support';
     if (/^(?:planningtip|plantip|choiceplan)$/.test(k)) return 'Planning tips';
@@ -4280,6 +4334,7 @@
     es: 'Spanish', fr: 'French', zh: 'Chinese', ar: 'Arabic', vi: 'Vietnamese',
     pt: 'Portuguese', so: 'Somali', ht: 'Haitian Creole', sw: 'Swahili', fa: 'Farsi / Dari',
     ln: 'Lingala', rw: 'Kinyarwanda', rn: 'Kirundi', ps: 'Pashto',
+    uk: 'Ukrainian', ru: 'Russian', hi: 'Hindi', bn: 'Bengali', ur: 'Urdu', ne: 'Nepali', ko: 'Korean', tl: 'Tagalog',
   };
   function learnerFamilyButtonLabel(code) {
     var c = String(code || '').trim().toLowerCase();
@@ -4424,7 +4479,7 @@
     });
     famBtn.addEventListener('click', function () {
       var curCode = String(($('f-report-lang') && $('f-report-lang').value) || '').trim().toLowerCase();
-      var isRtl = curCode === 'ar' || curCode === 'fa' || curCode === 'ps';
+      var isRtl = curCode === 'ar' || curCode === 'fa' || curCode === 'ps' || curCode === 'ur';
       var langLabel = (curCode && own(FAMILY_LANG_SHORT, curCode)) ? (' (' + FAMILY_LANG_SHORT[curCode] + ')') : '';
       copyViaBar(
         famBtn,
@@ -4556,6 +4611,11 @@
         var sumLineEl = el('p', 'dynamic-line', dynRep.summaryLine);
         sumLineEl.setAttribute('data-dynamic-line', '1');
         add(dynSec, sumLineEl);
+      }
+      if (dynRep.fadingLine) {
+        var fadeLineEl = el('p', 'dynamic-line dynamic-fading-line', dynRep.fadingLine);
+        fadeLineEl.setAttribute('data-dynamic-fading', '1');
+        add(dynSec, fadeLineEl);
       }
       if (dynRep.taughtRows && dynRep.taughtRows.length && dynRep.outcomeLegend) {
         var legendEl = el('p', 'hint dynamic-legend', dynRep.outcomeLegend + (dynRep.latestNote ? ' ' + dynRep.latestNote : ''));
@@ -4697,6 +4757,15 @@
             scriptLink.setAttribute('data-script-sound', sw.sound);
             add(linkRow, scriptLink);
           }
+          var topPicked = sw.picked && sw.picked.length && sw.picked[0] && sw.picked[0].sound ? String(sw.picked[0].sound) : '';
+          var teachHref = 'packets-make.html#sound=' + encodeURIComponent(sw.sound)
+            + (topPicked ? '&confused=' + encodeURIComponent(topPicked) : '')
+            + (bridgeL1 ? '&l1=' + encodeURIComponent(bridgeL1) : '')
+            + '&teach=1';
+          var teachLink = navButton('Teach /' + sw.sound + '/ now', teachHref);
+          teachLink.className += ' dynamic-teach-link';
+          teachLink.setAttribute('data-teach-sound', sw.sound);
+          add(linkRow, teachLink);
           if (linkRow.firstChild) add(li, linkRow);
           add(workUl, li);
         });
@@ -4984,6 +5053,9 @@
     var mathKnownSeen = Object.create(null), mathKnownCandidates = [];
     var qdMissedCount = 0, mnMissedCount = 0;
     var manipMissedCount = 0, stemMissedCount = 0, lifeMissedCount = 0, choiceMissedCount = 0;
+    var manipMissedByAct = Object.create(null);
+    var stemMissedByAct = Object.create(null);
+    var lifeMissedByAct = Object.create(null);
     var mathBlocked = Object.create(null);
     learner.sessions.forEach(function (s) {
       var sMode = srModeOf(s);
@@ -5037,10 +5109,13 @@
           mnMissedCount += 1;
         } else if (/^manip_/i.test(act)) {
           manipMissedCount += 1;
+          manipMissedByAct[act] = (manipMissedByAct[act] || 0) + 1;
         } else if (/^stem_/i.test(act)) {
           stemMissedCount += 1;
+          stemMissedByAct[act] = (stemMissedByAct[act] || 0) + 1;
         } else if (/^life_/i.test(act)) {
           lifeMissedCount += 1;
+          lifeMissedByAct[act] = (lifeMissedByAct[act] || 0) + 1;
         } else if (act === 'concept_sort' || act === 'sequence_order') {
           choiceMissedCount += 1;
         } else if (act === 'audio_companion' || (reader && reader.ACTIVITIES && own(reader.ACTIVITIES, act))) {
@@ -5057,6 +5132,7 @@
       });
     });
     var mathDiag = analyzeMathCheckErrors(learner.sessions);
+    var mathPatterns = typeof reader.classifyMathCheckErrors === 'function' ? reader.classifyMathCheckErrors(learner.sessions) : null;
     var mathSlowKeys = Object.create(null);
     mathDiag.slowAccurateFacts.forEach(function (row) { mathSlowKeys[row.key] = true; });
     var mathKnown = [];
@@ -5064,7 +5140,7 @@
       if (mathKnown.length >= 8 || mathBlocked[cand.key] || mathSlowKeys[cand.key]) return;
       mathKnown.push(cand.text);
     });
-    if (mathDiag.hasMathChecks && (mathDiag.quadrants.inaccurate > 0 || mathDiag.quadrants.accurateSlow > 0 || mathDiag.skipFrustration)) {
+    if ((mathDiag.hasMathChecks && (mathDiag.quadrants.inaccurate > 0 || mathDiag.quadrants.accurateSlow > 0 || mathDiag.skipFrustration)) || (mathPatterns && mathPatterns.patterns.length > 0)) {
       var mfFold = el('details', 'check-missed-fold math-error-fold');
       var opSummaryParts = ['add', 'sub', 'mul', 'div']
         .filter(function (k) { return mathDiag.opErrors[k] > 0; })
@@ -5074,8 +5150,13 @@
         + ' \u00b7 Inaccurate: ' + mathDiag.quadrants.inaccurate
         + (mathDiag.skips > 0 ? ' \u00b7 Skipped: ' + mathDiag.skips : '') + '.';
       var mfBody = el('div', 'math-error-body');
-      add(mfBody, el('p', 'hint math-quadrant-line', quadText));
+      if (mathDiag.hasMathChecks) add(mfBody, el('p', 'hint math-quadrant-line', quadText));
       if (opSummaryParts.length) add(mfBody, el('p', 'hint math-op-line', 'Errors by operation: ' + opSummaryParts.join(', ') + '.'));
+      if (mathPatterns && mathPatterns.summaryLine) {
+        var patP = el('p', 'hint math-pattern-line', 'Error patterns noticed: ' + mathPatterns.summaryLine);
+        patP.setAttribute('data-math-error-patterns', '1');
+        add(mfBody, patP);
+      }
       if (mathDiag.skipFrustration) add(mfBody, el('p', 'note math-skip-flag', mathDiag.skipFlagMessage + '.'));
       if (mathDiag.slowAccurateFacts.length) {
         add(mfBody, plainTable('Accurate but slow math facts for ' + learner.label, ['Fact', 'Time', 'Status'],
@@ -5085,6 +5166,58 @@
       }
       add(mfFold, el('summary', '', 'Math fluency error & automaticity breakdown'), mfBody);
       add(body, mfFold);
+    }
+    var mathTeach = typeof reader.mathTeachingReport === 'function' ? reader.mathTeachingReport(learner.sessions) : null;
+    if (mathTeach && mathTeach.hasData) {
+      var mtSec = el('section', 'dynamic-card');
+      mtSec.setAttribute('data-math-teaching-card', '1');
+      add(mtSec, el('h4', 'learner-sub', 'Response to math teaching'));
+      if (mathTeach.summaryLine) add(mtSec, el('p', 'hint', mathTeach.summaryLine));
+      if (mathTeach.taughtFacts.length) {
+        add(mtSec, plainTable('Response to math fact teaching for ' + learner.label, ['Fact', 'Times taught', 'Outcome', 'Notes'],
+          mathTeach.taughtFacts.map(function (row) {
+            return [row.fact, String(row.taughtCount || (row.adultFlag ? 2 : 1)), row.verdict, row.detail];
+          }), 'narrow'));
+      }
+      if (mathTeach.misconceptions.length) {
+        var miscUl = el('ul', 'math-misc-list');
+        miscUl.setAttribute('data-math-misconceptions', '1');
+        mathTeach.misconceptions.forEach(function (m) {
+          miscUl.appendChild(el('li', '', m.activityName + ': ' + m.label + ' (' + m.count + ')'));
+        });
+        add(mtSec, el('p', 'hint', 'Misconception cues flagged during practice:'), miscUl);
+      }
+      if (mathTeach.note) add(mtSec, el('p', 'hint', mathTeach.note));
+      var mtBtns = [];
+      if (typeof reader.mathTeachingCsv === 'function') {
+        var mtCsvBtn = button('btn btn-small no-print', 'Download math teaching CSV');
+        mtCsvBtn.setAttribute('data-math-teaching-csv', '');
+        mtCsvBtn.addEventListener('click', function () {
+          var mtCsvText = reader.mathTeachingCsv(learner.sessions, learner.label);
+          saveFile('math-response-to-teaching__' + fileSafeName(learner.label, 'student') + '.csv', mtCsvText, 'text/csv;charset=utf-8');
+        });
+        mtBtns.push(mtCsvBtn);
+      }
+      if (mathTeach.factsToTeachAgain.length) {
+        var mtHref = 'packets-math-practice.html#rehearse=' + encodeURIComponent(mathTeach.factsToTeachAgain.join(','))
+          + (mathKnown.length >= 3 ? '&known=' + encodeURIComponent(mathKnown.join(',')) : '') + '&script=1';
+        mtBtns.push(navButton('Open Teacher routine for facts to teach again', mtHref));
+      }
+      if (mathTeach.topManipActivity) {
+        mtBtns.push(navButton('Open Teacher DI script for Visual Math Manipulatives', 'packets-manipulatives.html#activity=' + encodeURIComponent(mathTeach.topManipActivity) + '&script=1'));
+      }
+      if (mathTeach.topStemActivity) {
+        mtBtns.push(navButton('Open Teacher DI script for STEM Labs', 'packets-stem-lab.html#activity=' + encodeURIComponent(mathTeach.topStemActivity) + '&script=1'));
+      }
+      if (mathTeach.topLifeActivity) {
+        mtBtns.push(navButton('Open Teacher DI script for Life Skills', 'packets-life-skills.html#activity=' + encodeURIComponent(mathTeach.topLifeActivity) + '&script=1'));
+      }
+      if (mtBtns.length) {
+        var mtRow = el('div', 'next-practice-links no-print');
+        mtBtns.forEach(function (b) { mtRow.appendChild(b); });
+        add(mtSec, mtRow);
+      }
+      add(body, mtSec);
     }
     var checkMissed = typeof reader.checkMissedItems === 'function' ? reader.checkMissedItems(learner.sessions, 20) : [];
     if (checkMissed.length) {
@@ -5128,12 +5261,33 @@
       if (lMental.squares) learnerLinks.push(navButton('Practice multiplication squares in Quick Naming', 'packets-symbol-runner.html#mode=math_squares'));
     }
     if (qdMissedCount || mnMissedCount) {
-      if (qdMissedCount) learnerLinks.push(navButton('Practice number comparison in Quick Naming', 'packets-symbol-runner.html#mode=number_size_stroop'));
-      if (mnMissedCount) learnerLinks.push(navButton('Practice teen and decade numbers in Quick Naming', 'packets-symbol-runner.html#mode=digits_teen_decade'));
+      if (qdMissedCount) {
+        learnerLinks.push(navButton('Practice number comparison in Quick Naming', 'packets-symbol-runner.html#mode=number_size_stroop'));
+        learnerLinks.push(navButton('Practice place value in Visual Math Manipulatives', 'packets-manipulatives.html#activity=manip_base_ten&starter=b10_place_value_g2&script=1'));
+      }
+      if (mnMissedCount) {
+        learnerLinks.push(navButton('Practice teen and decade numbers in Quick Naming', 'packets-symbol-runner.html#mode=digits_teen_decade'));
+        var mnManipHref = (mathPatterns && mathPatterns.counts && mathPatterns.counts.relational_equals > 0)
+          ? 'packets-manipulatives.html#activity=manip_balance_scale&starter=bal_one_step_g6&script=1'
+          : 'packets-manipulatives.html#activity=manip_number_line&starter=nl_add_sub_g2&script=1';
+        learnerLinks.push(navButton('Practice missing numbers in Visual Math Manipulatives', mnManipHref));
+      }
     }
-    if (manipMissedCount) learnerLinks.push(navButton('Practice missed items in Visual Math Manipulatives', 'packets-manipulatives.html'));
-    if (stemMissedCount) learnerLinks.push(navButton('Practice missed items in STEM Labs', 'packets-stem-lab.html'));
-    if (lifeMissedCount) learnerLinks.push(navButton('Practice missed scenarios in Life Skills & Transition', 'packets-life-skills.html'));
+    if (manipMissedCount) {
+      var topLearnerManip = Object.keys(manipMissedByAct).sort(function (a, b) { return (manipMissedByAct[b] - manipMissedByAct[a]) || (a < b ? -1 : 1); })[0] || '';
+      var learnerManipHref = topLearnerManip ? ('packets-manipulatives.html#activity=' + encodeURIComponent(topLearnerManip) + '&script=1') : 'packets-manipulatives.html';
+      learnerLinks.push(navButton('Practice missed items in Visual Math Manipulatives', learnerManipHref));
+    }
+    if (stemMissedCount) {
+      var topLearnerStem = Object.keys(stemMissedByAct).sort(function (a, b) { return (stemMissedByAct[b] - stemMissedByAct[a]) || (a < b ? -1 : 1); })[0] || '';
+      var learnerStemHref = topLearnerStem ? ('packets-stem-lab.html#activity=' + encodeURIComponent(topLearnerStem) + '&script=1') : 'packets-stem-lab.html';
+      learnerLinks.push(navButton('Practice missed items in STEM Labs', learnerStemHref));
+    }
+    if (lifeMissedCount) {
+      var topLearnerLife = Object.keys(lifeMissedByAct).sort(function (a, b) { return (lifeMissedByAct[b] - lifeMissedByAct[a]) || (a < b ? -1 : 1); })[0] || '';
+      var learnerLifeHref = topLearnerLife ? ('packets-life-skills.html#activity=' + encodeURIComponent(topLearnerLife) + '&script=1') : 'packets-life-skills.html';
+      learnerLinks.push(navButton('Practice missed scenarios in Life Skills & Transition', learnerLifeHref));
+    }
     if (choiceMissedCount) learnerLinks.push(navButton('Practice missed items in Choice, Sort & Write', 'packets-choice.html'));
     var learnerFollowup = (followupKit && typeof followupKit.analyzeFollowup === 'function')
       ? followupKit.analyzeFollowup({ scope: 'student', learner: learner }, { reader: reader, goals: state.goals, canonKey: canonKey })
@@ -5816,7 +5970,7 @@
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: '',
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa' || bi === 'ln' || bi === 'rw' || bi === 'rn' || bi === 'ps') ? bi : '',
+        bilingualLang: /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(bi) ? bi : '',
       };
     } catch (_) {
       return empty;
@@ -5837,6 +5991,14 @@
     rw: { dir: 'ltr', heading: 'Family Summary / Incamake igenewe umuryango', aboutLabel: 'Icyo iyi ncamake yerekana: ', aboutText: 'Yerekana imyitozo iherutse gukorerwa mu ishuri n\'amagenzura magufi. Ni ifoto y\'uko ibintu bimeze ubu, igamije kuyobora ubufasha; si amanota kandi si ikirango cy\'umwana.', celebrateText: 'Shimira umwana ku bwo kugerageza, kwihangana, na buri ntambwe ihamye ateye imbere.', supportsLabel: 'Ubufasha bwamufashije mu myitozo: ', workedExampleNote: 'Yakoresheje ingero zisobanuye intambwe ku yindi mu gihe cy\'imyitozo (mu myitozo gusa, si mu igenzura).' },
     rn: { dir: 'ltr', heading: 'Family Summary / Incamake yagenewe umuryango', aboutLabel: 'Ico iyi ncamake yerekana: ', aboutText: 'Yerekana imyimenyerezo iheruka gukorerwa mw\'ishure n\'amasuzuma matoyi. Ni ifoto y\'ingene ibintu vyifashe ubu, igamije kuyobora imfashanyo; si amanota kandi si ikiranga c\'umwana.', celebrateText: 'Shimira umwana kubera kugerageza, ukwihangana, n\'intambwe yose ihamye atera imbere.', supportsLabel: 'Imfashanyo zamufashije mu myimenyerezo: ', workedExampleNote: 'Yakoresheje uturorero dusobanuye intambwe ku yindi mu gihe c\'imyimenyerezo (mu myimenyerezo gusa, si mu masuzuma).' },
     ps: { dir: 'rtl', heading: '\u062f \u06a9\u0648\u0631\u0646\u06cd \u0644\u067e\u0627\u0631\u0647 \u0644\u0646\u0689\u06cc\u0632', aboutLabel: '\u062f\u0627 \u0644\u0646\u0689\u06cc\u0632 \u0685\u0647 \u069a\u064a\u064a: ', aboutText: '\u062f\u0627 \u067e\u0647 \u067c\u0648\u0644\u06ab\u064a \u06a9\u06d0 \u0648\u0631\u0648\u0633\u062a\u064a \u062a\u0645\u0631\u06cc\u0646\u0648\u0646\u0647 \u0627\u0648 \u0644\u0646\u0689\u06d0 \u06a9\u062a\u0646\u06d0 \u069a\u064a\u064a. \u062f\u0627 \u062f \u0647\u0645\u062f\u06d0 \u0634\u06d0\u0628\u06d0 \u06cc\u0648 \u0627\u0646\u0681\u0648\u0631 \u062f\u06cc \u0686\u06d0 \u062f \u0645\u0631\u0633\u062a\u06d0 \u0644\u067e\u0627\u0631\u0647 \u0644\u0627\u0631 \u0648\u069a\u064a\u064a\u060c \u0646\u0647 \u0646\u0645\u0631\u0647 \u062f\u0647 \u0627\u0648 \u0646\u0647 \u067c\u0627\u067e\u0647.', celebrateText: '\u0647\u0685\u0647\u060c \u0635\u0628\u0631 \u0627\u0648 \u0645\u062e \u062a\u0647 \u0647\u0631 \u0645\u0646\u0638\u0645 \u06ab\u0627\u0645 \u0648\u0633\u062a\u0627\u06cc\u0626.', supportsLabel: '\u062f \u0632\u062f\u0647 \u06a9\u0693\u06d0 \u0645\u0631\u0633\u062a\u0646\u062f\u0648\u06cc\u0647 \u0648\u0633\u0627\u06cc\u0644 \u0686\u06d0 \u067e\u0647 \u062a\u0645\u0631\u06cc\u0646 \u06a9\u06d0 \u06cc\u06d0 \u0645\u0631\u0633\u062a\u0647 \u0648\u06a9\u0693\u0647: ', workedExampleNote: '\u062f \u062a\u0645\u0631\u06cc\u0646 \u067e\u0631 \u0645\u0647\u0627\u0644 \u06cc\u06d0 \u06ab\u0627\u0645 \u067e\u0647 \u06ab\u0627\u0645 \u062d\u0644 \u0634\u0648\u064a \u0645\u062b\u0627\u0644\u0648\u0646\u0647 \u0648\u06a9\u0627\u0631\u0648\u0644 (\u06cc\u0648\u0627\u0632\u06d0 \u067e\u0647 \u062a\u0645\u0631\u06cc\u0646 \u06a9\u06d0\u060c \u0646\u0647 \u067e\u0647 \u06a9\u062a\u0646\u0648 \u06a9\u06d0).' },
+    uk: { dir: 'ltr', heading: "Family Summary / Підсумок для родини", aboutLabel: "Що показує цей підсумок: ", aboutText: "Показує нещодавню практику в класі та короткі перевірки. Це орієнтир для підтримки навчання, а не оцінка чи ярлик.", celebrateText: "Хваліть за старання, терпіння і кожен упевнений крок уперед.", supportsLabel: "Навчальні опори, які допомогли під час практики: ", workedExampleNote: "Використовував(ла) покрокові приклади під час практики (лише в практиці, не на перевірках)." },
+    ru: { dir: 'ltr', heading: "Family Summary / Сводка для семьи", aboutLabel: "Что показывает эта сводка: ", aboutText: "Показывает недавнюю практику в классе и короткие проверки. Это ориентир для поддержки обучения, а не оценка и не ярлык.", celebrateText: "Хвалите за попытки, терпение и каждый уверенный шаг вперёд.", supportsLabel: "Учебные опоры, которые помогли во время практики: ", workedExampleNote: "Использовал(а) пошаговые примеры во время практики (только в практике, не на проверках)." },
+    hi: { dir: 'ltr', heading: "Family Summary / परिवार के लिए सारांश", aboutLabel: "यह सारांश क्या दिखाता है: ", aboutText: "यह कक्षा के हालिया अभ्यास और छोटी जाँच को दिखाता है। यह सहायता तय करने की झलक है, कोई अंक या लेबल नहीं।", celebrateText: "कोशिश, धैर्य और आगे बढ़ने के हर छोटे कदम की सराहना करें।", supportsLabel: "अभ्यास में मदद करने वाले अध्ययन साधन: ", workedExampleNote: "अभ्यास के दौरान चरण-दर-चरण हल किए गए उदाहरण देखे (केवल अभ्यास में, जाँच में नहीं)।" },
+    bn: { dir: 'ltr', heading: "Family Summary / পরিবারের জন্য সারসংক্ষেপ", aboutLabel: "এই সারসংক্ষেপে কী দেখানো হয়েছে: ", aboutText: "এতে শ্রেণিকক্ষের সাম্প্রতিক অনুশীলন ও সংক্ষিপ্ত যাচাই দেখানো হয়েছে। এটি শেখার সহায়তার দিকনির্দেশনা, কোনো নম্বর বা তকমা নয়।", celebrateText: "চেষ্টা, ধৈর্য এবং সামনে এগিয়ে যাওয়ার প্রতিটি ছোট পদক্ষেপের প্রশংসা করুন।", supportsLabel: "অনুশীলনে সহায়ক শেখার উপকরণ: ", workedExampleNote: "অনুশীলনের সময় ধাপে ধাপে সমাধান করা উদাহরণ দেখেছে (শুধু অনুশীলনে, যাচাইয়ে নয়)।" },
+    ur: { dir: 'rtl', heading: "خاندان کے لیے خلاصہ", aboutLabel: "یہ خلاصہ کیا دکھاتا ہے: ", aboutText: "یہ کلاس کی حالیہ مشق اور مختصر جانچ کو دکھاتا ہے۔ یہ سیکھنے میں مدد کے لیے ایک جھلک ہے، کوئی نمبر یا لیبل نہیں۔", celebrateText: "کوشش، صبر اور آگے بڑھنے کے ہر مستقل قدم کی تعریف کریں۔", supportsLabel: "مشق کے دوران مدد دینے والے تعلیمی ذرائع: ", workedExampleNote: "مشق کے دوران مرحلہ وار حل شدہ مثالیں دیکھیں (صرف مشق میں، جانچ میں نہیں)۔" },
+    ne: { dir: 'ltr', heading: "Family Summary / परिवारका लागि सारांश", aboutLabel: "यो सारांशले के देखाउँछ: ", aboutText: "यसमा कक्षाको हालैको अभ्यास र छोटो जाँच देखाइएको छ। यो सहयोगको मार्गदर्शनका लागि झलक हो, अंक वा चिनारी होइन।", celebrateText: "प्रयास, धैर्य र अगाडि बढ्ने हरेक सानो कदमको प्रशंसा गर्नुहोस्।", supportsLabel: "अभ्यासमा मद्दत गर्ने अध्ययन साधनहरू: ", workedExampleNote: "अभ्यासका बेला चरणबद्ध उदाहरणहरू प्रयोग गरियो (अभ्यासमा मात्र, जाँचमा होइन)।" },
+    ko: { dir: 'ltr', heading: "Family Summary / 가족 요약", aboutLabel: "이 요약이 보여 주는 내용: ", aboutText: "최근 수업 연습과 짧은 확인 활동을 보여 줍니다. 학습 지원을 돕기 위한 참고 자료이며 성적이나 평가 등급이 아닙니다.", celebrateText: "시도하는 마음, 끈기, 그리고 꾸준히 나아가는 한 걸음 한 걸음을 칭찬해 주세요.", supportsLabel: "연습에 도움이 된 학습 지원 도구: ", workedExampleNote: "연습 중 단계별 풀이 예시를 활용했습니다(연습 전용이며 확인 평가에서는 제공되지 않습니다)." },
+    tl: { dir: 'ltr', heading: "Family Summary / Buod para sa pamilya", aboutLabel: "Ano ang ipinapakita ng buod na ito: ", aboutText: "Ipinapakita nito ang kamakailang pagsasanay sa klase at maiikling pagsusuri. Gabay ito sa pagsuporta sa pagkatuto, hindi marka o tatak.", celebrateText: "Purihin ang pagsubok, pagtitiyaga, at bawat matatag na hakbang pasulong.", supportsLabel: "Mga tulong sa pag-aaral na ginamit sa pagsasanay: ", workedExampleNote: "Gumamit ng sunod-sunod na halimbawa sa pagsasanay (para sa pagsasanay lang, hindi sa pagsusuri)." },
   };
   function collectPreviewStudySupports() {
     var empty = { labels: [], hasWorkedExample: false };
@@ -6684,6 +6846,8 @@
         vi: 'Vietnamese (vi)', pt: 'Portuguese (pt)', so: 'Somali (so)',
         ht: 'Haitian Creole (ht)', sw: 'Swahili (sw)', fa: 'Farsi / Dari (fa)',
         ln: 'Lingala (ln)', rw: 'Kinyarwanda (rw)', rn: 'Kirundi (rn)', ps: 'Pashto (ps)',
+        uk: 'Ukrainian (uk)', ru: 'Russian (ru)', hi: 'Hindi (hi)', bn: 'Bengali (bn)',
+        ur: 'Urdu (ur)', ne: 'Nepali (ne)', ko: 'Korean (ko)', tl: 'Tagalog (tl)',
       };
       var familyLangLabel = eo.familyLang ? (FAMILY_LANG_NAMES[eo.familyLang] || eo.familyLang) : 'English only';
       var prod = productName();

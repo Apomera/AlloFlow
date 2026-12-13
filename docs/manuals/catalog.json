@@ -1,6 +1,6 @@
 {
   "schemaVersion": 1,
-  "updated": "2026-09-20",
+  "updated": "2026-12-12",
   "publicHub": "manuals.html",
   "statusDefinitions": {
     "available": "Publicly linked and maintained",
@@ -21,7 +21,7 @@
       ],
       "canonicalSource": "docs/teacher-guide/guide.json",
       "status": "available",
-      "lastVerified": "2026-08-22"
+      "lastVerified": "2026-12-12"
     },
     {
       "id": "complete-user-manual",
@@ -37,7 +37,7 @@
       ],
       "canonicalSource": "docs/teacher-guide/guide.json",
       "status": "available",
-      "lastVerified": "2026-08-22"
+      "lastVerified": "2026-12-12"
     },
     {
       "id": "offline-print-guide",
@@ -53,7 +53,7 @@
       ],
       "canonicalSource": "docs/teacher-guide/guide.json",
       "status": "available",
-      "lastVerified": "2026-08-22"
+      "lastVerified": "2026-12-12"
     },
     {
       "id": "quick-reference",
@@ -69,7 +69,7 @@
       ],
       "canonicalSource": "docs/teacher-guide/chapters/18-quick-reference.md",
       "status": "available",
-      "lastVerified": "2026-08-20"
+      "lastVerified": "2026-12-12"
     },
     {
       "id": "evaluation-manual",
@@ -123,7 +123,7 @@
       ],
       "canonicalSource": "docs/teacher-guide/chapters/20-for-school-leaders.md",
       "status": "available",
-      "lastVerified": "2026-08-20"
+      "lastVerified": "2026-12-12"
     },
     {
       "id": "it-guide",
@@ -135,7 +135,7 @@
       ],
       "canonicalSource": "docs/teacher-guide/chapters/17-for-your-it-department.md",
       "status": "available",
-      "lastVerified": "2026-08-20"
+      "lastVerified": "2026-12-12"
     },
     {
       "id": "accessibility-guide",
@@ -151,7 +151,7 @@
       ],
       "canonicalSource": "docs/teacher-guide/chapters/04-accessibility-and-udl.md",
       "status": "available",
-      "lastVerified": "2026-08-20"
+      "lastVerified": "2026-12-12"
     },
     {
       "id": "remediation-guide",
@@ -165,7 +165,7 @@
       ],
       "canonicalSource": "remediation.html",
       "status": "available",
-      "lastVerified": "2026-08-20"
+      "lastVerified": "2026-12-12"
     },
     {
       "id": "student-guide",
@@ -198,7 +198,7 @@
       ],
       "canonicalSource": "docs/teacher-guide/chapters/16-family-mode.md",
       "status": "available",
-      "lastVerified": "2026-08-20"
+      "lastVerified": "2026-12-12"
     },
     {
       "id": "multilingual-support-guide",
@@ -213,7 +213,7 @@
       ],
       "canonicalSource": "docs/teacher-guide/chapters/04-accessibility-and-udl.md",
       "status": "available",
-      "lastVerified": "2026-08-20"
+      "lastVerified": "2026-12-12"
     },
     {
       "id": "sel-educator-guide",
@@ -264,7 +264,7 @@
       "canonicalSource": "stem_lab/stem_tool_watercycle.js",
       "tryItHref": "https://alloflow.dev/water-cycle",
       "status": "available",
-      "lastVerified": "2026-09-20"
+      "lastVerified": "2026-12-12"
     },
     {
       "id": "manual-evo-lab",
@@ -278,7 +278,7 @@
       "canonicalSource": "stem_lab/stem_tool_evolab.js",
       "tryItHref": "https://alloflow.dev/evo-lab",
       "status": "available",
-      "lastVerified": "2026-09-20"
+      "lastVerified": "2026-12-12"
     },
     {
       "id": "manual-solar-system",
@@ -292,7 +292,7 @@
       "canonicalSource": "stem_lab/stem_tool_solarsystem.js",
       "tryItHref": "https://alloflow.dev/solar-system",
       "status": "available",
-      "lastVerified": "2026-09-20"
+      "lastVerified": "2026-12-12"
     },
     {
       "id": "manual-kitchen-lab",
@@ -306,7 +306,7 @@
       "canonicalSource": "stem_lab/stem_tool_kitchenlab.js",
       "tryItHref": "https://alloflow.dev/kitchen-lab",
       "status": "available",
-      "lastVerified": "2026-09-20"
+      "lastVerified": "2026-12-12"
     },
     {
       "id": "manual-coaster-lab",
@@ -320,7 +320,7 @@
       "canonicalSource": "stem_lab/stem_tool_coasterlab.js",
       "tryItHref": "https://alloflow.dev/coaster-lab",
       "status": "available",
-      "lastVerified": "2026-09-20"
+      "lastVerified": "2026-12-12"
     },
     {
       "id": "illustrated-tour",

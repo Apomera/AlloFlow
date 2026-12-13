@@ -406,6 +406,45 @@
     var list = Array.isArray(items) ? items : [];
     var out = [];
     var seen = Object.create(null);
+    var blocked = Object.create(null);
+    var blockKey = function (op, a, b) { blocked[op + ':' + a + ':' + b] = true; };
+    for (var bi = 0; bi < list.length; bi++) {
+      var bt = normalizeWorksheetFact(list[bi]);
+      if (!bt || bt.a === null || bt.b === null || !bt.op) continue;
+      var ba = bt.a, bb = bt.b, bop = bt.op;
+      blockKey(bop, ba, bb);
+      if (bop === 'add') {
+        blockKey('add', bb, ba);
+        blockKey('sub', ba + bb, ba);
+        blockKey('sub', ba + bb, bb);
+      } else if (bop === 'sub' && ba >= bb) {
+        blockKey('sub', ba, ba - bb);
+        blockKey('add', bb, ba - bb);
+        blockKey('add', ba - bb, bb);
+      } else if (bop === 'mul') {
+        blockKey('mul', bb, ba);
+        if (ba > 0) blockKey('div', ba * bb, ba);
+        if (bb > 0) blockKey('div', ba * bb, bb);
+      } else if (bop === 'div' && bb > 0) {
+        var bq = Math.floor(ba / bb);
+        if (bq * bb === ba) {
+          if (bq > 0) blockKey('div', ba, bq);
+          blockKey('mul', bb, bq);
+          blockKey('mul', bq, bb);
+        }
+      }
+    }
+    var isBlocked = function (op, a, b) {
+      if (blocked[op + ':' + a + ':' + b]) return true;
+      if ((op === 'add' || op === 'mul') && blocked[op + ':' + b + ':' + a]) return true;
+      return false;
+    };
+    var pickPair = function (op, cands) {
+      for (var ci = 0; ci < cands.length; ci++) {
+        if (!isBlocked(op, cands[ci][0], cands[ci][1])) return cands[ci];
+      }
+      return cands[cands.length - 1];
+    };
     var add = function (key, label, text) {
       if (seen[key] || out.length >= 3) return;
       seen[key] = true;
@@ -417,53 +456,92 @@
       var a = it.a, b = it.b, op = it.op;
       if (op === 'add') {
         if (a === 0 || b === 0 || a === 1 || b === 1) {
-          add('add-01', '+ 0 and + 1', 'Adding 0 keeps the number (4 + 0 = 4); adding 1 counts up one (6 + 1 = 7).');
+          var p0 = pickPair('add', [[4, 0], [7, 0], [13, 0], [15, 0]]);
+          var p1 = pickPair('add', [[6, 1], [8, 1], [14, 1], [16, 1]]);
+          add('add-01', '+ 0 and + 1', 'Adding 0 keeps the number (' + p0[0] + ' + 0 = ' + p0[0] + '); adding 1 counts up one (' + p1[0] + ' + 1 = ' + (p1[0] + 1) + ').');
         } else if (a === b) {
-          add('add-dbl', 'Doubles', '4 + 4 = 8. Combine two equal groups.');
+          var pd = pickPair('add', [[4, 4], [3, 3], [7, 7], [11, 11], [13, 13]]);
+          add('add-dbl', 'Doubles', pd[0] + ' + ' + pd[1] + ' = ' + (pd[0] + pd[1]) + '. Combine two equal groups.');
         } else if (a + b === 10) {
-          add('add-10', 'Make 10', '6 + 4 = 10. Picture a full ten-frame with two parts making 10.');
+          var p10 = pickPair('add', [[6, 4], [7, 3], [8, 2], [9, 1], [18, 2]]);
+          add('add-10', 'Make 10', p10[0] + ' + ' + p10[1] + ' = ' + (p10[0] + p10[1]) + '. Picture filling a ten-frame to reach the next ten.');
         } else if (Math.abs(a - b) === 1) {
-          add('add-nd', 'Near doubles', '5 + 6 -> double 5 is 10, plus 1 more = 11.');
+          var pnd = pickPair('add', [[5, 6], [4, 5], [6, 7], [8, 9], [11, 12]]);
+          add('add-nd', 'Near doubles', pnd[0] + ' + ' + pnd[1] + ' -> double ' + pnd[0] + ' is ' + (pnd[0] * 2) + ', plus 1 more = ' + (pnd[0] + pnd[1]) + '.');
         } else if (a + b > 10 && a < 10 && b < 10) {
-          add('add-br', 'Bridge through 10', '8 + 5 -> 8 + 2 = 10, then 10 + 3 = 13.');
+          var pbr = pickPair('add', [[8, 5], [7, 5], [8, 6], [9, 4], [18, 5]]);
+          var nextTen = Math.ceil(pbr[0] / 10) * 10;
+          var toTen = nextTen - pbr[0];
+          add('add-br', 'Bridge through 10', pbr[0] + ' + ' + pbr[1] + ' -> ' + pbr[0] + ' + ' + toTen + ' = ' + nextTen + ', then ' + nextTen + ' + ' + (pbr[1] - toTen) + ' = ' + (pbr[0] + pbr[1]) + '.');
         } else {
-          add('add-co', 'Count on', 'Start at the larger number and count up (6 + 3 -> 7, 8, 9).');
+          var pco = pickPair('add', [[6, 3], [5, 2], [7, 2], [14, 3], [16, 2]]);
+          var stepsC = [];
+          for (var sc = 1; sc <= pco[1]; sc++) stepsC.push(pco[0] + sc);
+          add('add-co', 'Count on', 'Start at the larger number and count up (' + pco[0] + ' + ' + pco[1] + ' -> ' + stepsC.join(', ') + ').');
         }
       } else if (op === 'sub') {
         if (b === 0 || b === 1) {
-          add('sub-01', 'Take away 0 or 1', '8 \u2212 0 = 8; 8 \u2212 1 = 7 (count back one).');
+          var ps0 = pickPair('sub', [[8, 0], [5, 0], [14, 0], [17, 0]]);
+          var ps1 = pickPair('sub', [[ps0[0], 1], [5, 1], [14, 1], [17, 1]]);
+          add('sub-01', 'Take away 0 or 1', ps0[0] + ' \u2212 0 = ' + ps0[0] + '; ' + ps1[0] + ' \u2212 1 = ' + (ps1[0] - 1) + ' (count back one).');
         } else if (a === 10) {
-          add('sub-10', 'From 10', '10 \u2212 3 = 7 because 3 + 7 = 10.');
+          var ps10 = pickPair('sub', [[10, 3], [10, 4], [10, 2], [10, 6], [20, 3]]);
+          var ps10d = ps10[0] - ps10[1];
+          add('sub-10', 'From 10', ps10[0] + ' \u2212 ' + ps10[1] + ' = ' + ps10d + ' because ' + ps10[1] + ' + ' + ps10d + ' = ' + ps10[0] + '.');
         } else if (a === b * 2) {
-          add('sub-dbl', 'Half a double', '12 \u2212 6 = 6 because 6 + 6 = 12.');
+          var psdb = pickPair('sub', [[12, 6], [8, 4], [14, 7], [22, 11], [26, 13]]);
+          add('sub-dbl', 'Half a double', psdb[0] + ' \u2212 ' + psdb[1] + ' = ' + psdb[1] + ' because ' + psdb[1] + ' + ' + psdb[1] + ' = ' + psdb[0] + '.');
         } else if (a > 10 && a - b < 10) {
-          add('sub-br', 'Bridge back to 10', '13 \u2212 5 -> 13 \u2212 3 = 10, then 10 \u2212 2 = 8.');
+          var psbr = pickPair('sub', [[13, 5], [14, 6], [12, 5], [15, 7], [23, 5]]);
+          var baseTen = Math.floor(psbr[0] / 10) * 10;
+          var dDown = psbr[0] - baseTen;
+          add('sub-br', 'Bridge back to 10', psbr[0] + ' \u2212 ' + psbr[1] + ' -> ' + psbr[0] + ' \u2212 ' + dDown + ' = ' + baseTen + ', then ' + baseTen + ' \u2212 ' + (psbr[1] - dDown) + ' = ' + (psbr[0] - psbr[1]) + '.');
         } else {
-          add('sub-add', 'Think addition', '9 \u2212 4 -> ask "4 + ? = 9" (4 + 5 = 9, so 9 \u2212 4 = 5).');
+          var psta = pickPair('sub', [[9, 4], [8, 3], [9, 2], [17, 4], [19, 6]]);
+          var pstad = psta[0] - psta[1];
+          add('sub-add', 'Think addition', psta[0] + ' \u2212 ' + psta[1] + ' -> ask "' + psta[1] + ' + ? = ' + psta[0] + '" (' + psta[1] + ' + ' + pstad + ' = ' + psta[0] + ', so ' + psta[0] + ' \u2212 ' + psta[1] + ' = ' + pstad + ').');
         }
       } else if (op === 'mul') {
         if (a === 0 || b === 0 || a === 1 || b === 1) {
-          add('mul-01', '\u00D7 0 and \u00D7 1', 'Any groups of 0 equal 0 (5 \u00D7 0 = 0); one group keeps the number (6 \u00D7 1 = 6).');
+          var pm0 = pickPair('mul', [[5, 0], [7, 0], [13, 0], [14, 0]]);
+          var pm1 = pickPair('mul', [[6, 1], [8, 1], [13, 1], [14, 1]]);
+          add('mul-01', '\u00D7 0 and \u00D7 1', 'Any groups of 0 equal 0 (' + pm0[0] + ' \u00D7 0 = 0); one group keeps the number (' + pm1[0] + ' \u00D7 1 = ' + pm1[0] + ').');
         } else if (a === 2 || b === 2) {
-          add('mul-2', '\u00D7 2 (Double)', '2 \u00D7 6 -> double 6 is 6 + 6 = 12.');
+          var pm2 = pickPair('mul', [[2, 6], [2, 7], [2, 8], [2, 13], [2, 14]]);
+          add('mul-2', '\u00D7 2 (Double)', '2 \u00D7 ' + pm2[1] + ' -> double ' + pm2[1] + ' is ' + pm2[1] + ' + ' + pm2[1] + ' = ' + (pm2[1] * 2) + '.');
         } else if (a === 5 || b === 5) {
-          add('mul-5', '\u00D7 5 (Skip-count)', '5 \u00D7 4 -> count by 5s: 5, 10, 15, 20.');
+          var pm5 = pickPair('mul', [[5, 4], [5, 6], [5, 7], [5, 11], [5, 13]]);
+          var seq5 = [];
+          for (var s5 = 1; s5 <= Math.min(pm5[1], 6); s5++) seq5.push(s5 * 5);
+          if (pm5[1] > 6) seq5.push('...', pm5[1] * 5);
+          add('mul-5', '\u00D7 5 (Skip-count)', '5 \u00D7 ' + pm5[1] + ' -> count by 5s: ' + seq5.join(', ') + '.');
         } else if (a === 10 || b === 10) {
-          add('mul-10', '\u00D7 10', '10 \u00D7 4 = 40 (place a 0 in the ones place).');
+          var pm10 = pickPair('mul', [[10, 4], [10, 7], [10, 8], [10, 13], [10, 14]]);
+          add('mul-10', '\u00D7 10', '10 \u00D7 ' + pm10[1] + ' = ' + (pm10[1] * 10) + ' (place a 0 in the ones place).');
         } else if (a === 9 || b === 9) {
-          add('mul-9', '\u00D7 9 (Ten minus one)', '9 \u00D7 4 -> (10 \u00D7 4) \u2212 4 = 40 \u2212 4 = 36.');
+          var pm9 = pickPair('mul', [[9, 4], [9, 6], [9, 7], [9, 13], [9, 14]]);
+          add('mul-9', '\u00D7 9 (Ten minus one)', '9 \u00D7 ' + pm9[1] + ' -> (10 \u00D7 ' + pm9[1] + ') \u2212 ' + pm9[1] + ' = ' + (pm9[1] * 10) + ' \u2212 ' + pm9[1] + ' = ' + (pm9[1] * 9) + '.');
         } else if (a === b) {
-          add('mul-sq', 'Squares', '4 \u00D7 4 -> 4 equal rows of 4 = 16.');
+          var pmsq = pickPair('mul', [[4, 4], [3, 3], [6, 6], [11, 11], [13, 13]]);
+          add('mul-sq', 'Squares', pmsq[0] + ' \u00D7 ' + pmsq[1] + ' -> ' + pmsq[0] + ' equal rows of ' + pmsq[1] + ' = ' + (pmsq[0] * pmsq[1]) + '.');
         } else {
-          add('mul-sp', 'Split into friendly facts', '6 \u00D7 4 -> (5 \u00D7 4) + (1 \u00D7 4) = 20 + 4 = 24.');
+          var pmsp = pickPair('mul', [[6, 4], [7, 3], [8, 4], [13, 4], [14, 3]]);
+          var spA = pmsp[0] > 10 ? 10 : 5, spR = pmsp[0] - spA;
+          add('mul-sp', 'Split into friendly facts', pmsp[0] + ' \u00D7 ' + pmsp[1] + ' -> (' + spA + ' \u00D7 ' + pmsp[1] + ') + (' + spR + ' \u00D7 ' + pmsp[1] + ') = ' + (spA * pmsp[1]) + ' + ' + (spR * pmsp[1]) + ' = ' + (pmsp[0] * pmsp[1]) + '.');
         }
       } else if (op === 'div') {
         if (a === 0 || b === 1) {
-          add('div-01', '\u00F7 1 and 0 \u00F7', '6 \u00F7 1 = 6; 0 shared equally among any groups is 0 (0 \u00F7 4 = 0).');
+          var pd1 = pickPair('div', [[6, 1], [8, 1], [13, 1], [14, 1]]);
+          var pd0 = pickPair('div', [[0, 4], [0, 7], [0, 13], [0, 14]]);
+          add('div-01', '\u00F7 1 and 0 \u00F7', pd1[0] + ' \u00F7 1 = ' + pd1[0] + '; 0 shared equally among any groups is 0 (0 \u00F7 ' + pd0[1] + ' = 0).');
         } else if (b === 2) {
-          add('div-2', '\u00F7 2 (Half)', '12 \u00F7 2 = 6 because 6 + 6 = 12.');
+          var pd2 = pickPair('div', [[12, 2], [14, 2], [16, 2], [24, 2], [26, 2]]);
+          var ph2 = pd2[0] / 2;
+          add('div-2', '\u00F7 2 (Half)', pd2[0] + ' \u00F7 2 = ' + ph2 + ' because ' + ph2 + ' + ' + ph2 + ' = ' + pd2[0] + '.');
         } else {
-          add('div-ff', 'Fact family', '24 \u00F7 4 -> ask "4 \u00D7 ? = 24" (4 \u00D7 6 = 24, so 24 \u00F7 4 = 6).');
+          var pdff = pickPair('div', [[24, 4], [21, 3], [28, 4], [39, 3], [52, 4]]);
+          var pdq = pdff[0] / pdff[1];
+          add('div-ff', 'Fact family', pdff[0] + ' \u00F7 ' + pdff[1] + ' -> ask "' + pdff[1] + ' \u00D7 ? = ' + pdff[0] + '" (' + pdff[1] + ' \u00D7 ' + pdq + ' = ' + pdff[0] + ', so ' + pdff[0] + ' \u00F7 ' + pdff[1] + ' = ' + pdq + ').');
         }
       }
     }
@@ -699,7 +777,7 @@
 
   // title (2026-11-13): the file's title, empty for the builder's own. learner: a student's code name for the file. It is
   // not kept: the next file is often for someone else.
-  function defaults() { return { kind: '', sets: { add: '', sub: '', mul: '', div: '' }, facts: '', method: '', recallFirst: false, known: Object.create(null), title: '', learner: '', stationMode: false, homeLanguages: [], bilingualGlossary: {}, wsReflection: false, teachMissed: true }; }
+  function defaults() { return { kind: '', sets: { add: '', sub: '', mul: '', div: '' }, facts: '', method: '', recallFirst: false, known: Object.create(null), title: '', learner: '', stationMode: false, homeLanguages: [], bilingualGlossary: {}, wsReflection: false, teachMissed: true, repeatMissed: false }; }
   function cleanHomeLanguages(list) {
     var out = [];
     (Array.isArray(list) ? list : []).forEach(function (c) {
@@ -911,7 +989,7 @@
   // ---------------------------------------------------------------------------
   function remember() {
     try {
-      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, kind: state.kind, sets: state.sets, facts: state.facts, method: state.method, recallFirst: !!state.recallFirst, known: state.known, title: state.title, stationMode: !!state.stationMode, homeLanguages: cleanHomeLanguages(state.homeLanguages), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary), wsReflection: !!state.wsReflection, teachMissed: state.teachMissed !== false }));
+      window.localStorage.setItem(STORE_KEY, JSON.stringify({ v: 1, kind: state.kind, sets: state.sets, facts: state.facts, method: state.method, recallFirst: !!state.recallFirst, known: state.known, title: state.title, stationMode: !!state.stationMode, homeLanguages: cleanHomeLanguages(state.homeLanguages), bilingualGlossary: cleanGlossaryObj(state.bilingualGlossary), wsReflection: !!state.wsReflection, teachMissed: state.teachMissed !== false, repeatMissed: !!state.repeatMissed }));
     } catch (_) { /* a browser that cannot keep them still works */ }
   }
   var SHARED_UDL_KEY = 'alloflow-packets-packs-udl/1';
@@ -989,6 +1067,7 @@
     fresh.stationMode = saved.stationMode === true;
     fresh.wsReflection = saved.wsReflection === true;
     if (saved.teachMissed === false) fresh.teachMissed = false;
+    if (saved.repeatMissed === true) fresh.repeatMissed = true;
     if (Array.isArray(saved.homeLanguages)) fresh.homeLanguages = cleanHomeLanguages(saved.homeLanguages);
     if (saved.bilingualGlossary && typeof saved.bilingualGlossary === 'object') fresh.bilingualGlossary = cleanGlossaryObj(saved.bilingualGlossary);
     if (saved.known && typeof saved.known === 'object' && !Array.isArray(saved.known)) {
@@ -1347,7 +1426,8 @@
   }
   function showMathHelp() {
     setText('math-help-now', (state.recallFirst ? 'Answer from memory' : 'Study first')
-      + (state.teachMissed === false ? ' · Extra help off' : ' · Teach after a miss'));
+      + (state.teachMissed === false ? ' · Extra help off' : ' · Teach after a miss')
+      + (state.repeatMissed ? ' · Repeat missed at end' : ''));
   }
   function drawStep2() {
     var pick = chosen();
@@ -1363,6 +1443,7 @@
     syncRadios('method', state.method);
     syncRadios('recall', state.recallFirst ? 'memory' : 'study');
     if ($('f-teach-missed')) $('f-teach-missed').checked = state.teachMissed !== false;
+    if ($('f-repeat-missed')) $('f-repeat-missed').checked = !!state.repeatMissed;
     drawKnown();
   }
   function stopAtStep2() {
@@ -1480,6 +1561,7 @@
       lesson = builder.lessonFromMathPractice(input);
       var activeLoader = autoQrCtrl ? autoQrCtrl.wrapLoader(loader) : loader;
       var pktOpts = { lesson: lesson, loader: activeLoader, title: state.title };
+      if (state.repeatMissed) pktOpts.repeatMissed = true;
       if (state.stationMode) pktOpts.stationMode = true;
       var homeLangs = cleanHomeLanguages(state.homeLanguages);
       if (homeLangs.length) pktOpts.homeLanguages = homeLangs;
@@ -1669,6 +1751,7 @@
     }
     rows.push(['Feedback', 'Right or wrong after every answer. After a wrong answer the file shows the answer, the student types it while looking, and then answers again from memory. Up to 3 tries from memory on each card.']);
     rows.push(['After 3 misses', result.lesson.teachFacts ? 'The file shows the fact with its answer and a line that counts it out. Nothing is asked on that card.' : 'No teaching card.']);
+    if (result.lesson.repeatMissed) rows.push(['At the end', 'Any fact missed on all 3 tries comes back once more so you can see if teaching held.']);
     rows.push(['Clock', 'None.']);
     rows.push(['Title', result.lesson.title]);
     // Keep the set number on downloads without changing the scored lesson ID.
@@ -1689,6 +1772,14 @@
     try { drawPaper(result, plan); } catch (_) { clearPaper(); }
     setText('making-said', 'The file is ready: ' + count(cards, 'card') + ', ' + fileSize(built.bytes) + '.');
     drawBatch();
+    if (pendingRoutineFocus) {
+      pendingRoutineFocus = false;
+      if ($('paper-choices')) $('paper-choices').open = true;
+      var routineBtn = $('download-routine');
+      if (routineBtn && typeof routineBtn.focus === 'function') {
+        try { routineBtn.focus(); } catch (_) {}
+      }
+    }
   }
   function clearPaper() {
     paperOn = false;
@@ -2070,7 +2161,49 @@
     mul: 'Rows: {a}. In each row: {b}. In all: {answer}.',
     div: 'Put {a} in rows of {b}. Count the rows: {answer}.'
   };
-  // One row per fact of the file, in the order of its cards: { word, answer, line, goesWith }.
+  // One row per fact of the file, in the order of its cards: { word, answer, line, strategy, goesWith, a, b, op }.
+  function routineStrategyFor(f, answer) {
+    if (!f) return '';
+    var a = f.a, b = f.b, op = f.op, n = answer;
+    if (op === 'add') {
+      if (a === 0 || b === 0) return 'Adding 0 keeps the same number.';
+      if (a === 1 || b === 1) return 'Count up 1.';
+      if (a === b) return 'Double ' + a + ' (' + a + ' + ' + a + ' = ' + n + ').';
+      if (a + b === 10) return 'Make 10 pair: fill a ten-frame.';
+      if (Math.abs(a - b) === 1) { var sm = Math.min(a, b); return 'Near double: ' + sm + ' + ' + sm + ' = ' + (sm * 2) + ', plus 1 = ' + n + '.'; }
+      if (a + b > 10 && a < 10 && b < 10) { var hi = Math.max(a, b), lo = Math.min(a, b), t10 = 10 - hi; return 'Bridge 10: ' + hi + ' + ' + t10 + ' = 10, then 10 + ' + (lo - t10) + ' = ' + n + '.'; }
+      return 'Start at ' + Math.max(a, b) + ' and count up ' + Math.min(a, b) + '.';
+    }
+    if (op === 'sub') {
+      if (b === 0) return 'Taking away 0 leaves the starting number.';
+      if (b === 1) return 'Count back 1.';
+      if (a === 10) return 'From 10: ' + b + ' + ' + n + ' = 10.';
+      if (a === b * 2) return 'Half a double: ' + b + ' + ' + b + ' = ' + a + '.';
+      if (a > 10 && n < 10 && b > 1) { var dn = a - 10; return 'Bridge to 10: ' + a + ' \u2212 ' + dn + ' = 10, then 10 \u2212 ' + (b - dn) + ' = ' + n + '.'; }
+      return 'Think addition: ' + b + ' + ' + n + ' = ' + a + '.';
+    }
+    if (op === 'mul') {
+      if (a === 0 || b === 0) return 'Any groups of 0 equal 0.';
+      if (a === 1 || b === 1) return 'One group keeps the number.';
+      if (a === 2 || b === 2) { var d2 = a === 2 ? b : a; return 'Double ' + d2 + ': ' + d2 + ' + ' + d2 + ' = ' + n + '.'; }
+      if (a === 5 || b === 5) { var d5 = a === 5 ? b : a; return 'Skip-count by 5s ' + d5 + ' times.'; }
+      if (a === 10 || b === 10) return 'Place a 0 in the ones place.';
+      if (a === 9 || b === 9) { var d9 = a === 9 ? b : a; return '10 groups minus 1: (10 \u00D7 ' + d9 + ') \u2212 ' + d9 + ' = ' + n + '.'; }
+      if (a > 10 || b > 10) { var mHi = a >= b ? a : b, mLo = a >= b ? b : a, tM = Math.floor(mHi / 10) * 10, oM = mHi - tM; return oM > 0 ? 'Tens and ones: (' + tM + ' \u00D7 ' + mLo + ') + (' + oM + ' \u00D7 ' + mLo + ') = ' + n + '.' : 'Tens: ' + mHi + ' \u00D7 ' + mLo + ' = ' + n + '.'; }
+      if (a >= 6 && b >= 6) return 'Split at 5: (5 \u00D7 ' + b + ' = ' + (5 * b) + ') + (' + (a - 5) + ' \u00D7 ' + b + ' = ' + ((a - 5) * b) + ') = ' + n + '.';
+      if (a === b) return 'Square array: ' + a + ' equal rows of ' + a + '.';
+      if (a === 4 || b === 4) { var d4 = a === 4 ? b : a; return 'Double twice: ' + d4 + ' -> ' + (d4 * 2) + ' -> ' + n + '.'; }
+      if (a === 3 || b === 3) { var d3 = a === 3 ? b : a; return 'Double plus 1 group: ' + (d3 * 2) + ' + ' + d3 + ' = ' + n + '.'; }
+      return 'Build ' + a + ' equal groups of ' + b + '.';
+    }
+    if (op === 'div') {
+      if (a === 0) return 'Sharing 0 equally leaves 0 in each group.';
+      if (b === 1) return 'Dividing by 1 keeps the starting number.';
+      if (b === 2) return 'Split in half: ' + n + ' + ' + n + ' = ' + a + '.';
+      return 'Think multiplication: ' + b + ' \u00D7 ' + n + ' = ' + a + '.';
+    }
+    return '';
+  }
   function routineFacts(cards) {
     var seen = Object.create(null), out = [];
     (Array.isArray(cards) ? cards : []).forEach(function (card) {
@@ -2085,11 +2218,11 @@
       var goesWith = '';
       if (other) { try { goesWith = word(other) + ' = ' + builder.answerOf(other); } catch (_) { goesWith = ''; } }
       var line = String(ROUTINE_LINES[f.op] || '').replace('{a}', String(f.a)).replace('{b}', String(f.b)).replace('{answer}', String(answer));
-      out.push({ word: word(f), answer: String(answer), line: line, goesWith: goesWith });
+      out.push({ word: word(f), answer: String(answer), line: line, strategy: routineStrategyFor(f, answer), goesWith: goesWith, a: f.a, b: f.b, op: f.op });
     });
     return out;
   }
-  // options: { title, facts: routineFacts(...), cardOn: the file shows its card after 3 misses }
+  // options: { title, facts: routineFacts(...), cardOn: the file shows its card after 3 misses, plan? }
   function buildMathRoutineHtml(options) {
     var o = options && typeof options === 'object' ? options : {};
     var title = String(o.title || 'Math Fact Practice').trim() || 'Math Fact Practice';
@@ -2097,29 +2230,64 @@
     var first = facts[0] || null;
     var said = first ? escHtml(first.word + ' = ' + first.answer) : '';
     var asked = first ? escHtml(first.word) : '';
-    var many = facts.length > 12;
-    var css = '@page{margin:12mm}*{box-sizing:border-box}' +
-      'body{margin:0;padding:14px 18px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:' + (many ? '12px' : '14px') + ';line-height:1.4;color:#000000;background:#ffffff}' +
-      'h1{font-size:1.45em;margin:0 0 2px}h2{font-size:1.1em;margin:12px 0 4px}p{margin:4px 0}' +
-      '.sub{color:#333333}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}' +
-      '.facts{list-style:none;margin:6px 0 0;padding:0;' + (many ? 'columns:2;column-gap:18px' : '') + '}' +
-      '.facts li{break-inside:avoid;border-top:1px solid #808080;padding:4px 0}' +
-      '.fact{font-weight:700;font-variant-numeric:tabular-nums}.how{display:block}' +
-      '.note{border:1px solid #808080;border-radius:6px;padding:6px 8px;margin-top:10px}' +
+    var many = facts.length > 10;
+    var plan = o.plan && typeof o.plan === 'object' ? o.plan : null;
+    var css = '@page{margin:11mm}*{box-sizing:border-box}' +
+      'body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:' + (many ? '11.5px' : '13px') + ';line-height:1.38;color:#000000;background:#ffffff}' +
+      'h1{font-size:1.4em;margin:0 0 2px}h2{font-size:1.06em;margin:10px 0 4px}p{margin:3px 0}' +
+      '.sub{color:#333333}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:2.5px 0}' +
+      '.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}' +
+      '.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:8px;break-inside:avoid}' +
+      '.grid2{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:6px}' +
+      '.fix-tbl{width:100%;border-collapse:collapse;margin-top:4px;font-size:.94em}' +
+      '.fix-tbl th,.fix-tbl td{border:1px solid #808080;padding:3px 6px;text-align:left;vertical-align:top}' +
+      '.fix-tbl th{font-weight:700;background:#ffffff}' +
+      '.facts{list-style:none;margin:6px 0 0;padding:0;' + (many ? 'columns:2;column-gap:16px' : '') + '}' +
+      '.facts li{break-inside:avoid;border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;align-items:flex-start}' +
+      '.fact-main{flex:1 1 auto;min-width:0}' +
+      '.fact{font-weight:700;font-variant-numeric:tabular-nums}.how{display:block;font-size:.94em}' +
+      '.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.9em;padding-top:1px}' +
+      '.note{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:8px;break-inside:avoid}' +
       '@media print{.screen{display:none}body{padding:0}}';
     var steps = first ? [
-      '<li><strong>Show it.</strong> Write the fact and its answer where the student can see them. Say: &ldquo;This is ' + said + '.&rdquo;</li>',
-      '<li><strong>Say it together.</strong> Say: &ldquo;Say it with me. ' + said + '.&rdquo;</li>',
-      '<li><strong>Copy it.</strong> The student writes the whole fact while looking at it.</li>',
-      '<li><strong>Cover it and ask.</strong> Cover the answer. Ask: &ldquo;What is ' + asked + '?&rdquo; Wait for the answer.</li>',
-      '<li><strong>If the answer is right,</strong> say: &ldquo;Yes. ' + said + '.&rdquo; <strong>If it is not,</strong> uncover the answer, say it together again, then cover it and ask once more.</li>',
-      '<li><strong>Show why.</strong> Use counters or draw dots, and say that fact&rsquo;s line from the list below.</li>',
-      '<li><strong>Come back to it.</strong> Ask the same fact again after a few other facts, and once more before you stop.</li>'
+      '<li><span class="tag">I Do</span><strong>Show it.</strong> Write the fact and its answer where the student can see them. Say: &ldquo;This is ' + said + '.&rdquo;</li>',
+      '<li><span class="tag">We Do</span><strong>Say it together.</strong> Say: &ldquo;Say it with me. ' + said + '.&rdquo;</li>',
+      '<li><span class="tag">We Do</span><strong>Copy it.</strong> The student writes the whole fact while looking at it.</li>',
+      '<li><span class="tag">You Do</span><strong>Cover it and ask.</strong> Cover the answer. Ask: &ldquo;What is ' + asked + '?&rdquo; Wait up to 3 seconds for the answer.</li>',
+      '<li><span class="tag">You Do</span><strong>Confirm or correct.</strong> If the answer is right, say: &ldquo;Yes. ' + said + '.&rdquo; If it is not, uncover the answer, say it together again, then cover it and ask once more.</li>',
+      '<li><span class="tag">I Do / We Do</span><strong>Show why.</strong> Use counters or draw dots in 5-groups, and say that fact&rsquo;s counting line and strategy cue from the list below.</li>',
+      '<li><span class="tag">Delayed return</span><strong>Go back 2 facts.</strong> Ask 2 other facts, then come back and ask ' + asked + ' again from memory, and once more before you stop.</li>'
     ] : [];
+    var examples = workedExamplesForMathFacts(facts);
+    var strategyBox = examples.length
+      ? '<div class="box" data-routine-strategy><strong>Parallel strategy demos (model with these first so student items stay fresh)</strong>' +
+        examples.map(function (ex) { return '<p><strong>' + escHtml(ex.label) + ':</strong> ' + escHtml(ex.text) + '</p>'; }).join('') +
+        '</div>\n'
+      : '';
+    var fixTable = '<div class="box" data-routine-fixes><strong>Quick fixes by error pattern</strong>' +
+      '<table class="fix-tbl"><thead><tr><th>If the student...</th><th>What to say and do</th></tr></thead><tbody>' +
+      '<tr><td>Mixes up the sign (adds instead of multiplies, or adds instead of subtracts)</td><td>Point to the sign, name it aloud (&ldquo;times means equal groups&rdquo;), and draw the first group together.</td></tr>' +
+      '<tr><td>Is off by 1 while counting</td><td>Slow down; touch each dot or hop once and group dots by 5s before recounting.</td></tr>' +
+      '<tr><td>Drifts while skip-counting</td><td>Anchor on a friendly landmark (5 groups or 10 groups) and adjust up or down from there.</td></tr>' +
+      '<tr><td>Answers right, but slowly (over 3 seconds)</td><td>Name the strategy shortcut out loud once, then ask the fact again after 2 known facts.</td></tr>' +
+      '</tbody></table></div>\n';
+    var rehearsalBox = '';
+    if (plan && plan.mode === 'rehearsal') {
+      var newList = Array.isArray(plan.newFacts) ? plan.newFacts.map(word).join(', ') : '';
+      var knownList = Array.isArray(plan.knownFacts) ? plan.knownFacts.map(word).join(', ') : '';
+      var waitList = Array.isArray(plan.waiting) ? plan.waiting.map(word).join(', ') : '';
+      rehearsalBox = '<div class="box" data-routine-rehearsal><strong>Rehearsal pacing &amp; grouping</strong>' +
+        (newList ? '<p><strong>New facts (teach today):</strong> ' + escHtml(newList) + '</p>' : '') +
+        (knownList ? '<p><strong>Known facts (quick warm-up):</strong> ' + escHtml(knownList) + '</p>' : '') +
+        (waitList ? '<p><strong>Waiting facts (do not pre-teach today; save for the next file):</strong> ' + escHtml(waitList) + '</p>' : '') +
+        '</div>\n';
+    }
     var rows = facts.map(function (f) {
-      return '<li><span class="fact">' + escHtml(f.word + ' = ' + f.answer) + '</span>' +
+      return '<li><div class="fact-main"><span class="fact">' + escHtml(f.word + ' = ' + f.answer) + '</span>' +
         (f.line ? '<span class="how">Say and show: ' + escHtml(f.line) + '</span>' : '') +
-        (f.goesWith ? '<span class="how">Goes with it: ' + escHtml(f.goesWith) + '.</span>' : '') + '</li>';
+        (f.strategy ? '<span class="how">Strategy: ' + escHtml(f.strategy) + '</span>' : '') +
+        (f.goesWith ? '<span class="how">Goes with it: ' + escHtml(f.goesWith) + '.</span>' : '') + '</div>' +
+        '<span class="tally" aria-label="Tally boxes">[ + ] [ \u2212 ]</span></li>';
     });
     return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
       '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
@@ -2127,16 +2295,21 @@
       '<h1>Teacher routine for a missed fact</h1>\n' +
       '<p class="sub">' + escHtml(title) + '. For the adult. Not for the student to read.</p>\n' +
       '<p class="screen">To print this page, use Print in your browser&rsquo;s menu.</p>\n' +
+      rehearsalBox +
       (first ? '<h2>What to say and do</h2>\n<p>The words below use the first fact of the file, ' + asked + '. Use the fact the student missed.</p>\n<ol>\n' + steps.join('\n') + '\n</ol>\n' : '') +
+      strategyBox +
+      fixTable +
       '<p class="note">The practice file follows the same steps on screen. After a wrong answer it shows the answer, the student types it while looking, and then answers again from memory, up to 3 tries.' +
       (o.cardOn ? ' After 3 misses it shows the fact with its answer and the same counting line as in the list below.' : '') + '</p>\n' +
-      '<h2>The facts in this file</h2>\n<ul class="facts" data-routine-facts>\n' + rows.join('\n') + '\n</ul>\n</body>\n</html>\n';
+      '<h2>The facts in this file</h2>\n' +
+      '<p class="sub">Clipboard key: circle + if right on the first try; circle \u2212 if missed; put a star beside \u2212 when right after going back 2 facts.</p>\n' +
+      '<ul class="facts" data-routine-facts>\n' + rows.join('\n') + '\n</ul>\n</body>\n</html>\n';
   }
   window.AlloMathWorksheet.buildMathRoutineHtml = buildMathRoutineHtml;
   window.AlloMathWorksheet.routineFacts = routineFacts;
   function downloadRoutine() {
     if (!built || !built.plan) return;
-    var html = buildMathRoutineHtml({ title: built.title, facts: routineFacts(built.plan.cards), cardOn: !!(built.lesson && built.lesson.teachFacts) });
+    var html = buildMathRoutineHtml({ title: built.title, facts: routineFacts(built.plan.cards), cardOn: !!(built.lesson && built.lesson.teachFacts), plan: built.plan });
     var slug = built.slug || built.plain.replace(/\.html$/i, '') || 'math-practice';
     downloadBlobWithRevoke(new Blob([html], { type: 'text/html' }), slug + '-teacher-routine.html');
   }
@@ -2283,6 +2456,11 @@
             bundleFiles.push({ name: entry.name, role: 'Editable Word', note: 'Editable Word student worksheet (no answer key)' });
           }
         });
+        if (snap.plan && Array.isArray(snap.plan.cards) && snap.plan.cards.length) {
+          var routineHtml = buildMathRoutineHtml({ title: snap.title, facts: routineFacts(snap.plan.cards), cardOn: !!(snap.lesson && snap.lesson.teachFacts), plan: snap.plan });
+          zip.add('07-Teacher-Routine.html', encoder.encode(routineHtml));
+          bundleFiles.push({ name: '07-Teacher-Routine.html', role: 'Teacher only', note: 'Printable 1-page Teacher Routine & Strategy Script for missed facts' });
+        }
         if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
           zip.add('00-README.txt', encoder.encode(window.AlloPacketHandoff.buildBundleReadme({
             title: snap.title || 'Math Fact Practice',
@@ -2633,6 +2811,7 @@
   // ---------------------------------------------------------------------------
   var reopenKit = null;
   var reopenPending = null;
+  var pendingRoutineFocus = false;
   function showReopen(line, items, page) {
     setText('reopen-line', line);
     var host = $('reopen-list');
@@ -2672,8 +2851,8 @@
     fresh.kind = got.kind;
     fresh.method = got.method;
     fresh.recallFirst = !!recallFirst;
-    // The teacher's remembered "After a miss, teach the fact" choice stays (an older file says nothing about it).
-    fresh.teachMissed = state.teachMissed !== false;
+    fresh.teachMissed = typeof got.teachMissed === 'boolean' ? got.teachMissed : state.teachMissed !== false;
+    fresh.repeatMissed = !!got.repeatMissed;
     if (extraReopen && extraReopen.stationMode) fresh.stationMode = true;
     if (extraReopen && Array.isArray(extraReopen.homeLanguages)) fresh.homeLanguages = cleanHomeLanguages(extraReopen.homeLanguages);
     if (extraReopen && extraReopen.bilingualGlossary && typeof extraReopen.bilingualGlossary === 'object') fresh.bilingualGlossary = cleanGlossaryObj(extraReopen.bilingualGlossary);
@@ -2793,15 +2972,26 @@
   }
   function applyRehearseHash() {
     var hash = window.location ? String(window.location.hash || '') : '';
-    var match = /^#rehearse=([^&]+)(?:&known=(.+))?$/i.exec(hash);
-    if (!match) return false;
+    if (!/^#rehearse=/i.test(hash)) return false;
+    var rawParams = hash.slice(1).split('&');
+    var rehearsePart = '', knownPart = '', wantScript = false;
+    rawParams.forEach(function (seg) {
+      var eq = seg.indexOf('=');
+      if (eq < 0) return;
+      var k = seg.slice(0, eq).toLowerCase();
+      var v = seg.slice(eq + 1);
+      if (k === 'rehearse') rehearsePart = v;
+      else if (k === 'known') knownPart = v;
+      else if (k === 'script' && (v === '1' || v === 'true')) wantScript = true;
+    });
+    if (!rehearsePart) return false;
     try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
     var decode = function (part) {
       try { return decodeURIComponent(part || ''); } catch (_) { return String(part || ''); }
     };
     var seen = Object.create(null), blockedKnown = Object.create(null);
     var missedFacts = [], knownFacts = [];
-    decode(match[1]).split(/[,;\n]+/).forEach(function (tok) {
+    decode(rehearsePart).split(/[,;\n]+/).forEach(function (tok) {
       var part = String(tok || '').trim();
       if (!part || missedFacts.length >= builder.MAX_FACTS) return;
       var parsed = [];
@@ -2817,8 +3007,8 @@
       });
     });
     if (!missedFacts.length) return false;
-    if (match[2]) {
-      decode(match[2]).split(/[,;\n]+/).forEach(function (tok) {
+    if (knownPart) {
+      decode(knownPart).split(/[,;\n]+/).forEach(function (tok) {
         var part = String(tok || '').trim();
         if (!part || missedFacts.length + knownFacts.length >= builder.MAX_FACTS) return;
         var parsed = [];
@@ -2842,11 +3032,12 @@
       state.method = 'ccc';
       delete state.known[OWN];
     }
+    if (wantScript) pendingRoutineFocus = true;
     remember();
     drawStep1();
     setText('rehearse-note', 'Loaded ' + count(missedFacts.length, 'missed fact') + (knownFacts.length >= 3 ? ' and ' + count(knownFacts.length, 'known fact') : '') + ' from results. They are in step 1, under My own facts.');
     show('rehearse-note', true);
-    goTo(2, true);
+    goTo(wantScript ? 3 : 2, true);
     return true;
   }
 
@@ -2991,6 +3182,7 @@
       radio.addEventListener('change', function () { if (!radio.checked) return; state.method = radio.value; resetPreview(false); remember(); setText('step-2-problem', ''); drawStep2(); });
     });
     if ($('f-teach-missed')) $('f-teach-missed').addEventListener('change', function () { state.teachMissed = this.checked; showMathHelp(); remember(); });
+    if ($('f-repeat-missed')) $('f-repeat-missed').addEventListener('change', function () { state.repeatMissed = this.checked; showMathHelp(); remember(); });
     Array.prototype.forEach.call(doc.querySelectorAll('input[name="recall"]'), function (radio) {
       radio.addEventListener('change', function () { if (!radio.checked) return; state.recallFirst = radio.value === 'memory'; resetPreview(false); remember(); setText('step-2-problem', ''); drawStep2(); });
     });

@@ -1060,7 +1060,7 @@
   }, {
     value: "Portuguese (Angola)",
     endonym: "Portugu\u00eas (Angola)",
-    provenance: "needs-repair"
+    provenance: "ai-drafted"
   }, {
     value: "Portuguese (Brazil)",
     endonym: "Portugu\u00eas (Brasil)",

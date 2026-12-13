@@ -233,6 +233,23 @@ async function exportAltFormatNode(opts) {
   if (format === 'brf') {
     const r = A.braille(o.html, o.builderOptions || undefined);
     const buf = Buffer.from(r.brf, 'ascii');
+    const omissionSummary = r.omissionSummary || {
+      hasOmissions: r.dropped > 0,
+      hasNonLatinOmissions: false,
+      droppedCount: r.dropped,
+      nonLatinDroppedCount: 0,
+      scripts: [],
+      nonLatinScripts: [],
+      recommendedAlternatives: r.dropped > 0 ? ['Tagged HTML', 'Accessible Word (DOCX)', 'EPUB 3', 'Audio Narration'] : [],
+      warningText: r.dropped > 0 ? (r.dropped + ' character(s) had no uncontracted-braille equivalent and were dropped.') : '',
+    };
+    const warnings = [];
+    if (r.dropped > 0) {
+      warnings.push(r.dropped + ' character(s) had no uncontracted-braille equivalent and were dropped.');
+      if (omissionSummary.warningText && !warnings.includes(omissionSummary.warningText)) {
+        warnings.push(omissionSummary.warningText);
+      }
+    }
     return {
       supported: true,
       executionEngine: 'node-fast',
@@ -246,11 +263,13 @@ async function exportAltFormatNode(opts) {
       grade: r.grade,
       code: r.code,
       droppedCharacters: r.dropped,
+      droppedScripts: omissionSummary.scripts,
+      nonLatinOmitted: omissionSummary.hasNonLatinOmissions,
+      omissionSummary,
+      recommendedAlternatives: omissionSummary.recommendedAlternatives,
       sourceCharacters: r.text.length,
       modelFree: true,
-      warnings: r.dropped > 0
-        ? [r.dropped + ' character(s) had no uncontracted-braille equivalent and were dropped.']
-        : [],
+      warnings,
     };
   }
 
@@ -361,6 +380,28 @@ function ensureSanitizerLoaded(runtime) {
   return !!(loadedFactory && typeof loadedFactory.sanitizeRemediationHtml === 'function');
 }
 
+function inspectBrailleExportNode(opts) {
+  const o = opts || {};
+  if (typeof o.html !== 'string') throw new Error('html is required');
+  const loaded = loadExportRuntime(o);
+  if (!loaded.supported) return loaded;
+  const A = loaded.runtime.AltFormatExports;
+  if (!A || typeof A.braille !== 'function') {
+    return { supported: false, reason: 'alt-format-exports-unavailable' };
+  }
+  const summary = typeof A.brailleOmissionSummary === 'function'
+    ? A.brailleOmissionSummary(o.html, o.builderOptions || undefined)
+    : A.braille(o.html, o.builderOptions || undefined).omissionSummary;
+  return {
+    supported: true,
+    executionEngine: 'node-fast',
+    exportModule: loaded.runtime.exportModule,
+    reactFree: loaded.runtime.reactFree,
+    reviewRequired: Boolean(summary && summary.hasOmissions),
+    omissionSummary: summary || null,
+  };
+}
+
 function buildNarrationTextNode(opts) {
   const o = opts || {};
   if (typeof o.html !== 'string') throw new Error('html is required');
@@ -374,15 +415,18 @@ function buildNarrationTextNode(opts) {
   if (mode === 'sanitize' && !ensureSanitizerLoaded(loaded.runtime)) {
     return { supported: false, reason: 'sanitizer-unavailable' };
   }
+  const repeatHeaders = Boolean(o.repeatTableHeaders || o.announceTableHeaders);
+  const narOpts = repeatHeaders ? { repeatTableHeaders: true } : undefined;
   const text = mode === 'natural'
-    ? N.naturalText(o.html)
-    : (mode === 'sanitize' && typeof N.sanitize === 'function' ? N.sanitize(o.html) : N.accessibleText(o.html));
+    ? N.naturalText(o.html, narOpts)
+    : (mode === 'sanitize' && typeof N.sanitize === 'function' ? N.sanitize(o.html) : N.accessibleText(o.html, o.labels || null, narOpts));
   return {
     supported: true,
     executionEngine: 'node-fast',
     exportModule: loaded.runtime.exportModule,
     reactFree: loaded.runtime.reactFree,
     mode,
+    repeatTableHeaders: repeatHeaders,
     text: String(text || ''),
   };
 }
@@ -410,6 +454,7 @@ function planDocumentNode(opts) {
     mode: o.mode || 'accessible',
     language: o.language || 'auto',
     labels: o.labels || Planner.LABELS,
+    repeatTableHeaders: Boolean(o.repeatTableHeaders || o.announceTableHeaders),
   });
   return {
     supported: true,
@@ -536,6 +581,7 @@ module.exports = {
   OFFICE_FORMATS,
   exportAltFormatNode,
   exportAccessibleOfficeNode,
+  inspectBrailleExportNode,
   validateEpubNode,
   buildNarrationTextNode,
   planDocumentNode,

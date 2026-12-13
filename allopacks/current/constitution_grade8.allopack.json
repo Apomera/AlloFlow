@@ -77,7 +77,7 @@
       "title": "Design a Government That Cannot Be Trusted",
       "timestamp": "2026-07-21T04:00:00.000Z",
       "data": {
-        "body": "**Due:** (your teacher will tell you)\n\nThe framers had a strange design problem: build a government strong enough to work, but assume the people running it will eventually be selfish, ambitious, or wrong. Everything in the Constitution follows from that assumption.\n\n1. Read **Rules for the Rule-Makers** — look for how the framers planned for when the wrong people are running the government.\n2. Learn the terms in the **Glossary**, then win the **Crossword** and the **Matching** game.\n3. Use the **Three Branches** chart as your map while you work.\n4. Walk the **Road to Ratification** timeline — the arguments are still being had today.\n5. Sort the powers in **Who Can Do That?**\n6. Take the quiz — it asks you to reason like a framer, not recite.\n7. Take a position in the **Sentence Frames**. Disagreeing with the framers is allowed if you can argue it.\n8. Lock the ideas in with **Remember the Machine** — study the example aid, then make one your own.\n9. Finish with **Proposal: Rules for Our Own Rule-Makers** — use what you learned on a real problem, and mark every guess as a guess.\n\nBig question to hold the whole time: is a slow government a broken one, or a safe one? ⚖️",
+        "body": "**Due:** (your teacher will tell you)\n\nThe framers had a strange design problem: build a government strong enough to work, but assume the people running it will eventually be selfish, ambitious, or wrong. Everything in the Constitution follows from that assumption.\n\n1. Read **Rules for the Rule-Makers** — look for how the framers planned for when the wrong people are running the government.\n2. Learn the terms in **Constitutional Vocabulary** (**Glossary**), then win the **Crossword** and the **Matching** game.\n3. Use the **Three Branches, One Machine** chart as your map while you work.\n4. Walk the **Road to Ratification** timeline — the arguments are still being had today.\n5. Sort the powers in **Who Can Do That?**\n6. Take **Think Like a Framer** — this quiz asks you to reason like a framer, not recite.\n7. Take a position in **Take a Position** (**Sentence Frames**). Disagreeing with the framers is allowed if you can argue it.\n8. Lock the ideas in with **Remember the Machine** — study the example aid, then make one your own.\n9. Finish with **Proposal: Rules for Our Own Rule-Makers** — use what you learned on a real problem, and mark every guess as a guess.\n10. Have a question along the way? Open **Questions About the Constitution** anytime.\n\nBig question to hold the whole time: is a slow government a broken one, or a safe one? ⚖️",
         "objectives": [
           {
             "id": "ct-goal-crossword",
@@ -872,12 +872,12 @@
             "type": "mcq",
             "question": "Which statement about the original Constitution is accurate?",
             "options": [
-              "It guaranteed voting rights to all adult citizens regardless of race, sex, or property",
-              "It immediately outlawed slavery in every state as soon as it was ratified",
-              "It used three-fifths of the enslaved population in representation and direct-tax calculations without giving enslaved people the vote",
-              "It gave women the same political rights as men, including the right to vote"
+              "It guaranteed voting rights to all adult citizens regardless of race, sex, or property ownership",
+              "It immediately outlawed slavery across every state as soon as ratification was complete",
+              "It counted three-fifths of enslaved people for representation and taxes without granting them the vote",
+              "It gave women the same federal political and voting rights as property-owning men"
             ],
-            "correctAnswer": "It used three-fifths of the enslaved population in representation and direct-tax calculations without giving enslaved people the vote",
+            "correctAnswer": "It counted three-fifths of enslaved people for representation and taxes without granting them the vote",
             "conceptLabel": "constitution limits and exclusions"
           },
           {

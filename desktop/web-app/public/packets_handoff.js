@@ -2716,7 +2716,7 @@
         term: term,
         pairs: useCodes.map(function (c) {
           var lc = String(c).trim().toLowerCase();
-          return { code: lc, value: map[c].trim(), rtl: lc === 'ar' || lc === 'fa' || lc === 'ps' };
+          return { code: lc, value: map[c].trim(), rtl: lc === 'ar' || lc === 'fa' || lc === 'ps' || lc === 'ur' };
         }),
       });
     });
@@ -3191,6 +3191,70 @@
       supportsLabel: '\u062f \u0632\u062f\u0647 \u06a9\u0693\u06d0 \u0645\u0631\u0633\u062a\u0646\u062f\u0648\u06cc\u0647 \u0648\u0633\u0627\u06cc\u0644 \u0686\u06d0 \u067e\u0647 \u062a\u0645\u0631\u06cc\u0646 \u06a9\u06d0 \u06cc\u06d0 \u0645\u0631\u0633\u062a\u0647 \u0648\u06a9\u0693\u0647: ',
       workedExampleNote: '\u062f \u062a\u0645\u0631\u06cc\u0646 \u067e\u0631 \u0645\u0647\u0627\u0644 \u06cc\u06d0 \u06ab\u0627\u0645 \u067e\u0647 \u06ab\u0627\u0645 \u062d\u0644 \u0634\u0648\u064a \u0645\u062b\u0627\u0644\u0648\u0646\u0647 \u0648\u06a9\u0627\u0631\u0648\u0644 (\u06cc\u0648\u0627\u0632\u06d0 \u067e\u0647 \u062a\u0645\u0631\u06cc\u0646 \u06a9\u06d0\u060c \u0646\u0647 \u067e\u0647 \u06a9\u062a\u0646\u0648 \u06a9\u06d0).'
     },
+    uk: {
+      dir: 'ltr',
+      heading: "Family Summary / Підсумок для родини",
+      about: "Показує нещодавню практику в класі та короткі перевірки. Це орієнтир для підтримки навчання, а не оцінка чи ярлик.",
+      celebrate: "Хваліть за старання, терпіння і кожен упевнений крок уперед.",
+      supportsLabel: "Навчальні опори, які допомогли під час практики: ",
+      workedExampleNote: "Використовував(ла) покрокові приклади під час практики (лише в практиці, не на перевірках).",
+    },
+    ru: {
+      dir: 'ltr',
+      heading: "Family Summary / Сводка для семьи",
+      about: "Показывает недавнюю практику в классе и короткие проверки. Это ориентир для поддержки обучения, а не оценка и не ярлык.",
+      celebrate: "Хвалите за попытки, терпение и каждый уверенный шаг вперёд.",
+      supportsLabel: "Учебные опоры, которые помогли во время практики: ",
+      workedExampleNote: "Использовал(а) пошаговые примеры во время практики (только в практике, не на проверках).",
+    },
+    hi: {
+      dir: 'ltr',
+      heading: "Family Summary / परिवार के लिए सारांश",
+      about: "यह कक्षा के हालिया अभ्यास और छोटी जाँच को दिखाता है। यह सहायता तय करने की झलक है, कोई अंक या लेबल नहीं।",
+      celebrate: "कोशिश, धैर्य और आगे बढ़ने के हर छोटे कदम की सराहना करें।",
+      supportsLabel: "अभ्यास में मदद करने वाले अध्ययन साधन: ",
+      workedExampleNote: "अभ्यास के दौरान चरण-दर-चरण हल किए गए उदाहरण देखे (केवल अभ्यास में, जाँच में नहीं)।",
+    },
+    bn: {
+      dir: 'ltr',
+      heading: "Family Summary / পরিবারের জন্য সারসংক্ষেপ",
+      about: "এতে শ্রেণিকক্ষের সাম্প্রতিক অনুশীলন ও সংক্ষিপ্ত যাচাই দেখানো হয়েছে। এটি শেখার সহায়তার দিকনির্দেশনা, কোনো নম্বর বা তকমা নয়।",
+      celebrate: "চেষ্টা, ধৈর্য এবং সামনে এগিয়ে যাওয়ার প্রতিটি ছোট পদক্ষেপের প্রশংসা করুন।",
+      supportsLabel: "অনুশীলনে সহায়ক শেখার উপকরণ: ",
+      workedExampleNote: "অনুশীলনের সময় ধাপে ধাপে সমাধান করা উদাহরণ দেখেছে (শুধু অনুশীলনে, যাচাইয়ে নয়)।",
+    },
+    ur: {
+      dir: 'rtl',
+      heading: "خاندان کے لیے خلاصہ (اردو)",
+      about: "یہ کلاس کی حالیہ مشق اور مختصر جانچ کو دکھاتا ہے۔ یہ سیکھنے میں مدد کے لیے ایک جھلک ہے، کوئی نمبر یا لیبل نہیں۔",
+      celebrate: "کوشش، صبر اور آگے بڑھنے کے ہر مستقل قدم کی تعریف کریں۔",
+      supportsLabel: "مشق کے دوران مدد دینے والے تعلیمی ذرائع: ",
+      workedExampleNote: "مشق کے دوران مرحلہ وار حل شدہ مثالیں دیکھیں (صرف مشق میں، جانچ میں نہیں)۔",
+    },
+    ne: {
+      dir: 'ltr',
+      heading: "Family Summary / परिवारका लागि सारांश",
+      about: "यसमा कक्षाको हालैको अभ्यास र छोटो जाँच देखाइएको छ। यो सहयोगको मार्गदर्शनका लागि झलक हो, अंक वा चिनारी होइन।",
+      celebrate: "प्रयास, धैर्य र अगाडि बढ्ने हरेक सानो कदमको प्रशंसा गर्नुहोस्।",
+      supportsLabel: "अभ्यासमा मद्दत गर्ने अध्ययन साधनहरू: ",
+      workedExampleNote: "अभ्यासका बेला चरणबद्ध उदाहरणहरू प्रयोग गरियो (अभ्यासमा मात्र, जाँचमा होइन)।",
+    },
+    ko: {
+      dir: 'ltr',
+      heading: "Family Summary / 가족 요약",
+      about: "최근 수업 연습과 짧은 확인 활동을 보여 줍니다. 학습 지원을 돕기 위한 참고 자료이며 성적이나 평가 등급이 아닙니다.",
+      celebrate: "시도하는 마음, 끈기, 그리고 꾸준히 나아가는 한 걸음 한 걸음을 칭찬해 주세요.",
+      supportsLabel: "연습에 도움이 된 학습 지원 도구: ",
+      workedExampleNote: "연습 중 단계별 풀이 예시를 활용했습니다(연습 전용이며 확인 평가에서는 제공되지 않습니다).",
+    },
+    tl: {
+      dir: 'ltr',
+      heading: "Family Summary / Buod para sa pamilya",
+      about: "Ipinapakita nito ang kamakailang pagsasanay sa klase at maiikling pagsusuri. Gabay ito sa pagsuporta sa pagkatuto, hindi marka o tatak.",
+      celebrate: "Purihin ang pagsubok, pagtitiyaga, at bawat matatag na hakbang pasulong.",
+      supportsLabel: "Mga tulong sa pag-aaral na ginamit sa pagsasanay: ",
+      workedExampleNote: "Gumamit ng sunod-sunod na halimbawa sa pagsasanay (para sa pagsasanay lang, hindi sa pagsusuri).",
+    },
   };
 
   function formatFamilySummaryLines(langCode, opts) {
@@ -3241,7 +3305,15 @@
       ln: { heading: 'Malako (Ling\u00e1la)', text: 'Sal\u00e1 motuna mokomoko ya matematiki na mol\u0254ng\u0254 mpe kom\u00e1 eyano na yo polele. Soki nt\u00e1ngo ezali na ndelo, sal\u00e1 na mbangu moko kino nt\u00e1ngo esila.' },
       rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Kemura buri kibazo cy\'imibare ukurikije uko bikurikirana, kandi wandike igisubizo cyawe neza. Niba ari igenzura rifite igihe, kora ku muvuduko udahinduka kugeza igihe kirangiye.' },
       rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Torera umuti ikibazo c\'imibare cose ukurikije urutonde, kandi wandike inyishu yawe neza. Nimba ari isuzuma rifise umwanya ntarengwa, kora ku muvuduko udahinduka gushika umwanya uheze.' },
-      ps: { heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u062f \u0631\u06cc\u0627\u0636\u064a \u0647\u0631\u0647 \u0645\u0633\u0626\u0644\u0647 \u067e\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0633\u0631\u0647 \u0627\u0648 \u067e\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0689\u0648\u0644 \u062d\u0644 \u06a9\u0693\u0626. \u06a9\u0647 \u0648\u062e\u062a \u0648\u0631\u062a\u0647 \u067c\u0627\u06a9\u0644 \u0634\u0648\u06cc \u0648\u064a\u060c \u067e\u0647 \u06cc\u0648 \u0634\u0627\u0646 \u0631\u0641\u062a\u0627\u0631 \u06a9\u0627\u0631 \u062a\u0647 \u062f\u0648\u0627\u0645 \u0648\u0631\u06a9\u0693\u0626 \u062a\u0631 \u0647\u063a\u0647 \u0686\u06d0 \u0648\u062e\u062a \u067e\u0627\u06cc \u062a\u0647 \u0648\u0631\u0633\u06d0\u0696\u064a.' }
+      ps: { heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u062f \u0631\u06cc\u0627\u0636\u064a \u0647\u0631\u0647 \u0645\u0633\u0626\u0644\u0647 \u067e\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0633\u0631\u0647 \u0627\u0648 \u067e\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0689\u0648\u0644 \u062d\u0644 \u06a9\u0693\u0626. \u06a9\u0647 \u0648\u062e\u062a \u0648\u0631\u062a\u0647 \u067c\u0627\u06a9\u0644 \u0634\u0648\u06cc \u0648\u064a\u060c \u067e\u0647 \u06cc\u0648 \u0634\u0627\u0646 \u0631\u0641\u062a\u0627\u0631 \u06a9\u0627\u0631 \u062a\u0647 \u062f\u0648\u0627\u0645 \u0648\u0631\u06a9\u0693\u0626 \u062a\u0631 \u0647\u063a\u0647 \u0686\u06d0 \u0648\u062e\u062a \u067e\u0627\u06cc \u062a\u0647 \u0648\u0631\u0633\u06d0\u0696\u064a.' },
+      uk: { heading: "Вказівки (Українська)", text: "Розв’язуй кожну математичну задачу по порядку й записуй відповідь чітко. Якщо є обмеження часу, працюй у спокійному ритмі до завершення часу." },
+      ru: { heading: "Инструкции (Русский)", text: "Решай каждую математическую задачу по порядку и записывай ответ чётко. Если время ограничено, работай в ровном темпе до конца времени." },
+      hi: { heading: "निर्देश (हिन्दी)", text: "हर गणित का सवाल क्रम से और साफ़-साफ़ हल करो। अगर समय तय है, तो समय पूरा होने तक समान गति से काम करते रहो।" },
+      bn: { heading: "নির্দেশনা (বাংলা)", text: "প্রতিটি গণিতের সমস্যা ক্রম অনুযায়ী পরিষ্কার করে সমাধান করো। সময় নির্দিষ্ট থাকলে সময় শেষ না হওয়া পর্যন্ত স্থির গতিতে কাজ করো।" },
+      ur: { heading: "ہدایات (اردو)", text: "ریاضی کا ہر سوال ترتیب اور صفائی سے حل کرو۔ اگر وقت مقرر ہے تو وقت ختم ہونے تک یکساں رفتار سے کام جاری رکھو۔" },
+      ne: { heading: "निर्देशन (नेपाली)", text: "हरेक गणितको प्रश्न क्रमशः र सफासँग हल गर। समय तोकिएको भए समय सकिँदासम्म एउटै गतिमा काम गर्दै जाऊ।" },
+      ko: { heading: "안내 (한국어)", text: "각 수학 문제를 순서대로 또렷하게 풀어 보세요. 제한 시간이 있다면 시간이 끝날 때까지 일정한 속도로 풀어 주세요." },
+      tl: { heading: "Mga tagubilin (Tagalog)", text: "Sagutin nang sunod-sunod at malinaw ang bawat tanong sa matematika. Kung may takdang oras, magtuloy-tuloy sa maayos na bilis hanggang matapos ang oras." }
     },
     read_along: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Lee el texto en voz alta o en silencio, usa las notas de lectura cuando las necesites y responde cada pregunta con oraciones completas.' },
@@ -3257,7 +3329,15 @@
       ln: { heading: 'Malako (Ling\u00e1la)', text: 'T\u00e1ng\u00e1 lisolo na mongongo makasi to na motema, salel\u00e1 makomi ya lisungi ya bot\u00e1ngi soki osengeli, mpe yanol\u00e1 motuna mokomoko na bafraze mobimba.' },
       rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Soma umwandiko mu ijwi riranguruye cyangwa bucece, ukoreshe inyandiko zifasha gusoma igihe uzikeneye, kandi usubize buri kibazo mu nteruro zuzuye.' },
       rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Soma igisomwa n\'ijwi rirenga canke ucecetse, ukoreshe inyandiko zifasha gusoma igihe uzikeneye, kandi wishure ikibazo cose mu nteruro zuzuye.' },
-      ps: { heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0645\u062a\u0646 \u067e\u0647 \u0644\u0648\u0693 \u063a\u0696 \u06cc\u0627 \u067e\u0647 \u0686\u0648\u067e\u062a\u06cc\u0627 \u0633\u0631\u0647 \u0648\u0644\u0648\u0644\u0626\u060c \u06a9\u0644\u0647 \u0686\u06d0 \u0627\u0693\u062a\u06cc\u0627 \u0648\u064a \u062f \u0644\u0648\u0633\u062a\u0644\u0648 \u06cc\u0627\u062f\u069a\u062a\u0648\u0646\u0647 \u0648\u06a9\u0627\u0631\u0648\u0626\u060c \u0627\u0648 \u0647\u0631\u06d0 \u067e\u0648\u069a\u062a\u0646\u06d0 \u062a\u0647 \u067e\u0647 \u0628\u0634\u067e\u0693\u0648 \u062c\u0645\u0644\u0648 \u0681\u0648\u0627\u0628 \u0648\u0631\u06a9\u0693\u0626.' }
+      ps: { heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0645\u062a\u0646 \u067e\u0647 \u0644\u0648\u0693 \u063a\u0696 \u06cc\u0627 \u067e\u0647 \u0686\u0648\u067e\u062a\u06cc\u0627 \u0633\u0631\u0647 \u0648\u0644\u0648\u0644\u0626\u060c \u06a9\u0644\u0647 \u0686\u06d0 \u0627\u0693\u062a\u06cc\u0627 \u0648\u064a \u062f \u0644\u0648\u0633\u062a\u0644\u0648 \u06cc\u0627\u062f\u069a\u062a\u0648\u0646\u0647 \u0648\u06a9\u0627\u0631\u0648\u0626\u060c \u0627\u0648 \u0647\u0631\u06d0 \u067e\u0648\u069a\u062a\u0646\u06d0 \u062a\u0647 \u067e\u0647 \u0628\u0634\u067e\u0693\u0648 \u062c\u0645\u0644\u0648 \u0681\u0648\u0627\u0628 \u0648\u0631\u06a9\u0693\u0626.' },
+      uk: { heading: "Вказівки (Українська)", text: "Прочитай текст уголос або про себе, за потреби скористайся нотатками для читання та дай відповіді повними реченнями." },
+      ru: { heading: "Инструкции (Русский)", text: "Прочитай текст вслух или про себя, при необходимости используй заметки для чтения и ответь на вопросы полными предложениями." },
+      hi: { heading: "निर्देश (हिन्दी)", text: "पाठ को ज़ोर से या मन में पढ़ो, ज़रूरत पड़ने पर पढ़ने के नोट्स का उपयोग करो और हर सवाल का जवाब पूरे वाक्य में दो।" },
+      bn: { heading: "নির্দেশনা (বাংলা)", text: "লেখাটি জোরে বা মনে মনে পড়ো, প্রয়োজনে পড়ার নোট ব্যবহার করো এবং প্রতিটি প্রশ্নের উত্তর পূর্ণ বাক্যে লেখো।" },
+      ur: { heading: "ہدایات (اردو)", text: "متن کو بلند آواز میں یا دل میں پڑھو، ضرورت پڑنے پر پڑھنے کے نوٹس استعمال کرو اور ہر سوال کا جواب مکمل جملوں میں دو۔" },
+      ne: { heading: "निर्देशन (नेपाली)", text: "पाठलाई ठूलो स्वरमा वा मनमनै पढ, आवश्यक परे पढाइका टिपोट प्रयोग गर अनि हरेक प्रश्नको उत्तर पूरा वाक्यमा लेख।" },
+      ko: { heading: "안내 (한국어)", text: "글을 소리 내어 읽거나 눈으로 읽고, 필요할 때 읽기 메모를 참고하여 각 질문에 완전한 문장으로 답해 보세요." },
+      tl: { heading: "Mga tagubilin (Tagalog)", text: "Basahin ang teksto nang malakas o nang tahimik, gamitin ang mga tala sa pagbasa kung kailangan, at sagutin ang bawat tanong nang buong pangungusap." }
     },
     read_along_check: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Lee el texto con atenci\u00f3n y responde cada pregunta por tu cuenta con oraciones completas.' },
@@ -3273,7 +3353,15 @@
       ln: { heading: 'Malako (Ling\u00e1la)', text: 'T\u00e1ng\u00e1 lisolo mal\u00e1mu mpe yanol\u00e1 motuna mokomoko yo moko na bafraze mobimba.' },
       rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Soma umwandiko witonze, maze usubize buri kibazo wenyine mu nteruro zuzuye.' },
       rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Soma igisomwa witonze, maze wishure ikibazo cose wenyene mu nteruro zuzuye.' },
-      ps: { heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0645\u062a\u0646 \u067e\u0647 \u067e\u0627\u0645 \u0633\u0631\u0647 \u0648\u0644\u0648\u0644\u0626 \u0627\u0648 \u0647\u0631\u06d0 \u067e\u0648\u069a\u062a\u0646\u06d0 \u062a\u0647 \u067e\u062e\u067e\u0644\u0647 \u067e\u0647 \u0628\u0634\u067e\u0693\u0648 \u062c\u0645\u0644\u0648 \u0681\u0648\u0627\u0628 \u0648\u0631\u06a9\u0693\u0626.' }
+      ps: { heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0645\u062a\u0646 \u067e\u0647 \u067e\u0627\u0645 \u0633\u0631\u0647 \u0648\u0644\u0648\u0644\u0626 \u0627\u0648 \u0647\u0631\u06d0 \u067e\u0648\u069a\u062a\u0646\u06d0 \u062a\u0647 \u067e\u062e\u067e\u0644\u0647 \u067e\u0647 \u0628\u0634\u067e\u0693\u0648 \u062c\u0645\u0644\u0648 \u0681\u0648\u0627\u0628 \u0648\u0631\u06a9\u0693\u0626.' },
+      uk: { heading: "Вказівки (Українська)", text: "Уважно прочитай текст і самостійно дай відповідь на кожне запитання повними реченнями." },
+      ru: { heading: "Инструкции (Русский)", text: "Внимательно прочитай текст и самостоятельно ответь на каждый вопрос полными предложениями." },
+      hi: { heading: "निर्देश (हिन्दी)", text: "पाठ को ध्यान से पढ़ो और अपने आप हर सवाल का जवाब पूरे वाक्य में दो।" },
+      bn: { heading: "নির্দেশনা (বাংলা)", text: "লেখাটি মন দিয়ে পড়ো এবং নিজে নিজে প্রতিটি প্রশ্নের উত্তর পূর্ণ বাক্যে লেখো।" },
+      ur: { heading: "ہدایات (اردو)", text: "متن کو غور سے پڑھو اور خود ہر سوال کا جواب مکمل جملوں میں دو۔" },
+      ne: { heading: "निर्देशन (नेपाली)", text: "पाठलाई ध्यान दिएर पढ अनि आफैँ हरेक प्रश्नको उत्तर पूरा वाक्यमा लेख।" },
+      ko: { heading: "안내 (한국어)", text: "글을 주의 깊게 읽고 스스로 각 질문에 완전한 문장으로 답해 보세요." },
+      tl: { heading: "Mga tagubilin (Tagalog)", text: "Basahin nang mabuti ang teksto at sagutin nang mag-isa ang bawat tanong nang buong pangungusap." }
     },
     vocab: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Usa el banco de palabras para relacionar cada palabra con su significado y completa cada oraci\u00f3n con las pistas del contexto.' },
@@ -3289,7 +3377,15 @@
       ln: { heading: 'Malako (Ling\u00e1la)', text: 'Salel\u00e1 lisanga ya maloba mpo na kosangisa liloba mokomoko na ndimbola na yango, mpe silis\u00e1 fraze mokomoko na lisungi ya maloba oyo ezali pembeni.' },
       rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Koresha ububiko bw\'amagambo uhuze buri jambo n\'igisobanuro cyaryo, kandi wuzuze buri nteruro wifashishije andi magambo ari muri iyo nteruro.' },
       rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Koresha ububiko bw\'amajambo uhuze ijambo ryose n\'insobanuro yaryo, kandi wuzuze interuro yose wifashishije ayandi majambo ari muri iyo nteruro.' },
-      ps: { heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u062f \u06a9\u0644\u0645\u0648 \u0628\u0627\u0646\u06a9 \u0648\u06a9\u0627\u0631\u0648\u0626 \u0627\u0648 \u0647\u0631\u0647 \u06a9\u0644\u0645\u0647 \u062f \u0647\u063a\u06d0 \u0644\u0647 \u0645\u0639\u0646\u0627 \u0633\u0631\u0647 \u0648\u0646\u069a\u0644\u0648\u0626\u060c \u0627\u0648 \u0647\u0631\u0647 \u062c\u0645\u0644\u0647 \u062f \u0645\u062a\u0646 \u062f \u0627\u0634\u0627\u0631\u0648 \u067e\u0647 \u0645\u0631\u0633\u062a\u0647 \u0628\u0634\u067e\u0693\u0647 \u06a9\u0693\u0626.' }
+      ps: { heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u062f \u06a9\u0644\u0645\u0648 \u0628\u0627\u0646\u06a9 \u0648\u06a9\u0627\u0631\u0648\u0626 \u0627\u0648 \u0647\u0631\u0647 \u06a9\u0644\u0645\u0647 \u062f \u0647\u063a\u06d0 \u0644\u0647 \u0645\u0639\u0646\u0627 \u0633\u0631\u0647 \u0648\u0646\u069a\u0644\u0648\u0626\u060c \u0627\u0648 \u0647\u0631\u0647 \u062c\u0645\u0644\u0647 \u062f \u0645\u062a\u0646 \u062f \u0627\u0634\u0627\u0631\u0648 \u067e\u0647 \u0645\u0631\u0633\u062a\u0647 \u0628\u0634\u067e\u0693\u0647 \u06a9\u0693\u0626.' },
+      uk: { heading: "Вказівки (Українська)", text: "Скористайся банком слів, щоб поєднати кожне слово з його значенням, і доповни кожне речення за контекстом." },
+      ru: { heading: "Инструкции (Русский)", text: "Используй банк слов, чтобы соединить каждое слово с его значением, и дополни каждое предложение по контексту." },
+      hi: { heading: "निर्देश (हिन्दी)", text: "शब्द बैंक की मदद से हर शब्द को उसके अर्थ से मिलाओ और संदर्भ के संकेत से हर वाक्य पूरा करो।" },
+      bn: { heading: "নির্দেশনা (বাংলা)", text: "শব্দভাণ্ডার ব্যবহার করে প্রতিটি শব্দকে তার অর্থের সঙ্গে মেলাও এবং প্রসঙ্গের ইঙ্গিত দিয়ে প্রতিটি বাক্য সম্পূর্ণ করো।" },
+      ur: { heading: "ہدایات (اردو)", text: "الفاظ کے بینک کی مدد سے ہر لفظ کو اس کے مطلب سے ملاؤ اور سیاق و سباق کے اشاروں سے ہر جملہ پورا کرو۔" },
+      ne: { heading: "निर्देशन (नेपाली)", text: "शब्दकोशको मद्दतले हरेक शब्दलाई त्यसको अर्थसँग मिलाऊ अनि सन्दर्भको संकेत प्रयोग गरी हरेक वाक्य पूरा गर।" },
+      ko: { heading: "안내 (한국어)", text: "낱말 상자를 보고 각 낱말을 뜻과 연결한 뒤 문맥 단서를 활용해 각 문장을 완성해 보세요." },
+      tl: { heading: "Mga tagubilin (Tagalog)", text: "Gamitin ang bank ng mga salita upang itugma ang bawat salita sa kahulugan nito at kumpletuhin ang bawat pangungusap gamit ang konteksto." }
     },
     vocab_check: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Relaciona cada palabra con su significado y completa cada oraci\u00f3n por tu cuenta.' },
@@ -3305,7 +3401,15 @@
       ln: { heading: 'Malako (Ling\u00e1la)', text: 'Sangis\u00e1 liloba mokomoko na ndimbola na yango mpe silis\u00e1 fraze mokomoko yo moko.' },
       rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Huza buri jambo n\'igisobanuro cyaryo, kandi wuzuze buri nteruro wenyine.' },
       rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Huza ijambo ryose n\'insobanuro yaryo, kandi wuzuze interuro yose wenyene.' },
-      ps: { heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631\u0647 \u06a9\u0644\u0645\u0647 \u062f \u0647\u063a\u06d0 \u0644\u0647 \u0645\u0639\u0646\u0627 \u0633\u0631\u0647 \u0648\u0646\u069a\u0644\u0648\u0626 \u0627\u0648 \u0647\u0631\u0647 \u062c\u0645\u0644\u0647 \u067e\u062e\u067e\u0644\u0647 \u0628\u0634\u067e\u0693\u0647 \u06a9\u0693\u0626.' }
+      ps: { heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631\u0647 \u06a9\u0644\u0645\u0647 \u062f \u0647\u063a\u06d0 \u0644\u0647 \u0645\u0639\u0646\u0627 \u0633\u0631\u0647 \u0648\u0646\u069a\u0644\u0648\u0626 \u0627\u0648 \u0647\u0631\u0647 \u062c\u0645\u0644\u0647 \u067e\u062e\u067e\u0644\u0647 \u0628\u0634\u067e\u0693\u0647 \u06a9\u0693\u0626.' },
+      uk: { heading: "Вказівки (Українська)", text: "Самостійно поєднай кожне слово з його значенням і доповни кожне речення." },
+      ru: { heading: "Инструкции (Русский)", text: "Самостоятельно соедини каждое слово с его значением и дополни каждое предложение." },
+      hi: { heading: "निर्देश (हिन्दी)", text: "अपने आप हर शब्द को उसके अर्थ से मिलाओ और हर वाक्य पूरा करो।" },
+      bn: { heading: "নির্দেশনা (বাংলা)", text: "নিজে নিজে প্রতিটি শব্দকে তার অর্থের সঙ্গে মেলাও এবং প্রতিটি বাক্য সম্পূর্ণ করো।" },
+      ur: { heading: "ہدایات (اردو)", text: "خود ہر لفظ کو اس کے مطلب سے ملاؤ اور ہر جملہ پورا کرو۔" },
+      ne: { heading: "निर्देशन (नेपाली)", text: "आफैँ हरेक शब्दलाई त्यसको अर्थसँग मिलाऊ अनि हरेक वाक्य पूरा गर।" },
+      ko: { heading: "안내 (한국어)", text: "스스로 각 낱말을 뜻과 연결하고 각 문장을 완성해 보세요." },
+      tl: { heading: "Mga tagubilin (Tagalog)", text: "Itugma nang mag-isa ang bawat salita sa kahulugan nito at kumpletuhin ang bawat pangungusap." }
     },
     aac: {
       es: { heading: 'C\u00f3mo usar este tablero (Espa\u00f1ol)', text: 'Se\u00f1ala los s\u00edmbolos en orden para formar frases mientras dices cada palabra en voz alta con calma, sin guiar la mano del estudiante.' },
@@ -3321,7 +3425,15 @@
       ln: { heading: 'Ndenge ya kosalela tablo oyo (Ling\u00e1la)', text: 'Lakis\u00e1 bilembo na mol\u0254ng\u0254 mpo na kosala bafraze, wana ozali koloba liloba mokomoko na mongongo makasi mpe na kimya, kozanga kokamba lob\u0254k\u0254 ya moyekoli.' },
       rw: { heading: 'Uko wakoresha iki kibaho (Ikinyarwanda)', text: 'Erekana ibimenyetso uko bikurikirana kugira ngo mukore interuro, uvuga buri jambo mu ijwi riranguruye kandi utuje, utayoboye ukuboko k\'umunyeshuri.' },
       rn: { heading: 'Ingene wokoresha iki kibaho (Ikirundi)', text: 'Erekana ibimenyetso uko bikurikirana kugira ngo mutunganye interuro, uvuga ijambo ryose n\'ijwi rirenga kandi witonze, ata kuyobora ukuboko kw\'umunyeshure.' },
-      ps: { heading: '\u062f \u062a\u062e\u062a\u06d0 \u062f \u06a9\u0627\u0631\u0648\u0644\u0648 \u0644\u0627\u0631\u069a\u0648\u062f (\u067e\u069a\u062a\u0648)', text: '\u062f \u062c\u0645\u0644\u0648 \u062c\u0648\u0693\u0648\u0644\u0648 \u0644\u067e\u0627\u0631\u0647 \u067e\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0633\u0631\u0647 \u0633\u0645\u0628\u0648\u0644\u0648\u0646\u0648 \u062a\u0647 \u06ab\u0648\u062a\u0647 \u0648\u0646\u06cc\u0633\u0626 \u0627\u0648 \u0647\u0631\u0647 \u06a9\u0644\u0645\u0647 \u067e\u0647 \u0627\u0631\u0627\u0645\u06cd \u0627\u0648 \u0644\u0648\u0693 \u063a\u0696 \u0648\u0648\u0627\u06cc\u0627\u0633\u062a\u060c \u062f \u0632\u062f\u0647 \u06a9\u0648\u0648\u0646\u06a9\u064a \u0644\u0627\u0633 \u0645\u0647 \u0631\u0647\u0628\u0631\u064a \u06a9\u0648\u0626.' }
+      ps: { heading: '\u062f \u062a\u062e\u062a\u06d0 \u062f \u06a9\u0627\u0631\u0648\u0644\u0648 \u0644\u0627\u0631\u069a\u0648\u062f (\u067e\u069a\u062a\u0648)', text: '\u062f \u062c\u0645\u0644\u0648 \u062c\u0648\u0693\u0648\u0644\u0648 \u0644\u067e\u0627\u0631\u0647 \u067e\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0633\u0631\u0647 \u0633\u0645\u0628\u0648\u0644\u0648\u0646\u0648 \u062a\u0647 \u06ab\u0648\u062a\u0647 \u0648\u0646\u06cc\u0633\u0626 \u0627\u0648 \u0647\u0631\u0647 \u06a9\u0644\u0645\u0647 \u067e\u0647 \u0627\u0631\u0627\u0645\u06cd \u0627\u0648 \u0644\u0648\u0693 \u063a\u0696 \u0648\u0648\u0627\u06cc\u0627\u0633\u062a\u060c \u062f \u0632\u062f\u0647 \u06a9\u0648\u0648\u0646\u06a9\u064a \u0644\u0627\u0633 \u0645\u0647 \u0631\u0647\u0628\u0631\u064a \u06a9\u0648\u0626.' },
+      uk: { heading: "Як користуватися дошкою (Українська)", text: "Показуй символи по порядку, щоб складати фрази, спокійно промовляючи кожне слово вголос і не спрямовуючи руку учня." },
+      ru: { heading: "Как пользоваться доской (Русский)", text: "Показывай символы по порядку, чтобы составлять фразы, спокойно произнося каждое слово вслух и не направляя руку ученика." },
+      hi: { heading: "इस बोर्ड का उपयोग कैसे करें (हिन्दी)", text: "वाक्यांश बनाने के लिए प्रतीकों पर क्रम से उँगली रखो और हर शब्द शांति से ज़ोर से बोलो, छात्र का हाथ पकड़े बिना।" },
+      bn: { heading: "এই বোর্ডটি কীভাবে ব্যবহার করবেন (বাংলা)", text: "বাক্যাংশ তৈরি করতে ক্রম অনুযায়ী চিহ্নগুলোতে আঙুল রাখো এবং শিক্ষার্থীর হাত না ধরে শান্তভাবে প্রতিটি শব্দ জোরে বলো।" },
+      ur: { heading: "اس بورڈ کو کیسے استعمال کریں (اردو)", text: "جملے بنانے کے لیے ترتیب سے علامتوں کی طرف اشارہ کرو اور طالب علم کا ہاتھ پکڑے بغیر ہر لفظ سکون سے بلند آواز میں بولو۔" },
+      ne: { heading: "यो बोर्ड कसरी प्रयोग गर्ने (नेपाली)", text: "वाक्यांश बनाउन क्रमशः चिन्हहरू देखाऊ र विद्यार्थीको हात नडोर्याई हरेक शब्द शान्त स्वरमा ठूलो स्वरले भन।" },
+      ko: { heading: "이 의사소통판 사용 방법 (한국어)", text: "학생의 손을 이끌지 말고, 순서대로 상징을 가리키며 각 낱말을 차분하게 소리 내어 말해 문장을 만들어 보세요." },
+      tl: { heading: "Paano gamitin ang board na ito (Tagalog)", text: "Ituro ang mga simbolo nang sunod-sunod upang makabuo ng parirala habang binibigkas nang mahinahon at malakas ang bawat salita, nang hindi ginagabayan ang kamay ng mag-aaral." }
     },
     playlist: {
       es: { heading: 'Instrucciones de la unidad (Espa\u00f1ol)', text: 'Completa cada etapa en orden y marca tus casillas al empezar y terminar. Las etapas de Pr\u00e1ctica incluyen ayudas; las etapas de Comprobaci\u00f3n se hacen de forma independiente.' },
@@ -3337,7 +3449,15 @@
       ln: { heading: 'Malako ya mateya (Ling\u00e1la)', text: 'Silis\u00e1 eteni mokomoko na mol\u0254ng\u0254 mpe ty\u00e1 elembo na bakare na yo ndenge ozali kokende liboso. Na biteni ya Komesana, ozali na lisungi; biteni ya Botali, osalaka yango yo moko.' },
       rw: { heading: 'Amabwiriza y\'isomo (Ikinyarwanda)', text: 'Rangiza buri ntambwe ukurikije uko zikurikirana, kandi ushyire akamenyetso mu dusanduku twawe igihe utangiye n\'igihe urangije. Intambwe z\'Imyitozo zifite ubufasha; intambwe z\'Igenzura uzikora wenyine.' },
       rn: { heading: 'Amabwirizwa y\'icigwa (Ikirundi)', text: 'Heza intambwe yose ukurikije urutonde, kandi ushire akamenyetso mu dusandugu twawe igihe utanguye n\'igihe uhejeje. Intambwe z\'Imyimenyerezo zirimwo imfashanyo; intambwe z\'Isuzuma uzikora wenyene.' },
-      ps: { heading: '\u062f \u062f\u0631\u0633\u064a \u0648\u0627\u062d\u062f \u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631 \u067e\u0693\u0627\u0648 \u067e\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0633\u0631\u0647 \u0628\u0634\u067e\u0693 \u06a9\u0693\u0626 \u0627\u0648 \u06a9\u0644\u0647 \u0686\u06d0 \u06cc\u06d0 \u067e\u06cc\u0644 \u0627\u0648 \u067e\u0627\u06cc \u062a\u0647 \u0631\u0633\u0648\u0626\u060c \u062e\u067e\u0644\u06d0 \u062e\u0627\u0646\u06d0 \u0646\u069a\u0647 \u06a9\u0693\u0626. \u062f \u062a\u0645\u0631\u06cc\u0646 \u067e\u0693\u0627\u0648\u0648\u0646\u0647 \u0645\u0631\u0633\u062a\u0647 \u0644\u0631\u064a\u061b \u062f \u06a9\u062a\u0646\u06d0 \u067e\u0693\u0627\u0648\u0648\u0646\u0647 \u062a\u0627\u0633\u0648 \u067e\u062e\u067e\u0644\u0647 \u062a\u0631\u0633\u0631\u0647 \u06a9\u0648\u0626.' }
+      ps: { heading: '\u062f \u062f\u0631\u0633\u064a \u0648\u0627\u062d\u062f \u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631 \u067e\u0693\u0627\u0648 \u067e\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0633\u0631\u0647 \u0628\u0634\u067e\u0693 \u06a9\u0693\u0626 \u0627\u0648 \u06a9\u0644\u0647 \u0686\u06d0 \u06cc\u06d0 \u067e\u06cc\u0644 \u0627\u0648 \u067e\u0627\u06cc \u062a\u0647 \u0631\u0633\u0648\u0626\u060c \u062e\u067e\u0644\u06d0 \u062e\u0627\u0646\u06d0 \u0646\u069a\u0647 \u06a9\u0693\u0626. \u062f \u062a\u0645\u0631\u06cc\u0646 \u067e\u0693\u0627\u0648\u0648\u0646\u0647 \u0645\u0631\u0633\u062a\u0647 \u0644\u0631\u064a\u061b \u062f \u06a9\u062a\u0646\u06d0 \u067e\u0693\u0627\u0648\u0648\u0646\u0647 \u062a\u0627\u0633\u0648 \u067e\u062e\u067e\u0644\u0647 \u062a\u0631\u0633\u0631\u0647 \u06a9\u0648\u0626.' },
+      uk: { heading: "Вказівки до розділу (Українська)", text: "Виконуй кожен етап по порядку та позначай клітинки під час виконання. Етапи практики мають підказки; етапи перевірки виконуються самостійно." },
+      ru: { heading: "Инструкции к разделу (Русский)", text: "Выполняй каждый этап по порядку и отмечай выполненные шаги. На этапах практики есть подсказки; этапы проверки выполняются самостоятельно." },
+      hi: { heading: "इकाई के निर्देश (हिन्दी)", text: "हर चरण को क्रम से पूरा करो और आगे बढ़ते हुए बॉक्स पर निशान लगाओ। अभ्यास के चरणों में सहायता मिलती है; जाँच के चरण अकेले करने हैं।" },
+      bn: { heading: "অধ্যায়ের নির্দেশনা (বাংলা)", text: "প্রতিটি ধাপ ক্রম অনুযায়ী সম্পন্ন করো এবং এগিয়ে যাওয়ার সঙ্গে সঙ্গে ঘরগুলোতে চিহ্ন দাও। অনুশীলনের ধাপে সহায়তা থাকে; যাচাইয়ের ধাপ নিজে করতে হয়।" },
+      ur: { heading: "سبق کی ہدایات (اردو)", text: "ہر مرحلہ ترتیب سے مکمل کرو اور آگے بڑھتے ہوئے خانوں پر نشان لگاؤ۔ مشق کے مراحل میں مدد موجود ہے؛ جانچ کے مراحل خود مکمل کرنے ہیں۔" },
+      ne: { heading: "एकाइका निर्देशनहरू (नेपाली)", text: "हरेक चरण क्रमशः पूरा गर र अघि बढ्दै जाँदा कोठामा चिन्ह लगाऊ। अभ्यासका चरणमा सहायता हुन्छ; जाँचका चरण आफैँ पूरा गर्नुपर्छ।" },
+      ko: { heading: "단원 안내 (한국어)", text: "각 단계를 순서대로 완료하고 진행 상황을 표시하세요. 연습 단계에는 도움이 제공되며, 확인 단계는 스스로 해결합니다." },
+      tl: { heading: "Mga tagubilin sa yunit (Tagalog)", text: "Tapusin ang bawat yugto nang sunod-sunod at lagyan ng tsek ang iyong pag-usad. May gabay ang mga yugto ng Pagsasanay; mag-isang ginagawa ang mga yugto ng Pagsusuri." }
     },
     general: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Sigue cada secci\u00f3n en orden, escribe tus respuestas con claridad y marca cada casilla a medida que termines.' },
@@ -3353,7 +3473,15 @@
       ln: { heading: 'Malako (Ling\u00e1la)', text: 'Land\u00e1 eteni mokomoko na mol\u0254ng\u0254, kom\u00e1 biyano na yo polele, mpe ty\u00e1 elembo na kare mokomoko soki osilisi yango.' },
       rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Kurikiza buri gice ukurikije uko bikurikirana, wandike ibisubizo byawe neza, kandi ushyire akamenyetso muri buri gasanduku uko urangije.' },
       rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Kurikiza igice cose ukurikije urutonde, wandike inyishu zawe neza, kandi ushire akamenyetso mu gasandugu kose uko uheza.' },
-      ps: { heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631\u0647 \u0628\u0631\u062e\u0647 \u067e\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0633\u0631\u0647 \u062a\u0631\u0633\u0631\u0647 \u06a9\u0693\u0626\u060c \u062e\u067e\u0644 \u0681\u0648\u0627\u0628\u0648\u0646\u0647 \u067e\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0689\u0648\u0644 \u0648\u0644\u06cc\u06a9\u0626\u060c \u0627\u0648 \u06a9\u0644\u0647 \u0686\u06d0 \u0647\u0631\u0647 \u0628\u0631\u062e\u0647 \u0628\u0634\u067e\u0693\u0647 \u06a9\u0693\u0626\u060c \u062e\u0627\u0646\u0647 \u06cc\u06d0 \u0646\u069a\u0647 \u06a9\u0693\u0626.' }
+      ps: { heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631\u0647 \u0628\u0631\u062e\u0647 \u067e\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0633\u0631\u0647 \u062a\u0631\u0633\u0631\u0647 \u06a9\u0693\u0626\u060c \u062e\u067e\u0644 \u0681\u0648\u0627\u0628\u0648\u0646\u0647 \u067e\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0689\u0648\u0644 \u0648\u0644\u06cc\u06a9\u0626\u060c \u0627\u0648 \u06a9\u0644\u0647 \u0686\u06d0 \u0647\u0631\u0647 \u0628\u0631\u062e\u0647 \u0628\u0634\u067e\u0693\u0647 \u06a9\u0693\u0626\u060c \u062e\u0627\u0646\u0647 \u06cc\u06d0 \u0646\u069a\u0647 \u06a9\u0693\u0626.' },
+      uk: { heading: "Вказівки (Українська)", text: "Виконуй кожен розділ по порядку, охайно записуй відповіді та позначай клітинки після завершення." },
+      ru: { heading: "Инструкции (Русский)", text: "Выполняй каждый раздел по порядку, аккуратно записывай ответы и отмечай выполненные пункты." },
+      hi: { heading: "निर्देश (हिन्दी)", text: "हर भाग को क्रम से पूरा करो, अपने उत्तर साफ़-साफ़ लिखो और पूरा होने पर हर बॉक्स पर निशान लगाओ।" },
+      bn: { heading: "নির্দেশনা (বাংলা)", text: "প্রতিটি অংশ ক্রম অনুযায়ী সম্পন্ন করো, পরিষ্কার করে উত্তর লেখো এবং শেষ হলে প্রতিটি ঘরে চিহ্ন দাও।" },
+      ur: { heading: "ہدایات (اردو)", text: "ہر حصہ ترتیب سے مکمل کرو، اپنے جوابات صفائی سے لکھو اور مکمل ہونے پر ہر خانے پر نشان لگاؤ۔" },
+      ne: { heading: "निर्देशन (नेपाली)", text: "हरेक खण्ड क्रमशः पूरा गर, उत्तर सफासँग लेख अनि सकिएपछि हरेक कोठामा चिन्ह लगाऊ।" },
+      ko: { heading: "안내 (한국어)", text: "각 부분을 순서대로 완료하고 답을 또렷하게 쓴 뒤 마칠 때마다 확인란에 표시하세요." },
+      tl: { heading: "Mga tagubilin (Tagalog)", text: "Sundan ang bawat bahagi nang sunod-sunod, isulat nang malinaw ang mga sagot, at lagyan ng tsek ang bawat kahon pagkatapos." }
     }
   };
 
@@ -3363,7 +3491,7 @@
     var out = [];
     src.forEach(function (item) {
       var code = String(item || '').trim().toLowerCase().split(/[-_]/)[0];
-      if (!/^(es|fr|zh|ar|vi|pt|so|ht|sw|fa|ln|rw|rn|ps)$/.test(code) || seen[code]) return;
+      if (!/^(es|fr|zh|ar|vi|pt|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(code) || seen[code]) return;
       seen[code] = true;
       out.push(code);
     });
@@ -3389,7 +3517,7 @@
     return codes.map(function (code) {
       var entry = table[code];
       if (!entry) return '';
-      var dir = (code === 'ar' || code === 'fa' || code === 'ps') ? 'rtl' : 'ltr';
+      var dir = (code === 'ar' || code === 'fa' || code === 'ps' || code === 'ur') ? 'rtl' : 'ltr';
       return '<div class="ws-bilingual-box" lang="' + esc(code) + '" dir="' + dir + '" data-bilingual-lang="' + esc(code) + '">'
         + '<p class="ws-bilingual-head">' + esc(entry.heading) + '</p>'
         + '<p class="ws-bilingual-text">' + esc(entry.text) + '</p>'
@@ -3471,7 +3599,398 @@
     return lines.join('\r\n');
   }
 
-  var api = { put: put, take: take, clear: clear, redirect: redirect, putPlaylistStage: putPlaylistStage, takePlaylistStage: takePlaylistStage, sendToPlaylist: sendToPlaylist, mountAddToPlaylistButton: mountAddToPlaylistButton, renderReadinessBar: renderReadinessBar, mountSummaryCopyButton: mountSummaryCopyButton, formatFamilySummaryLines: formatFamilySummaryLines, FAMILY_SUMMARY_COPY: FAMILY_SUMMARY_COPY, BILINGUAL_PRINT_DIRECTIONS: BILINGUAL_PRINT_DIRECTIONS, BILINGUAL_PRINT_DIRECTIONS_CSS: BILINGUAL_PRINT_DIRECTIONS_CSS, renderBilingualDirectionsHtml: renderBilingualDirectionsHtml, buildBundleReadme: buildBundleReadme, listenLiveResults: listenLiveResults, sendLiveResults: sendLiveResults, openPracticeNow: openPracticeNow, makeCodeNames: makeCodeNames, CODENAME_ADJECTIVES: CODENAME_ADJECTIVES, CODENAME_ANIMALS: CODENAME_ANIMALS, putDraft: putDraft, takeDraft: takeDraft, redirectDraft: redirectDraft, sanitizeDraft: sanitizeDraft, hostPreview: hostPreview, ownerPage: ownerPage, validateQrPublicKey: validateQrPublicKey, getSavedQrPublicKey: getSavedQrPublicKey, saveQrPublicKey: saveQrPublicKey, clearSavedQrPublicKey: clearSavedQrPublicKey, ensureQrCryptoScript: ensureQrCryptoScript, getAutoQrKey: getAutoQrKey, saveAutoQrKey: saveAutoQrKey, clearAutoQrKey: clearAutoQrKey, ensureAutoQrKey: ensureAutoQrKey, mountQrKeyHelper: mountQrKeyHelper, mountStep3AutoQrToggle: mountStep3AutoQrToggle, parseBatchListText: parseBatchListText, mountBatchListHelper: mountBatchListHelper, mountPipeRowEditor: mountPipeRowEditor, mountGlossaryEditor: mountGlossaryEditor, mountStarterGlossaryButton: mountStarterGlossaryButton, renderPaperGlossaryCard: renderPaperGlossaryCard, renderPaperGlossaryHtml: renderPaperGlossaryHtml, normalizePaperWorkedExamples: normalizePaperWorkedExamples, renderPaperWorkedExamplesCard: renderPaperWorkedExamplesCard, renderPaperWorkedExamplesHtml: renderPaperWorkedExamplesHtml, cleanStudentCodes: cleanStudentCodes, QR_PUB_STORE_KEY: QR_PUB_STORE_KEY, TEACHER_QR_KEY_ID: TEACHER_QR_KEY_ID, HASH: HASH, RESULTS_HASH: RESULTS_HASH, DRAFT_HASH: DRAFT_HASH, PLAYLIST_HASH: PLAYLIST_HASH, PREVIEW_CHANNEL: PREVIEW_CHANNEL, LIVE_RESULTS_CHANNEL: LIVE_RESULTS_CHANNEL, DB_NAME: DB_NAME, LIFETIME_MS: LIFETIME_MS, MAX_BYTES: MAX_BYTES, MAX_DRAFT_BYTES: MAX_DRAFT_BYTES,
+  // ---------------------------------------------------------------------------
+  // 2026-12-12: Shared monochrome printable CRA Direct Instruction Teacher Script
+  // builders for Visual Math Manipulatives and Quick Naming math/number modes.
+  // Lives in packets_handoff.js (already loaded on every maker page) so zero
+  // new <script> tags are added to any maker HTML page.
+  // ---------------------------------------------------------------------------
+  var MANIP_DI_GUIDES = {
+    manip_base_ten: {
+      name: 'Base-Ten Blocks',
+      objective: 'Build multi-digit numbers and regroup place-value units (10 ones trade for 1 ten; 10 tens trade for 1 hundred).',
+      parallelDemo: 'Build 42 -> place 4 tens rods and 2 ones cubes (40 + 2 = 42). Whenever a column reaches 10, press Trade before checking.',
+      concreteCue: 'Say: "How many hundreds? How many tens? How many ones? Place the largest units first, then trade any column with 10 or more."',
+      misconceptions: [
+        ['Swaps tens and ones digits (e.g., builds 43 for 34)', 'Point to the tens digit first: "How many tens? Put the tens rods down first, then the ones cubes."'],
+        ['Skips a zero placeholder (e.g., builds 24 for 204)', 'Point to the 0: "Zero in the tens place means 0 tens rods. Leave tens empty and place 2 hundreds flats."'],
+        ['Correct total value, but forgot to regroup/trade', 'Count the column together: "There are 10 or more here. Press Trade so every column stays between 0 and 9."'],
+      ],
+    },
+    manip_fraction_bars: {
+      name: 'Fraction Bars',
+      objective: 'Represent, compare, find equivalents for, and combine fractions using equal-length visual bars.',
+      parallelDemo: 'Equivalent to 1/3 -> cut the bar into 3 equal parts and shade 1. Cut a matching bar into 6 equal parts and shade 2 -> 1/3 and 2/6 end at the exact same line.',
+      concreteCue: 'Say: "The bottom number tells how many equal parts cut the whole bar. The top number tells how many parts to shade from left to right."',
+      misconceptions: [
+        ['Whole-number bias (picks 1/8 > 1/4 because 8 > 4)', 'Compare bar pieces side-by-side: "A larger denominator cuts the whole into smaller pieces. Compare the shaded lengths."'],
+        ['Additive equivalence (adds the same number to top and bottom)', 'Line up the right edges: "Adding to top and bottom changes the size. Keep the shaded length lined up with the target bar."'],
+        ['Adds denominators when combining fractions (1/4 + 1/4 = 2/8)', 'Point to the piece size: "Keep the piece size the same (fourths). Only count how many shaded pieces you have altogether."'],
+      ],
+    },
+    manip_number_line: {
+      name: 'Interactive Number Line',
+      objective: 'Locate numbers and model addition, subtraction, fractions, and signed integers as directional hops along intervals.',
+      parallelDemo: 'Start at 2 and hop +3 -> count 3 spaces to the right (3, 4, 5) to land on 5. For subtraction or negatives, hop left.',
+      concreteCue: 'Say: "Put your finger on the start dot. That dot is 0 jumps. Count each space as you hop forward or backward."',
+      misconceptions: [
+        ['Counts line marks instead of spaces (off by 1)', 'Trace the first arc: "Your starting dot is 0 jumps. Count the spaces between marks: 1, 2, 3."'],
+        ['Hops the right distance in the wrong direction', 'Check the sign aloud: "Plus or positive moves right (greater); minus or negative moves left (less)."'],
+        ['Misreads fractional intervals between whole numbers', 'Count spaces from 0 to 1 first: "How many equal spaces make 1 whole? That tells the size of each hop."'],
+      ],
+    },
+    manip_balance_scale: {
+      name: 'Algebra Balance Scale',
+      objective: 'Solve linear equations (ax + b = c) by applying the same inverse operation to both pans so the beam stays level.',
+      parallelDemo: 'Solve 2x + 3 = 13 -> subtract 3 from both pans (2x = 10), then split both pans into 2 equal groups (x = 5).',
+      concreteCue: 'Say: "Whatever you do to the left pan, do to the right pan. Clear the loose unit weights first, then split the x bags into equal groups."',
+      misconceptions: [
+        ['Uses the same operation instead of the inverse (adds instead of subtracts)', 'Ask: "How do we clear +3 from the x-pan? Use the opposite operation: subtract 3 from both pans."'],
+        ['Stops before dividing by the coefficient (2x = 10 -> answers 10)', 'Point to the x bags: "That is 2 bags of x. Split both pans into 2 equal groups to find one x."'],
+        ['Tries to divide while loose unit weights remain on the x-pan', 'Point to the loose weights: "Clear the loose units on the left pan first so Split into equal groups unlocks."'],
+      ],
+    },
+    manip_clock: {
+      name: 'Interactive Clock',
+      objective: 'Read and set analog times and compute elapsed time using the short hour hand and 5-minute intervals on the minute hand.',
+      parallelDemo: 'Set 2:20 -> point the short hour hand just past 2; skip-count by 5s around the dial (5, 10, 15, 20) to place the long minute hand on 4.',
+      concreteCue: 'Say: "Short hand first for the hour, then count by 5s from 12 for the long minute hand."',
+      misconceptions: [
+        ['Reads big numerals as minutes (sets :04 instead of :20)', 'Point to 1, 2, 3, 4: "Each big number counts 5 minutes (1 = :05, 2 = :10, 3 = :15, 4 = :20)."'],
+        ['Hour-hand drift near :45-:55 (reads the next hour early)', 'Trace the hour zone: "Until the minute hand reaches 12, the hour is still the number the short hand just passed."'],
+        ['Swaps hour and minute hands', 'Compare lengths: "Short hand = hour; long hand = minutes. Set the hour first, then sweep the long hand."'],
+      ],
+    },
+    manip_area_model: {
+      name: 'Multiplication Area Model',
+      objective: 'Model multiplication as equal rows/columns and decompose two-digit factors into tens and ones partial products.',
+      parallelDemo: 'Solve 13 \u00D7 5 -> split 13 into 10 + 3. Tens box: 10 \u00D7 5 = 50. Ones box: 3 \u00D7 5 = 15. Total: 50 + 15 = 65.',
+      concreteCue: 'Say: "Split the larger factor into tens and ones, multiply each rectangle, then add the two partial products."',
+      misconceptions: [
+        ['Drops the zero on the tens partial product (writes 1 \u00D7 5 = 5 instead of 10 \u00D7 5 = 50)', 'Point to the tens digit: "That 1 stands for 10, not 1. Multiply 10 \u00D7 5 = 50."'],
+        ['Adds the two sides instead of multiplying', 'Trace rows and columns: "Area counts equal rows, so multiply the side lengths rather than adding them."'],
+        ['Loses count on arrays larger than 5', 'Use the bold 5-group line: "See 5 rows first, multiply 5 times the columns, then add the extra rows."'],
+      ],
+    },
+  };
+
+  function buildManipulativeDiScriptHtml(cfg) {
+    var o = cfg && typeof cfg === 'object' ? cfg : {};
+    var modeRaw = String(o.mode || 'practice').trim().toLowerCase();
+    if (modeRaw === 'probe' || modeRaw === 'check' || o.check === true) return '';
+    var actId = String(o.activity || 'manip_base_ten').trim();
+    var guide = Object.prototype.hasOwnProperty.call(MANIP_DI_GUIDES, actId) ? MANIP_DI_GUIDES[actId] : MANIP_DI_GUIDES.manip_base_ten;
+    var title = String(o.title || guide.name).replace(/\s+/g, ' ').trim() || guide.name;
+    var items = Array.isArray(o.items) ? o.items.filter(Boolean) : [];
+    var stretch = Array.isArray(o.stretchItems) ? o.stretchItems.filter(Boolean) : [];
+    var esc = function (s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+    var firstItem = items[0] || null;
+    var firstPrompt = firstItem ? String(firstItem.prompt || firstItem.word || '').trim() : '';
+    var demoLine = String(o.workedExample || (firstItem && firstItem.workedExample) || guide.parallelDemo).trim();
+    var css = '@page{margin:11mm}*{box-sizing:border-box}' +
+      'body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:12.5px;line-height:1.38;color:#000000;background:#ffffff}' +
+      'h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}p{margin:3px 0}' +
+      '.sub{color:#333333}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px;break-inside:avoid}' +
+      '.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}' +
+      'ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}' +
+      'table{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95em}' +
+      'th,td{border:1px solid #808080;padding:4px 6px;text-align:left;vertical-align:top}' +
+      'th{font-weight:700;background:#ffffff}' +
+      '.items{list-style:none;margin:4px 0 0;padding:0}' +
+      '.items li{border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;break-inside:avoid}' +
+      '.item-main{flex:1 1 auto}.item-cue{display:block;font-size:.92em;color:#333333}' +
+      '.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.92em}' +
+      '@media print{.screen{display:none}body{padding:0}}';
+    var miscRows = guide.misconceptions.map(function (pair) {
+      return '<tr><td>' + esc(pair[0]) + '</td><td>' + esc(pair[1]) + '</td></tr>';
+    }).join('\n');
+    var itemRows = items.map(function (it, idx) {
+      var pTxt = String(it.prompt || it.word || ('Item ' + (idx + 1))).trim();
+      var cueTxt = typeof it.workedExample === 'string' && it.workedExample.trim() ? it.workedExample.trim() : '';
+      return '<li><div class="item-main"><strong>' + (idx + 1) + '. ' + esc(pTxt) + '</strong>' +
+        (cueTxt ? '<span class="item-cue">' + esc(cueTxt) + '</span>' : '') + '</div>' +
+        '<span class="tally" aria-label="Tally boxes">[ + ] [ \u2212 ]</span></li>';
+    }).join('\n');
+    var stretchHtml = stretch.length
+      ? '<div class="box" data-di-stretch="1"><strong>Stretch items (do not pre-teach today; keep fresh for after mastery)</strong><ul>' +
+        stretch.map(function (sIt) { return '<li>' + esc(String(sIt.prompt || sIt.word || '')) + '</li>'; }).join('') +
+        '</ul></div>\n'
+      : '';
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
+      '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
+      '<h1>Teacher DI script: ' + esc(title) + '</h1>\n' +
+      '<p class="sub">' + esc(guide.name) + ' &middot; CRA Direct Instruction (For the adult; do not hand to the student.)</p>\n' +
+      '<p class="screen">To print this page, use Print in your browser&rsquo;s menu.</p>\n' +
+      '<h2>1. Objective &amp; Manipulative Setup</h2>\n' +
+      '<p>' + esc(guide.objective) + ' Use Practice mode for guided builds with misconception feedback; switch to a separate Check file when you want independent verification.</p>\n' +
+      '<h2>2. I Do (My Turn) &mdash; Parallel Board Demo</h2>\n' +
+      '<div class="box" data-di-demo="1"><p><span class="tag">I Do</span><strong>Model with different numbers so Problem 1 stays unspoiled:</strong></p>' +
+      '<p>' + esc(demoLine) + '</p>' +
+      '<p>' + esc(guide.concreteCue) + '</p></div>\n' +
+      '<h2>3. We Do &amp; You Do &mdash; Guided Concrete-to-Abstract Bridge</h2>\n' +
+      '<ol data-di-steps="1">\n' +
+      '<li><span class="tag">I Do</span><strong>Watch me.</strong> Model the parallel example above on the board or interactive screen, naming each place value, part, hop, or step aloud.</li>\n' +
+      '<li><span class="tag">We Do</span><strong>Do it with me.</strong> ' + (firstPrompt ? 'Open Problem 1 (&ldquo;' + esc(firstPrompt) + '&rdquo;) together. Ask the student to state the first step before moving pieces.' : 'Work Problem 1 together, asking the student to name each move aloud.') + '</li>\n' +
+      '<li><span class="tag">You Do</span><strong>Your turn.</strong> Have the student build and submit the remaining problems independently while explaining why the model matches the number or equation.</li>\n' +
+      '<li><span class="tag">3-Step Fix</span><strong>If a student misses:</strong> (1) Model the matching fix from the table below, (2) guide the student to rebuild it with you, and (3) go back 1 problem before retrying independently.</li>\n' +
+      '</ol>\n' +
+      '<h2>4. Watch-For Misconceptions &amp; Fixes</h2>\n' +
+      '<table data-di-misconceptions="1"><thead><tr><th>If the student...</th><th>What to say and show</th></tr></thead><tbody>\n' +
+      miscRows + '\n</tbody></table>\n' +
+      '<h2>5. Problem List &amp; Clipboard Tally</h2>\n' +
+      '<p class="sub">Clipboard key: circle + if built accurately on the first try; circle \u2212 if guided or retried; star \u2212 when accurate after going back 1 problem.</p>\n' +
+      '<ul class="items" data-di-items="1">\n' + itemRows + '\n</ul>\n' +
+      stretchHtml +
+      '</body>\n</html>\n';
+  }
+
+  var QN_MATH_DI_GUIDES = {
+    digits_single: { name: 'Single Digits (0-9)', cue: 'Name each digit smoothly left-to-right; contrast look-alike shapes (6 vs. 9, 2 vs. 5) before timing.' },
+    digits_teen_decade: { name: 'Teen vs. Decade Numbers', cue: 'Model contrast pairs aloud before starting: 13 ("thir-TEEN", 1 ten) vs. 30 ("thir-TY", 3 tens); 14 vs. 40; 17 vs. 70.' },
+    subitize_dots: { name: 'Subitize Dot Patterns', cue: 'Model 5-group chunking: "Spot the 5-group immediately, then add the extra dots (5 and 2 = 7) without counting one by one."' },
+    math_make_10: { name: 'Make-10 Facts', cue: 'Model filling a ten-frame: "I see 6, so 4 empty spaces remain -> 6 + 4 = 10."' },
+    math_doubles: { name: 'Doubles Facts', cue: 'Model equal pairs: "Double 4 is 4 + 4 = 8; picture two matching rows."' },
+    math_mult_2_5_10: { name: 'Friendly Multiplication (×2, ×5, ×10)', cue: 'Review the three anchors first: ×2 doubles, ×5 skip-counts by 5s, ×10 places a 0 in the ones place.' },
+    math_squares: { name: 'Square Facts', cue: 'Model equal rows and columns: "4 × 4 makes a 4-by-4 square of 16."' },
+    quantity_stroop: { name: 'Quantity Stroop (Count Items, Ignore Digit)', cue: 'Model suppressing the numeral: "Three 5s -> count how many symbols you see (3), not the digit printed."' },
+    number_size_stroop: { name: 'Number Size Stroop (Value vs. Font Size)', cue: 'Model comparing quantity value: "Tiny 9 beats giant 2 because 9 is the greater value."' },
+  };
+
+  function buildQuickNamingMathDiScriptHtml(cfg) {
+    var o = cfg && typeof cfg === 'object' ? cfg : {};
+    var modeRaw = String(o.mode || 'practice').trim().toLowerCase();
+    if (modeRaw === 'probe' || modeRaw === 'check' || o.check === true) return '';
+    var modeId = String(o.modeId || 'digits_teen_decade').trim();
+    var guide = Object.prototype.hasOwnProperty.call(QN_MATH_DI_GUIDES, modeId) ? QN_MATH_DI_GUIDES[modeId] : QN_MATH_DI_GUIDES.digits_teen_decade;
+    var title = String(o.title || guide.name).replace(/\s+/g, ' ').trim() || guide.name;
+    var syms = Array.isArray(o.symbols) ? o.symbols.filter(Boolean).slice(0, 40) : [];
+    var esc = function (s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+    var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:13px;line-height:1.4;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}.syms{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin-top:6px;list-style:none;padding:0}.syms li{border:1px solid #808080;padding:4px 6px;display:flex;justify-content:space-between;font-weight:700}@media print{.screen{display:none}body{padding:0}}';
+    var symHtml = syms.length
+      ? '<h2>Items &amp; Tally</h2><ul class="syms" data-qn-di-items="1">' + syms.map(function (s) {
+        var lbl = typeof s === 'string' ? s : String(s.display || s.label || s.answer || '');
+        return '<li><span>' + esc(lbl) + '</span><span>[ + ][ \u2212 ]</span></li>';
+      }).join('') + '</ul>'
+      : '';
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
+      '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
+      '<h1>Teacher DI script: ' + esc(title) + '</h1>\n' +
+      '<p>' + esc(guide.name) + ' &middot; Quick Naming Math Warm-Up (For the adult.)</p>\n' +
+      '<div class="box" data-qn-di-cue="1"><p><span class="tag">I Do</span><strong>Strategy focus:</strong> ' + esc(guide.cue) + '</p></div>\n' +
+      '<h2>Routine (2 minutes before student practice)</h2>\n' +
+      '<ol><li><span class="tag">I Do</span>Model 2 parallel examples aloud using the strategy cue above.</li>' +
+      '<li><span class="tag">We Do</span>Point under Row 1 together and name 4 items in steady rhythm without rushing.</li>' +
+      '<li><span class="tag">You Do</span>Student completes the Quick Naming file or sheet independently.</li>' +
+      '<li><span class="tag">Fix</span>If the student hesitates or swaps a pair, stop calmly, model the exact contrast, say it together, and go back 2 items.</li></ol>\n' +
+      symHtml + '\n</body>\n</html>\n';
+  }
+
+  var STEM_DI_GUIDES = {
+    stem_circuit: {
+      name: 'Simple Circuit Lab',
+      objective: 'Analyze series vs. parallel circuits and compute total resistance and current using Ohm\u2019s law (I = V / R).',
+      parallelDemo: 'Series loop with 12 V battery and two 3-ohm bulbs: total R = 3 + 3 = 6 ohms, so current I = 12 / 6 = 2 A. If one switch opens, the entire series loop opens.',
+      concreteCue: 'Say: "Trace the path from the battery (+) around to (-). In series, resistances add (R1 + R2); in parallel, each branch gets full battery voltage."',
+      misconceptions: [
+        ['Adds parallel resistances like series (R_total = R1 + R2)', 'Compare brightness: "Each parallel branch has its own path to the battery, so opening one branch leaves the other lit and total resistance is smaller than one branch."'],
+        ['Divides R by V instead of V by R for current', 'Write the triangle: "Current I equals Voltage divided by Resistance (I = V / R). Put voltage on top."'],
+        ['Forgets to close the main switch before reading current', 'Trace the gap: "An open switch breaks the loop, so current drops to 0 A until the path closes."'],
+      ],
+    },
+    stem_data_explorer: {
+      name: 'Data & Graph Explorer',
+      objective: 'Filter grouped datasets, compare Bar vs. Dot/Range views, and compute range, median, and mean from recorded values.',
+      parallelDemo: 'Dataset values 4, 6, 8, 10: Range = 10 - 4 = 6; Median = middle of 6 and 8 = 7; Mean = (4 + 6 + 8 + 10) / 4 = 7.',
+      concreteCue: 'Say: "Check the active group filter first. Order values least to greatest for Range (max - min) and Median (middle); sum and divide by Count for Mean."',
+      misconceptions: [
+        ['Confuses median (middle value) with mean (average)', 'Point to the sorted list: "Median is the middle position when ordered; Mean shares the total equally across all trials."'],
+        ['Reads All Groups instead of filtering to the named group', 'Point to the Filter bar: "Re-read which group the question asks for and tap that group button first."'],
+        ['Computes range as max + min instead of max - min', 'Trace the Dot/Range span: "Range measures spread from lowest to highest: subtract Min from Max."'],
+      ],
+    },
+    stem_geometry_grid: {
+      name: 'Geometry Area, Perimeter & Angle Lab',
+      objective: 'Construct target areas and perimeters on unit grids, adjust rectangle/triangle dimensions, and classify or build angles using the 90-degree benchmark.',
+      parallelDemo: 'A 3 by 4 rectangle has Area = 3 \u00d7 4 = 12 square units (squares inside) and Perimeter = 3 + 4 + 3 + 4 = 14 units (edges around the outside).',
+      concreteCue: 'Say: "Area counts the shaded squares inside. Perimeter walks around the outside boundary edges. For angles, compare the ray to the dashed 90-degree corner."',
+      misconceptions: [
+        ['Swaps Area and Perimeter on the unit tile grid', 'Trace the border vs. inside: "Tap inside each shaded square to count Area; walk your finger along the bold outer edges to count Perimeter."'],
+        ['Leaves shaded tiles in disconnected pieces', 'Check edge-to-edge sharing: "Connect every shaded tile along a full side so it forms one continuous shape."'],
+        ['Forgets to divide by 2 for right triangle area (uses b \u00d7 h)', 'Show the half-rectangle: "A right triangle is half of a rectangle: multiply base \u00d7 height, then divide by 2."'],
+        ['Confuses acute (< 90 deg) and obtuse (> 90 deg)', 'Point to the dashed 90-degree corner: "Inside the corner is acute (< 90); wider than the corner is obtuse (91-179)."'],
+      ],
+    },
+    stem_forces_lever: {
+      name: 'Balanced Forces & Simple Machines Lab',
+      objective: 'Balance seesaw levers by equating torque (Force \u00d7 Distance) and calculate inclined plane IMA (Length / Height) and effort force (Load / IMA).',
+      parallelDemo: 'Left side: 4 N at notch 3 gives torque 4 \u00d7 3 = 12. Right side balances at notch 2 with 6 N (6 \u00d7 2 = 12). On a 6 m ramp rising 2 m, IMA = 6 / 2 = 3.',
+      concreteCue: 'Say: "Multiply Force times Distance on each side of the fulcrum until both torques match. For ramps, divide Length by Height for IMA, then divide Load by IMA."',
+      misconceptions: [
+        ['Matches weights only and ignores notch distance', 'Point to the fulcrum notches: "A smaller weight farther from the fulcrum can balance a heavier weight closer in: multiply weight \u00d7 distance."'],
+        ['Computes IMA as Height / Length instead of Length / Height', 'Check reasonableness: "A longer gentle ramp makes lifting easier, so IMA is greater than 1: Length divided by Height."'],
+        ['Multiplies Load by IMA instead of dividing for effort force', 'Ask: "Does a ramp make the push smaller or larger? Smaller, so divide Load by IMA."'],
+      ],
+    },
+  };
+
+  function buildStemMathDiScriptHtml(cfg) {
+    var o = cfg && typeof cfg === 'object' ? cfg : {};
+    var modeRaw = String(o.mode || 'practice').trim().toLowerCase();
+    if (modeRaw === 'probe' || modeRaw === 'check' || o.check === true) return '';
+    var actId = String(o.activity || 'stem_geometry_grid').trim();
+    var guide = Object.prototype.hasOwnProperty.call(STEM_DI_GUIDES, actId) ? STEM_DI_GUIDES[actId] : STEM_DI_GUIDES.stem_geometry_grid;
+    var title = String(o.title || guide.name).replace(/\s+/g, ' ').trim() || guide.name;
+    var items = Array.isArray(o.items) ? o.items.filter(Boolean) : [];
+    var esc = function (s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+    var firstPrompt = items[0] ? String(items[0].prompt || items[0].word || '').trim() : '';
+    var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:12.5px;line-height:1.38;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}p{margin:3px 0}.sub{color:#333333}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px;break-inside:avoid}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}table{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95em}th,td{border:1px solid #808080;padding:4px 6px;text-align:left;vertical-align:top}.items{list-style:none;margin:4px 0 0;padding:0}.items li{border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;break-inside:avoid}.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.92em}@media print{.screen{display:none}body{padding:0}}';
+    var miscRows = guide.misconceptions.map(function (pair) {
+      return '<tr><td>' + esc(pair[0]) + '</td><td>' + esc(pair[1]) + '</td></tr>';
+    }).join('\n');
+    var itemRows = items.map(function (it, idx) {
+      return '<li><span><strong>' + (idx + 1) + '. ' + esc(String(it.prompt || it.word || ('Task ' + (idx + 1))).trim()) + '</strong></span><span class="tally">[ + ] [ \u2212 ]</span></li>';
+    }).join('\n');
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
+      '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
+      '<h1>Teacher DI script: ' + esc(title) + '</h1>\n' +
+      '<p class="sub">' + esc(guide.name) + ' &middot; STEM Math Direct Instruction (For the adult; do not hand to the student.)</p>\n' +
+      '<p class="screen">To print this page, use Print in your browser&rsquo;s menu.</p>\n' +
+      '<h2>1. Objective &amp; Lab Setup</h2>\n<p>' + esc(guide.objective) + '</p>\n' +
+      '<h2>2. I Do (My Turn) &mdash; Parallel Board Demo</h2>\n' +
+      '<div class="box" data-stem-di-demo="1"><p><span class="tag">I Do</span><strong>Parallel example (different numbers):</strong> ' + esc(guide.parallelDemo) + '</p>' +
+      '<p>' + esc(guide.concreteCue) + '</p></div>\n' +
+      '<h2>3. We Do &amp; You Do Routine</h2>\n<ol data-stem-di-steps="1">\n' +
+      '<li><span class="tag">I Do</span>Model the parallel example aloud, naming the formula or visual benchmark before reading any number.</li>\n' +
+      '<li><span class="tag">We Do</span>' + (firstPrompt ? 'Explore Task 1 (&ldquo;' + esc(firstPrompt) + '&rdquo;) together; ask the student to predict the outcome before clicking.' : 'Work Task 1 together, asking the student to predict first and verify on screen.') + '</li>\n' +
+      '<li><span class="tag">You Do</span>Student completes the remaining lab tasks independently and explains the evidence or calculation aloud.</li>\n' +
+      '<li><span class="tag">3-Step Fix</span>If the student misses: model the matching fix below, rebuild together, then test on a fresh trial.</li>\n</ol>\n' +
+      '<h2>4. Watch-For Misconceptions &amp; Fixes</h2>\n<table data-stem-di-misconceptions="1"><thead><tr><th>If the student...</th><th>What to say and show</th></tr></thead><tbody>\n' +
+      miscRows + '\n</tbody></table>\n' +
+      '<h2>5. Task List &amp; Clipboard Tally</h2>\n<ul class="items" data-stem-di-items="1">\n' + itemRows + '\n</ul>\n</body>\n</html>\n';
+  }
+
+  var LIFE_DI_GUIDES = {
+    life_money: {
+      name: 'Making Change & Budgeting',
+      objective: 'Count out exact dollar-and-cent totals, make change using the count-up strategy, and build baskets that stay within a budget.',
+      parallelDemo: 'Making change for $4.65 paid with $10.00: count UP from $4.65 -> +10\u00a2 ($4.75) -> +25\u00a2 ($5.00) -> +$5.00 ($10.00). Total change = $5.35.',
+      concreteCue: 'Say: "Always start at the cost and count UP to the next friendly coin, then the next dollar, then the bill paid. For budgets, pick needed items first and round up to estimate."',
+      misconceptions: [
+        ['Subtracts across zeros incorrectly when making change', 'Use the cashier count-up strip: "Skip borrowing across zeros. Add coins to reach the next whole dollar, then add dollar bills up to the amount paid."'],
+        ['Picks coins before larger bills or loses track of coin values', 'Sort largest to smallest: "Count bills ($20, $10, $5, $1) first, then quarters (25\u00a2), dimes (10\u00a2), nickels (5\u00a2), pennies (1\u00a2)."'],
+        ['Exceeds budget or forgets a required item', 'Check constraints first: "Put the (needed) items in the basket first, estimate dollars left, then pick items that fit."'],
+      ],
+    },
+    life_transit: {
+      name: 'Transit & Schedule Reading',
+      objective: 'Read transit rows and stop columns, calculate travel duration, and select departures that arrive on time.',
+      parallelDemo: 'Need to reach Central Station by 9:00 AM: scan the Central Station column for the latest time at or before 9:00 AM (8:48 AM), then trace left across that same row to find your departure time.',
+      concreteCue: 'Say: "Find your destination stop column FIRST, pick an arrival time on or before the deadline, then trace straight across that row to your starting stop."',
+      misconceptions: [
+        ['Picks a departure time instead of checking the arrival column', 'Use the table highlight: "Highlight your destination column first so you verify arrival before reading departure."'],
+        ['Reads across the wrong row when tracing back to the start stop', 'Tap the run row header: "Highlight the whole row so your eyes stay locked on the same bus or train."'],
+      ],
+    },
+    life_calendar: {
+      name: 'Calendar, Schedule & Appointments',
+      objective: 'Spot open time slots and double-bookings, subtract travel/prep time to find leave-by times, and track due dates.',
+      parallelDemo: 'Appointment at 2:30 PM with 35 minutes of travel: count back 30 min to 2:00 PM, then 5 min more -> leave by 1:55 PM.',
+      concreteCue: 'Say: "Find the appointment time on the calendar, check for overlapping events, and count backward in friendly chunks (30m, 15m, 5m) for leave-by times."',
+      misconceptions: [
+        ['Adds travel time instead of subtracting for a leave-by time', 'Ask: "Do you leave BEFORE or AFTER the appointment starts? Before, so count backward from the start time."'],
+        ['Misses a conflict on the same day', 'Highlight every event on that day and compare start-to-end windows side by side.'],
+      ],
+    },
+    life_kitchen: {
+      name: 'Kitchen & Home Safety',
+      objective: 'Identify safe food-handling, stove, and microwave decisions and sequence multi-step kitchen routines in safe order.',
+      parallelDemo: 'Safe sequencing: check what prevents hazard FIRST (wash hands / unplug / check microwave-safe container) before heating or handling food.',
+      concreteCue: 'Say: "Ask: What hazard could happen here (heat, electricity, germs)? Pick the step that stops the hazard first."',
+      misconceptions: [
+        ['Puts cooking before prep/safety checks in step ordering', 'Ask: "What MUST happen before turning on heat or touching food? Lock step 1 and the final step first."'],
+      ],
+    },
+    life_laundry: {
+      name: 'Laundry & Care Sorting',
+      objective: 'Match garment colors and care-tag badges (Cold, Delicate, Do Not Bleach, Air Dry) to the right load and machine settings.',
+      parallelDemo: 'Dark wool sweater tagged Cold Wash + Flat Dry -> sort into Delicates (Cold), never Hot/High Dry.',
+      concreteCue: 'Say: "Check care tags before color: delicate or special drying tags override normal hot/warm cycles."',
+      misconceptions: [
+        ['Sorts strictly by color and misses a Cold/Delicate tag', 'Read every badge aloud: "Check all care badges first — a delicate tag goes to the Delicate/Cold load."'],
+      ],
+    },
+    life_signs: {
+      name: 'Community & Emergency Signs',
+      objective: 'Recognize high-contrast community, hazard, and emergency signs and match each sign to the safest real-world action.',
+      parallelDemo: 'Yellow CAUTION Wet Floor -> slow down and walk around the flagged area rather than running across.',
+      concreteCue: 'Say: "Look at the color, symbol, and bold keyword together, then state the exact safe action aloud."',
+      misconceptions: [
+        ['Confuses Caution (slow/careful) with Danger/911 (stop/evacuate/call emergency)', 'Contrast severity: "Red Danger/Emergency means stop immediately or get help; yellow Caution means proceed carefully."'],
+      ],
+    },
+    mixed: {
+      name: 'Community Transition Mix',
+      objective: 'Apply real-world money, transit, calendar, safety, and independent-living problem solving across mixed daily scenarios.',
+      parallelDemo: 'Before answering each card, name the domain aloud ("Money", "Transit", "Calendar", "Safety") and state the one rule you will check first.',
+      concreteCue: 'Say: "Read the scenario goal first, check the receipt, timetable, calendar, or tag, and double-check units or times before submitting."',
+      misconceptions: [
+        ['Rushes from one domain rule into the next without resetting', 'Pause 3 seconds at each new card: "What tool is on screen? Name the rule before clicking."'],
+      ],
+    },
+  };
+
+  function buildLifeSkillsMathDiScriptHtml(cfg) {
+    var o = cfg && typeof cfg === 'object' ? cfg : {};
+    var modeRaw = String(o.mode || 'practice').trim().toLowerCase();
+    if (modeRaw === 'probe' || modeRaw === 'check' || o.check === true) return '';
+    var actId = String(o.activity || 'life_money').trim();
+    var guide = Object.prototype.hasOwnProperty.call(LIFE_DI_GUIDES, actId) ? LIFE_DI_GUIDES[actId] : LIFE_DI_GUIDES.life_money;
+    var title = String(o.title || guide.name).replace(/\s+/g, ' ').trim() || guide.name;
+    var items = Array.isArray(o.items) ? o.items.filter(Boolean) : [];
+    if (!items.length && Array.isArray(o.blocks)) {
+      o.blocks.forEach(function (b) { if (b && Array.isArray(b.items)) items = items.concat(b.items); });
+    }
+    var esc = function (s) {
+      return String(s == null ? '' : s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+    };
+    var firstPrompt = items[0] ? String(items[0].prompt || items[0].word || '').trim() : '';
+    var css = '@page{margin:11mm}*{box-sizing:border-box}body{margin:0;padding:12px 16px;font-family:system-ui,-apple-system,"Segoe UI",Arial,sans-serif;font-size:12.5px;line-height:1.38;color:#000000;background:#ffffff}h1{font-size:1.38em;margin:0 0 2px}h2{font-size:1.05em;margin:10px 0 4px;border-bottom:1px solid #000000;padding-bottom:2px}p{margin:3px 0}.sub{color:#333333}.box{border:1px solid #808080;border-radius:5px;padding:6px 8px;margin-top:6px;break-inside:avoid}.tag{display:inline-block;border:1px solid #000000;border-radius:3px;padding:0 4px;font-size:.82em;font-weight:700;margin-right:4px}ol{margin:4px 0 0;padding-left:1.4em}ol li{margin:3px 0}table{width:100%;border-collapse:collapse;margin-top:4px;font-size:.95em}th,td{border:1px solid #808080;padding:4px 6px;text-align:left;vertical-align:top}.items{list-style:none;margin:4px 0 0;padding:0}.items li{border-top:1px solid #808080;padding:4px 0;display:flex;justify-content:space-between;gap:8px;break-inside:avoid}.tally{flex:0 0 auto;white-space:nowrap;font-family:ui-monospace,Consolas,monospace;font-size:.92em}@media print{.screen{display:none}body{padding:0}}';
+    var miscRows = guide.misconceptions.map(function (pair) {
+      return '<tr><td>' + esc(pair[0]) + '</td><td>' + esc(pair[1]) + '</td></tr>';
+    }).join('\n');
+    var itemRows = items.map(function (it, idx) {
+      return '<li><span><strong>' + (idx + 1) + '. ' + esc(String(it.prompt || it.word || ('Scenario ' + (idx + 1))).trim()) + '</strong></span><span class="tally">[ + ] [ \u2212 ]</span></li>';
+    }).join('\n');
+    return '<!doctype html>\n<html lang="en">\n<head>\n<meta charset="utf-8">\n<meta name="viewport" content="width=device-width, initial-scale=1">\n' +
+      '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; style-src \'unsafe-inline\'; img-src data:; script-src \'none\'">\n' +
+      '<title>' + esc('Teacher DI script: ' + title) + '</title>\n<style>' + css + '</style>\n</head>\n<body>\n' +
+      '<h1>Teacher DI script: ' + esc(title) + '</h1>\n' +
+      '<p class="sub">' + esc(guide.name) + ' &middot; Functional Life Skills Direct Instruction (For the adult / job coach.)</p>\n' +
+      '<p class="screen">To print this page, use Print in your browser&rsquo;s menu.</p>\n' +
+      '<h2>1. Objective &amp; Real-World Setup</h2>\n<p>' + esc(guide.objective) + '</p>\n' +
+      '<h2>2. I Do (My Turn) &mdash; Parallel Model</h2>\n' +
+      '<div class="box" data-life-di-demo="1"><p><span class="tag">I Do</span><strong>Parallel example:</strong> ' + esc(guide.parallelDemo) + '</p>' +
+      '<p>' + esc(guide.concreteCue) + '</p></div>\n' +
+      '<h2>3. We Do &amp; You Do Routine</h2>\n<ol data-life-di-steps="1">\n' +
+      '<li><span class="tag">I Do</span>Demonstrate the parallel scenario aloud using real or on-screen bills, schedules, or tags.</li>\n' +
+      '<li><span class="tag">We Do</span>' + (firstPrompt ? 'Walk through Scenario 1 (&ldquo;' + esc(firstPrompt) + '&rdquo;) together; have the student talk through each step before pressing Check.' : 'Walk through Scenario 1 together before independent practice.') + '</li>\n' +
+      '<li><span class="tag">You Do</span>Student completes the remaining scenarios independently, fading verbal prompts as confidence builds.</li>\n' +
+      '<li><span class="tag">3-Step Fix</span>If the student misses: model the matching fix below, practice one step together, then retry independently.</li>\n</ol>\n' +
+      '<h2>4. Watch-For Errors &amp; Coaching Fixes</h2>\n<table data-life-di-misconceptions="1"><thead><tr><th>If the student...</th><th>What to say and show</th></tr></thead><tbody>\n' +
+      miscRows + '\n</tbody></table>\n' +
+      '<h2>5. Scenario List &amp; Independence Tally</h2>\n<ul class="items" data-life-di-items="1">\n' + itemRows + '\n</ul>\n</body>\n</html>\n';
+  }
+
+  var api = { put: put, take: take, clear: clear, redirect: redirect, putPlaylistStage: putPlaylistStage, takePlaylistStage: takePlaylistStage, sendToPlaylist: sendToPlaylist, mountAddToPlaylistButton: mountAddToPlaylistButton, renderReadinessBar: renderReadinessBar, mountSummaryCopyButton: mountSummaryCopyButton, formatFamilySummaryLines: formatFamilySummaryLines, FAMILY_SUMMARY_COPY: FAMILY_SUMMARY_COPY, BILINGUAL_PRINT_DIRECTIONS: BILINGUAL_PRINT_DIRECTIONS, BILINGUAL_PRINT_DIRECTIONS_CSS: BILINGUAL_PRINT_DIRECTIONS_CSS, renderBilingualDirectionsHtml: renderBilingualDirectionsHtml, buildBundleReadme: buildBundleReadme, buildManipulativeDiScriptHtml: buildManipulativeDiScriptHtml, buildQuickNamingMathDiScriptHtml: buildQuickNamingMathDiScriptHtml, buildStemMathDiScriptHtml: buildStemMathDiScriptHtml, buildLifeSkillsMathDiScriptHtml: buildLifeSkillsMathDiScriptHtml, listenLiveResults: listenLiveResults, sendLiveResults: sendLiveResults, openPracticeNow: openPracticeNow, makeCodeNames: makeCodeNames, CODENAME_ADJECTIVES: CODENAME_ADJECTIVES, CODENAME_ANIMALS: CODENAME_ANIMALS, putDraft: putDraft, takeDraft: takeDraft, redirectDraft: redirectDraft, sanitizeDraft: sanitizeDraft, hostPreview: hostPreview, ownerPage: ownerPage, validateQrPublicKey: validateQrPublicKey, getSavedQrPublicKey: getSavedQrPublicKey, saveQrPublicKey: saveQrPublicKey, clearSavedQrPublicKey: clearSavedQrPublicKey, ensureQrCryptoScript: ensureQrCryptoScript, getAutoQrKey: getAutoQrKey, saveAutoQrKey: saveAutoQrKey, clearAutoQrKey: clearAutoQrKey, ensureAutoQrKey: ensureAutoQrKey, mountQrKeyHelper: mountQrKeyHelper, mountStep3AutoQrToggle: mountStep3AutoQrToggle, parseBatchListText: parseBatchListText, mountBatchListHelper: mountBatchListHelper, mountPipeRowEditor: mountPipeRowEditor, mountGlossaryEditor: mountGlossaryEditor, mountStarterGlossaryButton: mountStarterGlossaryButton, renderPaperGlossaryCard: renderPaperGlossaryCard, renderPaperGlossaryHtml: renderPaperGlossaryHtml, normalizePaperWorkedExamples: normalizePaperWorkedExamples, renderPaperWorkedExamplesCard: renderPaperWorkedExamplesCard, renderPaperWorkedExamplesHtml: renderPaperWorkedExamplesHtml, cleanStudentCodes: cleanStudentCodes, QR_PUB_STORE_KEY: QR_PUB_STORE_KEY, TEACHER_QR_KEY_ID: TEACHER_QR_KEY_ID, HASH: HASH, RESULTS_HASH: RESULTS_HASH, DRAFT_HASH: DRAFT_HASH, PLAYLIST_HASH: PLAYLIST_HASH, PREVIEW_CHANNEL: PREVIEW_CHANNEL, LIVE_RESULTS_CHANNEL: LIVE_RESULTS_CHANNEL, DB_NAME: DB_NAME, LIFETIME_MS: LIFETIME_MS, MAX_BYTES: MAX_BYTES, MAX_DRAFT_BYTES: MAX_DRAFT_BYTES,
     classList: classList, mountClassList: mountClassList, openReturnPractice: openReturnPractice,
     showBuildProblem: showBuildProblem, showSizeWarning: showSizeWarning, startDownload: startDownload, QR_SWITCH_LINKS_BOX: true,
     LARGE_FILE_BYTES: LARGE_FILE_BYTES, LARGE_FILE_SAID: LARGE_FILE_SAID, CANNOT_SAVE_SAID: CANNOT_SAVE_SAID, BUILD_FAILED_SAID: BUILD_FAILED_SAID };

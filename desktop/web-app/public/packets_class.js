@@ -9,7 +9,8 @@
   };
   const language = { en: 'English only', es: 'Spanish', fr: 'French', pt: 'Portuguese', zh: 'Chinese',
     ar: 'Arabic', vi: 'Vietnamese', so: 'Somali', ht: 'Haitian Creole', sw: 'Swahili', fa: 'Dari / Farsi',
-    ln: 'Lingala', rw: 'Kinyarwanda', rn: 'Kirundi', ps: 'Pashto' };
+    ln: 'Lingala', rw: 'Kinyarwanda', rn: 'Kirundi', ps: 'Pashto',
+    uk: 'Ukrainian', ru: 'Russian', hi: 'Hindi', bn: 'Bengali', ur: 'Urdu', ne: 'Nepali', ko: 'Korean', tl: 'Tagalog' };
   const difficulty = { guided: 'Guided', easy: 'More support', medium: 'Standard', stretch: 'Stretch', all: 'Full challenge' };
   const supports = { largeText: 'Larger text', spacing: 'Extra spacing', contrast: 'High contrast', readingGuide: 'Reading ruler' };
   const defaults = { focus: 'isolation', difficulty: 'medium', count: 5, language: 'en',

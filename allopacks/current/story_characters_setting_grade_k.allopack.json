@@ -40,7 +40,7 @@
       "timestamp": "2026-12-07T03:47:00.000Z",
       "meta": "Kindergarten • Reading literature guide • 4 auto-checking goals",
       "data": {
-        "body": "**Goal:** Spot the **characters** (who) and **setting** (where and when) in a picture story, read clues inside the **illustrations**, and **retell** the beginning, middle, and ending in order!\n\n1. Read or listen to **Inside Every Picture Book: Characters, Setting & Retelling a Story!**\n2. Look at the **Story Parts Picture Glossary** and play the **Crossword** and **Word Scramble**.\n3. Explore the **Lesson Diagrams** (*Characters, Setting & Story Order* and *Picture Clues & Retelling*).\n4. Keep the **Story Detective Helper Chart** beside you during read-aloud time.\n5. Play **Sort It: Who & Where, Story Order, or Clues & Retelling?**\n6. Try **Check Your Story Detective Skills!**\n7. Practice retelling aloud with **Story Retell Sentence Starters** and **Memory Aids**.\n8. Retell our cozy story **\"Pip the Fox Finds His Red Scarf\"** in **Explore Challenge: Picture-Book Story Retell!**\n\nYou may point to pictures, draw a 3-box story strip, act it out with puppets, or record your voice.",
+        "body": "Goal: Spot the *characters* (who) and *setting* (where and when) in a picture story, read clues inside the *illustrations*, and *retell* the beginning, middle, and ending in order!\n\n1. Read or listen to **Inside Every Picture Book: Characters, Setting & Retelling a Story!**\n2. Look at **Story Parts Picture Glossary** and play the **Crossword** and **Word Scramble**.\n3. Explore **Characters & Setting + Beginning, Middle & Ending** and **Reading Picture Clues & Retelling Key Details**.\n4. Keep **Story Detective Helper Chart** beside you during read-aloud time.\n5. Play **Sort It: Who & Where, Story Order, or Clues & Retelling?**\n6. Try **Check Your Story Detective Skills!**\n7. Practice retelling aloud with **Story Retell Sentence Starters**, **Remember Characters, Setting & Beginning-Middle-Ending!**, and **Fun Kindergarten Questions About Stories!**\n8. Retell our cozy story in **Explore Challenge: Retell \"Pip the Fox Finds His Red Scarf\"!**\n\nYou may point to pictures, draw a 3-box story strip, act it out with puppets, or record your voice.",
         "objectives": [
           {
             "id": "scs-goal-crossword",
@@ -83,7 +83,7 @@
       "title": "Inside Every Picture Book: Characters, Setting & Retelling a Story!",
       "timestamp": "2026-12-07T03:47:01.000Z",
       "meta": "Kindergarten • Read-aloud friendly literature reading",
-      "data": "## Inside Every Picture Book: Characters, Setting & Retelling a Story!\n\nEvery time we open a storybook, three big clues help us understand and share the tale!\n\n### 1. WHO Is in the Story? (Characters!)\n\nA **character** is a person, animal, or creature in a story who thinks, feels, or acts. A character might be a curious little fox, a brave kid in yellow boots, or a friendly turtle! Ask: **\"WHO is this story about?\"**\n\n### 2. WHERE and WHEN Does It Happen? (Setting!)\n\nThe **setting** tells **WHERE** the story takes place (a sunny forest, a cozy kitchen, a sandy beach) and **WHEN** it happens (a bright morning, a snowy winter afternoon, or starry nighttime!). Look closely at the **illustrations**—the pictures give awesome clues about both characters and setting!\n\n### 3. WHAT Happens First, Next, and Last? (Retell in Order!)\n\nGood readers **retell** a story in order using **key details** (the most important moments):\n- **Beginning:** Meet the characters and setting—and see what starts the adventure!\n- **Middle:** Follow the big problem or exciting action that happens next!\n- **Ending:** Find out how the problem gets solved and how the characters feel at last!\n\nWhen you look at both the **words** and the **illustrations**, you can ask and answer **Who? Where? What happened?** like a real Kindergarten Story Detective!"
+      "data": "## Inside Every Picture Book: Characters, Setting & Retelling a Story!\n\nEvery time we open a storybook, three big clues help us understand and share the tale!\n\n### 1. WHO Is in the Story? (Characters!)\n\nA **character** is a person, animal, or creature in a story who thinks, feels, or acts. A character might be a curious little fox, a brave kid in yellow boots, or a friendly turtle! Ask: **\"WHO is this story about?\"**\n\n### 2. WHERE and WHEN Does It Happen? (Setting!)\n\nThe **setting** tells **WHERE** the story takes place (a sunny forest, a cozy kitchen, a sandy beach) and **WHEN** it happens (a bright morning, a snowy winter afternoon, or starry nighttime!). Look closely at the **illustrations**—the pictures give awesome clues about both characters and setting!\n\n### 3. WHAT Happens First, Next, and Last? (Retell in Order!)\n\nGood readers **retell** a story in order using **key details** (the most important moments):\n- **Beginning:** Meet the characters and setting—and see what starts the adventure!\n- **Middle:** Follow the big problem or exciting action that happens next!\n- **Ending:** Find out how the problem gets solved and how the characters feel at last!\n\n### 4. Try a Mini Story Together!\n\nImagine a short picture book about **Benny the Bunny** hopping through a **snowy park in the morning**. At the **beginning**, Benny spots a hole in his blue mitten and his paws feel chilly! In the **middle**, Benny asks his friend Squirrel for help, and they search the bench where he dropped his spare mitten. At the **ending**, Squirrel finds the warm mitten hanging on a twig, and Benny grins and shares a carrot snack!\n\nNotice how the words and **illustrations** work together like a team. When you look closely at both, you can ask and answer **Who? Where? What happened?** like a real Kindergarten Story Detective!\n\n*(Read Aloud Pause: Pick a picture book on your shelf right now. Point to one **character** on the cover, describe the **setting**, and guess what might happen in the **beginning**!)*"
     },
     {
       "id": "scs-glossary",
@@ -614,7 +614,7 @@
       "type": "quiz",
       "title": "Check Your Story Detective Skills!",
       "timestamp": "2026-12-07T03:47:07.000Z",
-      "meta": "6 MCQ + 2 talking prompts • CCSS RL.K.1–K.7",
+      "meta": "6 MCQ + 2 oral/short answer • CCSS RL.K.1–K.7",
       "data": {
         "questions": [
           {
@@ -622,9 +622,9 @@
             "question": "In a story about a little brown bear looking for berries in a sunny forest, WHO is the CHARACTER?",
             "options": [
               "The little brown bear",
-              "The sunny forest",
-              "The front cover of the book",
-              "The shelf in the classroom"
+              "The sunny green forest",
+              "The front book cover",
+              "The tall wooden shelf"
             ],
             "correctAnswer": "The little brown bear",
             "conceptLabel": "identifying story characters"
@@ -633,22 +633,22 @@
             "type": "mcq",
             "question": "In a story about two kids building a sandcastle at a breezy beach in summer, what is the SETTING?",
             "options": [
-              "The two kids",
-              "A breezy beach in summer (where and when)",
-              "The plastic red shovel",
-              "The author’s pencil"
+              "The two playful children",
+              "The bright red shovel",
+              "A breezy beach in summer",
+              "The shiny blue bucket"
             ],
-            "correctAnswer": "A breezy beach in summer (where and when)",
+            "correctAnswer": "A breezy beach in summer",
             "conceptLabel": "identifying story setting where and when"
           },
           {
             "type": "mcq",
             "question": "In what order do we RETELL a story so a listener can follow along?",
             "options": [
-              "Ending first, then Beginning",
+              "Ending, then Middle, then Beginning",
               "Beginning, then Middle, then Ending",
-              "Only the cover page",
-              "Only the middle picture"
+              "Only the front and back book covers",
+              "Only the middle picture on one page"
             ],
             "correctAnswer": "Beginning, then Middle, then Ending",
             "conceptLabel": "retelling events in beginning-middle-ending sequence"
@@ -657,37 +657,49 @@
             "type": "mcq",
             "question": "A picture in a book shows a puppy hiding under a bed during a thunderstorm with big wide eyes. What clue does the ILLUSTRATION give us?",
             "options": [
-              "The puppy feels scared of the loud storm",
               "The puppy is swimming in an ocean",
               "It is a quiet sunny picnic at the zoo",
-              "Pictures never give clues about stories"
+              "Pictures never show story feelings",
+              "The puppy feels scared of the storm"
             ],
-            "correctAnswer": "The puppy feels scared of the loud storm",
+            "correctAnswer": "The puppy feels scared of the storm",
             "conceptLabel": "using illustrations to understand characters and setting"
           },
           {
             "type": "mcq",
             "question": "When a character solves their big problem and celebrates with their friends on the last page, which part of the story is that?",
             "options": [
-              "The Beginning",
-              "The Ending",
-              "The table of contents",
-              "The library card"
+              "The Beginning of the story",
+              "The Middle of the story",
+              "The Ending of the story",
+              "The Cover of the book"
             ],
-            "correctAnswer": "The Ending",
+            "correctAnswer": "The Ending of the story",
             "conceptLabel": "identifying the story ending"
           },
           {
             "type": "mcq",
             "question": "Which question helps you check a KEY DETAIL in a story?",
             "options": [
-              "What important thing did the character do when the problem started?",
-              "What color is the carpet in our hallway?",
-              "How heavy is a watermelon?",
-              "How many crayons are in the art bin?"
+              "What bright color is the hallway rug at school?",
+              "What important thing happened with the problem?",
+              "How heavy is a big green watermelon in a bag?",
+              "How many wax crayons sit inside the art bin?"
             ],
-            "correctAnswer": "What important thing did the character do when the problem started?",
+            "correctAnswer": "What important thing happened with the problem?",
             "conceptLabel": "asking and answering questions about key details"
+          },
+          {
+            "type": "shortAnswer",
+            "question": "Think of a picture book you love. Name ONE character (WHO) and tell the setting (WHERE or WHEN).",
+            "expectedAnswer": "Accept any real story character (person, animal, or toy) paired with where or when that story happens (such as a forest, bedroom, morning, or snowy night).",
+            "conceptLabel": "identifying story characters"
+          },
+          {
+            "type": "shortAnswer",
+            "question": "Why does retelling a story in order (Beginning, Middle, Ending) help your listener understand it?",
+            "expectedAnswer": "Starting at the beginning introduces the characters and problem before explaining how it was solved at the ending, so the story makes sense.",
+            "conceptLabel": "retelling events in beginning-middle-ending sequence"
           }
         ],
         "reflections": [

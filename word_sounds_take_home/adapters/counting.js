@@ -66,7 +66,7 @@ module.exports = {
       { id: 'model', label: 'Watch and listen', announce: 'Watch and listen',
         audio: clips.slice().concat(wordClip ? [wordClip] : []), gapMs: timings.modelBoxGapMs || 380,
         boxes: countBoxes.map(function (p, idx) { return { index: idx, lit: true, filled: true, label: p, clip: (item.phonemeClips && item.phonemeClips[idx]) || null }; }),
-        showCount: n, clearAfter: true },
+        showCount: n, fillInOrder: true, clearAfter: true },
     ];
   },
   render: function (item, ctx) {

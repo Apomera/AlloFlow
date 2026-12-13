@@ -31562,7 +31562,7 @@
     "previous_read_this_page_hint": "ናብ ዝሓለፈ ንጥረ-ነገር ገጽ ተመለስን ኣንብብን",
     "previous_read_this_page_start": "ድሮ ኣብ ቀዳማይ ንጥረ-ነገር ንባብ ኢኻ ዘለኻ።",
     "read_this_page_no_content": "ኣብዚ ስክሪን ዝንበብ ትሕዝቶ የለን።",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " ካብ ",
     "read_this_page_opened": "ኣንባቢ ገጽ ተኸፊቱ። ካበይ ከም እትጅምር ምረጽ።",
     "repeat_last_response": "ናይ መወዳእታ መልሲ ድገም",
     "repeat_last_response_done": "ናይ መወዳእታ መልሲ ተደጊሙ።",

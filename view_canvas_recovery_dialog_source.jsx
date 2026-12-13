@@ -159,7 +159,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
       if (!isCanvas) return null;
       const mode = canvasRecoveryVaultForm.mode;
       return (
-        <section aria-labelledby="recovery-protection-title" className="mb-5 rounded-2xl border border-violet-200 bg-violet-50 p-4">
+        <section aria-labelledby="recovery-protection-title" data-help-key="canvas_recovery_vault_protection" className="mb-5 rounded-2xl border border-violet-200 bg-violet-50 p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 id="recovery-protection-title" className="font-black text-slate-900">{t('storage.protect_gemini_canvas_recovery_workspaces') || 'Protect Gemini Canvas recovery workspaces'}</h3>
@@ -203,15 +203,15 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
               {mode === 'import-backup' ? renderCanvasRecoveryBackupImportForm() : (
                 <>
                   <div className="flex flex-wrap gap-2">
-                    <button type="button" disabled={Boolean(canvasRecoveryBusyId)} onClick={() => void lockCanvasRecoveryVault()}
+                    <button type="button" data-help-key="canvas_recovery_vault_lock" disabled={Boolean(canvasRecoveryBusyId)} onClick={() => void lockCanvasRecoveryVault()}
                       className="min-h-11 rounded-lg bg-violet-700 px-3 py-2 text-sm font-black text-white hover:bg-violet-800 disabled:opacity-60">{t('storage.lock_this_tab') || 'Lock this tab'}</button>
-                    <button type="button" onClick={() => void exportCanvasRecoveryVaultBackup()}
+                    <button type="button" data-help-key="canvas_recovery_vault_backup" onClick={() => void exportCanvasRecoveryVaultBackup()}
                       className="min-h-11 rounded-lg border border-violet-300 bg-white px-3 py-2 text-sm font-bold text-violet-900 hover:bg-violet-100">{t('storage.export_encrypted_backup') || 'Export encrypted backup'}</button>
-                    <button type="button" onClick={() => canvasRecoveryImportInputRef.current?.click()}
+                    <button type="button" data-help-key="canvas_recovery_vault_backup" onClick={() => canvasRecoveryImportInputRef.current?.click()}
                       className="min-h-11 rounded-lg border border-violet-300 bg-white px-3 py-2 text-sm font-bold text-violet-900 hover:bg-violet-100">{t('storage.import_encrypted_backup') || 'Import encrypted backup'}</button>
-                    <button type="button" onClick={() => { clearCanvasRecoveryVaultSecrets('change-password'); setCanvasRecoveryError(''); }}
+                    <button type="button" data-help-key="canvas_recovery_vault_password" onClick={() => { clearCanvasRecoveryVaultSecrets('change-password'); setCanvasRecoveryError(''); }}
                       className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100">{t('storage.change_password') || 'Change password'}</button>
-                    <button type="button" onClick={() => { clearCanvasRecoveryVaultSecrets('rotate-recovery'); setCanvasRecoveryError(''); }}
+                    <button type="button" data-help-key="canvas_recovery_vault_password" onClick={() => { clearCanvasRecoveryVaultSecrets('rotate-recovery'); setCanvasRecoveryError(''); }}
                       className="min-h-11 rounded-lg border border-slate-300 bg-white px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100">
                       {canvasRecoveryVaultState.recoveryEnabled ? (t('storage.replace_recovery_key') || 'Replace recovery key') : (t('storage.add_recovery_key') || 'Add recovery key')}
                     </button>
@@ -274,7 +274,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
       const changing = educatorAccessState.mode === 'change';
       const removing = educatorAccessState.mode === 'remove';
       return (
-        <section aria-labelledby="educator-access-code-title" className="mb-5 rounded-2xl border border-slate-200 p-4">
+        <section aria-labelledby="educator-access-code-title" data-help-key="canvas_recovery_educator_code" className="mb-5 rounded-2xl border border-slate-200 p-4">
           <div className="flex flex-wrap items-start justify-between gap-3">
             <div>
               <h3 id="educator-access-code-title" tabIndex={-1} className="font-black text-slate-900">{t('storage.educator_access_code') || 'Educator access code'}</h3>
@@ -418,7 +418,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                 onChange={event => setCanvasRecoveryVaultForm(current => ({ ...current, password: event.target.value }))}
                 className="mt-1 min-h-12 w-full rounded-xl border border-slate-300 px-3 py-2" />
             </label>
-            <button type="submit" disabled={Boolean(canvasRecoveryBusyId)}
+            <button type="submit" data-help-key="canvas_recovery_vault_unlock" disabled={Boolean(canvasRecoveryBusyId)}
               className="mt-3 min-h-12 w-full rounded-xl bg-indigo-700 px-4 py-3 font-black text-white hover:bg-indigo-800 disabled:opacity-60">
               {canvasRecoveryBusyId === 'vault-unlock' ? (t('storage.unlocking_and_verifying') || 'Unlocking and verifying…') : (t('storage.unlock_protected_saved_work') || 'Unlock protected saved work')}
             </button>
@@ -432,7 +432,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
               className="min-h-11 rounded-lg border border-violet-300 px-3 py-2 text-sm font-bold text-violet-900 hover:bg-violet-50">{t('storage.export_encrypted_backup') || 'Export encrypted backup'}</button>
             <button type="button" onClick={() => canvasRecoveryImportInputRef.current?.click()}
               className="min-h-11 rounded-lg border border-violet-300 px-3 py-2 text-sm font-bold text-violet-900 hover:bg-violet-50">{t('storage.import_encrypted_backup') || 'Import encrypted backup'}</button>
-            <button type="button" onClick={continueWithoutCanvasRecovery}
+            <button type="button" data-help-key="canvas_recovery_work_without" onClick={continueWithoutCanvasRecovery}
               className="min-h-11 rounded-lg border border-slate-300 px-3 py-2 text-sm font-bold text-slate-700 hover:bg-slate-100">{t('storage.work_without_unlocking') || 'Work without unlocking'}</button>
           </div>
           <p className="mt-3 text-xs leading-relaxed text-slate-600">{t('storage.if_you_work_without_unlocking_this') || 'If you work without unlocking, this tab will not save changes into protected recovery storage until you return and unlock it.'}</p>
@@ -667,6 +667,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
           role="presentation">
           <div ref={activeRecoveryDialogRef}
             data-canvas-recovery-dialog="true"
+            data-help-key="canvas_recovery_dialog_panel"
             role="dialog"
             aria-modal="true"
             aria-labelledby="canvas-recovery-title"
@@ -716,6 +717,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                 </p>
                 <div className="mt-4 grid gap-3 sm:grid-cols-2">
                   <button type="button" data-recovery-autofocus="true"
+                    data-help-key="canvas_recovery_retry_storage"
                     disabled={Boolean(canvasRecoveryBusyId)}
                     onClick={needsStorageApproval
                       ? () => void approveAndRetryCanvasRecoveryStorage()
@@ -723,7 +725,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                     className={`min-h-12 rounded-xl bg-indigo-700 px-4 py-3 font-black text-white hover:bg-indigo-800 disabled:opacity-60 ${_focusRing}`}>
                     {canvasRecoveryBusyId === 'storage-retry' ? _alloS2T("canvas_recovery.ui.checking", "Checking…") : (needsStorageApproval ? _alloS2T("canvas_recovery.ui.open_device_storage", "Open device storage") : _alloS2T("canvas_recovery.ui.retry_device_recovery", "Retry device recovery"))}
                   </button>
-                  <button type="button" disabled={Boolean(canvasRecoveryBusyId)}
+                  <button type="button" data-help-key="canvas_recovery_work_without" disabled={Boolean(canvasRecoveryBusyId)}
                     onClick={continueWithoutCanvasRecovery}
                     className={`min-h-12 rounded-xl border-2 border-slate-300 px-4 py-3 font-black text-slate-800 hover:bg-slate-100 disabled:opacity-60 ${_focusRing}`}>
                     {t('storage.work_without_recovery') || 'Work without device recovery'}
@@ -763,21 +765,22 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                   </div>
                   <div className="grid gap-3 sm:grid-cols-2">
                     <button type="button" data-recovery-autofocus="true"
+                      data-help-key="canvas_recovery_continue_work"
                       disabled={Boolean(canvasRecoveryBusyId)}
                       onClick={() => restoreCanvasWorkspaceSnapshot(latest)}
                       className={`min-h-12 rounded-xl bg-indigo-700 px-4 py-3 font-black text-white hover:bg-indigo-800 disabled:opacity-60 ${_focusRing}`}>
                       {canvasRecoveryBusyId === latest.id ? _alloS2T("canvas_recovery.ui.restoring", "Restoring…") : _alloS2T("canvas_recovery.ui.continue_previous_work", "Continue previous work")}
                     </button>
-                    <button type="button" disabled={Boolean(canvasRecoveryBusyId)} onClick={startFreshCanvasWorkspace}
+                    <button type="button" data-help-key="canvas_recovery_start_fresh" disabled={Boolean(canvasRecoveryBusyId)} onClick={startFreshCanvasWorkspace}
                       className={`min-h-12 rounded-xl border-2 border-slate-300 px-4 py-3 font-black text-slate-800 hover:bg-slate-100 ${_focusRing}`}>
                       {t('storage.start_fresh') || 'Start a fresh workspace'}
                     </button>
-                    <button type="button" disabled={Boolean(canvasRecoveryBusyId)} onClick={openCanvasRecoveryManager}
+                    <button type="button" data-help-key="canvas_recovery_manage_saved" disabled={Boolean(canvasRecoveryBusyId)} onClick={openCanvasRecoveryManager}
                       className={`min-h-12 rounded-xl border border-indigo-200 bg-indigo-50 px-4 py-3 font-bold text-indigo-800 hover:bg-indigo-100 ${_focusRing}`}>
                       {t('storage.manage_saved', { n: safeRecoverySnapshots.length, max: choiceRetention.maxSnapshots }) || ('Manage saved work (' + safeRecoverySnapshots.length + ' of ' + choiceRetention.maxSnapshots + ')')}
                     </button>
                     {isCanvas && (
-                    <button type="button" disabled={Boolean(canvasRecoveryBusyId)}
+                    <button type="button" data-help-key="canvas_recovery_import_project" disabled={Boolean(canvasRecoveryBusyId)}
                       onClick={() => canvasRecoveryImportInputRef?.current?.click()}
                       className={`min-h-12 rounded-xl border border-slate-300 px-4 py-3 text-center font-bold text-slate-700 hover:bg-slate-100 disabled:opacity-60 ${_focusRing}`}>
                       {t('storage.import_project') || 'Import project file'}
@@ -832,7 +835,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                   const capacityNearLimit = retention.overTarget || capacityCurrent >= capacityMax;
                   return (
                     <>
-                      <section aria-labelledby="storage-status-title" className="mb-5 rounded-2xl border border-slate-200 p-4">
+                      <section aria-labelledby="storage-status-title" data-help-key="canvas_recovery_storage_status" className="mb-5 rounded-2xl border border-slate-200 p-4">
                         <div className="flex flex-wrap items-center justify-between gap-3">
                           <div>
                             <h3 id="storage-status-title" className="font-black text-slate-900">{t('storage.status_title') || 'Storage status'}</h3>
@@ -907,7 +910,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                                 {m.have ? (
                                   <span className="shrink-0 rounded-md bg-emerald-50 px-2 py-1 text-xs font-black text-emerald-800">{'✓ '}{t('storage.model_on_device') || 'On this device'}</span>
                                 ) : (
-                                  <button type="button" onClick={m.onGet} disabled={!!safeModelStatus.busy}
+                                  <button type="button" data-help-key="canvas_recovery_speech_models" onClick={m.onGet} disabled={!!safeModelStatus.busy}
                                     className={`shrink-0 min-h-11 rounded-md border border-indigo-300 bg-white px-3 py-2 text-xs font-black text-indigo-800 hover:bg-indigo-50 disabled:opacity-50 ${_focusRing}`}>
                                     {safeModelStatus.busy === m.key
                                       ? (t('storage.model_downloading') || 'Downloading…')
@@ -957,7 +960,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                                           </button>
                                         </>
                                       ) : (
-                                        <button type="button" data-storage-dictionary-delete="true" onClick={() => setDictionaryDeleteConfirm(true)}
+                                        <button type="button" data-storage-dictionary-delete="true" data-help-key="canvas_recovery_dictionary_cache" onClick={() => setDictionaryDeleteConfirm(true)}
                                           className={`min-h-11 rounded-lg border border-red-300 bg-white px-3 py-2 text-sm font-bold text-red-800 hover:bg-red-50 ${_focusRing}`}>
                                           {t('storage.remediation_delete') || 'Delete'}
                                         </button>
@@ -992,7 +995,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                         )}
                       </section>
 
-                      <section aria-labelledby="storage-policy-title" className="mb-5 rounded-2xl border border-indigo-100 bg-indigo-50 p-4">
+                      <section aria-labelledby="storage-policy-title" data-help-key="canvas_recovery_retention_policy" className="mb-5 rounded-2xl border border-indigo-100 bg-indigo-50 p-4">
                         <h3 id="storage-policy-title" className="font-black text-slate-900">{t('storage.retention_title') || 'Retention policy'}</h3>
                         <p className="mt-1 text-xs leading-relaxed text-slate-600">
                           {t('storage.retention_intro') || 'Choose a tested policy instead of a manual MB limit. Pinned work and the newest workspace are never automatically removed.'}
@@ -1041,7 +1044,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                   || safeLastPdfAudit
                   || safeRecoverySnapshots.some(snapshot => snapshot?.workspace?.builderDraft)
                 ) && (
-                  <section aria-labelledby="storage-local-documents-title" className="mb-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
+                  <section aria-labelledby="storage-local-documents-title" data-help-key="canvas_recovery_local_documents" className="mb-3 rounded-2xl border border-emerald-200 bg-emerald-50 p-4">
                     <div className="flex flex-wrap items-start justify-between gap-3">
                       <div>
                         <h3 id="storage-local-documents-title" className="font-black text-slate-900">{t('storage.local_documents_title') || 'Local documents'}</h3>
@@ -1175,6 +1178,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                             <label htmlFor="canvas-recovery-workspace-search" className="sr-only">{_alloS2T("canvas_recovery.ui.search_saved_workspaces", "Search saved workspaces")}</label>
                             <input
                               id="canvas-recovery-workspace-search"
+                              data-help-key="canvas_recovery_workspace_filter"
                               type="search"
                               value={snapshotQuery}
                               onChange={(event) => setSnapshotQuery(event.target.value)}
@@ -1266,7 +1270,7 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                             {snapshot.assetPolicy === 'full' ? _alloS2T("canvas_recovery.ui.resource_pack_saved_with_supported_media", "Resource pack saved with supported media") : _alloS2T("canvas_recovery.ui.resource_history_and_settings_saved_omission", "Resource history and settings saved; omissions recorded")}
                           </div>
                         </div>
-                        <div className="flex flex-wrap gap-2">
+                        <div data-help-key="canvas_recovery_workspace_actions" className="flex flex-wrap gap-2">
                           {snapshot?.workspace?.builderDraft && (
                             <button type="button" data-recovery-autofocus={index === 0 ? 'true' : undefined}
                               disabled={Boolean(canvasRecoveryBusyId)}
@@ -1274,10 +1278,11 @@ function CanvasRecoveryDialogView(props) { if (props && typeof props.t === 'func
                               className={`min-h-11 rounded-lg bg-violet-700 px-3 py-2 text-sm font-bold text-white hover:bg-violet-800 disabled:opacity-60 ${_focusRing}`}>{_alloS2T("canvas_recovery.ui.open_document", "Open document")}</button>
                           )}
                           <button type="button" data-recovery-autofocus={index === 0 && !snapshot?.workspace?.builderDraft ? 'true' : undefined}
+                            data-help-key="canvas_recovery_workspace_actions"
                             disabled={Boolean(canvasRecoveryBusyId)}
                             onClick={() => restoreCanvasWorkspaceSnapshot(snapshot)}
                             className={`min-h-11 rounded-lg bg-indigo-700 px-3 py-2 text-sm font-bold text-white hover:bg-indigo-800 disabled:opacity-60 ${_focusRing}`}>{_alloS2T("canvas_recovery.ui.restore", "Restore")}</button>
-                          <button type="button" aria-pressed={snapshot.pinned === true}
+                          <button type="button" data-help-key="canvas_recovery_workspace_actions" aria-pressed={snapshot.pinned === true}
                             disabled={Boolean(canvasRecoveryBusyId)}
                             onClick={() => void setCanvasRecoverySnapshotPinned(snapshot.id, !snapshot.pinned)}
                             className={`min-h-11 rounded-lg border border-indigo-300 px-3 py-2 text-sm font-bold text-indigo-800 hover:bg-indigo-50 disabled:opacity-60 ${_focusRing}`}>

@@ -31562,7 +31562,7 @@
     "previous_read_this_page_hint": "ਪਿਛਲੀ ਪੰਨਾ ਆਈਟਮ ਤੇ ਜਾਓ ਅਤੇ ਪੜ੍ਹੋ",
     "previous_read_this_page_start": "ਤੁਸੀਂ ਪਹਿਲਾਂ ਹੀ ਪਹਿਲੀ ਪੜ੍ਹਨ ਆਈਟਮ ਤੇ ਹੋ।",
     "read_this_page_no_content": "ਇਸ ਸਕ੍ਰੀਨ ਤੇ ਪੜ੍ਹਨ ਯੋਗ ਕੋਈ ਸਮੱਗਰੀ ਨਹੀਂ ਹੈ।",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " / ",
     "read_this_page_opened": "ਪੰਨਾ ਰੀਡਰ ਖੁੱਲ੍ਹ ਗਿਆ। ਚੁਣੋ ਕਿ ਕਿੱਥੋਂ ਸ਼ੁਰੂ ਕਰਨਾ ਹੈ।",
     "repeat_last_response": "ਆਖਰੀ ਜਵਾਬ ਦੁਹਰਾਓ",
     "repeat_last_response_done": "ਆਖਰੀ ਜਵਾਬ ਦੁਹਰਾਇਆ ਗਿਆ।",

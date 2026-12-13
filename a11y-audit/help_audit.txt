@@ -2,10 +2,10 @@
   HELP MODE COVERAGE AUDIT
 ====================================================
 
-Files scanned: 1490
-Defined help keys (help_strings.js): 1557
-Referenced help keys (data-help-key attrs): 1453
-  - With definition: 1453
+Files scanned: 1630
+Defined help keys (help_strings.js): 1718
+Referenced help keys (data-help-key attrs): 1614
+  - With definition: 1614
   - MISSING definition: 0
 Dead entries (defined but never referenced): 104
 

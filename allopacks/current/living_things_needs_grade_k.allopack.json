@@ -40,7 +40,7 @@
       "timestamp": "2026-12-05T19:40:00.000Z",
       "meta": "Kindergarten • Read-aloud science guide • 4 auto-checking goals",
       "data": {
-        "body": "**Teacher & Family Note:** Turn on **Read Aloud** and observe real plants, pets, or park scenes together as you explore!\n\n1. Listen to **What Do Living Things Need?** together and look for clues in the pictures.\n2. Explore the **Nature Picture Glossary** and try the **Crossword** or **Word Scramble** with a helper.\n3. Open the **Lesson Pictures** (*Living vs. Nonliving & Plant Needs* and *Animal Needs & Garden Care*) and tap labels to check your science observations.\n4. Use the **Living Things Needs Poster** as a quick picture checklist.\n5. Play **Sort It: Living, Nonliving, or Survival Need?** and share your reason aloud.\n6. Take **Check Your Science Observations** together.\n7. Practice explaining with **Scientist Talk Starters** and **Nature Memory Tricks**.\n8. Plan a healthy home in **Design Challenge: Build a Cozy Classroom Plant & Habitat Plan!**\n\nChildren may point, speak aloud, draw, or tap answers with a partner or helper.",
+        "body": "Teacher & Family Note: Turn on *Read Aloud* and observe real plants, pets, or park scenes together as you explore!\n\n1. Listen to **What Do Living Things Need?** together and look for clues in the pictures.\n2. Explore **Nature & Living Needs Picture Glossary** and try the **Crossword** or **Word Scramble** with a helper.\n3. Open **Living vs. Nonliving & What Plants Need** and **What Animals Need & Caring for Plants**, and tap labels to check your science observations.\n4. Use **What Living Things Need Poster** as a quick picture checklist.\n5. Play **Sort It: Living, Nonliving, or Survival Need?** and share your reason aloud.\n6. Take **Check Your Science Observations** together.\n7. Practice explaining with **Scientist Talk Starters**, **Nature Scientist Memory Tricks**, and **Curious Nature Questions**.\n8. Plan a healthy home in **Design Challenge: Cozy Habitat & Garden Care Plan!**\n\nChildren may point, speak aloud, draw, or tap answers with a partner or helper.",
         "objectives": [
           {
             "id": "ks-goal-crossword",
@@ -647,7 +647,7 @@
       "type": "quiz",
       "title": "Check Your Science Observations",
       "timestamp": "2026-12-05T19:40:07.000Z",
-      "meta": "6 MCQ + 2 oral reflections • read-aloud friendly",
+      "meta": "6 MCQ + 2 oral/short answer • read-aloud friendly",
       "data": {
         "questions": [
           {
@@ -721,6 +721,18 @@
             ],
             "correctAnswer": "It gives the frog water, food, air, and safe shelter",
             "conceptLabel": "habitats meet needs"
+          },
+          {
+            "type": "shortAnswer",
+            "question": "Name TWO things a green plant needs to stay healthy and grow tall.",
+            "expectedAnswer": "Accept any two of: sunlight, water, air, or space/soil for roots.",
+            "conceptLabel": "plant needs"
+          },
+          {
+            "type": "shortAnswer",
+            "question": "Pick ONE living thing and ONE nonliving thing you might spot in a park, and tell how you know which is living.",
+            "expectedAnswer": "Accept any valid pair (for example, a tree or squirrel is living because it grows and needs water, air, and energy; a rock or bench is nonliving because it does not eat, drink, or grow).",
+            "conceptLabel": "living vs nonliving clues"
           }
         ],
         "reflections": [

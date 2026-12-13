@@ -52,6 +52,10 @@
     say('notice', '');
     page = name;
     pages.forEach(id => show(id, name === id));
+    if ($('class-script-panel')) {
+      show('class-script-panel', false);
+      doc.body.classList.remove('class-script-open');
+    }
     drafts.visit(name);
     show('resume', name === 'class' && !group);
     const making = name !== 'dashboard' && name !== 'progress';
@@ -287,6 +291,12 @@
     $('zip-options').replaceChildren();
     $('zip-groups').open = false;
     $('download').onclick = null;
+    if ($('class-di-script')) { $('class-di-script').hidden = true; $('class-di-script').onclick = null; }
+    if ($('class-script-panel')) {
+      show('class-script-panel', false);
+      doc.body.classList.remove('class-script-open');
+      if ($('class-script-body')) $('class-script-body').replaceChildren();
+    }
     $('version-find').value = '';
     say('recipient-names', '');
     say('not-included', '');
@@ -535,7 +545,166 @@
     show('approval', requiresReview && all);
     show('share', all);
     $('share').disabled = requiresReview;
+    const scriptBtn = $('class-di-script');
+    if (scriptBtn) {
+      const hasScript = typeof build.hasLiteracyScript === 'function' && build.hasLiteracyScript(variants);
+      scriptBtn.hidden = !hasScript;
+      scriptBtn.onclick = hasScript ? () => openClassScript(variants, data) : null;
+    }
     go('review');
+  }
+  function closeClassScript() {
+    if (!$('class-script-panel') || $('class-script-panel').hidden) return;
+    show('class-script-panel', false);
+    doc.body.classList.remove('class-script-open');
+    show('review', true);
+    if ($('class-di-script') && !$('class-di-script').hidden) $('class-di-script').focus();
+  }
+  function openClassScript(list, data) {
+    const panel = $('class-script-panel'), body = $('class-script-body'), missedBar = $('class-script-missed');
+    if (!panel || !body || typeof build.classTeacherScriptData !== 'function') {
+      const html = build.classTeacherScriptHtml(list, data);
+      if (html) save('Class-Teacher-Script.html', html, 'text/html;charset=utf-8');
+      return;
+    }
+    const model = build.classTeacherScriptData(list, data);
+    if (!model) return;
+    body.replaceChildren();
+    say('class-script-status', '');
+    let missedOrder = [], missedByRow = Object.create(null), rowControls = [], rowSeq = 0;
+    const updateMissed = () => {
+      if (!missedBar) return;
+      const unique = [], seen = Object.create(null);
+      missedOrder.forEach(rid => { const lbl = missedByRow[rid]; if (lbl && !seen[lbl]) { seen[lbl] = true; unique.push(lbl); } });
+      missedBar.replaceChildren();
+      if (!unique.length) { missedBar.hidden = true; return; }
+      missedBar.hidden = false;
+      add(missedBar, 'strong', 'Ask again before closing (' + unique.length + '): ');
+      add(missedBar, 'span', unique.join(', '));
+      const clr = button(missedBar, 'Clear marks', () => {
+        missedOrder = [];
+        missedByRow = Object.create(null);
+        rowControls.forEach(rc => {
+          rc.li.classList.remove('is-tally-ok', 'is-tally-miss');
+          rc.okBtn.setAttribute('aria-pressed', 'false');
+          rc.missBtn.setAttribute('aria-pressed', 'false');
+        });
+        updateMissed();
+      });
+      clr.className = 'bare';
+    };
+    updateMissed();
+
+    add(body, 'h3', '1. Group routing overview');
+    const tbl = add(body, 'table', undefined, 'cs-table');
+    const thead = add(tbl, 'thead');
+    const htr = add(thead, 'tr');
+    ['Group', 'Focus & level', 'Code names', 'Items'].forEach(h => add(htr, 'th', h));
+    const tbody = add(tbl, 'tbody');
+    model.groups.forEach(g => {
+      const tr = add(tbody, 'tr');
+      add(tr, 'td', 'Group ' + g.index);
+      add(tr, 'td', g.focusName + (g.diffName ? ' · ' + g.diffName : ''));
+      add(tr, 'td', g.codes.join(', '));
+      add(tr, 'td', g.countTxt);
+    });
+
+    add(body, 'h3', '2. Group-by-group prompts');
+    add(body, 'p', 'Record + (right on the first try) or \u2212 (missed, ask again before closing).', 'small');
+    model.groups.forEach(g => {
+      const sec = add(body, 'section', undefined, 'cs-group');
+      add(sec, 'h3', 'Group ' + g.index + ': ' + g.focusName + (g.diffName ? ' · ' + g.diffName : ''));
+      add(sec, 'p', 'Students: ' + g.codes.join(', ') + (g.desc ? ' · ' + g.desc : ''), 'small');
+      const turns = add(sec, 'ul', undefined, 'cs-turns');
+      [['My turn', g.model], ['Together', g.lead], ['Your turn', g.test]].forEach(([lbl, txt]) => {
+        const li = add(turns, 'li');
+        add(li, 'strong', lbl + ': ');
+        li.appendChild(doc.createTextNode('\u201c' + txt + '\u201d'));
+      });
+      if (g.passage) {
+        add(sec, 'div', g.passage.slice(0, 1200) + (g.passage.length > 1200 ? '\u2026' : ''), 'cs-passage');
+      } else if (g.items.length) {
+        const ul = add(sec, 'ul', undefined, 'cs-items');
+        g.items.forEach(it => {
+          const rid = 'cs' + (++rowSeq);
+          const li = add(ul, 'li', undefined, 'cs-item');
+          const txt = add(li, 'span');
+          add(txt, 'strong', it.primary);
+          if (it.secondary) txt.appendChild(doc.createTextNode(': ' + it.secondary));
+          const liveWrap = add(li, 'span', undefined, 'cs-tally no-print');
+          liveWrap.setAttribute('role', 'group');
+          liveWrap.setAttribute('aria-label', 'Record ' + it.primary);
+          const okBtn = add(liveWrap, 'button', '+', 'cs-tally-btn');
+          okBtn.type = 'button';
+          okBtn.setAttribute('data-di-mark', 'ok');
+          okBtn.setAttribute('aria-pressed', 'false');
+          okBtn.setAttribute('aria-label', it.primary + ': right on first try');
+          const missBtn = add(liveWrap, 'button', '\u2212', 'cs-tally-btn');
+          missBtn.type = 'button';
+          missBtn.setAttribute('data-di-mark', 'miss');
+          missBtn.setAttribute('aria-pressed', 'false');
+          missBtn.setAttribute('aria-label', it.primary + ': missed, ask again');
+          okBtn.onclick = () => {
+            const next = okBtn.getAttribute('aria-pressed') !== 'true';
+            okBtn.setAttribute('aria-pressed', String(next));
+            missBtn.setAttribute('aria-pressed', 'false');
+            li.classList.toggle('is-tally-ok', next);
+            li.classList.remove('is-tally-miss');
+            delete missedByRow[rid];
+            updateMissed();
+          };
+          missBtn.onclick = () => {
+            const next = missBtn.getAttribute('aria-pressed') !== 'true';
+            missBtn.setAttribute('aria-pressed', String(next));
+            okBtn.setAttribute('aria-pressed', 'false');
+            li.classList.toggle('is-tally-miss', next);
+            li.classList.remove('is-tally-ok');
+            if (next) {
+              if (!missedOrder.includes(rid)) missedOrder.push(rid);
+              missedByRow[rid] = it.primary;
+            } else {
+              delete missedByRow[rid];
+            }
+            updateMissed();
+          };
+          rowControls.push({ li, okBtn, missBtn });
+          add(li, 'span', '[ ] +   [ ] \u2212', 'cs-tally-print');
+        });
+      }
+    });
+
+    add(body, 'h3', '3. Fix a miss right away (4 steps)');
+    const olFix = add(body, 'ol');
+    [
+      'My turn: Give the exact sound, word, or meaning clearly right away.',
+      'Together: Say or read it together once or twice until firm.',
+      'Your turn: Ask the student to try the same item independently.',
+      'Come back later: Move on for two items, then return to every item with a minus sign before closing.'
+    ].forEach(stepTxt => add(olFix, 'li', stepTxt));
+
+    if ($('class-script-print')) $('class-script-print').onclick = () => { if (typeof w.print === 'function') w.print(); };
+    if ($('class-script-copy')) $('class-script-copy').onclick = () => {
+      const plain = build.classTeacherScriptText(list, data);
+      const done = () => say('class-script-status', 'Copied the Class Teacher Script.');
+      if (w.navigator && w.navigator.clipboard && typeof w.navigator.clipboard.writeText === 'function') {
+        w.navigator.clipboard.writeText(plain).then(done, () => say('class-script-status', 'Copy unavailable in this browser; use Print or Download HTML.'));
+      } else {
+        say('class-script-status', 'Copy unavailable in this browser; use Print or Download HTML.');
+      }
+    };
+    if ($('class-script-download')) $('class-script-download').onclick = () => {
+      const html = build.classTeacherScriptHtml(list, data);
+      if (html) {
+        save('Class-Teacher-Script.html', html, 'text/html;charset=utf-8');
+        say('class-script-status', 'Downloaded Class-Teacher-Script.html.');
+      }
+    };
+    if ($('class-script-back')) $('class-script-back').onclick = closeClassScript;
+
+    show('review', false);
+    show('class-script-panel', true);
+    doc.body.classList.add('class-script-open');
+    if ($('class-script-title')) $('class-script-title').focus();
   }
   focuses($('today'));
   const languages = w.AlloPacketClassDraft.languages;

@@ -31960,7 +31960,7 @@
     "previous_read_this_page_hint": "ಹಿಂದಿನ ಪುಟದ ಅಂಶಕ್ಕೆ ಹೋಗಿ ಅದನ್ನು ಓದಿ",
     "previous_read_this_page_start": "ನೀವು ಈಗಾಗಲೇ ಮೊದಲ ಓದುವ ಅಂಶದಲ್ಲಿದ್ದೀರಿ.",
     "read_this_page_no_content": "ಈ ಪರದೆಯಲ್ಲಿ ಓದಬಹುದಾದ ವಿಷಯ ಯಾವುದೂ ಇಲ್ಲ.",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " / ",
     "read_this_page_opened": "ಪುಟ ರೀಡರ್ ತೆರೆಯಲಾಗಿದೆ. ಎಲ್ಲಿಂದ ಪ್ರಾರಂಭಿಸಬೇಕು ಎಂದು ಆರಿಸಿ.",
     "repeat_last_response": "ಕೊನೆಯ ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಪುನರಾವರ್ತಿಸಿ",
     "repeat_last_response_done": "ಕೊನೆಯ ಪ್ರತಿಕ್ರಿಯೆಯನ್ನು ಪುನರಾವರ್ತಿಸಲಾಗಿದೆ.",

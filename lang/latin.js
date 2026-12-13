@@ -25353,7 +25353,7 @@
     "previous_read_this_page_hint": "Ad priorem rem paginae redi et eam lege",
     "previous_read_this_page_start": "Iam ad primam rem legendi es.",
     "read_this_page_no_content": "Nullum argumentum legibile in hac tabula est.",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " ex ",
     "read_this_page_opened": "Lector paginae apertus est. Elige unde incipias.",
     "repeat_last_response": "Ultimum responsum repete",
     "repeat_last_response_done": "Ultimum responsum repetitum est.",

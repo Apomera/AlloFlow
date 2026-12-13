@@ -1,6 +1,6 @@
 # AlloBot: the assistant that talks with you
 
-AlloBot is AlloFlow's built-in assistant. You can type to it or talk to it, ask questions about your lesson, or ask it to do things in the app. As of the August 2026 update, conversation comes first: you can speak to it naturally, and it will never scold you for not using a command.
+AlloBot is AlloFlow's built-in assistant. You can type to it or talk to it, ask questions about your lesson, or ask it to do things in the app. Conversation comes first: you can speak to it naturally, and it will never scold you for not using a command.
 
 If you are new to AlloFlow, read [Start here](01-start-here.md) first. AlloBot helps most once you have a lesson to talk about.
 

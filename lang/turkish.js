@@ -31960,7 +31960,7 @@
     "previous_read_this_page_hint": "Sayfadaki önceki öğeye geçer ve okur",
     "previous_read_this_page_start": "Zaten ilk okuma öğesindesiniz.",
     "read_this_page_no_content": "Bu ekranda okunabilir içerik yok.",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " / ",
     "read_this_page_opened": "Sayfa okuyucu açıldı. Nereden başlayacağınızı seçin.",
     "repeat_last_response": "Son yanıtı tekrarla",
     "repeat_last_response_done": "Son yanıt tekrarlandı.",

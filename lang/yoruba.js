@@ -31714,7 +31714,7 @@
     "previous_read_this_page_hint": "Lọ sí kí o sì ka nǹkan ojú-ìwé tẹ́lẹ̀",
     "previous_read_this_page_start": "O ti wà ní nǹkan kíkà àkọ́kọ́ tẹ́lẹ̀.",
     "read_this_page_no_content": "Kò sí àkóónú tí ó ṣeé kà lórí ojú-ìbòjú yìí.",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " nínú ",
     "read_this_page_opened": "A ti ṣí olùka ojú-ìwé. Yan ibi tí o ó ti bẹ̀rẹ̀.",
     "repeat_last_response": "Tún ìdáhùn ìkẹyìn sọ",
     "repeat_last_response_done": "A ti tún ìdáhùn ìkẹyìn sọ.",

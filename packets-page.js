@@ -49,6 +49,7 @@
         ['Understanding a passage', 'packets-maze.html#check-mode']
       ] },
       'reading-together': { parent: 'teach', title: 'What would help your class?', choices: [
+        ['Teach sounds step by step', 'packets-make.html#teach=1'],
         ['Present or print word cards', 'packets-present-export.html'],
         ['Read a passage aloud', 'packets-read-along.html'],
         ['Make a choice board or writing activity', 'packets-choice.html'],
@@ -171,6 +172,7 @@
     {
       label: 'Packs & playlists',
       links: [
+        ['packets-class.html', 'Make for my class'],
         ['packets-packs.html', 'Starter Pack Library'],
         ['packets-playlist.html', 'Unit Playlists'],
         ['packets-compile.html', 'Bring In from AlloFlow'],
@@ -271,11 +273,62 @@
       var action = document.getElementById(id);
       if (action) buttons.appendChild(action);
     });
+    // 2026-12-12: Keep the maker's Teacher script reachable in Together and On a device modes
+    // without moving it out of On paper (and after `share`, which stays the first button in Together).
+    var scriptSrc = sheet.querySelector('#print-di-script, #print-vocab-di-script, #print-maze-di-script, #print-choice-di-script, #sr-di-script, #preview-script, #download-script');
+    var scriptLabel = scriptSrc && (scriptSrc.id === 'download-script' || scriptSrc.id === 'preview-script')
+      ? 'Teacher script (read-aloud)' : 'Teacher script';
+    var togetherScript = null, deviceScript = null;
+    if (scriptSrc) {
+      togetherScript = node('button', 'btn', scriptLabel);
+      togetherScript.id = 'together-teacher-script';
+      togetherScript.setAttribute('data-together-script', '1');
+      togetherScript.hidden = !!scriptSrc.hidden || !!scriptSrc.disabled;
+      togetherScript.addEventListener('click', function () {
+        if (!scriptSrc.hidden && !scriptSrc.disabled) scriptSrc.click();
+      });
+      buttons.appendChild(togetherScript);
+    }
+    // 2026-12-12: Surface direct Sound Teaching Sequences (Watch · Say · Try) in Together and On a device modes
+    // outside of Dynamic check, keeping `share` first in .output-together.
+    var teachSrc = sheet.querySelector('#open-sound-teach');
+    var togetherTeach = null, deviceTeach = null;
+    if (teachSrc) {
+      var teachLabel = String(teachSrc.textContent || 'Teach sounds (Watch \u00b7 Say \u00b7 Try)').trim();
+      togetherTeach = node('button', 'btn', teachLabel);
+      togetherTeach.id = 'together-teach-sounds';
+      togetherTeach.setAttribute('data-together-sound-teach', '1');
+      togetherTeach.hidden = !!teachSrc.hidden || !!teachSrc.disabled;
+      togetherTeach.addEventListener('click', function () {
+        if (!teachSrc.hidden && !teachSrc.disabled) teachSrc.click();
+      });
+      buttons.appendChild(togetherTeach);
+    }
     together.append(message, buttons);
     sheet.insertBefore(together, row);
     var more = node('details', 'output-more');
     more.appendChild(node('summary', '', 'More file options'));
     var extras = node('div', 'output-buttons');
+    if (scriptSrc) {
+      deviceScript = node('button', 'btn btn-small', scriptLabel);
+      deviceScript.id = 'device-teacher-script';
+      deviceScript.setAttribute('data-device-script', '1');
+      deviceScript.hidden = !!scriptSrc.hidden || !!scriptSrc.disabled;
+      deviceScript.addEventListener('click', function () {
+        if (!scriptSrc.hidden && !scriptSrc.disabled) scriptSrc.click();
+      });
+      extras.appendChild(deviceScript);
+    }
+    if (teachSrc) {
+      deviceTeach = node('button', 'btn btn-small', String(teachSrc.textContent || 'Teach sounds (Watch \u00b7 Say \u00b7 Try)').trim());
+      deviceTeach.id = 'device-teach-sounds';
+      deviceTeach.setAttribute('data-device-sound-teach', '1');
+      deviceTeach.hidden = !!teachSrc.hidden || !!teachSrc.disabled;
+      deviceTeach.addEventListener('click', function () {
+        if (!teachSrc.hidden && !teachSrc.disabled) teachSrc.click();
+      });
+      extras.appendChild(deviceTeach);
+    }
     var quickNaming = sheet.querySelector('#open-symbol-runner');
     if (quickNaming) extras.appendChild(quickNaming);
     more.appendChild(extras);
@@ -297,6 +350,16 @@
       share.hidden = !named || !toggle || toggle.hidden;
       buttons.classList.toggle('needs-shared-file', !!named);
       present.hidden = !!named || !ready;
+      if (scriptSrc) {
+        var hideScript = !!scriptSrc.hidden || !!scriptSrc.disabled;
+        if (togetherScript) togetherScript.hidden = hideScript;
+        if (deviceScript) deviceScript.hidden = hideScript;
+      }
+      if (teachSrc) {
+        var hideTeach = !!teachSrc.hidden || !!teachSrc.disabled;
+        if (togetherTeach) togetherTeach.hidden = hideTeach;
+        if (deviceTeach) deviceTeach.hidden = hideTeach;
+      }
       if (!runner) {
         if (present.hidden) present.removeAttribute('href');
         else present.href = url.replace('.html#', '.html?present=1#');
@@ -325,6 +388,8 @@
     var availability = new window.MutationObserver(sync);
     availability.observe(preview, { attributes: true, attributeFilter: ['href', 'hidden', 'disabled'] });
     availability.observe(save, { attributes: true, attributeFilter: ['hidden'] });
+    if (scriptSrc) availability.observe(scriptSrc, { attributes: true, attributeFilter: ['hidden', 'disabled'] });
+    if (teachSrc) availability.observe(teachSrc, { attributes: true, attributeFilter: ['hidden', 'disabled'] });
     if (names) names.addEventListener('input', function () {
       // The maker and class-list controls update from this same event.
       Promise.resolve().then(sync);

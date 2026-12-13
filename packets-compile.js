@@ -50,7 +50,7 @@
     opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
     andika: { id: 'andika', label: 'Andika (SIL)', css: 'Andika, Verdana, sans-serif', docx: 'Andika' }
   };
-  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
+  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl'];
   var WS_BILINGUAL_FALLBACK = {
     es: { code: 'es', name: 'Spanish', nativeName: 'Espa\u00f1ol', dir: 'ltr', directionsHeading: 'Instrucciones (Espa\u00f1ol)', directionsText: 'Lee con atenci\u00f3n y completa cada actividad. Puedes tomar tu tiempo y revisar tu trabajo.' },
     fr: { code: 'fr', name: 'French', nativeName: 'Fran\u00e7ais', dir: 'ltr', directionsHeading: 'Consignes (Fran\u00e7ais)', directionsText: 'Lis attentivement et compl\u00e8te chaque activit\u00e9. Tu peux prendre ton temps et v\u00e9rifier ton travail.' },
@@ -65,7 +65,15 @@
     ln: { code: 'ln', name: 'Lingala', nativeName: 'Ling\u00e1la', dir: 'ltr', directionsHeading: 'Malako (Ling\u00e1la)', directionsText: 'T\u00e1ng\u00e1 mal\u00e1mu mpe silis\u00e1 mosala mokomoko. Okoki kozwa nt\u00e1ngo na yo mpe kotala mosala na yo lisusu.' },
     rw: { code: 'rw', name: 'Kinyarwanda', nativeName: 'Ikinyarwanda', dir: 'ltr', directionsHeading: 'Amabwiriza (Ikinyarwanda)', directionsText: 'Soma witonze, maze urangize buri gikorwa. Ushobora gufata umwanya wawe no gusubiramo umukoro wawe.' },
     rn: { code: 'rn', name: 'Kirundi', nativeName: 'Ikirundi', dir: 'ltr', directionsHeading: 'Amabwirizwa (Ikirundi)', directionsText: 'Soma witonze, maze uheze igikorwa cose. Urashobora gufata umwanya wawe no gusubiramwo igikorwa cawe.' },
-    ps: { code: 'ps', name: 'Pashto', nativeName: '\u067e\u069a\u062a\u0648', dir: 'rtl', directionsHeading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', directionsText: '\u067e\u0647 \u067e\u0627\u0645 \u0633\u0631\u0647 \u0648\u0644\u0648\u0644\u0626 \u0627\u0648 \u0647\u0631 \u0641\u0639\u0627\u0644\u06cc\u062a \u0628\u0634\u067e\u0693 \u06a9\u0693\u0626. \u062a\u0627\u0633\u0648 \u06a9\u0648\u0644\u06cc \u0634\u0626 \u062e\u067e\u0644 \u0648\u062e\u062a \u0648\u0627\u062e\u0644\u0626 \u0627\u0648 \u062e\u067e\u0644 \u06a9\u0627\u0631 \u0628\u06cc\u0627 \u0648\u06ab\u0648\u0631\u0626.' }
+    ps: { code: 'ps', name: 'Pashto', nativeName: '\u067e\u069a\u062a\u0648', dir: 'rtl', directionsHeading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', directionsText: '\u067e\u0647 \u067e\u0627\u0645 \u0633\u0631\u0647 \u0648\u0644\u0648\u0644\u0626 \u0627\u0648 \u0647\u0631 \u0641\u0639\u0627\u0644\u06cc\u062a \u0628\u0634\u067e\u0693 \u06a9\u0693\u0626. \u062a\u0627\u0633\u0648 \u06a9\u0648\u0644\u06cc \u0634\u0626 \u062e\u067e\u0644 \u0648\u062e\u062a \u0648\u0627\u062e\u0644\u0626 \u0627\u0648 \u062e\u067e\u0644 \u06a9\u0627\u0631 \u0628\u06cc\u0627 \u0648\u06ab\u0648\u0631\u0626.' },
+    uk: { code: 'uk', name: "Ukrainian", nativeName: "Українська", dir: 'ltr', directionsHeading: "Вказівки (Українська)", directionsText: "Уважно читай і виконуй кожне завдання. Можеш не поспішати й перевіряти свою роботу." },
+    ru: { code: 'ru', name: "Russian", nativeName: "Русский", dir: 'ltr', directionsHeading: "Инструкции (Русский)", directionsText: "Внимательно читай и выполняй каждое задание. Можно не спешить и проверять свою работу." },
+    hi: { code: 'hi', name: "Hindi", nativeName: "हिन्दी", dir: 'ltr', directionsHeading: "निर्देश (हिन्दी)", directionsText: "ध्यान से पढ़ो और हर गतिविधि पूरी करो। तुम अपना समय ले सकते हो और अपना काम जाँच सकते हो।" },
+    bn: { code: 'bn', name: "Bengali", nativeName: "বাংলা", dir: 'ltr', directionsHeading: "নির্দেশনা (বাংলা)", directionsText: "মন দিয়ে পড়ো এবং প্রতিটি কাজ সম্পূর্ণ করো। তুমি সময় নিয়ে নিজের কাজ যাচাই করতে পারো।" },
+    ur: { code: 'ur', name: "Urdu", nativeName: "اردو", dir: 'rtl', directionsHeading: "ہدایات (اردو)", directionsText: "غور سے پڑھو اور ہر سرگرمی مکمل کرو۔ تم اپنا وقت لے سکتے ہو اور اپنا کام جانچ سکتے ہو۔" },
+    ne: { code: 'ne', name: "Nepali", nativeName: "नेपाली", dir: 'ltr', directionsHeading: "निर्देशन (नेपाली)", directionsText: "ध्यान दिएर पढ अनि हरेक क्रियाकलाप पूरा गर। तिमी आफ्नै समय लिएर आफ्नो काम जाँच्न सक्छौ।" },
+    ko: { code: 'ko', name: "Korean", nativeName: "한국어", dir: 'ltr', directionsHeading: "안내 (한국어)", directionsText: "주의 깊게 읽고 각 활동을 완성해 보세요. 천천히 풀고 답을 확인해도 됩니다." },
+    tl: { code: 'tl', name: "Tagalog", nativeName: "Tagalog", dir: 'ltr', directionsHeading: "Mga tagubilin (Tagalog)", directionsText: "Magbasa nang mabuti at tapusin ang bawat gawain. Maaari kang maglaan ng oras at suriin ang iyong gawa." }
   };
 
   function wsEsc(val) {
@@ -100,7 +108,7 @@
     if (!code) return null;
     var fb = WS_BILINGUAL_FALLBACK[code];
     var mod = bilingual || (window && (window.AlloPacketStationBilingual || window.AlloStationBilingual));
-    var src = mod && mod.LANGUAGES && mod.LANGUAGES[code] ? mod.LANGUAGES[code] : null;
+    var src = mod && ((typeof mod.getLanguagePack === 'function' && mod.getLanguagePack(code)) || (mod.LANGUAGES && mod.LANGUAGES[code])) || null;
     var str = src && src.strings ? src.strings : null;
     var isCheck = typeof isCheckArg === 'boolean' ? isCheckArg : !!(state && (state.mode === 'probe' || state.mode === 'check'));
     var checkIntro = (str && str.intro_check) || (mod && mod.CHECK_INTROS && mod.CHECK_INTROS[code]) || '';
@@ -380,12 +388,14 @@
     var host = $('bilingual-langs');
     if (!host) return;
     host.textContent = '';
-    var codes = bilingual && Array.isArray(bilingual.SUPPORTED_LANGUAGES)
-      ? bilingual.SUPPORTED_LANGUAGES
-      : ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
+    var codes = bilingual && Array.isArray(bilingual.ALL_LANGUAGES)
+      ? bilingual.ALL_LANGUAGES
+      : (bilingual && Array.isArray(bilingual.SUPPORTED_LANGUAGES)
+        ? bilingual.SUPPORTED_LANGUAGES
+        : ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl']);
     var map = (bilingual && bilingual.LANGUAGES) || {};
     codes.forEach(function (code) {
-      var info = map[code] || { code: code, name: code.toUpperCase(), nativeName: '' };
+      var info = (bilingual && typeof bilingual.getLanguagePack === 'function' ? bilingual.getLanguagePack(code) : null) || map[code] || WS_BILINGUAL_FALLBACK[code] || { code: code, name: code.toUpperCase(), nativeName: '' };
       var lbl = el('label', 'pill');
       var cb = document.createElement('input');
       cb.type = 'checkbox';
@@ -400,14 +410,14 @@
         }
         remember();
         updateSupportsNow();
-        if (bilingual && typeof bilingual.renderBilingualPreview === 'function') bilingual.renderBilingualPreview(document, host, state.homeLanguages);
+        if (bilingual && typeof bilingual.renderBilingualPreview === 'function') bilingual.renderBilingualPreview(document, host, state.homeLanguages, { allLanguages: true });
       });
       lbl.appendChild(cb);
       lbl.appendChild(el('span', '', info.name + (info.nativeName ? ' (' + info.nativeName + ')' : '')));
       host.appendChild(lbl);
     });
     updateSupportsNow();
-    if (bilingual && typeof bilingual.renderBilingualPreview === 'function') bilingual.renderBilingualPreview(document, host, state.homeLanguages);
+    if (bilingual && typeof bilingual.renderBilingualPreview === 'function') bilingual.renderBilingualPreview(document, host, state.homeLanguages, { allLanguages: true });
   }
 
   function updateSupportsNow() {

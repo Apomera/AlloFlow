@@ -777,7 +777,7 @@
     if ($('cat-done-title')) $('cat-done-title').textContent = hideTeacher ? 'All done!' : 'Check summary';
     if ($('cat-student-done-msg')) $('cat-student-done-msg').hidden = !hideTeacher;
     if ($('cat-teacher-summary')) $('cat-teacher-summary').open = !hideTeacher;
-    ['cat-open-results', 'cat-download-docx', 'cat-copy-summary', 'cat-print-summary', 'cat-make-practice'].forEach(function (id) {
+    ['cat-open-results', 'cat-download-docx', 'cat-copy-summary', 'cat-print-summary', 'cat-make-practice', 'cat-open-script'].forEach(function (id) {
       if ($(id)) $(id).hidden = hideTeacher;
     });
     $('cat-done-lead').textContent = codeName + ' · ' + sum.poolLabel + ' · ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right (' + sum.totalAutomatic + ' quick) · ' + api.tierLine(sum) + '.';
@@ -796,16 +796,19 @@
     var nextBox = $('cat-next-box');
     nextBox.textContent = '';
     var link = $('cat-make-practice');
+    var scriptLink = $('cat-open-script');
     if (sum.teachNext) {
       var info = sum.teachNext.info;
       nextBox.appendChild(el('h3', '', 'Suggested next step: Step ' + info.tier + ' — ' + info.name));
       var missedNote = sum.missedWords.length ? (' Missed words: ' + sum.missedWords.slice(0, 8).join(', ') + '.') : '';
       nextBox.appendChild(el('p', '', info.description + ' Recommended phonics and sound activities: ' + info.activityNames.join(', ') + '.' + missedNote));
       if (link) link.href = 'packets-make.html#activities=' + encodeURIComponent(info.activities.join(',')) + ';from=cat';
+      if (scriptLink) scriptLink.href = 'packets-make.html#activities=' + encodeURIComponent(info.activities.join(',')) + '&script=1';
     } else {
       nextBox.appendChild(el('h3', '', 'All checked decoding steps were solid and quick'));
       nextBox.appendChild(el('p', '', 'No lower decoding pattern was missed in this check. Continue with vocabulary, multisyllabic reading, or Maze reading practice.'));
       if (link) link.href = 'packets-make.html';
+      if (scriptLink) scriptLink.href = 'packets-make.html#script=1';
     }
     syncBiUi();
     renderSummaryQr();

@@ -13,8 +13,8 @@
     manip_fraction_bars: 'One problem per line: equiv|exact|add, TargetFrac (e.g. 2/4), Prompt, optional refs (1/2 or 1/2+1/4), optional hint. Or: compare | 2/3 > 3/6 | Prompt | optional hint.',
     manip_number_line: 'One problem per line: Start | Target | Min..Max (or Min..Max/4 for fourths) | Prompt | optional hint. Example: 6 | 13 | 0..20 | Start at 6 and hop +7.',
     manip_balance_scale: 'One problem per line: Equation (ax + b = c) | Prompt | optional hint. Example: 2x + 2 = 10 | Solve 2x + 2 = 10 on the balance scale.',
-    manip_clock: 'One problem per line: set | TargetTime | Prompt | optional hint | optional example=... OR elapsed | StartTime | TargetTime | Prompt | optional hint. Example: elapsed | 2:15 PM | 3:00 PM | Start at 2:15 PM. Add 45 minutes.',
-    manip_area_model: 'One problem per line: array | RowsxCols | Prompt | optional hint OR partial | 2digitx1digit | Prompt | optional hint. Example: partial | 14x6 | Split 14 x 6 into Tens and Ones.',
+    manip_clock: 'One problem per line: set | TargetTime | Prompt | optional hint OR read | TargetTime | Prompt | optional hint OR elapsed | StartTime | TargetTime | Prompt | optional hint. Example: read | 3:15 | Read the analog clock.',
+    manip_area_model: 'One problem per line: array | RowsxCols | Prompt | optional hint OR partial | 2digitx1digit | Prompt | optional hint OR partial2x2 | 2digitx2digit | Prompt | optional hint. Example: partial2x2 | 14x23 | Use the 4-box area model.',
   };
 
   var $ = function (id) { return document.getElementById(id); };
@@ -64,7 +64,7 @@
       if (!term || term === '__proto__' || term === 'constructor' || term === 'prototype') return;
       var entry = {};
       parts.slice(1).forEach(function (seg) {
-        var m = /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)\s*:\s*(.+)$/i.exec(seg);
+        var m = /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)\s*:\s*(.+)$/i.exec(seg);
         if (m) entry[m[1].toLowerCase()] = m[2].trim();
       });
       if (Object.keys(entry).length) out[term] = entry;
@@ -150,7 +150,7 @@
         fontFamily: (f === 'arial' || f === 'lexend' || f === 'atkinson' || f === 'opendyslexic' || f === 'andika') ? f : '',
         pageSize: (p === 'letter' || p === 'a4') ? p : '',
         form: frm,
-        bilingualLang: (bi === 'es' || bi === 'fr' || bi === 'zh' || bi === 'ar' || bi === 'vi' || bi === 'pt' || bi === 'so' || bi === 'ht' || bi === 'sw' || bi === 'fa' || bi === 'ln' || bi === 'rw' || bi === 'rn' || bi === 'ps') ? bi : '',
+        bilingualLang: /^(es|fr|zh|ar|vi|pt|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(bi) ? bi : '',
       };
     } catch (_) {
       return empty;
@@ -190,7 +190,7 @@
         });
       }
       if (Array.isArray(parsed.homeLanguages)) {
-        base.homeLanguages = parsed.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps)$/.test(c); });
+        base.homeLanguages = parsed.homeLanguages.filter(function (c) { return /^(es|pt|fr|ar|vi|zh|so|ht|sw|fa|ln|rw|rn|ps|uk|ru|hi|bn|ur|ne|ko|tl)$/.test(c); });
       }
       if (typeof parsed.glossaryText === 'string') base.glossaryText = parsed.glossaryText;
       base.stationMode = !!parsed.stationMode;
@@ -269,10 +269,10 @@
     var box = $('bilingual-langs');
     if (!box) return;
     box.textContent = '';
-    var langs = (bilingualMod && bilingualMod.SUPPORTED_LANGUAGES) || ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
+    var langs = (bilingualMod && (bilingualMod.ALL_LANGUAGES || bilingualMod.SUPPORTED_LANGUAGES)) || ['es', 'pt', 'fr', 'ar', 'vi', 'zh', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl'];
     var packs = (bilingualMod && bilingualMod.LANGUAGES) || {};
     langs.forEach(function (code) {
-      var pack = packs[code] || { name: code.toUpperCase(), nativeName: code.toUpperCase() };
+      var pack = (bilingualMod && typeof bilingualMod.getLanguagePack === 'function' ? bilingualMod.getLanguagePack(code) : null) || packs[code] || WS_BILINGUAL_FALLBACK[code] || { name: code.toUpperCase(), nativeName: code.toUpperCase() };
       var lbl = el('label', 'pill');
       var cb = document.createElement('input');
       cb.type = 'checkbox';
@@ -284,13 +284,13 @@
         else if (!cb.checked && idx >= 0) state.homeLanguages.splice(idx, 1);
         remember();
         updateSupportsSummary();
-        if (bilingualMod && typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, box, state.homeLanguages);
+        if (bilingualMod && typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, box, state.homeLanguages, { allLanguages: true });
       });
       lbl.appendChild(cb);
       lbl.appendChild(el('span', 'pill-name', pack.name + ' (' + pack.nativeName + ')'));
       box.appendChild(lbl);
     });
-    if (bilingualMod && typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, box, state.homeLanguages);
+    if (bilingualMod && typeof bilingualMod.renderBilingualPreview === 'function') bilingualMod.renderBilingualPreview(document, box, state.homeLanguages, { allLanguages: true });
   }
 
   function updateSupportsSummary() {
@@ -481,7 +481,7 @@
     opendyslexic: { id: 'opendyslexic', label: 'OpenDyslexic', css: 'OpenDyslexic, "Comic Sans MS", Arial, sans-serif', docx: 'OpenDyslexic' },
     andika: { id: 'andika', label: 'Andika (SIL)', css: 'Andika, Verdana, sans-serif', docx: 'Andika' }
   };
-  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
+  var WS_BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl'];
   var WS_BILINGUAL_FALLBACK = {
     es: { code: 'es', name: 'Spanish', nativeName: 'Espa\u00f1ol', dir: 'ltr', directionsHeading: 'Instrucciones (Espa\u00f1ol)', directionsText: 'Usa los modelos visuales para resolver cada problema. Puedes tomar tu tiempo y revisar tu trabajo.', familyNoteHeading: 'Nota para la familia', familyNote: 'Practiquen juntos en casa usando bloques, dibujos o la recta num\u00e9rica.' },
     fr: { code: 'fr', name: 'French', nativeName: 'Fran\u00e7ais', dir: 'ltr', directionsHeading: 'Consignes (Fran\u00e7ais)', directionsText: 'Utilise les mod\u00e8les visuels pour r\u00e9soudre chaque probl\u00e8me. Tu peux prendre ton temps et v\u00e9rifier ton travail.', familyNoteHeading: 'Note pour la famille', familyNote: 'Pratiquez ensemble \u00e0 la maison avec des dessins ou la droite num\u00e9rique.' },
@@ -496,7 +496,15 @@
     ln: { code: 'ln', name: 'Lingala', nativeName: 'Ling\u00e1la', dir: 'ltr', directionsHeading: 'Malako (Ling\u00e1la)', directionsText: 'Salel\u00e1 bililingi mpo na koyanola motuna mokomoko ya matematiki. Okoki kozwa nt\u00e1ngo na yo mpe kotala mosala na yo lisusu.', familyNoteHeading: 'Maloba mpo na libota', familyNote: 'B\u00f3mesana elongo na nd\u00e1ko na bililingi to na mol\u0254ng\u0254 ya mit\u00e1ngo.' },
     rw: { code: 'rw', name: 'Kinyarwanda', nativeName: 'Ikinyarwanda', dir: 'ltr', directionsHeading: 'Amabwiriza (Ikinyarwanda)', directionsText: 'Koresha amashusho n\'ibishushanyo kugira ngo ukemure buri kibazo. Ushobora gufata umwanya wawe no gusubiramo umukoro wawe.', familyNoteHeading: 'Ubutumwa bugenewe umuryango', familyNote: 'Mwitoze hamwe mu rugo mukoresheje uduce two kubakisha, ibishushanyo cyangwa umurongo w\'imibare.' },
     rn: { code: 'rn', name: 'Kirundi', nativeName: 'Ikirundi', dir: 'ltr', directionsHeading: 'Amabwirizwa (Ikirundi)', directionsText: 'Koresha amashusho n\'ibishushanyo kugira ngo utorere umuti ikibazo cose. Urashobora gufata umwanya wawe no gusubiramwo igikorwa cawe.', familyNoteHeading: 'Ubutumwa bwagenewe umuryango', familyNote: 'Mwimenyereze hamwe muhira mukoresheje uduce two kwubakisha, ibishushanyo canke umurongo w\'imibare.' },
-    ps: { code: 'ps', name: 'Pashto', nativeName: '\u067e\u069a\u062a\u0648', dir: 'rtl', directionsHeading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', directionsText: '\u062f \u0647\u0631\u06d0 \u0645\u0633\u0626\u0644\u06d0 \u062f \u062d\u0644 \u0644\u067e\u0627\u0631\u0647 \u0627\u0646\u0681\u0648\u0631\u06cc\u0632 \u0645\u0627\u0689\u0644\u0648\u0646\u0647 \u0648\u06a9\u0627\u0631\u0648\u0626. \u062a\u0627\u0633\u0648 \u06a9\u0648\u0644\u06cc \u0634\u0626 \u062e\u067e\u0644 \u0648\u062e\u062a \u0648\u0627\u062e\u0644\u0626 \u0627\u0648 \u062e\u067e\u0644 \u06a9\u0627\u0631 \u0628\u06cc\u0627 \u0648\u06ab\u0648\u0631\u0626.', familyNoteHeading: '\u06a9\u0648\u0631\u0646\u06cd \u062a\u0647 \u06cc\u0627\u062f\u069a\u062a', familyNote: '\u067e\u0647 \u06a9\u0648\u0631 \u06a9\u06d0 \u062f \u0628\u0644\u0627\u06a9\u0648\u0646\u0648\u060c \u0627\u0646\u0681\u0648\u0631\u0648\u0646\u0648 \u06cc\u0627 \u062f \u0634\u0645\u06d0\u0631\u0648 \u062f \u06a9\u0631\u069a\u06d0 \u067e\u0647 \u0645\u0631\u0633\u062a\u0647 \u06cc\u0648\u0681\u0627\u06cc \u062a\u0645\u0631\u06cc\u0646 \u0648\u06a9\u0693\u0626.' }
+    ps: { code: 'ps', name: 'Pashto', nativeName: '\u067e\u069a\u062a\u0648', dir: 'rtl', directionsHeading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', directionsText: '\u062f \u0647\u0631\u06d0 \u0645\u0633\u0626\u0644\u06d0 \u062f \u062d\u0644 \u0644\u067e\u0627\u0631\u0647 \u0627\u0646\u0681\u0648\u0631\u06cc\u0632 \u0645\u0627\u0689\u0644\u0648\u0646\u0647 \u0648\u06a9\u0627\u0631\u0648\u0626. \u062a\u0627\u0633\u0648 \u06a9\u0648\u0644\u06cc \u0634\u0626 \u062e\u067e\u0644 \u0648\u062e\u062a \u0648\u0627\u062e\u0644\u0626 \u0627\u0648 \u062e\u067e\u0644 \u06a9\u0627\u0631 \u0628\u06cc\u0627 \u0648\u06ab\u0648\u0631\u0626.', familyNoteHeading: '\u06a9\u0648\u0631\u0646\u06cd \u062a\u0647 \u06cc\u0627\u062f\u069a\u062a', familyNote: '\u067e\u0647 \u06a9\u0648\u0631 \u06a9\u06d0 \u062f \u0628\u0644\u0627\u06a9\u0648\u0646\u0648\u060c \u0627\u0646\u0681\u0648\u0631\u0648\u0646\u0648 \u06cc\u0627 \u062f \u0634\u0645\u06d0\u0631\u0648 \u062f \u06a9\u0631\u069a\u06d0 \u067e\u0647 \u0645\u0631\u0633\u062a\u0647 \u06cc\u0648\u0681\u0627\u06cc \u062a\u0645\u0631\u06cc\u0646 \u0648\u06a9\u0693\u0626.' },
+    uk: { code: 'uk', name: "Ukrainian", nativeName: "Українська", dir: 'ltr', directionsHeading: "Вказівки (Українська)", directionsText: "Використовуй візуальні моделі, щоб розв’язати кожну задачу. Можеш не поспішати й перевірити роботу.", familyNoteHeading: "Примітка для родини", familyNote: "Тренуйтеся разом удома за допомогою кубиків, малюнків або числової прямої." },
+    ru: { code: 'ru', name: "Russian", nativeName: "Русский", dir: 'ltr', directionsHeading: "Инструкции (Русский)", directionsText: "Используй наглядные модели для решения каждой задачи. Можно не спешить и проверить работу.", familyNoteHeading: "Заметка для семьи", familyNote: "Занимайтесь вместе дома с кубиками, рисунками или числовой прямой." },
+    hi: { code: 'hi', name: "Hindi", nativeName: "हिन्दी", dir: 'ltr', directionsHeading: "निर्देश (हिन्दी)", directionsText: "हर सवाल हल करने के लिए चित्र और मॉडल का उपयोग करो। तुम अपना समय ले सकते हो और काम जाँच सकते हो।", familyNoteHeading: "परिवार के लिए नोट", familyNote: "घर पर ब्लॉक, चित्र या संख्या रेखा के साथ मिलकर अभ्यास करें।" },
+    bn: { code: 'bn', name: "Bengali", nativeName: "বাংলা", dir: 'ltr', directionsHeading: "নির্দেশনা (বাংলা)", directionsText: "প্রতিটি সমস্যা সমাধানে চিত্র ও মডেল ব্যবহার করো। তুমি সময় নিয়ে কাজ যাচাই করতে পারো।", familyNoteHeading: "পরিবারের জন্য বার্তা", familyNote: "বাড়িতে ব্লক, ছবি বা সংখ্যারেখা নিয়ে একসঙ্গে অনুশীলন করুন।" },
+    ur: { code: 'ur', name: "Urdu", nativeName: "اردو", dir: 'rtl', directionsHeading: "ہدایات (اردو)", directionsText: "ہر سوال حل کرنے کے لیے تصویری ماڈل استعمال کرو۔ تم اپنا وقت لے سکتے ہو اور کام جانچ سکتے ہو۔", familyNoteHeading: "خاندان کے لیے نوٹ", familyNote: "گھر پر بلاکس، تصاویر یا عددی لکیر کے ساتھ مل کر مشق کریں۔" },
+    ne: { code: 'ne', name: "Nepali", nativeName: "नेपाली", dir: 'ltr', directionsHeading: "निर्देशन (नेपाली)", directionsText: "हरेक प्रश्न हल गर्न दृश्यात्मक नमुना प्रयोग गर। तिमी आफ्नै समय लिएर काम जाँच्न सक्छौ।", familyNoteHeading: "परिवारका लागि सन्देश", familyNote: "घरमा ब्लक, चित्र वा संख्या रेखा प्रयोग गरी सँगै अभ्यास गर्नुहोस्।" },
+    ko: { code: 'ko', name: "Korean", nativeName: "한국어", dir: 'ltr', directionsHeading: "안내 (한국어)", directionsText: "각 문제를 풀 때 시각 모델을 활용해 보세요. 천천히 풀고 답을 확인해도 됩니다.", familyNoteHeading: "가족 안내", familyNote: "가정에서 블록, 그림 또는 수직선을 사용해 함께 연습해 보세요." },
+    tl: { code: 'tl', name: "Tagalog", nativeName: "Tagalog", dir: 'ltr', directionsHeading: "Mga tagubilin (Tagalog)", directionsText: "Gamitin ang mga biswal na modelo upang lutasin ang bawat suliranin. Maaari kang maglaan ng oras at suriin ang gawa mo.", familyNoteHeading: "Paalala para sa pamilya", familyNote: "Magsanay nang magkasama sa bahay gamit ang mga bloke, guhit, o number line." }
   };
   var FRACTION_COMPARE_CHOICES = [
     { sym: '<', label: 'Less than (<)' },
@@ -550,7 +558,7 @@
     if (!code) return null;
     var fb = WS_BILINGUAL_FALLBACK[code];
     var mod = bilingualMod || (window && (window.AlloPacketStationBilingual || window.AlloStationBilingual));
-    var src = mod && mod.LANGUAGES && mod.LANGUAGES[code] ? mod.LANGUAGES[code] : null;
+    var src = mod && ((typeof mod.getLanguagePack === 'function' && mod.getLanguagePack(code)) || (mod.LANGUAGES && mod.LANGUAGES[code])) || null;
     var str = src && src.strings ? src.strings : null;
     var isCheck = typeof isCheckArg === 'boolean' ? isCheckArg : !!(state && (state.mode === 'probe' || state.mode === 'check'));
     var checkIntro = (str && str.intro_check) || (mod && mod.CHECK_INTROS && mod.CHECK_INTROS[code]) || '';
@@ -874,6 +882,7 @@
     var fold = $('paper-manip-fold');
     var docxBtn = $('download-docx');
     var wsBtn = $('download-worksheet');
+    var diBtn = $('download-di-script');
     var bundleBtn = $('download-bundle');
     if (!sheet) return;
     sheet.textContent = '';
@@ -882,6 +891,7 @@
       sheet.hidden = true;
       if (docxBtn) docxBtn.hidden = true;
       if (wsBtn) wsBtn.hidden = true;
+      if (diBtn) diBtn.hidden = true;
       if (bundleBtn) bundleBtn.hidden = true;
       return;
     }
@@ -921,7 +931,7 @@
     }
     if (!manipIsCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesCard === 'function') {
       var manipExCard = window.AlloPacketHandoff.renderPaperWorkedExamplesCard(document, prep.items.map(function (it, i) {
-        return { label: it.word || ('Problem ' + (i + 1)), text: it.workedExample };
+        return { label: 'Parallel example ' + (i + 1), text: it.workedExample };
       }), { mode: manipMode, max: 3 });
       if (manipExCard) sheet.appendChild(manipExCard);
     }
@@ -1003,8 +1013,10 @@
         keyEntries.push('Problem ' + (idx + 1) + ': ' + (it.targetValue != null ? formatStopVal(Number(it.targetValue), denom) : String(it.target || '')));
       } else if (prep.activity === 'manip_clock') {
         var isEl = it.task === 'elapsed';
+        var isRd = it.task === 'read';
         var useAp = it.useAmPm === true || (isEl && it.useAmPm !== false);
         var startM = Number(it.startMin != null ? it.startMin : 720);
+        var targetM = Number(it.targetMin != null ? it.targetMin : startM);
         var tgtLabel = it.targetMin != null ? formatClockTime(it.targetMin, useAp) : String(it.target || '');
         var clkRow = el('div', 'paper-manip-cmp');
         if (isEl) {
@@ -1016,6 +1028,11 @@
           boxEnd.appendChild(el('div', 'paper-manip-bar-lbl', 'End Time (draw hands)'));
           boxEnd.appendChild(buildPaperClockSvgDom(null));
           clkRow.appendChild(boxEnd);
+        } else if (isRd) {
+          var boxRead = el('div', 'paper-manip-pan');
+          boxRead.appendChild(el('div', 'paper-manip-bar-lbl', 'Read the hour and minute hands'));
+          boxRead.appendChild(buildPaperClockSvgDom(targetM));
+          clkRow.appendChild(boxRead);
         } else {
           var boxDraw = el('div', 'paper-manip-pan');
           boxDraw.appendChild(el('div', 'paper-manip-bar-lbl', 'Draw the hour and minute hands'));
@@ -1026,7 +1043,33 @@
         card.appendChild(el('p', 'paper-manip-ans', 'Digital Time: ____ : ____' + (useAp ? '   AM / PM' : '')));
         keyEntries.push('Problem ' + (idx + 1) + ': ' + (isEl ? (formatClockTime(startM, useAp) + ' \u2192 ' + tgtLabel) : tgtLabel));
       } else if (prep.activity === 'manip_area_model') {
-        if (it.task === 'partial') {
+        if (it.task === 'partial2x2') {
+          var fa2 = Math.max(11, Math.min(99, Math.floor(Number(it.factorA) || 14)));
+          var fb2 = Math.max(11, Math.min(99, Math.floor(Number(it.factorB) || 23)));
+          var aT2 = Math.floor(fa2 / 10) * 10, aO2 = fa2 % 10;
+          var bT2 = Math.floor(fb2 / 10) * 10, bO2 = fb2 % 10;
+          var p2tbl = el('table', 'paper-manip-pv');
+          var p2h = el('thead');
+          var p2hr = el('tr');
+          ['\u00d7', String(bT2), String(bO2)].forEach(function (hTxt) { p2hr.appendChild(el('th', '', hTxt)); });
+          p2h.appendChild(p2hr);
+          p2tbl.appendChild(p2h);
+          var p2b = el('tbody');
+          var r1 = el('tr');
+          r1.appendChild(el('th', '', String(aT2)));
+          r1.appendChild(el('td', '', aT2 + ' \u00d7 ' + bT2 + ' = ______'));
+          r1.appendChild(el('td', '', aT2 + ' \u00d7 ' + bO2 + ' = ______'));
+          var r2 = el('tr');
+          r2.appendChild(el('th', '', String(aO2)));
+          r2.appendChild(el('td', '', aO2 + ' \u00d7 ' + bT2 + ' = ______'));
+          r2.appendChild(el('td', '', aO2 + ' \u00d7 ' + bO2 + ' = ______'));
+          p2b.appendChild(r1);
+          p2b.appendChild(r2);
+          p2tbl.appendChild(p2b);
+          card.appendChild(p2tbl);
+          card.appendChild(el('p', 'paper-manip-ans', fa2 + ' \u00d7 ' + fb2 + ' = ______ + ______ + ______ + ______ = ________'));
+          keyEntries.push('Problem ' + (idx + 1) + ': ' + fa2 + ' \u00d7 ' + fb2 + ' = ' + (aT2 * bT2) + ' + ' + (aT2 * bO2) + ' + ' + (aO2 * bT2) + ' + ' + (aO2 * bO2) + ' = ' + (fa2 * fb2));
+        } else if (it.task === 'partial') {
           var fa = Math.max(11, Math.min(99, Math.floor(Number(it.factorA) || 14)));
           var fb = Math.max(2, Math.min(9, Math.floor(Number(it.factorB) || 6)));
           var tp = Math.floor(fa / 10) * 10;
@@ -1099,6 +1142,7 @@
     sheet.hidden = !(fold && fold.open);
     if (docxBtn) docxBtn.hidden = false;
     if (wsBtn) wsBtn.hidden = false;
+    if (diBtn) diBtn.hidden = manipIsCheck || !(window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildManipulativeDiScriptHtml === 'function');
     if (bundleBtn) bundleBtn.hidden = !(window.AlloPacketZip && typeof window.AlloPacketZip.create === 'function');
   }
 
@@ -1204,7 +1248,7 @@
     }
     if (!manipWsIsCheck && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.renderPaperWorkedExamplesHtml === 'function') {
       var manipWsExHtml = window.AlloPacketHandoff.renderPaperWorkedExamplesHtml(prep.items.map(function (it, i) {
-        return { label: it.word || ('Problem ' + (i + 1)), text: it.workedExample };
+        return { label: 'Parallel example ' + (i + 1), text: it.workedExample };
       }), { mode: manipWsMode, max: 3 });
       if (manipWsExHtml) body.push(manipWsExHtml);
     }
@@ -1258,13 +1302,17 @@
         keyEntries.push('Problem ' + (idx + 1) + ': ' + (it.targetValue != null ? formatStopVal(Number(it.targetValue), denom) : String(it.target || '')));
       } else if (prep.activity === 'manip_clock') {
         var isEl = it.task === 'elapsed';
+        var isRd = it.task === 'read';
         var useAp = it.useAmPm === true || (isEl && it.useAmPm !== false);
         var startM = Number(it.startMin != null ? it.startMin : 720);
+        var targetM = Number(it.targetMin != null ? it.targetMin : startM);
         var tgtLabel = it.targetMin != null ? formatClockTime(it.targetMin, useAp) : String(it.target || '');
         body.push('<div class="ws-clk-row">');
         if (isEl) {
           body.push('<div class="ws-clk-box"><span class="ws-clk-lbl">Start: ' + wsEsc(formatClockTime(startM, useAp)) + '</span>' + buildPaperClockSvgHtml(startM) + '</div>');
           body.push('<div class="ws-clk-box"><span class="ws-clk-lbl">End Time (draw hands)</span>' + buildPaperClockSvgHtml(null) + '</div>');
+        } else if (isRd) {
+          body.push('<div class="ws-clk-box"><span class="ws-clk-lbl">Read the hour and minute hands</span>' + buildPaperClockSvgHtml(targetM) + '</div>');
         } else {
           body.push('<div class="ws-clk-box"><span class="ws-clk-lbl">Draw the hour and minute hands</span>' + buildPaperClockSvgHtml(null) + '</div>');
         }
@@ -1272,7 +1320,15 @@
         body.push('<p class="ws-ans">Digital Time: ____ : ____' + (useAp ? ' &nbsp; AM / PM' : '') + '</p>');
         keyEntries.push('Problem ' + (idx + 1) + ': ' + (isEl ? (formatClockTime(startM, useAp) + ' \u2192 ' + tgtLabel) : tgtLabel));
       } else if (prep.activity === 'manip_area_model') {
-        if (it.task === 'partial') {
+        if (it.task === 'partial2x2') {
+          var fa2 = Math.max(11, Math.min(99, Math.floor(Number(it.factorA) || 14)));
+          var fb2 = Math.max(11, Math.min(99, Math.floor(Number(it.factorB) || 23)));
+          var aT2 = Math.floor(fa2 / 10) * 10, aO2 = fa2 % 10;
+          var bT2 = Math.floor(fb2 / 10) * 10, bO2 = fb2 % 10;
+          body.push('<table class="ws-am-split"><thead><tr><th>&times;</th><th>' + bT2 + '</th><th>' + bO2 + '</th></tr></thead><tbody><tr><th>' + aT2 + '</th><td>' + aT2 + ' &times; ' + bT2 + ' = ______</td><td>' + aT2 + ' &times; ' + bO2 + ' = ______</td></tr><tr><th>' + aO2 + '</th><td>' + aO2 + ' &times; ' + bT2 + ' = ______</td><td>' + aO2 + ' &times; ' + bO2 + ' = ______</td></tr></tbody></table>');
+          body.push('<p class="ws-ans">' + fa2 + ' &times; ' + fb2 + ' = ______ + ______ + ______ + ______ = ________</p>');
+          keyEntries.push('Problem ' + (idx + 1) + ': ' + fa2 + ' \u00d7 ' + fb2 + ' = ' + (aT2 * bT2) + ' + ' + (aT2 * bO2) + ' + ' + (aO2 * bT2) + ' + ' + (aO2 * bO2) + ' = ' + (fa2 * fb2));
+        } else if (it.task === 'partial') {
           var fa = Math.max(11, Math.min(99, Math.floor(Number(it.factorA) || 14)));
           var fb = Math.max(2, Math.min(9, Math.floor(Number(it.factorB) || 6)));
           var tp = Math.floor(fa / 10) * 10;
@@ -1429,7 +1485,7 @@
     var manipIsCheckDocx = manipDocxMode === 'probe' || manipDocxMode === 'check';
     var manipExRows = (!manipIsCheckDocx && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.normalizePaperWorkedExamples === 'function')
       ? window.AlloPacketHandoff.normalizePaperWorkedExamples(items.map(function (it, i) {
-        return { label: it.word || ('Problem ' + (i + 1)), text: it.workedExample };
+        return { label: 'Parallel example ' + (i + 1), text: it.workedExample };
       }), { mode: manipDocxMode, max: 3 })
       : [];
 
@@ -1518,6 +1574,7 @@
         keyEntries.push(pTitle + ': ' + (it.targetValue != null ? formatStopVal(Number(it.targetValue), denom) : String(it.target || '')));
       } else if (prep.activity === 'manip_clock') {
         var isElD = it.task === 'elapsed';
+        var isRdD = it.task === 'read';
         var useApD = it.useAmPm === true || (isElD && it.useAmPm !== false);
         var startMD = Number(it.startMin != null ? it.startMin : 720);
         var startLblD = formatClockTime(startMD, useApD);
@@ -1529,11 +1586,30 @@
           columns: isElD ? ['Start Time', 'Elapsed Steps', 'End Time'] : ['Analog Clock Face (12-Hour)', 'Digital Time'],
           rows: isElD
             ? [[startLblD, 'Show your hops (+60m, +15m, +5m, +1m)', '____ : ____' + (useApD ? ' AM / PM' : '')]]
-            : [['Draw hour hand (short) and minute hand (long)', '____ : ____' + (useApD ? ' AM / PM' : '')]],
+            : isRdD
+              ? [['Read the analog clock shown in the printable or digital packet', '____ : ____' + (useApD ? ' AM / PM' : '')]]
+              : [['Draw hour hand (short) and minute hand (long)', '____ : ____' + (useApD ? ' AM / PM' : '')]],
         });
         keyEntries.push(pTitle + ': ' + (isElD ? (startLblD + ' \u2192 ' + tgtLblD) : tgtLblD));
       } else if (prep.activity === 'manip_area_model') {
-        if (it.task === 'partial') {
+        if (it.task === 'partial2x2') {
+          var fa2D = Math.max(11, Math.min(99, Math.floor(Number(it.factorA) || 14)));
+          var fb2D = Math.max(11, Math.min(99, Math.floor(Number(it.factorB) || 23)));
+          var aT2D = Math.floor(fa2D / 10) * 10, aO2D = fa2D % 10;
+          var bT2D = Math.floor(fb2D / 10) * 10, bO2D = fb2D % 10;
+          sections.push({
+            heading: pTitle,
+            directions: promptTxt,
+            type: 'table',
+            columns: ['\u00d7', String(bT2D), String(bO2D)],
+            rows: [
+              [String(aT2D), aT2D + ' \u00d7 ' + bT2D + ' = ______', aT2D + ' \u00d7 ' + bO2D + ' = ______'],
+              [String(aO2D), aO2D + ' \u00d7 ' + bT2D + ' = ______', aO2D + ' \u00d7 ' + bO2D + ' = ______'],
+              ['Total', '______ + ______ + ______ + ______', '= ________'],
+            ],
+          });
+          keyEntries.push(pTitle + ': ' + fa2D + ' \u00d7 ' + fb2D + ' = ' + (aT2D * bT2D) + ' + ' + (aT2D * bO2D) + ' + ' + (aO2D * bT2D) + ' + ' + (aO2D * bO2D) + ' = ' + (fa2D * fb2D));
+        } else if (it.task === 'partial') {
           var faD = Math.max(11, Math.min(99, Math.floor(Number(it.factorA) || 14)));
           var fbD = Math.max(2, Math.min(9, Math.floor(Number(it.factorB) || 6)));
           var tpD = Math.floor(faD / 10) * 10;
@@ -1669,6 +1745,30 @@
     });
   }
 
+  function downloadManipDiScript() {
+    if (!built || !builtCfg) buildNow();
+    if (!builtCfg) {
+      announce('Build a visual math packet first to download a teacher DI script.');
+      return false;
+    }
+    var mMode = String(builtCfg.mode || (state && state.mode) || 'practice').toLowerCase();
+    if (mMode === 'probe' || mMode === 'check') {
+      announce('Teacher DI scripts are only made for Practice files, not Check files.');
+      return false;
+    }
+    if (!window.AlloPacketHandoff || typeof window.AlloPacketHandoff.buildManipulativeDiScriptHtml !== 'function') {
+      announce('The teacher DI script helper is not available on this page.');
+      return false;
+    }
+    var html = window.AlloPacketHandoff.buildManipulativeDiScriptHtml(builtCfg);
+    if (!html) return false;
+    var slugBase = (built && built.plain ? built.plain.replace(/\.html$/i, '') : 'manipulatives');
+    var fname = slugBase + '-teacher-di-script.html';
+    downloadBlob(new Blob([html], { type: 'text/html;charset=utf-8' }), fname);
+    announce('Downloaded ' + fname + '.');
+    return true;
+  }
+
   function downloadManipClassroomBundle() {
     if (!built || !builtCfg || builtCfg.allowReadAloudInCheck !== readAloudForBuild()) buildNow();
     if (!built || !built.html || !builtCfg) {
@@ -1700,6 +1800,14 @@
         if (docxEntry && docxEntry.bytes) {
           zip.add(docxEntry.name, docxEntry.bytes);
           bundleFiles.push({ name: docxEntry.name, role: 'Editable Word', note: 'Editable Word worksheet (.docx)' });
+        }
+        var bMode = String((builtCfg && builtCfg.mode) || (state && state.mode) || 'practice').toLowerCase();
+        if (bMode !== 'probe' && bMode !== 'check' && window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildManipulativeDiScriptHtml === 'function') {
+          var diScriptHtml = window.AlloPacketHandoff.buildManipulativeDiScriptHtml(builtCfg);
+          if (diScriptHtml) {
+            zip.add('05-Teacher-Script.html', enc.encode(diScriptHtml));
+            bundleFiles.push({ name: '05-Teacher-Script.html', role: 'Teacher script', note: 'Printable 1-page CRA Direct Instruction Teacher Script' });
+          }
         }
         if (window.AlloPacketHandoff && typeof window.AlloPacketHandoff.buildBundleReadme === 'function') {
           zip.add('00-README.txt', enc.encode(window.AlloPacketHandoff.buildBundleReadme({
@@ -1745,6 +1853,7 @@
     buildDocxPayload: buildManipDocxPayload,
     buildDocxOptions: buildManipDocxOptions,
     downloadWorksheetHtml: downloadManipWorksheetHtml,
+    downloadDiScript: downloadManipDiScript,
     downloadClassroomBundle: downloadManipClassroomBundle
   };
 
@@ -1906,6 +2015,14 @@
       }
       drawPaperSheet(cfg, result);
       drawBatch();
+      if (pendingScriptFocus) {
+        pendingScriptFocus = false;
+        if ($('paper-manip-fold')) $('paper-manip-fold').open = true;
+        var diFocusBtn = $('download-di-script');
+        if (diFocusBtn && !diFocusBtn.hidden && typeof diFocusBtn.focus === 'function') {
+          try { diFocusBtn.focus(); } catch (_) {}
+        }
+      }
     } catch (err) {
       $('making').hidden = true;
       buildProblem(err);
@@ -2143,10 +2260,37 @@
     return true;
   }
 
+  var pendingScriptFocus = false;
+
   function checkHandoff() {
     var handoff = window.AlloPacketHandoff;
+    var h = window.location ? String(window.location.hash || '') : '';
+    if (/^#(?:activity|starter)=/i.test(h) || (h.indexOf('activity=') > 0 && h.charAt(0) === '#')) {
+      var params = Object.create(null);
+      h.slice(1).split('&').forEach(function (seg) {
+        var eq = seg.indexOf('=');
+        if (eq <= 0) return;
+        var k = seg.slice(0, eq).toLowerCase();
+        var v = seg.slice(eq + 1);
+        try { v = decodeURIComponent(v); } catch (_) {}
+        params[k] = v;
+      });
+      var targetStarter = (params.starter && builder.findStarter(params.starter))
+        || (params.activity && builder.defaultStarterFor(params.activity))
+        || null;
+      if (targetStarter) {
+        try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
+        applyStarter(targetStarter);
+        state.mode = 'practice';
+        remember();
+        var wantScript = params.script === '1' || params.script === 'true';
+        if (wantScript) pendingScriptFocus = true;
+        gotoStep(wantScript ? 3 : 2, false);
+        showReopenNote('Opened ' + targetStarter.name + ' ready for Practice' + (wantScript ? ' with the Teacher DI script below.' : '.'), [], null);
+        return;
+      }
+    }
     if (!handoff) return;
-    var h = window.location ? window.location.hash : '';
     if (h === (handoff.DRAFT_HASH || '#import-draft') && typeof handoff.takeDraft === 'function') {
       try { window.history.replaceState(null, '', window.location.href.split('#')[0]); } catch (_) {}
       handoff.takeDraft().then(function (draft) {
@@ -2306,6 +2450,10 @@
     var docxBtn = $('download-docx');
     if (docxBtn) {
       docxBtn.addEventListener('click', function () { downloadManipDocx(); });
+    }
+    var diBtn = $('download-di-script');
+    if (diBtn) {
+      diBtn.addEventListener('click', function () { downloadManipDiScript(); });
     }
     var bundleBtn = $('download-bundle');
     if (bundleBtn) {

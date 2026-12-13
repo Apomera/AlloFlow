@@ -407,8 +407,16 @@ function scaffoldBuildPortfolioHtml(opts) {
     ? `<p class="wb"><strong>Word Bank Used (${audit.usedWordBankCount}/${audit.totalWordBankCount}):</strong> ${audit.usedWordBank.length ? audit.usedWordBank.map(w => `<span class="chip">${esc(w)}</span>`).join(' ') : 'None yet'}</p>`
     : '';
   const itemsHtml = audit.entries.map((e, i) => `<div class="row"><div class="p"><strong>${i + 1}.</strong> ${esc(e.prompt)}</div><div class="r">${e.response ? esc(e.response) : '<em>(Not answered yet)</em>'}</div></div>`).join('');
+  const draftScoreVal = gradingSession && gradingSession.feedback && typeof gradingSession.feedback.rawScore === 'number'
+    ? gradingSession.feedback.rawScore
+    : (gradingSession && typeof gradingSession.finalScore === 'number' ? gradingSession.finalScore : null);
+  const draftCriteriaMet = Boolean(gradingSession && (
+    gradingSession.status === 'supported_criteria_met'
+    || gradingSession.status === 'mastery'
+    || (gradingSession.feedback && gradingSession.feedback.meetsSupportedCriteria === true)
+  ));
   const masteryHtml = gradingSession && gradingSession.feedback && typeof gradingSession.feedback === 'object'
-    ? `<section class="card"><h2>Draft Coaching Summary</h2>${typeof gradingSession.finalScore === 'number' ? `<p><strong>Score:</strong> ${esc(gradingSession.finalScore)}/100</p>` : ''}${gradingSession.feedback.feedback?.strength ? `<p><strong>Strength:</strong> ${esc(gradingSession.feedback.feedback.strength)}</p>` : ''}${gradingSession.feedback.feedback?.improvement ? `<p><strong>Next Step:</strong> ${esc(gradingSession.feedback.feedback.improvement)}</p>` : ''}</section>`
+    ? `<section class="card"><h2>Supported-Draft Coaching Summary</h2><p><strong>Progress:</strong> ${draftCriteriaMet ? 'Meets supported-draft criteria' : 'Revision in progress'} <span style="font-size:11px;color:${p.muted}">(completed with writing supports; independent mastery is assessed separately)</span></p>${typeof draftScoreVal === 'number' ? `<p><strong>Draft Score:</strong> ${esc(draftScoreVal)}/100</p>` : ''}${gradingSession.feedback.feedback?.strength ? `<p><strong>Strength:</strong> ${esc(gradingSession.feedback.feedback.strength)}</p>` : ''}${gradingSession.feedback.feedback?.improvement ? `<p><strong>Next Step:</strong> ${esc(gradingSession.feedback.feedback.improvement)}</p>` : ''}</section>`
     : '';
 
   const _sfRawLang = String(cfg.lang || cfg.language || (typeof document !== 'undefined' && document.documentElement && document.documentElement.lang) || 'en').trim();
@@ -1296,15 +1304,30 @@ function SentenceFramesView(props) {
                         </div>
                     )}
                     {isSessionOpen && (typeof DraftFeedbackInterface === 'function' || (!!DraftFeedbackInterface && typeof DraftFeedbackInterface === 'object')) ? (() => {
+                        const effectiveDraftStatus = gradingSession.status === 'supported_criteria_met' ? 'mastery' : gradingSession.status;
+                        const effectiveDraftScore = (gradingSession.feedback && typeof gradingSession.feedback.rawScore === 'number' && Number.isFinite(gradingSession.feedback.rawScore))
+                            ? gradingSession.feedback.rawScore
+                            : (typeof gradingSession.finalScore === 'number' && Number.isFinite(gradingSession.finalScore) ? gradingSession.finalScore : null);
+                        const unmetCriteria = Array.isArray(gradingSession.feedback?.criteriaCheck?.unmetCriteria) ? gradingSession.feedback.criteriaCheck.unmetCriteria : [];
                         const feedbackNode = (
+                        <div data-scaffolds-draft-feedback-wrap="true" className="space-y-3">
+                        <div data-scaffolds-supported-draft-note="true" role="note" className="rounded-lg border border-indigo-200 bg-indigo-50/80 px-3 py-2 text-xs text-indigo-950">
+                            <strong>{label('scaffolds.supported_draft_label', 'Supported-draft progress:')}</strong>{' '}
+                            {label('scaffolds.supported_draft_disclaimer', 'Feedback reflects your draft written with frames and starters. Meeting draft criteria shows strong supported progress and does not by itself establish independent mastery.')}
+                        </div>
+                        {unmetCriteria.length > 0 && (
+                            <div data-scaffolds-unmet-criteria="true" role="status" className="rounded-lg border border-amber-300 bg-amber-50 px-3 py-2 text-xs font-semibold text-amber-950">
+                                {label('scaffolds.unmet_criteria_note', 'Criteria still below target (70%+ each needed to meet supported-draft criteria):')} {unmetCriteria.join(', ')}
+                            </div>
+                        )}
                         <DraftFeedbackInterface
-                            status={gradingSession.status}
+                            status={effectiveDraftStatus}
                             draftText={gradingSession.draftText}
                             setDraftText={(val) => { if (typeof setGradingSession === 'function') setGradingSession(prev => ownsSession(prev) ? { ...prev, draftText: val } : prev); }}
                             previousDraft={gradingSession.previousDraft}
                             gradingDetails={gradingSession.feedback}
                             draftCount={gradingSession.draftCount}
-                            finalScore={gradingSession.finalScore}
+                            finalScore={effectiveDraftScore}
                             xpEarned={gradingSession.xpAwarded}
                             onSubmit={(...args) => {
                                 if (checkDraftCrisis(gradingSession.draftText || assembleStudentDraft())) return;
@@ -1315,6 +1338,7 @@ function SentenceFramesView(props) {
                                 restoreDraftOpenerFocus();
                             }}
                         />
+                        </div>
                         );
                         return typeof ErrorBoundary === 'function'
                             ? <ErrorBoundary fallbackMessage={label('scaffolds.draft_feedback_error', 'Draft feedback encountered an error. Please try again.')}>{feedbackNode}</ErrorBoundary>

@@ -138,11 +138,11 @@ afterEach(() => {
 });
 
 describe('Wave 92 Task 1: 100% Worked Examples Across All 6 Visual Math Manipulatives', () => {
-  it('populates workedExample on all 48 starter items, round-trips example=, and toggles Practice-only worked examples', () => {
+  it('populates workedExample on all 64 starter items, round-trips example=, and toggles Practice-only worked examples', () => {
     const ctx = loadModules(['packet_manipulative_builder.js']);
     const MN = ctx.AlloPacketManipulatives;
 
-    expect(MN.STARTER_SETS).toHaveLength(12);
+    expect(MN.STARTER_SETS).toHaveLength(16);
     let totalItems = 0;
     for (const st of MN.STARTER_SETS) {
       for (const it of st.items) {
@@ -157,7 +157,7 @@ describe('Wave 92 Task 1: 100% Worked Examples Across All 6 Visual Math Manipula
         expect(p.workedExample, `${st.id}[${idx}] round-trip`).toBe(st.items[idx].workedExample);
       });
     }
-    expect(totalItems).toBe(48);
+    expect(totalItems).toBe(64);
 
     // Render Fraction Bars, Number Line, and Balance Scale in Practice vs Check mode
     const dom = new JSDOM('<!doctype html><html><body></body></html>');

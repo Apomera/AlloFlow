@@ -747,7 +747,7 @@ function LaunchPadView(props) {
   { value: "Nepali", endonym: "\u0928\u0947\u092a\u093e\u0932\u0940", provenance: "ai-drafted" },
   { value: "Pashto", endonym: "\u067e\u069a\u062a\u0648", provenance: "ai-drafted" },
   { value: "Polish", endonym: "Polski", provenance: "ai-drafted" },
-  { value: "Portuguese (Angola)", endonym: "Portugu\u00eas (Angola)", provenance: "needs-repair" },
+  { value: "Portuguese (Angola)", endonym: "Portugu\u00eas (Angola)", provenance: "ai-drafted" },
   { value: "Portuguese (Brazil)", endonym: "Portugu\u00eas (Brasil)", provenance: "ai-drafted" },
   { value: "Portuguese (Portugal)", endonym: "Portugu\u00eas (Portugal)", provenance: "ai-drafted" },
   { value: "Punjabi", endonym: "\u0a2a\u0a70\u0a1c\u0a3e\u0a2c\u0a40", provenance: "ai-drafted" },

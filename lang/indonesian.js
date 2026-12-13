@@ -31675,7 +31675,7 @@
     "previous_read_this_page_hint": "Pindah ke dan baca item halaman sebelumnya",
     "previous_read_this_page_start": "Anda sudah berada di item bacaan pertama.",
     "read_this_page_no_content": "Tidak ada konten yang dapat dibacakan di layar ini.",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " dari ",
     "read_this_page_opened": "Pembaca halaman dibuka. Pilih tempat memulai.",
     "repeat_last_response": "Ulangi tanggapan terakhir",
     "repeat_last_response_done": "Tanggapan terakhir diulang.",

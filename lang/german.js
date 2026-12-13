@@ -31356,7 +31356,7 @@
     "previous_read_this_page_hint": "Zum vorherigen Seiteneintrag wechseln und vorlesen",
     "previous_read_this_page_start": "Du bist bereits beim ersten Leseeintrag.",
     "read_this_page_no_content": "Auf diesem Bildschirm gibt es keinen vorlesbaren Inhalt.",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " von ",
     "read_this_page_opened": "Seitenleser geöffnet. Wähle, wo gestartet werden soll.",
     "repeat_last_response": "Letzte Antwort wiederholen",
     "repeat_last_response_done": "Letzte Antwort wiederholt.",

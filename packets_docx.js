@@ -799,7 +799,15 @@
       ln: { heading: 'Malako (Ling\u00e1la)', text: 'Mpo na liloba mokomoko, kom\u00e1 ndimbola na yango na maloba na yo moko, kom\u00e1 bizaleli na yango to sal\u00e1 elilingi, nsima kom\u00e1 bandakisa mpe makambo oyo ezali bandakisa te.' },
       rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Kuri buri jambo, andika igisobanuro cyaryo mu magambo yawe bwite, wandike ibiriranga cyangwa ushushanye, hanyuma wandike ingero n\'ibitari ingero.' },
       rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Ku jambo ryose, andika insobanuro yaryo mu majambo yawe bwite, wandike ibiriranga canke ushushanye, hanyuma wandike uturorero n\'ivyo atari uturorero.' },
-      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u062f \u0647\u0631\u06d0 \u06a9\u0644\u0645\u06d0 \u0644\u067e\u0627\u0631\u0647\u060c \u062a\u0639\u0631\u06cc\u0641 \u06cc\u06d0 \u067e\u0647 \u062e\u067e\u0644\u0648 \u062e\u0628\u0631\u0648 \u0648\u0644\u06cc\u06a9\u0626\u060c \u0681\u0627\u0646\u06ab\u0693\u062a\u06cc\u0627\u0648\u06d0 \u06cc\u06d0 \u0648\u0644\u06cc\u06a9\u0626 \u06cc\u0627 \u06cc\u06d0 \u0627\u0646\u0681\u0648\u0631 \u0648\u06a9\u0627\u0696\u0626\u060c \u0627\u0648 \u0628\u06cc\u0627 \u06cc\u06d0 \u0645\u062b\u0627\u0644\u0648\u0646\u0647 \u0627\u0648 \u0647\u063a\u0647 \u0685\u0647 \u0648\u0644\u06cc\u06a9\u0626 \u0686\u06d0 \u062f \u0647\u063a\u06d0 \u0645\u062b\u0627\u0644 \u0646\u0647 \u062f\u064a.' }
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u062f \u0647\u0631\u06d0 \u06a9\u0644\u0645\u06d0 \u0644\u067e\u0627\u0631\u0647\u060c \u062a\u0639\u0631\u06cc\u0641 \u06cc\u06d0 \u067e\u0647 \u062e\u067e\u0644\u0648 \u062e\u0628\u0631\u0648 \u0648\u0644\u06cc\u06a9\u0626\u060c \u0681\u0627\u0646\u06ab\u0693\u062a\u06cc\u0627\u0648\u06d0 \u06cc\u06d0 \u0648\u0644\u06cc\u06a9\u0626 \u06cc\u0627 \u06cc\u06d0 \u0627\u0646\u0681\u0648\u0631 \u0648\u06a9\u0627\u0696\u0626\u060c \u0627\u0648 \u0628\u06cc\u0627 \u06cc\u06d0 \u0645\u062b\u0627\u0644\u0648\u0646\u0647 \u0627\u0648 \u0647\u063a\u0647 \u0685\u0647 \u0648\u0644\u06cc\u06a9\u0626 \u0686\u06d0 \u062f \u0647\u063a\u06d0 \u0645\u062b\u0627\u0644 \u0646\u0647 \u062f\u064a.' },
+      uk: { heading: "Вказівки (Українська)", text: "Для кожного слова напиши визначення своїми словами, додай ознаки або малюнок і наведи приклади та не-приклади." },
+      ru: { heading: "Инструкции (Русский)", text: "Для каждого слова напиши определение своими словами, добавь признаки или рисунок и приведи примеры и не-примеры." },
+      hi: { heading: "निर्देश (हिन्दी)", text: "हर शब्द के लिए अपने शब्दों में परिभाषा लिखो, विशेषताएँ लिखो या चित्र बनाओ, और उदाहरण तथा गैर-उदाहरण लिखो।" },
+      bn: { heading: "নির্দেশনা (বাংলা)", text: "প্রতিটি শব্দের জন্য নিজের ভাষায় সংজ্ঞা লেখো, বৈশিষ্ট্য লেখো বা ছবি আঁকো, এবং উদাহরণ ও অ-উদাহরণ লেখো।" },
+      ur: { headingEn: "Directions (Urdu)", heading: "ہدایات (اردو)", text: "ہر لفظ کے لیے اپنے الفاظ میں تعریف لکھو، خصوصیات لکھو یا تصویر بناؤ، اور مثالیں اور غیر مثالیں لکھو۔" },
+      ne: { heading: "निर्देशन (नेपाली)", text: "हरेक शब्दका लागि आफ्नै शब्दमा परिभाषा लेख, विशेषता लेख वा चित्र बनाऊ, अनि उदाहरण र गैर-उदाहरण लेख।" },
+      ko: { heading: "안내 (한국어)", text: "각 낱말의 뜻을 자신의 말로 쓰고 특징을 적거나 그림을 그린 뒤 예시와 아닌 예를 써 보세요." },
+      tl: { heading: "Mga tagubilin (Tagalog)", text: "Para sa bawat salita, isulat ang kahulugan sa sariling salita, magdagdag ng katangian o guhit, at magsulat ng mga halimbawa at hindi halimbawa." }
     },
     cornell: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Usa la columna izquierda para palabras clave y preguntas, la derecha para tus notas y evidencia del texto, y escribe un resumen corto al final.' },
@@ -815,7 +823,15 @@
       ln: { heading: 'Malako (Ling\u00e1la)', text: 'Salel\u00e1 ng\u00e1mbo ya lob\u0254k\u0254 ya mwasi mpo na maloba ya ntina mpe mituna, ng\u00e1mbo ya lob\u0254k\u0254 ya mobali mpo na makambo okomi mpe bilembeteli oyo euti na lisolo, nsima kom\u00e1 makambo na mokuse na nse.' },
       rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Koresha inkingi y\'ibumoso ku magambo y\'ingenzi n\'ibibazo, iy\'iburyo ku byo wanditse n\'ibimenyetso biva mu mwandiko, hanyuma wandike incamake ngufi hasi.' },
       rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Koresha inkingi y\'ibubamfu ku majambo ahambaye n\'ibibazo, iy\'iburyo ku vyo wanditse n\'ibimenyamenya bivuye mu gisomwa, hanyuma wandike incamake ngufi hepfo.' },
-      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u06a9\u06cc\u06bc \u0633\u062a\u0648\u0646 \u062f \u0645\u0647\u0645\u0648 \u06a9\u0644\u0645\u0648 \u0627\u0648 \u067e\u0648\u069a\u062a\u0646\u0648 \u0644\u067e\u0627\u0631\u0647 \u0648\u06a9\u0627\u0631\u0648\u0626\u060c \u069a\u06cc \u0633\u062a\u0648\u0646 \u062f \u062e\u067e\u0644\u0648 \u06cc\u0627\u062f\u069a\u062a\u0648\u0646\u0648 \u0627\u0648 \u062f \u0645\u062a\u0646 \u062f \u062b\u0628\u0648\u062a\u0648\u0646\u0648 \u0644\u067e\u0627\u0631\u0647 \u0648\u06a9\u0627\u0631\u0648\u0626\u060c \u0627\u0648 \u067e\u0647 \u067e\u0627\u06cc \u06a9\u06d0 \u06cc\u0648 \u0644\u0646\u0689 \u0644\u0646\u0689\u06cc\u0632 \u0648\u0644\u06cc\u06a9\u0626.' }
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u06a9\u06cc\u06bc \u0633\u062a\u0648\u0646 \u062f \u0645\u0647\u0645\u0648 \u06a9\u0644\u0645\u0648 \u0627\u0648 \u067e\u0648\u069a\u062a\u0646\u0648 \u0644\u067e\u0627\u0631\u0647 \u0648\u06a9\u0627\u0631\u0648\u0626\u060c \u069a\u06cc \u0633\u062a\u0648\u0646 \u062f \u062e\u067e\u0644\u0648 \u06cc\u0627\u062f\u069a\u062a\u0648\u0646\u0648 \u0627\u0648 \u062f \u0645\u062a\u0646 \u062f \u062b\u0628\u0648\u062a\u0648\u0646\u0648 \u0644\u067e\u0627\u0631\u0647 \u0648\u06a9\u0627\u0631\u0648\u0626\u060c \u0627\u0648 \u067e\u0647 \u067e\u0627\u06cc \u06a9\u06d0 \u06cc\u0648 \u0644\u0646\u0689 \u0644\u0646\u0689\u06cc\u0632 \u0648\u0644\u06cc\u06a9\u0626.' },
+      uk: { heading: "Вказівки (Українська)", text: "У лівій колонці записуй ключові слова й запитання, у правій — нотатки та докази з тексту, а внизу напиши короткий підсумок." },
+      ru: { heading: "Инструкции (Русский)", text: "В левой колонке записывай ключевые слова и вопросы, в правой — заметки и доказательства из текста, а внизу напиши краткий итог." },
+      hi: { heading: "निर्देश (हिन्दी)", text: "बाएँ कॉलम में मुख्य शब्द और सवाल लिखो, दाएँ कॉलम में नोट्स और पाठ के प्रमाण लिखो, और नीचे छोटा सारांश लिखो।" },
+      bn: { heading: "নির্দেশনা (বাংলা)", text: "বাম কলামে মূল শব্দ ও প্রশ্ন লেখো, ডান কলামে নোট ও পাঠের প্রমাণ লেখো, এবং নিচে একটি সংক্ষিপ্ত সারসংক্ষেপ লেখো।" },
+      ur: { headingEn: "Directions (Urdu)", heading: "ہدایات (اردو)", text: "بائیں کالم میں اہم الفاظ اور سوالات لکھو، دائیں کالم میں نوٹس اور متن کے شواہد لکھو، اور نیچے مختصر خلاصہ لکھو۔" },
+      ne: { heading: "निर्देशन (नेपाली)", text: "बायाँ स्तम्भमा मुख्य शब्द र प्रश्न लेख, दायाँ स्तम्भमा टिपोट र पाठको प्रमाण लेख, अनि तल छोटो सारांश लेख।" },
+      ko: { heading: "안내 (한국어)", text: "왼쪽 칸에는 핵심 낱말과 질문을, 오른쪽 칸에는 메모와 글의 근거를 적고 아래에 짧은 요약을 써 보세요." },
+      tl: { heading: "Mga tagubilin (Tagalog)", text: "Gamitin ang kaliwang hanay para sa mahahalagang salita at tanong, ang kanang hanay para sa tala at ebidensya mula sa teksto, at magsulat ng maikling buod sa ibaba." }
     },
     cer: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Anota tus datos y observaciones en la tabla. Luego escribe una afirmaci\u00f3n clara, ap\u00f3yala con evidencia num\u00e9rica y explica tu razonamiento.' },
@@ -831,7 +847,15 @@
       ln: { heading: 'Malako (Ling\u00e1la)', text: 'Kom\u00e1 mit\u00e1ngo na yo mpe makambo oyo omoni na tablo. Nsima kom\u00e1 likanisi moko ya polele, lakis\u00e1 bilembeteli na yo mpe limbol\u00e1 ndenge okanisi.' },
       rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Andika amakuru n\'ibyo wabonye mu mbonerahamwe. Hanyuma wandike icyo wemeza mu buryo bwumvikana, ugishyigikize ibimenyetso by\'imibare, kandi usobanure uko watekereje.' },
       rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Andika amakuru n\'ivyo wabonye mu mbonerahamwe. Hanyuma wandike ico wemeza mu buryo butomoye, ugishigikize ibimenyamenya vy\'imibare, kandi usigure ingene wiyumviriye.' },
-      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u062e\u067e\u0644 \u0645\u0639\u0644\u0648\u0645\u0627\u062a \u0627\u0648 \u0645\u0634\u0627\u0647\u062f\u06d0 \u067e\u0647 \u062c\u062f\u0648\u0644 \u06a9\u06d0 \u0648\u0644\u06cc\u06a9\u0626. \u0628\u06cc\u0627 \u06cc\u0648\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0627\u062f\u0639\u0627 \u0648\u0644\u06cc\u06a9\u0626\u060c \u067e\u0647 \u062b\u0628\u0648\u062a\u0648\u0646\u0648 \u06cc\u06d0 \u0645\u0644\u0627\u062a\u0693 \u0648\u06a9\u0693\u0626 \u0627\u0648 \u062e\u067e\u0644 \u062f\u0644\u06cc\u0644 \u062a\u0634\u0631\u06cc\u062d \u06a9\u0693\u0626.' }
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u062e\u067e\u0644 \u0645\u0639\u0644\u0648\u0645\u0627\u062a \u0627\u0648 \u0645\u0634\u0627\u0647\u062f\u06d0 \u067e\u0647 \u062c\u062f\u0648\u0644 \u06a9\u06d0 \u0648\u0644\u06cc\u06a9\u0626. \u0628\u06cc\u0627 \u06cc\u0648\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0627\u062f\u0639\u0627 \u0648\u0644\u06cc\u06a9\u0626\u060c \u067e\u0647 \u062b\u0628\u0648\u062a\u0648\u0646\u0648 \u06cc\u06d0 \u0645\u0644\u0627\u062a\u0693 \u0648\u06a9\u0693\u0626 \u0627\u0648 \u062e\u067e\u0644 \u062f\u0644\u06cc\u0644 \u062a\u0634\u0631\u06cc\u062d \u06a9\u0693\u0626.' },
+      uk: { heading: "Вказівки (Українська)", text: "Запиши дані та спостереження в таблицю. Потім сформулюй чітке твердження, підкріпи його доказами та поясни своє міркування." },
+      ru: { heading: "Инструкции (Русский)", text: "Запиши данные и наблюдения в таблицу. Затем сформулируй чёткое утверждение, подкрепи его доказательствами и объясни свои рассуждения." },
+      hi: { heading: "निर्देश (हिन्दी)", text: "तालिका में अपने आँकड़े और अवलोकन लिखो। फिर एक स्पष्ट दावा लिखो, उसे प्रमाण से समर्थित करो और अपना तर्क समझाओ।" },
+      bn: { heading: "নির্দেশনা (বাংলা)", text: "ছকে তোমার তথ্য ও পর্যবেক্ষণ লেখো। তারপর একটি স্পষ্ট দাবি লেখো, প্রমাণ দিয়ে তা সমর্থন করো এবং তোমার যুক্তি ব্যাখ্যা করো।" },
+      ur: { headingEn: "Directions (Urdu)", heading: "ہدایات (اردو)", text: "جدول میں اپنا ڈیٹا اور مشاہدات لکھو۔ پھر ایک واضح دعویٰ لکھو، اسے شواہد سے ثابت کرو اور اپنی دلیل بیان کرو۔" },
+      ne: { heading: "निर्देशन (नेपाली)", text: "तालिकामा आफ्ना तथ्याङ्क र अवलोकन लेख। त्यसपछि स्पष्ट दाबी लेख, प्रमाणले पुष्टि गर र आफ्नो तर्क व्याख्या गर।" },
+      ko: { heading: "안내 (한국어)", text: "표에 자료와 관찰 내용을 기록하세요. 그런 다음 분명한 주장을 쓰고 근거를 들어 이유를 설명해 보세요." },
+      tl: { heading: "Mga tagubilin (Tagalog)", text: "Itala ang iyong datos at obserbasyon sa talahanayan. Pagkatapos ay magsulat ng malinaw na pahayag, suportahan ito ng ebidensya, at ipaliwanag ang iyong pangangatwiran." }
     },
     playlist: {
       es: { heading: 'Instrucciones de la unidad (Espa\u00f1ol)', text: 'Completa cada etapa en orden y marca tus casillas al empezar y terminar. Las etapas de Pr\u00e1ctica incluyen ayudas; las etapas de Comprobaci\u00f3n se hacen de forma independiente.' },
@@ -847,7 +871,15 @@
       ln: { heading: 'Malako ya mateya (Ling\u00e1la)', text: 'Silis\u00e1 eteni mokomoko na mol\u0254ng\u0254 mpe ty\u00e1 elembo na bakare na yo ndenge ozali kokende liboso. Na biteni ya Komesana, ozali na lisungi; biteni ya Botali, osalaka yango yo moko.' },
       rw: { heading: 'Amabwiriza y\'isomo (Ikinyarwanda)', text: 'Rangiza buri ntambwe ukurikije uko zikurikirana, kandi ushyire akamenyetso mu dusanduku twawe igihe utangiye n\'igihe urangije. Intambwe z\'Imyitozo zifite ubufasha; intambwe z\'Igenzura uzikora wenyine.' },
       rn: { heading: 'Amabwirizwa y\'icigwa (Ikirundi)', text: 'Heza intambwe yose ukurikije urutonde, kandi ushire akamenyetso mu dusandugu twawe igihe utanguye n\'igihe uhejeje. Intambwe z\'Imyimenyerezo zirimwo imfashanyo; intambwe z\'Isuzuma uzikora wenyene.' },
-      ps: { headingEn: 'Unit Directions (Pashto)', heading: '\u062f \u062f\u0631\u0633\u064a \u0648\u0627\u062d\u062f \u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631 \u067e\u0693\u0627\u0648 \u067e\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0633\u0631\u0647 \u0628\u0634\u067e\u0693 \u06a9\u0693\u0626 \u0627\u0648 \u06a9\u0644\u0647 \u0686\u06d0 \u06cc\u06d0 \u067e\u06cc\u0644 \u0627\u0648 \u067e\u0627\u06cc \u062a\u0647 \u0631\u0633\u0648\u0626\u060c \u062e\u067e\u0644\u06d0 \u062e\u0627\u0646\u06d0 \u0646\u069a\u0647 \u06a9\u0693\u0626. \u062f \u062a\u0645\u0631\u06cc\u0646 \u067e\u0693\u0627\u0648\u0648\u0646\u0647 \u0645\u0631\u0633\u062a\u0647 \u0644\u0631\u064a\u061b \u062f \u06a9\u062a\u0646\u06d0 \u067e\u0693\u0627\u0648\u0648\u0646\u0647 \u062a\u0627\u0633\u0648 \u067e\u062e\u067e\u0644\u0647 \u062a\u0631\u0633\u0631\u0647 \u06a9\u0648\u0626.' }
+      ps: { headingEn: 'Unit Directions (Pashto)', heading: '\u062f \u062f\u0631\u0633\u064a \u0648\u0627\u062d\u062f \u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631 \u067e\u0693\u0627\u0648 \u067e\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0633\u0631\u0647 \u0628\u0634\u067e\u0693 \u06a9\u0693\u0626 \u0627\u0648 \u06a9\u0644\u0647 \u0686\u06d0 \u06cc\u06d0 \u067e\u06cc\u0644 \u0627\u0648 \u067e\u0627\u06cc \u062a\u0647 \u0631\u0633\u0648\u0626\u060c \u062e\u067e\u0644\u06d0 \u062e\u0627\u0646\u06d0 \u0646\u069a\u0647 \u06a9\u0693\u0626. \u062f \u062a\u0645\u0631\u06cc\u0646 \u067e\u0693\u0627\u0648\u0648\u0646\u0647 \u0645\u0631\u0633\u062a\u0647 \u0644\u0631\u064a\u061b \u062f \u06a9\u062a\u0646\u06d0 \u067e\u0693\u0627\u0648\u0648\u0646\u0647 \u062a\u0627\u0633\u0648 \u067e\u062e\u067e\u0644\u0647 \u062a\u0631\u0633\u0631\u0647 \u06a9\u0648\u0626.' },
+      uk: { heading: "Вказівки до розділу (Українська)", text: "Виконуй кожен етап по порядку та позначай клітинки під час виконання. Етапи практики мають підказки; етапи перевірки виконуються самостійно." },
+      ru: { heading: "Инструкции к разделу (Русский)", text: "Выполняй каждый этап по порядку и отмечай выполненные шаги. На этапах практики есть подсказки; этапы проверки выполняются самостоятельно." },
+      hi: { heading: "इकाई के निर्देश (हिन्दी)", text: "हर चरण को क्रम से पूरा करो और आगे बढ़ते हुए बॉक्स पर निशान लगाओ। अभ्यास के चरणों में सहायता मिलती है; जाँच के चरण अकेले करने हैं।" },
+      bn: { heading: "অধ্যায়ের নির্দেশনা (বাংলা)", text: "প্রতিটি ধাপ ক্রম অনুযায়ী সম্পন্ন করো এবং এগিয়ে যাওয়ার সঙ্গে সঙ্গে ঘরগুলোতে চিহ্ন দাও। অনুশীলনের ধাপে সহায়তা থাকে; যাচাইয়ের ধাপ নিজে করতে হয়।" },
+      ur: { headingEn: "Unit Directions (Urdu)", heading: "سبق کی ہدایات (اردو)", text: "ہر مرحلہ ترتیب سے مکمل کرو اور آگے بڑھتے ہوئے خانوں پر نشان لگاؤ۔ مشق کے مراحل میں مدد موجود ہے؛ جانچ کے مراحل خود مکمل کرنے ہیں۔" },
+      ne: { heading: "एकाइका निर्देशनहरू (नेपाली)", text: "हरेक चरण क्रमशः पूरा गर र अघि बढ्दै जाँदा कोठामा चिन्ह लगाऊ। अभ्यासका चरणमा सहायता हुन्छ; जाँचका चरण आफैँ पूरा गर्नुपर्छ।" },
+      ko: { heading: "단원 안내 (한국어)", text: "각 단계를 순서대로 완료하고 진행 상황을 표시하세요. 연습 단계에는 도움이 제공되며, 확인 단계는 스스로 해결합니다." },
+      tl: { heading: "Mga tagubilin sa yunit (Tagalog)", text: "Tapusin ang bawat yugto nang sunod-sunod at lagyan ng tsek ang iyong pag-usad. May gabay ang mga yugto ng Pagsasanay; mag-isang ginagawa ang mga yugto ng Pagsusuri." }
     },
     word_sounds: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Escucha o lee cada palabra despacio, escribe o marca cada sonido y l\u00e9ela en voz alta.' },
@@ -863,7 +895,15 @@
       ln: { heading: 'Malako (Ling\u00e1la)', text: 'Yok\u00e1 to t\u00e1ng\u00e1 liloba mokomoko mal\u025bmb\u025b, kom\u00e1 to ty\u00e1 elembo na lokito mokomoko, nsima t\u00e1ng\u00e1 liloba yango na mongongo makasi.' },
       rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Umva cyangwa usome buri jambo buhoro, wandike cyangwa ushyire akamenyetso kuri buri jwi, hanyuma urisome mu ijwi riranguruye.' },
       rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Umviriza canke usome ijambo ryose buhoro, wandike canke ushire akamenyetso ku jwi ryose, hanyuma urisome n\'ijwi rirenga.' },
-      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631\u0647 \u06a9\u0644\u0645\u0647 \u0648\u0631\u0648 \u0648\u0631\u0648 \u0648\u0627\u0648\u0631\u0626 \u06cc\u0627 \u0648\u0644\u0648\u0644\u0626\u060c \u0647\u0631 \u063a\u0696 \u0648\u0644\u06cc\u06a9\u0626 \u06cc\u0627 \u0646\u069a\u0647 \u06a9\u0693\u0626\u060c \u0627\u0648 \u0628\u06cc\u0627 \u06a9\u0644\u0645\u0647 \u067e\u0647 \u0644\u0648\u0693 \u063a\u0696 \u0648\u0644\u0648\u0644\u0626.' }
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631\u0647 \u06a9\u0644\u0645\u0647 \u0648\u0631\u0648 \u0648\u0631\u0648 \u0648\u0627\u0648\u0631\u0626 \u06cc\u0627 \u0648\u0644\u0648\u0644\u0626\u060c \u0647\u0631 \u063a\u0696 \u0648\u0644\u06cc\u06a9\u0626 \u06cc\u0627 \u0646\u069a\u0647 \u06a9\u0693\u0626\u060c \u0627\u0648 \u0628\u06cc\u0627 \u06a9\u0644\u0645\u0647 \u067e\u0647 \u0644\u0648\u0693 \u063a\u0696 \u0648\u0644\u0648\u0644\u0626.' },
+      uk: { heading: "Вказівки (Українська)", text: "Послухай або прочитай кожне слово повільно, запиши або познач кожен звук і прочитай слово вголос." },
+      ru: { heading: "Инструкции (Русский)", text: "Послушай или прочитай каждое слово медленно, запиши или отметь каждый звук и прочитай слово вслух." },
+      hi: { heading: "निर्देश (हिन्दी)", text: "हर शब्द को धीरे-धीरे सुनो या पढ़ो, हर ध्वनि को लिखो या निशान लगाओ और शब्द को ज़ोर से पढ़ो।" },
+      bn: { heading: "নির্দেশনা (বাংলা)", text: "প্রতিটি শব্দ ধীরে ধীরে শোনো বা পড়ো, প্রতিটি ধ্বনি লেখো বা চিহ্ন দাও এবং শব্দটি জোরে পড়ো।" },
+      ur: { headingEn: "Directions (Urdu)", heading: "ہدایات (اردو)", text: "ہر لفظ کو آہستہ سے سنو یا پڑھو، ہر آواز لکھو یا نشان لگاؤ اور لفظ کو بلند آواز میں پڑھو۔" },
+      ne: { heading: "निर्देशन (नेपाली)", text: "हरेक शब्द बिस्तारै सुन वा पढ, हरेक आवाज लेख वा चिन्ह लगाऊ अनि शब्द ठूलो स्वरमा पढ।" },
+      ko: { heading: "안내 (한국어)", text: "각 단어를 천천히 듣거나 읽고, 각 소리를 쓰거나 표시한 뒤 단어를 소리 내어 읽어 보세요." },
+      tl: { heading: "Mga tagubilin (Tagalog)", text: "Pakinggan o basahin nang marahan ang bawat salita, isulat o markahan ang bawat tunog, at basahin nang malakas ang salita." }
     },
     vocab: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Usa el banco de palabras para relacionar cada palabra con su significado y completa cada oraci\u00f3n con las pistas del contexto.' },
@@ -879,7 +919,15 @@
       ln: { heading: 'Malako (Ling\u00e1la)', text: 'Salel\u00e1 lisanga ya maloba mpo na kosangisa liloba mokomoko na ndimbola na yango, mpe silis\u00e1 fraze mokomoko na lisungi ya maloba oyo ezali pembeni.' },
       rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Koresha ububiko bw\'amagambo uhuze buri jambo n\'igisobanuro cyaryo, kandi wuzuze buri nteruro wifashishije andi magambo ari muri iyo nteruro.' },
       rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Koresha ububiko bw\'amajambo uhuze ijambo ryose n\'insobanuro yaryo, kandi wuzuze interuro yose wifashishije ayandi majambo ari muri iyo nteruro.' },
-      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u062f \u06a9\u0644\u0645\u0648 \u0628\u0627\u0646\u06a9 \u0648\u06a9\u0627\u0631\u0648\u0626 \u0627\u0648 \u0647\u0631\u0647 \u06a9\u0644\u0645\u0647 \u062f \u0647\u063a\u06d0 \u0644\u0647 \u0645\u0639\u0646\u0627 \u0633\u0631\u0647 \u0648\u0646\u069a\u0644\u0648\u0626\u060c \u0627\u0648 \u0647\u0631\u0647 \u062c\u0645\u0644\u0647 \u062f \u0645\u062a\u0646 \u062f \u0627\u0634\u0627\u0631\u0648 \u067e\u0647 \u0645\u0631\u0633\u062a\u0647 \u0628\u0634\u067e\u0693\u0647 \u06a9\u0693\u0626.' }
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u062f \u06a9\u0644\u0645\u0648 \u0628\u0627\u0646\u06a9 \u0648\u06a9\u0627\u0631\u0648\u0626 \u0627\u0648 \u0647\u0631\u0647 \u06a9\u0644\u0645\u0647 \u062f \u0647\u063a\u06d0 \u0644\u0647 \u0645\u0639\u0646\u0627 \u0633\u0631\u0647 \u0648\u0646\u069a\u0644\u0648\u0626\u060c \u0627\u0648 \u0647\u0631\u0647 \u062c\u0645\u0644\u0647 \u062f \u0645\u062a\u0646 \u062f \u0627\u0634\u0627\u0631\u0648 \u067e\u0647 \u0645\u0631\u0633\u062a\u0647 \u0628\u0634\u067e\u0693\u0647 \u06a9\u0693\u0626.' },
+      uk: { heading: "Вказівки (Українська)", text: "Скористайся банком слів, щоб поєднати кожне слово з його значенням, і доповни кожне речення за контекстом." },
+      ru: { heading: "Инструкции (Русский)", text: "Используй банк слов, чтобы соединить каждое слово с его значением, и дополни каждое предложение по контексту." },
+      hi: { heading: "निर्देश (हिन्दी)", text: "शब्द बैंक की मदद से हर शब्द को उसके अर्थ से मिलाओ और संदर्भ के संकेत से हर वाक्य पूरा करो।" },
+      bn: { heading: "নির্দেশনা (বাংলা)", text: "শব্দভাণ্ডার ব্যবহার করে প্রতিটি শব্দকে তার অর্থের সঙ্গে মেলাও এবং প্রসঙ্গের ইঙ্গিত দিয়ে প্রতিটি বাক্য সম্পূর্ণ করো।" },
+      ur: { headingEn: "Directions (Urdu)", heading: "ہدایات (اردو)", text: "الفاظ کے بینک کی مدد سے ہر لفظ کو اس کے مطلب سے ملاؤ اور سیاق و سباق کے اشاروں سے ہر جملہ پورا کرو۔" },
+      ne: { heading: "निर्देशन (नेपाली)", text: "शब्दकोशको मद्दतले हरेक शब्दलाई त्यसको अर्थसँग मिलाऊ अनि सन्दर्भको संकेत प्रयोग गरी हरेक वाक्य पूरा गर।" },
+      ko: { heading: "안내 (한국어)", text: "낱말 상자를 보고 각 낱말을 뜻과 연결한 뒤 문맥 단서를 활용해 각 문장을 완성해 보세요." },
+      tl: { heading: "Mga tagubilin (Tagalog)", text: "Gamitin ang bank ng mga salita upang itugma ang bawat salita sa kahulugan nito at kumpletuhin ang bawat pangungusap gamit ang konteksto." }
     },
     vocab_check: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Relaciona cada palabra con su significado y completa cada oraci\u00f3n por tu cuenta.' },
@@ -895,7 +943,15 @@
       ln: { heading: 'Malako (Ling\u00e1la)', text: 'Sangis\u00e1 liloba mokomoko na ndimbola na yango mpe silis\u00e1 fraze mokomoko yo moko.' },
       rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Huza buri jambo n\'igisobanuro cyaryo, kandi wuzuze buri nteruro wenyine.' },
       rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Huza ijambo ryose n\'insobanuro yaryo, kandi wuzuze interuro yose wenyene.' },
-      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631\u0647 \u06a9\u0644\u0645\u0647 \u062f \u0647\u063a\u06d0 \u0644\u0647 \u0645\u0639\u0646\u0627 \u0633\u0631\u0647 \u0648\u0646\u069a\u0644\u0648\u0626 \u0627\u0648 \u0647\u0631\u0647 \u062c\u0645\u0644\u0647 \u067e\u062e\u067e\u0644\u0647 \u0628\u0634\u067e\u0693\u0647 \u06a9\u0693\u0626.' }
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631\u0647 \u06a9\u0644\u0645\u0647 \u062f \u0647\u063a\u06d0 \u0644\u0647 \u0645\u0639\u0646\u0627 \u0633\u0631\u0647 \u0648\u0646\u069a\u0644\u0648\u0626 \u0627\u0648 \u0647\u0631\u0647 \u062c\u0645\u0644\u0647 \u067e\u062e\u067e\u0644\u0647 \u0628\u0634\u067e\u0693\u0647 \u06a9\u0693\u0626.' },
+      uk: { heading: "Вказівки (Українська)", text: "Самостійно поєднай кожне слово з його значенням і доповни кожне речення." },
+      ru: { heading: "Инструкции (Русский)", text: "Самостоятельно соедини каждое слово с его значением и дополни каждое предложение." },
+      hi: { heading: "निर्देश (हिन्दी)", text: "अपने आप हर शब्द को उसके अर्थ से मिलाओ और हर वाक्य पूरा करो।" },
+      bn: { heading: "নির্দেশনা (বাংলা)", text: "নিজে নিজে প্রতিটি শব্দকে তার অর্থের সঙ্গে মেলাও এবং প্রতিটি বাক্য সম্পূর্ণ করো।" },
+      ur: { headingEn: "Directions (Urdu)", heading: "ہدایات (اردو)", text: "خود ہر لفظ کو اس کے مطلب سے ملاؤ اور ہر جملہ پورا کرو۔" },
+      ne: { heading: "निर्देशन (नेपाली)", text: "आफैँ हरेक शब्दलाई त्यसको अर्थसँग मिलाऊ अनि हरेक वाक्य पूरा गर।" },
+      ko: { heading: "안내 (한국어)", text: "스스로 각 낱말을 뜻과 연결하고 각 문장을 완성해 보세요." },
+      tl: { heading: "Mga tagubilin (Tagalog)", text: "Itugma nang mag-isa ang bawat salita sa kahulugan nito at kumpletuhin ang bawat pangungusap." }
     },
     math: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Resuelve cada problema de matem\u00e1ticas en orden con claridad. Si es una comprobaci\u00f3n con tiempo, trabaja a paso constante hasta que termine el tiempo.' },
@@ -911,7 +967,15 @@
       ln: { heading: 'Malako (Ling\u00e1la)', text: 'Sal\u00e1 motuna mokomoko ya matematiki na mol\u0254ng\u0254 mpe kom\u00e1 eyano na yo polele. Soki nt\u00e1ngo ezali na ndelo, sal\u00e1 na mbangu moko kino nt\u00e1ngo esila.' },
       rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Kemura buri kibazo cy\'imibare ukurikije uko bikurikirana, kandi wandike igisubizo cyawe neza. Niba ari igenzura rifite igihe, kora ku muvuduko udahinduka kugeza igihe kirangiye.' },
       rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Torera umuti ikibazo c\'imibare cose ukurikije urutonde, kandi wandike inyishu yawe neza. Nimba ari isuzuma rifise umwanya ntarengwa, kora ku muvuduko udahinduka gushika umwanya uheze.' },
-      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u062f \u0631\u06cc\u0627\u0636\u064a \u0647\u0631\u0647 \u0645\u0633\u0626\u0644\u0647 \u067e\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0633\u0631\u0647 \u0627\u0648 \u067e\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0689\u0648\u0644 \u062d\u0644 \u06a9\u0693\u0626. \u06a9\u0647 \u0648\u062e\u062a \u0648\u0631\u062a\u0647 \u067c\u0627\u06a9\u0644 \u0634\u0648\u06cc \u0648\u064a\u060c \u067e\u0647 \u06cc\u0648 \u0634\u0627\u0646 \u0631\u0641\u062a\u0627\u0631 \u06a9\u0627\u0631 \u062a\u0647 \u062f\u0648\u0627\u0645 \u0648\u0631\u06a9\u0693\u0626 \u062a\u0631 \u0647\u063a\u0647 \u0686\u06d0 \u0648\u062e\u062a \u067e\u0627\u06cc \u062a\u0647 \u0648\u0631\u0633\u06d0\u0696\u064a.' }
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u062f \u0631\u06cc\u0627\u0636\u064a \u0647\u0631\u0647 \u0645\u0633\u0626\u0644\u0647 \u067e\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0633\u0631\u0647 \u0627\u0648 \u067e\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0689\u0648\u0644 \u062d\u0644 \u06a9\u0693\u0626. \u06a9\u0647 \u0648\u062e\u062a \u0648\u0631\u062a\u0647 \u067c\u0627\u06a9\u0644 \u0634\u0648\u06cc \u0648\u064a\u060c \u067e\u0647 \u06cc\u0648 \u0634\u0627\u0646 \u0631\u0641\u062a\u0627\u0631 \u06a9\u0627\u0631 \u062a\u0647 \u062f\u0648\u0627\u0645 \u0648\u0631\u06a9\u0693\u0626 \u062a\u0631 \u0647\u063a\u0647 \u0686\u06d0 \u0648\u062e\u062a \u067e\u0627\u06cc \u062a\u0647 \u0648\u0631\u0633\u06d0\u0696\u064a.' },
+      uk: { heading: "Вказівки (Українська)", text: "Розв’язуй кожну математичну задачу по порядку й записуй відповідь чітко. Якщо є обмеження часу, працюй у спокійному ритмі до завершення часу." },
+      ru: { heading: "Инструкции (Русский)", text: "Решай каждую математическую задачу по порядку и записывай ответ чётко. Если время ограничено, работай в ровном темпе до конца времени." },
+      hi: { heading: "निर्देश (हिन्दी)", text: "हर गणित का सवाल क्रम से और साफ़-साफ़ हल करो। अगर समय तय है, तो समय पूरा होने तक समान गति से काम करते रहो।" },
+      bn: { heading: "নির্দেশনা (বাংলা)", text: "প্রতিটি গণিতের সমস্যা ক্রম অনুযায়ী পরিষ্কার করে সমাধান করো। সময় নির্দিষ্ট থাকলে সময় শেষ না হওয়া পর্যন্ত স্থির গতিতে কাজ করো।" },
+      ur: { headingEn: "Directions (Urdu)", heading: "ہدایات (اردو)", text: "ریاضی کا ہر سوال ترتیب اور صفائی سے حل کرو۔ اگر وقت مقرر ہے تو وقت ختم ہونے تک یکساں رفتار سے کام جاری رکھو۔" },
+      ne: { heading: "निर्देशन (नेपाली)", text: "हरेक गणितको प्रश्न क्रमशः र सफासँग हल गर। समय तोकिएको भए समय सकिँदासम्म एउटै गतिमा काम गर्दै जाऊ।" },
+      ko: { heading: "안내 (한국어)", text: "각 수학 문제를 순서대로 또렷하게 풀어 보세요. 제한 시간이 있다면 시간이 끝날 때까지 일정한 속도로 풀어 주세요." },
+      tl: { heading: "Mga tagubilin (Tagalog)", text: "Sagutin nang sunod-sunod at malinaw ang bawat tanong sa matematika. Kung may takdang oras, magtuloy-tuloy sa maayos na bilis hanggang matapos ang oras." }
     },
     maze: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Lee el texto en silencio. En cada grupo entre par\u00e9ntesis, encierra en un c\u00edrculo la palabra que tiene m\u00e1s sentido en la oraci\u00f3n.' },
@@ -927,7 +991,15 @@
       ln: { heading: 'Malako (Ling\u00e1la)', text: 'T\u00e1ng\u00e1 lisolo na motema. Na lisanga mokomoko ya maloba oyo ezali na kati ya ( ), sal\u00e1 mol\u0254ng\u0254 zingazinga ya liloba oyo ebongi mal\u00e1mu koleka na fraze.' },
       rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Soma umwandiko bucece. Muri buri tsinda ry\'amagambo riri hagati ya ( ), zengurutsa ijambo rijyanye neza n\'interuro kurusha ayandi.' },
       rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Soma igisomwa ucecetse. Mu mugwi w\'amajambo wose uri hagati ya ( ), shira uruziga ku jambo rihuye neza n\'interuro kuruta ayandi.' },
-      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0645\u062a\u0646 \u067e\u0647 \u0686\u0648\u067e\u062a\u06cc\u0627 \u0633\u0631\u0647 \u0648\u0644\u0648\u0644\u0626. \u062f \u0642\u0648\u0633\u0648\u0646\u0648 \u067e\u0647 \u0647\u0631\u0647 \u0689\u0644\u0647 \u06a9\u06d0\u060c \u062f \u0647\u063a\u06d0 \u06a9\u0644\u0645\u06d0 \u0634\u0627\u0648\u062e\u0648\u0627 \u06a9\u0693\u06cd \u0648\u06a9\u0627\u0696\u0626 \u0686\u06d0 \u067e\u0647 \u062c\u0645\u0644\u0647 \u06a9\u06d0 \u062a\u0631 \u067c\u0648\u0644\u0648 \u069a\u0647 \u0645\u0639\u0646\u0627 \u0648\u0631\u06a9\u0648\u064a.' }
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0645\u062a\u0646 \u067e\u0647 \u0686\u0648\u067e\u062a\u06cc\u0627 \u0633\u0631\u0647 \u0648\u0644\u0648\u0644\u0626. \u062f \u0642\u0648\u0633\u0648\u0646\u0648 \u067e\u0647 \u0647\u0631\u0647 \u0689\u0644\u0647 \u06a9\u06d0\u060c \u062f \u0647\u063a\u06d0 \u06a9\u0644\u0645\u06d0 \u0634\u0627\u0648\u062e\u0648\u0627 \u06a9\u0693\u06cd \u0648\u06a9\u0627\u0696\u0626 \u0686\u06d0 \u067e\u0647 \u062c\u0645\u0644\u0647 \u06a9\u06d0 \u062a\u0631 \u067c\u0648\u0644\u0648 \u069a\u0647 \u0645\u0639\u0646\u0627 \u0648\u0631\u06a9\u0648\u064a.' },
+      uk: { heading: "Вказівки (Українська)", text: "Прочитай уривок про себе. У кожній групі в дужках обведи слово, яке найкраще підходить за змістом речення." },
+      ru: { heading: "Инструкции (Русский)", text: "Прочитай отрывок про себя. В каждой группе в скобках обведи слово, которое лучше всего подходит по смыслу предложения." },
+      hi: { heading: "निर्देश (हिन्दी)", text: "अनुच्छेद को मन में पढ़ो। कोष्ठक के हर समूह में उस शब्द पर गोला लगाओ जो वाक्य में सबसे सही बैठता है।" },
+      bn: { heading: "নির্দেশনা (বাংলা)", text: "অনুচ্ছেদটি মনে মনে পড়ো। বন্ধনীর প্রতিটি দলের মধ্যে বাক্যের অর্থের সঙ্গে সবচেয়ে ভালো মেলে এমন শব্দটিতে গোল দাগ দাও।" },
+      ur: { headingEn: "Directions (Urdu)", heading: "ہدایات (اردو)", text: "عبارت کو دل میں پڑھو۔ قوسین کے ہر گروپ میں اس لفظ پر دائرہ لگاؤ جو جملے کے مفہوم کے مطابق سب سے بہتر ہو۔" },
+      ne: { heading: "निर्देशन (नेपाली)", text: "अनुच्छेद मनमनै पढ। कोष्ठकभित्रको हरेक समूहमा वाक्यको अर्थसँग सबैभन्दा मिल्ने शब्दमा गोलो लगाऊ।" },
+      ko: { heading: "안내 (한국어)", text: "글을 눈으로 읽으세요. 괄호 안의 각 묶음에서 문장의 뜻에 가장 잘 맞는 낱말에 동그라미를 치세요." },
+      tl: { heading: "Mga tagubilin (Tagalog)", text: "Basahin nang tahimik ang talata. Sa bawat pangkat sa loob ng panaklong, bilugan ang salitang pinakaangkop sa diwa ng pangungusap." }
     },
     read_along: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Lee el texto en voz alta o en silencio, usa las notas de lectura cuando las necesites y responde cada pregunta con oraciones completas.' },
@@ -943,7 +1015,15 @@
       ln: { heading: 'Malako (Ling\u00e1la)', text: 'T\u00e1ng\u00e1 lisolo na mongongo makasi to na motema, salel\u00e1 makomi ya lisungi ya bot\u00e1ngi soki osengeli, mpe yanol\u00e1 motuna mokomoko na bafraze mobimba.' },
       rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Soma umwandiko mu ijwi riranguruye cyangwa bucece, ukoreshe inyandiko zifasha gusoma igihe uzikeneye, kandi usubize buri kibazo mu nteruro zuzuye.' },
       rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Soma igisomwa n\'ijwi rirenga canke ucecetse, ukoreshe inyandiko zifasha gusoma igihe uzikeneye, kandi wishure ikibazo cose mu nteruro zuzuye.' },
-      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0645\u062a\u0646 \u067e\u0647 \u0644\u0648\u0693 \u063a\u0696 \u06cc\u0627 \u067e\u0647 \u0686\u0648\u067e\u062a\u06cc\u0627 \u0633\u0631\u0647 \u0648\u0644\u0648\u0644\u0626\u060c \u06a9\u0644\u0647 \u0686\u06d0 \u0627\u0693\u062a\u06cc\u0627 \u0648\u064a \u062f \u0644\u0648\u0633\u062a\u0644\u0648 \u06cc\u0627\u062f\u069a\u062a\u0648\u0646\u0647 \u0648\u06a9\u0627\u0631\u0648\u0626\u060c \u0627\u0648 \u0647\u0631\u06d0 \u067e\u0648\u069a\u062a\u0646\u06d0 \u062a\u0647 \u067e\u0647 \u0628\u0634\u067e\u0693\u0648 \u062c\u0645\u0644\u0648 \u0681\u0648\u0627\u0628 \u0648\u0631\u06a9\u0693\u0626.' }
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0645\u062a\u0646 \u067e\u0647 \u0644\u0648\u0693 \u063a\u0696 \u06cc\u0627 \u067e\u0647 \u0686\u0648\u067e\u062a\u06cc\u0627 \u0633\u0631\u0647 \u0648\u0644\u0648\u0644\u0626\u060c \u06a9\u0644\u0647 \u0686\u06d0 \u0627\u0693\u062a\u06cc\u0627 \u0648\u064a \u062f \u0644\u0648\u0633\u062a\u0644\u0648 \u06cc\u0627\u062f\u069a\u062a\u0648\u0646\u0647 \u0648\u06a9\u0627\u0631\u0648\u0626\u060c \u0627\u0648 \u0647\u0631\u06d0 \u067e\u0648\u069a\u062a\u0646\u06d0 \u062a\u0647 \u067e\u0647 \u0628\u0634\u067e\u0693\u0648 \u062c\u0645\u0644\u0648 \u0681\u0648\u0627\u0628 \u0648\u0631\u06a9\u0693\u0626.' },
+      uk: { heading: "Вказівки (Українська)", text: "Прочитай текст уголос або про себе, за потреби скористайся нотатками для читання та дай відповіді повними реченнями." },
+      ru: { heading: "Инструкции (Русский)", text: "Прочитай текст вслух или про себя, при необходимости используй заметки для чтения и ответь на вопросы полными предложениями." },
+      hi: { heading: "निर्देश (हिन्दी)", text: "पाठ को ज़ोर से या मन में पढ़ो, ज़रूरत पड़ने पर पढ़ने के नोट्स का उपयोग करो और हर सवाल का जवाब पूरे वाक्य में दो।" },
+      bn: { heading: "নির্দেশনা (বাংলা)", text: "লেখাটি জোরে বা মনে মনে পড়ো, প্রয়োজনে পড়ার নোট ব্যবহার করো এবং প্রতিটি প্রশ্নের উত্তর পূর্ণ বাক্যে লেখো।" },
+      ur: { headingEn: "Directions (Urdu)", heading: "ہدایات (اردو)", text: "متن کو بلند آواز میں یا دل میں پڑھو، ضرورت پڑنے پر پڑھنے کے نوٹس استعمال کرو اور ہر سوال کا جواب مکمل جملوں میں دو۔" },
+      ne: { heading: "निर्देशन (नेपाली)", text: "पाठलाई ठूलो स्वरमा वा मनमनै पढ, आवश्यक परे पढाइका टिपोट प्रयोग गर अनि हरेक प्रश्नको उत्तर पूरा वाक्यमा लेख।" },
+      ko: { heading: "안내 (한국어)", text: "글을 소리 내어 읽거나 눈으로 읽고, 필요할 때 읽기 메모를 참고하여 각 질문에 완전한 문장으로 답해 보세요." },
+      tl: { heading: "Mga tagubilin (Tagalog)", text: "Basahin ang teksto nang malakas o nang tahimik, gamitin ang mga tala sa pagbasa kung kailangan, at sagutin ang bawat tanong nang buong pangungusap." }
     },
     read_along_check: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Lee el texto con atenci\u00f3n y responde cada pregunta por tu cuenta con oraciones completas.' },
@@ -959,7 +1039,15 @@
       ln: { heading: 'Malako (Ling\u00e1la)', text: 'T\u00e1ng\u00e1 lisolo mal\u00e1mu mpe yanol\u00e1 motuna mokomoko yo moko na bafraze mobimba.' },
       rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Soma umwandiko witonze, maze usubize buri kibazo wenyine mu nteruro zuzuye.' },
       rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Soma igisomwa witonze, maze wishure ikibazo cose wenyene mu nteruro zuzuye.' },
-      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0645\u062a\u0646 \u067e\u0647 \u067e\u0627\u0645 \u0633\u0631\u0647 \u0648\u0644\u0648\u0644\u0626 \u0627\u0648 \u0647\u0631\u06d0 \u067e\u0648\u069a\u062a\u0646\u06d0 \u062a\u0647 \u067e\u062e\u067e\u0644\u0647 \u067e\u0647 \u0628\u0634\u067e\u0693\u0648 \u062c\u0645\u0644\u0648 \u0681\u0648\u0627\u0628 \u0648\u0631\u06a9\u0693\u0626.' }
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0645\u062a\u0646 \u067e\u0647 \u067e\u0627\u0645 \u0633\u0631\u0647 \u0648\u0644\u0648\u0644\u0626 \u0627\u0648 \u0647\u0631\u06d0 \u067e\u0648\u069a\u062a\u0646\u06d0 \u062a\u0647 \u067e\u062e\u067e\u0644\u0647 \u067e\u0647 \u0628\u0634\u067e\u0693\u0648 \u062c\u0645\u0644\u0648 \u0681\u0648\u0627\u0628 \u0648\u0631\u06a9\u0693\u0626.' },
+      uk: { heading: "Вказівки (Українська)", text: "Уважно прочитай текст і самостійно дай відповідь на кожне запитання повними реченнями." },
+      ru: { heading: "Инструкции (Русский)", text: "Внимательно прочитай текст и самостоятельно ответь на каждый вопрос полными предложениями." },
+      hi: { heading: "निर्देश (हिन्दी)", text: "पाठ को ध्यान से पढ़ो और अपने आप हर सवाल का जवाब पूरे वाक्य में दो।" },
+      bn: { heading: "নির্দেশনা (বাংলা)", text: "লেখাটি মন দিয়ে পড়ো এবং নিজে নিজে প্রতিটি প্রশ্নের উত্তর পূর্ণ বাক্যে লেখো।" },
+      ur: { headingEn: "Directions (Urdu)", heading: "ہدایات (اردو)", text: "متن کو غور سے پڑھو اور خود ہر سوال کا جواب مکمل جملوں میں دو۔" },
+      ne: { heading: "निर्देशन (नेपाली)", text: "पाठलाई ध्यान दिएर पढ अनि आफैँ हरेक प्रश्नको उत्तर पूरा वाक्यमा लेख।" },
+      ko: { heading: "안내 (한국어)", text: "글을 주의 깊게 읽고 스스로 각 질문에 완전한 문장으로 답해 보세요." },
+      tl: { heading: "Mga tagubilin (Tagalog)", text: "Basahin nang mabuti ang teksto at sagutin nang mag-isa ang bawat tanong nang buong pangungusap." }
     },
     choice: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Sigue las instrucciones de la actividad de abajo, muestra tu razonamiento con claridad y marca cada casilla al terminar.' },
@@ -975,7 +1063,15 @@
       ln: { heading: 'Malako (Ling\u00e1la)', text: 'Land\u00e1 malako ya mosala oyo ezali na nse, lakis\u00e1 polele ndenge okanisi, mpe ty\u00e1 elembo na kare mokomoko soki osilisi yango.' },
       rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Kurikiza amabwiriza y\'igikorwa kiri hepfo, werekane neza uko watekereje, kandi ushyire akamenyetso muri buri gasanduku urangije.' },
       rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Kurikiza amabwirizwa y\'igikorwa kiri munsi, werekane neza ingene wiyumviriye, kandi ushire akamenyetso mu gasandugu kose uhejeje.' },
-      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u062f \u0644\u0627\u0646\u062f\u06d0 \u0641\u0639\u0627\u0644\u06cc\u062a \u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 \u062a\u0639\u0642\u06cc\u0628 \u06a9\u0693\u0626\u060c \u062e\u067e\u0644 \u0641\u06a9\u0631 \u067e\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0689\u0648\u0644 \u0648\u069a\u0627\u06cc\u0627\u0633\u062a\u060c \u0627\u0648 \u06a9\u0644\u0647 \u0686\u06d0 \u0647\u0631\u0647 \u0628\u0631\u062e\u0647 \u0628\u0634\u067e\u0693\u0647 \u06a9\u0693\u0626\u060c \u062e\u0627\u0646\u0647 \u06cc\u06d0 \u0646\u069a\u0647 \u06a9\u0693\u0626.' }
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u062f \u0644\u0627\u0646\u062f\u06d0 \u0641\u0639\u0627\u0644\u06cc\u062a \u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 \u062a\u0639\u0642\u06cc\u0628 \u06a9\u0693\u0626\u060c \u062e\u067e\u0644 \u0641\u06a9\u0631 \u067e\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0689\u0648\u0644 \u0648\u069a\u0627\u06cc\u0627\u0633\u062a\u060c \u0627\u0648 \u06a9\u0644\u0647 \u0686\u06d0 \u0647\u0631\u0647 \u0628\u0631\u062e\u0647 \u0628\u0634\u067e\u0693\u0647 \u06a9\u0693\u0626\u060c \u062e\u0627\u0646\u0647 \u06cc\u06d0 \u0646\u069a\u0647 \u06a9\u0693\u0626.' },
+      uk: { heading: "Вказівки (Українська)", text: "Дотримуйся вказівок до завдання нижче, чітко показуй своє міркування та позначай кожну клітинку після завершення." },
+      ru: { heading: "Инструкции (Русский)", text: "Следуй инструкциям к заданию ниже, чётко показывай свои рассуждения и отмечай каждый выполненный пункт." },
+      hi: { heading: "निर्देश (हिन्दी)", text: "नीचे दी गई गतिविधि के निर्देशों का पालन करो, अपना विचार साफ़-साफ़ दिखाओ और पूरा होने पर हर बॉक्स पर निशान लगाओ।" },
+      bn: { heading: "নির্দেশনা (বাংলা)", text: "নিচের কাজের নির্দেশনা অনুসরণ করো, তোমার চিন্তা পরিষ্কারভাবে দেখাও এবং শেষ হলে প্রতিটি ঘরে চিহ্ন দাও।" },
+      ur: { headingEn: "Directions (Urdu)", heading: "ہدایات (اردو)", text: "نیچے دی گئی سرگرمی کی ہدایات پر عمل کرو، اپنی سوچ واضح طور پر دکھاؤ اور مکمل ہونے پر ہر خانے پر نشان لگاؤ۔" },
+      ne: { heading: "निर्देशन (नेपाली)", text: "तलको क्रियाकलापका निर्देशनहरू पालना गर, आफ्नो सोचाइ स्पष्ट देखाऊ र सकिएपछि हरेक कोठामा चिन्ह लगाऊ।" },
+      ko: { heading: "안내 (한국어)", text: "아래 활동 안내를 따르고 생각을 또렷하게 적은 뒤 마칠 때마다 확인란에 표시하세요." },
+      tl: { heading: "Mga tagubilin (Tagalog)", text: "Sundan ang mga tagubilin ng gawain sa ibaba, ipakita nang malinaw ang iyong paliwanag, at lagyan ng tsek ang bawat kahon pagkatapos." }
     },
     symbol_runner: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Avanza fila por fila de izquierda a derecha y nombra o escribe cada s\u00edmbolo con claridad a un ritmo constante.' },
@@ -991,7 +1087,15 @@
       ln: { heading: 'Malako (Ling\u00e1la)', text: 'Kend\u00e1 mol\u0254ng\u0254 na mol\u0254ng\u0254 longwa na lob\u0254k\u0254 ya mwasi kino na lob\u0254k\u0254 ya mobali, mpe beng\u00e1 nkombo ya elembo mokomoko to kom\u00e1 yango polele na mbangu moko.' },
       rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Genda umurongo ku murongo, uva ibumoso ujya iburyo, maze uvuge cyangwa wandike buri kimenyetso neza, ku muvuduko udahinduka.' },
       rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Genda umurongo ku murongo, uva i bubamfu uja i buryo, maze uvuge canke wandike ikimenyetso cose neza, ku muvuduko udahinduka.' },
-      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0642\u0637\u0627\u0631 \u067e\u0647 \u0642\u0637\u0627\u0631 \u0644\u0647 \u06a9\u06cc\u06bc \u0644\u0648\u0631\u064a \u0685\u062e\u0647 \u069a\u064a \u0644\u0648\u0631\u064a \u062a\u0647 \u0644\u0627\u0693 \u0634\u0626\u060c \u0627\u0648 \u062f \u0647\u0631 \u0633\u0645\u0628\u0648\u0644 \u0646\u0648\u0645 \u067e\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0689\u0648\u0644 \u0627\u0648 \u067e\u0647 \u06cc\u0648 \u0634\u0627\u0646 \u0631\u0641\u062a\u0627\u0631 \u0648\u0627\u062e\u0644\u0626 \u06cc\u0627 \u06cc\u06d0 \u0648\u0644\u06cc\u06a9\u0626.' }
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0642\u0637\u0627\u0631 \u067e\u0647 \u0642\u0637\u0627\u0631 \u0644\u0647 \u06a9\u06cc\u06bc \u0644\u0648\u0631\u064a \u0685\u062e\u0647 \u069a\u064a \u0644\u0648\u0631\u064a \u062a\u0647 \u0644\u0627\u0693 \u0634\u0626\u060c \u0627\u0648 \u062f \u0647\u0631 \u0633\u0645\u0628\u0648\u0644 \u0646\u0648\u0645 \u067e\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0689\u0648\u0644 \u0627\u0648 \u067e\u0647 \u06cc\u0648 \u0634\u0627\u0646 \u0631\u0641\u062a\u0627\u0631 \u0648\u0627\u062e\u0644\u0626 \u06cc\u0627 \u06cc\u06d0 \u0648\u0644\u06cc\u06a9\u0626.' },
+      uk: { heading: "Вказівки (Українська)", text: "Переходь рядок за рядком зліва направо й чітко називай або записуй кожен символ у рівному темпі." },
+      ru: { heading: "Инструкции (Русский)", text: "Двигайся строка за строкой слева направо и чётко называй или записывай каждый символ в ровном темпе." },
+      hi: { heading: "निर्देश (हिन्दी)", text: "बाएँ से दाएँ हर पंक्ति में आगे बढ़ो और समान गति से हर प्रतीक का नाम बोलो या लिखो।" },
+      bn: { heading: "নির্দেশনা (বাংলা)", text: "বাম থেকে ডানে প্রতিটি সারি ধরে এগিয়ে যাও এবং স্থির গতিতে প্রতিটি চিহ্নের নাম বলো বা লেখো।" },
+      ur: { headingEn: "Directions (Urdu)", heading: "ہدایات (اردو)", text: "بائیں سے دائیں ہر قطار میں آگے بڑھو اور یکساں رفتار سے ہر علامت کا نام واضح طور پر بولو یا لکھو۔" },
+      ne: { heading: "निर्देशन (नेपाली)", text: "बायाँबाट दायाँ हरेक पंक्तिमा अघि बढ अनि एउटै गतिमा हरेक चिन्ह स्पष्ट भन वा लेख।" },
+      ko: { heading: "안내 (한국어)", text: "왼쪽에서 오른쪽으로 한 줄씩 이동하며 일정한 속도로 각 기호를 또렷하게 말하거나 쓰세요." },
+      tl: { heading: "Mga tagubilin (Tagalog)", text: "Sundan ang bawat linya mula kaliwa pakanan at bigkasin o isulat nang malinaw ang bawat simbolo sa maayos na bilis." }
     },
     general: {
       es: { heading: 'Instrucciones (Espa\u00f1ol)', text: 'Sigue cada secci\u00f3n en orden, escribe tus respuestas con claridad y marca cada casilla a medida que termines.' },
@@ -1007,7 +1111,15 @@
       ln: { heading: 'Malako (Ling\u00e1la)', text: 'Land\u00e1 eteni mokomoko na mol\u0254ng\u0254, kom\u00e1 biyano na yo polele, mpe ty\u00e1 elembo na kare mokomoko soki osilisi yango.' },
       rw: { heading: 'Amabwiriza (Ikinyarwanda)', text: 'Kurikiza buri gice ukurikije uko bikurikirana, wandike ibisubizo byawe neza, kandi ushyire akamenyetso muri buri gasanduku uko urangije.' },
       rn: { heading: 'Amabwirizwa (Ikirundi)', text: 'Kurikiza igice cose ukurikije urutonde, wandike inyishu zawe neza, kandi ushire akamenyetso mu gasandugu kose uko uheza.' },
-      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631\u0647 \u0628\u0631\u062e\u0647 \u067e\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0633\u0631\u0647 \u062a\u0631\u0633\u0631\u0647 \u06a9\u0693\u0626\u060c \u062e\u067e\u0644 \u0681\u0648\u0627\u0628\u0648\u0646\u0647 \u067e\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0689\u0648\u0644 \u0648\u0644\u06cc\u06a9\u0626\u060c \u0627\u0648 \u06a9\u0644\u0647 \u0686\u06d0 \u0647\u0631\u0647 \u0628\u0631\u062e\u0647 \u0628\u0634\u067e\u0693\u0647 \u06a9\u0693\u0626\u060c \u062e\u0627\u0646\u0647 \u06cc\u06d0 \u0646\u069a\u0647 \u06a9\u0693\u0626.' }
+      ps: { headingEn: 'Directions (Pashto)', heading: '\u0644\u0627\u0631\u069a\u0648\u0648\u0646\u06d0 (\u067e\u069a\u062a\u0648)', text: '\u0647\u0631\u0647 \u0628\u0631\u062e\u0647 \u067e\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0633\u0631\u0647 \u062a\u0631\u0633\u0631\u0647 \u06a9\u0693\u0626\u060c \u062e\u067e\u0644 \u0681\u0648\u0627\u0628\u0648\u0646\u0647 \u067e\u0647 \u0631\u0648\u069a\u0627\u0646\u0647 \u0689\u0648\u0644 \u0648\u0644\u06cc\u06a9\u0626\u060c \u0627\u0648 \u06a9\u0644\u0647 \u0686\u06d0 \u0647\u0631\u0647 \u0628\u0631\u062e\u0647 \u0628\u0634\u067e\u0693\u0647 \u06a9\u0693\u0626\u060c \u062e\u0627\u0646\u0647 \u06cc\u06d0 \u0646\u069a\u0647 \u06a9\u0693\u0626.' },
+      uk: { heading: "Вказівки (Українська)", text: "Виконуй кожен розділ по порядку, охайно записуй відповіді та позначай клітинки після завершення." },
+      ru: { heading: "Инструкции (Русский)", text: "Выполняй каждый раздел по порядку, аккуратно записывай ответы и отмечай выполненные пункты." },
+      hi: { heading: "निर्देश (हिन्दी)", text: "हर भाग को क्रम से पूरा करो, अपने उत्तर साफ़-साफ़ लिखो और पूरा होने पर हर बॉक्स पर निशान लगाओ।" },
+      bn: { heading: "নির্দেশনা (বাংলা)", text: "প্রতিটি অংশ ক্রম অনুযায়ী সম্পন্ন করো, পরিষ্কার করে উত্তর লেখো এবং শেষ হলে প্রতিটি ঘরে চিহ্ন দাও।" },
+      ur: { headingEn: "Directions (Urdu)", heading: "ہدایات (اردو)", text: "ہر حصہ ترتیب سے مکمل کرو، اپنے جوابات صفائی سے لکھو اور مکمل ہونے پر ہر خانے پر نشان لگاؤ۔" },
+      ne: { heading: "निर्देशन (नेपाली)", text: "हरेक खण्ड क्रमशः पूरा गर, उत्तर सफासँग लेख अनि सकिएपछि हरेक कोठामा चिन्ह लगाऊ।" },
+      ko: { heading: "안내 (한국어)", text: "각 부분을 순서대로 완료하고 답을 또렷하게 쓴 뒤 마칠 때마다 확인란에 표시하세요." },
+      tl: { heading: "Mga tagubilin (Tagalog)", text: "Sundan ang bawat bahagi nang sunod-sunod, isulat nang malinaw ang mga sagot, at lagyan ng tsek ang bawat kahon pagkatapos." }
     },
     aac: {
       es: { heading: 'C\u00f3mo usar este tablero (Espa\u00f1ol)', text: 'Se\u00f1ala los s\u00edmbolos en orden para formar frases mientras dices cada palabra en voz alta con calma, sin guiar la mano del estudiante.' },
@@ -1023,7 +1135,15 @@
       ln: { heading: 'Ndenge ya kosalela tablo oyo (Ling\u00e1la)', text: 'Lakis\u00e1 bilembo na mol\u0254ng\u0254 mpo na kosala bafraze, wana ozali koloba liloba mokomoko na mongongo makasi mpe na kimya, kozanga kokamba lob\u0254k\u0254 ya moyekoli.' },
       rw: { heading: 'Uko wakoresha iki kibaho (Ikinyarwanda)', text: 'Erekana ibimenyetso uko bikurikirana kugira ngo mukore interuro, uvuga buri jambo mu ijwi riranguruye kandi utuje, utayoboye ukuboko k\'umunyeshuri.' },
       rn: { heading: 'Ingene wokoresha iki kibaho (Ikirundi)', text: 'Erekana ibimenyetso uko bikurikirana kugira ngo mutunganye interuro, uvuga ijambo ryose n\'ijwi rirenga kandi witonze, ata kuyobora ukuboko kw\'umunyeshure.' },
-      ps: { headingEn: 'Partner Guide (Pashto)', heading: '\u062f \u0627\u0693\u06cc\u06a9\u06d0 \u0644\u0627\u0631\u069a\u0648\u062f (\u067e\u069a\u062a\u0648)', text: '\u062f \u062c\u0645\u0644\u0648 \u062c\u0648\u0693\u0648\u0644\u0648 \u0644\u067e\u0627\u0631\u0647 \u067e\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0633\u0631\u0647 \u0633\u0645\u0628\u0648\u0644\u0648\u0646\u0648 \u062a\u0647 \u06ab\u0648\u062a\u0647 \u0648\u0646\u06cc\u0633\u0626 \u0627\u0648 \u0647\u0631\u0647 \u06a9\u0644\u0645\u0647 \u067e\u0647 \u0627\u0631\u0627\u0645\u06cd \u0633\u0631\u0647 \u067e\u0647 \u0644\u0648\u0693 \u063a\u0696 \u0648\u0648\u0627\u06cc\u0627\u0633\u062a\u061b \u062f \u0632\u062f\u0647 \u06a9\u0648\u0648\u0646\u06a9\u064a \u0644\u0627\u0633 \u0645\u0647 \u0631\u0647\u0628\u0631\u064a \u06a9\u0648\u0626.' }
+      ps: { headingEn: 'Partner Guide (Pashto)', heading: '\u062f \u0627\u0693\u06cc\u06a9\u06d0 \u0644\u0627\u0631\u069a\u0648\u062f (\u067e\u069a\u062a\u0648)', text: '\u062f \u062c\u0645\u0644\u0648 \u062c\u0648\u0693\u0648\u0644\u0648 \u0644\u067e\u0627\u0631\u0647 \u067e\u0647 \u062a\u0631\u062a\u06cc\u0628 \u0633\u0631\u0647 \u0633\u0645\u0628\u0648\u0644\u0648\u0646\u0648 \u062a\u0647 \u06ab\u0648\u062a\u0647 \u0648\u0646\u06cc\u0633\u0626 \u0627\u0648 \u0647\u0631\u0647 \u06a9\u0644\u0645\u0647 \u067e\u0647 \u0627\u0631\u0627\u0645\u06cd \u0633\u0631\u0647 \u067e\u0647 \u0644\u0648\u0693 \u063a\u0696 \u0648\u0648\u0627\u06cc\u0627\u0633\u062a\u061b \u062f \u0632\u062f\u0647 \u06a9\u0648\u0648\u0646\u06a9\u064a \u0644\u0627\u0633 \u0645\u0647 \u0631\u0647\u0628\u0631\u064a \u06a9\u0648\u0626.' },
+      uk: { heading: "Як користуватися дошкою (Українська)", text: "Показуй символи по порядку, щоб складати фрази, спокійно промовляючи кожне слово вголос і не спрямовуючи руку учня." },
+      ru: { heading: "Как пользоваться доской (Русский)", text: "Показывай символы по порядку, чтобы составлять фразы, спокойно произнося каждое слово вслух и не направляя руку ученика." },
+      hi: { heading: "इस बोर्ड का उपयोग कैसे करें (हिन्दी)", text: "वाक्यांश बनाने के लिए प्रतीकों पर क्रम से उँगली रखो और हर शब्द शांति से ज़ोर से बोलो, छात्र का हाथ पकड़े बिना।" },
+      bn: { heading: "এই বোর্ডটি কীভাবে ব্যবহার করবেন (বাংলা)", text: "বাক্যাংশ তৈরি করতে ক্রম অনুযায়ী চিহ্নগুলোতে আঙুল রাখো এবং শিক্ষার্থীর হাত না ধরে শান্তভাবে প্রতিটি শব্দ জোরে বলো।" },
+      ur: { headingEn: "Partner Guide (Urdu)", heading: "اس بورڈ کو کیسے استعمال کریں (اردو)", text: "جملے بنانے کے لیے ترتیب سے علامتوں کی طرف اشارہ کرو اور طالب علم کا ہاتھ پکڑے بغیر ہر لفظ سکون سے بلند آواز میں بولو۔" },
+      ne: { heading: "यो बोर्ड कसरी प्रयोग गर्ने (नेपाली)", text: "वाक्यांश बनाउन क्रमशः चिन्हहरू देखाऊ र विद्यार्थीको हात नडोर्याई हरेक शब्द शान्त स्वरमा ठूलो स्वरले भन।" },
+      ko: { heading: "이 의사소통판 사용 방법 (한국어)", text: "학생의 손을 이끌지 말고, 순서대로 상징을 가리키며 각 낱말을 차분하게 소리 내어 말해 문장을 만들어 보세요." },
+      tl: { heading: "Paano gamitin ang board na ito (Tagalog)", text: "Ituro ang mga simbolo nang sunod-sunod upang makabuo ng parirala habang binibigkas nang mahinahon at malakas ang bawat salita, nang hindi ginagabayan ang kamay ng mag-aaral." }
     }
   };
 
@@ -5226,7 +5346,120 @@
         '\u06f5 \u062f\u0642\u06cc\u0642\u06d0 \u06cc\u0648\u0681\u0627\u06cc \u0648\u0644\u0648\u0644\u0626 \u06cc\u0627 \u062e\u0628\u0631\u06d0 \u0648\u06a9\u0693\u0626: \u067e\u0647 \u0648\u0627\u0631 \u0633\u0631\u0647 \u067e\u0647 \u0644\u0648\u0693 \u063a\u0696 \u0648\u0644\u0648\u0644\u0626 \u06cc\u0627 \u062f \u06a9\u06cc\u0633\u06d0 \u062f \u067e\u06d0\u069a\u0648 \u067e\u0647 \u0627\u0693\u0647 \u062e\u0628\u0631\u06d0 \u0648\u06a9\u0693\u0626.',
         '\u067e\u0647 \u0627\u0631\u0627\u0645\u06cd \u0633\u0631\u0647 \u06f2 \u06cc\u0627 \u06f3 \u0633\u062a\u0648\u0646\u0632\u0645\u0646\u06d0 \u06a9\u0644\u0645\u06d0 \u06cc\u0627 \u0645\u0633\u0626\u0644\u06d0 \u067e\u0647 \u06a9\u0627\u063a\u0630 \u06cc\u0627 \u06a9\u0627\u0631\u062a\u0648\u0646\u0648 \u062a\u0645\u0631\u06cc\u0646 \u06a9\u0693\u0626\u060c \u0627\u0648 \u062f\u0627 \u0644\u0646\u0689 \u0627\u0648 \u0647\u0685\u0648\u0648\u0646\u06a9\u06cc \u0648\u0633\u0627\u062a\u0626.'
       ]
-    }
+    },
+    uk: {
+      heading: "Family Summary / Підсумок для родини",
+      aboutLabel: "Що показує цей підсумок: ",
+      aboutText: "Показує нещодавню практику в класі та короткі перевірки. Це орієнтир для підтримки навчання, а не оцінка чи ярлик.",
+      celebrateLabel: "Як підтримати зусилля вдома: ",
+      celebrateText: "Хваліть за старання, терпіння і кожен упевнений крок уперед.",
+      supportsLabel: "Навчальні опори, які допомогли під час практики: ",
+      workedExampleNote: "Використовував(ла) покрокові приклади під час практики (лише в практиці, не на перевірках).",
+      ideasLabel: "Дві прості 5-хвилинні ідеї без екрана вдома:",
+      ideas: [
+        "Почитайте або поговоріть разом 5 хвилин: читайте вголос по черзі або обговоріть, що сталося в історії.",
+        "Спокійно потренуйте 2 або 3 складні слова чи приклади на папері або картках — коротко й доброзичливо."
+      ]
+    },
+    ru: {
+      heading: "Family Summary / Сводка для семьи",
+      aboutLabel: "Что показывает эта сводка: ",
+      aboutText: "Показывает недавнюю практику в классе и короткие проверки. Это ориентир для поддержки обучения, а не оценка и не ярлык.",
+      celebrateLabel: "Как поддержать старания дома: ",
+      celebrateText: "Хвалите за попытки, терпение и каждый уверенный шаг вперёд.",
+      supportsLabel: "Учебные опоры, которые помогли во время практики: ",
+      workedExampleNote: "Использовал(а) пошаговые примеры во время практики (только в практике, не на проверках).",
+      ideasLabel: "Две простые 5-минутные идеи без экрана дома:",
+      ideas: [
+        "Почитайте или поговорите вместе 5 минут: читайте вслух по очереди или обсудите, что произошло в истории.",
+        "Спокойно потренируйте 2 или 3 трудных слова или примера на бумаге или карточках — коротко и доброжелательно."
+      ]
+    },
+    hi: {
+      heading: "Family Summary / परिवार के लिए सारांश",
+      aboutLabel: "यह सारांश क्या दिखाता है: ",
+      aboutText: "यह कक्षा के हालिया अभ्यास और छोटी जाँच को दिखाता है। यह सहायता तय करने की झलक है, कोई अंक या लेबल नहीं।",
+      celebrateLabel: "घर पर प्रयास को कैसे सराहें: ",
+      celebrateText: "कोशिश, धैर्य और आगे बढ़ने के हर छोटे कदम की सराहना करें।",
+      supportsLabel: "अभ्यास में मदद करने वाले अध्ययन साधन: ",
+      workedExampleNote: "अभ्यास के दौरान चरण-दर-चरण हल किए गए उदाहरण देखे (केवल अभ्यास में, जाँच में नहीं)।",
+      ideasLabel: "घर पर बिना स्क्रीन के दो आसान 5-मिनट के सुझाव:",
+      ideas: [
+        "5 मिनट साथ पढ़ें या बात करें: बारी-बारी से ज़ोर से पढ़ें या कहानी में क्या हुआ, इस पर चर्चा करें।",
+        "कागज़ या कार्ड पर 2 या 3 कठिन शब्द या सवाल शांति से, संक्षिप्त और सकारात्मक तरीके से दोहराएँ।"
+      ]
+    },
+    bn: {
+      heading: "Family Summary / পরিবারের জন্য সারসংক্ষেপ",
+      aboutLabel: "এই সারসংক্ষেপে কী দেখানো হয়েছে: ",
+      aboutText: "এতে শ্রেণিকক্ষের সাম্প্রতিক অনুশীলন ও সংক্ষিপ্ত যাচাই দেখানো হয়েছে। এটি শেখার সহায়তার দিকনির্দেশনা, কোনো নম্বর বা তকমা নয়।",
+      celebrateLabel: "বাড়িতে প্রচেষ্টাকে কীভাবে উৎসাহিত করবেন: ",
+      celebrateText: "চেষ্টা, ধৈর্য এবং সামনে এগিয়ে যাওয়ার প্রতিটি ছোট পদক্ষেপের প্রশংসা করুন।",
+      supportsLabel: "অনুশীলনে সহায়ক শেখার উপকরণ: ",
+      workedExampleNote: "অনুশীলনের সময় ধাপে ধাপে সমাধান করা উদাহরণ দেখেছে (শুধু অনুশীলনে, যাচাইয়ে নয়)।",
+      ideasLabel: "বাড়িতে স্ক্রিন ছাড়া দুটি সহজ ৫ মিনিটের ধারণা:",
+      ideas: [
+        "৫ মিনিট একসঙ্গে পড়ুন বা গল্প করুন: পালা করে জোরে পড়ুন বা গল্পে কী ঘটেছে তা নিয়ে কথা বলুন।",
+        "কাগজ বা কার্ডে ২ বা ৩টি কঠিন শব্দ বা অঙ্ক শান্তভাবে, সংক্ষেপে এবং উৎসাহ দিয়ে অনুশীলন করুন।"
+      ]
+    },
+    ur: {
+      headingEn: "Family Summary",
+      heading: "خاندان کے لیے خلاصہ",
+      aboutLabel: "یہ خلاصہ کیا دکھاتا ہے: ",
+      aboutText: "یہ کلاس کی حالیہ مشق اور مختصر جانچ کو دکھاتا ہے۔ یہ سیکھنے میں مدد کے لیے ایک جھلک ہے، کوئی نمبر یا لیبل نہیں۔",
+      celebrateLabel: "گھر پر محنت کی حوصلہ افزائی کیسے کریں: ",
+      celebrateText: "کوشش، صبر اور آگے بڑھنے کے ہر مستقل قدم کی تعریف کریں۔",
+      supportsLabel: "مشق کے دوران مدد دینے والے تعلیمی ذرائع: ",
+      workedExampleNote: "مشق کے دوران مرحلہ وار حل شدہ مثالیں دیکھیں (صرف مشق میں، جانچ میں نہیں)۔",
+      ideasLabel: "گھر پر اسکرین کے بغیر دو آسان 5 منٹ کے طریقے:",
+      ideas: [
+        "5 منٹ ساتھ پڑھیں یا بات کریں: باری باری بلند آواز میں پڑھیں یا کہانی میں کیا ہوا اس پر گفتگو کریں۔",
+        "کاغذ یا کارڈ پر 2 یا 3 مشکل الفاظ یا سوال سکون سے، مختصر اور حوصلہ افزا انداز میں دہرائیں۔"
+      ]
+    },
+    ne: {
+      heading: "Family Summary / परिवारका लागि सारांश",
+      aboutLabel: "यो सारांशले के देखाउँछ: ",
+      aboutText: "यसमा कक्षाको हालैको अभ्यास र छोटो जाँच देखाइएको छ। यो सहयोगको मार्गदर्शनका लागि झलक हो, अंक वा चिनारी होइन।",
+      celebrateLabel: "घरमा प्रयासको प्रशंसा कसरी गर्ने: ",
+      celebrateText: "प्रयास, धैर्य र अगाडि बढ्ने हरेक सानो कदमको प्रशंसा गर्नुहोस्।",
+      supportsLabel: "अभ्यासमा मद्दत गर्ने अध्ययन साधनहरू: ",
+      workedExampleNote: "अभ्यासका बेला चरणबद्ध उदाहरणहरू प्रयोग गरियो (अभ्यासमा मात्र, जाँचमा होइन)।",
+      ideasLabel: "घरमा स्क्रिन बिना दुई सजिला ५ मिनेटका उपाय:",
+      ideas: [
+        "५ मिनेट सँगै पढ्नुहोस् वा कुरा गर्नुहोस्: पालैपालो ठूलो स्वरमा पढ्नुहोस् वा कथामा के भयो चर्चा गर्नुहोस्।",
+        "कागज वा कार्डमा २ वा ३ कठिन शब्द वा हिसाब शान्त, छोटो र सकारात्मक ढंगले अभ्यास गर्नुहोस्।"
+      ]
+    },
+    ko: {
+      heading: "Family Summary / 가족 요약",
+      aboutLabel: "이 요약이 보여 주는 내용: ",
+      aboutText: "최근 수업 연습과 짧은 확인 활동을 보여 줍니다. 학습 지원을 돕기 위한 참고 자료이며 성적이나 평가 등급이 아닙니다.",
+      celebrateLabel: "가정에서 노력을 응원하는 방법: ",
+      celebrateText: "시도하는 마음, 끈기, 그리고 꾸준히 나아가는 한 걸음 한 걸음을 칭찬해 주세요.",
+      supportsLabel: "연습에 도움이 된 학습 지원 도구: ",
+      workedExampleNote: "연습 중 단계별 풀이 예시를 활용했습니다(연습 전용이며 확인 평가에서는 제공되지 않습니다).",
+      ideasLabel: "가정에서 화면 없이 할 수 있는 간단한 5분 활동 두 가지:",
+      ideas: [
+        "5분 동안 함께 읽거나 이야기하기: 번갈아 소리 내어 읽거나 이야기에서 일어난 일을 나누어 보세요.",
+        "종이나 카드로 어려웠던 낱말이나 계산 2~3개를 차분하고 짧게, 긍정적인 분위기에서 연습해 보세요."
+      ]
+    },
+    tl: {
+      heading: "Family Summary / Buod para sa pamilya",
+      aboutLabel: "Ano ang ipinapakita ng buod na ito: ",
+      aboutText: "Ipinapakita nito ang kamakailang pagsasanay sa klase at maiikling pagsusuri. Gabay ito sa pagsuporta sa pagkatuto, hindi marka o tatak.",
+      celebrateLabel: "Paano ipagdiwang ang pagsisikap sa bahay: ",
+      celebrateText: "Purihin ang pagsubok, pagtitiyaga, at bawat matatag na hakbang pasulong.",
+      supportsLabel: "Mga tulong sa pag-aaral na ginamit sa pagsasanay: ",
+      workedExampleNote: "Gumamit ng sunod-sunod na halimbawa sa pagsasanay (para sa pagsasanay lang, hindi sa pagsusuri).",
+      ideasLabel: "Dalawang simpleng 5-minutong gawain sa bahay na walang screen:",
+      ideas: [
+        "Magbasa o mag-usap nang magkasama sa loob ng 5 minuto: maghalinhinan sa pagbabasa nang malakas o pag-usapan ang nangyari sa kuwento.",
+        "Magsanay nang mahinahon sa 2 o 3 mahirap na salita o bilang sa papel o card nang maikli at masaya."
+      ]
+    },
   };
 
   function resolveFamilyLang(model, opts) {

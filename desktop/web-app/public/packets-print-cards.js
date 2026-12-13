@@ -6392,9 +6392,16 @@
     } else if (actId === 'manipulation') {
       var swap = bi && (bi.answer || bi.newWord || bi.target);
       swap = swap ? String(swap) : '';
-      out.my = swap ? 'My turn. ' + C + '. I change one sound. The new word is ' + swap + '.' : 'My turn. ' + C + '. I change one sound and say the new word.';
-      out.together = 'Together. ' + C + '. Change one sound with me.' + (swap ? ' The new word is ' + swap + '.' : '');
-      out.prompt = 'Say ' + W + '. Now change one sound to make a new word.';
+      var inst = bi && bi.instructionText ? String(bi.instructionText).replace(/\s+/g, ' ').trim() : '';
+      if (inst) {
+        out.my = 'My turn. ' + inst + (swap ? ' The new word is ' + swap + '.' : '');
+        out.together = 'Together. ' + inst + (swap ? ' What word? ' + diCap(swap) + '.' : '');
+        out.prompt = inst + ' What is the new word?';
+      } else {
+        out.my = swap ? 'My turn. ' + C + '. I change one sound. The new word is ' + swap + '.' : 'My turn. ' + C + '. I change one sound and say the new word.';
+        out.together = 'Together. ' + C + '. Change one sound with me.' + (swap ? ' The new word is ' + swap + '.' : '');
+        out.prompt = 'Say ' + W + '. Now change one sound to make a new word.';
+      }
       out.answer = swap ? 'new word: ' + swap : '';
     } else if (actId === 'mapping') {
       out.my = 'My turn. ' + C + '. ' + spoken + '. I write the letters for each sound, one box for each sound.';
@@ -6652,6 +6659,7 @@ function createWordSoundsTeachingFocus() {
     var hasBuilt = Object.keys(blockItems).some(function (id) { return blockItems[id].length > 0; });
     var soundSource = Object.assign({}, s, { ownSounds: diResolveOwn(s.own, words), own: null });
     var analyzedByWord = Object.create(null);
+    var coreObjForAlign = (s && s.core) || (root && root.AlloWordSoundsCore) || null;
     var analyzeOne = function (w) {
       var key = lowerOf(w);
       if (diOwn(analyzedByWord, key)) return analyzedByWord[key];
@@ -6663,6 +6671,7 @@ function createWordSoundsTeachingFocus() {
         shape: diCvShape(info.sounds),
         estimated: info.estimated
       };
+      row.spellings = diSpellings(row, coreObjForAlign);
       analyzedByWord[key] = row;
       return row;
     };
@@ -6761,6 +6770,7 @@ function createWordSoundsTeachingFocus() {
       items: warmupSounds.map(function (p) {
         return {
           primary: diSlash(p.sound),
+          soundKey: p.sound,
           secondary: p.articulation + (p.tip ? ' ' + p.tip : '') + (p.keyWord ? '  \u00b7  like ' + p.keyWord : '') + (p.contrast ? '  \u00b7  contrast with ' + diSlash(p.contrast) : '')
         };
       })
@@ -6850,10 +6860,14 @@ function createWordSoundsTeachingFocus() {
           tallyKey: DI_TALLY_KEY,
           items: rows.map(function (r) {
             var bits = [diSoundRow(r.w.sounds)];
+            if (/^(mapping|decoding|orthography|missing_letter|spelling_bee|word_scramble)$/.test(actId)
+              && Array.isArray(r.w.spellings) && r.w.spellings.length === r.w.sounds.length && r.w.spellings.every(Boolean)) {
+              bits.push('letters: ' + r.w.spellings.join(' \u00b7 '));
+            }
             if (r.lines.answer) bits.push(r.lines.answer);
             if (r.w.estimated) bits.push('sounds estimated');
             var tag = mySet[r.key] ? 'My turn' : (withSet[r.key] ? 'Together' : '');
-            return { primary: r.w.word, secondary: bits.join('  \u00b7  ') + (tag ? ' [' + tag + ']' : ''), tag: tag };
+            return { primary: r.w.word, wordKey: r.key, secondary: bits.join('  \u00b7  ') + (tag ? ' [' + tag + ']' : ''), tag: tag };
           })
         }
       };
@@ -6876,7 +6890,10 @@ function createWordSoundsTeachingFocus() {
     } else if (helpMode === 'dynamic') {
       bridgeNotes.push('What the file does (Dynamic check: Help as they go): no help at first. On a miss it gives step-by-step help. If the student still needs it, it gives ' + learnLine + ', then follow-up items with new words.');
     } else if (helpMode === 'practice') {
-      bridgeNotes.push('What the file does (Guided practice): it shows how before each word. On a miss it gives step-by-step help and ' + learnLine + ', then follow-up items with new words.');
+      var fadeAfter = Number(s.helpFadeAfter || (s.lesson && s.lesson.helpPlan && s.lesson.helpPlan.fadeAfter) || 0);
+      bridgeNotes.push(fadeAfter > 0
+        ? ('What the file does (Guided practice): it shows how before the first ' + count(fadeAfter, 'word') + ' of each activity, then lets the student try alone. On a miss it gives step-by-step help and ' + learnLine + ', then follow-up items with new words.')
+        : ('What the file does (Guided practice): it shows how before each word. On a miss it gives step-by-step help and ' + learnLine + ', then follow-up items with new words.'));
     } else if (helpMode === 'custom') {
       bridgeNotes.push('What the file does (Choose myself): the help you chose in the maker.' + (transferPool ? ' On a miss it can also give ' + learnLine + ' and follow-up items with new words.' : ''));
     } else {
@@ -7103,7 +7120,7 @@ function createWordSoundsTeachingFocus() {
         inner.push({ kind: 'items', items: sec.items, tally: !!sec.showTally });
       }
       if (sec.notes && sec.notes.length) inner.push({ kind: 'notes', lines: sec.notes });
-      parts.push({ kind: 'section', title: sec.title, minutes: sec.minutes || 0, breakBefore: !!sec.breakBefore, parts: inner });
+      parts.push({ kind: 'section', sectionId: sec.id || '', title: sec.title, minutes: sec.minutes || 0, breakBefore: !!sec.breakBefore, parts: inner });
     });
     if (model.caveats && model.caveats.length) parts.push({ kind: 'caveats', lines: model.caveats });
     return parts;
@@ -7225,6 +7242,1038 @@ function createWordSoundsTeachingFocus() {
       + '</style></head><body><header class="di-head">' + headParts.join('') + '</header>' + bodyParts.join('') + '</body></html>';
   }
 
+  // ---------------------------------------------------------------------------
+  // Vocabulary Direct Instruction Teacher Script (offline, zero AI)
+  // Uses the same diScriptParts schema as the Phonics Teacher Script so screen,
+  // printable HTML, plain text, audio playback, and live tally all work identically.
+  // ---------------------------------------------------------------------------
+  function buildVocabDiScriptModel(given) {
+    var s = given || {};
+    var isCheckMode = s.mode === 'probe' || s.mode === 'check';
+    var title = String(s.title || 'Vocabulary Practice').replace(/\s+/g, ' ').trim();
+    var rawEntries = Array.isArray(s.entries) ? s.entries : [];
+    var entries = rawEntries.map(function (e) {
+      if (!e || typeof e !== 'object') return null;
+      var word = String(e.word || '').replace(/\s+/g, ' ').trim();
+      if (!word) return null;
+      return {
+        word: word,
+        key: word.toLowerCase(),
+        meaning: String(e.meaning || e.def || '').replace(/\s+/g, ' ').trim(),
+        example: String(e.example || '').replace(/\s+/g, ' ').trim(),
+        blank: String(e.blank || '').replace(/\s+/g, ' ').trim(),
+        blankAnswer: String(e.blankAnswer || word).replace(/\s+/g, ' ').trim()
+      };
+    }).filter(Boolean);
+    if (isCheckMode) {
+      return {
+        kind: 'vocab_di_script',
+        title: 'Teacher script',
+        tagline: DI_TAGLINE,
+        howTo: '',
+        notice: WS_KEY_NOTICE,
+        packetTitle: title,
+        subtitle: 'Not used with a Check',
+        objective: '',
+        longNote: '',
+        empty: true,
+        emptyMessage: 'Teacher script is not used with a Check. Switch to Practice to teach these words first.',
+        estimatedMinutes: 0,
+        isCheckMode: true,
+        sections: [],
+        wordList: [],
+        caveats: []
+      };
+    }
+    if (!entries.length) {
+      return {
+        kind: 'vocab_di_script',
+        title: 'Teacher script',
+        tagline: DI_TAGLINE,
+        howTo: '',
+        notice: WS_KEY_NOTICE,
+        packetTitle: title,
+        subtitle: 'No words yet',
+        objective: '',
+        longNote: '',
+        empty: true,
+        emptyMessage: 'Add words and meanings in steps 1 and 2 to build a Teacher script.',
+        estimatedMinutes: 0,
+        isCheckMode: false,
+        sections: [],
+        wordList: [],
+        caveats: []
+      };
+    }
+    var glossary = s.bilingualGlossary && typeof s.bilingualGlossary === 'object' ? s.bilingualGlossary : null;
+    var glossText = function (word) {
+      if (!glossary) return '';
+      var hit = glossary[word] || glossary[word.toLowerCase()];
+      if (!hit || typeof hit !== 'object') return '';
+      var pairs = Object.keys(hit).map(function (lc) { return hit[lc] ? (lc + ': ' + hit[lc]) : ''; }).filter(Boolean);
+      return pairs.join('  \u00b7  ');
+    };
+    var w0 = entries[0];
+    var w1 = entries[1] || entries[0];
+    var teachMin = Math.max(3, Math.ceil(entries.length * 1.2));
+    var checkMin = Math.max(2, Math.ceil(entries.length * 0.7));
+    var totalMinutes = teachMin + checkMin + 2;
+    var hasBlanks = entries.some(function (e) { return !!e.blank; });
+    var myLines = [
+      { cue: '', say: 'My turn. The word is ' + w0.word + '.' + (w0.meaning ? ' ' + diCap(w0.word) + ' means ' + w0.meaning + '.' : '') }
+    ];
+    if (w0.example) myLines.push({ cue: '', say: 'Listen to ' + w0.word + ' in a sentence: ' + w0.example });
+    var withLines = [
+      { cue: '', say: 'Together. Say the word with me: ' + w0.word + '.' + (w0.meaning ? ' What does ' + w0.word + ' mean? ' + diCap(w0.meaning) + '.' : '') }
+    ];
+    if (w1 !== w0) {
+      withLines.push({ cue: '', say: 'Together. Say the word with me: ' + w1.word + '.' + (w1.meaning ? ' What does ' + w1.word + ' mean? ' + diCap(w1.meaning) + '.' : '') });
+    }
+    var checkPromptLines = hasBlanks
+      ? [{ cue: '', say: 'Listen to the sentence. Which word fits in the blank?' }]
+      : [{ cue: '', say: 'Listen to the meaning. Which word matches it?' }];
+    var checkMy = hasBlanks && w0.blank
+      ? 'My turn. "' + w0.blank + '" The word that fits is ' + w0.blankAnswer + '.'
+      : 'My turn. Which word means ' + (w0.meaning || 'this') + '? ' + diCap(w0.word) + '.';
+    var checkWith = hasBlanks && w1.blank
+      ? 'Together. "' + w1.blank + '" Which word fits? ' + diCap(w1.blankAnswer) + '.'
+      : 'Together. Which word means ' + (w1.meaning || 'this') + '? ' + diCap(w1.word) + '.';
+    var fixSteps = [
+      { step: 'My turn', say: 'My turn. ' + diCap(w0.word) + (w0.meaning ? ' means ' + w0.meaning + '.' : '.'), note: 'Give the student-friendly meaning right away.' },
+      { step: 'Sentence', say: w0.example ? ('Listen: ' + w0.example) : ('Listen: ' + w0.word + (w0.meaning ? ' means ' + w0.meaning + '.' : '.')), note: 'Connect the word to its sentence.' },
+      { step: 'Together', say: 'Say it with me: ' + w0.word + (w0.meaning ? ' means ' + w0.meaning + '.' : '.'), note: 'Once or twice, until it is firm.' },
+      { step: 'Your turn', say: 'Your turn. What does ' + w0.word + ' mean?', note: 'Wait for the answer, then come back to this word after two others.' }
+    ];
+    var teachMissedOn = s.teachMissed !== false;
+    var bridgeNote = teachMissedOn
+      ? 'What the file does: students get 2 tries on each question. When both tries are used, the file shows the word with your meaning and example sentence, then notes it in the results.'
+      : 'What the file does: students get 2 tries on each question. The after-miss teaching card is turned off.';
+    var sections = [
+      {
+        id: 'test_vocab_teach',
+        title: '1. Introduce each word',
+        minutes: teachMin,
+        intent: 'Teach 3 to 5 words at a time using your own meanings and example sentences.',
+        turns: [
+          { label: 'My turn', note: 'Say the word clearly. The student listens.', lines: myLines },
+          { label: 'Together', note: 'Say the word and meaning with the student.', lines: withLines },
+          { label: 'Your turn', note: 'One word at a time. Wait for the student to say the word and meaning.', lines: [{ cue: '', say: 'Say the word. Tell me what it means.' }] }
+        ],
+        teacherDoes: ['Point to the word as you say it. Ask the student to repeat the word before giving the meaning.'],
+        showTally: true,
+        tallyKey: DI_TALLY_KEY,
+        items: entries.map(function (e) {
+          var parts = [];
+          if (e.meaning) parts.push(e.meaning);
+          if (e.example) parts.push('Example: ' + e.example);
+          var tr = glossText(e.word);
+          if (tr) parts.push(tr);
+          return { primary: e.word, wordKey: e.key, secondary: parts.join('  \u00b7  ') };
+        })
+      },
+      {
+        id: 'test_vocab_check',
+        title: '2. Quick oral check',
+        minutes: checkMin,
+        intent: 'Check that students can match each word to its meaning or sentence before opening the file.',
+        turns: [
+          { label: 'My turn', note: 'Model one check item out loud.', lines: [{ cue: '', say: checkMy }] },
+          { label: 'Together', note: 'Answer one together.', lines: [{ cue: '', say: checkWith }] },
+          { label: 'Your turn', note: 'Read each cue below and wait for the word.', lines: checkPromptLines }
+        ],
+        showTally: true,
+        tallyKey: DI_TALLY_KEY,
+        items: entries.map(function (e) {
+          return {
+            primary: e.word,
+            wordKey: e.key,
+            secondary: e.blank ? (e.blank + '  \u00b7  answer: ' + e.blankAnswer) : (e.meaning || 'Ask for the meaning')
+          };
+        })
+      },
+      {
+        id: 'correction',
+        title: '3. Fix a miss right away',
+        minutes: 0,
+        intent: 'The same calm steps every time: give the meaning, hear it in a sentence, say it together, ask again.',
+        groups: [{ kind: 'vocab', label: 'A missed word', example: 'Shown with ' + w0.word + '. Use whichever word the student missed.', steps: fixSteps }],
+        teacherDoes: ['After every fix, ask two other words, then come back to the missed word once more.'],
+        notes: [bridgeNote]
+      },
+      {
+        id: 'close',
+        title: '4. Check and close',
+        minutes: 2,
+        intent: '',
+        teacherSays: [
+          'Ask again any word with a minus sign above.',
+          'Nice work. Now try these words in your practice file.'
+        ],
+        teacherDoes: ['Note any words the student still hesitated on so you can review them tomorrow.']
+      }
+    ];
+    return {
+      kind: 'vocab_di_script',
+      title: 'Teacher script',
+      tagline: DI_TAGLINE,
+      howTo: DI_HOW_TO,
+      notice: WS_KEY_NOTICE,
+      packetTitle: title,
+      subtitle: count(entries.length, 'word') + '  \u00b7  About ' + totalMinutes + ' min',
+      objective: 'Say each word, explain its meaning in plain words, and use it in a sentence (' + entries.map(function (e) { return e.word; }).slice(0, 6).join(', ') + (entries.length > 6 ? ', and ' + (entries.length - 6) + ' more' : '') + ').',
+      longNote: entries.length > 8 ? 'This list has ' + count(entries.length, 'word') + '. Consider teaching 4 or 5 words per session.' : '',
+      empty: false,
+      emptyMessage: '',
+      estimatedMinutes: totalMinutes,
+      isCheckMode: false,
+      l1Note: null,
+      followUp: null,
+      sections: sections,
+      wordList: entries,
+      caveats: [
+        'Every word, meaning, and example sentence comes straight from your word list in this maker.',
+        'Read each meaning and example aloud first to make sure it fits your class.'
+      ]
+    };
+  }
+  function vocabDiScriptToText(given) {
+    var model = (given && given.kind === 'vocab_di_script' && Array.isArray(given.sections)) ? given : buildVocabDiScriptModel(given || {});
+    return directInstructionScriptToText(model);
+  }
+  function buildVocabDiScriptHtml(given, opts) {
+    var model = (given && given.kind === 'vocab_di_script' && Array.isArray(given.sections)) ? given : buildVocabDiScriptModel(given || {});
+    return buildDirectInstructionScriptHtml(model, opts);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Maze Reading Direct Instruction Teacher Script (I do, we do, you do)
+  // Practice only (never used with a Check). Built deterministically from the
+  // passage and its exact 3-choice blanks, reusing diScriptParts & diView.
+  // ---------------------------------------------------------------------------
+  function buildMazeDiScriptModel(given) {
+    var s = given || {};
+    var isCheckMode = s.mode === 'probe' || s.mode === 'check';
+    var title = String(s.title || 'Reading Maze Practice').replace(/\s+/g, ' ').trim();
+    var rawItems = Array.isArray(s.items) ? s.items : [];
+    var items = rawItems.map(function (it, idx) {
+      if (!it || typeof it !== 'object') return null;
+      var choices = Array.isArray(it.choices) ? it.choices.map(function (c) { return String(c || '').replace(/\s+/g, ' ').trim(); }).filter(Boolean) : [];
+      var answer = String(it.answer || '').replace(/\s+/g, ' ').trim();
+      if (!answer || choices.length < 2) return null;
+      var blankNum = Math.max(1, Math.floor(Number(it.blankNum) || (idx + 1)));
+      var before = String(it.before || '').replace(/\s+/g, ' ').trim();
+      var after = String(it.after || '').replace(/\s+/g, ' ').trim();
+      var beforeClip = before.length > 48 ? ('\u2026 ' + before.slice(-48).replace(/^\S*\s+/, '')) : before;
+      var afterClip = after.length > 48 ? (after.slice(0, 48).replace(/\s+\S*$/, '') + ' \u2026') : after;
+      var others = choices.filter(function (c) { return c.toLowerCase() !== answer.toLowerCase(); });
+      return {
+        blankNum: blankNum,
+        answer: answer,
+        choices: choices,
+        others: others,
+        before: before,
+        after: after,
+        snippet: (beforeClip + ' [ ' + choices.join(' / ') + ' ] ' + afterClip).replace(/\s+/g, ' ').trim(),
+        filled: (beforeClip + ' ' + answer + ' ' + afterClip).replace(/\s+/g, ' ').trim()
+      };
+    }).filter(Boolean);
+    if (isCheckMode) {
+      return {
+        kind: 'maze_di_script',
+        title: 'Teacher script',
+        tagline: DI_TAGLINE,
+        howTo: '',
+        notice: WS_KEY_NOTICE,
+        packetTitle: title,
+        subtitle: 'Not used with a Check',
+        objective: '',
+        longNote: '',
+        empty: true,
+        emptyMessage: 'Teacher script is not used with a Check. Switch to Practice to model the strategy first.',
+        estimatedMinutes: 0,
+        isCheckMode: true,
+        sections: [],
+        wordList: [],
+        caveats: []
+      };
+    }
+    if (!items.length) {
+      return {
+        kind: 'maze_di_script',
+        title: 'Teacher script',
+        tagline: DI_TAGLINE,
+        howTo: '',
+        notice: WS_KEY_NOTICE,
+        packetTitle: title,
+        subtitle: 'No blanks yet',
+        objective: '',
+        longNote: '',
+        empty: true,
+        emptyMessage: 'Add a passage with at least two sentences in Step 1 to build a Teacher script.',
+        estimatedMinutes: 0,
+        isCheckMode: false,
+        sections: [],
+        wordList: [],
+        caveats: []
+      };
+    }
+    var b0 = items[0];
+    var b1 = items[1] || items[0];
+    var wrong0 = b0.others[0] || b0.choices[0];
+    var wrong1 = b0.others[1] || '';
+    var checkMin = Math.max(3, Math.min(12, Math.ceil(items.length * 0.4)));
+    var totalMinutes = 2 + 2 + checkMin + 2;
+    var readAloudOn = s.readAloud === true;
+    var bridgeNote = readAloudOn
+      ? 'What the file does: students work untimed with immediate feedback, a second try after a miss, and optional Read aloud for sentences and choices.'
+      : 'What the file does: students work untimed with immediate feedback and a second try after a miss. Worked-example hints stay available in Practice mode.';
+    var fixSteps = [
+      { step: 'My turn', say: 'My turn. Listen to the sentence with the right word: "' + b0.filled + '".', note: 'Model the whole sentence smoothly with the target word.' },
+      { step: 'Check meaning', say: 'Does "' + wrong0 + '" make sense in this sentence? No. "' + b0.answer + '" fits the meaning and grammar.', note: 'Compare the wrong pick against the sentence context.' },
+      { step: 'Together', say: 'Read the full sentence with me: "' + b0.filled + '".', note: 'Reread together once so the student hears how it sounds.' },
+      { step: 'Your turn', say: 'Your turn. Read the sentence and pick the word that makes sense.', note: 'Wait for the student to pick "' + b0.answer + '", then return to this blank after two others.' }
+    ];
+    var sections = [
+      {
+        id: 'intro_maze',
+        title: '1. Introduce the strategy',
+        minutes: 2,
+        intent: 'Name the three-step context check before reading the passage.',
+        turns: [
+          {
+            label: 'My turn',
+            note: 'Explain the routine in plain words.',
+            lines: [
+              { cue: '', say: 'Today we are reading for meaning. The first sentence has no blank so we can see what the passage is about.' },
+              { cue: '', say: 'When we reach a box with three words, we do three steps: read to the blank, test all three words in the sentence, and choose the one word that makes sense.' }
+            ]
+          },
+          {
+            label: 'Together',
+            note: 'Have the student repeat the three steps.',
+            lines: [{ cue: '', say: 'Say the steps with me: read the sentence, try all three words, pick the one that makes sense.' }]
+          }
+        ],
+        teacherDoes: ['Point to the intact first sentence on the screen or page before starting Blank #1.']
+      },
+      {
+        id: 'model_maze',
+        title: '2. Model the first blanks',
+        minutes: 2,
+        intent: 'Demonstrate testing every choice out loud on Blank #1, then complete the next blank together.',
+        turns: [
+          {
+            label: 'My turn',
+            note: 'Think aloud through Blank #1 (' + b0.choices.join(' / ') + ').',
+            lines: [
+              { cue: 'Blank #' + b0.blankNum, say: 'Listen: "' + b0.snippet + '".' },
+              { cue: 'Test choices', say: 'Let me test each word. "' + wrong0 + '" does not fit the sentence.' + (wrong1 ? ' "' + wrong1 + '" does not fit either.' : '') + ' "' + b0.answer + '" makes sense: "' + b0.filled + '".' }
+            ]
+          },
+          {
+            label: 'Together',
+            note: 'Read ' + (b1 !== b0 ? ('Blank #' + b1.blankNum) : ('Blank #' + b0.blankNum)) + ' together and check meaning.',
+            lines: [
+              { cue: 'Blank #' + b1.blankNum, say: 'Let us read together: "' + b1.snippet + '". Which word makes the best sense? ' + diCap(b1.answer) + '.' },
+              { cue: 'Check', say: 'Now let us read the complete sentence together: "' + b1.filled + '".' }
+            ]
+          }
+        ]
+      },
+      {
+        id: 'test_maze_blanks',
+        title: '3. Guided practice blanks',
+        minutes: checkMin,
+        intent: 'Listen as the student reads and chooses each blank. Record + (first try) or \u2212 (missed, ask again).',
+        turns: [
+          {
+            label: 'Your turn',
+            note: 'Student reads each blank aloud or quietly, then says the word that fits.',
+            lines: [{ cue: '', say: 'Read each sentence and tell me the one word that makes the best sense.' }]
+          }
+        ],
+        showTally: true,
+        tallyKey: DI_TALLY_KEY,
+        items: items.slice(0, 60).map(function (it) {
+          return {
+            primary: 'Blank #' + it.blankNum + ': ' + it.answer,
+            secondary: it.snippet
+          };
+        })
+      },
+      {
+        id: 'correction',
+        title: '4. Fix a miss right away',
+        minutes: 0,
+        intent: 'Use the same calm four-step context check whenever a student picks a distractor.',
+        groups: [{ kind: 'maze', label: 'A missed blank', example: 'Shown with Blank #' + b0.blankNum + ' (' + b0.answer + '). Use whichever blank the student missed.', steps: fixSteps }],
+        teacherDoes: ['After every fix, read two more blanks, then return to the missed blank once more.'],
+        notes: [bridgeNote]
+      },
+      {
+        id: 'close',
+        title: '5. Check and close',
+        minutes: 2,
+        intent: '',
+        teacherSays: [
+          'Ask again any blank with a minus sign above.',
+          'Nice work reading for meaning. Now finish the passage in your Maze practice file.'
+        ],
+        teacherDoes: ['Note whether misses happened on joining words or meaning words to guide the next lesson.']
+      }
+    ];
+    return {
+      kind: 'maze_di_script',
+      title: 'Teacher script',
+      tagline: DI_TAGLINE,
+      howTo: DI_HOW_TO,
+      notice: WS_KEY_NOTICE,
+      packetTitle: title,
+      subtitle: items.length + (items.length === 1 ? ' Maze blank' : ' Maze blanks') + ' \u00b7 about ' + totalMinutes + ' min',
+      objective: 'The student will read a passage and select the word that fits sentence meaning and grammar across ' + items.length + (items.length === 1 ? ' blank.' : ' blanks.'),
+      longNote: items.length > 20 ? 'This passage has ' + items.length + ' blanks. Model the first 2 to 5 blanks together, then hand off the rest in the student practice file.' : '',
+      empty: false,
+      emptyMessage: '',
+      estimatedMinutes: totalMinutes,
+      isCheckMode: false,
+      l1Note: null,
+      followUp: null,
+      sections: sections,
+      wordList: items.map(function (it) { return it.answer; }),
+      caveats: [
+        'For classroom practice and small-group modeling. Never use a Teacher script before or during a timed Maze check.',
+        'Built offline from your passage and blank choices.'
+      ]
+    };
+  }
+
+  function mazeDiScriptToText(given) {
+    var model = (given && given.kind === 'maze_di_script' && Array.isArray(given.sections)) ? given : buildMazeDiScriptModel(given || {});
+    return directInstructionScriptToText(model);
+  }
+
+  function buildMazeDiScriptHtml(given, opts) {
+    var model = (given && given.kind === 'maze_di_script' && Array.isArray(given.sections)) ? given : buildMazeDiScriptModel(given || {});
+    return buildDirectInstructionScriptHtml(model, opts);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Choice, Sort & Write Direct Instruction Teacher Script (I do, we do, you do)
+  // Practice only (never used with a Check). Covers Concept Sort, Sequence Order,
+  // Tiered Writing, and multi-pathway UDL Choice Boards.
+  // ---------------------------------------------------------------------------
+  function buildChoiceDiScriptModel(given) {
+    var s = given || {};
+    var isCheckMode = s.mode === 'probe' || s.mode === 'check';
+    var title = String(s.title || 'Choice, Sort & Write').replace(/\s+/g, ' ').trim();
+    var act = String(s.activity || '').trim();
+    var data = s.data && typeof s.data === 'object' ? s.data : {};
+    if (isCheckMode) {
+      return {
+        kind: 'choice_di_script',
+        title: 'Teacher script',
+        tagline: DI_TAGLINE,
+        howTo: '',
+        notice: WS_KEY_NOTICE,
+        packetTitle: title,
+        subtitle: 'Not used with a Check',
+        objective: '',
+        longNote: '',
+        empty: true,
+        emptyMessage: 'Teacher script is not used with a Check. Switch to Practice to model the task first.',
+        estimatedMinutes: 0,
+        isCheckMode: true,
+        sections: [],
+        wordList: [],
+        caveats: []
+      };
+    }
+    var sections = [];
+    var wordList = [];
+    var objective = '';
+    var subtitle = '';
+    var totalMinutes = 8;
+
+    if (act === 'concept_sort') {
+      var cats = Array.isArray(data.categories) ? data.categories.filter(Boolean) : [];
+      var cards = Array.isArray(data.cards) ? data.cards.filter(Boolean) : [];
+      if (!cats.length || !cards.length) {
+        return { kind: 'choice_di_script', title: 'Teacher script', tagline: DI_TAGLINE, howTo: '', notice: WS_KEY_NOTICE, packetTitle: title, subtitle: 'No sort cards yet', objective: '', longNote: '', empty: true, emptyMessage: 'Add categories and cards in Step 2 to build a Teacher script.', estimatedMinutes: 0, isCheckMode: false, sections: [], wordList: [], caveats: [] };
+      }
+      var catById = Object.create(null);
+      cats.forEach(function (c) { catById[c.id] = c.label || c.id; });
+      var c0 = cards[0], c1 = cards[1] || cards[0];
+      var c0Cat = catById[c0.category] || c0.category;
+      var c1Cat = catById[c1.category] || c1.category;
+      var checkMin = Math.max(3, Math.min(10, Math.ceil(cards.length * 0.6)));
+      totalMinutes = 2 + 2 + checkMin + 2;
+      subtitle = 'Concept Sort \u00b7 ' + cats.length + ' categories \u00b7 ' + cards.length + (cards.length === 1 ? ' card' : ' cards') + ' \u00b7 about ' + totalMinutes + ' min';
+      objective = 'The student will sort ' + cards.length + (cards.length === 1 ? ' card' : ' cards') + ' into ' + cats.map(function (c) { return c.label || c.id; }).join(', ') + ' and explain why each card fits.';
+      wordList = cards.map(function (c) { return c.text; });
+      sections = [
+        {
+          id: 'intro_choice',
+          title: '1. Introduce the categories',
+          minutes: 2,
+          intent: 'Name every category and its plain rule before sorting any card.',
+          turns: [
+            {
+              label: 'My turn',
+              note: 'Point to each category heading as you read it.',
+              lines: cats.map(function (c) {
+                return { cue: c.label || c.id, say: (c.label || c.id) + (c.description ? ': ' + c.description : '.') };
+              })
+            },
+            {
+              label: 'Together',
+              note: 'Have students repeat the category names.',
+              lines: [{ cue: '', say: 'Say our categories with me: ' + cats.map(function (c) { return c.label || c.id; }).join(', ') + '.' }]
+            }
+          ]
+        },
+        {
+          id: 'model_choice',
+          title: '2. Model sorting the first cards',
+          minutes: 2,
+          intent: 'Think aloud through Card 1, then sort Card 2 together.',
+          turns: [
+            {
+              label: 'My turn',
+              note: 'Model checking the card against each category rule.',
+              lines: [{ cue: c0.text, say: 'My turn. The card says "' + c0.text + '".' + (c0.detail ? ' Clue: ' + c0.detail + '.' : '') + ' That belongs in ' + c0Cat + '.' }]
+            },
+            {
+              label: 'Together',
+              note: 'Sort the next card together.',
+              lines: [{ cue: c1.text, say: 'Together. The card says "' + c1.text + '". Which category does it fit? ' + c1Cat + '. Let us place it in ' + c1Cat + '.' }]
+            }
+          ]
+        },
+        {
+          id: 'test_choice_items',
+          title: '3. Guided sort check',
+          minutes: checkMin,
+          intent: 'Read each card and listen for the category. Record + (first try) or \u2212 (missed, ask again).',
+          turns: [{ label: 'Your turn', note: 'Student names the category and gives a brief reason.', lines: [{ cue: '', say: 'Listen to the card and tell me which category it belongs in.' }] }],
+          showTally: true,
+          tallyKey: DI_TALLY_KEY,
+          items: cards.slice(0, 40).map(function (c) {
+            return { primary: c.text, secondary: '\u2192 ' + (catById[c.category] || c.category) + (c.detail ? '  \u00b7  ' + c.detail : '') };
+          })
+        },
+        {
+          id: 'correction',
+          title: '4. Fix a miss right away',
+          minutes: 0,
+          intent: 'Calm four-step correction whenever a card goes into the wrong category.',
+          groups: [{
+            kind: 'choice',
+            label: 'A missed sort card',
+            example: 'Shown with "' + c0.text + '" (' + c0Cat + '). Use whichever card the student missed.',
+            steps: [
+              { step: 'My turn', say: 'My turn. "' + c0.text + '" belongs in ' + c0Cat + '.', note: 'Name the right category immediately.' },
+              { step: 'Check rule', say: 'Think about our rule for ' + c0Cat + '.' + (c0.detail ? ' Notice: ' + c0.detail + '.' : ''), note: 'Connect the card to the category definition.' },
+              { step: 'Together', say: 'Say it with me: "' + c0.text + '" goes in ' + c0Cat + '.', note: 'Repeat together once.' },
+              { step: 'Your turn', say: 'Your turn. Where does "' + c0.text + '" belong?', note: 'Wait for the answer, then come back to this card after two others.' }
+            ]
+          }],
+          teacherDoes: ['After every fix, sort two other cards, then return to the missed card once more.'],
+          notes: ['What the file does: students sort each card with immediate feedback and can retry misses in Practice mode.']
+        },
+        {
+          id: 'close',
+          title: '5. Check and close',
+          minutes: 2,
+          intent: '',
+          teacherSays: [
+            'Ask again any card with a minus sign above.',
+            'Nice work sorting by the rule. Now finish your Concept Sort in the student file.'
+          ],
+          teacherDoes: ['Note any category pair students mixed up to review tomorrow.']
+        }
+      ];
+    } else if (act === 'sequence_order') {
+      var steps = Array.isArray(data.steps) ? data.steps.filter(Boolean) : [];
+      if (!steps.length) {
+        return { kind: 'choice_di_script', title: 'Teacher script', tagline: DI_TAGLINE, howTo: '', notice: WS_KEY_NOTICE, packetTitle: title, subtitle: 'No steps yet', objective: '', longNote: '', empty: true, emptyMessage: 'Add ordered steps in Step 2 to build a Teacher script.', estimatedMinutes: 0, isCheckMode: false, sections: [], wordList: [], caveats: [] };
+      }
+      var st0 = steps[0], st1 = steps[1] || steps[0];
+      var fmtSt = function (st) { return (st.label ? st.label + ': ' : '') + st.text; };
+      var seqMin = Math.max(3, Math.min(8, Math.ceil(steps.length * 0.8)));
+      totalMinutes = 2 + 2 + seqMin + 2;
+      subtitle = 'Sequence Order \u00b7 ' + steps.length + (steps.length === 1 ? ' step' : ' steps') + ' \u00b7 about ' + totalMinutes + ' min';
+      objective = 'The student will put ' + steps.length + ' steps in chronological or logical order and explain what comes first, next, and last.';
+      wordList = steps.map(fmtSt);
+      sections = [
+        {
+          id: 'intro_choice',
+          title: '1. Introduce the sequence routine',
+          minutes: 2,
+          intent: 'Set the anchor strategy: find what must happen first, check cause-and-effect links, then read the sequence from start to finish.',
+          turns: [
+            { label: 'My turn', note: 'Read the task prompt aloud.', lines: [{ cue: '', say: (data.prompt || 'Today we are putting steps in order from first to last.') + ' Watch for clue words like first, next, then, and finally.' }] },
+            { label: 'Together', note: 'Echo the order strategy.', lines: [{ cue: '', say: 'Say our steps with me: find what starts it, check what happens next, read the whole order to check.' }] }
+          ]
+        },
+        {
+          id: 'model_choice',
+          title: '2. Model the opening steps',
+          minutes: 2,
+          intent: 'Model placing Step 1, then choose Step 2 together.',
+          turns: [
+            { label: 'My turn', note: 'Explain why Step 1 comes first.', lines: [{ cue: 'Step 1', say: 'My turn. First comes: "' + fmtSt(st0) + '". Everything else builds from this start.' }] },
+            { label: 'Together', note: 'Check what follows right after Step 1.', lines: [{ cue: 'Step 2', say: 'Together. Right after "' + fmtSt(st0) + '", what comes next? "' + fmtSt(st1) + '".' }] }
+          ]
+        },
+        {
+          id: 'test_choice_items',
+          title: '3. Guided sequence check',
+          minutes: seqMin,
+          intent: 'Check each step in order. Record + (placed right on first try) or \u2212 (missed, ask again).',
+          turns: [{ label: 'Your turn', note: 'Student names or points to each step in order.', lines: [{ cue: '', say: 'Tell me each step from first to last.' }] }],
+          showTally: true,
+          tallyKey: DI_TALLY_KEY,
+          items: steps.map(function (st, idx) {
+            return { primary: 'Step ' + (idx + 1), secondary: fmtSt(st) };
+          })
+        },
+        {
+          id: 'correction',
+          title: '4. Fix a miss right away',
+          minutes: 0,
+          intent: 'Use a calm four-step check whenever two steps are swapped.',
+          groups: [{
+            kind: 'choice',
+            label: 'Out-of-order step',
+            example: 'Shown with Step 1 and Step 2. Use whichever pair the student swapped.',
+            steps: [
+              { step: 'My turn', say: 'My turn. "' + fmtSt(st0) + '" comes before "' + fmtSt(st1) + '".', note: 'State the true order directly.' },
+              { step: 'Check link', say: 'Can "' + fmtSt(st1) + '" happen before "' + fmtSt(st0) + '"? No, it depends on the step before it.', note: 'Name the logical or time link.' },
+              { step: 'Together', say: 'Read these two steps in order with me: first "' + fmtSt(st0) + '", then "' + fmtSt(st1) + '".', note: 'Rehearse together once.' },
+              { step: 'Your turn', say: 'Your turn. Which one comes first?', note: 'Wait for the student, then reread the full sequence at the end.' }
+            ]
+          }],
+          notes: ['What the file does: students arrange the shuffled steps and get immediate position feedback in Practice mode.']
+        },
+        {
+          id: 'close',
+          title: '5. Check and close',
+          minutes: 2,
+          intent: '',
+          teacherSays: [
+            'Ask again any step with a minus sign above.',
+            'Nice work checking the order. Now complete the sequence in your student file.'
+          ]
+        }
+      ];
+    } else if (act === 'tiered_writing') {
+      var bank = Array.isArray(data.wordBank) ? data.wordBank.filter(Boolean) : [];
+      var frames = Array.isArray(data.frames) ? data.frames.filter(Boolean) : [];
+      var starters = Array.isArray(data.starters) ? data.starters.filter(Boolean) : [];
+      var checklist = Array.isArray(data.checklist) ? data.checklist.filter(Boolean) : [];
+      var promptTxt = String(data.prompt || '').trim();
+      if (!promptTxt && !bank.length && !frames.length) {
+        return { kind: 'choice_di_script', title: 'Teacher script', tagline: DI_TAGLINE, howTo: '', notice: WS_KEY_NOTICE, packetTitle: title, subtitle: 'No writing prompt yet', objective: '', longNote: '', empty: true, emptyMessage: 'Add a writing prompt in Step 2 to build a Teacher script.', estimatedMinutes: 0, isCheckMode: false, sections: [], wordList: [], caveats: [] };
+      }
+      var f0 = frames[0] || starters[0] || 'Start with one clear sentence that answers the prompt.';
+      var f1 = frames[1] || starters[1] || starters[0] || f0;
+      var bw0 = bank[0] || 'a key vocabulary word';
+      totalMinutes = 10;
+      subtitle = 'Tiered Writing' + (bank.length ? (' \u00b7 ' + bank.length + ' word-bank terms') : '') + (checklist.length ? (' \u00b7 ' + checklist.length + ' rubric checks') : '') + ' \u00b7 about ' + totalMinutes + ' min';
+      objective = 'The student will write a response to "' + (promptTxt || title) + '"' + (data.minWords ? (' (goal: at least ' + data.minWords + ' words)') : '') + ' using the scaffold level that fits them best.';
+      wordList = bank.length ? bank : checklist;
+      var checkItems = [];
+      bank.forEach(function (w) { checkItems.push({ primary: w, secondary: 'Word-bank term: have students pronounce it and use it orally in a short phrase.' }); });
+      checklist.forEach(function (ch, idx) { checkItems.push({ primary: 'Check #' + (idx + 1), secondary: ch }); });
+      if (!checkItems.length) checkItems.push({ primary: 'Prompt check', secondary: promptTxt || title });
+      sections = [
+        {
+          id: 'intro_choice',
+          title: '1. Introduce the prompt and scaffolds',
+          minutes: 2,
+          intent: 'Read the prompt aloud and explain that students can switch between Full Frames (Level 1), Sentence Starters (Level 2), and Independent writing (Level 3).',
+          turns: [
+            { label: 'My turn', note: 'Read the prompt and preview the word bank.', lines: [
+              { cue: 'Prompt', say: promptTxt || ('Today we are writing about ' + title + '.') },
+              { cue: 'Scaffolds', say: 'You can pick Level 1 for full sentence frames, Level 2 for sentence starters, or Level 3 to write on your own.' }
+            ] },
+            { label: 'Together', note: 'Read any word-bank terms aloud together.', lines: [{ cue: 'Word bank', say: bank.length ? ('Say these key words with me: ' + bank.join(', ') + '.') : 'Tell your partner one idea you want to include in your answer.' }] }
+          ]
+        },
+        {
+          id: 'model_choice',
+          title: '2. Model the first sentence orally',
+          minutes: 3,
+          intent: 'Speak a complete sentence aloud using a frame and word-bank term before students start typing or writing.',
+          turns: [
+            { label: 'My turn', note: 'Think aloud filling the first frame or starter.', lines: [{ cue: 'Model', say: 'My turn. Look at this frame: "' + f0 + '". I can include the word "' + bw0 + '" to make a clear, complete sentence.' }] },
+            { label: 'Together', note: 'Rehearse the next sentence together orally.', lines: [{ cue: 'Together', say: 'Together. Let us try the next starter out loud: "' + f1 + '". Finish that sentence with your own idea.' }] }
+          ],
+          teacherDoes: ['Oral rehearsal comes before writing: if a student can say the sentence clearly, writing it is much easier.']
+        },
+        {
+          id: 'test_choice_items',
+          title: '3. Oral vocabulary and rubric check',
+          minutes: 3,
+          intent: 'Check word-bank pronunciation and rubric expectations. Record + (ready) or \u2212 (revisit before writing).',
+          turns: [{ label: 'Your turn', note: 'Students orally share a phrase or confirm each rubric item.', lines: [{ cue: '', say: 'Tell me one sentence you plan to write, and check it against our list.' }] }],
+          showTally: true,
+          tallyKey: DI_TALLY_KEY,
+          items: checkItems.slice(0, 30)
+        },
+        {
+          id: 'correction',
+          title: '4. Fix a miss right away',
+          minutes: 0,
+          intent: 'Support a student who gets stuck or drops a key idea using four calm steps.',
+          groups: [{
+            kind: 'choice',
+            label: 'Writer is stuck or misses a rubric goal',
+            example: 'Use when a student stares at a blank box or omits key terms.',
+            steps: [
+              { step: 'My turn', say: 'Let us switch to Level 1 frames for a moment and read the first frame together: "' + f0 + '".', note: 'Lower the barrier with a sentence frame.' },
+              { step: 'Oral say', say: 'Tell me your answer in your own words first — do not worry about writing yet.', note: 'Separate thinking from typing/handwriting.' },
+              { step: 'Together', say: 'Let us say your sentence slowly and check if we used "' + bw0 + '".', note: 'Rehearse the exact sentence together.' },
+              { step: 'Your turn', say: 'Now type or write that exact sentence, then check the rubric boxes at the bottom.', note: 'Wait for the first sentence, then fade support.' }
+            ]
+          }],
+          notes: ['What the file does: students toggle freely across all 3 scaffold levels, track live word count, and check off their self-check rubric.']
+        },
+        {
+          id: 'close',
+          title: '5. Check and close',
+          minutes: 2,
+          intent: '',
+          teacherSays: [
+            'Revisit any word or rubric item with a minus sign above.',
+            'Nice planning. Open your writing file, choose your scaffold level, and write your response.'
+          ]
+        }
+      ];
+    } else if (act === 'choice_board') {
+      var pathways = Array.isArray(s.pathways) ? s.pathways.filter(Boolean) : [];
+      if (!pathways.length) {
+        return { kind: 'choice_di_script', title: 'Teacher script', tagline: DI_TAGLINE, howTo: '', notice: WS_KEY_NOTICE, packetTitle: title, subtitle: 'No pathways yet', objective: '', longNote: '', empty: true, emptyMessage: 'Enable 2 or 3 pathways in Step 2 to build a Teacher script.', estimatedMinutes: 0, isCheckMode: false, sections: [], wordList: [], caveats: [] };
+      }
+      var goalTxt = String(s.goal || '').trim();
+      var pwLines = pathways.map(function (pw, idx) {
+        return { cue: 'Option ' + (idx + 1) + ' (' + pw.title + ')', say: pw.summary || ('Choose ' + pw.title + ' to show your learning.') };
+      });
+      var pwItems = [];
+      pathways.forEach(function (pw, idx) {
+        var tag = 'Option ' + (idx + 1) + ': ' + pw.title;
+        if (pw.kind === 'concept_sort' && pw.data && Array.isArray(pw.data.cards) && pw.data.cards.length) {
+          var catsMap = Object.create(null);
+          (pw.data.categories || []).forEach(function (c) { catsMap[c.id] = c.label || c.id; });
+          pw.data.cards.slice(0, 4).forEach(function (c) {
+            pwItems.push({ primary: tag + ' \u00b7 ' + c.text, secondary: '\u2192 ' + (catsMap[c.category] || c.category) });
+          });
+        } else if (pw.kind === 'sequence_order' && pw.data && Array.isArray(pw.data.steps) && pw.data.steps.length) {
+          pw.data.steps.slice(0, 4).forEach(function (st, si) {
+            pwItems.push({ primary: tag + ' \u00b7 Step ' + (si + 1), secondary: (st.label ? st.label + ': ' : '') + st.text });
+          });
+        } else if (pw.kind === 'cloze_short' && pw.data && Array.isArray(pw.data.questions) && pw.data.questions.length) {
+          pw.data.questions.slice(0, 4).forEach(function (q, qi) {
+            pwItems.push({ primary: tag + ' \u00b7 Q' + (qi + 1), secondary: String(q.text || '') + '  \u00b7  answer: ' + (Array.isArray(q.answers) ? q.answers.join(' / ') : '') });
+          });
+        } else if (pw.kind === 'tiered_writing' && pw.data) {
+          pwItems.push({ primary: tag + ' \u00b7 Prompt', secondary: pw.data.prompt || pw.summary || 'Tiered writing pathway' });
+          if (Array.isArray(pw.data.wordBank) && pw.data.wordBank.length) {
+            pwItems.push({ primary: tag + ' \u00b7 Word bank', secondary: pw.data.wordBank.join(', ') });
+          }
+        }
+      });
+      if (!pwItems.length) pwItems = pathways.map(function (pw, idx) { return { primary: 'Option ' + (idx + 1), secondary: pw.title }; });
+      totalMinutes = 8;
+      subtitle = 'UDL Choice Board \u00b7 ' + pathways.length + ' pathways \u00b7 about ' + totalMinutes + ' min';
+      objective = goalTxt || ('The student will choose one of ' + pathways.length + ' pathways to demonstrate mastery of ' + title + '.');
+      wordList = pathways.map(function (pw) { return pw.title; });
+      sections = [
+        {
+          id: 'intro_choice',
+          title: '1. Introduce the shared goal and pathways',
+          minutes: 3,
+          intent: 'Keep every pathway aligned to the same learning goal while letting students choose their modality.',
+          turns: [
+            { label: 'My turn', note: 'Read the shared learning goal and preview each option.', lines: [{ cue: 'Goal', say: goalTxt || ('Our goal is ' + title + '. Every option checks this exact same goal.') }].concat(pwLines) },
+            { label: 'Together', note: 'Have students think for 5 seconds about which option fits them best.', lines: [{ cue: 'Choose', say: 'Look at the options and pick the one pathway you want to try first.' }] }
+          ]
+        },
+        {
+          id: 'test_choice_items',
+          title: '2. Pathway sample check and answer key',
+          minutes: 3,
+          intent: 'Model one sample item per pathway before students open their file. Record + or \u2212 on any warm-up check.',
+          turns: [{ label: 'Your turn', note: 'Verify every student knows how to start their chosen pathway.', lines: [{ cue: '', say: 'Point to the pathway you chose and tell me your first step.' }] }],
+          showTally: true,
+          tallyKey: DI_TALLY_KEY,
+          items: pwItems.slice(0, 30)
+        },
+        {
+          id: 'correction',
+          title: '3. Fix a miss right away',
+          minutes: 0,
+          intent: 'Keep feedback calm and specific across every pathway.',
+          groups: [{
+            kind: 'choice',
+            label: 'A missed item or stalled start',
+            example: 'Works across Concept Sort, Sequence Order, Cloze, and Tiered Writing.',
+            steps: [
+              { step: 'My turn', say: 'Let us check the goal first: "' + (goalTxt || title) + '". Watch how I do one example.', note: 'Model one exact item in that pathway.' },
+              { step: 'Together', say: 'Let us do the next step together.', note: 'Prompt aloud and verify understanding.' },
+              { step: 'Your turn', say: 'Your turn. Try the next item on your own.', note: 'Wait for an independent response.' },
+              { step: 'Switch option', say: 'If this pathway feels stuck, remember you can switch to another option that fits you better.', note: 'UDL flexibility without lowering the goal.' }
+            ]
+          }],
+          notes: ['What the file does: students choose one pathway and the results file records both mastery and which pathway they used.']
+        },
+        {
+          id: 'close',
+          title: '4. Check and close',
+          minutes: 2,
+          intent: '',
+          teacherSays: [
+            'Revisit any sample item with a minus sign above.',
+            'Nice work. Open your Choice Board file, pick your pathway, and show what you know.'
+          ]
+        }
+      ];
+    } else {
+      return { kind: 'choice_di_script', title: 'Teacher script', tagline: DI_TAGLINE, howTo: '', notice: WS_KEY_NOTICE, packetTitle: title, subtitle: 'No activity selected', objective: '', longNote: '', empty: true, emptyMessage: 'Choose an activity in Step 1 to build a Teacher script.', estimatedMinutes: 0, isCheckMode: false, sections: [], wordList: [], caveats: [] };
+    }
+
+    return {
+      kind: 'choice_di_script',
+      title: 'Teacher script',
+      tagline: DI_TAGLINE,
+      howTo: DI_HOW_TO,
+      notice: WS_KEY_NOTICE,
+      packetTitle: title,
+      subtitle: subtitle,
+      objective: objective,
+      longNote: '',
+      empty: false,
+      emptyMessage: '',
+      estimatedMinutes: totalMinutes,
+      isCheckMode: false,
+      l1Note: null,
+      followUp: null,
+      sections: sections,
+      wordList: wordList,
+      caveats: [
+        'For classroom modeling and guided practice. Never use a Teacher script before or during a Check.',
+        'Built offline directly from your cards, steps, prompts, and pathways.'
+      ]
+    };
+  }
+
+  function choiceDiScriptToText(given) {
+    var model = (given && given.kind === 'choice_di_script' && Array.isArray(given.sections)) ? given : buildChoiceDiScriptModel(given || {});
+    return directInstructionScriptToText(model);
+  }
+
+  function buildChoiceDiScriptHtml(given, opts) {
+    var model = (given && given.kind === 'choice_di_script' && Array.isArray(given.sections)) ? given : buildChoiceDiScriptModel(given || {});
+    return buildDirectInstructionScriptHtml(model, opts);
+  }
+
+  // ---------------------------------------------------------------------------
+  // Quick Naming (Symbol Runner) Direct Instruction Teacher Script
+  // Practice only (never used with a 1-minute Check). Supports Incremental
+  // Rehearsal (new vs. known folding-in) and sound vs. name cues.
+  // ---------------------------------------------------------------------------
+  function buildSymbolRunnerDiScriptModel(given) {
+    var s = given || {};
+    var isCheckMode = s.packetMode === 'check' || s.mode === 'probe' || s.mode === 'check';
+    var title = String(s.title || s.modeName || 'Quick Naming Practice').replace(/\s+/g, ' ').trim();
+    var rawSyms = Array.isArray(s.symbols) ? s.symbols : [];
+    var symbols = rawSyms.map(function (sym) {
+      if (typeof sym === 'string') {
+        var clean = sym.replace(/\s+/g, ' ').trim();
+        return clean ? { display: clean, answer: clean } : null;
+      }
+      if (!sym || typeof sym !== 'object') return null;
+      var disp = String(sym.display || sym.label || sym.word || sym.answer || '').replace(/\s+/g, ' ').trim();
+      var ans = String(sym.answer || disp).replace(/\s+/g, ' ').trim();
+      return disp ? { display: disp, answer: ans, kind: String(sym.kind || '') } : null;
+    }).filter(Boolean);
+    if (isCheckMode) {
+      return {
+        kind: 'symbol_runner_di_script',
+        title: 'Teacher script',
+        tagline: DI_TAGLINE,
+        howTo: '',
+        notice: WS_KEY_NOTICE,
+        packetTitle: title,
+        subtitle: 'Not used with a 1-minute Check',
+        objective: '',
+        longNote: '',
+        empty: true,
+        emptyMessage: 'Teacher script is not used with a 1-minute Check. Switch to Practice to model these symbols first.',
+        estimatedMinutes: 0,
+        isCheckMode: true,
+        sections: [],
+        wordList: [],
+        caveats: []
+      };
+    }
+    if (!symbols.length) {
+      return {
+        kind: 'symbol_runner_di_script',
+        title: 'Teacher script',
+        tagline: DI_TAGLINE,
+        howTo: '',
+        notice: WS_KEY_NOTICE,
+        packetTitle: title,
+        subtitle: 'No symbols yet',
+        objective: '',
+        longNote: '',
+        empty: true,
+        emptyMessage: 'Choose a symbol set or enter symbols in Step 1 to build a Teacher script.',
+        estimatedMinutes: 0,
+        isCheckMode: false,
+        sections: [],
+        wordList: [],
+        caveats: []
+      };
+    }
+    var audioMode = String(s.audioMode || 'auto').toLowerCase();
+    var cueRule = audioMode === 'sound'
+      ? 'Say the pure sound right away without adding "uh".'
+      : (audioMode === 'name' ? 'Say the letter or symbol name cleanly right away.' : 'Say each symbol clearly at a steady pace.');
+    var rehearsal = s.rehearsal === true;
+    var newSyms = Array.isArray(s.newSymbols) ? s.newSymbols.map(function (x) { return String(typeof x === 'string' ? x : (x && (x.display || x.answer)) || '').trim(); }).filter(Boolean) : [];
+    var knownSyms = Array.isArray(s.knownSymbols) ? s.knownSymbols.map(function (x) { return String(typeof x === 'string' ? x : (x && (x.display || x.answer)) || '').trim(); }).filter(Boolean) : [];
+    var hasRehearsalSplit = rehearsal && newSyms.length > 0 && knownSyms.length > 0;
+    var newSet = Object.create(null);
+    newSyms.forEach(function (x) { newSet[x.toLowerCase()] = true; });
+    var firstSym = hasRehearsalSplit ? newSyms[0] : symbols[0].display;
+    var secondSym = hasRehearsalSplit ? (newSyms[1] || knownSyms[0]) : (symbols[1] ? symbols[1].display : symbols[0].display);
+    var checkMin = Math.max(2, Math.min(8, Math.ceil(symbols.length * 0.25)));
+    var totalMinutes = 2 + checkMin + 2;
+    var introTurns = hasRehearsalSplit ? [
+      {
+        label: 'My turn',
+        note: 'Pre-teach the ' + newSyms.length + (newSyms.length === 1 ? ' new symbol' : ' new symbols') + ' first, then fold in known symbols (1 new + 1 known, then 2, then 3).',
+        lines: [
+          { cue: 'New symbols', say: 'My turn. Today we have ' + newSyms.length + ' new ' + (newSyms.length === 1 ? 'symbol' : 'symbols') + ': ' + newSyms.join(', ') + '. ' + cueRule },
+          { cue: firstSym, say: 'Watch and listen. This is "' + firstSym + '".' }
+        ]
+      },
+      {
+        label: 'Together',
+        note: 'Echo each new symbol, then alternate with known symbols (' + knownSyms.slice(0, 4).join(', ') + ').',
+        lines: [
+          { cue: 'Together', say: 'Say it with me: "' + firstSym + '". Now read this quick mix with me: "' + firstSym + '", "' + knownSyms[0] + '", "' + firstSym + '".' }
+        ]
+      }
+    ] : [
+      {
+        label: 'My turn',
+        note: 'Model naming the opening symbols cleanly at a steady rhythm.',
+        lines: [
+          { cue: 'Rule', say: 'Today we are practicing quick, accurate naming. ' + cueRule },
+          { cue: 'Model', say: 'My turn. Listen: "' + firstSym + '"' + (secondSym !== firstSym ? (', "' + secondSym + '"') : '') + '.' }
+        ]
+      },
+      {
+        label: 'Together',
+        note: 'Read the opening symbols together at an even pace.',
+        lines: [{ cue: 'Together', say: 'Read with me: "' + symbols.slice(0, 4).map(function (x) { return x.display; }).join('", "') + '".' }]
+      }
+    ];
+    var sections = [
+      {
+        id: 'intro_sr',
+        title: hasRehearsalSplit ? '1. Pre-teach new symbols (Incremental Rehearsal)' : '1. Introduce and model the symbols',
+        minutes: 2,
+        intent: hasRehearsalSplit
+          ? 'Introduce new symbols clearly, then fold each one among known symbols so students experience high accuracy.'
+          : 'Model crisp, accurate naming before asking for speed.',
+        turns: introTurns,
+        teacherDoes: [s.control === 'lockon' ? 'Point at each symbol before naming it to match Point-at-the-card-first practice.' : 'Accuracy comes before speed: pause to correct any hesitation right away.']
+      },
+      {
+        id: 'test_sr_symbols',
+        title: '2. Quick naming check',
+        minutes: checkMin,
+        intent: 'Point to each symbol in order. Record + (accurate and automatic) or \u2212 (hesitated or missed, ask again).',
+        turns: [{ label: 'Your turn', note: 'Student names each symbol cleanly without rushing into guesses.', lines: [{ cue: '', say: 'Your turn. Name each symbol as I point to it.' }] }],
+        showTally: true,
+        tallyKey: DI_TALLY_KEY,
+        items: symbols.slice(0, 50).map(function (sym) {
+          var isNew = hasRehearsalSplit && !!newSet[sym.display.toLowerCase()];
+          var tag = hasRehearsalSplit ? (isNew ? 'New symbol (fold in with known)' : 'Known symbol') : (sym.answer && sym.answer !== sym.display ? ('Answer: ' + sym.answer) : cueRule);
+          return { primary: sym.display, secondary: tag };
+        })
+      },
+      {
+        id: 'correction',
+        title: '3. Fix a miss right away',
+        minutes: 0,
+        intent: 'Give immediate modeling without guessing, then fold the missed symbol back after two known items.',
+        groups: [{
+          kind: 'symbol_runner',
+          label: 'A missed or hesitant symbol',
+          example: 'Shown with "' + firstSym + '". Use whichever symbol the student missed.',
+          steps: [
+            { step: 'My turn', say: 'My turn. That is "' + firstSym + '".', note: 'Model immediately so the student does not practice an error.' },
+            { step: 'Together', say: 'Say it with me: "' + firstSym + '".', note: 'Echo together cleanly.' },
+            { step: 'Your turn', say: 'Your turn. What is this?', note: 'Wait for a crisp, confident answer.' },
+            { step: 'Fold back', say: 'Ask two symbols the student already knows, then show "' + firstSym + '" once more.', note: 'Locks in accurate recall before moving on.' }
+          ]
+        }],
+        notes: [hasRehearsalSplit
+          ? 'What the file does: mixes each new symbol with 1, then 2, then 3 known symbols in an untimed Practice file, showing each new symbol with its answer first.'
+          : 'What the file does: untimed Practice mode with immediate retry after a miss and optional symbol audio.']
+      },
+      {
+        id: 'close',
+        title: '4. Check and close',
+        minutes: 2,
+        intent: '',
+        teacherSays: [
+          'Ask again any symbol with a minus sign above.',
+          'Nice steady naming. Now open your Quick Naming practice file.'
+        ],
+        teacherDoes: ['Keep any symbols with repeated misses for tomorrow\'s Incremental Rehearsal set.']
+      }
+    ];
+    return {
+      kind: 'symbol_runner_di_script',
+      title: 'Teacher script',
+      tagline: DI_TAGLINE,
+      howTo: DI_HOW_TO,
+      notice: WS_KEY_NOTICE,
+      packetTitle: title,
+      subtitle: symbols.length + (symbols.length === 1 ? ' symbol' : ' symbols') + (hasRehearsalSplit ? (' \u00b7 ' + newSyms.length + ' new, ' + knownSyms.length + ' known') : '') + ' \u00b7 about ' + totalMinutes + ' min',
+      objective: 'The student will accurately name ' + symbols.length + (symbols.length === 1 ? ' symbol' : ' symbols') + ' (' + symbols.slice(0, 8).map(function (x) { return x.display; }).join(', ') + (symbols.length > 8 ? ', and more' : '') + ') at a steady pace.',
+      longNote: symbols.length > 20 ? 'This set has ' + symbols.length + ' symbols. Pre-teach 3 to 5 unfamiliar symbols first, then practice the full set in the file.' : '',
+      empty: false,
+      emptyMessage: '',
+      estimatedMinutes: totalMinutes,
+      isCheckMode: false,
+      l1Note: null,
+      followUp: null,
+      sections: sections,
+      wordList: symbols.map(function (x) { return x.display; }),
+      caveats: [
+        'For classroom warm-up and guided fluency practice. Never use a Teacher script before or during a 1-minute Check.',
+        'Built offline directly from your chosen symbol list.'
+      ]
+    };
+  }
+
+  function symbolRunnerDiScriptToText(given) {
+    var model = (given && given.kind === 'symbol_runner_di_script' && Array.isArray(given.sections)) ? given : buildSymbolRunnerDiScriptModel(given || {});
+    return directInstructionScriptToText(model);
+  }
+
+  function buildSymbolRunnerDiScriptHtml(given, opts) {
+    var model = (given && given.kind === 'symbol_runner_di_script' && Array.isArray(given.sections)) ? given : buildSymbolRunnerDiScriptModel(given || {});
+    return buildDirectInstructionScriptHtml(model, opts);
+  }
+
   function create(doc, win) {
     var view = null, nodes = {}, state = null, cardsOwn = null, pictures = Object.create(null), run = 0, opener = null, busy = false, note = '', syllableNote = '', docEscBound = false;
     var picFileInput = null, picUploadTarget = null;
@@ -7242,7 +8291,99 @@ function createWordSoundsTeachingFocus() {
     var customizerList = [];
     var docxWait = null;
     var audioView = null, audioNodes = {}, audioState = null, audioPlan = null, audioOpener = null;
-    var diView = null, diNodes = {}, diModel = null, diOpener = null, diRun = 0;
+    var diView = null, diNodes = {}, diModel = null, diOpener = null, diRun = 0, diAudioEl = null, diActivePlayBtn = null;
+    function stopDiAudio() {
+      if (diAudioEl) {
+        try { diAudioEl.pause(); diAudioEl.currentTime = 0; } catch (_) {}
+        diAudioEl = null;
+      }
+      if (diActivePlayBtn) {
+        diActivePlayBtn.setAttribute('aria-pressed', 'false');
+        diActivePlayBtn.classList.remove('is-playing');
+        diActivePlayBtn = null;
+      }
+    }
+    function playDiAudio(uri, btn, labelText) {
+      if (!uri || typeof win.Audio !== 'function') return;
+      var same = diActivePlayBtn === btn && diAudioEl;
+      stopDiAudio();
+      if (same) return;
+      try {
+        var a = new win.Audio(uri);
+        diAudioEl = a;
+        diActivePlayBtn = btn || null;
+        if (btn) { btn.setAttribute('aria-pressed', 'true'); btn.classList.add('is-playing'); }
+        var done = function () { if (diAudioEl === a) stopDiAudio(); };
+        a.addEventListener('ended', done);
+        a.addEventListener('error', done);
+        var p = a.play();
+        if (p && typeof p.catch === 'function') p.catch(done);
+        if (diNodes && diNodes.status && labelText) diNodes.status.textContent = 'Playing ' + labelText + '.';
+      } catch (_) {
+        stopDiAudio();
+      }
+    }
+    function diCollectAudioMap(given) {
+      var sounds = Object.create(null);
+      var words = Object.create(null);
+      var g = given || {};
+      var lessonObj = g.lesson && typeof g.lesson === 'object' ? g.lesson : null;
+      var audioDict = (g.audio && typeof g.audio === 'object' ? g.audio : null) || (lessonObj && lessonObj.audio && typeof lessonObj.audio === 'object' ? lessonObj.audio : null);
+      var resolveUri = function (ref) {
+        if (!ref || typeof ref !== 'string') return '';
+        if (ref.slice(0, 11).toLowerCase() === 'data:audio/') return ref;
+        if (audioDict && diOwn(audioDict, ref) && typeof audioDict[ref] === 'string') return audioDict[ref];
+        return '';
+      };
+      if (lessonObj && lessonObj.teach && lessonObj.teach.sounds && typeof lessonObj.teach.sounds === 'object') {
+        Object.keys(lessonObj.teach.sounds).forEach(function (k) {
+          var ent = lessonObj.teach.sounds[k];
+          var uri = ent && ent.soundClip ? resolveUri(ent.soundClip) : '';
+          if (uri) sounds[String(k).toLowerCase()] = uri;
+        });
+      }
+      var blocksSrc = (lessonObj && Array.isArray(lessonObj.blocks) ? lessonObj.blocks : null) || (Array.isArray(g.blocks) ? g.blocks : []);
+      blocksSrc.forEach(function (blk) {
+        if (!blk || !Array.isArray(blk.items)) return;
+        blk.items.forEach(function (it) {
+          if (!it || typeof it !== 'object') return;
+          var wk = String(it.word || '').trim().toLowerCase();
+          if (wk && !words[wk]) {
+            var wUri = resolveUri(it.wordAudio) || (Array.isArray(it.answerAudio) && blk.activity === 'blending' ? resolveUri(it.answerAudio[0]) : '');
+            if (wUri) words[wk] = wUri;
+          }
+          var ph = Array.isArray(it.phonemes) ? it.phonemes : [];
+          var pClips = Array.isArray(it.phonemeClips) ? it.phonemeClips : (blk.activity === 'blending' && Array.isArray(it.sounds) ? it.sounds : (blk.activity === 'segmentation' && Array.isArray(it.answerAudio) ? it.answerAudio.slice(1) : []));
+          ph.forEach(function (lbl, pi) {
+            var lk = String(lbl || '').trim().toLowerCase();
+            if (lk && !sounds[lk] && pClips[pi]) {
+              var sUri = resolveUri(pClips[pi]);
+              if (sUri) sounds[lk] = sUri;
+            }
+          });
+          if (Array.isArray(it.choices)) {
+            it.choices.forEach(function (ch) {
+              if (ch && ch.label && ch.audio) {
+                var ck = String(ch.label).trim().toLowerCase();
+                if (ck && !sounds[ck]) {
+                  var cUri = resolveUri(ch.audio);
+                  if (cUri) sounds[ck] = cUri;
+                }
+              }
+            });
+          }
+        });
+      });
+      if (g.wordClips && typeof g.wordClips === 'object') {
+        Object.keys(g.wordClips).forEach(function (wk) {
+          var k = String(wk || '').trim().toLowerCase();
+          var raw = g.wordClips[wk];
+          var uri = typeof raw === 'string' ? resolveUri(raw) : (raw && typeof raw.uri === 'string' ? resolveUri(raw.uri) : (raw && typeof raw.dataUri === 'string' ? resolveUri(raw.dataUri) : ''));
+          if (k && uri && !words[k]) words[k] = uri;
+        });
+      }
+      return { sounds: sounds, words: words };
+    }
     var audioIdx = 0, audioRunId = 0, audioPlaying = false, audioEl = null, audioTimer = null, audioRaf = 0, audioPlayed = Object.create(null);
     var audioOpts = { autoSec: 0, gapMs: 700, dirMode: 'section', slow: false, showAns: false, mode: 'practice' };
     var audioScores = { studentName: '', examiner: '', items: Object.create(null), notes: '', startedAt: null };
@@ -13224,13 +14365,63 @@ function createWordSoundsTeachingFocus() {
     }
 
     // The script on the page, drawn from the same list of parts as the printable file and the plain text.
-    function drawDirectInstructionScript(given) {
-      diModel = buildDirectInstructionScriptModel(given || {});
+    function drawDirectInstructionScript(given, modelOverride) {
+      stopDiAudio();
+      diModel = modelOverride || (given && given.kind === 'vocab_di_script'
+        ? buildVocabDiScriptModel(given)
+        : (given && given.kind === 'maze_di_script'
+          ? buildMazeDiScriptModel(given)
+          : (given && given.kind === 'choice_di_script'
+            ? buildChoiceDiScriptModel(given)
+            : (given && given.kind === 'symbol_runner_di_script'
+              ? buildSymbolRunnerDiScriptModel(given)
+              : buildDirectInstructionScriptModel(given || {})))));
+      var audioMap = diCollectAudioMap(given);
+      var missedOrder = [];
+      var missedByRow = Object.create(null);
+      var rowControls = [];
+      var missedBar = el('div', 'pc-di-missed-bar no-print');
+      missedBar.setAttribute('data-di-missed-bar', '1');
+      missedBar.setAttribute('role', 'status');
+      missedBar.setAttribute('aria-live', 'polite');
+      missedBar.hidden = true;
+      var updateMissedBar = function () {
+        var unique = [];
+        var seen = Object.create(null);
+        missedOrder.forEach(function (rowId) {
+          var label = missedByRow[rowId];
+          if (label && !seen[label]) { seen[label] = true; unique.push(label); }
+        });
+        missedBar.textContent = '';
+        if (!unique.length) {
+          missedBar.hidden = true;
+          return;
+        }
+        missedBar.hidden = false;
+        missedBar.appendChild(el('strong', '', 'Ask again before closing (' + unique.length + '): '));
+        missedBar.appendChild(el('span', 'pc-di-missed-words', unique.join(', ')));
+        var clearBtn = el('button', 'btn btn-text btn-small pc-di-clear-marks', 'Clear marks');
+        clearBtn.type = 'button';
+        clearBtn.addEventListener('click', function () {
+          missedOrder = [];
+          missedByRow = Object.create(null);
+          rowControls.forEach(function (rc) {
+            rc.li.classList.remove('is-tally-ok', 'is-tally-miss');
+            rc.okBtn.setAttribute('aria-pressed', 'false');
+            rc.missBtn.setAttribute('aria-pressed', 'false');
+          });
+          updateMissedBar();
+        });
+        missedBar.appendChild(clearBtn);
+      };
       diNodes.status.textContent = 'Teacher script for ' + diModel.packetTitle + '.';
       diNodes.host.textContent = '';
       var sheet = el('article', 'pc-sheet pc-ws-sheet pc-di-sheet');
       var head = el('header', 'pc-di-head');
       sheet.appendChild(head);
+      var partsList = diScriptParts(diModel);
+      var hasCorrectionSec = partsList.some(function (pt) { return pt.kind === 'section' && pt.sectionId === 'correction'; });
+      var rowSeq = 0;
       var innerNode = function (p) {
         if (p.kind === 'intent') return el('p', 'pc-di-intent', p.text);
         if (p.kind === 'turn') {
@@ -13248,7 +14439,7 @@ function createWordSoundsTeachingFocus() {
               liS.appendChild(el('strong', 'pc-di-cue', l.cue + ':'));
               liS.appendChild(doc.createTextNode(' '));
             }
-            liS.appendChild(doc.createTextNode('“' + l.say + '”'));
+            liS.appendChild(doc.createTextNode('\u201c' + l.say + '\u201d'));
             ulS.appendChild(liS);
           });
           sayBox.appendChild(ulS);
@@ -13262,7 +14453,7 @@ function createWordSoundsTeachingFocus() {
           p.steps.forEach(function (st) {
             var liG = el('li', '');
             liG.appendChild(el('strong', '', st.step + ':'));
-            liG.appendChild(doc.createTextNode(' “' + st.say + '” '));
+            liG.appendChild(doc.createTextNode(' \u201c' + st.say + '\u201d '));
             liG.appendChild(el('span', 'pc-di-turn-note', st.note));
             olG.appendChild(liG);
           });
@@ -13279,12 +14470,64 @@ function createWordSoundsTeachingFocus() {
           var ulI = el('ul', 'pc-di-items' + (p.tally ? ' pc-di-rows' : ''));
           p.items.forEach(function (it) {
             var li = el('li', 'pc-di-item');
+            var clipUri = (it.soundKey && audioMap.sounds[String(it.soundKey).toLowerCase()])
+              || (it.wordKey && audioMap.words[String(it.wordKey).toLowerCase()]) || '';
+            if (clipUri) {
+              var playBtn = el('button', 'btn btn-small pc-di-play no-print', '\u25b6');
+              playBtn.type = 'button';
+              playBtn.setAttribute('data-di-play', '1');
+              playBtn.setAttribute('aria-pressed', 'false');
+              playBtn.setAttribute('aria-label', 'Play ' + it.primary);
+              playBtn.addEventListener('click', function () { playDiAudio(clipUri, playBtn, it.primary); });
+              li.appendChild(playBtn);
+            }
             li.appendChild(el('strong', 'pc-di-item-main', it.primary));
             li.appendChild(el('span', 'pc-di-item-sub', it.secondary));
             if (p.tally) {
-              var tally = el('span', 'pc-di-tally', DI_TALLY_BOXES);
-              tally.setAttribute('aria-hidden', 'true');
-              li.appendChild(tally);
+              var rid = 'r' + (++rowSeq);
+              var liveWrap = el('span', 'pc-di-tally pc-di-tally-live no-print');
+              liveWrap.setAttribute('role', 'group');
+              liveWrap.setAttribute('aria-label', 'Mark ' + it.primary);
+              var okBtn = el('button', 'pc-di-tally-btn', '+');
+              okBtn.type = 'button';
+              okBtn.setAttribute('data-di-mark', 'ok');
+              okBtn.setAttribute('aria-pressed', 'false');
+              okBtn.setAttribute('aria-label', it.primary + ': right on first try');
+              var missBtn = el('button', 'pc-di-tally-btn', '\u2212');
+              missBtn.type = 'button';
+              missBtn.setAttribute('data-di-mark', 'miss');
+              missBtn.setAttribute('aria-pressed', 'false');
+              missBtn.setAttribute('aria-label', it.primary + ': missed, ask again');
+              okBtn.addEventListener('click', function () {
+                var next = okBtn.getAttribute('aria-pressed') !== 'true';
+                okBtn.setAttribute('aria-pressed', String(next));
+                missBtn.setAttribute('aria-pressed', 'false');
+                li.classList.toggle('is-tally-ok', next);
+                li.classList.remove('is-tally-miss');
+                delete missedByRow[rid];
+                updateMissedBar();
+              });
+              missBtn.addEventListener('click', function () {
+                var next = missBtn.getAttribute('aria-pressed') !== 'true';
+                missBtn.setAttribute('aria-pressed', String(next));
+                okBtn.setAttribute('aria-pressed', 'false');
+                li.classList.toggle('is-tally-miss', next);
+                li.classList.remove('is-tally-ok');
+                if (next) {
+                  if (missedOrder.indexOf(rid) < 0) missedOrder.push(rid);
+                  missedByRow[rid] = it.primary;
+                } else {
+                  delete missedByRow[rid];
+                }
+                updateMissedBar();
+              });
+              rowControls.push({ li: li, okBtn: okBtn, missBtn: missBtn });
+              liveWrap.appendChild(okBtn);
+              liveWrap.appendChild(missBtn);
+              li.appendChild(liveWrap);
+              var tallyPrint = el('span', 'pc-di-tally pc-di-tally-print', DI_TALLY_BOXES);
+              tallyPrint.setAttribute('aria-hidden', 'true');
+              li.appendChild(tallyPrint);
             }
             ulI.appendChild(li);
           });
@@ -13297,7 +14540,7 @@ function createWordSoundsTeachingFocus() {
         }
         return null;
       };
-      diScriptParts(diModel).forEach(function (part) {
+      partsList.forEach(function (part) {
         if (part.kind === 'title') head.appendChild(el('h3', 'pc-di-title', part.text));
         else if (part.kind === 'sub') head.appendChild(el('p', 'pc-di-sub', part.text));
         else if (part.kind === 'tagline') head.appendChild(el('p', 'pc-di-tag', part.text));
@@ -13320,9 +14563,29 @@ function createWordSoundsTeachingFocus() {
           sheet.appendChild(box);
         } else if (part.kind === 'section') {
           var sec = el('section', 'pc-di-sec' + (part.breakBefore ? ' pc-di-break' : ''));
+          if (part.sectionId === 'correction') {
+            sec.id = 'pc-di-sec-correction';
+            sec.tabIndex = -1;
+          }
           // The heading stays with what follows it, so it is never alone at the foot of a printed page.
           var keep = el('div', 'pc-di-keep');
-          keep.appendChild(el('h4', '', part.title + (part.minutes ? ' (' + part.minutes + ' min)' : '')));
+          var secHeadRow = el('div', 'pc-di-sec-head');
+          secHeadRow.appendChild(el('h4', '', part.title + (part.minutes ? ' (' + part.minutes + ' min)' : '')));
+          if (hasCorrectionSec && part.sectionId && part.sectionId.indexOf('test_') === 0) {
+            var jumpLink = el('a', 'pc-di-jump no-print', 'Fix a miss');
+            jumpLink.href = '#pc-di-sec-correction';
+            jumpLink.setAttribute('data-di-jump-fix', '1');
+            jumpLink.addEventListener('click', function (ev) {
+              var target = doc.getElementById('pc-di-sec-correction');
+              if (target) {
+                ev.preventDefault();
+                try { target.scrollIntoView({ behavior: 'auto', block: 'start' }); } catch (_) {}
+                try { target.focus(); } catch (_) {}
+              }
+            });
+            secHeadRow.appendChild(jumpLink);
+          }
+          keep.appendChild(secHeadRow);
           sec.appendChild(keep);
           var keepTo = -1;
           part.parts.some(function (p, i) { if (p.kind !== 'intent') { keepTo = i; return true; } return false; });
@@ -13338,6 +14601,7 @@ function createWordSoundsTeachingFocus() {
           sheet.appendChild(foot);
         }
       });
+      sheet.appendChild(missedBar);
       diNodes.host.appendChild(sheet);
     }
 
@@ -13386,6 +14650,7 @@ function createWordSoundsTeachingFocus() {
 
     function closeDirectInstructionScript() {
       if (!diView || diView.hidden) return;
+      stopDiAudio();
       diRun++;
       diView.hidden = true;
       if (docEscBound && doc && typeof doc.removeEventListener === 'function') {
@@ -13396,10 +14661,54 @@ function createWordSoundsTeachingFocus() {
       if (diOpener && typeof diOpener.focus === 'function' && doc.contains(diOpener)) diOpener.focus();
     }
 
+    function openVocabDiScript(given) {
+      var st = Object.assign({}, given || {}, { kind: 'vocab_di_script' });
+      openDirectInstructionScript(st);
+    }
+
+    function openMazeDiScript(given) {
+      var st = Object.assign({}, given || {}, { kind: 'maze_di_script' });
+      openDirectInstructionScript(st);
+    }
+
+    function openChoiceDiScript(given) {
+      var st = Object.assign({}, given || {}, { kind: 'choice_di_script' });
+      openDirectInstructionScript(st);
+    }
+
+    function openSymbolRunnerDiScript(given) {
+      var st = Object.assign({}, given || {}, { kind: 'symbol_runner_di_script' });
+      openDirectInstructionScript(st);
+    }
+
     function wireDirectInstructionScript(button, getState) {
       if (!button || typeof getState !== 'function') return false;
       button.hidden = false;
       button.addEventListener('click', function () { diOpener = button; openDirectInstructionScript(getState()); });
+      return true;
+    }
+
+    function wireVocabDiScript(button, getState) {
+      if (!button || typeof getState !== 'function') return false;
+      button.addEventListener('click', function () { diOpener = button; openVocabDiScript(getState()); });
+      return true;
+    }
+
+    function wireMazeDiScript(button, getState) {
+      if (!button || typeof getState !== 'function') return false;
+      button.addEventListener('click', function () { diOpener = button; openMazeDiScript(getState()); });
+      return true;
+    }
+
+    function wireChoiceDiScript(button, getState) {
+      if (!button || typeof getState !== 'function') return false;
+      button.addEventListener('click', function () { diOpener = button; openChoiceDiScript(getState()); });
+      return true;
+    }
+
+    function wireSymbolRunnerDiScript(button, getState) {
+      if (!button || typeof getState !== 'function') return false;
+      button.addEventListener('click', function () { diOpener = button; openSymbolRunnerDiScript(getState()); });
       return true;
     }
 
@@ -13457,9 +14766,25 @@ function createWordSoundsTeachingFocus() {
       wsLetterStrokeCue: wsLetterStrokeCue,
       openWorksheetAudio: openWorksheetAudio, closeWorksheetAudio: closeWorksheetAudio, wireWorksheetAudio: wireWorksheetAudio,
       openDirectInstructionScript: openDirectInstructionScript, closeDirectInstructionScript: closeDirectInstructionScript, wireDirectInstructionScript: wireDirectInstructionScript,
+      openVocabDiScript: openVocabDiScript, wireVocabDiScript: wireVocabDiScript,
+      openMazeDiScript: openMazeDiScript, wireMazeDiScript: wireMazeDiScript,
+      openChoiceDiScript: openChoiceDiScript, wireChoiceDiScript: wireChoiceDiScript,
+      openSymbolRunnerDiScript: openSymbolRunnerDiScript, wireSymbolRunnerDiScript: wireSymbolRunnerDiScript,
       buildDirectInstructionScriptModel: buildDirectInstructionScriptModel,
       directInstructionScriptToText: directInstructionScriptToText,
       buildDirectInstructionScriptHtml: buildDirectInstructionScriptHtml,
+      buildVocabDiScriptModel: buildVocabDiScriptModel,
+      vocabDiScriptToText: vocabDiScriptToText,
+      buildVocabDiScriptHtml: buildVocabDiScriptHtml,
+      buildMazeDiScriptModel: buildMazeDiScriptModel,
+      mazeDiScriptToText: mazeDiScriptToText,
+      buildMazeDiScriptHtml: buildMazeDiScriptHtml,
+      buildChoiceDiScriptModel: buildChoiceDiScriptModel,
+      choiceDiScriptToText: choiceDiScriptToText,
+      buildChoiceDiScriptHtml: buildChoiceDiScriptHtml,
+      buildSymbolRunnerDiScriptModel: buildSymbolRunnerDiScriptModel,
+      symbolRunnerDiScriptToText: symbolRunnerDiScriptToText,
+      buildSymbolRunnerDiScriptHtml: buildSymbolRunnerDiScriptHtml,
       diScriptView: function () { return diView; },
       openVocabAudio: openVocabAudio, wireVocabAudio: wireVocabAudio,
       openReadAlongAudio: openReadAlongAudio, wireReadAlongAudio: wireReadAlongAudio,
@@ -13506,6 +14831,18 @@ function createWordSoundsTeachingFocus() {
   api.buildDirectInstructionScriptModel = buildDirectInstructionScriptModel;
   api.directInstructionScriptToText = directInstructionScriptToText;
   api.buildDirectInstructionScriptHtml = buildDirectInstructionScriptHtml;
+  api.buildVocabDiScriptModel = buildVocabDiScriptModel;
+  api.vocabDiScriptToText = vocabDiScriptToText;
+  api.buildVocabDiScriptHtml = buildVocabDiScriptHtml;
+  api.buildMazeDiScriptModel = buildMazeDiScriptModel;
+  api.mazeDiScriptToText = mazeDiScriptToText;
+  api.buildMazeDiScriptHtml = buildMazeDiScriptHtml;
+  api.buildChoiceDiScriptModel = buildChoiceDiScriptModel;
+  api.choiceDiScriptToText = choiceDiScriptToText;
+  api.buildChoiceDiScriptHtml = buildChoiceDiScriptHtml;
+  api.buildSymbolRunnerDiScriptModel = buildSymbolRunnerDiScriptModel;
+  api.symbolRunnerDiScriptToText = symbolRunnerDiScriptToText;
+  api.buildSymbolRunnerDiScriptHtml = buildSymbolRunnerDiScriptHtml;
   api.buildAudioCompanionHtml = buildAudioCompanionHtmlFromPlan;
   api.buildWordSoundsAudioPlan = buildWordSoundsAudioPlan;
   api.buildWordSoundsAudioCompanionHtml = buildWordSoundsAudioCompanionHtml;

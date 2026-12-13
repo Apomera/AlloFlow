@@ -343,6 +343,6 @@ describe('Wave 117: Word .docx Check Integrity, Whole-Class UDL in Class Progres
     expect(copied[0]).toContain('Starter Pack List (45 starter packs)');
     expect(copied[0]).toContain('Search: rtl');
     expect(copied[0]).toContain('ES + AR (RTL)');
-    expect(copied[0]).toContain('14 home languages (RTL)');
+    expect(copied[0]).toContain('22 home languages (RTL)');
   });
 });

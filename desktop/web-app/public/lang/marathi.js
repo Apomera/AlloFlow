@@ -31960,7 +31960,7 @@
     "previous_read_this_page_hint": "मागील पृष्ठ घटकावर जा आणि वाचा",
     "previous_read_this_page_start": "तुम्ही आधीच पहिल्या वाचन घटकावर आहात.",
     "read_this_page_no_content": "या स्क्रीनवर वाचण्यायोग्य कोणताही आशय नाही.",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " / ",
     "read_this_page_opened": "पृष्ठ वाचक उघडला. कुठून सुरू करायचे ते निवडा.",
     "repeat_last_response": "शेवटचा प्रतिसाद पुन्हा सांगा",
     "repeat_last_response_done": "शेवटचा प्रतिसाद पुन्हा सांगितला.",

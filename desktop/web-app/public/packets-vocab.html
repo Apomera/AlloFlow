@@ -377,6 +377,10 @@
             <label class="radio"><input type="checkbox" id="f-teach-missed" checked aria-describedby="teach-missed-hint"> <span>After a miss, teach the word</span></label>
             <span class="hint" id="teach-missed-hint">Practice only. When both tries are used, the file shows the word with your meaning and your example sentence, and its picture when the file has one. Nothing on that card is scored. The results show which words were taught this way.</span>
           </div>
+          <div class="block" id="preview-words-block">
+            <label class="radio"><input type="checkbox" id="f-preview-words" aria-describedby="preview-words-hint"> <span>Preview the words before starting</span></label>
+            <span class="hint" id="preview-words-hint">Practice only. Before Question 1, students flip through each word with its meaning, example sentence, picture, and audio. Nothing on those preview cards is scored.</span>
+          </div>
         </div>
       </details>
 
@@ -390,6 +394,7 @@
         <p class="row paper-row">
           <button type="button" class="btn btn-small" id="print-worksheet" hidden>Print vocabulary worksheet</button>
           <button type="button" class="btn btn-small" id="print-cards" hidden>Print word cards</button>
+          <button type="button" class="btn btn-small" id="print-vocab-di-script" hidden>Teacher script</button>
           <button type="button" class="btn btn-small" id="download-bundle" hidden>Download classroom bundle (.zip)</button>
         </p>
         <details class="why" id="paper-more">

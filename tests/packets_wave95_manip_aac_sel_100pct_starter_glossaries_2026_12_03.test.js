@@ -93,7 +93,7 @@ describe('Wave 95: 57/57 (100%) Curated Starter Glossary Parity Across All 7 Ext
     ]);
 
     const groups = [
-      ['manipulatives', ctx.AlloPacketManipulatives.STARTER_SETS, 12],
+      ['manipulatives', ctx.AlloPacketManipulatives.STARTER_SETS, 16],
       ['aac_starters', ctx.AlloPacketAac.starters(), 5],
       ['aac_quick_boards', ctx.AlloPacketAac.quickBoards(), 3],
       ['sel_starters', ctx.AlloPacketSel.STARTER_SETS, 6],
@@ -114,13 +114,13 @@ describe('Wave 95: 57/57 (100%) Curated Starter Glossary Parity Across All 7 Ext
         }
       }
     }
-    expect(total).toBe(28);
+    expect(total).toBe(32);
   });
 
   it('mounts Step 1 cues and 1-click glossary loaders on Manipulatives, AAC, and SEL makers and embeds loaded glossaries into built HTML', async () => {
     // 1. Visual Math Manipulatives
     const mn = mountPage('packets-manipulatives.html');
-    expect(mn.d.querySelectorAll('[data-mn-glossary-cue]')).toHaveLength(12);
+    expect(mn.d.querySelectorAll('[data-mn-glossary-cue]')).toHaveLength(16);
     mn.d.querySelector('[data-starter-id="bal_two_step_g7"]').click();
     mn.d.getElementById('next-1').click();
     const mnBtn = mn.d.getElementById('mn-load-starter-glossary');

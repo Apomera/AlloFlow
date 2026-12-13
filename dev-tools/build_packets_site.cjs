@@ -42,6 +42,8 @@ const RUNTIME = [
     'word_sounds_phonemes_en.js', 'word_sounds_pronunciations.js', 'word_sounds_wordlist_en.js'] },
   { from: 'packets_class_reading.js', how: 'reads an optional saved Read-Along file', files: ['packets_verify_core.js'] },
   { from: 'packets_class_scan.js', how: 'renders a private student link locally on request', files: ['qrcode.js'] },
+  { from: 'packets-lesson.js', how: 'loads the single activity builder needed by the opened student link', files: [
+    'word_sounds_core.js', 'packet_math_practice_builder.js', 'packet_read_along_builder.js', 'packets_class_recordings.js'] },
   { from: 'packets-symbol-runner.js', how: 'fetch / adds a script (sound banks, word store index, Word export)', files: ['audio_bank/phonemes.json', 'audio_bank/letters.json', 'audio_bank/words.json', 'word_audio_shards/index.json', 'packets_docx.js'] },
   { from: 'packets-present-export.js', how: 'fetch / adds a script', files: ['audio_bank/phonemes.json', 'vendor/pptxgenjs-3.12.0.bundle.js', 'packets_zip.js', 'packets_docx.js'] },
   { from: 'packets_vocab_media.js', how: 'fetch / adds a script', files: ['word_audio_shards/index.json', 'packets_audio_kit.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js'] },
@@ -110,6 +112,8 @@ const ALLOW = {
 // Never copied, whatever names it.
 const EXCLUDED = [/(^|\/)\.env(\.|$)/i, /\.(key|pem|p12|pfx)$/i, /credential/i, /secret/i, /(^|\/)tests?\//i, /(^|\/)reports\//i,
   /(^|\/)docs\/drafts\//i, /(^|\/)node_modules\//i, /(^|\/)\.git(\/|$)/i, /(^|\/)\.claude\//i, /\.(map|log)$/i];
+// Optional outbound-network helper pages omitted by --offline-only for air-gapped district hosting.
+const OUTBOUND_OPTIONAL_PAGES = ['packets-pictures.html', 'packets-vocab-lookup.html', 'packets-voice.html', 'packets-feedback.html'];
 const LICENSES = ['LICENSE', 'THIRD_PARTY_LICENSES.md'];
 
 const rel = (p) => p.split(path.sep).join('/');
@@ -125,7 +129,9 @@ function fail(msg) { const e = new Error(msg); e.packetsSite = true; throw e; }
 function plan(options) {
   const opt = options || {};
   const allPages = fs.readdirSync(ROOT).filter((f) => /^packets[\w-]*\.html$/.test(f)).sort();
-  const pages = opt.pages ? allPages.filter((p) => opt.pages.includes(p)) : allPages;
+  let pages = opt.pages ? allPages.filter((p) => opt.pages.includes(p)) : allPages;
+  if (opt.offlineOnly) pages = pages.filter((p) => !OUTBOUND_OPTIONAL_PAGES.includes(p));
+  const isSubset = !!opt.pages || !!opt.offlineOnly;
   if (!pages.includes('packets.html')) fail('packets.html (the front door, copied as index.html) must be among the pages.');
   const files = new Map();
   const runtime = [];
@@ -142,7 +148,7 @@ function plan(options) {
         if (!isLocal(v)) { if (/^https?:/i.test(v)) { const host = new URL(v).host; external.set(host + ' <- ' + page, { host, page, how: m[1] + ' ' + m[2] }); } continue; }
         const p = clean(v);
         if (p === '' || p === './') continue; // "./": the folder's own front door (index.html)
-        if (/^packets[\w-]*\.html$/.test(p) && !pages.includes(p) && opt.pages) continue; // a subset build leaves other pages out
+        if (/^packets[\w-]*\.html$/.test(p) && !pages.includes(p) && isSubset) continue; // a subset build leaves other pages out
         want(p, page + ':' + (i + 1) + ' <' + m[1].toLowerCase() + ' ' + m[2] + '>');
       }
     });
@@ -224,7 +230,7 @@ function plan(options) {
       for (const m of ln.matchAll(/['"`]([A-Za-z0-9_][\w\-./]*\.(?:js|json|css|svg|png|webp|jpe?g|gif|woff2?|ttf|mp3|wav|ogg|wasm|mjs|data|onnx|txt))['"`]/g)) {
         const v = m[1];
         if (v.includes('//') || files.has(v) || !isFile(v)) continue;
-        if (opt.pages && /^packets[\w-]*\.html$/.test(v)) continue; // a subset build leaves other pages out
+        if (isSubset && /^packets[\w-]*\.html$/.test(v)) continue; // a subset build leaves other pages out
         if (NOT_LOADED[v] || NOT_LOADED[v + '@' + p]) continue;
         // Inside a comment at the end of a line.
         const before = ln.slice(0, m.index);
@@ -250,10 +256,11 @@ function headersText(pages) {
     "  Content-Security-Policy: frame-ancestors 'none'",
     '  X-Content-Type-Options: nosniff',
     '  Referrer-Policy: no-referrer',
+    '  Strict-Transport-Security: max-age=31536000; includeSubDomains',
     '# Device features: all off, but the camera on Collect by sealed QR and the microphone on the two pages that record.',
     '# Cloudflare serves /packets-qr.html at /packets-qr, so each page has both rules; "/" is index.html (the front door).',
   ];
-  const rule = (route, allow) => { out.push(route, '  Permissions-Policy: ' + off(allow)); };
+  const rule = (route, allow) => { out.push(route, '  Permissions-Policy: ' + off(allow), '  Cache-Control: no-cache'); };
   for (const page of pages) {
     const allow = ALLOW[page];
     if (allow) Object.keys(allow).forEach((f) => out.push('# ' + page + ' ' + f + ': ' + allow[f]));
@@ -262,6 +269,33 @@ function headersText(pages) {
   }
   rule('/', null);
   rule('/index.html', null);
+  out.push(
+    '# Static asset caching: immutable content/audio shards and verified runtimes; revalidated page scripts and styles.',
+    '/word_audio_shards/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/packets_vocab/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/packets_vocab_ext/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/packets_cat_pools/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/word_sounds_symbols/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/packets_meaning_audio/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/vendor/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/runtime_assets/*',
+    '  Cache-Control: public, max-age=31536000, immutable',
+    '/*.js',
+    '  Cache-Control: public, max-age=86400, stale-while-revalidate=604800',
+    '/*.css',
+    '  Cache-Control: public, max-age=86400, stale-while-revalidate=604800',
+    '/audio_bank/*',
+    '  Cache-Control: public, max-age=86400, stale-while-revalidate=604800',
+    '/audio_bank*.json',
+    '  Cache-Control: public, max-age=86400, stale-while-revalidate=604800'
+  );
   return out.join('\n') + '\n';
 }
 
@@ -332,11 +366,21 @@ function copyMeaningAudio(dir, out, entries, log) {
   log('  Meaning recordings: ' + clips + ' in ' + names.length + ' files, from ' + src + '.');
 }
 
+function validateDistrictRtiKey(raw) {
+  const key = String(raw || '').trim();
+  if (!key) fail('--district-rti-key requires a valid AFPK1 public key (generate one with node dev-tools/make_rti_district_key.cjs).');
+  const qr = require(path.join(ROOT, 'packets_qr_crypto.js'));
+  const parsed = qr.parsePublicKey(key);
+  if (!parsed || parsed.kdf) fail('--district-rti-key is not a valid AFPK1 X25519 public key.');
+  return key;
+}
+
 function build(options) {
   const opt = options || {};
   const out = checkOut(opt.out);
+  const districtRtiKey = opt.districtRtiKey ? validateDistrictRtiKey(opt.districtRtiKey) : null;
   const log = opt.quiet ? () => {} : (s) => console.log(s);
-  const p = plan({ pages: opt.pages });
+  const p = plan({ pages: opt.pages, offlineOnly: !!opt.offlineOnly });
   if (fs.existsSync(out)) {
     const there = fs.readdirSync(out);
     if (there.length) {
@@ -361,6 +405,18 @@ function build(options) {
   };
   for (const f of [...p.files.keys()].sort()) copy(f, f);
   copy('packets.html', 'index.html');
+  if (districtRtiKey && p.pages.includes('packets-rti.html')) {
+    const rtiPath = path.join(out, 'packets-rti.html');
+    const rtiHtml = fs.readFileSync(rtiPath, 'utf8');
+    const metaRe = /<meta\s+name="alloflow-rti-district-key"\s+content="[^"]*">/;
+    if (!metaRe.test(rtiHtml)) fail('packets-rti.html is missing the alloflow-rti-district-key meta tag.');
+    const updated = rtiHtml.replace(metaRe, '<meta name="alloflow-rti-district-key" content="' + districtRtiKey + '">');
+    const buf = Buffer.from(updated, 'utf8');
+    fs.writeFileSync(rtiPath, buf);
+    const idx = entries.findIndex((e) => e.path === 'packets-rti.html');
+    if (idx >= 0) entries[idx] = { path: 'packets-rti.html', bytes: buf.length, sha256: sha256(buf) };
+    log('  District RTI recovery public key configured in built packets-rti.html.');
+  }
   if (opt.meaningAudio) copyMeaningAudio(String(opt.meaningAudio), out, entries, log);
   const headers = headersText(p.pages);
   fs.writeFileSync(path.join(out, '_headers'), headers);
@@ -410,7 +466,11 @@ if (require.main === module) {
   const arg = (name) => { const hit = process.argv.slice(2).find((a) => a === '--' + name || a.startsWith('--' + name + '=')); return hit ? (hit.includes('=') ? hit.slice(hit.indexOf('=') + 1) : true) : null; };
   try {
     if (arg('plan')) {
-      const p = plan({ pages: arg('pages') ? String(arg('pages')).split(',').filter(Boolean) : undefined });
+      const p = plan({
+        pages: arg('pages') ? String(arg('pages')).split(',').filter(Boolean) : undefined,
+        offlineOnly: !!arg('offline-only'),
+      });
+      if (arg('district-rti-key')) validateDistrictRtiKey(arg('district-rti-key'));
       let repoBytes = 0;
       for (const f of p.files.keys()) repoBytes += fs.statSync(path.join(ROOT, f)).size;
       repoBytes += fs.statSync(path.join(ROOT, 'packets.html')).size;
@@ -425,8 +485,13 @@ if (require.main === module) {
       if (mean) console.log('  Meaning audio: ' + mean.clips + ' clips in ' + mean.files + ' files (' + (mean.bytes / 1048576).toFixed(1) + ' MiB; largest shard ' + (mean.maxBytes / 1024).toFixed(1) + ' KB)');
       console.log('  Total: ' + totalFiles + ' / ' + MAX_FILES + ' Cloudflare Pages file limit (' + (totalBytes / 1048576).toFixed(1) + ' MiB)');
     } else {
-      build({ out: arg('out'), meaningAudio: arg('meaning-audio') });
+      build({
+        out: arg('out'),
+        meaningAudio: arg('meaning-audio'),
+        offlineOnly: !!arg('offline-only'),
+        districtRtiKey: arg('district-rti-key') || undefined,
+      });
     }
   } catch (e) { console.error(e.packetsSite ? 'build_packets_site: ' + e.message : e); process.exitCode = 1; }
 }
-module.exports = { plan, build, headersText, redirectsText, checkOut, copyMeaningAudio, inspectMeaningAudio, MEANING_DIR, RUNTIME, INDEXES, OTHER_SITES, PERMISSIONS, ALLOW, EXCLUDED, MANIFEST, MAX_FILES, MAX_FILE_BYTES };
+module.exports = { plan, build, headersText, redirectsText, checkOut, copyMeaningAudio, inspectMeaningAudio, validateDistrictRtiKey, OUTBOUND_OPTIONAL_PAGES, MEANING_DIR, RUNTIME, INDEXES, OTHER_SITES, PERMISSIONS, ALLOW, EXCLUDED, MANIFEST, MAX_FILES, MAX_FILE_BYTES };

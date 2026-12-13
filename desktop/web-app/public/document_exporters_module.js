@@ -2557,6 +2557,55 @@ function _brfWrap(line, into, cells) {
   }
   if (cur) into.push(cur);
 }
+function _brfScriptForChar(ch) {
+  const cp = ch ? ch.codePointAt(0) : 0;
+  if (!cp) return "Other non-ASCII symbols";
+  if (cp >= 1536 && cp <= 1791 || cp >= 1872 && cp <= 1919 || cp >= 2208 && cp <= 2303 || cp >= 64336 && cp <= 65023 || cp >= 65136 && cp <= 65279) return "Arabic";
+  if (cp >= 1424 && cp <= 1535 || cp >= 64285 && cp <= 64335) return "Hebrew";
+  if (cp >= 1024 && cp <= 1327 || cp >= 11744 && cp <= 11775 || cp >= 42560 && cp <= 42655) return "Cyrillic";
+  if (cp >= 880 && cp <= 1023 || cp >= 7936 && cp <= 8191) return "Greek";
+  if (cp >= 19968 && cp <= 40959 || cp >= 13312 && cp <= 19903 || cp >= 63744 && cp <= 64255 || cp >= 12288 && cp <= 12351) return "CJK (Chinese/Japanese)";
+  if (cp >= 12352 && cp <= 12543 || cp >= 12784 && cp <= 12799) return "Japanese Kana";
+  if (cp >= 44032 && cp <= 55215 || cp >= 4352 && cp <= 4607 || cp >= 12592 && cp <= 12687) return "Hangul (Korean)";
+  if (cp >= 2304 && cp <= 2431) return "Devanagari";
+  if (cp >= 2432 && cp <= 2559) return "Bengali";
+  if (cp >= 2560 && cp <= 2687) return "Gurmukhi";
+  if (cp >= 2688 && cp <= 2815) return "Gujarati";
+  if (cp >= 2944 && cp <= 3071) return "Tamil";
+  if (cp >= 3072 && cp <= 3199) return "Telugu";
+  if (cp >= 3584 && cp <= 3711) return "Thai";
+  if (cp >= 6016 && cp <= 6143) return "Khmer";
+  if (cp >= 4096 && cp <= 4255) return "Myanmar";
+  if (cp >= 4608 && cp <= 4991) return "Ethiopic (Amharic/Tigrinya)";
+  if (cp >= 1328 && cp <= 1423) return "Armenian";
+  if (cp >= 4256 && cp <= 4351) return "Georgian";
+  if (cp >= 128 && cp <= 591 || cp >= 7680 && cp <= 7935) return "Extended Latin";
+  return "Other non-ASCII symbols";
+}
+function _summarizeBrailleOmissions(droppedCount, scriptCounts) {
+  const count = Math.max(0, Number(droppedCount) || 0);
+  const counts = scriptCounts && typeof scriptCounts === "object" ? scriptCounts : {};
+  const scripts = Object.entries(counts).filter(([, n]) => n > 0).sort((a, b) => b[1] - a[1] || a[0].localeCompare(b[0])).map(([script, dropped]) => ({
+    script,
+    count: dropped,
+    nonLatin: script !== "Extended Latin" && script !== "Other non-ASCII symbols"
+  }));
+  const nonLatinEntries = scripts.filter((s) => s.nonLatin);
+  const nonLatinDroppedCount = nonLatinEntries.reduce((sum, s) => sum + s.count, 0);
+  const recommendedAlternatives = count > 0 ? ["Tagged HTML", "Accessible Word (DOCX)", "EPUB 3", "Audio Narration"] : [];
+  const scriptList = scripts.map((s) => s.script + " (" + s.count + ")").join(", ");
+  const warningText = count > 0 ? "Grade-1 BRF omits " + count + " character(s)" + (scriptList ? " [" + scriptList + "]" : "") + " that have no uncontracted English braille equivalent. Review the -REVIEW.brf file with a braille specialist, or use " + recommendedAlternatives.join(", ") + " to preserve all scripts." : "";
+  return {
+    hasOmissions: count > 0,
+    hasNonLatinOmissions: nonLatinDroppedCount > 0,
+    droppedCount: count,
+    nonLatinDroppedCount,
+    scripts,
+    nonLatinScripts: nonLatinEntries.map((s) => s.script),
+    recommendedAlternatives,
+    warningText
+  };
+}
 function _altFmtToBRF(src, opts) {
   const cells = opts && opts.cellsPerLine || 40;
   let norm = String(src == null ? "" : src).replace(/[\u201c\u00ab]/g, _BRF_OPEN_QUOTE).replace(/[\u201d\u00bb]/g, _BRF_CLOSE_QUOTE);
@@ -2567,6 +2616,7 @@ function _altFmtToBRF(src, opts) {
   }
   const out = [];
   let dropped = 0;
+  const droppedScripts = /* @__PURE__ */ Object.create(null);
   for (const line of norm.replace(/\r\n?/g, "\n").split("\n")) {
     const chars = Array.from(line);
     let bl = "";
@@ -2624,16 +2674,33 @@ function _altFmtToBRF(src, opts) {
         continue;
       }
       dropped++;
+      const scriptName = _brfScriptForChar(ch);
+      droppedScripts[scriptName] = (droppedScripts[scriptName] || 0) + 1;
     }
     _brfWrap(bl, out, cells);
   }
   const brf = out.join("\r\n");
-  return opts && opts.withMeta ? { brf, dropped } : brf;
+  if (opts && opts.withMeta) {
+    const scriptsCopy = Object.assign({}, droppedScripts);
+    return { brf, dropped, droppedScripts: scriptsCopy, omissionSummary: _summarizeBrailleOmissions(dropped, scriptsCopy) };
+  }
+  return brf;
 }
 function _buildBrailleBrf(html, opts) {
   const text = _altFmtHtmlToPlainText(html, opts);
   const r = _altFmtToBRF(text, Object.assign({ withMeta: true }, opts || {}));
-  return { brf: r.brf, dropped: r.dropped, text, grade: 1, code: "North American Braille Computer Code (uncontracted)" };
+  return {
+    brf: r.brf,
+    dropped: r.dropped,
+    droppedScripts: r.droppedScripts,
+    omissionSummary: r.omissionSummary,
+    text,
+    grade: 1,
+    code: "North American Braille Computer Code (uncontracted)"
+  };
+}
+function _inspectBrailleExport(html, opts) {
+  return _buildBrailleBrf(html, opts).omissionSummary;
 }
 function _ommlEsc(s) {
   return String(s == null ? "" : s).replace(/[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]/g, "").replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
@@ -3792,6 +3859,103 @@ function _replaceAccessibleMathAndSvgForSpeech(root, opts) {
     }
   });
 }
+function _alloCollectTableHeaderContext(tableEl) {
+  const rows = Array.from(tableEl.querySelectorAll("tr")).filter((tr) => !tr.closest || tr.closest("table") === tableEl);
+  const idMap = /* @__PURE__ */ new Map();
+  tableEl.querySelectorAll("th[id], td[id]").forEach((cell) => {
+    if (cell.closest && cell.closest("table") !== tableEl) return;
+    const id = String(cell.getAttribute("id") || "").trim();
+    if (id && !idMap.has(id)) idMap.set(id, cell);
+  });
+  const busy = [];
+  const colHeaders = [];
+  const rowHeaders = [];
+  const placements = [];
+  let cols = 0;
+  for (let ri = 0; ri < rows.length; ri++) {
+    const tr = rows[ri];
+    const directCells = Array.from(tr.children || []).filter((c) => {
+      const t = String(c.tagName || "").toLowerCase();
+      return t === "td" || t === "th";
+    });
+    const inThead = Boolean(tr.parentElement && String(tr.parentElement.tagName || "").toLowerCase() === "thead");
+    const allTh = directCells.length > 0 && directCells.every((c) => String(c.tagName || "").toLowerCase() === "th");
+    let col = 0;
+    const rowEntries = [];
+    for (let ci = 0; ci < directCells.length; ci++) {
+      const cell = directCells[ci];
+      while (busy[ri] && busy[ri][col]) col++;
+      const colSpan = Math.min(100, Math.max(1, parseInt(cell.getAttribute && cell.getAttribute("colspan"), 10) || 1));
+      const rowSpan = Math.min(100, Math.max(1, parseInt(cell.getAttribute && cell.getAttribute("rowspan"), 10) || 1));
+      for (let r = ri; r < ri + rowSpan; r++) {
+        busy[r] = busy[r] || [];
+        for (let k = col; k < col + colSpan; k++) busy[r][k] = true;
+      }
+      const isTh = String(cell.tagName || "").toLowerCase() === "th";
+      const scope = String(cell.getAttribute && cell.getAttribute("scope") || "").trim().toLowerCase();
+      const isExplicitRowHeader = isTh && (scope === "row" || scope === "rowgroup");
+      const isExplicitColHeader = isTh && (scope === "col" || scope === "colgroup");
+      const isColHeader = isExplicitColHeader || isTh && !isExplicitRowHeader && (inThead || allTh && ri === 0 || allTh && colSpan > 1);
+      const isRowHeader = isExplicitRowHeader || isTh && !isColHeader;
+      if (isColHeader) {
+        for (let k = col; k < col + colSpan; k++) {
+          colHeaders[k] = colHeaders[k] || [];
+          if (!colHeaders[k].includes(cell)) colHeaders[k].push(cell);
+        }
+      }
+      if (isRowHeader) {
+        for (let r = ri; r < ri + rowSpan; r++) {
+          rowHeaders[r] = rowHeaders[r] || [];
+          if (!rowHeaders[r].includes(cell)) rowHeaders[r].push(cell);
+        }
+      }
+      rowEntries.push({ cell, ri, col, colSpan, rowSpan, isColHeader, isRowHeader });
+      col += colSpan;
+    }
+    if (col > cols) cols = col;
+    if (busy[ri] && busy[ri].length > cols) cols = busy[ri].length;
+    placements.push(rowEntries);
+  }
+  const rowInfo = /* @__PURE__ */ new Map();
+  const dedupeHeaders = (list, selfCell) => {
+    const out = [];
+    const seen = /* @__PURE__ */ new Set();
+    for (const h of list) {
+      if (!h || h === selfCell || seen.has(h)) continue;
+      const txt = String(h.textContent || "").replace(/\s+/g, " ").trim();
+      if (!txt) continue;
+      seen.add(h);
+      out.push(h);
+      if (out.length >= 4) break;
+    }
+    return out;
+  };
+  for (let ri = 0; ri < rows.length; ri++) {
+    const entries = placements[ri];
+    const isHeaderOnlyRow = entries.length > 0 && entries.every((e) => e.isColHeader);
+    const cellHeaders = /* @__PURE__ */ new Map();
+    for (const e of entries) {
+      const explicitIds = String(e.cell.getAttribute && e.cell.getAttribute("headers") || "").trim().split(/\s+/).filter(Boolean);
+      let headers = [];
+      if (explicitIds.length) {
+        for (const id of explicitIds) {
+          const ref = idMap.get(id);
+          if (ref) headers.push(ref);
+        }
+      } else if (!isHeaderOnlyRow) {
+        const rList = e.isRowHeader ? [] : rowHeaders[ri] || [];
+        const cList = [];
+        for (let k = e.col; k < e.col + e.colSpan; k++) {
+          for (const ch of colHeaders[k] || []) cList.push(ch);
+        }
+        headers = [...rList, ...cList];
+      }
+      cellHeaders.set(e.cell, dedupeHeaders(headers, e.cell));
+    }
+    rowInfo.set(rows[ri], { isHeaderOnlyRow, cellHeaders });
+  }
+  return { rows, cols, rowInfo };
+}
 function _audioReadyText(html, narrationOptions) {
   const options = narrationOptions || {};
   const Parser = typeof DOMParser === "function" ? DOMParser : typeof window !== "undefined" && typeof window.DOMParser === "function" ? window.DOMParser : null;
@@ -3876,6 +4040,41 @@ function _audioReadyText(html, narrationOptions) {
     img.replaceWith(options.languageRuns ? imageText(img, null, alt) : doc.createTextNode(alt ? "Image: " + alt + ". " : ""));
   });
   _alloPrefixPlainListNumbers(root);
+  if (options.repeatTableHeaders || options.announceTableHeaders) {
+    root.querySelectorAll("table").forEach((table) => {
+      const ctx = _alloCollectTableHeaderContext(table);
+      const pendingInsertions = [];
+      ctx.rows.forEach((tr) => {
+        const info = ctx.rowInfo.get(tr);
+        if (!info || info.isHeaderOnlyRow) return;
+        const cells = Array.from(tr.children || []).filter((c) => {
+          const t = String(c.tagName || "").toLowerCase();
+          return t === "td" || t === "th";
+        });
+        cells.forEach((cell) => {
+          const hdrs = info.cellHeaders.get(cell) || [];
+          if (!hdrs.length || !(cell.textContent || "").trim()) return;
+          const frag = doc.createDocumentFragment();
+          hdrs.forEach((h, hIdx) => {
+            if (hIdx > 0) frag.appendChild(doc.createTextNode(", "));
+            if (options.languageRuns) {
+              const span = doc.createElement("span");
+              span.lang = _narrationLanguageOf(h, options.language);
+              span.append(...Array.from(h.cloneNode(true).childNodes));
+              frag.appendChild(span);
+            } else {
+              frag.appendChild(doc.createTextNode((h.textContent || "").replace(/\s+/g, " ").trim()));
+            }
+          });
+          frag.appendChild(doc.createTextNode(": "));
+          pendingInsertions.push({ cell, frag });
+        });
+      });
+      pendingInsertions.forEach(({ cell, frag }) => {
+        cell.insertBefore(frag, cell.firstChild);
+      });
+    });
+  }
   root.querySelectorAll("p, h1, h2, h3, h4, h5, h6, li, blockquote, pre, dd, dt, tr, caption, figcaption, summary, .alloflow-cs-strip, .alloflow-tl-strip").forEach((el) => {
     el.appendChild(doc.createTextNode(". "));
   });
@@ -3981,7 +4180,15 @@ function _alloProjectSpeech(root, fallback) {
     de: ["ausgew\xE4hlt", "nicht ausgew\xE4hlt", "leer", "hochgestellt", "tiefgestellt"],
     it: ["selezionato", "non selezionato", "vuoto", "apice", "pedice"],
     pt: ["marcado", "desmarcado", "em branco", "sobrescrito", "subscrito"],
-    ar: ["\u0645\u062D\u062F\u062F", "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F", "\u0641\u0627\u0631\u063A", "\u0631\u0645\u0632 \u0639\u0644\u0648\u064A", "\u0631\u0645\u0632 \u0633\u0641\u0644\u064A"]
+    ar: ["\u0645\u062D\u062F\u062F", "\u063A\u064A\u0631 \u0645\u062D\u062F\u062F", "\u0641\u0627\u0631\u063A", "\u0631\u0645\u0632 \u0639\u0644\u0648\u064A", "\u0631\u0645\u0632 \u0633\u0641\u0644\u064A"],
+    ru: ["\u043E\u0442\u043C\u0435\u0447\u0435\u043D\u043E", "\u043D\u0435 \u043E\u0442\u043C\u0435\u0447\u0435\u043D\u043E", "\u043F\u0443\u0441\u0442\u043E", "\u0432\u0435\u0440\u0445\u043D\u0438\u0439 \u0438\u043D\u0434\u0435\u043A\u0441", "\u043D\u0438\u0436\u043D\u0438\u0439 \u0438\u043D\u0434\u0435\u043A\u0441"],
+    uk: ["\u043F\u043E\u0437\u043D\u0430\u0447\u0435\u043D\u043E", "\u043D\u0435 \u043F\u043E\u0437\u043D\u0430\u0447\u0435\u043D\u043E", "\u043F\u043E\u0440\u043E\u0436\u043D\u044C\u043E", "\u0432\u0435\u0440\u0445\u043D\u0456\u0439 \u0456\u043D\u0434\u0435\u043A\u0441", "\u043D\u0438\u0436\u043D\u0456\u0439 \u0456\u043D\u0434\u0435\u043A\u0441"],
+    vi: ["\u0111\xE3 ch\u1ECDn", "ch\u01B0a ch\u1ECDn", "tr\u1ED1ng", "ch\u1EC9 s\u1ED1 tr\xEAn", "ch\u1EC9 s\u1ED1 d\u01B0\u1EDBi"],
+    zh: ["\u5DF2\u9009\u4E2D", "\u672A\u9009\u4E2D", "\u7A7A\u767D", "\u4E0A\u6807", "\u4E0B\u6807"],
+    nl: ["aangevinkt", "niet aangevinkt", "leeg", "superscript", "subscript"],
+    pl: ["zaznaczone", "niezaznaczone", "puste", "indeks g\xF3rny", "indeks dolny"],
+    tr: ["i\u015Faretli", "i\u015Faretli de\u011Fil", "bo\u015F", "\xFCst simge", "alt simge"],
+    sv: ["markerad", "inte markerad", "tom", "upph\xF6jd", "neds\xE4nkt"]
   };
   let unsupported = 0;
   root.querySelectorAll("input,textarea,select,sup,sub").forEach((el) => {
@@ -4206,17 +4413,37 @@ function _srStyleTextFromHtml(html, spokenLabels, narrationOptions) {
         continue;
       }
       if (tag === "table") {
-        const rows = Array.from(node.querySelectorAll("tr")).filter((tr) => !tr.closest || tr.closest("table") === node);
-        let cols = 0;
-        for (let ri = 0; ri < rows.length; ri++) {
-          const rowCols = Array.from(rows[ri].children).reduce((sum, c) => sum + Math.min(100, Math.max(1, parseInt(c.getAttribute && c.getAttribute("colspan"), 10) || 1)), 0);
-          if (rowCols > cols) cols = rowCols;
+        const repeatHeaders = !!(options.repeatTableHeaders || options.announceTableHeaders);
+        const tableCtx = repeatHeaders && typeof _alloCollectTableHeaderContext === "function" ? _alloCollectTableHeaderContext(node) : null;
+        const rows = tableCtx ? tableCtx.rows : Array.from(node.querySelectorAll("tr")).filter((tr) => !tr.closest || tr.closest("table") === node);
+        let cols = tableCtx ? tableCtx.cols : 0;
+        if (!tableCtx) {
+          for (let ri = 0; ri < rows.length; ri++) {
+            const rowCols = Array.from(rows[ri].children).reduce((sum, c) => sum + Math.min(100, Math.max(1, parseInt(c.getAttribute && c.getAttribute("colspan"), 10) || 1)), 0);
+            if (rowCols > cols) cols = rowCols;
+          }
         }
         const cap = Array.from(node.children || []).find((c) => c.tagName && c.tagName.toLowerCase() === "caption") || null;
         add(node, say(node, "table", "Table"), ...cap && cap.textContent.trim() ? [", ", cap] : [], ", " + say(node, "rows", rows.length + " row" + (rows.length === 1 ? "" : "s"), rows.length) + ", " + say(node, "columns", cols + " column" + (cols === 1 ? "" : "s"), cols) + ".");
         rows.forEach((row, i) => {
           const cells = Array.from(row.children).filter((c) => readable(c));
-          if (cells.length) add(row, say(row, "row", "Row " + (i + 1), i + 1) + ". ", ...cells.flatMap((cell, index) => index ? [". ", cell] : [cell]), ".");
+          if (!cells.length) return;
+          const rInfo = tableCtx && tableCtx.rowInfo ? tableCtx.rowInfo.get(row) : null;
+          const cellParts = cells.flatMap((cell, index) => {
+            const hdrs = rInfo && !rInfo.isHeaderOnlyRow && rInfo.cellHeaders && rInfo.cellHeaders.get(cell) || [];
+            const parts = [];
+            if (index) parts.push(". ");
+            if (hdrs.length) {
+              hdrs.forEach((h, hIdx) => {
+                if (hIdx) parts.push(", ");
+                parts.push(h);
+              });
+              parts.push(": ");
+            }
+            parts.push(cell);
+            return parts;
+          });
+          add(row, say(row, "row", "Row " + (i + 1), i + 1) + ". ", ...cellParts, ".");
         });
         add(node, say(node, "tableEnd", "Table end") + ".");
         continue;
@@ -4366,6 +4593,7 @@ window.AlloModules.AltFormatExports = {
   epub: _buildEpubPackageFiles,
   daisy: _buildDaisyPackageFiles,
   braille: _buildBrailleBrf,
+  brailleOmissionSummary: _inspectBrailleExport,
   plainText: _altFmtHtmlToPlainText,
   validateEpub: validateEpubStructure,
 };

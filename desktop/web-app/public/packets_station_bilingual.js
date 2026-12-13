@@ -38,9 +38,11 @@
   ].join('\n');
 
   var CONTROL_CSS = [
-    'button[data-bi-label]::after,summary[data-bi-label]::after,label[data-bi-label]::after,.lt-l[data-bi-label]::after,.lt-h[data-bi-label]::after{content:attr(data-bi-label);display:block;font-size:max(1rem,1em);font-weight:600;line-height:1.5;white-space:normal;overflow-wrap:anywhere;margin-top:4px}',
+    'button[data-bi-label]::after,summary[data-bi-label]::after,label[data-bi-label]::after,.lt-l[data-bi-label]::after,.lt-h[data-bi-label]::after{content:attr(data-bi-label);content:attr(data-bi-label)/"";display:block;font-size:max(1rem,1em);font-weight:600;line-height:1.5;white-space:normal;overflow-wrap:anywhere;margin-top:4px}',
     'button[data-bi-dir=rtl]::after,summary[data-bi-dir=rtl]::after,label[data-bi-dir=rtl]::after,.lt-l[data-bi-dir=rtl]::after,.lt-h[data-bi-dir=rtl]::after{direction:rtl;unicode-bidi:isolate}',
     '.lt-tabs button[data-bi-label]{max-width:100%;white-space:normal}',
+    '.bi-note{margin:4px 0 8px;padding:8px 12px;border-inline-start:3px solid var(--accent);border-radius:8px;background:var(--soft);font-size:max(1rem,1em);line-height:1.5;overflow-wrap:anywhere}',
+    '.bi-note[dir=rtl]{text-align:right}',
   ].join('\n');
 
   var BILINGUAL_CSS = [
@@ -65,7 +67,7 @@
     CONTROL_CSS,
     '.lt-bar:has(.bi-bar),[data-step] .lt-bar:has(.bi-bar){flex-wrap:wrap;max-width:100%}',
     '@media (max-width:480px){[data-step] .lt-bar:has(.bi-bar){margin:0 0 8px}[data-step] #app:has(.bi-bar)>h2:first-child{padding-inline-end:0;min-height:0}}',
-    '@media (forced-colors:active){.bi-btn[aria-pressed=true]{outline:3px solid Highlight}.bi-banner,.bi-glossary,.bi-family{border:1px solid CanvasText}}',
+    '@media (forced-colors:active){.bi-btn[aria-pressed=true]{outline:3px solid Highlight}.bi-banner,.bi-glossary,.bi-family,.bi-note{border:1px solid CanvasText}}',
     '@media print{.bi-bar{display:none!important}}',
   ].join('\n');
 
@@ -171,6 +173,38 @@
         hear_sounds: 'Escucha los sonidos',
         listen_again: 'Escucha otra vez',
         read_aloud: 'Leer en voz alta',
+        how_to_play: "Cómo jugar",
+        stop_audio: "Detener audio",
+        show_word: "Mostrar palabra",
+        hide_word: "Ocultar palabra",
+        first_letter_hint: "Pista de la primera letra",
+        show_vowels: "Mostrar vocales",
+        show_more: "Mostrar más",
+        show_how: "Ver cómo",
+        put_back: "Devolver",
+        hear_letter: "Escuchar la letra",
+        play_my_sounds: "Escuchar mis sonidos",
+        practice_missed: "Practicar las que faltaron",
+        other_saves: "Otras formas de guardar",
+        send_work: "Enviar al docente",
+        try_sending_again: "Intentar enviar de nuevo",
+        keep_going: "Seguir adelante",
+        continue_here: "Continuar aquí",
+        add_name: "Agregar un nombre",
+        start_without_name: "Empezar sin nombre",
+        confirm_start_over: "¿Empezar de nuevo? Se borrarán tus respuestas sin guardar.",
+        confirm_practice_again: "¿Practicar de nuevo? Se borrarán tus resultados sin guardar.",
+        confirm_stop_check: "¿Terminar esta prueba antes? Las preguntas sin responder quedarán en blanco.",
+        confirm_no_name: "No escribiste un nombre. Agrega uno o empieza sin nombre.",
+        go_back_try: "Intentarlo ahora",
+        sound_failed: "No se pudo reproducir este sonido. Revisa el volumen o intenta de nuevo.",
+        two_tabs_notice: "Este archivo está abierto en otra pestaña. Usa esa pestaña o pulsa Continuar aquí.",
+        storage_off_notice: "Este navegador no puede guardar tu lugar. Guarda tu trabajo al terminar.",
+        no_voice_notice: "No hay voz del dispositivo disponible en este equipo.",
+        bonus_practice_notice: "Práctica extra: tu puntaje guardado no cambia.",
+        work_saved_notice: "Tu trabajo está listo para guardar o mostrar a tu docente.",
+        copy_code: "Copiar código",
+        qr_fallback_heading: "Si el escaneo no funciona",
       },
     },
     pt: {
@@ -273,6 +307,38 @@
         hear_sounds: 'Ouça os sons',
         listen_again: 'Ouça de novo',
         read_aloud: 'Ler em voz alta',
+        how_to_play: "Como jogar",
+        stop_audio: "Parar áudio",
+        show_word: "Mostrar palavra",
+        hide_word: "Ocultar palavra",
+        first_letter_hint: "Dica da primeira letra",
+        show_vowels: "Mostrar vogais",
+        show_more: "Mostrar mais",
+        show_how: "Ver como fazer",
+        put_back: "Devolver",
+        hear_letter: "Ouvir a letra",
+        play_my_sounds: "Ouvir meus sons",
+        practice_missed: "Praticar as que faltaram",
+        other_saves: "Outras formas de salvar",
+        send_work: "Enviar ao professor",
+        try_sending_again: "Tentar enviar de novo",
+        keep_going: "Continuar fazendo",
+        continue_here: "Continuar aqui",
+        add_name: "Colocar um nome",
+        start_without_name: "Começar sem nome",
+        confirm_start_over: "Começar de novo? Suas respostas não salvas serão apagadas.",
+        confirm_practice_again: "Praticar de novo? Seus resultados não salvos serão apagados.",
+        confirm_stop_check: "Encerrar esta verificação antes? As perguntas sem resposta ficarão em branco.",
+        confirm_no_name: "Nenhum nome digitado. Coloque um nome ou comece sem nome.",
+        go_back_try: "Tentar agora",
+        sound_failed: "Este som não pôde tocar. Verifique o volume ou tente novamente.",
+        two_tabs_notice: "Este arquivo está aberto em outra aba. Use aquela aba ou toque em Continuar aqui.",
+        storage_off_notice: "Este navegador não pode salvar seu lugar. Salve seu trabalho ao terminar.",
+        no_voice_notice: "Nenhuma voz do dispositivo está disponível neste aparelho.",
+        bonus_practice_notice: "Prática extra: sua pontuação salva continua igual.",
+        work_saved_notice: "Seu trabalho está pronto para salvar ou mostrar ao professor.",
+        copy_code: "Copiar código",
+        qr_fallback_heading: "Se a leitura não funcionar",
       },
     },
     fr: {
@@ -375,6 +441,38 @@
         hear_sounds: 'Écoute les sons',
         listen_again: 'Écoute encore',
         read_aloud: 'Lire \u00e0 voix haute',
+        how_to_play: "Comment jouer",
+        stop_audio: "Arrêter l’audio",
+        show_word: "Afficher le mot",
+        hide_word: "Cacher le mot",
+        first_letter_hint: "Indice de première lettre",
+        show_vowels: "Afficher les voyelles",
+        show_more: "Afficher plus",
+        show_how: "Voir comment faire",
+        put_back: "Remettre",
+        hear_letter: "Écouter la lettre",
+        play_my_sounds: "Écouter mes sons",
+        practice_missed: "Revoir les questions manquées",
+        other_saves: "Autres façons d’enregistrer",
+        send_work: "Envoyer à l’enseignant",
+        try_sending_again: "Réessayer l’envoi",
+        keep_going: "Continuer ainsi",
+        continue_here: "Continuer ici",
+        add_name: "Ajouter un nom",
+        start_without_name: "Commencer sans nom",
+        confirm_start_over: "Recommencer ? Tes réponses non enregistrées seront effacées.",
+        confirm_practice_again: "Refaire l’exercice ? Tes résultats non enregistrés seront effacés.",
+        confirm_stop_check: "Arrêter ce contrôle plus tôt ? Les questions sans réponse resteront vides.",
+        confirm_no_name: "Aucun nom saisi. Ajoute un nom ou commence sans nom.",
+        go_back_try: "Essayer maintenant",
+        sound_failed: "Ce son n’a pas pu être lu. Vérifie le volume ou réessaie.",
+        two_tabs_notice: "Ce fichier est ouvert dans un autre onglet. Utilise cet onglet ou clique sur Continuer ici.",
+        storage_off_notice: "Ce navigateur ne peut pas garder ta place. Enregistre ton travail à la fin.",
+        no_voice_notice: "Aucune voix de l’appareil n’est disponible ici.",
+        bonus_practice_notice: "Exercice bonus : ton score enregistré ne change pas.",
+        work_saved_notice: "Ton travail est prêt à être enregistré ou montré à ton enseignant.",
+        copy_code: "Copier le code",
+        qr_fallback_heading: "Si le scan ne fonctionne pas",
       },
     },
     ar: {
@@ -477,6 +575,38 @@
         hear_sounds: 'استمع إلى الأصوات',
         listen_again: 'استمع مرة أخرى',
         read_aloud: '\u0642\u0631\u0627\u0621\u0629 \u0628\u0635\u0648\u062a \u0639\u0627\u0644\u064d',
+        how_to_play: "طريقة اللعب",
+        stop_audio: "إيقاف الصوت",
+        show_word: "إظهار الكلمة",
+        hide_word: "إخفاء الكلمة",
+        first_letter_hint: "تلميح الحرف الأول",
+        show_vowels: "إظهار الحروف المتحركة",
+        show_more: "إظهار المزيد",
+        show_how: "عرض الطريقة",
+        put_back: "إرجاع",
+        hear_letter: "سماع الحرف",
+        play_my_sounds: "تشغيل أصواتي",
+        practice_missed: "التدرب على ما فاتك",
+        other_saves: "طرق أخرى للحفظ",
+        send_work: "إرسال إلى المعلم",
+        try_sending_again: "المحاولة للإرسال مرة أخرى",
+        keep_going: "الاستمرار",
+        continue_here: "المتابعة هنا",
+        add_name: "إضافة اسم",
+        start_without_name: "البدء بدون اسم",
+        confirm_start_over: "البدء من جديد؟ سيتم مسح إجاباتك غير المحفوظة.",
+        confirm_practice_again: "التدرب مرة أخرى؟ سيتم مسح نتائجك غير المحفوظة.",
+        confirm_stop_check: "إنهاء هذا الاختبار مبكرًا؟ ستبقى الأسئلة دون إجابة فارغة.",
+        confirm_no_name: "لم يتم إدخال اسم. أضف اسمًا أو ابدأ بدون اسم.",
+        go_back_try: "جرّب الآن",
+        sound_failed: "تعذّر تشغيل هذا الصوت. تحقّق من مستوى الصوت أو حاول مرة أخرى.",
+        two_tabs_notice: "هذا الملف مفتوح في علامة تبويب أخرى. استخدمها أو اضغط على المتابعة هنا.",
+        storage_off_notice: "لا يستطيع هذا المتصفح حفظ مكانك. احفظ عملك عند الانتهاء.",
+        no_voice_notice: "لا يتوفر صوت للجهاز هنا.",
+        bonus_practice_notice: "تدريب إضافي: نتيجتك المحفوظة تبقى كما هي.",
+        work_saved_notice: "عملك جاهز للحفظ أو لإظهاره لمعلمك.",
+        copy_code: "نسخ الرمز",
+        qr_fallback_heading: "إذا لم يعمل المسح الضوئي",
       },
     },
     vi: {
@@ -579,6 +709,38 @@
         hear_sounds: 'Nghe các âm',
         listen_again: 'Nghe lại',
         read_aloud: '\u0110\u1ecdc to',
+        how_to_play: "Cách làm bài",
+        stop_audio: "Dừng âm thanh",
+        show_word: "Hiện từ",
+        hide_word: "Ẩn từ",
+        first_letter_hint: "Gợi ý chữ cái đầu",
+        show_vowels: "Hiện nguyên âm",
+        show_more: "Hiện thêm",
+        show_how: "Xem cách viết",
+        put_back: "Đặt lại",
+        hear_letter: "Nghe chữ cái",
+        play_my_sounds: "Nghe các âm của em",
+        practice_missed: "Luyện lại các câu bỏ lỡ",
+        other_saves: "Cách lưu khác",
+        send_work: "Gửi cho giáo viên",
+        try_sending_again: "Thử gửi lại",
+        keep_going: "Tiếp tục làm",
+        continue_here: "Tiếp tục tại đây",
+        add_name: "Thêm tên",
+        start_without_name: "Bắt đầu không cần tên",
+        confirm_start_over: "Làm lại từ đầu? Các câu trả lời chưa lưu sẽ bị xóa.",
+        confirm_practice_again: "Luyện lại? Kết quả chưa lưu của em sẽ bị xóa.",
+        confirm_stop_check: "Dừng bài kiểm tra sớm? Các câu chưa trả lời sẽ để trống.",
+        confirm_no_name: "Chưa nhập tên. Hãy thêm tên hoặc bắt đầu không cần tên.",
+        go_back_try: "Thử ngay bây giờ",
+        sound_failed: "Không phát được âm thanh này. Hãy kiểm tra âm lượng hoặc thử lại.",
+        two_tabs_notice: "Tệp này đang mở ở thẻ khác. Hãy dùng thẻ đó hoặc nhấn Tiếp tục tại đây.",
+        storage_off_notice: "Trình duyệt này không lưu được vị trí bài làm. Hãy lưu bài khi hoàn thành.",
+        no_voice_notice: "Thiết bị này không có giọng đọc có sẵn.",
+        bonus_practice_notice: "Luyện thêm: điểm đã lưu của em không thay đổi.",
+        work_saved_notice: "Bài làm của em đã sẵn sàng để lưu hoặc đưa cho giáo viên.",
+        copy_code: "Sao chép mã",
+        qr_fallback_heading: "Nếu không quét được mã",
       },
     },
     zh: {
@@ -681,6 +843,38 @@
         hear_sounds: '听发音',
         listen_again: '再听一遍',
         read_aloud: '\u6717\u8bfb',
+        how_to_play: "玩法说明",
+        stop_audio: "停止播放",
+        show_word: "显示单词",
+        hide_word: "隐藏单词",
+        first_letter_hint: "首字母提示",
+        show_vowels: "显示元音",
+        show_more: "显示更多",
+        show_how: "看示范",
+        put_back: "放回",
+        hear_letter: "听字母",
+        play_my_sounds: "播放我的拼读",
+        practice_missed: "练习错过的题目",
+        other_saves: "其他保存方式",
+        send_work: "发送给老师",
+        try_sending_again: "重试发送",
+        keep_going: "继续作答",
+        continue_here: "在这里继续",
+        add_name: "填写名字",
+        start_without_name: "不填名字直接开始",
+        confirm_start_over: "要重新开始吗？未保存的答案将被清除。",
+        confirm_practice_again: "要再练一次吗？未保存的结果将被清除。",
+        confirm_stop_check: "要提前结束检查吗？未答题目将保持空白。",
+        confirm_no_name: "还没有填写名字。请填写名字或不填名字开始。",
+        go_back_try: "现在试一试",
+        sound_failed: "这段音频无法播放。请检查音量或再试一次。",
+        two_tabs_notice: "此文件已在另一个标签页中打开。请使用该标签页，或点击在这里继续。",
+        storage_off_notice: "此浏览器无法记住进度。完成后请保存你的作业。",
+        no_voice_notice: "此设备没有可用的朗读语音。",
+        bonus_practice_notice: "额外练习：你已保存的成绩不会改变。",
+        work_saved_notice: "你的作业已准备好保存或交给老师。",
+        copy_code: "复制代码",
+        qr_fallback_heading: "如果无法扫描",
       },
     },
     so: {
@@ -783,6 +977,38 @@
         hear_sounds: 'Dhegeyso dhawaaqyada',
         listen_again: 'Mar kale dhegeyso',
         read_aloud: 'Kor u akhri',
+        how_to_play: "Sida loo ciyaaro",
+        stop_audio: "Jooji codka",
+        show_word: "Muuji erayga",
+        hide_word: "Qari erayga",
+        first_letter_hint: "Tilmaan xarafka koowaad",
+        show_vowels: "Muuji shaqallada",
+        show_more: "Muuji dheeraad",
+        show_how: "Eeg sida loo sameeyo",
+        put_back: "Celi",
+        hear_letter: "Dhegeyso xarafka",
+        play_my_sounds: "Daar codadkayga",
+        practice_missed: "Ku celceli kuwii kaa qaldamay",
+        other_saves: "Siyaabo kale oo loo kaydiyo",
+        send_work: "U dir macallinka",
+        try_sending_again: "Isku day inaad mar kale dirto",
+        keep_going: "Sii wad",
+        continue_here: "Halkan ka sii wad",
+        add_name: "Ku dar magac",
+        start_without_name: "Bilow magac la’aan",
+        confirm_start_over: "Dib ma u bilowdaa? Jawaabahaaga aan la kaydin waa la tirtiri doonaa.",
+        confirm_practice_again: "Mar kale ma ku celcelisaa? Natiijooyinka aan la kaydin waa la tirtiri doonaa.",
+        confirm_stop_check: "Hore ma u joojisaa hubintan? Su’aalaha aan laga jawaabin way bannaanaanayaan.",
+        confirm_no_name: "Magac lama qorin. Magac ku dar ama bilow magac la’aan.",
+        go_back_try: "Hadda isku day",
+        sound_failed: "Codkan lama daari karin. Hubi codka ama mar kale isku day.",
+        two_tabs_notice: "Faylkan waxa uu ka furan yahay daaqad kale. Isticmaal daaqaddaas ama taabo Halkan ka sii wad.",
+        storage_off_notice: "Baraawsarkani ma kaydin karo meesha aad marayso. Kaydi shaqadaada markaad dhammayso.",
+        no_voice_notice: "Cod qalabku leeyahay kama jiro halkan.",
+        bonus_practice_notice: "Tababar dheeraad ah: dhibcahaaga la kaydiyay isma beddelaan.",
+        work_saved_notice: "Shaqadaadu way diyaar tahay in la kaydiyo ama la tuso macallinkaaga.",
+        copy_code: "Koobiyeey koodhka",
+        qr_fallback_heading: "Haddii iskaanku shaqayn waayo",
       },
     },
     ht: {
@@ -885,6 +1111,38 @@
         hear_sounds: 'Koute son yo',
         listen_again: 'Koute ankò',
         read_aloud: 'Li awotvwa',
+        how_to_play: "Kijan pou jwe",
+        stop_audio: "Kanpe son an",
+        show_word: "Montre mo a",
+        hide_word: "Kache mo a",
+        first_letter_hint: "Endis premye lèt la",
+        show_vowels: "Montre vwayèl yo",
+        show_more: "Montre plis",
+        show_how: "Montre kijan",
+        put_back: "Mete tounen",
+        hear_letter: "Koute lèt la",
+        play_my_sounds: "Jwe son mwen yo",
+        practice_missed: "Pratike sa ou rate yo",
+        other_saves: "Lòt fason pou anrejistre",
+        send_work: "Voye bay pwofesè a",
+        try_sending_again: "Eseye voye ankò",
+        keep_going: "Kontinye fè l",
+        continue_here: "Kontinye isit la",
+        add_name: "Mete yon non",
+        start_without_name: "Kòmanse san non",
+        confirm_start_over: "Rekòmanse? Repons ou poko anrejistre yo pral efase.",
+        confirm_practice_again: "Pratike ankò? Rezilta ou poko anrejistre yo pral efase.",
+        confirm_stop_check: "Kanpe verifikasyon an bonè? Kesyon san repons yo ap rete vid.",
+        confirm_no_name: "Pa gen non ki ekri. Mete yon non oswa kòmanse san non.",
+        go_back_try: "Eseye kounye a",
+        sound_failed: "Son sa a pa t ka jwe. Tcheke volim nan oswa eseye ankò.",
+        two_tabs_notice: "Fichye sa a louvri nan yon lòt onglè. Sèvi ak onglè sa a oswa peze Kontinye isit la.",
+        storage_off_notice: "Navigatè sa a pa ka kenbe plas ou. Anrejistre travay ou lè w fini.",
+        no_voice_notice: "Pa gen okenn vwa aparèy ki disponib isit la.",
+        bonus_practice_notice: "Pratik anplis: nòt ou ki anrejistre a pa chanje.",
+        work_saved_notice: "Travay ou pare pou anrejistre oswa montre pwofesè w.",
+        copy_code: "Kopye kòd la",
+        qr_fallback_heading: "Si eskanè a pa mache",
       },
     },
     sw: {
@@ -987,6 +1245,38 @@
         hear_sounds: 'Sikiliza sauti',
         listen_again: 'Sikiliza tena',
         read_aloud: 'Soma kwa sauti',
+        how_to_play: "Jinsi ya kucheza",
+        stop_audio: "Simamisha sauti",
+        show_word: "Onyesha neno",
+        hide_word: "Ficha neno",
+        first_letter_hint: "Dokezo la herufi ya kwanza",
+        show_vowels: "Onyesha irabu",
+        show_more: "Onyesha zaidi",
+        show_how: "Onyesha jinsi",
+        put_back: "Rudisha",
+        hear_letter: "Sikiliza herufi",
+        play_my_sounds: "Cheza sauti zangu",
+        practice_missed: "Fanya mazoezi ya ulizokosa",
+        other_saves: "Njia nyingine za kuhifadhi",
+        send_work: "Tuma kwa mwalimu",
+        try_sending_again: "Jaribu kutuma tena",
+        keep_going: "Endelea kufanya",
+        continue_here: "Endelea hapa",
+        add_name: "Ongeza jina",
+        start_without_name: "Anza bila jina",
+        confirm_start_over: "Anza upya? Majibu yako ambayo hayajahifadhiwa yatafutwa.",
+        confirm_practice_again: "Fanya mazoezi tena? Matokeo ambayo hayajahifadhiwa yatafutwa.",
+        confirm_stop_check: "Simamisha jaribio mapema? Maswali ambayo hayajajibiwa yatabaki wazi.",
+        confirm_no_name: "Hakuna jina lililoandikwa. Ongeza jina au anza bila jina.",
+        go_back_try: "Jaribu sasa",
+        sound_failed: "Sauti hii haikuweza kucheza. Angalia sauti ya kifaa au jaribu tena.",
+        two_tabs_notice: "Faili hili limefunguliwa kwenye kichupo kingine. Tumia kichupo hicho au bonyeza Endelea hapa.",
+        storage_off_notice: "Kivinjari hiki hakiwezi kuhifadhi mahali ulipofikia. Hifadhi kazi yako ukimaliza.",
+        no_voice_notice: "Hakuna sauti ya kifaa inayopatikana hapa.",
+        bonus_practice_notice: "Mazoezi ya ziada: alama zako zilizohifadhiwa hazibadiliki.",
+        work_saved_notice: "Kazi yako iko tayari kuhifadhiwa au kuonyeshwa kwa mwalimu wako.",
+        copy_code: "Nakili msimbo",
+        qr_fallback_heading: "Ikiwa kuchanganua hakufanyi kazi",
       },
     },
     fa: {
@@ -1089,6 +1379,38 @@
         hear_sounds: 'به صداها گوش بده',
         listen_again: 'دوباره گوش بده',
         read_aloud: '\u062e\u0648\u0627\u0646\u062f\u0646 \u0628\u0627 \u0635\u062f\u0627\u06cc \u0628\u0644\u0646\u062f',
+        how_to_play: "روش انجام",
+        stop_audio: "توقف صدا",
+        show_word: "نمایش واژه",
+        hide_word: "پنهان کردن واژه",
+        first_letter_hint: "راهنمای حرف اول",
+        show_vowels: "نمایش حروف صدادار",
+        show_more: "نمایش بیشتر",
+        show_how: "نمایش روش",
+        put_back: "برگرداندن",
+        hear_letter: "شنیدن حرف",
+        play_my_sounds: "پخش صداهای من",
+        practice_missed: "تمرین موارد از دست رفته",
+        other_saves: "روش‌های دیگر ذخیره",
+        send_work: "ارسال به معلم",
+        try_sending_again: "تلاش دوباره برای ارسال",
+        keep_going: "ادامه دادن",
+        continue_here: "ادامه در اینجا",
+        add_name: "افزودن نام",
+        start_without_name: "شروع بدون نام",
+        confirm_start_over: "از نو شروع شود؟ پاسخ‌های ذخیره‌نشده پاک می‌شوند.",
+        confirm_practice_again: "دوباره تمرین شود؟ نتایج ذخیره‌نشده پاک می‌شوند.",
+        confirm_stop_check: "آزمون زودتر تمام شود؟ پرسش‌های بی‌پاسخ خالی می‌مانند.",
+        confirm_no_name: "نامی نوشته نشده است. نامی وارد کن یا بدون نام شروع کن.",
+        go_back_try: "الان امتحان کن",
+        sound_failed: "این صدا پخش نشد. بلندی صدا را بررسی کن یا دوباره امتحان کن.",
+        two_tabs_notice: "این فایل در زبانه دیگری باز است. از آن زبانه استفاده کن یا ادامه در اینجا را بزن.",
+        storage_off_notice: "این مرورگر نمی‌تواند جای تو را نگه دارد. در پایان کارت را ذخیره کن.",
+        no_voice_notice: "صدای دستگاه در این رایانه در دسترس نیست.",
+        bonus_practice_notice: "تمرین اضافی: نمره ذخیره‌شده تو تغییر نمی‌کند.",
+        work_saved_notice: "کارت برای ذخیره یا نشان دادن به معلم آماده است.",
+        copy_code: "کپی کردن کد",
+        qr_fallback_heading: "اگر اسکن کار نکرد",
       },
     },
     ln: {
@@ -1192,6 +1514,38 @@
         hear_sounds: 'Yoká mingongo',
         listen_again: 'Yoká lisusu',
         read_aloud: 'T\u00e1ng\u00e1 na mongongo makasi',
+        how_to_play: "Ndenge ya kosala",
+        stop_audio: "Kanga mongongo",
+        show_word: "Lakisa liloba",
+        hide_word: "Bomba liloba",
+        first_letter_hint: "Toli ya lɛtrɛ ya liboso",
+        show_vowels: "Lakisa balɛtrɛ ya mongongo",
+        show_more: "Lakisa mingi",
+        show_how: "Lakisa ndenge",
+        put_back: "Zongisa",
+        hear_letter: "Yoka lɛtrɛ",
+        play_my_sounds: "Yoka mingongo na ngai",
+        practice_missed: "Meka lisusu oyo ozangaki",
+        other_saves: "Banzela mosusu ya kobomba",
+        send_work: "Tinda epai ya molakisi",
+        try_sending_again: "Meka kotinda lisusu",
+        keep_going: "Koba kosala",
+        continue_here: "Koba awa",
+        add_name: "Koma nkombo",
+        start_without_name: "Banda kozanga nkombo",
+        confirm_start_over: "Kobanda lisusu? Biyano oyo obombaki te bikolongwa.",
+        confirm_practice_again: "Komeka lisusu? Mbuma oyo obombaki te ekolongwa.",
+        confirm_stop_check: "Kosukisa momekano liboso? Mituna oyo oyanolaki te mikotikala mpamba.",
+        confirm_no_name: "Nkombo ekomami te. Koma nkombo to banda kozanga nkombo.",
+        go_back_try: "Meka sikoyo",
+        sound_failed: "Mongongo oyo ebimi te. Tala mongongo ya aparɛyi to meka lisusu.",
+        two_tabs_notice: "Fisyé oyo efungwami na lokasa mosusu. Salela yango to finá Koba awa.",
+        storage_off_notice: "Navigateur oyo ekoki kobomba esika okomi te. Bombá mosala na yo ntango okosilisa.",
+        no_voice_notice: "Mongongo ya aparɛyi ezali te awa.",
+        bonus_practice_notice: "Komeka mosusu: mbuma na yo oyo ebombami ekobongwana te.",
+        work_saved_notice: "Mosala na yo ebongi mpo na kobomba to kolakisa molakisi.",
+        copy_code: "Kopia kode",
+        qr_fallback_heading: "Soki scan esali te",
       },
     },
     rw: {
@@ -1295,6 +1649,38 @@
         hear_sounds: 'Umva amajwi',
         listen_again: 'Ongera wumve',
         read_aloud: 'Soma mu ijwi riranguruye',
+        how_to_play: "Uko bikorwa",
+        stop_audio: "Hagarika ijwi",
+        show_word: "Erekana ijambo",
+        hide_word: "Hisha ijambo",
+        first_letter_hint: "Inama y’inyuguti ya mbere",
+        show_vowels: "Erekana inyajwi",
+        show_more: "Erekana byinshi",
+        show_how: "Erekana uko bikorwa",
+        put_back: "Subizayo",
+        hear_letter: "Umva inyuguti",
+        play_my_sounds: "Umva amajwi yanjye",
+        practice_missed: "Subiramo ibyo wibeshye",
+        other_saves: "Ubundi buryo bwo kubika",
+        send_work: "Ohereza umwarimu",
+        try_sending_again: "Ongera ugerageze kohereza",
+        keep_going: "Komeza ukore",
+        continue_here: "Komeza hano",
+        add_name: "Shyiramo izina",
+        start_without_name: "Tangira nta zina",
+        confirm_start_over: "Utangire bushya? Ibisubizo utabitse birasibwa.",
+        confirm_practice_again: "Wongere witoze? Ibisubizo utabitse birasibwa.",
+        confirm_stop_check: "Uhagarike isuzuma mbere? Ibibazo bitasubijwe birasigara birimo ubusa.",
+        confirm_no_name: "Nta zina ryanditswe. Shyiramo izina cyangwa utangire nta zina.",
+        go_back_try: "Gerageza ubu",
+        sound_failed: "Iri jwi ntiryashoboye gukina. Reba ijwi ry’igikoresho cyangwa ugerageze ukundi.",
+        two_tabs_notice: "Iyi dosiye ifunguye ahandi. Koresha aho ngaho cyangwa ukande Komeza hano.",
+        storage_off_notice: "Iyi porogaramu ntishobora kubika aho ugeze. Bika umukoro wawe nurangiza.",
+        no_voice_notice: "Nta jwi ry’igikoresho riboneka hano.",
+        bonus_practice_notice: "Imyitozo y’inyongera: amanota wabikiwe ntahinduka.",
+        work_saved_notice: "Umukoro wawe witeguye kubikwa cyangwa kwerekwa umwarimu wawe.",
+        copy_code: "Koporora kode",
+        qr_fallback_heading: "Niba gusikana bitakoze",
       },
     },
     rn: {
@@ -1398,6 +1784,38 @@
         hear_sounds: 'Umviriza amajwi',
         listen_again: 'Subira kwumviriza',
         read_aloud: 'Soma n\'ijwi rirenga',
+        how_to_play: "Uko bikorwa",
+        stop_audio: "Hagarika ijwi",
+        show_word: "Erekana ijambo",
+        hide_word: "Nyegeza ijambo",
+        first_letter_hint: "Impanuro y’indome ya mbere",
+        show_vowels: "Erekana inyajwi",
+        show_more: "Erekana vyinshi",
+        show_how: "Erekana uko bikorwa",
+        put_back: "Subizayo",
+        hear_letter: "Umviriza indome",
+        play_my_sounds: "Umviriza amajwi yanje",
+        practice_missed: "Subiramwo ivyo wihenze",
+        other_saves: "Ubundi buryo bwo kubika",
+        send_work: "Rungikira umwigisha",
+        try_sending_again: "Subira ugerageze kurungika",
+        keep_going: "Bandanya ukore",
+        continue_here: "Bandanya hano",
+        add_name: "Shiramwo izina",
+        start_without_name: "Tangura ata zina",
+        confirm_start_over: "Utangure bundi busha? Inyishu utabitse zirafutwa.",
+        confirm_practice_again: "Wsubire wimenyereze? Ivyavuyemwo utabitse birafutwa.",
+        confirm_stop_check: "Uhagarike isuzuma hakiri kare? Ibibazo bitishuwe birasigara bigaragara.",
+        confirm_no_name: "Nta zina ryanditswe. Shiramwo izina canke utangure ata zina.",
+        go_back_try: "Gerageza ubu",
+        sound_failed: "Iri jwi ntiryashoboye kuvuga. Raba ijwi ry’igikoresho canke ugerageze kandi.",
+        two_tabs_notice: "Iyi dosiye yuguruye ahandi. Koresha aho canke ufyonde Bandanya hano.",
+        storage_off_notice: "Iyi porogaramu ntishobora kubika aho ugeze. Bika igikorwa cawe niwaheza.",
+        no_voice_notice: "Nta jwi ry’igikoresho riboneka hano.",
+        bonus_practice_notice: "Ukwinonora kw’inyongera: amanota yawe abitse ntahinduka.",
+        work_saved_notice: "Igikorwa cawe kiriteguye kubikwa canke kwerekwa umwigisha wawe.",
+        copy_code: "Koporora kode",
+        qr_fallback_heading: "Nimba gusikana bitakunze",
       },
     },
     ps: {
@@ -1501,6 +1919,38 @@
         hear_sounds: 'غږونه واورئ',
         listen_again: 'بیا واورئ',
         read_aloud: '\u067e\u0647 \u0644\u0648\u0693 \u063a\u0696 \u0648\u0644\u0648\u0644\u0626',
+        how_to_play: "د لوبې لارښود",
+        stop_audio: "غږ ودروئ",
+        show_word: "کلمه وښایئ",
+        hide_word: "کلمه پټه کړئ",
+        first_letter_hint: "د لومړي توري اشاره",
+        show_vowels: "غږلرونکي توري وښایئ",
+        show_more: "نور وښایئ",
+        show_how: "طریقه وښایئ",
+        put_back: "بېرته کېږدئ",
+        hear_letter: "توری واورئ",
+        play_my_sounds: "زما غږونه وغږوئ",
+        practice_missed: "تېروتلي تمرین کړئ",
+        other_saves: "د خوندي کولو نورې لارې",
+        send_work: "ښوونکي ته ولېږئ",
+        try_sending_again: "بیا د لېږلو هڅه وکړئ",
+        keep_going: "دوام ورکړئ",
+        continue_here: "دلته دوام ورکړئ",
+        add_name: "نوم ولیکئ",
+        start_without_name: "بې نومه پیل کړئ",
+        confirm_start_over: "له سره پیل کړئ؟ ستاسو ناخوندي شوي ځوابونه به پاک شي.",
+        confirm_practice_again: "بیا تمرین وکړئ؟ ستاسو ناخوندي شوې پایلې به پاکې شي.",
+        confirm_stop_check: "دا ازموینه مخکې پای ته ورسوئ؟ بې ځوابه پوښتنې به تشې پاتې شي.",
+        confirm_no_name: "نوم نه دی لیکل شوی. نوم ولیکئ یا بې نومه پیل کړئ.",
+        go_back_try: "اوس هڅه وکړئ",
+        sound_failed: "دا غږ ونه غږول شو. د غږ کچه وګورئ یا بیا هڅه وکړئ.",
+        two_tabs_notice: "دا فایل په بله پاڼه کې خلاص دی. هغه وکاروئ یا دلته دوام ورکړئ کښېکاږئ.",
+        storage_off_notice: "دا براوزر ستاسو ځای نشي ساتلی. په پای کې خپل کار خوندي کړئ.",
+        no_voice_notice: "په دې وسیله کې غږ نشته.",
+        bonus_practice_notice: "اضافي تمرین: ستاسو خوندي شوې نمرې نه بدلېږي.",
+        work_saved_notice: "ستاسو کار د خوندي کولو یا ښوونکي ته د ښودلو لپاره چمتو دی.",
+        copy_code: "کوډ کاپي کړئ",
+        qr_fallback_heading: "که سکن کار ونه کړي",
       },
     },
   };
@@ -1577,6 +2027,100 @@
       show_teacher: "Показати вчителю",
       try_again: "Спробуй ще раз. Слухай уважно.",
       correct: "Правильно!",
+      toggle_label: "Домашня мова",
+      english_only: "Лише англійська",
+      missed: "Ось правильна відповідь.",
+      station_next: "Готово для наступного учня",
+      hint_heading: "Підказка і приклад крок за кроком",
+      stretch_button: "Спробувати додаткове завдання",
+      family_note_heading: "Примітка для родини",
+      family_note: "Це завдання працює повністю без інтернету, без облікового запису і без ШІ. Дитина може працювати у власному темпі та користуватися засобами для читання (Aa). Наприкінці натисніть «Зберегти роботу» або покажіть зашифрований QR-код вчителю.",
+      offline_badge: "Без інтернету · Без акаунта · Без ШІ",
+      clear: "Очистити",
+      reset: "Скинути",
+      show_hint: "Показати підказку",
+      done: "Готово",
+      tools_size: "Розмір тексту",
+      tools_colors: "Кольори",
+      tools_spacing: "Інтервал",
+      tools_font: "Шрифт",
+      tools_focus: "Фокус читання",
+      tools_lens: "Лупа",
+      tools_speed: "Швидкість голосу",
+      tools_motion: "Рух",
+      tools_normal: "Звичайний",
+      tools_larger: "Більший",
+      tools_largest: "Найбільший",
+      tools_high_contrast: "Високий контраст",
+      tools_soft: "М’який",
+      tools_dark: "Темний",
+      tools_wider: "Ширший",
+      tools_ruler: "Лінійка",
+      tools_slower: "Повільніше",
+      tools_faster: "Швидше",
+      about_file: "Про цей файл",
+      keep_results: "Зберегти мої результати",
+      switch_pathway: "Змінити шлях",
+      print: "Друк",
+      undo: "Скасувати",
+      hide_hint: "Сховати підказку",
+      speak_sentence: "Прочитати речення",
+      backspace: "Видалити останнє",
+      start_timer: "Запустити таймер",
+      show_worked_example: "Показати приклад",
+      hide_worked_example: "Сховати приклад",
+      copy_tsv: "Копіювати для таблиці",
+      tools_ocean: "Океан",
+      tools_sunny: "Сонячний",
+      tools_forest: "Ліс",
+      tools_rose: "Троянда",
+      stop_check: "Завершити перевірку",
+      confirm_stop: "Дорослий: натисніть ще раз для завершення",
+      skip_audio: "Пропустити перевірку звуку",
+      choices: "Варіанти відповіді",
+      save_results: "Зберегти мої результати",
+      tools_look: "Вигляд",
+      tools_read: "Читання",
+      tools_access: "Доступність",
+      tools_custom: "Власний розмір і кольори",
+      tools_exact: "Точний розмір",
+      tools_bg: "Тло",
+      tools_text: "Текст",
+      cover_answer: "Закрити відповідь",
+      progress: "Прогрес",
+      read_aloud: "Читати вголос",
+      how_to_play: "Як грати",
+      stop_audio: "Зупинити звук",
+      show_word: "Показати слово",
+      hide_word: "Сховати слово",
+      first_letter_hint: "Підказка першої літери",
+      show_vowels: "Показати голосні",
+      show_more: "Показати ще",
+      show_how: "Показати як",
+      put_back: "Повернути",
+      hear_letter: "Послухати літеру",
+      play_my_sounds: "Програти мої звуки",
+      practice_missed: "Повторити пропущені",
+      other_saves: "Інші способи збереження",
+      send_work: "Надіслати вчителю",
+      try_sending_again: "Спробувати надіслати ще раз",
+      keep_going: "Продовжувати",
+      continue_here: "Продовжити тут",
+      add_name: "Додати ім’я",
+      start_without_name: "Почати без імені",
+      confirm_start_over: "Почати спочатку? Незбережені відповіді буде видалено.",
+      confirm_practice_again: "Потренуватися ще раз? Незбережені результати буде видалено.",
+      confirm_stop_check: "Завершити перевірку раніше? Невиконані завдання залишаться порожніми.",
+      confirm_no_name: "Ім’я не вказано. Додай ім’я або почни без нього.",
+      go_back_try: "Спробувати зараз",
+      sound_failed: "Не вдалося відтворити звук. Перевір гучність або спробуй ще раз.",
+      two_tabs_notice: "Цей файл відкрито в іншій вкладці. Використовуй її або натисни Продовжити тут.",
+      storage_off_notice: "Цей браузер не може зберегти твій прогрес. Збережи роботу після завершення.",
+      no_voice_notice: "На цьому пристрої немає доступного голосу.",
+      bonus_practice_notice: "Додаткова практика: твій збережений результат не зміниться.",
+      work_saved_notice: "Твоя робота готова для збереження або показу вчителю.",
+      copy_code: "Скопіювати код",
+      qr_fallback_heading: "Якщо сканування не працює",
     } },
     ru: { code: 'ru', name: 'Russian', nativeName: 'Русский', dir: 'ltr', strings: {
       directions_heading: "Инструкции",
@@ -1609,6 +2153,100 @@
       show_teacher: "Показать учителю",
       try_again: "Попробуй ещё раз. Слушай внимательно.",
       correct: "Верно!",
+      toggle_label: "Домашний язык",
+      english_only: "Только английский",
+      missed: "Вот правильный ответ.",
+      station_next: "Готово для следующего ученика",
+      hint_heading: "Подсказка и пошаговый пример",
+      stretch_button: "Попробовать дополнительное задание",
+      family_note_heading: "Заметка для семьи",
+      family_note: "Это задание работает полностью без интернета, без учётной записи и без ИИ. Ребёнок может работать в своём темпе и пользоваться настройками чтения (Aa). В конце нажмите «Сохранить работу» или покажите зашифрованный QR-код учителю.",
+      offline_badge: "Без интернета · Без аккаунта · Без ИИ",
+      clear: "Очистить",
+      reset: "Сбросить",
+      show_hint: "Показать подсказку",
+      done: "Готово",
+      tools_size: "Размер текста",
+      tools_colors: "Цвета",
+      tools_spacing: "Интервал",
+      tools_font: "Шрифт",
+      tools_focus: "Фокус чтения",
+      tools_lens: "Лупа",
+      tools_speed: "Скорость голоса",
+      tools_motion: "Движение",
+      tools_normal: "Обычный",
+      tools_larger: "Крупнее",
+      tools_largest: "Очень крупный",
+      tools_high_contrast: "Высокий контраст",
+      tools_soft: "Мягкий",
+      tools_dark: "Тёмный",
+      tools_wider: "Шире",
+      tools_ruler: "Линейка",
+      tools_slower: "Медленнее",
+      tools_faster: "Быстрее",
+      about_file: "Об этом файле",
+      keep_results: "Сохранить мои результаты",
+      switch_pathway: "Сменить вариант",
+      print: "Печать",
+      undo: "Отменить",
+      hide_hint: "Скрыть подсказку",
+      speak_sentence: "Прочитать предложение",
+      backspace: "Удалить последнее",
+      start_timer: "Запустить таймер",
+      show_worked_example: "Показать пример",
+      hide_worked_example: "Скрыть пример",
+      copy_tsv: "Копировать для таблицы",
+      tools_ocean: "Океан",
+      tools_sunny: "Солнечный",
+      tools_forest: "Лес",
+      tools_rose: "Роза",
+      stop_check: "Завершить проверку",
+      confirm_stop: "Взрослый: нажмите ещё раз для завершения",
+      skip_audio: "Пропустить проверку звука",
+      choices: "Варианты ответа",
+      save_results: "Сохранить мои результаты",
+      tools_look: "Вид",
+      tools_read: "Чтение",
+      tools_access: "Доступность",
+      tools_custom: "Свой размер и цвета",
+      tools_exact: "Точный размер",
+      tools_bg: "Фон",
+      tools_text: "Текст",
+      cover_answer: "Скрыть ответ",
+      progress: "Прогресс",
+      read_aloud: "Читать вслух",
+      how_to_play: "Как играть",
+      stop_audio: "Остановить звук",
+      show_word: "Показать слово",
+      hide_word: "Скрыть слово",
+      first_letter_hint: "Подсказка первой буквы",
+      show_vowels: "Показать гласные",
+      show_more: "Показать ещё",
+      show_how: "Показать как",
+      put_back: "Вернуть",
+      hear_letter: "Послушать букву",
+      play_my_sounds: "Проиграть мои звуки",
+      practice_missed: "Повторить пропущенные",
+      other_saves: "Другие способы сохранения",
+      send_work: "Отправить учителю",
+      try_sending_again: "Попробовать отправить ещё раз",
+      keep_going: "Продолжать",
+      continue_here: "Продолжить здесь",
+      add_name: "Добавить имя",
+      start_without_name: "Начать без имени",
+      confirm_start_over: "Начать сначала? Несохранённые ответы будут удалены.",
+      confirm_practice_again: "Потренироваться снова? Несохранённые результаты будут удалены.",
+      confirm_stop_check: "Завершить проверку раньше? Вопросы без ответа останутся пустыми.",
+      confirm_no_name: "Имя не указано. Введи имя или начни без имени.",
+      go_back_try: "Попробовать сейчас",
+      sound_failed: "Не удалось воспроизвести звук. Проверь громкость или попробуй ещё раз.",
+      two_tabs_notice: "Этот файл открыт в другой вкладке. Используй её или нажми Продолжить здесь.",
+      storage_off_notice: "Этот браузер не может сохранить твой прогресс. Сохрани работу в конце.",
+      no_voice_notice: "На этом устройстве нет доступного голоса.",
+      bonus_practice_notice: "Дополнительная практика: сохранённый результат не изменится.",
+      work_saved_notice: "Твоя работа готова к сохранению или показу учителю.",
+      copy_code: "Скопировать код",
+      qr_fallback_heading: "Если сканирование не работает",
     } },
     hi: { code: 'hi', name: 'Hindi', nativeName: 'हिन्दी', dir: 'ltr', strings: {
       directions_heading: "निर्देश",
@@ -1641,6 +2279,100 @@
       show_teacher: "शिक्षक को दिखाओ",
       try_again: "फिर से कोशिश करो। ध्यान से सुनो।",
       correct: "सही है!",
+      toggle_label: "घर की भाषा",
+      english_only: "केवल अंग्रेज़ी",
+      missed: "यहाँ सही उत्तर है।",
+      station_next: "अगले छात्र के लिए तैयार",
+      hint_heading: "संकेत और उदाहरण",
+      stretch_button: "एक अतिरिक्त चुनौती आज़माओ",
+      family_note_heading: "परिवार के लिए नोट",
+      family_note: "यह गतिविधि पूरी तरह ऑफ़लाइन, बिना खाते और बिना एआई के चलती है। बच्चा अपनी गति से काम कर सकता है और पढ़ने के साधन (Aa) उपयोग कर सकता है। पूरा होने पर \"मेरा काम सेव करो\" दबाएँ या शिक्षक को सील किया हुआ QR कोड दिखाएँ।",
+      offline_badge: "बिना इंटरनेट · बिना खाता · बिना एआई",
+      clear: "साफ़ करो",
+      reset: "रीसेट करो",
+      show_hint: "संकेत दिखाओ",
+      done: "हो गया",
+      tools_size: "अक्षर का आकार",
+      tools_colors: "रंग",
+      tools_spacing: "दूरी",
+      tools_font: "अक्षर शैली",
+      tools_focus: "पढ़ने का फ़ोकस",
+      tools_lens: "आवर्धक",
+      tools_speed: "आवाज़ की गति",
+      tools_motion: "गति",
+      tools_normal: "सामान्य",
+      tools_larger: "बड़ा",
+      tools_largest: "सबसे बड़ा",
+      tools_high_contrast: "उच्च कंट्रास्ट",
+      tools_soft: "हल्का",
+      tools_dark: "गहरा",
+      tools_wider: "ज़्यादा दूरी",
+      tools_ruler: "पट्टी",
+      tools_slower: "धीरे",
+      tools_faster: "तेज़",
+      about_file: "इस फ़ाइल के बारे में",
+      keep_results: "मेरे नतीजे रखो",
+      switch_pathway: "विकल्प बदलो",
+      print: "प्रिंट करो",
+      undo: "वापस करो",
+      hide_hint: "संकेत छिपाओ",
+      speak_sentence: "वाक्य सुनाओ",
+      backspace: "आख़िरी हटाओ",
+      start_timer: "टाइमर शुरू करो",
+      show_worked_example: "उदाहरण दिखाओ",
+      hide_worked_example: "उदाहरण छिपाओ",
+      copy_tsv: "स्प्रेडशीट के लिए कॉपी करो",
+      tools_ocean: "सागर",
+      tools_sunny: "धूप",
+      tools_forest: "जंगल",
+      tools_rose: "गुलाब",
+      stop_check: "जाँच बंद करो",
+      confirm_stop: "बड़े व्यक्ति: बंद करने के लिए फिर दबाएँ",
+      skip_audio: "ऑडियो जाँच छोड़ो",
+      choices: "उत्तर के विकल्प",
+      save_results: "मेरे नतीजे सेव करो",
+      tools_look: "रूप",
+      tools_read: "पढ़ना",
+      tools_access: "सुगमता",
+      tools_custom: "अपना आकार और रंग",
+      tools_exact: "सटीक आकार",
+      tools_bg: "पृष्ठभूमि",
+      tools_text: "टेक्स्ट",
+      cover_answer: "उत्तर ढको",
+      progress: "प्रगति",
+      read_aloud: "ज़ोर से पढ़ो",
+      how_to_play: "कैसे खेलें",
+      stop_audio: "आवाज़ बंद करो",
+      show_word: "शब्द दिखाओ",
+      hide_word: "शब्द छिपाओ",
+      first_letter_hint: "पहले अक्षर का संकेत",
+      show_vowels: "स्वर दिखाओ",
+      show_more: "और दिखाओ",
+      show_how: "कैसे लिखें दिखाओ",
+      put_back: "वापस रखो",
+      hear_letter: "अक्षर सुनो",
+      play_my_sounds: "मेरी आवाज़ें चलाओ",
+      practice_missed: "छूटे हुए फिर से अभ्यास करो",
+      other_saves: "सेव करने के अन्य तरीके",
+      send_work: "शिक्षक को भेजो",
+      try_sending_again: "फिर भेजने की कोशिश करो",
+      keep_going: "जारी रखो",
+      continue_here: "यहीं जारी रखो",
+      add_name: "नाम जोड़ो",
+      start_without_name: "बिना नाम शुरू करो",
+      confirm_start_over: "फिर से शुरू करें? आपके अनसेव उत्तर मिट जाएँगे।",
+      confirm_practice_again: "फिर से अभ्यास करें? आपके अनसेव नतीजे मिट जाएँगे।",
+      confirm_stop_check: "जाँच जल्दी बंद करें? बिना उत्तर वाले सवाल खाली रहेंगे।",
+      confirm_no_name: "नाम नहीं लिखा गया। नाम जोड़ें या बिना नाम शुरू करें।",
+      go_back_try: "अब कोशिश करो",
+      sound_failed: "यह आवाज़ चल नहीं पाई। वॉल्यूम जाँचें या फिर कोशिश करें।",
+      two_tabs_notice: "यह फ़ाइल दूसरे टैब में खुली है। उस टैब का उपयोग करें या यहीं जारी रखो दबाएँ।",
+      storage_off_notice: "यह ब्राउज़र आपका स्थान सेव नहीं कर सकता। पूरा होने पर काम सेव करें।",
+      no_voice_notice: "इस डिवाइस पर कोई आवाज़ उपलब्ध नहीं है।",
+      bonus_practice_notice: "अतिरिक्त अभ्यास: आपका सेव किया स्कोर वही रहेगा।",
+      work_saved_notice: "आपका काम सेव करने या शिक्षक को दिखाने के लिए तैयार है।",
+      copy_code: "कोड कॉपी करो",
+      qr_fallback_heading: "अगर स्कैन काम न करे",
     } },
     bn: { code: 'bn', name: 'Bengali', nativeName: 'বাংলা', dir: 'ltr', strings: {
       directions_heading: "নির্দেশনা",
@@ -1673,6 +2405,100 @@
       show_teacher: "শিক্ষককে দেখাও",
       try_again: "আবার চেষ্টা করো। মন দিয়ে শোনো।",
       correct: "ঠিক হয়েছে!",
+      toggle_label: "বাড়ির ভাষা",
+      english_only: "শুধু ইংরেজি",
+      missed: "এখানে সঠিক উত্তর আছে।",
+      station_next: "পরবর্তী শিক্ষার্থীর জন্য প্রস্তুত",
+      hint_heading: "ইঙ্গিত ও উদাহরণ",
+      stretch_button: "অতিরিক্ত চ্যালেঞ্জ চেষ্টা করো",
+      family_note_heading: "পরিবারের জন্য বার্তা",
+      family_note: "এই কাজটি পুরোপুরি অফলাইনে, কোনো অ্যাকাউন্ট বা এআই ছাড়াই চলে। শিশু নিজের গতিতে কাজ করতে এবং পড়ার সরঞ্জাম (Aa) ব্যবহার করতে পারবে। শেষে \"আমার কাজ সংরক্ষণ করো\" চাপুন বা শিক্ষককে সিল করা QR কোড দেখান।",
+      offline_badge: "ইন্টারনেট ছাড়া · অ্যাকাউন্ট ছাড়া · এআই ছাড়া",
+      clear: "মুছে ফেলো",
+      reset: "রিসেট করো",
+      show_hint: "ইঙ্গিত দেখাও",
+      done: "সম্পন্ন",
+      tools_size: "লেখার আকার",
+      tools_colors: "রং",
+      tools_spacing: "ফাঁকা জায়গা",
+      tools_font: "অক্ষরের ধরন",
+      tools_focus: "পড়ার ফোকাস",
+      tools_lens: "বড় করে দেখার কাচ",
+      tools_speed: "কণ্ঠের গতি",
+      tools_motion: "নড়াচড়া",
+      tools_normal: "সাধারণ",
+      tools_larger: "বড়",
+      tools_largest: "সবচেয়ে বড়",
+      tools_high_contrast: "উচ্চ বৈপরীত্য",
+      tools_soft: "হালকা",
+      tools_dark: "গাঢ়",
+      tools_wider: "বেশি ফাঁকা",
+      tools_ruler: "রুলার",
+      tools_slower: "ধীরে",
+      tools_faster: "দ্রুত",
+      about_file: "এই ফাইল সম্পর্কে",
+      keep_results: "আমার ফলাফল রাখো",
+      switch_pathway: "বিকল্প বদলাও",
+      print: "প্রিন্ট করো",
+      undo: "আগের অবস্থায় নাও",
+      hide_hint: "ইঙ্গিত লুকাও",
+      speak_sentence: "বাক্যটি পড়ে শোনাও",
+      backspace: "শেষেরটি মুছো",
+      start_timer: "টাইমার চালু করো",
+      show_worked_example: "উদাহরণ দেখাও",
+      hide_worked_example: "উদাহরণ লুকাও",
+      copy_tsv: "স্প্রেডশিটের জন্য কপি করো",
+      tools_ocean: "সাগর",
+      tools_sunny: "রোদেলা",
+      tools_forest: "বন",
+      tools_rose: "গোলাপ",
+      stop_check: "যাচাই শেষ করো",
+      confirm_stop: "অভিভাবক: শেষ করতে আবার চাপুন",
+      skip_audio: "অডিও যাচাই এড়িয়ে যাও",
+      choices: "উত্তরের বিকল্প",
+      save_results: "আমার ফলাফল সংরক্ষণ করো",
+      tools_look: "দেখা",
+      tools_read: "পড়া",
+      tools_access: "সহজলভ্যতা",
+      tools_custom: "নিজের আকার ও রং",
+      tools_exact: "সঠিক আকার",
+      tools_bg: "পটভূমি",
+      tools_text: "লেখা",
+      cover_answer: "উত্তর ঢেকে রাখো",
+      progress: "অগ্রগতি",
+      read_aloud: "জোরে পড়ো",
+      how_to_play: "কীভাবে খেলবে",
+      stop_audio: "শব্দ বন্ধ করো",
+      show_word: "শব্দ দেখাও",
+      hide_word: "শব্দ লুকাও",
+      first_letter_hint: "প্রথম অক্ষরের ইঙ্গিত",
+      show_vowels: "স্বরবর্ণ দেখাও",
+      show_more: "আরও দেখাও",
+      show_how: "কীভাবে লিখবে দেখাও",
+      put_back: "ফিরিয়ে রাখো",
+      hear_letter: "অক্ষরটি শোনো",
+      play_my_sounds: "আমার ধ্বনিগুলো চালাও",
+      practice_missed: "ভুল হওয়াগুলো আবার অনুশীলন করো",
+      other_saves: "সংরক্ষণের অন্য উপায়",
+      send_work: "শিক্ষকের কাছে পাঠাও",
+      try_sending_again: "আবার পাঠানোর চেষ্টা করো",
+      keep_going: "চালিয়ে যাও",
+      continue_here: "এখানেই চালিয়ে যাও",
+      add_name: "নাম যোগ করো",
+      start_without_name: "নাম ছাড়াই শুরু করো",
+      confirm_start_over: "আবার শুরু করবে? সংরক্ষণ না করা উত্তর মুছে যাবে।",
+      confirm_practice_again: "আবার অনুশীলন করবে? সংরক্ষণ না করা ফলাফল মুছে যাবে।",
+      confirm_stop_check: "আগেই যাচাই শেষ করবে? উত্তর না দেওয়া প্রশ্ন খালি থাকবে।",
+      confirm_no_name: "কোনো নাম লেখা হয়নি। নাম যোগ করো বা নাম ছাড়াই শুরু করো।",
+      go_back_try: "এখন চেষ্টা করো",
+      sound_failed: "এই শব্দটি বাজানো যায়নি। ভলিউম দেখো বা আবার চেষ্টা করো।",
+      two_tabs_notice: "এই ফাইলটি অন্য ট্যাবে খোলা আছে। সেটি ব্যবহার করো বা এখানেই চালিয়ে যাও চাপো।",
+      storage_off_notice: "এই ব্রাউজার তোমার অবস্থান সংরক্ষণ করতে পারছে না। শেষে কাজটি সংরক্ষণ করো।",
+      no_voice_notice: "এই ডিভাইসে কোনো কণ্ঠস্বর নেই।",
+      bonus_practice_notice: "অতিরিক্ত অনুশীলন: তোমার সংরক্ষিত নম্বর একই থাকবে।",
+      work_saved_notice: "তোমার কাজ সংরক্ষণ বা শিক্ষককে দেখানোর জন্য প্রস্তুত।",
+      copy_code: "কোড কপি করো",
+      qr_fallback_heading: "স্ক্যান কাজ না করলে",
     } },
     ur: { code: 'ur', name: 'Urdu', nativeName: 'اردو', dir: 'rtl', strings: {
       directions_heading: "ہدایات",
@@ -1705,6 +2531,100 @@
       show_teacher: "استاد کو دکھاؤ",
       try_again: "دوبارہ کوشش کرو۔ غور سے سنو۔",
       correct: "بالکل درست!",
+      toggle_label: "گھر کی زبان",
+      english_only: "صرف انگریزی",
+      missed: "یہاں درست جواب ہے۔",
+      station_next: "اگلے طالب علم کے لیے تیار",
+      hint_heading: "اشارہ اور مثال",
+      stretch_button: "اضافی چیلنج آزماؤ",
+      family_note_heading: "خاندان کے لیے نوٹ",
+      family_note: "یہ سرگرمی مکمل طور پر آف لائن، بغیر اکاؤنٹ اور بغیر اے آئی کے چلتی ہے۔ بچہ اپنی رفتار سے کام کر سکتا ہے اور پڑھنے کے اوزار (Aa) استعمال کر سکتا ہے۔ مکمل ہونے پر \"میرا کام محفوظ کرو\" دبائیں یا استاد کو سیل شدہ QR کوڈ دکھائیں۔",
+      offline_badge: "بغیر انٹرنیٹ · بغیر اکاؤنٹ · بغیر اے آئی",
+      clear: "صاف کرو",
+      reset: "دوبارہ ترتیب دو",
+      show_hint: "اشارہ دکھاؤ",
+      done: "مکمل",
+      tools_size: "تحریر کا سائز",
+      tools_colors: "رنگ",
+      tools_spacing: "فاصلہ",
+      tools_font: "حروف کی شکل",
+      tools_focus: "پڑھنے کی توجہ",
+      tools_lens: "بڑا شیشہ",
+      tools_speed: "آواز کی رفتار",
+      tools_motion: "حرکت",
+      tools_normal: "عام",
+      tools_larger: "بڑا",
+      tools_largest: "سب سے بڑا",
+      tools_high_contrast: "زیادہ نمایاں رنگ",
+      tools_soft: "ہلکا",
+      tools_dark: "گہرا",
+      tools_wider: "زیادہ فاصلہ",
+      tools_ruler: "لکیر",
+      tools_slower: "آہستہ",
+      tools_faster: "تیز",
+      about_file: "اس فائل کے بارے میں",
+      keep_results: "میرے نتائج محفوظ رکھو",
+      switch_pathway: "راستہ بدلو",
+      print: "پرنٹ کرو",
+      undo: "واپس کرو",
+      hide_hint: "اشارہ چھپاؤ",
+      speak_sentence: "جملہ سناؤ",
+      backspace: "آخری مٹاؤ",
+      start_timer: "ٹائمر شروع کرو",
+      show_worked_example: "مثال دکھاؤ",
+      hide_worked_example: "مثال چھپاؤ",
+      copy_tsv: "اسپریڈ شیٹ کے لیے کاپی کرو",
+      tools_ocean: "سمندر",
+      tools_sunny: "دھوپ",
+      tools_forest: "جنگل",
+      tools_rose: "گلاب",
+      stop_check: "جانچ ختم کرو",
+      confirm_stop: "بڑے فرد: ختم کرنے کے لیے دوبارہ دبائیں",
+      skip_audio: "آواز کی جانچ چھوڑ دو",
+      choices: "جواب کے اختیارات",
+      save_results: "میرے نتائج محفوظ کرو",
+      tools_look: "شکل",
+      tools_read: "پڑھنا",
+      tools_access: "رسائی",
+      tools_custom: "اپنا سائز اور رنگ",
+      tools_exact: "درست سائز",
+      tools_bg: "پس منظر",
+      tools_text: "متن",
+      cover_answer: "جواب چھپاؤ",
+      progress: "پیش رفت",
+      read_aloud: "بلند آواز میں پڑھو",
+      how_to_play: "کھیلنے کا طریقہ",
+      stop_audio: "آواز بند کرو",
+      show_word: "لفظ دکھاؤ",
+      hide_word: "لفظ چھپاؤ",
+      first_letter_hint: "پہلے حرف کا اشارہ",
+      show_vowels: "حروف علت دکھاؤ",
+      show_more: "مزید دکھاؤ",
+      show_how: "طریقہ دکھاؤ",
+      put_back: "واپس رکھو",
+      hear_letter: "حرف سنو",
+      play_my_sounds: "میری آوازیں چلاؤ",
+      practice_missed: "غلط سوالوں کی دوبارہ مشق کرو",
+      other_saves: "محفوظ کرنے کے دیگر طریقے",
+      send_work: "استاد کو بھیجو",
+      try_sending_again: "دوبارہ بھیجنے کی کوشش کرو",
+      keep_going: "جاری رکھو",
+      continue_here: "یہیں جاری رکھو",
+      add_name: "نام لکھو",
+      start_without_name: "بغیر نام شروع کرو",
+      confirm_start_over: "دوبارہ شروع کریں؟ غیر محفوظ جوابات مٹ جائیں گے۔",
+      confirm_practice_again: "دوبارہ مشق کریں؟ غیر محفوظ نتائج مٹ جائیں گے۔",
+      confirm_stop_check: "جانچ جلد ختم کریں؟ بغیر جواب والے سوال خالی رہیں گے۔",
+      confirm_no_name: "نام نہیں لکھا گیا۔ نام لکھیں یا بغیر نام شروع کریں۔",
+      go_back_try: "اب کوشش کرو",
+      sound_failed: "یہ آواز نہیں چل سکی۔ آواز کی سطح دیکھیں یا دوبارہ کوشش کریں۔",
+      two_tabs_notice: "یہ فائل دوسرے ٹیب میں کھلی ہے۔ اسے استعمال کریں یا یہیں جاری رکھو دبائیں۔",
+      storage_off_notice: "یہ براؤزر آپ کی جگہ محفوظ نہیں کر سکتا۔ ختم ہونے پر کام محفوظ کریں۔",
+      no_voice_notice: "اس آلے پر کوئی آواز دستیاب نہیں ہے۔",
+      bonus_practice_notice: "اضافی مشق: آپ کے محفوظ کردہ نمبر نہیں بدلتے۔",
+      work_saved_notice: "آپ کا کام محفوظ کرنے یا استاد کو دکھانے کے لیے تیار ہے۔",
+      copy_code: "کوڈ کاپی کرو",
+      qr_fallback_heading: "اگر اسکین کام نہ کرے",
     } },
     ne: { code: 'ne', name: 'Nepali', nativeName: 'नेपाली', dir: 'ltr', strings: {
       directions_heading: "निर्देशन",
@@ -1737,6 +2657,100 @@
       show_teacher: "शिक्षकलाई देखाऊ",
       try_again: "फेरि प्रयास गर। ध्यान दिएर सुन।",
       correct: "ठीक छ!",
+      toggle_label: "घरको भाषा",
+      english_only: "अंग्रेजी मात्र",
+      missed: "यहाँ सही उत्तर छ।",
+      station_next: "अर्को विद्यार्थीका लागि तयार",
+      hint_heading: "संकेत र उदाहरण",
+      stretch_button: "अतिरिक्त चुनौती प्रयास गर",
+      family_note_heading: "परिवारका लागि सन्देश",
+      family_note: "यो अभ्यास पूर्ण रूपमा अफलाइन, खाता बिना र एआई बिना चल्छ। बच्चाले आफ्नै गतिमा काम गर्न र पढ्ने साधनहरू (Aa) प्रयोग गर्न सक्छन्। सकिएपछि \"मेरो काम सुरक्षित राख\" थिच्नुहोस् वा शिक्षकलाई सिल गरिएको QR कोड देखाउनुहोस्।",
+      offline_badge: "इन्टरनेट बिना · खाता बिना · एआई बिना",
+      clear: "मेटाऊ",
+      reset: "रिसेट गर",
+      show_hint: "संकेत देखाऊ",
+      done: "सकियो",
+      tools_size: "अक्षरको आकार",
+      tools_colors: "रङहरू",
+      tools_spacing: "दूरी",
+      tools_font: "अक्षरको प्रकार",
+      tools_focus: "पढ्ने ध्यान",
+      tools_lens: "ठूलो पार्ने सिसा",
+      tools_speed: "आवाजको गति",
+      tools_motion: "चाल",
+      tools_normal: "सामान्य",
+      tools_larger: "ठूलो",
+      tools_largest: "सबैभन्दा ठूलो",
+      tools_high_contrast: "उच्च कन्ट्रास्ट",
+      tools_soft: "नरम",
+      tools_dark: "गाढा",
+      tools_wider: "फराकिलो",
+      tools_ruler: "रुलर",
+      tools_slower: "बिस्तारै",
+      tools_faster: "छिटो",
+      about_file: "यस फाइलको बारेमा",
+      keep_results: "मेरो नतिजा राख",
+      switch_pathway: "विकल्प बदल",
+      print: "प्रिन्ट गर",
+      undo: "अघिल्लोमा फर्क",
+      hide_hint: "संकेत लुकाऊ",
+      speak_sentence: "वाक्य सुनाऊ",
+      backspace: "अन्तिम मेटाऊ",
+      start_timer: "टाइमर सुरु गर",
+      show_worked_example: "उदाहरण देखाऊ",
+      hide_worked_example: "उदाहरण लुकाऊ",
+      copy_tsv: "स्प्रेडसिटको लागि कपी गर",
+      tools_ocean: "सागर",
+      tools_sunny: "घमाइलो",
+      tools_forest: "जंगल",
+      tools_rose: "गुलाब",
+      stop_check: "जाँच बन्द गर",
+      confirm_stop: "अभिभावक: बन्द गर्न फेरि थिच्नुहोस्",
+      skip_audio: "अडियो जाँच छोड",
+      choices: "उत्तरका विकल्पहरू",
+      save_results: "मेरो नतिजा सुरक्षित राख",
+      tools_look: "रूप",
+      tools_read: "पढाइ",
+      tools_access: "पहुँच",
+      tools_custom: "आफ्नै आकार र रङ",
+      tools_exact: "ठिक आकार",
+      tools_bg: "पृष्ठभूमि",
+      tools_text: "पाठ",
+      cover_answer: "उत्तर छोप",
+      progress: "प्रगति",
+      read_aloud: "ठूलो स्वरमा पढ",
+      how_to_play: "कसरी खेल्ने",
+      stop_audio: "आवाज बन्द गर",
+      show_word: "शब्द देखाऊ",
+      hide_word: "शब्द लुकाऊ",
+      first_letter_hint: "पहिलो अक्षरको संकेत",
+      show_vowels: "स्वरहरू देखाऊ",
+      show_more: "थप देखाऊ",
+      show_how: "कसरी लेख्ने देखाऊ",
+      put_back: "फिर्ता राख",
+      hear_letter: "अक्षर सुन",
+      play_my_sounds: "मेरा आवाजहरू बजाऊ",
+      practice_missed: "छुटेका फेरि अभ्यास गर",
+      other_saves: "सुरक्षित गर्ने अरू उपाय",
+      send_work: "शिक्षकलाई पठाऊ",
+      try_sending_again: "फेरि पठाउन प्रयास गर",
+      keep_going: "जारी राख",
+      continue_here: "यहीँ जारी राख",
+      add_name: "नाम थप",
+      start_without_name: "नाम बिना सुरु गर",
+      confirm_start_over: "फेरि सुरु गर्ने? सुरक्षित नभएका उत्तरहरू मेटिनेछन्।",
+      confirm_practice_again: "फेरि अभ्यास गर्ने? सुरक्षित नभएका नतिजाहरू मेटिनेछन्।",
+      confirm_stop_check: "जाँच छिट्टै बन्द गर्ने? उत्तर नदिइएका प्रश्न खाली रहनेछन्।",
+      confirm_no_name: "नाम लेखिएको छैन। नाम थप वा नाम बिना सुरु गर।",
+      go_back_try: "अहिले प्रयास गर",
+      sound_failed: "यो आवाज बज्न सकेन। आवाज जाँच वा फेरि प्रयास गर।",
+      two_tabs_notice: "यो फाइल अर्को ट्याबमा खुलेको छ। त्यो प्रयोग गर वा यहीँ जारी राख थिच।",
+      storage_off_notice: "यो ब्राउजरले तिम्रो ठाउँ सुरक्षित गर्न सक्दैन। सकिएपछि काम सुरक्षित राख।",
+      no_voice_notice: "यो डिभाइसमा कुनै आवाज उपलब्ध छैन।",
+      bonus_practice_notice: "अतिरिक्त अभ्यास: तिम्रो सुरक्षित अंक उस्तै रहन्छ।",
+      work_saved_notice: "तिम्रो काम सुरक्षित गर्न वा शिक्षकलाई देखाउन तयार छ।",
+      copy_code: "कोड कपी गर",
+      qr_fallback_heading: "स्क्यानले काम गरेन भने",
     } },
     ko: { code: 'ko', name: 'Korean', nativeName: '한국어', dir: 'ltr', strings: {
       directions_heading: "안내",
@@ -1769,6 +2783,100 @@
       show_teacher: "선생님께 보여 주기",
       try_again: "다시 해 보세요. 잘 들어 보세요.",
       correct: "맞았어요!",
+      toggle_label: "가정 언어",
+      english_only: "영어만",
+      missed: "정답은 여기 있어요.",
+      station_next: "다음 학생 준비",
+      hint_heading: "힌트와 풀이 예시",
+      stretch_button: "도전 문제 풀기",
+      family_note_heading: "가족 안내",
+      family_note: "이 활동은 인터넷, 계정, AI 없이 완전히 오프라인으로 작동합니다. 아이가 자신의 속도에 맞춰 읽기 도구(Aa)를 사용할 수 있습니다. 끝나면 \"내 활동 저장\"을 누르거나 봉인된 QR 코드를 선생님께 보여 주세요.",
+      offline_badge: "오프라인 · 계정 없음 · AI 없음",
+      clear: "지우기",
+      reset: "초기화",
+      show_hint: "힌트 보기",
+      done: "완료",
+      tools_size: "글자 크기",
+      tools_colors: "색상",
+      tools_spacing: "간격",
+      tools_font: "글꼴",
+      tools_focus: "읽기 집중",
+      tools_lens: "돋보기",
+      tools_speed: "음성 속도",
+      tools_motion: "움직임",
+      tools_normal: "보통",
+      tools_larger: "크게",
+      tools_largest: "가장 크게",
+      tools_high_contrast: "고대비",
+      tools_soft: "부드럽게",
+      tools_dark: "어둡게",
+      tools_wider: "넓게",
+      tools_ruler: "읽기 자",
+      tools_slower: "느리게",
+      tools_faster: "빠르게",
+      about_file: "이 파일 정보",
+      keep_results: "내 결과 유지하기",
+      switch_pathway: "경로 바꾸기",
+      print: "인쇄",
+      undo: "되돌리기",
+      hide_hint: "힌트 숨기기",
+      speak_sentence: "문장 읽기",
+      backspace: "마지막 지우기",
+      start_timer: "타이머 시작",
+      show_worked_example: "풀이 예시 보기",
+      hide_worked_example: "풀이 예시 숨기기",
+      copy_tsv: "표용 복사",
+      tools_ocean: "바다",
+      tools_sunny: "햇살",
+      tools_forest: "숲",
+      tools_rose: "장미",
+      stop_check: "확인 마치기",
+      confirm_stop: "어른: 마치려면 한 번 더 누르세요",
+      skip_audio: "소리 확인 건너뛰기",
+      choices: "선택지",
+      save_results: "내 결과 저장",
+      tools_look: "화면",
+      tools_read: "읽기",
+      tools_access: "접근성",
+      tools_custom: "맞춤 크기와 색상",
+      tools_exact: "정확한 크기",
+      tools_bg: "배경",
+      tools_text: "글자",
+      cover_answer: "정답 가리기",
+      progress: "진행률",
+      read_aloud: "소리 내어 읽기",
+      how_to_play: "하는 방법",
+      stop_audio: "소리 멈추기",
+      show_word: "단어 보기",
+      hide_word: "단어 숨기기",
+      first_letter_hint: "첫 글자 힌트",
+      show_vowels: "모음 보기",
+      show_more: "더 보기",
+      show_how: "쓰는 법 보기",
+      put_back: "돌려놓기",
+      hear_letter: "글자 듣기",
+      play_my_sounds: "내 소리 듣기",
+      practice_missed: "틀린 문제 다시 연습",
+      other_saves: "다른 저장 방법",
+      send_work: "선생님께 보내기",
+      try_sending_again: "다시 보내기",
+      keep_going: "계속 진행하기",
+      continue_here: "여기서 계속하기",
+      add_name: "이름 넣기",
+      start_without_name: "이름 없이 시작",
+      confirm_start_over: "처음부터 다시 할까요? 저장하지 않은 답이 지워집니다.",
+      confirm_practice_again: "다시 연습할까요? 저장하지 않은 결과가 지워집니다.",
+      confirm_stop_check: "확인을 일찍 마칠까요? 답하지 않은 문제는 비워집니다.",
+      confirm_no_name: "이름이 비어 있어요. 이름을 넣거나 이름 없이 시작하세요.",
+      go_back_try: "지금 해 보기",
+      sound_failed: "이 소리를 재생할 수 없어요. 음량을 확인하거나 다시 해 보세요.",
+      two_tabs_notice: "이 파일이 다른 탭에 열려 있어요. 그 탭을 쓰거나 여기서 계속하기를 누르세요.",
+      storage_off_notice: "이 브라우저는 위치를 저장할 수 없어요. 끝나면 활동을 저장하세요.",
+      no_voice_notice: "이 기기에서 사용할 수 있는 음성이 없어요.",
+      bonus_practice_notice: "추가 연습: 저장된 점수는 바뀌지 않아요.",
+      work_saved_notice: "활동을 저장하거나 선생님께 보여 줄 준비가 되었어요.",
+      copy_code: "코드 복사",
+      qr_fallback_heading: "스캔이 안 될 때",
     } },
     tl: { code: 'tl', name: 'Tagalog', nativeName: 'Tagalog', dir: 'ltr', strings: {
       directions_heading: "Mga tagubilin",
@@ -1801,9 +2909,104 @@
       show_teacher: "Ipakita sa guro",
       try_again: "Subukan ulit. Makinig nang mabuti.",
       correct: "Tama!",
+      toggle_label: "Wika sa bahay",
+      english_only: "Ingles lang",
+      missed: "Narito ang tamang sagot.",
+      station_next: "Handa para sa susunod na mag-aaral",
+      hint_heading: "Pahiwatig at halimbawa",
+      stretch_button: "Subukan ang dagdag na hamon",
+      family_note_heading: "Paalala para sa pamilya",
+      family_note: "Gumagana ang gawaing ito nang ganap na offline, walang account, at walang AI. Maaaring magtrabaho ang bata sa sariling bilis at gumamit ng mga gamit sa pagbasa (Aa). Kapag tapos na, pindutin ang \"I-save ang gawa ko\" o ipakita sa guro ang nakasarang QR code.",
+      offline_badge: "Offline · Walang account · Walang AI",
+      clear: "Burahin",
+      reset: "I-reset",
+      show_hint: "Ipakita ang pahiwatig",
+      done: "Tapos na",
+      tools_size: "Laki ng teksto",
+      tools_colors: "Mga kulay",
+      tools_spacing: "Espasyo",
+      tools_font: "Uri ng titik",
+      tools_focus: "Fokus sa pagbasa",
+      tools_lens: "Lente",
+      tools_speed: "Bilis ng boses",
+      tools_motion: "Galaw",
+      tools_normal: "Karaniwan",
+      tools_larger: "Mas malaki",
+      tools_largest: "Pinakamalaki",
+      tools_high_contrast: "Mataas na kontrast",
+      tools_soft: "Banayad",
+      tools_dark: "Madilim",
+      tools_wider: "Mas maluwag",
+      tools_ruler: "Gabay sa linya",
+      tools_slower: "Mas mabagal",
+      tools_faster: "Mas mabilis",
+      about_file: "Tungkol sa file na ito",
+      keep_results: "Panatilihin ang resulta ko",
+      switch_pathway: "Palitan ang landas",
+      print: "I-print",
+      undo: "Ibalik",
+      hide_hint: "Itago ang pahiwatig",
+      speak_sentence: "Basahin ang pangungusap",
+      backspace: "Burahin ang huli",
+      start_timer: "Simulan ang timer",
+      show_worked_example: "Ipakita ang halimbawa",
+      hide_worked_example: "Itago ang halimbawa",
+      copy_tsv: "Kopyahin para sa spreadsheet",
+      tools_ocean: "Karagatan",
+      tools_sunny: "Maaraw",
+      tools_forest: "Gubat",
+      tools_rose: "Rosas",
+      stop_check: "Tapusin ang pagsusuri",
+      confirm_stop: "Nakatatanda: pindutin ulit upang tapusin",
+      skip_audio: "Laktawan ang pagsubok ng tunog",
+      choices: "Mga pagpipilian",
+      save_results: "I-save ang resulta ko",
+      tools_look: "Hitsura",
+      tools_read: "Pagbasa",
+      tools_access: "Aksesibilidad",
+      tools_custom: "Sariling laki at kulay",
+      tools_exact: "Eksaktong laki",
+      tools_bg: "Likuran",
+      tools_text: "Teksto",
+      cover_answer: "Takpan ang sagot",
+      progress: "Pag-usad",
+      read_aloud: "Basahin nang malakas",
+      how_to_play: "Paano laruin",
+      stop_audio: "Ihinto ang tunog",
+      show_word: "Ipakita ang salita",
+      hide_word: "Itago ang salita",
+      first_letter_hint: "Pahiwatig sa unang titik",
+      show_vowels: "Ipakita ang patinig",
+      show_more: "Ipakita pa",
+      show_how: "Ipakita kung paano",
+      put_back: "Ibalik sa lagayan",
+      hear_letter: "Pakinggan ang titik",
+      play_my_sounds: "Patugtugin ang mga tunog ko",
+      practice_missed: "Sanayin ulit ang namiss",
+      other_saves: "Ibang paraan ng pag-save",
+      send_work: "Ipadala sa guro",
+      try_sending_again: "Subukang ipadala ulit",
+      keep_going: "Magpatuloy pa",
+      continue_here: "Magpatuloy rito",
+      add_name: "Magdagdag ng pangalan",
+      start_without_name: "Magsimula nang walang pangalan",
+      confirm_start_over: "Magsimulang muli? Mabubura ang mga sagot na hindi pa na-save.",
+      confirm_practice_again: "Magsanay ulit? Mabubura ang mga resultang hindi pa na-save.",
+      confirm_stop_check: "Tapusin nang maaga ang pagsusuri? Mananatiling blangko ang walang sagot.",
+      confirm_no_name: "Walang nakalagay na pangalan. Maglagay ng pangalan o magsimula nang wala.",
+      go_back_try: "Subukan ngayon",
+      sound_failed: "Hindi mapatugtog ang tunog na ito. Suriin ang lakas o subukan ulit.",
+      two_tabs_notice: "Bukas ang file na ito sa ibang tab. Gamitin iyon o pindutin ang Magpatuloy rito.",
+      storage_off_notice: "Hindi mai-save ng browser ang puwesto mo. I-save ang gawa mo pagkatapos.",
+      no_voice_notice: "Walang boses ng device na magagamit dito.",
+      bonus_practice_notice: "Dagdag na pagsasanay: hindi magbabago ang naka-save mong marka.",
+      work_saved_notice: "Handa nang i-save o ipakita sa guro ang gawa mo.",
+      copy_code: "Kopyahin ang code",
+      qr_fallback_heading: "Kung hindi gumana ang scan",
     } },
   };
   var WORD_SOUND_CODES = SUPPORTED_LANGUAGES.concat(Object.keys(WORD_SOUND_TEXT_PACKS));
+  var ALL_LANGUAGES = WORD_SOUND_CODES.slice();
   function normalizeHomeLanguages(langs, glossary, wordSounds) {
     var allowed = wordSounds ? WORD_SOUND_CODES : SUPPORTED_LANGUAGES;
     var out = [];
@@ -2232,7 +3435,15 @@
     ln: 'Tángá makomi na motindo oyo ebongi na yo.',
     rw: 'Soma umwandiko ku muvuduko ukunogeye.',
     rn: 'Soma igisomwa ku muvuduko ukubereye.',
-    ps: 'متن په خپل سرعت ولوله.'
+    ps: 'متن په خپل سرعت ولوله.',
+    uk: "Читай текст у власному темпі.",
+    ru: "Читай текст в своём темпе.",
+    hi: "पाठ को अपनी गति से पढ़ो।",
+    bn: "নিজের গতিতে লেখাটি পড়ো।",
+    ur: "متن کو اپنی رفتار سے پڑھو۔",
+    ne: "पाठलाई आफ्नै गतिमा पढ।",
+    ko: "자신의 속도에 맞춰 글을 읽어 보세요.",
+    tl: "Basahin ang teksto sa sarili mong bilis.",
   };
   // Only ship phrases for the chosen class activity and delivery method.
   // Keep prompts independent of the answer, letter position or current math step.
@@ -2362,13 +3573,89 @@
       received: 'ستا کار ترلاسه شو. اوس دا پاڼه تړلی شې.', retry: 'بیا یې ولېږه',
       wait: 'لا تایید نه دی راغلی. بیا یې ولېږه یا فایل د ښوونکي لپاره خوندي کړه.',
       unavailable: 'لېږل شوني نه دي. کله چې کار پای ته ورسوې، فایل د ښوونکي لپاره خوندي کړه.'
+    },
+    uk: {
+      vocab_meaning: "Вибери значення слова.", math_ccc: "Обчисли й запиши відповідь.",
+      hint: "Підказка", example: "Приклад",
+      rhyming: "Яке слово римується з цим?", isolation: "Послухай слово й вибери потрібний звук.",
+      auto_intro: "Після завершення твої відповіді та кодове ім’я автоматично надішлються вчителю. Дочекайся підтвердження.",
+      received: "Роботу отримано. Можеш закрити цю сторінку.", retry: "Надіслати ще раз",
+      wait: "Підтвердження ще немає. Надішли ще раз або збережи файл для вчителя.",
+      unavailable: "Надіслати не вдалося. Після завершення збережи файл для вчителя."
+    },
+    ru: {
+      vocab_meaning: "Выбери значение слова.", math_ccc: "Вычисли и запиши ответ.",
+      hint: "Подсказка", example: "Пример",
+      rhyming: "Какое слово рифмуется с этим?", isolation: "Послушай слово и выбери нужный звук.",
+      auto_intro: "После завершения твои ответы и кодовое имя автоматически отправятся учителю. Дождись подтверждения.",
+      received: "Работа получена. Можно закрыть эту страницу.", retry: "Отправить ещё раз",
+      wait: "Подтверждения ещё нет. Отправь ещё раз или сохрани файл для учителя.",
+      unavailable: "Отправка недоступна. В конце сохрани файл для учителя."
+    },
+    hi: {
+      vocab_meaning: "शब्द का अर्थ चुनो।", math_ccc: "हल करो और उत्तर लिखो।",
+      hint: "संकेत", example: "उदाहरण",
+      rhyming: "कौन-सा शब्द इसके साथ तुक मिलाता है?", isolation: "शब्द सुनो और पूछा गया स्वर या ध्वनि चुनो।",
+      auto_intro: "पूरा होने पर तुम्हारे उत्तर और कोड नाम अपने आप शिक्षक को भेजे जाएँगे। पुष्टि की प्रतीक्षा करो।",
+      received: "तुम्हारा काम मिल गया है। अब यह पेज बंद कर सकते हो।", retry: "फिर से भेजो",
+      wait: "अभी पुष्टि नहीं मिली। फिर से भेजो या फ़ाइल सेव करके शिक्षक को दो।",
+      unavailable: "भेजना संभव नहीं है। पूरा होने पर फ़ाइल सेव करके शिक्षक को दो।"
+    },
+    bn: {
+      vocab_meaning: "শব্দটির অর্থ বেছে নাও।", math_ccc: "হিসাব করো এবং উত্তর লেখো।",
+      hint: "ইঙ্গিত", example: "উদাহরণ",
+      rhyming: "কোন শব্দটির সঙ্গে এটির ছন্দ মেলে?", isolation: "শব্দটি শোনো এবং চাওয়া ধ্বনিটি বেছে নাও।",
+      auto_intro: "শেষ হলে তোমার উত্তর ও ছদ্মনাম স্বয়ংক্রিয়ভাবে শিক্ষকের কাছে চলে যাবে। নিশ্চিত হওয়ার জন্য অপেক্ষা করো।",
+      received: "তোমার কাজ পাওয়া গেছে। এখন এই পাতা বন্ধ করতে পারো।", retry: "আবার পাঠাও",
+      wait: "এখনো নিশ্চিতকরণ আসেনি। আবার পাঠাও বা ফাইল সংরক্ষণ করে শিক্ষককে দাও।",
+      unavailable: "পাঠানো যাচ্ছে না। শেষ হলে ফাইল সংরক্ষণ করে শিক্ষককে দাও।"
+    },
+    ur: {
+      vocab_meaning: "لفظ کا مطلب چنو۔", math_ccc: "حساب کرو اور جواب لکھو۔",
+      hint: "اشارہ", example: "مثال",
+      rhyming: "کون سا لفظ اس کے ہم قافیہ ہے؟", isolation: "لفظ سنو اور پوچھی گئی آواز چنو۔",
+      auto_intro: "مکمل ہونے پر تمہارے جوابات اور خفیہ نام خود بخود استاد کو بھیجے جائیں گے۔ تصدیق کا انتظار کرو۔",
+      received: "تمہارا کام موصول ہو گیا ہے۔ اب یہ صفحہ بند کر سکتے ہو۔", retry: "دوبارہ بھیجو",
+      wait: "ابھی تصدیق نہیں ہوئی۔ دوبارہ بھیجو یا فائل محفوظ کر کے استاد کو دو۔",
+      unavailable: "بھیجنا ممکن نہیں۔ مکمل ہونے پر فائل محفوظ کر کے استاد کو دو۔"
+    },
+    ne: {
+      vocab_meaning: "शब्दको अर्थ छान।", math_ccc: "हिसाब गर अनि उत्तर लेख।",
+      hint: "संकेत", example: "उदाहरण",
+      rhyming: "कुन शब्द यससँग मिल्छ?", isolation: "शब्द सुन अनि सोधिएको आवाज छान।",
+      auto_intro: "सकिएपछि तिम्रो उत्तर र गोप्य नाम स्वतः शिक्षककहाँ पठाइनेछ। पुष्टिको प्रतीक्षा गर।",
+      received: "तिम्रो काम प्राप्त भयो। अब यो पृष्ठ बन्द गर्न सक्छौ।", retry: "फेरि पठाऊ",
+      wait: "पुष्टि आएको छैन। फेरि पठाऊ वा फाइल सुरक्षित राखेर शिक्षकलाई देऊ।",
+      unavailable: "पठाउन सकिएन। सकिएपछि फाइल सुरक्षित राखेर शिक्षकलाई देऊ।"
+    },
+    ko: {
+      vocab_meaning: "낱말의 뜻을 고르세요.", math_ccc: "계산하고 답을 쓰세요.",
+      hint: "힌트", example: "예시",
+      rhyming: "이 단어와 끝소리가 같은 단어는 무엇인가요?", isolation: "단어를 듣고 묻는 소리를 고르세요.",
+      auto_intro: "끝나면 답과 별명이 선생님께 자동으로 전송됩니다. 확인 메시지를 기다려 주세요.",
+      received: "활동이 잘 도착했어요. 이제 이 페이지를 닫아도 됩니다.", retry: "다시 보내기",
+      wait: "아직 확인이 오지 않았어요. 다시 보내거나 파일을 저장해 선생님께 주세요.",
+      unavailable: "보낼 수 없어요. 끝나면 파일을 저장해 선생님께 주세요."
+    },
+    tl: {
+      vocab_meaning: "Piliin ang kahulugan ng salita.", math_ccc: "Kuwentahin at isulat ang sagot.",
+      hint: "Pahiwatig", example: "Halimbawa",
+      rhyming: "Aling salita ang katugma nito?", isolation: "Pakinggan ang salita at piliin ang hinihinging tunog.",
+      auto_intro: "Pagkatapos mo, awtomatikong ipapadala sa guro ang mga sagot at palayaw mo. Maghintay ng kumpirmasyon.",
+      received: "Natanggap na ang gawa mo. Maaari mo nang isara ang pahinang ito.", retry: "Ipadala ulit",
+      wait: "Wala pang kumpirmasyon. Subukang ipadala ulit o i-save ang file para sa guro.",
+      unavailable: "Hindi maipadala. Pagkatapos mo, i-save ang file para sa guro."
     }
   };
   function bilingualBundle(homeLanguages, rawGlossary, activities, classDelivery) {
-    var wordSounds = Array.isArray(activities) && activities.some(function (id) {
-      return Object.prototype.hasOwnProperty.call(WORD_SOUND_DIRECTIONS.es, id) || ['orthography', 'isolation', 'manipulation', 'rhyming', 'sound_sort', 'word_families'].indexOf(id) >= 0;
-    });
-    var codes = normalizeHomeLanguages(homeLanguages, rawGlossary, wordSounds);
+    var extended = classDelivery === 'all' || (Array.isArray(activities) && activities.some(function (id) {
+      return Object.prototype.hasOwnProperty.call(WORD_SOUND_DIRECTIONS.es, id)
+        || ['orthography', 'isolation', 'manipulation', 'rhyming', 'sound_sort', 'word_families',
+          'read_along', 'maze_reading', 'choice_board', 'concept_sort', 'sequence_order', 'tiered_writing',
+          'compiled_quiz', 'compiled_cloze', 'branching_adventure', 'anchor_study'].indexOf(id) >= 0
+        || /^(?:life|manip|sel|stem)_/.test(String(id || ''));
+    }));
+    var codes = normalizeHomeLanguages(homeLanguages, rawGlossary, extended);
     if (!codes.length) return null;
     var packs = {};
     codes.forEach(function (code) {
@@ -2381,7 +3668,6 @@
         dir: src.dir,
         strings: Object.assign({}, src.strings),
       };
-      if (WORD_SOUND_TEXT_PACKS[code]) packs[code].strings.intro_check = src.strings.intro;
       var help = CLASS_GUIDANCE[code];
       if ((classDelivery === 'link' || classDelivery === 'file') && help) {
         packs[code].classNotes = { file: src.strings.done_last_step };
@@ -2440,6 +3726,14 @@
       rw: 'Umva cyangwa usome witonze, maze usubize buri kibazo uko ushoboye.',
       rn: 'Umviriza canke usome witonze, maze wishure ikibazo cose uko ushoboye.',
       ps: '\u067e\u0647 \u067e\u0627\u0645 \u0633\u0631\u0647 \u0648\u0627\u0648\u0631\u0626 \u06cc\u0627 \u0648\u0644\u0648\u0644\u0626 \u0627\u0648 \u0647\u0631\u06d0 \u067e\u0648\u069a\u062a\u0646\u06d0 \u062a\u0647 \u0685\u0648\u0645\u0631\u0647 \u0686\u06d0 \u06a9\u0648\u0644\u06cc \u0634\u0626 \u069a\u0647 \u0681\u0648\u0627\u0628 \u0648\u0631\u06a9\u0693\u0626.',
+      uk: "Уважно слухай або читай і відповідай на кожне запитання якнайкраще.",
+      ru: "Внимательно слушай или читай и отвечай на каждый вопрос как можно лучше.",
+      hi: "ध्यान से सुनो या पढ़ो और हर सवाल का सबसे अच्छा जवाब दो।",
+      bn: "মন দিয়ে শোনো বা পড়ো এবং প্রতিটি প্রশ্নের যথাসাধ্য উত্তর দাও।",
+      ur: "غور سے سنو یا پڑھو اور ہر سوال کا بہترین جواب دو۔",
+      ne: "ध्यान दिएर सुन वा पढ अनि हरेक प्रश्नको सकेजति राम्रो उत्तर देऊ।",
+      ko: "잘 듣거나 읽고 각 질문에 최선을 다해 답해 보세요.",
+      tl: "Makinig o magbasa nang mabuti at sagutin ang bawat tanong sa abot ng makakaya mo.",
     };
 
     var activeCode = '';
@@ -2578,13 +3872,59 @@
       'your name': 'learner_label',
       'type a name instead': 'type_name_instead',
       'pick a code name instead': 'pick_code_instead',
+      'stop audio': 'stop_audio',
+      'show word': 'show_word',
+      'hide word': 'hide_word',
+      'first letter hint': 'first_letter_hint',
+      'show vowels': 'show_vowels',
+      'show more': 'show_more',
+      'show how': 'show_how',
+      'put back': 'put_back',
+      'hear the letter': 'hear_letter',
+      'hear it slowly': 'tools_slower',
+      'play my sounds': 'play_my_sounds',
+      'play my spellings': 'play_my_sounds',
+      'empty the boxes': 'clear',
+      'empty the slots': 'clear',
+      'check spelling': 'check',
+      'keep going': 'keep_going',
+      'continue here': 'continue_here',
+      'add a name': 'add_name',
+      'start without a name': 'start_without_name',
+      'other ways to save': 'other_saves',
+      'send to teacher': 'send_work',
+      'try sending again': 'try_sending_again',
+      'stop check': 'stop_check',
+      'stop now': 'stop_check',
+      'hear directions': 'read_aloud',
+      'copy code': 'copy_code',
+      'if the scan does not work': 'qr_fallback_heading',
+      'hide': 'close',
+      'i traced it': 'done',
+      'undo stroke': 'undo',
+      'start again': 'clear',
+      'skip (not traced)': 'skip',
+      'skip the lowercase letter': 'skip',
+      'trace next stroke': 'next',
+      'play again': 'listen_again',
+      'try it now': 'go_back_try',
     };
     // 2026-12-09: the first line of the two code-name lists (an <option> can show no subtitle, so its text gains the
     // home-language words after the English; the English is kept in data-en and put back for English).
     var pickerMap = { 'learner-adj': 'pick_adjective', 'learner-animal': 'pick_animal' };
 
+    var syncing = false;
+    var observeTarget = function () {
+      if (!obs || !doc) return;
+      var target = doc.body || (doc.getElementById && doc.getElementById('app'));
+      if (!target) return;
+      try { obs.observe(target, { childList: true, subtree: true, characterData: true, attributes: true, attributeFilter: ['hidden', 'class'] }); } catch (_) {}
+    };
     var syncChrome = function () {
-      if (!doc || typeof doc.querySelectorAll !== 'function') return;
+      if (syncing || !doc || typeof doc.querySelectorAll !== 'function') return;
+      syncing = true;
+      if (obs) { try { obs.disconnect(); } catch (_) {} }
+      try {
       var p = activeCode && packs[activeCode] ? packs[activeCode] : null;
       var s = (p && p.strings) || null;
       var dirAttr = p && p.dir === 'rtl' ? 'rtl' : 'ltr';
@@ -2607,7 +3947,7 @@
           note.previousElementSibling.hidden = !!phrase;
         }
       }
-      var meters = doc.querySelectorAll('[role="progressbar"][aria-label="Progress"]');
+      var meters = doc.querySelectorAll('[role="progressbar"][aria-label="Progress"],[role="progressbar"][aria-label="Bonus practice progress"]');
       for (var j = 0; j < meters.length; j++) {
         if (s && s.progress) meters[j].setAttribute('aria-description', s.progress);
         else meters[j].removeAttribute('aria-description');
@@ -2634,19 +3974,64 @@
         var node = nodes[i];
         if (!node || !node.hasAttribute) continue;
         if (node.hasAttribute('data-bilingual-lang')) continue;
-        // Never match assessment alternatives (even a word like "start") to interface actions.
+        // Keep assessment choices, English decoding targets, letter/sound tiles, and font names intact.
         if (opts.controlsOnly && (node.id === 'b-bi' || node.closest('#r-choices'))) continue;
-        if (node.hasAttribute('data-tools-open') || node.hasAttribute('data-bar-audio-speed')) {
-          var toolLabel = s && (node.hasAttribute('data-tools-open') ? s.reading_tools : s.tools_slower);
+        if (node.hasAttribute('data-tool') && /^font-(?!0$)/.test(String(node.getAttribute('data-tool') || ''))) continue;
+        if (!node.hasAttribute('data-bi-key') && !node.hasAttribute('data-read-aloud')) {
+          if (node.hasAttribute('data-choice') || node.hasAttribute('data-ws-tile') || node.hasAttribute('data-map-tile')
+            || node.hasAttribute('data-seg-tile') || node.hasAttribute('data-ws-box') || node.hasAttribute('data-map-slot')
+            || node.hasAttribute('data-seg-box') || (node.hasAttribute('data-key') && node.getAttribute('data-key') !== 'next')
+            || (node.closest && node.closest('#r-choices,.choices,[data-choices],[data-word-wins],[data-decode-target]'))) continue;
+        }
+        if (node.hasAttribute('data-tools-open') || node.hasAttribute('data-bar-audio-speed') || (node.classList && node.classList.contains('fw-q'))) {
+          var toolLabel = s && (node.hasAttribute('data-tools-open') ? s.reading_tools
+            : node.hasAttribute('data-bar-audio-speed') ? s.tools_slower : s.how_to_play);
           if (toolLabel) node.setAttribute('aria-description', toolLabel);
           else node.removeAttribute('aria-description');
           continue;
         }
         var raw = String(node.textContent || '').replace(/\s+/g, ' ').trim().toLowerCase();
-        var key = Object.prototype.hasOwnProperty.call(chromeMap, raw) ? chromeMap[raw] : '';
+        var clean = raw.replace(/^[\u25a0\u25b6\u21a9\u232b\s]+/, '').trim();
+        var key = node.getAttribute('data-bi-key') || '';
+        if (!key && Object.prototype.hasOwnProperty.call(chromeMap, raw)) key = chromeMap[raw];
+        if (!key && clean !== raw && Object.prototype.hasOwnProperty.call(chromeMap, clean)) key = chromeMap[clean];
+        if (!key && /^practice the \d+ you missed$/.test(clean)) key = 'practice_missed';
         if (node.hasAttribute('data-copy-tsv') && raw === 'copy for a spreadsheet') key = 'copy_tsv';
         else if (node.hasAttribute('data-lt-tab-btn')) key = 'tools_' + node.getAttribute('data-lt-tab-btn');
-        else if (node.closest('.lt-panel')) {
+        else if (node.hasAttribute('data-player-stop-audio')) key = 'stop_audio';
+        else if (node.hasAttribute('data-retry-missed')) key = 'practice_missed';
+        else if (node.hasAttribute('data-retry-send')) key = 'try_sending_again';
+        else if (node.hasAttribute('data-continue-here')) key = 'continue_here';
+        else if (node.hasAttribute('data-name-prompt-add')) key = 'add_name';
+        else if (node.hasAttribute('data-name-prompt-skip')) key = 'start_without_name';
+        else if (node.hasAttribute('data-start-over-keep')) key = raw === 'keep my results' ? 'keep_results' : 'keep_going';
+        else if (node.hasAttribute('data-practice-keep') || node.hasAttribute('data-check-again-no')) key = 'keep_results';
+        else if (node.hasAttribute('data-practice-start-over') || node.hasAttribute('data-start-over-yes') || node.hasAttribute('data-check-again-yes') || node.hasAttribute('data-check-again')) key = 'start_over';
+        else if (node.hasAttribute('data-stop-no')) key = 'keep_going';
+        else if (node.hasAttribute('data-stop') || node.hasAttribute('data-stop-yes')) key = 'stop_check';
+        else if (node.hasAttribute('data-help-repeat') || node.hasAttribute('data-teach-replay')) key = 'listen_again';
+        else if (node.hasAttribute('data-teach-return')) key = 'go_back_try';
+        else if (node.hasAttribute('data-check-hear')) key = 'read_aloud';
+        else if (node.hasAttribute('data-qr-toggle')) key = 'show_teacher';
+        else if (node.hasAttribute('data-qr-copy')) key = 'copy_code';
+        else if (node.hasAttribute('data-qr-hide')) key = 'close';
+        else if (node.hasAttribute('data-save-json')) key = 'save_work';
+        else if (node.hasAttribute('data-save-csv')) key = (raw === 'save my results' || raw === 'save spreadsheet (csv)') ? 'save_results' : 'save_work';
+        else if (node.hasAttribute('data-ws-put-back') || node.hasAttribute('data-seg-put-back') || node.hasAttribute('data-map-put-back')) key = 'put_back';
+        else if (node.hasAttribute('data-trace-demo')) key = 'show_how';
+        else if (node.hasAttribute('data-trace-undo')) key = 'undo';
+        else if (node.hasAttribute('data-trace-done')) key = 'done';
+        else if (node.hasAttribute('data-trace-skip-lowercase')) key = 'skip';
+        else if (node.hasAttribute('data-trace-step')) key = 'next';
+        else if (node.hasAttribute('data-ws-hint')) {
+          key = clean === 'hide word' ? 'hide_word' : clean === 'show word' ? 'show_word'
+            : clean === 'first letter hint' ? 'first_letter_hint' : clean === 'show vowels' ? 'show_vowels'
+            : clean === 'show more' ? 'show_more' : clean === 'show how' ? 'show_how' : 'show_hint';
+        } else if (node.tagName === 'SUMMARY' && node.parentNode && node.parentNode.hasAttribute) {
+          if (node.parentNode.hasAttribute('data-qr-code-fold')) key = 'qr_fallback_heading';
+          else if (node.parentNode.hasAttribute('data-more-saves') && !node.parentNode.hasAttribute('data-grown-ups')) key = 'other_saves';
+        }
+        if (!key && node.closest && node.closest('.lt-panel')) {
           if (/^(ocean|sunny|forest|rose)$/.test(raw)) key = 'tools_' + raw;
           else if (raw === 'slower (0.75x)') key = 'tools_slower';
           else if (raw === 'custom size & colors') key = 'tools_custom';
@@ -2669,15 +4054,88 @@
           if (node.hasAttribute('data-vocab-hint') && raw === 'hint') label = p.classNotes.hint || label;
           if (node.hasAttribute('data-vocab-example-btn') && raw === 'example') label = p.classNotes.example || label;
         }
+        var isHeadingSpan = node.classList && (node.classList.contains('lt-l') || node.classList.contains('lt-h'));
+        var ariaTarget = isHeadingSpan && node.id && doc.querySelector
+          ? (doc.querySelector('[role="group"][aria-labelledby="' + node.id + '"],section[aria-labelledby="' + node.id + '"]') || null)
+          : node;
         if (label) {
           node.setAttribute('data-bi-label', label);
           node.setAttribute('data-bi-dir', dirAttr);
-          node.setAttribute('aria-description', label);
-        } else if (node.hasAttribute('data-bi-label')) {
-          node.removeAttribute('data-bi-label');
-          node.removeAttribute('data-bi-dir');
-          node.removeAttribute('aria-description');
+          if (isHeadingSpan) node.removeAttribute('aria-description');
+          if (ariaTarget) ariaTarget.setAttribute('aria-description', label);
+        } else {
+          if (node.hasAttribute('data-bi-label')) {
+            node.removeAttribute('data-bi-label');
+            node.removeAttribute('data-bi-dir');
+          }
+          if (ariaTarget && ariaTarget.hasAttribute('aria-description')) ariaTarget.removeAttribute('aria-description');
+          if (isHeadingSpan && node.hasAttribute('aria-description')) node.removeAttribute('aria-description');
         }
+      }
+      // Priority #1 companion notes for dynamic hints, confirmations, error recovery, and results (never mutates English textContent).
+      var msgHosts = doc.querySelectorAll('[data-bi-msg],#start-over-text,#practice-again-text,#check-stop-text,#check-again-text,#name-prompt-text,[data-feedback],[data-sound-failed],[data-store-off],[data-two-tabs] .status,[data-tools-no-voice],[data-bonus-retry-banner],[data-end-score-hidden] p,[data-help-check-finish] p,.help-ladder-msg,[data-file-status]');
+      var wantedNotes = [];
+      for (var m = 0; m < msgHosts.length; m++) {
+        var host = msgHosts[m];
+        if (!host || !host.parentNode) continue;
+        var nextSib = host.nextElementSibling;
+        if (nextSib && nextSib.hasAttribute && nextSib.hasAttribute('data-class-note')) continue;
+        var visibleHost = !host.hidden && !(host.closest && host.closest('[hidden]'));
+        var hostTxt = String(host.textContent || '').replace(/\s+/g, ' ').trim();
+        var mKey = '';
+        if (p && s && visibleHost && hostTxt) {
+          mKey = host.getAttribute('data-bi-msg') || '';
+          if (!mKey) {
+            if (host.id === 'start-over-text') mKey = /results/i.test(hostTxt) ? 'confirm_practice_again' : 'confirm_start_over';
+            else if (host.id === 'practice-again-text' || host.id === 'check-again-text') mKey = 'confirm_practice_again';
+            else if (host.id === 'check-stop-text') mKey = 'confirm_stop_check';
+            else if (host.id === 'name-prompt-text') mKey = 'confirm_no_name';
+            else if (host.hasAttribute('data-sound-failed')) mKey = 'sound_failed';
+            else if (host.hasAttribute('data-store-off')) mKey = 'storage_off_notice';
+            else if (host.hasAttribute('data-tools-no-voice')) mKey = 'no_voice_notice';
+            else if (host.hasAttribute('data-bonus-retry-banner')) mKey = 'bonus_practice_notice';
+            else if (host.closest && host.closest('[data-two-tabs]')) mKey = 'two_tabs_notice';
+            else if (host.closest && (host.closest('[data-end-score-hidden]') || host.closest('[data-help-check-finish]'))) mKey = 'work_saved_notice';
+            else if (host.hasAttribute('data-feedback')) {
+              if (host.classList && host.classList.contains('ok')) mKey = 'correct';
+              else if (/try once more|try again|not quite|almost|fix the boxes|take out|change your/i.test(hostTxt)) mKey = 'try_again';
+              else if ((host.classList && host.classList.contains('warn')) || /answer|the word is|spelled|sounds are|missing letter/i.test(hostTxt)) mKey = 'missed';
+            } else if (host.classList && host.classList.contains('help-ladder-msg')) {
+              if (/listen again/i.test(hostTxt)) mKey = 'listen_again';
+              else if (/slower/i.test(hostTxt)) mKey = 'tools_slower';
+              else mKey = 'hint_heading';
+            } else if (host.hasAttribute('data-file-status')) {
+              if (host.classList && host.classList.contains('warn') && /cannot save|browser|place/i.test(hostTxt)) mKey = 'storage_off_notice';
+              else if (/could not send|no receipt/i.test(hostTxt)) mKey = 'try_sending_again';
+              else if (/saved|sent|copied|saving/i.test(hostTxt)) mKey = 'work_saved_notice';
+            }
+          }
+        }
+        var mText = mKey && s && typeof s[mKey] === 'string' ? s[mKey] : '';
+        var existing = nextSib && nextSib.hasAttribute && nextSib.getAttribute('data-bi-companion') === '1' ? nextSib : null;
+        if (mText) {
+          if (!existing) {
+            existing = el('p', { class: 'bi-note', 'data-bi-companion': '1' });
+            host.parentNode.insertBefore(existing, host.nextSibling);
+          }
+          existing.setAttribute('lang', p.code);
+          existing.setAttribute('dir', dirAttr);
+          existing.setAttribute('data-bi-msg-key', mKey);
+          if (existing.textContent !== mText) existing.textContent = mText;
+          wantedNotes.push(existing);
+        } else if (existing && existing.parentNode) {
+          existing.parentNode.removeChild(existing);
+        }
+      }
+      var allCompanions = doc.querySelectorAll('[data-bi-companion="1"]');
+      for (var cIdx = 0; cIdx < allCompanions.length; cIdx++) {
+        if (wantedNotes.indexOf(allCompanions[cIdx]) < 0 && allCompanions[cIdx].parentNode) {
+          allCompanions[cIdx].parentNode.removeChild(allCompanions[cIdx]);
+        }
+      }
+      } finally {
+        syncing = false;
+        observeTarget();
       }
     };
 
@@ -2689,7 +4147,7 @@
       var MO = (doc.defaultView && doc.defaultView.MutationObserver) || (typeof MutationObserver === 'function' ? MutationObserver : null);
       if (!MO) return;
       obs = new MO(function () { syncChrome(); });
-      try { obs.observe(target, { childList: true, subtree: true, characterData: true }); } catch (_) { obs = null; }
+      observeTarget();
     };
 
     var setLang = function (code, quiet) {
@@ -3009,11 +4467,21 @@
     return SUPPORTED_LANGUAGES.map(function (c) { return LANGUAGES[c]; }).filter(Boolean);
   }
 
+  function listAllLanguages() {
+    return ALL_LANGUAGES.map(function (c) { return LANGUAGES[c] || WORD_SOUND_TEXT_PACKS[c]; }).filter(Boolean);
+  }
+
+  function getLanguagePack(code) {
+    var c = String(code || '').trim().toLowerCase().slice(0, 12);
+    if (/[-_]/.test(c)) c = c.split(/[-_]/)[0];
+    return LANGUAGES[c] || WORD_SOUND_TEXT_PACKS[c] || null;
+  }
+
   function renderBilingualPreview(doc, hostEl, selectedCodes, opts) {
     if (!doc || !hostEl) return null;
     var o = opts && typeof opts === 'object' ? opts : {};
     var isCheck = o.mode === 'probe' || o.mode === 'check' || o.isCheck === true;
-    var codes = normalizeHomeLanguages(selectedCodes || [], null, o.wordSounds);
+    var codes = normalizeHomeLanguages(selectedCodes || [], null, !!(o.wordSounds || o.allLanguages));
     var isPillList = !!(hostEl.classList && hostEl.classList.contains('pill-list'));
     var box = null;
     if (!isPillList && typeof hostEl.querySelector === 'function') {
@@ -3144,8 +4612,9 @@
 
   function createBilingualPickerControl(doc, options) {
     var o = options || {};
-    var available = o.wordSounds ? WORD_SOUND_CODES : SUPPORTED_LANGUAGES;
-    var initial = normalizeHomeLanguages(o.selected || [], null, o.wordSounds);
+    var ext = !!(o.wordSounds || o.allLanguages);
+    var available = ext ? WORD_SOUND_CODES : SUPPORTED_LANGUAGES;
+    var initial = normalizeHomeLanguages(o.selected || [], null, ext);
     var fieldset = doc.createElement('fieldset');
     fieldset.className = o.className || 'bi-picker';
     var legend = doc.createElement('legend');
@@ -3155,7 +4624,7 @@
     var getSelected = function () {
       return available.filter(function (c) { return inputs[c] && inputs[c].checked; });
     };
-    var previewOpts = { mode: o.mode, isCheck: o.isCheck, wordSounds: o.wordSounds };
+    var previewOpts = { mode: o.mode, isCheck: o.isCheck, wordSounds: o.wordSounds, allLanguages: o.allLanguages };
     var notify = function () {
       var chosen = getSelected();
       renderBilingualPreview(doc, fieldset, chosen, previewOpts);
@@ -3181,7 +4650,7 @@
         if (syncOpts.mode !== undefined) previewOpts.mode = syncOpts.mode;
         if (syncOpts.isCheck !== undefined) previewOpts.isCheck = syncOpts.isCheck;
       }
-      var chosen = normalizeHomeLanguages(codes || [], null, o.wordSounds);
+      var chosen = normalizeHomeLanguages(codes || [], null, ext);
       available.forEach(function (c) {
         if (inputs[c]) inputs[c].checked = chosen.indexOf(c) >= 0;
       });
@@ -3205,10 +4674,19 @@
     rw: 'Umva cyangwa usome witonze, maze usubize buri kibazo uko ushoboye.',
     rn: 'Umviriza canke usome witonze, maze wishure ikibazo cose uko ushoboye.',
     ps: '\u067e\u0647 \u067e\u0627\u0645 \u0633\u0631\u0647 \u0648\u0627\u0648\u0631\u0626 \u06cc\u0627 \u0648\u0644\u0648\u0644\u0626 \u0627\u0648 \u0647\u0631\u06d0 \u067e\u0648\u069a\u062a\u0646\u06d0 \u062a\u0647 \u0685\u0648\u0645\u0631\u0647 \u0686\u06d0 \u06a9\u0648\u0644\u06cc \u0634\u0626 \u069a\u0647 \u0681\u0648\u0627\u0628 \u0648\u0631\u06a9\u0693\u0626.',
+    uk: "Уважно слухай або читай і відповідай на кожне запитання якнайкраще.",
+    ru: "Внимательно слушай или читай и отвечай на каждый вопрос как можно лучше.",
+    hi: "ध्यान से सुनो या पढ़ो और हर सवाल का सबसे अच्छा जवाब दो।",
+    bn: "মন দিয়ে শোনো বা পড়ো এবং প্রতিটি প্রশ্নের যথাসাধ্য উত্তর দাও।",
+    ur: "غور سے سنو یا پڑھو اور ہر سوال کا بہترین جواب دو۔",
+    ne: "ध्यान दिएर सुन वा पढ अनि हरेक प्रश्नको सकेजति राम्रो उत्तर देऊ।",
+    ko: "잘 듣거나 읽고 각 질문에 최선을 다해 답해 보세요.",
+    tl: "Makinig o magbasa nang mabuti at sagutin ang bawat tanong sa abot ng makakaya mo.",
   };
-  SUPPORTED_LANGUAGES.forEach(function (lc) {
-    if (LANGUAGES[lc] && LANGUAGES[lc].strings && !LANGUAGES[lc].strings.intro_check && CHECK_INTROS[lc]) {
-      LANGUAGES[lc].strings.intro_check = CHECK_INTROS[lc];
+  ALL_LANGUAGES.forEach(function (lc) {
+    var pk = LANGUAGES[lc] || WORD_SOUND_TEXT_PACKS[lc];
+    if (pk && pk.strings && !pk.strings.intro_check && CHECK_INTROS[lc]) {
+      pk.strings.intro_check = CHECK_INTROS[lc];
     }
   });
 
@@ -3219,10 +4697,14 @@
     CONTROL_CSS: CONTROL_CSS,
     BILINGUAL_CSS: BILINGUAL_CSS,
     SUPPORTED_LANGUAGES: SUPPORTED_LANGUAGES,
+    ALL_LANGUAGES: ALL_LANGUAGES,
     LANGUAGES: LANGUAGES,
+    WORD_SOUND_TEXT_PACKS: WORD_SOUND_TEXT_PACKS,
     CHECK_INTROS: CHECK_INTROS,
     listLanguages: listLanguages,
+    listAllLanguages: listAllLanguages,
     listWordSoundsLanguages: listWordSoundsLanguages,
+    getLanguagePack: getLanguagePack,
     maskStudentLabel: maskStudentLabel,
     normalizeStationConfig: normalizeStationConfig,
     normalizeHomeLanguages: normalizeHomeLanguages,

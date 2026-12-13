@@ -26410,9 +26410,26 @@ var createDocPipeline = function(deps) {
       try { window.__alloAuditStage = detail; } catch (_) {}
       window.dispatchEvent(new CustomEvent('alloflow:audit-progress', { detail }));
     });
+    const _auditTelemetryMon = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.PdfRepairMonitor) || null;
+    let _auditTelemetryType = 'unknown';
+    let _auditTelemetryToken = null;
+    let _auditTelemetryDone = false;
+    const _endAuditTelemetry = (status, pageCount, calls) => {
+      if (_auditTelemetryDone || !_auditTelemetryToken || !_auditTelemetryMon || typeof _auditTelemetryMon.endStageTelemetry !== 'function') return;
+      _auditTelemetryDone = true;
+      try {
+        _auditTelemetryMon.endStageTelemetry(_auditTelemetryToken, {
+          status,
+          inputType: _auditTelemetryType,
+          pageCount: Number.isFinite(pageCount) && pageCount > 0 ? Math.floor(pageCount) : 0,
+          calls: Number.isFinite(calls) && calls >= 0 ? Math.floor(calls) : 1,
+        });
+      } catch (_) {}
+    };
     const _finishAuditUi = () => {
       if (_auditUiFinished) return true;
       _auditUiFinished = true;
+      _endAuditTelemetry(_auditSignal && _auditSignal.aborted ? 'cancelled' : 'completed', 0, 1);
       for (const signal of _auditParentSignals) signal.removeEventListener('abort', _abortAudit);
       _auditSignal.removeEventListener('abort', _finishAuditUi);
       if (_activePdfAuditRun === _auditOwner) {
@@ -26442,6 +26459,12 @@ var createDocPipeline = function(deps) {
     const _outputLanguage = (options && options.outputLanguage) || _run.outputLanguage;
     const _runFile = _run.file;
     const _runBase64 = _run.base64;
+    _auditTelemetryType = (_auditTelemetryMon && typeof _auditTelemetryMon.normalizeTelemetryInputType === 'function')
+      ? _auditTelemetryMon.normalizeTelemetryInputType((options && options.mimeType) || (_runFile && _runFile.type) || (options && options.fileName) || (_runFile && _runFile.name) || '')
+      : 'unknown';
+    _auditTelemetryToken = (_auditTelemetryMon && typeof _auditTelemetryMon.startStageTelemetry === 'function')
+      ? _auditTelemetryMon.startStageTelemetry('audit', { inputType: _auditTelemetryType })
+      : null;
     _publishAuditUi(() => setPdfAuditLoading(true));
     _publishAuditStage('prepare', 'Preparing the document…');
     // Estimate audit time based on data size (rough proxy for page count before we know it)
@@ -26482,6 +26505,7 @@ var createDocPipeline = function(deps) {
             // result still returns to the caller. Name it in the log the teacher can copy.
             warnLog('[PDF Audit] Cache hit NOT published — the document intake epoch changed between the click and the cache read, so the modal will not open this attempt (a second attempt after intake settles publishes normally).');
           }
+          _endAuditTelemetry(_auditCancelled() ? 'cancelled' : 'completed', cachedForDocument && cachedForDocument.pageCount, 0);
           _finishAuditUi();
           return _auditCancelled() ? null : cachedForDocument;
         }
@@ -27461,10 +27485,12 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
       _publishAuditStage('finalize', 'Finalizing the score…');
       triangulated._auditFinalized = true;
       if (_cacheKey && !_auditedViaSlices) { try { _writeAuditCache(_cacheKey, triangulated); } catch (_) {} }
+      _endAuditTelemetry(_auditCancelled() ? 'cancelled' : 'completed', triangulated && triangulated.pageCount, _auditorCount || 1);
       _publishAuditUi(() => setPdfAuditResult({ ...triangulated }));
       _finishAuditUi();
       return _auditCancelled() ? null : triangulated;
     } catch (err) {
+      _endAuditTelemetry(_auditCancelled() ? 'cancelled' : 'failed', 0, 1);
       warnLog('[PDF Audit] Failed:', err?.message || err);
       console.error('[PDF Audit] Full error:', err);
       const failureResult = { documentDigest: _runDocumentDigest, score: -1, summary: `Audit failed: ${err?.message || 'Unknown error'}. Retry the audit before starting remediation; a completed baseline audit is required.`, critical: [], serious: [], moderate: [], minor: [], passes: [] };
@@ -28526,19 +28552,36 @@ For every issue, ruleId MUST be one of: document-language, document-title, docum
         }
 
         try { setPdfBatchStep('Tagging ' + f.fileName + '…'); } catch (_) {}
+        const _batchExportMon = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.PdfRepairMonitor) || null;
+        const _batchExportTok = (_batchExportMon && typeof _batchExportMon.startStageTelemetry === 'function')
+          ? _batchExportMon.startStageTelemetry('export', { inputType: 'pdf', pageCount: (f.result && f.result.pageCount) || 0 })
+          : null;
         const bytes = _b64ToBytes(f.base64);
         const tagged = await createTaggedPdf(bytes, f.result, { title: f.fileName.replace(/\.pdf$/i, ''), lang: _fileLang, subject: 'Prepared with AlloFlow accessibility tools (batch); not a certification of conformance' });
         const tBytes = tagged && tagged.bytes ? tagged.bytes : tagged;
-        if (!tBytes) { _taggedNotes.set(f.id, 'failed (no bytes returned)'); continue; }
+        if (!tBytes) {
+          if (_batchExportTok && _batchExportMon) _batchExportMon.endStageTelemetry(_batchExportTok, { status: 'failed', calls: 1 });
+          _taggedNotes.set(f.id, 'failed (no bytes returned)'); continue;
+        }
         const _taggedVerdict = _alloTaggedPdfDeliveryVerdict(tagged);
-        if (!_taggedVerdict.ok) { _taggedNotes.set(f.id, 'EXCLUDED (verification unavailable/failed: ' + _taggedVerdict.reason + ')'); continue; }
+        if (!_taggedVerdict.ok) {
+          if (_batchExportTok && _batchExportMon) _batchExportMon.endStageTelemetry(_batchExportTok, { status: 'failed', calls: 1 });
+          _taggedNotes.set(f.id, 'EXCLUDED (verification unavailable/failed: ' + _taggedVerdict.reason + ')'); continue;
+        }
         await _addBatchPdf(f, '_tagged.pdf', tBytes);
         _taggedCount++;
+        if (_batchExportTok && _batchExportMon) _batchExportMon.endStageTelemetry(_batchExportTok, { status: 'completed', calls: 1, pageCount: (f.result && f.result.pageCount) || 0 });
         const s = tagged && tagged.summary;
         const _tgNote = s && s.uaDeclared ? 'yes (PDF/UA-1 declared)' : 'yes (declaration withheld — partial linkage)';
         _taggedNotes.set(f.id, _tgNote);
         if (_tagStamp) _batchTaggedCachePut(f.id, { stamp: _tagStamp, bytes: tBytes, note: _tgNote, suffix: '_tagged.pdf' }); // C4
-      } catch (te) { _taggedNotes.set(f.id, 'failed (' + (((te && te.message) || 'error')).slice(0, 80) + ')'); }
+      } catch (te) {
+        try {
+          const _errExportMon = (typeof window !== 'undefined' && window.AlloModules && window.AlloModules.PdfRepairMonitor) || null;
+          if (_errExportMon && typeof _errExportMon.recordStageTelemetry === 'function') _errExportMon.recordStageTelemetry('export', { status: 'failed', calls: 1, inputType: 'pdf' });
+        } catch (_) {}
+        _taggedNotes.set(f.id, 'failed (' + (((te && te.message) || 'error')).slice(0, 80) + ')');
+      }
     }
     try { setPdfBatchStep(''); } catch (_) {}
 
@@ -68684,7 +68727,429 @@ console.log('[DocPipelineModule] Pipeline factory registered');
 // Both document pipeline builds register these synchronous effect bodies.
 // The React host owns state, activation and cleanup, including before the
 // deferred remediation script arrives.
+const _alloRepairStageTelemetry = (() => {
+  const STAGES = Object.freeze(['extraction', 'ocr', 'audit', 'repair', 'verification', 'export']);
+  const STATUSES = Object.freeze(['idle', 'running', 'completed', 'failed', 'cancelled', 'skipped']);
+  const INPUT_TYPES = Object.freeze(['pdf', 'docx', 'pptx', 'xlsx', 'image', 'html', 'unknown']);
+  const DEFAULT_MAX_HISTORY = 60;
+  const MAX_COUNT = 10000000;
+  const MAX_DURATION_MS = 86400000;
+  const MAX_HEAP_MB = 1048576;
+
+  const clampInt = (v, max) => {
+    const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+    if (!Number.isFinite(n) || n < 0) return 0;
+    return Math.min(Math.floor(n), max || MAX_COUNT);
+  };
+  const clampDuration = (v) => {
+    const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+    if (!Number.isFinite(n) || n < 0) return null;
+    return Math.min(Math.round(n), MAX_DURATION_MS);
+  };
+  const clampHeapMb = (v) => {
+    const n = typeof v === 'number' ? v : (typeof v === 'string' && v.trim() !== '' ? Number(v) : NaN);
+    if (!Number.isFinite(n) || n < 0) return null;
+    return Math.round(Math.min(n, MAX_HEAP_MB) * 100) / 100;
+  };
+  const normalizeStage = (raw) => {
+    const s = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+    if (!s) return null;
+    if (STAGES.indexOf(s) !== -1) return s;
+    if (/ocr/.test(s)) return 'ocr';
+    if (/extract|parse|ingest|load/.test(s)) return 'extraction';
+    if (/audit|rubric|baseline|triangulat/.test(s)) return 'audit';
+    if (/repair|fix|remediat|chunk|polish|salvage/.test(s)) return 'repair';
+    if (/verif|fidelity|axe|equal.?access|verapdf|round.?trip|check/.test(s)) return 'verification';
+    if (/export|tag|docx|pptx|odt|epub|daisy|braille|brf|audio|download|typeset/.test(s)) return 'export';
+    return null;
+  };
+  const normalizeStatus = (raw, fallback) => {
+    const s = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+    if (STATUSES.indexOf(s) !== -1) return s;
+    if (s === 'ok' || s === 'done' || s === 'success' || s === 'passed') return 'completed';
+    if (s === 'error' || s === 'err' || s === 'timeout') return 'failed';
+    if (s === 'abort' || s === 'aborted' || s === 'stopped') return 'cancelled';
+    return fallback || 'completed';
+  };
+  // Strictly maps MIME types or extensions to a closed enum. Never retains filenames or paths.
+  const normalizeInputType = (raw) => {
+    const s = typeof raw === 'string' ? raw.trim().toLowerCase() : '';
+    if (!s) return 'unknown';
+    if (INPUT_TYPES.indexOf(s) !== -1) return s;
+    if (s === 'application/pdf' || /\.pdf$/i.test(s) || /(?:^|\/)pdf$/.test(s)) return 'pdf';
+    if (/wordprocessingml|msword|\.docx?$/i.test(s)) return 'docx';
+    if (/presentationml|powerpoint|\.pptx?$/i.test(s)) return 'pptx';
+    if (/spreadsheetml|excel|\.xlsx?$/i.test(s)) return 'xlsx';
+    if (/^image\/|\.(?:png|jpe?g|webp|gif|bmp|tiff?)$/i.test(s)) return 'image';
+    if (/text\/html|\.html?$/i.test(s)) return 'html';
+    return 'unknown';
+  };
+  const defaultNow = () => (typeof performance !== 'undefined' && typeof performance.now === 'function')
+    ? performance.now()
+    : Date.now();
+  const defaultSampleHeapMb = () => {
+    try {
+      const mem = typeof performance !== 'undefined' && performance && performance.memory;
+      if (mem && Number.isFinite(mem.usedJSHeapSize) && mem.usedJSHeapSize >= 0) {
+        return Math.round((mem.usedJSHeapSize / (1024 * 1024)) * 100) / 100;
+      }
+    } catch (_) {}
+    return null;
+  };
+  const createEmptyStage = () => ({
+    count: 0,
+    completed: 0,
+    failed: 0,
+    cancelled: 0,
+    skipped: 0,
+    retries: 0,
+    calls: 0,
+    totalDurationMs: 0,
+    lastDurationMs: null,
+    minDurationMs: null,
+    maxDurationMs: null,
+    status: 'idle',
+    peakHeapMb: null,
+  });
+
+  const createCollector = (options) => {
+    const opts = (options && typeof options === 'object') ? options : {};
+    const nowFn = typeof opts.now === 'function' ? opts.now : defaultNow;
+    const sampleHeapFn = typeof opts.sampleHeapMb === 'function' ? opts.sampleHeapMb : defaultSampleHeapMb;
+    const maxHistory = Math.max(1, Math.min(clampInt(opts.maxHistory, 500) || DEFAULT_MAX_HISTORY, 500));
+
+    let activeStage = null;
+    let contextInputType = 'unknown';
+    let contextPageCount = 0;
+    let overallPeakHeapMb = null;
+    let tokenSeq = 0;
+    let stages = {};
+    let openSpans = {};
+    let history = [];
+
+    const initStages = () => {
+      stages = {};
+      openSpans = {};
+      for (let i = 0; i < STAGES.length; i++) stages[STAGES[i]] = createEmptyStage();
+    };
+    initStages();
+
+    const readHeap = (explicitHeapMb) => {
+      const explicit = clampHeapMb(explicitHeapMb);
+      if (explicit !== null) return explicit;
+      try { return clampHeapMb(sampleHeapFn()); } catch (_) { return null; }
+    };
+    const updatePeakHeap = (stageObj, heapMb) => {
+      if (heapMb === null) return;
+      if (stageObj.peakHeapMb === null || heapMb > stageObj.peakHeapMb) stageObj.peakHeapMb = heapMb;
+      if (overallPeakHeapMb === null || heapMb > overallPeakHeapMb) overallPeakHeapMb = heapMb;
+    };
+    const setContext = (meta) => {
+      if (!meta || typeof meta !== 'object') return;
+      if (meta.inputType != null || meta.mimeType != null) {
+        const nextType = normalizeInputType(meta.inputType != null ? meta.inputType : meta.mimeType);
+        if (nextType !== 'unknown' || contextInputType === 'unknown') contextInputType = nextType;
+      }
+      if (meta.pageCount != null || meta.pages != null) {
+        const nextPages = clampInt(meta.pageCount != null ? meta.pageCount : meta.pages, 100000);
+        if (nextPages > 0 || contextPageCount === 0) contextPageCount = nextPages;
+      }
+    };
+    const refreshActiveStage = () => {
+      const openKeys = Object.keys(openSpans);
+      activeStage = openKeys.length ? openKeys[openKeys.length - 1] : null;
+    };
+    const commitRecord = (stage, meta) => {
+      const s = stages[stage];
+      if (!s) return null;
+      const m = (meta && typeof meta === 'object') ? meta : {};
+      setContext(m);
+      const status = normalizeStatus(m.status, 'completed');
+      const durationMs = clampDuration(m.durationMs);
+      const safeDuration = durationMs !== null ? durationMs : 0;
+      const retries = clampInt(m.retries, MAX_COUNT);
+      const calls = clampInt(m.calls, MAX_COUNT);
+      const pageCount = clampInt(m.pageCount != null ? m.pageCount : (m.pages != null ? m.pages : contextPageCount), 100000);
+      const inputType = m.inputType != null || m.mimeType != null
+        ? normalizeInputType(m.inputType != null ? m.inputType : m.mimeType)
+        : contextInputType;
+      const heapMb = readHeap(m.heapMb != null ? m.heapMb : m.peakHeapMb);
+
+      s.count = Math.min(MAX_COUNT, s.count + 1);
+      if (status === 'completed') s.completed = Math.min(MAX_COUNT, s.completed + 1);
+      else if (status === 'failed') s.failed = Math.min(MAX_COUNT, s.failed + 1);
+      else if (status === 'cancelled') s.cancelled = Math.min(MAX_COUNT, s.cancelled + 1);
+      else if (status === 'skipped') s.skipped = Math.min(MAX_COUNT, s.skipped + 1);
+      s.retries = Math.min(MAX_COUNT, s.retries + retries);
+      s.calls = Math.min(MAX_COUNT, s.calls + calls);
+      s.totalDurationMs = Math.min(MAX_DURATION_MS * 100, s.totalDurationMs + safeDuration);
+      s.lastDurationMs = safeDuration;
+      s.minDurationMs = s.minDurationMs === null ? safeDuration : Math.min(s.minDurationMs, safeDuration);
+      s.maxDurationMs = s.maxDurationMs === null ? safeDuration : Math.max(s.maxDurationMs, safeDuration);
+      s.status = status;
+      updatePeakHeap(s, heapMb);
+
+      const entry = {
+        stage,
+        status,
+        durationMs: safeDuration,
+        retries,
+        calls,
+        pageCount,
+        inputType,
+        peakHeapMb: heapMb,
+      };
+      history.push(entry);
+      if (history.length > maxHistory) history = history.slice(-maxHistory);
+      return Object.assign({}, entry);
+    };
+
+    const startStage = (rawStage, meta) => {
+      const stage = normalizeStage(rawStage);
+      if (!stage) return null;
+      const m = (meta && typeof meta === 'object') ? meta : {};
+      setContext(m);
+      const startedAt = Number(nowFn());
+      const safeStartedAt = Number.isFinite(startedAt) ? startedAt : 0;
+      const seq = ++tokenSeq;
+      const heapMb = readHeap(m.heapMb != null ? m.heapMb : m.peakHeapMb);
+      stages[stage].status = 'running';
+      updatePeakHeap(stages[stage], heapMb);
+      openSpans[stage] = {
+        stage,
+        seq,
+        startedAt: safeStartedAt,
+        calls: clampInt(m.calls, MAX_COUNT),
+        retries: clampInt(m.retries, MAX_COUNT),
+        inputType: m.inputType != null || m.mimeType != null
+          ? normalizeInputType(m.inputType != null ? m.inputType : m.mimeType)
+          : contextInputType,
+        pageCount: clampInt(m.pageCount != null ? m.pageCount : (m.pages != null ? m.pages : contextPageCount), 100000),
+      };
+      activeStage = stage;
+      return { stage, seq, startedAt: safeStartedAt };
+    };
+
+    const endStage = (tokenOrStage, meta) => {
+      const isToken = tokenOrStage && typeof tokenOrStage === 'object';
+      const stage = normalizeStage(isToken ? tokenOrStage.stage : tokenOrStage);
+      if (!stage) return null;
+      const m = (meta && typeof meta === 'object') ? meta : {};
+      const open = openSpans[stage] || null;
+      const matchesToken = !isToken || !open || open.seq === tokenOrStage.seq;
+      const startedAt = isToken && Number.isFinite(tokenOrStage.startedAt)
+        ? tokenOrStage.startedAt
+        : (open && Number.isFinite(open.startedAt) ? open.startedAt : null);
+      const explicitDuration = clampDuration(m.durationMs);
+      const elapsed = explicitDuration !== null
+        ? explicitDuration
+        : (startedAt !== null ? Math.max(0, Math.round(Number(nowFn()) - startedAt)) : 0);
+      const spanCalls = (matchesToken && open) ? open.calls : 0;
+      const spanRetries = (matchesToken && open) ? open.retries : 0;
+      if (matchesToken && open) delete openSpans[stage];
+      refreshActiveStage();
+      return commitRecord(stage, {
+        status: m.status || 'completed',
+        durationMs: elapsed,
+        retries: spanRetries + clampInt(m.retries, MAX_COUNT),
+        calls: spanCalls + clampInt(m.calls, MAX_COUNT),
+        pageCount: m.pageCount != null ? m.pageCount : (m.pages != null ? m.pages : (open ? open.pageCount : contextPageCount)),
+        inputType: m.inputType != null || m.mimeType != null
+          ? (m.inputType != null ? m.inputType : m.mimeType)
+          : (open ? open.inputType : contextInputType),
+        heapMb: m.heapMb != null ? m.heapMb : m.peakHeapMb,
+      });
+    };
+
+    const recordStage = (rawStage, meta) => {
+      const stage = normalizeStage(rawStage);
+      if (!stage) return null;
+      const m = (meta && typeof meta === 'object') ? meta : {};
+      if (openSpans[stage]) {
+        delete openSpans[stage];
+        refreshActiveStage();
+      }
+      return commitRecord(stage, m);
+    };
+
+    const bumpActiveStage = (rawStage, deltas) => {
+      const stage = normalizeStage(rawStage);
+      if (!stage || !deltas || typeof deltas !== 'object') return;
+      const span = openSpans[stage];
+      const addCalls = clampInt(deltas.calls, MAX_COUNT);
+      const addRetries = clampInt(deltas.retries, MAX_COUNT);
+      if (span) {
+        span.calls = Math.min(MAX_COUNT, span.calls + addCalls);
+        span.retries = Math.min(MAX_COUNT, span.retries + addRetries);
+      } else {
+        stages[stage].calls = Math.min(MAX_COUNT, stages[stage].calls + addCalls);
+        stages[stage].retries = Math.min(MAX_COUNT, stages[stage].retries + addRetries);
+      }
+      updatePeakHeap(stages[stage], readHeap(deltas.heapMb));
+    };
+
+    const recordEvent = (eventName, detail) => {
+      const name = typeof eventName === 'string' ? eventName.trim() : '';
+      const d = (detail && typeof detail === 'object') ? detail : {};
+      if (name === 'alloflow:remediation-stage-telemetry') {
+        const phase = typeof d.phase === 'string' ? d.phase.trim().toLowerCase() : 'record';
+        if (phase === 'start') return startStage(d.stage, d);
+        if (phase === 'end') return endStage(d.stage, d);
+        return recordStage(d.stage, d);
+      }
+      if (name === 'alloflow:audit-progress') {
+        const mapped = normalizeStage(d.stage) || 'audit';
+        if (!openSpans[mapped]) return startStage(mapped, { inputType: d.inputType || d.mimeType, pageCount: d.pageCount || d.pages });
+        return null;
+      }
+      if (name === 'alloflow:extraction-complete') {
+        const pages = clampInt(d.pageCount != null ? d.pageCount : (Array.isArray(d.pages) ? d.pages.length : 0), 100000);
+        const inputType = normalizeInputType(d.inputType || d.mimeType || 'pdf');
+        const extRec = openSpans.extraction
+          ? endStage('extraction', { status: 'completed', durationMs: d.durationMs, calls: 1, pageCount: pages, inputType })
+          : recordStage('extraction', { status: 'completed', durationMs: d.durationMs, calls: 1, pageCount: pages, inputType });
+        const ocrPages = clampInt(d.ocrPages != null ? d.ocrPages : (d.usedOcr ? Math.max(1, pages) : 0), 100000);
+        if (ocrPages > 0 || d.usedOcr) {
+          recordStage('ocr', { status: 'completed', durationMs: d.ocrDurationMs, calls: ocrPages || 1, pageCount: pages, inputType });
+        }
+        return extRec;
+      }
+      if (name === 'alloflow:chunk-session-start') {
+        return startStage('repair', { calls: 0, pageCount: d.pageCount });
+      }
+      if (name === 'alloflow:chunk-fixed') {
+        bumpActiveStage('repair', { calls: 1, retries: d.wasRetried ? 1 : 0 });
+        return null;
+      }
+      if (name === 'alloflow:chunk-refixed') {
+        bumpActiveStage('repair', { calls: 1, retries: 1 });
+        return null;
+      }
+      if (name === 'alloflow:chunk-session-complete') {
+        return openSpans.repair
+          ? endStage('repair', { status: 'completed', calls: 0 })
+          : recordStage('repair', { status: 'completed', calls: clampInt(d.totalChunks, MAX_COUNT) });
+      }
+      if (name === 'alloflow:batch-file-outcome') {
+        const ps = (d.pipelineStats && typeof d.pipelineStats === 'object') ? d.pipelineStats : null;
+        const res = (d.result && typeof d.result === 'object') ? d.result : null;
+        const pages = clampInt(res && res.pageCount, 100000);
+        const status = normalizeStatus(d.outcome, 'completed');
+        const calls = clampInt(ps && ps.apiCalls, MAX_COUNT) + clampInt(ps && ps.visionCalls, MAX_COUNT);
+        const retries = clampInt(ps && ps.retries, MAX_COUNT);
+        const durationMs = clampDuration(ps && ps.durationMs);
+        return recordStage('repair', {
+          status,
+          durationMs: durationMs !== null ? durationMs : 0,
+          calls,
+          retries,
+          pageCount: pages,
+          inputType: normalizeInputType((ps && ps.sourceMimeType) || (ps && ps.sourceKind) || 'pdf'),
+        });
+      }
+      return null;
+    };
+
+    const snapshot = () => {
+      const stagesOut = {};
+      let totalStagesRun = 0;
+      let totalDurationMs = 0;
+      let totalRetries = 0;
+      let totalCalls = 0;
+      for (let i = 0; i < STAGES.length; i++) {
+        const key = STAGES[i];
+        const s = stages[key];
+        stagesOut[key] = {
+          count: s.count,
+          completed: s.completed,
+          failed: s.failed,
+          cancelled: s.cancelled,
+          skipped: s.skipped,
+          retries: s.retries,
+          calls: s.calls,
+          totalDurationMs: s.totalDurationMs,
+          lastDurationMs: s.lastDurationMs,
+          minDurationMs: s.minDurationMs,
+          maxDurationMs: s.maxDurationMs,
+          status: s.status,
+          peakHeapMb: s.peakHeapMb,
+        };
+        totalStagesRun += s.count;
+        totalDurationMs += s.totalDurationMs;
+        totalRetries += s.retries;
+        totalCalls += s.calls;
+      }
+      return {
+        version: 1,
+        privacyMode: 'counts-and-durations-only',
+        activeStage,
+        inputType: contextInputType,
+        pageCount: contextPageCount,
+        totalStagesRun,
+        totalDurationMs,
+        totalRetries,
+        totalCalls,
+        peakHeapMb: overallPeakHeapMb,
+        stages: stagesOut,
+        history: history.map((h) => ({
+          stage: h.stage,
+          status: h.status,
+          durationMs: h.durationMs,
+          retries: h.retries,
+          calls: h.calls,
+          pageCount: h.pageCount,
+          inputType: h.inputType,
+          peakHeapMb: h.peakHeapMb,
+        })),
+      };
+    };
+
+    const reset = () => {
+      activeStage = null;
+      contextInputType = 'unknown';
+      contextPageCount = 0;
+      overallPeakHeapMb = null;
+      tokenSeq = 0;
+      history = [];
+      initStages();
+    };
+
+    return {
+      setContext,
+      startStage,
+      endStage,
+      recordStage,
+      recordEvent,
+      snapshot,
+      reset,
+    };
+  };
+
+  const defaultCollector = createCollector();
+  return {
+    STAGES,
+    STATUSES,
+    INPUT_TYPES,
+    normalizeStage,
+    normalizeStatus,
+    normalizeInputType,
+    createCollector,
+    defaultCollector,
+  };
+})();
+
 window.AlloModules.PdfRepairMonitor = {
+  STAGE_TELEMETRY_STAGES: _alloRepairStageTelemetry.STAGES,
+  STAGE_TELEMETRY_STATUSES: _alloRepairStageTelemetry.STATUSES,
+  STAGE_TELEMETRY_INPUT_TYPES: _alloRepairStageTelemetry.INPUT_TYPES,
+  normalizeTelemetryInputType: _alloRepairStageTelemetry.normalizeInputType,
+  createStageTelemetryCollector: _alloRepairStageTelemetry.createCollector,
+  stageTelemetry: _alloRepairStageTelemetry.defaultCollector,
+  startStageTelemetry(stage, meta) { return _alloRepairStageTelemetry.defaultCollector.startStage(stage, meta); },
+  endStageTelemetry(tokenOrStage, meta) { return _alloRepairStageTelemetry.defaultCollector.endStage(tokenOrStage, meta); },
+  recordStageTelemetry(stage, meta) { return _alloRepairStageTelemetry.defaultCollector.recordStage(stage, meta); },
+  getStageTelemetrySnapshot() { return _alloRepairStageTelemetry.defaultCollector.snapshot(); },
+  resetStageTelemetry() { _alloRepairStageTelemetry.defaultCollector.reset(); },
   watchRepair({
     pdfFixStep, pdfDocumentSelectionEpochRef, warnLog, _docPipeline, setPdfFixLoading, setPdfFixStep,
     pdfAutoContinueAbortRef, pdfAutoContinueAbortCtrlRef, addToast, t,
@@ -68932,6 +69397,7 @@ window.AlloModules.PdfRepairMonitor = {
         if (next.runSequence === current.runSequence && next.runId !== current.runId) return;
       }
       liveChunkSessionOwnerRef.current = next;
+      try { _alloRepairStageTelemetry.defaultCollector.recordEvent('alloflow:chunk-session-start', e && e.detail); } catch (_) {}
       setLiveChunkStream([]);
       setLiveChunkSessionActive(true);
       setLiveChunkExpanded({});
@@ -68948,7 +69414,20 @@ window.AlloModules.PdfRepairMonitor = {
     const onResumeAvailable = (e) => { if (chunkEventIsCurrent(e)) setChunkResumePrompt(e.detail); };
     const onResumeSettled = (e) => { if (chunkEventIsCurrent(e)) setChunkResumePrompt(null); };
     const onBoringPalette = (e) => { if (eventIsCurrent(e)) setBoringPalettePrompt(true); };
-    const onExtractionComplete = (e) => { if (!eventIsCurrent(e)) return; setExtractionData(e.detail); setFidelityResult(null); setImageReinsertionReport(null); setAutoRestoreSummary(null); };
+    const onExtractionComplete = (e) => {
+      if (!eventIsCurrent(e)) return;
+      try { _alloRepairStageTelemetry.defaultCollector.recordEvent('alloflow:extraction-complete', e && e.detail); } catch (_) {}
+      setExtractionData(e.detail); setFidelityResult(null); setImageReinsertionReport(null); setAutoRestoreSummary(null);
+    };
+    const onAuditProgress = (e) => {
+      if (!eventIsCurrent(e)) return;
+      try { _alloRepairStageTelemetry.defaultCollector.recordEvent('alloflow:audit-progress', e && e.detail); } catch (_) {}
+    };
+    const onStageTelemetry = (e) => {
+      const d = e && e.detail;
+      if (d && Number.isInteger(d.documentEpoch) && d.documentEpoch !== pdfDocumentSelectionEpochRef.current) return;
+      try { _alloRepairStageTelemetry.defaultCollector.recordEvent('alloflow:remediation-stage-telemetry', d); } catch (_) {}
+    };
     // Diff-viewer applies/reverts change the HTML the fidelity list was
     // computed against — clear it so a stale missing-words list isn't shown
     // (the fidelity panel's check button recomputes on demand).
@@ -68958,6 +69437,7 @@ window.AlloModules.PdfRepairMonitor = {
     const onChunkStart = (e) => { if (!chunkEventIsCurrent(e)) return; setChunkResumePrompt(null); setLiveChunkStream(prev => { const idx = e.detail.index; if (prev.find(c => c.index === idx)) return prev; return [...prev, { ...e.detail, status: 'working' }]; }); };
     const onChunkFixed = (e) => {
       if (!chunkEventIsCurrent(e)) return;
+      try { _alloRepairStageTelemetry.defaultCollector.recordEvent('alloflow:chunk-fixed', e && e.detail); } catch (_) {}
       const ownerAtEvent = liveChunkSessionOwnerRef.current;
       setLiveChunkStream(prev => {
         const idx = e.detail.index;
@@ -68974,9 +69454,14 @@ window.AlloModules.PdfRepairMonitor = {
             && owner.runSequence === ownerAtEvent.runSequence) setChunkSaveFlash(false);
       }, 2000);
     };
-    const onChunkRefixed = (e) => { if (chunkEventIsCurrent(e)) setLiveChunkStream(prev => prev.map(c => c.index === e.detail.index ? { ...e.detail, status: 'complete' } : c)); };
+    const onChunkRefixed = (e) => {
+      if (!chunkEventIsCurrent(e)) return;
+      try { _alloRepairStageTelemetry.defaultCollector.recordEvent('alloflow:chunk-refixed', e && e.detail); } catch (_) {}
+      setLiveChunkStream(prev => prev.map(c => c.index === e.detail.index ? { ...e.detail, status: 'complete' } : c));
+    };
     const onSessionComplete = (e) => {
       if (!chunkEventIsCurrent(e)) return;
+      try { _alloRepairStageTelemetry.defaultCollector.recordEvent('alloflow:chunk-session-complete', e && e.detail); } catch (_) {}
       setLiveChunkSessionActive(false);
       // Resolve any card still on 'working': a chunk that was throttle-deferred / failed never gets an
       // alloflow:chunk-fixed event, so without this it dangles on "Fixing…" AFTER the run finished — the
@@ -69007,6 +69492,7 @@ window.AlloModules.PdfRepairMonitor = {
       const _docPipeline = deps._docPipeline;
       const d = e && e.detail;
       if (!d || !d.fileName) return;
+      try { _alloRepairStageTelemetry.defaultCollector.recordEvent('alloflow:batch-file-outcome', d); } catch (_) {}
       const _ps = d.pipelineStats || null;
       const _res = d.result || null;
       const _resid = (_res && _res.axeAudit && _res.axeAudit.totalViolations != null) ? _res.axeAudit.totalViolations : null;
@@ -69048,8 +69534,12 @@ window.AlloModules.PdfRepairMonitor = {
     };
     window.addEventListener('alloflow:fidelity-stale', onFidelityStale);
     window.addEventListener('alloflow:batch-file-outcome', onBatchFileOutcome);
+    window.addEventListener('alloflow:audit-progress', onAuditProgress);
+    window.addEventListener('alloflow:remediation-stage-telemetry', onStageTelemetry);
     return () => {
       window.removeEventListener('alloflow:batch-file-outcome', onBatchFileOutcome);
+      window.removeEventListener('alloflow:audit-progress', onAuditProgress);
+      window.removeEventListener('alloflow:remediation-stage-telemetry', onStageTelemetry);
       window.removeEventListener('alloflow:chunk-session-start', onSessionStart);
       window.removeEventListener('alloflow:chunk-start', onChunkStart);
       window.removeEventListener('alloflow:chunk-fixed', onChunkFixed);
@@ -69278,6 +69768,22 @@ window.AlloModules.PdfRepairMonitor = {
           return true;
         };
         const _commitRepairMeta = (updater) => _repairCurrent() && commitPdfFixResultIfCurrent(_repairToken, updater);
+        const _verifTelemetryToken = _alloRepairStageTelemetry.defaultCollector.startStage('verification', {
+          pageCount: (pdfFixResult && pdfFixResult.pageCount) || 0,
+        });
+        let _verifTelemetrySettled = false;
+        const _finishVerifTelemetry = (status, calls, retries) => {
+          if (_verifTelemetrySettled) return;
+          _verifTelemetrySettled = true;
+          try {
+            _alloRepairStageTelemetry.defaultCollector.endStage(_verifTelemetryToken, {
+              status,
+              calls: calls || 1,
+              retries: retries || 0,
+              pageCount: (pdfFixResult && pdfFixResult.pageCount) || 0,
+            });
+          } catch (_) {}
+        };
         const remText1 = extractText();
         const pass1 = _buildMissingList(sourceText, remText1);
         const missing1 = pass1.missing;
@@ -69287,6 +69793,7 @@ window.AlloModules.PdfRepairMonitor = {
         const _pipelineFlagged = !!(pdfFixResult && pdfFixResult.integrityWarning);
         const _charCoverageOk = !pdfFixResult || (pdfFixResult.integrityCoverage == null) || pdfFixResult.integrityCoverage >= 98;
         if (missing1.length === 0 && !_pipelineFlagged && _charCoverageOk) {
+          _finishVerifTelemetry('completed', 1, 0);
           if (addToast) addToast(t('toasts.fidelity_100_words_missing'), 'success');
           try {
             if (typeof setPdfFixResult === 'function' && pdfFixResult) {
@@ -69413,14 +69920,17 @@ window.AlloModules.PdfRepairMonitor = {
                 }
               } catch (e) { /* non-blocking */ }
               } finally {
+                _finishVerifTelemetry(_repairCurrent() ? 'completed' : 'cancelled', 2, stageCounts.retry > 0 ? 1 : 0);
                 _commitRepairMeta(prev => prev && (!prev.integrityFinal || !prev.integrityFinal.verifiedAt) ? { ...prev, integrityVerifying: false } : prev);
               }
             }, 500);
             } finally {
+              if (!_repairCurrent()) _finishVerifTelemetry('cancelled', 1, 0);
               _commitRepairMeta(prev => prev && (!prev.integrityFinal || !prev.integrityFinal.verifiedAt) ? { ...prev, integrityVerifying: false } : prev);
             }
           }, 200);
           } finally {
+            if (!_repairCurrent()) _finishVerifTelemetry('cancelled', 1, 0);
             _commitRepairMeta(prev => prev && (!prev.integrityFinal || !prev.integrityFinal.verifiedAt) ? { ...prev, integrityVerifying: false } : prev);
           }
         })();
@@ -69517,14 +70027,515 @@ if (typeof window.dispatchEvent === 'function' && typeof window.Event === 'funct
     });
     return result;
   }
-  function reviewItems(value, reviewed) {
+  var MAX_ACTION_NOTE_LENGTH = 400;
+  var MAX_UNDO_STACK = 50;
+  var REVIEW_ACTION_TYPES = Object.freeze(['keep-source', 'correct', 'specialist']);
+  var IMPACT_TIERS = Object.freeze({
+    1: Object.freeze({
+      tier: 1,
+      key: 'tier-1',
+      label: 'Tier 1: High learner impact',
+      shortLabel: 'Tier 1 · High impact',
+      description: 'Signed values, negations, units, missing passages, mislabeled form inputs, or unreadable OCR.'
+    }),
+    2: Object.freeze({
+      tier: 2,
+      key: 'tier-2',
+      label: 'Tier 2: Structure & access',
+      shortLabel: 'Tier 2 · Structure',
+      description: 'Tables, reading order, alt text, image placement, or links.'
+    }),
+    3: Object.freeze({
+      tier: 3,
+      key: 'tier-3',
+      label: 'Tier 3: Cosmetic & metadata',
+      shortLabel: 'Tier 3 · Cosmetic',
+      description: 'Formatting, visual style cues, or non-blocking metadata.'
+    })
+  });
+  var REASON_IMPACT_MAP = Object.freeze({
+    'source-value-changed': Object.freeze({ tier: 1, category: 'signed-values-units' }),
+    'math-content-changed': Object.freeze({ tier: 1, category: 'signed-values-units' }),
+    'form-state-changed': Object.freeze({ tier: 1, category: 'form-inputs' }),
+    'text-shrink': Object.freeze({ tier: 1, category: 'missing-passages' }),
+    'size-shrink': Object.freeze({ tier: 1, category: 'missing-passages' }),
+    'source-visibility-changed': Object.freeze({ tier: 1, category: 'missing-passages' }),
+    'empty-output': Object.freeze({ tier: 1, category: 'missing-passages' }),
+    'no-original': Object.freeze({ tier: 1, category: 'missing-passages' }),
+    'no-doc-markers': Object.freeze({ tier: 1, category: 'missing-passages' }),
+    'content-not-preserved': Object.freeze({ tier: 1, category: 'missing-passages' }),
+    'source-content-added': Object.freeze({ tier: 1, category: 'missing-passages' }),
+    'source-contract-uncheckable': Object.freeze({ tier: 1, category: 'unreadable-source' }),
+    'invalid-json-wrapper': Object.freeze({ tier: 1, category: 'unreadable-source' }),
+    'table-cell-transposition': Object.freeze({ tier: 2, category: 'tables' }),
+    'table-content-changed': Object.freeze({ tier: 2, category: 'tables' }),
+    'table-semantics-changed': Object.freeze({ tier: 2, category: 'tables' }),
+    'source-reading-order-changed': Object.freeze({ tier: 2, category: 'reading-order' }),
+    'image-association-changed': Object.freeze({ tier: 2, category: 'alt-text-images' }),
+    'image-reference-changed': Object.freeze({ tier: 2, category: 'alt-text-images' }),
+    'image-reference-uncheckable': Object.freeze({ tier: 2, category: 'alt-text-images' }),
+    'link-destination-changed': Object.freeze({ tier: 2, category: 'links' }),
+    'size-growth-unexpected': Object.freeze({ tier: 3, category: 'cosmetic-metadata' }),
+    'text-growth-unexpected': Object.freeze({ tier: 3, category: 'cosmetic-metadata' })
+  });
+  function classifyImpactTier(item) {
+    var obj = (item && typeof item === 'object') ? item : { reason: _rrStr(item) };
+    var reason = _rrStr(obj.reason).trim();
+    if (reason && hasOwn.call(REASON_IMPACT_MAP, reason)) {
+      var mapped = REASON_IMPACT_MAP[reason];
+      var meta = IMPACT_TIERS[mapped.tier];
+      return { tier: meta.tier, key: meta.key, label: meta.label, shortLabel: meta.shortLabel, category: mapped.category };
+    }
+    var fingerprint = [obj.reason, obj.kind, obj.id, obj.ruleId, obj.category, obj.description].map(_rrStr).join(' ').toLowerCase();
+    var tier = 3;
+    var category = 'cosmetic-metadata';
+    if (/\b(?:numeric|signed|negat\w*|unit\w*|math\w*|formula\w*|equation\w*|changed-numbers)\b/.test(fingerprint)) {
+      tier = 1; category = 'signed-values-units';
+    } else if (/\b(?:coverage|missing[_ -]?words?|missing[_ -]?passages?|omitted|dropped|visibility|hidden|content_coverage)\b/.test(fingerprint)) {
+      tier = 1; category = 'missing-passages';
+    } else if (/\b(?:formfields?|fillable|form[_ -]?(?:label|input|control|state)|input[_ -]?label|select-name|aria-input|mislabeled)\b/.test(fingerprint)) {
+      tier = 1; category = 'form-inputs';
+    } else if (/\b(?:ocr\w*|lowocr\w*|scan-corrections|unreadable|garbled)\b/.test(fingerprint)) {
+      tier = 1; category = 'unreadable-ocr';
+    } else if (/\b(?:table\w*|colspan|rowspan|table_headers|caption)\b/.test(fingerprint)) {
+      tier = 2; category = 'tables';
+    } else if (/\b(?:reading[_ -]?order|sourcereadingorder\w*|meaningful[_ -]?sequence|tab[_ -]?order)\b/.test(fingerprint)) {
+      tier = 2; category = 'reading-order';
+    } else if (/\b(?:alt[_ -]?text|altquality|alt-quality|image-alt|media_alt\w*|imagepairing|image-description|picture-placement|image|figure|chart)\b/.test(fingerprint)) {
+      tier = 2; category = 'alt-text-images';
+    } else if (/\b(?:link[_ -]?(?:text|purpose|destination)|download_keyboard)\b/.test(fingerprint)) {
+      tier = 2; category = 'links';
+    }
+    var tierMeta = IMPACT_TIERS[tier];
+    return { tier: tierMeta.tier, key: tierMeta.key, label: tierMeta.label, shortLabel: tierMeta.shortLabel, category: category };
+  }
+  function sortByImpact(items) {
+    if (!Array.isArray(items)) return [];
+    return items.map(function (item, idx) {
+      var impact = classifyImpactTier(item);
+      return { item: item, tier: impact.tier, idx: idx };
+    }).sort(function (a, b) {
+      return (a.tier - b.tier) || (a.idx - b.idx);
+    }).map(function (entry) { return entry.item; });
+  }
+  function normalizeReviewDecisions(value) {
+    var result = {};
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return result;
+    Object.keys(value).slice(0, MAX_RECORDS).forEach(function (key) {
+      if (!/^preservation\|/.test(key) || key.length > 180) return;
+      var raw = value[key];
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
+      var action = _rrStr(raw.action).trim();
+      if (REVIEW_ACTION_TYPES.indexOf(action) === -1) return;
+      var note = _rrStr(raw.note).replace(/\s+/g, ' ').trim().slice(0, MAX_ACTION_NOTE_LENGTH);
+      var at = (Number.isSafeInteger(raw.at) && raw.at > 0) ? raw.at : 0;
+      var entry = { action: action, note: note, at: at };
+      if (Number.isSafeInteger(raw.impactTier) && raw.impactTier >= 1 && raw.impactTier <= 3) entry.impactTier = raw.impactTier;
+      result[key] = entry;
+    });
+    return result;
+  }
+  function createReviewActionState(initialDecisions) {
+    return { decisions: normalizeReviewDecisions(initialDecisions), undoStack: [] };
+  }
+  function applyReviewAction(state, key, action, options) {
+    var safeKey = _rrStr(key);
+    var safeAction = _rrStr(action).trim();
+    var opts = (options && typeof options === 'object') ? options : {};
+    var prevDecisions = normalizeReviewDecisions(state && state.decisions);
+    var prevStack = (state && Array.isArray(state.undoStack)) ? state.undoStack.slice(-MAX_UNDO_STACK) : [];
+    var safeState = { decisions: prevDecisions, undoStack: prevStack };
+    if (!/^preservation\|/.test(safeKey) || safeKey.length > 180) {
+      return { ok: false, error: 'Invalid review item key.', state: safeState };
+    }
+    if (safeAction !== 'clear' && REVIEW_ACTION_TYPES.indexOf(safeAction) === -1) {
+      return { ok: false, error: 'Unsupported review action.', state: safeState };
+    }
+    var rawNote = opts.note != null ? opts.note : (opts.correction != null ? opts.correction : '');
+    var note = _rrStr(rawNote).replace(/\s+/g, ' ').trim().slice(0, MAX_ACTION_NOTE_LENGTH);
+    if (safeAction === 'correct' && !note && !opts.allowEmptyNote) {
+      return { ok: false, error: 'Enter a correction value or note before saving.', state: safeState };
+    }
+    var now = (Number.isSafeInteger(opts.at) && opts.at > 0) ? opts.at : Date.now();
+    var prevDecision = hasOwn.call(prevDecisions, safeKey) ? Object.assign({}, prevDecisions[safeKey]) : null;
+    var nextDecisions = Object.assign({}, prevDecisions);
+    var nextDecision = null;
+    if (safeAction === 'clear') {
+      delete nextDecisions[safeKey];
+    } else {
+      nextDecision = { action: safeAction, note: note, at: now };
+      if (Number.isSafeInteger(opts.impactTier) && opts.impactTier >= 1 && opts.impactTier <= 3) {
+        nextDecision.impactTier = opts.impactTier;
+      }
+      nextDecisions[safeKey] = nextDecision;
+    }
+    var nextStack = prevStack.concat([{
+      key: safeKey,
+      previousDecision: prevDecision,
+      nextDecision: nextDecision ? Object.assign({}, nextDecision) : null,
+      at: now
+    }]).slice(-MAX_UNDO_STACK);
+    return {
+      ok: true,
+      decision: nextDecision,
+      state: { decisions: nextDecisions, undoStack: nextStack }
+    };
+  }
+  function undoReviewAction(state) {
+    var prevDecisions = normalizeReviewDecisions(state && state.decisions);
+    var prevStack = (state && Array.isArray(state.undoStack)) ? state.undoStack.slice(-MAX_UNDO_STACK) : [];
+    if (!prevStack.length) {
+      return { ok: false, undone: null, state: { decisions: prevDecisions, undoStack: [] } };
+    }
+    var entry = prevStack[prevStack.length - 1];
+    var remaining = prevStack.slice(0, -1);
+    var nextDecisions = Object.assign({}, prevDecisions);
+    if (entry && entry.key && /^preservation\|/.test(entry.key)) {
+      if (entry.previousDecision) {
+        nextDecisions[entry.key] = Object.assign({}, entry.previousDecision);
+      } else {
+        delete nextDecisions[entry.key];
+      }
+    }
+    return {
+      ok: true,
+      undone: entry,
+      state: { decisions: nextDecisions, undoStack: remaining }
+    };
+  }
+  function summarizeReviewQueue(items, decisions, reviewed) {
+    var list = Array.isArray(items) ? items : [];
+    var safeDecisions = normalizeReviewDecisions(decisions);
+    var safeReviewed = (reviewed && typeof reviewed === 'object' && !Array.isArray(reviewed)) ? reviewed : null;
+    var summary = {
+      total: list.length,
+      pending: 0,
+      resolved: 0,
+      acknowledged: 0,
+      keepSource: 0,
+      corrected: 0,
+      specialist: 0,
+      byTier: { 1: 0, 2: 0, 3: 0 },
+      pendingByTier: { 1: 0, 2: 0, 3: 0 }
+    };
+    list.forEach(function (item) {
+      if (!item || typeof item !== 'object') return;
+      var tier = Number.isSafeInteger(item.impactTier) && item.impactTier >= 1 && item.impactTier <= 3
+        ? item.impactTier
+        : classifyImpactTier(item).tier;
+      summary.byTier[tier] += 1;
+      var key = _rrStr(item.key);
+      var decision = (key && hasOwn.call(safeDecisions, key)) ? safeDecisions[key] : (item.decision || null);
+      var acked = !!(item.reviewed || (safeReviewed && key && hasOwn.call(safeReviewed, key) && safeReviewed[key]));
+      if (acked) summary.acknowledged += 1;
+      if (decision && decision.action === 'keep-source') summary.keepSource += 1;
+      else if (decision && decision.action === 'correct') summary.corrected += 1;
+      else if (decision && decision.action === 'specialist') summary.specialist += 1;
+      if (acked || (decision && REVIEW_ACTION_TYPES.indexOf(decision.action) !== -1)) {
+        summary.resolved += 1;
+      } else {
+        summary.pending += 1;
+        summary.pendingByTier[tier] += 1;
+      }
+    });
+    return summary;
+  }
+  function reviewItems(value, reviewed, decisions) {
     var safeReviewed = reviewed && typeof reviewed === 'object' && !Array.isArray(reviewed) ? reviewed : null;
+    var safeDecisions = normalizeReviewDecisions(decisions || (value && value.preservationReviewDecisions));
     return records(value && value.candidateRejections).map(function (r, index) {
       var key = ['preservation', index, r.pass, r.chunkId, r.phase, r.reason].join('|');
-      return Object.assign({}, r, { key: key, reviewed: !!(safeReviewed && hasOwn.call(safeReviewed, key) && safeReviewed[key]), description: reasons[r.reason] || reasons['content-not-preserved'],
+      var impact = classifyImpactTier(r);
+      var decision = hasOwn.call(safeDecisions, key) ? safeDecisions[key] : null;
+      return Object.assign({}, r, {
+        key: key,
+        sourceIndex: index,
+        reviewed: !!(safeReviewed && hasOwn.call(safeReviewed, key) && safeReviewed[key]),
+        decision: decision,
+        impactTier: impact.tier,
+        impactKey: impact.key,
+        impactLabel: impact.label,
+        impactShortLabel: impact.shortLabel,
+        impactCategory: impact.category,
+        description: reasons[r.reason] || reasons['content-not-preserved'],
         locationLabel: r.sourceLocation ? 'Location in the input for this attempt: ' + r.sourceLocation.replace(/:/g, ' ').replace(/\//g, ', ') + '.' : '',
-        referenceKind: /table/i.test(r.reason) ? 'table' : /image|asset|placeholder/i.test(r.reason) ? 'figure' : null });
+        referenceKind: /table/i.test(r.reason) ? 'table' : /image|asset|placeholder/i.test(r.reason) ? 'figure' : null
+      });
+    }).sort(function (a, b) {
+      return (a.impactTier - b.impactTier) || (a.sourceIndex - b.sourceIndex);
     });
+  }
+  var LEARNER_TASKS = Object.freeze([
+    Object.freeze({ id: 'read', label: 'Read', shortHint: 'Screen reader, browser, e-reader, or large print' }),
+    Object.freeze({ id: 'fill', label: 'Fill', shortHint: 'Type, check, or select answers in a form or worksheet' }),
+    Object.freeze({ id: 'edit', label: 'Edit', shortHint: 'Revise, annotate, or adapt in Word, Docs, or LibreOffice' }),
+    Object.freeze({ id: 'listen', label: 'Listen', shortHint: 'Audio narration, read-along ebook, or spoken study' }),
+    Object.freeze({ id: 'print-aligned', label: 'Print-aligned', shortHint: 'Keep page numbers and layout aligned with a printed packet' })
+  ]);
+  function analyzeDocumentForLearnerTask(result, options) {
+    var opts = (options && typeof options === 'object') ? options : {};
+    var res = (result && typeof result === 'object') ? result : {};
+    var html = _rrStr(opts.html != null ? opts.html : res.accessibleHtml);
+    var strippedText = html
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    var textWordCount = strippedText ? strippedText.split(' ').length : 0;
+    var inputMatches = html.match(/<(?:input|textarea|select)\b[^>]*>/gi) || [];
+    var interactiveInputCount = inputMatches.filter(function (tag) {
+      return !/\btype\s*=\s*(?:"hidden"|'hidden'|hidden\b)/i.test(tag);
+    }).length;
+    var imgMatches = html.match(/<img\b[^>]*>/gi) || [];
+    var imageCount = Math.max(count(res.imageCount), imgMatches.length);
+    var missingAltCount = imgMatches.filter(function (tag) {
+      if (/\brole\s*=\s*(?:"(?:presentation|none)"|'(?:presentation|none)')/i.test(tag)) return false;
+      var altMatch = tag.match(/\balt\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+      if (!altMatch) return true;
+      var altText = (altMatch[1] != null ? altMatch[1] : (altMatch[2] || '')).trim();
+      return altText.length === 0;
+    }).length;
+    var fidelityNotes = Array.isArray(res.fidelityNotes) ? res.fidelityNotes : [];
+    var rejections = Array.isArray(res.candidateRejections) ? res.candidateRejections : [];
+    var hasFormFieldLoss = !!(opts.sourceHadFormFields && interactiveInputCount === 0)
+      || fidelityNotes.some(function (n) { return n && n.kind === 'formFields'; })
+      || rejections.some(function (r) { return r && r.reason === 'form-state-changed'; });
+    var hasNativePdfFormFields = !!(opts.hasNativePdfFormFields || res.hasFormFields || res.fillableFormPreserved);
+    var hasInteractiveHtmlControls = interactiveInputCount > 0;
+    var hasMath = /<math\b|class\s*=\s*["'][^"']*\b(?:katex|mathjax|math|equation|formula)\b|\\\(|\\\[|\$\$|[≤≥≠±√∑∫π÷×]/.test(html)
+      || /(?:^|[\s(])-?\d+(?:\.\d+)?\s*[°%](?:[CFK])?(?=[\s.,;)]|$)/.test(strippedText)
+      || /\b\d+\s*\/\s*\d+\b/.test(strippedText);
+    var hasUnverifiedMath = !!(opts.hasUnverifiedMath || (hasMath && (
+      res.afterScoreVerified === false
+      || rejections.some(function (r) { return r && (r.reason === 'math-content-changed' || r.reason === 'source-value-changed'); })
+      || fidelityNotes.some(function (n) { return n && n.kind === 'numeric'; })
+    )));
+    var hasTables = /<table\b/i.test(html);
+    var hasComplexTables = hasTables && /\b(?:colspan|rowspan|headers)\s*=/i.test(html);
+    var imageHeavy = !!(opts.imageHeavy || imageCount >= 3 || (imageCount >= 1 && textWordCount > 0 && textWordCount < imageCount * 40));
+    var hasExecutableActiveContent = !!(opts.hasExecutableActiveContent
+      || fidelityNotes.some(function (n) { return n && n.kind === 'activeContent'; }));
+    var inputIsPdf = opts.inputIsPdf !== false;
+    var brailleHasOmissions = !!opts.brailleHasOmissions;
+    var hasDerivatives = !!(opts.hasDerivatives || res._translation || res._plainLanguage);
+    var taggedPdfWithheld = !!opts.taggedPdfWithheld;
+    return {
+      inputIsPdf: inputIsPdf,
+      interactiveInputCount: interactiveInputCount,
+      hasInteractiveHtmlControls: hasInteractiveHtmlControls,
+      hasNativePdfFormFields: hasNativePdfFormFields,
+      hasFormFieldLoss: hasFormFieldLoss,
+      imageCount: imageCount,
+      missingAltCount: missingAltCount,
+      imageHeavy: imageHeavy,
+      hasMath: hasMath,
+      hasUnverifiedMath: hasUnverifiedMath,
+      hasTables: hasTables,
+      hasComplexTables: hasComplexTables,
+      hasExecutableActiveContent: hasExecutableActiveContent,
+      brailleHasOmissions: brailleHasOmissions,
+      hasDerivatives: hasDerivatives,
+      taggedPdfWithheld: taggedPdfWithheld
+    };
+  }
+  function evaluateLearnerTask(taskId, resultOrContext, maybeOptions) {
+    var normalizedTask = _rrStr(taskId).trim().toLowerCase();
+    var taskMeta = LEARNER_TASKS.find(function (t) { return t.id === normalizedTask; }) || LEARNER_TASKS[0];
+    var result = resultOrContext;
+    var options = maybeOptions;
+    if (resultOrContext && typeof resultOrContext === 'object' && !maybeOptions
+        && (hasOwn.call(resultOrContext, 'result') || hasOwn.call(resultOrContext, 'html') || hasOwn.call(resultOrContext, 'inputIsPdf'))) {
+      result = resultOrContext.result || resultOrContext;
+      options = resultOrContext;
+    }
+    var signals = analyzeDocumentForLearnerTask(result, options);
+    var recommendedFormats = [];
+    var staticOrLossFormats = [];
+    var warnings = [];
+    var summary = '';
+    if (taskMeta.id === 'read') {
+      summary = 'Prioritize reflowable, screen-reader-ready formats with headings, reading order, and zoom support.';
+      recommendedFormats = [
+        { id: 'html', label: 'Tagged HTML', primary: true, reason: 'Preserves headings, tables, math, language tags, and reader controls in any browser.' },
+        { id: 'epub', label: 'EPUB 3', primary: true, reason: 'Reflows cleanly for large print, e-readers, and mobile reading apps.' },
+        { id: 'daisy', label: 'DAISY 3', primary: false, reason: 'Full-text talking book for dedicated assistive reading systems.' },
+        { id: 'tagged-pdf', label: 'Tagged PDF', primary: false, reason: 'Best when readers also need fixed pagination alongside tags.' }
+      ];
+      staticOrLossFormats = [
+        { id: 'plain-text', label: 'Plain Text (.txt)', lossReason: 'Removes heading hierarchy, table header links, alt text, and math structure.' },
+        { id: 'braille', label: 'Grade-1 Braille (BRF)', lossReason: 'Plain ASCII braille strips visual formatting and may omit non-Latin scripts.' }
+      ];
+      if (signals.hasFormFieldLoss || signals.hasInteractiveHtmlControls || signals.hasNativePdfFormFields) {
+        warnings.push({
+          code: 'read-forms-static',
+          severity: 'info',
+          message: 'Interactive form controls become static in EPUB 3, DAISY 3, and Plain Text. Switch to Fill if students need to type answers.'
+        });
+      }
+      if (signals.brailleHasOmissions) {
+        warnings.push({
+          code: 'read-braille-omissions',
+          severity: 'warning',
+          message: 'Grade-1 BRF omits non-Latin characters in this document (-REVIEW.brf). Share Tagged HTML, EPUB 3, or Word (.docx) to keep all scripts.'
+        });
+      }
+      if (signals.hasComplexTables || signals.hasMath) {
+        warnings.push({
+          code: 'read-plain-text-structure-loss',
+          severity: 'info',
+          message: 'Plain Text strips complex table headers and mathematical notation. Prefer Tagged HTML or EPUB 3 for full structure.'
+        });
+      }
+    } else if (taskMeta.id === 'fill') {
+      summary = 'Preserve keyboard-accessible inputs, labels, and answer entry; avoid flattened read-only exports.';
+      if (signals.hasInteractiveHtmlControls) {
+        recommendedFormats.push({ id: 'html', label: 'Tagged HTML (interactive controls)', primary: true, reason: 'Keeps labeled form inputs, checkboxes, and keyboard tab order intact.' });
+      }
+      recommendedFormats.push({ id: 'docx', label: 'Accessible Word (.docx)', primary: !signals.hasInteractiveHtmlControls, reason: 'Allows learners to type answers directly using Word, Google Docs, or assistive tech.' });
+      if (signals.inputIsPdf && signals.hasNativePdfFormFields && !signals.hasExecutableActiveContent) {
+        recommendedFormats.push({ id: 'tagged-pdf', label: 'Original fillable PDF (verified)', primary: false, reason: 'Retains native PDF form widgets when verified with accessible labels (/TU).' });
+      }
+      staticOrLossFormats = [
+        { id: 'typeset-pdf', label: 'Typeset / Flattened PDF', lossReason: 'Static reading layout — interactive inputs cannot be typed into.' },
+        { id: 'epub', label: 'EPUB 3 / DAISY 3', lossReason: 'Reading-only packages that do not support typing or saving worksheet answers.' },
+        { id: 'audio', label: 'Audio Narration / Plain Text / BRF', lossReason: 'Non-interactive formats — learners cannot enter or submit responses.' }
+      ];
+      if (!signals.hasInteractiveHtmlControls && !signals.hasNativePdfFormFields) {
+        warnings.push({
+          code: 'fill-no-form-fields',
+          severity: 'high',
+          message: 'Static/interactive loss: This document has no active fillable form fields in the current HTML or PDF export (flattened copy). Use Word (.docx) so learners can type answers, or add accessible labeled form fields before sharing for Fill.'
+        });
+      }
+      if (signals.hasFormFieldLoss) {
+        warnings.push({
+          code: 'fill-form-fields-flattened',
+          severity: 'high',
+          message: 'Static/interactive loss: Fillable form controls from the source became static in the reading copy. Offer an accessible fillable form or Word (.docx) alongside Tagged HTML.'
+        });
+      }
+      if (signals.hasExecutableActiveContent) {
+        warnings.push({
+          code: 'fill-active-content-blocked',
+          severity: 'warning',
+          message: 'Original-layout fillable PDF export is disabled because the source contains executable scripts/actions. Use Word (.docx) or clean interactive HTML instead.'
+        });
+      }
+    } else if (taskMeta.id === 'edit') {
+      summary = 'Export to an editable document format that preserves heading styles, lists, tables, and alt text.';
+      recommendedFormats = [
+        { id: 'docx', label: 'Accessible Word (.docx)', primary: true, reason: 'Preserves real heading styles, alt text, table headers, and lists for editing in Word or Google Docs.' },
+        { id: 'odt', label: 'ODT (LibreOffice / Google Docs)', primary: true, reason: 'Open editable format with native heading and table structure.' },
+        { id: 'markdown', label: 'Markdown (.md)', primary: false, reason: 'Lightweight plain-text editing for wikis and LMS pages.' },
+        { id: 'html', label: 'Tagged HTML', primary: false, reason: 'Editable source markup with full semantic fidelity.' }
+      ];
+      staticOrLossFormats = [
+        { id: 'tagged-pdf', label: 'Tagged PDF', lossReason: 'Read-only layout; editing PDFs often breaks structure tags and reading order.' },
+        { id: 'epub', label: 'EPUB 3 / DAISY 3 / Audio', lossReason: 'Packaged reading/listening outputs that are not meant for direct editing.' }
+      ];
+      if (signals.hasMath) {
+        warnings.push({
+          code: 'edit-math-check',
+          severity: 'warning',
+          message: 'Math notation is present. Spot-check equations, signs, and units after opening in Word, Google Docs, or LibreOffice.'
+        });
+      }
+      if (signals.hasComplexTables) {
+        warnings.push({
+          code: 'edit-complex-tables',
+          severity: 'info',
+          message: 'Markdown (.md) and Plain Text flatten merged table cells and row/column headers. Use Word (.docx) or ODT to keep table structure while editing.'
+        });
+      }
+    } else if (taskMeta.id === 'listen') {
+      summary = 'Use spoken narration or synced read-along formats, and verify non-text visuals and math read clearly aloud.';
+      recommendedFormats = [
+        { id: 'audio-sr', label: 'Audio (screen-reader style)', primary: true, reason: 'Announces headings, lists, tables, and image descriptions aloud.' },
+        { id: 'epub-mo', label: 'Read-along EPUB 3 (synced audio)', primary: true, reason: 'Highlights text while speaking so listeners can follow along and navigate.' },
+        { id: 'daisy', label: 'DAISY 3', primary: false, reason: 'Structured talking book for assistive audio players.' },
+        { id: 'audio', label: 'Audio narration (standard)', primary: false, reason: 'Natural voice read-aloud for straightforward prose.' }
+      ];
+      staticOrLossFormats = [
+        { id: 'audio-static', label: 'MP3/WAV Audio only', lossReason: 'Static audio stream — learners cannot fill inputs, copy text, or inspect unlabelled diagrams without a companion copy.' },
+        { id: 'braille', label: 'Braille (BRF)', lossReason: 'Tactile text format, not audio.' }
+      ];
+      if (signals.imageHeavy || signals.missingAltCount > 0) {
+        warnings.push({
+          code: 'listen-image-heavy',
+          severity: signals.missingAltCount > 0 ? 'high' : 'warning',
+          message: signals.missingAltCount > 0
+            ? ('Listening loss: ' + signals.missingAltCount + ' image(s) lack descriptive alt text and will be silent or unclear in audio. Add image descriptions before exporting audio.')
+            : ('Listening warning: This document is image-heavy (' + signals.imageCount + ' images/charts). Audio listeners lose visual layout and chart data unless descriptions and captions carry the full meaning.')
+        });
+      }
+      if (signals.hasUnverifiedMath || signals.hasMath) {
+        warnings.push({
+          code: 'listen-unverified-math',
+          severity: signals.hasUnverifiedMath ? 'high' : 'warning',
+          message: signals.hasUnverifiedMath
+            ? 'Listening warning (unverified math): Mathematical expressions, fractions, or signed values have not been fully verified and may be spoken ambiguously in audio. Review math values and pair audio with Tagged HTML.'
+            : 'Listening note (math notation): Verify that fractions, units, and negative signs read unambiguously aloud, or pair audio with Tagged HTML.'
+        });
+      }
+      if (signals.hasTables) {
+        warnings.push({
+          code: 'listen-tables-repeat-headers',
+          severity: 'info',
+          message: 'Tables detected: turn on "Repeat table row & column headers" before generating screen-reader-style audio so cell context is spoken clearly.'
+        });
+      }
+    } else {
+      summary = 'Keep visual pagination and page references aligned with a printed classroom packet while pairing an accessible companion copy.';
+      if (signals.inputIsPdf && !signals.hasExecutableActiveContent) {
+        recommendedFormats = [
+          { id: 'tagged-pdf', label: 'Tagged PDF (original layout)', primary: true, reason: 'Preserves the original visual pages and page numbers while injecting accessibility tags.' },
+          { id: 'html', label: 'Tagged HTML (companion copy)', primary: false, reason: 'Provides reflow, zoom, and custom colors alongside the fixed-page packet.' }
+        ];
+      } else {
+        recommendedFormats = [
+          { id: 'tagged-pdf', label: signals.inputIsPdf ? 'Clean Tagged PDF (regenerated layout)' : 'Tagged PDF (generated layout)', primary: true, reason: 'Produces a printable tagged PDF, though pagination is regenerated.' },
+          { id: 'html', label: 'Tagged HTML (companion copy)', primary: false, reason: 'Best accessible companion for screen-reader and large-print users.' }
+        ];
+      }
+      staticOrLossFormats = [
+        { id: 'reflowable', label: 'Tagged HTML / Word (.docx) / EPUB 3 / Plain Text', lossReason: 'Reflowable formats change line breaks and page numbers, so they will not match printed packet page citations.' }
+      ];
+      if (!signals.inputIsPdf) {
+        warnings.push({
+          code: 'print-no-original-pdf',
+          severity: 'warning',
+          message: 'Print-alignment loss: Office inputs have no original PDF page layer. Generated Tagged PDF uses a clean reflowed layout whose page numbers may differ from a printed packet.'
+        });
+      }
+      if (signals.hasExecutableActiveContent) {
+        warnings.push({
+          code: 'print-clean-rebuild-reflows',
+          severity: 'warning',
+          message: 'Print-alignment loss: Original PDF contains executable scripts/actions. The recommended Clean Tagged PDF regenerates pages and will not preserve exact print pagination.'
+        });
+      }
+      if (signals.taggedPdfWithheld) {
+        warnings.push({
+          code: 'print-tagged-pdf-withheld',
+          severity: 'high',
+          message: 'Tagged PDF is currently held by verification or fidelity checks. Resolve flagged review items before distributing as a print-aligned copy.'
+        });
+      }
+    }
+    var derivativeNote = signals.hasDerivatives
+      ? 'Keep translated or plain-language copies as separately named derivatives linked to the faithful accessible version.'
+      : null;
+    return {
+      taskId: taskMeta.id,
+      label: taskMeta.label,
+      summary: summary,
+      recommendedFormats: recommendedFormats,
+      staticOrLossFormats: staticOrLossFormats,
+      warnings: warnings,
+      derivativeNote: derivativeNote,
+      signals: signals
+    };
   }
   function text(value) { return _rrStr(value).normalize('NFKC').replace(/\s+/g, ' ').trim(); }
   function documentFor(html, options) {
@@ -69640,8 +70651,28 @@ if (typeof window.dispatchEvent === 'function' && typeof window.Event === 'funct
     if (sourceCandidates.length !== 1 || candidates.length !== 1) return { status: 'ambiguous', node: null };
     return { status: 'matched', node: candidates[0].node, reference: ref };
   }
-  return { reasons: reasons, acknowledgments: acknowledgments, evidence: evidence, mergeEvidence: mergeEvidence, reviewItems: reviewItems,
-    createSourceModel: createSourceModel, normalizeSourceModel: normalizeSourceModel, resolveSourceReference: resolveSourceReference };
+  return {
+    reasons: reasons,
+    acknowledgments: acknowledgments,
+    evidence: evidence,
+    mergeEvidence: mergeEvidence,
+    reviewItems: reviewItems,
+    impactTiers: IMPACT_TIERS,
+    reviewActionTypes: REVIEW_ACTION_TYPES,
+    classifyImpactTier: classifyImpactTier,
+    sortByImpact: sortByImpact,
+    normalizeReviewDecisions: normalizeReviewDecisions,
+    createReviewActionState: createReviewActionState,
+    applyReviewAction: applyReviewAction,
+    undoReviewAction: undoReviewAction,
+    summarizeReviewQueue: summarizeReviewQueue,
+    learnerTasks: LEARNER_TASKS,
+    analyzeDocumentForLearnerTask: analyzeDocumentForLearnerTask,
+    evaluateLearnerTask: evaluateLearnerTask,
+    createSourceModel: createSourceModel,
+    normalizeSourceModel: normalizeSourceModel,
+    resolveSourceReference: resolveSourceReference
+  };
 });
 
 // Decision guides for the judgment calls a remediation leaves to a person (2026-10-28).

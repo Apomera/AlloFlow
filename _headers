@@ -251,3 +251,61 @@
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Content-Security-Policy: default-src 'none'; frame-ancestors 'none'
+
+# AlloFlow Packets standalone pages & assets served from the main host:
+# enforce framing refusal, no-referrer, least-privilege Permissions-Policy, and asset caching.
+/packets*
+  ! Referrer-Policy
+  ! Permissions-Policy
+  ! Content-Security-Policy
+  X-Frame-Options: DENY
+  Referrer-Policy: no-referrer
+  Content-Security-Policy: frame-ancestors 'none'; object-src 'none'; base-uri 'none'
+  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), xr-spatial-tracking=(), browsing-topics=()
+  Cache-Control: no-cache
+/packets-qr
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), xr-spatial-tracking=(), browsing-topics=()
+/packets-qr.html
+  ! Permissions-Policy
+  Permissions-Policy: camera=(self), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), xr-spatial-tracking=(), browsing-topics=()
+/packets-make
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), xr-spatial-tracking=(), browsing-topics=()
+/packets-make.html
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), xr-spatial-tracking=(), browsing-topics=()
+/packets-read-along
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), xr-spatial-tracking=(), browsing-topics=()
+/packets-read-along.html
+  ! Permissions-Policy
+  Permissions-Policy: camera=(), microphone=(self), geolocation=(), payment=(), usb=(), serial=(), hid=(), bluetooth=(), midi=(), magnetometer=(), gyroscope=(), accelerometer=(), display-capture=(), xr-spatial-tracking=(), browsing-topics=()
+/packets_vocab/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/packets_vocab_ext/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/packets_cat_pools/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/word_sounds_symbols/*
+  Cache-Control: public, max-age=31536000, immutable
+/packets_meaning_audio/*
+  ! Cache-Control
+  Cache-Control: public, max-age=31536000, immutable
+/packets*.js
+  ! Cache-Control
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/packets*.css
+  ! Cache-Control
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/packet_*.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/word_sounds_*.js
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/audio_bank/*
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800
+/audio_bank*.json
+  Cache-Control: public, max-age=86400, stale-while-revalidate=604800

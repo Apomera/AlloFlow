@@ -169,7 +169,7 @@ module.exports = {
     ctx.root.appendChild(ctx.el('div', { class: 'row' }, [
       ctx.el('button', { type: 'button', on: { click: function () { ctx.support('questionReplays'); ctx.play(item.promptAudio); } }, text: ctx.L.hear_question }),
       ctx.el('button', { type: 'button', on: { click: function () { ctx.support('wordReplays'); ctx.play(item.wordAudio); } }, text: ctx.L.hear_word }),
-      ctx.el('button', { type: 'button', on: { click: function () { ctx.support('slowReplays'); ctx.play(item.wordAudio, 0.75); } }, text: ctx.L.orthography_slow || 'Hear it slowly' }),
+      ctx.el('button', { type: 'button', 'data-bi-key': 'tools_slower', on: { click: function () { ctx.support('slowReplays'); ctx.play(item.wordAudio, 0.75); } }, text: ctx.L.orthography_slow || 'Hear it slowly' }),
     ]));
     ctx.root.appendChild(diffRow);
     ctx.root.appendChild(diffCount);

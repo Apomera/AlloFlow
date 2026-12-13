@@ -276,3 +276,33 @@ body:has(#practice-backup[open]) > :not(main), .classroom:has(#practice-backup[o
   .steps { gap: .18rem; }
   .steps li { font-size: .8rem; }
 }
+.class-script-panel .cs-table { width: 100%; border-collapse: collapse; margin: .75rem 0 1rem; font-size: .95rem; }
+.class-script-panel .cs-table th, .class-script-panel .cs-table td { border: 1px solid var(--line-strong); padding: .45rem .6rem; text-align: start; vertical-align: top; }
+.class-script-panel .cs-table th { background: var(--bg); }
+.class-script-panel .cs-group { border: 1px solid var(--line-strong); border-radius: .75rem; padding: .9rem 1rem; margin: .85rem 0; background: var(--surface); }
+.class-script-panel .cs-group h3 { margin: 0 0 .3rem; }
+.class-script-panel .cs-turns { margin: .5rem 0 .7rem; padding-inline-start: 1.2rem; line-height: 1.5; }
+.class-script-panel .cs-items { list-style: none; padding: 0; margin: .5rem 0 0; }
+.class-script-panel .cs-item { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .5rem; padding: .35rem .5rem; border-top: 1px dotted var(--line-strong); border-radius: .4rem; }
+.class-script-panel .cs-item.is-tally-ok { background: #e8f5ee; }
+.class-script-panel .cs-item.is-tally-miss { background: #fff3e5; }
+.class-script-panel .cs-tally { display: inline-flex; gap: .35rem; align-items: center; }
+.class-script-panel .cs-tally-btn { min-width: 44px; min-height: 44px; border: 1px solid var(--line-strong); border-radius: .45rem; background: var(--surface); color: var(--ink); font: inherit; font-weight: 700; cursor: pointer; }
+.class-script-panel .cs-tally-btn[aria-pressed="true"] { background: var(--accent); color: #fff; border-color: var(--accent); }
+.class-script-panel .cs-tally-print { display: none; font-family: monospace; white-space: nowrap; }
+.class-script-panel .cs-passage { padding: .7rem .85rem; border-inline-start: 3px solid var(--accent); background: var(--bg); white-space: pre-wrap; max-height: 14rem; overflow: auto; }
+.class-script-panel .cs-missed-bar { margin-top: 1rem; padding: .75rem .9rem; border: 1.5px solid var(--accent); border-radius: .65rem; background: var(--accent-soft); display: flex; flex-wrap: wrap; align-items: center; gap: .4rem .75rem; }
+@media print {
+  body.class-script-open .top,
+  body.class-script-open .class-head,
+  body.class-script-open .steps,
+  body.class-script-open .foot,
+  body.class-script-open .no-print,
+  body.class-script-open #notice,
+  body.class-script-open #problem,
+  body.class-script-open #resume,
+  body.class-script-open #local,
+  body.class-script-open .sheet:not(#class-script-panel) { display: none !important; }
+  body.class-script-open .class-script-panel { border: 0; box-shadow: none; padding: 0; }
+  body.class-script-open .class-script-panel .cs-tally-print { display: inline; }
+}

@@ -96,6 +96,16 @@ function PdfAuditView(props) {
   const _batchActionBusyRef = useRef(false);
   const [batchQueueFilter, setBatchQueueFilter] = useState('all');
   const [batchStopSignal, setBatchStopSignal] = useState(null);
+  const [srRepeatTableHeaders, setSrRepeatTableHeaders] = useState(false);
+  const [learnerTask, setLearnerTask] = useState('read');
+  const brailleOmissionSummary = useMemo(() => {
+    const html = pdfFixResult && typeof pdfFixResult.accessibleHtml === 'string' ? pdfFixResult.accessibleHtml : '';
+    if (!html || !/[^\x00-\x7F]|&#/.test(html)) return null;
+    try {
+      const summary = _inspectBrailleExport(html);
+      return summary && summary.hasOmissions ? summary : null;
+    } catch (_) { return null; }
+  }, [pdfFixResult && pdfFixResult.accessibleHtml]);
   useEffect(() => { setBatchQueueFilter('all'); }, [pdfDocumentEpoch, pdfBatchMode, pdfBatchQueue.length === 0]);
   useEffect(() => { if (!pdfBatchProcessing) setBatchStopSignal(null); }, [pdfBatchProcessing]);
   // A person's stylesheet confirmations ride the saved result (2026-10-16). Re-register them so a
@@ -950,6 +960,18 @@ function PdfAuditView(props) {
   const _inputIsPdf = !!((pendingPdfFile && (pendingPdfFile.type === 'application/pdf' || /\.pdf$/i.test(pendingPdfFile.name || ''))) || (typeof pendingPdfBase64 === 'string' && pendingPdfBase64.slice(0, 5) === 'JVBER'));
   const _executableActiveContentFindings = _alloExecutableActiveContentFindings((pdfFixResult && pdfFixResult.activeContent) ? pdfFixResult : pdfAuditResult);
   const _hasExecutableActiveContent = _executableActiveContentFindings.length > 0;
+  const learnerTaskPlan = useMemo(() => {
+    const api = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.RemediationReview;
+    if (!api || typeof api.evaluateLearnerTask !== 'function' || !pdfFixResult || !pdfFixResult.accessibleHtml) return null;
+    try {
+      return api.evaluateLearnerTask(learnerTask, pdfFixResult, {
+        inputIsPdf: _inputIsPdf,
+        hasExecutableActiveContent: _hasExecutableActiveContent,
+        brailleHasOmissions: !!(brailleOmissionSummary && brailleOmissionSummary.hasOmissions),
+        taggedPdfWithheld: !!(_lastTaggedDeliveryRef.current && _lastTaggedDeliveryRef.current.withheld),
+      });
+    } catch (_) { return null; }
+  }, [learnerTask, pdfFixResult, _inputIsPdf, _hasExecutableActiveContent, brailleOmissionSummary]);
   const _storagePolicy = typeof window !== 'undefined' && window.__alloRemediationStorage;
   const [pdfSessionOnly, setPdfSessionOnly] = useState(() => !!(_storagePolicy && _storagePolicy.sessionOnly()));
   useEffect(() => {
@@ -1356,10 +1378,27 @@ function PdfAuditView(props) {
   // active content (/OpenAction, /JavaScript, /Launch, embedded files) and original
   // metadata — so for a PDF input it doubles as the "clean, safe rebuild" option next
   // to the fidelity-preserving Tagged PDF. `opts.sanitized` only adjusts the messaging.
+  const _recordExportStageTelemetry = (status, startedAt, calls = 1) => {
+    try {
+      const monitor = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.PdfRepairMonitor;
+      if (!monitor || typeof monitor.recordStageTelemetry !== 'function') return;
+      const now = (typeof performance !== 'undefined' && typeof performance.now === 'function') ? performance.now() : Date.now();
+      const durationMs = typeof startedAt === 'number' ? Math.max(0, Math.round(now - startedAt)) : 0;
+      const pages = (pdfFixResultRef.current && pdfFixResultRef.current.pageCount) || (pdfAuditResult && pdfAuditResult.pageCount) || 0;
+      monitor.recordStageTelemetry('export', {
+        status,
+        durationMs,
+        calls,
+        inputType: _inputMimeType || (_inputIsPdf ? 'pdf' : 'unknown'),
+        pageCount: pages,
+      });
+    } catch (_) {}
+  };
   const _runTypesetExport = async (opts) => {
     const _sanitized = !!(opts && opts.sanitized);
     const _targetResult = (opts && opts.resultOverride) || pdfFixResultRef.current || pdfFixResult;
     if (!_targetResult || !_targetResult.accessibleHtml) return;
+    const _exportStartedAt = (typeof performance !== 'undefined' && typeof performance.now === 'function') ? performance.now() : Date.now();
     try {
       const ok = await _ensurePdfLib();
       if (!ok) { addToast(t('toasts.couldn_load_pdf_tagging_library'), 'error'); return; }
@@ -1422,7 +1461,11 @@ function PdfAuditView(props) {
       addToast((_s.uaDeclared ? '✅ ' : '📄 ') + (_sanitized
         ? (t('toasts.typeset_sanitized_done') || 'Clean tagged PDF ready — regenerated layout (not the original design), original active content removed, full structure tags.')
         : (t('toasts.typeset_tagged_done') || 'Typeset tagged PDF ready — clean regenerated layout (not the original design), full structure tags.')) + (_s.uaDeclared ? (" " + __t("pdf_audit.ui.pdf_ua_declared", "PDF/UA declared.")) : ''), 'success');
-    } catch (err) { addToast((t('toasts.typeset_failed') || 'Typeset tagging failed: ') + (err?.message || __t("pdf_audit.ui.unknown", "unknown")), 'error'); }
+      _recordExportStageTelemetry('completed', _exportStartedAt, 1);
+    } catch (err) {
+      _recordExportStageTelemetry('failed', _exportStartedAt, 1);
+      addToast((t('toasts.typeset_failed') || 'Typeset tagging failed: ') + (err?.message || __t("pdf_audit.ui.unknown", "unknown")), 'error');
+    }
   };
   // -- Shared tagged-PDF export (handoff 2026-08-03) -------------------------------------------
   // Extracted from the results-screen Tagged PDF button so every entry point (results button,
@@ -1445,6 +1488,7 @@ function PdfAuditView(props) {
       return;
     }
     _exportDiag('Tagged PDF export started');
+    const _origExportStartedAt = (typeof performance !== 'undefined' && typeof performance.now === 'function') ? performance.now() : Date.now();
 
                             try {
                               const _fidelityOverride = _activeContentFidelityOverrideRef.current === true;
@@ -1711,7 +1755,9 @@ function PdfAuditView(props) {
                                 lines: _rpt,
                               });
                               addToast(t('toasts.tagged_pdf_saved_see_report') || '📄 Tagged PDF saved — the full report is pinned above the download buttons (✕ to dismiss).', 'success');
+                              _recordExportStageTelemetry('completed', _origExportStartedAt, 1);
                             } catch (err) {
+                              _recordExportStageTelemetry('failed', _origExportStartedAt, 1);
                               warnLog('[TaggedPDF] failed:', err);
                               _exportDiag('Tagged PDF export FAILED: ' + ((err && err.message) || 'unknown error'));
                               addToast(t('toasts.tagged_pdf_failed') + (err?.message || __t("pdf_audit.ui.unknown_error", "unknown error")) + __t("pdf_audit.ui.try_pdf_from_html_as_a", ". Try PDF (from HTML) as a fallback."), 'error');
@@ -2258,7 +2304,7 @@ function PdfAuditView(props) {
     try {
       const token = _captureAsyncHtmlToken();
       if (!token || token.documentEpoch !== ticket.documentEpoch || token.html !== ticket.htmlToken.html) return false;
-      return _commitAsyncHtmlIfCurrent(token, (prev) => prev ? { ...prev, _audioJobMeta: complete ? null : { nextIdx: j.nextIdx, total: j.segments.length, srMode: !!j.srMode, variant: j.variant || 'main', langSuffix: j.langSuffix || '', companionAt: j.companionAt || null, savedAt: Date.now() } } : prev);
+      return _commitAsyncHtmlIfCurrent(token, (prev) => prev ? { ...prev, _audioJobMeta: complete ? null : { nextIdx: j.nextIdx, total: j.segments.length, srMode: !!j.srMode, repeatTableHeaders: !!j.repeatTableHeaders, variant: j.variant || 'main', langSuffix: j.langSuffix || '', companionAt: j.companionAt || null, savedAt: Date.now() } } : prev);
     } catch (_) { return false; }
   };
 
@@ -2661,13 +2707,13 @@ function PdfAuditView(props) {
       if (!companion || (meta.companionAt && companion.at !== meta.companionAt)) { addToast(__t("pdf_audit.ui.the_saved_plain_language_audio_source", "The saved plain-language audio source is no longer available. Start a new audio export."), 'error'); return; }
       sourceHtml = companion.html;
     }
-    const srcText = meta.srMode ? _srStyleTextFromHtml(sourceHtml).trim() : _audioReadyText(sourceHtml).trim();
+    const srcText = meta.srMode ? _srStyleTextFromHtml(sourceHtml, null, meta.repeatTableHeaders ? { repeatTableHeaders: true } : undefined).trim() : _audioReadyText(sourceHtml).trim();
     const segments = _splitMultilingualAudioSegments(srcText, 600);
     if (segments.length !== meta.total) {
       addToast(t('toasts.audio_resume_mismatch') || '⚠ The document changed since that audio job (section count differs) — starting fresh instead so nothing mismatches.', 'info');
-      audioJobRef.current = { segments, blobs: [], nextIdx: 0, failed: 0, pauseRequested: false, srMode: !!meta.srMode, variant: meta.variant || 'main', langSuffix: meta.langSuffix || '', companionAt: meta.companionAt || null };
+      audioJobRef.current = { segments, blobs: [], nextIdx: 0, failed: 0, pauseRequested: false, srMode: !!meta.srMode, repeatTableHeaders: !!meta.repeatTableHeaders, variant: meta.variant || 'main', langSuffix: meta.langSuffix || '', companionAt: meta.companionAt || null };
     } else {
-      audioJobRef.current = { segments, blobs: [], nextIdx: meta.nextIdx, failed: 0, pauseRequested: false, srMode: !!meta.srMode, variant: meta.variant || 'main', langSuffix: meta.langSuffix || '', companionAt: meta.companionAt || null, partOffset: meta.nextIdx };
+      audioJobRef.current = { segments, blobs: [], nextIdx: meta.nextIdx, failed: 0, pauseRequested: false, srMode: !!meta.srMode, repeatTableHeaders: !!meta.repeatTableHeaders, variant: meta.variant || 'main', langSuffix: meta.langSuffix || '', companionAt: meta.companionAt || null, partOffset: meta.nextIdx };
       addToast((t('toasts.audio_resuming_saved') || 'Resuming audio from section ') + (meta.nextIdx + 1) + '/' + meta.total + (t('toasts.audio_resuming_saved2') || ' — this session’s sections will download as the next part file (your earlier part file has sections 1–' + meta.nextIdx + ').'), 'info');
     }
     _runAudioJob();
@@ -4639,6 +4685,7 @@ function PdfAuditView(props) {
           humanEditsAdopted: Number(project.humanEditsAdopted) || 0,
           sourceStructure: window.AlloModules.RemediationReview.normalizeSourceModel(project.sourceStructure),
           preservationAcknowledgments: window.AlloModules.RemediationReview.acknowledgments(project.preservationAcknowledgments),
+          preservationReviewDecisions: typeof window.AlloModules.RemediationReview.normalizeReviewDecisions === 'function' ? window.AlloModules.RemediationReview.normalizeReviewDecisions(project.preservationReviewDecisions) : {},
           candidateRejectionCount: Math.max(0, Number(project.candidateRejectionCount) || 0),
           candidateRejections: Array.isArray(project.candidateRejections) ? project.candidateRejections.slice(0, 100).filter(entry => entry && typeof entry === 'object').map(entry => ({ pass: Number(entry.pass) || 0, chunkId: String(entry.chunkId || '').slice(0, 80), phase: String(entry.phase || '').slice(0, 40), reason: String(entry.reason || '').slice(0, 120), ...(typeof entry.sourceLocation === 'string' ? { sourceLocation: entry.sourceLocation.slice(0, 100) } : {}) })) : [],
           reviewedFindings: (project.reviewedFindings && typeof project.reviewedFindings === 'object') ? project.reviewedFindings : null,
@@ -9798,7 +9845,10 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                     );
                   })()}
 
-                  {pdfFixResult && pdfFixResult.accessibleHtml && <_PdfPreservationReview key={pdfDocumentEpoch} result={pdfFixResult} captureToken={_captureAsyncHtmlToken} commitMetadata={_commitAsyncHtmlIfCurrent} onWorkbench={command => {
+                  {pdfFixResult && pdfFixResult.accessibleHtml && <_PdfPreservationReview key={pdfDocumentEpoch} result={pdfFixResult} captureToken={_captureAsyncHtmlToken} commitMetadata={_commitAsyncHtmlIfCurrent} onReviewDecisionsChange={nextDecisions => {
+                    const token = _captureAsyncHtmlToken();
+                    _commitAsyncHtmlIfCurrent(token, prev => ({ ...prev, preservationReviewDecisions: nextDecisions }));
+                  }} onWorkbench={command => {
                     setExpertCommandInput(command);
                     const section = document.getElementById('allo-sec-workbench');
                     if (section) { section.open = true; section.scrollIntoView({ behavior: (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) ? 'auto' : 'smooth', block: 'start' }); }
@@ -12130,6 +12180,85 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             <p className="mt-2 text-[10px] text-slate-500">{t('pdf_audit.tagged_report.note') || 'This panel stays until you dismiss it. The same details ship inside the Adobe-style A11y Report download.'}</p>
                           </div>
                         )}
+                        {/* Learner-task export selector (Wave 2): recommend accessible formats
+                            matching what the student will actually do (Read / Fill / Edit /
+                            Listen / Print-aligned) and warn plainly on static/interactive loss. */}
+                        {learnerTaskPlan && (() => {
+                          const _reviewApi = typeof window !== 'undefined' && window.AlloModules && window.AlloModules.RemediationReview;
+                          const _tasks = (_reviewApi && Array.isArray(_reviewApi.learnerTasks)) ? _reviewApi.learnerTasks : [];
+                          const _onTaskKeyDown = (event, idx) => {
+                            if (!_tasks.length) return;
+                            let nextIdx = -1;
+                            if (event.key === 'ArrowRight' || event.key === 'ArrowDown') nextIdx = (idx + 1) % _tasks.length;
+                            else if (event.key === 'ArrowLeft' || event.key === 'ArrowUp') nextIdx = (idx - 1 + _tasks.length) % _tasks.length;
+                            else if (event.key === 'Home') nextIdx = 0;
+                            else if (event.key === 'End') nextIdx = _tasks.length - 1;
+                            if (nextIdx >= 0) {
+                              event.preventDefault();
+                              setLearnerTask(_tasks[nextIdx].id);
+                              try {
+                                const btn = event.currentTarget.parentElement && event.currentTarget.parentElement.querySelectorAll('button[data-learner-task]')[nextIdx];
+                                if (btn) btn.focus();
+                              } catch (_) {}
+                            }
+                          };
+                          return (
+                            <section id="allo-learner-task-selector" data-learner-task-selector="true" aria-label="Learner task export guidance" className="w-full rounded-xl border border-indigo-200 bg-indigo-50/70 p-3 space-y-2 mt-1">
+                              <div className="flex flex-wrap items-center justify-between gap-2">
+                                <h4 className="text-xs font-black text-indigo-950">Learner task: what will students do with this file?</h4>
+                                <span className="text-[10px] font-semibold text-indigo-800">Recommended formats &amp; static-loss warnings</span>
+                              </div>
+                              <div role="group" aria-label="Choose learner task" className="flex flex-wrap gap-1.5">
+                                {_tasks.map((task, idx) => {
+                                  const active = learnerTaskPlan.taskId === task.id;
+                                  return (
+                                    <button
+                                      key={task.id}
+                                      type="button"
+                                      data-learner-task={task.id}
+                                      aria-pressed={active}
+                                      onClick={() => setLearnerTask(task.id)}
+                                      onKeyDown={(event) => _onTaskKeyDown(event, idx)}
+                                      title={task.shortHint}
+                                      className={'min-h-11 px-3 py-1.5 rounded-lg text-xs font-bold border transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 focus-visible:ring-offset-1 ' + (active ? 'bg-indigo-700 text-white border-indigo-800' : 'bg-white text-indigo-900 border-indigo-300 hover:bg-indigo-100')}
+                                    >
+                                      {task.label}
+                                    </button>
+                                  );
+                                })}
+                              </div>
+                              <div aria-live="polite" className="space-y-1.5 text-[11px] text-slate-800">
+                                <p className="font-semibold text-indigo-950">{learnerTaskPlan.summary}</p>
+                                <div data-learner-task-recommended="true" className="flex flex-wrap gap-1.5 items-center">
+                                  <span className="font-bold text-emerald-900">Best formats for {learnerTaskPlan.label}:</span>
+                                  {learnerTaskPlan.recommendedFormats.map((fmt) => (
+                                    <span key={fmt.id} title={fmt.reason} className={'px-2 py-0.5 rounded-full border font-semibold ' + (fmt.primary ? 'bg-emerald-100 border-emerald-400 text-emerald-950' : 'bg-white border-slate-300 text-slate-700')}>
+                                      {fmt.label}
+                                    </span>
+                                  ))}
+                                </div>
+                                {learnerTaskPlan.warnings.length > 0 && (
+                                  <div data-learner-task-warnings="true" role="note" className="rounded-lg border border-amber-400 bg-amber-50 px-2.5 py-2 text-amber-950 space-y-1">
+                                    {learnerTaskPlan.warnings.map((w) => (
+                                      <p key={w.code} data-learner-task-warning={w.code} className={w.severity === 'high' ? 'font-bold text-rose-900' : 'font-medium'}>
+                                        ⚠ {w.message}
+                                      </p>
+                                    ))}
+                                  </div>
+                                )}
+                                {learnerTaskPlan.staticOrLossFormats.length > 0 && (
+                                  <p data-learner-task-static-loss="true" className="text-[11px] text-slate-700">
+                                    <span className="font-bold">Static or limited for {learnerTaskPlan.label}:</span>{' '}
+                                    {learnerTaskPlan.staticOrLossFormats.map((f) => f.label + ' (' + f.lossReason + ')').join(' · ')}
+                                  </p>
+                                )}
+                                {learnerTaskPlan.derivativeNote && (
+                                  <p className="text-[11px] text-indigo-900 font-medium">{learnerTaskPlan.derivativeNote}</p>
+                                )}
+                              </div>
+                            </section>
+                          );
+                        })()}
                         {/* Which-format legend (2026-06-12): the cluster offers 6+
                             formats with tooltip-only guidance — format paralysis was
                             a ranked first-run friction. One visible line. */}
@@ -12191,10 +12320,11 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                         </button>
                         )}
                         <button type="button" onClick={async () => {
+                          const _docxStartedAt = (typeof performance !== 'undefined' && typeof performance.now === 'function') ? performance.now() : Date.now();
                           try {
                             addToast(t('toasts.building_accessible_docx') || 'Building accessible Word file…', 'info');
                             const d = await _ensureDocxLib();
-                            if (!d) { addToast(__t("pdf_audit.ui.could_not_load_the_word_export", "Could not load the Word export library from any CDN mirror — check the network, or use the HTML download."), 'error'); return; }
+                            if (!d) { _recordExportStageTelemetry('failed', _docxStartedAt, 1); addToast(__t("pdf_audit.ui.could_not_load_the_word_export", "Could not load the Word export library from any CDN mirror — check the network, or use the HTML download."), 'error'); return; }
                             const spec = _htmlToDocxSpec(pdfFixResult.accessibleHtml);
                             const blob = await _buildDocxBlobFromSpec(spec, d, DOC_MODES[docMode]);
                             safeDownloadBlob(blob, `${_viewRemediationBaseName(pendingPdfFile?.name)}-accessible.docx`);
@@ -12204,8 +12334,10 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             if (spec.counts.tables) bits.push(spec.counts.tables + ' table' + (spec.counts.tables === 1 ? '' : 's') + ' with header rows');
                             if (spec.counts.lists) bits.push(spec.counts.lists + ' real list' + (spec.counts.lists === 1 ? '' : 's'));
                             if (spec.counts.links) bits.push(spec.counts.links + ' working link' + (spec.counts.links === 1 ? '' : 's'));
+                            _recordExportStageTelemetry('completed', _docxStartedAt, 1);
                             addToast(__t("pdf_audit.ui.accessible_word_file_saved", "📝 Accessible Word file saved") + (bits.length ? ' — ' + bits.join(', ') : '') + __t("pdf_audit.ui.verify_in_word_review_check_accessibility", ". Verify in Word: Review → Check Accessibility."), 'success');
                           } catch (err) {
+                            _recordExportStageTelemetry('failed', _docxStartedAt, 1);
                             warnLog('[DocxExport] failed:', err);
                             addToast((__t("pdf_audit.ui.word_export_failed", "Word export failed:") + " ") + (err?.message || __t("pdf_audit.ui.unknown_error", "unknown error")) + __t("pdf_audit.ui.the_accessible_html_download_carries_the", ". The accessible HTML download carries the same content."), 'error');
                           }
@@ -12261,14 +12393,16 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                           <option value="ai">{__t("pdf_audit.ui.ai_match_my_topic", "✨ AI: match my topic")}</option>
                         </select>
                         <button type="button" onClick={() => {
+                          const _htmlStartedAt = (typeof performance !== 'undefined' && typeof performance.now === 'function') ? performance.now() : Date.now();
                           let _readerHtml;
-                          try { _readerHtml = _viewSanitizeMarkupForExport(pdfFixResult.accessibleHtml, _docPipeline); } catch (error) { addToast((t('toasts.export_security_unavailable') || 'The accessible HTML could not be exported safely. Please retry after the security module finishes loading.') + (error?.message ? ' ' + error.message : ''), 'error'); return; }
+                          try { _readerHtml = _viewSanitizeMarkupForExport(pdfFixResult.accessibleHtml, _docPipeline); } catch (error) { _recordExportStageTelemetry('failed', _htmlStartedAt, 1); addToast((t('toasts.export_security_unavailable') || 'The accessible HTML could not be exported safely. Please retry after the security module finishes loading.') + (error?.message ? ' ' + error.message : ''), 'error'); return; }
                           const blob = new Blob([_wrapAsReaderApp(_readerHtml)], { type: 'text/html;charset=utf-8' });
                           const url = URL.createObjectURL(blob);
                           const a = document.createElement('a');
                           a.href = url; a.download = `${_viewRemediationBaseName(pendingPdfFile?.name)}-accessible.html`;
                           document.body.appendChild(a); a.click(); document.body.removeChild(a);
                           setTimeout(() => { try { URL.revokeObjectURL(url); } catch (_) {} }, 1500);
+                          _recordExportStageTelemetry('completed', _htmlStartedAt, 1);
                           addToast(t('toasts.accessible_html_downloaded'), 'success');
                         }} className="px-4 py-2.5 bg-emerald-50 text-emerald-700 rounded-xl font-bold text-sm hover:bg-emerald-100 transition-colors flex items-center gap-1.5">
                           📄 HTML
@@ -12698,7 +12832,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             }} data-help-key="pdf_audit_view_html_report_btn" className="w-full px-4 py-2 text-left text-xs font-bold text-slate-600 hover:bg-slate-50 transition-colors border-t border-slate-100">{__t("pdf_audit.ui.html_report", "🌐 HTML Report")}</button>
                             <button type="button" onClick={() => {
                               const _jsonAi = pdfFixResult.afterScore; const _jsonAxe = pdfFixResult.axeAudit?.score ?? null; const _jsonBlended = (_jsonAi != null ? _jsonAi : _jsonAxe); const _jsonVerification = _verificationForExport(pdfFixResult);
-                              const full = { before: { score: pdfAuditResult?.score ?? pdfFixResult.beforeScore, audit: pdfAuditResult }, after: { score: _jsonBlended, aiAudit: pdfFixResult.verificationAudit, axeCoreAudit: pdfFixResult.axeAudit || null, secondEngineAudit: pdfFixResult.secondEngineAudit || null }, beforeScore: pdfAuditResult?.score ?? pdfFixResult.beforeScore, afterScore: _jsonBlended, afterScoreVerified: _jsonVerification.afterScoreVerified, verificationState: _jsonVerification.verificationState, verificationReasons: _jsonVerification.reasons, verificationHtmlBinding: _jsonVerification.verificationHtmlBinding, afterScoreBasis: _jsonVerification.afterScoreVerified ? 'min(content,automated) — weakest-layer governing score, NOT an average' : 'unverified (' + _jsonVerification.verificationState + '): ' + (_jsonVerification.reasons || []).join(' '), integrityCoverage: pdfFixResult.integrityCoverage ?? null, _aiVerificationIncomplete: !!pdfFixResult._aiVerificationIncomplete, verificationCoverage: _jsonVerification.coverage, requiresManualReview: _jsonVerification.requiresManualReview, _slicedAudit: !!(pdfAuditResult && pdfAuditResult._slicedAudit), _beforeWasSliced: !!pdfFixResult._beforeWasSliced, estimatedMinimumScore: Number.isFinite(pdfFixResult._estimatedMinimumScore) ? pdfFixResult._estimatedMinimumScore : null, estimatedScoreBasis: pdfFixResult._estimatedScoreBasis || null, htmlFoundations: _foundationMatrix, fileName: pendingPdfFile?.name, date: new Date().toISOString(), tool: 'AlloFlow', standard: 'WCAG 2.2 AA', engines: (() => { const _p = pdfAuditResult && (pdfAuditResult.auditorCount || (pdfAuditResult.scores && pdfAuditResult.scores.length)); return ['AI (Gemini' + (_p ? ', ' + _p + '-pass self-consistency' : '') + ')'].concat((pdfFixResult.axeAudit && typeof pdfFixResult.axeAudit.score === 'number') ? ['axe-core (Deque WCAG 2.2 AA)'] : []).concat(pdfFixResult.secondEngineAudit ? ['IBM Equal Access (WCAG 2.2 AA)'] : []); })(), issueResolution: pdfFixResult.issueResolution || null, fidelityNotes: pdfFixResult.fidelityNotes || [], fidelityLimited: !!pdfFixResult.fidelityLimited, expertReview: { needed: !!pdfFixResult.needsExpertReview, reason: pdfFixResult.expertReviewReason || null }, ocrAccuracy: pdfFixResult.ocrAccuracy || null, groundTruth: { charCount: pdfFixResult.groundTruthCharCount || null, method: pdfFixResult.groundTruthMethod || null }, remainingIssues: pdfFixResult.remainingIssues ?? null, preservationReview: { ...window.AlloModules.RemediationReview.evidence(pdfFixResult), acknowledgments: window.AlloModules.RemediationReview.acknowledgments(pdfFixResult.preservationAcknowledgments) } };
+                              const full = { before: { score: pdfAuditResult?.score ?? pdfFixResult.beforeScore, audit: pdfAuditResult }, after: { score: _jsonBlended, aiAudit: pdfFixResult.verificationAudit, axeCoreAudit: pdfFixResult.axeAudit || null, secondEngineAudit: pdfFixResult.secondEngineAudit || null }, beforeScore: pdfAuditResult?.score ?? pdfFixResult.beforeScore, afterScore: _jsonBlended, afterScoreVerified: _jsonVerification.afterScoreVerified, verificationState: _jsonVerification.verificationState, verificationReasons: _jsonVerification.reasons, verificationHtmlBinding: _jsonVerification.verificationHtmlBinding, afterScoreBasis: _jsonVerification.afterScoreVerified ? 'min(content,automated) — weakest-layer governing score, NOT an average' : 'unverified (' + _jsonVerification.verificationState + '): ' + (_jsonVerification.reasons || []).join(' '), integrityCoverage: pdfFixResult.integrityCoverage ?? null, _aiVerificationIncomplete: !!pdfFixResult._aiVerificationIncomplete, verificationCoverage: _jsonVerification.coverage, requiresManualReview: _jsonVerification.requiresManualReview, _slicedAudit: !!(pdfAuditResult && pdfAuditResult._slicedAudit), _beforeWasSliced: !!pdfFixResult._beforeWasSliced, estimatedMinimumScore: Number.isFinite(pdfFixResult._estimatedMinimumScore) ? pdfFixResult._estimatedMinimumScore : null, estimatedScoreBasis: pdfFixResult._estimatedScoreBasis || null, htmlFoundations: _foundationMatrix, fileName: pendingPdfFile?.name, date: new Date().toISOString(), tool: 'AlloFlow', standard: 'WCAG 2.2 AA', engines: (() => { const _p = pdfAuditResult && (pdfAuditResult.auditorCount || (pdfAuditResult.scores && pdfAuditResult.scores.length)); return ['AI (Gemini' + (_p ? ', ' + _p + '-pass self-consistency' : '') + ')'].concat((pdfFixResult.axeAudit && typeof pdfFixResult.axeAudit.score === 'number') ? ['axe-core (Deque WCAG 2.2 AA)'] : []).concat(pdfFixResult.secondEngineAudit ? ['IBM Equal Access (WCAG 2.2 AA)'] : []); })(), issueResolution: pdfFixResult.issueResolution || null, fidelityNotes: pdfFixResult.fidelityNotes || [], fidelityLimited: !!pdfFixResult.fidelityLimited, expertReview: { needed: !!pdfFixResult.needsExpertReview, reason: pdfFixResult.expertReviewReason || null }, ocrAccuracy: pdfFixResult.ocrAccuracy || null, groundTruth: { charCount: pdfFixResult.groundTruthCharCount || null, method: pdfFixResult.groundTruthMethod || null }, remainingIssues: pdfFixResult.remainingIssues ?? null, preservationReview: { ...window.AlloModules.RemediationReview.evidence(pdfFixResult), acknowledgments: window.AlloModules.RemediationReview.acknowledgments(pdfFixResult.preservationAcknowledgments), decisions: typeof window.AlloModules.RemediationReview.normalizeReviewDecisions === 'function' ? window.AlloModules.RemediationReview.normalizeReviewDecisions(pdfFixResult.preservationReviewDecisions) : {} } };
                               const blob = new Blob([JSON.stringify(full, null, 2)], { type: 'application/json;charset=utf-8' });
                               const url = URL.createObjectURL(blob);
                               const a = document.createElement('a'); a.href = url; a.download = `a11y-before-after-${new Date().toISOString().split('T')[0]}.json`;
@@ -13117,7 +13251,7 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                           }} data-help-key="pdf_audit_alt_formats_epub_btn" className="w-full px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2">{__t("pdf_audit.ui.epub_e_readers_mobile_kindle", "📚 ePub (e-readers, mobile, Kindle)")}</button>
 
                           {/* Braille BRF */}
-                          <button type="button" onClick={() => {
+                          <button type="button" aria-describedby={brailleOmissionSummary ? 'allo-braille-omission-warning' : undefined} onClick={() => {
                             const html = pdfFixResult?.accessibleHtml;
                             if (!html) return;
                             // Text flattening and the Grade-1 fallback are module scope (_buildBrailleBrf), shared
@@ -13144,7 +13278,31 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                 const _r = window.AlloBraille.toGrade1BRF(text, { withMeta: true });
                                 _grade1 = _r.brf; _g1Dropped = _r.dropped;
                               }
-                              const _warnDrop = () => { if (_g1Dropped > 0 && addToast) addToast(_g1Dropped + (" " + __t("pdf_audit.ui.character_s_had_no_grade_1", "character(s) had no Grade-1 braille equivalent and were skipped. Try the UEB option or check the source.")), 'info'); };
+                              const _omission = (_g1.omissionSummary && _g1Dropped === _g1.dropped)
+                                ? _g1.omissionSummary
+                                : _summarizeBrailleOmissions(_g1Dropped, _g1.droppedScripts);
+                              const _warnDrop = () => {
+                                if (_g1Dropped > 0 && addToast) {
+                                  const _msg = (_omission && _omission.warningText)
+                                    ? _omission.warningText
+                                    : (_g1Dropped + (" " + __t("pdf_audit.ui.character_s_had_no_grade_1", "character(s) had no Grade-1 braille equivalent and were skipped. Try the UEB option or check the source.")));
+                                  addToast(_msg, 'info');
+                                }
+                              };
+                              const _finishGrade1 = async () => {
+                                if (_g1Dropped > 0) {
+                                  const proceed = await askPdfConfirmation({
+                                    title: 'Braille export will omit characters',
+                                    description: (_omission && _omission.warningText) || (_g1Dropped + ' character(s) had no Grade-1 braille equivalent and will be omitted (-REVIEW.brf). Consider Tagged HTML, Accessible Word (DOCX), EPUB 3, or Audio Narration.'),
+                                    confirmLabel: 'Download -REVIEW.brf anyway',
+                                    cancelLabel: 'Cancel (choose another format)',
+                                  });
+                                  if (!proceed) return;
+                                }
+                                _downloadBRF(_grade1, _g1Dropped > 0);
+                                _warnDrop();
+                                if (!_g1Dropped) addToast(t('toasts.braille_file_downloaded_grade_brf'), 'success');
+                              };
                               if (window.AlloBraille && typeof window.AlloBraille.toUEB === 'function') {
                                 addToast(__t("pdf_audit.ui.preparing_contracted_braille_ueb_grade_2", "Preparing contracted braille (UEB Grade 2)..."), 'info');
                                 Promise.resolve(window.AlloBraille.toUEB(text)).then((ueb) => {
@@ -13152,19 +13310,27 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                                     _downloadBRF(ueb);
                                     addToast(__t("pdf_audit.ui.electronic_braille_ueb_grade_2_downloaded", "Electronic Braille (UEB Grade 2) downloaded"), 'success');
                                   } else {
-                                    _downloadBRF(_grade1, _g1Dropped > 0); _warnDrop();
-                                    if (!_g1Dropped) addToast(t('toasts.braille_file_downloaded_grade_brf'), 'success');
+                                    _finishGrade1();
                                   }
                                 }).catch(() => {
-                                  _downloadBRF(_grade1, _g1Dropped > 0); _warnDrop();
-                                  if (!_g1Dropped) addToast(t('toasts.braille_file_downloaded_grade_brf'), 'success');
+                                  _finishGrade1();
                                 });
                               } else {
-                                _downloadBRF(_grade1, _g1Dropped > 0); _warnDrop();
-                                if (!_g1Dropped) addToast(t('toasts.braille_file_downloaded_grade_brf'), 'success');
+                                _finishGrade1();
                               }
                             });
                           }} data-help-key="pdf_audit_alt_formats_braille_btn" className="w-full px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2">{__t("pdf_audit.ui.electronic_braille_brf", "⠃⠗⠇ Electronic Braille (BRF)")}</button>
+                          {brailleOmissionSummary && brailleOmissionSummary.hasOmissions && (
+                            <div id="allo-braille-omission-warning" data-allo-braille-omission-warning="true" role="note" className="px-2.5 py-2 rounded-lg border border-amber-400 bg-amber-50 text-amber-950 text-[11px] leading-snug">
+                              <p className="font-semibold">
+                                Braille pre-download warning: Grade-1 BRF omits {brailleOmissionSummary.droppedCount} character(s)
+                                {brailleOmissionSummary.scripts.length ? ' (' + brailleOmissionSummary.scripts.map((s) => s.script + ': ' + s.count).join(', ') + ')' : ''} and saves as <code className="font-mono">-REVIEW.brf</code>.
+                              </p>
+                              <p className="mt-0.5 text-amber-900">
+                                Recommended alternatives to keep all scripts: {brailleOmissionSummary.recommendedAlternatives.join(', ')}.
+                              </p>
+                            </div>
+                          )}
 
                           {/* DAISY 3 full-text talking book */}
                           <button type="button" onClick={(e) => { _dlDaisy(); }} data-help-key="pdf_audit_alt_formats_daisy_btn" className="w-full text-left px-3 py-2 bg-white border border-teal-600 rounded-lg text-xs font-bold text-teal-700 hover:bg-teal-50 transition-colors flex items-center gap-2" title={t('pdf_audit.export_menu.daisy_title') || 'DAISY 3 (DTBook) full-text talking-book package. Open in a DAISY reader, which provides speech, braille, or large print. (For synced read-aloud audio, use Read-along below.)'}>
@@ -13667,15 +13833,26 @@ ${topViolations.length > 0 ? '<div class="section"><h2>Most Common Violations (T
                             reader would — heading levels, list counts, table
                             rows, image alts. */}
                         {callTTS && !audioJob && <button type="button" id="allo-export-audio-sr" data-help-key="pdf_audit_audio_sr_btn" onClick={() => {
-                          const srText = _srStyleTextFromHtml(pdfFixResult.accessibleHtml).trim();
+                          const srText = _srStyleTextFromHtml(pdfFixResult.accessibleHtml, null, srRepeatTableHeaders ? { repeatTableHeaders: true } : undefined).trim();
                           if (!srText) { addToast(t('toasts.text_content_convert'), 'error'); return; }
                           const segments = _splitMultilingualAudioSegments(srText, 600);
-                          audioJobRef.current = { segments, blobs: [], nextIdx: 0, failed: 0, pauseRequested: false, srMode: true };
+                          audioJobRef.current = { segments, blobs: [], nextIdx: 0, failed: 0, pauseRequested: false, srMode: true, repeatTableHeaders: !!srRepeatTableHeaders };
                           addToast((t('toasts.generating_sr') || 'Generating screen-reader-style audio — structure announced (headings, lists, tables): ') + segments.length + (" " + __t("pdf_audit.ui.sections", "sections…")), 'info');
                           _runAudioJob();
                         }} className="px-4 py-2 bg-amber-50 text-amber-700 rounded-xl font-bold text-xs hover:bg-amber-100 transition-colors" title={t('pdf_audit.audio.sr_title') || 'Same voice, but announcing the structure the way a screen reader would: "Heading level 2…", "List, 5 items…", "Table, 3 rows…", image descriptions. Hear the structural experience without running a screen reader.'}>
                           🦻 {t('pdf_audit.audio.sr_btn') || 'Audio (screen-reader style)'}
                         </button>}
+                        {callTTS && !audioJob && (
+                          <label className="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-amber-50/70 border border-amber-200 text-[11px] text-amber-900 cursor-pointer select-none">
+                            <input
+                              type="checkbox"
+                              checked={srRepeatTableHeaders}
+                              onChange={(e) => setSrRepeatTableHeaders(e.target.checked)}
+                              className="accent-amber-600"
+                            />
+                            <span>Repeat table row &amp; column headers</span>
+                          </label>
+                        )}
                         {/* Glossary appendix (2026-06-11, approved synergy #4):
                             terms grounded in THIS document, appended as an
                             accessible <dl> section — every export (HTML, Word,

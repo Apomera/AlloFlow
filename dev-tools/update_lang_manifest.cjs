@@ -128,6 +128,8 @@ const { readFullLangPack, shardFilesForSlug, readShardIndex } = require('./i18n/
 // Pack quality/provenance status surfaced by ui_language_selector_source.jsx
 // and view_launch_pad_source.jsx. Kept in the generator alongside ENDONYMS so
 // regenerating manifest.json never silently wipes warning badges to 'ai-drafted'.
+// portuguese_angola graduated from 'needs-repair' -> 'ai-drafted' on 2026-12-13
+// after repairing 758 core dict-substitution/English-bleed entries + 13 STEM shard hybrids.
 const PROVENANCE = {
   acholi: 'english-passthrough',
   chin_falam: 'english-passthrough',
@@ -135,7 +137,6 @@ const PROVENANCE = {
   maay_maay: 'english-passthrough',
   karen: 'partial-draft',
   marshallese: 'partial-draft',
-  portuguese_angola: 'needs-repair',
 };
 
 function computeExpectedTotalKeys() {

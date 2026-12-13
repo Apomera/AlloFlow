@@ -18,6 +18,8 @@ beforeAll(() => {
   loadAlloModule('view_simplified_module.js');
   loadAlloModule('view_renderers_module.js');
   loadAlloModule('view_dbq_module.js');
+  loadAlloModule('view_faq_module.js');
+  loadAlloModule('view_sentence_frames_module.js');
 });
 afterEach(() => {
   if (root) act(() => root.unmount());
@@ -97,6 +99,29 @@ describe('Timeline verification requires a verdict for every item', () => {
     expect(r.items[1].verification).toBeUndefined();
     expect(r.items[1].event).toBe('B');
   });
+  it('distinguishes preliminary AI suggestions from evidence-backed verification', async () => {
+    const prompts = [];
+    const resource = { id: 'tl-ai-note', type: 'timeline', data: { items: ITEMS } };
+    const state = { active: resource, history: [resource] };
+    const addToast = vi.fn();
+    const api = window.AlloModules.createTimelineRevision({
+      callGemini: async p => { prompts.push(p); return JSON.stringify([ok(0), ok(1), ok(2)]); }
+    });
+    await api.handleVerifyTimelineAccuracy({
+      generatedContent: resource, t: () => '', cleanJson: s => s, addToast,
+      setIsVerifyingTimeline: vi.fn(),
+      setGeneratedContent: u => { state.active = typeof u === 'function' ? u(state.active) : u; },
+      setHistory: u => { state.history = u(state.history); }
+    });
+    expect(prompts[0]).toMatch(/NO retrieved sources/i);
+    expect(prompts[0]).toMatch(/Do not claim to have verified facts against external records/i);
+    expect(state.history[0].data.items[0].verification).toMatchObject({ reviewType: 'ai_unverified', evidenceBacked: false });
+    const [cleanMsg, cleanKind] = addToast.mock.calls.at(-1);
+    expect(cleanKind).toBe('success');
+    expect(cleanMsg).toMatch(/AI review flagged no issues/i);
+    expect(cleanMsg).toMatch(/not an evidence-backed fact check/i);
+    expect(cleanMsg).not.toMatch(/externally verified|look accurate/i);
+  });
 });
 
 describe('Note-Taking feedback sees the source it is asked to check', () => {
@@ -166,11 +191,80 @@ describe('Writing Supports mastery grading validates the score and sees the prev
   ])('treats a %s score as a grading error, not a result', async (_label, grading) => {
     await expect(grade(grading, 1).run).rejects.toThrow('process.grading_error');
   });
-  it('awards mastery only from a valid score above 85', async () => {
-    expect(await grade(reply(90), 1).run).toMatchObject({ status: 'mastery', rawScore: 90 });
-    expect(await grade(reply(85), 1).run).toMatchObject({ status: 'revision', rawScore: 85 });
+  it('reports honest supported-draft criteria without inflating scores to 100 and requires rubric criteria >= 70%', async () => {
+    const met90 = await grade(reply(90), 1).run;
+    expect(met90).toMatchObject({
+      status: 'supported_criteria_met',
+      rawScore: 90,
+      score: 90,
+      meetsSupportedCriteria: true,
+      independentMasteryEstablished: false,
+    });
+    expect(met90.score).not.toBe(100);
+    expect(await grade(reply(85), 1).run).toMatchObject({
+      status: 'supported_criteria_met',
+      rawScore: 85,
+      score: 85,
+      meetsSupportedCriteria: true,
+      independentMasteryEstablished: false,
+    });
+    expect(await grade(reply(84), 1).run).toMatchObject({
+      status: 'revision',
+      rawScore: 84,
+      score: 84,
+      meetsSupportedCriteria: false,
+    });
     // 674ad195a5 removed the 40% floor (masteryLockScoreAndBreakdown; see wave51 rigor gate test).
     expect(await grade(reply(0), 1).run).toMatchObject({ status: 'revision', rawScore: 0, score: 0 });
+
+    const unmet = await grade({
+      rawScore: 88,
+      breakdown: [
+        { criterion: 'Claim', score: 95, max: 100 },
+        { criterion: 'Evidence', score: 6, max: 10 },
+      ],
+      feedback: { strength: 'Strong claim', improvement: 'Add evidence' },
+    }, 1).run;
+    expect(unmet).toMatchObject({ status: 'revision', meetsSupportedCriteria: false });
+    expect(unmet.capsApplied).toContain('unmet_rubric_criterion');
+    expect(unmet.criteriaCheck?.unmetCriteria).toContain('Evidence');
+  });
+  it('SentenceFramesView passes honest rawScore without 100-jump and renders supported-draft framing', () => {
+    const received = [];
+    const MockDraftFeedback = (props) => {
+      received.push(props);
+      return React.createElement('div', { 'data-mock-draft-feedback': 'true' }, `status:${props.status};score:${props.finalScore}`);
+    };
+    const generatedContent = { id: 'sf-honest', type: 'scaffolds', data: { mode: 'list', items: [{ text: 'One reason is ___.' }] } };
+    const gradingSession = {
+      isOpen: true,
+      resourceId: 'sf-honest',
+      status: 'supported_criteria_met',
+      draftText: 'One reason is that sunlight drives photosynthesis in plant leaves.',
+      draftCount: 1,
+      finalScore: 100,
+      feedback: {
+        rawScore: 88,
+        criteriaCheck: { unmetCriteria: ['Evidence'] },
+      },
+    };
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    root = createRoot(host);
+    act(() => root.render(React.createElement(window.AlloModules.SentenceFramesView, {
+      generatedContent,
+      studentResponses: {},
+      gradingSession,
+      setGradingSession: () => {},
+      DraftFeedbackInterface: MockDraftFeedback,
+      t: () => '',
+      addToast: () => {},
+    })));
+    expect(host.querySelector('[data-scaffolds-supported-draft-note]')?.textContent).toMatch(/independent mastery/i);
+    expect(host.querySelector('[data-scaffolds-unmet-criteria]')?.textContent).toContain('Evidence');
+    expect(received).toHaveLength(1);
+    expect(received[0].status).toBe('mastery');
+    expect(received[0].finalScore).toBe(88);
   });
   it('grades a revision beside the previous draft', async () => {
     const g = grade(reply(70), { draftCount: 2, previousDraft: 'Plants eat dirt.' });
@@ -360,6 +454,144 @@ describe('DBQ essay feedback is grounded in the excerpts and the displayed rubri
   it('the Evidence Tracker says it only detects mentions', () => {
     essay({ overallScore: 3 });
     expect(host.textContent).toContain('It does not check how you used them.');
+  });
+});
+
+describe('DBQ helper excerpt scope, reliability question framing, and lesson glossary reuse', () => {
+  it('widens single-doc helper excerpt scope to 12,000 chars and discloses truncation when exceeded', () => {
+    const { DBQ_HELPER_EXCERPT_CHARS, dbqSingleDocExcerpt } = window.AlloModules.DbqView.helpers;
+    expect(DBQ_HELPER_EXCERPT_CHARS).toBe(12000);
+    const medium = 'A'.repeat(5000);
+    const medRes = dbqSingleDocExcerpt({ excerpt: medium });
+    expect(medRes.cut).toBe(false);
+    expect(medRes.kept).toBe(5000);
+    const huge = 'B'.repeat(14500);
+    const hugeRes = dbqSingleDocExcerpt({ excerpt: huge });
+    expect(hugeRes.cut).toBe(true);
+    expect(hugeRes.kept).toBe(12000);
+    expect(hugeRes.total).toBe(14500);
+    expect(hugeRes.text).toContain('[...]');
+  });
+
+  it('reuses lesson glossary terms even when AI is off and passes "reliable for which question?" to AI Reliability', async () => {
+    const longText = 'The factory used an embargo and tariff policy in 1850. ' + 'Historical ledger detail. '.repeat(550);
+    expect(longText.length).toBeGreaterThan(12000);
+    const state = {
+      responses: {
+        _dbqTab: 'A',
+        _reliability_A: { rating: 'Moderate', bias: 'Persuasive', usefulFor: 'Reliable for showing factory owners views, not worker wages', reasoning: 'Written by the mill owner.' },
+      },
+      callGemini: vi.fn(async () => JSON.stringify({ reliabilityRating: 'somewhat reliable', biasTypes: ['Economic'], reasoning: 'Matches perspective analysis.', studentComparison: 'Good perspective framing.' })),
+    };
+    const generatedContent = {
+      id: 'dbq-rel-gloss',
+      type: 'dbq',
+      data: {
+        title: 'Trade Policy DBQ',
+        documents: [{ id: 'A', title: 'Owner Speech', source: 'Mill Owner', excerpt: longText }],
+      },
+    };
+    const glossaryTerms = [
+      { word: 'Embargo', definition: 'An official ban on trade with another place.' },
+      { word: 'Tariff', definition: 'A tax placed on imported goods.' },
+      { word: 'UnrelatedWord', definition: 'Should not appear.' },
+    ];
+    const onInput = vi.fn((id, key, value) => { state.responses = { ...state.responses, [key]: value }; refresh(); });
+    const renderView = (allowRuntimeAi) => act(() => root.render(React.createElement(window.AlloModules.DbqView, {
+      generatedContent,
+      studentResponses: { [generatedContent.id]: state.responses },
+      handleStudentInput: onInput,
+      handleScoreUpdate: vi.fn(),
+      callGemini: allowRuntimeAi ? state.callGemini : null,
+      allowRuntimeAi,
+      cleanJson: v => v,
+      t: () => '',
+      gradeLevel: '8th Grade',
+      addToast: vi.fn(),
+      glossaryTerms,
+    })));
+    const refresh = () => renderView(true);
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    root = createRoot(host);
+
+    // AI OFF: lesson glossary terms still appear inside the document box.
+    renderView(false);
+    const glossBox = host.querySelector('[data-dbq-lesson-glossary="true"]');
+    expect(glossBox).toBeTruthy();
+    expect(glossBox.textContent).toContain('Embargo');
+    expect(glossBox.textContent).toContain('Tariff');
+    expect(glossBox.textContent).not.toContain('UnrelatedWord');
+
+    // AI ON: verify "Reliable for which question?" input, Compare with AI prompt, and truncation disclosure.
+    renderView(true);
+    const qInput = host.querySelector('[data-dbq-reliability-question="true"]');
+    expect(qInput).toBeTruthy();
+    expect(qInput.value).toContain('factory owners views');
+    const compareBtn = [...host.querySelectorAll('button')].find(b => b.textContent.includes('Compare My Assessment with AI Analysis'));
+    await act(async () => { compareBtn.click(); });
+    expect(state.callGemini).toHaveBeenCalledTimes(1);
+    const prompt = state.callGemini.mock.calls[0][0];
+    expect(prompt).toContain('reliable for which question or claim?');
+    expect(prompt).toContain('Useful for which question/claim:');
+    expect(prompt).toContain('factory owners views');
+    expect(prompt).toContain('shortened to the first 12000');
+    expect(host.querySelector('[data-dbq-excerpt-scope-note]')?.textContent).toMatch(/12,?000/);
+  });
+});
+
+describe('FAQ optional "Show supporting text" traceability toggle', () => {
+  it('grounds supporting passages deterministically in source text and honestly marks unmatched notes', () => {
+    const { faqFindSupportingText } = window.AlloModules.FaqView.helpers;
+    const source = 'Photosynthesis takes place inside chloroplasts using sunlight, water, and carbon dioxide.\n\nCellular respiration releases energy from glucose inside mitochondria.';
+    expect(faqFindSupportingText({ question: 'Where does photosynthesis happen?', answer: 'In chloroplasts.', evidence: 'Photosynthesis takes place inside chloroplasts' }, source))
+      .toMatchObject({ kind: 'verified_excerpt' });
+    expect(faqFindSupportingText({ question: 'Where does respiration happen?', answer: 'In mitochondria.' }, source))
+      .toMatchObject({ kind: 'source_match' });
+    expect(faqFindSupportingText({ question: 'Extra', answer: 'Note', evidence: 'Completely absent quote not present anywhere.' }, source))
+      .toMatchObject({ kind: 'recorded_unmatched' });
+    expect(faqFindSupportingText({ question: 'Unrelated?', answer: 'No overlap here.' }, ''))
+      .toMatchObject({ kind: 'none' });
+  });
+
+  it('toggles supporting source passages globally and per card in FaqView', async () => {
+    const sourceText = 'Rivers carve valleys through erosion over thousands of years.\n\nGlaciers shape wide U-shaped valleys as heavy ice moves downhill.';
+    const generatedContent = {
+      id: 'faq-trace-1',
+      type: 'faq',
+      data: [
+        { question: 'How do glaciers shape valleys?', answer: 'Moving ice carves wide U-shaped valleys.' },
+      ],
+    };
+    host = document.createElement('div');
+    document.body.appendChild(host);
+    root = createRoot(host);
+    act(() => root.render(React.createElement(window.AlloModules.FaqView, {
+      generatedContent,
+      inputText: sourceText,
+      t: () => '',
+      addToast: () => {},
+    })));
+    // Expand the FAQ answer first, then toggle supporting text globally and per card.
+    const showAllBtn = host.querySelector('[data-faq-toggle-all]');
+    await act(async () => { showAllBtn.click(); });
+
+    const globalToggle = host.querySelector('[data-faq-supporting-toggle="true"]');
+    expect(globalToggle).toBeTruthy();
+    expect(globalToggle.getAttribute('aria-pressed')).toBe('false');
+    expect(host.querySelector('[data-faq-supporting-panel="0"]')).toBeNull();
+
+    await act(async () => { globalToggle.click(); });
+    expect(globalToggle.getAttribute('aria-pressed')).toBe('true');
+    const panel = host.querySelector('[data-faq-supporting-panel="0"]');
+    expect(panel).toBeTruthy();
+    expect(panel.textContent).toContain('Glaciers shape wide U-shaped valleys');
+
+    await act(async () => { globalToggle.click(); });
+    expect(host.querySelector('[data-faq-supporting-panel="0"]')).toBeNull();
+    const cardBtn = host.querySelector('[data-faq-supporting-btn="0"]');
+    await act(async () => { cardBtn.click(); });
+    expect(host.querySelector('[data-faq-supporting-panel="0"]')?.textContent).toContain('U-shaped valleys');
   });
 });
 

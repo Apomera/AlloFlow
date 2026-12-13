@@ -65,6 +65,119 @@ function faqAuditStudy(items, studyMarks, tryDrafts) {
     rows: rows
   };
 }
+var _FAQ_SUPPORT_STOPWORDS = new Set(['the', 'and', 'for', 'that', 'this', 'with', 'from', 'what', 'when', 'where', 'which', 'why', 'how', 'are', 'was', 'were', 'have', 'has', 'had', 'can', 'could', 'would', 'should', 'does', 'did', 'into', 'onto', 'about', 'because', 'there', 'their', 'they', 'them', 'then', 'than', 'your', 'our', 'its', 'not', 'but', 'who', 'whom', 'been', 'being', 'will', 'more', 'most', 'some', 'such', 'only', 'also', 'very', 'each', 'other', 'many', 'much', 'these', 'those']);
+function _faqNormalizeForMatch(text) {
+  return String(text == null ? '' : text).toLowerCase().replace(/[\u2018\u2019]/g, "'").replace(/[\u201c\u201d"«»]/g, ' ').replace(/[^a-z0-9\u00c0-\u024f\u0400-\u04ff\u0600-\u06ff\u4e00-\u9fff'\s]/g, ' ').replace(/\s+/g, ' ').trim();
+}
+function faqFindSupportingText(faq, sourceText) {
+  var item = faq && typeof faq === 'object' ? faq : {};
+  var recorded = String(item.supportingText || item.supportingPassage || item.evidence || item.quote || item.sourceRef || '').trim();
+  var rawSource = String(sourceText == null ? '' : sourceText).trim();
+  var paragraphs = rawSource ? rawSource.split(/\r?\n\s*\r?\n+/).map(function (p) {
+    return p.trim();
+  }).filter(Boolean) : [];
+  if (paragraphs.length === 1 && rawSource.indexOf('\n') !== -1) {
+    var byLine = rawSource.split(/\r?\n+/).map(function (p) {
+      return p.trim();
+    }).filter(Boolean);
+    if (byLine.length > 1) paragraphs = byLine;
+  }
+  if (recorded) {
+    if (paragraphs.length > 0) {
+      var quoteMatch = recorded.match(/["\u201c]([^"\u201d\n]{8,400})["\u201d]/);
+      var needleRaw = quoteMatch ? quoteMatch[1] : recorded;
+      var needle = _faqNormalizeForMatch(needleRaw);
+      if (needle.length >= 6) {
+        for (var i = 0; i < paragraphs.length; i++) {
+          if (_faqNormalizeForMatch(paragraphs[i]).indexOf(needle) !== -1) {
+            return {
+              kind: 'verified_excerpt',
+              matchedInSource: true,
+              paragraphNumber: i + 1,
+              excerpt: paragraphs[i].slice(0, 700),
+              recordedEvidence: recorded
+            };
+          }
+        }
+      }
+      return {
+        kind: 'recorded_unmatched',
+        matchedInSource: false,
+        paragraphNumber: null,
+        excerpt: '',
+        recordedEvidence: recorded
+      };
+    }
+    return {
+      kind: 'recorded_only',
+      matchedInSource: false,
+      paragraphNumber: null,
+      excerpt: recorded,
+      recordedEvidence: recorded
+    };
+  }
+  if (!paragraphs.length) {
+    return {
+      kind: 'none',
+      matchedInSource: false,
+      paragraphNumber: null,
+      excerpt: '',
+      recordedEvidence: ''
+    };
+  }
+  var qaNorm = _faqNormalizeForMatch(String(item.question || '') + ' ' + String(item.answer || ''));
+  var qaTokens = Array.from(new Set(qaNorm.split(/\s+/).filter(function (w) {
+    return w.length >= 3 && !_FAQ_SUPPORT_STOPWORDS.has(w);
+  })));
+  if (!qaTokens.length) {
+    return {
+      kind: 'none',
+      matchedInSource: false,
+      paragraphNumber: null,
+      excerpt: '',
+      recordedEvidence: ''
+    };
+  }
+  var best = null;
+  paragraphs.forEach(function (para, pIdx) {
+    var paraNorm = _faqNormalizeForMatch(para);
+    var paraWords = new Set(paraNorm.split(/\s+/).filter(Boolean));
+    var matchedTerms = [];
+    var score = 0;
+    qaTokens.forEach(function (tok) {
+      if (paraWords.has(tok) || tok.length >= 5 && paraNorm.indexOf(tok) !== -1) {
+        matchedTerms.push(tok);
+        score += tok.length >= 6 ? 2 : 1;
+      }
+    });
+    if (matchedTerms.length > 0 && (!best || score > best.score || score === best.score && matchedTerms.length > best.terms.length)) {
+      best = {
+        paragraphNumber: pIdx + 1,
+        excerpt: para.slice(0, 700),
+        terms: matchedTerms,
+        score: score
+      };
+    }
+  });
+  var minOverlap = qaTokens.length <= 2 ? 1 : 2;
+  if (best && best.terms.length >= minOverlap) {
+    return {
+      kind: 'source_match',
+      matchedInSource: true,
+      paragraphNumber: best.paragraphNumber,
+      excerpt: best.excerpt,
+      overlapTerms: best.terms.slice(0, 8),
+      recordedEvidence: ''
+    };
+  }
+  return {
+    kind: 'none',
+    matchedInSource: false,
+    paragraphNumber: null,
+    excerpt: '',
+    recordedEvidence: ''
+  };
+}
 function _faqExportPalette(themeKey) {
   var palettes = {
     'default': {
@@ -453,6 +566,14 @@ function FaqView(props) {
   var studyFilter_state = React.useState('all');
   var studyFilter = studyFilter_state[0];
   var setStudyFilter = studyFilter_state[1];
+  var showSupportingText_state = React.useState(false);
+  var showSupportingText = showSupportingText_state[0];
+  var setShowSupportingText = showSupportingText_state[1];
+  var openSupportingSet_state = React.useState(function () {
+    return new Set();
+  });
+  var openSupportingSet = openSupportingSet_state[0];
+  var setOpenSupportingSet = openSupportingSet_state[1];
   var _faqStudyStore = function () {
     try {
       if (typeof window === 'undefined') return null;
@@ -763,6 +884,8 @@ function FaqView(props) {
     setLastRemovedFaq(null);
     setSearchQuery('');
     setStudyFilter('all');
+    setShowSupportingText(false);
+    setOpenSupportingSet(new Set());
     setTryDrafts({});
     setCrisisNotice('');
     setStudyMarks(readStudyMarks(studyStorageKey));
@@ -1258,6 +1381,17 @@ function FaqView(props) {
   var faqResourceId = String(generatedContent?.id || '');
   var effectiveHideFaqTranslations = !isEditingFaq && (faqTranslationsLocked || (translationChoice && translationChoice.id === faqResourceId && translationChoice.setting === hideFaqTranslationsForStudents ? translationChoice.hidden : hideFaqTranslationsForStudents));
   var canToggleFaqTranslations = !isEditingFaq && !faqTranslationsLocked && hasFaqTranslations;
+  var faqSourceText = String(props.sourceText || props.inputText || generatedContent?.sourceText || generatedContent?.config?.sourceText || '').trim();
+  var hasAnySupportingSource = Boolean(faqSourceText) || faqItems.some(function (item) {
+    return Boolean(item && (item.supportingText || item.supportingPassage || item.evidence || item.quote || item.sourceRef));
+  });
+  var toggleCardSupportingText = function (idx) {
+    setOpenSupportingSet(function (prev) {
+      var next = new Set(prev);
+      if (next.has(idx)) next.delete(idx);else next.add(idx);
+      return next;
+    });
+  };
   return /*#__PURE__*/React.createElement("div", {
     ref: faqRootRef,
     "data-faq-view": true,
@@ -1417,7 +1551,24 @@ function FaqView(props) {
     className: "min-h-11 px-3 py-1 text-xs font-semibold bg-cyan-50 text-cyan-800 border border-cyan-200 rounded-full hover:bg-cyan-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 transition-colors motion-reduce:transition-none"
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
-  }, "▾ "), label('faq.show_all', 'Show all')), /*#__PURE__*/React.createElement("button", {
+  }, "▾ "), label('faq.show_all', 'Show all')), hasAnySupportingSource && /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-faq-supporting-toggle": true,
+    "data-help-key": "faq_supporting_text_toggle",
+    "aria-pressed": showSupportingText,
+    title: showSupportingText ? label('faq.hide_supporting_tip', 'Hide supporting source passages on expanded answers') : label('faq.show_supporting_tip', 'Show source passages supporting each expanded answer'),
+    onClick: function () {
+      setShowSupportingText(function (prev) {
+        var next = !prev;
+        if (!next) setOpenSupportingSet(new Set());
+        announceFaq(next ? label('faq.supporting_shown_sr', 'Supporting text enabled for expanded answers.') : label('faq.supporting_hidden_sr', 'Supporting text hidden.'));
+        return next;
+      });
+    },
+    className: `min-h-11 px-3 py-1 text-xs font-bold rounded-full border transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600 ${showSupportingText ? 'bg-cyan-700 text-white border-cyan-700 hover:bg-cyan-800' : 'bg-white text-cyan-800 border-cyan-300 hover:bg-cyan-50'}`
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "📎 "), showSupportingText ? label('faq.hide_supporting_text', 'Hide supporting text') : label('faq.show_supporting_text', 'Show supporting text')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-faq-study-mode": true,
     "aria-pressed": studyMode,
@@ -1776,7 +1927,23 @@ function FaqView(props) {
       })(), isExpanded && (faq.evidence || faq.quote || faq.sourceRef) && /*#__PURE__*/React.createElement("p", {
         "data-faq-evidence": idx,
         className: "mt-2 pt-2 border-t border-cyan-200 text-xs text-cyan-900 bg-cyan-50/70 rounded px-2.5 py-1.5"
-      }, /*#__PURE__*/React.createElement("strong", null, label('faq.source_evidence', 'Source evidence'), ":"), " ", bt(String(faq.evidence || faq.quote || faq.sourceRef))), isExpanded && !effectiveHideFaqTranslations && faq.answer_en && /*#__PURE__*/React.createElement("p", _extends({}, _faqTranslationAttributes(generatedContent), {
+      }, /*#__PURE__*/React.createElement("strong", null, label('faq.source_evidence', 'Source evidence'), ":"), " ", bt(String(faq.evidence || faq.quote || faq.sourceRef))), isExpanded && hasAnySupportingSource && (showSupportingText || openSupportingSet.has(idx)) && (() => {
+        var support = faqFindSupportingText(faq, faqSourceText);
+        return /*#__PURE__*/React.createElement("div", {
+          id: `faq-supporting-${idx}`,
+          "data-faq-supporting-panel": idx,
+          "data-supporting-kind": support.kind,
+          className: "mt-2 rounded-lg border border-cyan-300 bg-cyan-50/80 px-3 py-2 text-xs text-cyan-950 space-y-1"
+        }, /*#__PURE__*/React.createElement("div", {
+          className: "font-bold flex flex-wrap items-center gap-1.5"
+        }, /*#__PURE__*/React.createElement("span", {
+          "aria-hidden": "true"
+        }, "📎"), /*#__PURE__*/React.createElement("span", null, support.kind === 'verified_excerpt' ? label('faq.supporting_verified', 'Matched in source (Paragraph {n})').replace('{n}', String(support.paragraphNumber)) : support.kind === 'source_match' ? label('faq.supporting_suggested', 'Matching source passage (Paragraph {n} — verify against reading)').replace('{n}', String(support.paragraphNumber)) : support.kind === 'recorded_unmatched' ? label('faq.supporting_unmatched', 'Recorded evidence note (exact wording not matched in supplied source)') : support.kind === 'recorded_only' ? label('faq.supporting_recorded_only', 'Recorded source reference (attach source text to verify in context)') : label('faq.supporting_none', 'No matching passage found in the supplied source text.'))), support.excerpt && /*#__PURE__*/React.createElement("p", {
+          className: "text-slate-800 leading-relaxed whitespace-pre-wrap"
+        }, bt(support.excerpt)), support.kind === 'recorded_unmatched' && support.recordedEvidence && /*#__PURE__*/React.createElement("p", {
+          className: "text-slate-700 italic"
+        }, bt(support.recordedEvidence)));
+      })(), isExpanded && !effectiveHideFaqTranslations && faq.answer_en && /*#__PURE__*/React.createElement("p", _extends({}, _faqTranslationAttributes(generatedContent), {
         className: "text-xs text-slate-600 mt-2 pt-2 border-t border-slate-200 italic"
       }), "(", bt(faq.answer_en), ")"), isExpanded && /*#__PURE__*/React.createElement("div", {
         className: "mt-2 flex flex-wrap items-center justify-between gap-2"
@@ -1800,12 +1967,34 @@ function FaqView(props) {
           updateStudyMark(idx, 'review');
         },
         className: `min-h-11 inline-flex items-center gap-1 rounded-lg border px-2.5 py-1 text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-amber-600 ${studyStatus === 'review' ? 'bg-amber-700 text-white border-amber-700' : 'bg-white text-amber-900 border-amber-300 hover:bg-amber-50'}`
-      }, "↺ ", label('faq.mark_review', 'Review again'))) : /*#__PURE__*/React.createElement("span", null), /*#__PURE__*/React.createElement("button", {
+      }, "↺ ", label('faq.mark_review', 'Review again'))) : /*#__PURE__*/React.createElement("span", null), /*#__PURE__*/React.createElement("div", {
+        className: "flex flex-wrap items-center gap-1.5"
+      }, hasAnySupportingSource && /*#__PURE__*/React.createElement("button", {
+        type: "button",
+        "data-faq-supporting-btn": idx,
+        "aria-expanded": showSupportingText || openSupportingSet.has(idx),
+        "aria-controls": showSupportingText || openSupportingSet.has(idx) ? `faq-supporting-${idx}` : undefined,
+        onClick: function () {
+          if (showSupportingText) {
+            var next = new Set(faqItems.map(function (_, i) {
+              return i;
+            }));
+            next.delete(idx);
+            setShowSupportingText(false);
+            setOpenSupportingSet(next);
+          } else {
+            toggleCardSupportingText(idx);
+          }
+        },
+        className: "min-h-11 inline-flex items-center gap-1 rounded-lg border border-cyan-300 bg-white px-2.5 py-1 text-xs font-semibold text-cyan-900 hover:bg-cyan-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600"
+      }, /*#__PURE__*/React.createElement("span", {
+        "aria-hidden": "true"
+      }, "📎"), showSupportingText || openSupportingSet.has(idx) ? label('faq.hide_supporting_text', 'Hide supporting text') : label('faq.show_supporting_text', 'Show supporting text')), /*#__PURE__*/React.createElement("button", {
         type: "button",
         "data-faq-copy": idx,
         onClick: () => handleCopyFaqItem(faq, idx),
         className: "min-h-11 inline-flex items-center gap-1 rounded-lg border border-slate-300 bg-white px-2.5 py-1 text-xs font-semibold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-cyan-600"
-      }, copiedFaqIdx === idx ? label('common.copied', 'Copied!') : label('faq.copy_qa', 'Copy Q&A')))))), isEditingFaq && canMutateFaqList && /*#__PURE__*/React.createElement("div", {
+      }, copiedFaqIdx === idx ? label('common.copied', 'Copied!') : label('faq.copy_qa', 'Copy Q&A'))))))), isEditingFaq && canMutateFaqList && /*#__PURE__*/React.createElement("div", {
         className: "shrink-0 flex flex-row sm:flex-col items-center gap-1"
       }, /*#__PURE__*/React.createElement("button", {
         type: "button",
@@ -1861,6 +2050,7 @@ function FaqView(props) {
 }
 FaqView.helpers = {
   faqAuditStudy: faqAuditStudy,
+  faqFindSupportingText: faqFindSupportingText,
   faqBuildStudyHtml: faqBuildStudyHtml
 };
 

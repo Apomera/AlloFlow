@@ -1,10 +1,23 @@
 {
- "wiredCount": 4,
+ "wiredCount": 17,
  "wired": [
+  "advocacy",
+  "civicaction",
+  "conflict",
+  "coping",
   "crisiscompanion",
+  "cultureexplorer",
+  "decisions",
   "emotions",
+  "ethicalreasoning",
+  "goals",
+  "restorativecircle",
   "safety",
-  "tipp"
+  "selfadvocacy",
+  "social",
+  "sociallab",
+  "tipp",
+  "upstander"
  ],
- "registered": 3309
+ "registered": 3736
 }

@@ -473,9 +473,10 @@ describe('the pages as files', () => {
     const scripts = [...parse('packets-make.html').querySelectorAll('script')].map((script) => script.getAttribute('src'));
     // 2026-11-27 (Help Ladder Section 1.1): added shared phoneme_bank_data.js before packets-words.js.
     // 2026-12-01: packets_l1_phonology.js powers the Home language sound focus helper in Step 2.
+    // 2026-12-12: packets_sound_teach_studio.js powers direct 3-beat Sound Teaching Sequences outside Dynamic check.
     expect(scripts).toEqual(['packets-page.js', 'word_sounds_phonemes_en.js', 'word_sounds_core.js', 'word_sounds_wordlist_en.js', 'word_sounds_take_home_loader.js', 'word_sounds_packet_builder.js',
       'word_sounds_symbols_en.js', 'reading_symbols_ext_en.js', 'word_picture_semantic_en.js', 'word_picture_matcher.js',
-      'packets_my_words.js', 'phoneme_bank_data.js', 'packets-words.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets-print-cards.js', 'packets_station_bilingual.js', 'packets_l1_phonology.js', 'packets-make.js']);
+      'packets_my_words.js', 'phoneme_bank_data.js', 'packets-words.js', 'packets_verify_core.js', 'packets_reopen.js', 'packets_handoff.js', 'packets_zip.js', 'packets-print-cards.js', 'packets_station_bilingual.js', 'packets_l1_phonology.js', 'packets_sound_teach_studio.js', 'packets-make.js']);
     // The picture index is small (it says which words have a picture); the drawings load only when a file is made with them.
     expect(statSync('word_sounds_symbols_en.js').size).toBeLessThan(40000);
     const megabytes = scripts.reduce((sum, file) => sum + statSync(file).size, 0) / 1e6;
@@ -484,10 +485,11 @@ describe('the pages as files', () => {
     // 2026-11-26: scripts grew to ~4.53 MB (~4.32 MiB) across Waves 51-60 (Frayer, Cornell, CER, Switch scan, print-cards parity).
     // 2026-12-04: scripts grew to ~5.04 MB across Waves 61-136 + L1 contrastive phonology.
     // 2026-12-11: the initial scripts total 5.84 MB.
-    expect(read('packets-make.html')).toContain('Getting the word lists, about 5.8 MB.');
-    expect(Math.abs(megabytes - 5.8)).toBeLessThan(0.2);
+    // 2026-12-12: the initial scripts total ~6.31 MB after DI flow upgrades and direct Sound Teaching Sequences studio.
+    expect(read('packets-make.html')).toContain('Getting the word lists, about 6.3 MB.');
+    expect(Math.abs(megabytes - 6.3)).toBeLessThan(0.2);
     expect(megabytes).toBeGreaterThan(4.0);
-    expect(megabytes).toBeLessThan(6.0);
+    expect(megabytes).toBeLessThan(6.6);
   });
 
   it('the maker says exactly what the server can see, now that some sound files depend on the words', () => {
@@ -2630,8 +2632,9 @@ describe('the maker: quick make, the word count, Pick different words and More o
     expect(paperMore.hasAttribute('open')).toBe(false);
     expect(paperMore.querySelector('summary .more-name').textContent).toBe('More to print and download');
     expect(paperMore.querySelector('summary .more-now').id).toBe('paper-more-now');
-    expect([...paperMore.querySelectorAll('.paper-row > *')].map((node) => node.id)).toEqual(['print-di-script', 'worksheet-audio', 'download-bundle']);
-    expect([...paperMore.querySelectorAll('p.hint')].map((node) => node.id)).toEqual(['di-script-hint', 'bundle-hint']);
+    // 2026-12-12: direct Sound Teaching Sequences button + hint alongside Teacher script inside #paper-more.
+    expect([...paperMore.querySelectorAll('.paper-row > *')].map((node) => node.id)).toEqual(['print-di-script', 'open-sound-teach', 'worksheet-audio', 'download-bundle']);
+    expect([...paperMore.querySelectorAll('p.hint')].map((node) => node.id)).toEqual(['di-script-hint', 'sound-teach-hint', 'bundle-hint']);
     const page = await openMaker();
     // Step 1: the groups are boxes, open where an activity is chosen; the line says how many.
     const groups = [...page.d.querySelectorAll('#strands details.strand')];

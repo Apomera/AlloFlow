@@ -239,6 +239,7 @@ function HomeworkQrDialogView(props) {
     ref: activeQrDialogRef,
     tabIndex: -1,
     "data-share-session-surface": "true",
+    "data-help-key": "homework_qr_dialog_panel",
     className: "bg-gradient-to-b from-violet-50 to-white rounded-3xl shadow-2xl border border-violet-200 p-6 text-center max-w-md w-full relative max-h-[90vh] overflow-y-auto",
     onClick: e => e.stopPropagation()
   }, /*#__PURE__*/React.createElement("button", {
@@ -382,6 +383,7 @@ function HomeworkQrDialogView(props) {
   }, qrShareModal.noQr ? deliveryText('share_collect.link_ready', 'Homework link ready') : qrShareSvg ? t('share_collect.ready_to_scan') || 'Ready to scan' : qrShareError ? t('share_collect.qr_unavailable_use_link') || 'QR unavailable - use the link below' : t('share_collect.validating_qr_code') || 'Validating QR code...', " \xB7 ", (t('share_collect.expires_on') || 'Expires {date}.').replace('{date}', qrShareModal.expiresAt ? new Date(qrShareModal.expiresAt).toLocaleDateString() : t('share_collect.expires_default_window') || '14 days after creation')), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-homework-link-action": "copy",
+    "data-help-key": "homework_qr_copy_link",
     onClick: () => {
       if (typeof copyToClipboard === 'function') copyToClipboard(qrShareModal.url);
       setCopiedHomeworkLink(true);
@@ -398,6 +400,7 @@ function HomeworkQrDialogView(props) {
     "aria-atomic": "true",
     className: "sr-only"
   }, deliveryText('share_collect.link_copied_announce', 'Homework link copied to clipboard.')), /*#__PURE__*/React.createElement("input", {
+    "data-help-key": "homework_qr_link_input",
     "aria-label": t('share_collect.link_aria') || 'Selectable homework link',
     readOnly: true,
     value: qrShareModal.url || '',
@@ -408,6 +411,7 @@ function HomeworkQrDialogView(props) {
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-homework-link-action": "test",
+    "data-help-key": "homework_qr_test_student",
     onClick: testHomeworkAsStudent,
     className: `flex min-h-11 items-center justify-center gap-2 rounded-lg border border-emerald-300 bg-emerald-50 p-2 text-xs font-bold text-emerald-900 hover:border-emerald-500 ${qrFocusBtn}`
   }, t('share_collect.test_as_student') || 'Test as student', " ", /*#__PURE__*/React.createElement(ExternalLink, {
@@ -416,6 +420,7 @@ function HomeworkQrDialogView(props) {
   })), /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-homework-link-action": "print",
+    "data-help-key": "homework_qr_print",
     onClick: () => printQrSheet(qrShareSvg, 'AlloFlow homework assignment', qrShareModal.title, `${deliveryText('share_collect.print_sheet_resources', 'Teacher-prepared resources')} · ${qrShareModal.aiPolicy === 'student-byok' ? deliveryText('share_collect.personal_ai_optional', 'Personal AI optional') : deliveryText('share_collect.student_ai_off', 'Student AI off')} · ${deliveryText('share_collect.no_live_session', 'No live session')}`),
     disabled: !qrShareSvg,
     className: `flex min-h-11 items-center justify-center gap-2 rounded-lg border border-slate-300 bg-white p-2 text-xs font-bold text-slate-800 hover:border-slate-500 disabled:cursor-not-allowed disabled:opacity-50 ${qrFocusBtn}`
@@ -424,6 +429,7 @@ function HomeworkQrDialogView(props) {
     "aria-hidden": "true"
   }))), qrShareModal.type !== 'assignment-pack' && /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "homework_qr_revoke",
     onClick: revokeHomeworkAssignment,
     className: `w-full min-h-11 mt-2 flex items-center justify-center gap-2 text-xs font-bold text-red-800 bg-red-50 border border-red-300 hover:border-red-500 rounded-lg p-2 ${qrFocusBtn}`
   }, t('share_collect.revoke_homework_link') || 'Revoke homework link', " ", /*#__PURE__*/React.createElement(Trash2, {
@@ -450,6 +456,7 @@ function HomeworkQrDialogView(props) {
       className: "mt-2 text-xs text-slate-600"
     }, canConvertSelection ? deliveryText('share_collect.convert_saved_selection', 'Another link type uses the current saved versions of these resources and keeps this link’s student AI setting.') : deliveryText('share_collect.reselect_for_conversion', 'To create another link type, select the resources again in History. This saved link does not have a reusable selection.')), qrShareModal.type === 'assignment' && /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-help-key": "homework_qr_convert_self_contained",
       onClick: () => {
         if (canConvertSelection) createSelfContainedHomeworkLink(conversionIds.slice(), buildConversionOptions(false));
       },
@@ -460,6 +467,7 @@ function HomeworkQrDialogView(props) {
       "aria-hidden": "true"
     })), /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-help-key": "homework_qr_host_mailbox",
       onClick: () => {
         if (canConvertSelection) hostPackOnMailbox(conversionIds.slice(), buildConversionOptions(true));
       },
@@ -630,6 +638,7 @@ function ClassMailboxSetupView(props) {
   const connectLabel = mbBusy ? pendingMailboxShare ? tx('mailbox.connecting_pending', 'Connecting…') : tx('mailbox.testing_connection', 'Testing…') : connectAction;
   return /*#__PURE__*/React.createElement("div", {
     "data-share-session-surface": "true",
+    "data-help-key": "class_mailbox_setup_panel",
     className: "bg-white rounded-2xl shadow-2xl p-6 max-w-md w-full relative text-start max-h-[90vh] overflow-y-auto",
     onClick: e => e.stopPropagation(),
     onKeyDown: event => {
@@ -655,6 +664,7 @@ function ClassMailboxSetupView(props) {
   }, t('mailbox.live_class_without_accounts') || 'Live class without accounts', " ", /*#__PURE__*/React.createElement("span", {
     className: "text-xs font-bold uppercase tracking-wider text-emerald-800 bg-emerald-100 rounded px-1.5 py-0.5 align-middle"
   }, tx('mailbox.beta_badge', 'beta'))), !mbConfig && !pendingMailboxShare && /*#__PURE__*/React.createElement("fieldset", {
+    "data-help-key": "class_mailbox_mode_choice",
     className: "my-3"
   }, /*#__PURE__*/React.createElement("legend", {
     className: "font-bold text-sm text-slate-800"
@@ -663,6 +673,7 @@ function ClassMailboxSetupView(props) {
   }, [true, false].map(isLite => /*#__PURE__*/React.createElement("button", {
     key: String(isLite),
     type: "button",
+    "data-help-key": "class_mailbox_mode_choice",
     "aria-pressed": lite === isLite,
     disabled: mbBusy,
     className: mbFocusBtn + ' p-3 rounded-xl text-start text-xs border ' + (lite === isLite ? 'border-indigo-600 bg-indigo-50 text-indigo-950' : 'border-slate-300 bg-white text-slate-700'),
@@ -730,6 +741,7 @@ function ClassMailboxSetupView(props) {
   }, t('mailbox.google_s_apps_script_authorization_explanation') || 'Google’s Apps Script authorization explanation')))), /*#__PURE__*/React.createElement("details", {
     className: "rounded-xl border border-indigo-200 bg-indigo-50 p-3 text-xs text-indigo-950"
   }, /*#__PURE__*/React.createElement("summary", {
+    "data-help-key": "class_mailbox_privacy_checklist",
     className: "cursor-pointer font-black"
   }, t('mailbox.k_12_privacy_ferpa_checklist_is') || 'K–12 privacy / FERPA checklist: is this appropriate for my class?'), /*#__PURE__*/React.createElement("div", {
     className: "mt-2 space-y-2 leading-relaxed"
@@ -756,6 +768,7 @@ function ClassMailboxSetupView(props) {
     className: "list-decimal ml-5 space-y-3 mb-4 text-sm text-slate-800"
   }, /*#__PURE__*/React.createElement("li", null, tx('mailbox.lite_account', 'Use a district-approved school account.'), " ", /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "class_mailbox_copy_script",
     className: mbFocusBtn + ' font-bold underline text-indigo-700 min-h-11',
     onClick: copyLite
   }, tx('mailbox.lite_copy_script', 'Copy private Lite script')), /*#__PURE__*/React.createElement("br", null), tx('mailbox.lite_copy_warning', 'The copy contains your key. Keep it private and leave this tab open.')), /*#__PURE__*/React.createElement("li", null, /*#__PURE__*/React.createElement("a", {
@@ -769,6 +782,7 @@ function ClassMailboxSetupView(props) {
     className: "text-xs text-slate-600 list-decimal ml-4 space-y-1.5 mb-3"
   }, /*#__PURE__*/React.createElement("li", null, t('mailbox.sign_into_the') || 'Sign into the', " ", /*#__PURE__*/React.createElement("b", null, t('mailbox.school_managed_google_account') || 'school-managed Google account'), " ", t('mailbox.that_should_own_the_mailbox_and') || 'that should own the mailbox and confirm this use is allowed by your school or district.'), /*#__PURE__*/React.createElement("li", null, t('mailbox.copy_and_review_the_mailbox_script') || 'Copy and review the mailbox script:', " ", /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "class_mailbox_copy_script",
     onClick: copyMailboxScriptSource,
     disabled: mailboxScriptState.status !== 'ready',
     "aria-busy": mailboxScriptState.status === 'loading',
@@ -796,6 +810,7 @@ function ClassMailboxSetupView(props) {
     className: "font-bold text-indigo-700 underline underline-offset-2"
   }, tx('mailbox.copy_owner_manifest', 'copy manifest'))), /*#__PURE__*/React.createElement("li", null, tx('mailbox.owner_editor_setup', 'In the Apps Script editor, select setupMailboxOwner and click Run as the account deploying the script. Review the permission request, including email identity. Setup preserves an existing admin token.')), /*#__PURE__*/React.createElement("li", null, tx('mailbox.admin_from_properties', 'In Project Settings → Script properties, copy admin into the Admin token field below. Keep it private. Public web requests cannot create a token.'))))), /*#__PURE__*/React.createElement("input", {
     dir: "ltr",
+    "data-help-key": "class_mailbox_webapp_url",
     value: mbUrlInput,
     onChange: e => setMbUrlInput(e.target.value),
     placeholder: "https://script.google.com/macros/s/\u2026/exec",
@@ -803,6 +818,7 @@ function ClassMailboxSetupView(props) {
     "aria-label": t('mailbox.webapp_url_aria') || 'Class Mailbox web app URL'
   }), /*#__PURE__*/React.createElement("input", {
     dir: "ltr",
+    "data-help-key": "class_mailbox_admin_token_input",
     type: "password",
     autoComplete: "off",
     spellCheck: false,
@@ -813,6 +829,7 @@ function ClassMailboxSetupView(props) {
     "aria-label": tx('mailbox.owner_admin_token_aria', 'Class Mailbox admin token')
   }), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "class_mailbox_connect_test",
     ref: connectionButtonRef,
     onClick: connectMailbox,
     disabled: mbBusy,
@@ -879,6 +896,7 @@ function ClassMailboxSetupView(props) {
   })) : /*#__PURE__*/React.createElement("button", {
     type: "button",
     key: s.c,
+    "data-help-key": "class_mailbox_resume_session",
     onClick: () => resumeMailboxLiveSession(s),
     className: "w-full flex items-center justify-between gap-2 text-sm font-black text-white bg-emerald-700 hover:bg-emerald-800 rounded-lg p-2.5 transition-all mb-1"
   }, /*#__PURE__*/React.createElement("span", null, t('mailbox.resume_class') || 'Resume class', " ", /*#__PURE__*/React.createElement("bdi", {
@@ -899,6 +917,7 @@ function ClassMailboxSetupView(props) {
   }, mbConfig.url)), /*#__PURE__*/React.createElement("p", {
     className: "mt-1 font-semibold text-emerald-700"
   }, t('mailbox.script_v') || 'Script v', mbConfig.v || '?', " \xB7 ", mbConfig.latencyMs || '?', t('mailbox.ms_round_trip_security_check_ready') || 'ms round trip · security check ready')), mbConfig.admin && /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "class_mailbox_admin_token_panel",
     className: "mb-3 bg-slate-50 border border-slate-200 rounded-lg p-2"
   }, /*#__PURE__*/React.createElement("p", {
     className: "text-xs font-bold uppercase tracking-wider text-slate-600 mb-1"
@@ -964,6 +983,7 @@ function ClassMailboxSetupView(props) {
     className: "mb-3 rounded-lg border border-emerald-200 bg-emerald-50 p-2 text-xs font-semibold text-emerald-900"
   }, t('mailbox.completed_student_submissions_save_automatically') || 'Completed student submissions save automatically as JSON files in your private Drive mailbox folder. Students receive a local backup download if delivery fails. To review them, download the JSON files from Drive and import them through AlloFlow’s Submission Inbox.', " ", tx('mailbox.inbox_pickup_v29', 'With mailbox script v29 or newer, skip the Drive download: in the Submission Inbox, choose Get submissions from Class Mailbox.'))), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "class_mailbox_start_live",
     onClick: startMailboxLiveSession,
     disabled: mbBusy,
     className: `w-full min-h-11 flex items-center justify-center gap-2 text-sm font-black text-white bg-emerald-700 hover:bg-emerald-800 rounded-xl p-3 disabled:opacity-60 ${mbFocusBtn}`
@@ -971,9 +991,11 @@ function ClassMailboxSetupView(props) {
     className: "mt-2 flex flex-wrap gap-2"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "class_mailbox_backup_restore",
     onClick: exportMailboxConfig,
     className: `flex-1 min-h-11 rounded-lg px-2 text-xs font-bold text-sky-700 underline underline-offset-2 hover:text-sky-900 ${mbFocusBtn}`
   }, t('mailbox.save_setup_to_a_file') || 'Save setup to a file'), /*#__PURE__*/React.createElement("label", {
+    "data-help-key": "class_mailbox_backup_restore",
     className: "flex-1 min-h-11 inline-flex items-center justify-center cursor-pointer rounded-lg px-2 text-center text-xs font-bold text-sky-700 underline underline-offset-2 hover:text-sky-900 focus-within:ring-2 focus-within:ring-indigo-600"
   }, t('mailbox.restore_from_a_file') || 'Restore from a file', /*#__PURE__*/React.createElement("input", {
     type: "file",
@@ -990,6 +1012,7 @@ function ClassMailboxSetupView(props) {
     className: "flex flex-wrap gap-2 mt-2"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "class_mailbox_forget_change",
     onClick: () => {
       setMbUrlInput(mbConfig.url);
       setMbConfig(null);
@@ -1021,6 +1044,7 @@ function ClassMailboxSetupView(props) {
     className: `flex-1 min-h-11 rounded-lg px-2 text-xs font-bold text-rose-700 hover:text-rose-800 underline underline-offset-2 ${mbFocusBtn}`
   }, t('mailbox.forget_mailbox') || 'Forget mailbox'))), mbConfig && mbLive && /*#__PURE__*/React.createElement("div", null, /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "class_mailbox_live_code",
     className: `w-full min-h-11 bg-indigo-50 border-2 border-indigo-200 hover:border-indigo-400 rounded-2xl p-4 mb-3 text-center cursor-pointer ${mbFocusBtn}`,
     onClick: () => copyWithFeedback(mbLive.code, 'code', tx('mailbox.class_code_copied', 'Class code copied to clipboard.')),
     title: t('mailbox.copy_class_code') || 'Copy class code'
@@ -1133,6 +1157,7 @@ function ClassMailboxSetupView(props) {
   }))), /*#__PURE__*/React.createElement("button", {
     type: "button",
     role: "switch",
+    "data-help-key": "class_mailbox_pacing_switch",
     "aria-checked": mbMode === 'sync',
     onClick: () => setMbMode(m => m === 'sync' ? 'async' : 'sync'),
     className: `w-full min-h-11 flex items-center justify-between gap-2 text-xs font-bold rounded-lg px-3 py-2 mb-2 border text-start ${mbFocusBtn} ${mbMode === 'sync' ? 'text-emerald-900 bg-emerald-50 border-emerald-300' : 'text-sky-900 bg-sky-50 border-sky-300'}`
@@ -1140,6 +1165,7 @@ function ClassMailboxSetupView(props) {
     className: `shrink-0 rounded-full px-2 py-0.5 text-[11px] font-black uppercase ${mbMode === 'sync' ? 'bg-emerald-700 text-white' : 'bg-sky-700 text-white'}`
   }, mbMode === 'sync' ? _alloS2T("share_surfaces.ui.sync", "Sync") : _alloS2T("share_surfaces.ui.self_paced", "Self-paced"))), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "class_mailbox_resend_pack",
     onClick: shareFullPackToMailbox,
     disabled: mbBusy,
     className: `w-full min-h-11 flex items-center justify-center gap-2 text-xs font-bold text-indigo-800 hover:text-indigo-900 bg-indigo-50 border border-indigo-300 hover:border-indigo-400 rounded-lg p-2 disabled:opacity-60 mb-2 ${mbFocusBtn}`
@@ -1246,6 +1272,7 @@ function ClassMailboxSetupView(props) {
     className: `min-h-11 text-xs font-bold text-slate-700 hover:bg-slate-100 border border-slate-300 rounded-lg px-3 ${mbFocusBtn}`
   }, t('mailbox.cancel') || 'Cancel'))) : /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "class_mailbox_directions_send_home",
     onClick: () => setMbDirectionsDraft({}),
     className: `w-full min-h-11 flex items-center justify-center gap-2 text-xs font-bold text-emerald-900 hover:text-emerald-950 bg-emerald-50 border border-emerald-300 hover:border-emerald-400 rounded-lg p-2 mb-1.5 ${mbFocusBtn}`
   }, /*#__PURE__*/React.createElement(ClipboardList, {
@@ -1253,6 +1280,7 @@ function ClassMailboxSetupView(props) {
     "aria-hidden": "true"
   }), " ", t('mailbox.write_assignment_directions') || 'Write assignment directions'), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "class_mailbox_directions_send_home",
     onClick: sendPackHome,
     disabled: mbBusy,
     className: `w-full min-h-11 flex items-center justify-center gap-2 text-xs font-bold text-amber-900 hover:text-amber-950 bg-amber-50 border border-amber-300 hover:border-amber-400 rounded-lg p-2 disabled:opacity-60 ${mbFocusBtn}`
@@ -1291,6 +1319,7 @@ function ClassMailboxSetupView(props) {
     }, _obs + ' ' + (t('takehome.evidence_recorded') || 'recorded')), _obs > 0 && _self > 0 ? ', ' : '', _self > 0 && /*#__PURE__*/React.createElement("span", null, _self + ' ' + (t('takehome.evidence_self') || 'self-checked')), ')'), ev.xpEarned > 0 ? ' · +' + ev.xpEarned + tx('mailbox.xp_suffix', ' XP') : '', ' · ' + ev.title);
   })))), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "class_mailbox_end_session",
     onClick: requestEndLiveSession,
     className: `w-full min-h-11 text-xs font-bold text-rose-800 hover:bg-rose-100 bg-rose-50 border border-rose-300 rounded-lg p-2 ${mbFocusBtn}`
   }, t('mailbox.end_session') || 'End session')), copiedState.message && /*#__PURE__*/React.createElement("p", {

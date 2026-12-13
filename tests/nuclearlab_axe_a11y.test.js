@@ -3,7 +3,7 @@
 // The science suite asserts the numbers are right. This one asserts a student
 // who cannot see the screen, or cannot use a mouse, can still get at them.
 //
-// SCOPE, stated honestly: this runs against rendered markup inside jsdom with no
+// SCOPE, stated honestly: this runs axe-core against rendered SSR markup with no
 // Tailwind stylesheet loaded, so every rule that needs computed style — colour
 // contrast above all — would be judging default black-on-transparent rather than
 // what a student sees. Those rules are DISABLED here rather than allowed to
@@ -12,24 +12,71 @@
 
 import { createRequire } from 'node:module';
 import { resolve } from 'node:path';
-import { describe, it, expect, beforeAll, beforeEach, afterEach } from 'vitest';
-import { JSDOM } from 'jsdom';
+import { describe, it, expect, beforeAll, afterAll, beforeEach, afterEach } from 'vitest';
 import fs2 from 'node:fs';
 import { loadTool, renderTool, resetStemLab } from './helpers/nuclear_lab_reference_harness.js';
 
 const SRC = fs2.readFileSync('stem_lab/stem_tool_nuclearlab.js', 'utf8');
 
 const require = createRequire(import.meta.url);
+const { chromium } = require('playwright');
 let axeSource;
+let browser;
+let axePage;
 let host;
+const renderedSurfaceCache = new Map();
 
-beforeAll(() => {
+async function openAxePage() {
+  const page = await browser.newPage({ serviceWorkers: 'block' });
+  await page.setContent('<!doctype html><html><head><meta charset="utf-8"><title>Nuclear Lab a11y</title></head><body><div id="axe-target"></div></body></html>');
+  await page.addScriptTag({ content: axeSource });
+  return page;
+}
+
+async function ensureAxePage() {
+  if (!axePage || axePage.isClosed()) axePage = await openAxePage();
+  return axePage;
+}
+
+function getRenderedSurface(name, state, ctx) {
+  if (!renderedSurfaceCache.has(name)) {
+    renderedSurfaceCache.set(name, renderTool('nuclearLab', { _nuclearLab: state }, ctx));
+  }
+  return renderedSurfaceCache.get(name);
+}
+
+beforeAll(async () => {
   axeSource = require(resolve(process.cwd(), 'desktop/web-app/node_modules', 'axe-core')).source;
-});
-
-beforeEach(() => {
   resetStemLab();
   loadTool('stem_lab/stem_tool_nuclearlab.js', 'nuclearLab');
+  browser = await chromium.launch();
+  axePage = await openAxePage();
+}, 60000);
+
+afterAll(async () => {
+  // On managed Windows runners Chromium exits, but Playwright's close promise
+  // can remain pending after the process is gone (see allosheet_companion_a11y.test.js).
+  // Give browser.close() a short bounded grace window so cleanup completes cleanly
+  // without ever failing the suite on runner-specific transport delays.
+  const closingBrowser = browser;
+  axePage = null;
+  browser = null;
+  if (!closingBrowser) return;
+  let timer = null;
+  try {
+    await Promise.race([
+      closingBrowser.close().catch(() => {}),
+      new Promise((resolve) => {
+        timer = setTimeout(resolve, 3000);
+        timer.unref?.();
+      }),
+    ]);
+  } finally {
+    if (timer) clearTimeout(timer);
+  }
+}, 15000);
+
+beforeEach(() => {
   host = document.createElement('div');
   document.body.appendChild(host);
 });
@@ -120,46 +167,51 @@ const SURFACES = [
   }],
 ];
 
-// Replacing a large tree repeatedly in one jsdom document makes later axe scans
-// progressively slower. Four scans of the unchanged 1,227-element original took
-// 6.7, 12.2, 12.6 and 15.6 seconds; reloading axe alone did not fix it. Fresh
-// windows stayed at 6.6–8.3 seconds. Keep every surface and rule, but give each
-// scan its own document and axe instance, then release the whole window.
-const AXE_SCAN_BUDGET_MS = 60000;
+// Reusing one headless Chromium page with axe-core injected once avoids
+// spinning up 30 separate jsdom VM contexts and re-evaluating axe-core 30 times
+// (which previously took ~7-15s per surface and timed out under CI load).
+// After each scan we clear #axe-target, and if a scan ever exceeds the budget
+// we recycle the page so no stale axe lock can cascade into later surfaces.
+const AXE_SCAN_BUDGET_MS = 30000;
 
 async function runAxeGuarded(markup) {
-  const scanDom = new JSDOM('<!doctype html><html><head></head><body><div></div></body></html>', {
-    runScripts: 'outside-only',
-    pretendToBeVisual: true,
-    url: window.location.href,
-  });
+  const page = await ensureAxePage();
   let timer = null;
+  let timedOut = false;
   try {
-    const target = scanDom.window.document.body.firstElementChild;
-    target.innerHTML = markup;
-    scanDom.window.eval(axeSource);
     return await Promise.race([
-      scanDom.window.axe.run(target, { rules: DISABLED, resultTypes: ['violations'] }),
+      page.evaluate(async ({ html, disabled }) => {
+        const target = document.getElementById('axe-target');
+        target.innerHTML = html;
+        try {
+          return await window.axe.run(target, { rules: disabled, resultTypes: ['violations'] });
+        } finally {
+          target.innerHTML = '';
+        }
+      }, { html: markup, disabled: DISABLED }),
       new Promise((_, reject) => {
-        timer = setTimeout(
-          () => reject(new Error(
+        timer = setTimeout(() => {
+          timedOut = true;
+          reject(new Error(
             'axe.run exceeded ' + AXE_SCAN_BUDGET_MS + 'ms on this surface. '
             + 'Inspect this surface before increasing the scan budget.'
-          )),
-          AXE_SCAN_BUDGET_MS
-        );
+          ));
+        }, AXE_SCAN_BUDGET_MS);
       }),
     ]);
+  } catch (err) {
+    if (timedOut && axePage === page) {
+      axePage = null;
+      page.close().catch(() => {});
+    }
+    throw err;
   } finally {
     if (timer) clearTimeout(timer);
-    // Closing also cancels this window's pending work after a timeout. No shared
-    // axe lock or cached document remains to affect the next surface.
-    scanDom.window.close();
   }
 }
 
-async function auditState(state, ctx) {
-  const results = await runAxeGuarded(renderTool('nuclearLab', { _nuclearLab: state }, ctx));
+async function auditState(name, state, ctx) {
+  const results = await runAxeGuarded(getRenderedSurface(name, state, ctx));
   return results.violations.map((v) => ({
     id: v.id,
     impact: v.impact,
@@ -188,43 +240,69 @@ describe('nuclearLab — axe scan isolation', () => {
 describe('nuclearLab — axe audit of every reachable surface', () => {
   for (const [name, state, ctx] of SURFACES) {
     it(name + ' has no axe violations', async () => {
-      const violations = await auditState(state, ctx);
+      const violations = await auditState(name, state, ctx);
       expect(violations, name + report(violations)).toEqual([]);
     // Allow concurrent test files some headroom above the bounded scan.
-    }, 90000);
+    }, 60000);
   }
 });
 
 describe('nuclearLab — checks axe cannot make for us', () => {
-  it('every focusable element has an accessible name', () => {
-    for (const [name, state, ctx] of SURFACES) {
-      host.innerHTML = renderTool('nuclearLab', { _nuclearLab: state }, ctx);
-      const focusables = host.querySelectorAll('button, [tabindex="0"], input, select, textarea, a[href]');
-      // Collected ONCE per surface. Re-querying every label inside the element
-      // loop made this O(controls x labels) across every surface — ~150 controls
-      // each — and it started timing out the moment the machine was busy.
-      const labelFor = new Set(
-        [...host.querySelectorAll('label[for]')].map((l) => l.getAttribute('for')));
-      for (const el of focusables) {
-        const labelled = el.id && labelFor.has(el.id);
-        const named = el.getAttribute('aria-label')
-          || el.getAttribute('aria-labelledby')
-          || el.getAttribute('title')
-          || (el.textContent || '').trim()
-          || labelled;
-        expect(Boolean(named), `${name}: unnamed ${el.tagName} — ${el.outerHTML.slice(0, 140)}`).toBe(true);
+  // Run the three 30-surface DOM sweeps inside the already-open Chromium page
+  // rather than reparsing 1,227-element markup 90 times in jsdom (~31s -> <1s).
+  it('every focusable element has an accessible name', async () => {
+    const surfaces = SURFACES.map(([name, state, ctx]) => [name, getRenderedSurface(name, state, ctx)]);
+    const page = await ensureAxePage();
+    const unnamed = await page.evaluate((entries) => {
+      const target = document.getElementById('axe-target');
+      const issues = [];
+      try {
+        for (const [name, html] of entries) {
+          target.innerHTML = html;
+          const labelFor = new Set([...target.querySelectorAll('label[for]')].map((l) => l.getAttribute('for')));
+          const focusables = target.querySelectorAll('button, [tabindex="0"], input, select, textarea, a[href]');
+          for (const el of focusables) {
+            const labelled = el.id && labelFor.has(el.id);
+            const named = el.getAttribute('aria-label')
+              || el.getAttribute('aria-labelledby')
+              || el.getAttribute('title')
+              || (el.textContent || '').trim()
+              || labelled;
+            if (!named) issues.push(`${name}: unnamed ${el.tagName} — ${el.outerHTML.slice(0, 140)}`);
+          }
+        }
+      } finally {
+        target.innerHTML = '';
       }
-    }
-  }, 150000);
+      return issues;
+    }, surfaces);
+    expect(unnamed, unnamed.join('\n')).toEqual([]);
+  }, 30000);
 
-  it('no id is emitted twice on any surface', () => {
-    for (const [name, state, ctx] of SURFACES) {
-      host.innerHTML = renderTool('nuclearLab', { _nuclearLab: state }, ctx);
-      const ids = [...host.querySelectorAll('[id]')].map((e) => e.id);
-      const dupes = ids.filter((v, i) => ids.indexOf(v) !== i);
-      expect(dupes, `${name}: duplicate ids ${dupes.join(', ')}`).toEqual([]);
-    }
-  }, 150000);
+  it('no id is emitted twice on any surface', async () => {
+    const surfaces = SURFACES.map(([name, state, ctx]) => [name, getRenderedSurface(name, state, ctx)]);
+    const page = await ensureAxePage();
+    const dupesBySurface = await page.evaluate((entries) => {
+      const target = document.getElementById('axe-target');
+      const issues = [];
+      try {
+        for (const [name, html] of entries) {
+          target.innerHTML = html;
+          const seen = new Set();
+          const dupes = [];
+          for (const el of target.querySelectorAll('[id]')) {
+            if (seen.has(el.id)) dupes.push(el.id);
+            else seen.add(el.id);
+          }
+          if (dupes.length) issues.push(`${name}: duplicate ids ${dupes.join(', ')}`);
+        }
+      } finally {
+        target.innerHTML = '';
+      }
+      return issues;
+    }, surfaces);
+    expect(dupesBySurface, dupesBySurface.join('\n')).toEqual([]);
+  }, 30000);
 
   // Seventeen sections used to share exactly one heading element between them
   // (the tool title), so heading navigation — the primary way a screen reader
@@ -301,17 +379,29 @@ describe('nuclearLab — checks axe cannot make for us', () => {
   // Six canvases carry real quantitative content. A canvas with no accessible
   // name is a hole in the page for anyone not looking at it, and these are the
   // places the tool makes its arguments.
-  it('every canvas states its content in words', () => {
-    for (const [name, state, ctx] of SURFACES) {
-      host.innerHTML = renderTool('nuclearLab', { _nuclearLab: state }, ctx);
-      for (const c of host.querySelectorAll('canvas')) {
-        const label = c.getAttribute('aria-label') || '';
-        expect(c.getAttribute('role'), `${name}: canvas without role=img`).toBe('img');
-        expect(label.length, `${name}: canvas label too thin — "${label}"`).toBeGreaterThan(40);
-        expect(label, `${name}: canvas label leaks a bad number`).not.toMatch(/NaN|Infinity|undefined/);
+  it('every canvas states its content in words', async () => {
+    const surfaces = SURFACES.map(([name, state, ctx]) => [name, getRenderedSurface(name, state, ctx)]);
+    const page = await ensureAxePage();
+    const canvasIssues = await page.evaluate((entries) => {
+      const target = document.getElementById('axe-target');
+      const issues = [];
+      try {
+        for (const [name, html] of entries) {
+          target.innerHTML = html;
+          for (const c of target.querySelectorAll('canvas')) {
+            const label = c.getAttribute('aria-label') || '';
+            if (c.getAttribute('role') !== 'img') issues.push(`${name}: canvas without role=img`);
+            if (label.length <= 40) issues.push(`${name}: canvas label too thin — "${label}"`);
+            if (/NaN|Infinity|undefined/.test(label)) issues.push(`${name}: canvas label leaks a bad number — "${label}"`);
+          }
+        }
+      } finally {
+        target.innerHTML = '';
       }
-    }
-  }, 150000);
+      return issues;
+    }, surfaces);
+    expect(canvasIssues, canvasIssues.join('\n')).toEqual([]);
+  }, 30000);
 
   it('exposes reactor telemetry and objective progress as semantic text linked from the canvas', () => {
     host.innerHTML = renderTool('nuclearLab', {});

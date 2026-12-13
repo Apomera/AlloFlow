@@ -38,17 +38,15 @@
 #   2 files, 18 assertions, 0 failures): k5_family_mode_gate, titration_i18n_coverage.
 # 2026-12-05 - +2 released (verified twice consecutively in isolation, --maxWorkers=1:
 #   2 files, 15 assertions, 0 failures): sel_hub_shell_i18n, ui_strings_fallback_drift.
+# 2026-12-13 - +1 released (reused Chromium axe page + cached SSR renders; 47 tests,
+#   0 violations, ~33s total / ~0.5-0.7s per surface vs prior jsdom timeouts): nuclearlab_axe_a11y.
+# 2026-12-13 (W2-7) - +3 released (verified twice consecutively in isolation, --maxWorkers=1,
+#   0 hook hangs: data_lab_companion_a11y 5/5 in ~3.3s via reused static page + bounded Windows
+#   afterAll; lumen_axe_audit 19/19 in ~6.7s via reused Chromium axe page + cached SSR renders +
+#   bounded Windows afterAll; reading_extended_sources 6/6 with cached local JSON reads + 30s
+#   I/O timeout headroom — zero network fetches): data_lab_companion_a11y, lumen_axe_audit,
+#   reading_extended_sources.
 
-
-# ── FLAKY UNDER FULL-SUITE LOAD (not deterministic failures) ──
-# These pass in isolation and failed only in the complete 1,299-file run: two are axe/jsdom
-# a11y checks that time out under --maxWorkers=2 contention, one depends on a network fetch.
-# They are excluded from the blocking job for the same reason as everything else — a gate that
-# goes red at random is a gate nobody trusts — but check_quarantine does NOT require their
-# removal when they pass, because passing sometimes is what FLAKY means.
-tests/data_lab_companion_a11y.test.js  # FLAKY · axe/jsdom a11y check, times out under full-suite contention
-tests/lumen_axe_audit.test.js  # FLAKY · axe audit, times out under full-suite contention
-tests/reading_extended_sources.test.js  # FLAKY · network-dependent (Open Textbook Library fetch), 5s timeout
 
 # -- 2026-10-16 CI repair: awaiting an OWNER DECISION or a content/translation job (approved by Aaron) --
 # CI had been red since 2026-06-09. These were investigated and are NOT regressions a code fix can
@@ -63,4 +61,3 @@ tests/answer_length_clue_ratchet.test.js  # 3 failing - CONTENT: 08-03 padding p
 tests/tool_answer_length_clue_ratchet.test.js  # 1 failing - CONTENT: 13 STEM quiz banks regressed + geologyexplorer missing from baseline; authoring job
 tests/i18n_cli_tools.test.js  # 2 failing - TRANSLATION: 12 guided.* keys missing in 34 packs + tour.note_taking_text review ledger
 tests/stem_i18n_keys_registered.test.js  # 1 failing - TRANSLATION: 41 tools call keys absent from ui_strings; extraction pass
-tests/nuclearlab_axe_a11y.test.js  # SLOW, not broken: the landmark-unique finding this line named is FIXED (0 such violations). The file times out under load — one slow surface used to strand axe and fail 25 others with "Axe is already running"; runAxeGuarded now stops that cascade, so a bad run is one honest timeout. Remove once the per-scan cost is brought down.

@@ -918,7 +918,7 @@ async function checkStartingClass(context) {
     const [form] = await Promise.all([context.waitForEvent('page'), p.locator('footer a[href^="packets-feedback.html"]').click()]);
     try {
       await form.waitForURL(site+'packets-feedback.html#from-'+name);
-      await form.waitForFunction(()=>document.getElementById('fb-page')?.value === 'other');
+      await form.waitForFunction(want => document.getElementById('fb-page')?.value === want, name);
       assert(await form.evaluate(()=>window.opener === null && document.referrer === ''));
       assert.equal(await form.inputValue('#fb-message'),'');
     } finally { await form.close(); }

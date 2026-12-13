@@ -135,6 +135,7 @@ module.exports = {
       countLine.hidden = !(shown && typed);
       countLine.textContent = ctx.fmt(L.spelling_bee_letters_correct, { count: right, total: total });
       moreBtn.textContent = typed.indexOf('_') >= 0 ? L.spelling_bee_hint_more : L.spelling_bee_hint_vowels;
+      moreBtn.setAttribute('data-bi-key', typed.indexOf('_') >= 0 ? 'show_more' : 'show_vowels');
       if (checkBtn) checkBtn.setAttribute('aria-disabled', ctx.isDone() || !typed.trim() || (hasFixed && !own(typed)) ? 'true' : 'false');
       var hintsUnlocked = !ctx.check && shown;
       firstBtn.hidden = !hintsUnlocked;
@@ -171,7 +172,7 @@ module.exports = {
     };
     // "Slow" plays at the unified 0.75x slow rate (clamps to 0.5x when global Slower 0.75x is also active).
     var playSlow = function () { ctx.play(item.wordAudio, 0.75); };
-    var firstBtn = ctx.el('button', { type: 'button', 'data-ws-hint': 'true', hidden: true, 'aria-disabled': 'true', on: { click: function () {
+    var firstBtn = ctx.el('button', { type: 'button', 'data-ws-hint': 'true', 'data-bi-key': 'first_letter_hint', hidden: true, 'aria-disabled': 'true', on: { click: function () {
       if (ctx.isDone() || ctx.check || ctx.attempts() <= 0) return;
       // The first LETTER, after any fixed slot in front of it.
       var at = 0;
@@ -182,7 +183,7 @@ module.exports = {
       edit(next, 'spelling_first_letter');
     } }, text: L.spelling_bee_first_letter });
     // "Show Vowels", then "Show More" one letter at a time (:19846-19863).
-    var moreBtn = ctx.el('button', { type: 'button', 'data-ws-hint': 'true', hidden: true, 'aria-disabled': 'true', on: { click: function () {
+    var moreBtn = ctx.el('button', { type: 'button', 'data-ws-hint': 'true', 'data-bi-key': 'show_vowels', hidden: true, 'aria-disabled': 'true', on: { click: function () {
       if (ctx.isDone() || ctx.check || ctx.attempts() <= 0) return;
       var current = value().toLowerCase();
       var letters = written.split('');
@@ -201,7 +202,7 @@ module.exports = {
     ctx.root.appendChild(ctx.el('div', { class: 'row' }, [
       ctx.el('button', { type: 'button', on: { click: function () { ctx.support('questionReplays'); ctx.play(item.promptAudio); } }, text: L.hear_question }),
       ctx.el('button', { type: 'button', on: { click: function () { ctx.support('wordReplays'); ctx.play(item.wordAudio); } }, text: L.hear_word }),
-      ctx.el('button', { type: 'button', on: { click: function () { ctx.support('slowReplays'); playSlow(); } }, text: L.spelling_bee_slow }),
+      ctx.el('button', { type: 'button', 'data-bi-key': 'tools_slower', on: { click: function () { ctx.support('slowReplays'); playSlow(); } }, text: L.spelling_bee_slow }),
     ]));
     ctx.root.appendChild(boxRow);
     ctx.root.appendChild(countLine);

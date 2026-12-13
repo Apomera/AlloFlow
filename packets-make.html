@@ -33,6 +33,7 @@
 <script src="packets-print-cards.js" defer></script>
 <script src="packets_station_bilingual.js" defer></script>
 <script src="packets_l1_phonology.js" defer></script>
+<script src="packets_sound_teach_studio.js" defer></script>
 <script src="packets-make.js" defer></script>
 </head>
 <body>
@@ -157,7 +158,7 @@
     <noscript><p class="note note-problem">This page needs JavaScript to put the file together. Nothing is sent anywhere.</p></noscript>
 
     <div id="loading" class="sheet">
-      <p class="count-line" role="status">Getting the word lists, about 5.8 MB.</p>
+      <p class="count-line" role="status">Getting the word lists, about 6.3 MB.</p>
       <p class="hint">If this line is still here after a minute, load the page again.</p>
     </div>
 
@@ -227,6 +228,10 @@
               <label class="radio"><input type="checkbox" id="f-help-after-miss" checked> <span>After a miss: Give help one step at a time, then try again. The file also teaches the missed sound and checks it with a few new words.</span></label>
               <label class="radio"><input type="checkbox" id="f-help-after-item" checked> <span>After each item: Show the right answer when the item ends.</span></label>
             </div>
+            <div class="block" id="help-fade-box" hidden>
+              <label class="radio"><input type="checkbox" id="f-help-fade" aria-describedby="help-fade-hint"> <span>Model the first 2 words, then let the student try alone</span></label>
+              <span class="hint" id="help-fade-hint">Starts with Show how first on the first 2 words of each activity, then fades so the student tries the rest alone (with step-by-step help on a miss).</span>
+            </div>
             <div class="block" id="dynamic-format-box" hidden>
               <p class="hint" id="dynamic-format-hint">Two kinds of Dynamic check</p>
               <div class="radios radios-stack" id="dynamic-format-radios" role="radiogroup" aria-labelledby="dynamic-format-hint">
@@ -287,6 +292,7 @@
         </div>
       </details>
       <div class="actions">
+        <button type="button" class="btn" id="open-sound-teach-step1" hidden>Teach sounds (Watch &middot; Say &middot; Try)</button>
         <button type="button" class="btn push" id="next-1">Next: choose the words</button>
         <p id="step-1-problem" class="actions-note" role="alert"></p>
       </div>
@@ -743,10 +749,12 @@
           <div class="more-body">
             <p class="row paper-row">
               <button type="button" class="btn btn-small" id="print-di-script" aria-describedby="di-script-hint" hidden>Teacher script</button>
+              <button type="button" class="btn btn-small" id="open-sound-teach" aria-describedby="sound-teach-hint" hidden>Teach sounds (Watch &middot; Say &middot; Try)</button>
               <button type="button" class="btn btn-small" id="worksheet-audio" hidden>Worksheet audio player</button>
               <button type="button" class="btn btn-small" id="download-bundle" hidden>Download classroom bundle (.zip)</button>
             </p>
             <p class="hint" id="di-script-hint" hidden>Teacher script: a page for you. What to say and do to teach these words before students open the file. A Direct Instruction script: I do, we do, you do.</p>
+            <p class="hint" id="sound-teach-hint" hidden>Teach sounds: step through Watch &amp; listen, Say it with me, and Your turn for any sound in this lesson or all 46 English sounds, with recorded audio and an offline teaching file.</p>
             <p class="hint" id="bundle-hint">The classroom bundle (.zip) packages the interactive file, the Teacher script (not with Check), scaffolded, independent, and answer-key worksheets (HTML and editable Word .docx), cut-out word cards (.docx), and the offline audio player when recordings are ready.</p>
           </div>
         </details>

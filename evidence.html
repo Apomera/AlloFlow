@@ -4,18 +4,21 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="description" content="A teacher can try a lesson today. Claims about learning gains, time saved and long-term results need classroom evidence.">
     <link rel="canonical" href="https://apomera.github.io/AlloFlow/evidence.html">
     <title>Evidence center | AlloFlow</title>
     <link rel="stylesheet" href="promo-guides.css">
+    <script defer src="promo-print.js"></script>
 </head>
 <body>
+    <a class="skip" href="#main">Skip to main content</a>
     <nav aria-label="Guide navigation">
         <a href="./">AlloFlow</a>
         <a href="for-districts.html">For districts</a>
-        <button type="button" onclick="window.print()">Print / Save PDF</button>
+        <button type="button" data-print>Print / Save PDF</button>
     </nav>
-    <main>
+    <main id="main" tabindex="-1">
         <header>
             <strong>AlloFlow &nbsp; / &nbsp; Evidence center</strong>
             <h1>What can we conclude so far?</h1>
@@ -29,7 +32,7 @@
             <h2>Software checks</h2>
             <p>AlloFlow’s <a href="https://github.com/Apomera/AlloFlow/tree/main/tests">public tests</a> cover specific software behaviors. For example, a browser check can show whether a practice file opens or a control responds. Districts should repeat important tasks on the devices, networks and edition they plan to use.</p>
         </section>
-        <section>
+        <section id="accessibility-review">
             <h2>Accessibility review</h2>
             <p>The <a href="https://github.com/Apomera/AlloFlow/blob/main/a11y-audit/WCAG-2.2-current-audit.md">November 15, 2026 audit</a> describes code review and automated testing against the version identified in that report. It left release-level conformance open. That pass did not include manual assistive technology testing. Read the <a href="https://github.com/Apomera/AlloFlow/blob/main/VPAT-2.5-WCAG-AlloFlow.md">accessibility report</a> alongside local testing.</p>
         </section>

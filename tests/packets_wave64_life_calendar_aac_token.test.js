@@ -359,6 +359,7 @@ describe('Wave 64 — Life Skills: Calendar, Schedule & Appointment Planning (li
       '02-Worksheet-Student.html',
       '03-Worksheet-With-Key.html',
       '04-Worksheet-Editable.docx',
+      '05-Teacher-DI-Script.html',
     ]);
   });
 });

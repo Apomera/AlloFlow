@@ -31662,7 +31662,7 @@
     "previous_read_this_page_hint": "Txav rov qab thiab nyeem yam dhau los ntawm nplooj ntawv",
     "previous_read_this_page_start": "Koj twb nyob ntawm thawj yam nyeem lawm.",
     "read_this_page_no_content": "Tsis muaj ntsiab lus uas nyeem tau nyob rau lub vijtsam no.",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " ntawm ",
     "read_this_page_opened": "Qhib tus nyeem nplooj ntawv lawm. Xaiv qhov chaw pib.",
     "repeat_last_response": "Rov hais cov lus teb zaum kawg",
     "repeat_last_response_done": "Rov hais cov lus teb zaum kawg lawm.",

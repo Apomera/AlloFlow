@@ -78,14 +78,515 @@
     });
     return result;
   }
-  function reviewItems(value, reviewed) {
+  var MAX_ACTION_NOTE_LENGTH = 400;
+  var MAX_UNDO_STACK = 50;
+  var REVIEW_ACTION_TYPES = Object.freeze(['keep-source', 'correct', 'specialist']);
+  var IMPACT_TIERS = Object.freeze({
+    1: Object.freeze({
+      tier: 1,
+      key: 'tier-1',
+      label: 'Tier 1: High learner impact',
+      shortLabel: 'Tier 1 · High impact',
+      description: 'Signed values, negations, units, missing passages, mislabeled form inputs, or unreadable OCR.'
+    }),
+    2: Object.freeze({
+      tier: 2,
+      key: 'tier-2',
+      label: 'Tier 2: Structure & access',
+      shortLabel: 'Tier 2 · Structure',
+      description: 'Tables, reading order, alt text, image placement, or links.'
+    }),
+    3: Object.freeze({
+      tier: 3,
+      key: 'tier-3',
+      label: 'Tier 3: Cosmetic & metadata',
+      shortLabel: 'Tier 3 · Cosmetic',
+      description: 'Formatting, visual style cues, or non-blocking metadata.'
+    })
+  });
+  var REASON_IMPACT_MAP = Object.freeze({
+    'source-value-changed': Object.freeze({ tier: 1, category: 'signed-values-units' }),
+    'math-content-changed': Object.freeze({ tier: 1, category: 'signed-values-units' }),
+    'form-state-changed': Object.freeze({ tier: 1, category: 'form-inputs' }),
+    'text-shrink': Object.freeze({ tier: 1, category: 'missing-passages' }),
+    'size-shrink': Object.freeze({ tier: 1, category: 'missing-passages' }),
+    'source-visibility-changed': Object.freeze({ tier: 1, category: 'missing-passages' }),
+    'empty-output': Object.freeze({ tier: 1, category: 'missing-passages' }),
+    'no-original': Object.freeze({ tier: 1, category: 'missing-passages' }),
+    'no-doc-markers': Object.freeze({ tier: 1, category: 'missing-passages' }),
+    'content-not-preserved': Object.freeze({ tier: 1, category: 'missing-passages' }),
+    'source-content-added': Object.freeze({ tier: 1, category: 'missing-passages' }),
+    'source-contract-uncheckable': Object.freeze({ tier: 1, category: 'unreadable-source' }),
+    'invalid-json-wrapper': Object.freeze({ tier: 1, category: 'unreadable-source' }),
+    'table-cell-transposition': Object.freeze({ tier: 2, category: 'tables' }),
+    'table-content-changed': Object.freeze({ tier: 2, category: 'tables' }),
+    'table-semantics-changed': Object.freeze({ tier: 2, category: 'tables' }),
+    'source-reading-order-changed': Object.freeze({ tier: 2, category: 'reading-order' }),
+    'image-association-changed': Object.freeze({ tier: 2, category: 'alt-text-images' }),
+    'image-reference-changed': Object.freeze({ tier: 2, category: 'alt-text-images' }),
+    'image-reference-uncheckable': Object.freeze({ tier: 2, category: 'alt-text-images' }),
+    'link-destination-changed': Object.freeze({ tier: 2, category: 'links' }),
+    'size-growth-unexpected': Object.freeze({ tier: 3, category: 'cosmetic-metadata' }),
+    'text-growth-unexpected': Object.freeze({ tier: 3, category: 'cosmetic-metadata' })
+  });
+  function classifyImpactTier(item) {
+    var obj = (item && typeof item === 'object') ? item : { reason: _rrStr(item) };
+    var reason = _rrStr(obj.reason).trim();
+    if (reason && hasOwn.call(REASON_IMPACT_MAP, reason)) {
+      var mapped = REASON_IMPACT_MAP[reason];
+      var meta = IMPACT_TIERS[mapped.tier];
+      return { tier: meta.tier, key: meta.key, label: meta.label, shortLabel: meta.shortLabel, category: mapped.category };
+    }
+    var fingerprint = [obj.reason, obj.kind, obj.id, obj.ruleId, obj.category, obj.description].map(_rrStr).join(' ').toLowerCase();
+    var tier = 3;
+    var category = 'cosmetic-metadata';
+    if (/\b(?:numeric|signed|negat\w*|unit\w*|math\w*|formula\w*|equation\w*|changed-numbers)\b/.test(fingerprint)) {
+      tier = 1; category = 'signed-values-units';
+    } else if (/\b(?:coverage|missing[_ -]?words?|missing[_ -]?passages?|omitted|dropped|visibility|hidden|content_coverage)\b/.test(fingerprint)) {
+      tier = 1; category = 'missing-passages';
+    } else if (/\b(?:formfields?|fillable|form[_ -]?(?:label|input|control|state)|input[_ -]?label|select-name|aria-input|mislabeled)\b/.test(fingerprint)) {
+      tier = 1; category = 'form-inputs';
+    } else if (/\b(?:ocr\w*|lowocr\w*|scan-corrections|unreadable|garbled)\b/.test(fingerprint)) {
+      tier = 1; category = 'unreadable-ocr';
+    } else if (/\b(?:table\w*|colspan|rowspan|table_headers|caption)\b/.test(fingerprint)) {
+      tier = 2; category = 'tables';
+    } else if (/\b(?:reading[_ -]?order|sourcereadingorder\w*|meaningful[_ -]?sequence|tab[_ -]?order)\b/.test(fingerprint)) {
+      tier = 2; category = 'reading-order';
+    } else if (/\b(?:alt[_ -]?text|altquality|alt-quality|image-alt|media_alt\w*|imagepairing|image-description|picture-placement|image|figure|chart)\b/.test(fingerprint)) {
+      tier = 2; category = 'alt-text-images';
+    } else if (/\b(?:link[_ -]?(?:text|purpose|destination)|download_keyboard)\b/.test(fingerprint)) {
+      tier = 2; category = 'links';
+    }
+    var tierMeta = IMPACT_TIERS[tier];
+    return { tier: tierMeta.tier, key: tierMeta.key, label: tierMeta.label, shortLabel: tierMeta.shortLabel, category: category };
+  }
+  function sortByImpact(items) {
+    if (!Array.isArray(items)) return [];
+    return items.map(function (item, idx) {
+      var impact = classifyImpactTier(item);
+      return { item: item, tier: impact.tier, idx: idx };
+    }).sort(function (a, b) {
+      return (a.tier - b.tier) || (a.idx - b.idx);
+    }).map(function (entry) { return entry.item; });
+  }
+  function normalizeReviewDecisions(value) {
+    var result = {};
+    if (!value || typeof value !== 'object' || Array.isArray(value)) return result;
+    Object.keys(value).slice(0, MAX_RECORDS).forEach(function (key) {
+      if (!/^preservation\|/.test(key) || key.length > 180) return;
+      var raw = value[key];
+      if (!raw || typeof raw !== 'object' || Array.isArray(raw)) return;
+      var action = _rrStr(raw.action).trim();
+      if (REVIEW_ACTION_TYPES.indexOf(action) === -1) return;
+      var note = _rrStr(raw.note).replace(/\s+/g, ' ').trim().slice(0, MAX_ACTION_NOTE_LENGTH);
+      var at = (Number.isSafeInteger(raw.at) && raw.at > 0) ? raw.at : 0;
+      var entry = { action: action, note: note, at: at };
+      if (Number.isSafeInteger(raw.impactTier) && raw.impactTier >= 1 && raw.impactTier <= 3) entry.impactTier = raw.impactTier;
+      result[key] = entry;
+    });
+    return result;
+  }
+  function createReviewActionState(initialDecisions) {
+    return { decisions: normalizeReviewDecisions(initialDecisions), undoStack: [] };
+  }
+  function applyReviewAction(state, key, action, options) {
+    var safeKey = _rrStr(key);
+    var safeAction = _rrStr(action).trim();
+    var opts = (options && typeof options === 'object') ? options : {};
+    var prevDecisions = normalizeReviewDecisions(state && state.decisions);
+    var prevStack = (state && Array.isArray(state.undoStack)) ? state.undoStack.slice(-MAX_UNDO_STACK) : [];
+    var safeState = { decisions: prevDecisions, undoStack: prevStack };
+    if (!/^preservation\|/.test(safeKey) || safeKey.length > 180) {
+      return { ok: false, error: 'Invalid review item key.', state: safeState };
+    }
+    if (safeAction !== 'clear' && REVIEW_ACTION_TYPES.indexOf(safeAction) === -1) {
+      return { ok: false, error: 'Unsupported review action.', state: safeState };
+    }
+    var rawNote = opts.note != null ? opts.note : (opts.correction != null ? opts.correction : '');
+    var note = _rrStr(rawNote).replace(/\s+/g, ' ').trim().slice(0, MAX_ACTION_NOTE_LENGTH);
+    if (safeAction === 'correct' && !note && !opts.allowEmptyNote) {
+      return { ok: false, error: 'Enter a correction value or note before saving.', state: safeState };
+    }
+    var now = (Number.isSafeInteger(opts.at) && opts.at > 0) ? opts.at : Date.now();
+    var prevDecision = hasOwn.call(prevDecisions, safeKey) ? Object.assign({}, prevDecisions[safeKey]) : null;
+    var nextDecisions = Object.assign({}, prevDecisions);
+    var nextDecision = null;
+    if (safeAction === 'clear') {
+      delete nextDecisions[safeKey];
+    } else {
+      nextDecision = { action: safeAction, note: note, at: now };
+      if (Number.isSafeInteger(opts.impactTier) && opts.impactTier >= 1 && opts.impactTier <= 3) {
+        nextDecision.impactTier = opts.impactTier;
+      }
+      nextDecisions[safeKey] = nextDecision;
+    }
+    var nextStack = prevStack.concat([{
+      key: safeKey,
+      previousDecision: prevDecision,
+      nextDecision: nextDecision ? Object.assign({}, nextDecision) : null,
+      at: now
+    }]).slice(-MAX_UNDO_STACK);
+    return {
+      ok: true,
+      decision: nextDecision,
+      state: { decisions: nextDecisions, undoStack: nextStack }
+    };
+  }
+  function undoReviewAction(state) {
+    var prevDecisions = normalizeReviewDecisions(state && state.decisions);
+    var prevStack = (state && Array.isArray(state.undoStack)) ? state.undoStack.slice(-MAX_UNDO_STACK) : [];
+    if (!prevStack.length) {
+      return { ok: false, undone: null, state: { decisions: prevDecisions, undoStack: [] } };
+    }
+    var entry = prevStack[prevStack.length - 1];
+    var remaining = prevStack.slice(0, -1);
+    var nextDecisions = Object.assign({}, prevDecisions);
+    if (entry && entry.key && /^preservation\|/.test(entry.key)) {
+      if (entry.previousDecision) {
+        nextDecisions[entry.key] = Object.assign({}, entry.previousDecision);
+      } else {
+        delete nextDecisions[entry.key];
+      }
+    }
+    return {
+      ok: true,
+      undone: entry,
+      state: { decisions: nextDecisions, undoStack: remaining }
+    };
+  }
+  function summarizeReviewQueue(items, decisions, reviewed) {
+    var list = Array.isArray(items) ? items : [];
+    var safeDecisions = normalizeReviewDecisions(decisions);
+    var safeReviewed = (reviewed && typeof reviewed === 'object' && !Array.isArray(reviewed)) ? reviewed : null;
+    var summary = {
+      total: list.length,
+      pending: 0,
+      resolved: 0,
+      acknowledged: 0,
+      keepSource: 0,
+      corrected: 0,
+      specialist: 0,
+      byTier: { 1: 0, 2: 0, 3: 0 },
+      pendingByTier: { 1: 0, 2: 0, 3: 0 }
+    };
+    list.forEach(function (item) {
+      if (!item || typeof item !== 'object') return;
+      var tier = Number.isSafeInteger(item.impactTier) && item.impactTier >= 1 && item.impactTier <= 3
+        ? item.impactTier
+        : classifyImpactTier(item).tier;
+      summary.byTier[tier] += 1;
+      var key = _rrStr(item.key);
+      var decision = (key && hasOwn.call(safeDecisions, key)) ? safeDecisions[key] : (item.decision || null);
+      var acked = !!(item.reviewed || (safeReviewed && key && hasOwn.call(safeReviewed, key) && safeReviewed[key]));
+      if (acked) summary.acknowledged += 1;
+      if (decision && decision.action === 'keep-source') summary.keepSource += 1;
+      else if (decision && decision.action === 'correct') summary.corrected += 1;
+      else if (decision && decision.action === 'specialist') summary.specialist += 1;
+      if (acked || (decision && REVIEW_ACTION_TYPES.indexOf(decision.action) !== -1)) {
+        summary.resolved += 1;
+      } else {
+        summary.pending += 1;
+        summary.pendingByTier[tier] += 1;
+      }
+    });
+    return summary;
+  }
+  function reviewItems(value, reviewed, decisions) {
     var safeReviewed = reviewed && typeof reviewed === 'object' && !Array.isArray(reviewed) ? reviewed : null;
+    var safeDecisions = normalizeReviewDecisions(decisions || (value && value.preservationReviewDecisions));
     return records(value && value.candidateRejections).map(function (r, index) {
       var key = ['preservation', index, r.pass, r.chunkId, r.phase, r.reason].join('|');
-      return Object.assign({}, r, { key: key, reviewed: !!(safeReviewed && hasOwn.call(safeReviewed, key) && safeReviewed[key]), description: reasons[r.reason] || reasons['content-not-preserved'],
+      var impact = classifyImpactTier(r);
+      var decision = hasOwn.call(safeDecisions, key) ? safeDecisions[key] : null;
+      return Object.assign({}, r, {
+        key: key,
+        sourceIndex: index,
+        reviewed: !!(safeReviewed && hasOwn.call(safeReviewed, key) && safeReviewed[key]),
+        decision: decision,
+        impactTier: impact.tier,
+        impactKey: impact.key,
+        impactLabel: impact.label,
+        impactShortLabel: impact.shortLabel,
+        impactCategory: impact.category,
+        description: reasons[r.reason] || reasons['content-not-preserved'],
         locationLabel: r.sourceLocation ? 'Location in the input for this attempt: ' + r.sourceLocation.replace(/:/g, ' ').replace(/\//g, ', ') + '.' : '',
-        referenceKind: /table/i.test(r.reason) ? 'table' : /image|asset|placeholder/i.test(r.reason) ? 'figure' : null });
+        referenceKind: /table/i.test(r.reason) ? 'table' : /image|asset|placeholder/i.test(r.reason) ? 'figure' : null
+      });
+    }).sort(function (a, b) {
+      return (a.impactTier - b.impactTier) || (a.sourceIndex - b.sourceIndex);
     });
+  }
+  var LEARNER_TASKS = Object.freeze([
+    Object.freeze({ id: 'read', label: 'Read', shortHint: 'Screen reader, browser, e-reader, or large print' }),
+    Object.freeze({ id: 'fill', label: 'Fill', shortHint: 'Type, check, or select answers in a form or worksheet' }),
+    Object.freeze({ id: 'edit', label: 'Edit', shortHint: 'Revise, annotate, or adapt in Word, Docs, or LibreOffice' }),
+    Object.freeze({ id: 'listen', label: 'Listen', shortHint: 'Audio narration, read-along ebook, or spoken study' }),
+    Object.freeze({ id: 'print-aligned', label: 'Print-aligned', shortHint: 'Keep page numbers and layout aligned with a printed packet' })
+  ]);
+  function analyzeDocumentForLearnerTask(result, options) {
+    var opts = (options && typeof options === 'object') ? options : {};
+    var res = (result && typeof result === 'object') ? result : {};
+    var html = _rrStr(opts.html != null ? opts.html : res.accessibleHtml);
+    var strippedText = html
+      .replace(/<style[\s\S]*?<\/style>/gi, ' ')
+      .replace(/<script[\s\S]*?<\/script>/gi, ' ')
+      .replace(/<[^>]+>/g, ' ')
+      .replace(/\s+/g, ' ')
+      .trim();
+    var textWordCount = strippedText ? strippedText.split(' ').length : 0;
+    var inputMatches = html.match(/<(?:input|textarea|select)\b[^>]*>/gi) || [];
+    var interactiveInputCount = inputMatches.filter(function (tag) {
+      return !/\btype\s*=\s*(?:"hidden"|'hidden'|hidden\b)/i.test(tag);
+    }).length;
+    var imgMatches = html.match(/<img\b[^>]*>/gi) || [];
+    var imageCount = Math.max(count(res.imageCount), imgMatches.length);
+    var missingAltCount = imgMatches.filter(function (tag) {
+      if (/\brole\s*=\s*(?:"(?:presentation|none)"|'(?:presentation|none)')/i.test(tag)) return false;
+      var altMatch = tag.match(/\balt\s*=\s*(?:"([^"]*)"|'([^']*)')/i);
+      if (!altMatch) return true;
+      var altText = (altMatch[1] != null ? altMatch[1] : (altMatch[2] || '')).trim();
+      return altText.length === 0;
+    }).length;
+    var fidelityNotes = Array.isArray(res.fidelityNotes) ? res.fidelityNotes : [];
+    var rejections = Array.isArray(res.candidateRejections) ? res.candidateRejections : [];
+    var hasFormFieldLoss = !!(opts.sourceHadFormFields && interactiveInputCount === 0)
+      || fidelityNotes.some(function (n) { return n && n.kind === 'formFields'; })
+      || rejections.some(function (r) { return r && r.reason === 'form-state-changed'; });
+    var hasNativePdfFormFields = !!(opts.hasNativePdfFormFields || res.hasFormFields || res.fillableFormPreserved);
+    var hasInteractiveHtmlControls = interactiveInputCount > 0;
+    var hasMath = /<math\b|class\s*=\s*["'][^"']*\b(?:katex|mathjax|math|equation|formula)\b|\\\(|\\\[|\$\$|[≤≥≠±√∑∫π÷×]/.test(html)
+      || /(?:^|[\s(])-?\d+(?:\.\d+)?\s*[°%](?:[CFK])?(?=[\s.,;)]|$)/.test(strippedText)
+      || /\b\d+\s*\/\s*\d+\b/.test(strippedText);
+    var hasUnverifiedMath = !!(opts.hasUnverifiedMath || (hasMath && (
+      res.afterScoreVerified === false
+      || rejections.some(function (r) { return r && (r.reason === 'math-content-changed' || r.reason === 'source-value-changed'); })
+      || fidelityNotes.some(function (n) { return n && n.kind === 'numeric'; })
+    )));
+    var hasTables = /<table\b/i.test(html);
+    var hasComplexTables = hasTables && /\b(?:colspan|rowspan|headers)\s*=/i.test(html);
+    var imageHeavy = !!(opts.imageHeavy || imageCount >= 3 || (imageCount >= 1 && textWordCount > 0 && textWordCount < imageCount * 40));
+    var hasExecutableActiveContent = !!(opts.hasExecutableActiveContent
+      || fidelityNotes.some(function (n) { return n && n.kind === 'activeContent'; }));
+    var inputIsPdf = opts.inputIsPdf !== false;
+    var brailleHasOmissions = !!opts.brailleHasOmissions;
+    var hasDerivatives = !!(opts.hasDerivatives || res._translation || res._plainLanguage);
+    var taggedPdfWithheld = !!opts.taggedPdfWithheld;
+    return {
+      inputIsPdf: inputIsPdf,
+      interactiveInputCount: interactiveInputCount,
+      hasInteractiveHtmlControls: hasInteractiveHtmlControls,
+      hasNativePdfFormFields: hasNativePdfFormFields,
+      hasFormFieldLoss: hasFormFieldLoss,
+      imageCount: imageCount,
+      missingAltCount: missingAltCount,
+      imageHeavy: imageHeavy,
+      hasMath: hasMath,
+      hasUnverifiedMath: hasUnverifiedMath,
+      hasTables: hasTables,
+      hasComplexTables: hasComplexTables,
+      hasExecutableActiveContent: hasExecutableActiveContent,
+      brailleHasOmissions: brailleHasOmissions,
+      hasDerivatives: hasDerivatives,
+      taggedPdfWithheld: taggedPdfWithheld
+    };
+  }
+  function evaluateLearnerTask(taskId, resultOrContext, maybeOptions) {
+    var normalizedTask = _rrStr(taskId).trim().toLowerCase();
+    var taskMeta = LEARNER_TASKS.find(function (t) { return t.id === normalizedTask; }) || LEARNER_TASKS[0];
+    var result = resultOrContext;
+    var options = maybeOptions;
+    if (resultOrContext && typeof resultOrContext === 'object' && !maybeOptions
+        && (hasOwn.call(resultOrContext, 'result') || hasOwn.call(resultOrContext, 'html') || hasOwn.call(resultOrContext, 'inputIsPdf'))) {
+      result = resultOrContext.result || resultOrContext;
+      options = resultOrContext;
+    }
+    var signals = analyzeDocumentForLearnerTask(result, options);
+    var recommendedFormats = [];
+    var staticOrLossFormats = [];
+    var warnings = [];
+    var summary = '';
+    if (taskMeta.id === 'read') {
+      summary = 'Prioritize reflowable, screen-reader-ready formats with headings, reading order, and zoom support.';
+      recommendedFormats = [
+        { id: 'html', label: 'Tagged HTML', primary: true, reason: 'Preserves headings, tables, math, language tags, and reader controls in any browser.' },
+        { id: 'epub', label: 'EPUB 3', primary: true, reason: 'Reflows cleanly for large print, e-readers, and mobile reading apps.' },
+        { id: 'daisy', label: 'DAISY 3', primary: false, reason: 'Full-text talking book for dedicated assistive reading systems.' },
+        { id: 'tagged-pdf', label: 'Tagged PDF', primary: false, reason: 'Best when readers also need fixed pagination alongside tags.' }
+      ];
+      staticOrLossFormats = [
+        { id: 'plain-text', label: 'Plain Text (.txt)', lossReason: 'Removes heading hierarchy, table header links, alt text, and math structure.' },
+        { id: 'braille', label: 'Grade-1 Braille (BRF)', lossReason: 'Plain ASCII braille strips visual formatting and may omit non-Latin scripts.' }
+      ];
+      if (signals.hasFormFieldLoss || signals.hasInteractiveHtmlControls || signals.hasNativePdfFormFields) {
+        warnings.push({
+          code: 'read-forms-static',
+          severity: 'info',
+          message: 'Interactive form controls become static in EPUB 3, DAISY 3, and Plain Text. Switch to Fill if students need to type answers.'
+        });
+      }
+      if (signals.brailleHasOmissions) {
+        warnings.push({
+          code: 'read-braille-omissions',
+          severity: 'warning',
+          message: 'Grade-1 BRF omits non-Latin characters in this document (-REVIEW.brf). Share Tagged HTML, EPUB 3, or Word (.docx) to keep all scripts.'
+        });
+      }
+      if (signals.hasComplexTables || signals.hasMath) {
+        warnings.push({
+          code: 'read-plain-text-structure-loss',
+          severity: 'info',
+          message: 'Plain Text strips complex table headers and mathematical notation. Prefer Tagged HTML or EPUB 3 for full structure.'
+        });
+      }
+    } else if (taskMeta.id === 'fill') {
+      summary = 'Preserve keyboard-accessible inputs, labels, and answer entry; avoid flattened read-only exports.';
+      if (signals.hasInteractiveHtmlControls) {
+        recommendedFormats.push({ id: 'html', label: 'Tagged HTML (interactive controls)', primary: true, reason: 'Keeps labeled form inputs, checkboxes, and keyboard tab order intact.' });
+      }
+      recommendedFormats.push({ id: 'docx', label: 'Accessible Word (.docx)', primary: !signals.hasInteractiveHtmlControls, reason: 'Allows learners to type answers directly using Word, Google Docs, or assistive tech.' });
+      if (signals.inputIsPdf && signals.hasNativePdfFormFields && !signals.hasExecutableActiveContent) {
+        recommendedFormats.push({ id: 'tagged-pdf', label: 'Original fillable PDF (verified)', primary: false, reason: 'Retains native PDF form widgets when verified with accessible labels (/TU).' });
+      }
+      staticOrLossFormats = [
+        { id: 'typeset-pdf', label: 'Typeset / Flattened PDF', lossReason: 'Static reading layout — interactive inputs cannot be typed into.' },
+        { id: 'epub', label: 'EPUB 3 / DAISY 3', lossReason: 'Reading-only packages that do not support typing or saving worksheet answers.' },
+        { id: 'audio', label: 'Audio Narration / Plain Text / BRF', lossReason: 'Non-interactive formats — learners cannot enter or submit responses.' }
+      ];
+      if (!signals.hasInteractiveHtmlControls && !signals.hasNativePdfFormFields) {
+        warnings.push({
+          code: 'fill-no-form-fields',
+          severity: 'high',
+          message: 'Static/interactive loss: This document has no active fillable form fields in the current HTML or PDF export (flattened copy). Use Word (.docx) so learners can type answers, or add accessible labeled form fields before sharing for Fill.'
+        });
+      }
+      if (signals.hasFormFieldLoss) {
+        warnings.push({
+          code: 'fill-form-fields-flattened',
+          severity: 'high',
+          message: 'Static/interactive loss: Fillable form controls from the source became static in the reading copy. Offer an accessible fillable form or Word (.docx) alongside Tagged HTML.'
+        });
+      }
+      if (signals.hasExecutableActiveContent) {
+        warnings.push({
+          code: 'fill-active-content-blocked',
+          severity: 'warning',
+          message: 'Original-layout fillable PDF export is disabled because the source contains executable scripts/actions. Use Word (.docx) or clean interactive HTML instead.'
+        });
+      }
+    } else if (taskMeta.id === 'edit') {
+      summary = 'Export to an editable document format that preserves heading styles, lists, tables, and alt text.';
+      recommendedFormats = [
+        { id: 'docx', label: 'Accessible Word (.docx)', primary: true, reason: 'Preserves real heading styles, alt text, table headers, and lists for editing in Word or Google Docs.' },
+        { id: 'odt', label: 'ODT (LibreOffice / Google Docs)', primary: true, reason: 'Open editable format with native heading and table structure.' },
+        { id: 'markdown', label: 'Markdown (.md)', primary: false, reason: 'Lightweight plain-text editing for wikis and LMS pages.' },
+        { id: 'html', label: 'Tagged HTML', primary: false, reason: 'Editable source markup with full semantic fidelity.' }
+      ];
+      staticOrLossFormats = [
+        { id: 'tagged-pdf', label: 'Tagged PDF', lossReason: 'Read-only layout; editing PDFs often breaks structure tags and reading order.' },
+        { id: 'epub', label: 'EPUB 3 / DAISY 3 / Audio', lossReason: 'Packaged reading/listening outputs that are not meant for direct editing.' }
+      ];
+      if (signals.hasMath) {
+        warnings.push({
+          code: 'edit-math-check',
+          severity: 'warning',
+          message: 'Math notation is present. Spot-check equations, signs, and units after opening in Word, Google Docs, or LibreOffice.'
+        });
+      }
+      if (signals.hasComplexTables) {
+        warnings.push({
+          code: 'edit-complex-tables',
+          severity: 'info',
+          message: 'Markdown (.md) and Plain Text flatten merged table cells and row/column headers. Use Word (.docx) or ODT to keep table structure while editing.'
+        });
+      }
+    } else if (taskMeta.id === 'listen') {
+      summary = 'Use spoken narration or synced read-along formats, and verify non-text visuals and math read clearly aloud.';
+      recommendedFormats = [
+        { id: 'audio-sr', label: 'Audio (screen-reader style)', primary: true, reason: 'Announces headings, lists, tables, and image descriptions aloud.' },
+        { id: 'epub-mo', label: 'Read-along EPUB 3 (synced audio)', primary: true, reason: 'Highlights text while speaking so listeners can follow along and navigate.' },
+        { id: 'daisy', label: 'DAISY 3', primary: false, reason: 'Structured talking book for assistive audio players.' },
+        { id: 'audio', label: 'Audio narration (standard)', primary: false, reason: 'Natural voice read-aloud for straightforward prose.' }
+      ];
+      staticOrLossFormats = [
+        { id: 'audio-static', label: 'MP3/WAV Audio only', lossReason: 'Static audio stream — learners cannot fill inputs, copy text, or inspect unlabelled diagrams without a companion copy.' },
+        { id: 'braille', label: 'Braille (BRF)', lossReason: 'Tactile text format, not audio.' }
+      ];
+      if (signals.imageHeavy || signals.missingAltCount > 0) {
+        warnings.push({
+          code: 'listen-image-heavy',
+          severity: signals.missingAltCount > 0 ? 'high' : 'warning',
+          message: signals.missingAltCount > 0
+            ? ('Listening loss: ' + signals.missingAltCount + ' image(s) lack descriptive alt text and will be silent or unclear in audio. Add image descriptions before exporting audio.')
+            : ('Listening warning: This document is image-heavy (' + signals.imageCount + ' images/charts). Audio listeners lose visual layout and chart data unless descriptions and captions carry the full meaning.')
+        });
+      }
+      if (signals.hasUnverifiedMath || signals.hasMath) {
+        warnings.push({
+          code: 'listen-unverified-math',
+          severity: signals.hasUnverifiedMath ? 'high' : 'warning',
+          message: signals.hasUnverifiedMath
+            ? 'Listening warning (unverified math): Mathematical expressions, fractions, or signed values have not been fully verified and may be spoken ambiguously in audio. Review math values and pair audio with Tagged HTML.'
+            : 'Listening note (math notation): Verify that fractions, units, and negative signs read unambiguously aloud, or pair audio with Tagged HTML.'
+        });
+      }
+      if (signals.hasTables) {
+        warnings.push({
+          code: 'listen-tables-repeat-headers',
+          severity: 'info',
+          message: 'Tables detected: turn on "Repeat table row & column headers" before generating screen-reader-style audio so cell context is spoken clearly.'
+        });
+      }
+    } else {
+      summary = 'Keep visual pagination and page references aligned with a printed classroom packet while pairing an accessible companion copy.';
+      if (signals.inputIsPdf && !signals.hasExecutableActiveContent) {
+        recommendedFormats = [
+          { id: 'tagged-pdf', label: 'Tagged PDF (original layout)', primary: true, reason: 'Preserves the original visual pages and page numbers while injecting accessibility tags.' },
+          { id: 'html', label: 'Tagged HTML (companion copy)', primary: false, reason: 'Provides reflow, zoom, and custom colors alongside the fixed-page packet.' }
+        ];
+      } else {
+        recommendedFormats = [
+          { id: 'tagged-pdf', label: signals.inputIsPdf ? 'Clean Tagged PDF (regenerated layout)' : 'Tagged PDF (generated layout)', primary: true, reason: 'Produces a printable tagged PDF, though pagination is regenerated.' },
+          { id: 'html', label: 'Tagged HTML (companion copy)', primary: false, reason: 'Best accessible companion for screen-reader and large-print users.' }
+        ];
+      }
+      staticOrLossFormats = [
+        { id: 'reflowable', label: 'Tagged HTML / Word (.docx) / EPUB 3 / Plain Text', lossReason: 'Reflowable formats change line breaks and page numbers, so they will not match printed packet page citations.' }
+      ];
+      if (!signals.inputIsPdf) {
+        warnings.push({
+          code: 'print-no-original-pdf',
+          severity: 'warning',
+          message: 'Print-alignment loss: Office inputs have no original PDF page layer. Generated Tagged PDF uses a clean reflowed layout whose page numbers may differ from a printed packet.'
+        });
+      }
+      if (signals.hasExecutableActiveContent) {
+        warnings.push({
+          code: 'print-clean-rebuild-reflows',
+          severity: 'warning',
+          message: 'Print-alignment loss: Original PDF contains executable scripts/actions. The recommended Clean Tagged PDF regenerates pages and will not preserve exact print pagination.'
+        });
+      }
+      if (signals.taggedPdfWithheld) {
+        warnings.push({
+          code: 'print-tagged-pdf-withheld',
+          severity: 'high',
+          message: 'Tagged PDF is currently held by verification or fidelity checks. Resolve flagged review items before distributing as a print-aligned copy.'
+        });
+      }
+    }
+    var derivativeNote = signals.hasDerivatives
+      ? 'Keep translated or plain-language copies as separately named derivatives linked to the faithful accessible version.'
+      : null;
+    return {
+      taskId: taskMeta.id,
+      label: taskMeta.label,
+      summary: summary,
+      recommendedFormats: recommendedFormats,
+      staticOrLossFormats: staticOrLossFormats,
+      warnings: warnings,
+      derivativeNote: derivativeNote,
+      signals: signals
+    };
   }
   function text(value) { return _rrStr(value).normalize('NFKC').replace(/\s+/g, ' ').trim(); }
   function documentFor(html, options) {
@@ -201,8 +702,28 @@
     if (sourceCandidates.length !== 1 || candidates.length !== 1) return { status: 'ambiguous', node: null };
     return { status: 'matched', node: candidates[0].node, reference: ref };
   }
-  return { reasons: reasons, acknowledgments: acknowledgments, evidence: evidence, mergeEvidence: mergeEvidence, reviewItems: reviewItems,
-    createSourceModel: createSourceModel, normalizeSourceModel: normalizeSourceModel, resolveSourceReference: resolveSourceReference };
+  return {
+    reasons: reasons,
+    acknowledgments: acknowledgments,
+    evidence: evidence,
+    mergeEvidence: mergeEvidence,
+    reviewItems: reviewItems,
+    impactTiers: IMPACT_TIERS,
+    reviewActionTypes: REVIEW_ACTION_TYPES,
+    classifyImpactTier: classifyImpactTier,
+    sortByImpact: sortByImpact,
+    normalizeReviewDecisions: normalizeReviewDecisions,
+    createReviewActionState: createReviewActionState,
+    applyReviewAction: applyReviewAction,
+    undoReviewAction: undoReviewAction,
+    summarizeReviewQueue: summarizeReviewQueue,
+    learnerTasks: LEARNER_TASKS,
+    analyzeDocumentForLearnerTask: analyzeDocumentForLearnerTask,
+    evaluateLearnerTask: evaluateLearnerTask,
+    createSourceModel: createSourceModel,
+    normalizeSourceModel: normalizeSourceModel,
+    resolveSourceReference: resolveSourceReference
+  };
 });
 
 // Decision guides for the judgment calls a remediation leaves to a person (2026-10-28).

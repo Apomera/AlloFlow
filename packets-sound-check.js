@@ -676,7 +676,7 @@
     if ($('sc-done-title')) $('sc-done-title').textContent = hideTeacher ? 'All done!' : 'Check summary';
     if ($('sc-student-done-msg')) $('sc-student-done-msg').hidden = !hideTeacher;
     if ($('sc-teacher-summary')) $('sc-teacher-summary').open = !hideTeacher;
-    ['sc-open-results', 'sc-download-docx', 'sc-copy-summary', 'sc-print-summary', 'sc-make-practice'].forEach(function (id) {
+    ['sc-open-results', 'sc-download-docx', 'sc-copy-summary', 'sc-print-summary', 'sc-make-practice', 'sc-open-script', 'sc-open-teach'].forEach(function (id) {
       if ($(id)) $(id).hidden = hideTeacher;
     });
     $('sc-done-lead').textContent = codeName + ' · Form ' + sum.form + ' · ' + sum.totalRight + ' of ' + sum.itemsGiven + ' right (' + sum.totalAutomatic + ' quick, under 2.5 seconds).';
@@ -698,13 +698,21 @@
       nextBox.appendChild(el('h3', '', 'Suggested next step: Level ' + info.level + ' — ' + info.name));
       nextBox.appendChild(el('p', '', info.description + ' Recommended phonics and sound activities: ' + info.activityNames.join(', ') + '.'));
       var link = $('sc-make-practice');
+      var scriptLink = $('sc-open-script');
+      var teachLink = $('sc-open-teach');
       // 2026-12-07: a level that names a help mode (level 7: Dynamic practice) opens the maker with it chosen.
       if (link) link.href = 'packets-make.html#activities=' + encodeURIComponent(info.activities.join(',')) + (info.helpMode === 'dynamic' ? '&help=dynamic' : '');
+      if (scriptLink) scriptLink.href = 'packets-make.html#activities=' + encodeURIComponent(info.activities.join(',')) + (info.helpMode === 'dynamic' ? '&help=dynamic' : '') + '&script=1';
+      if (teachLink) teachLink.href = 'packets-make.html#activities=' + encodeURIComponent(info.activities.join(',')) + '&teach=1';
     } else {
       nextBox.appendChild(el('h3', '', 'All checked levels were solid and quick'));
       nextBox.appendChild(el('p', '', 'No lower sound skill was missed in this check. Continue with decoding, spelling, or reading practice.'));
       var resetLink = $('sc-make-practice');
+      var resetScriptLink = $('sc-open-script');
+      var resetTeachLink = $('sc-open-teach');
       if (resetLink) resetLink.href = 'packets-make.html';
+      if (resetScriptLink) resetScriptLink.href = 'packets-make.html#script=1';
+      if (resetTeachLink) resetTeachLink.href = 'packets-make.html#teach=1';
     }
     syncBiUi();
     renderSummaryQr();

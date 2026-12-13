@@ -216,7 +216,9 @@ describe('Wave 64 — Interactive Clock & Elapsed Time (manip_clock)', () => {
     expect(t.q('[data-mn-hint]').hidden).toBe(false);
     t.q('[data-clk-example-btn]').click();
     expect(t.q('[data-clk-example]').hidden).toBe(false);
-    expect(t.q('[data-clk-example]').textContent).toContain('3:45');
+    // 2026-12-12: worked examples are strictly parallel and never spoil the active target (3:45).
+    expect(t.q('[data-clk-example]').textContent).toContain('Parallel example');
+    expect(t.q('[data-clk-example]').textContent).not.toContain('3:45');
 
     // Item 1: Show 3:45 via +60m x3, +15m x2, +5m x2, ArrowUp (+5m) -> 3:45!
     const stage = t.q('[data-clk-stage]');
@@ -541,6 +543,7 @@ describe('Wave 64 — Maker UI, Print/DOCX/Bundle, Reopen & Static Invariants', 
         '02-Worksheet-Student.html',
         '03-Worksheet-With-Key.html',
         '04-Worksheet-Editable.docx',
+        '05-Teacher-Script.html',
       ]);
       const studentWs = new TextDecoder('utf-8').decode(bundleMap['02-Worksheet-Student.html']);
       assertStrictMonochromeHtml(studentWs, cfg.act + ' bundle student');

@@ -23,7 +23,7 @@
     andika: { id: 'andika', label: 'Andika', css: 'Andika, Verdana, sans-serif', docx: 'Andika' },
   };
 
-  var BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps'];
+  var BILINGUAL_CODES = ['es', 'fr', 'zh', 'ar', 'vi', 'pt', 'so', 'ht', 'sw', 'fa', 'ln', 'rw', 'rn', 'ps', 'uk', 'ru', 'hi', 'bn', 'ur', 'ne', 'ko', 'tl'];
 
   var BILINGUAL_FALLBACK = {
     es: {
@@ -136,6 +136,62 @@
       familyNoteHeading: '\u06a9\u0648\u0631\u0646\u06cd \u062a\u0647 \u06cc\u0627\u062f\u069a\u062a',
       familyNote: '\u067e\u0647 \u06a9\u0648\u0631 \u06a9\u06d0 \u06cc\u0648\u0681\u0627\u06cc \u062a\u0645\u0631\u06cc\u0646 \u0648\u06a9\u0693\u0626: \u06a9\u0644\u0645\u06d0 \u0648\u0644\u0648\u0644\u0626 \u06cc\u0627 \u06cc\u06d0 \u067e\u0647 \u0644\u0648\u0693 \u063a\u0696 \u0648\u0648\u0627\u06cc\u0627\u0633\u062a. \u0633\u062a\u0627\u0633\u0648 \u0645\u0627\u0634\u0648\u0645 \u06a9\u0648\u0644\u06cc \u0634\u064a \u062e\u067e\u0644 \u0648\u062e\u062a \u0648\u0627\u062e\u0644\u064a \u0627\u0648 \u0628\u06cc\u0627 \u0647\u0685\u0647 \u0648\u06a9\u0693\u064a.'
     },
+    uk: {
+      code: 'uk', name: "Ukrainian", nativeName: "Українська", dir: 'ltr',
+      directionsHeading: "Вказівки (Українська)",
+      directionsText: "Уважно слухай або читай і відповідай на кожне запитання. Можеш не поспішати й перевірити свою роботу.",
+      familyNoteHeading: "Примітка для родини",
+      familyNote: "Тренуйтеся разом удома, читаючи або вимовляючи слова вголос. Дитина може не поспішати й спробувати ще раз.",
+    },
+    ru: {
+      code: 'ru', name: "Russian", nativeName: "Русский", dir: 'ltr',
+      directionsHeading: "Инструкции (Русский)",
+      directionsText: "Внимательно слушай или читай и отвечай на каждый вопрос. Можно не спешить и проверить свою работу.",
+      familyNoteHeading: "Заметка для семьи",
+      familyNote: "Занимайтесь вместе дома, читая или произнося слова вслух. Ребёнок может не спешить и попробовать снова.",
+    },
+    hi: {
+      code: 'hi', name: "Hindi", nativeName: "हिन्दी", dir: 'ltr',
+      directionsHeading: "निर्देश (हिन्दी)",
+      directionsText: "ध्यान से सुनो या पढ़ो और हर सवाल का जवाब दो। तुम अपना समय ले सकते हो और अपना काम जाँच सकते हो।",
+      familyNoteHeading: "परिवार के लिए नोट",
+      familyNote: "घर पर शब्दों को ज़ोर से पढ़कर या बोलकर साथ अभ्यास करें। बच्चा अपनी गति से फिर कोशिश कर सकता है।",
+    },
+    bn: {
+      code: 'bn', name: "Bengali", nativeName: "বাংলা", dir: 'ltr',
+      directionsHeading: "নির্দেশনা (বাংলা)",
+      directionsText: "মন দিয়ে শোনো বা পড়ো এবং প্রতিটি প্রশ্নের উত্তর দাও। তুমি সময় নিয়ে নিজের কাজ যাচাই করতে পারো।",
+      familyNoteHeading: "পরিবারের জন্য বার্তা",
+      familyNote: "বাড়িতে শব্দগুলো জোরে পড়ে বা বলে একসঙ্গে অনুশীলন করুন। শিশু সময় নিয়ে আবার চেষ্টা করতে পারবে।",
+    },
+    ur: {
+      code: 'ur', name: "Urdu", nativeName: "اردو", dir: 'rtl',
+      directionsHeading: "ہدایات (اردو)",
+      directionsText: "غور سے سنو یا پڑھو اور ہر سوال کا جواب دو۔ تم اپنا وقت لے سکتے ہو اور اپنا کام جانچ سکتے ہو۔",
+      familyNoteHeading: "خاندان کے لیے نوٹ",
+      familyNote: "گھر پر الفاظ بلند آواز میں پڑھ کر یا بول کر ساتھ مشق کریں۔ بچہ اپنا وقت لے کر دوبارہ کوشش کر سکتا ہے۔",
+    },
+    ne: {
+      code: 'ne', name: "Nepali", nativeName: "नेपाली", dir: 'ltr',
+      directionsHeading: "निर्देशन (नेपाली)",
+      directionsText: "ध्यान दिएर सुन वा पढ अनि हरेक प्रश्नको उत्तर देऊ। तिमी आफ्नै समय लिएर आफ्नो काम जाँच्न सक्छौ।",
+      familyNoteHeading: "परिवारका लागि सन्देश",
+      familyNote: "घरमा शब्दहरू ठूलो स्वरमा पढेर वा बोलेर सँगै अभ्यास गर्नुहोस्। बच्चाले आफ्नै समय लिएर फेरि प्रयास गर्न सक्छन्।",
+    },
+    ko: {
+      code: 'ko', name: "Korean", nativeName: "한국어", dir: 'ltr',
+      directionsHeading: "안내 (한국어)",
+      directionsText: "잘 듣거나 읽고 각 질문에 답해 보세요. 천천히 풀고 답을 확인해도 됩니다.",
+      familyNoteHeading: "가족 안내",
+      familyNote: "가정에서 낱말을 소리 내어 읽거나 말하며 함께 연습해 보세요. 아이가 천천히 다시 시도할 수 있습니다.",
+    },
+    tl: {
+      code: 'tl', name: "Tagalog", nativeName: "Tagalog", dir: 'ltr',
+      directionsHeading: "Mga tagubilin (Tagalog)",
+      directionsText: "Makinig o magbasa nang mabuti at sagutin ang bawat tanong. Maaari kang maglaan ng oras at suriin ang gawa mo.",
+      familyNoteHeading: "Paalala para sa pamilya",
+      familyNote: "Magsanay nang magkasama sa bahay sa pagbabasa o pagbigkas ng mga salita nang malakas. Maaaring maglaan ng oras ang bata at sumubok ulit.",
+    },
   };
 
   var filters = {
@@ -215,7 +271,7 @@
     if (!code) return null;
     var fb = BILINGUAL_FALLBACK[code];
     var mod = window.AlloPacketStationBilingual || window.AlloStationBilingual || null;
-    var src = mod && mod.LANGUAGES && mod.LANGUAGES[code] ? mod.LANGUAGES[code] : null;
+    var src = mod && ((typeof mod.getLanguagePack === 'function' && mod.getLanguagePack(code)) || (mod.LANGUAGES && mod.LANGUAGES[code])) || null;
     var str = src && src.strings ? src.strings : null;
     var checkIntro = (str && str.intro_check) || (mod && mod.CHECK_INTROS && mod.CHECK_INTROS[code]) || '';
     return {
@@ -319,7 +375,7 @@
     var sb = window.AlloPacketStationBilingual;
     var udlBox = $('packs-udl-defaults');
     if (udlBox && sb && typeof sb.renderBilingualPreview === 'function') {
-      sb.renderBilingualPreview(document, udlBox, udlDefaults.bilingualLang ? [udlDefaults.bilingualLang] : []);
+      sb.renderBilingualPreview(document, udlBox, udlDefaults.bilingualLang ? [udlDefaults.bilingualLang] : [], { allLanguages: true });
     }
   }
 
@@ -1909,7 +1965,7 @@
         info.langs.forEach(function (c) { if (c && langs.indexOf(c) < 0) langs.push(c); });
       }
       if (!langs.length) return '';
-      var hasRtl = langs.some(function (c) { return c === 'ar' || c === 'fa' || c === 'ps'; });
+      var hasRtl = langs.some(function (c) { return c === 'ar' || c === 'fa' || c === 'ps' || c === 'ur'; });
       return (langs.length <= 3
         ? langs.map(function (c) { return c.toUpperCase(); }).join(' + ')
         : (langs.length + ' home languages')) + (hasRtl ? ' (RTL)' : '');
@@ -2059,7 +2115,7 @@
       if (code && packLangs.indexOf(code) < 0) packLangs.push(code);
     });
     if (!packLangs.length) return null;
-    var hasRtl = packLangs.some(function (c) { return c === 'ar' || c === 'fa' || c === 'ps'; });
+    var hasRtl = packLangs.some(function (c) { return c === 'ar' || c === 'fa' || c === 'ps' || c === 'ur'; });
     var label = packLangs.length <= 3
       ? (packLangs.map(function (c) { return c.toUpperCase(); }).join(' + ') + (hasRtl ? ' (RTL)' : ''))
       : (packLangs.length + ' home languages' + (hasRtl ? ' (RTL)' : ''));

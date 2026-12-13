@@ -31960,7 +31960,7 @@
     "previous_read_this_page_hint": "અગાઉની પૃષ્ઠ વસ્તુ પર જાઓ અને વાંચો",
     "previous_read_this_page_start": "તમે પહેલેથી જ પ્રથમ વાંચન વસ્તુ પર છો.",
     "read_this_page_no_content": "આ સ્ક્રીન પર વાંચવા યોગ્ય કોઈ સામગ્રી નથી.",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " / ",
     "read_this_page_opened": "પૃષ્ઠ રીડર ખુલ્યું. ક્યાંથી શરૂ કરવું તે પસંદ કરો.",
     "repeat_last_response": "છેલ્લો જવાબ પુનરાવર્તિત કરો",
     "repeat_last_response_done": "છેલ્લો જવાબ પુનરાવર્તિત કર્યો.",

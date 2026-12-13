@@ -31584,7 +31584,7 @@
     "previous_read_this_page_hint": "עבור לפריט הקודם בעמוד והקרא אותו",
     "previous_read_this_page_start": "אתה כבר נמצא בפריט הקריאה הראשון.",
     "read_this_page_no_content": "אין תוכן הניתן להקראה במסך זה.",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " מתוך ",
     "read_this_page_opened": "קורא העמוד נפתח. בחר מהיכן להתחיל.",
     "repeat_last_response": "חזור על התשובה האחרונה",
     "repeat_last_response_done": "חזרתי על התשובה האחרונה.",

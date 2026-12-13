@@ -2920,12 +2920,12 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
         </div>
         <div className="min-h-0 min-w-0 flex-1 overflow-y-auto overflow-x-hidden custom-scrollbar">
         <div className="flex flex-wrap gap-2 px-4 sm:px-5 py-3 border-b border-slate-50 bg-slate-50/50">
-          <button type="button" onClick={() => rosterUpdateFileRef.current?.click()} disabled={!rosterKey?.classId} className="px-3 py-1.5 bg-indigo-700 text-white rounded-lg text-xs font-bold hover:bg-indigo-800 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40">
+          <button type="button" data-help-key="roster_update_safely" onClick={() => rosterUpdateFileRef.current?.click()} disabled={!rosterKey?.classId} className="px-3 py-1.5 bg-indigo-700 text-white rounded-lg text-xs font-bold hover:bg-indigo-800 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40">
             <Upload size={14} /> {_alloW2DT("teacher.ui.update_roster_safely", "Update roster safely")}</button>
-          <button type="button" onClick={() => fileInputRef.current?.click()} className="px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-bold hover:bg-indigo-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5">
+          <button type="button" data-help-key="roster_import_replace" onClick={() => fileInputRef.current?.click()} className="px-3 py-1.5 bg-indigo-50 text-indigo-700 rounded-lg text-xs font-bold hover:bg-indigo-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5">
             <Upload size={14} /> {_alloW2DT("teacher.ui.import_replace_roster", "Import / replace roster")}</button>
-          {privateLabelsAllowed && <button type="button" onClick={openClassroomHelper} className="px-3 py-1.5 bg-blue-50 text-blue-800 rounded-lg text-xs font-bold hover:bg-blue-100 transition-colors motion-reduce:transition-none" title={linkedSyncKey ? _alloW2DT("teacher.ui.reads_the_linked_google_classroom_class", "Reads the linked Google Classroom class again. Returning students keep their codenames; you review every change before it applies.") : _alloW2DT("teacher.ui.opens_the_google_classroom_roster_helper", "Opens the Google Classroom roster helper in a new tab. It can send the codename-only roster straight back here and link the class for later syncs.")}>{linkedSyncKey ? _alloW2DT("teacher.ui.sync_with_google_classroom", "Sync with Google Classroom") : _alloW2DT("teacher.ui.google_classroom_setup", "Google Classroom setup")}</button>}
-          {privateLabelsAllowed && rosterKey?.classId && <span className="w-full flex flex-wrap items-center gap-2 text-xs text-slate-700">
+          {privateLabelsAllowed && <button type="button" data-help-key="roster_google_classroom_sync" onClick={openClassroomHelper} className="px-3 py-1.5 bg-blue-50 text-blue-800 rounded-lg text-xs font-bold hover:bg-blue-100 transition-colors motion-reduce:transition-none" title={linkedSyncKey ? _alloW2DT("teacher.ui.reads_the_linked_google_classroom_class", "Reads the linked Google Classroom class again. Returning students keep their codenames; you review every change before it applies.") : _alloW2DT("teacher.ui.opens_the_google_classroom_roster_helper", "Opens the Google Classroom roster helper in a new tab. It can send the codename-only roster straight back here and link the class for later syncs.")}>{linkedSyncKey ? _alloW2DT("teacher.ui.sync_with_google_classroom", "Sync with Google Classroom") : _alloW2DT("teacher.ui.google_classroom_setup", "Google Classroom setup")}</button>}
+          {privateLabelsAllowed && rosterKey?.classId && <span data-help-key="roster_sync_key_controls" className="w-full flex flex-wrap items-center gap-2 text-xs text-slate-700">
             {linkedSyncKey ? <>
               <span className="font-bold text-blue-900">{_alloW2DT("teacher.ui.linked_to_google_classroom_on_this", "Linked to Google Classroom on this device.")}</span>
               <button type="button" onClick={handleSaveSyncKey} className="underline font-bold text-blue-900">{_alloW2DT("teacher.ui.save_sync_key", "Save sync key")}</button>
@@ -2934,21 +2934,21 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
             <input ref={syncKeyFileRef} type="file" accept=".json,application/json" onChange={handleLoadSyncKey} className="hidden" aria-label={_alloW2DT("teacher.ui.choose_a_google_classroom_sync_key", "Choose a Google Classroom sync key file")} />
           </span>}
           {privateLabelsAllowed && classroomHelperBlocked && <a href={ALLO_TEACHER_CLASSROOM_IMPORT_URL} target="_blank" rel="noopener noreferrer" className="px-3 py-1.5 bg-blue-50 text-blue-800 rounded-lg text-xs font-bold underline hover:bg-blue-100 transition-colors motion-reduce:transition-none">{_alloW2DT("teacher.ui.open_the_classroom_helper_download_the", "Open the Classroom helper (download the roster there)")}</a>}
-          {privateLabelsAllowed && <button type="button" onClick={() => setShowPrivateLabels(value => !value)} aria-pressed={showPrivateLabels} className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none flex items-center gap-1.5 ${showPrivateLabels ? 'bg-slate-800 text-white hover:bg-slate-900' : 'bg-slate-100 text-slate-800 hover:bg-slate-200'}`} title={_alloW2DT("teacher.ui.your_own_note_beside_each_codename", "Your own note beside each codename, kept only in this browser. Hidden again every time the roster closes.")}>
+          {privateLabelsAllowed && <button type="button" data-help-key="roster_private_labels_toggle" onClick={() => setShowPrivateLabels(value => !value)} aria-pressed={showPrivateLabels} className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none flex items-center gap-1.5 ${showPrivateLabels ? 'bg-slate-800 text-white hover:bg-slate-900' : 'bg-slate-100 text-slate-800 hover:bg-slate-200'}`} title={_alloW2DT("teacher.ui.your_own_note_beside_each_codename", "Your own note beside each codename, kept only in this browser. Hidden again every time the roster closes.")}>
             <Eye size={14} /> {showPrivateLabels ? (t('roster.hide_private_labels') || 'Hide my private labels') : (t('roster.show_private_labels') || 'Show my private labels')}
           </button>}
           {privateLabelsAllowed && showPrivateLabels && <p className="w-full text-xs text-slate-700" role="note">{_alloW2DT("teacher.ui.private_labels_stay_in_this_browser", "Private labels stay in this browser only. They are never exported, printed, shared to a live session, sent to the Store, or given to an AI. Hide them before projecting.")}{Object.keys(classPrivateLabels).length > 0 && <> <button type="button" onClick={() => _alloTeacherRunConfirmed('Delete every private label for this class from this browser?', { title: _alloW2DT("teacher.ui.clear_private_labels", "Clear private labels?"), confirmText: _alloW2DT("teacher.ui.clear_private_labels_2", "Clear private labels"), cancelText: _alloW2DT("teacher.ui.keep_private_labels", "Keep private labels"), tone: 'warning' }, () => setPrivateLabels(store => alloClearTeacherPrivateLabels(store, privateLabelClassKey)))} className="underline font-bold text-red-800">{_alloW2DT("teacher.ui.clear_private_labels_for_this_class", "Clear private labels for this class")}</button></>}</p>}
-          <button type="button" onClick={handleExport} disabled={!rosterKey} className="px-3 py-1.5 bg-green-50 text-green-700 rounded-lg text-xs font-bold hover:bg-green-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40">
+          <button type="button" data-help-key="roster_export_json" onClick={handleExport} disabled={!rosterKey} className="px-3 py-1.5 bg-green-50 text-green-700 rounded-lg text-xs font-bold hover:bg-green-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40">
             <Download size={14} /> {t('roster.export') || 'Export JSON'}
           </button>
-          {!isParentMode && !isIndependentMode && <button type="button" onClick={() => setCicoOpen(true)} disabled={!rosterKey?.classId || !Object.keys(rosterKey?.learnerIds || {}).length} className="px-3 py-1.5 bg-emerald-50 text-emerald-800 rounded-lg text-xs font-bold hover:bg-emerald-100 transition-colors motion-reduce:transition-none disabled:opacity-50 flex items-center gap-1"><Award size={14} /> {_alloW2DT("teacher.ui.daily_check_in_cards", "Daily check-in cards")}</button>}
-          {!isParentMode && !isIndependentMode && <button type="button" onClick={handleStoreRosterExport} disabled={!rosterKey?.classId || !Object.keys(rosterKey?.students || {}).length} aria-describedby="roster-store-export-note" className="px-3 py-1.5 min-h-[44px] bg-purple-50 text-purple-800 rounded-lg text-xs font-bold hover:bg-purple-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40">
+          {!isParentMode && !isIndependentMode && <button type="button" data-help-key="roster_cico_cards_btn" onClick={() => setCicoOpen(true)} disabled={!rosterKey?.classId || !Object.keys(rosterKey?.learnerIds || {}).length} className="px-3 py-1.5 bg-emerald-50 text-emerald-800 rounded-lg text-xs font-bold hover:bg-emerald-100 transition-colors motion-reduce:transition-none disabled:opacity-50 flex items-center gap-1"><Award size={14} /> {_alloW2DT("teacher.ui.daily_check_in_cards", "Daily check-in cards")}</button>}
+          {!isParentMode && !isIndependentMode && <button type="button" data-help-key="roster_store_review_export" onClick={handleStoreRosterExport} disabled={!rosterKey?.classId || !Object.keys(rosterKey?.students || {}).length} aria-describedby="roster-store-export-note" className="px-3 py-1.5 min-h-[44px] bg-purple-50 text-purple-800 rounded-lg text-xs font-bold hover:bg-purple-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40">
             <Download size={14} /> {_alloW2DT("teacher.ui.store_review_file", "Store review file")}</button>}
-          <button type="button" onClick={handlePrintRosterWorksheet} disabled={!Object.keys(rosterKey?.students || {}).length} className="px-3 py-1.5 bg-cyan-50 text-cyan-800 rounded-lg text-xs font-bold hover:bg-cyan-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40">
+          <button type="button" data-help-key="roster_print_worksheet" onClick={handlePrintRosterWorksheet} disabled={!Object.keys(rosterKey?.students || {}).length} className="px-3 py-1.5 bg-cyan-50 text-cyan-800 rounded-lg text-xs font-bold hover:bg-cyan-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40">
             <Printer size={14} /> {_alloW2DT("teacher.ui.print_worksheet", "Print worksheet")}</button>
           {!isParentMode && !isIndependentMode && <p id="roster-store-export-note" className="w-full text-xs text-slate-600">{_alloW2DT("teacher.ui.store_review_shares_only_class_learner", "Store review shares only class/learner IDs and codenames. An authorized Store administrator must review each match; no learning records or points are transferred.")}</p>}
-          <button type="button" onClick={() => setShowPrintOptions(value => !value)} aria-expanded={showPrintOptions} aria-controls="roster-print-options" className="px-3 py-1.5 rounded-lg border border-cyan-200 bg-white text-xs font-bold text-cyan-900 hover:bg-cyan-50 transition-colors motion-reduce:transition-none">{_alloW2DT("teacher.ui.worksheet_options", "Worksheet options")}</button>
-          <button type="button"
+          <button type="button" data-help-key="roster_worksheet_options_btn" onClick={() => setShowPrintOptions(value => !value)} aria-expanded={showPrintOptions} aria-controls="roster-print-options" className="px-3 py-1.5 rounded-lg border border-cyan-200 bg-white text-xs font-bold text-cyan-900 hover:bg-cyan-50 transition-colors motion-reduce:transition-none">{_alloW2DT("teacher.ui.worksheet_options", "Worksheet options")}</button>
+          <button type="button" data-help-key="roster_offline_submissions_setup"
             onClick={requestOfflineSubmissionSetup}
             disabled={!rosterKey}
             title={rosterKey?.submissionKey?.publicJwk
@@ -2966,7 +2966,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               : (t('roster.setup_submissions') || 'Set up offline submissions')}
           </button>
           {typeof onOpenSubmissionInbox === 'function' && (
-            <button type="button"
+            <button type="button" data-help-key="roster_import_submissions_btn"
               onClick={onOpenSubmissionInbox}
               disabled={!rosterKey?.submissionKey?.publicJwk}
               title={rosterKey?.submissionKey?.publicJwk
@@ -2978,7 +2978,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
             </button>
           )}
           {typeof onOpenSeatingChart === 'function' && (
-            <button type="button"
+            <button type="button" data-help-key="roster_seating_chart_btn"
               onClick={onOpenSeatingChart}
               disabled={!rosterKey || Object.keys(rosterKey?.students || {}).length === 0}
               title={_alloW2DT("teacher.ui.design_your_classroom_map_encode_seating", "Design your classroom map, encode seating needs as constraints, and auto-arrange. Everything stays on this device inside the roster.")}
@@ -2987,11 +2987,11 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               🪑 {t('roster.seating_chart') || 'Seating Chart'}
             </button>
           )}
-          <button type="button" onClick={() => setShowBatchConfig(true)} disabled={!rosterKey || Object.keys(rosterKey?.groups || {}).length === 0 || !!_teacherAiDoor(t)?.disabled} title={_teacherAiDoor(t)?.title || undefined} className="px-3 py-1.5 bg-amber-50 text-amber-700 rounded-lg text-xs font-bold hover:bg-amber-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40 border border-amber-200">
+          <button type="button" data-help-key="roster_batch_generate_btn" onClick={() => setShowBatchConfig(true)} disabled={!rosterKey || Object.keys(rosterKey?.groups || {}).length === 0 || !!_teacherAiDoor(t)?.disabled} title={_teacherAiDoor(t)?.title || undefined} className="px-3 py-1.5 bg-amber-50 text-amber-700 rounded-lg text-xs font-bold hover:bg-amber-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40 border border-amber-200">
             <Layers size={14} /> {t('roster.batch_generate') || 'Differentiate by Group'}
           </button>
           {activeSessionCode && (
-            <button type="button" onClick={onSyncToSession} disabled={!rosterKey || groupIds.length === 0} title={_alloW2DT("teacher.ui.update_this_live_sessions_group_choices", "Update this live session's group choices and differentiation settings from the roster.")} className="px-3 py-1.5 bg-purple-50 text-purple-700 rounded-lg text-xs font-bold hover:bg-purple-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40 ml-auto">
+            <button type="button" data-help-key="roster_sync_session_btn" onClick={onSyncToSession} disabled={!rosterKey || groupIds.length === 0} title={_alloW2DT("teacher.ui.update_this_live_sessions_group_choices", "Update this live session's group choices and differentiation settings from the roster.")} className="px-3 py-1.5 bg-purple-50 text-purple-700 rounded-lg text-xs font-bold hover:bg-purple-100 transition-colors motion-reduce:transition-none flex items-center gap-1.5 disabled:opacity-40 ml-auto">
               <RefreshCw size={14} /> {t('roster.sync_session') || 'Sync to Live Session'}
             </button>
           )}
@@ -3002,14 +3002,14 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
           <div className="grid grid-cols-1 gap-2 mb-2 sm:grid-cols-[1fr_auto]">
             <label className="flex items-center gap-2 text-xs font-bold text-slate-600 uppercase tracking-wider">
               <span className="shrink-0">{t('roster.class_name') || 'Class Name'}:</span>
-              <input type="text" value={rosterKey?.className || ''} maxLength={120} onChange={e => setRosterKey(prev => ({ ...(prev || { groups: {}, students: {} }), className: e.target.value.slice(0, 120) }))}
+              <input type="text" data-help-key="roster_class_name_input" value={rosterKey?.className || ''} maxLength={120} onChange={e => setRosterKey(prev => ({ ...(prev || { groups: {}, students: {} }), className: e.target.value.slice(0, 120) }))}
                 placeholder={t('common.placeholder_ms_smith_period_3')}
                 aria-label={t('roster.class_name') || 'Class name'}
                 className="min-w-0 flex-1 px-3 py-1.5 rounded-lg border border-slate-400 text-sm font-normal normal-case tracking-normal focus:ring-2 focus:ring-indigo-400 focus:outline-none" />
             </label>
             <label className="flex items-center gap-2 text-xs font-bold text-slate-600">
               <span className="shrink-0">{_alloW2DT("teacher.ui.reading_default", "Reading default:")}</span>
-              <select
+              <select data-help-key="roster_reading_theme_default"
                 value={alloNormalizeTeacherReadingTheme(rosterKey?.readingThemeDefault, 'default')}
                 onChange={event => setRosterKey(previous => ({ ...alloEnsureTeacherRosterIdentity(previous || { groups: {}, students: {} }), readingThemeDefault: alloNormalizeTeacherReadingTheme(event.target.value, 'default') }))}
                 aria-label={_alloW2DT("teacher.ui.class_reading_theme_default", "Class reading theme default")}
@@ -3019,7 +3019,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               </select>
             </label>
           </div>
-          {!!packetLists.length && <details key={rosterKey.classId} ref={packetDetailsRef} className="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-950" data-packets-class-list="">
+          {!!packetLists.length && <details key={rosterKey.classId} ref={packetDetailsRef} data-help-key="roster_packets_class_list" className="rounded-xl border border-indigo-200 bg-indigo-50 px-3 py-2 text-xs text-indigo-950" data-packets-class-list="">
             <summary className="min-h-9 cursor-pointer py-2 font-bold">{_alloW2DT("teacher.ui.packets_class_list", "Packets class list")} · {_alloW2DT('teacher.ui.packets_learning_settings', 'Learning settings')}</summary>
             <TeacherPacketReview roster={rosterKey} setRoster={setRosterKey} />
             <TeacherPacketLearningSettings roster={rosterKey} setRoster={setRosterKey} codes={sortCodenames(studentCodenames.slice())}
@@ -3166,7 +3166,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
           {(studentCodenames.length > 10 || normalizedStudentQuery) && (
             <section className="rounded-xl border border-slate-300 bg-white p-3" aria-label={_alloW2DT("teacher.ui.find_a_roster_codename", "Find a roster codename")}>
               <div className="flex flex-col gap-2 sm:flex-row sm:items-end">
-                <label htmlFor="roster-student-search" className="flex-1 text-xs font-bold text-slate-700">{_alloW2DT("teacher.ui.find_codename", "Find codename")}<input id="roster-student-search" type="search" value={rosterStudentQuery} maxLength={80} aria-describedby="roster-student-search-status" onChange={event => setRosterStudentQuery(event.target.value)} onKeyDown={event => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Escape' && rosterStudentQuery) { event.preventDefault(); event.stopPropagation(); if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === 'function') event.nativeEvent.stopPropagation(); setRosterStudentQuery(''); } }} placeholder={_alloW2DT("teacher.ui.search_codenames", "Search codenames…")} className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 px-3 text-sm font-normal text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
+                <label htmlFor="roster-student-search" className="flex-1 text-xs font-bold text-slate-700">{_alloW2DT("teacher.ui.find_codename", "Find codename")}<input id="roster-student-search" data-help-key="roster_search_codenames" type="search" value={rosterStudentQuery} maxLength={80} aria-describedby="roster-student-search-status" onChange={event => setRosterStudentQuery(event.target.value)} onKeyDown={event => { if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return; if (event.key === 'Escape' && rosterStudentQuery) { event.preventDefault(); event.stopPropagation(); if (event.nativeEvent && typeof event.nativeEvent.stopPropagation === 'function') event.nativeEvent.stopPropagation(); setRosterStudentQuery(''); } }} placeholder={_alloW2DT("teacher.ui.search_codenames", "Search codenames…")} className="mt-1 min-h-11 w-full rounded-lg border border-slate-400 px-3 text-sm font-normal text-slate-900 focus:outline-none focus:ring-2 focus:ring-indigo-400" />
                 </label>
                 {normalizedStudentQuery && <button type="button" onClick={() => { setRosterStudentQuery(''); try { document.getElementById('roster-student-search')?.focus(); } catch (_) {} }} className="min-h-11 rounded-lg border border-slate-300 bg-slate-50 px-3 text-xs font-bold text-slate-700 hover:bg-slate-100 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{_alloW2DT("teacher.ui.clear_search", "Clear search")}</button>}
               </div>
@@ -3181,7 +3181,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
             const isExpanded = expandedGroup === gId;
             return (
               <div key={gId} className="border border-slate-400 rounded-xl overflow-hidden transition-all motion-reduce:transition-none hover:border-indigo-200">
-                <button type="button" onClick={() => setExpandedGroup(isExpanded ? null : gId)}
+                <button type="button" data-help-key="roster_group_card" onClick={() => setExpandedGroup(isExpanded ? null : gId)}
                   aria-expanded={isExpanded} aria-controls={'roster-group-' + gId}
                   className="w-full flex items-center gap-3 p-3 bg-slate-50 hover:bg-slate-100 transition-colors motion-reduce:transition-none text-left">
                   <div className="w-3 h-3 rounded-full shrink-0" style={{ backgroundColor: group.color || '#4F46E5' }} />
@@ -3255,7 +3255,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
               </div>
             );
           })}
-          <div className="flex flex-col sm:flex-row gap-2 sm:items-center p-3 border-2 border-dashed border-slate-200 rounded-xl hover:border-indigo-300 transition-colors motion-reduce:transition-none min-w-0">
+          <div data-help-key="roster_add_group_bar" className="flex flex-col sm:flex-row gap-2 sm:items-center p-3 border-2 border-dashed border-slate-200 rounded-xl hover:border-indigo-300 transition-colors motion-reduce:transition-none min-w-0">
             <input type="text" value={newGroupName} maxLength={80} onChange={e => { setNewGroupName(e.target.value); setGroupNameError(''); }}
               placeholder={t('roster.new_group_placeholder') || 'New group name...'}
               aria-label={t('roster.new_group_placeholder') || 'New group name'}
@@ -3284,7 +3284,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
              </div>
              <div className="flex flex-col gap-2">
                <p className="text-xs text-slate-700">{_alloW2DT("teacher.ui.add_a_codename_only_use_the", "Add a codename only. Use the printable worksheet for a private handwritten name and location mapping.")}</p>
-               <div className="flex flex-col sm:flex-row gap-2 sm:items-center min-w-0">
+               <div data-help-key="roster_add_student_bar" className="flex flex-col sm:flex-row gap-2 sm:items-center min-w-0">
                  <div className="flex-1 flex flex-col gap-1.5">
                      <div className="flex flex-col sm:flex-row gap-1.5 sm:items-center min-w-0">
                        <select value={rosterAdjIsValid ? rosterAdj : ''} onChange={e => setRosterAdj(e.target.value)}
@@ -3360,7 +3360,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
             const fallbackTheme = groupDefault || alloNormalizeTeacherReadingTheme(rosterKey?.readingThemeDefault, 'default');
             const fallbackLabel = ALLO_TEACHER_READING_THEME_OPTIONS.find(option => option.id === fallbackTheme)?.label || 'Default';
             return (
-              <section className="rounded-xl border-2 border-violet-200 bg-violet-50/70 p-4" aria-labelledby="roster-reading-preferences-title">
+              <section data-help-key="roster_reading_preferences_panel" className="rounded-xl border-2 border-violet-200 bg-violet-50/70 p-4" aria-labelledby="roster-reading-preferences-title">
                 <div className="flex items-start justify-between gap-3">
                   <div>
                     <h3 id="roster-reading-preferences-title" className="text-sm font-black text-violet-950">{_alloW2DT("teacher.ui.reading_preferences_2", "Reading preferences ·")} {readingPreferencesStudent}</h3>
@@ -3393,7 +3393,7 @@ const RosterKeyPanel = React.memo(({ isOpen, onClose, rosterKey, setRosterKey, o
             );
           })()}
           {Array.isArray(rosterKey?.sessionHistory) && rosterKey.sessionHistory.length > 0 && (
-            <details className="rounded-xl border border-cyan-200 bg-cyan-50/60 p-3">
+            <details data-help-key="roster_session_history_panel" className="rounded-xl border border-cyan-200 bg-cyan-50/60 p-3">
               <summary className="cursor-pointer font-bold text-sm text-cyan-900">{_alloW2DT("teacher.ui.saved_session_history", "Saved session history (")}{rosterKey.sessionHistory.length})</summary>
               <div role="group" className="mt-3 rounded-lg border border-cyan-100 bg-white p-2" aria-label={_alloW2DT("teacher.ui.saved_session_history_filters", "Saved session history filters")}>
                 <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
@@ -18631,29 +18631,29 @@ const CicoCardsView = ({ rosterKey, onBack }) => {
   };
   const btn = 'px-3 py-1.5 rounded-lg text-xs font-bold transition-colors motion-reduce:transition-none focus:outline-none focus:ring-2 focus:ring-indigo-400';
   return (
-    <div className="bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-2xl w-full h-[100dvh] sm:h-auto sm:max-h-[85vh] flex flex-col border-0 sm:border-2 border-indigo-100" data-cico-view>
+    <div data-help-key="cico_cards_panel" className="bg-white rounded-none sm:rounded-2xl shadow-2xl max-w-2xl w-full h-[100dvh] sm:h-auto sm:max-h-[85vh] flex flex-col border-0 sm:border-2 border-indigo-100" data-cico-view>
       <div className="flex items-start justify-between gap-3 p-4 sm:p-5 border-b border-slate-100">
         <div>
           <h2 id="teacher-cico-title" className="text-lg font-black text-slate-800 flex items-center gap-2"><Award size={20} className="text-indigo-500" /> {_alloW2DT("teacher.ui.daily_check_in_cards", "Daily check-in cards")}</h2>
           <p className="text-xs text-slate-600 mt-0.5">{_alloW2DT("teacher.ui.check_in_check_out_ratings_stay", "Check-in/check-out ratings stay on this device. They are not in roster exports, live sessions or the School Store.")}</p>
         </div>
-        <button type="button" onClick={onBack} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200'}>{_alloW2DT("teacher.ui.back_to_roster", "Back to roster")}</button>
+        <button type="button" data-help-key="cico_back_to_roster" onClick={onBack} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200'}>{_alloW2DT("teacher.ui.back_to_roster", "Back to roster")}</button>
       </div>
       <div className="overflow-y-auto p-4 sm:p-5 space-y-4">
         <div role="status" aria-live="polite" className={notice ? 'text-xs font-semibold text-indigo-800 bg-indigo-50 rounded-lg px-3 py-2' : 'sr-only'}>{notice}</div>
         {!classId ? <p className="text-sm text-slate-700">{_alloW2DT("teacher.ui.save_or_import_a_roster_with", "Save or import a roster with a class ID first.")}</p> : (<>
         <div className="flex flex-wrap items-end gap-2">
-          <label className="text-xs font-bold text-slate-700 flex flex-col gap-1">{_alloW2DT("teacher.ui.add_a_student", "Add a student")}<select value={toAdd} onChange={e => setToAdd(e.target.value)} className="px-2 py-1.5 rounded-lg border border-slate-400 text-sm">
+          <label data-help-key="cico_enroll_student" className="text-xs font-bold text-slate-700 flex flex-col gap-1">{_alloW2DT("teacher.ui.add_a_student", "Add a student")}<select value={toAdd} onChange={e => setToAdd(e.target.value)} className="px-2 py-1.5 rounded-lg border border-slate-400 text-sm">
               <option value="">{available.length ? _alloW2DT("teacher.ui.choose_a_codename", "Choose a codename") : _alloW2DT("teacher.ui.everyone_on_the_roster_has_a", "Everyone on the roster has a card")}</option>
               {available.map(name => <option key={name} value={name}>{name}</option>)}
             </select>
           </label>
           <button type="button" onClick={enroll} disabled={!toAdd} className={btn + ' bg-indigo-700 text-white hover:bg-indigo-800 disabled:opacity-50'}>{_alloW2DT("teacher.ui.start_a_card", "Start a card")}</button>
-          <button type="button" onClick={() => { setDraft({ periods: cls.settings.periods.join('\n'), expectations: cls.settings.expectations.join('\n'), goalPct: cls.settings.goalPct }); setShowSettings(v => !v); }} aria-expanded={showSettings} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200'}>{_alloW2DT("teacher.ui.card_layout", "Card layout")}</button>
-          {enrolled.length > 0 && <button type="button" onClick={() => { alloCicoDownload('cico-mtss-triage-rows.csv', alloCicoTriageRows(cls, codenameByLearner)); setNotice('MTSS Triage rows downloaded: each student\'s average over their last 10 rated days. Paste them into MTSS Triage and choose higher is better.'); }} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1'}><Download size={14} /> {_alloW2DT("teacher.ui.mtss_triage_rows", "MTSS Triage rows")}</button>}
+          <button type="button" data-help-key="cico_card_layout_btn" onClick={() => { setDraft({ periods: cls.settings.periods.join('\n'), expectations: cls.settings.expectations.join('\n'), goalPct: cls.settings.goalPct }); setShowSettings(v => !v); }} aria-expanded={showSettings} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200'}>{_alloW2DT("teacher.ui.card_layout", "Card layout")}</button>
+          {enrolled.length > 0 && <button type="button" data-help-key="cico_mtss_triage_export" onClick={() => { alloCicoDownload('cico-mtss-triage-rows.csv', alloCicoTriageRows(cls, codenameByLearner)); setNotice('MTSS Triage rows downloaded: each student\'s average over their last 10 rated days. Paste them into MTSS Triage and choose higher is better.'); }} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1'}><Download size={14} /> {_alloW2DT("teacher.ui.mtss_triage_rows", "MTSS Triage rows")}</button>}
         </div>
         {showSettings && draft && (
-          <div className="rounded-xl border border-slate-200 p-3 grid gap-3 sm:grid-cols-3" data-cico-settings>
+          <div data-help-key="cico_layout_settings" className="rounded-xl border border-slate-200 p-3 grid gap-3 sm:grid-cols-3" data-cico-settings>
             <label className="text-xs font-bold text-slate-700 flex flex-col gap-1">{_alloW2DT("teacher.ui.rating_times_one_per_line", "Rating times (one per line)")}<textarea value={draft.periods} onChange={e => setDraft(Object.assign({}, draft, { periods: e.target.value }))} rows={5} className="px-2 py-1 rounded-lg border border-slate-400 text-sm font-normal" />
             </label>
             <label className="text-xs font-bold text-slate-700 flex flex-col gap-1">{_alloW2DT("teacher.ui.expectations_one_per_line", "Expectations (one per line)")}<textarea value={draft.expectations} onChange={e => setDraft(Object.assign({}, draft, { expectations: e.target.value }))} rows={5} className="px-2 py-1 rounded-lg border border-slate-400 text-sm font-normal" />
@@ -18666,17 +18666,17 @@ const CicoCardsView = ({ rosterKey, onBack }) => {
           </div>
         )}
         {!enrolled.length ? <p className="text-sm text-slate-600">{_alloW2DT("teacher.ui.no_cards_yet_add_a_student", "No cards yet. Add a student who has been placed in check-in/check-out by your team.")}</p> : (<>
-        <div className="flex flex-wrap gap-2" role="group" aria-label={tr('teacher.cico_students_with_card_label', 'Students with a card')}>
+        <div data-help-key="cico_student_selector" className="flex flex-wrap gap-2" role="group" aria-label={tr('teacher.cico_students_with_card_label', 'Students with a card')}>
           {enrolled.map(id => <button key={id} type="button" aria-pressed={id === active} onClick={() => setSelected(id)} className={btn + (id === active ? ' bg-indigo-700 text-white' : ' bg-indigo-50 text-indigo-800 hover:bg-indigo-100')}>{codenameByLearner[id]}</button>)}
         </div>
-        <div className="flex flex-wrap items-end gap-3">
+        <div data-help-key="cico_day_checkin_controls" className="flex flex-wrap items-end gap-3">
           <label className="text-xs font-bold text-slate-700 flex flex-col gap-1">{_alloW2DT("teacher.ui.day", "Day")}<input type="date" value={date} max={alloCicoDate()} onChange={e => { if (alloCicoIsDate(e.target.value)) setDate(e.target.value); }} className="px-2 py-1.5 rounded-lg border border-slate-400 text-sm" />
           </label>
           <label className="text-sm text-slate-800 flex items-center gap-2"><input type="checkbox" checked={!!day.checkIn} onChange={() => toggle('checkIn')} /> {_alloW2DT("teacher.ui.checked_in", "Checked in")}</label>
           <label className="text-sm text-slate-800 flex items-center gap-2"><input type="checkbox" checked={!!day.checkOut} onChange={() => toggle('checkOut')} /> {_alloW2DT("teacher.ui.checked_out", "Checked out")}</label>
         </div>
         <div className="overflow-x-auto">
-          <table className="text-xs border-collapse" data-cico-grid>
+          <table data-help-key="cico_rating_grid" className="text-xs border-collapse" data-cico-grid>
             <caption className="sr-only">{codenameByLearner[active]} {_alloW2DT("teacher.ui.ratings_for", "ratings for")} {date}{_alloW2DT("teacher.ui.2_met_the_expectation_1_partly", ": 2 met the expectation, 1 partly, 0 not yet. Choose a rating again to clear it.")}</caption>
             <thead><tr><th scope="col" className="text-left p-1 text-slate-600">{_alloW2DT("teacher.ui.expectation", "Expectation")}</th>{cls.settings.periods.map((p, pi) => <th scope="col" key={pi} className="p-1 text-slate-700 font-bold whitespace-nowrap">{p}</th>)}</tr></thead>
             <tbody>{cls.settings.expectations.map((ex, ei) => (
@@ -18688,7 +18688,7 @@ const CicoCardsView = ({ rosterKey, onBack }) => {
               </tr>))}</tbody>
           </table>
         </div>
-        <div className={'rounded-xl p-3 text-sm ' + (score.met ? 'bg-emerald-50 text-emerald-900' : 'bg-slate-50 text-slate-800')} data-cico-score>
+        <div data-help-key="cico_daily_score_worksheet" className={'rounded-xl p-3 text-sm ' + (score.met ? 'bg-emerald-50 text-emerald-900' : 'bg-slate-50 text-slate-800')} data-cico-score>
           {score.rated ? <><strong>{score.earned} {_alloW2DT("teacher.ui.of", "of")} {score.possible} {_alloW2DT("teacher.ui.points_2", "points (")}{score.pct}%)</strong> {_alloW2DT("teacher.ui.daily_goal_2", "· daily goal")} {cls.settings.goalPct}% · {score.met ? _alloW2DT("teacher.ui.goal_met", "Goal met") : _alloW2DT("teacher.ui.goal_not_met_yet", "Goal not met yet")}</> : <>{_alloW2DT("teacher.ui.no_ratings_for_this_day_yet", "No ratings for this day yet. Daily goal")} {cls.settings.goalPct}%.</>}
           {score.met && <div className="mt-2"><button type="button" onClick={sendToWorksheet} disabled={!!day.sentAt} className={btn + ' bg-emerald-700 text-white hover:bg-emerald-800 disabled:opacity-60'}>{day.sentAt ? _alloW2DT("teacher.ui.on_your_store_worksheet", "On your Store worksheet") : _alloW2DT("teacher.ui.add_to_store_worksheet", "Add to Store worksheet")}</button></div>}
         </div>
@@ -18701,8 +18701,8 @@ const CicoCardsView = ({ rosterKey, onBack }) => {
             : <p className="text-xs text-slate-600 mt-1">{_alloW2DT("teacher.ui.ratings_you_enter_will_build_a", "Ratings you enter will build a trend here.")}</p>}
         </div>
         <div className="flex flex-wrap gap-2">
-          <button type="button" onClick={() => { alloCicoDownload('cico-' + String(codenameByLearner[active]).replace(/[^A-Za-z0-9]+/g, '-') + '.csv', alloCicoStudentCsv(codenameByLearner[active], student, cls.settings)); setNotice('Card history downloaded.'); }} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1'}><Download size={14} /> {_alloW2DT("teacher.ui.download_card_history", "Download card history")}</button>
-          <button type="button" onClick={remove} className={btn + ' bg-red-50 text-red-700 hover:bg-red-100'}>{_alloW2DT("teacher.ui.remove_card", "Remove card")}</button>
+          <button type="button" data-help-key="cico_download_history" onClick={() => { alloCicoDownload('cico-' + String(codenameByLearner[active]).replace(/[^A-Za-z0-9]+/g, '-') + '.csv', alloCicoStudentCsv(codenameByLearner[active], student, cls.settings)); setNotice('Card history downloaded.'); }} className={btn + ' bg-slate-100 text-slate-700 hover:bg-slate-200 flex items-center gap-1'}><Download size={14} /> {_alloW2DT("teacher.ui.download_card_history", "Download card history")}</button>
+          <button type="button" data-help-key="cico_remove_card" onClick={remove} className={btn + ' bg-red-50 text-red-700 hover:bg-red-100'}>{_alloW2DT("teacher.ui.remove_card", "Remove card")}</button>
         </div>
         </>)}
         </>)}

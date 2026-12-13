@@ -75,15 +75,25 @@
 .awp-meta .awp-appearance-panel>summary{display:flex;align-items:center;gap:.6em}
 .awp-meta .awp-appearance-panel>summary::-webkit-details-marker{display:none}
 .awp-meta .awp-appearance-panel>summary::before{content:"";width:.46em;height:.46em;border:solid currentColor;border-width:0 2px 2px 0;transform:rotate(45deg) translateY(-.14em)}
-.awp-meta .awp-appearance-panel[open]{flex:1 0 100%;max-width:100%;padding-bottom:1rem}
+.awp-meta .awp-appearance-panel[open]{flex:1 0 100%;max-width:100%;margin-top:.45rem;padding:.85rem 1rem 1rem;border:1px solid #cbd5e1;border-radius:1rem;background:#ffffffeb;box-shadow:0 10px 24px -16px rgb(20 33 61 / 18%)}
 .awp-meta .awp-appearance-panel[open]>summary::before{transform:rotate(225deg)}
 .awp .awp-meta p.awp-progress:not(.allo-anno-scope *){display:flex;align-items:center;flex:1 1 11rem;gap:1rem;margin:0;font-weight:650;font-size:.95rem}
-.awp-progress::after{content:"";flex:1;min-width:2rem;height:.45rem;border-radius:1rem;background:linear-gradient(to right,#4164cc,#0a9384) left center/var(--awp-progress,0%) 100% no-repeat,rgba(126,143,174,.26);transition:background-size .2s}
+.awp-progress::after{content:"";flex:1;min-width:2rem;height:.5rem;border-radius:1rem;background:linear-gradient(to right,#385ad3,#0a9384) left center/var(--awp-progress,0%) 100% no-repeat,rgba(126,143,174,.24);box-shadow:inset 0 1px 2px rgb(20 33 61 / 12%);transition:background-size .25s ease}
 .awp-progress:dir(rtl)::after{background-position:right center}
-.awp-player>.awp-stage{margin:.5rem 0 1.25rem;border-radius:1.35rem;box-shadow:0 4px 0 var(--awp-card-border,#d2dcef),0 10px 20px -10px rgb(26 49 97 / 18%);scrollbar-gutter:stable both-edges}
-.awp-player .awp-stage .awp-card>.awp-definition+.awp-example{border-inline-start:.12em solid var(--awp-card-accent,#4164cc);padding-inline-start:.55em}
-.awp-player .awp-controls{gap:.5rem;align-items:center}
-.awp-player .awp-controls button{display:inline-flex;align-items:center;justify-content:center;gap:.65em;font-weight:600;min-height:3rem;border-radius:.8rem}
+.awp-player>.awp-stage{margin:.65rem 0 1.35rem;padding:clamp(1.75rem,4.5vw,3.25rem) clamp(1.25rem,4vw,2.75rem);border-width:1.5px;border-radius:1.5rem;box-shadow:inset 0 6px 0 0 var(--awp-card-accent,#314fc2),0 2px 0 var(--awp-card-border,#d2dcef),0 9px 0 -4px var(--awp-card-background,#fff),0 9px 0 -2.5px var(--awp-card-border,#d2dcef),0 20px 38px -18px rgb(20 33 61 / 24%);scrollbar-gutter:stable both-edges;transition:box-shadow .2s ease,border-color .2s ease}
+.awp-player .awp-word{text-wrap:balance;letter-spacing:var(--allo-reader-letter-spacing,-.015em)}
+.awp-player .awp-stage .awp-card>.awp-definition{margin-top:1.15rem;padding-top:.95rem;border-top:1.5px dashed color-mix(in srgb,var(--awp-card-border,#bac6d9) 75%,transparent);text-wrap:pretty;animation:awpFadeIn .18s ease-out}
+.awp-player .awp-stage .awp-card>.awp-definition+.awp-example{margin-top:.75rem;background:color-mix(in srgb,var(--awp-card-accent,#4164cc) 7%,transparent);border-inline-start:.2em solid var(--awp-card-accent,#4164cc);padding:.48em .78em;border-radius:0 .65rem .65rem 0;animation:awpFadeIn .22s ease-out}
+.awp-player .awp-picture img{box-shadow:0 8px 24px -10px rgb(20 33 61 / 24%);border:1px solid color-mix(in srgb,var(--awp-card-border,#bac6d9) 65%,transparent);border-radius:.85rem}
+.awp-player .awp-phonemes{gap:clamp(.65rem,1.8vw,1.15rem)}
+.awp-player .awp-phoneme{min-width:1.75em;padding:.18em .55em;border:2px solid var(--awp-card-border,#bac6d9);border-bottom:5px solid var(--awp-card-accent,#294fc3);border-radius:.3em;background:color-mix(in srgb,var(--awp-card-accent,#294fc3) 7%,var(--awp-card-background,#fff));transition:transform .16s ease,background-color .16s ease,color .16s ease,box-shadow .16s ease}
+.awp-player .awp-phoneme[data-awp-active=true]{background:var(--awp-card-accent,#294fc3);color:#fff;border-color:var(--awp-card-accent,#294fc3);transform:translateY(-4px) scale(1.06);box-shadow:0 10px 20px -8px rgb(29 78 216 / 45%)}
+@keyframes awpFadeIn{from{opacity:0;transform:translateY(4px)}to{opacity:1;transform:none}}
+.awp-player .awp-controls{gap:.55rem;align-items:center}
+.awp-player .awp-controls button{display:inline-flex;align-items:center;justify-content:center;gap:.65em;font-weight:600;min-height:3rem;border-radius:.85rem;box-shadow:0 1px 2px rgb(20 33 61 / 8%);transition:transform .12s ease,box-shadow .14s ease,background-color .14s ease,border-color .14s ease}
+.awp-player .awp-controls button:hover:not(:disabled){transform:translateY(-1px);box-shadow:0 5px 12px -6px rgb(20 33 61 / 26%)}
+.awp-player .awp-controls button:active:not(:disabled){transform:translateY(0)}
+.awp-player .awp-controls button.awp-audio[data-awp-playing=true]{background:#e8effe;border-color:#294fc3;color:#1b3896;box-shadow:0 0 0 3px rgb(41 79 195 / 18%)}
 .awp-player .awp-controls button.awp-audio:disabled,.awp-player .awp-round-controls button:disabled{display:none}
 .awp-player .awp-controls .awp-review{margin-inline-start:auto}
 .awp-player .awp-controls .awp-review::before{content:"";width:.72em;height:.95em;background:currentColor;clip-path:polygon(0 0,100% 0,100% 100%,50% 76%,0 100%,0 0,14% 14%,14% 76%,50% 60%,86% 76%,86% 14%,14% 14%)}
@@ -91,8 +101,8 @@
 .awp-player .awp-controls .awp-prev::before,.awp-player .awp-controls .awp-next::after{content:"";width:.48em;height:.48em;flex:none;border:solid currentColor;border-width:2px 2px 0 0;transform:rotate(45deg)}
 .awp-player .awp-controls .awp-prev::before,.awp-player[dir=rtl] .awp-controls .awp-next::after{transform:rotate(225deg)}
 .awp-player[dir=rtl] .awp-controls .awp-prev::before{transform:rotate(45deg)}
-.awp-player button.awp-primary:enabled{background:#314fc2;color:#fff;border-color:#314fc2;box-shadow:0 2px 4px #19367f26}
-.awp-player button.awp-primary:enabled:hover{background:#203d9c}
+.awp-player button.awp-primary:enabled{background:#314fc2;background-image:linear-gradient(180deg,#395ad4 0%,#2644b4 100%);color:#fff;border-color:#2644b4;box-shadow:0 4px 12px -4px rgb(25 54 127 / 42%)}
+.awp-player button.awp-primary:enabled:hover{background:#203d9c;background-image:linear-gradient(180deg,#2d4ec4 0%,#1d3796 100%)}
 .awp-player .awp-footer{align-items:center;border-top:1px solid #8495b250;padding-top:.6rem}
 .awp-player .awp-footer button:not(.awp-primary),.awp-player .awp-head button{font-size:.93rem;font-weight:600}
 .awp-player .awp-footer button:not(.awp-primary):enabled{background:transparent;border-color:transparent;text-decoration:underline;text-underline-offset:.2em}
@@ -111,7 +121,7 @@
 :where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])){color:var(--allo-rt-fg,#432714);background:var(--allo-rt-bg,#fff1e6)}
 :where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp-inline{background:transparent}
 :where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp .awp-dialog,:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp:fullscreen{background:var(--allo-rt-bg,#fff1e6);color:var(--allo-rt-fg,#432714);border:1px solid var(--allo-rt-border,#a85b2f)}
-:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp :is(.awp-surface,.awp-appearance,.awp-plan,.awp-print-sheets,.awp-picture-manager,.awp-symbol-picker,.awp-meaning-choices){background:var(--allo-rt-surface-raised,#fffaf5);color:var(--allo-rt-fg,#432714);border-color:var(--allo-rt-border,#a85b2f)}
+:where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp :is(.awp-surface,.awp-appearance,.awp-appearance-panel[open],.awp-plan,.awp-print-sheets,.awp-picture-manager,.awp-symbol-picker,.awp-meaning-choices){background:var(--allo-rt-surface-raised,#fffaf5);color:var(--allo-rt-fg,#432714);border-color:var(--allo-rt-border,#a85b2f)}
 :where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp :is(.awp-audio-setup,.awp-operation,.awp-picture-row,.awp-picture-empty){background:var(--allo-rt-surface-muted,#f6dcc9);color:var(--allo-rt-fg,#432714);border-color:var(--allo-rt-border,#a85b2f)}
 :where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp :is(.awp-note,.awp-meaning-number,.awp-meaning-excerpt):not(.awp-stage *):not(.awp-card-preview *){color:var(--allo-rt-muted,#6f4d3a)}
 :where([data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]) .awp,.awp[data-reading-theme]:not([data-reading-theme=""]):not([data-reading-theme="default"]):not([data-reading-theme="dark"]):not([data-reading-theme="highContrast"]),.awp[data-awp-shell-theme]:not([data-awp-shell-theme=""]):not([data-awp-shell-theme="default"]):not([data-awp-shell-theme="dark"]):not([data-awp-shell-theme="highContrast"])).awp :is(.awp-status,.awp-audio-mode,.awp-plan-note):not(.awp-stage *):not(.awp-card-preview *){color:var(--allo-rt-fg,#432714)}
@@ -127,7 +137,7 @@
 :is(.theme-dark .awp.awp-inline,html.dark .awp.awp-inline,[data-reading-theme="dark"] .awp.awp-inline,.awp.awp-inline[data-reading-theme="dark"],.awp.awp-inline[data-awp-app-theme="dark"],.awp.awp-inline[data-awp-shell-theme="dark"]){background:transparent}
 :is(.theme-dark .awp-overlay,html.dark .awp-overlay,[data-reading-theme="dark"] .awp-overlay,.awp-overlay[data-reading-theme="dark"],.awp-overlay[data-awp-app-theme="dark"],.awp-overlay[data-awp-shell-theme="dark"]){background:rgba(2,6,23,.82)}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-dialog,:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]):fullscreen{background:#0f172a;color:#f1f5f9;border:1px solid #334155}
-:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(.awp-surface,.awp-appearance,.awp-plan,.awp-print-sheets,.awp-picture-manager,.awp-symbol-picker,.awp-meaning-choices){background:#1e293b;color:#f1f5f9;border-color:#475569}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(.awp-surface,.awp-appearance,.awp-appearance-panel[open],.awp-plan,.awp-print-sheets,.awp-picture-manager,.awp-symbol-picker,.awp-meaning-choices){background:#1e293b;color:#f1f5f9;border-color:#475569}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(.awp-audio-setup,.awp-operation,.awp-picture-row,.awp-picture-empty){background:#162033;color:#f1f5f9;border-color:#475569}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(.awp-note,.awp-meaning-number,.awp-meaning-excerpt):not(.awp-stage *):not(.awp-card-preview *){color:#cbd5e1}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(.awp-status,.awp-audio-mode):not(.awp-stage *):not(.awp-card-preview *){color:#93c5fd}
@@ -139,7 +149,7 @@
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) button.awp-primary:not(.awp-stage *):not(.awp-card-preview *){background:#1d4ed8;border-color:#93c5fd;color:#fff}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) button.awp-primary:hover:not(:disabled):not(.awp-stage *):not(.awp-card-preview *){background:#1e40af}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-review[aria-pressed=true]{background:#451a03;border-color:#f59e0b;color:#fde68a}
-:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) .awp-translation-actions button[aria-pressed=true]{background:#1e3a8a;border-color:#93c5fd;color:#eff6ff}
+:is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(.awp-translation-actions button[aria-pressed=true],button.awp-audio[data-awp-playing=true]){background:#1e3a8a;border-color:#93c5fd;color:#eff6ff}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *),textarea:not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *),select:not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *)){background:#0b1220;color:#f8fafc;border-color:#64748b}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(input,textarea)::placeholder{color:#94a3b8;opacity:1}
 :is(.theme-dark .awp,html.dark .awp,[data-reading-theme="dark"] .awp,.awp[data-reading-theme="dark"],.awp[data-awp-app-theme="dark"],.awp[data-awp-shell-theme="dark"]) :is(.awp-translation-row,.awp-set-actions,.awp-meaning-language){border-color:#475569}
@@ -149,12 +159,13 @@
 :is(.theme-contrast .awp.awp-inline,[data-reading-theme="highContrast"] .awp.awp-inline,.awp.awp-inline[data-reading-theme="highContrast"],.awp.awp-inline[data-awp-app-theme="contrast"],.awp.awp-inline[data-awp-shell-theme="highContrast"]){background:transparent}
 :is(.theme-contrast .awp-overlay,[data-reading-theme="highContrast"] .awp-overlay,.awp-overlay[data-reading-theme="highContrast"],.awp-overlay[data-awp-app-theme="contrast"],.awp-overlay[data-awp-shell-theme="highContrast"]){background:rgba(0,0,0,.92)}
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-dialog,:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]):fullscreen{background:#000;color:#ff0;border:2px solid #ff0}
-:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(.awp-surface,.awp-appearance,.awp-plan,.awp-print-sheets,.awp-picture-manager,.awp-symbol-picker,.awp-meaning-choices,.awp-audio-setup,.awp-operation,.awp-picture-row,.awp-picture-empty){background:#000;color:#ff0;border:2px solid #ff0}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(.awp-surface,.awp-appearance,.awp-appearance-panel[open],.awp-plan,.awp-print-sheets,.awp-picture-manager,.awp-symbol-picker,.awp-meaning-choices,.awp-audio-setup,.awp-operation,.awp-picture-row,.awp-picture-empty){background:#000;color:#ff0;border:2px solid #ff0}
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(.awp-note,.awp-meaning-number,.awp-meaning-excerpt,.awp-status,.awp-audio-mode,.awp-plan .awp-plan-note):not(.awp-stage *):not(.awp-card-preview *){color:#ff0}
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) button:not(.awp-primary):not([aria-pressed=true]):not(:disabled):not([aria-disabled=true]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *){background:#000;color:#ff0;border:2px solid #ff0}
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) button:hover:not(.awp-primary):not([aria-pressed=true]):not(:disabled):not([aria-disabled=true]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *){background:#ff0;color:#000}
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(button:disabled,button[aria-disabled=true]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *){background:#000;color:#cbd5e1;border:1px dashed #94a3b8}
-:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(button.awp-primary,button.awp-review[aria-pressed=true],.awp-translation-actions button[aria-pressed=true]):not(.awp-stage *):not(.awp-card-preview *){background:#ff0;color:#000;border:2px solid #ff0}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(button.awp-primary,button.awp-review[aria-pressed=true],button.awp-audio[data-awp-playing=true],.awp-translation-actions button[aria-pressed=true]):not(.awp-stage *):not(.awp-card-preview *){background:#ff0;color:#000;border:2px solid #ff0}
+:is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) .awp-stage .awp-phoneme[data-awp-active=true]{background:#ff0;color:#000;border-color:#ff0}
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) button.awp-primary:hover:not(:disabled):not(.awp-stage *):not(.awp-card-preview *){background:#fff;color:#000}
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(input:not([type=checkbox]):not([type=radio]):not([type=range]):not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *),textarea:not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *),select:not(.awp-stage *):not(.awp-card-preview *):not(.allo-anno-scope *)){background:#000;color:#ff0;border:2px solid #ff0}
 :is(.theme-contrast .awp,[data-reading-theme="highContrast"] .awp,.awp[data-reading-theme="highContrast"],.awp[data-awp-app-theme="contrast"],.awp[data-awp-shell-theme="highContrast"]) :is(input,textarea)::placeholder{color:#cbd5e1;opacity:1}
@@ -541,7 +552,7 @@
     const setLabel = (node, key, fallback, params) => { node.textContent = L(key, fallback, params); return language(node, resolvedLabels.get(node.textContent)); };
     const fieldLanguage = (item, field) => core.fieldLanguage(item, field, pack.language);
     let sequence = initialSequence.slice(), index = 0, revealed = false, running = false, timer = null, dead = false, finished = false;
-    let audio = null, audioRun = 0, finishAudio = null;
+    let audio = null, audioRun = 0, finishAudio = null, audioTimer = null;
     const review = hooks.review || new Set(pack.reviewItemIds);
     const items = new Map(pack.items.map(item => [item.id, item]));
     const playable = core.playableItems(pack, options);
@@ -596,7 +607,7 @@
     const reveal = button(L('reveal_answer', 'Reveal answer'), () => { revealed = true; renderCard(); schedule(); }, toolbar, 'awp-reveal');
     const next = button(L('next', 'Next'), () => move(1), toolbar, 'awp-next');
     const wordButton = button(L('hear_word', 'Hear word'), () => playClips([current().wordAudio]), toolbar, 'awp-audio');
-    const soundsButton = button(L('hear_sounds', 'Hear sounds'), () => playClips(current().phonemes.map(sound => sound.audio)), toolbar, 'awp-audio');
+    const soundsButton = button(L('hear_sounds', 'Hear sounds'), () => playClips(current().phonemes.map(sound => sound.audio), { sequence: true }), toolbar, 'awp-audio');
     const timerButton = button(L('start_timer', 'Start timer'), () => { running = !running; updateTimer(); schedule(); }, toolbar);
     timerButton.hidden = !options.autoAdvance;
     const reviewButton = button(L('add_to_review', 'Add to review'), () => { const id = current().id; if (review.has(id)) review.delete(id); else review.add(id); updateReview(); }, toolbar, 'awp-review');
@@ -788,24 +799,76 @@
       } catch (_) {}
       return false;
     }
-    function stopAudio() { audioRun++; if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); audio = null; } if (finishAudio) { finishAudio(); finishAudio = null; } }
-    async function playClips(clips) {
+    function setActivePhoneme(activeIndex) {
+      const nodes = card.querySelectorAll('.awp-phoneme');
+      for (let i = 0; i < nodes.length; i++) {
+        if (i === activeIndex) nodes[i].setAttribute('data-awp-active', 'true');
+        else nodes[i].removeAttribute('data-awp-active');
+      }
+    }
+    function clearPlayingButtons() {
+      wordButton.removeAttribute('data-awp-playing');
+      soundsButton.removeAttribute('data-awp-playing');
+    }
+    function stopAudio() {
+      audioRun++;
+      if (audioTimer) { win.clearTimeout(audioTimer); audioTimer = null; }
+      if (audio) { audio.pause(); audio.removeAttribute('src'); audio.load(); audio = null; }
+      if (finishAudio) { finishAudio(); finishAudio = null; }
+      setActivePhoneme(-1);
+      clearPlayingButtons();
+    }
+    async function playClips(clips, playOptions = {}) {
       stopAudio();
       if (isGlobalMuted()) return;
       if (!clips.length || clips.some(clip => !core.safeAudio(clip))) { setLabel(status, 'recording_unavailable', 'The complete recording is not available for this word.'); return; }
       const run = audioRun;
-      for (const clip of clips) {
+      const isSequence = playOptions.sequence === true || clips.length > 1;
+      const slow = host.getAttribute('data-awp-slow') === 'true';
+      // Even-beat phoneme cadence: short stop consonants (/b/, /d/, /t/, /k/) pad up to a steady beat
+      // slot while longer continuants (/s/, /m/, /sh/) still keep a clean breathing gap before the next sound.
+      const minSlotMs = slow ? 960 : 720;
+      const minGapMs = slow ? 420 : 300;
+      const triggerButton = isSequence ? soundsButton : wordButton;
+      triggerButton.setAttribute('data-awp-playing', 'true');
+      const elements = isSequence ? clips.map(clip => {
+        const el = new win.Audio(clip);
+        try { el.preload = 'auto'; if (typeof el.load === 'function') el.load(); } catch (_) {}
+        return el;
+      }) : null;
+      for (let i = 0; i < clips.length; i++) {
         if (dead || run !== audioRun) return;
-        const sound = new win.Audio(clip); audio = sound;
+        const sound = elements ? elements[i] : new win.Audio(clips[i]);
+        audio = sound;
+        if (isSequence) setActivePhoneme(i);
+        const startedAt = Date.now();
         const ok = await new Promise(resolve => {
           let settled = false;
           const done = value => { if (settled) return; settled = true; sound.onended = null; sound.onerror = null; resolve(value); };
           finishAudio = () => done(false); sound.onended = () => done(true); sound.onerror = () => done(false);
           try { const promise = sound.play(); if (promise && promise.catch) promise.catch(() => done(false)); } catch (_) { done(false); }
         });
-        if (!ok) { if (!dead && run === audioRun) setLabel(status, 'recording_failed', 'This browser could not play the recording.'); return; }
+        if (!ok) {
+          if (!dead && run === audioRun) { setActivePhoneme(-1); clearPlayingButtons(); setLabel(status, 'recording_failed', 'This browser could not play the recording.'); }
+          return;
+        }
+        if (isSequence && i < clips.length - 1) {
+          const wallMs = Math.max(0, Date.now() - startedAt);
+          const mediaMs = Number.isFinite(sound.duration) && sound.duration > 0 && sound.duration < 30
+            ? sound.duration * 1000
+            : (Number.isFinite(sound.currentTime) && sound.currentTime > 0 && sound.currentTime < 30 ? sound.currentTime * 1000 : 0);
+          const elapsedMs = Math.max(wallMs, mediaMs);
+          const waitMs = Math.max(minGapMs, Math.round(minSlotMs - elapsedMs));
+          const kept = await new Promise(resolve => {
+            let settled = false;
+            const doneWait = value => { if (settled) return; settled = true; if (audioTimer) { win.clearTimeout(audioTimer); audioTimer = null; } resolve(value); };
+            finishAudio = () => doneWait(false);
+            audioTimer = win.setTimeout(() => doneWait(true), waitMs);
+          });
+          if (!kept || dead || run !== audioRun) return;
+        }
       }
-      if (run === audioRun) { audio = null; finishAudio = null; }
+      if (run === audioRun) { audio = null; finishAudio = null; setActivePhoneme(-1); clearPlayingButtons(); }
     }
     function updateTimer() { setLabel(timerButton, running ? 'pause_timer' : 'start_timer', running ? 'Pause timer' : 'Start timer'); timerButton.setAttribute('aria-pressed', String(running)); }
     function schedule() {

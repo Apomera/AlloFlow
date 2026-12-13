@@ -31960,7 +31960,7 @@
     "previous_read_this_page_hint": "മുമ്പത്തെ പേജ് ഇനത്തിലേക്ക് നീങ്ങി വായിക്കുക",
     "previous_read_this_page_start": "നിങ്ങൾ ഇതിനകം ആദ്യ വായനാ ഇനത്തിലാണ്.",
     "read_this_page_no_content": "ഈ സ്ക്രീനിൽ വായിക്കാവുന്ന ഉള്ളടക്കമൊന്നുമില്ല.",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " / ",
     "read_this_page_opened": "പേജ് റീഡർ തുറന്നു. എവിടെ തുടങ്ങണമെന്ന് തിരഞ്ഞെടുക്കുക.",
     "repeat_last_response": "അവസാന മറുപടി ആവർത്തിക്കുക",
     "repeat_last_response_done": "അവസാന മറുപടി ആവർത്തിച്ചു.",

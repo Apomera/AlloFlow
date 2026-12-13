@@ -94,3 +94,36 @@ for (const width of [390, 1280]) {
     expect(await page.evaluate(() => (window as any).__events.errors)).toEqual([]);
   });
 }
+
+test('section intro prev/next buttons meet 44px touch targets without overflow on 390px phones', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 800 });
+  await lab.mount(page, { raptorHunt: { activeSection: 'talons' } }, undefined, { expectCanvas: false });
+  await page.addStyleTag({ content: '#wrap{width:100%;height:800px;overflow:auto}' });
+  const nav = page.locator('[data-raptor-section-nav="true"]');
+  const buttons = nav.locator('.rh-section-intro-action');
+  await expect(buttons).toHaveCount(3);
+  const metrics = await page.evaluate(() => {
+    const intro = document.querySelector('.rh-section-intro') as HTMLElement;
+    const btns = Array.from(document.querySelectorAll('.rh-section-intro-action')) as HTMLButtonElement[];
+    return {
+      docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      introOverflow: intro.scrollWidth - intro.clientWidth,
+      boxes: btns.map((btn) => {
+        const r = btn.getBoundingClientRect();
+        return { label: btn.getAttribute('aria-label'), width: r.width, height: r.height, disabled: btn.disabled };
+      }),
+    };
+  });
+  expect(metrics.docOverflow).toBeLessThanOrEqual(1);
+  expect(metrics.introOverflow).toBeLessThanOrEqual(1);
+  for (const box of metrics.boxes) {
+    expect(box.disabled, String(box.label)).toBe(false);
+    expect(box.height, `${box.label} height`).toBeGreaterThanOrEqual(44);
+    expect(box.width, `${box.label} width`).toBeGreaterThanOrEqual(44);
+  }
+  await page.getByRole('button', { name: 'Next section', exact: true }).tap();
+  await expect(page.locator('[data-raptorhunt-root]')).toHaveAttribute('data-raptor-active-section', 'vision');
+  await page.getByRole('button', { name: 'Previous section', exact: true }).tap();
+  await expect(page.locator('[data-raptorhunt-root]')).toHaveAttribute('data-raptor-active-section', 'talons');
+  expect(await page.evaluate(() => (window as any).__events.errors)).toEqual([]);
+});

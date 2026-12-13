@@ -471,6 +471,14 @@ function _alloProjectSpeech(root, fallback) {
     it: ['selezionato', 'non selezionato', 'vuoto', 'apice', 'pedice'],
     pt: ['marcado', 'desmarcado', 'em branco', 'sobrescrito', 'subscrito'],
     ar: ['محدد', 'غير محدد', 'فارغ', 'رمز علوي', 'رمز سفلي'],
+    ru: ['отмечено', 'не отмечено', 'пусто', 'верхний индекс', 'нижний индекс'],
+    uk: ['позначено', 'не позначено', 'порожньо', 'верхній індекс', 'нижній індекс'],
+    vi: ['đã chọn', 'chưa chọn', 'trống', 'chỉ số trên', 'chỉ số dưới'],
+    zh: ['已选中', '未选中', '空白', '上标', '下标'],
+    nl: ['aangevinkt', 'niet aangevinkt', 'leeg', 'superscript', 'subscript'],
+    pl: ['zaznaczone', 'niezaznaczone', 'puste', 'indeks górny', 'indeks dolny'],
+    tr: ['işaretli', 'işaretli değil', 'boş', 'üst simge', 'alt simge'],
+    sv: ['markerad', 'inte markerad', 'tom', 'upphöjd', 'nedsänkt'],
   };
   let unsupported = 0;
   root.querySelectorAll('input,textarea,select,sup,sub').forEach(el => {
@@ -665,15 +673,35 @@ function _srStyleTextFromHtml(html, spokenLabels, narrationOptions) {
         emitList(node,0);continue;
       }
       if(tag==='table'){
-        const rows=Array.from(node.querySelectorAll('tr')).filter(tr=>!tr.closest||tr.closest('table')===node);
-        let cols=0;
-        for(let ri=0;ri<rows.length;ri++){
-          const rowCols=Array.from(rows[ri].children).reduce((sum,c)=>sum+Math.min(100,Math.max(1,parseInt(c.getAttribute&&c.getAttribute('colspan'),10)||1)),0);
-          if(rowCols>cols)cols=rowCols;
+        const repeatHeaders=!!(options.repeatTableHeaders||options.announceTableHeaders);
+        const tableCtx=repeatHeaders&&typeof _alloCollectTableHeaderContext==='function'?_alloCollectTableHeaderContext(node):null;
+        const rows=tableCtx?tableCtx.rows:Array.from(node.querySelectorAll('tr')).filter(tr=>!tr.closest||tr.closest('table')===node);
+        let cols=tableCtx?tableCtx.cols:0;
+        if(!tableCtx){
+          for(let ri=0;ri<rows.length;ri++){
+            const rowCols=Array.from(rows[ri].children).reduce((sum,c)=>sum+Math.min(100,Math.max(1,parseInt(c.getAttribute&&c.getAttribute('colspan'),10)||1)),0);
+            if(rowCols>cols)cols=rowCols;
+          }
         }
         const cap=Array.from(node.children||[]).find(c=>c.tagName&&c.tagName.toLowerCase()==='caption')||null;
         add(node,say(node,'table','Table'),...(cap&&cap.textContent.trim()?[', ',cap]:[]),', '+say(node,'rows',rows.length+' row'+(rows.length===1?'':'s'),rows.length)+', '+say(node,'columns',cols+' column'+(cols===1?'':'s'),cols)+'.');
-        rows.forEach((row,i)=>{const cells=Array.from(row.children).filter(c=>readable(c));if(cells.length)add(row,say(row,'row','Row '+(i+1),i+1)+'. ',...cells.flatMap((cell,index)=>index?['. ',cell]:[cell]),'.');});
+        rows.forEach((row,i)=>{
+          const cells=Array.from(row.children).filter(c=>readable(c));
+          if(!cells.length)return;
+          const rInfo=tableCtx&&tableCtx.rowInfo?tableCtx.rowInfo.get(row):null;
+          const cellParts=cells.flatMap((cell,index)=>{
+            const hdrs=(rInfo&&!rInfo.isHeaderOnlyRow&&rInfo.cellHeaders&&rInfo.cellHeaders.get(cell))||[];
+            const parts=[];
+            if(index)parts.push('. ');
+            if(hdrs.length){
+              hdrs.forEach((h,hIdx)=>{if(hIdx)parts.push(', ');parts.push(h);});
+              parts.push(': ');
+            }
+            parts.push(cell);
+            return parts;
+          });
+          add(row,say(row,'row','Row '+(i+1),i+1)+'. ',...cellParts,'.');
+        });
         add(node,say(node,'tableEnd','Table end')+'.');continue;
       }
       if(tag==='img'){const alt=(node.getAttribute('alt')||'').trim();if(node.getAttribute('role')!=='presentation'&&node.getAttribute('role')!=='none'&&alt)add(node,say(node,'image','Image')+'. '+alt+'.');continue;}

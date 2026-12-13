@@ -203,6 +203,61 @@ describe('AdventureRubric — 4-tier Grammar & Conventions weighting and anti-in
     expect(scored.capsApplied).toContain('fabricated_evidence_cap');
     expect(scored.band).toBe('developing');
     expect(scored.outcomeType).toBe('partial_success');
+    expect(scored.xpBase).toBe(0);
+  });
+
+  it('2026-12-12 calibration: softens single citation mismatch when verified accurate evidence is also present, gives honest Developing +20 XP, includes FAIR CALIBRATION RULE and right-sized lengths', () => {
+    const rubric = AdventureRubric.buildActiveRubric({ gradeLevel: '7th Grade', provider: ccssProvider });
+
+    // 1. Mixed accurate + not_in_source evidence withholds Exemplary (<= 2.95) instead of collapsing to 2.40 / 0 XP.
+    const mixed = AdventureRubric.scoreRubricEvaluation({
+      relevanceStatus: 'on_task',
+      rubricScores: {
+        taskAndClaim: { level: 4 },
+        textualEvidence: { level: 3 },
+        reasoningAndThinking: { level: 4 },
+        grammarConventions: { level: 4 }
+      },
+      evidenceChecks: [
+        { studentClaim: 'wetlands filter nitrates', status: 'accurate', paragraphRef: '¶2', note: 'Matches.' },
+        { studentClaim: 'extra detail', status: 'not_in_source', paragraphRef: '¶9', note: 'Not in ¶9.' }
+      ]
+    }, { rubric, writingTask: sampleTask });
+    expect(mixed.capsApplied).toContain('partial_citation_mismatch_cap');
+    expect(mixed.capsApplied).not.toContain('fabricated_evidence_cap');
+    expect(mixed.weightedScore).toBe(2.95);
+    expect(mixed.band).toBe('proficient');
+    expect(mixed.xpBase).toBe(50);
+
+    // 2. Honest uncapped Developing (3/3/2 = 2.60) earns 20 XP partial credit while still offering revision for 50–100 XP.
+    const solidDev = AdventureRubric.scoreRubricEvaluation({
+      relevanceStatus: 'on_task',
+      rubricScores: { taskAndClaim: 3, textualEvidence: 3, reasoningAndThinking: 2 },
+      evidenceChecks: [{ studentClaim: 'wetlands filter nitrates', status: 'accurate', paragraphRef: '¶2' }]
+    }, { rubric, writingTask: sampleTask });
+    expect(solidDev.weightedScore).toBe(2.6);
+    expect(solidDev.band).toBe('developing');
+    expect(solidDev.xpBase).toBe(20);
+    expect(solidDev.shouldOfferRevision).toBe(true);
+
+    // 3. Pass 1 & Single-Pass prompts carry fair-calibration guidance and Single-Pass includes the 3= Proficient descriptor.
+    const pass1 = AdventureRubric.buildPass1EvaluationPrompt({
+      rubric,
+      sourceText: 'Wetlands filter agricultural runoff and cut nitrates by forty percent.',
+      sceneText: 'Choose a watershed plan.',
+      studentResponse: 'Protect the wetlands because the reading says they cut nitrates by forty percent.'
+    });
+    expect(pass1).toContain('FAIR CALIBRATION RULE:');
+    expect(pass1).toContain('accurate outside background knowledge');
+
+    const singlePass = AdventureRubric.buildSinglePassRubricDirective(rubric, sampleTask);
+    expect(singlePass.promptBlock).toContain('| 3=');
+    expect(singlePass.promptBlock).toMatch(/DO award Proficient \(3\)/);
+
+    // 4. Right-sized per-turn suggestedLength for game pacing.
+    expect(AdventureRubric.GRADE_BANDS['35'].suggestedLength).toContain('2–4 sentences');
+    expect(AdventureRubric.GRADE_BANDS['68'].suggestedLength).toContain('3–5 sentences');
+    expect(AdventureRubric.GRADE_BANDS['912'].suggestedLength).toContain('4–6 sentences');
   });
 
   it('awards 0 XP for off-task/refusal responses and enforces mandatory revision only on attempt 0 in Mastery Check', () => {

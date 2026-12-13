@@ -37558,7 +37558,7 @@
     "previous_read_this_page_hint": "ወደ ቀዳሚው የገጽ ንጥል ሂድና አንብብ",
     "previous_read_this_page_start": "ቀድሞውኑ በመጀመሪያው የንባብ ንጥል ላይ ነዎት።",
     "read_this_page_no_content": "በዚህ ስክሪን ላይ የሚነበብ ይዘት የለም።",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " ከ ",
     "read_this_page_opened": "የገጽ አንባቢው ተከፍቷል። ከየት እንደሚጀመር ይምረጡ።",
     "repeat_last_response": "የመጨረሻውን ምላሽ ድገም",
     "repeat_last_response_done": "የመጨረሻው ምላሽ ተደግሟል።",

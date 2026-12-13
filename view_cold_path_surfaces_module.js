@@ -411,6 +411,7 @@ function AiBackendSettingsView(props) {
     }
   }, /*#__PURE__*/React.createElement("div", {
     ref: resolvedModalRef,
+    "data-help-key": "ai_backend_settings_panel",
     tabIndex: -1,
     className: "allo-docsuite bg-white rounded-2xl shadow-2xl p-6 max-w-lg w-full relative border-4 border-violet-100 animate-in motion-reduce:animate-none zoom-in-95 duration-200 max-h-[90vh] overflow-y-auto",
     role: "dialog",
@@ -453,6 +454,7 @@ function AiBackendSettingsView(props) {
     className: "normal-case font-normal text-slate-600"
   }, t('common.optional_parenthetical') || '(optional)')), /*#__PURE__*/React.createElement("input", {
     id: "ai-canvas-wolfram",
+    "data-help-key": "ai_backend_wolfram_id",
     "aria-label": t('canvas_settings.wolfram_label') || 'Wolfram Alpha App ID',
     type: "text",
     placeholder: t('canvas_settings.wolfram_placeholder') || 'XXXXX-XXXXXXXXXX (from developer.wolframalpha.com)',
@@ -489,6 +491,7 @@ function AiBackendSettingsView(props) {
     className: "text-xs text-slate-700 mb-2"
   }, t('canvas_settings.device_storage_hint2') || 'Open your saved resource packs to restore, pin, export, or erase them. Everything is kept on this device only, nothing goes to a server.'), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "ai_backend_open_saved_work",
     onClick: openCanvasRecoveryManager,
     className: "min-h-11 bg-white text-violet-700 border-2 border-violet-200 px-4 py-2 rounded-xl font-bold text-sm hover:bg-violet-50 transition-colors motion-reduce:transition-none motion-reduce:transform-none active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-1"
   }, /*#__PURE__*/React.createElement("span", {
@@ -504,6 +507,7 @@ function AiBackendSettingsView(props) {
       className: "text-xs text-slate-700 mb-2"
     }, t('canvas_settings.diagnostics_hint') || 'View captured errors and the read-aloud (text-to-speech) activity trace — useful when audio stalls without a visible error.'), /*#__PURE__*/React.createElement("button", {
       type: "button",
+      "data-help-key": "ai_backend_open_diagnostics",
       onClick: () => {
         if (typeof window === 'undefined' || typeof window.__alloOpenDiagnosticsLog !== 'function') return;
         let hasErrors = false;
@@ -520,6 +524,7 @@ function AiBackendSettingsView(props) {
     className: "flex justify-end pt-2"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "ai_backend_done",
     onClick: () => setShowAIBackendModal(false),
     className: "min-h-11 bg-violet-600 text-white px-6 py-2.5 rounded-xl font-bold text-sm hover:bg-violet-700 transition-colors motion-reduce:transition-none motion-reduce:transform-none shadow-lg shadow-violet-200 active:scale-95 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-violet-600 focus-visible:ring-offset-2"
   }, t('common.done') || 'Done')))));

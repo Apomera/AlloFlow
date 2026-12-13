@@ -335,5 +335,215 @@
     }
     return new Blob(zip.finish(), { type: 'application/zip' });
   }
-  w.AlloPacketClassBuild = { make, downloads, archive, individual, list, inspect };
+  // Differentiated Class Teacher Script (Direct Instruction: I do, we do, you do).
+  // Standalone black-and-white printable HTML combining all literacy groups in this lesson.
+  const LITERACY_FOCUS_SCRIPT = {
+    isolation: {
+      model: w0 => 'My turn. Listen to the word "' + w0 + '". Listen for the target sound and say it cleanly without adding "uh".',
+      lead: w0 => 'Together. Say "' + w0 + '" slowly with me and name the sound.',
+      test: 'Your turn. Listen to each word and tell me the target sound.'
+    },
+    blending: {
+      model: w0 => 'My turn. Listen to each sound in "' + w0 + '", then slide them together smoothly: "' + w0 + '".',
+      lead: w0 => 'Together. Blend the sounds with me to say "' + w0 + '".',
+      test: 'Your turn. Listen to the sounds and say the whole word.'
+    },
+    segmentation: {
+      model: w0 => 'My turn. Say "' + w0 + '", then tap one finger for each sound you hear.',
+      lead: w0 => 'Together. Say "' + w0 + '" and tap every sound with me.',
+      test: 'Your turn. Say the word and break it into each single sound.'
+    },
+    rhyming: {
+      model: w0 => 'My turn. Listen to the ending chunk of "' + w0 + '". Words that rhyme share the same ending sound.',
+      lead: w0 => 'Together. Say "' + w0 + '" with me and think of a word with the same ending sound.',
+      test: 'Your turn. Tell me which word rhymes with each word below.'
+    },
+    syllable_counting: {
+      model: w0 => 'My turn. Say "' + w0 + '" and clap once for each beat.',
+      lead: w0 => 'Together. Clap the beats in "' + w0 + '" with me.',
+      test: 'Your turn. Say each word and tell me how many syllables you hear.'
+    },
+    missing_letter: {
+      model: w0 => 'My turn. Say "' + w0 + '", listen for the missing sound, and match the letter that spells that sound.',
+      lead: w0 => 'Together. Say "' + w0 + '" with me and name the missing letter.',
+      test: 'Your turn. Listen to the word and choose the letter that completes it.'
+    },
+    vocab_meaning: {
+      model: w0 => 'My turn. The word is "' + w0 + '". Listen to its meaning and hear how it works in a sentence.',
+      lead: w0 => 'Together. Say "' + w0 + '" with me and tell what it means in plain words.',
+      test: 'Your turn. Match each word below to its meaning.'
+    },
+    read_along: {
+      model: () => 'My turn. Follow each line with your eyes while I read the opening sentence smoothly.',
+      lead: () => 'Together. Read the opening sentence with me at an even pace (echo or choral reading).',
+      test: 'Your turn. Follow along in your Read-Along file and replay any sentence you want to hear again.'
+    }
+  };
+  const escHtml = v => String(v == null ? '' : v)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;');
+  function hasLiteracyScript(variants) {
+    return Array.isArray(variants) && variants.some(v => v && v.ready && v.profile && Object.prototype.hasOwnProperty.call(LITERACY_FOCUS_SCRIPT, v.profile.focus));
+  }
+  function classTeacherScriptData(variants, data) {
+    const readyList = (Array.isArray(variants) ? variants : []).filter(v => v && v.ready && v.profile && Object.prototype.hasOwnProperty.call(LITERACY_FOCUS_SCRIPT, v.profile.focus));
+    if (!readyList.length) return null;
+    const groups = readyList.map((v, idx) => {
+      const p = v.profile;
+      const r = v.ready;
+      const eff = levels && typeof levels.effective === 'function' ? levels.effective(p.focus, p.difficulty) : p.difficulty;
+      const focusName = (kit && kit.focus && kit.focus[p.focus]) || p.focus;
+      const diffName = (kit && kit.difficulty && kit.difficulty[eff]) || eff || '';
+      const desc = levels && typeof levels.describe === 'function' ? levels.describe(p.focus, p.difficulty) : '';
+      const script = LITERACY_FOCUS_SCRIPT[p.focus];
+      const countTxt = p.focus === 'read_along' ? 'Full passage' : (r.total + (r.total === 1 ? ' word' : ' words'));
+      const rawItems = (r.lesson && r.lesson.blocks && r.lesson.blocks[0] && Array.isArray(r.lesson.blocks[0].items)) ? r.lesson.blocks[0].items : [];
+      const firstWord = (r.choices && r.choices[0] && r.choices[0].word) || (rawItems[0] && rawItems[0].word) || 'the first word';
+      let items = [];
+      let passage = '';
+      if (p.focus === 'read_along') {
+        passage = String((data && data.passage) || '').trim();
+      } else if (p.focus === 'vocab_meaning' && Array.isArray(r.choices) && r.choices.length) {
+        items = r.choices.map(c => ({ primary: String(c.word || '').trim(), secondary: String(c.answer || '').trim() })).filter(x => x.primary);
+      } else {
+        items = rawItems.map(it => ({ primary: String(it && it.word || '').trim(), secondary: '' })).filter(x => x.primary);
+      }
+      return {
+        index: idx + 1,
+        focus: p.focus,
+        focusName,
+        diffName,
+        desc,
+        codes: Array.isArray(v.codes) ? v.codes.slice() : [],
+        countTxt,
+        model: script.model(firstWord),
+        lead: script.lead(firstWord),
+        test: script.test,
+        items,
+        passage
+      };
+    });
+    return { groups };
+  }
+  function classTeacherScriptText(variants, data) {
+    const model = classTeacherScriptData(variants, data);
+    if (!model) return '';
+    const out = [
+      'CLASS TEACHER SCRIPT (I do, we do, you do)',
+      'For the teacher — keep apart from student copies.',
+      '',
+      '1. GROUP ROUTING OVERVIEW'
+    ];
+    model.groups.forEach(g => {
+      out.push('  Group ' + g.index + ': ' + g.focusName + (g.diffName ? ' · ' + g.diffName : '') + ' | Students: ' + g.codes.join(', ') + ' | ' + g.countTxt);
+    });
+    out.push('', '2. GROUP-BY-GROUP PROMPTS');
+    model.groups.forEach(g => {
+      out.push('', '--- Group ' + g.index + ': ' + g.focusName + (g.diffName ? ' · ' + g.diffName : '') + ' (' + g.codes.join(', ') + ') ---');
+      out.push('  My turn: "' + g.model + '"');
+      out.push('  Together: "' + g.lead + '"');
+      out.push('  Your turn: "' + g.test + '"');
+      if (g.passage) out.push('  Passage: ' + g.passage.slice(0, 600) + (g.passage.length > 600 ? '...' : ''));
+      g.items.forEach(it => {
+        out.push('  - ' + it.primary + (it.secondary ? (': ' + it.secondary) : '') + '   [ + ] [ - ]');
+      });
+    });
+    out.push('', '3. FIX A MISS RIGHT AWAY (4 STEPS)',
+      '  1. My turn: Give the exact sound, word, or meaning clearly right away.',
+      '  2. Together: Say or read it together once or twice until firm.',
+      '  3. Your turn: Ask the student to try the same item independently.',
+      '  4. Come back later: Move on for two items, then return to every item with a minus sign before closing.',
+      '',
+      '4. CLOSE AND HAND OFF TO STUDENT FILES',
+      '  Say: "Ask again any word with a minus sign above. Nice work — now open your own practice file."');
+    return out.join('\n');
+  }
+  function classTeacherScriptHtml(variants, data) {
+    const model = classTeacherScriptData(variants, data);
+    if (!model) return '';
+    const csp = "default-src 'none'; script-src 'none'; style-src 'unsafe-inline'; img-src 'none'; connect-src 'none'; form-action 'none'; base-uri 'none'";
+    const css = [
+      '@page{size:letter;margin:12mm}',
+      '*{box-sizing:border-box}',
+      'body{margin:0;padding:12mm;font-family:Arial,Helvetica,sans-serif;font-size:13.5px;line-height:1.55;color:#111;background:#fff}',
+      'h1{margin:0 0 4px;font-size:1.45em}',
+      'h2{margin:16px 0 6px;font-size:1.15em;border-bottom:1.5px solid #222;padding-bottom:3px}',
+      'h3{margin:10px 0 4px;font-size:1em}',
+      '.notice{margin:6px 0 12px;padding:6px 10px;border:1.5px solid #222;font-weight:700}',
+      '.meta{margin:0 0 10px;color:#333}',
+      'table{width:100%;border-collapse:collapse;margin:8px 0 14px}',
+      'th,td{border:1px solid #444;padding:6px 8px;text-align:left;vertical-align:top}',
+      'th{background:#f2f2f2}',
+      '.group{border:1px solid #333;border-radius:6px;padding:10px 12px;margin:12px 0;page-break-inside:avoid}',
+      '.turns{margin:6px 0 8px;padding-left:18px}',
+      '.items{list-style:none;margin:6px 0;padding:0}',
+      '.items li{display:flex;justify-content:space-between;gap:10px;padding:4px 0;border-bottom:1px dotted #999}',
+      '.tally{white-space:nowrap;font-family:monospace}',
+      '.passage{margin:6px 0;padding:8px 10px;border-left:3px solid #333;white-space:pre-wrap}',
+      '.foot{margin-top:14px;padding-top:8px;border-top:1px solid #666;font-size:.9em;color:#333}'
+    ].join('\n');
+    const summaryRows = model.groups.map(g =>
+      '<tr><td>Group ' + g.index + '</td><td>' + escHtml(g.focusName + (g.diffName ? ' · ' + g.diffName : '')) + '</td><td>' + escHtml(g.codes.join(', ')) + '</td><td>' + escHtml(g.countTxt) + '</td></tr>'
+    ).join('\n');
+    const groupsHtml = model.groups.map(g => {
+      let body = '';
+      if (g.focus === 'read_along') {
+        body = g.passage ? ('<div class="passage">' + escHtml(g.passage.slice(0, 1200)) + (g.passage.length > 1200 ? '\u2026' : '') + '</div>') : '';
+      } else if (g.items.length) {
+        body = '<ul class="items">' + g.items.map(it =>
+          '<li><span><strong>' + escHtml(it.primary) + '</strong>' + (it.secondary ? (': ' + escHtml(it.secondary)) : '') + '</span><span class="tally">[ ] + &nbsp; [ ] \u2212</span></li>'
+        ).join('') + '</ul>';
+      }
+      return [
+        '<section class="group">',
+        '<h3>Group ' + g.index + ': ' + escHtml(g.focusName + (g.diffName ? ' · ' + g.diffName : '')) + '</h3>',
+        '<p class="meta"><strong>Students:</strong> ' + escHtml(g.codes.join(', ')) + (g.desc ? (' · ' + escHtml(g.desc)) : '') + '</p>',
+        '<ul class="turns">',
+        '<li><strong>My turn:</strong> \u201c' + escHtml(g.model) + '\u201d</li>',
+        '<li><strong>Together:</strong> \u201c' + escHtml(g.lead) + '\u201d</li>',
+        '<li><strong>Your turn:</strong> \u201c' + escHtml(g.test) + '\u201d</li>',
+        '</ul>',
+        body,
+        '</section>'
+      ].join('\n');
+    }).join('\n');
+    return [
+      '<!doctype html>',
+      '<html lang="en">',
+      '<head>',
+      '<meta charset="utf-8">',
+      '<meta name="viewport" content="width=device-width, initial-scale=1">',
+      '<meta http-equiv="Content-Security-Policy" content="' + csp + '">',
+      '<meta name="referrer" content="no-referrer">',
+      '<title>Class Teacher Script — Direct Instruction</title>',
+      '<style>\n' + css + '\n</style>',
+      '</head>',
+      '<body>',
+      '<main>',
+      '<h1>Class Teacher Script (I do, we do, you do)</h1>',
+      '<p class="meta">Differentiated literacy launch and small-group prompts · ' + model.groups.length + (model.groups.length === 1 ? ' group' : ' groups') + '</p>',
+      '<p class="notice">For the teacher — keep apart from student copies.</p>',
+      '<h2>1. Group routing overview</h2>',
+      '<table><thead><tr><th>Group</th><th>Focus &amp; level</th><th>Code names</th><th>Items</th></tr></thead><tbody>',
+      summaryRows,
+      '</tbody></table>',
+      '<h2>2. Group-by-group prompts</h2>',
+      '<p>Use the tally boxes beside each item: record <strong>+</strong> for right on the first try, or <strong>\u2212</strong> to ask again before closing.</p>',
+      groupsHtml,
+      '<h2>3. Fix a miss right away (4 steps)</h2>',
+      '<ol>',
+      '<li><strong>My turn:</strong> Give the exact sound, word, or meaning clearly right away.</li>',
+      '<li><strong>Together:</strong> Say or read it together once or twice until firm.</li>',
+      '<li><strong>Your turn:</strong> Ask the student to try the same item independently.</li>',
+      '<li><strong>Come back later:</strong> Move on for two items, then return to every item with a minus sign before closing.</li>',
+      '</ol>',
+      '<h2>4. Close and hand off to student files</h2>',
+      '<p>Say: \u201cAsk again any word with a minus sign above. Nice work — now open your own practice file.\u201d</p>',
+      '<p class="foot">Built offline on this device from your class settings and lesson materials. Zero network connections.</p>',
+      '</main>',
+      '</body>',
+      '</html>'
+    ].join('\n');
+  }
+  w.AlloPacketClassBuild = { make, downloads, archive, individual, list, inspect, hasLiteracyScript, classTeacherScriptData, classTeacherScriptText, classTeacherScriptHtml };
 })(window);

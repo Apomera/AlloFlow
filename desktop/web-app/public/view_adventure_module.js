@@ -3360,8 +3360,9 @@ function AdventureView(props) {
     if (!hasSourceDrawer && !showRationaleBox && !hasTeacherKey && !showAdaptiveBanner && eliminatedCount === 0) return null;
     var filterNorm = String(sourceFilter || '').trim().toLowerCase();
     var filteredParas = hasSourceDrawer ? filterNorm ? numberedSrc.paragraphs.filter(function (p) {
-      return String(p.text || '').toLowerCase().includes(filterNorm) || String(p.label || '').toLowerCase().includes(filterNorm);
+      return String(p.text || '').toLowerCase().includes(filterNorm) || String(p.label || '').toLowerCase().includes(filterNorm) || String(p.heading || '').toLowerCase().includes(filterNorm);
     }) : numberedSrc.paragraphs : [];
+    var choiceSourceBlocks = hasSourceDrawer && !filterNorm && Array.isArray(numberedSrc.blocks) && numberedSrc.blocks.length > 0 ? numberedSrc.blocks : null;
     var rationaleId = 'adventure-choice-rationale-' + (immersive ? 'immersive' : 'standard');
     return /*#__PURE__*/React.createElement("div", {
       className: "col-span-full space-y-2.5"
@@ -3492,13 +3493,29 @@ function AdventureView(props) {
       className: "text-[11px] font-bold text-[var(--av-muted)] tabular-nums shrink-0"
     }, filteredParas.length, "/", numberedSrc.paragraphs.length)), /*#__PURE__*/React.createElement("div", {
       className: "max-h-52 overflow-y-auto space-y-2 pr-1"
-    }, filteredParas.length === 0 ? /*#__PURE__*/React.createElement("p", {
+    }, choiceSourceBlocks ? choiceSourceBlocks.map(function (block, bIdx) {
+      if (block.kind === 'heading') {
+        return /*#__PURE__*/React.createElement("div", {
+          key: 'ch-' + bIdx,
+          "data-adventure-source-heading": true,
+          className: (block.level <= 1 ? 'text-xs font-extrabold tracking-wide pt-1' : 'text-xs font-bold pt-1.5') + ' text-[var(--av-ink)] border-b border-[var(--av-line)] pb-1'
+        }, bt(block.text));
+      }
+      return /*#__PURE__*/React.createElement("div", {
+        key: 'cp-' + block.num,
+        className: "rounded-lg border border-[var(--av-line)] bg-[var(--av-wash)] p-2 text-xs leading-relaxed"
+      }, /*#__PURE__*/React.createElement("span", {
+        className: "font-bold text-[var(--av-accent)] mr-1.5"
+      }, block.label), /*#__PURE__*/React.createElement("span", null, bt(block.text)));
+    }) : filteredParas.length === 0 ? /*#__PURE__*/React.createElement("p", {
       className: "m-0 py-1 text-xs italic text-[var(--av-muted)]"
     }, "No paragraphs match “", sourceFilter, "”.") : filteredParas.map(function (para) {
       return /*#__PURE__*/React.createElement("div", {
         key: para.num,
         className: "rounded-lg border border-[var(--av-line)] bg-[var(--av-wash)] p-2 text-xs leading-relaxed"
-      }, /*#__PURE__*/React.createElement("span", {
+      }, para.heading && /*#__PURE__*/React.createElement("div", {
+        className: "text-[11px] font-bold text-[var(--av-muted)] mb-0.5"
+      }, bt(para.heading)), /*#__PURE__*/React.createElement("span", {
         className: "font-bold text-[var(--av-accent)] mr-1.5"
       }, para.label), /*#__PURE__*/React.createElement("span", null, bt(para.text)));
     })))), showRationaleBox && /*#__PURE__*/React.createElement("div", {
@@ -3597,8 +3614,9 @@ function AdventureView(props) {
     };
     var sourceFilterNorm = String(sourceFilter || '').trim().toLowerCase();
     var filteredParagraphs = numberedSource && Array.isArray(numberedSource.paragraphs) ? sourceFilterNorm ? numberedSource.paragraphs.filter(function (p) {
-      return String(p.text || '').toLowerCase().includes(sourceFilterNorm) || String(p.label || '').toLowerCase().includes(sourceFilterNorm);
+      return String(p.text || '').toLowerCase().includes(sourceFilterNorm) || String(p.label || '').toLowerCase().includes(sourceFilterNorm) || String(p.heading || '').toLowerCase().includes(sourceFilterNorm);
     }) : numberedSource.paragraphs : [];
+    var composerSourceBlocks = numberedSource && !sourceFilterNorm && Array.isArray(numberedSource.blocks) && numberedSource.blocks.length > 0 ? numberedSource.blocks : null;
     var draftCitations = numberedSource && rubricApi && typeof rubricApi.extractParagraphCitations === 'function' ? rubricApi.extractParagraphCitations(adventureTextInput, numberedSource.paragraphs.length) : {
       allRefs: [],
       validRefs: [],
@@ -3718,7 +3736,36 @@ function AdventureView(props) {
       className: "text-[11px] font-bold text-[var(--av-muted)] tabular-nums shrink-0"
     }, filteredParagraphs.length, "/", numberedSource.paragraphs.length)), /*#__PURE__*/React.createElement("div", {
       className: "max-h-60 overflow-y-auto space-y-2 pr-1"
-    }, filteredParagraphs.length === 0 ? /*#__PURE__*/React.createElement("p", {
+    }, composerSourceBlocks ? composerSourceBlocks.map(function (block, bIdx) {
+      if (block.kind === 'heading') {
+        return /*#__PURE__*/React.createElement("div", {
+          key: 'fh-' + bIdx,
+          "data-adventure-source-heading": true,
+          className: (block.level <= 1 ? 'text-xs font-extrabold tracking-wide pt-1' : 'text-xs font-bold pt-1.5') + ' text-[var(--av-ink)] border-b border-[var(--av-line)] pb-1'
+        }, bt(block.text));
+      }
+      var isCitedBlock = draftCitations.validRefs.indexOf(block.num) >= 0;
+      return /*#__PURE__*/React.createElement("div", {
+        key: 'fp-' + block.num,
+        className: 'rounded-lg border p-2.5 text-xs leading-relaxed space-y-1.5 ' + (isCitedBlock ? 'border-[var(--av-accent)] bg-[var(--av-surface)]' : 'border-[var(--av-line)] bg-[var(--av-surface)]')
+      }, /*#__PURE__*/React.createElement("div", {
+        className: "flex items-center justify-between gap-2"
+      }, /*#__PURE__*/React.createElement("span", {
+        className: "flex items-center gap-1.5"
+      }, /*#__PURE__*/React.createElement("span", {
+        className: "font-black text-[var(--av-accent)]"
+      }, block.label), isCitedBlock && /*#__PURE__*/React.createElement("span", {
+        className: "rounded-full bg-[var(--av-wash)] border border-[var(--av-accent)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--av-accent)]"
+      }, "✓ Cited in draft")), /*#__PURE__*/React.createElement("button", {
+        type: "button",
+        onClick: function () {
+          insertIntoDraft('According to ' + block.label + ', ');
+        },
+        className: "min-h-8 px-2.5 py-1 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[11px] font-bold text-[var(--av-ink)] hover:bg-[var(--av-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]"
+      }, "Cite ", block.label)), /*#__PURE__*/React.createElement("p", {
+        className: "m-0 text-[var(--av-ink)]"
+      }, bt(block.text)));
+    }) : filteredParagraphs.length === 0 ? /*#__PURE__*/React.createElement("p", {
       className: "m-0 py-2 text-xs italic text-[var(--av-muted)]"
     }, "No paragraphs match “", sourceFilter, "”.") : filteredParagraphs.map(function (para) {
       var isCitedInDraft = draftCitations.validRefs.indexOf(para.num) >= 0;
@@ -3728,10 +3775,12 @@ function AdventureView(props) {
       }, /*#__PURE__*/React.createElement("div", {
         className: "flex items-center justify-between gap-2"
       }, /*#__PURE__*/React.createElement("span", {
-        className: "flex items-center gap-1.5"
+        className: "flex flex-wrap items-center gap-1.5"
       }, /*#__PURE__*/React.createElement("span", {
         className: "font-black text-[var(--av-accent)]"
-      }, para.label), isCitedInDraft && /*#__PURE__*/React.createElement("span", {
+      }, para.label), para.heading && /*#__PURE__*/React.createElement("span", {
+        className: "text-[11px] font-semibold text-[var(--av-muted)]"
+      }, bt(para.heading)), isCitedInDraft && /*#__PURE__*/React.createElement("span", {
         className: "rounded-full bg-[var(--av-wash)] border border-[var(--av-accent)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--av-accent)]"
       }, "✓ Cited in draft")), /*#__PURE__*/React.createElement("button", {
         type: "button",
@@ -3811,7 +3860,7 @@ function AdventureView(props) {
       className: "m-0 text-xs leading-relaxed text-[var(--av-ink)]"
     }, /*#__PURE__*/React.createElement("strong", null, "How to strengthen:"), " ", pendingReview.evaluation.revisionDirective), (pendingReview.evaluation.band === 'developing' || pendingReview.evaluation.band === 'not_yet') && /*#__PURE__*/React.createElement("p", {
       className: "m-0 text-xs font-semibold text-[var(--av-accent)]"
-    }, "Revise to reach Proficient (+50 XP) or Exemplary (+100 XP)."), pendingReview.evaluation.draftComparison && /*#__PURE__*/React.createElement("p", {
+    }, pendingReview.evaluation.xpBase > 0 ? 'This draft earns +' + pendingReview.evaluation.xpBase + ' XP as-is — revise to reach Proficient (+50 XP) or Exemplary (+100 XP).' : 'Revise to reach Proficient (+50 XP) or Exemplary (+100 XP).'), pendingReview.evaluation.draftComparison && /*#__PURE__*/React.createElement("p", {
       className: "m-0 text-xs leading-relaxed text-[var(--av-muted)]"
     }, /*#__PURE__*/React.createElement("strong", null, "Compared to previous draft:"), " ", pendingReview.evaluation.draftComparison), Array.isArray(pendingReview.evaluation.criteria) && /*#__PURE__*/React.createElement("div", {
       className: "flex flex-wrap gap-1.5"

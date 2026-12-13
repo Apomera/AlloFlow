@@ -31959,7 +31959,7 @@
     "previous_read_this_page_hint": "Ga naar het vorige pagina-item en lees het voor",
     "previous_read_this_page_start": "Je bent al bij het eerste leesitem.",
     "read_this_page_no_content": "Er is geen voorleesbare inhoud op dit scherm.",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " van ",
     "read_this_page_opened": "Paginalezer geopend. Kies waar je wilt beginnen.",
     "repeat_last_response": "Laatste antwoord herhalen",
     "repeat_last_response_done": "Laatste antwoord herhaald.",

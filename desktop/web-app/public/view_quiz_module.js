@@ -2953,6 +2953,7 @@ function AssessmentDeliveryPanel(p) {
     className: "text-xs text-violet-900 mt-1"
   }, _quizGradedCopy("quiz.ui.choose_a_neutral_class_wide_starting", "Choose a neutral class-wide starting point, then customize it. No diagnosis or accommodation reason is recorded."))), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "quiz_delivery_customize_btn",
     onClick: function () {
       setExpanded(!expanded);
     },
@@ -2963,6 +2964,7 @@ function AssessmentDeliveryPanel(p) {
   }, /*#__PURE__*/React.createElement("label", {
     className: "block text-sm font-bold text-slate-800"
   }, _quizGradedCopy("quiz.ui.feedback_timing", "Feedback timing"), /*#__PURE__*/React.createElement("select", {
+    "data-help-key": "quiz_delivery_feedback_timing",
     "data-assessment-feedback-timing": true,
     value: settings.feedbackTiming,
     onChange: e => patch('feedbackTiming', e.target.value),
@@ -2984,6 +2986,7 @@ function AssessmentDeliveryPanel(p) {
     className: "mt-3"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "quiz_delivery_release_btn",
     "data-assessment-release-feedback": true,
     onClick: p.onRelease,
     disabled: p.released || p.releasing || typeof p.onRelease !== 'function',
@@ -2994,6 +2997,7 @@ function AssessmentDeliveryPanel(p) {
     role: "alert",
     className: "mt-2 text-sm text-red-800"
   }, p.releaseError))), /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "quiz_delivery_presets",
     className: "grid grid-cols-1 sm:grid-cols-3 gap-2 mt-3"
   }, presets.map(function (preset) {
     var active = settings.profile === preset.id;
@@ -3018,6 +3022,7 @@ function AssessmentDeliveryPanel(p) {
   }, /*#__PURE__*/React.createElement("label", {
     className: "text-xs font-bold text-slate-700"
   }, _quizGradedCopy("quiz.ui.pacing", "Pacing"), /*#__PURE__*/React.createElement("select", {
+    "data-help-key": "quiz_delivery_pacing_select",
     value: settings.pacing,
     onChange: function (e) {
       patch('pacing', e.target.value);
@@ -3030,6 +3035,7 @@ function AssessmentDeliveryPanel(p) {
   }, _quizGradedCopy("quiz.ui.one_at_a_time", "One at a time")))), /*#__PURE__*/React.createElement("label", {
     className: "text-xs font-bold text-slate-700"
   }, _quizGradedCopy("quiz.ui.time_limit_minutes", "Time limit (minutes)"), /*#__PURE__*/React.createElement("input", {
+    "data-help-key": "quiz_delivery_time_limit",
     type: "number",
     min: "0",
     max: "240",
@@ -3081,6 +3087,7 @@ function AssessmentDeliveryPanel(p) {
       patch('showProgress', e.target.checked);
     }
   }), _quizGradedCopy("quiz.ui.show_question_progress", "Show question progress")), /*#__PURE__*/React.createElement("label", {
+    "data-help-key": "quiz_delivery_quick_check",
     className: "sm:col-span-2 inline-flex items-center gap-2 text-xs font-semibold text-slate-700"
   }, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
@@ -3101,6 +3108,7 @@ function AssessmentDeliveryPanel(p) {
   }), _quizGradedCopy("quiz.ui.allow_retakes_after_submit", "Allow learners to start another attempt after submitting")), (p.hasTranslations || settings.hideTranslations) && /*#__PURE__*/React.createElement("div", {
     className: "sm:col-span-2 lg:col-span-4"
   }, /*#__PURE__*/React.createElement("label", {
+    "data-help-key": "quiz_delivery_hide_translations",
     className: "inline-flex items-center gap-2 text-xs font-semibold text-slate-700"
   }, /*#__PURE__*/React.createElement("input", {
     type: "checkbox",
@@ -4143,6 +4151,7 @@ function SequenceSenseCard(p) {
   }, _quizRich(q.question || 'Below is a sequence. Verify and explain.')), /*#__PURE__*/React.createElement(AssessmentQuestionSupport, {
     q: q
   }))), !grade && /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "quiz_sequence_progress_trail",
     "data-assessment-sequence-steps": true,
     role: "group",
     className: "mb-3 flex items-center gap-1.5 flex-wrap text-xs",
@@ -4210,6 +4219,7 @@ function SequenceSenseCard(p) {
       className: "text-xs font-bold text-rose-700"
     }, "✗")));
   })), step === 1 && /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "quiz_sequence_step_verify",
     className: "p-3 rounded-lg bg-indigo-50 border border-indigo-200"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-sm font-semibold text-indigo-900 mb-2"
@@ -4237,6 +4247,7 @@ function SequenceSenseCard(p) {
   }, /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, "🤔 "), _quizGradedCopy('ui_common.i_dont_know', "I don't know")))), step === 2 && /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "quiz_sequence_step_diagnose",
     className: "p-3 rounded-lg bg-indigo-50 border border-indigo-200 flex items-center justify-between gap-2 flex-wrap"
   }, /*#__PURE__*/React.createElement("div", {
     className: "text-sm font-semibold text-indigo-900"
@@ -4250,6 +4261,7 @@ function SequenceSenseCard(p) {
     onClick: markIDK,
     className: "mb-2 min-h-9 rounded border border-sky-300 bg-sky-50 px-3 text-sky-900"
   }, _quizGradedCopy("quiz.ui.i_dont_know", "I don’t know")), step === 3 && /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "quiz_sequence_step_arrange",
     className: "p-3 rounded-lg bg-indigo-50 border border-indigo-200"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center justify-between gap-2 flex-wrap mb-2"
@@ -4307,10 +4319,12 @@ function SequenceSenseCard(p) {
     }, "▼"));
   })), /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "quiz_sequence_done_arranging",
     ref: orderAnswer.length < 2 ? stageFocusRef : null,
     onClick: finishArrange,
     className: "min-h-11 px-3 py-2 rounded-lg bg-indigo-600 hover:bg-indigo-700 text-white text-sm font-bold transition-colors motion-reduce:transition-none"
   }, _quizGradedCopy("quiz.ui.done_arranging", "Done arranging"))), step === 4 && /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "quiz_sequence_step_bonus",
     className: "p-3 rounded-lg bg-indigo-50 border border-indigo-200"
   }, /*#__PURE__*/React.createElement("div", {
     className: "flex items-center justify-between gap-2 flex-wrap mb-1"
@@ -4344,6 +4358,7 @@ function SequenceSenseCard(p) {
     className: "mt-2.5 flex justify-end"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
+    "data-help-key": "quiz_sequence_skip_bonus",
     "data-sequence-skip-bonus": true,
     onClick: function () {
       answerPrinciple(null);
@@ -4366,6 +4381,7 @@ function SequenceSenseCard(p) {
     "data-assessment-card-explanation": true,
     className: "mt-2 rounded border border-slate-200 bg-white/80 p-2 text-xs text-slate-800"
   }, _quizRichBlock(_quizStudentExplanation(q, false))), /*#__PURE__*/React.createElement("div", {
+    "data-help-key": "quiz_sequence_retry_explain",
     className: "mt-2 flex items-center gap-2 flex-wrap"
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",

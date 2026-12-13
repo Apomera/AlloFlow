@@ -31352,7 +31352,7 @@
     "previous_read_this_page_hint": "Torna all'elemento precedente della pagina e lo legge",
     "previous_read_this_page_start": "Sei già al primo elemento di lettura.",
     "read_this_page_no_content": "Non ci sono contenuti leggibili in questa schermata.",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " di ",
     "read_this_page_opened": "Lettore di pagina aperto. Scegli da dove iniziare.",
     "repeat_last_response": "Ripeti l'ultima risposta",
     "repeat_last_response_done": "Ultima risposta ripetuta.",

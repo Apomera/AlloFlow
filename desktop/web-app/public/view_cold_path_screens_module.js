@@ -902,6 +902,7 @@ function ClassroomReadiness({
     type: "button",
     className: button,
     "data-classroom-check": true,
+    "data-help-key": "session_start_readiness_check",
     onClick: run,
     disabled: report?.busy || testing
   }, report?.busy ? tx('session.readiness.checking', 'Checking…') : report ? tx('session.readiness.again', 'Check again') : tx('session.readiness.test', 'Test my classroom')), /*#__PURE__*/React.createElement("span", {
@@ -944,6 +945,7 @@ function ClassroomReadiness({
     type: "button",
     className: "mt-1 min-h-11 font-bold underline text-indigo-800",
     "data-classroom-trial": true,
+    "data-help-key": "session_start_readiness_trial",
     onClick: startTrial
   }, tx('session.readiness.trial', 'Test with a student device · open empty room')));
 }
@@ -1008,6 +1010,7 @@ function SessionStartOptionsView(props) {
     ref: sessionStartOptionsRef,
     "data-cold-path-screen": "true",
     "data-session-start-dialog": "true",
+    "data-help-key": "session_start_options_panel",
     tabIndex: -1,
     role: "dialog",
     "aria-modal": "true",
@@ -1041,6 +1044,7 @@ function SessionStartOptionsView(props) {
     type: "button",
     "data-session-start-card": "true",
     "data-session-start-live-share": true,
+    "data-help-key": "session_start_live_share",
     onClick: () => {
       setShowSessionStartOptions(false);
       onOpenLiveShare();
@@ -1056,6 +1060,7 @@ function SessionStartOptionsView(props) {
     type: "button",
     "data-session-start-card": "true",
     "data-session-start-mailbox": "true",
+    "data-help-key": "session_start_class_mailbox",
     onClick: () => {
       setShowSessionStartOptions(false);
       setMbPanelOpen(true);
@@ -1083,6 +1088,7 @@ function SessionStartOptionsView(props) {
     "data-session-start-card": "true",
     "data-session-start-standard": "true",
     "data-session-route": route,
+    "data-help-key": "session_start_standard_session",
     disabled: !!standard[2] || props.hasLesson === false,
     onClick: () => {
       setShowSessionStartOptions(false);
@@ -1101,6 +1107,7 @@ function SessionStartOptionsView(props) {
     "data-session-connection-guide": "true",
     className: "rounded-xl border border-slate-300 px-3 text-slate-800"
   }, /*#__PURE__*/React.createElement("summary", {
+    "data-help-key": "session_start_connection_guide",
     className: "cursor-pointer py-3 text-sm font-bold focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, tx('session.guide.title', 'Compare connections and fix joining problems')), /*#__PURE__*/React.createElement("dl", {
     className: "space-y-3 pb-3 text-xs leading-relaxed"
@@ -1118,6 +1125,7 @@ function SessionStartOptionsView(props) {
   }, /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-session-start-card": "true",
+    "data-help-key": "session_start_prepare_live_run",
     onClick: () => {
       setShowSessionStartOptions(false);
       setShowLiveLessonPrep(true);
@@ -1133,6 +1141,7 @@ function SessionStartOptionsView(props) {
     type: "button",
     "data-session-start-card": "true",
     "data-session-start-share-later": true,
+    "data-help-key": "session_start_share_later",
     onClick: () => {
       setShowSessionStartOptions(false);
       onOpenShareLater();
@@ -1280,6 +1289,7 @@ function TranslateModalView(props) {
   }), primaryLanguage.length > 0 && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-translate-clear-lang": "true",
+    "data-help-key": "translate_clear_language",
     disabled: busy,
     onClick: () => setTargetTranslationLang(''),
     className: "min-h-11 px-3 rounded-xl border border-slate-300 bg-slate-50 text-xs font-bold text-slate-700 hover:bg-slate-100 transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600"
@@ -1331,6 +1341,7 @@ function TranslateModalView(props) {
   }, " ", '(' + _alloS2T('translate.source_unavailable', 'source unavailable') + ')')))), retryCount > 0 && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-translate-retry-failed": "true",
+    "data-help-key": "translate_retry_failed",
     disabled: busy || !aiTextUsable,
     onClick: () => handleTranslateAction(run.scope, {
       retryFailed: true

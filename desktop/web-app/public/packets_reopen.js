@@ -355,6 +355,8 @@
       var lad = hp.ladder === 'short' || hp.ladder === 'none' || hp.ladder === 'full' ? hp.ladder : (hp.mode === 'check' ? 'none' : 'full');
       out.helpPlan = { mode: hp.mode, before: hp.before === true, afterMiss: hp.afterMiss === true, afterItem: hp.afterItem === true, ladder: lad };
       if (hp.mode === 'dynamic' && hp.format === 'sandwich') out.helpPlan.format = 'sandwich';
+      var fa = hp.fadeAfter != null ? Math.floor(Number(hp.fadeAfter)) : 0;
+      if (out.helpPlan.before && isFinite(fa) && fa >= 1 && fa <= 20) out.helpPlan.fadeAfter = fa;
     }
     if (isObject(lesson.teach) && isObject(lesson.teach.l1Bridge) && typeof lesson.teach.l1Bridge.lang === 'string') {
       var brLang = lesson.teach.l1Bridge.lang.trim().toLowerCase().replace(/_/g, '-').split('-')[0];
@@ -641,6 +643,7 @@
     }
     var recallFirst = cards.length > 0 && cards.every(function (c) { return c.study === false; });
     var repeatMissed = lesson.repeatMissed === true;
+    var hasTeachFacts = !!(lesson && lesson.teachFacts && Array.isArray(lesson.teachFacts.rows) && lesson.teachFacts.rows.length);
     var mathUdl = extractUdlMeta(lesson, got.manifest);
     out.math = {
       kind: set ? set.op : 'own',
@@ -650,12 +653,14 @@
       known: picks,
       recallFirst: recallFirst,
       repeatMissed: repeatMissed,
+      teachMissed: hasTeachFacts,
       stationMode: mathUdl.stationMode,
       homeLanguages: mathUdl.homeLanguages.slice(),
       bilingualGlossary: mathUdl.bilingualGlossary,
     };
     out.recallFirst = recallFirst;
     out.repeatMissed = repeatMissed;
+    out.teachMissed = hasTeachFacts;
     out.stationMode = mathUdl.stationMode;
     out.homeLanguages = mathUdl.homeLanguages.slice();
     out.bilingualGlossary = mathUdl.bilingualGlossary;

@@ -1483,10 +1483,15 @@ function AdventureView(props) {
     var filteredParas = hasSourceDrawer
       ? (filterNorm
         ? numberedSrc.paragraphs.filter(function (p) {
-            return String(p.text || '').toLowerCase().includes(filterNorm) || String(p.label || '').toLowerCase().includes(filterNorm);
+            return String(p.text || '').toLowerCase().includes(filterNorm)
+              || String(p.label || '').toLowerCase().includes(filterNorm)
+              || String(p.heading || '').toLowerCase().includes(filterNorm);
           })
         : numberedSrc.paragraphs)
       : [];
+    var choiceSourceBlocks = (hasSourceDrawer && !filterNorm && Array.isArray(numberedSrc.blocks) && numberedSrc.blocks.length > 0)
+      ? numberedSrc.blocks
+      : null;
     var rationaleId = 'adventure-choice-rationale-' + (immersive ? 'immersive' : 'standard');
     return (
       <div className="col-span-full space-y-2.5">
@@ -1625,11 +1630,26 @@ function AdventureView(props) {
                 </div>
               )}
               <div className="max-h-52 overflow-y-auto space-y-2 pr-1">
-                {filteredParas.length === 0 ? (
+                {choiceSourceBlocks ? choiceSourceBlocks.map(function (block, bIdx) {
+                  if (block.kind === 'heading') {
+                    return (
+                      <div key={'ch-' + bIdx} data-adventure-source-heading className={(block.level <= 1 ? 'text-xs font-extrabold tracking-wide pt-1' : 'text-xs font-bold pt-1.5') + ' text-[var(--av-ink)] border-b border-[var(--av-line)] pb-1'}>
+                        {bt(block.text)}
+                      </div>
+                    );
+                  }
+                  return (
+                    <div key={'cp-' + block.num} className="rounded-lg border border-[var(--av-line)] bg-[var(--av-wash)] p-2 text-xs leading-relaxed">
+                      <span className="font-bold text-[var(--av-accent)] mr-1.5">{block.label}</span>
+                      <span>{bt(block.text)}</span>
+                    </div>
+                  );
+                }) : filteredParas.length === 0 ? (
                   <p className="m-0 py-1 text-xs italic text-[var(--av-muted)]">No paragraphs match “{sourceFilter}”.</p>
                 ) : filteredParas.map(function (para) {
                   return (
                     <div key={para.num} className="rounded-lg border border-[var(--av-line)] bg-[var(--av-wash)] p-2 text-xs leading-relaxed">
+                      {para.heading && <div className="text-[11px] font-bold text-[var(--av-muted)] mb-0.5">{bt(para.heading)}</div>}
                       <span className="font-bold text-[var(--av-accent)] mr-1.5">{para.label}</span>
                       <span>{bt(para.text)}</span>
                     </div>
@@ -1725,10 +1745,15 @@ function AdventureView(props) {
     var filteredParagraphs = (numberedSource && Array.isArray(numberedSource.paragraphs))
       ? (sourceFilterNorm
         ? numberedSource.paragraphs.filter(function (p) {
-            return String(p.text || '').toLowerCase().includes(sourceFilterNorm) || String(p.label || '').toLowerCase().includes(sourceFilterNorm);
+            return String(p.text || '').toLowerCase().includes(sourceFilterNorm)
+              || String(p.label || '').toLowerCase().includes(sourceFilterNorm)
+              || String(p.heading || '').toLowerCase().includes(sourceFilterNorm);
           })
         : numberedSource.paragraphs)
       : [];
+    var composerSourceBlocks = (numberedSource && !sourceFilterNorm && Array.isArray(numberedSource.blocks) && numberedSource.blocks.length > 0)
+      ? numberedSource.blocks
+      : null;
     var draftCitations = (numberedSource && rubricApi && typeof rubricApi.extractParagraphCitations === 'function')
       ? rubricApi.extractParagraphCitations(adventureTextInput, numberedSource.paragraphs.length)
       : { allRefs: [], validRefs: [], outOfRangeRefs: [] };
@@ -1833,14 +1858,32 @@ function AdventureView(props) {
                   </div>
                 )}
                 <div className="max-h-60 overflow-y-auto space-y-2 pr-1">
-                  {filteredParagraphs.length === 0 ? (
+                  {composerSourceBlocks ? composerSourceBlocks.map(function (block, bIdx) {
+                    if (block.kind === 'heading') {
+                      return <div key={'fh-' + bIdx} data-adventure-source-heading className={(block.level <= 1 ? 'text-xs font-extrabold tracking-wide pt-1' : 'text-xs font-bold pt-1.5') + ' text-[var(--av-ink)] border-b border-[var(--av-line)] pb-1'}>
+                        {bt(block.text)}
+                      </div>;
+                    }
+                    var isCitedBlock = draftCitations.validRefs.indexOf(block.num) >= 0;
+                    return <div key={'fp-' + block.num} className={'rounded-lg border p-2.5 text-xs leading-relaxed space-y-1.5 ' + (isCitedBlock ? 'border-[var(--av-accent)] bg-[var(--av-surface)]' : 'border-[var(--av-line)] bg-[var(--av-surface)]')}>
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="flex items-center gap-1.5">
+                          <span className="font-black text-[var(--av-accent)]">{block.label}</span>
+                          {isCitedBlock && <span className="rounded-full bg-[var(--av-wash)] border border-[var(--av-accent)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--av-accent)]">✓ Cited in draft</span>}
+                        </span>
+                        <button type="button" onClick={function () { insertIntoDraft('According to ' + block.label + ', '); }} className="min-h-8 px-2.5 py-1 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[11px] font-bold text-[var(--av-ink)] hover:bg-[var(--av-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]">Cite {block.label}</button>
+                      </div>
+                      <p className="m-0 text-[var(--av-ink)]">{bt(block.text)}</p>
+                    </div>;
+                  }) : filteredParagraphs.length === 0 ? (
                     <p className="m-0 py-2 text-xs italic text-[var(--av-muted)]">No paragraphs match “{sourceFilter}”.</p>
                   ) : filteredParagraphs.map(function (para) {
                     var isCitedInDraft = draftCitations.validRefs.indexOf(para.num) >= 0;
                     return <div key={para.num} className={'rounded-lg border p-2.5 text-xs leading-relaxed space-y-1.5 ' + (isCitedInDraft ? 'border-[var(--av-accent)] bg-[var(--av-surface)]' : 'border-[var(--av-line)] bg-[var(--av-surface)]')}>
                       <div className="flex items-center justify-between gap-2">
-                        <span className="flex items-center gap-1.5">
+                        <span className="flex flex-wrap items-center gap-1.5">
                           <span className="font-black text-[var(--av-accent)]">{para.label}</span>
+                          {para.heading && <span className="text-[11px] font-semibold text-[var(--av-muted)]">{bt(para.heading)}</span>}
                           {isCitedInDraft && <span className="rounded-full bg-[var(--av-wash)] border border-[var(--av-accent)] px-1.5 py-0.5 text-[10px] font-bold text-[var(--av-accent)]">✓ Cited in draft</span>}
                         </span>
                         <button type="button" onClick={function () { insertIntoDraft('According to ' + para.label + ', '); }} className="min-h-8 px-2.5 py-1 rounded-lg border border-[var(--av-control)] bg-[var(--av-wash)] text-[11px] font-bold text-[var(--av-ink)] hover:bg-[var(--av-surface)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--av-focus)]">Cite {para.label}</button>
@@ -1909,7 +1952,11 @@ function AdventureView(props) {
           <p className="m-0 text-xs leading-relaxed text-[var(--av-ink)]"><strong>Strength:</strong> {pendingReview.evaluation.strength}</p>
           <p className="m-0 text-xs leading-relaxed text-[var(--av-ink)]"><strong>How to strengthen:</strong> {pendingReview.evaluation.revisionDirective}</p>
           {(pendingReview.evaluation.band === 'developing' || pendingReview.evaluation.band === 'not_yet') && (
-            <p className="m-0 text-xs font-semibold text-[var(--av-accent)]">Revise to reach Proficient (+50 XP) or Exemplary (+100 XP).</p>
+            <p className="m-0 text-xs font-semibold text-[var(--av-accent)]">
+              {pendingReview.evaluation.xpBase > 0
+                ? ('This draft earns +' + pendingReview.evaluation.xpBase + ' XP as-is — revise to reach Proficient (+50 XP) or Exemplary (+100 XP).')
+                : 'Revise to reach Proficient (+50 XP) or Exemplary (+100 XP).'}
+            </p>
           )}
           {pendingReview.evaluation.draftComparison && <p className="m-0 text-xs leading-relaxed text-[var(--av-muted)]"><strong>Compared to previous draft:</strong> {pendingReview.evaluation.draftComparison}</p>}
           {Array.isArray(pendingReview.evaluation.criteria) && (

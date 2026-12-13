@@ -1,19 +1,19 @@
 {
   "apply": false,
   "languageCount": 63,
-  "canonicalKeyCount": 742,
-  "selectedKeyCount": 742,
+  "canonicalKeyCount": 785,
+  "selectedKeyCount": 785,
   "scope": {
     "fullAudit": true,
     "language": null,
     "keys": null
   },
-  "totalIdentities": 1726,
-  "totalRecoverable": 6,
+  "totalIdentities": 2135,
+  "totalRecoverable": 7,
   "totalApproved": 0,
-  "totalUnreviewed": 6,
-  "totalAmbiguous": 0,
-  "totalContextSkipped": 54,
+  "totalUnreviewed": 7,
+  "totalAmbiguous": 6,
+  "totalContextSkipped": 7,
   "totalWritten": 0,
   "reviewNote": "Exact English matches identify candidates, not translation correctness. Writes require a value-bound review of the specific language and source-to-command pair.",
   "contextSensitiveKeys": [
@@ -22,25 +22,23 @@
   "perPack": {
     "acholi": {
       "recoverable": 0,
-      "ambiguous": 0,
+      "ambiguous": 1,
       "contextSkipped": 1,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
       "recoverableEntries": [],
-      "ambiguousKeys": []
+      "ambiguousKeys": [
+        {
+          "key": "cmd.toggle_focus_mode",
+          "candidates": [
+            "Lok Bionic Reading",
+            "Lok Kwan me Bionic"
+          ]
+        }
+      ]
     },
     "amharic": {
-      "recoverable": 0,
-      "ambiguous": 0,
-      "contextSkipped": 1,
-      "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
-    },
-    "arabic": {
       "recoverable": 0,
       "ambiguous": 0,
       "contextSkipped": 0,
@@ -50,10 +48,32 @@
       "recoverableEntries": [],
       "ambiguousKeys": []
     },
+    "arabic": {
+      "recoverable": 1,
+      "ambiguous": 0,
+      "contextSkipped": 0,
+      "approved": 0,
+      "unreviewed": 1,
+      "recoverableKeys": [
+        "palette.escape_key"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "palette.escape_key",
+          "english": "Esc",
+          "value": "خروج",
+          "sourceKeys": [
+            "test_prep.ui.esc"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": []
+    },
     "bengali": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -63,7 +83,7 @@
     "burmese": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -72,47 +92,64 @@
     },
     "chin_falam": {
       "recoverable": 1,
-      "ambiguous": 0,
+      "ambiguous": 1,
       "contextSkipped": 1,
       "approved": 0,
       "unreviewed": 1,
       "recoverableKeys": [
-        "palette.remove_favorite"
+        "cmd.toggle_line_focus"
       ],
       "recoverableEntries": [
         {
-          "key": "palette.remove_favorite",
-          "english": "Remove from favorites",
-          "value": "Duhbikmi ihsin hlon",
+          "key": "cmd.toggle_line_focus",
+          "english": "Toggle Paragraph Spotlight",
+          "value": "Line Focus Toggle",
           "sourceKeys": [
-            "hub.remove_favorite"
+            "a11y.toggle_line_focus"
           ],
           "approved": false
         }
       ],
-      "ambiguousKeys": []
+      "ambiguousKeys": [
+        {
+          "key": "cmd.toggle_focus_mode",
+          "candidates": [
+            "Focus mode toggle",
+            "Focus Mode Toggle"
+          ]
+        }
+      ]
     },
     "chin_hakha": {
       "recoverable": 1,
-      "ambiguous": 0,
+      "ambiguous": 1,
       "contextSkipped": 1,
       "approved": 0,
       "unreviewed": 1,
       "recoverableKeys": [
-        "palette.remove_favorite"
+        "cmd.toggle_line_focus"
       ],
       "recoverableEntries": [
         {
-          "key": "palette.remove_favorite",
-          "english": "Remove from favorites",
-          "value": "Duhbikmi in hlonh",
+          "key": "cmd.toggle_line_focus",
+          "english": "Toggle Paragraph Spotlight",
+          "value": "Tlar Lungpek thleng",
           "sourceKeys": [
-            "hub.remove_favorite"
+            "a11y.toggle_line_focus"
           ],
           "approved": false
         }
       ],
-      "ambiguousKeys": []
+      "ambiguousKeys": [
+        {
+          "key": "cmd.toggle_focus_mode",
+          "candidates": [
+            "Toggle focus mode",
+            "Lungpek Mode thleng",
+            "Bionic Reading toggle"
+          ]
+        }
+      ]
     },
     "chinese_simplified": {
       "recoverable": 0,
@@ -127,7 +164,7 @@
     "chinese_traditional": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -137,7 +174,7 @@
     "dari": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -147,7 +184,7 @@
     "dutch": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -157,7 +194,7 @@
     "esperanto": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -167,7 +204,7 @@
     "farsi": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -187,7 +224,7 @@
     "french_canadian": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -197,7 +234,7 @@
     "german": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -207,7 +244,7 @@
     "greek": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -217,7 +254,7 @@
     "gujarati": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -237,7 +274,7 @@
     "hausa": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -247,7 +284,7 @@
     "hebrew": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -257,7 +294,7 @@
     "hindi": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -267,7 +304,7 @@
     "hmong": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -277,7 +314,7 @@
     "igbo": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -287,7 +324,7 @@
     "indonesian": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -297,7 +334,7 @@
     "italian": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -307,7 +344,7 @@
     "japanese": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -317,7 +354,7 @@
     "kannada": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -326,30 +363,38 @@
     },
     "karen": {
       "recoverable": 1,
-      "ambiguous": 0,
+      "ambiguous": 1,
       "contextSkipped": 1,
       "approved": 0,
       "unreviewed": 1,
       "recoverableKeys": [
-        "palette.remove_favorite"
+        "cmd.toggle_line_focus"
       ],
       "recoverableEntries": [
         {
-          "key": "palette.remove_favorite",
-          "english": "Remove from favorites",
-          "value": "ထုးကွံၥ်လၢတၢ်ဘၣ်သးတဖၣ်ပူၤ",
+          "key": "cmd.toggle_line_focus",
+          "english": "Toggle Paragraph Spotlight",
+          "value": "ဆီတလဲတၢ်ပာ်သးလၢတကျိၤ",
           "sourceKeys": [
-            "hub.remove_favorite"
+            "a11y.toggle_line_focus"
           ],
           "approved": false
         }
       ],
-      "ambiguousKeys": []
+      "ambiguousKeys": [
+        {
+          "key": "cmd.toggle_focus_mode",
+          "candidates": [
+            "Toggle focus mode",
+            "ဆီတလဲတၢ်ပာ်သးအမိၣ်"
+          ]
+        }
+      ]
     },
     "khmer": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -359,7 +404,7 @@
     "kinyarwanda": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -369,7 +414,7 @@
     "kirundi": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -379,7 +424,7 @@
     "korean": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -387,41 +432,19 @@
       "ambiguousKeys": []
     },
     "lao": {
-      "recoverable": 2,
+      "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 2,
-      "recoverableKeys": [
-        "cmd.working",
-        "palette.remove_favorite"
-      ],
-      "recoverableEntries": [
-        {
-          "key": "cmd.working",
-          "english": "Working...",
-          "value": "ກຳລັງດຳເນີນການ...",
-          "sourceKeys": [
-            "syllable_prep.working"
-          ],
-          "approved": false
-        },
-        {
-          "key": "palette.remove_favorite",
-          "english": "Remove from favorites",
-          "value": "ລຶບອອກຈາກລາຍການທີ່ມັກ",
-          "sourceKeys": [
-            "hub.remove_favorite"
-          ],
-          "approved": false
-        }
-      ],
+      "unreviewed": 0,
+      "recoverableKeys": [],
+      "recoverableEntries": [],
       "ambiguousKeys": []
     },
     "latin": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -439,19 +462,40 @@
       "ambiguousKeys": []
     },
     "maay_maay": {
-      "recoverable": 0,
-      "ambiguous": 0,
+      "recoverable": 1,
+      "ambiguous": 1,
       "contextSkipped": 1,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
-      "ambiguousKeys": []
+      "unreviewed": 1,
+      "recoverableKeys": [
+        "cmd.toggle_line_focus"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "cmd.toggle_line_focus",
+          "english": "Toggle Paragraph Spotlight",
+          "value": "Beddel Diiradda Sadarka",
+          "sourceKeys": [
+            "a11y.toggle_line_focus"
+          ],
+          "approved": false
+        }
+      ],
+      "ambiguousKeys": [
+        {
+          "key": "cmd.toggle_focus_mode",
+          "candidates": [
+            "Beddel qaabka diiradda",
+            "Beddel Qaabka Diiradda",
+            "Beddel Akhriska Bionic"
+          ]
+        }
+      ]
     },
     "malayalam": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -461,7 +505,7 @@
     "marathi": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -470,30 +514,38 @@
     },
     "marshallese": {
       "recoverable": 1,
-      "ambiguous": 0,
+      "ambiguous": 1,
       "contextSkipped": 1,
       "approved": 0,
       "unreviewed": 1,
       "recoverableKeys": [
-        "palette.remove_favorite"
+        "cmd.toggle_line_focus"
       ],
       "recoverableEntries": [
         {
-          "key": "palette.remove_favorite",
-          "english": "Remove from favorites",
-          "value": "Kōṃakūt jān ko eṃṃan tata",
+          "key": "cmd.toggle_line_focus",
+          "english": "Toggle Paragraph Spotlight",
+          "value": "Ukōt Kalimjek in Lain",
           "sourceKeys": [
-            "hub.remove_favorite"
+            "a11y.toggle_line_focus"
           ],
           "approved": false
         }
       ],
-      "ambiguousKeys": []
+      "ambiguousKeys": [
+        {
+          "key": "cmd.toggle_focus_mode",
+          "candidates": [
+            "Toggle focus mode",
+            "Ukōt Moot in Kalimjek"
+          ]
+        }
+      ]
     },
     "nepali": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -503,7 +555,7 @@
     "pashto": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -513,7 +565,7 @@
     "polish": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -523,7 +575,7 @@
     "portuguese_angola": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -543,7 +595,7 @@
     "portuguese_portugal": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -553,7 +605,7 @@
     "punjabi": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -563,7 +615,7 @@
     "romanian": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -571,13 +623,25 @@
       "ambiguousKeys": []
     },
     "russian": {
-      "recoverable": 0,
+      "recoverable": 1,
       "ambiguous": 0,
       "contextSkipped": 0,
       "approved": 0,
-      "unreviewed": 0,
-      "recoverableKeys": [],
-      "recoverableEntries": [],
+      "unreviewed": 1,
+      "recoverableKeys": [
+        "palette.escape_key"
+      ],
+      "recoverableEntries": [
+        {
+          "key": "palette.escape_key",
+          "english": "Esc",
+          "value": "Выход",
+          "sourceKeys": [
+            "test_prep.ui.esc"
+          ],
+          "approved": false
+        }
+      ],
       "ambiguousKeys": []
     },
     "somali": {
@@ -593,7 +657,7 @@
     "spanish_castilian": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -613,7 +677,7 @@
     "swahili": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -623,7 +687,7 @@
     "tagalog": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -633,7 +697,7 @@
     "tamil": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -643,7 +707,7 @@
     "telugu": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -653,7 +717,7 @@
     "thai": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -663,7 +727,7 @@
     "tigrinya": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -673,7 +737,7 @@
     "turkish": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -683,7 +747,7 @@
     "ukrainian": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -693,7 +757,7 @@
     "urdu": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],
@@ -713,7 +777,7 @@
     "yoruba": {
       "recoverable": 0,
       "ambiguous": 0,
-      "contextSkipped": 1,
+      "contextSkipped": 0,
       "approved": 0,
       "unreviewed": 0,
       "recoverableKeys": [],

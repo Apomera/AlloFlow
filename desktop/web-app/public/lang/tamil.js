@@ -31571,7 +31571,7 @@
     "previous_read_this_page_hint": "முந்தைய பக்க உருப்படிக்கு நகர்ந்து படி",
     "previous_read_this_page_start": "நீங்கள் ஏற்கனவே முதல் வாசிப்பு உருப்படியில் உள்ளீர்கள்.",
     "read_this_page_no_content": "இந்தத் திரையில் படிக்கக்கூடிய உள்ளடக்கம் எதுவும் இல்லை.",
-    "read_this_page_of": " of ",
+    "read_this_page_of": " / ",
     "read_this_page_opened": "பக்க வாசிப்பான் திறக்கப்பட்டது. எங்கே தொடங்குவது என்பதைத் தேர்ந்தெடுக்கவும்.",
     "repeat_last_response": "கடைசி பதிலைத் திரும்பச் சொல்",
     "repeat_last_response_done": "கடைசி பதில் திரும்பச் சொல்லப்பட்டது.",

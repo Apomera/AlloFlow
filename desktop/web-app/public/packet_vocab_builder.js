@@ -1188,7 +1188,13 @@
           var entry = { word: line(r.word, 60) };
           if (def) entry.def = def;
           if (example) entry.example = example;
-          // A picture only when the file already carries this word's picture (no larger file).
+          // Reuse recordings and pictures already carried by the file (no extra file size).
+          var wordCid = 'w' + fnv('clip|' + k);
+          if (audio[wordCid]) entry.wordAudio = wordCid;
+          if (def) {
+            var defCid = 'm' + fnv('meaning|' + String(def).replace(/\s+/g, ' ').trim());
+            if (audio[defCid]) entry.defAudio = defCid;
+          }
           var pic = own(pictured, k) ? resolveImage(r.word) : null;
           if (pic && images[pic.id]) entry.image = pic.id;
           teachAt[k] = teachRows.length;
@@ -1490,6 +1496,8 @@
     var suppressCheckAudio = false;
     if (check) {
       delete sent.sequence;
+      delete sent.previewWords;
+      delete sent.teachWords;
       sent.blocks.forEach(function (b) { (b.items || []).forEach(function (it) { delete it.hints; }); });
       if (o.allowReadAloudInCheck === true) {
         sent.check = Object.assign({}, sent.check || MEASURE, { readAloudAccommodation: true });
@@ -1533,6 +1541,10 @@
     if (!check && o.repeatMissed === true) sent.repeatMissed = true;
     // Practice: after a miss, the word with its meaning and example (o.teachMissed, on unless false; 2026-12-07). Never in a check.
     if (!check && o.teachMissed !== false && media.teachWords) sent.teachWords = JSON.parse(JSON.stringify(media.teachWords));
+    // Practice: optional pre-practice word preview deck before Question 1 (o.previewWords, opt-in; 2026-12-12). Never in a check.
+    if (!check && o.previewWords === true && media.teachWords && Array.isArray(media.teachWords.rows) && media.teachWords.rows.length) {
+      sent.previewWords = { rows: JSON.parse(JSON.stringify(media.teachWords.rows)) };
+    }
     var buildOpts = { core: check ? undefined : EXACT, teacherCode: check ? code || null : undefined, labels: labels, attributions: credits };
     if (o.stationMode === true) buildOpts.stationMode = true;
     if (Array.isArray(o.homeLanguages) && o.homeLanguages.length) buildOpts.homeLanguages = o.homeLanguages.slice();
@@ -1557,6 +1569,7 @@
     if (noPicture.length && !hideWords) recipe.noPicture = noPicture;
     if (!check && o.repeatMissed === true) recipe.repeatMissed = true;
     if (!check && o.teachMissed === false) recipe.teachMissed = false;
+    if (!check && o.previewWords === true) recipe.previewWords = true;
     if (!check) {
       var hasSeq = Array.isArray(lesson.sequence) && lesson.sequence.length > 0;
       if (hasSeq) {
@@ -1629,6 +1642,7 @@
     out.diagrams = v.diagrams === true;
     out.repeatMissed = out.mode !== 'check' && (v.repeatMissed === true || lesson.repeatMissed === true);
     out.teachMissed = out.mode !== 'check' && v.teachMissed !== false;
+    out.previewWords = out.mode !== 'check' && (v.previewWords === true || !!(lesson.previewWords && Array.isArray(lesson.previewWords.rows) && lesson.previewWords.rows.length));
     out.order = out.mode !== 'check' && (v.order === 'mix' || v.order === 'mixed' || (Array.isArray(lesson.sequence) && lesson.sequence.length > 0)) ? 'mix' : 'blocks';
     out.orderSeed = out.mode !== 'check' && out.order === 'mix' && typeof v.orderSeed === 'number' && isFinite(v.orderSeed) ? Math.floor(v.orderSeed) : null;
     out.noPicture = (Array.isArray(v.noPicture) ? v.noPicture : []).map(normalizeWord).filter(Boolean).slice(0, MAX_WORDS);

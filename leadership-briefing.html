@@ -3,38 +3,18 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="referrer" content="no-referrer">
+    <meta http-equiv="Content-Security-Policy" content="default-src 'self'; object-src 'none'; base-uri 'none'; form-action 'none'">
     <meta name="description" content="Five slides for a school team considering a classroom pilot with AlloFlow.">
     <link rel="canonical" href="https://apomera.github.io/AlloFlow/leadership-briefing.html">
     <title>Classroom pilot briefing | AlloFlow</title>
     <link rel="stylesheet" href="promo-guides.css">
-    <style>
-        body { background:#111b39 }
-        nav, main { max-width:72rem }
-        nav a, nav a:first-child { color:white }
-        main { padding:0; overflow:hidden }
-        section { padding:clamp(24px,6vw,76px); margin:0; min-height:min(68vh,40rem); display:flex; flex-direction:column; justify-content:center; gap:1.4rem }
-        section[hidden], footer[hidden] { display:none }
-        section:nth-of-type(even) { background:#e7f7f6 }
-        h1,h2 { font-size:clamp(2rem,4.8vw,4rem); color:#232060; margin:0; line-height:1.12; letter-spacing:-.025em }
-        p { font-size:clamp(1.12rem,2.3vw,1.8rem); max-width:53ch }
-        img { width:min(100%,32rem); height:auto; border-radius:14px }
-        footer { display:flex; align-items:center; justify-content:space-between; padding:16px; margin:0; gap:8px }
-        button:disabled { color:#475569; background:#e2e8f0; cursor:default }
-        @page { size:landscape; margin:0.5in }
-        @media print {
-            body,main { background:white; max-width:none; overflow:visible }
-            section,section[hidden] { display:flex; padding:0; min-height:6in; break-after:page; background:white }
-            section:last-of-type { break-after:auto }
-            h1,h2 { font-size:32pt }
-            p { font-size:17pt }
-            img { max-width:4.7in }
-            footer { display:none }
-        }
-    </style>
+    <script defer src="promo-print.js"></script>
 </head>
-<body>
-    <nav aria-label="Leadership resources"><a href="advocacy.html">AlloFlow · Leadership kit</a><button type="button" onclick="window.print()">Print all slides</button></nav>
-    <main aria-label="Five-slide pilot briefing">
+<body class="briefing-deck">
+    <a class="skip" href="#main">Skip to main content</a>
+    <nav aria-label="Leadership resources"><a href="advocacy.html">AlloFlow · Leadership kit</a><button type="button" data-print>Print all slides</button></nav>
+    <main id="main" tabindex="-1" aria-label="Five-slide pilot briefing" data-briefing-deck>
         <section>
             <h1>One science lesson with AlloFlow</h1>
             <p>Could a picture help more students explain where a puddle goes?</p>
@@ -67,32 +47,5 @@
             <button type="button" id="next">Next</button>
         </footer>
     </main>
-    <script>
-        const slides = [...document.querySelectorAll('section')];
-        const previous = document.querySelector('#previous');
-        const next = document.querySelector('#next');
-        let current = 0;
-        function show(index) {
-            current = Math.max(0, Math.min(index, slides.length - 1));
-            slides.forEach((slide, i) => { slide.hidden = i !== current; });
-            document.querySelector('[role=status]').textContent = 'Slide ' + (current + 1) + ' of ' + slides.length;
-            previous.disabled = current === 0;
-            next.disabled = current === slides.length - 1;
-            if (index !== 0 || document.activeElement !== document.body) {
-                const heading = slides[current].firstElementChild;
-                heading.tabIndex = -1;
-                heading.focus();
-            }
-        }
-        previous.onclick = () => show(current - 1);
-        next.onclick = () => show(current + 1);
-        document.addEventListener('keydown', event => {
-            if (event.altKey || event.ctrlKey || event.metaKey) return;
-            if (event.key === 'ArrowRight') show(current + 1);
-            if (event.key === 'ArrowLeft') show(current - 1);
-        });
-        show(0);
-        document.querySelector('footer').hidden = false;
-    </script>
 </body>
 </html>

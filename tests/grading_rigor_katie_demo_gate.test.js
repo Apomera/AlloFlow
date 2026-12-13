@@ -184,15 +184,25 @@ describe('Grading Rigor Phase 1 — Katie demo regression gate (Adventure A1–A
     expect(scoredConcise.xpBase).toBe(50);
   });
 
-  it('A4: pays 0 XP for Developing in Standards/Mastery modes and closes the missing-rubric XP fallback leak in handlers', () => {
+  it('A4: awards fair partial credit (20 XP) for honest uncapped Developing drafts, keeps capped/Not Yet at 0 XP, and closes the missing-rubric XP fallback leak in handlers', () => {
     const stdRubric = AdventureRubric.buildActiveRubric({ gradeLevel: '7th Grade', rigorMode: 'standards', provider: ccssProvider });
+    // 2026-12-12 calibration: honest, uncapped Developing attempts earn 20 XP partial credit
+    // (while ultra-brief, scene-echo, verbatim-copy, fabricated-only, strict-grammar-capped, and Not Yet stay at 0 XP).
     const devScored = AdventureRubric.scoreRubricEvaluation({
       relevanceStatus: 'partial_task',
       rubricScores: { taskAndClaim: 2, textualEvidence: 2, reasoningAndThinking: 2 }
     }, { rubric: stdRubric, writingTask });
     expect(devScored.band).toBe('developing');
-    expect(devScored.xpBase).toBe(0);
+    expect(devScored.xpBase).toBe(20);
     expect(devScored.shouldOfferRevision).toBe(true);
+
+    const cappedDev = AdventureRubric.scoreRubricEvaluation({
+      relevanceStatus: 'on_task',
+      rubricScores: { taskAndClaim: 3, textualEvidence: 1, reasoningAndThinking: 3 }
+    }, { rubric: stdRubric, writingTask });
+    expect(cappedDev.capsApplied).toContain('missing_evidence_cap');
+    expect(cappedDev.band).toBe('developing');
+    expect(cappedDev.xpBase).toBe(0);
 
     const expRubric = AdventureRubric.buildActiveRubric({ gradeLevel: '7th Grade', rigorMode: 'exploratory', provider: ccssProvider });
     const expScored = AdventureRubric.scoreRubricEvaluation({

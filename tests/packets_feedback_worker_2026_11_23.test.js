@@ -100,6 +100,14 @@ describe('POST /packetsFeedback stores only the contract fields', () => {
   it('accepts a 600-character message', async () => {
     expect((await post({ ...base, message: 'a'.repeat(600) })).status).toBe(201);
   });
+
+  it.each(['packets-cat', 'packets-literacy-cbm', 'packets-rti', 'packets-class', 'packets-lesson'])('accepts pilot page id %s', async page => {
+    const kv = fakeKv();
+    const response = await post({ ...base, page }, envFor(kv));
+    expect(response.status).toBe(201);
+    const [, raw] = kv.put.mock.calls[0];
+    expect(JSON.parse(raw).page).toBe(page);
+  });
 });
 
 describe('POST /packetsFeedback refuses personal information (422, nothing stored)', () => {

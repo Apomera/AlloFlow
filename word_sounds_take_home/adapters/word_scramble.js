@@ -222,7 +222,7 @@ module.exports = {
       tray.appendChild(li);
       return { li: li, btn: btn };
     });
-    var putBackBtn = ctx.el('button', { type: 'button', 'data-ws-put-back': '', 'aria-label': L.word_scramble_put_back_label || 'Put back in letter pool',
+    var putBackBtn = ctx.el('button', { type: 'button', 'data-ws-put-back': '', 'data-bi-key': 'put_back', 'aria-label': L.word_scramble_put_back_label || 'Put back in letter pool',
       style: 'min-width:var(--ws-tile,56px);min-height:var(--ws-tile,56px);padding:0 16px;border-radius:16px;font-size:1.05rem;font-weight:800;border:3px dashed var(--accent);background:var(--soft);color:var(--accent);box-shadow:0 0 0 3px var(--accent)',
       on: { click: function (e) {
         if (locked() || picked == null || pickedFrom < 0) return;
@@ -245,7 +245,7 @@ module.exports = {
       boxEls.push(btn);
     });
     var wordLine = ctx.el('p', { class: 'letters', hidden: true, text: ctx.fmt(L.word_scramble_word, { word: written }) });
-    var showWord = ctx.el('button', { type: 'button', 'data-ws-hint': 'true', hidden: true, 'aria-disabled': 'true', 'aria-pressed': 'false', on: { click: function () {
+    var showWord = ctx.el('button', { type: 'button', 'data-ws-hint': 'true', 'data-bi-key': 'show_word', hidden: true, 'aria-disabled': 'true', 'aria-pressed': 'false', on: { click: function () {
       if (locked() || ctx.check || ctx.attempts() <= 0) return;
       var on = wordLine.hidden;
       if (on) ctx.support('wordShown');

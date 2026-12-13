@@ -77,7 +77,13 @@ Check the storage panel for available downloads and the space they use. Before r
 
 ### Saved document repairs
 
-After a document repair, check this panel for copies saved on the device. Open a saved result to review it. See [Make a document accessible](19-make-a-document-accessible.md) for that workflow.
+In the document remediation workspace, set **Save work on this device** before choosing files. Your choice is remembered across sessions:
+
+- **This tab only**: prevents new automatic document copies and recovery downloads in that workflow. Save manually before closing the tab. Earlier copies already in storage, manual downloads, and external AI provider policies remain unaffected.
+- **Resume for 24 hours**: keeps recent remediation results on the device so you can reopen them within 24 hours. Recent work may include original source text, and opening a saved result leaves its original expiry intact rather than extending the timer. A separate opt-in may keep audit caches and page or batch progress longer.
+- **Resume and download a project** (available for single documents): keeps 24-hour resume and downloads a `.alloflow.json` project file after each completed page range.
+
+Recent remediation results, separate audit or progress caches, and downloaded project or export files have different lifetimes. On a shared device, delete downloaded files and clear local caches separately when finished. See [Make a document accessible](19-make-a-document-accessible.md) for the full remediation workflow.
 
 ## A storage routine that prevents the common losses
 

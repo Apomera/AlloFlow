@@ -97,14 +97,16 @@ module.exports = {
     return [
       { id: 'again', label: 'Listen again', announce: 'Listen again', audio: sounds.slice(), gapMs: timings.blendNormalGapMs || 600 },
       { id: 'slower', label: 'Slower', announce: 'Slower', audio: sounds.slice(), gapMs: timings.blendCloserGapMs || 250 },
-      { id: 'cue', label: 'Here is the first sound', announce: 'Here is the first sound',
+      { id: 'cue', label: firstTwo > 1 ? 'Here are the first sounds' : 'Here is the first sound',
+        announce: firstTwo > 1 ? 'Here are the first sounds' : 'Here is the first sound',
+        cuePosition: firstTwo > 1 ? 'first_two' : 'first',
         audio: sounds.slice(0, firstTwo), gapMs: 120,
         boxes: phonemes.map(function (p, idx) { return { index: idx, lit: idx < firstTwo, filled: idx < firstTwo, label: idx < firstTwo ? p : '', clip: idx < firstTwo ? (sounds[idx] || null) : null }; }),
         keepChoices: keepChoices },
       { id: 'model', label: 'Watch and listen', announce: 'Watch and listen',
         audio: sounds.slice().concat(wordClip ? [wordClip] : []), gapMs: timings.modelBoxGapMs || 380,
         boxes: phonemes.map(function (p, idx) { return { index: idx, lit: true, filled: true, label: p, clip: sounds[idx] || null }; }),
-        clearAfter: true },
+        fillInOrder: true, clearAfter: true },
     ];
   },
   render: function (item, ctx) {
@@ -228,7 +230,8 @@ module.exports = {
     }
     // Opening sequence (word_sounds_module.js:16790-16845): instruction, each
     // sound, "Which word did you hear?", then every choice in turn.
-    if (!ctx.isDone()) {
+    // Deferred when Guided practice models the item first (ctx.willModelFirst) so the two audio streams never collide.
+    if (!ctx.isDone() && !ctx.willModelFirst) {
       run((ctx.skipDirections || !item.instruction ? [] : [{ id: item.instruction, gap: 200 }]).concat(soundSteps(), optionSteps(200)));
     }
     return {
