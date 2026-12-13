@@ -84,8 +84,9 @@ describe('Phase 14 Wave 1 — Host shell & foundational runtime hardening', () =
       expect(host).toContain('_CACHE_WORD_SHARD_CLIP_KEYS.length > 128');
       expect(host).toContain('var clipCrash = function (v, max)');
       expect(host).toContain('Promise.resolve(navigator.clipboard.writeText(text)).then(');
-      expect(host).toContain("if (codename === '__proto__' || codename === 'constructor' || codename === 'prototype') return;");
     }
+    // Session-log codename prototype-pollution guard now lives in the extracted SchoolRewards module.
+    expect(read('school_rewards_source.jsx')).toContain("if (codename === '__proto__' || codename === 'constructor' || codename === 'prototype') return;");
   });
 
   it('allo_device_storage_module uses null-prototype memory buckets, recovers directDb on error, and traps focus in educator code modal', async () => {

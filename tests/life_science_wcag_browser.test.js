@@ -245,11 +245,11 @@ describe('Life-science tools WCAG regression in a real browser', () => {
 
   beforeAll(async () => {
     browser = await chromium.launch({ headless: true });
-  });
+  }, 60000);
 
   afterAll(async () => {
     if (browser) await browser.close();
-  }, 30000);
+  }, 60000);
 
   for (const testCase of CASES) {
     it(testCase.name + ' passes WCAG A/AA, 320px reflow, and text-spacing checks', async () => {
@@ -327,6 +327,6 @@ describe('Life-science tools WCAG regression in a real browser', () => {
       expect.soft(reflow.scrollWidth, JSON.stringify({ offenders: reflow.offenders, layoutEdges: reflow.layoutEdges }, null, 2)).toBeLessThanOrEqual(reflow.clientWidth);
       expect.soft(textSpacingReflow.scrollWidth, JSON.stringify(textSpacingReflow.offenders, null, 2)).toBeLessThanOrEqual(textSpacingReflow.clientWidth);
       await page.close();
-    }, 20000);
+    }, 60000); // axe + two reflow passes on a real browser; 20s tripped on Windows/OneDrive contention
   }
 });

@@ -43,13 +43,13 @@ async function openTool(file, id, state, navigationOnly = false) {
 }
 
 describe('STEM scroll regions and search relationships', () => {
-  for (const [name, file, id, selector] of [
-    ['Architecture statistics', 'stem_lab/stem_tool_archstudio.js', 'archStudio', '.arch-studio-stats'],
-    ['Circuit schematic', 'stem_lab/stem_tool_circuit.js', 'circuit', '[role="region"][aria-label="Circuit schematic"]'],
-    ['Fire stewardship chart', 'stem_lab/stem_tool_fireecology.js', 'fireEcology', '[data-fe-deeptime] [role="region"]'],
+  for (const [name, file, id, selector, initialState] of [
+    ['Architecture statistics', 'stem_lab/stem_tool_archstudio.js', 'archStudio', '.arch-studio-stats', {}],
+    ['Circuit schematic', 'stem_lab/stem_tool_circuit.js', 'circuit', '[role="region"][aria-label="Circuit schematic"]', { workspaceTab: 'build' }],
+    ['Fire stewardship chart', 'stem_lab/stem_tool_fireecology.js', 'fireEcology', '[data-fe-deeptime] [role="region"]', {}],
   ]) {
     it(name + ' receives sequential focus and scrolls with arrow keys', async () => {
-      const page = await openTool(file, id, { [id]: {} });
+      const page = await openTool(file, id, { [id]: initialState });
       try {
         const region = page.locator(selector);
         expect(await region.count()).toBe(1);
