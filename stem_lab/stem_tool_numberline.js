@@ -4479,8 +4479,14 @@ window.StemLab = window.StemLab || {
             ppMissed.forEach(function(m) { var k = (m && _isSafeKey(m.mis)) ? m.mis : 'none'; byMis[k] = (byMis[k] || 0) + 1; });
             var misRows = Object.keys(byMis).sort(function(a, b) { return byMis[b] - byMis[a]; });
             var typeList = allowedTypes || [];
-            return h('section', { className: 'rounded-2xl border-2 border-violet-300 bg-violet-50 p-3 space-y-3 text-violet-950', 'aria-label': t('stem.numberline.teacher_panel', 'Teacher controls'), 'data-numberline-teacher': 'true' },
-              h('h4', { className: 'text-sm font-black' }, t('stem.numberline.teacher_title', 'Teacher controls (students do not see this panel)')),
+            var teacherSummaryMeta = [lockBand ? bandName(lockBand) : null, lockMode || null, typeList.length ? (typeList.length + '') : null].filter(Boolean).join(' · ');
+            return h('section', { className: 'rounded-2xl border-2 border-violet-300 bg-violet-50 p-2.5 text-violet-950', 'aria-label': t('stem.numberline.teacher_panel', 'Teacher controls'), 'data-numberline-teacher': 'true' },
+              h('details', { open: Boolean(lockBand || lockMode || typeList.length), 'data-numberline-teacher-fold': 'true' },
+                h('summary', { className: 'cursor-pointer select-none flex flex-wrap items-center justify-between gap-2 text-sm font-black rounded-lg px-1 py-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-violet-700', style: { minHeight: 40 } },
+                  h('span', null, t('stem.numberline.teacher_title', 'Teacher controls (students do not see this panel)')),
+                  teacherSummaryMeta ? h('span', { className: 'text-xs font-bold rounded-full bg-violet-200 px-2 py-0.5 text-violet-950' }, teacherSummaryMeta) : null
+                ),
+                h('div', { className: 'mt-2.5 space-y-3' },
               h('p', { className: 'text-xs font-bold', 'data-nl-teacher-session': 'true' }, t('stem.numberline.teacher_session_only', 'These settings last for this session only: they are not saved, so set them again after the page is reloaded.')),
               h('div', { role: 'group', 'aria-label': t('stem.numberline.teacher_level', 'Lock the practice level'), className: 'flex flex-wrap gap-1.5 items-center' },
                 h('span', { className: 'text-xs font-bold', 'aria-hidden': 'true' }, t('stem.numberline.teacher_level', 'Lock the practice level')),
@@ -4565,6 +4571,7 @@ window.StemLab = window.StemLab || {
                   var s = (_hasOwn(ppStats, ty) && ppStats[ty] && typeof ppStats[ty] === 'object') ? ppStats[ty] : {};
                   return h('tr', { key: ty }, h('td', { className: 'border px-1' }, typeName(ty)), h('td', { className: 'border px-1' }, s.served || 0), h('td', { className: 'border px-1' }, s.correct || 0), h('td', { className: 'border px-1' }, s.missed || 0));
                 })))
+              ))
             );
           };
 
@@ -7907,7 +7914,7 @@ window.StemLab = window.StemLab || {
             h('div', { className: 'nl-hero-deck mb-2' },
               h('div', { className: 'nl-hero-row' },
                 h('div', { className: 'nl-hero-id' },
-                  !ctx.embedded && h('button', { type: 'button', onClick: function() { setStemLabTool(null); }, className: 'p-2 rounded-lg transition-colors', 'aria-label': t('stem.numberline.back', 'Back'), style: { minWidth: 40, minHeight: 40, background: ctx.isContrast ? '#000000' : 'rgba(255,255,255,0.12)', border: ctx.isContrast ? '2px solid #00ff00' : '1px solid rgba(255,255,255,0.22)', color: '#ffffff' } },
+                  !(ctx.embedded || ctx.hostOwnsBack) && h('button', { type: 'button', onClick: function() { setStemLabTool(null); }, className: 'p-2 rounded-lg transition-colors', 'aria-label': t('stem.numberline.back', 'Back'), style: { minWidth: 40, minHeight: 40, background: ctx.isContrast ? '#000000' : 'rgba(255,255,255,0.12)', border: ctx.isContrast ? '2px solid #00ff00' : '1px solid rgba(255,255,255,0.22)', color: '#ffffff' } },
                     h(ArrowLeft, { size: 18 })),
                   h('svg', { width: 42, height: 42, viewBox: '0 0 64 64', className: 'shrink-0', 'aria-hidden': 'true', focusable: 'false' },
                     nlRich && h('defs', null,

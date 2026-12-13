@@ -192,8 +192,6 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('identitySupport'
 
       function header() {
         return h('div', { className: 'no-print', style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' } },
-          h('button', { type: 'button', onClick: function() { if (typeof setSelHubTool === 'function') setSelHubTool(null); }, 'aria-label': 'Back to SEL Hub',
-            style: { background: _ideHC ? '#000000' : (_ideL ? '#ffffff' : 'rgba(255,255,255,0.05)'), border: '1px solid ' + _ideBd('#334155'), borderRadius: 8, padding: '10px 14px', minHeight: 44, display: 'inline-flex', alignItems: 'center', cursor: 'pointer', color: _ideFg('#cbd5e1'), fontSize: 14, fontWeight: 700 } }, '← Back'),
           h('div', { style: { flex: 1, minWidth: 260 } },
             h('h2', { style: { margin: 0, color: _ideFg('#f9a8d4'), fontSize: 22, fontWeight: 900 } }, '🌈 Identity Support'),
             h('div', { style: { fontSize: 12, color: _ideFg('#94a3b8'), marginTop: 4, lineHeight: 1.5 } }, 'You are welcome here, however you are.')

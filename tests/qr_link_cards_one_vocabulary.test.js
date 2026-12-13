@@ -152,7 +152,7 @@ describe('QR / link cards share one action vocabulary and order', () => {
     expect(row.className).toContain('sm:grid-cols-2');
     expect(row.className).not.toContain('grid-cols-4');
     act(() => buttonFor(row, TEST).click());
-    expect(openStudentQrPreview).toHaveBeenCalledWith('https://example.edu/join', 'live-session link as a student');
+    expect(openStudentQrPreview).toHaveBeenCalledWith('https://example.edu/join', '[mailbox.preview_student]');
     act(() => buttonFor(row, PRINT).click());
     expect(printQrSheet).toHaveBeenCalledOnce();
     act(() => buttonFor(row, PROJECT).click());

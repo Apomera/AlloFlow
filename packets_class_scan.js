@@ -71,7 +71,7 @@
           card.row.closest('[hidden]') || !card.row.isConnected || doc.hidden) return false;
       const url = linkFor(card);
       const path = new URL('packets-lesson.html',root.location.href).href;
-      return typeof url === 'string' && url.startsWith(path) && /^#practice=[A-Za-z0-9_-]{1,2048}$/.test(url.slice(path.length));
+      return typeof url === 'string' && url.startsWith(path) && /^#practice(?:_lite|_class)?=[A-Za-z0-9_-]{1,2048}$/.test(url.slice(path.length));
     }
     function check() {
       if (active && !valid(active.card)) close();
@@ -96,10 +96,12 @@
         if (!dialog.open || !valid(card)) return close();
         const canvas = doc.createElement('canvas');
         canvas.setAttribute('role','img');
-        canvas.setAttribute('aria-label','Private lesson QR code for ' + card.code);
+        canvas.setAttribute('aria-label', card.isClassQr ? 'Class practice QR code' : ('Private lesson QR code for ' + card.code));
         watcher = paint(canvas,host,make,linkFor(card));
-        say('scan-message','Only show this code to ' + card.code + '. Anyone who scans it can open this lesson.');
-        show('scan-shared',true);
+        say('scan-message', card.isClassQr
+          ? 'Show this code on the board. Each student picks their code name to open their own lesson.'
+          : ('Only show this code to ' + card.code + '. Anyone who scans it can open this lesson.'));
+        show('scan-shared', !card.isClassQr);
       } catch (_) {
         if (active !== current) return;
         host.replaceChildren();

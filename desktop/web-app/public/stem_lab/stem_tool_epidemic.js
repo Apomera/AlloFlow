@@ -3367,7 +3367,7 @@ window.StemLab = window.StemLab || {
   // Tool Registration
   // ═══════════════════════════════════════════════════════
 
-  window.StemLab.registerTool('epidemicSim', {
+  window.StemLab.registerTool('epidemicSim', { color: 'red',
     title: 'Epidemic Modeling Lab',
     icon: '\uD83D\uDE37',
     description: 'Simulate disease spread with SIR/SEIR models, vaccination strategies, and outbreak maps.',

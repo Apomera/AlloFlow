@@ -1752,7 +1752,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
   // ── Tool registration ──
   // ══════════════════════════════════════════════════════════════
 
-  window.SelHub.registerTool('conflicttheater', {
+  window.SelHub.registerTool('conflicttheater', { color: 'amber', category: 'relationship-skills',
     // This one already had a `name`, so it never fell through to the raw id;
     // the label exists to satisfy the config contract. Kept identical to `name`
     // so the two can never drift into two names for one tool.

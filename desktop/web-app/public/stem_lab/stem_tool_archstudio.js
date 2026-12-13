@@ -3870,7 +3870,7 @@ function __alloAST(k, fb) {
 
   // ── REGISTER TOOL ──
   // ══════════════════════════════════════════════════════════════
-  window.StemLab.registerTool('archStudio', {
+  window.StemLab.registerTool('archStudio', { color: 'amber',
     name: 'Architecture Studio',
     icon: '\uD83C\uDFD7\uFE0F',
     desc: 'Build 3D structures with blocks, columns, arches, and ramps. Snap to a grid, measure shapes, and export a model.',

@@ -249,8 +249,6 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('viaStrengths')))
 
       function header() {
         return h('div', { className: 'no-print', style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' } },
-          h('button', { type: 'button', onClick: function() { if (typeof setSelHubTool === 'function') setSelHubTool(null); }, 'aria-label': 'Back to SEL Hub',
-            style: { background: _viaHC ? '#000000' : (_viaL ? '#f1f5f9' : 'rgba(255,255,255,0.05)'), border: '1px solid ' + _viaBd('#334155'), borderRadius: 8, padding: '10px 14px', minHeight: 44, display: 'inline-flex', alignItems: 'center', cursor: 'pointer', color: _viaFg('#cbd5e1'), fontSize: 14 } }, '← Back'),
           h('div', { style: { flex: 1, minWidth: 260 } },
             h('h2', { style: { margin: 0, color: _viaFg('#fcd34d'), fontSize: 22, fontWeight: 900 } }, '🌟 VIA Strengths'),
             h('div', { style: { fontSize: 12, color: _viaFg('#94a3b8'), marginTop: 4, lineHeight: 1.5 } }, 'A reflection on the 24 VIA Character Strengths.')

@@ -25,6 +25,16 @@
   <img src="packets-mark.svg" alt="" width="48" height="48">
   <h1>My practice</h1>
   <p role="status" id="status">Opening your lesson…</p>
+  <section id="roster-picker" hidden aria-labelledby="roster-picker-title">
+    <h2 id="roster-picker-title">Choose your code name</h2>
+    <div id="roster-pin-wrap" hidden>
+      <label for="roster-pin">Class PIN from the board</label>
+      <input id="roster-pin" type="text" inputmode="numeric" autocomplete="off" maxlength="8" placeholder="4-digit PIN">
+    </div>
+    <input id="roster-filter" type="search" autocomplete="off" spellcheck="false" aria-label="Find your code name" placeholder="Find your code name" hidden>
+    <div id="roster-choices" role="group" aria-label="Student code names"></div>
+    <p id="roster-error" role="alert" class="small" hidden></p>
+  </section>
   <button class="btn btn-primary" id="again" hidden>Try again</button>
   <noscript>Ask your teacher for help turning on JavaScript.</noscript>
   <footer>For teachers · <a href="packets-feedback.html#from-packets-lesson" target="_blank" rel="noopener noreferrer" aria-label="Send feedback (opens in a new tab)">Send feedback</a></footer>

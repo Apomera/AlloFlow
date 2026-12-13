@@ -1206,7 +1206,7 @@ if (typeof window !== 'undefined') window.SelHub = window.SelHub || {
   // REGISTRATION
   // ═══════════════════════════════════════════════════════════════
 
-  window.SelHub.registerTool('sociallab', {
+  window.SelHub.registerTool('sociallab', { color: 'indigo',
     // Named for the Station Builder picker, which reads name || label || id
     // and was falling through to the raw id. Matches the hub card exactly.
     label: 'Social Skills Roleplay',

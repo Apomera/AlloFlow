@@ -19916,11 +19916,14 @@ var EMOTION_JOURNAL_TEMPLATES = [
         { id: 'history', label: '\uD83D\uDCCA ' + __alloT('sel.emotions.tabbar_history', 'History') }
       ];
 
+      var extraEmoTabs = tabs.slice(8);
+      var showMoreEmoTabs = !!d.showMoreTabs || extraEmoTabs.some(function(t) { return t.id === activeTab; });
+      var visibleEmoTabs = (showMoreEmoTabs || extraEmoTabs.length === 0) ? tabs : tabs.slice(0, 8);
       var tabBar = h('div', {
-        style: { display: 'flex', gap: 2, padding: '10px 12px', borderBottom: ('1px solid ' + P.border), overflowX: 'auto', WebkitOverflowScrolling: 'touch' }
+        style: { display: 'flex', gap: 2, padding: '10px 12px', borderBottom: ('1px solid ' + P.border), overflowX: 'auto', WebkitOverflowScrolling: 'touch', alignItems: 'center' }
       },
         h('div', { role: 'tablist', 'aria-label': 'Emotions Wheel tabs', style: { display: 'flex', gap: 2 } },
-          tabs.map(function(tab) {
+          visibleEmoTabs.map(function(tab) {
           var isActive = activeTab === tab.id;
           return h('button', { type: 'button', 'aria-label': tab.label,
             key: tab.id,
@@ -19936,6 +19939,12 @@ var EMOTION_JOURNAL_TEMPLATES = [
           }, tab.label);
           })
         ),
+        extraEmoTabs.length > 0 && h('button', {
+          key: '__more', type: 'button', 'data-sel-more-tabs': 'true',
+          'aria-expanded': showMoreEmoTabs ? 'true' : 'false',
+          onClick: function() { upd('showMoreTabs', !showMoreEmoTabs); },
+          style: { padding: '7px 12px', borderRadius: 8, border: '1px dashed ' + P.border, cursor: 'pointer', background: 'transparent', color: P.textMuted, fontWeight: 600, fontSize: 12, whiteSpace: 'nowrap', flexShrink: 0 }
+        }, showMoreEmoTabs ? '\u25BE Fewer tabs' : '\u25B8 More (' + extraEmoTabs.length + ')'),
         h('button', { type: 'button', 'aria-label': 'Sound effects', 'aria-pressed': !!soundEnabled,
           onClick: function() { upd('soundEnabled', !soundEnabled); },
           title: soundEnabled ? 'Mute sounds' : 'Enable sounds',

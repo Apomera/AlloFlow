@@ -244,34 +244,6 @@
       "reason": "Teacher generation pipeline (resource generation is a teacher action). [2026-11-04 line 9798]"
     },
     {
-      "file": "host_handlers_module.js",
-      "rule": "typeof-ai-gate",
-      "snippet": "('');}}};const csRegenerateItemImage=async item=>{if(!item||!item.id||typeof __d.callImagen!=='function')return;const run=__d.csBeginAsyncRun();if(!run)return;__d.setCsBusyId",
-      "class": "fine",
-      "reason": "Teacher-only call sites: concept-sort image regenerate/refine/auto-strip live in the editor branch (view_concept_sort: !isTeacherMode || isIndependentMode shows the learner start screen); poll suggestion is the organizer header path with a toast fallback. [2026-11-04 GAPS lane]"
-    },
-    {
-      "file": "host_handlers_module.js",
-      "rule": "typeof-ai-gate",
-      "snippet": "if(imageUrl&&__d.conceptSortAutoRemoveWords&&typeof __d.callGeminiImageEdit==='function'){try{const rawB64=String(imageUrl).split(',')[1];if(rawB64){const str",
-      "class": "fine",
-      "reason": "Teacher-only call sites: concept-sort image regenerate/refine/auto-strip live in the editor branch (view_concept_sort: !isTeacherMode || isIndependentMode shows the learner start screen); poll suggestion is the organizer header path with a toast fallback. [2026-11-04 GAPS lane]"
-    },
-    {
-      "file": "host_handlers_module.js",
-      "rule": "typeof-ai-gate",
-      "snippet": "illCurrent())return null;if(imageUrl&&__d.conceptSortAutoRemoveWords&&typeof __d.callGeminiImageEdit==='function'){try{const rawB64=String(imageUrl).split(',')[1];if(rawB64){const str",
-      "class": "fine",
-      "reason": "Teacher-only call sites: concept-sort image regenerate/refine/auto-strip live in the editor branch (view_concept_sort: !isTeacherMode || isIndependentMode shows the learner start screen); poll suggestion is the organizer header path with a toast fallback. [2026-11-04 GAPS lane]"
-    },
-    {
-      "file": "host_handlers_module.js",
-      "rule": "typeof-ai-gate",
-      "snippet": "sRefineItemImage=async(itemId,instructionOverride=null)=>{if(!itemId||typeof __d.callGeminiImageEdit!=='function')return;const items=__d.generatedContent&&__d.generatedContent.data&&_",
-      "class": "fine",
-      "reason": "Teacher-only call sites: concept-sort image regenerate/refine/auto-strip live in the editor branch (view_concept_sort: !isTeacherMode || isIndependentMode shows the learner start screen); poll suggestion is the organizer header path with a toast fallback. [2026-11-04 GAPS lane]"
-    },
-    {
       "file": "lesson_board_module.js",
       "rule": "typeof-ai-gate",
       "snippet": "if (typeof callImagen !== \"function\") throw Error(\"board-image-provider\");",
@@ -298,56 +270,6 @@
       "snippet": "if (typeof callGemini !== 'function') throw new Error('Math AI service is unavailable');",
       "class": "fine",
       "reason": "Library call-guard (throws); callers own the visibility gate. [2026-11-04 line 736]"
-    },
-    {
-      "file": "memory_aid_module.js",
-      "rule": "typeof-ai-gate",
-      "snippet": "}, \"aria-disabled\": !!busy || isProcessing || typeof callGemini !== \"function\" || card.essentialFacts.length === 0, disabled: typeof callGemini !==",
-      "class": "fine",
-      "reason": "Prop fn from the MemoryAidView host mount, which passes null under studentAiFeaturesHidden (S3 bare /app/ student card is a host gap, not this file). [2026-11-04 line 3500]"
-    },
-    {
-      "file": "memory_aid_module.js",
-      "rule": "typeof-ai-gate",
-      "snippet": "const aiFeedbackAvailable = typeof callGemini === \"function\";",
-      "class": "fine",
-      "reason": "Prop fn from the MemoryAidView host mount, which passes null under studentAiFeaturesHidden (S3 bare /app/ student card is a host gap, not this file). [2026-11-04 line 3448]"
-    },
-    {
-      "file": "memory_aid_module.js",
-      "rule": "typeof-ai-gate",
-      "snippet": "if (typeof callGemini !== \"function\") {",
-      "max": 3,
-      "class": "fine",
-      "reason": "Prop fn from the MemoryAidView host mount, which passes null under studentAiFeaturesHidden (S3 bare /app/ student card is a host gap, not this file). [2026-11-04 line 2627, 3093, 3114]"
-    },
-    {
-      "file": "memory_aid_module.js",
-      "rule": "typeof-ai-gate",
-      "snippet": "if (typeof callGeminiImageEdit !== \"function\") {",
-      "class": "fine",
-      "reason": "Prop fn from the MemoryAidView host mount, which passes null under studentAiFeaturesHidden (S3 bare /app/ student card is a host gap, not this file). [2026-11-04 line 3165]"
-    },
-    {
-      "file": "memory_aid_module.js",
-      "rule": "typeof-ai-gate",
-      "snippet": "if (typeof callGeminiVision !== \"function\") {",
-      "class": "fine",
-      "reason": "Prop fn from the MemoryAidView host mount, which passes null under studentAiFeaturesHidden (S3 bare /app/ student card is a host gap, not this file). [2026-11-04 line 3199]"
-    },
-    {
-      "file": "memory_aid_module.js",
-      "rule": "typeof-ai-gate",
-      "snippet": "if (typeof callImagen !== \"function\") {",
-      "class": "fine",
-      "reason": "Prop fn from the MemoryAidView host mount, which passes null under studentAiFeaturesHidden (S3 bare /app/ student card is a host gap, not this file). [2026-11-04 line 3132]"
-    },
-    {
-      "file": "memory_aid_module.js",
-      "rule": "typeof-ai-gate",
-      "snippet": "lGemini !== \"function\" || card.essentialFacts.length === 0, disabled: typeof callGemini !== \"function\" || card.essentialFacts.length === 0, \"aria-busy\": busy === \"fact-chec",
-      "class": "fine",
-      "reason": "Prop fn from the MemoryAidView host mount, which passes null under studentAiFeaturesHidden (S3 bare /app/ student card is a host gap, not this file). [2026-11-04 line 3500]"
     },
     {
       "file": "note_taking_templates_module.js",
@@ -421,13 +343,6 @@
       "reason": "Preceded by ctx.aiAvailable === false and ctx.callGemini._alloQrBlocked early returns; STEM ctx nulls unusable fns. [2026-11-04 line 86]"
     },
     {
-      "file": "stem_lab/stem_tool_datalab.js",
-      "rule": "typeof-ai-gate",
-      "snippet": "return !!(c.aiHintsEnabled && typeof c.callGemini === 'function');",
-      "class": "fine",
-      "reason": "`c` is the STEM ctx (nulls unusable fns); also requires aiHintsEnabled. [2026-11-04 line 1434]"
-    },
-    {
       "file": "stem_lab/stem_tool_forge.js",
       "rule": "typeof-ai-gate",
       "snippet": "if (typeof callGeminiFn !== 'function') return false;",
@@ -475,27 +390,6 @@
       "snippet": "const ytUrl = `https://generativelanguage.googleapis.com/v1beta/models/${resolvedGeminiModels.default}:generateContent`;",
       "class": "fine",
       "reason": "fetchAndCleanUrl computes cloudAiOk via __alloAiUsable(\"text\", geminiCaller); URL Context and YouTube transcript are skipped when false (standard import still runs). [2026-11-04 GAPS lane]"
-    },
-    {
-      "file": "video_studio_module.js",
-      "rule": "typeof-ai-gate",
-      "snippet": "} else if (typeof propsRef.current.callGemini === 'function') {",
-      "class": "fine",
-      "reason": "Video Studio iframe bridge handlers (teacher studio); respond ai-unavailable. [2026-11-04 line 4199]"
-    },
-    {
-      "file": "video_studio_module.js",
-      "rule": "typeof-ai-gate",
-      "snippet": "if (typeof propsRef.current.callGemini !== 'function') { iRespond({ error: 'ai-unavailable' }); return; }",
-      "class": "fine",
-      "reason": "Video Studio iframe bridge handlers (teacher studio); respond ai-unavailable. [2026-11-04 line 4263]"
-    },
-    {
-      "file": "video_studio_module.js",
-      "rule": "typeof-ai-gate",
-      "snippet": "if (typeof propsRef.current.callGemini !== 'function') { locRespond({ error: 'ai-unavailable' }); return; }",
-      "class": "fine",
-      "reason": "Video Studio iframe bridge handlers (teacher studio); respond ai-unavailable. [2026-11-04 line 4218]"
     },
     {
       "file": "video_studio_module.js",

@@ -354,8 +354,6 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('disabilityVoices
             borderLeft: '4px solid ' + _disBd('#f472b6')
           }
         },
-          h('button', { type: 'button', onClick: function() { if (typeof setSelHubTool === 'function') setSelHubTool(null); }, 'aria-label': 'Back to SEL Hub',
-            style: { background: _disHC ? '#000000' : (_disL ? '#ffffff' : 'rgba(255,255,255,0.06)'), border: '1px solid ' + _disBd('#334155'), borderRadius: 8, padding: '10px 14px', minHeight: 44, display: 'inline-flex', alignItems: 'center', cursor: 'pointer', color: _disFg('#cbd5e1'), fontSize: 14, fontWeight: 700, flexShrink: 0 } }, '← Back'),
           // Circular accent hero badge — same vocabulary as the rest
           // of the design system. 56px hero size matches School
           // Behavior Toolkit + TypingPractice drill-intro.

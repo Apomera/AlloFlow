@@ -22272,7 +22272,7 @@ if (typeof window !== 'undefined' && !(window.StemLab && window.StemLab.isRegist
     );
   }
 
-  if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.registerTool === 'function') window.StemLab.registerTool('learningLab', {
+  if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.registerTool === 'function') window.StemLab.registerTool('learningLab', { color: 'indigo',
     name: 'Learning Lab',
     icon: '\uD83D\uDCD3',
     category: 'life-skills',

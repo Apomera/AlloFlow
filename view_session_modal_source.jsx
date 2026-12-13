@@ -513,6 +513,7 @@ function SessionModal({
   handleSetShowSessionModalToFalse,
   isMailboxSession = false,
   mailboxJoinUrl = '',
+  onOpenLiveDock,
   onRequestEndSession,
   sessionData,
   setActiveSessionCode,
@@ -931,12 +932,12 @@ function SessionModal({
             <p className="text-xs text-amber-800 font-bold uppercase tracking-wider mb-1 text-center">{_alloS2T("session_modal.ui.scanned_qr_will_not_work_from", "Scanned QR will not work from this backend")}</p>
             <p className="text-xs text-amber-900">{tr('session.guide.canvas', 'Students open AlloFlow in Gemini Canvas using the 5-letter class code. For phones outside Canvas, use Live Class Share or Class Mailbox.')}</p>
             <ul className="mt-2 space-y-1.5 text-xs text-amber-900">
-              <li><b>{tr('session.guide.direct_badge', 'Direct · P2P')}</b>{' — '}{withMethod(
-                tr('session_modal.use_direct', 'End this session and open {method} to share pages by QR code, use timers and run quick checks without extra setup.'),
-                tr('live_share.title', 'Live Class Share (Direct P2P)'))}</li>
               <li><b>{tr('session.guide.google_title', 'Class Mailbox on school Wi-Fi')}</b>{' — '}{withMethod(
                 tr('session_modal.use_mailbox', 'End this session and start a {method}. Students can scan and join without an account.'),
                 tr('session_modal.ui.class_mailbox_qr_session', 'Class Mailbox QR session'))}</li>
+              <li><b>{tr('session.guide.direct_badge', 'Direct · P2P')}</b>{' — '}{withMethod(
+                tr('session_modal.use_direct', 'End this session and open {method} to share pages by QR code, use timers and run quick checks without extra setup.'),
+                tr('live_share.title', 'Live Class Share (Direct P2P)'))}</li>
               <li><b>{_alloS2T("session_modal.ui.students_who_have_gemini_access", "Students who have Gemini access:")}</b> {_alloS2T("session_modal.ui.share_your_canvas_link_as_usual", "share your Canvas link as usual, and give them the class code above to join from inside Canvas.")}</li>
             </ul>
             <details data-session-connection-help="true" className="mt-2 text-xs text-amber-900">
@@ -976,6 +977,19 @@ function SessionModal({
               className="w-full min-h-11 flex items-center justify-center gap-2 text-xs font-mono font-bold text-slate-600 hover:text-indigo-600 bg-white border border-slate-400 hover:border-indigo-200 rounded-lg p-2 transition-all motion-reduce:transition-none focus-visible:ring-2 focus-visible:ring-indigo-600"
             >
               {appId} {copiedTarget === 'host' ? <span className="font-sans text-emerald-800">✓ {tr('common.copied', 'Copied')}</span> : <Copy size={12} aria-hidden="true"/>}
+            </button>
+          </div>
+        )}
+        {!isProjectionMode && typeof onOpenLiveDock === 'function' && (
+          <div className="mb-4 text-center animate-in slide-in-from-bottom-2 motion-reduce:animate-none">
+            <button type="button"
+              data-session-open-live-dock="true"
+              onClick={() => onOpenLiveDock()}
+              className="w-full min-h-11 bg-indigo-900 hover:bg-indigo-950 text-white px-6 py-3.5 rounded-xl font-bold text-sm transition-all shadow-md flex items-center justify-center gap-3 focus-visible:ring-2 focus-visible:ring-indigo-600"
+            >
+              <span aria-hidden="true">🎛️</span>
+              <span className="flex-1 text-start">{tr('live_dock.title', 'Live Dashboard')}</span>
+              <ChevronRight size={18} className="opacity-70" aria-hidden="true"/>
             </button>
           </div>
         )}

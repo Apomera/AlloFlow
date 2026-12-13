@@ -2054,9 +2054,6 @@ window.SelHub = window.SelHub || {
         // ── Header ──
         h('div', { className: 'flex items-center justify-between' },
           h('div', { className: 'flex items-center gap-3' },
-            h('button', Object.assign({ type: 'button', 'aria-label': 'Back to SEL Hub', className: 'p-2 rounded-full hover:bg-teal-100 text-teal-700 transition-colors' }, ctx.a11yClick(function() { ctx.setSelHubTool(null); })),
-              h(ArrowLeft, { size: 20 })
-            ),
             h('div', null,
               h('h2', { className: 'text-xl font-black text-slate-100' }, '\u270a Civic Action & Hope'),
               h('p', { className: 'text-xs text-slate-300' }, 'Your feelings are valid. Your voice matters. Your actions count.')

@@ -2570,7 +2570,6 @@ window.SelHub = window.SelHub || {
 
         // Header
         h('div', { className: 'flex items-center gap-3' },
-          h('button', Object.assign({ type: 'button', 'aria-label': 'Back to SEL Hub', className: 'p-2 rounded-full hover:bg-cyan-900/60 text-cyan-300 transition-colors' }, ctx.a11yClick(function() { ctx.setSelHubTool(null); })), h(ArrowLeft, { size: 20 })),
           h('div', { className: 'flex-1' },
             h('h2', { className: 'text-xl font-black text-slate-100' }, '\uD83C\uDF0D Culture Explorer'),
             h('p', { className: 'text-xs text-slate-300' }, 'Every culture holds wisdom. What will you discover?')

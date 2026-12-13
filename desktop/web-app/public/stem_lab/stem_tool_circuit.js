@@ -3668,7 +3668,8 @@ window.StemLab = window.StemLab || {
         if(item.key){
           if(armed.id===item.id&&armed.key===item.key){clearMode();say('Connection cancelled.');return;}
           const p=components.find(p=>p.id===item.id);
-          connect(armed,circuitMapPorts(p).find(t=>t.key===item.key).node);
+          const port=p&&circuitMapPorts(p).find(t=>t.key===item.key);
+          if(port)connect(armed,port.node);
         }else if(typeof item.id==='string')connect(armed,item.id);
         else say('Choose a terminal ring on '+idLabel(item.id)+' to share its connection.');
         return;
@@ -19356,7 +19357,7 @@ function CircuitActiveLessonLab(props) {
     const byId=new Map(),restore=new Map();
     for(const [index,path] of match.entries()){
       let wire=path.wire,reverse=false;
-      if(colors[index])wire={...wire,color:board.wires.find(q=>q.id===path.last).color};
+      if(colors[index]){const lw=board.wires.find(q=>q.id===path.last);if(lw)wire={...wire,color:lw.color};}
       if(crossing){
         // Reuse both original wire IDs and positions in the drawing order.
         // For each route, keep the orientation at its surviving far end.
@@ -19458,7 +19459,7 @@ function CircuitActiveLessonLab(props) {
     const colors=React.useMemo(()=>{
       if(colorChoice||!pairing)return colorChoice;
       const [a,b]=options[pairIndex].match;
-      const color=id=>board.wires.find(w=>w.id===id).color;
+      const color=id=>board.wires.find(w=>w.id===id)?.color;
       // Prefer two distinct jackets. The learner can change either one.
       if(color(a.first)!==color(b.first))return [false,false];
       return color(b.last)!==color(a.first)?[false,true]:[color(a.last)!==color(b.first),false];
@@ -19665,12 +19666,12 @@ function CircuitActiveLessonLab(props) {
       const rows=new Set(eligible.map(c=>c.strip));
       return h('div',{className:'cf-lead-to'},
         many&&h('label',null,'Part or board',select('Destination part',current?.part,
-          board.parts.filter(p=>parts.has(p.id)).map(p=>[p.id,names[p.id]]),id=>move({pin:targets.find(c=>c.part===id).pin}))),
+          board.parts.filter(p=>parts.has(p.id)).map(p=>[p.id,names[p.id]]),id=>{const hit=targets.find(c=>c.part===id);if(hit)move({pin:hit.pin});})),
         strip?h(React.Fragment,null,
           h('label',null,'Connected strip',select('Destination strip',current.strip,Array.from(rows,k=>{
             const row=pins.filter(c=>c.strip===k);
             return [k,row[0].end+'–'+row.at(-1).end];
-          }),k=>move({pin:eligible.find(c=>c.strip===k).pin}))),
+          }),k=>{const hit=eligible.find(c=>c.strip===k);if(hit)move({pin:hit.pin});})),
           h('div',{className:'cf-lead-sockets',role:'group','aria-label':'Destination socket'},strip.row.map(c=>
             button(c.end,()=>move({pin:c.pin}),{key:c.pin,disabled:!open.has(c.pin),'aria-label':'Connect to '+c.label,
               'aria-pressed':c.pin===dest.pin,title:open.has(c.pin)?c.label:c.label+' · occupied'}))),
@@ -22728,7 +22729,7 @@ function CircuitActiveLessonLab(props) {
       const selectedSetting=part||readingBoard.parts.find(q=>q.id===focusedReading?.part)||(lights.length===1?lights[0]:null);
       const selectedName=names[selectedSetting?.id];
       const setting=duringTest?'Unplugged · '+wires.flatMap((w,i)=>muted.has(w.id)?[i+1]:[]).join(', '):testPreview?'Preview · '+testPreview.label:frame?cfSeconds(frame.time)+(frame.side==='before'||frame.side==='after'?' · '+frame.side:''):
-        previewing?'Preview · '+names[previewing.id]+' · '+Number(previewing.value.toPrecision(5))+' '+CF_PARTS[readingBoard.parts.find(p=>p.id===previewing.id).type][2]:
+        previewing?'Preview · '+names[previewing.id]+' · '+Number(previewing.value.toPrecision(5))+' '+(CF_PARTS[readingBoard.parts.find(p=>p.id===previewing.id)?.type]?.[2]||''):
         selectedSetting?.type==='flashlight'?selectedName+' · '+selectedSetting.rotation+'° · '+selectedSetting.value+'%':
         selectedSetting?.type==='selector'?selectedName+' · '+cfSelectorState(selectedSetting):
         selectedSetting&&['switch','button'].includes(selectedSetting.type)?selectedName+(selectedSetting.closed?' closed':' open'):
@@ -23377,7 +23378,7 @@ function CircuitActiveLessonLab(props) {
       h('strong',null,'Preview · '+testPreview.label+(Number.isFinite(testPreview.watts)?' · '+cfFormat(testPreview.watts,'W'):'')),
       button('Show original',()=>patch({scan:null}),{'aria-label':'Show original circuit'})):
       previewing&&h('div',{className:'cf-stage-preview'},
-      h('strong',null,'Preview · '+names[previewing.id]+' at '+Number(previewing.value.toPrecision(5))+' '+CF_PARTS[parts.find(p=>p.id===previewing.id).type][2]),
+      h('strong',null,'Preview · '+names[previewing.id]+' at '+Number(previewing.value.toPrecision(5))+' '+(CF_PARTS[parts.find(p=>p.id===previewing.id)?.type]?.[2]||'')),
       button('Show original',()=>patch({scan:null})));
     const timeBar=frame&&narrow&&!studio&&!targeted&&ui.probe==null&&!ui.multi&&!focusedReading&&!ui.pick;
     const timeTarget=timeBar&&scope.view;

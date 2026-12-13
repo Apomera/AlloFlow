@@ -5016,7 +5016,7 @@ window.StemLab = window.StemLab || {
           }
         },
           h('div', { style: { display: 'flex', alignItems: 'center', gap: 10, flexWrap: 'wrap', minWidth: 0, flex: '1 1 200px' } },
-            !ctx.embedded && h('button', { type: 'button', onClick: function() { if (typeof setStemLabTool === 'function') setStemLabTool(null); }, 'aria-label': t('stem.areamodel.back', 'Back'), style: heroBtnStyle },
+            !(ctx.embedded || ctx.hostOwnsBack) && h('button', { type: 'button', onClick: function() { if (typeof setStemLabTool === 'function') setStemLabTool(null); }, 'aria-label': t('stem.areamodel.back', 'Back'), style: heroBtnStyle },
               ArrowLeft ? h(ArrowLeft, { size: 18 }) : '←'),
             areaEmblem,
             h('div', { style: { minWidth: 0, flex: '1 1 140px' } },

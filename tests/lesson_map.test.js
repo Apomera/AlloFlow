@@ -459,28 +459,35 @@ describe('LessonMapRail seamless back-and-forth navigation', () => {
       aiTextAvailable: true,
     });
 
-    act(() => host.querySelector('[data-lesson-map-rail-live]').click());
-    expect(onOpenTeachLive).toHaveBeenCalledOnce();
-
     act(() => host.querySelector('[data-lesson-map-back]').click());
     expect(onBackToMap).toHaveBeenCalledOnce();
 
-    act(() => host.querySelector('[data-lesson-map-rail-item="simplified"]').click());
+    // Active resource is shown directly in the 1-row rail; clicking opens the resource switcher
+    act(() => host.querySelector('[data-lesson-map-rail-picker="simplified"]').click());
+    expect(host.querySelector('[data-lesson-map-rail-switcher-menu]')).toBeTruthy();
+    act(() => host.querySelector('[data-lesson-map-rail-switcher-menu] [data-lesson-map-rail-item="simplified"]').click());
     expect(onOpenResource).toHaveBeenCalledWith(item);
 
-    act(() => host.querySelector('[data-lesson-map-rail-item="math-fluency-probe"]').click());
+    act(() => host.querySelector('[data-lesson-map-rail-picker="simplified"]').click());
+    act(() => host.querySelector('[data-lesson-map-rail-switcher-menu] [data-lesson-map-rail-item="math-fluency-probe"]').click());
     expect(onOpenResource).toHaveBeenCalledWith(mathItem);
 
-    act(() => host.querySelector('[data-lesson-map-rail-next="glossary"]').click());
+    act(() => host.querySelector('[data-lesson-map-rail-picker="simplified"]').click());
+    act(() => host.querySelector('[data-lesson-map-rail-switcher-menu] [data-lesson-map-rail-next="glossary"]').click());
     expect(onGenerateNext).toHaveBeenCalledWith('glossary');
 
-    // Open "+ More" picker on rail and choose another unbuilt box directly
+    // Open "+ More" menu on rail for unbuilt boxes, Teach Live, and Full Workspace
     act(() => host.querySelector('[data-lesson-map-rail-more]').click());
     expect(host.querySelector('[data-lesson-map-rail-more-menu]')).toBeTruthy();
+    act(() => host.querySelector('[data-lesson-map-rail-live]').click());
+    expect(onOpenTeachLive).toHaveBeenCalledOnce();
+
+    act(() => host.querySelector('[data-lesson-map-rail-more]').click());
     act(() => host.querySelector('[data-lesson-map-rail-pick="quiz"]').click());
     expect(onGenerateNext).toHaveBeenCalledWith('quiz');
     expect(host.querySelector('[data-lesson-map-rail-more-menu]')).toBeNull();
 
+    act(() => host.querySelector('[data-lesson-map-rail-more]').click());
     act(() => host.querySelector('[data-lesson-map-rail-full]').click());
     expect(onExitToFullWorkspace).toHaveBeenCalledOnce();
   });
@@ -2686,12 +2693,12 @@ describe('Lesson Map generation subtypes & Step 4 Curriculum Audit action', () =
         onOpenResource,
         aiTextAvailable: true,
       });
-      const railMore = host.querySelector('[data-lesson-map-rail-more]');
-      expect(railMore.textContent).toContain('+ More (1)');
-      act(() => railMore.click());
-      const overflowPick = host.querySelector('[data-lesson-map-rail-overflow-open="outline"]');
-      expect(overflowPick).toBeTruthy();
-      act(() => overflowPick.click());
+      const railPicker = host.querySelector('[data-lesson-map-rail-picker="dbq"]');
+      expect(railPicker).toBeTruthy();
+      act(() => railPicker.click());
+      const switcherPick = host.querySelector('[data-lesson-map-rail-switcher-menu] [data-lesson-map-rail-item="outline"]');
+      expect(switcherPick).toBeTruthy();
+      act(() => switcherPick.click());
       expect(onOpenResource).toHaveBeenCalledWith(extra4[0]);
     } finally {
       Object.defineProperty(navigator, 'clipboard', { configurable: true, value: origClipboard });
@@ -4248,6 +4255,7 @@ describe('Lesson Map hardening pass — flow, batch, bilingual, intent, popup & 
       aiTextAvailable: true,
     });
     expect(host.querySelector('[data-lesson-map-rail-item="gemini-bridge"]').textContent).toContain('Interactive Simulation');
-    expect(host.querySelector('[data-lesson-map-rail-item="math-fluency-probe"]').textContent).toContain('Math Fluency');
+    act(() => host.querySelector('[data-lesson-map-rail-picker="gemini-bridge"]').click());
+    expect(host.querySelector('[data-lesson-map-rail-switcher-menu] [data-lesson-map-rail-item="math-fluency-probe"]').textContent).toContain('Math Fluency');
   });
 });

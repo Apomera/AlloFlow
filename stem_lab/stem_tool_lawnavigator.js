@@ -617,7 +617,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('lawNavigator')
               done();
             },
             isSpeaking,
-            isSpeaking ? __alloT('stem.lawNav.stop_reading', 'Stop reading aloud') : __alloT('stem.lawNav.read_aloud', 'Read this section aloud')
+            isSpeaking ? __alloT('stem.lawNav.stop_reading_aria', 'Stop reading aloud') : __alloT('stem.lawNav.read_aloud_aria', 'Read this section aloud')
           ) : null
         );
       }

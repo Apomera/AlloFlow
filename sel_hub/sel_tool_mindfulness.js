@@ -22179,11 +22179,14 @@ var VISUAL_ANCHORS = [
         { id: 'log',        label: '\uD83D\uDCCA Log' }
       ];
 
+      var extraMinTabs = tabs.slice(8);
+      var showMoreMinTabs = !!d.showMoreTabs || extraMinTabs.some(function(t) { return t.id === activeTab; });
+      var visibleMinTabs = (showMoreMinTabs || extraMinTabs.length === 0) ? tabs : tabs.slice(0, 8);
       var tabBar = h('div', {
-        style: { display: 'flex', gap: 2, padding: '10px 12px', borderBottom: '1px solid #334155', overflowX: 'auto', WebkitOverflowScrolling: 'touch' }
+        style: { display: 'flex', gap: 2, padding: '10px 12px', borderBottom: '1px solid #334155', overflowX: 'auto', WebkitOverflowScrolling: 'touch', alignItems: 'center' }
       },
         h('div', { role: 'tablist', 'aria-label': 'Mindfulness tabs', style: { display: 'flex', gap: 2 } },
-          tabs.map(function(tab) {
+          visibleMinTabs.map(function(tab) {
           var isActive = activeTab === tab.id;
           return h('button', { type: 'button', 'aria-label': tab.label,
             key: tab.id,
@@ -22202,6 +22205,12 @@ var VISUAL_ANCHORS = [
           }, tab.label);
           })
         ),
+        extraMinTabs.length > 0 && h('button', {
+          key: '__more', type: 'button', 'data-sel-more-tabs': 'true',
+          'aria-expanded': showMoreMinTabs ? 'true' : 'false',
+          onClick: function() { upd('showMoreTabs', !showMoreMinTabs); },
+          style: { padding: '7px 12px', borderRadius: 8, border: '1px dashed #475569', cursor: 'pointer', background: 'transparent', color: _minFg('#cbd5e1'), fontWeight: 600, fontSize: 12, whiteSpace: 'nowrap', flexShrink: 0 }
+        }, showMoreMinTabs ? '\u25BE Fewer tabs' : '\u25B8 More (' + extraMinTabs.length + ')'),
         h('button', { type: 'button', 'aria-label': 'Sound effects', 'aria-pressed': !!soundEnabled,
           onClick: function() { upd('soundEnabled', !soundEnabled); },
           title: soundEnabled ? 'Mute sounds' : 'Enable sounds',

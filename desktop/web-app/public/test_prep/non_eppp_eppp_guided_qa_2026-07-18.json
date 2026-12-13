@@ -122,7 +122,7 @@
   },
   "snapshot": {
     "algorithm": "sha256",
-    "sha256": "68598118c88c67ec366bccaeca0385a7240c5e6c33157050f7fc52a8ad7845a1",
+    "sha256": "b0c85fa9c0a9e8b3e7ade1c7e8cfa8cc5a09f5ba3b551b3eba510a70f65c3a2a",
     "dependencyCount": 125,
     "dependencies": [
       {
@@ -447,7 +447,7 @@
       },
       {
         "path": "test_prep/reference_catalog.json",
-        "sha256": "1dd8441cbc4aa74a5313f9d4f0cdb3d93078bc93a88cf5a785d9f7d6b27e3068"
+        "sha256": "d09ee90944d597fc43e31c1e352f0597ba37327cb868f634316af139c5672cdc"
       },
       {
         "path": "test_prep/school_counselor_5422_learning_library_qa.json",

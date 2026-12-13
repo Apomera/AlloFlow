@@ -15,6 +15,7 @@ function ResourceClarityFooter({
   hasPrev,
   hasNext,
   onNavigate,
+  hideNavButtons = false,
   t
 }) {
   const text = (key, fallback, params) => {
@@ -155,8 +156,8 @@ function ResourceClarityFooter({
     "aria-label": text('resource_nav.label', 'Resource navigation')
   }, /*#__PURE__*/React.createElement("div", {
     "data-resource-nav-row": true,
-    className: "grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5"
-  }, /*#__PURE__*/React.createElement("button", {
+    className: hideNavButtons && !sync ? 'flex flex-wrap items-center justify-center gap-x-3 gap-y-0.5' : 'grid grid-cols-2 sm:grid-cols-[minmax(0,1fr)_auto_minmax(0,1fr)] items-center gap-x-2 gap-y-0.5'
+  }, (!hideNavButtons || !!sync) && /*#__PURE__*/React.createElement("button", {
     type: "button",
     disabled: !hasPrev || !!sync,
     onClick: () => navigate('prev'),
@@ -169,7 +170,7 @@ function ResourceClarityFooter({
   }, "\u2039 "), previous ? /*#__PURE__*/React.createElement("span", {
     "aria-hidden": "true"
   }, title(previous)) : text('resource_nav.previous', 'Previous resource')), /*#__PURE__*/React.createElement("div", {
-    className: "order-1 col-span-2 sm:order-2 sm:col-span-1 flex flex-wrap sm:flex-col items-center justify-center gap-x-2 text-center min-w-0"
+    className: hideNavButtons && !sync ? 'flex flex-wrap items-center justify-center gap-x-3 text-center min-w-0' : 'order-1 col-span-2 sm:order-2 sm:col-span-1 flex flex-wrap sm:flex-col items-center justify-center gap-x-2 text-center min-w-0'
   }, /*#__PURE__*/React.createElement("span", {
     className: "text-xs font-semibold text-slate-700 whitespace-nowrap"
   }, text('resource_nav.counter', 'Resource {current} of {total}', {
@@ -179,7 +180,7 @@ function ResourceClarityFooter({
     "data-resource-sharing-check": true,
     className: "text-xs text-slate-900"
   }, /*#__PURE__*/React.createElement("summary", {
-    className: 'min-h-6 cursor-pointer rounded px-1 font-semibold focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (attention ? 'text-amber-900' : 'text-slate-700')
+    className: 'min-h-11 inline-flex items-center cursor-pointer rounded px-2 font-semibold focus-visible:ring-2 focus-visible:ring-indigo-600 ' + (attention ? 'text-amber-900' : 'text-slate-700')
   }, text('resource_check.title', 'Before sharing'), attention ? ' · ' + attention : ''), /*#__PURE__*/React.createElement("div", {
     className: "absolute inset-x-2 bottom-full z-20 mb-1 max-h-[50vh] overflow-auto rounded-lg border border-slate-300 bg-white p-3 text-start text-sm shadow-lg"
   }, /*#__PURE__*/React.createElement("p", {
@@ -194,8 +195,8 @@ function ResourceClarityFooter({
   }, text('resource_check.no_flags', 'No concerns were found by these limited checks.')), /*#__PURE__*/React.createElement("p", {
     className: "mt-2 text-xs text-slate-700"
   }, text('resource_check.manual', 'Preview the student view. Confirm that instructions, linked activities, audio, and sharing settings work for your learners.'))))), /*#__PURE__*/React.createElement("div", {
-    className: "order-3 flex min-w-0 items-center justify-end gap-1"
-  }, /*#__PURE__*/React.createElement("button", {
+    className: hideNavButtons && !sync ? 'flex items-center justify-end gap-1' : 'order-3 flex min-w-0 items-center justify-end gap-1'
+  }, (!hideNavButtons || !!sync) && /*#__PURE__*/React.createElement("button", {
     type: "button",
     disabled: !hasNext || !!sync,
     onClick: () => navigate('next'),
@@ -227,7 +228,7 @@ function ResourceClarityFooter({
     type: "button",
     "data-resource-nav-show": true,
     onClick: e => setNavHidden(e, false),
-    className: "min-h-6 rounded px-2 text-xs font-semibold text-indigo-800 hover:underline focus-visible:ring-2 focus-visible:ring-indigo-600"
+    className: "min-h-11 inline-flex items-center rounded px-3 text-xs font-semibold text-indigo-800 hover:underline focus-visible:ring-2 focus-visible:ring-indigo-600"
   }, text('resource_nav.show', 'Show resource navigation'), attention ? ' · ' + attention : '')));
 }
 function ResourceSeedNotice(props) {

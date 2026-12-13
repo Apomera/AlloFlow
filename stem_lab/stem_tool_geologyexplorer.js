@@ -9441,7 +9441,7 @@ function updateCoreRig3d(dt3d) {
     };
   } catch (e) {}
 
-  window.StemLab.registerTool('geologyExplorer', {
+  window.StemLab.registerTool('geologyExplorer', { color: 'amber',
     name: 'Geology Explorer',
     icon: '⛰️',
     desc: 'Excavate a 3D crust cross-section, identify rocks, read layers, and find the pluton that cuts through them.',

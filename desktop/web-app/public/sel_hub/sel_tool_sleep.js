@@ -262,8 +262,6 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('sleep'))) {
 
       function header() {
         return h('div', { className: 'no-print', style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' } },
-          h('button', { type: 'button', onClick: function() { if (typeof setSelHubTool === 'function') setSelHubTool(null); }, 'aria-label': 'Back to SEL Hub',
-            style: { background: _sleHC ? '#000000' : (_sleL ? '#ffffff' : 'rgba(255,255,255,0.05)'), border: '1px solid ' + _sleBd('#334155'), borderRadius: 8, padding: '10px 14px', minHeight: 44, display: 'inline-flex', alignItems: 'center', cursor: 'pointer', color: _sleFg('#cbd5e1'), fontSize: 14, fontWeight: 700 } }, '← Back'),
           h('div', { style: { flex: 1, minWidth: 260 } },
             h('h2', { style: { margin: 0, color: _sleFg('#a5b4fc'), fontSize: 22, fontWeight: 900 } }, '😴 Sleep & Rest'),
             h('div', { style: { fontSize: 12, color: _sleFg('#94a3b8'), marginTop: 4, lineHeight: 1.5 } }, 'The most under-rated public-health intervention.')

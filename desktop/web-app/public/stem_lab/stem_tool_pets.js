@@ -3863,7 +3863,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // SECTION 8: TOOL REGISTRATION + RENDER (helpers + view router)
   // Render functions added in subsequent edits.
   // ─────────────────────────────────────────────────────────
-  window.StemLab.registerTool('petsLab', {
+  window.StemLab.registerTool('petsLab', { color: 'amber',
     name: 'Science of Pets Lab',
     icon: '🐾',
     category: 'life-earth-science',

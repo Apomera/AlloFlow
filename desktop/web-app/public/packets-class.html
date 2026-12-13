@@ -250,21 +250,24 @@
     </div>
     <details id="connected">
       <summary>Make private links with automatic returns · Pilot</summary>
-      <p>Use a school-approved full Class Mailbox. Try fictional students first. The mailbox stores each lesson with its code name, supports and materials. Finishing sends answers, time and help used back to that mailbox.</p>
-      <p class="brief" id="recording-link" hidden>The mailbox will also store the sentence recordings in each reading lesson.</p>
+      <p>Works with <b>Mailbox Lite</b> (same-day class, up to 6 hours, encrypted on devices, no Google Drive warning) or a <b>Full Class Mailbox</b> (1–14 days, Drive-backed, supports audio recordings). Try fictional students first. Finishing sends answers, time and help used back automatically.</p>
+      <p class="brief" id="recording-link" hidden>Sentence recordings require a Full Class Mailbox (Drive-backed) or offline files.</p>
       <p>Anyone with a link can open and submit that lesson until it closes. Share each link privately. Links do not verify a student’s identity.</p>
       <div id="credentials">
         <p id="reconnect-note" class="brief" hidden></p>
+        <button class="btn" id="use-saved-mailbox" type="button" hidden>Use my saved AlloFlow Mailbox</button>
         <label for="endpoint">Class Mailbox web app address</label>
         <input id="endpoint" type="url" autocomplete="off" spellcheck="false" placeholder="https://script.google.com/macros/s/…/exec">
         <label for="owner">Admin token (private)</label>
         <input id="owner" type="password" autocomplete="off" spellcheck="false">
-        <p class="small">Use the matching address and admin token from your own AlloFlow Class Mailbox setup, version 29 or later. Check both the Packets site and mailbox address before entering the token. This connection lasts only in this tab.</p>
+        <p class="small">Paste the address and admin token from your AlloFlow Mailbox Lite or Full Class Mailbox (v29+). Check both the Packets site and mailbox address before entering the token. This connection lasts only in this tab.</p>
         <button class="btn" id="connect">Connect to my mailbox</button>
       </div>
       <div id="publishing" hidden>
+        <p id="mailbox-mode-note" class="small" hidden></p>
         <label for="life">Keep links open for</label>
         <select id="life"><option value="1">1 day</option><option selected value="7">7 days</option><option value="14">14 days</option></select>
+        <label id="lite-pin-opt" class="small" hidden><input type="checkbox" id="lite-use-pin"> Require a 4-digit class PIN on the board for the shared class QR/link</label>
         <div class="actions"><button class="btn btn-primary" id="publish">Create student links</button><button class="bare" id="cancel">Disconnect</button></div>
       </div>
     </details>
@@ -295,6 +298,16 @@
     </div>
     <input type="file" id="return-files" multiple accept=".json,.zip,.csv" hidden>
     <p id="receipt" role="status" class="small"></p>
+    <section id="lite-class-qr" class="brief" hidden aria-labelledby="lite-class-qr-title">
+      <h3 id="lite-class-qr-title">One QR or link for the whole class</h3>
+      <p id="lite-class-qr-desc" class="small">Students scan this QR (or open the copied class link on Chromebooks/laptops), pick their code name, and get their own assigned practice.</p>
+      <p id="lite-class-pin-banner" class="small" hidden></p>
+      <div class="class-tools">
+        <button class="btn btn-primary" id="show-class-qr" type="button">Show class QR</button>
+        <button class="btn" id="copy-class-link" type="button">Copy class link</button>
+      </div>
+      <p id="lite-class-qr-status" class="small" role="status" aria-live="polite"></p>
+    </section>
     <p id="file-report" role="status" class="small" hidden></p>
     <div id="return-filters" role="group" aria-label="Show lessons">
       <button type="button" id="view-all" aria-pressed="true">All</button>

@@ -6014,7 +6014,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
   // SECTION 4: REGISTER TOOL
   // ─────────────────────────────────────────────────────────
 
-  window.StemLab.registerTool('typingPractice', {
+  window.StemLab.registerTool('typingPractice', { color: 'sky',
     name: 'Typing Practice',
     icon: '⌨️',
     category: 'life-skills',

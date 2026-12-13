@@ -544,8 +544,6 @@
 
       function header() {
         return h('div', { className: 'no-print', style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' } },
-          h('button', { type: 'button', onClick: function() { setSelHubTool(null); }, 'aria-label': 'Back to SEL Hub',
-            style: { background: _cpHC ? '#000000' : (_cpL ? '#f1f5f9' : 'rgba(255,255,255,0.05)'), border: '1px solid ' + _cpBd('#334155'), borderRadius: 8, padding: '10px 14px', minHeight: 44, cursor: 'pointer', color: _cpFg('#cbd5e1'), fontSize: 14 } }, '← Back'),
           h('div', { style: { flex: 1, minWidth: 260 } },
             h('h2', { style: { margin: 0, color: _cpFg('#7dd3fc'), fontSize: 22, fontWeight: 900 } }, '🪑 Crew Protocols'),
             h('div', { style: { fontSize: 12, color: _cpFg('#94a3b8'), marginTop: 4, lineHeight: 1.5 } }, 'A library of structured group formats for Crew, advisory, and homeroom.')

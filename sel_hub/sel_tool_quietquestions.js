@@ -228,8 +228,6 @@
       // ─── Header ───
       function header() {
         return h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' } },
-          h('button', { type: 'button', onClick: function() { if (typeof setSelHubTool === 'function') setSelHubTool(null); }, 'aria-label': 'Back to SEL Hub',
-            style: { minHeight: 44, display: 'inline-flex', alignItems: 'center', background: _qqSoftBg('rgba(255,255,255,0.05)', '#f1f5f9'), border: '1px solid ' + _qqBd('#334155'), borderRadius: 8, padding: '10px 14px', cursor: 'pointer', color: _qqFg('#cbd5e1'), fontSize: 14, fontWeight: 700 } }, '← Back'),
           h('div', { style: { flex: 1, minWidth: 260 } },
             h('h2', { style: { margin: 0, color: _qqFg('#c4b5fd'), fontSize: 22, fontWeight: 900 } }, '🌒 Quiet Questions'),
             h('div', { style: { fontSize: 12, color: _qqFg('#94a3b8'), marginTop: 4, lineHeight: 1.5 } }, 'A weekly inner inquiry practice. One question, seven days.')

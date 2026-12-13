@@ -2191,7 +2191,7 @@ if (!(window.StemLab.isRegistered && window.StemLab.isRegistered('bikeLab'))) {
   // SECTION 4: REGISTER TOOL & TOP-LEVEL RENDER
   // ─────────────────────────────────────────────────────────
 
-  window.StemLab.registerTool('bikeLab', {
+  window.StemLab.registerTool('bikeLab', { color: 'emerald',
     name: 'BikeLab: Physics & Repair',
     icon: '🚲',
     category: 'life-skills',

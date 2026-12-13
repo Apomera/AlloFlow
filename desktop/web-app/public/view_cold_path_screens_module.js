@@ -912,7 +912,7 @@ function ClassroomReadiness({
     "aria-atomic": "true"
   }, report?.busy && /*#__PURE__*/React.createElement("p", null, tx('session.readiness.checking', 'Checking…')), report && !report.busy && /*#__PURE__*/React.createElement("div", {
     className: "mt-2 space-y-1"
-  }, /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("b", null, tx('session.readiness.direct', 'Live Class Share')), " \xB7 ", ready ? report.limited ? tx('session.readiness.limited', 'Browser and relay responded. Network paths look limited. Test another device.') : tx('session.readiness.first', 'Browser and relay responded. Confirm student access with a second device.') : !report.channel ? tx('session.readiness.browser', 'Could not confirm browser support for direct sharing.') : tx('session.readiness.relay', 'Browser passed. Check the handshake relay in Live Class Share.')), /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("b", null, tx('session.readiness.mailbox', 'Class Mailbox')), " \xB7 ", mailbox[report.mailbox]), /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("b", null, tx('session.readiness.standard_label', 'Standard')), " \xB7 ", standardHint), !ready && /*#__PURE__*/React.createElement("p", {
+  }, /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("b", null, tx('session.readiness.mailbox', 'Class Mailbox')), " \xB7 ", mailbox[report.mailbox]), /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("b", null, tx('session.readiness.direct', 'Live Class Share')), " \xB7 ", ready ? report.limited ? tx('session.readiness.limited', 'Browser and relay responded. Network paths look limited. Test another device.') : tx('session.readiness.first', 'Browser and relay responded. Confirm student access with a second device.') : !report.channel ? tx('session.readiness.browser', 'Could not confirm browser support for direct sharing.') : tx('session.readiness.relay', 'Browser passed. Check the handshake relay in Live Class Share.')), /*#__PURE__*/React.createElement("p", null, /*#__PURE__*/React.createElement("b", null, tx('session.readiness.standard_label', 'Standard')), " \xB7 ", standardHint), !ready && /*#__PURE__*/React.createElement("p", {
     className: "font-bold"
   }, report.mailbox === 'lite' || report.mailbox === 'full' ? tx('session.readiness.try_mailbox', 'Try your saved Class Mailbox below.') : tx('session.readiness.backup', 'Try a configured Standard session or use a lesson file under Other ways.'))), trial && /*#__PURE__*/React.createElement("p", {
     className: "mt-2 font-bold"
@@ -1037,7 +1037,29 @@ function SessionStartOptionsView(props) {
     route: route
   }), /*#__PURE__*/React.createElement("div", {
     className: "space-y-3"
-  }, typeof onOpenLiveShare === 'function' && /*#__PURE__*/React.createElement("button", {
+  }, /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-session-start-card": "true",
+    "data-session-start-mailbox": "true",
+    "data-session-start-primary": "mailbox",
+    onClick: () => {
+      setShowSessionStartOptions(false);
+      setMbPanelOpen(true);
+    },
+    className: card + ' border-emerald-400 bg-emerald-50 hover:border-emerald-600 hover:bg-emerald-100'
+  }, /*#__PURE__*/React.createElement("span", {
+    className: line + ' text-emerald-950'
+  }, /*#__PURE__*/React.createElement("span", null, tx('mailbox.class_mailbox_qr_session', 'Class Mailbox QR session'), " ", /*#__PURE__*/React.createElement("span", {
+    className: "text-xs font-bold text-emerald-800"
+  }, tx('common.recommended', '(Recommended)'))), /*#__PURE__*/React.createElement("span", {
+    className: tag + ' bg-emerald-700'
+  }, mailboxLabel)), /*#__PURE__*/React.createElement("span", {
+    className: detail + ' text-emerald-950'
+  }, /*#__PURE__*/React.createElement("b", null, tx('session.guide.lite', 'Mailbox Lite')), " \xB7 ", tx('session.guide.lite_use', 'Encrypted live content, polls and quizzes. No Drive storage.')), /*#__PURE__*/React.createElement("span", {
+    className: detail + ' text-emerald-900'
+  }, tx('session.guide.mailbox', 'For Wi-Fi that blocks direct connections. Requires an approved Google Apps Script deployment. Students join by QR or link without a Google sign-in.')), /*#__PURE__*/React.createElement("span", {
+    className: "block text-xs leading-relaxed text-emerald-950 mt-1"
+  }, /*#__PURE__*/React.createElement("b", null, tx('session.guide.full', 'Full Mailbox')), " \xB7 ", tx('session.guide.full_use', 'Live sessions plus hosted homework and submissions in Google Drive.'))), typeof onOpenLiveShare === 'function' && /*#__PURE__*/React.createElement("button", {
     type: "button",
     "data-session-start-card": "true",
     "data-session-start-live-share": true,
@@ -1045,33 +1067,17 @@ function SessionStartOptionsView(props) {
       setShowSessionStartOptions(false);
       onOpenLiveShare();
     },
-    className: card + ' border-teal-400 bg-teal-50 hover:border-teal-600 hover:bg-teal-100'
+    className: card + ' border-teal-200 bg-teal-50 hover:border-teal-400 hover:bg-teal-100'
   }, /*#__PURE__*/React.createElement("span", {
     className: line + ' text-teal-950'
   }, /*#__PURE__*/React.createElement("span", null, tx('live_share.simple_title', 'Share to students by QR')), /*#__PURE__*/React.createElement("span", {
     className: tag + ' bg-teal-700'
   }, tx('session.guide.direct_badge', 'Direct · P2P'))), /*#__PURE__*/React.createElement("span", {
     className: detail + ' text-teal-900'
-  }, tx('session.guide.direct', 'Try Live Class Share first for pages, timers and quick check-ins. No student accounts or mailbox setup. If the link opens but devices cannot connect, try Class Mailbox.'))), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    "data-session-start-card": "true",
-    "data-session-start-mailbox": "true",
-    onClick: () => {
-      setShowSessionStartOptions(false);
-      setMbPanelOpen(true);
-    },
-    className: card + ' border-emerald-200 bg-emerald-50 hover:border-emerald-400 hover:bg-emerald-100'
-  }, /*#__PURE__*/React.createElement("span", {
-    className: line + ' text-emerald-950'
-  }, /*#__PURE__*/React.createElement("span", null, tx('mailbox.class_mailbox_qr_session', 'Class Mailbox QR session')), /*#__PURE__*/React.createElement("span", {
-    className: tag + ' bg-emerald-700'
-  }, mailboxLabel)), /*#__PURE__*/React.createElement("span", {
-    className: detail + ' text-emerald-900'
-  }, tx('session.guide.mailbox', 'For Wi-Fi that blocks direct connections. Requires an approved Google Apps Script deployment. Students join by QR or link without a Google sign-in.')), /*#__PURE__*/React.createElement("span", {
-    className: detail + ' text-emerald-950'
-  }, /*#__PURE__*/React.createElement("b", null, tx('session.guide.lite', 'Mailbox Lite')), " \xB7 ", tx('session.guide.lite_use', 'Encrypted live content, polls and quizzes. No Drive storage.')), /*#__PURE__*/React.createElement("span", {
-    className: "block text-xs leading-relaxed text-emerald-950"
-  }, /*#__PURE__*/React.createElement("b", null, tx('session.guide.full', 'Full Mailbox')), " \xB7 ", tx('session.guide.full_use', 'Live sessions plus hosted homework and submissions in Google Drive.'))), /*#__PURE__*/React.createElement("section", {
+  }, tx('session.guide.direct', 'Try Live Class Share first for pages, timers and quick check-ins. No student accounts or mailbox setup. If the link opens but devices cannot connect, try Class Mailbox.')), /*#__PURE__*/React.createElement("span", {
+    "data-session-start-p2p-limits": "true",
+    className: detail + ' text-teal-950'
+  }, tx('live_share.default_relay_note', 'Using the shared test relay (signal.alloflow.dev) — great for trying Live Class Share right away. For regular classroom use, districts can deploy their own 3-minute Cloudflare Worker relay below.'))), /*#__PURE__*/React.createElement("section", {
     "aria-labelledby": "session-standard-heading"
   }, /*#__PURE__*/React.createElement("h3", {
     id: "session-standard-heading",

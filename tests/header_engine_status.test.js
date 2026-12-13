@@ -122,7 +122,7 @@ describe('one engine control in both header layouts', () => {
     expect(text.indexOf('Ollama')).toBeGreaterThan(-1);
     expect(text.indexOf('Ollama')).toBeLessThan(text.indexOf('header.engine_kokoro_name'));
     expect(pill().getAttribute('aria-label')).toContain('header.active_engines_heading');
-    expect(pill().className).toContain('min-h-6');
+    expect(pill().className).toContain('min-h-11');
     expect(pill().className).not.toContain('text-[10px]');
   });
 });

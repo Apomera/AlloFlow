@@ -202,8 +202,6 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('healthyRelations
 
       function header() {
         return h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' } },
-          h('button', { type: 'button', onClick: function() { if (typeof setSelHubTool === 'function') setSelHubTool(null); }, 'aria-label': 'Back to SEL Hub',
-            style: { background: 'rgba(255,255,255,0.05)', border: '1px solid ' + _hreBd('#334155'), borderRadius: 8, padding: '6px 10px', minHeight: 44, cursor: 'pointer', color: _hreFg('#cbd5e1'), fontSize: 14 } }, '← Back'),
           h('div', { style: { flex: 1, minWidth: 260 } },
             h('h2', { style: { margin: 0, color: _hreFg('#f9a8d4'), fontSize: 22, fontWeight: 900 } }, '💞 Healthy Relationships'),
             h('div', { style: { fontSize: 12, color: _hreFg('#94a3b8'), marginTop: 4, lineHeight: 1.5 } }, 'The spectrum, the consent basics, the safety map.')

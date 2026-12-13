@@ -725,18 +725,24 @@ function EducatorHubModal(props) { if (props && typeof props.t === 'function') _
                 />
                 {hubQuery && <button type="button" data-help-key="educator_hub_search_clear" onClick={() => { setHubQuery(''); try { document.getElementById('educator-hub-search')?.focus(); } catch (_) {} }} className="min-h-11 px-3 rounded-xl border border-slate-300 bg-white text-sm font-bold text-slate-700 hover:bg-slate-50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600">{tr('hub.clear_search', 'Clear')}</button>}
                 <button type="button" data-help-key="educator_hub_favorites_only" aria-pressed={hubFavoritesOnly} onClick={() => setHubFavoritesOnly((value) => !value)} className={`min-h-11 px-3 rounded-xl border text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${hubFavoritesOnly ? 'border-amber-700 bg-amber-700 text-white hover:bg-amber-800' : 'border-amber-300 bg-amber-50 text-amber-800 hover:bg-amber-100'}`}>{hubFavoritesOnly ? '★ ' : '☆ '}{tr('hub.favorites_only', 'Favorites')}</button>
-                <button type="button" data-help-key="educator_hub_manage_favorites" aria-expanded={hubManageFavorites} onClick={() => setHubManageFavorites((value) => !value)} className={`min-h-11 px-3 rounded-xl border text-sm font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${hubManageFavorites ? 'border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}>{tr('hub.manage_favorites', 'Manage favorites')}</button>
               </div>
-              <div className="flex flex-wrap items-center gap-2">
-                <label htmlFor="educator-hub-role" className="text-xs font-bold text-slate-600">{tr('hub.role_label', 'Recommendations for')}</label>
-                <select id="educator-hub-role" data-help-key="educator_hub_role" value={hubRoleKey} onChange={(event) => setHubRoleOverride(event.target.value)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
-                    <option value="educator">{tr('hub.role_educator', 'Educators')}</option>
-                    <option value="clinician">{tr('hub.role_clinician', 'Clinicians')}</option>
-                    <option value="leader">{tr('hub.role_leader', 'Leaders')}</option>
-                    <option value="student">{tr('hub.role_student', 'Students')}</option>
-                    <option value="family">{tr('hub.role_family', 'Families')}</option>
-                </select>
-              </div>
+              <details data-hub-more-options="true" open={hubManageFavorites || undefined} className="rounded-xl border border-slate-200 bg-slate-50/70 px-3 py-1.5">
+                <summary className="cursor-pointer select-none min-h-11 flex items-center justify-between gap-2 text-xs font-bold text-slate-700">
+                  <span>{tr('common.more_options', 'More options')}</span>
+                  <span className="text-[11px] font-medium text-slate-600">{hubRoleLabel}</span>
+                </summary>
+                <div className="mt-2 pb-1.5 flex flex-wrap items-center gap-2">
+                  <label htmlFor="educator-hub-role" className="text-xs font-bold text-slate-600">{tr('hub.role_label', 'Recommendations for')}</label>
+                  <select id="educator-hub-role" data-help-key="educator_hub_role" value={hubRoleKey} onChange={(event) => setHubRoleOverride(event.target.value)} className="min-h-11 rounded-lg border border-slate-300 bg-white px-2 text-xs font-bold text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500">
+                      <option value="educator">{tr('hub.role_educator', 'Educators')}</option>
+                      <option value="clinician">{tr('hub.role_clinician', 'Clinicians')}</option>
+                      <option value="leader">{tr('hub.role_leader', 'Leaders')}</option>
+                      <option value="student">{tr('hub.role_student', 'Students')}</option>
+                      <option value="family">{tr('hub.role_family', 'Families')}</option>
+                  </select>
+                  <button type="button" data-help-key="educator_hub_manage_favorites" aria-expanded={hubManageFavorites} onClick={() => setHubManageFavorites((value) => !value)} className={`min-h-11 px-3 rounded-xl border text-xs font-bold transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-indigo-600 ${hubManageFavorites ? 'border-indigo-300 bg-indigo-50 text-indigo-800 hover:bg-indigo-100' : 'border-slate-300 bg-white text-slate-700 hover:bg-slate-50'}`}>{tr('hub.manage_favorites', 'Manage favorites')}</button>
+                </div>
+              </details>
               {hubSections.length >= 2 && (
                 <div data-hub-section-filter-bar="true" data-help-key="educator_hub_category_filter" className="flex flex-wrap items-center gap-1.5" role="group" aria-label={tr('hub.filter_by_category', 'Filter tools by category')}>
                   <button

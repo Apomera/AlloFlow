@@ -14309,7 +14309,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     if (typeof window !== 'undefined') window.__RoadReadyPure = RR_PURE;
   } catch (ePure) { /* read-only window */ }
 
-  window.StemLab.registerTool('roadReady', rrWithDir({
+  window.StemLab.registerTool('roadReady', rrWithDir({ color: 'blue',
     name: "RoadReady: Driver's Ed & Auto Science",
     icon: '🚗',
     category: 'life-skills',

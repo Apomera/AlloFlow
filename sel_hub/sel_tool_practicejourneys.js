@@ -2148,7 +2148,7 @@
 
   // dev-tools/campaign-adventure-pilot/sel-app.mjs
   if (typeof window !== "undefined" && window.SelHub && typeof window.SelHub.registerTool === "function") {
-    window.SelHub.registerTool("practiceJourneys", {
+    window.SelHub.registerTool("practiceJourneys", { color: 'indigo',
       icon: "\u{1F5FA}\uFE0F",
       label: "Practice Journeys (Pilot)",
       category: "relationship-skills",

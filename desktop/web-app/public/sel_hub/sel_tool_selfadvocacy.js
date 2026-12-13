@@ -3992,38 +3992,49 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('selfAdvocacy')))
           { id: 'packet', label: 'Print Packet', icon: '\uD83D\uDCE6' },
           { id: 'data', label: 'My Data', icon: '\uD83D\uDD12' }
         ];
-        return h('nav', { className: 'flex flex-wrap gap-1 p-2 no-print', role: 'tablist', 'aria-label': 'Self-Advocacy Studio sections' },
-          tabs.map(function(t, tabIndex) {
-            var sel = activeTab === t.id;
-            return h('button', {
-              type: 'button',
-              key: t.id,
-              id: 'selfadv-tab-' + t.id,
-              role: 'tab',
-              onClick: function() { switchTab(t.id, t.label); },
-              onKeyDown: function(e) {
-                var nextIndex = tabIndex;
-                if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIndex = (tabIndex + 1) % tabs.length;
-                else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIndex = (tabIndex - 1 + tabs.length) % tabs.length;
-                else if (e.key === 'Home') nextIndex = 0;
-                else if (e.key === 'End') nextIndex = tabs.length - 1;
-                else return;
-                e.preventDefault();
-                var nextTab = tabs[nextIndex];
-                upd('activeTab', nextTab.id);
-                announceSR('Now viewing: ' + nextTab.label);
-                setTimeout(function() {
-                  var tab = document.getElementById('selfadv-tab-' + nextTab.id);
-                  if (tab && tab.focus) tab.focus();
-                }, 50);
-              },
-              'aria-selected': sel,
-              'aria-controls': 'selfadv-tabpanel',
-              tabIndex: sel ? 0 : -1,
-              'aria-label': t.label,
-              className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition ' + (sel ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-200 hover:bg-slate-700')
-            }, h('span', { 'aria-hidden': 'true' }, t.icon + ' '), t.label);
-          })
+        var extraSaTabs = tabs.slice(8);
+        var showMoreSaTabs = !!d.showMoreTabs || extraSaTabs.some(function(t) { return t.id === activeTab; });
+        var visibleSaTabs = (showMoreSaTabs || extraSaTabs.length === 0) ? tabs : tabs.slice(0, 8);
+        return h('div', { className: 'flex flex-wrap items-center gap-1 p-2 no-print' },
+          h('nav', { className: 'flex flex-wrap gap-1', role: 'tablist', 'aria-label': 'Self-Advocacy Studio sections' },
+            visibleSaTabs.map(function(t, tabIndex) {
+              var sel = activeTab === t.id;
+              return h('button', {
+                type: 'button',
+                key: t.id,
+                id: 'selfadv-tab-' + t.id,
+                role: 'tab',
+                onClick: function() { switchTab(t.id, t.label); },
+                onKeyDown: function(e) {
+                  var nextIndex = tabIndex;
+                  if (e.key === 'ArrowRight' || e.key === 'ArrowDown') nextIndex = (tabIndex + 1) % visibleSaTabs.length;
+                  else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp') nextIndex = (tabIndex - 1 + visibleSaTabs.length) % visibleSaTabs.length;
+                  else if (e.key === 'Home') nextIndex = 0;
+                  else if (e.key === 'End') nextIndex = visibleSaTabs.length - 1;
+                  else return;
+                  e.preventDefault();
+                  var nextTab = visibleSaTabs[nextIndex];
+                  upd('activeTab', nextTab.id);
+                  announceSR('Now viewing: ' + nextTab.label);
+                  setTimeout(function() {
+                    var tab = document.getElementById('selfadv-tab-' + nextTab.id);
+                    if (tab && tab.focus) tab.focus();
+                  }, 50);
+                },
+                'aria-selected': sel,
+                'aria-controls': 'selfadv-tabpanel',
+                tabIndex: sel ? 0 : -1,
+                'aria-label': t.label,
+                className: 'px-3 py-1.5 rounded-lg text-xs font-bold transition ' + (sel ? 'bg-indigo-600 text-white' : 'bg-slate-800 text-slate-200 hover:bg-slate-700')
+              }, h('span', { 'aria-hidden': 'true' }, t.icon + ' '), t.label);
+            })
+          ),
+          extraSaTabs.length > 0 && h('button', {
+            key: '__more', type: 'button', 'data-sel-more-tabs': 'true',
+            'aria-expanded': showMoreSaTabs ? 'true' : 'false',
+            onClick: function() { upd('showMoreTabs', !showMoreSaTabs); },
+            className: 'px-3 py-1.5 rounded-lg text-xs font-bold border border-dashed border-slate-500 text-slate-200 hover:bg-slate-700'
+          }, showMoreSaTabs ? '\u25BE Fewer tabs' : '\u25B8 More (' + extraSaTabs.length + ')')
         );
       }
 

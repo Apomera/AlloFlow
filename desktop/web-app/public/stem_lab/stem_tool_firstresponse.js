@@ -4227,7 +4227,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
     return records;
   }
 
-  window.StemLab.registerTool('firstResponse', {
+  window.StemLab.registerTool('firstResponse', { color: 'rose',
     name: 'First Response Lab',
     icon: '🚑',
     category: 'life-skills',

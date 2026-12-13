@@ -6869,7 +6869,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
         h('div', { style: { marginTop: 17 } }, props.fieldNote)));
   }
 
-  window.StemLab.registerTool('evoLab', {
+  window.StemLab.registerTool('evoLab', { color: 'emerald',
     name: 'EvoLab — Evolution',
     icon: '\uD83D\uDC12',
     desc: 'Explore Living Island, a 3D evolution primer with inherited traits, family tracking and recorded generations. Expand into Island Connections for two-species reciprocal selection, island geography and traceable gene flow. Continue into 17 focused activities on natural selection, population genetics, ancestry, and scientific investigation.',

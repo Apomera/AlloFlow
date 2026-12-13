@@ -19513,7 +19513,7 @@ var CLASSIFY_CASES = [
   })();
   // end WCAG 1.4.3 high contrast
   if (typeof window !== 'undefined' && window.StemLab && typeof window.StemLab.registerTool === 'function')
-  window.StemLab.registerTool('dinoLab', {
+  window.StemLab.registerTool('dinoLab', { color: 'lime',
     name: 'Dino Lab',
     icon: '🦕',
     desc: 'Explore dinosaurs across deep time, compare species, dig fossils, build food webs, and connect birds to dinosaurs.',

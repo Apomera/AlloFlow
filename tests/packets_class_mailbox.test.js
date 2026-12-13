@@ -116,13 +116,14 @@ describe('Packets class practice via Class Mailbox', () => {
     expect(afterMove.incomplete).toBe(true);
   });
 
-  it('rejects malformed addresses, lite mailboxes, unowned connections and old scripts', async () => {
+  it('rejects malformed addresses, mismatched lite tokens on full mailboxes, unowned connections and old scripts', async () => {
     const box = setup();
     for (const invalid of [url + '?token=1', url + '/more', url.replace('google.com', 'google.com.invalid'), 'http:' + url.slice(6)]) {
       await expect(box.api.connect(invalid, box.admin)).rejects.toThrow('address');
     }
     await expect(box.api.connect(url, 'lite1_' + box.admin)).rejects.toThrow('token');
-    expect(box.calls).toHaveLength(0);
+    expect(box.calls.map(c => c.a)).toEqual(['hello']);
+    box.calls.length = 0;
     await expect(box.api.connect(url, 'z'.repeat(40))).rejects.toThrow('token');
     expect(box.calls.map(c => c.a)).toEqual(['hello', 'auth']);
     const old = setup(() => ({ ok: true, v: 28 }));
@@ -167,5 +168,114 @@ describe('Packets class practice via Class Mailbox', () => {
     const broken = setup((c, r) => c.a === 'getpack' ? { ...r, data: r.data.slice(1) } : r);
     const fresh = await (await broken.connect()).publish(lesson, expiry());
     await expect(broken.api.open(fresh.fragment)).rejects.toThrow('incomplete');
+  });
+
+  it('runs an encrypted same-day publish, open, return and collect loop over Mailbox Lite without Drive scopes', async () => {
+    const vm = await import('node:vm');
+    const { createHmac, randomUUID } = await import('node:crypto');
+    const liteSource = createRequire(import.meta.url)('../dev-tools/build_mailbox_lite.cjs')();
+    const liteAdmin = 'lite1_' + 'a'.repeat(64);
+    const cache = new Map(), props = new Map();
+    const ctx = {
+      Date,
+      CacheService: { getScriptCache: () => ({
+        get: k => cache.get(k) ?? null, put: (k, v) => cache.set(k, v),
+        remove: k => cache.delete(k), removeAll: keys => keys.forEach(k => cache.delete(k)),
+        getAll: keys => Object.fromEntries(keys.map(k => [k, cache.get(k)]))
+      }) },
+      PropertiesService: { getScriptProperties: () => ({
+        getProperty: k => props.get(k) ?? null, setProperty: (k, v) => props.set(k, v),
+        getProperties: () => Object.fromEntries(props), deleteProperty: k => props.delete(k)
+      }) },
+      LockService: { getScriptLock: () => ({ tryLock: () => true, releaseLock() {} }) },
+      Utilities: { getUuid: randomUUID, computeHmacSha256Signature: (s, k) => createHmac('sha256', k).update(s).digest(),
+        base64EncodeWebSafe: b => b.toString('base64url') },
+      ContentService: { MimeType: { JSON: 'json' }, createTextOutput: s => ({ setMimeType: () => JSON.parse(s) }) }
+    };
+    vm.runInNewContext(liteSource.replace("PRECONFIGURED_ADMIN_TOKEN = ''", "PRECONFIGURED_ADMIN_TOKEN = '" + liteAdmin + "'"), ctx);
+    const calls = [];
+    const liteWindow = {
+      crypto: webcrypto,
+      async fetch(target, init) {
+        expect(target).toBe(url);
+        const payload = JSON.parse(init.body);
+        calls.push(payload);
+        const reply = ctx.doPost({ postData: { contents: init.body } });
+        return { ok: true, json: async () => reply };
+      }
+    };
+    new Function('window', 'module', clientCode)(liteWindow, undefined);
+    const api = liteWindow.AlloPacketClassMailbox;
+    const client = await api.connect(url, liteAdmin);
+    expect(client.mode).toBe('lite');
+    expect(client.maxHours).toBe(6);
+
+    const soon = new Date(Date.now() + 2 * 3600000).toISOString();
+    await expect(client.publish(lesson, new Date(Date.now() + 24 * 3600000).toISOString())).rejects.toThrow('6 hours');
+    await expect(client.publish({ ...lesson, audio: 'x'.repeat(260000) }, soon)).rejects.toThrow('too large for Mailbox Lite');
+
+    const one = await client.publish(lesson, soon);
+    expect(one.mode).toBe('lite');
+    expect(one.fragment).toMatch(/^#practice_lite=[A-Za-z0-9_-]+$/);
+    const wireAfterPublish = JSON.stringify(calls);
+    expect(wireAfterPublish).not.toContain('BlueFox');
+    expect(wireAfterPublish).not.toContain('fish');
+
+    const opened = await api.open(one.fragment);
+    expect(opened.lesson).toEqual({ ...lesson, lessonId: one.packId });
+    expect(opened.submit).toMatchObject({ packId: one.packId, auto: true, lite: true, url, expiresAt: soon });
+    expect(typeof opened.submitLite).toBe('function');
+
+    const submissionJson = JSON.stringify({
+      kind: 'alloflow-take-home-submission',
+      schemaVersion: 1,
+      studentName: 'BlueFox',
+      assignmentId: one.packId,
+      takeHomeResult: {
+        kind: 'alloflow-take-home-result',
+        lessonId: one.packId,
+        packet: { id: one.packId },
+        finishedAt: new Date().toISOString(),
+        summary: { correct: 1, total: 1 }
+      }
+    });
+    const receipt = await opened.submitLite('SUB-lite-1', submissionJson);
+    expect(receipt).toEqual({ ok: true, filename: 'lite-SUB-lite-1.json' });
+    expect(JSON.stringify(calls.filter(c => c.a === 'send'))).not.toContain('BlueFox');
+
+    const rows = await client.collect([one.packId], []);
+    expect(rows).toHaveLength(1);
+    expect(rows[0]).toMatchObject({
+      name: 'lite-SUB-lite-1.json',
+      packId: one.packId,
+      submission: {
+        studentName: 'BlueFox',
+        mailboxReceipt: { sourceKind: 'homework', sourceId: one.packId }
+      }
+    });
+    expect(await client.collect([one.packId], ['lite-SUB-lite-1.json'])).toHaveLength(0);
+
+    const two = await client.publish({ ...lesson, classCode: 'Otter' }, soon);
+    const roster = await client.publishClassRoster([
+      { code: 'BlueFox', fragment: one.fragment },
+      { code: 'Otter', fragment: two.fragment }
+    ], soon, { pin: '4829' });
+    expect(roster.fragment).toMatch(/^#practice_class=[A-Za-z0-9_-]+$/);
+    expect(roster.count).toBe(2);
+    expect(JSON.stringify(calls)).not.toContain('4829');
+    expect(JSON.stringify(calls)).not.toContain('Otter');
+
+    const picked = await api.open(roster.fragment);
+    expect(picked.kind).toBe('class-roster');
+    expect(picked.pin).toBe('4829');
+    expect(picked.entries.map(e => e.code)).toEqual(['BlueFox', 'Otter']);
+    const otterLesson = await api.open(picked.entries[1].fragment);
+    expect(otterLesson.lesson.classCode).toBe('Otter');
+
+    await client.revokeClassRoster();
+    await expect(api.open(roster.fragment)).rejects.toThrow('closed');
+
+    await client.revoke(one.packId);
+    await expect(api.open(one.fragment)).rejects.toThrow('closed');
   });
 });

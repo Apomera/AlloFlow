@@ -3700,7 +3700,7 @@ window.StemLab = window.StemLab || {
         // Header — Bespoke Inferential Statistics Workbench Bar
         h('div', { className: 'sl-hero-bar', 'data-statslab-hero': 'true' },
           h('div', { className: 'sl-hero-id' },
-            !ctx.embedded && h('button', { type: 'button', onClick: function() { if (typeof setStemLabTool === 'function') setStemLabTool(null); }, 'aria-label': __alloSLT('stem.statslab.a11y_back_to_stem_tools', 'Back to STEM tools'), 'data-sl-focusable': 'true', style: { width: 40, height: 40, borderRadius: 12, border: '1px solid rgba(99,102,241,.45)', background: 'rgba(99,102,241,.10)', color: '#c7d2fe', cursor: 'pointer', fontSize: 18, flexShrink: 0 } }, '←'),
+            !(ctx.embedded || ctx.hostOwnsBack) && h('button', { type: 'button', onClick: function() { if (typeof setStemLabTool === 'function') setStemLabTool(null); }, 'aria-label': __alloSLT('stem.statslab.a11y_back_to_stem_tools', 'Back to STEM tools'), 'data-sl-focusable': 'true', style: { width: 40, height: 40, borderRadius: 12, border: '1px solid rgba(99,102,241,.45)', background: 'rgba(99,102,241,.10)', color: '#c7d2fe', cursor: 'pointer', fontSize: 18, flexShrink: 0 } }, '←'),
             h('svg', { width: 46, height: 46, viewBox: '0 0 64 64', style: { flexShrink: 0 }, 'aria-hidden': 'true', focusable: 'false' },
               _slDefs(h, 'em'),
               h('rect', { x: 2, y: 2, width: 60, height: 60, rx: 14, fill: 'var(--sl-surface)', stroke: 'var(--sl-accent-border)', strokeWidth: 2 }),

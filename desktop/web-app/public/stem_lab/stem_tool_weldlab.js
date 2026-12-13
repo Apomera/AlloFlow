@@ -6856,7 +6856,7 @@ if (typeof window !== 'undefined' && !(window.StemLab.isRegistered && window.Ste
   })();
   window.WeldLabPure = WeldLabPure;
 
-  window.StemLab.registerTool('weldLab', {
+  window.StemLab.registerTool('weldLab', { color: 'orange',
     name: 'WeldLab — Welding & Metal Joining',
     icon: '\u2692\uFE0F',
     desc: 'Vocational welding simulator covering MIG / TIG / Stick / Oxy-Fuel processes, heat-input physics, weld bead geometry, defect identification, AWS welding symbols, OSHA-aligned PPE, and Maine career pathways (Bath Iron Works, EMCC welding program, AWS certification ladder). Real procedural and conceptual content for skilled-trades exploration — not a watered-down toy.',

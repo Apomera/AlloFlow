@@ -871,7 +871,6 @@
     async function preloadLanguage(langCode, options) {
         var baseLang = _normalizeBaseLang(langCode);
         if (!baseLang) return false;
-        if (baseLang === 'en') return true; // Kokoro handles English
         if (!Object.prototype.hasOwnProperty.call(PIPER_VOICE_MAP, baseLang)) return false;
 
         const prevProgress = _onProgress;

@@ -372,8 +372,6 @@
 
       function header() {
         return h('div', { style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' } },
-          h('button', { type: 'button', onClick: function() { setSelHubTool(null); }, 'aria-label': 'Back to SEL Hub',
-            style: { background: _oriHC ? '#000000' : (_oriL ? '#ffffff' : 'rgba(255,255,255,0.05)'), border: '1px solid ' + _oriBd('#334155'), borderRadius: 8, padding: '10px 14px', minHeight: 44, display: 'inline-flex', alignItems: 'center', cursor: 'pointer', color: _oriFg('#cbd5e1'), fontSize: 14 } }, '← Back'),
           h('div', { style: { flex: 1, minWidth: 260 } },
             h('h2', { style: { margin: 0, color: _oriFg('#c4b5fd'), fontSize: 22, fontWeight: 900 } }, '🧭 Orientations'),
             h('div', { style: { fontSize: 12, color: _oriFg('#94a3b8'), marginTop: 4, lineHeight: 1.5 } }, 'Ways of living, compared. Eight traditions, big questions, honest limits.')

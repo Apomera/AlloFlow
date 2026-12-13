@@ -341,7 +341,7 @@ function HeaderBar(props) {
     setSelectedVoice, setSessionData, setShowAIBackendModal,
     setBridgeSendOpen, setShowBehaviorLens, setShowClassAnalytics, setShowEducatorHub, setShowExportMenu, setShowLearningHub, setShowNotebook, setShowReadThisPage,
     screenerSession,
-    setShowSessionModal, setShowTextSettings, setShowVoiceSettings, setShowWizard,
+    setShowSessionModal, onOpenLiveDock, setShowTextSettings, setShowVoiceSettings, setShowWizard,
     setSliderFontSize, setSpotlightMessage, setTourStep, setVoiceSpeed, setVoiceVolume,
     showExportMenu, showHelpOnboarding, showReadThisPage, showTextSettings, isSpecialistMode,
     showVoiceSettings, sliderFontSize, startClassSession, studentAiPolicyForShare, t,
@@ -414,6 +414,22 @@ function HeaderBar(props) {
     const twin = Array.from(document.querySelectorAll('[data-help-key="header_settings_toggle"]')).find(el => el.isConnected && !el.disabled && !el.closest('[hidden], [inert], [aria-hidden="true"]'));
     if (twin) { try { twin.focus(); } catch (_) {} }
   }, [headerCollapsed]);
+  // Browser Defect #7 (WCAG 1.4.13 / 2.1.1): Escape collapses the expanded "Settings & more" header bar when no popover or modal owns Escape.
+  React.useEffect(() => {
+    if (headerCollapsed || tourRevealHeader || typeof document === 'undefined') return undefined;
+    const onEscapeExpandedHeader = (event) => {
+      if (event.defaultPrevented || event.key !== 'Escape') return;
+      if (event.isComposing || event.nativeEvent?.isComposing || event.keyCode === 229 || event.ctrlKey || event.metaKey || event.altKey) return;
+      if (showTextSettings || showVoiceSettings || showExportMenu || showHelpMenu) return;
+      if (typeof document.querySelector === 'function' && document.querySelector('[aria-modal="true"]')) return;
+      event.preventDefault();
+      _toggleFocusHandoffRef.current = true;
+      setHeaderCollapsed(true);
+      try { localStorage.setItem('allo_header_collapsed', 'true'); } catch (_) {}
+    };
+    document.addEventListener('keydown', onEscapeExpandedHeader);
+    return () => document.removeEventListener('keydown', onEscapeExpandedHeader);
+  }, [headerCollapsed, tourRevealHeader, showTextSettings, showVoiceSettings, showExportMenu, showHelpMenu]);
   const toggleHeaderCollapsed = React.useCallback((event) => {
     const button = event && event.currentTarget;
     _toggleFocusHandoffRef.current = !!button && typeof document !== 'undefined' && document.activeElement === button;
@@ -1215,14 +1231,18 @@ function HeaderBar(props) {
       <option value="browser">{t('header.voice_device_option') || 'Device voice (instant, plainer sound)'}</option>
     </optgroup>
   );
-  const outputVoice = studentDeviceVoiceOnly ? studentVoiceValue : activePiper ? 'piper:' + activePiper.code : selectedVoice;
+  const outputVoice = studentDeviceVoiceOnly ? studentVoiceValue : piperDownloadingLang ? ('piper:' + piperDownloadingLang) : activePiper ? ('piper:' + activePiper.code) : selectedVoice;
   const chooseOutputVoice = async (voice) => {
     if (voice === '__kokoro_unavailable') return;
     const request = ++piperSelectionRef.current;
     const piper = piperVoiceOptions.find(({ code }) => voice === 'piper:' + code);
     if (piper) {
       const api = await loadPiper();
-      if (!api || piperSelectionRef.current !== request) return;
+      if (piperSelectionRef.current !== request) return;
+      if (!api) {
+        addToast(t('header.piper_download_failed_toast', { lang: piper.label || piper.code }) || `Could not download the offline ${piper.label || piper.code} voice. Cloud or device voices remain available.`, 'error');
+        return;
+      }
       const saved = piperIsSaved(piper.code) || api.isLanguageReady?.(piper.code) || await api.isLanguageStored?.(piper.code);
       if (piperSelectionRef.current !== request) return;
       if (studentDeviceVoiceOnly && !saved) return;
@@ -1259,7 +1279,7 @@ function HeaderBar(props) {
       aria-busy={previewingVoice === source + ':' + voice || undefined}
       disabled={unavailable || !!previewingVoice || speechProvider === 'off'}
       onClick={() => previewVoice(source, voice, label, language)}
-      className={`min-h-9 rounded-lg border px-2.5 text-xs font-bold disabled:opacity-60 ${_skin.ghost}`}
+      className={`min-h-11 rounded-lg border px-2.5 text-xs font-bold disabled:opacity-60 ${_skin.ghost}`}
     >
       {voiceText('voice_preview', 'Preview')}
     </button>
@@ -1705,7 +1725,7 @@ function HeaderBar(props) {
       : (t('header.engine_summary_title', { ai: s.ai.label, voice: s.tts.label, mic: s.stt.label }) || `AI: ${s.ai.label} · Voice: ${s.tts.label} · Mic: ${s.stt.label}`);
     const micLiveText = t('header.engine_mic_listening') || 'Microphone in use';
     const ariaLabel = `${t('header.active_engines_heading') || 'Active Engines'}: ${overallLabel}. ${summary}${micListening ? `. ${micLiveText}` : ''}`;
-    const actionClass = `shrink-0 min-h-9 rounded-md border px-2 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'contrast' ? 'border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400 hover:text-black' : theme === 'dark' ? 'border-indigo-400/50 bg-indigo-950 text-indigo-100 hover:bg-indigo-900' : 'border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100'}`;
+    const actionClass = `shrink-0 min-h-11 rounded-md border px-2 py-1 text-xs font-bold transition-colors motion-reduce:transition-none ${theme === 'contrast' ? 'border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400 hover:text-black' : theme === 'dark' ? 'border-indigo-400/50 bg-indigo-950 text-indigo-100 hover:bg-indigo-900' : 'border-indigo-200 bg-indigo-50 text-indigo-800 hover:bg-indigo-100'}`;
     const row = (key, Icon, heading, info, action, extra) => (
       <div data-engine-row={key} className={`flex items-center justify-between gap-2 ${key === 'ai' ? '' : `border-t ${_skin.divider} pt-2`}`}>
         <div className="flex min-w-0 items-start gap-2">
@@ -1732,7 +1752,7 @@ function HeaderBar(props) {
           aria-label={ariaLabel}
           onClick={() => setShowEngineStatus(open => !open)}
           title={summary}
-          className={`inline-flex ${inToolbar ? 'rounded-xl px-2.5 py-2' : 'min-h-6 rounded-lg px-2 py-0.5'} items-center gap-1.5 border text-xs font-semibold leading-none tracking-normal normal-case transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${contrast ? 'border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400/15 focus-visible:ring-yellow-300' : 'border-white/25 bg-white/10 text-white hover:bg-white/20 focus-visible:ring-white/80'}`}
+          className={`inline-flex ${inToolbar ? 'min-h-11 rounded-xl px-2.5 py-2' : 'min-h-11 rounded-lg px-2 py-0.5'} items-center gap-1.5 border text-xs font-semibold leading-none tracking-normal normal-case transition-colors motion-reduce:transition-none focus-visible:outline-none focus-visible:ring-2 ${contrast ? 'border-yellow-400 bg-black text-yellow-300 hover:bg-yellow-400/15 focus-visible:ring-yellow-300' : 'border-white/25 bg-white/10 text-white hover:bg-white/20 focus-visible:ring-white/80'}`}
         >
           <span data-engine-overall-marker className="inline-flex items-center gap-1">
             <OverallIcon size={13} aria-hidden="true" />
@@ -2125,6 +2145,7 @@ function HeaderBar(props) {
               </div>
               {!headerCollapsed && (
                 <div className="allo-expanded-brand-actions">
+                  {!isTeacherMode && (
                   <button type="button"
                       onClick={handleSetShowXPModalToTrue}
                       data-help-key="xp_modal_trigger"
@@ -2147,6 +2168,7 @@ function HeaderBar(props) {
                            </div>
                       </div>
                   </button>
+                  )}
                   {/* Explicit and remembered. No scroll-driven shrinking: moving
                       hit targets mid-scroll is exactly the kind of thing this app
                       exists to avoid. */}
@@ -2379,7 +2401,7 @@ function HeaderBar(props) {
                 </nav>
                 {isTeacherMode && !isIndependentMode && !isParentMode && (
                   <button type="button"
-                    onClick={() => activeSessionCode ? setShowSessionModal(true) : startClassSession()}
+                    onClick={() => activeSessionCode ? (typeof onOpenLiveDock === 'function' ? onOpenLiveDock() : setShowSessionModal(true)) : startClassSession()}
                     className={`inline-flex shrink-0 items-center justify-center gap-2 rounded-xl px-3 text-xs font-black border transition-colors motion-reduce:transition-none ${activeSessionCode ? 'bg-emerald-700 text-white border-emerald-300 hover:bg-emerald-800' : 'bg-white/10 text-white border-white/60 hover:bg-white/20'}`}
                     data-help-key="header_session_start"
                     title={t('session.start_tooltip')}
@@ -2431,7 +2453,7 @@ function HeaderBar(props) {
                         <div ref={_liveStatusRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-live-status-title" data-live-status-dialog="" style={popoverPos.live} className={`fixed top-16 right-4 w-72 max-w-[calc(100vw-1.5rem)] rounded-xl shadow-2xl border p-3 z-[10001] text-left ${_livePanel}`}>
                           <div className={`flex items-center justify-between gap-2 border-b pb-2 mb-2 ${_liveDivider}`}>
                             <h2 id="header-live-status-title" className="text-sm font-black">{_isHomeworkStatus ? (t('header.homework') || 'Homework') : (t('header.live_session_title') || 'Live session')}</h2>
-                            <button type="button" data-autofocus onClick={handleCloseLiveStatus} aria-label={t('common.close') || 'Close'} style={{ minWidth: '44px', minHeight: '44px' }} className={`min-w-6 min-h-6 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 ${_liveDark ? _skin.dismiss : 'text-slate-600 hover:text-red-700'}`}>✕</button>
+                            <button type="button" data-autofocus onClick={handleCloseLiveStatus} aria-label={t('common.close') || 'Close'} style={{ minWidth: '44px', minHeight: '44px' }} className={`min-w-11 min-h-11 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-indigo-500 ${_liveDark ? _skin.dismiss : 'text-slate-600 hover:text-red-700'}`}>✕</button>
                           </div>
                           <div className="space-y-1.5 text-xs">
                             {!_isHomeworkStatus && <div className="flex items-baseline justify-between gap-3"><span className={`font-bold ${_liveLabel}`}>{t('session.code') || 'Class code'}</span><span className="font-mono font-bold">{activeSessionCode}</span></div>}
@@ -2444,23 +2466,23 @@ function HeaderBar(props) {
                               <legend className={`px-1 text-xs font-bold uppercase tracking-wide ${_liveLabel}`}>{t('live_signals.title') || 'Send your teacher a signal'}</legend>
                               <div className="flex flex-col gap-1.5">
                                 {liveStatus.signals.options.map((opt) => (
-                                  <button key={opt.id} type="button" aria-pressed={_liveSignalCurrent ? _liveSignalCurrent.id === opt.id : false} onClick={() => { liveStatus.signals.send(opt.id); handleCloseLiveStatus(); }} className={`min-h-9 rounded-lg border px-2.5 py-1.5 text-left text-xs font-semibold leading-tight ${_liveSignalCurrent && _liveSignalCurrent.id === opt.id ? (_liveDark ? _skin.accent : 'border-amber-400 bg-amber-100 text-amber-900') : _liveChoice}`}>
+                                  <button key={opt.id} type="button" aria-pressed={_liveSignalCurrent ? _liveSignalCurrent.id === opt.id : false} onClick={() => { liveStatus.signals.send(opt.id); handleCloseLiveStatus(); }} className={`min-h-11 rounded-lg border px-3 py-2 text-left text-xs font-semibold leading-tight ${_liveSignalCurrent && _liveSignalCurrent.id === opt.id ? (_liveDark ? _skin.accent : 'border-amber-400 bg-amber-100 text-amber-900') : _liveChoice}`}>
                                     <span aria-hidden="true">{opt.emoji} </span>{opt.label}
                                   </button>
                                 ))}
                               </div>
                               {_liveSignalCurrent && (
-                                <button type="button" onClick={() => liveStatus.signals.clear()} className={`mt-1.5 text-xs font-bold ${_liveDark ? _skin.action : 'text-indigo-700 hover:text-indigo-900'}`}>{t('live_signals.clear') || 'Clear my signal'}</button>
+                                <button type="button" onClick={() => liveStatus.signals.clear()} className={`mt-1.5 min-h-11 inline-flex items-center text-xs font-bold ${_liveDark ? _skin.action : 'text-indigo-700 hover:text-indigo-900'}`}>{t('live_signals.clear') || 'Clear my signal'}</button>
                               )}
                               <p className={`mt-1.5 text-xs leading-snug ${_liveMuted}`}>{liveStatus.signals.privacyNote}</p>
                             </fieldset>
                           )}
                           <div className="mt-3 flex flex-wrap gap-2">
                             {liveStatus && typeof liveStatus.changeCodename === 'function' && (
-                              <button type="button" onClick={() => { handleCloseLiveStatus(); liveStatus.changeCodename(); }} className={`rounded-lg border px-2.5 py-1.5 text-xs font-bold ${_liveDark ? _skin.surface : 'border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100'}`}>{liveStatus.nickname ? (t('header.change_codename') || 'Change codename') : (t('header.set_codename') || 'Set codename')}</button>
+                              <button type="button" onClick={() => { handleCloseLiveStatus(); liveStatus.changeCodename(); }} className={`min-h-11 rounded-lg border px-3 py-2 text-xs font-bold ${_liveDark ? _skin.surface : 'border-indigo-300 bg-indigo-50 text-indigo-900 hover:bg-indigo-100'}`}>{liveStatus.nickname ? (t('header.change_codename') || 'Change codename') : (t('header.set_codename') || 'Set codename')}</button>
                             )}
                             {!_liveConnected && liveStatus && typeof liveStatus.retryConnection === 'function' && (
-                              <button type="button" onClick={() => liveStatus.retryConnection()} className={`rounded-lg px-2.5 py-1.5 text-xs font-bold ${_liveDark ? _skin.accent : 'bg-amber-700 text-white hover:bg-amber-800'}`}>{t('mailbox.retry') || 'Retry'}</button>
+                              <button type="button" onClick={() => liveStatus.retryConnection()} className={`min-h-11 rounded-lg px-3 py-2 text-xs font-bold ${_liveDark ? _skin.accent : 'bg-amber-700 text-white hover:bg-amber-800'}`}>{t('mailbox.retry') || 'Retry'}</button>
                             )}
                             {liveStatus && typeof liveStatus.leave === 'function' && (
                               <button type="button" onClick={() => { handleCloseLiveStatus(); liveStatus.leave(); }} className={`ml-auto rounded-lg border px-2.5 py-1.5 text-xs font-bold ${_liveDark ? _skin.surface : 'border-rose-300 bg-white text-rose-800 hover:bg-rose-50'}`}>{t('mailbox.leave_session') || 'Leave session'}</button>
@@ -2516,7 +2538,7 @@ function HeaderBar(props) {
                 {headerCollapsed && (
                   <div className="allo-compact-secondary relative shrink-0">
                     <button type="button" ref={_compactHelpRef} data-help-ignore="true" data-compact-help-toggle="" data-help-menu-toggle="" onClick={handleHelpButton} aria-pressed={(!helpMenuAvailable || isHelpMode) ? isHelpMode : undefined} aria-haspopup={(helpMenuAvailable && !isHelpMode) ? 'true' : undefined} aria-expanded={(helpMenuAvailable && !isHelpMode) ? showHelpMenu : undefined}
-                      className={`relative inline-flex h-full min-h-9 items-center justify-center rounded-xl border px-2.5 transition-colors motion-reduce:transition-none ${isHelpMode ? 'border-yellow-300 bg-yellow-400 text-slate-900' : 'border-white/20 bg-white/10 text-white hover:bg-white/20'}`}
+                      className={`relative inline-flex h-full min-h-11 items-center justify-center rounded-xl border px-2.5 transition-colors motion-reduce:transition-none ${isHelpMode ? 'border-yellow-300 bg-yellow-400 text-slate-900' : 'border-white/20 bg-white/10 text-white hover:bg-white/20'}`}
                       title={helpButtonLabel} aria-label={helpButtonLabel}>
                       <CircleHelp size={16} aria-hidden="true" />
                       {helpDot}
@@ -2524,7 +2546,7 @@ function HeaderBar(props) {
                     {helpMenu}
                     {showHelpOnboarding && !isHelpMode && (
                       <button type="button" onClick={dismissHelpOnboarding} data-compact-help-tip=""
-                        className="absolute top-full right-0 mt-3 min-h-6 bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg cursor-pointer animate-bounce motion-reduce:animate-none z-[10999] whitespace-nowrap border-2 border-indigo-400" style={{ minWidth: '160px', textAlign: 'center', animationIterationCount: 3 }}>
+                        className="absolute top-full right-0 mt-3 min-h-11 bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg cursor-pointer animate-bounce motion-reduce:animate-none z-[10999] whitespace-nowrap border-2 border-indigo-400" style={{ minWidth: '160px', textAlign: 'center', animationIterationCount: 3 }}>
                         <span aria-hidden="true" className="absolute -top-2 right-4 w-4 h-4 bg-indigo-700 rotate-45 border-l-2 border-t-2 border-indigo-400"></span>
                         <span><span aria-hidden="true">&#128161;</span> {t('header.click_for_help') || 'Click'} <strong>?</strong> {t('header.anytime_for_help') || 'anytime for help!'}<span className="sr-only">{' — ' + (t('common.dismiss') || 'Dismiss help tip')}</span></span>
                       </button>
@@ -2772,7 +2794,7 @@ function HeaderBar(props) {
                             <button
                                 type="button"
                                 onClick={dismissHelpOnboarding}
-                                className="absolute -bottom-14 right-0 min-h-6 bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg cursor-pointer animate-bounce motion-reduce:animate-none z-[10999] whitespace-nowrap border-2 border-indigo-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                                className="absolute -bottom-14 right-0 min-h-11 bg-indigo-700 text-white text-xs font-bold px-4 py-2.5 rounded-xl shadow-lg cursor-pointer animate-bounce motion-reduce:animate-none z-[10999] whitespace-nowrap border-2 border-indigo-400 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
                                 style={{ minWidth: '160px', textAlign: 'center', animationIterationCount: 3 }}
                             >
                                 <span aria-hidden="true" className="absolute -top-2 right-4 w-4 h-4 bg-indigo-700 rotate-45 border-l-2 border-t-2 border-indigo-400"></span>
@@ -2983,7 +3005,7 @@ function HeaderBar(props) {
                                 !isIndependentMode && !isParentMode && (<>
                                 <button type="button"
                                     aria-label={activeSessionCode ? (t('header.live_session_code', { code: activeSessionCode }) || `Live: ${activeSessionCode}`) : (t('session.start') || 'Start session')}
-                                    onClick={() => activeSessionCode ? setShowSessionModal(true) : startClassSession()}
+                                    onClick={() => activeSessionCode ? (typeof onOpenLiveDock === 'function' ? onOpenLiveDock() : setShowSessionModal(true)) : startClassSession()}
                                     className={`px-3 py-1.5 rounded-xl font-bold shadow-sm flex items-center gap-2 transition-colors motion-reduce:transition-none text-xs border ${activeSessionCode ? 'allo-expanded-live-active animate-pulse motion-reduce:animate-none' : 'allo-expanded-live-idle'}`}
                                     data-help-key="header_session_start"
                                     title={t('session.start_tooltip')}
@@ -3185,7 +3207,7 @@ function HeaderBar(props) {
                                     <div ref={_textSettingsRef} tabIndex={-1} role="dialog" aria-modal="true" aria-labelledby="header-text-settings-title" style={popoverPos.text} className={`allo-header-settings-dialog fixed top-28 right-20 w-72 max-w-[calc(100vw-1.5rem)] p-5 rounded-xl shadow-2xl border z-[10001] animate-in fade-in zoom-in-95 motion-reduce:animate-none duration-200 ${_skin.panel}`}>
                                         <div className="space-y-5">
                                             <div className={`flex flex-wrap justify-between items-center gap-x-2 gap-y-1.5 border-b ${_skin.divider} pb-2`}>
-                                                <h2 id="header-text-settings-title" className="font-bold text-sm">{t('settings.text.header')}</h2>
+                                                <h2 id="header-text-settings-title" className="font-bold text-sm">{t('settings.reading_settings') || t('settings.text.header') || 'Reading settings'}</h2>
                                                 <div className="flex items-center gap-1.5 ms-auto">
                                                     <button type="button" onClick={resetFontSize} data-help-key="header_settings_text_reset" className={`shrink-0 rounded-md px-2 py-1 text-xs font-bold flex items-center gap-1 ${_skin.action}`}><RefreshCw size={12} aria-hidden="true" /> {t('header.reset_size_spacing') || 'Reset size & spacing'}</button>
                                                     <button type="button" onClick={handleSetShowTextSettingsToFalse} className={`min-w-11 min-h-11 shrink-0 inline-flex items-center justify-center rounded focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 ${_skin.dismiss}`} aria-label={t('common.close') || 'Close text settings'}>&times;</button>
@@ -3207,6 +3229,14 @@ function HeaderBar(props) {
                                                     {t('settings.text.font_preview')} {t('settings.text.font_preview_sample')}
                                                 </p>
                                             </div>
+                                            <details data-header-reading-aids-fold open={Boolean(focusMode || syllablesOn || readingRulerOn)} className={`rounded-lg border ${_skin.divider} p-2`}>
+                                                <summary className={`min-h-11 cursor-pointer list-none flex items-center justify-between gap-2 text-xs font-bold ${_skin.label} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 rounded`}>
+                                                    <span>{t('reading_settings.ruler') || 'Reading ruler'} · {t('settings.text.bionic') || 'Bionic'}</span>
+                                                    <span className={`text-[11px] font-semibold px-1.5 py-0.5 rounded ${_skin.chip}`}>
+                                                        {[focusMode, syllablesOn, readingRulerOn].filter(Boolean).length || (t('common.off') || 'Off')}
+                                                    </span>
+                                                </summary>
+                                                <div className="mt-2.5 space-y-2.5">
                                             <button type="button"
                                                 onClick={handleToggleFocusMode}
                                                 data-help-key="header_settings_text_bionic"
@@ -3274,7 +3304,7 @@ function HeaderBar(props) {
                                                                 type="button"
                                                                 onClick={() => handleSelectHeaderRuler(n)}
                                                                 aria-pressed={active}
-                                                                className={`min-h-8 px-1.5 py-1 rounded-md text-xs font-bold border transition-colors motion-reduce:transition-none ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : `${_skin.ghost} border-slate-200/70`}`}
+                                                                className={`min-h-11 px-1.5 py-1 rounded-md text-xs font-bold border transition-colors motion-reduce:transition-none ${active ? 'bg-indigo-600 text-white border-indigo-600 shadow-sm' : `${_skin.ghost} border-slate-200/70`}`}
                                                             >
                                                                 {lbl}
                                                             </button>
@@ -3285,6 +3315,8 @@ function HeaderBar(props) {
                                             <p id="header-reading-aids-scope" className={`text-xs leading-snug px-1 ${theme === 'light' ? 'text-slate-600' : 'text-slate-300'}`}>
                                                 {t('header.bionic_scope') || 'Applies across reading passages, quizzes, glossaries, study guides, lessons, library books, and activities.'}
                                             </p>
+                                                </div>
+                                            </details>
                                             <div>
                                                 <div className="flex justify-between items-center mb-2">
                                                     <label htmlFor="header-text-font-size" className={`text-xs font-bold flex items-center gap-1 ${_skin.label}`}>{t('settings.text.size')}</label>
@@ -3345,12 +3377,14 @@ function HeaderBar(props) {
                                                 <p id="header-text-karaoke-highlight-desc" className={`text-xs mt-1 ${theme === 'light' ? 'text-slate-600' : 'text-slate-300'}`}>{t('settings.text.read_aloud_highlight_desc')}</p>
                                             </div>
                                             )}
-                                            {/* ── Reading Theme Swatches ── */}
+                                            {/* ── Reading Theme & Color Overlay ── */}
+                                            <details data-header-theme-overlay-fold open={Boolean(readingTheme !== 'default' || colorOverlay !== 'none')} className={`rounded-lg border ${_skin.divider} p-2`}>
+                                                <summary className={`min-h-11 cursor-pointer list-none flex items-center justify-between gap-2 text-xs font-bold ${_skin.label} focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 rounded`}>
+                                                    <span>{t('settings.reading_theme') || '🎨 Reading Theme'}</span>
+                                                    <span aria-live="polite" className={`text-xs font-mono ${_skin.chip} px-1.5 py-0.5 rounded`}>{selectedReadingThemeLabel}{colorOverlay !== 'none' ? ` · ${colorOverlay}` : ''}</span>
+                                                </summary>
+                                                <div className="mt-2.5 space-y-3">
                                             <div>
-                                                <div className="flex justify-between items-center mb-2">
-                                                    <label className={`text-xs font-bold flex items-center gap-1 ${_skin.label}`}>{t('settings.reading_theme') || '🎨 Reading Theme'}</label>
-                                                    <span aria-live="polite" className={`text-xs font-mono ${_skin.chip} px-1.5 py-0.5 rounded`}>{selectedReadingThemeLabel}</span>
-                                                </div>
                                                 <p className={`text-xs ${theme === 'light' ? 'text-slate-600' : 'text-slate-300'} mb-2`}>{t('settings.reading_theme_desc') || 'Background & text color for all content views'} {t('settings.reading_theme_scope') || 'Changes lesson colors only; your app theme stays the same.'}</p>
                                                 <div className="allo-reading-theme-grid grid grid-cols-5 gap-1.5" role="radiogroup" aria-label={t('header.reading_theme_aria') || 'Reading theme'}>
                                                     {[
@@ -3393,7 +3427,7 @@ function HeaderBar(props) {
                                                         <button type="button"
                                                             onClick={() => toggleReadingThemeFavorite(readingTheme)}
                                                             aria-pressed={selectedReadingThemeIsFavorite}
-                                                            className={`min-h-9 rounded-lg border px-3 text-xs font-bold transition-colors motion-reduce:transition-none ${selectedReadingThemeIsFavorite ? (theme === 'contrast' ? 'border-yellow-400 bg-yellow-400 text-black' : theme === 'dark' ? 'border-amber-400 bg-amber-950 text-amber-100' : 'border-amber-500 bg-amber-100 text-amber-950') : (_skin.field + ' hover:border-amber-500')}`}
+                                                            className={`min-h-11 rounded-lg border px-3 text-xs font-bold transition-colors motion-reduce:transition-none ${selectedReadingThemeIsFavorite ? (theme === 'contrast' ? 'border-yellow-400 bg-yellow-400 text-black' : theme === 'dark' ? 'border-amber-400 bg-amber-950 text-amber-100' : 'border-amber-500 bg-amber-100 text-amber-950') : (_skin.field + ' hover:border-amber-500')}`}
                                                         >
                                                             {selectedReadingThemeIsFavorite
                                                                 ? (t('header.theme_favorite_active') || '★ Favorite')
@@ -3417,7 +3451,7 @@ function HeaderBar(props) {
                                                 <p id="header-color-overlay-desc" className={`text-xs mb-2 ${theme === 'light' ? 'text-slate-600' : 'text-slate-300'}`}>{t('reading_settings.overlay_desc') || 'Tints the whole screen, like a colored reading sheet.'}</p>
                                                 <div className="flex flex-wrap gap-1.5">
                                                     {[['none', t('header.overlay_none') || 'None'], ['blue', t('header.reading_theme_blue') || 'Blue'], ['peach', t('header.overlay_peach') || 'Peach'], ['yellow', t('header.overlay_yellow') || 'Yellow']].map(([id, label]) => (
-                                                        <label key={id} data-overlay-active={colorOverlay === id ? 'true' : undefined} className={`inline-flex min-h-9 items-center gap-1.5 rounded-lg border px-2 text-xs font-semibold cursor-pointer ${colorOverlay === id ? _skin.accent : _skin.surface}`}>
+                                                        <label key={id} data-overlay-active={colorOverlay === id ? 'true' : undefined} className={`inline-flex min-h-11 items-center gap-1.5 rounded-lg border px-2 text-xs font-semibold cursor-pointer ${colorOverlay === id ? _skin.accent : _skin.surface}`}>
                                                             <input type="radio" name="header-color-overlay" value={id} checked={colorOverlay === id}
                                                                 onChange={() => { try { window.__alloReadingSettings?.set({ colorOverlay: id }); } catch (_) {} }} />
                                                             {label}
@@ -3425,6 +3459,8 @@ function HeaderBar(props) {
                                                     ))}
                                                 </div>
                                             </fieldset>
+                                                </div>
+                                            </details>
                                             <div className={`border-t ${_skin.divider} pt-3`}>
                                                 <button type="button"
                                                     onClick={toggleSingleKeyShortcuts}
@@ -3550,6 +3586,11 @@ function HeaderBar(props) {
                                                         </option>)}
                                                     </optgroup>}
                                                 </select>
+                                                {piperDownloadingLang && (
+                                                    <p role="status" aria-live="polite" data-piper-download-status={piperDownloadingLang} className={`mt-1.5 text-xs font-semibold ${_skin.label}`}>
+                                                        {t('header.piper_downloading_progress', { pct: piperDownloadPct }) || `Downloading offline voice… ${piperDownloadPct}%`}
+                                                    </p>
+                                                )}
                                                 {previewChoice && (
                                                     <div className="mt-1 flex flex-wrap items-center justify-between gap-1.5">
                                                         <span className={`text-xs font-semibold ${_skin.label}`}>{previewChoice.sourceLabel}</span>
@@ -3589,7 +3630,7 @@ function HeaderBar(props) {
                                                                             : (t('header.kokoro_english_only') || 'Kokoro voice applies to English content')}
                                                         </p>
                                                         {hasEnglishVoiceLanguage && !window._kokoroTTS?.ready && !(kokoroDownloading || window.__kokoroTTSDownloading) && !kokoroSavedOnDevice && window.__loadKokoroTTS && (
-                                                            <button type="button" onClick={() => { startKokoroVoiceDownload(); setKokoroSavedOnDevice(null); }} data-kokoro-get-voice className={`mt-2 min-h-9 rounded-lg border px-3 text-xs font-bold ${_skin.ghost}`}>
+                                                            <button type="button" onClick={() => { startKokoroVoiceDownload(); setKokoroSavedOnDevice(null); }} data-kokoro-get-voice className={`mt-2 min-h-11 rounded-lg border px-3.5 text-xs font-bold ${_skin.ghost}`}>
                                                                 {t('header.voice_model_get') || 'Get the voice (88 MB)'}
                                                             </button>
                                                         )}
@@ -3655,7 +3696,7 @@ function HeaderBar(props) {
                                                                                         <button type="button" data-piper-remove-voice={code} disabled={busy}
                                                                                             aria-label={voiceText('voice_piper_remove', 'Remove offline ' + label + ' voice', { lang: label })}
                                                                                             onClick={() => removePiperLangDownload(code, label)}
-                                                                                            className={`min-h-9 rounded-lg border px-2.5 text-xs font-bold disabled:opacity-60 ${_skin.ghost}`}>
+                                                                                            className={`min-h-11 rounded-lg border px-3 text-xs font-bold disabled:opacity-60 ${_skin.ghost}`}>
                                                                                             {removing ? voiceText('piper_removing', 'Removing…') : (t('common.remove') || 'Remove')}
                                                                                         </button>
                                                                                     </>
@@ -3663,7 +3704,7 @@ function HeaderBar(props) {
                                                                                     <button type="button" data-piper-get-voice={code} disabled={busy}
                                                                                         aria-label={voiceText('piper_download_btn', 'Download offline ' + label + ' voice', { lang: label })}
                                                                                         onClick={() => startPiperLangDownload(code, label)}
-                                                                                        className={`min-h-9 rounded-lg border px-2.5 text-xs font-bold disabled:opacity-60 ${_skin.ghost}`}>
+                                                                                        className={`min-h-11 rounded-lg border px-3 text-xs font-bold disabled:opacity-60 ${_skin.ghost}`}>
                                                                                         {voiceText('voice_download', 'Download')}
                                                                                     </button>
                                                                                 )}

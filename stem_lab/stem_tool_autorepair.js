@@ -12494,7 +12494,7 @@ if (typeof window !== 'undefined' && window.StemLab && !(window.StemLab.isRegist
 
   QUIZ = arRotateQuizBank(QUIZ);
   DAMAGE_CASES = arRotateCaseBank(DAMAGE_CASES);
-  window.StemLab.registerTool('autoRepair', {
+  window.StemLab.registerTool('autoRepair', { color: 'orange',
     _engine: _arPureEngine,
     name: 'Auto Repair Shop',
     icon: '🔧',

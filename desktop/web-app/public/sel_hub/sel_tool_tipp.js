@@ -211,8 +211,6 @@ if (!(window.SelHub.isRegistered && window.SelHub.isRegistered('tipp'))) {
 
       function header() {
         return h('div', { className: 'no-print', style: { display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12, flexWrap: 'wrap' } },
-          h('button', { type: 'button', onClick: function() { setSelHubTool(null); }, 'aria-label': __alloT('sel.tipp.ui.back_to_sel_hub', 'Back to SEL Hub'),
-            style: { background: _tpHC ? '#000000' : (_tpL ? '#ffffff' : 'rgba(255,255,255,0.05)'), border: '1px solid ' + _tpBd('#334155'), borderRadius: 8, padding: '10px 14px', minHeight: 44, display: 'inline-flex', alignItems: 'center', cursor: 'pointer', color: _tpFg('#cbd5e1'), fontSize: 14 } }, __alloT('sel.tipp.ui.back', '← Back')),
           h('div', { style: { flex: 1, minWidth: 260 } },
             h('h2', { style: { margin: 0, color: _tpFg('#fca5a5'), fontSize: 22, fontWeight: 900 } }, __alloT('sel.tipp.ui.tipp_2', '🆘 TIPP')),
             h('div', { style: { fontSize: 12, color: _tpFg('#94a3b8'), marginTop: 4, lineHeight: 1.5 } }, __alloT('sel.tipp.ui.four_dbt_crisis_survival_skills_for', 'Four DBT crisis-survival skills for acute distress. Do, then think.'))

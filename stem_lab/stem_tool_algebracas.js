@@ -4076,7 +4076,7 @@ onSpeak: function(formats) {
                     h('div', { style: { fontSize: '9px', fontWeight: '700', textTransform: 'uppercase', color: isContrast ? '#ffff00' : '#c7d2fe' } }, m.label)
                   );
                 }),
-                h('button', { type: 'button', 'aria-label': __alloT('stem.algebraCAS.back', 'Back'), onClick: function() { setStemLabTool(null); },
+!(ctx && ctx.hostOwnsBack) && h('button', { type: 'button', 'aria-label': __alloT('stem.algebraCAS.back', 'Back'), onClick: function() { setStemLabTool(null); },
                   style: isContrast
                     ? { padding: '7px 12px', borderRadius: '10px', background: '#000000', border: '1px solid #ffff00', color: '#ffff00', fontWeight: '700', fontSize: '11px', cursor: 'pointer' }
                     : { padding: '7px 12px', borderRadius: '10px', background: 'rgba(255,255,255,0.14)', border: '1px solid rgba(255,255,255,0.3)', color: '#ffffff', fontWeight: '700', fontSize: '11px', cursor: 'pointer' }

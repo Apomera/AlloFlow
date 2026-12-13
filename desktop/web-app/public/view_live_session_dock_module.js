@@ -363,6 +363,7 @@ function LiveSessionDockView(props) {
       top: '-1.1rem',
       zIndex: 4,
       display: 'flex',
+      flexWrap: 'wrap',
       justifyContent: 'space-between',
       alignItems: 'center',
       gap: 8,
@@ -374,11 +375,43 @@ function LiveSessionDockView(props) {
     }
   }, /*#__PURE__*/React.createElement("div", {
     style: {
+      display: 'flex',
+      flexWrap: 'wrap',
+      alignItems: 'center',
+      gap: 8
+    }
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
       fontWeight: 800,
       color: '#0f172a',
       fontSize: '0.95rem'
     }
-  }, t('live_dock.title') || 'Live Dashboard'), /*#__PURE__*/React.createElement("div", {
+  }, t('live_dock.title') || 'Live Dashboard'), /*#__PURE__*/React.createElement("button", {
+    type: "button",
+    "data-live-dock-show-qr": "true",
+    onClick: () => {
+      setShowLiveDock(false);
+      setShowSessionModal(true);
+    },
+    "aria-label": t('live_dock.session_code_aria') || 'Show session code and projection screen',
+    style: {
+      minHeight: 44,
+      display: 'inline-flex',
+      alignItems: 'center',
+      gap: 6,
+      background: '#eff6ff',
+      color: '#1e3a8a',
+      border: '1px solid #bfdbfe',
+      borderRadius: 8,
+      padding: '0.3rem 0.75rem',
+      cursor: 'pointer',
+      fontFamily: 'monospace',
+      fontWeight: 800,
+      fontSize: '0.82rem'
+    }
+  }, /*#__PURE__*/React.createElement("span", {
+    "aria-hidden": "true"
+  }, "\uD83D\uDCFA"), /*#__PURE__*/React.createElement("span", null, (t('live_dock.code_label') || 'Code:') + ' ' + activeSessionCode))), /*#__PURE__*/React.createElement("div", {
     style: {
       display: 'flex',
       alignItems: 'center',
@@ -416,24 +449,7 @@ function LiveSessionDockView(props) {
       cursor: 'pointer',
       fontWeight: 700
     }
-  }, "\u2715"))), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    onClick: () => {
-      setShowLiveDock(false);
-      setShowSessionModal(true);
-    },
-    style: {
-      background: 'none',
-      border: 'none',
-      padding: 0,
-      cursor: 'pointer',
-      fontFamily: 'monospace',
-      fontWeight: 800,
-      color: '#1e3a8a',
-      fontSize: '0.85rem'
-    },
-    "aria-label": t('live_dock.session_code_aria') || 'Show session code and projection screen'
-  }, (t('live_dock.code_label') || 'Code:') + ' ' + activeSessionCode), (() => {
+  }, "\u2715"))), (() => {
     // At-a-glance session health (2026-07-20): the question a
     // teacher actually has mid-lesson is 'are students getting
     // what I share?' — answered from the live roster + the
@@ -465,6 +481,7 @@ function LiveSessionDockView(props) {
         },
         "aria-label": t('live_dock.health_aria') || 'Session health — open the session log',
         style: {
+          minHeight: 44,
           display: 'flex',
           alignItems: 'center',
           gap: 6,
@@ -617,11 +634,12 @@ function LiveSessionDockView(props) {
         setShowLiveDock(false);
       },
       style: {
+        minHeight: 44,
         border: '1px solid #818cf8',
         borderRadius: 7,
         background: 'white',
         color: '#3730a3',
-        padding: '0.3rem 0.5rem',
+        padding: '0.3rem 0.6rem',
         fontSize: '0.68rem',
         fontWeight: 900,
         cursor: organizerResource ? 'pointer' : 'not-allowed',
@@ -632,11 +650,12 @@ function LiveSessionDockView(props) {
       disabled: interactiveOrganizerRetrying,
       onClick: () => retryInteractiveOrganizerStudents(retryableLiveOrganizerUids),
       style: {
+        minHeight: 44,
         border: '1px solid #f59e0b',
         borderRadius: 7,
         background: '#fffbeb',
         color: '#92400e',
-        padding: '0.3rem 0.5rem',
+        padding: '0.3rem 0.6rem',
         fontSize: '0.68rem',
         fontWeight: 900,
         cursor: interactiveOrganizerRetrying ? 'wait' : 'pointer',
@@ -659,11 +678,12 @@ function LiveSessionDockView(props) {
         if (confirmStopOrganizer) setConfirmStopOrganizer(false);
       },
       style: {
+        minHeight: 44,
         border: confirmStopOrganizer ? '1px solid #dc2626' : '1px solid #fca5a5',
         borderRadius: 7,
         background: confirmStopOrganizer ? '#fee2e2' : '#fff1f2',
         color: '#b91c1c',
-        padding: '0.3rem 0.5rem',
+        padding: '0.3rem 0.6rem',
         fontSize: '0.68rem',
         fontWeight: 900,
         cursor: interactiveOrganizerSync.status === 'stopping' ? 'wait' : 'pointer',
@@ -791,13 +811,13 @@ function LiveSessionDockView(props) {
         handleSetShowGroupModalToTrue();
       },
       style: {
-        minHeight: 32,
-        padding: '0.2rem 0.5rem',
+        minHeight: 44,
+        padding: '0.25rem 0.65rem',
         borderRadius: 7,
         border: '1px solid #818cf8',
         background: '#ffffff',
         color: '#3730a3',
-        fontSize: '0.68rem',
+        fontSize: '0.72rem',
         fontWeight: 800,
         cursor: 'pointer'
       }
@@ -809,13 +829,13 @@ function LiveSessionDockView(props) {
         onOpenLiveShare();
       },
       style: {
-        minHeight: 32,
-        padding: '0.2rem 0.5rem',
+        minHeight: 44,
+        padding: '0.25rem 0.65rem',
         borderRadius: 7,
         border: '1px solid #10b981',
         background: '#ecfdf5',
         color: '#065f46',
-        fontSize: '0.68rem',
+        fontSize: '0.72rem',
         fontWeight: 800,
         cursor: 'pointer'
       }
@@ -845,13 +865,13 @@ function LiveSessionDockView(props) {
       style: {
         flex: '1 1 130px',
         minWidth: 0,
-        minHeight: 36,
-        padding: '0.25rem 0.5rem',
+        minHeight: 44,
+        padding: '0.3rem 0.6rem',
         borderRadius: 7,
         border: '1px solid #a5b4fc',
         background: '#ffffff',
         color: '#0f172a',
-        fontSize: '0.72rem'
+        fontSize: '0.75rem'
       }
     }), /*#__PURE__*/React.createElement("button", {
       type: "button",
@@ -859,13 +879,13 @@ function LiveSessionDockView(props) {
       disabled: !quickGroupName.trim(),
       onClick: submitQuickGroup,
       style: {
-        minHeight: 36,
-        padding: '0.25rem 0.6rem',
+        minHeight: 44,
+        padding: '0.3rem 0.7rem',
         borderRadius: 7,
         border: '1px solid #3730a3',
         background: '#3730a3',
         color: '#ffffff',
-        fontSize: '0.7rem',
+        fontSize: '0.74rem',
         fontWeight: 800,
         cursor: quickGroupName.trim() ? 'pointer' : 'not-allowed',
         opacity: quickGroupName.trim() ? 1 : 0.55
@@ -885,8 +905,8 @@ function LiveSessionDockView(props) {
       "aria-pressed": selectedGroupFilter === 'all',
       onClick: () => setSelectedGroupFilter('all'),
       style: {
-        minHeight: 32,
-        padding: '0.2rem 0.55rem',
+        minHeight: 44,
+        padding: '0.25rem 0.65rem',
         borderRadius: 999,
         fontSize: '0.68rem',
         fontWeight: 800,
@@ -905,8 +925,8 @@ function LiveSessionDockView(props) {
         "aria-pressed": active,
         onClick: () => setSelectedGroupFilter(active ? 'all' : grp.id),
         style: {
-          minHeight: 32,
-          padding: '0.2rem 0.55rem',
+          minHeight: 44,
+          padding: '0.25rem 0.65rem',
           borderRadius: 999,
           fontSize: '0.68rem',
           fontWeight: 800,
@@ -922,8 +942,8 @@ function LiveSessionDockView(props) {
       "aria-pressed": selectedGroupFilter === 'unassigned',
       onClick: () => setSelectedGroupFilter(selectedGroupFilter === 'unassigned' ? 'all' : 'unassigned'),
       style: {
-        minHeight: 32,
-        padding: '0.2rem 0.55rem',
+        minHeight: 44,
+        padding: '0.25rem 0.65rem',
         borderRadius: 999,
         fontSize: '0.68rem',
         fontWeight: 800,
@@ -959,7 +979,7 @@ function LiveSessionDockView(props) {
         group: displayName(selectedGroupObj.name)
       }),
       style: {
-        minHeight: 34,
+        minHeight: 44,
         flex: '1 1 160px',
         padding: '0.25rem 0.6rem',
         borderRadius: 7,
@@ -980,8 +1000,8 @@ function LiveSessionDockView(props) {
         group: displayName(selectedGroupObj.name)
       }),
       style: {
-        minHeight: 34,
-        padding: '0.25rem 0.5rem',
+        minHeight: 44,
+        padding: '0.25rem 0.6rem',
         borderRadius: 7,
         border: '1px solid #fca5a5',
         background: '#fff1f2',
@@ -994,9 +1014,10 @@ function LiveSessionDockView(props) {
   })(), /*#__PURE__*/React.createElement("div", {
     style: dockGroupLabel
   }, t('live_dock.group_run') || 'Run'), /*#__PURE__*/React.createElement("div", {
+    "data-live-dock-run-grid": "true",
     style: {
-      display: 'flex',
-      flexDirection: 'column',
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
       gap: 6
     }
   }, /*#__PURE__*/React.createElement("button", {
@@ -1048,7 +1069,7 @@ function LiveSessionDockView(props) {
       display: 'flex',
       alignItems: 'center',
       gap: 8,
-      minHeight: 32,
+      minHeight: 44,
       flex: 1,
       cursor: 'pointer'
     }
@@ -1082,11 +1103,12 @@ function LiveSessionDockView(props) {
     },
     "aria-label": t('live_dock.moderate_qa') || 'Open Q&A moderation',
     style: {
+      minHeight: 44,
       border: '1px solid #7dd3fc',
       borderRadius: 6,
       background: '#f0f9ff',
       color: '#075985',
-      padding: '0.3rem 0.45rem',
+      padding: '0.3rem 0.6rem',
       fontSize: '0.64rem',
       fontWeight: 900,
       cursor: 'pointer'
@@ -1164,9 +1186,10 @@ function LiveSessionDockView(props) {
   }, "\u270F\uFE0F"), t('live_dock.sketch_response') || 'Sketch Response')), /*#__PURE__*/React.createElement("div", {
     style: dockGroupLabel
   }, t('live_dock.group_guide') || 'Guide'), /*#__PURE__*/React.createElement("div", {
+    "data-live-dock-guide-grid": "true",
     style: {
-      display: 'flex',
-      flexDirection: 'column',
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(220px, 1fr))',
       gap: 6
     }
   }, /*#__PURE__*/React.createElement("button", {
@@ -1223,16 +1246,19 @@ function LiveSessionDockView(props) {
       fontWeight: 700,
       color: '#1d4ed8'
     }
-  }, t('live_dock.toggle') || 'toggle')), /*#__PURE__*/React.createElement("button", {
-    type: "button",
-    style: dockCardStyle,
-    onClick: () => {
-      setShowLiveDock(false);
-      handleSetShowGroupModalToTrue();
+  }, t('live_dock.toggle') || 'toggle'))), /*#__PURE__*/React.createElement("div", {
+    "data-live-dock-culture-grid": "true",
+    style: {
+      display: 'grid',
+      gridTemplateColumns: 'repeat(auto-fit, minmax(300px, 1fr))',
+      gap: 12,
+      alignItems: 'start'
     }
-  }, /*#__PURE__*/React.createElement("span", {
-    "aria-hidden": "true"
-  }, "\uD83D\uDC65"), t('groups.manage_button') || 'Groups')), /*#__PURE__*/React.createElement("div", {
+  }, /*#__PURE__*/React.createElement("div", {
+    style: {
+      minWidth: 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
     style: dockGroupLabel
   }, t('live_dock.group_recognize') || 'Recognize'), /*#__PURE__*/React.createElement("div", {
     style: {
@@ -1264,6 +1290,7 @@ function LiveSessionDockView(props) {
       enabled: !havenRecognitionConfig.enabled
     }),
     style: {
+      minHeight: 44,
       display: 'flex',
       alignItems: 'center',
       justifyContent: 'space-between',
@@ -1313,11 +1340,12 @@ function LiveSessionDockView(props) {
     }),
     "aria-label": t('allohaven.token_cap_aria') || 'AlloHaven per-student session token cap',
     style: {
+      minHeight: 44,
       border: '1px solid #86efac',
       borderRadius: 6,
       background: 'white',
       color: '#14532d',
-      padding: '0.2rem',
+      padding: '0.25rem 0.4rem',
       fontSize: '0.68rem'
     }
   }, ALLOHAVEN_RECOGNITION_CAPS.map(cap => /*#__PURE__*/React.createElement("option", {
@@ -1347,13 +1375,14 @@ function LiveSessionDockView(props) {
     disabled: !havenRecognitionConfig.enabled || havenConfigBusy || havenRewardBusy,
     "aria-label": t('allohaven.reason_aria') || 'AlloHaven recognition reason',
     style: {
+      minHeight: 44,
       minWidth: 0,
       width: '100%',
       border: '1px solid #86efac',
       borderRadius: 6,
       background: 'white',
       color: '#14532d',
-      padding: '0.3rem',
+      padding: '0.3rem 0.45rem',
       fontSize: '0.72rem'
     }
   }, ALLOHAVEN_CLASSROOM_REWARD_REASONS.filter(reason => reason.id !== 'group_goal').map(reason => /*#__PURE__*/React.createElement("option", {
@@ -1375,11 +1404,12 @@ function LiveSessionDockView(props) {
     disabled: !havenRecognitionConfig.enabled || havenConfigBusy || havenRewardBusy,
     "aria-label": t('allohaven.token_amount_aria') || 'AlloHaven token amount',
     style: {
+      minHeight: 44,
       border: '1px solid #86efac',
       borderRadius: 6,
       background: 'white',
       color: '#14532d',
-      padding: '0.3rem',
+      padding: '0.3rem 0.45rem',
       fontSize: '0.72rem'
     }
   }, /*#__PURE__*/React.createElement("option", {
@@ -1410,11 +1440,12 @@ function LiveSessionDockView(props) {
     onClick: () => handleRecognizeStudents(Object.keys(rosterEntries), 'students'),
     "aria-label": _alloW2T("live_dock.ui.recognize_all_connected_students_with", "Recognize all connected students with") + " " + havenRewardAmount + (" " + _alloW2T("live_dock.ui.allohaven_token", "AlloHaven token")) + (havenRewardAmount === 1 ? '' : 's') + (" " + _alloW2T("live_dock.ui.each", "each")),
     style: {
+      minHeight: 44,
       border: '1px solid #15803d',
       borderRadius: 7,
       background: '#166534',
       color: 'white',
-      padding: '0.3rem 0.48rem',
+      padding: '0.3rem 0.6rem',
       fontSize: '0.68rem',
       fontWeight: 800,
       cursor: havenRewardBusy ? 'wait' : !havenRecognitionConfig.enabled || havenConfigBusy || Object.keys(rosterEntries).length === 0 ? 'not-allowed' : 'pointer',
@@ -1431,11 +1462,12 @@ function LiveSessionDockView(props) {
       onClick: () => handleRecognizeStudents(groupUids, 'students in ' + groupLabel),
       "aria-label": _alloW2T("live_dock.ui.recognize", "Recognize") + " " + groupLabel + (" " + _alloW2T("live_dock.ui.group", "group,") + " ") + groupUids.length + (" " + _alloW2T("live_dock.ui.students_with", "students, with") + " ") + havenRewardAmount + (" " + _alloW2T("live_dock.ui.allohaven_token", "AlloHaven token")) + (havenRewardAmount === 1 ? '' : 's') + (" " + _alloW2T("live_dock.ui.each", "each")),
       style: {
+        minHeight: 44,
         border: '1px solid #86efac',
         borderRadius: 7,
         background: 'white',
         color: '#166534',
-        padding: '0.3rem 0.48rem',
+        padding: '0.3rem 0.6rem',
         fontSize: '0.68rem',
         fontWeight: 800,
         cursor: havenRewardBusy ? 'wait' : !havenRecognitionConfig.enabled || havenConfigBusy ? 'not-allowed' : 'pointer',
@@ -1472,6 +1504,7 @@ function LiveSessionDockView(props) {
     "aria-expanded": showHavenRewardAudit,
     "aria-controls": "allohaven-recognition-delivery-audit",
     style: {
+      minHeight: 44,
       width: '100%',
       display: 'flex',
       justifyContent: 'space-between',
@@ -1544,7 +1577,11 @@ function LiveSessionDockView(props) {
       lineHeight: 1.35,
       color: '#4d7c0f'
     }
-  }, _alloW2T("live_dock.ui.teacher_only_delivery_audit_no_balances", "Teacher-only delivery audit. No balances, rankings, or behavior notes."))) : null), /*#__PURE__*/React.createElement("div", {
+  }, _alloW2T("live_dock.ui.teacher_only_delivery_audit_no_balances", "Teacher-only delivery audit. No balances, rankings, or behavior notes."))) : null)), /*#__PURE__*/React.createElement("div", {
+    style: {
+      minWidth: 0
+    }
+  }, /*#__PURE__*/React.createElement("div", {
     style: dockGroupLabel
   }, t('live_dock.group_class_goals') || 'Class Goals'), (() => {
     // Class Goals (docs/GROUP_CONTINGENCY_DESIGN.md, Ring A):
@@ -1645,11 +1682,12 @@ function LiveSessionDockView(props) {
         "aria-expanded": checklistOpen,
         "aria-label": _alloW2T("live_dock.ui.open_per_student_checklist_for_goal", "Open per-student checklist for goal") + " " + goal.label,
         style: {
+          minHeight: 44,
           border: '1px solid #0369a1',
           borderRadius: 7,
           background: checklistOpen ? '#e0f2fe' : '#0369a1',
           color: checklistOpen ? '#0369a1' : 'white',
-          padding: '0.28rem 0.45rem',
+          padding: '0.28rem 0.55rem',
           fontSize: '0.66rem',
           fontWeight: 800,
           cursor: 'pointer'
@@ -1661,11 +1699,12 @@ function LiveSessionDockView(props) {
         title: havenRecognitionConfig.enabled ? _alloW2T("live_dock.ui.criterion_met_privately_award", "Criterion met — privately award +") + goal.tokens + (" " + _alloW2T("live_dock.ui.allohaven_token", "AlloHaven token")) + (goal.tokens === 1 ? '' : 's') + (" " + _alloW2T("live_dock.ui.to_each_student_on_this_team", "to each student on this team.")) : _alloW2T("live_dock.ui.enable_recognition_above_first", "Enable recognition above first."),
         "aria-label": _alloW2T("live_dock.ui.goal_met", "Goal met:") + " " + goal.label + (" " + _alloW2T("live_dock.ui.award", "— award") + " ") + goal.tokens + (" " + _alloW2T("live_dock.ui.token", "token")) + (goal.tokens === 1 ? '' : 's') + (" " + _alloW2T("live_dock.ui.to_each_of", "to each of") + " ") + teamUids.length + (" " + _alloW2T("live_dock.ui.students", "students")),
         style: {
+          minHeight: 44,
           border: '1px solid #0369a1',
           borderRadius: 7,
           background: '#0369a1',
           color: 'white',
-          padding: '0.28rem 0.45rem',
+          padding: '0.28rem 0.55rem',
           fontSize: '0.66rem',
           fontWeight: 800,
           cursor: awardDisabled ? 'not-allowed' : 'pointer',
@@ -1687,6 +1726,8 @@ function LiveSessionDockView(props) {
         },
         "aria-label": confirmRemoveGoalId === goal.id ? _alloW2T("live_dock.ui.confirm_remove_goal", "Confirm remove goal") + " " + goal.label : _alloW2T("live_dock.ui.remove_goal", "Remove goal") + " " + goal.label,
         style: {
+          minWidth: 44,
+          minHeight: 44,
           border: confirmRemoveGoalId === goal.id ? '1px solid #dc2626' : 'none',
           borderRadius: 6,
           background: confirmRemoveGoalId === goal.id ? '#fee2e2' : 'transparent',
@@ -1694,7 +1735,7 @@ function LiveSessionDockView(props) {
           fontSize: confirmRemoveGoalId === goal.id ? '0.62rem' : '0.72rem',
           fontWeight: 900,
           cursor: 'pointer',
-          padding: confirmRemoveGoalId === goal.id ? '0.18rem 0.35rem' : '0.1rem 0.2rem'
+          padding: confirmRemoveGoalId === goal.id ? '0.2rem 0.45rem' : '0.15rem 0.3rem'
         }
       }, confirmRemoveGoalId === goal.id ? _alloW2T("live_dock.ui.remove", "Remove?") : '✕')), checklistOpen ? /*#__PURE__*/React.createElement("div", {
         style: {
@@ -1730,11 +1771,12 @@ function LiveSessionDockView(props) {
             [uid]: !prev[uid]
           })),
           style: {
+            minHeight: 44,
             border: '1px solid ' + (marked ? '#0369a1' : '#cbd5e1'),
             borderRadius: 999,
             background: marked ? '#e0f2fe' : 'white',
             color: marked ? '#0c4a6e' : '#64748b',
-            padding: '0.2rem 0.45rem',
+            padding: '0.25rem 0.6rem',
             fontSize: '0.63rem',
             fontWeight: 800,
             cursor: 'pointer'
@@ -1755,12 +1797,13 @@ function LiveSessionDockView(props) {
         },
         "aria-label": _alloW2T("live_dock.ui.award_2", "Award") + " " + goal.tokens + (" " + _alloW2T("live_dock.ui.token", "token")) + (goal.tokens === 1 ? '' : 's') + (" " + _alloW2T("live_dock.ui.to_each_of", "to each of") + " ") + markedUids.length + (" " + _alloW2T("live_dock.ui.marked_students", "marked students")),
         style: {
+          minHeight: 44,
           alignSelf: 'flex-end',
           border: '1px solid #0369a1',
           borderRadius: 7,
           background: '#0369a1',
           color: 'white',
-          padding: '0.26rem 0.5rem',
+          padding: '0.26rem 0.6rem',
           fontSize: '0.66rem',
           fontWeight: 800,
           cursor: goalBtnDisabled || markedUids.length === 0 ? 'not-allowed' : 'pointer',
@@ -1805,11 +1848,12 @@ function LiveSessionDockView(props) {
       },
       "aria-label": t('class_goals.template_aria') || 'Class goal starting template',
       style: {
+        minHeight: 44,
         border: '1px solid #bae6fd',
         borderRadius: 6,
         background: 'white',
         color: '#0c4a6e',
-        padding: '0.25rem',
+        padding: '0.25rem 0.45rem',
         fontSize: '0.68rem'
       }
     }, CLASS_GOAL_TEMPLATES.map(template => /*#__PURE__*/React.createElement("option", {
@@ -1835,9 +1879,10 @@ function LiveSessionDockView(props) {
       placeholder: t('class_goals.name_placeholder') || 'e.g., Lined up ready in under 2 minutes',
       "aria-label": t('class_goals.name_aria') || 'Class goal name, kept on this device only',
       style: {
+        minHeight: 44,
         border: '1px solid #bae6fd',
         borderRadius: 6,
-        padding: '0.28rem',
+        padding: '0.28rem 0.45rem',
         fontSize: '0.68rem',
         color: '#0c4a6e'
       }
@@ -1866,13 +1911,14 @@ function LiveSessionDockView(props) {
       }),
       "aria-label": t('class_goals.mode_aria') || 'Whole team together, or each student individually',
       style: {
+        minHeight: 44,
         width: '100%',
         minWidth: 0,
         border: '1px solid #bae6fd',
         borderRadius: 6,
         background: 'white',
         color: '#0c4a6e',
-        padding: '0.25rem',
+        padding: '0.25rem 0.45rem',
         fontSize: '0.68rem'
       }
     }, /*#__PURE__*/React.createElement("option", {
@@ -1898,13 +1944,14 @@ function LiveSessionDockView(props) {
       }),
       "aria-label": t('class_goals.scope_aria') || 'Which students this goal covers',
       style: {
+        minHeight: 44,
         width: '100%',
         minWidth: 0,
         border: '1px solid #bae6fd',
         borderRadius: 6,
         background: 'white',
         color: '#0c4a6e',
-        padding: '0.25rem',
+        padding: '0.25rem 0.45rem',
         fontSize: '0.68rem'
       }
     }, /*#__PURE__*/React.createElement("option", {
@@ -1939,13 +1986,14 @@ function LiveSessionDockView(props) {
         } : current), 900);
       },
       style: {
+        minHeight: 44,
         alignSelf: 'flex-start',
         border: '1px dashed #7dd3fc',
         borderRadius: 6,
         background: 'white',
         color: '#0369a1',
-        padding: '0.2rem 0.4rem',
-        fontSize: '0.6rem',
+        padding: '0.25rem 0.55rem',
+        fontSize: '0.64rem',
         fontWeight: 800,
         cursor: 'pointer'
       }
@@ -1974,13 +2022,14 @@ function LiveSessionDockView(props) {
       }),
       "aria-label": t('class_goals.tokens_aria') || 'Tokens awarded per student when this goal is met',
       style: {
+        minHeight: 44,
         width: '100%',
         minWidth: 0,
         border: '1px solid #bae6fd',
         borderRadius: 6,
         background: 'white',
         color: '#0c4a6e',
-        padding: '0.25rem',
+        padding: '0.25rem 0.45rem',
         fontSize: '0.68rem'
       }
     }, /*#__PURE__*/React.createElement("option", {
@@ -2007,13 +2056,14 @@ function LiveSessionDockView(props) {
       }),
       "aria-label": t('class_goals.allowance_aria') || 'Exceptions allowed while still meeting the goal',
       style: {
+        minHeight: 44,
         width: '100%',
         minWidth: 0,
         border: '1px solid #bae6fd',
         borderRadius: 6,
         background: 'white',
         color: '#0c4a6e',
-        padding: '0.25rem',
+        padding: '0.25rem 0.45rem',
         fontSize: '0.68rem'
       }
     }, [0, 1, 2, 3, 4, 5].map(n => /*#__PURE__*/React.createElement("option", {
@@ -2049,11 +2099,12 @@ function LiveSessionDockView(props) {
       },
       "aria-label": t('class_goals.criteria_aria') || 'Optional app-tracked progress signal for this goal',
       style: {
+        minHeight: 44,
         border: '1px solid #bae6fd',
         borderRadius: 6,
         background: 'white',
         color: '#0c4a6e',
-        padding: '0.25rem',
+        padding: '0.25rem 0.45rem',
         fontSize: '0.68rem'
       }
     }, /*#__PURE__*/React.createElement("option", {
@@ -2083,9 +2134,10 @@ function LiveSessionDockView(props) {
       }),
       "aria-label": draft.trackedMetric === 'xp_total' ? _alloW2T("live_dock.ui.xp_threshold_for_this_goal", "XP threshold for this goal") : _alloW2T("live_dock.ui.responses_required_per_student", "Responses required per student"),
       style: {
+        minHeight: 44,
         border: '1px solid #bae6fd',
         borderRadius: 6,
-        padding: '0.25rem',
+        padding: '0.25rem 0.45rem',
         fontSize: '0.68rem',
         color: '#0c4a6e'
       }
@@ -2099,11 +2151,12 @@ function LiveSessionDockView(props) {
       type: "button",
       onClick: () => setClassGoalDraft(null),
       style: {
+        minHeight: 44,
         border: '1px solid #cbd5e1',
         borderRadius: 7,
         background: 'white',
         color: '#475569',
-        padding: '0.26rem 0.5rem',
+        padding: '0.26rem 0.65rem',
         fontSize: '0.66rem',
         fontWeight: 800,
         cursor: 'pointer'
@@ -2138,11 +2191,12 @@ function LiveSessionDockView(props) {
         setClassGoalDraft(null);
       },
       style: {
+        minHeight: 44,
         border: '1px solid #0369a1',
         borderRadius: 7,
         background: '#0369a1',
         color: 'white',
-        padding: '0.26rem 0.5rem',
+        padding: '0.26rem 0.65rem',
         fontSize: '0.66rem',
         fontWeight: 800,
         cursor: 'pointer',
@@ -2161,18 +2215,19 @@ function LiveSessionDockView(props) {
         trackedThreshold: 1
       }),
       style: {
+        minHeight: 44,
         alignSelf: 'flex-start',
         border: '1px dashed #7dd3fc',
         borderRadius: 7,
         background: 'white',
         color: '#0369a1',
-        padding: '0.28rem 0.5rem',
+        padding: '0.28rem 0.65rem',
         fontSize: '0.66rem',
         fontWeight: 800,
         cursor: 'pointer'
       }
     }, _alloW2T("live_dock.ui.add_class_goal", "＋ Add class goal")));
-  })(), (() => {
+  })())), (() => {
     // Students: delivery status (which resource each student is
     // actually viewing vs their target) + per-student push of the
     // teacher's currently open resource. Precedence for target:
@@ -2627,6 +2682,7 @@ function LiveSessionDockView(props) {
           }
         },
         style: {
+          minHeight: 44,
           whiteSpace: 'nowrap',
           fontWeight: 800,
           fontSize: '0.68rem',
@@ -2634,7 +2690,7 @@ function LiveSessionDockView(props) {
           background: wsAudioBusy ? '#dbeafe' : '#ffedd5',
           border: '1px solid ' + (wsAudioBusy ? '#93c5fd' : '#fdba74'),
           borderRadius: 6,
-          padding: '0.05rem 0.3rem',
+          padding: '0.2rem 0.5rem',
           cursor: wsAudioBusy ? 'wait' : 'pointer'
         }
       }, wsAudioPrimaryLabel), wsAudioStatus === 'damaged' ? /*#__PURE__*/React.createElement("button", {
@@ -2661,6 +2717,7 @@ function LiveSessionDockView(props) {
           }, 0);
         },
         style: {
+          minHeight: 44,
           whiteSpace: 'nowrap',
           fontWeight: 800,
           fontSize: '0.68rem',
@@ -2668,7 +2725,7 @@ function LiveSessionDockView(props) {
           background: '#f5f3ff',
           border: '1px solid #c4b5fd',
           borderRadius: 6,
-          padding: '0.05rem 0.3rem',
+          padding: '0.2rem 0.5rem',
           cursor: 'pointer'
         }
       }, t('word_sounds.audio_review') || 'Review audio') : null) : null, entry.wsProbeResult && entry.wsProbeResult.total ? /*#__PURE__*/React.createElement("span", {
@@ -2691,13 +2748,13 @@ function LiveSessionDockView(props) {
           name: studentName(entry)
         }),
         style: {
-          minHeight: 28,
-          maxWidth: 112,
+          minHeight: 44,
+          maxWidth: 124,
           border: '1px solid #a5b4fc',
           borderRadius: 6,
           background: '#ffffff',
           color: '#312e81',
-          padding: '0.1rem 0.3rem',
+          padding: '0.2rem 0.4rem',
           fontSize: '0.68rem',
           fontWeight: 800,
           cursor: 'pointer'
@@ -2715,10 +2772,12 @@ function LiveSessionDockView(props) {
         }),
         title: t('live_dock.clear_student_resource') || 'Clear individual resource',
         style: {
+          minWidth: 44,
+          minHeight: 44,
           background: 'white',
           border: '1px solid #fca5a5',
           borderRadius: 6,
-          padding: '0.05rem 0.35rem',
+          padding: '0.2rem 0.45rem',
           cursor: 'pointer',
           fontSize: '0.68rem',
           fontWeight: 700,
@@ -2731,11 +2790,12 @@ function LiveSessionDockView(props) {
         "aria-label": _alloW2T("live_dock.ui.recognize", "Recognize") + " " + (entry.name || _alloW2T("live_dock.ui.student_2", "student")) + (" " + _alloW2T("live_dock.ui.with", "with") + " ") + havenRewardAmount + (" " + _alloW2T("live_dock.ui.allohaven_token", "AlloHaven token")) + (havenRewardAmount === 1 ? '' : 's'),
         title: canRecognizeStudent ? rewardTokensRemaining + (" " + _alloW2T("live_dock.ui.session_recognition_tokens_remaining", "session recognition tokens remaining")) : _alloW2T("live_dock.ui.session_recognition_is_off_or_the", "Session recognition is off or the selected amount would exceed this student’s cap"),
         style: {
+          minHeight: 44,
           background: canRecognizeStudent ? '#166534' : '#cbd5e1',
           color: canRecognizeStudent ? 'white' : '#64748b',
           border: 'none',
           borderRadius: 6,
-          padding: '0.05rem 0.38rem',
+          padding: '0.2rem 0.55rem',
           cursor: canRecognizeStudent ? 'pointer' : 'not-allowed',
           fontSize: '0.72rem',
           fontWeight: 800
@@ -2751,13 +2811,15 @@ function LiveSessionDockView(props) {
         }),
         title: canPushCurrent ? t('live_dock.push_student_resource') || 'Send current resource to this student' : t('live_dock.push_student_resource_none') || 'Open a student-facing resource first',
         style: {
+          minWidth: 44,
+          minHeight: 44,
           background: canPushCurrent ? '#1e3a8a' : '#e2e8f0',
           color: canPushCurrent ? 'white' : '#94a3b8',
           border: 'none',
           borderRadius: 6,
-          padding: '0.05rem 0.45rem',
+          padding: '0.2rem 0.55rem',
           cursor: canPushCurrent ? 'pointer' : 'default',
-          fontSize: '0.7rem',
+          fontSize: '0.75rem',
           fontWeight: 800
         }
       }, "\u2192"));
@@ -2812,13 +2874,15 @@ function LiveSessionDockView(props) {
         name: studentName(entry)
       }),
       style: {
+        minWidth: 44,
+        minHeight: 44,
         marginLeft: 'auto',
         background: 'white',
         border: '1px solid #e2e8f0',
         borderRadius: 6,
-        padding: '0.05rem 0.4rem',
+        padding: '0.2rem 0.5rem',
         cursor: 'pointer',
-        fontSize: '0.7rem',
+        fontSize: '0.75rem',
         fontWeight: 700,
         color: '#475569'
       }
@@ -2829,6 +2893,8 @@ function LiveSessionDockView(props) {
       uid
     }) => clearSignal(uid)),
     style: {
+      minHeight: 44,
+      alignSelf: 'flex-end',
       background: 'none',
       border: 'none',
       color: '#1d4ed8',
@@ -2836,7 +2902,7 @@ function LiveSessionDockView(props) {
       fontSize: '0.72rem',
       fontWeight: 700,
       textAlign: 'right',
-      padding: '0.1rem 0'
+      padding: '0.2rem 0.4rem'
     }
   }, t('live_dock.clear_all_signals') || 'Clear all')), /*#__PURE__*/React.createElement("p", {
     style: {
