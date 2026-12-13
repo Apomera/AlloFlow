@@ -155,8 +155,9 @@ describe('the extracted panel actually uses it', () => {
     for (const f of ['AlloFlowANTI.txt', 'desktop/web-app/src/AlloFlowANTI.txt']) {
       const host = readFileSync(f, 'utf8');
       expect(host, f).toContain("loadModule('SharedActivity'");
-      // f5b045fc9 (09-20): the host panel now renders the module's component through CDNModuleGate.
-      expect(host, f).toContain('<CDNModuleGate moduleKey="SharedActivity.SharedAssignmentActivityPanel"');
+      // Host delegates to renderGatedView(...), which wraps the module in <CDNModuleGate moduleKey={moduleKey} ...>.
+      expect(host, f).toContain('renderGatedView(props, "SharedActivity.SharedAssignmentActivityPanel"');
+      expect(host, f).toContain('<CDNModuleGate moduleKey={moduleKey}');
     }
   });
 });
