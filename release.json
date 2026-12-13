@@ -1,6 +1,6 @@
 {
-  "version": "1.36",
-  "canvas_url": "https://share.gemini.google/tw47kiJ7XnHc",
-  "released": "2026-12-11T00:04:06.527Z",
-  "notes": "Student safety checks, class analytics and Conflict Replay fixes, full-text reading library, Packets directions in more languages, and Bird Lab updates"
+  "version": "1.37",
+  "canvas_url": "https://share.gemini.google/nnbSK0YvG7jX",
+  "released": "2026-12-13T04:24:36.538Z",
+  "notes": "AlloPacks quality pass (0 flags across 101 packs), Document Remediation P1/P2 & impact review, 29-language refresh, Packets 22-language & RTI vault, Word Sounds T6 strokes, PD/CI/Raptor polish"
 }
